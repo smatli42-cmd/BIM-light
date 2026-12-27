@@ -54,6 +54,7 @@ export const cutoutJob = (s: Session): CutoutJob => ({ kind: 'cutout', ...jobDra
 
 /** Které míry se u úkonu nastavují; null = žádné (konzole, trny). */
 export function draftKeyOf(j: BoardJob): DraftKey | null {
+  if (j.kind === 'graphic') return null;
   if (j.kind === 'accessory') return j.accessory;
   if (j.kind !== 'fitting') return j.kind;
   return j.fitting === 'hook' || j.fitting === 'hangerRail' ? j.fitting : null;

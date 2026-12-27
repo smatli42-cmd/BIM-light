@@ -2,6 +2,7 @@
 import {
   FITTING_NAMES,
   FITTING_PREFIX,
+  graphicLabel,
   kitOf,
   pickedItem,
   pickedProfilePart,
@@ -26,6 +27,7 @@ export const PICK_PICS: Readonly<Record<PickKind, string>> = {
   tyc: 'tyc',
   calouneni: 'calouneni',
   kovani: 'kovani',
+  grafika: 'grafika',
   nozka: 'soklN',
   podnozS: 'pod_frame',
   noha: 'pod_legs',
@@ -84,6 +86,10 @@ export function pickName(m: Model, c: Cabinet, kind: PickKind): string {
     case 'kovani': {
       const f = pickedFitting(c);
       return f ? upper(FITTING_NAMES[f.kind]) : 'Kování';
+    }
+    case 'grafika': {
+      const g = pickedFitting(c)?.graphic;
+      return g ? upper(graphicLabel(m, g)) : 'Grafika';
     }
     case 'panel':
     case 'dil':

@@ -36,5 +36,5 @@ export function menuStage(c: Cabinet): GroupKey {
   const kind = pickKindOf(c);
   if (!kind) return 'rozmery';
   // Panel a díl na dvířkách jsou vidět jen s dvířky; na vnitřní desce ukáže kresba tu desku rozvinutou.
-  return ['celo', 'panel', 'dil', 'mezi'].includes(kind) ? 'cela' : 'vnitrek';
+  return ['celo', 'panel', 'dil', 'mezi', 'grafika'].includes(kind) ? 'cela' : 'vnitrek';
 }

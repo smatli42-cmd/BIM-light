@@ -16,7 +16,7 @@ export type RectAt = Omit<FaceSnap, 'mount'> & {
 };
 
 /** Výřezy desky a kusy na téže straně, ke kterým se nový obdélník přichytí. */
-function neighbours(m: Model, spot: FaceSpot, b: Board): FaceSpan[] {
+export function neighbours(m: Model, spot: Pick<FaceSpot, 'host' | 'side'>, b: Board): FaceSpan[] {
   const low = uncutLow(b);
   const cuts = (b.cutouts ?? [])
     .filter((x) => !x.joint && !x.source)

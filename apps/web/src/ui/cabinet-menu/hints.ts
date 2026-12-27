@@ -55,6 +55,8 @@ function jobHint(j: BoardJob): string {
       return 'Vzor vybrán: klikněte na desku, dvířka nebo sedák.';
     case 'cutout':
       return 'Klikněte na desku, kam otvor patří. Míry od hran jdou i napsat.';
+    case 'graphic':
+      return 'Klikněte na plochu dílce. Chytá se osy a hran, míry od hran jdou i napsat.';
     case 'support':
       return 'Klikněte na desku v místě, kde pod ní má podpěra být.';
     case 'accessory':

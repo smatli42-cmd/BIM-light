@@ -116,21 +116,29 @@ export function graphicCentre(f: Pick<BoardFace, 'w' | 'h'>, g: CabinetGraphic):
 
 const r1 = (n: number) => Math.round(n * 10) / 10 + 0;
 
-/** Uložená poloha ze středu: na ose plochy od středu, u pravé a spodní hrany od ní, jinak zleva a shora. */
-export function atFromCentre(f: Pick<BoardFace, 'w' | 'h'>, e: { w: number; h: number }, c: Vec2): GraphicAt {
+/**
+ * Uložená poloha ze středu: na ose plochy od středu, u pravé a spodní hrany od ní, jinak zleva a shora; kótu od pravé
+ * nebo spodní hrany (`was`) si posunutá grafika nechá.
+ */
+export function atFromCentre(
+  f: Pick<BoardFace, 'w' | 'h'>,
+  e: { w: number; h: number },
+  c: Vec2,
+  was?: GraphicAt,
+): GraphicAt {
   const [left, right] = [c.x - e.w / 2, f.w - c.x - e.w / 2];
   const [bottom, top] = [c.y - e.h / 2, f.h - c.y - e.h / 2];
   const near = (n: number) => Math.abs(n) < 0.06;
   return {
     x: near(c.x - f.w / 2)
       ? { from: 'center', mm: 0 }
-      : near(right)
-        ? { from: 'right', mm: 0 }
+      : near(right) || (was?.x.from === 'right' && !near(left))
+        ? { from: 'right', mm: r1(right) }
         : { from: 'left', mm: r1(left) },
     y: near(c.y - f.h / 2)
       ? { from: 'center', mm: 0 }
-      : near(bottom)
-        ? { from: 'bottom', mm: 0 }
+      : near(bottom) || (was?.y.from === 'bottom' && !near(top))
+        ? { from: 'bottom', mm: r1(bottom) }
         : { from: 'top', mm: r1(top) },
   };
 }

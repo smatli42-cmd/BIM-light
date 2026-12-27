@@ -3,6 +3,7 @@
 // obsah stránek groups/. Další etapa přidá cíl funkce a obsah své skupiny, tenhle seznam se nemění.
 import { kitOf, type Cabinet } from '@bim-light/core';
 import type { PickKind } from '../../session/cabinet-menu.ts';
+import { flag } from '../../flags.ts';
 import type { FnId } from './fn-texts.ts';
 
 export type GroupId =
@@ -13,6 +14,7 @@ export type GroupId =
   | 'desky'
   | 'calouneni'
   | 'kovani'
+  | 'grafika'
   | 'vestavby'
   | 'sokl'
   | 'listy'
@@ -88,6 +90,15 @@ export const GROUPS: Readonly<Record<GroupId, Group>> = {
     ['Na čelo a bok', ['hacky', 'vesLista', 'zrcadlo', 'policka', 'zasBok']],
     ['Na desku shora', ['pruchodka', 'blokZas', 'predmet']],
   ),
+  grafika: g(
+    'Grafika',
+    'grafika',
+    [
+      'Piktogramy tříděného odpadu',
+      ['gr_plast', 'gr_papir', 'gr_sklo', 'gr_bio', 'gr_kovy', 'gr_smes', 'gr_karton'],
+    ],
+    ['Text a logo', ['gr_text', 'gr_logo']],
+  ),
   vestavby: g(
     'Vestavby',
     'trouba',
@@ -126,24 +137,30 @@ export const GROUPS: Readonly<Record<GroupId, Group>> = {
 };
 export const isGroup = (id: string | null): id is GroupId => !!id && id in GROUPS;
 
+/** Grafika na dílci je do schválení za přepínačem. */
+const GRAFIKA: readonly GroupId[] = flag('atyp-grafika') ? ['grafika'] : [];
+
 /** Druh kusu pro nabídku a paletu: lavice a pult mají i vše od skříně, volná deska a police jsou bez korpusu. */
 export type Kind = 'skrin' | 'stul' | 'lavice' | 'pult' | 'deska' | 'police';
 export const CATALOG: Readonly<Record<Kind, readonly GroupId[]>> = {
   skrin: [
     ...(['vnitrek', 'cela', 'vzhled', 'uchytky', 'desky', 'calouneni'] as const),
     ...(['kovani', 'vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
+    ...GRAFIKA,
   ],
-  stul: ['deskaSt', 'podnoz', 'doplnky', 'calouneni', 'desky', 'aidily'],
+  stul: ['deskaSt', 'podnoz', 'doplnky', 'calouneni', 'desky', 'aidily', ...GRAFIKA],
   lavice: [
     ...(['calouneni', 'vnitrek', 'cela', 'vzhled', 'uchytky', 'desky'] as const),
     ...(['kovani', 'vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
+    ...GRAFIKA,
   ],
   pult: [
     ...(['doplnky', 'vnitrek', 'cela', 'vzhled', 'uchytky', 'desky', 'calouneni'] as const),
     ...(['kovani', 'vestavby', 'sokl', 'listy', 'aidily', 'sablony'] as const),
+    ...GRAFIKA,
   ],
-  deska: ['kovani', 'doplnky', 'desky', 'calouneni', 'aidily', 'sablony'],
-  police: ['kovani', 'desky', 'calouneni', 'aidily', 'sablony'],
+  deska: ['kovani', 'doplnky', 'desky', 'calouneni', 'aidily', 'sablony', ...GRAFIKA],
+  police: ['kovani', 'desky', 'calouneni', 'aidily', 'sablony', ...GRAFIKA],
 };
 
 export const SUB_NAMES: Readonly<Record<SubId, string>> = {
@@ -185,7 +202,7 @@ const o = (title: string, fns: readonly FnId[], groups: readonly GroupId[] = [])
   fns,
   groups,
 });
-const ON_BOARD = ['calouneni', 'kovani', 'aidily'] as const;
+const ON_BOARD = ['calouneni', 'kovani', ...GRAFIKA, 'aidily'] as const;
 
 export const OFFERS: Readonly<Record<PickKind, Offer>> = {
   prihradka: o(
@@ -234,11 +251,12 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
   celo: o(
     'Na čelo',
     ['jenDv', 'st_ramova', 'st_sklo', 'hacky', 'zrcadlo', 'vesLista'],
-    ['uchytky', 'calouneni', 'aidily'],
+    ['uchytky', 'calouneni', ...GRAFIKA, 'aidily'],
   ),
   tyc: o('K tyči', ['tyc2', 'policeP']),
   calouneni: o('K čalounění', []),
   kovani: o('Ke kování', []),
+  grafika: o('Ke grafice', []),
   nozka: o('K nožkám', []),
   panel: o('K panelu', ['calPanel', 'panelZed', 'sedakMezi', 'operakMezi']),
   mezi: o('Do mezery', ['sedakMezi', 'operakMezi', 'calPanel', 'panelZed']),
@@ -250,7 +268,7 @@ export const OFFERS: Readonly<Record<PickKind, Offer>> = {
   deskaS: o(
     'Na desku',
     ['pruchodka', 'blokZas', 'zasPod', 'zlab', 'led', 'predmet', 'vyrez', 'hrana'],
-    ['calouneni'],
+    ['calouneni', ...GRAFIKA],
   ),
 };
 

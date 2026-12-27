@@ -24,6 +24,7 @@ Vyzkoušej ve scéně [Lavice, pult, stoly](ukazka:lavice-pult).
 - Přehled má **dvanáct skupin** s obrázky: Vnitřek, Čela, Vzhled čel, Úchytky, Desky a tvary, Čalounění, Doplňky,
   Vestavby, Sokl a nohy, Lišty a šikmina, Díly z AI, Šablony a atypy. Stůl má vlastní skupiny (Deska stolu, Podnož,
   Doplňky desky), pult navíc Doplňky desky, volná deska a police jen to, co na ně jde.
+- Skupina **Grafika** dá na desku piktogram, text nebo logo ([podrobně](napoveda:grafika-na-dilci)).
 - Klik na skupinu ji otevře místo přehledu, šipka vlevo nahoře vrací zpět.
 - Pole **Najít funkci** hledá i podle běžného slova: „polštář“ najde čalounění, „madlo“ úchytku, „věšák“ šatní tyč.
 - Úzká paleta vlevo má zkratky nejčastějších funkcí, stejné obrázky i chování. Mění se podle kusu: u stolu průchodka

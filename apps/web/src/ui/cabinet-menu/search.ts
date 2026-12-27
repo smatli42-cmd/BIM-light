@@ -21,6 +21,9 @@ const WORDS: Readonly<Record<string, string>> = {
   nohySoustr: 'noha kuželová soustružená',
   vyklop: 'dvířka závěs nahoře',
   sklop: 'dvířka závěs dole sekretář',
+  gr_: 'piktogram třídění odpad koš grafika potisk gravura',
+  gr_text: 'nápis písmo popis',
+  gr_logo: 'obrázek znak soubor',
   led: 'světlo osvětlení',
   deskaPl: 'deska k příčce police k dělicí desce',
 };

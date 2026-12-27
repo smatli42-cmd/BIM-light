@@ -32,6 +32,7 @@ export type PickKind =
   | 'tyc'
   | 'calouneni'
   | 'kovani'
+  | 'grafika'
   | 'nozka'
   | 'podnozS'
   | 'noha'
@@ -56,10 +57,10 @@ interface MenuState {
 
 /** Stránky, které nastavují vybranou přihrádku nebo čelo, a stránky vybrané desky: výběr je nezavře. */
 const OF_SPACE = new Set(['cela', 'vzhled', 'uchytky', 'vestavby', 'posuvne']);
-const OF_BOARD = new Set(['vyrezy', 'hrany', 'calouneni', 'kovani']);
+const OF_BOARD = new Set(['vyrezy', 'hrany', 'calouneni', 'kovani', 'grafika']);
 /** Tyhle věci otevřou rovnou Nastavit (maketa 1.2). */
 const SET_FIRST = new Set<PickKind>([
-  ...(['celo', 'tyc', 'calouneni', 'kovani', 'nozka', 'panel', 'dil', 'mezi'] as const),
+  ...(['celo', 'tyc', 'calouneni', 'kovani', 'grafika', 'nozka', 'panel', 'dil', 'mezi'] as const),
   ...(['podnozS', 'deskaS', 'noha', 'lub', 'lista'] as const),
 ]);
 
@@ -94,7 +95,7 @@ export function pickKindOf(c: Cabinet): PickKind | null {
   if (isLegId(id)) return 'nozka';
   if (isFittingId(id)) {
     const f = c.fittings?.find((x) => FITTING_PREFIX + x.id === id);
-    return f?.kind === 'upholstery' ? 'calouneni' : 'kovani';
+    return f?.kind === 'upholstery' ? 'calouneni' : f?.kind === 'graphic' ? 'grafika' : 'kovani';
   }
   const item = itemKindOf(id);
   if (item) return item;
@@ -104,7 +105,7 @@ export function pickKindOf(c: Cabinet): PickKind | null {
 }
 
 const NO_BOARD = new Set<PickKind>([
-  ...(['tyc', 'nozka', 'kovani', 'calouneni', 'noha', 'lub', 'lista'] as const),
+  ...(['tyc', 'nozka', 'kovani', 'grafika', 'calouneni', 'noha', 'lub', 'lista'] as const),
   ...(['panel', 'dil', 'mezi'] as const),
 ]);
 

@@ -34,7 +34,7 @@ export function runBoardJob(
   if (job.kind === 'cutout') pickBoard(s, id, p.boardId);
   else if (job.kind === 'support' || job.kind === 'accessory') pickBoard(s, id, r.created[0] ?? null);
   else {
-    const own = job.kind === 'fitting' && job.moving;
+    const own = (job.kind === 'fitting' || job.kind === 'graphic') && job.moving;
     const made = own || c.fittings?.find((f) => !had.has(f.id))?.id;
     if (made) pickBoard(s, id, FITTING_PREFIX + made);
   }

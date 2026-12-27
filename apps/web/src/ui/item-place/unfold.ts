@@ -6,6 +6,9 @@ import {
   editorSpot,
   faceHostIds,
   faceFrame,
+  FITTING_PREFIX,
+  graphicsOf,
+  graphicSpot,
   hostKey,
   inView,
   isFront,
@@ -45,6 +48,14 @@ function holes(c: Cabinet, view: SpotView | '3d'): Unfold | null {
   return { kind: 'face', face: faceOfBoard(c, b), key: `vyrezy:${b.id}` };
 }
 
+/** Vybraná grafika na ploše, kterou pohled zepředu neukazuje: dílec čelem. */
+function graphic(m: Model, c: Cabinet, view: SpotView | '3d', bare: boolean, pick?: string): Unfold | null {
+  const hit = graphicsOf(c).find((x) => FITTING_PREFIX + x.f.id === pick);
+  const at = hit && graphicSpot(c, hit.b, hit.f);
+  if (!at || view === '3d' || seen(m, c, view, { kind: 'face', angle: 0, ...at }, bare)) return null;
+  return { kind: 'face', face: at, key: `grafika:${pick}` };
+}
+
 export function unfoldOf(m: Model, c: Cabinet, view: SpotView | '3d', bare: boolean): Unfold | null {
   const t = placeToolOf(c.id);
   if (t) {
@@ -55,7 +66,7 @@ export function unfoldOf(m: Model, c: Cabinet, view: SpotView | '3d', bare: bool
   }
   const pick = pickedBoardsOf(c.id)[0];
   const it = pickedItem(m, pick);
-  if (!pick || !it) return holes(c, view);
+  if (!pick || !it) return graphic(m, c, view, bare, pick) ?? holes(c, view);
   if (itemKindOf(pick) === 'mezi') return { kind: 'row', key: pick };
   const mount = it.mount;
   if (mount?.kind !== 'face') return null;

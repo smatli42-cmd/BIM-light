@@ -64,7 +64,7 @@ export function itemViewBox(m: Model, c: Cabinet, view: SpotView, it: Item) {
   };
 }
 
-function boardNear(b: Board, view: SpotView, p: Vec2, from: number): number | null {
+export function boardNear(b: Board, view: SpotView, p: Vec2, from: number): number | null {
   const k = boardBox(b);
   const [x, dx, y, dy, near] =
     view === 'front'

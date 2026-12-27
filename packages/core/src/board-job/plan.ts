@@ -10,6 +10,7 @@ import type { MountSide } from '../item/mount-types.ts';
 import { outerSide, uprightSides } from '../item/side-face.ts';
 import type { Model } from '../model/types.ts';
 import { boxSolid, softSolids, throughSolid, wedgeSolid } from './ghost.ts';
+import { graphicPlan } from './graphic.ts';
 import { withSupportType } from './part-ghost.ts';
 import { boardIn, rectAt, toCabinet, uncutLow, type RectAt } from './rect.ts';
 import type {
@@ -240,6 +241,8 @@ function made(i: In, j: BoardJob): Made {
       return support(i, j);
     case 'cutout':
       return cutout(i, j);
+    case 'graphic':
+      return graphicPlan(i, j);
   }
 }
 
@@ -249,7 +252,7 @@ export function planBoardJob(m: Model, c: Cabinet, j: BoardJob, spot: FaceSpot, 
   if (!b) return null;
   return {
     ...{ spot: { host: spot.host, side: spot.side as MountSide }, boardId: b.id },
-    ...{ solids: [], fields: [], spans: [], guides: [], label: null, count: 0, problem: null },
+    ...{ solids: [], fields: [], lines: [], spans: [], guides: [], label: null, count: 0, problem: null },
     ...made({ m, c, b, spot, aim }, j),
   };
 }

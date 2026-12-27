@@ -8,6 +8,7 @@ import { BODY_TARGETS } from './targets-body.ts';
 import { BOARD_TARGETS } from './targets-boards.ts';
 import { FRONT_TARGETS } from './targets-fronts.ts';
 import { PLACE_TARGETS } from './targets-place.ts';
+import { GRAPHIC_TARGETS } from './targets-graphic.ts';
 import { INSIDE_TARGETS } from './targets-inside.ts';
 import { JOB_TARGETS } from './targets-job.ts';
 import { WORKTOP_TARGETS } from './targets-worktop.ts';
@@ -36,6 +37,7 @@ export const TARGETS: Targets = {
   ...FRONT_TARGETS,
   ...BOARD_TARGETS,
   ...JOB_TARGETS,
+  ...GRAPHIC_TARGETS,
   ...PLACE_TARGETS,
   ...WORKTOP_TARGETS,
   ...BODY_TARGETS,

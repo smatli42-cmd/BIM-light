@@ -22,6 +22,7 @@ import {
 } from '@bim-light/core';
 import { gapAssembly } from '../session/assembly-soft.ts';
 import { pickBoard } from '../session/cabinet-board.ts';
+import { turnedGraphic } from '../session/graphic-draft.ts';
 import { boardClick } from './board-placer.ts';
 import { acceptJoin, dismissJoin } from './gap-join.ts';
 import {
@@ -221,7 +222,8 @@ export function placeCancel(s: Session, id: Id): boolean {
   const it = st.t.moving && s.model.items[st.t.moving];
   if (it) pickBoard(s, id, itemPickId(s.model, it));
   const job = st.t.job;
-  if (job?.kind === 'fitting' && job.moving) pickBoard(s, id, FITTING_PREFIX + job.moving);
+  if ((job?.kind === 'fitting' || job?.kind === 'graphic') && job.moving)
+    pickBoard(s, id, FITTING_PREFIX + job.moving);
   return true;
 }
 
@@ -258,8 +260,9 @@ export function placeKey(s: Session, id: Id, e: PlaceKey): boolean {
   if (typing(s, id, st, e.key)) return true;
   if (e.key === 'Escape') return placeCancel(s, id);
   if (e.key === 'Enter') return placeClick(s, id);
-  if (e.key === ' ' && !st.t.pose && !st.t.job) {
-    patchPlaceTool(s, id, { angle: (st.t.angle + 90) % 360 });
+  const { job } = st.t;
+  if (e.key === ' ' && !st.t.pose && (!job || job.kind === 'graphic')) {
+    patchPlaceTool(s, id, job ? { job: turnedGraphic(job) } : { angle: (st.t.angle + 90) % 360 });
     return true;
   }
   if (e.key.toLowerCase() !== 'c') return false;

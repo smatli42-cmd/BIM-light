@@ -12,6 +12,7 @@ import { patchPlaceTool, placeToolOf } from '../../session/item-place-tool.ts';
 import type { Session } from '../../session/session.ts';
 import { Num, Select } from '../cabinet-panel/fields.tsx';
 import { boardIdOf, boardOptions, faceOfBoard, sideOptions } from '../item-place/face-names.ts';
+import { GraphicJobFields } from './graphic-job.tsx';
 import { Section, Tabs } from './parts.tsx';
 import { jobFits } from './targets-job.ts';
 import '../../styles/cabinet-menu-boards.css';
@@ -127,10 +128,11 @@ export function JobFields({ x: { s, c } }: { x: { readonly s: Session; readonly 
   const t = placeToolOf(c.id);
   if (!t?.job) return null;
   const aimed = t.job.kind !== 'support' && !(t.job.kind === 'fitting' && !draftKeyOf(t.job));
+  const { job } = t;
   return (
     <div class="cm-job" data-testid="cm-job">
       {aimed && <OnBoard s={s} c={c} job={t.job} face={t.face} />}
-      <Sizes s={s} c={c} job={t.job} />
+      {job.kind === 'graphic' ? <GraphicJobFields s={s} c={c} job={job} /> : <Sizes s={s} c={c} job={job} />}
     </div>
   );
 }

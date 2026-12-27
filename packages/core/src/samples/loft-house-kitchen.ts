@@ -60,6 +60,13 @@ export function loftKitchen(c: SampleContext) {
   c.run('item.place', { template: 'dishwasher', mount: { kind: 'slot', cabinetId: dish, path: [] } });
   const right = put({ ...door, box: [2636, FRONT, 3300, H], mark: 'K9' });
   worktopAndUppers(c, [left, sink, dish, right, hob, west, corner]);
+  wasteSign(c, sink);
+}
+
+/** Odpad pod dřezem: vygravírovaný piktogram na dvířkách (atyp A6). */
+function wasteSign(c: SampleContext, cabinetId: Id) {
+  const host = c.model.cabinets[cabinetId]?.boards.find((b) => b.role === 'door')?.id;
+  c.run('cabinet.addGraphic', { cabinetId, host, symbol: 'smes', height: 60, right: 40, top: 40 });
 }
 
 /** Pracovní deska přes obě řady s dřezem a varnou deskou, digestoř a horní skříňky na západní zdi. */

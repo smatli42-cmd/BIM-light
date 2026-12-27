@@ -15,3 +15,5 @@ export { STAIR_STEP_FIELDS } from './stair/step.ts';
 export { STAIR_PART_FIELDS, PART_KIND_FIELDS, STAIR_PART_LABELS } from './stair/assembly-fields.ts';
 export { joinKind } from './beam/join.ts';
 export { CROSS_PLACES, type CrossPlace } from './beam/in-section.ts';
+export type { GraphicInput } from './cabinet/graphic-fields.ts';
+export { assetUsers } from './cabinet/asset.ts';

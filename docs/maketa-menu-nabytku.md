@@ -137,6 +137,7 @@ Kde dnes: **P** panel, **V** vlastnosti po vybrání dílce, **I** úzká paleta
 | Háčky, věšáková lišta, zrcadlo, polička na čelo | V text | Doplňky; výběr čela | 3 |
 | Totéž na bok a příčku | – | Doplňky; výběr boku a příčky | 3 |
 | Kolečka a nožky pod dno (`addFitting caster / foot`) | AI | Sokl a nohy | 3 |
+| Grafika na dílci: piktogramy tříděného odpadu, text, logo SVG nebo PNG | – | Grafika; výběr desky (doplněno 27. 12. 2026, atyp A6) | 7 |
 | LED pásek | – | Doplňky; výběr police | 7 |
 | Elektrická zásuvka v boku | O Předmět v půdorysu | Doplňky | 2 |
 | Vlastní nebo knihovní předmět přímo v editoru skříně a stolu | – (jen v půdorysu) | Doplňky › Předmět; stůl › Doplňky desky | 2 |

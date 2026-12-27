@@ -1,7 +1,10 @@
 // Rozvinutá deska čelem k uživateli: x zleva doprava při pohledu na plochu, y od spodní hrany (u ležící desky od přední).
 import {
+  boardIn,
   faceFrame,
   faceRange,
+  FITTING_PREFIX,
+  graphicsOf,
   itemPickId,
   itemsOnFace,
   toFace,
@@ -16,6 +19,7 @@ import { paintEdges, paintPlace } from '../../interaction/place-paint.ts';
 import { pickedBoardsOf } from '../../session/cabinet-board.ts';
 import { placeToolOf } from '../../session/item-place-tool.ts';
 import type { Session } from '../../session/session.ts';
+import { graphicRing } from './face-graphics.ts';
 import type { SurfaceView } from './SurfaceStage.tsx';
 
 export interface FaceMap {
@@ -43,6 +47,17 @@ const within = (pts: readonly Vec2[], p: Vec2) => {
   return p.x >= Math.min(...xs) && p.x <= Math.max(...xs) && p.y >= Math.min(...ys) && p.y <= Math.max(...ys);
 };
 
+/** Grafika na téhle straně desky pod bodem; později přidaná leží navrchu. */
+function graphicAt(m: Model, face: Face, p: Vec2) {
+  const c = 'board' in face.host ? m.cabinets[face.host.board[0]] : undefined;
+  const b = c && boardIn(c, face);
+  if (!c || !b) return null;
+  const hit = graphicsOf(c)
+    .filter((x) => x.b.id === b.id && x.f.side === face.side && within(graphicRing(m, c, x, face), p))
+    .at(-1);
+  return hit ? { pick: FITTING_PREFIX + hit.f.id, id: null } : null;
+}
+
 export function faceView(s: Session, c: Cabinet, face: Face): SurfaceView | null {
   const m = s.model;
   const f = faceFrame(m, face.host, face.side);
@@ -64,7 +79,7 @@ export function faceView(s: Session, c: Cabinet, face: Face): SurfaceView | null
       itemAt: (p) => {
         const hit = items.find((it) => within(itemOnScreen(m, it, plane)?.front ?? [], p));
         const pick = hit && itemPickId(m, hit);
-        return pick ? { pick, id: hit.id } : null;
+        return pick ? { pick, id: hit.id } : graphicAt(m, face, map.from(p));
       },
     },
     paint: (ctx, to) => {

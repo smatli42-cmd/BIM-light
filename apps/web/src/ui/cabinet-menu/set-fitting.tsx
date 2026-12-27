@@ -4,6 +4,7 @@ import {
   FITTING_PREFIX,
   fittingSide,
   fittingSides,
+  isGraphic,
   LED,
   ledBox,
   ledEdge,
@@ -22,6 +23,7 @@ import type { MenuCtx } from './ctx.ts';
 import { Fixed } from './fixed.tsx';
 import { isUnderside, UndersidePage } from './groups/underside.tsx';
 import { Act, Note, Section } from './parts.tsx';
+import { SetGraphic } from './set-graphic.tsx';
 import { SetSoft } from './set-soft.tsx';
 
 export type FittingCtx = {
@@ -192,6 +194,8 @@ export function SetFitting({ x }: { x: MenuCtx }) {
     <div class="cm-dnes" data-testid="fitting-props">
       {f.kind === 'upholstery' ? (
         <SetSoft {...p} />
+      ) : isGraphic(f) ? (
+        <SetGraphic {...p} f={f} />
       ) : f.kind === 'led' ? (
         <Led {...p} />
       ) : isUnderside(x, f) ? (

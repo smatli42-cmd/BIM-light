@@ -93,6 +93,11 @@ export function paintJob(ctx: Ctx, to: Project, s: Session, id: Id): { readonly 
     ctx.globalAlpha = 1;
     ctx.stroke();
   }
+  for (const line of p.lines) {
+    ctx.beginPath();
+    ringPath(ctx, line.map(to));
+    ctx.stroke();
+  }
   if (job.kind === 'soft') paintSeams(ctx, to, p, job.template);
   ctx.restore();
   paintMeasures(ctx, to, s, id, p);

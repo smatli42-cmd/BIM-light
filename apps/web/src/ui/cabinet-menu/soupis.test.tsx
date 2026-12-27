@@ -2,7 +2,7 @@
 // vlastnosti, paleta nebo nabídka Další umí, má v novém panelu tlačítko nebo pole. Co dnes v editoru není, smí
 // čekat na svou etapu (`etapa`). Nový řádek soupisu bez záznamu test shodí.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { asmRig } from '../../testing/asm-rig.tsx';
 import { menuRig, newRig } from '../../testing/menu-rig.tsx';
 import { installDom } from '../../testing/tiny-dom.ts';
@@ -22,6 +22,11 @@ import {
 import { asm, SESTAVA } from './assembly/soupis-rows.ts';
 import { CELA, TVARY } from './soupis-tvary.ts';
 
+// Soupis platí pro celé menu, i pro skupiny za přepínačem.
+vi.mock('../../flags.ts', async (real) => ({
+  ...(await real<typeof import('../../flags.ts')>()),
+  flag: () => true,
+}));
 installDom();
 const { MenuPanel } = await import('./MenuPanel.tsx');
 const { NewPanel } = await import('./new/NewPanel.tsx');
@@ -196,6 +201,13 @@ const MAPA: Readonly<Record<string, Entry>> = {
   'Kolečka a nožky pod dno (`addFitting caster / foot`)': [
     fn('sokl', 'kolecka', 'nozky'),
     po(['cm-fn-kolecka'], page('sokl', 'cm-under-height', 'cm-under-count-6')),
+  ],
+  'Grafika na dílci: piktogramy tříděného odpadu, text, logo SVG nebo PNG': [
+    fn('grafika', 'gr_plast', 'gr_papir', 'gr_sklo', 'gr_bio', 'gr_kovy', 'gr_smes', 'gr_karton'),
+    fn('grafika', 'gr_text', 'gr_logo'),
+    { sel: 'bok', ids: ['cm-group-grafika'] },
+    { sel: 'celo', ids: ['cm-group-grafika'] },
+    stul(fn('grafika', 'gr_text')),
   ],
   'LED pásek': [fn('kovani', 'led'), of('police', 'led'), stul(fn('doplnky', 'led'))],
   'Elektrická zásuvka v boku': fn('kovani', 'zasBok'),

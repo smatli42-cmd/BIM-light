@@ -175,7 +175,7 @@ export function SetPick({ x }: { x: MenuCtx }) {
   if (kind === 'panel' || kind === 'dil' || kind === 'mezi') return <SetItem x={x} />;
   if (kind === 'noha' || kind === 'lub') return <LegPage x={x} />;
   if (kind === 'lista') return <Strip x={x} />;
-  if (kind === 'calouneni' || kind === 'kovani') return <SetFitting x={x} />;
+  if (kind === 'calouneni' || kind === 'kovani' || kind === 'grafika') return <SetFitting x={x} />;
   if (kind === 'tyc') return <SetRail x={x} />;
   if (kind === 'nozka') return <LegSettings x={x} />;
   if (boardPageOf(x)) return <SetBoard x={x} />;

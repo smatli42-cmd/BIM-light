@@ -13,6 +13,10 @@ import {
   legBox,
   legRing,
   isFittingId,
+  FITTING_PREFIX,
+  graphicsOf,
+  graphicViewRing,
+  viewMap,
   pickedFittingBox,
   pickedPartBox,
   railBox,
@@ -80,6 +84,8 @@ export function boardRing(m: Model, id: string, kind: EditorViewKind, boardId: s
   if (kind === 'plan' && isLegId(boardId))
     return legRing(cabinetFrame(m, c), { x: k.x + k.dx / 2, y: k.y + k.dy / 2 }, k.dx);
   if (kind === 'plan') return boxOutline(cabinetFrame(m, c), k);
+  const own = graphicsOf(c).find((x) => FITTING_PREFIX + x.f.id === boardId);
+  if (own) return graphicViewRing(own.b, own.f, kind).map(viewMap(m, c, kind).to);
   return rectsOf(m, id, kind).find((r) => r.boardId === boardId)?.ring ?? null;
 }
 

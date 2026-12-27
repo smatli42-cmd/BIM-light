@@ -10,6 +10,7 @@ import { NewPart } from './new-part.tsx';
 import { AiParts, Objects } from './parts-library.tsx';
 import { Soft } from './soft.tsx';
 import { Appliances, FrontPage, HandlePage, LookPage } from './fronts.tsx';
+import { Graphics } from './graphics.tsx';
 import { SlidingPage } from './sliding.tsx';
 import { Fittings } from './on-board.tsx';
 import { Accessories, Base, Top } from './table.tsx';
@@ -29,6 +30,7 @@ export const GROUP_PAGES: Readonly<Partial<Record<GroupId, Page>>> = {
   vestavby: Appliances,
   calouneni: Soft,
   kovani: Fittings,
+  grafika: Graphics,
   sokl: PlinthPage,
   listy: StripsPage,
   aidily: AiParts,

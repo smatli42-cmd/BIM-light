@@ -5,6 +5,7 @@ import { BOARDS } from './boards.ts';
 import { BUILTINS } from './builtins.ts';
 import { FITTINGS } from './fittings.ts';
 import { FRONTS } from './fronts.ts';
+import { GRAPHICS } from './graphics.ts';
 import { INSIDE } from './inside.ts';
 import { KINDS } from './kinds.ts';
 import { PLACE } from './place.ts';
@@ -17,6 +18,7 @@ const ALL: PicSet = {
   ...FRONTS,
   ...BOARDS,
   ...FITTINGS,
+  ...GRAPHICS,
   ...BASES,
   ...BUILTINS,
   ...SHEETS,

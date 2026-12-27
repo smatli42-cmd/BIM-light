@@ -23,7 +23,7 @@ const hard = (b: Board) => b.role === 'glass' || b.role === 'mirror';
 /** Patří úkon na tuhle desku? */
 export function jobFits(j: BoardJob, b: Board): boolean {
   const flat = b.orientation === 'flat';
-  if (j.kind === 'cutout') return true;
+  if (j.kind === 'cutout' || j.kind === 'graphic') return true;
   if (j.kind === 'soft') return !hard(b);
   if (j.kind === 'support') return flat;
   if (j.kind === 'accessory') return !flat && !hard(b);

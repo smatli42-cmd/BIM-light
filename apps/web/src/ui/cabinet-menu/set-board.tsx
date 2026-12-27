@@ -5,6 +5,7 @@ import {
   boardMaterialId,
   FITTING_NAMES,
   FITTING_PREFIX,
+  graphicLabel,
   frontSpacePath,
   ROLE_NAMES,
   shelfSpans,
@@ -166,6 +167,7 @@ const FIT_PICS: Partial<Record<CabinetFitting['kind'], string>> = {
   caster: 'kolecka',
   foot: 'nozky',
   upholstery: 'calouneni',
+  graphic: 'grafika',
 };
 const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -187,7 +189,7 @@ function Holding({ x: { s, c }, b }: OnBoard) {
         <Row
           key={f.id}
           testid={`cm-on-${f.id}`}
-          name={upper(FITTING_NAMES[f.kind])}
+          name={f.graphic ? upper(graphicLabel(s.model, f.graphic)) : upper(FITTING_NAMES[f.kind])}
           pic={FIT_PICS[f.kind] ?? 'kovani'}
           run={() => pickBoard(s, c.id, FITTING_PREFIX + f.id)}
         />

@@ -5,6 +5,7 @@ import type { Viewport } from '../canvas/viewport.ts';
 import { pickBoard } from '../session/cabinet-board.ts';
 import { placeToolOf, type PlaceCursor } from '../session/item-place-tool.ts';
 import type { Session } from '../session/session.ts';
+import { graphicDragHost } from './graphic-drag.ts';
 import { itemDragHost, type OnPlane } from './item-drag.ts';
 import { placeClick, placeHover, PLACE_SNAP_PX } from './item-placer.ts';
 import { listen, middlePan, runPlaneDrag, screenAt, wheelZoom, type DragSlot } from './plane-surface.ts';
@@ -12,8 +13,8 @@ import { listen, middlePan, runPlaneDrag, screenAt, wheelZoom, type DragSlot } f
 export interface PlaceSurface {
   /** Místo pod bodem plochy (mm); null = mimo. */
   readonly cursor: (p: Vec2, tol: number) => PlaceCursor | null;
-  /** Kus pod bodem plochy: označení výběru a id. */
-  readonly itemAt: (p: Vec2) => { readonly pick: string; readonly id: Id } | null;
+  /** Kus pod bodem plochy: označení výběru a id; grafika na dílci id kusu nemá. */
+  readonly itemAt: (p: Vec2) => { readonly pick: string; readonly id: Id | null } | null;
   readonly plane: OnPlane;
 }
 
@@ -39,7 +40,8 @@ export function attachPlaceSurface(
     const { itemAt, plane } = surface();
     const hit = itemAt(v.toWorld(q));
     const click = () => pickBoard(s, id, hit?.pick ?? null);
-    const host = hit && itemDragHost(s, hit.id, { plane, tol: v.px(PLACE_SNAP_PX), click, moved: click });
+    const o = { plane, tol: v.px(PLACE_SNAP_PX), click, moved: click };
+    const host = hit && (hit.id ? itemDragHost(s, hit.id, o) : graphicDragHost(s, id, hit.pick, o));
     if (!host) return click();
     e.preventDefault();
     runPlaneDrag(el, v, host, q, slot, redraw);
