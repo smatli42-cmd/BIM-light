@@ -100,3 +100,33 @@ it(`AI scénář: připomínka 2026-12-27: pohledy skříně z Projektu do Pohle
   expect(row().sheetIds).toEqual([sheetId]);
   expect(row().inViewIds).not.toContain(top);
 });
+
+it(`AI scénář: připomínka 2026-12-27: řez skříně posune a otočí v editoru, výkres kusu ho převezme a otočí se zvlášť`, () => {
+  const c = start();
+  const call = (name: string, p: object) => c.ai.call<string[]>(name, p);
+  const [cabinetId] = call('cabinet.create', {
+    ...{ storeyId: c.storeyId, point: { x: 1000, y: 1000 }, width: 1800, height: 2200, depth: 600 },
+  });
+  const cab = () =>
+    must(c.ai.call<{ editorCut: number; editorLook: string }[]>('cabinet.list', { cabinetId })[0]);
+  expect(cab().editorLook).toBe('left');
+  call('cabinet.setEditorCut', { cabinetId, at: 1200 });
+  call('cabinet.setEditorCut', { cabinetId, look: 'right' });
+  expect(cab()).toMatchObject({ editorCut: 1200, editorLook: 'right' });
+
+  const [drawingId] = call('pieceDrawing.create', { targetId: cabinetId });
+  type Cut = { sectionId: string; side: string; at: number | null; look: string | null };
+  const cut = (side: string) => {
+    const row = must(c.ai.call<{ views: Cut[] }[]>('pieceDrawing.list', { targetId: cabinetId })[0]);
+    return must(row.views.find((v) => v.side === side));
+  };
+  expect(cut('section')).toMatchObject({ at: 1200, look: 'right' });
+  expect(cut('front').look).toBeNull();
+  call('pieceDrawing.setCut', { sectionId: cut('section').sectionId, look: 'left', at: 700 });
+  expect(cut('section')).toMatchObject({ at: 700, look: 'left' });
+  call('pieceDrawing.addView', { drawingId, side: 'sectionLong', look: 'front' });
+  expect(cut('sectionLong')).toMatchObject({ at: null, look: 'front' });
+  call('pieceDrawing.addView', { drawingId, side: 'sectionPlan' });
+  expect(cut('sectionPlan').look).toBe('down');
+  expect(() => call('pieceDrawing.setCut', { sectionId: cut('sectionPlan').sectionId, look: 'back' })).toThrow(/dolů/); // prettier-ignore
+});
