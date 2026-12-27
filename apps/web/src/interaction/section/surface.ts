@@ -11,6 +11,7 @@ import type { Surface, SurfaceCursor } from '../surface.ts';
 import { isDraftTool } from '../tools/draft/draft-kinds.ts';
 import { isDraftEditTool } from '../tools/draft-edit/toolset.ts';
 import { ArrayTool } from '../tools/commands/array-tool.ts';
+import { ZoomWindowTool } from '../tools/commands/edit-tools.ts';
 import { CopyTool, MoveTool } from '../tools/commands/move-copy-tools.ts';
 import type { Tool, ToolId } from '../types.ts';
 import { SectionBeamTool } from './beam-tool.ts';
@@ -31,6 +32,7 @@ import { SectionTagTool } from './tag-tool.ts';
 const TOOLS: Readonly<Partial<Record<ToolId, (sp: SectionSpace) => SectionTool>>> = {
   move: (sp) => new MoveTool(sp.s, sectionCommandSpace(sp)),
   copy: (sp) => new CopyTool(sp.s, sectionCommandSpace(sp)),
+  zoomwin: (sp) => new ZoomWindowTool(sp.s, sectionCommandSpace(sp), sp.v),
   array: (sp) => new ArrayTool(sp.s, sectionCommandSpace(sp)),
   beam: (sp) => new SectionBeamTool(sp),
   join: (sp) => new SectionJoinTool(sp),
@@ -53,6 +55,7 @@ export class SectionSurface implements Surface {
   readonly space: SectionSpace;
   readonly drafts: SectionDrafts;
   private look: readonly unknown[] = [];
+  private zoom = 0;
   private made: { readonly from: Tool; readonly tool: SectionTool } | null = null;
 
   constructor(
@@ -92,6 +95,11 @@ export class SectionSurface implements Surface {
     const look = [tool, s, ox, oy, ...(tool.look?.() ?? [{}])];
     const same = look.length === this.look.length && look.every((x, i) => x === this.look[i]);
     this.look = look;
+    // Přiblížení kolečkem: procento ve spodní liště patří aktivnímu oknu (R1222-2).
+    if (s !== this.zoom) {
+      this.zoom = s;
+      this.s.changed('cursor');
+    }
     if (!same) this.repaint();
   }
 

@@ -1,5 +1,6 @@
 // Skupiny spodní lišty (koncepce rozhraní, část 2 G): zoom, vrstvy (trasování: trace.tsx, přichytávání: SnapMenu.tsx).
 import { zoomTo } from '../../interaction/keyboard.ts';
+import { activeSection } from '../../interaction/section/surface.ts';
 import { activeSite } from '../../interaction/site/surface.ts';
 import { PX_PER_PAPER_MM } from '../../render/primitives.ts';
 import { shownView } from '../../session/section-windows.ts';
@@ -23,18 +24,24 @@ export function setScreen(s: Session, patch: Partial<ScreenOptions>) {
   s.changed();
 }
 
-/** Výřez, který spodní lišta přibližuje: situace má vlastní, ostatní okna výřez půdorysu. */
-const viewportOf = (s: Session) => activeSite(s)?.viewport ?? s.viewport;
+/** Plocha s vlastním výřezem v aktivním okně: situace nebo řez; null = půdorys. */
+const ownSurface = (s: Session) => activeSite(s) ?? activeSection(s);
+
+/** Výřez, který spodní lišta přibližuje: patří aktivnímu oknu (R1222-2). */
+const viewportOf = (s: Session) => ownSurface(s)?.viewport ?? s.viewport;
+
+/** Měřítko aktivního okna. */
+const scaleOf = (s: Session) => (activeSection(s)?.space.sec ?? shownView(s)).scale;
 
 function zoomAll(s: Session, onlySelection: boolean) {
-  const site = activeSite(s);
-  if (site) site.zoomTo(onlySelection);
+  const own = ownSurface(s);
+  if (own) own.zoomTo(onlySelection);
   else zoomTo(s, onlySelection);
   s.changed();
 }
 
 /** Přiblížení v % (100 % = skutečná velikost papíru v měřítku okna). */
-const percent = (s: Session) => (viewportOf(s).s * shownView(s).scale) / PX_PER_PAPER_MM;
+const percent = (s: Session) => (viewportOf(s).s * scaleOf(s)) / PX_PER_PAPER_MM;
 
 function zoomBy(s: Session, k: number) {
   const v = viewportOf(s);

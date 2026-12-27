@@ -3,6 +3,7 @@ import { sectionOf } from '../commands/section/section.ts';
 import { S } from '../commands/schema.ts';
 import { duplicateMarks } from '../section/marks.ts';
 import { sectionContent } from '../section/content.ts';
+import { sectionAnnotationBox } from '../section/annotation-box.ts';
 import { sectionPickAt, sectionPickBox } from '../section/pick.ts';
 import { effectiveFrame, sectionCutPlane3d } from '../section/frame.ts';
 import { sectionLimits } from '../section/types.ts';
@@ -127,7 +128,7 @@ export const sectionPickBoxQuery = defineQuery<
   name: 'section.pickBox',
   label: 'Prvky v rámečku řezu',
   description:
-    'Prvky v rámečku na výkrese řezu (a, b = rohy, x = u, y = z v mm): crossing = i protnuté (rámeček zprava ' +
+    'Prvky, kóty, popisy a 2D kresba v rámečku na výkrese řezu (a, b = rohy, x = u, y = z v mm): crossing = i protnuté (rámeček zprava ' +
     'doleva), jinak jen celé (zleva doprava).',
   group: 'Řezy a pohledy',
   params: S.object({ sectionId: S.id, a: S.point, b: S.point, crossing: { type: 'boolean' } }, [
@@ -135,5 +136,8 @@ export const sectionPickBoxQuery = defineQuery<
     'a',
     'b',
   ]),
-  run: (m, p) => sectionPickBox(m, sectionOf(m, p.sectionId), p.a, p.b, p.crossing ?? false),
+  run: (m, p) => [
+    ...sectionPickBox(m, sectionOf(m, p.sectionId), p.a, p.b, p.crossing ?? false),
+    ...sectionAnnotationBox(m, p.sectionId, [p.a, p.b], p.crossing ?? false),
+  ],
 });

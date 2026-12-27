@@ -128,7 +128,8 @@ function shapesOf(model: Model, s: Section): SectionShape[] {
     });
   for (const pr of st.proj)
     out.push({ id: pr.elementId, category: cat(pr.elementId), depth: pr.depth, shapes: pr.shapes });
-  return out;
+  // Prvek, ze kterého v řezu nic není vidět (mimo hloubku): rámeček a Ctrl+A by vybraly neviditelné.
+  return out.filter((x) => x.shapes.some((sh) => sh.outer.length));
 }
 
 function segDist(p: Vec2, a: Vec2, b: Vec2): number {

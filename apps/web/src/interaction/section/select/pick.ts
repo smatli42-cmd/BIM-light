@@ -3,6 +3,7 @@
 import {
   pickIdsOf,
   pickKeyOf,
+  sectionAnnotationBox,
   sectionPickAt,
   sectionPickBox,
   sectionShapes,
@@ -39,13 +40,26 @@ const kinds = (s: Session, ids: readonly Id[]): PickIds =>
     ),
   );
 
-/** Rámeček: `crossing` = i protnuté prvky (zprava doleva). */
+/** Prvky a k nim anotace řezu (kóty, popisy, 2D kresba – pravidla-interakce: kóty 12). */
+const withOwn = (els: PickIds, notes: PickIds): PickIds => ({ ...els, ...notes });
+
+const own = (sp: SectionSpace, box: readonly [Vec2, Vec2] | null, crossing: boolean): PickIds =>
+  uiPick(pickIdsOf(sp.s.model, sectionAnnotationBox(sp.s.model, sp.sectionId, box, crossing)));
+
+/** Rámeček: `crossing` = i protnuté (zprava doleva). */
 export const boxIds = (sp: SectionSpace, a: Vec2, b: Vec2, crossing: boolean): PickIds =>
-  sp.sec ? kinds(sp.s, sectionPickBox(sp.s.model, sp.sec, a, b, crossing)) : {};
+  sp.sec
+    ? withOwn(kinds(sp.s, sectionPickBox(sp.s.model, sp.sec, a, b, crossing)), own(sp, [a, b], crossing))
+    : {};
 
 /** Vše, co řez ukazuje (Ctrl+A). */
 export const allIds = (sp: SectionSpace): PickIds =>
-  sp.sec ? kinds(sp.s, [...new Set(sectionShapes(sp.s.model, sp.sec).map((x) => x.id))]) : {};
+  sp.sec
+    ? withOwn(
+        kinds(sp.s, [...new Set(sectionShapes(sp.s.model, sp.sec).map((x) => x.id))]),
+        own(sp, null, false),
+      )
+    : {};
 
 /** Klik na prvek: vybere ho, Shift přidá nebo ubere; vybraný zůstane vybraný s ostatními. */
 export function clickPick(s: Session, id: Id, shift: boolean) {

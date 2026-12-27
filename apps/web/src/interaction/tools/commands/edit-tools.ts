@@ -12,10 +12,12 @@ import {
   type Vec2,
   wallsAt,
 } from '@bim-light/core';
+import type { Viewport } from '../../../canvas/viewport.ts';
 import { splitGap } from '../../../session/opening-defaults.ts';
 import { FACE_PX, type Session } from '../../../session/session.ts';
 import type { Overlay } from '../../types.ts';
 import { PointCommand } from './base.ts';
+import type { CommandSpace } from './space.ts';
 
 export class AlignTool extends PointCommand {
   readonly id = 'align';
@@ -176,10 +178,23 @@ export class ZoomWindowTool extends PointCommand {
   readonly id = 'zoomwin';
   protected readonly steps = ['Klikni první roh okna přiblížení.', 'Klikni protilehlý roh.'];
 
+  /** `view` = výřez okna řezu; bez něj výřez půdorysu. */
+  constructor(
+    s: Session,
+    space?: CommandSpace,
+    private readonly view?: Viewport,
+  ) {
+    super(s, space);
+  }
+
+  private get viewport() {
+    return this.view ?? this.s.viewport;
+  }
+
   protected click(p: Vec2) {
     const a = this.points[0];
     if (!a) return this.next(p);
-    this.s.viewport.zoomToBox(
+    this.viewport.zoomToBox(
       Math.min(a.x, p.x),
       Math.min(a.y, p.y),
       Math.max(a.x, p.x),
@@ -192,7 +207,7 @@ export class ZoomWindowTool extends PointCommand {
   protected preview(): Overlay {
     const a = this.points[0];
     if (!a || !this.cur) return {};
-    const v = this.s.viewport;
+    const v = this.viewport;
     return { box: { a: v.toScreen(a), b: v.toScreen(this.cur), crossing: false } };
   }
 }
