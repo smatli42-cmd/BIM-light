@@ -91,7 +91,7 @@ function lineDimAt(s: Session, id: string, kind: EditorViewKind, w: Vec2, tol: n
   return c ? userDimAt(s.model, c, kind, w, tol) : null;
 }
 
-/** Hostitel tahu pod kurzorem: řez (půdorys), kóta, úchytka (čelo), výřez dílce, dílec (čelo). */
+/** Hostitel tahu pod kurzorem: řez (půdorys, čelo), kóta, úchytka (čelo), výřez dílce, dílec (čelo). */
 function dragHost(
   s: Session,
   id: string,
@@ -107,8 +107,8 @@ function dragHost(
   const view = editorView(s, id, kind, v);
   const bar = tableLegDragHost(s, id, kind, v, q, tap, !!view && !!itemUnder(view, q));
   if (bar) return bar;
-  if (kind === 'plan') {
-    const cut = cutDragHost(s, id, v, q, preview);
+  if (kind !== 'section') {
+    const cut = cutDragHost(s, id, kind, v, q, preview);
     if (cut) return cut;
   }
   if (dimLabelAt(ui.labels, q.x, q.y)) return null;
@@ -195,7 +195,7 @@ export interface Ui extends DragSlot {
   onDim: (l: DimLabel) => void;
   /** Přichycený bod nástroje Kóta pod kurzorem (null = nástroj vypnutý). */
   hover: Vec2 | null;
-  /** Poloha řezu během tahu v půdorysu (null = netáhne se). */
+  /** Poloha řezu během tahu (null = netáhne se). */
   cut: number | null;
   /** Kurzor při umisťování výřezu dílce (px). */
   place?: Vec2 | null;

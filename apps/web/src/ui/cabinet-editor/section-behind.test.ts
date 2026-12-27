@@ -6,6 +6,8 @@ import {
   cabinetFrame,
   cabinetSolids,
   editorBoardRects,
+  editorBoardsAt,
+  editorSpot,
   FITTING_KINDS,
   INSIDE_KINDS,
   toLocal,
@@ -20,6 +22,7 @@ import { cutCabinet } from '../../session/cabinet-cut.ts';
 import { Session } from '../../session/session.ts';
 import { drawingOf } from './editor-drawing.ts';
 import { sectionLines } from './section-lines.ts';
+import { boxOf } from './view-shapes.ts';
 
 const P = 'připomínka uživatele 2026-12-27 / řez editoru';
 const [W, H, D] = [1200, 2000, 600];
@@ -167,5 +170,46 @@ describe('řez editoru skříně – co je za rovinou', () => {
     const cut = cutCabinet(x.c());
     expect(cut.editorCut).toBeGreaterThan(cabinetBox(cut).dx / 2 + 50);
     expect(editorBoardRects(x.s.model, cut, 'section').some((r) => r.boardId.startsWith('rail:'))).toBe(true);
+  });
+});
+
+describe('řez editoru skříně – otočený směr', () => {
+  const Q = 'připomínka uživatele 2026-12-27 / řez editoru 3';
+  const xs = (ps: readonly { x: number }[]) => [
+    Math.min(...ps.map((p) => p.x)),
+    Math.max(...ps.map((p) => p.x)),
+  ];
+
+  it(`${Q}: pohled doprava ukáže pravou polovinu a čelo má na výkrese vpravo; klik míří na totéž`, () => {
+    const x = empty();
+    x.run('cabinet.setEditorCut', { at: 600 });
+    x.run('cabinet.addFitting', hook(x));
+    const left = linesOf(x).length;
+    x.run('cabinet.setEditorCut', { look: 'right' });
+    expect(linesOf(x).length).toBeLessThan(left);
+    const [lo, hi] = xs(linesOf(x).flatMap((l) => l.points));
+    expect([lo, hi]).toEqual([-D, 0].map((v) => expect.closeTo(v, 0)));
+    expect(boxOf(x.c(), 'section')).toMatchObject({ x0: -D, x1: 0 });
+    const map = viewMap(x.s.model, x.c(), 'section');
+    const front = map.to({ x: 0, y: 1000 });
+    const back = map.to({ x: D, y: 1000 });
+    expect(front.x).toBeGreaterThan(back.x);
+    const right = x.c().boards.find((b) => b.orientation === 'side' && boardBox(b).x > W / 2)!.id;
+    const mid = map.to({ x: D / 2, y: 1000 });
+    expect(editorBoardsAt(x.s.model, x.c(), 'section', mid)[0]).toBe(right);
+    const spot = editorSpot(x.s.model, x.c(), 'section', { x: D / 2, y: 1000 }, 0);
+    expect(spot).toMatchObject({ host: { board: [x.id, right] }, side: 'left' });
+  });
+
+  it(`${Q}: bez posunutí jde řez za středem přihrádky ve směru pohledu, tyč uprostřed ukáže oba směry`, () => {
+    const x = empty();
+    x.run('cabinet.setEditorCut', { at: null });
+    x.run('cabinet.addInside', { kind: 'railPullout', point: { x: 600, z: 1700 } });
+    const at = () => cutCabinet(x.c()).editorCut!;
+    const rail = () =>
+      editorBoardRects(x.s.model, cutCabinet(x.c()), 'section').some((r) => r.boardId.startsWith('rail'));
+    expect([at() > 600, rail()]).toEqual([true, true]);
+    x.run('cabinet.setEditorCut', { look: 'right' });
+    expect([at() < 600, rail()]).toEqual([true, true]);
   });
 });

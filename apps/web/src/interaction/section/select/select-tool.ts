@@ -25,6 +25,7 @@ import type { SectionOverlay, SectionTool } from '../prims.ts';
 import type { SectionSpace } from '../space.ts';
 import { tagAt } from '../tags.ts';
 import { BeamEndMode, beamEndAt, beamEndMarks } from './beam-end.ts';
+import { CutMarkMode, cutMarkAt } from './cut-mark.ts';
 import { SectionDimMode } from './dim-press.ts';
 import { dimNumberAt, SectionDimTextMode } from './dim-text.ts';
 import { DraftGripMode } from './draft-grip.ts';
@@ -65,7 +66,7 @@ export class SectionSelectTool implements SectionTool {
     if (q.button === 0 && this.cycle.click(q.shift)) return;
     if (q.button === 2) return this.context(q);
     if (q.button !== 0) return;
-    this.mode = this.grip(q) ?? this.annotation(q);
+    this.mode = this.grip(q) ?? this.cutMark(q) ?? this.annotation(q);
     if (this.mode || this.pressDraft(q)) return;
     const auto = q.shift ? null : autoDimAt(this.sp, q.world);
     if (auto) return autoDimMenu(this.sp, auto, q.screen);
@@ -88,6 +89,17 @@ export class SectionSelectTool implements SectionTool {
     if (edge) return new EdgeGripMode(sp, edge, p);
     const level = levelHeadAt(sp, p.screen);
     return level && new StoreyLevelMode(sp, level, p);
+  }
+
+  /** Značka řezu ve výkresu kusu: klik vybere (šipka otočí směr), tažení posune. */
+  private cutMark(p: PointerInfo): Mode | null {
+    const { s, sp } = this;
+    const hit = this.drafts.pickAt(p.world) ? null : cutMarkAt(sp, p.world);
+    const cut = hit && s.model.sections[hit.cutId];
+    if (!hit || !cut) return null;
+    if (p.shift) s.selection.toggle('sectionIds', cut.id);
+    else s.selection.only('sectionIds', [cut.id]);
+    return new CutMarkMode(sp, cut, p.shift ? 'line' : hit.part, p);
   }
 
   /** Výšková kóta, délková kóta a popis skladby: klik vybere, tažení posune. */
@@ -154,7 +166,7 @@ export class SectionSelectTool implements SectionTool {
     this.drafts.edit.move(p.world, p.shift, p.alt);
     const ids = pickAt(this.sp, p.world);
     this.cycle.update(ids);
-    this.hover = ids[0] ?? null;
+    this.hover = cutMarkAt(this.sp, p.world)?.cutId ?? ids[0] ?? null;
     this.auto = autoDimAt(this.sp, p.world)?.id ?? null;
   }
 

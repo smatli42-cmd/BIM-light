@@ -9,7 +9,7 @@ import {
 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { pickBoard } from '../../session/cabinet-board.ts';
-import { activeSectionId } from '../../session/section-windows.ts';
+import { activeSectionId, openSection } from '../../session/section-windows.ts';
 import { Session } from '../../session/session.ts';
 import { contents } from '../../testing/contents.ts';
 import { installPanelDom, panel } from '../../testing/panel.tsx';
@@ -19,6 +19,7 @@ import { fire, must, type El } from '../../testing/tiny-dom.ts';
 import { setDivision } from '../content-list/list-state.ts';
 
 installPanelDom();
+const { InfoBox } = await import('../layout/InfoBox.tsx');
 const { PieceDrawingBox } = await import('./PieceDrawingBox.tsx');
 const { ContentLists } = await import('../content-list/ContentLists.tsx');
 const { Organizer } = await import('../sheet/Organizer.tsx');
@@ -207,5 +208,28 @@ describe(V, () => {
     const html = lists(s).show();
     expect(html.filter((x) => x === 'piece-view-row-3D')).toHaveLength(1);
     expect(html.filter((x) => x.startsWith('open-3d-'))).toEqual(['open-3d-3D']);
+  });
+});
+
+describe('připomínka uživatele 2026-12-27 / výkres kusu 4: poloha a směr v panelu', () => {
+  const Q = 'připomínka uživatele 2026-12-27 / výkres kusu 4';
+  it(`${Q}: otevřený řez má v panelu polohu a otočení, i když je vybraná skříň nebo sám řez`, () => {
+    const { s, other } = scene();
+    s.run('pieceDrawing.create', { targetId: other });
+    const d = must(Object.values(s.model.pieceDrawings).find((x) => x.targetId === other));
+    const cut = () => must(pieceSections(s.model, d.id).find((x) => x.piece.side === 'section'));
+    openSection(s, cut().id);
+    const p = panel(() => <InfoBox s={s} />);
+    const mark = cut().mark;
+    s.selection.clear();
+    p.click(`open-cut-flip-${mark}`);
+    expect(cut().piece.look).toBe('right');
+    s.selection.only('cabinetIds', [other]);
+    p.fire(`open-cut-${mark}`, 'change', { currentTarget: { value: '300', validity: {} } });
+    expect(cut().piece).toMatchObject({ at: 300, look: 'right' });
+    s.selection.only('sectionIds', [cut().id]);
+    p.click(`piece-cut-flip-${mark}`);
+    expect(cut().piece.look).toBe('left');
+    expect(p.show().includes('section-flip')).toBe(false);
   });
 });

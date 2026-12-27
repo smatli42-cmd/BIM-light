@@ -1,10 +1,8 @@
 // Výkres kusu (připomínka uživatele 2026-12-26) v info boxu i v Nastavit: zaškrtnout pohledy, jeden klik založí výkres
 // a otevře čelo. Hotový výkres: zaškrtnutí pohled přidá nebo ubere, poloha řezů, na list. Výkres části = vybrané dílce.
 import {
-  cutReach,
   drawingOfPiece,
   isCutSide,
-  piecePlace,
   pieceSections,
   pieceViewName,
   pieceViews3d,
@@ -28,9 +26,7 @@ import {
   type PieceChoice,
 } from '../../session/piece-drawing.ts';
 import type { Session } from '../../session/session.ts';
-import { Input } from '../kit/Input.tsx';
-
-const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+import { capital, PieceCutFields } from './PieceCutFields.tsx';
 
 /** Zaškrtávací seznam pohledů: před založením výběr, u hotového výkresu přímo přidá nebo ubere. */
 function Views(p: {
@@ -54,34 +50,13 @@ function Views(p: {
   );
 }
 
-/** Poloha řezů kusu v mm od levého okraje, od čela nebo od spodku. */
+/** Poloha a směr řezů kusu. */
 function Cuts({ s, d }: { s: Session; d: PieceDrawing }) {
-  const place = piecePlace(s.model, d);
   const cuts = pieceSections(s.model, d.id).filter((x) => isCutSide(x.piece.side));
-  if (!place || !cuts.length) return null;
-  const from: Partial<Record<PieceViewSide, string>> = {
-    section: 'zleva',
-    sectionLong: 'od čela',
-    sectionPlan: 'od spodku',
-  };
   return (
     <>
       {cuts.map((x) => (
-        <label key={x.id} class="ib-inline" title="Prázdné = uprostřed mimo příčky a police">
-          {capital(pieceViewName(x))} {from[x.piece.side]} (mm)
-          <Input
-            type="number"
-            min={0}
-            max={Math.round(cutReach(place.box, x.piece.side))}
-            empty
-            data-testid={`piece-cut-${x.mark}`}
-            value={x.piece.at ?? ''}
-            onChange={(e) => {
-              const t = e.currentTarget.value.trim();
-              s.run('pieceDrawing.setCut', { sectionId: x.id, at: t === '' ? null : Number(t) });
-            }}
-          />
-        </label>
+        <PieceCutFields key={x.id} s={s} sec={x} name={capital(pieceViewName(x))} />
       ))}
     </>
   );

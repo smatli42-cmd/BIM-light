@@ -7,6 +7,7 @@ import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import type { Rect } from '../cabinet-panel/elevation.ts';
 import type { EditorViewKind } from './editor-drawing.ts';
 import type { DimLabel } from './front-overlay.ts';
+import { flipped } from './pic-map.ts';
 import { columnSpans } from './view-shapes.ts';
 
 export interface PicDim {
@@ -45,7 +46,8 @@ function depthInSection(m: Model, c: Cabinet, depth: number): PicDim[] {
   const d = editorAutoDims(m, c, 'section')[0];
   if (!d) return [];
   const on = pickedAutoDimsOf(c.id).includes(d.key);
-  return [main({ dir: 'h', a: 0, b: depth, edge: 0, off: ROW }, depth, { kind: 'auto', key: d.key }, on)];
+  const [a, b] = flipped(c, 'section') ? [-depth, 0] : [0, depth];
+  return [main({ dir: 'h', a, b, edge: 0, off: ROW }, depth, { kind: 'auto', key: d.key }, on)];
 }
 
 /** Kóty pohledu; `box` = obálka kresby (s lištami dolištování). */

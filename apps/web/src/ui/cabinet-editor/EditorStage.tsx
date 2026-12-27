@@ -12,6 +12,7 @@ import { cabinetElevation } from '../cabinet-panel/elevation.ts';
 import { menuStage, perSpace } from '../cabinet-menu/stage.ts';
 import { EditorCanvas, type EditorViewKind } from './EditorCanvas.tsx';
 import { frontCut, localSolids } from './solid-shapes.ts';
+import { flipped, flipPoint, flipRect } from './pic-map.ts';
 import { sectionLines, type SectionLine } from './section-lines.ts';
 import { stageBox, stageLook, type Stage } from './stage-look.ts';
 import { viewDims, type PicDim } from './view-dims.ts';
@@ -55,23 +56,34 @@ function Behind({ m, c, at }: { m: Model; c: Cabinet; at: Place }) {
   );
 }
 
+/** Řezaný tvar zrcadlově (řez, který se dívá doprava). */
+const flipShape = (r: CutRect): CutRect => ({
+  ...flipRect(r),
+  ...(r.poly && { poly: r.poly.map(flipPoint) }),
+  ...(r.holes && { holes: r.holes.map((h) => h.map(flipPoint)) }),
+});
+
 /** Svislý nebo vodorovný řez: obrys a řezané dílce, ve svislém řezu i vše za rovinou. */
 export function CutShape(p: { m: Model; c: Cabinet; at: Place; kind: 'section' | 'plan' }) {
   const { m, c, at, kind } = p;
   const cut = cutCabinet(c);
   const k = c.corpus;
   const plan = kind === 'plan';
-  const out = k && {
+  const flip = flipped(c, kind);
+  const box = k && {
     x0: 0,
     x1: plan ? k.width : k.depth,
     z0: plan ? 0 : k.plinth,
     z1: plan ? k.depth : k.height,
   };
+  const out = box && flip ? flipRect(box) : box;
   const solids = localSolids(m, c);
   const legs = legBoxes(m, c).filter((k) => plan || cutsLeg(cut, k));
-  const rects = plan
+  const shapes = plan
     ? planShapes(c, pickedLeaves(c)[0] ?? 0, solids, legs, m)
     : sectionShapes(cut, solids, legs, m);
+  const rects = flip ? shapes.map(flipShape) : shapes;
+  const rings = viewGraphicLines(m, cut, kind);
   const cls = (r: CutRect) => (r.dash ? 'd-hid' : r.light ? 'd-cut2' : 'd-cut');
   return (
     <>
@@ -89,7 +101,7 @@ export function CutShape(p: { m: Model; c: Cabinet; at: Place; kind: 'section' |
           <R key={i} {...toPx(at, r)} c={cls(r)} />
         ),
       )}
-      <Graphics rings={viewGraphicLines(m, cut, kind)} at={at} />
+      <Graphics rings={flip ? rings.map((r) => r.map(flipPoint)) : rings} at={at} />
     </>
   );
 }

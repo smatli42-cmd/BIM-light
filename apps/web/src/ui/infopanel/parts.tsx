@@ -9,6 +9,7 @@ import '../../styles/infopanel.css';
 /** Otevřené skupiny; výchozí podle makety: Pohled, Co jde vybrat, List a Okraje. */
 const DEFAULT_OPEN = [
   'pohled',
+  'rez-kusu',
   'zaklady',
   'zaklad-rez',
   'popis-zaklady',

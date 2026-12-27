@@ -19,6 +19,7 @@ import { Splitter } from '../layout/Splitter.tsx';
 import { Toasts } from '../Overlays.tsx';
 import type { EditorViewKind } from './EditorCanvas.tsx';
 import { Editor3D } from './Editor3D.tsx';
+import { CutControls } from './CutControls.tsx';
 import { EditorStage } from './EditorStage.tsx';
 import { EditorThumb } from './EditorThumb.tsx';
 import { PartsBar } from './PartsBar.tsx';
@@ -121,6 +122,7 @@ function StageWindow(p: {
           view={suffix ? null : view}
           onParts={() => setParts(true)}
         />
+        {!suffix && main === 'section' && !unfold && <CutControls s={s} c={c} />}
         <StageViews s={s} index={index} c={c} main={main} set={swap} unfold={unfold} />
         {!suffix && parts && <PartsBar s={s} c={c} onClose={() => setParts(false)} />}
         {!suffix && <Toasts s={s} />}

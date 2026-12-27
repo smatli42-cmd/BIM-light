@@ -1,15 +1,16 @@
 // Řez v půdorysu a v čele editoru skříně (připomínky uživatele 2026-12-11 / 3 a 2026-12-27): značka jako na výkrese
-// s šipkami ve směru pohledu; v půdorysu (velký pohled) jde čára tahem posunout s přichycením ke středu skříně a přihrádek.
-// Při puštění příkaz cabinet.setEditorCut (Zpět), řez se hned překreslí.
+// s šipkami ve směru pohledu; tahem jde posunout s přichycením ke středu skříně a přihrádek,
+// klik na šipku otočí směr. Při puštění příkaz cabinet.setEditorCut (Zpět), řez se hned překreslí.
 import {
   cabinetBox,
-  cabinetFrame,
   editorCutLine,
   editorCutMark,
   editorCutOf,
+  markPartAt,
   snapEditorCut,
-  toLocal,
+  viewMap,
   type Cabinet,
+  type MarkPart,
   type Model,
   type Vec2,
 } from '@bim-light/core';
@@ -48,20 +49,16 @@ export function paintCut(r: RenderContext, m: Model, c: Cabinet, view: CutView, 
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
-/** Je bod na plátně q u čáry řezu? */
-export function cutHit(v: Viewport, m: Model, c: Cabinet, q: Vec2): boolean {
-  const [a, b] = ends(v, m, c, 'plan');
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const len2 = dx * dx + dy * dy || 1;
-  const t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / len2));
-  return Math.hypot(a.x + t * dx - q.x, a.y + t * dy - q.y) <= HIT;
+/** Část značky řezu pod bodem plátna q (v čele jen konce a šipky, v půdorysu i čára); null = nic. */
+export function cutHit(v: Viewport, m: Model, c: Cabinet, view: CutView, q: Vec2): MarkPart | null {
+  const scale = PX_PER_PAPER_MM / v.s;
+  return markPartAt(editorCutMark(m, c, view, { ...over(v), scale }), v.toWorld(q), HIT / v.s, scale);
 }
 
 /** Poloha řezu pro bod na plátně q (od levého boku), přichycená (free = bez přichycení), uvnitř šířky. */
-export function cutAt(v: Viewport, m: Model, c: Cabinet, q: Vec2, free = false): number {
+export function cutAt(v: Viewport, m: Model, c: Cabinet, view: CutView, q: Vec2, free = false): number {
   const k = cabinetBox(c);
-  const x = toLocal(cabinetFrame(m, c), v.toWorld(q)).x - k.x;
+  const x = viewMap(m, c, view).from(v.toWorld(q)).x - k.x;
   const at = free ? Math.round(x) : snapEditorCut(c, x, HIT / v.s);
   return Math.min(Math.max(at, 1), k.dx - 1);
 }
