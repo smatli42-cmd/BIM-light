@@ -49,7 +49,9 @@ z makety), `podhledy-hrany` (týž s LED a záclonovým kaslíkem) a `podhledy-o
 - **Kontrola rozdílu (2026-12-27):** dvě chyby (kaslík u rozdělené a sloučené stěny), tři rizika a dvě drobnosti; opravené,
   testy v `edges-p4-scope.test.ts`, `ceiling-edge.test.ts` a `edge-page.test.tsx`. Zůstala rada „Dejte sem záclonový
   kaslík“ v hlášce u okna i bez přepínače, zmizí jeho zapnutím.
-- **Testy:** `ceiling/edges-p4.test.ts`, `edges-p4-draw.test.ts`, `edges-p4-scope.test.ts`, `edge-page.test.tsx`, `ceiling-edge.test.ts` a doplněné
+- **Za řezem a v pohledu** (oprava 27. 12. 2026) se kreslí průmět skutečných těles (`ceiling/edge-view.ts`), nad přesahem
+  kaslíku je volná mezera. Platí i pro rovná čela z P3: bližší čelo zakryje vzdálenější a deska s čelem nemá spáru.
+- **Testy:** `ceiling/edges-p4.test.ts`, `edges-p4-draw.test.ts`, `edges-p4-view.test.ts`, `edges-p4-scope.test.ts`, `edge-page.test.tsx`, `ceiling-edge.test.ts` a doplněné
   scénář AI, IFC, ukázky a e2e.
 
 ## Zbývá
