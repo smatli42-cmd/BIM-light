@@ -100,7 +100,7 @@ test(`${T} / nástroj Čára 5: pole vlastností se v okně 1366 × 768 vejdou d
   // Zkrácený text je celý v bublině (šířka písma se mezi počítači liší).
   const titles = await box
     .locator('.pv-current')
-    .evaluateAll((els) => els.map((e) => [e.title, e.textContent]));
+    .evaluateAll((els) => els.map((e) => [e.getAttribute('title'), e.textContent]));
   expect(titles.length).toBeGreaterThan(2);
   for (const [title, text] of titles) expect(text).toBe(title);
 });
