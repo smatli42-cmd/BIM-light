@@ -137,6 +137,10 @@ export function projectSchema(text: string): number | undefined {
   }
 }
 
+/** Název souboru bez přípony. */
+export const baseOfFile = (name: string) =>
+  name.toLowerCase().endsWith(PROJECT_EXTENSION) ? name.slice(0, -PROJECT_EXTENSION.length) : name;
+
 /** Název zálohy souboru ze staršího formátu: „Dům – před převodem (formát 186).bim“. */
 export const backupFileName = (name: string, schema: number): string =>
   `${name.replace(/\.(bim|json)$/i, '')} – před převodem (formát ${schema})${PROJECT_EXTENSION}`;

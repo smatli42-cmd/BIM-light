@@ -1,6 +1,10 @@
 // Soubor projektu přes platformu (základ 13, sekce 17): Otevřít / Uložit / Uložit jako. V prohlížeči File System
 // Access API (Chrome, Edge), jinak výběr souboru a stažení; v Tauri skutečný disk. Jádro zná jen rozhraní.
 import type { ArchiveStore } from './archive.ts';
+import type { BackupPlace } from './backup-folder.ts';
+
+/** Dostane obsah souboru, který se má přepsat, a kdy byl uložený; chyba přepsání zastaví. */
+export type KeepOld = (name: string, old: string, savedAt?: Date) => Promise<void>;
 
 /** Odkaz na soubor, který platforma umí znovu přepsat (v prohlížeči FileSystemFileHandle). */
 export interface FileRef {
@@ -20,6 +24,8 @@ export interface ProjectFiles {
   open(): Promise<{ ref: FileRef; text: string } | null>;
   /** Současný obsah souboru před přepsáním; undefined = není co přepsat (soubor není, nebo se jen stahuje). */
   read(ref: FileRef): Promise<string | undefined>;
+  /** Kdy byl soubor naposledy uložený; undefined = neví se. */
+  savedAt?(ref: FileRef): Promise<Date | undefined>;
   /** Bezpečně přepíše soubor (dočasný soubor → nahrazení). */
   save(ref: FileRef, text: string): Promise<FileRef>;
   /**
@@ -30,7 +36,7 @@ export interface ProjectFiles {
   saveAs(
     suggestedName: string,
     text: string,
-    keep: (name: string, old: string) => Promise<void>,
+    keep: KeepOld,
     current?: FileRef,
   ): Promise<FileRef | null>;
   /** Uloží zálohu vedle práce uživatele bez dotazu (v prohlížeči do Stažených souborů). */
@@ -44,5 +50,7 @@ export interface ProjectFiles {
 export interface ProjectPlatform {
   readonly files: ProjectFiles;
   readonly archive: ArchiveStore;
+  /** Složka záloh na disku; chybí tam, kde do složek psát nejde. */
+  readonly backups?: BackupPlace | undefined;
   now(): Date;
 }

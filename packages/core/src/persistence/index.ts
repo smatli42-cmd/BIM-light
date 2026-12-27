@@ -4,6 +4,7 @@ export * from './migrate.ts';
 export * from './releases.ts';
 export * from './project-file.ts';
 export * from './archive.ts';
+export * from './backup-folder.ts';
 export * from './project-files.ts';
 export * from './memory-archive.ts';
 export * from './project-archive.ts';

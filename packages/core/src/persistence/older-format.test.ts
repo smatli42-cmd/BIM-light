@@ -33,19 +33,19 @@ describe(T, () => {
   it(`${T}: první Uložit přes starší soubor zálohuje jeho původní text, další už ne`, async () => {
     const { p, archive, f, text, ref } = await opened(OLD);
     const first = await saveProjectFile(p, archive, f.model, { ref });
-    expect(first).toMatchObject({ ok: true, backup: COPY });
+    expect(first).toMatchObject({ ok: true, backups: { converted: { name: COPY, inFolder: false } } });
     expect([...p.files.backups]).toEqual([[COPY, text]]);
     expect(p.files.disk.get(FILE)).toBe(serializeProject(f.model));
     p.files.backups.clear();
     const again = await saveProjectFile(p, archive, f.model, { ref: first.ok ? first.ref : ref });
-    expect(again.ok && again.backup).toBeUndefined();
+    expect(again.ok && again.backups.converted).toBeUndefined();
     expect(p.files.backups.size).toBe(0);
   });
 
   it(`${T}: Uložit jako přes starší soubor ho zálohuje také`, async () => {
     const { p, archive, f, text } = await opened(OLD);
     const r = await saveProjectFile(p, archive, f.model, { as: true });
-    expect(r).toMatchObject({ ok: true, backup: COPY });
+    expect(r).toMatchObject({ ok: true, backups: { converted: { name: COPY, inFolder: false } } });
     expect(p.files.backups.get(COPY)).toBe(text);
   });
 

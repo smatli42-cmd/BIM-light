@@ -8,7 +8,9 @@ import type {
   StorageEstimate,
 } from './archive.ts';
 import { QuotaError } from './archive.ts';
-import type { FileRef, ProjectFiles, ProjectPlatform } from './project-files.ts';
+import type { BackupDir, BackupPlace } from './backup-folder.ts';
+import { BACKUP_COUNT } from './backup-folder.ts';
+import type { FileRef, KeepOld, ProjectFiles, ProjectPlatform } from './project-files.ts';
 
 const info = ({ text: _text, ...rest }: ArchiveVersion): ArchiveVersionInfo => rest;
 
@@ -99,7 +101,11 @@ export class MemoryProjectFiles implements ProjectFiles {
   async read(ref: FileRef) {
     return this.disk.get(ref.name);
   }
+  /** Další zápis souboru selže (plný disk); soubor zůstane, jak byl. */
+  failSave = false;
+
   async save(ref: FileRef, text: string) {
+    if (this.failSave) throw new Error('disk je plný');
     this.disk.set(ref.name, text);
     return ref;
   }
@@ -111,7 +117,7 @@ export class MemoryProjectFiles implements ProjectFiles {
     if (this.failBackup) throw new Error('disk je plný');
     this.backups.set(name, text);
   }
-  async saveAs(_suggested: string, text: string, keep: (name: string, old: string) => Promise<void>) {
+  async saveAs(_suggested: string, text: string, keep: KeepOld) {
     if (this.saveAsName === null) return null;
     const old = this.disk.get(this.saveAsName);
     if (old !== undefined) await keep(this.saveAsName, old);
@@ -126,7 +132,59 @@ export class MemoryProjectFiles implements ProjectFiles {
   }
 }
 
-export function memoryProjectPlatform(clock: () => Date = () => new Date()) {
-  const platform = { files: new MemoryProjectFiles(), archive: new MemoryArchive(), now: clock };
+/** Složka v paměti; `log` = pořadí zápisů a mazání, `failWrite` = zápis souboru, který vyhovuje, selže. */
+export class MemoryDir implements BackupDir {
+  readonly files = new Map<string, string>();
+  readonly dirs = new Map<string, MemoryDir>();
+  failWrite: ((file: string) => boolean) | undefined;
+
+  constructor(
+    readonly name: string,
+    readonly log: string[] = [],
+  ) {}
+
+  async list() {
+    return { files: [...this.files.keys()], dirs: [...this.dirs.keys()] };
+  }
+  async read(file: string) {
+    return this.files.get(file);
+  }
+  async write(file: string, text: string) {
+    if (this.failWrite?.(file)) throw new Error('disk je plný');
+    this.log.push(`zápis ${file}`);
+    this.files.set(file, text);
+  }
+  async remove(file: string) {
+    this.log.push(`smazat ${file}`);
+    this.files.delete(file);
+  }
+  async dir(name: string) {
+    return this.dirs.get(name);
+  }
+  async makeDir(name: string) {
+    const dir = new MemoryDir(name, this.log);
+    dir.failWrite = this.failWrite;
+    this.dirs.set(name, dir);
+    return dir;
+  }
+}
+
+/** Složka záloh v paměti; `root` undefined = nevybraná, `problem` = nejde použít. */
+export class MemoryBackups implements BackupPlace {
+  root: MemoryDir | undefined = new MemoryDir('Zálohy');
+  problem: string | undefined;
+  keep = BACKUP_COUNT;
+
+  async count() {
+    return this.keep;
+  }
+  async open() {
+    if (this.problem) throw new Error(this.problem);
+    return this.root;
+  }
+}
+
+export function memoryProjectPlatform(clock: () => Date = () => new Date(), backups?: MemoryBackups) {
+  const platform = { files: new MemoryProjectFiles(), archive: new MemoryArchive(), now: clock, backups };
   return platform satisfies ProjectPlatform;
 }

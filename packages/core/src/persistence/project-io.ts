@@ -5,8 +5,14 @@ import type { IntegrityIssue } from '../integrity/types.ts';
 import type { Model } from '../model/types.ts';
 import { textStamp } from '../standards/fingerprint.ts';
 import type { ArchiveMeta } from './archive.ts';
-import { backups, overwrite, type FileChanged } from './overwrite-file.ts';
-import { PROJECT_EXTENSION, parseProject, serializeProject, versionedFileName } from './project-file.ts';
+import { backups, overwrite, type FileChanged, type MadeBackups } from './overwrite-file.ts';
+import {
+  baseOfFile,
+  PROJECT_EXTENSION,
+  parseProject,
+  serializeProject,
+  versionedFileName,
+} from './project-file.ts';
 import { isNewer, type ProjectArchive } from './project-archive.ts';
 import type { FileRef, ProjectPlatform } from './project-files.ts';
 import { asCopy, copiedFrom } from './project-copy.ts';
@@ -46,8 +52,8 @@ export type SaveFileResult =
       readonly label: string;
       /** Soubor je uložený, ale datovaná verze v úložišti ne (např. málo místa). */
       readonly warning?: string;
-      /** Soubor byl ze staršího formátu; jeho původní podoba je v záloze tohoto jména. */
-      readonly backup?: string;
+      /** Zálohy přepsaného obsahu. */
+      readonly backups: MadeBackups;
     }
   | FileChanged
   | { readonly ok: false; readonly cancelled: true }
@@ -55,10 +61,6 @@ export type SaveFileResult =
 
 /** Bezpečný název souboru z názvu projektu. */
 export const safeFileName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, '_').trim() || 'projekt';
-
-/** Název souboru bez přípony. */
-export const baseOfFile = (name: string) =>
-  name.toLowerCase().endsWith(PROJECT_EXTENSION) ? name.slice(0, -PROJECT_EXTENSION.length) : name;
 
 /** Popis verze s prací, kterou uživatel při otevření souboru odložil (RD-27). */
 export const UNSAVED_WORK = 'neuložená práce před otevřením souboru';
@@ -177,7 +179,7 @@ export async function saveProjectFile(
   } catch (e) {
     return { ok: false, cancelled: false, error: why(e) };
   }
-  const { made, keep } = backups(platform, archive, model.project.id);
+  const { made, keep, tidy } = backups(platform, archive, model.project.id, text);
   const name = `${safeFileName(opts.suggested ?? model.project.name)}${PROJECT_EXTENSION}`;
   try {
     const target = opts.as ? undefined : opts.ref;
@@ -190,6 +192,7 @@ export async function saveProjectFile(
     return { ok: false, cancelled: false, error: `Soubor se nepodařilo uložit: ${why(e)}` };
   }
   if (!ref) return { ok: false, cancelled: true };
+  await tidy();
   ref = { ...ref, stamp: textStamp(text) };
   await platform.files.remember(model.project.id, ref).catch(() => undefined);
   const label = versionedFileName(baseOfFile(ref.name), platform.now());
@@ -200,8 +203,8 @@ export async function saveProjectFile(
     ok: true,
     ref,
     label,
+    backups: made,
     ...(v.ok ? {} : { warning: v.error }),
-    ...(made.name ? { backup: made.name } : {}),
   };
 }
 
