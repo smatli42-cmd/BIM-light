@@ -90,6 +90,7 @@ export function PreviewSelect<T>(p: {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={p.label}
+        title={typeof cur?.label === 'string' ? cur.label : undefined}
         data-testid={p.testid}
         data-value={keyOf(p.value)}
         disabled={p.disabled}

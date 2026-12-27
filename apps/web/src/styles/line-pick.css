@@ -104,3 +104,39 @@
   color: var(--muted);
   text-align: right;
 }
+/* Úzký panel nástroje: pole se vejde do sloupce, nejdřív se zkrátí náhled, pak text (celý je v bublině). */
+.line-props :is(.pv-select, .pv-color-row) {
+  display: flex;
+  min-width: 0;
+}
+.line-props .pv-select {
+  flex: 1;
+}
+.line-props .pv-current {
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.2rem 1.3rem 0.2rem 0.4rem;
+  background: var(--field) var(--chevron) no-repeat right 0.25rem center;
+}
+.line-props .pv-current .pv-preview:empty {
+  display: none;
+}
+.line-props .pv-current .pv-preview:has(svg) {
+  flex: 0 9999 9rem;
+  min-width: 2rem;
+  overflow: hidden;
+}
+.line-props .pv-current .pv-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.line-props .pv-current .pv-color {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.line-props .pv-color-row input[type='color'] {
+  flex: none;
+  width: 2rem;
+}
