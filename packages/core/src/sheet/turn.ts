@@ -2,6 +2,7 @@
 // o násobek 90° proti směru hodin, texty a kóty zůstanou čitelné zdola nebo zprava (ČSN 01 3420).
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { NUMBER_LEADER } from '../section-dim/draw.ts';
 import type { SheetDrawing } from './types.ts';
 
 export const SHEET_TURNS = [0, 90, 180, 270] as const;
@@ -75,6 +76,12 @@ function turnedText(t: Text, scale: number, lines: ReadonlyMap<string, Line[]>):
   };
 }
 
+/** Čárka k odsunutému číslu, které se převrátilo na druhou stranu kótovací čáry, jde s ním. */
+function turnedLeader(p: Line, axis: Line | undefined, turned: boolean): Line {
+  const [a, b] = [axis?.points[0], axis?.points.at(-1)];
+  return turned && a && b ? { ...p, points: p.points.map((q) => mirrored(q, a, b)) } : p;
+}
+
 function turnedPrimitive(p: Primitive, at: (q: Vec2) => Vec2, rad: number): Primitive {
   if (p.kind === 'line') return { ...p, points: p.points.map(at) };
   if (p.kind === 'text') return { ...p, at: at(p.at), angle: p.angle + rad };
@@ -102,7 +109,15 @@ export function turnedDrawing(d: Turned, content: Drawing): Drawing {
   for (const p of all)
     if (p.kind === 'line' && p.source.dimensionId && p.source.role === 'kótovací čára')
       lines.set(p.source.dimensionId, [...(lines.get(p.source.dimensionId) ?? []), p]);
-  const primitives = all.map((p) => (p.kind === 'text' ? turnedText(p, content.scale, lines) : p));
+  const over = new Set(
+    all.flatMap((p) => (p.kind === 'text' && readable(p.angle).flipped ? [p.source.dimensionId ?? ''] : [])),
+  );
+  const primitives = all.map((p) => {
+    if (p.kind === 'text') return turnedText(p, content.scale, lines);
+    const id = p.source.dimensionId;
+    if (p.kind !== 'line' || p.source.role !== NUMBER_LEADER || !id) return p;
+    return turnedLeader(p, lines.get(id)?.[0], over.has(id));
+  });
   const out = { ...content, primitives };
   by.clear();
   by.set(key, out);

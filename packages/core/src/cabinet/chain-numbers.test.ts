@@ -102,8 +102,27 @@ describe(`${T}: čísla řetězu po dílcích`, () => {
     if (two.at.y === forty.at.y)
       expect(Math.abs(two.at.x - forty.at.x) - half(two) - half(forty)).toBeGreaterThan(s.scale);
     const leaders = (t: Text) =>
-      ps.filter((p) => p.source.dimensionId === t.source.dimensionId && p.source.role === 'odkazová čára');
-    expect([leaders(two).length, leaders(forty).length]).toEqual([3, 2]);
+      ps.filter((p) => p.source.dimensionId === t.source.dimensionId && p.source.role === 'čárka k číslu');
+    expect([leaders(two).length, leaders(forty).length]).toEqual([1, 0]);
+  });
+
+  it(`${T}: čárka odsunutého čísla k němu vede i po otočení kresby na listu`, () => {
+    let seen = 0;
+    for (const sheet of Object.values(editor.model.sheets))
+      for (const rotation of [0, 90, 180, 270]) {
+        for (const d of sheet.drawings) if (d.source.kind !== 'view3d') run('sheet.rotateDrawing', { sheetId: sheet.id, drawingId: d.id, rotation }); // prettier-ignore
+        for (const { content } of composeSheet(editor.model, sheet.id)?.drawings ?? [])
+          for (const l of content?.primitives ?? []) {
+            if (!content || l.kind !== 'line' || l.source.role !== 'čárka k číslu') continue;
+            const t = numbers(content.primitives).find((x) => x.source.dimensionId === l.source.dimensionId);
+            const end = l.points.at(-1);
+            if (!t || !end) throw new Error('čárka bez čísla');
+            seen++;
+            const far = Math.hypot(end.x - t.at.x, end.y - t.at.y) / content.scale;
+            expect(far, `${t.text}, ${rotation}°`).toBeLessThan(t.heightMm);
+          }
+      }
+    expect(seen).toBeGreaterThan(3);
   });
 
   it(`${T}: na listu se čísla nekryjí ani po otočení kresby`, () => {

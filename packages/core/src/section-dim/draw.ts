@@ -130,6 +130,9 @@ function underNumber(d: DimLike, pts: readonly [Vec2, Vec2], set: DimensionSetti
   return at[key] + half > hi[key] ? [hi, { ...hi, [key]: at[key] + half + gap }] : [];
 }
 
+/** Role odkazové čárky k číslu: při otočení kresby na listu jde s číslem na druhou stranu (sheet/turn.ts). */
+export const NUMBER_LEADER = 'čárka k číslu';
+
 /** Odkazová čárka od úseku k číslu, které kvůli sousedům leží mimo něj (spread.ts). */
 function numberLeader(d: DimLike, pts: readonly [Vec2, Vec2], set: DimensionSettings, scale: number): Vec2[] {
   const [along, across] = d.orientation === 'vertical' ? (['y', 'x'] as const) : (['x', 'y'] as const);
@@ -166,7 +169,7 @@ export function drawSectionDim(
   const under = underNumber(d, pts, set, scale);
   if (under.length) out.push(...line(under, 'kótovací čára', look.line));
   const leader = numberLeader(d, pts, set, scale);
-  if (leader.length) out.push(...line(leader, 'odkazová čára', look.extension));
+  if (leader.length) out.push(...line(leader, NUMBER_LEADER, look.extension));
   for (const [i, p] of [a, b].entries()) {
     const at = { at: p, dir: set.marker === 'tick' ? TICK_DIR : dir, mid };
     if (look.marker)
