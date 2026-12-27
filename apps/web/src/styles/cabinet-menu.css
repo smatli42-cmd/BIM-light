@@ -253,6 +253,21 @@
   height: 2.6rem;
 }
 
+/* Karta nástroje, jeho míry a hlášky pod stránkou: přibudou zdola a dlaždice se nehnou. */
+.cm-hlasky {
+  flex: none;
+  max-height: 45%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.cm-hlasky:has(> .cm-ukaz, > .cm-job, .cab-warn, .cp-warns > *) {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+.cm-hlasky > .cp-warns {
+  padding: 0 1.1rem;
+}
+
 /* Stránka. */
 .cm-cols {
   display: contents;
@@ -269,10 +284,6 @@
 }
 .cm-in > * + * {
   margin-top: 1rem;
-}
-.cab-r7-panel .cm-in > .cp-warns:empty,
-.cab-r7-panel .cm-in > .cp-warns:empty + * {
-  margin-top: 0;
 }
 .cm-dnes {
   display: grid;

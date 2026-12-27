@@ -84,15 +84,18 @@ export function MenuPanel(p: { s: Session; c: Cabinet; onParts?: () => void }) {
       <QuickBar x={x} />
       <MenuTabs x={x} />
       <Search x={x} />
-      <ToolStrip x={x} />
-      <JobFields x={x} />
       <div class="cm-cols">
         {wide && <Nav x={x} />}
         {/* Nová stránka začíná nahoře, překreslení téže stránky posun nechá. */}
         <div class="cm-in" key={`${m.tab}/${m.page}/${m.pick}`} data-testid="cm-page">
-          <Warnings s={s} c={c} />
           {m.tab === 'pridat' ? <AddTab x={x} /> : <SetTab x={x} />}
         </div>
+      </div>
+      {/* Co se objeví až po kliknutí, je pod stránkou: dlaždice zůstane pod myší a další klik trefí totéž. */}
+      <div class="cm-hlasky">
+        <ToolStrip x={x} />
+        <JobFields x={x} />
+        <Warnings s={s} c={c} />
       </div>
       <QuickPalette x={x} />
     </div>

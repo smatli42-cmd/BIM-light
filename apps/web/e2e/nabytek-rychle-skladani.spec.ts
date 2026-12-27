@@ -105,3 +105,19 @@ test(`${T} 3: pevné a nastavitelné police rovnoměrně; ve vybrané přihrádc
   await expect.poll(shelves).toEqual([2, true]);
   expect(await same('width')).toEqual([2, true]);
 });
+
+test('průchod nábytkem 4: hláška o průhybu police ani karta nástroje neposune dlaždice pod myší', async ({
+  page,
+}) => {
+  await openEditor(page);
+  const y = async (id: string) => (await page.getByTestId(id).boundingBox())!.y;
+  const was = await y('cm-fn-policeP');
+  await click(page, 'cm-fn-policeP');
+  const warn = page.getByTestId('span-warnings');
+  await expect(warn).toBeVisible();
+  expect(await y('cm-fn-policeP')).toBe(was);
+  expect((await warn.boundingBox())!.y).toBeGreaterThan(was);
+  await page.getByTestId('cm-place-pricka').click();
+  await expect(page.getByTestId('cm-tool')).toBeVisible();
+  expect(await y('cm-fn-policeP')).toBe(was);
+});

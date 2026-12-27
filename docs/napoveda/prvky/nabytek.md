@@ -111,7 +111,7 @@ Vyber skříň a v info boxu klikni **Upravit v editoru** (nebo na skříň dvak
 se otevře jako **záložka pracovního okna**: vlevo paleta zkratek a **panel Přidat a Nastavit** místo Vlastností, uprostřed
 velká kresba a vpravo malé **čelo**, **řez**, **půdorys** a **3D** – klik na malý pohled ho prohodí s velkým (u malého 3D
 krátký klik, tažení otáčí). Číslo potvrdí Enter nebo odchod z pole, Esc ho vrátí. Skupina *Vnitřek* ukáže skříň bez
-dvířek, *Čela* a *Vzhled čel* s nimi. Upozornění (rozpětí polic, čela) jsou nahoře v panelu. Velké 3D
+dvířek, *Čela* a *Vzhled čel* s nimi. Upozornění (rozpětí polic, čela) a karta zapnutého nástroje jsou dole pod dlaždicemi, takže se dlaždice při klikání nehnou. Velké 3D
 má **režim zobrazení** jako 3D okno projektu (Materiály, Bílý model, Čárový, Skryté hrany, Skica). Klik do
 kresby vybere přihrádku, další klik na totéž místo dílec – pak panel ukáže jeho rozměry, roli a dekor.
 Nabídka **Další ▾** v záhlaví má knihovnu, legendu, 3D, obnovu a seznam dílců. Editor je jen jiný pohled na

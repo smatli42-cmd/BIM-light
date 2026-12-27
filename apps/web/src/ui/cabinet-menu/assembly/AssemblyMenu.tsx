@@ -176,7 +176,6 @@ export function AssemblyMenu({ s, a }: { s: Session; a: FurnitureAssembly }) {
       <AsmTitle x={x} />
       <AsmTabs x={x} />
       <AsmSearch x={x} />
-      <AsmToolStrip x={x} />
       <div class="cm-cols">
         {wide && <Nav x={x} />}
         {/* Nová stránka začíná nahoře, překreslení téže stránky a výběr v seznamu posun nechá. */}
@@ -187,6 +186,10 @@ export function AssemblyMenu({ s, a }: { s: Session; a: FurnitureAssembly }) {
         >
           {m.tab === 'pridat' ? <AsmAddTab x={x} /> : <SetTab x={x} />}
         </div>
+      </div>
+      {/* Karta nástroje pod stránkou, ať dlaždice zůstane pod myší. */}
+      <div class="cm-hlasky">
+        <AsmToolStrip x={x} />
       </div>
     </div>
   );

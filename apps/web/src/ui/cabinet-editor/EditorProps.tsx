@@ -1,4 +1,4 @@
-// Upozornění nahoře v panelu editoru skříně: rozpětí polic, sokl, spotřebič v dráze posuvných dveří a nezávislá čela.
+// Upozornění dole v panelu editoru skříně: rozpětí polic, sokl, spotřebič v dráze posuvných dveří a nezávislá čela.
 import { slidingClashes, type Cabinet } from '@bim-light/core';
 import { FrontProblems } from './FrontProps.tsx';
 import { SpanWarnings } from './FittingProps.tsx';
