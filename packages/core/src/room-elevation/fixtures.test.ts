@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { must } from '../ai/scenario-helpers.ts';
 import type { Primitive } from '../drawing/primitives.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { buildSample, findSample } from '../samples/index.ts';
 import { mockupBath } from '../fixture/test-bath.ts';
 import { drawRoomElevation } from './draw.ts';
 import { panelFixtures } from './fixtures.ts';
@@ -101,6 +103,34 @@ describe(`${T}: výkres koupelny`, () => {
     c.ai.call('roomElevation.update', { roomElevationId: id, fixtures: 'items' });
     expect([marks('vývod vody'), marks('vývod odpadu')]).toEqual([[], []]);
     expect(drawn(c, id, c.top).of(c.basin).length).toBeGreaterThan(5);
+  });
+
+  it(`${T}: teplá je vlevo a studená vpravo na všech čtyřech stěnách, i u zrcadlené sprchy`, () => {
+    const m = buildSample(must(findSample('koupelna-druhy')), sequentialIds());
+    const e = must(Object.values(m.roomElevations)[0]);
+    const room = must(m.rooms[e.roomId]);
+    const walls = viewPanels(m, room, e).flatMap((p) => panelFixtures(m, room, e, p)?.items ?? []);
+    const pairs = walls.flatMap(({ it: x, outlets: o }) => {
+      const water = (o?.outlets ?? []).filter((w) => w.kind !== 'drain').sort((a, b) => a.shift - b.shift);
+      return water.length > 1
+        ? [`${m.itemTypes[x.typeId]?.mark}: ${water.map((w) => w.kind).join(' ')}`]
+        : [];
+    });
+    expect(pairs.sort()).toEqual(
+      ['BI1: hot cold', 'BI2: hot cold', 'SP1: hot cold', 'U1: hot cold hot cold'].concat('UD1: hot cold'),
+    );
+  });
+
+  it(`${T}: číslo krátkého úseku (550 → 580) stojí vedle značek kóty, dlouhé zůstanou u čáry`, () => {
+    const c = mockupBath();
+    const a = drawn(c, create(c, { fixtures: 'outlets' }), c.top);
+    const at = (text: string) => a.texts.filter((t) => t.text === text).map((t) => t.at.x);
+    const [short, long] = [at('30'), at('270')];
+    expect([short.length, long.length]).toEqual([1, 1]);
+    // Zvedne se o výšku čísla (aspoň 2,5 mm na papíře v měřítku 1:25), do vedlejšího řetězu nedosáhne.
+    const step = Number(long[0]) - Number(short[0]);
+    expect(step).toBeGreaterThanOrEqual(2.5 * 25);
+    expect(step).toBeLessThan(5 * 25);
   });
 
   it(`${T}: změna výšky a rozteče u kusu posune vývod i kótu, tvar kusu nezmění`, () => {

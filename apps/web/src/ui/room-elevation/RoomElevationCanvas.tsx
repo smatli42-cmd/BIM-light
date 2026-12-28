@@ -19,14 +19,26 @@ import { drawRegionOverlay } from './region-overlay.ts';
 import { NO_TYPE, TYPE_MIME } from './ZonePalette.tsx';
 import { contextMenu, keyDown } from './elevation-keys.ts';
 
-function fit(v: Viewport, d: Drawing) {
+/** Šířka vlevo, kterou plátnu zakrývá svislá lišta nástrojů (px); neaktivní okno ji nemá. */
+function toolsWidth(canvas: HTMLCanvasElement): number {
+  const bar = canvas.parentElement?.querySelector('.elev-tools');
+  return bar ? Math.max(0, bar.getBoundingClientRect().right - canvas.getBoundingClientRect().left) : 0;
+}
+
+/** Celý výkres do okna, vpravo od lišty nástrojů. */
+function fit(v: Viewport, d: Drawing, left: number) {
   const pts = d.primitives.flatMap((p) =>
     p.kind === 'text' ? [p.at] : p.kind === 'line' ? p.points : p.polygon,
   );
   if (!pts.length) return;
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
+  const { width, height } = v;
+  v.resize(width - left, height);
   v.zoomToBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 40);
+  const { ox, oy } = v;
+  v.resize(width, height);
+  [v.ox, v.oy] = [ox + left, oy];
 }
 
 function painter(canvas: HTMLCanvasElement, s: Session, v: Viewport, input: ElevationInput, id: string) {
@@ -36,7 +48,7 @@ function painter(canvas: HTMLCanvasElement, s: Session, v: Viewport, input: Elev
     const model = input.previewModel() ?? s.model;
     const d = drawRoomElevation(model, id);
     if (input.refit && v.width > 0) {
-      fit(v, d);
+      fit(v, d, toolsWidth(canvas));
       input.refit = false;
     }
     canvas.style.cursor = input.cursor(mouse);

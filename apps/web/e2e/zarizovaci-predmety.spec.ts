@@ -85,6 +85,29 @@ test('navrh-zarizovaci-predmety 8 / Z3: klik na popisek koupelny, kóty vypnout 
   await expect(page.getByTestId('elevation-fixtures')).toHaveValue('outlets');
 });
 
+test('navrh-zarizovaci-predmety 8 / Z3: po otevření výkresu koupelny není nic schované pod lištou nástrojů', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await clickAt(page, 4800, 980);
+  await page.getByTestId('fixture-drawing').click();
+  const canvas = page.getByTestId('elevation-canvas');
+  await expect(canvas).toHaveAttribute('data-primitives', /[1-9]/);
+  // Barvy plátna v pruhu pod lištou a v celé šířce: pod lištou je jen papír.
+  const colors = await canvas.evaluate((c: HTMLCanvasElement) => {
+    const k = c.width / c.getBoundingClientRect().width;
+    const bar = c.parentElement!.querySelector('.elev-tools')!.getBoundingClientRect();
+    const count = (width: number) => {
+      const px = new Uint32Array(c.getContext('2d')!.getImageData(0, 0, width, c.height).data.buffer);
+      return new Set(px).size;
+    };
+    return [count(Math.round((bar.right - c.getBoundingClientRect().left) * k)), count(c.width)];
+  });
+  expect(colors[0]).toBe(1);
+  expect(colors[1]).toBeGreaterThan(1);
+});
+
 test('navrh-zarizovaci-predmety 5 / Z4: předstěna vyplní mezeru dvěma kliknutími, WC k ní 450 od kraje, hloubka v panelu', async ({
   page,
 }) => {

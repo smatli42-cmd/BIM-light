@@ -18,6 +18,8 @@ const BESIDE = 1.5;
 const RAISED = 2;
 const UNDER = 3;
 const SHIFT_COST = 4;
+/** Číslo delší než jeho úsek by krylo značky na koncích: s volbou `tight` ustoupí ze svého místa jako před sousedem. */
+const TIGHT = 5;
 
 /** Obdélník čísla v souřadnicích podél kótovací čáry (s) a napříč (t, kladně na stranu čísla). */
 interface Box {
@@ -46,6 +48,7 @@ function spreadOne(
   list: readonly ChainDimLine[],
   set: DimensionSettings,
   scale: number,
+  tight: boolean,
 ): Map<string, DimLike> {
   const high = (set.textHeight + CLEAR) * scale;
   const step = high;
@@ -57,8 +60,9 @@ function spreadOne(
     const { at, text } = sectionDimNumber(x.d, x.pts, set, scale);
     const half = ((textWidth(text, set.textHeight) + BESIDE) * scale) / 2;
     const own = x.d.orientation === 'vertical' ? { s: at.y, t: -at.x, half } : { s: at.x, t: at.y, half };
+    const narrow = tight && length(x) < 2 * half;
     const spots = [
-      { lift: 0, cost: 0 },
+      { lift: 0, cost: narrow ? TIGHT : 0 },
       { lift: step, cost: RAISED },
       { lift: under, cost: UNDER },
     ].flatMap(({ lift, cost }) =>
@@ -80,10 +84,11 @@ export function spreadNumbers(
   list: readonly ChainDimLine[],
   set: DimensionSettings,
   scale: number,
+  tight = false,
 ): ReadonlyMap<string, DimLike> {
   const along = (o: DimLike['orientation']) => list.filter((x) => x.d.orientation === o);
   return new Map([
-    ...spreadOne(along('horizontal'), set, scale),
-    ...spreadOne(along('vertical'), set, scale),
+    ...spreadOne(along('horizontal'), set, scale, tight),
+    ...spreadOne(along('vertical'), set, scale, tight),
   ]);
 }
