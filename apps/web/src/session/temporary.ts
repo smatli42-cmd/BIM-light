@@ -23,8 +23,11 @@ export function temporaryOf(s: Session, viewId: Id): TempVisibility | null {
  * Vybrané prvky pro Skrýt / Izolovat: celý výběr, všechny druhy z registru (revize 04-3). Co v pohledu skrýt
  * nejde (sloupec `viewHide`), vyřadí a vysvětlí jádro – myší se tak stane totéž co příkazem.
  */
-export function selectedElements(s: Session): Id[] {
-  const ids = s.selection.ids();
+export const selectedElements = (s: Session): Id[] => s.selection.ids();
+
+/** Prvky pro akci Skrýt / Izolovat; jen v akci, ne při vykreslení – může vypsat hlášku. */
+export function elementsToHide(s: Session): Id[] {
+  const ids = selectedElements(s);
   if (flag('rozhrani-drobnosti')) return ids;
   // Bez přepínače kóty a popisy v řezu skrýt nejdou (K5-5); smíšený výběr skryje jen ostatní.
   const rest = ids.filter((id) => !sectionNote(s, id));
@@ -39,7 +42,7 @@ const sectionNote = (s: Session, id: Id): boolean =>
 
 /** Skrýt výběr (Alt+H): vybrané zmizí z okna a výběr se zruší. */
 export function hideSelection(s: Session, viewId = activeViewId(s)): boolean {
-  const ids = selectedElements(s);
+  const ids = elementsToHide(s);
   if (!ids.length) return false;
   const ok = s.run('view.hideTemporary', { viewId, elementIds: ids }).ok;
   if (ok) s.selection.clear();
@@ -48,7 +51,7 @@ export function hideSelection(s: Session, viewId = activeViewId(s)): boolean {
 
 /** Izolovat výběr (Alt+I): v okně zůstane jen vybrané. */
 export function isolateSelection(s: Session, viewId = activeViewId(s)): boolean {
-  const ids = selectedElements(s);
+  const ids = elementsToHide(s);
   return ids.length > 0 && s.run('view.isolateTemporary', { viewId, elementIds: ids }).ok;
 }
 

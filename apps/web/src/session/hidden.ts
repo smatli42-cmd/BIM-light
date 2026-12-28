@@ -3,7 +3,7 @@
 // Dočasné skrytí (Alt+H / Alt+I, tyrkysový rámeček) je zvlášť v temporary.ts.
 import { itemOf, kindName, type Id } from '@bim-light/core';
 import type { Session } from './session.ts';
-import { activeViewId, selectedElements } from './temporary.ts';
+import { activeViewId, elementsToHide } from './temporary.ts';
 
 /** Trvale skryté prvky pohledu (půdorys, řez, 3D); [] = nic. */
 export function hiddenIn(s: Session, viewId: Id): readonly Id[] {
@@ -13,7 +13,7 @@ export function hiddenIn(s: Session, viewId: Id): readonly Id[] {
 
 /** Skrýt vybrané v pohledu (trvale, pohled si to pamatuje); výběr se zruší. */
 export function hideInView(s: Session, viewId = activeViewId(s)): boolean {
-  const ids = selectedElements(s);
+  const ids = elementsToHide(s);
   if (!ids.length) return false;
   const ok = s.run('view.hideElements', { viewId, elementIds: ids }).ok;
   if (ok) s.selection.clear();

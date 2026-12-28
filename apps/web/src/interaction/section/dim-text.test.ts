@@ -52,6 +52,14 @@ describe(`${P}: číslo kóty v pohledu`, () => {
     expect(number().x).toBeCloseTo(at.x + 700, 3);
   });
 
+  it('fronta K5-5: skrytou kótu řezu nejde kliknutím vybrat', () => {
+    const { s, sec, id, number, d } = front();
+    const at = number();
+    s.run('view.hideElements', { viewId: sec.id, elementIds: [id] });
+    d.click(at.x, at.y);
+    expect(s.selection.levelDims).toEqual([]);
+  });
+
   it(`${P}: rychlý tah, u kterého puštění přijde bez pohybu, číslo také posune`, () => {
     const { s, sec, dim, number, d } = front();
     const at = number();

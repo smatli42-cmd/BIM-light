@@ -4,6 +4,7 @@ import {
   sectionDimPoints,
   sectionDimView,
   snapSectionDimLine,
+  viewShows,
   type Id,
   type SectionDimension,
   type SectionLineSnap,
@@ -49,7 +50,7 @@ export function sectionDimAt(sp: SectionSpace, p: Vec2): SectionDimHit | null {
   const { s, sec } = sp;
   if (!sec) return null;
   for (const d of Object.values(s.model.sectionDims)) {
-    if (d.sectionId !== sec.id) continue;
+    if (d.sectionId !== sec.id || !viewShows(s.model, sec, d.id)) continue;
     const pts = sectionDimPoints(s.model, sec, d);
     if (!pts) continue;
     // Číslo stojí u čáry: vzdálené kóty nemusí počítat celou kresbu (výkres s mnoha kótami při pohybu myši).

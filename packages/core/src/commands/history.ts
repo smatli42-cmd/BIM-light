@@ -1,6 +1,7 @@
 // Historie editoru: zásobníky Zpět / Znovu (základ 6). Každý krok drží model před příkazem a po něm;
 // model je neměnný, takže krok zpět je jen výměna objektu modelu. Vyčleněno z editor.ts (základ 33).
 import type { Model } from '../model/types.ts';
+import { sameContent } from '../model/unchanged.ts';
 
 export interface HistoryEntry {
   /** Pořadové číslo kroku: roste s každým zápisem a přežije zahození nejstarších kroků (revize 01-2). */
@@ -109,6 +110,7 @@ export class History {
   /**
    * Přepíše modely všech kroků: změna, která kroky Zpět nedělá (přepnutí sady), v nich bude, jako by tu byla
    * vždycky, a Zpět ji nevrátí. Sousední kroky sdílejí model, proto se každý přepíše jen jednou.
+   * Krok, který tím přestal cokoli měnit (dřívější změna téže sady), se zahodí – Zpět by navenek nic neudělalo.
    */
   rewrite(change: (m: Model) => Model) {
     const done = new Map<Model, Model>();
@@ -120,8 +122,9 @@ export class History {
       return now;
     };
     const all = (h: HistoryEntry): HistoryEntry => ({ ...h, before: next(h.before), after: next(h.after) });
-    this.undoStack = this.undoStack.map(all);
-    this.redoStack = this.redoStack.map(all);
+    const real = (h: HistoryEntry): boolean => !sameContent(h.before, h.after);
+    this.undoStack = this.undoStack.map(all).filter(real);
+    this.redoStack = this.redoStack.map(all).filter(real);
   }
 
   clear() {

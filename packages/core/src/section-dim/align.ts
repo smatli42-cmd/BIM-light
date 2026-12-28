@@ -4,6 +4,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { viewShows } from '../view/hidden.ts';
 import { sectionRefCoord } from './value.ts';
 
 /** Čára kóty řezu: směr, poloha a rozsah podél čáry. */
@@ -26,7 +27,7 @@ export function sectionDimRows(model: Model, sectionId: Id): readonly Row[] {
   const s = model.sections[sectionId];
   const rows: Row[] = [];
   for (const e of Object.values(model.sectionDims)) {
-    if (!s || e.sectionId !== sectionId) continue;
+    if (!s || e.sectionId !== sectionId || !viewShows(model, s, e.id)) continue;
     const [a, b] = [sectionRefCoord(model, s, e.a), sectionRefCoord(model, s, e.b)];
     if (a === null || b === null) continue;
     const vertical = e.orientation === 'vertical';

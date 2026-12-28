@@ -7,7 +7,7 @@ import { El, installDom } from '../testing/tiny-dom.ts';
 import { closeStoreySettings, openStoreySettings } from '../ui/storeys/storey-actions.ts';
 import { Session } from './session.ts';
 import { switchSet } from './sets.ts';
-import { hideSelection } from './temporary.ts';
+import { hideSelection, selectedElements } from './temporary.ts';
 
 const state = vi.hoisted(() => ({ on: true }));
 vi.mock('../flags.ts', async (real) => {
@@ -76,6 +76,10 @@ describe(T, () => {
       const ref = { kind: 'storey', storeyId: s.storeyId };
       const d = s.run('levelDim.create', { sectionId, ref, at: 1000 });
       s.selection.only('levelDimIds', d.ok ? d.created : []);
+      // Dotaz na výběr běží při každém vykreslení info boxu, proto nesmí nic hlásit (smyčka překreslení).
+      const toast = vi.spyOn(s, 'toast');
+      expect(selectedElements(s)).toHaveLength(1);
+      expect(toast).not.toHaveBeenCalled();
       expect(hideSelection(s, sectionId)).toBe(on);
       expect(!!s.model.sections[sectionId]?.temporary).toBe(on);
     }

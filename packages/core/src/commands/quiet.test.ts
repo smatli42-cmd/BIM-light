@@ -34,6 +34,15 @@ describe('fronta 04-4: příkaz bez kroku Zpět', () => {
     expect(f.model).toBe(before);
   });
 
+  it('fronta 04-4: dřívější krok, který měnil jen tutéž sadu, zmizí – Zpět neudělá prázdný krok', () => {
+    const f = fixture();
+    const wall = f.line(vec(0, 0), vec(5000, 0));
+    f.run('view.setStyle', { viewId: f.viewId, styleId: f.style('Elektro') });
+    f.editor.executeQuiet('view.setStyle', { viewId: f.viewId, styleId: f.style('Studie') });
+    f.editor.undo();
+    expect(f.model.elements[wall]).toBeUndefined();
+  });
+
   it('fronta 04-4: krok, na který příkaz nejde použít (řez tam ještě není), zůstane', () => {
     const f = fixture();
     const [id] = f.run('section.create', { start: vec(-1000, 0), end: vec(6000, 0) });
