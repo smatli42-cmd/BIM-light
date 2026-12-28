@@ -12,6 +12,7 @@ import {
   type ItemParams,
   type ItemTemplateId,
   type Model,
+  type ParamSpec,
   type Turn,
 } from '@bim-light/core';
 import type { FixtureTool } from '../interaction/tools/fixture-tool.ts';
@@ -54,12 +55,48 @@ const GROUPS: readonly (readonly [string, readonly FixtureTile[]])[] = [
           { template: 'wc', name: 'Stojící' },
         ],
       },
+      {
+        ...{ id: 'sprcha', name: 'Sprcha', note: 'žlab, vanička' },
+        kinds: [
+          { template: 'shower', name: 'Se žlabem' },
+          { template: 'showerTray', name: 'S vaničkou' },
+          { template: 'showerScreen', name: 'Zástěna' },
+        ],
+      },
       one('bathtub', 'Vana'),
+      {
+        ...{ id: 'baterie', name: 'Baterie', note: 'na stěnu' },
+        kinds: [
+          { template: 'tapWall', name: 'Na stěnu' },
+          { template: 'tapConcealed', name: 'Podomítková' },
+          { template: 'tapDeck', name: 'Stojánková' },
+        ],
+      },
     ],
   ],
   ['Stěna a teplo', [one('radiator', 'Radiátor')]],
   ['Technika a kuchyň', [one('sink', 'Dřez', 'do desky')]],
 ];
+
+/** Sprcha a baterie se vkládají jen tady; nabídky Nábytek a nástroj Předmět zůstávají, jak byly. */
+const ONLY_HERE: readonly string[] = GROUPS.flatMap(([, tiles]) => tiles)
+  .filter((t) => t.id === 'sprcha' || t.id === 'baterie')
+  .flatMap((t) => t.kinds.map((k) => k.template));
+export const onlyFixtureTool = (template: string): boolean => ONLY_HERE.includes(template);
+
+/** Míry, které při zvolené zástěně a baterii něco mění; ostatní v panelu nejsou. */
+const NEEDS: Readonly<Record<string, (p: ItemParams) => boolean>> = {
+  door: (p) => p['pane'] === undefined || p['pane'] === 'S dveřmi',
+  height: (p) => p['pane'] !== 'Bez',
+  axis: (p) => p['tap'] !== 'Bez',
+  head: (p) => p['tap'] !== 'Bez' && p['shower'] !== 0,
+};
+export const shownParams = (
+  template: string,
+  params: readonly ParamSpec[],
+  values: ItemParams,
+): readonly ParamSpec[] =>
+  onlyFixtureTool(template) ? params.filter((x) => NEEDS[x.key]?.(values) ?? true) : params;
 
 const inTop = (template: string) => (TOP_FIXTURES as readonly string[]).includes(template);
 

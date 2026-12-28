@@ -1,6 +1,7 @@
 // Předměty v přehledu „Nový kus nábytku“: šablony ve skupinách jako v nástroji Předmět (item/NewItemInfo.tsx) a
 // židle s křesly zvlášť (maketa: Sezení, pulty › Židle).
 import { ITEM_TEMPLATES, partMountOf, templateOf, type Model } from '@bim-light/core';
+import { onlyFixtureTool } from '../../../session/fixtures.ts';
 
 export interface ItemKind {
   readonly id: string;
@@ -18,7 +19,7 @@ export const seatKinds = (): readonly ItemKind[] =>
 export function itemGroups(m: Model): readonly (readonly [string, readonly ItemKind[]])[] {
   // Čalounění a vlastní kování se přidávají v editoru nábytku (pokyn uživatele 2026-12-26), jako v NewItemInfo.
   const built = ITEM_TEMPLATES.filter(
-    (t) => !templateOf(t).front && !templateOf(t).panel && !SEATS.includes(t),
+    (t) => !templateOf(t).front && !templateOf(t).panel && !SEATS.includes(t) && !onlyFixtureTool(t),
   );
   const names = ['Nábytek', 'Zařizovací předměty', 'Doplňky a spotřebiče'];
   const own = Object.values(m.itemTemplates).filter((t) => !partMountOf(t) && t.function !== 'hardware');

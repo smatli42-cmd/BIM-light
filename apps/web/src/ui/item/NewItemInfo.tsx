@@ -12,6 +12,7 @@ import {
   type Model,
   type Seating,
 } from '@bim-light/core';
+import { onlyFixtureTool } from '../../session/fixtures.ts';
 import { itemDefaults, type ItemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
@@ -30,7 +31,9 @@ const groupOf = (f: string | undefined) =>
 /** Vestavěné šablony ve skupinách Nábytek / Zařizovací předměty / Doplňky a spotřebiče, pak Vlastní (PS2). */
 const templateGroups = (m: Model): Group[] => {
   // Čalounění a vlastní kování se přidávají v editoru nábytku jako pracovní deska (pokyn uživatele 2026-12-26).
-  const built = ITEM_TEMPLATES.filter((t) => !templateOf(t).front && !templateOf(t).panel);
+  const built = ITEM_TEMPLATES.filter(
+    (t) => !templateOf(t).front && !templateOf(t).panel && !onlyFixtureTool(t),
+  );
   const names = ['Nábytek', 'Zařizovací předměty', 'Doplňky a spotřebiče'];
   const groups: Group[] = names.map((g) => [
     g,

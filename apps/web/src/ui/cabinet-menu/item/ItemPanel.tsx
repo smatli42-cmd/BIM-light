@@ -10,6 +10,7 @@ import {
   type ItemType,
 } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { shownParams } from '../../../session/fixtures.ts';
 import type { Session } from '../../../session/session.ts';
 import { Txt } from '../../cabinet/fields.tsx';
 import { Check, Num } from '../../cabinet-panel/fields.tsx';
@@ -79,6 +80,7 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
   const t = typeTemplate(s.model, type);
   const update = (p: Record<string, unknown>) => s.run('item.update', { itemId: it.id, ...p });
   const fixture = fixtureShown({ s, it });
+  const values = fullParams(t, it.params);
   return (
     <>
       {fixture && <FixtureKinds s={s} it={it} />}
@@ -86,8 +88,8 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
       <SeatingSection key={it.id} s={s} type={type} it={it} />
       <Section title="Rozměry">
         <ItemFields
-          params={t.params}
-          values={fullParams(t, it.params)}
+          params={shownParams(sourceKey(type.source), t.params, values)}
+          values={values}
           of={it.id}
           id="cm-item-param"
           {...(fixture && { label: FIXTURE_LABEL })}

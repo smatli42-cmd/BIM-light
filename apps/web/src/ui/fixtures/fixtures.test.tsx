@@ -60,11 +60,15 @@ describe(`${T} 6: nabídka a vkládání`, () => {
     const p = panel(() => <FixturePanel s={s} />);
     expect(p.text('cm-title')).toBe('Zařizovací předmět');
     const tiles = p.show().filter((x) => /^fixture-(?!panel)/.test(x));
-    expect(tiles).toEqual(['umyvadlo', 'zachod', 'bathtub', 'radiator', 'sink'].map((x) => `fixture-${x}`));
+    expect(tiles).toEqual(
+      ['umyvadlo', 'zachod', 'sprcha', 'bathtub', 'baterie', 'radiator', 'sink'].map((x) => `fixture-${x}`),
+    );
     expect(p.text('fixture-umyvadlo')).toBe('Umyvadlo2 druhy');
     expect(p.text('fixture-sink')).toBe('Dřezdo desky');
     expect(p.all()).not.toContain('Vlastní');
-    expect(p.all()).not.toMatch(/Bidet|Sprcha|Baterie|Předstěna|Pračka/);
+    expect(p.text('fixture-sprcha')).toBe('Sprchažlab, vanička');
+    expect(p.text('fixture-baterie')).toBe('Bateriena stěnu');
+    expect(p.all()).not.toMatch(/Bidet|Předstěna|Pračka/);
   });
 
   it(`${T} 6 / nabídka: vlastní zařizovací předmět projektu je ve skupině Vlastní`, () => {
@@ -98,6 +102,54 @@ describe(`${T} 6: nabídka a vkládání`, () => {
     p.click('fixture-umyvadlo');
     p.click('cm-back');
     expect(p.text('cm-title')).toBe('Zařizovací předmět');
+  });
+
+  it(`${T} 5 / sprcha: dlaždice a klik u rohu = 2 kliknutí, druhy Se žlabem, S vaničkou, Zástěna`, () => {
+    const s = session();
+    const plan = attachPlan(s);
+    openFixtures(s);
+    const p = panel(() => <FixturePanel s={s} />);
+    p.click('fixture-sprcha');
+    expect(p.show().filter((x) => x.startsWith('fixture-kind-'))).toEqual(
+      ['shower', 'showerTray', 'showerScreen'].map((x) => `fixture-kind-${x}`),
+    );
+    const q = s.viewport.toScreen({ x: 200, y: 1900 });
+    plan.controller.move(at(q.x, q.y));
+    plan.controller.down(at(q.x, q.y));
+    const it = present(Object.values(s.model.items).at(-1));
+    expect(s.model.itemTypes[it.typeId]?.source).toEqual({ template: 'shower' });
+    expect(it.point).toMatchObject({
+      x: expect.closeTo(450, 3) as number,
+      y: expect.closeTo(2000, 3) as number,
+    });
+    expect(it.mirrored).toBe(false);
+  });
+
+  it(`${T} 4 / sprcha: šířka dveří je v panelu jen s dveřmi, výška zástěny jen se zástěnou`, () => {
+    const s = session();
+    openFixtures(s);
+    const p = panel(() => <FixturePanel s={s} />);
+    p.click('fixture-sprcha');
+    const has = (k: string) => p.show().includes(`fixture-param-${k}`);
+    expect([has('door'), has('height'), has('head')]).toEqual([false, true, true]);
+    p.click('fixture-param-pane-S dveřmi');
+    expect(has('door')).toBe(true);
+    p.click('fixture-param-pane-Bez');
+    p.click('fixture-param-tap-Bez');
+    expect([has('door'), has('height'), has('head'), has('axis')]).toEqual([false, false, false, false]);
+  });
+
+  it(`${T} 4 / baterie: na stěnu a podomítková ke stěně, stojánková do desky`, () => {
+    const s = session();
+    openFixtures(s);
+    const p = panel(() => <FixturePanel s={s} />);
+    p.click('fixture-baterie');
+    expect(p.text('fixture-tool')).toContain('ke stěně');
+    expect(p.show()).not.toContain('fixture-param-head');
+    p.click('fixture-kind-tapConcealed');
+    expect(p.show()).toContain('fixture-param-head');
+    p.click('fixture-kind-tapDeck');
+    expect(p.text('fixture-tool')).toContain('desku');
   });
 
   it(`${T} 6 / vkládání: mísa na desku a dřez mají dál osazení do desky`, () => {

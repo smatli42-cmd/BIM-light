@@ -257,7 +257,12 @@ describe(`${P} – staré → nové`, () => {
     r.tap('cm-back', 'cm-new-tab-sestavy', 'cm-new-d_predmety');
     const all = [...seats, ...r.ids()];
     // Čalouněný panel se přidává v editoru nábytku (pokyn uživatele 2026-12-26).
-    const old = ITEM_TEMPLATES.filter((t) => !templateOf(t).front && !templateOf(t).panel);
+    // Sprcha a baterie mají jen vlastní nástroj Zařizovací předměty (navrh-zarizovaci-predmety, Z2).
+    const own = ['shower', 'showerTray', 'showerScreen', 'tapWall', 'tapConcealed', 'tapDeck'];
+    expect(own.filter((t) => all.includes(`cm-new-item-${t}`))).toEqual([]);
+    const old = ITEM_TEMPLATES.filter(
+      (t) => !templateOf(t).front && !templateOf(t).panel && !own.includes(t),
+    );
     expect(old.filter((t) => !all.includes(`cm-new-item-${t}`))).toEqual([]);
   });
 });

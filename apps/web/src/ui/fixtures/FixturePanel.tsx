@@ -9,6 +9,7 @@ import {
   goesInTop,
   openFixtures,
   setFixtureParams,
+  shownParams,
   tileOf,
   type FixtureTile,
 } from '../../session/fixtures.ts';
@@ -84,6 +85,7 @@ function Placing({ s, template }: { s: Session; template: string }) {
   if (!source) return null;
   const { item } = fixtureUi(s);
   const [t, tile] = [templateFor(s.model, source), tileOf(s.model, template)];
+  const values = fullParams(t, { ...newItemType(s.model, item)?.params, ...ownParams(item) });
   const top = goesInTop(s.model, template);
   const short = tile?.id === 'zachod' ? 'WC' : (tile?.name ?? t.name).toLowerCase();
   return (
@@ -98,8 +100,8 @@ function Placing({ s, template }: { s: Session; template: string }) {
       </div>
       {tile && <KindTiles m={s.model} kinds={tile.kinds} value={template} on={(k) => chooseFixture(s, k)} />}
       <ItemFields
-        params={t.params}
-        values={fullParams(t, { ...newItemType(s.model, item)?.params, ...ownParams(item) })}
+        params={shownParams(template, t.params, values)}
+        values={values}
         of={template}
         id="fixture-param"
         label={FIXTURE_LABEL}

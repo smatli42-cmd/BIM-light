@@ -9,6 +9,11 @@ const TURNED: Readonly<Record<string, string>> = {
   wcWall: 'WC se samo otočilo',
   bathtub: 'Vana se sama otočila',
   radiator: 'Radiátor se sám otočil',
+  shower: 'Sprcha se sama otočila',
+  showerTray: 'Sprcha se sama otočila',
+  showerScreen: 'Zástěna se sama otočila',
+  tapWall: 'Baterie se sama otočila',
+  tapConcealed: 'Baterie se sama otočila',
 };
 
 export function fixtureHint(m: Model, template: string | null, now: FixtureNow | null): string {
@@ -17,7 +22,7 @@ export function fixtureHint(m: Model, template: string | null, now: FixtureNow |
   if (!now) return `${name}: najeďte ke stěně, napište míru na osu a Enter. Esc zpět na druhy.`;
   const { spot } = now.placed;
   if (!spot) return `${name} stojí volně. Najeďte ke stěně, nebo klikněte. Mezerník otočí.`;
-  if (spot.turn) return `${name} je pootočené Mezerníkem. Napište míru na osu a Enter.`;
+  if (spot.turn) return `${name}: pootočeno Mezerníkem. Napište míru na osu a Enter.`;
   return `${TURNED[template] ?? 'Předmět se sám otočil'} zády ke stěně. Napište míru na osu a Enter.`;
 }
 
