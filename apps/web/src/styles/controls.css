@@ -60,6 +60,7 @@ textarea {
       [class^='tpl-'],
       [class^='lc-'],
       [class^='cl-'],
+      [class^='sd-'],
       [class^='fp-'],
       [class^='bmp-']
     )
@@ -102,6 +103,7 @@ textarea {
       [class^='tpl-'],
       [class^='lc-'],
       [class^='cl-'],
+      [class^='sd-'],
       [class^='fp-'],
       [class^='bmp-']
     )

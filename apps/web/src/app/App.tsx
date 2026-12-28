@@ -19,7 +19,9 @@ import { BottomBar } from '../ui/layout/BottomBar.tsx';
 import { CommandRow } from '../ui/layout/CommandRow.tsx';
 import { TabStrip } from '../ui/layout/TabStrip.tsx';
 import { TopBar } from '../ui/layout/TopBar.tsx';
+import { flag } from '../flags.ts';
 import { ContentPanel } from '../ui/layout/ContentPanel.tsx';
+import { SidePanel } from '../ui/side-panel/SidePanel.tsx';
 import { LeftPanel } from '../ui/layout/LeftPanel.tsx';
 import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
 import { ShortcutPalette } from '../ui/cabinet-menu/ShortcutPalette.tsx';
@@ -113,9 +115,7 @@ function Workspace({ s, controller }: { s: Session; controller: Controller }) {
           <LeftPanel s={s} />
         </Guard>
         <Windows s={s} controller={controller} />
-        <Guard name="Obsah">
-          <ContentPanel s={s} />
-        </Guard>
+        <Guard name="Obsah">{flag('rozhrani-sekce') ? <SidePanel s={s} /> : <ContentPanel s={s} />}</Guard>
       </div>
       <Guard name="Spodní lišta">
         <BottomBar s={s} />

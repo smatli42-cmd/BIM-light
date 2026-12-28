@@ -29,6 +29,20 @@ vlastností. Razítko › Upravit otevře editor razítka a info box ukáže jeh
 v nabídce **Přichytávání ▾** dole. Karta prvku po najetí myší se odsune, aby nezakryla vybraný prvek. Zkus
 [ukázku](ukazka:rozhrani-infobox).
 
+## Pravý panel se šesti sekcemi
+
+Zkušební podoba pravého panelu (adresa s `?flags=rozhrani-sekce`) má jen šest sekcí s názvem pod ikonou:
+**Obsah**, **Vrstvy**, **Knihovna**, **Údaje** (o projektu), **AI** a **Nápověda** (nahoře i průvodní lekce).
+
+**Knihovna** drží pohromadě všechno, z čeho se staví. Dlaždice Typy, Materiály, Povrchy, Šrafy, Symboly 2D
+a Nábytek přepínají seznam, pole nahoře hledá ve všech najednou. Klik na typ ho otevře v Editoru typů, klik na
+materiál rozbalí jeho vlastnosti, povrch přetáhneš na plochu ve 3D, symbol a kus nábytku dá klik na kurzor
+a další klik do výkresu ho vloží. Tlačítka dole zakládají nové položky a otevírají velká okna.
+
+Na malém okně panel **vyjíždí přes výkres** a zavře se sám, když klikneš do výkresu nebo otevřeš pohled. Druhá
+možnost je nechat ho stát **vedle výkresu**: tlačítko v hlavičce panelu nebo **Nastavení ▾ › Panel vpravo**. Na
+velkém okně je vedle výkresu vždy. Druhý klik na sekci panel zavře. Zkus [ukázkový dům](ukazka:dum).
+
 ## Spodní lišta a nabídka Zobrazení ⋯
 
 Spodní lišta má jen jeden řádek. Méně používané volby zobrazení okna jsou v nabídce **Zobrazení ⋯**

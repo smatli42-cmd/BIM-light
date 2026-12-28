@@ -1,12 +1,43 @@
 // Obsah průvodních lekcí. Lekce popisují jen to, co program už umí; další přibudou s etapami.
 import { allWalls } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
-import type { Lesson, PlannedLesson } from './types.ts';
+import { flag } from '../flags.ts';
+import { openSide } from '../session/side-panel.ts';
+import type { Lesson, LessonStep, PlannedLesson } from './types.ts';
 
 const selectFirstWall = (s: Session) => {
   const w = allWalls(s.model).find((x) => x.storeyId === s.storeyId);
   if (w) s.selection.only('wallIds', [w.id]);
 };
+
+/** Dnešní pravý panel. */
+const PANEL_STEPS: readonly LessonStep[] = [
+  {
+    target: '[data-testid=panel]',
+    title: 'Pravý panel',
+    text: 'Obsah projektu: podlaží a jejich pracovní okna, uložené pohledy a jejich nastavení. Šířku změníš tažením levého okraje, křížkem panel schováš.',
+  },
+  {
+    target: '.sections',
+    title: 'Sekce panelu',
+    text: 'Přepíná obsah pravého panelu: Obsah, Vrstvy, Typy stěn, Materiály a Šrafy. Klik na ikonu schovaný panel znovu otevře.',
+  },
+];
+
+/** Pravý panel se šesti sekcemi (R6); na malém okně je po startu zavřený, proto si ho krok otevře. */
+const SIDE_STEPS: readonly LessonStep[] = [
+  {
+    target: '[data-testid=panel]',
+    title: 'Pravý panel',
+    text: 'Obsah projektu: podlaží, řezy, uložené pohledy a výkresy. Na malém okně panel vyjíždí přes výkres a zavře ho klik do výkresu; tlačítkem v hlavičce ho necháš stát vedle výkresu. Šířku změníš tažením levého okraje.',
+    setup: (s) => openSide(s, 'contents'),
+  },
+  {
+    target: '.sections',
+    title: 'Sekce panelu',
+    text: 'Obsah, Vrstvy, Knihovna (typy, materiály, povrchy, šrafy, symboly a nábytek), Údaje o projektu, AI a Nápověda. Druhý klik na sekci panel zavře.',
+  },
+];
 
 export const ENVIRONMENT: Lesson = {
   id: 'environment',
@@ -44,16 +75,7 @@ export const ENVIRONMENT: Lesson = {
       title: 'Spodní lišta',
       text: 'Zobrazení okna: přiblížení, jedno / dvě okna, trasování jiného podlaží, přichytávání a krok, vrstvy, tloušťky čar, karty prvků, pera, grafické přepisy, šrafy, rovina řezu a skupina kót.',
     },
-    {
-      target: '[data-testid=panel]',
-      title: 'Pravý panel',
-      text: 'Obsah projektu: podlaží a jejich pracovní okna, uložené pohledy a jejich nastavení. Šířku změníš tažením levého okraje, křížkem panel schováš.',
-    },
-    {
-      target: '.sections',
-      title: 'Sekce panelu',
-      text: 'Přepíná obsah pravého panelu: Obsah, Vrstvy, Typy stěn, Materiály a Šrafy. Klik na ikonu schovaný panel znovu otevře.',
-    },
+    ...(flag('rozhrani-sekce') ? SIDE_STEPS : PANEL_STEPS),
   ],
 };
 

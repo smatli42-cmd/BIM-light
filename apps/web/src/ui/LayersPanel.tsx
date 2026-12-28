@@ -23,6 +23,7 @@ import { active3d, is3DFocused } from '../view3d/state.ts';
 import { openDisplaySettings } from './display-settings/state.ts';
 import { layerEdit, stopLayerEdit } from './layers-edit.ts';
 import { ComboFooter } from './layers/ComboFooter.tsx';
+import { ComboTop, TargetLine } from './side-panel/ComboTop.tsx';
 import { LayersColumns } from './layers/LayersColumns.tsx';
 import type { PanelTarget } from './layers/layer-ops.ts';
 
@@ -175,7 +176,7 @@ const targetName = (t: Target, look: string) =>
   `Vrstvy${t.is3d ? ' · 3D' : ''}${t.drawing ? ` · ${t.view.name}` : ''} · ${look}`;
 
 /** Panel je ve 3D stejný jako v půdorysu (pokyn uživatele 13. 12.): Šrafy, stavy, kombinace. */
-export function LayersPanel({ s }: { s: Session }) {
+export function LayersPanel({ s, comboOnTop }: { s: Session; comboOnTop?: boolean }) {
   const edit = layerEdit(s);
   const base = target(s);
   const t = edit ? comboTarget(s, base, edit.comboId) : base;
@@ -184,6 +185,9 @@ export function LayersPanel({ s }: { s: Session }) {
   const combo = d.layerCombinations[edit?.comboId ?? style.layerCombinationId];
   const plan = !edit && !t.is3d && !t.drawing;
   const locked = !edit && 'locked' in t.view && t.view.locked === true;
+  const combos = plan || (t.is3d && !edit);
+  const comboView = t.is3d ? active3d(s) : s.view;
+  const modified = isViewModified(t.view);
   return (
     <LayersColumns
       s={s}
@@ -196,19 +200,26 @@ export function LayersPanel({ s }: { s: Session }) {
         <>
           {edit ? (
             <ComboHead s={s} name={combo?.name ?? ''} styleName={edit.styleName} />
+          ) : comboOnTop ? (
+            <>
+              {combos && <ComboTop s={s} view={comboView} plan={plan} style={style.name} />}
+              <TargetLine
+                name={t.is3d ? '3D pohled' : t.drawing ? t.view.name : ''}
+                modified={modified}
+                reset={() => t.reset()}
+              />
+            </>
           ) : (
             <ColumnsHead
               name={targetName(t, combo?.name ?? style.name)}
-              modified={isViewModified(t.view)}
+              modified={modified}
               reset={() => t.reset()}
             />
           )}
           {locked && <LockedNote style={style.name} />}
         </>
       }
-      foot={
-        (plan || (t.is3d && !edit)) && <ComboFooter s={s} view={t.is3d ? active3d(s) : s.view} plan={plan} />
-      }
+      foot={!comboOnTop && combos && <ComboFooter s={s} view={comboView} plan={plan} />}
     />
   );
 }

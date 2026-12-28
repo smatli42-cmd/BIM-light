@@ -1,0 +1,381 @@
+/* Pravý panel po revizi R6 (docs/STAV-pravy-panel.md, ?flags=rozhrani-sekce). Rozměry jsou ze schválené makety
+   (px při 12 px / rem převedené na rem), barvy a písmo z theme.css. Tlačítka mají třídy sd-…, obecná pravidla
+   .panel button je proto vynechávají (controls.css). */
+.main:has(> .sd-strip) {
+  position: relative;
+}
+
+/* Lišta sekcí: ikona a pod ní název. */
+.sections.sd-strip {
+  align-items: stretch;
+  width: 5.5rem;
+  gap: 0.25rem;
+  padding: 0.42rem 0.25rem;
+  z-index: 7;
+}
+.sd-tab {
+  --icon-size: 1.92rem;
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: 0.08rem;
+  padding: 0.42rem 0 0.33rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font-size: var(--fs-2xs);
+  line-height: 1.25;
+  cursor: pointer;
+}
+.sd-tab:hover {
+  background: var(--hover);
+}
+.sd-tab[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Panel vedle výkresu, nebo vysunutý přes něj. */
+.sd-wrap {
+  display: flex;
+  flex: none;
+  min-height: 0;
+}
+.sd-wrap.sd-over {
+  position: absolute;
+  top: 0;
+  right: 5.5rem;
+  bottom: 0;
+  z-index: 6;
+  box-shadow: var(--shadow-1);
+}
+.sd-side.content {
+  display: flex;
+  flex-direction: column;
+  width: min(var(--side-w, 24.2rem), 36vw);
+  min-height: 0;
+  padding: 0;
+  border-left: 1px solid var(--line);
+}
+.sd-over > .sd-side.content {
+  border-left-color: var(--line-strong);
+}
+.sd-side.content > .content-head.sd-head {
+  flex: none;
+  gap: 0.17rem;
+  height: auto;
+  margin: 0;
+  padding: 0.67rem 0.67rem 0.5rem 1.25rem;
+}
+.sd-side.content .sd-head .content-title {
+  flex: 1;
+  font-size: calc(var(--fs) * 1.09);
+}
+.sd-side.content > .sd-head .icon-btn {
+  --icon-size: 1.5rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  min-height: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.sd-side.content > .sd-head .icon-btn:hover {
+  background: var(--hover);
+}
+.sd-side.content > .sd-head .icon-btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+/* Tělo sekcí bez vlastního rozvržení (Údaje, AI, Nápověda). */
+.sd-side.content > :is(.project-info, .ai, .help) {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0.33rem 1.2rem 1.17rem;
+  overflow: hidden auto;
+}
+
+/* Údaje v užším panelu: menší písmo popisků, tlačítka standardu na jeden řádek. */
+.sd-side .project-info :is(.pi-label, .row > button) {
+  font-size: var(--fs-sm);
+}
+.panel.sd-side .project-info > .row > button {
+  flex: 1;
+  min-height: var(--h-sm);
+  padding: 0.25rem 0.5rem;
+}
+
+/* Vrstvy: kombinace a nabídka nahoře. */
+.sd-side.content .lc-panel {
+  padding: 0.33rem 1.17rem 0.67rem;
+}
+.sd-combo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.42rem;
+}
+.sd-combo > select {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: var(--h-sm);
+  padding: 0 2.6rem 0 0.8rem;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+.panel .sd-combo .icon-btn {
+  width: 2.75rem;
+  height: var(--h-sm);
+  min-height: 0;
+}
+.sd-target {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.sd-side .lc-panel .lc-count {
+  display: inline;
+}
+
+/* Knihovna: hledání, dlaždice, seznam a tlačítka dole. */
+.sd-library > input.sd-search:not([type='checkbox']):not([type='color']):not([type='radio']) {
+  flex: none;
+  width: calc(100% - 0.84rem);
+  margin: 0 0.42rem;
+}
+.panel section.sd-library {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0.33rem 0.83rem 0;
+}
+.sd-library input.sd-search:not([type='checkbox']):not([type='color']):not([type='radio']),
+.sd-side .help-bar input.help-search:not([type='checkbox']):not([type='color']):not([type='radio']) {
+  min-height: 0;
+  height: var(--h-sm);
+  padding: 0 0.8rem;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+.sd-tiles {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.67rem 0.42rem;
+}
+.sd-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.58rem 0.17rem 0.5rem;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--btn);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  cursor: pointer;
+}
+.sd-tile:hover {
+  background: var(--btn-hover);
+}
+.sd-tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  font-weight: 600;
+}
+.sd-tile > .icon {
+  color: var(--accent);
+}
+.sd-list {
+  flex: 1 1 0;
+  min-height: 6rem;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.panel .sd-th {
+  margin: 0;
+  padding: 0.75rem 0.5rem 0.17rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.sd-hint {
+  margin: 0;
+  padding: 0.17rem 0.5rem 0.42rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.sd-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.67rem 0.42rem 1.17rem;
+}
+.sd-foot .btn {
+  min-height: var(--h-sm);
+  padding: 0 0.67rem;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+.sd-foot .dropdown-menu {
+  top: auto;
+  bottom: calc(100% + 0.3rem);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.panel label.sd-color {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.67rem;
+  font-size: var(--fs-sm);
+}
+
+/* Řádek seznamu (maketa .ti): ikona nebo vzorek, název, druh vpravo. */
+.sd-line {
+  display: flex;
+  align-items: center;
+}
+.sd-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.67rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.17rem 0.67rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.sd-row.sd-lib {
+  min-height: 3rem;
+}
+.sd-row:hover:not(:disabled) {
+  background: var(--hover);
+}
+.sd-row:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.sd-row > .icon {
+  flex: none;
+  color: var(--muted);
+}
+.sd-row.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.sd-row.sd-sub {
+  padding-left: 2.7rem;
+}
+.sd-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sd-row > small {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel .sd-line > .icon-btn {
+  --icon-size: 1.4rem;
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  min-height: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+.panel .sd-line > .icon-btn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+/* Vzorek 3,2 × 2,2 na bílém papíře. */
+.sd-sw {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.17rem;
+  height: 2.17rem;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  background: var(--preview-bg);
+  color: var(--preview-ink);
+}
+.sd-sw canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sd-svg {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+}
+.sd-sw svg:not(.icon) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sd-detail {
+  margin: 0.17rem 0.42rem 0.67rem;
+  padding: 0.67rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+/* Nastavení ▾ › Program › Panel vpravo. */
+.sd-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+  padding: 0.25rem var(--gap-2);
+}
+.appbar .sd-menu-row .seg > button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.sd-menu-note {
+  margin: 0;
+  padding: 0 var(--gap-2) 0.42rem;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}

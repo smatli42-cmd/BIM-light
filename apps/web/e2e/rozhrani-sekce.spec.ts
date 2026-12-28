@@ -1,0 +1,198 @@
+// Pravý panel se šesti sekcemi (revize rozhraní R6, ?flags=rozhrani-sekce, docs/STAV-pravy-panel.md): vyjíždí na
+// malém okně, stojí vedle na velkém, Knihovna místo šesti ikon; bez přepínače zůstává dnešní lišta.
+import { expect, test, type Page } from './base.ts';
+import { px } from './helpers.ts';
+
+const T = 'STAV-pravy-panel';
+const FLAG = 'flags=rozhrani-sekce';
+const SMALL = { width: 1366, height: 768 };
+const LARGE = { width: 1920, height: 1000 };
+
+async function start(page: Page, query: string, size = SMALL) {
+  await page.setViewportSize(size);
+  await page.goto(`./?${query}`);
+  await page.waitForFunction(() => !!window.__bim);
+}
+
+const canvasWidth = async (page: Page) => (await page.getByTestId('drawing-canvas').boundingBox())!.width;
+/** Klik do výkresu vlevo, kam vysunutý panel nesahá. */
+async function clickDrawing(page: Page) {
+  const b = (await page.getByTestId('drawing-canvas').boundingBox())!;
+  await page.mouse.click(b.x + 40, b.y + b.height - 40);
+}
+
+test(`${T} 1, 7: bez přepínače má lišta dnešních jedenáct ikon a tlačítko lekcí`, async ({ page }) => {
+  await start(page, 'ukazka=dum');
+  await expect(page.locator('.sections [data-testid^=tab-]')).toHaveCount(11);
+  await expect(page.getByTestId('lessons-open')).toBeVisible();
+  await page.getByTestId('tab-materials').click();
+  await expect(page.getByTestId('material-row').first()).toBeVisible();
+});
+
+test(`${T} 1, 3: šest sekcí; na malém okně panel vyjede přes výkres a zavře ho klik do výkresu`, async ({
+  page,
+}) => {
+  await start(page, `ukazka=dum&${FLAG}`);
+  await expect(page.locator('.sections .sd-tab')).toHaveText([
+    'Obsah',
+    'Vrstvy',
+    'Knihovna',
+    'Údaje',
+    'AI',
+    'Nápověda',
+  ]);
+  const panel = page.getByTestId('panel');
+  await expect(panel).toHaveCount(0);
+  const width = await canvasWidth(page);
+  await page.getByTestId('tab-layers').click();
+  await expect(panel).toBeVisible();
+  expect(await canvasWidth(page)).toBe(width);
+  await clickDrawing(page);
+  await expect(panel).toHaveCount(0);
+  await page.getByTestId('tab-layers').click();
+  await page.getByTestId('tab-layers').click();
+  await expect(panel).toHaveCount(0);
+});
+
+test(`${T} 3: otevření pohledu z Obsahu vysunutý panel zavře`, async ({ page }) => {
+  await start(page, `ukazka=dum&${FLAG}`);
+  await page.getByTestId('tab-contents').click();
+  await page.getByTestId('panel').getByText('2.NP', { exact: true }).click();
+  await expect(page.getByTestId('panel')).toHaveCount(0);
+});
+
+test(`${T} 4, 5: vedle výkresu se výkres zúží, klik do něj panel nezavře a volba přežije načtení`, async ({
+  page,
+}) => {
+  await start(page, `ukazka=dum&${FLAG}`);
+  const width = await canvasWidth(page);
+  await page.getByTestId('tab-contents').click();
+  await page.getByTestId('panel-pin').click();
+  await expect.poll(() => canvasWidth(page)).toBeLessThan(width - 200);
+  await clickDrawing(page);
+  await expect(page.getByTestId('panel')).toBeVisible();
+  await page.reload();
+  await page.waitForFunction(() => !!window.__bim);
+  await expect(page.getByTestId('panel')).toHaveAttribute('data-over', 'false');
+  await page.getByTestId('settings-open').click();
+  await expect(page.getByTestId('settings-panel-beside')).toHaveAttribute('aria-pressed', 'true');
+  page.once('dialog', (d) => void d.accept());
+  await page.getByTestId('settings-reset-ui').click();
+  await expect(page.getByTestId('panel')).toHaveAttribute('data-over', 'true');
+});
+
+test(`${T} 4: velké okno má panel vedle výkresu od startu a bez tlačítka na přepnutí`, async ({ page }) => {
+  await start(page, `ukazka=dum&${FLAG}`, LARGE);
+  await expect(page.getByTestId('panel')).toHaveAttribute('data-over', 'false');
+  await expect(page.getByTestId('panel-pin')).toHaveCount(0);
+  await clickDrawing(page);
+  await expect(page.getByTestId('panel')).toBeVisible();
+});
+
+test(`${T} 2: hledání v Knihovně najde typ a klik ho otevře v Editoru typů`, async ({ page }) => {
+  await start(page, `ukazka=dum&${FLAG}`);
+  await page.getByTestId('tab-library').click();
+  await page.getByTestId('library-search').fill('pricka 125');
+  await page.locator('[data-testid^=library-type-]').first().click();
+  await expect(page.getByTestId('type-editor-dialog')).toContainText('Příčka 125');
+});
+
+test(`${T} 7: symbol z Knihovny – klik na kurzor a do výkresu, tažení vloží puštěním`, async ({ page }) => {
+  await start(page, `ukazka=znacky&${FLAG}`);
+  await page.evaluate(() => window.__bim!.setView(0.03, 200, 500));
+  const count = () => page.evaluate(() => Object.keys(window.__bim!.model().symbols).length);
+  const before = await count();
+  await page.getByTestId('tab-library').click();
+  await page.getByTestId('tab-library2d').click();
+  const row = page.locator('[data-testid^=library2d-item-]', { hasText: 'Keř' }).first();
+  await row.click();
+  const at = await px(page, 3000, 3000);
+  await page.mouse.move(at.x, at.y, { steps: 5 });
+  await expect(page.getByTestId('panel')).toHaveCount(0);
+  await page.mouse.click(at.x, at.y);
+  await page.mouse.click(at.x + 80, at.y);
+  expect(await count()).toBe(before + 1);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
+  await page.getByTestId('tab-library').click();
+  await row.hover();
+  await page.mouse.down();
+  await page.mouse.move(at.x + 60, at.y + 60, { steps: 6 });
+  await page.mouse.up();
+  expect(await count()).toBe(before + 2);
+});
+
+test(`${T} 7: šablona nábytku z Knihovny se vloží a otevře v editoru`, async ({ page }) => {
+  await start(page, `ukazka=dum&${FLAG}`);
+  await page.getByTestId('tab-library').click();
+  await page.getByTestId('tab-furniture').click();
+  await page.getByTestId('library-search').fill('šatní skříň');
+  await page.locator('[data-testid^=library-template-]').first().click();
+  await expect(page.getByTestId('cab-editor-props')).toBeVisible();
+});
+
+test(`${T} 7: povrch z Knihovny jde přetáhnout na plochu ve 3D`, async ({ page }) => {
+  await start(page, `ukazka=knihovna-materialu&3d&${FLAG}`, LARGE);
+  await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
+  await page.getByTestId('tab-library').click();
+  await page.getByTestId('tab-appearances').click();
+  await page.getByTestId('library-search').fill('cihla červená');
+  const at = await page.evaluate(() => {
+    for (const id of window.__bim3d!.elements())
+      for (const f of window.__bim!.query('surface.faces', { elementId: id }) as {
+        key: string;
+        appearanceId: string | null;
+      }[]) {
+        const p = f.appearanceId === 'povrch.cihla-cervena' ? null : window.__bim3d!.faceHitOf(id, f.key);
+        if (p && p.count > 50) return { ...p, id, key: f.key };
+      }
+    return null;
+  });
+  expect(at).not.toBeNull();
+  await page.getByTestId('appearance-povrch.cihla-cervena').hover();
+  await page.mouse.down();
+  await page.mouse.move(at!.x - 20, at!.y - 20, { steps: 5 });
+  await page.mouse.move(at!.x, at!.y, { steps: 5 });
+  await expect(page.getByTestId('view3d-drop-label')).toContainText('cihla červená');
+  await page.mouse.up();
+  const face = await page.evaluate(
+    ([id, key]) =>
+      (
+        window.__bim!.query('surface.faces', { elementId: id }) as { key: string; appearanceId: string }[]
+      ).find((f) => f.key === key),
+    [at!.id, at!.key] as const,
+  );
+  expect(face?.appearanceId).toBe('povrch.cihla-cervena');
+});
+
+test(`${T} 6: návod v AI a O projektu otevřou správnou sekci`, async ({ page }) => {
+  await start(page, `ukazka=dum&${FLAG}`);
+  await page.getByTestId('tab-ai').click();
+  await page
+    .getByTestId('panel')
+    .getByRole('link', { name: /Jak získat klíč/ })
+    .click();
+  await expect(page.getByTestId('tab-help')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('settings-open').click();
+  await page.getByTestId('settings-about').click();
+  await expect(page.getByTestId('tab-info')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('panel')).toContainText('Název projektu');
+});
+
+test(`${T} 7: lekce Prostředí aplikace se spustí z Nápovědy a má osm kroků`, async ({ page }) => {
+  await start(page, `ukazka=dum&${FLAG}`);
+  await expect(page.getByTestId('lessons-open')).toHaveCount(0);
+  await page.getByTestId('tab-help').click();
+  await page.getByTestId('lesson-environment').click();
+  const bubble = page.getByTestId('lesson-bubble');
+  await expect(bubble).toContainText('krok 1 / 8');
+  for (let i = 0; i < 7; i++) {
+    await page.getByTestId('lesson-next').click();
+    await expect(bubble).toContainText(`krok ${i + 2} / 8`);
+    // Kroky o pravém panelu: rámeček kolem otevřeného panelu a kolem lišty.
+    if (i >= 5) await expect(page.getByTestId('lesson-frame')).toBeVisible();
+  }
+  await page.getByTestId('lesson-next').click();
+  await expect(bubble).toHaveCount(0);
+});

@@ -26,6 +26,8 @@ import { ProjectMenu } from '../project/ProjectMenu.tsx';
 import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import { useSession } from '../use-session.ts';
+import { flag } from '../../flags.ts';
+import { AboutProjectItem, PanelModeItems } from '../side-panel/SettingsItems.tsx';
 import { DevLink, projectHint, ReleaseMark } from './top-bar-parts.tsx';
 
 /** Nová sada = kopie té, ve které se pracuje (příkaz style.create), a hned se do ní přepne. */
@@ -113,6 +115,7 @@ function ProgramItems({ s, close }: { s: Session; close: () => void }) {
   return (
     <>
       <MenuHead>Program</MenuHead>
+      {flag('rozhrani-sekce') && <PanelModeItems s={s} close={close} />}
       <BackupSettingsItem s={s} close={close} />
       <MenuItem
         testid="theme-toggle"
@@ -171,6 +174,7 @@ function SettingsMenu({ s }: { s: Session }) {
       {(close) => (
         <>
           <MenuHead>Projekt</MenuHead>
+          {flag('rozhrani-sekce') && <AboutProjectItem s={s} close={close} />}
           <MenuItem
             testid="settings-storeys"
             label="Podlaží…"
@@ -209,9 +213,18 @@ function SettingsMenu({ s }: { s: Session }) {
   );
 }
 
+function LessonsButton({ s }: { s: Session }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <IconButton icon="help" label="Průvodní lekce" testid="lessons-open" onClick={() => setOpen(true)} />
+      {open && <LessonsDialog s={s} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 export function TopBar({ s }: { s: Session }) {
   useSession(s);
-  const [lessons, setLessons] = useState(false);
   return (
     <header class="appbar top-bar" data-testid="appbar">
       <span class="brand" title={CORE_NAME}>
@@ -248,8 +261,8 @@ export function TopBar({ s }: { s: Session }) {
         />
       </div>
       {/* R3: Nábytek je v paletě (rodina Nábytek, Knihovna nábytku…). */}
-      <IconButton icon="help" label="Průvodní lekce" testid="lessons-open" onClick={() => setLessons(true)} />
-      {lessons && <LessonsDialog s={s} onClose={() => setLessons(false)} />}
+      {/* R6: s přepínačem rozhrani-sekce jsou lekce v Nápovědě vpravo (maketa nahoře ? nemá). */}
+      {!flag('rozhrani-sekce') && <LessonsButton s={s} />}
       <SettingsMenu s={s} />
     </header>
   );
