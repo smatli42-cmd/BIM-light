@@ -47,6 +47,12 @@ function viewKey(s: Session): string {
   return `${w ? tabKey(currentTab(s, w)) : ''}|${v3.open ? (v3.viewId ?? '3d') : ''}`;
 }
 
+/** Rozepsané pole v panelu (název pohledu, údaj projektu, vlastnost materiálu). */
+function openField(): HTMLElement | null {
+  const a = document.activeElement;
+  return a instanceof HTMLElement && a.matches('.sd-wrap :is(input, textarea)') ? a : null;
+}
+
 /** Vysunutý panel zavře klik do výkresu a otevření pohledu. Vrátí, co zavření zadrží (dvojklik v panelu). */
 export function useAutoClose(s: Session, over: boolean): () => void {
   const timer = useRef(0);
@@ -54,7 +60,10 @@ export function useAutoClose(s: Session, over: boolean): () => void {
   useEffect(() => {
     if (!over) return;
     const down = (e: PointerEvent) => {
-      if (e.target instanceof Element && e.target.closest('.windows')) closeSide(s);
+      if (!(e.target instanceof Element && e.target.closest('.windows'))) return;
+      // Pole zapíše hodnotu při ztrátě kurzoru; musí to stihnout dřív, než s panelem zmizí.
+      openField()?.blur();
+      closeSide(s);
     };
     document.addEventListener('pointerdown', down, true);
     return () => document.removeEventListener('pointerdown', down, true);
@@ -68,7 +77,8 @@ export function useAutoClose(s: Session, over: boolean): () => void {
     const open = sidePanel(s).open;
     hold();
     timer.current = window.setTimeout(() => {
-      if (sidePanel(s).open === open) closeSide(s);
+      // Nový nebo zkopírovaný pohled má hned pole na název: panel počká na klik do výkresu.
+      if (sidePanel(s).open === open && !openField()) closeSide(s);
     }, CLOSE_DELAY_MS);
   }, [key, over]);
   useEffect(() => hold, []);

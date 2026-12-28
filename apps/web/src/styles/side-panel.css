@@ -218,6 +218,9 @@
   color: var(--muted);
   font-size: var(--fs-xs);
 }
+.sd-subhead {
+  padding-top: 0.42rem;
+}
 .sd-foot {
   display: flex;
   flex: none;

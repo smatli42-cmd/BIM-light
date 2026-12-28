@@ -41,6 +41,7 @@ const entryRow = (s: Session, e: AtypEntry): LibRow => ({
   swatch: () => <FurniturePreview entry={e} view="3d" />,
   onClick: () => chooseFurniture(s, e.id),
   onTake: (ev) => {
+    if (ev.button !== 0) return;
     startTileDrag(s, e.id, ev);
     setSidePanel(s, { taken: true });
   },

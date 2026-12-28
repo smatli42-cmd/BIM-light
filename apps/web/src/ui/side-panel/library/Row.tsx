@@ -1,5 +1,6 @@
 // Řádek Knihovny (maketa R6): vzorek 3,2 × 2,2, název a druh; podle popisu se rozbalí, vezme na kurzor, táhne nebo
 // otevře editor. Skupiny (povrchy) se rozbalují, při hledání jsou otevřené.
+import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { Icon, IconButton } from '../../icons/Icon.tsx';
 import type { LibCtx, LibRow } from './types.ts';
@@ -54,7 +55,13 @@ function Fold(p: { name: string; rows: readonly LibRow[]; all: boolean; c: LibCt
         <span class="sd-name">{p.name}</span>
         <small>{p.rows.length}</small>
       </button>
-      {open && p.rows.map((r) => <Row key={r.id} r={r} c={p.c} />)}
+      {open &&
+        p.rows.map((r, i) => (
+          <Fragment key={r.id}>
+            {r.sub && r.sub !== p.rows[i - 1]?.sub && <div class="sd-hint sd-subhead">{r.sub}</div>}
+            <Row r={r} c={p.c} />
+          </Fragment>
+        ))}
     </>
   );
 }

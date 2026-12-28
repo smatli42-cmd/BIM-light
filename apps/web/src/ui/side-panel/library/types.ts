@@ -16,6 +16,8 @@ export interface LibRow {
   readonly swatch: () => ComponentChildren;
   /** Skupina, která se rozbaluje (povrchy podle kategorie). */
   readonly group?: string;
+  /** Podskupina uvnitř skupiny (jen když jich skupina má víc). */
+  readonly sub?: string;
   readonly selected?: boolean;
   /** Rozbalené vlastnosti pod řádkem; klik je otevře a zavře. */
   readonly detail?: (() => ComponentChildren) | undefined;

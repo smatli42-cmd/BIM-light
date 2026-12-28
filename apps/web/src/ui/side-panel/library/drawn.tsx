@@ -37,7 +37,12 @@ const profileRow = (s: Session, p: ProfileDef): LibRow => ({
 });
 
 function symbolRow(s: Session, b: Block2D): LibRow {
-  const edit = () => void openEditor2D(s, b.id);
+  const edit = () => {
+    // Dvojklik začal dvěma kliky, které daly symbol na kurzor; po zavření editoru by ho další klik vložil.
+    if (s.tool.id === 'symbol') s.setTool('select');
+    setSidePanel(s, { taken: false });
+    void openEditor2D(s, b.id);
+  };
   const symbol = b.purpose === 'symbol';
   return {
     id: b.id,
@@ -49,6 +54,7 @@ function symbolRow(s: Session, b: Block2D): LibRow {
     ...(symbol && {
       onClick: () => chooseSymbol(s, b.id),
       onTake: (e: PointerEvent) => {
+        if (e.button !== 0) return;
         startSymbolPick(s, b.id, e);
         setSidePanel(s, { taken: true });
       },

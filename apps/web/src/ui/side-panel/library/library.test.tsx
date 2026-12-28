@@ -1,5 +1,12 @@
 // Knihovna pravého panelu R6: šest dlaždic, jedno hledání, co udělá klik (docs/STAV-pravy-panel.md, akceptace 2 a 7).
-import { buildSample, findSample, sequentialIds, type Sample } from '@bim-light/core';
+import {
+  allAppearances,
+  appearanceTree,
+  buildSample,
+  findSample,
+  sequentialIds,
+  type Sample,
+} from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -111,6 +118,23 @@ describe(`${T} 7: klik v Knihovně`, () => {
     click('library-group-Dřevo');
     search('cihla');
     expect(looks()).toBeGreaterThan(0);
+  });
+
+  it(`${T} 7: skupina povrchů s více kategoriemi má jejich nadpisy jako dnešní panel`, () => {
+    const { s, root, click } = mount();
+    const branch = must(appearanceTree(allAppearances(s.model.display)).find((b) => b.leaves.length > 1));
+    click('tab-appearances');
+    click(`library-group-${branch.label}`);
+    for (const l of branch.leaves) expect(text(root)).toContain(l.label);
+    expect(rowsOf(s, 'appearances').filter((r) => r.group === branch.label && !r.sub)).toEqual([]);
+  });
+
+  it(`${T} 7: pravé tlačítko na symbolu nic nevezme a panel nechá otevřený`, () => {
+    const { s, root, click } = mount();
+    click('tab-library2d');
+    const symbol = byId(root, must(ids(root).find((i) => i.startsWith('library2d-item-'))));
+    act(() => fire(symbol, 'pointerdown', { button: 2 }));
+    expect(sidePanel(s).taken).toBe(false);
   });
 
   it(`${T} 7: symbol i vlastní šablona jdou na kurzor a panel si to pamatuje`, () => {

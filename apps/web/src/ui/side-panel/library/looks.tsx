@@ -33,13 +33,13 @@ export const LOOKS_KIND: LibKind = {
   hint: 'Přetáhněte povrch na plochu ve 3D. Se Shiftem přetře všechny plochy prvku se stejným povrchem.',
   rows: ({ s, open, setOpen }, query) =>
     appearanceTree(searchAppearances(s.model.display, query)).flatMap((b) =>
-      b.leaves
-        .flatMap((l) => l.items)
-        .map((a) => ({
+      b.leaves.flatMap((l) =>
+        l.items.map((a) => ({
           id: a.id,
           testid: `appearance-${a.id}`,
           name: a.name,
           group: b.label,
+          ...(b.leaves.length > 1 && { sub: l.label }),
           title: `${a.name}: přetáhněte na plochu ve 3D`,
           swatch: () => (
             <span
@@ -52,6 +52,7 @@ export const LOOKS_KIND: LibKind = {
           onDragStart: (e: DragEvent) => startAppearanceDrag(e, a.id),
           onDragEnd: endAppearanceDrag,
         })),
+      ),
     ),
   foot: ({ s, open }) => (
     <>

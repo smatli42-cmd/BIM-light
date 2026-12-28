@@ -196,3 +196,41 @@ test(`${T} 7: lekce Prostředí aplikace se spustí z Nápovědy a má osm krok�
   await page.getByTestId('lesson-next').click();
   await expect(bubble).toHaveCount(0);
 });
+
+test(`${T} 7: nový pohled z okna drží vysunutý panel, dokud se nepřepíše jeho název`, async ({ page }) => {
+  await start(page, `ukazka=dum&${FLAG}`);
+  await page.getByTestId('tab-contents').click();
+  await page.getByTestId('ct-views').click();
+  await page.getByTestId('view-new').click();
+  await page.getByTestId('view-new-from-window').click();
+  const field = page.getByTestId('cl-rename-input');
+  await expect(field).toBeFocused();
+  // Déle, než panel po otevření pohledu čeká se zavřením (0,4 s).
+  await page.waitForTimeout(700);
+  await field.fill('Pracovní půdorys');
+  await clickDrawing(page);
+  await expect(page.getByTestId('panel')).toHaveCount(0);
+  const names = await page.evaluate(() =>
+    Object.values(window.__bim!.model().views).map((v) => (v as { name: string }).name),
+  );
+  expect(names).toContain('Pracovní půdorys');
+});
+
+test(`${T} 7: rozepsaný údaj projektu se klikem do výkresu zapíše`, async ({ page }) => {
+  await start(page, `ukazka=dum&${FLAG}`);
+  await page.getByTestId('tab-info').click();
+  await page.getByTestId('pi-projectName').fill('Dům Vzor');
+  await clickDrawing(page);
+  await expect(page.getByTestId('panel')).toHaveCount(0);
+  await page.getByTestId('tab-info').click();
+  await expect(page.getByTestId('pi-projectName')).toHaveValue('Dům Vzor');
+});
+
+test(`${T} 7: dvojklik na symbol otevře Editor 2D a nenechá symbol na kurzoru`, async ({ page }) => {
+  await start(page, `ukazka=znacky&${FLAG}`);
+  await page.getByTestId('tab-library').click();
+  await page.getByTestId('tab-library2d').click();
+  await page.locator('[data-testid^=library2d-item-]', { hasText: 'Keř' }).first().dblclick();
+  await expect(page.getByTestId('editor2d')).toBeVisible();
+  expect(await page.evaluate(() => window.__bim!.tool())).toBe('select');
+});

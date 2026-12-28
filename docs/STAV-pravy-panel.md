@@ -91,7 +91,8 @@ beze změny obsahu. Nově vede do Údajů i Nastavení ▾ › Projekt › O pro
 5. **Pořadí při hledání:** nejdřív otevřená dlaždice, potom ostatní; prázdné se neukážou. V nadpisu je počet.
 6. **Klik na symbol nebo kus nábytku** ho dá na kurzor jako v okně Knihovna. Panel, který vyjíždí přes výkres, se zavře,
    jakmile myš z panelu odejde do výkresu – jako se zavíralo okno.
-7. **Otevření pohledu zavírá vysunutý panel až po 0,4 s**, aby dál šel dvojklik na přejmenování pohledu.
+7. **Otevření pohledu zavírá vysunutý panel až po 0,4 s**, aby dál šel dvojklik na přejmenování pohledu. Dokud je
+   v panelu rozepsané pole (název nového pohledu), panel počká na klik do výkresu; ten rozepsanou hodnotu zapíše.
 8. **Šířka panelu** má vlastní paměť (výchozí 24,2 rem podle makety), dnešní šířka panelu se nemění.
 9. **Rozměry makety** jsou v px při 12 px / rem; v programu jsou v rem, takže rostou s velikostí rozhraní.
 10. **Nastavení ▾ › Panel vpravo** je přepínač se dvěma tlačítky podle makety, první v části Program, aby byl vidět i na malém okně.
