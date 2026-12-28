@@ -5,6 +5,7 @@ import { organizer } from './contents-helpers.ts';
 import { clickAt, run } from './helpers.ts';
 import { addGroup, openFlag } from './nabytek-helpers.ts';
 import { openGroup } from './rozhrani-helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const bg = (page: Page, sel: string) =>
   page
@@ -39,6 +40,7 @@ test('připomínka uživatele 2026-12-17 / 4: Organizátor ve velkém okně, slo
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
+  await openSection(page, 'contents');
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId('open-organizer').click();
   const org = page.getByTestId('organizer');

@@ -3,6 +3,7 @@
 // Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, wall } from './helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const T = 'navrh-revize-rozhrani R5';
 
@@ -17,6 +18,7 @@ async function openSheet(page: Page) {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('./?ukazka=vykresy');
   await page.waitForFunction(() => !!window.__bim);
+  await openSection(page, 'contents');
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId('sheet-row-S.01').dblclick();
   await expect(page.getByTestId('sheet-label')).toContainText('S.01');

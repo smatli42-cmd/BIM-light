@@ -3,6 +3,7 @@ import type { Vec2 } from '@bim-light/core';
 import { expect, test } from './base.ts';
 import { clickAt, model, moveTo, open, px, room } from './helpers.ts';
 import { openNew } from './nabytek-helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const T = 'zkouška 2026-12-28';
 
@@ -37,6 +38,7 @@ test(`${T}: karta prvku po dvojkliku do editoru nezůstane viset v dalších okn
   const at = await px(page, c.x + 200, c.y + 200);
   await page.mouse.dblclick(at.x, at.y);
   await expect(page.getByTestId('cab-palette')).toBeVisible();
+  await openSection(page, 'contents');
   await page.getByTestId('open-section-Jižní').dblclick();
   await expect(page.getByTestId('section-canvas')).toBeVisible();
   await page.waitForTimeout(700);
@@ -46,6 +48,7 @@ test(`${T}: karta prvku po dvojkliku do editoru nezůstane viset v dalších okn
 test(`${T}: hlavní tlačítko exportu v panelu Obsah má čitelný text`, async ({ page }) => {
   await page.goto('./?ukazka=vykresy');
   await page.waitForFunction(() => !!window.__bim);
+  await openSection(page, 'contents');
   await page.getByTestId('ct-export').click();
   const css = await page.getByTestId('pdf-run').evaluate((e) => {
     const probe = document.createElement('i');

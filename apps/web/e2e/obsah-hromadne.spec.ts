@@ -2,12 +2,15 @@
 // docs/navrh-obsah.md; scéna obsah-dlouhy, opravdové klikání a tažení v šířce 1600 i 1024.
 import { expect, test, type Page } from './base.ts';
 import { uiSize } from './rozhrani-helpers.ts';
+import { panelBeside } from './panel-helpers.ts';
 
 const T = 'navrh-obsah';
 const cut = 'Řez A – schodištěm';
 
 async function open(page: Page, width: number) {
   await page.setViewportSize({ width, height: width > 1200 ? 900 : 768 });
+  // V šířce 1024 stojí panel vedle výkresu až po volbě uživatele; hromadné úpravy s ním jdou stejně jako na velkém.
+  await panelBeside(page);
   await page.goto('./?ukazka=obsah-dlouhy');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().sheets ?? {}).length > 0);
 }
