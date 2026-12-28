@@ -5,6 +5,7 @@
 import {
   allRoomGeometry,
   areaM2,
+  roomGeometry,
   roomHeights,
   type Id,
   type Model,
@@ -124,9 +125,9 @@ export function writeSpaces(
     if (r.variant.kind !== 'main') continue;
     c.report.attempt('room', r.id, () => {
       const st = storeys.get(r.storeyId);
-      const g = geo.get(r.id);
       if (!st) return `podlaží ${r.storeyId} neexistuje`;
-      if (!g) return 'obrys místnosti nejde určit';
+      // Vadná místnost v seznamu chybí; výpočet zopakuje chybu a ta jde do zprávy jako důvod (K6-3).
+      const g = geo.get(r.id) ?? roomGeometry(m, r);
       const { zones } = roomHeights(m, r);
       // ObjectType = kategorie (funkce) místnosti.
       const cat = m.roomCategories[r.categoryId ?? '']?.name;

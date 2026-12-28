@@ -10,7 +10,7 @@ import { resolveGraphics } from '../style/graphics.ts';
 import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { drawRoom, roomFacts } from './draw.ts';
-import type { RoomGeometry } from './geometry.ts';
+import { roomGeometry, type RoomGeometry } from './geometry.ts';
 import { allRoomGeometry } from './queries.ts';
 import type { Room } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
@@ -38,9 +38,10 @@ export function drawRooms(model: Model, view: View, log?: SkipLog): Primitive[] 
   );
   return rooms.flatMap(
     each(log, 'room', (r) => {
-      const g = geo.get(r.id);
+      // Vadná místnost v seznamu chybí: výpočet zopakuje chybu, ať je v nevykreslených s id a důvodem (K6-3).
+      const g = geo.get(r.id) ?? roomGeometry(model, r);
       const gx = resolveGraphics(model.display, view, roomFacts(model, r));
-      return g ? drawRoom(model, r, g, view.scale, gx, roomsInside(r, g, rooms, geo)) : [];
+      return drawRoom(model, r, g, view.scale, gx, roomsInside(r, g, rooms, geo));
     }),
   );
 }

@@ -123,7 +123,7 @@ Dva testy odolnosti (`odolnost.spec.ts`: chyba v panelu, chyba mimo vykreslován
 - **3D okno a výkazy s vadným prvkem** nebyly ověřeny – nález 34-1 se týkal půdorysu, řezu a pohledu.
 - **Jiné druhy než stěna** (deska, střecha, schodiště…) se při kresbě přeskočí, ale výběr, úchyty a Info
   box na nich ověřené nejsou; vlastní panel jako stěna nemají.
-- **Druh se společným výpočtem** (místnosti, sparořez): chyba jednoho prvku může vynechat celý druh
-  (zápis s id `null`, bez tlačítka Vybrat).
+- ~~Druh se společným výpočtem~~ – hotovo (K6-3): vadná místnost v `allRoomGeometry` chybí a ostatní zůstanou
+  v kresbě, výběru, výkazu i IFC; kresba a IFC ji zapíšou s id a důvodem. Test `room/broken-room.test.ts`.
 - **Export IFC:** zbytky po vynechaném prvku v souboru (viz rozhodnutí 6).
 - **Opravný příkaz na sirotky** je dál v `docs/STAV-celistvost.md` (Otevřené).

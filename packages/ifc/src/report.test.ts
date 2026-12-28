@@ -45,6 +45,18 @@ describe('revize 48-1: export IFC se zprávou o výsledku', () => {
     expect(r.text).not.toContain('NaN');
   });
 
+  it('fronta K6-3: místnost s nečíslem ve výšce podlahy vynechá jen sebe, s důvodem', () => {
+    const room = Object.values(house.rooms).find((r) => r.variant.kind === 'main')!;
+    const bad = {
+      ...house,
+      rooms: { ...house.rooms, [room.id]: { ...room, floorOffset: Number.NaN } },
+    } as unknown as Model;
+    const r = exportIfcReport(bad);
+    expect(r.skipped.filter((s) => s.kind === 'room').map((s) => s.id)).toEqual([room.id]);
+    expect(r.skipped.find((s) => s.id === room.id)?.reason).toMatch(/NaN/);
+    expect(count(r.text, 'IFCSPACE')).toBe(count(exportIfcReport(house).text, 'IFCSPACE') - 1);
+  });
+
   it('revize 48-1: prvek bez typu se nevynechá potichu – stěna i deska jsou ve zprávě', () => {
     const wall = allWalls(house).find((w) => w.variant.kind === 'main')!;
     const slab = allSlabs(house).find((s) => s.variant.kind === 'main')!;

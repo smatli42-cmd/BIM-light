@@ -27,16 +27,28 @@ const covers = (g: RoomGeometry | undefined, r: Room) =>
 /** Geometrie místností jednou pro model a podlaží (fronta 26-2); sdílený výsledek, ven jde kopie seznamu. */
 const roomSets = modelMemo((storeyId?: Id) => storeyId ?? '', computeRooms);
 
-/** Geometrie všech místností (případně jen podlaží) s označením nadbytečných. */
+/**
+ * Geometrie všech místností (případně jen podlaží) s označením nadbytečných. Místnost, kterou nejde spočítat
+ * (nečíslo v datech poškozeného souboru), v seznamu chybí a ostatní nezruší (K6-3); `roomGeometry` u ní chybu vyhodí.
+ */
 export const allRoomGeometry = (model: Model, storeyId?: Id): Map<Id, RoomGeometry> =>
   new Map(roomSets(model, storeyId));
+
+function tryGeometry(model: Model, r: Room): RoomGeometry | null {
+  try {
+    return roomGeometry(model, r);
+  } catch {
+    return null;
+  }
+}
 
 function computeRooms(model: Model, storeyId?: Id): ReadonlyMap<Id, RoomGeometry> {
   countWork('roomSet');
   const rooms = allRooms(model).filter((r) => storeyId === undefined || r.storeyId === storeyId);
   const out = new Map<Id, RoomGeometry>();
   rooms.forEach((r, i) => {
-    const g = roomGeometry(model, r);
+    const g = tryGeometry(model, r);
+    if (!g) return;
     const twin = rooms
       .slice(0, i)
       .find((o) => sameGroup(o, r) && !r.manualOutline && covers(out.get(o.id), r));
