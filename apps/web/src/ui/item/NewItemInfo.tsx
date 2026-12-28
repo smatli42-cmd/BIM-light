@@ -62,8 +62,7 @@ function TemplatePick({ m, value, on }: { m: Model; value: string; on: (v: strin
 }
 
 /** Osazení do desky před vložením (umyvadlo, dřez, varná deska); výchozí podle typu, který se vloží. */
-export function NewSeating({ s }: { s: Session }) {
-  const d = itemDefaults(s);
+export function NewSeating({ s, d = itemDefaults(s) }: { s: Session; d?: ItemDefaults }) {
   const on = (seating: Seating) => {
     d.seating = seating;
     s.changed();

@@ -3,6 +3,7 @@
 // přešel z horní lišty sem; Knihovna nábytku… otevře přehled Nový kus nábytku.
 import { windowSheet } from '../../session/section-windows.ts';
 import { openUnderWalls } from '../../session/footing-state.ts';
+import { openFixtures } from '../../session/fixtures.ts';
 import { openNewFurniture } from '../../session/new-furniture.ts';
 import type { Session } from '../../session/session.ts';
 import { is3DFocused } from '../../view3d/state.ts';
@@ -51,6 +52,13 @@ export function MainPalette({ s }: { s: Session }) {
       ...furniture,
       hint: 'Skříně, stoly, sezení, pulty a vlastní kusy obrázkem',
       run: () => openNewFurniture(s),
+    });
+  const fixture = tools.get('tool-fixture');
+  if (fixture)
+    tools.set('tool-fixture', {
+      ...fixture,
+      hint: 'Umyvadlo, WC, vana, dřez a radiátor ke stěně s mírou na osu',
+      run: () => openFixtures(s),
     });
   const wall = tools.get('tool-wall');
   if (wall) tools.set('tool-wall', { ...wall, wrap: (b) => <WallTypePick s={s}>{b}</WallTypePick> });

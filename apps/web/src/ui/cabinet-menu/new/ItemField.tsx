@@ -1,5 +1,6 @@
 // Pole míry nebo volby předmětu podle popisu šablony (základ 15): přehled Nový kus i panel vybrané židle.
 import type { ParamSpec } from '@bim-light/core';
+import type { ComponentChildren } from 'preact';
 import { Check, Num } from '../../cabinet-panel/fields.tsx';
 import { Tabs } from '../parts.tsx';
 
@@ -48,11 +49,17 @@ export function ItemFields(p: {
   of: string;
   id: string;
   on: (p: Record<string, Value>) => void;
+  /** Další číselné pole do téže mřížky (Volno vpředu). */
+  children?: ComponentChildren;
+  /** Mezi čísly a volbami (míra na osu). */
+  after?: ComponentChildren;
+  /** Zkrácení popisků. */
+  label?: (label: string) => string;
 }) {
   const field = (spec: ParamSpec) => (
     <ItemField
       key={`${p.of}/${spec.key}`}
-      spec={spec}
+      spec={p.label ? { ...spec, label: p.label(spec.label) } : spec}
       of={p.of}
       id={p.id}
       value={p.values[spec.key]}
@@ -61,7 +68,11 @@ export function ItemFields(p: {
   );
   return (
     <>
-      <div class="cp-row3">{p.params.filter((x) => !wide(x)).map(field)}</div>
+      <div class="cp-row3">
+        {p.params.filter((x) => !wide(x)).map(field)}
+        {p.children}
+      </div>
+      {p.after}
       {p.params.filter(wide).map(field)}
     </>
   );

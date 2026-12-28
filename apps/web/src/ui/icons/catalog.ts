@@ -54,6 +54,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   railing: ['prvky', 'Paleta C – Zábradlí'],
   cabinet: ['prvky', 'Paleta C – Skříň (nábytek)'],
   item: ['prvky', 'Paleta C – Předmět (volný nábytek)'],
+  fixture: ['prvky', 'Paleta C – Zařizovací předměty'],
   'symbol-2d': ['prvky', 'Paleta C – Značka 2D (strom, postava, severka)'],
   electro: ['prvky', 'Paleta C – Elektro (E2a)'],
   // Editor skříně – lišta ikon nad pohledem (připomínka uživatele 2026-12-11 / 6)

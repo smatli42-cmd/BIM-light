@@ -254,9 +254,13 @@ export const HOUSE: Sample = {
 /** Zařizovací předměty koupelny (navrh-3d-tvary T5): vana, umyvadlo a WC – na konci receptu. */
 function houseBath(c: SampleContext) {
   const at = (x: number, y: number, rotation = 0) => ({ storeyId: c.storeyId, point: vec(x, y), rotation });
-  c.run('item.place', { template: 'bathtub', ...at(11050, 9000) });
-  c.run('item.place', { template: 'washbasin', ...at(8000, 9000) });
-  c.run('item.place', { template: 'wc', ...at(10800, 6100, 180) });
+  const ids = [
+    ...c.run('item.place', { template: 'bathtub', ...at(11050, 9000) }),
+    ...c.run('item.place', { template: 'washbasin', ...at(8000, 9000) }),
+    ...c.run('item.place', { template: 'wc', ...at(10800, 6100, 180) }),
+  ];
+  // Uchycené na stěnu (navrh-zarizovaci-predmety Z1): jdou s ní a míra na osu jde přepsat.
+  for (const itemId of ids) c.run('item.attachToWall', { itemId });
 }
 
 /** Jednotný předmět J1: mikrovlnka na pracovní desce kuchyně (uložení na ploše) – na konci receptu. */

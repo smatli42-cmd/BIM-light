@@ -103,6 +103,20 @@ function fillAll(ctx: Ctx, v: Viewport, rings: readonly (readonly Vec2[])[], alp
   ctx.fill('evenodd');
 }
 
+/** Popisky v náhledu, na střed. */
+function drawNotes(ctx: Ctx, v: Viewport, notes: NonNullable<Overlay['notes']>) {
+  ctx.save();
+  ctx.font = `${uiPx(12)}px system-ui, sans-serif`;
+  ctx.fillStyle = AUX;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const n of notes) {
+    const p = v.toScreen(n.at);
+    ctx.fillText(n.text, p.x, p.y);
+  }
+  ctx.restore();
+}
+
 /** Náhled, pomocné čáry a zadané body – půdorys i okno řezu. */
 export function drawMarks(ctx: Ctx, v: Viewport, o: Overlay) {
   ctx.strokeStyle = AUX;
@@ -123,6 +137,12 @@ export function drawMarks(ctx: Ctx, v: Viewport, o: Overlay) {
     ctx.fill();
     ctx.stroke();
   }
+  for (const g of o.symbols ?? []) {
+    poly(ctx, v, g, false);
+    ctx.stroke();
+  }
+  ctx.setLineDash([9, 3, 2, 3]);
+  for (const [a, b] of o.axes ?? []) seg(ctx, v.toScreen(a), v.toScreen(b));
   ctx.setLineDash([6, 4]);
   for (const g of o.dashed ?? []) {
     poly(ctx, v, g);
@@ -131,6 +151,7 @@ export function drawMarks(ctx: Ctx, v: Viewport, o: Overlay) {
   // Výplň najednou (evenodd), ať uvnitř mezikruží pasů zůstane kresba čistá.
   ctx.setLineDash([]);
   if (o.dashed?.length) fillAll(ctx, v, o.dashed);
+  drawNotes(ctx, v, o.notes ?? []);
   ctx.strokeStyle = PENDING;
   for (const g of o.pending ?? []) {
     poly(ctx, v, g);

@@ -107,6 +107,8 @@ boxu u typu zvol podrobnost (hrubá / střední / jemná) a klikni **Upravit v E
 
 ## Zařizovací předměty
 
+Vložení ke stěně s mírou na osu, uchycení a kontrola: [Zařizovací předměty ke stěně](napoveda:zarizovaci-predmety).
+
 Šablony **umyvadlo** (závěsné), **umyvadlová mísa, WC kombi, WC závěsné a vana** (skupina Zařizovací předměty
 v nástroji Předmět) mají skutečný tvar – mísu, okraj, sedátko, sifon – ve 3D, v řezu i v pohledu; půdorys je značka
 podle podrobnosti (hrubá obrys, střední mísa, jemná výpust a sedátko). V IFC se ukládají jako IfcSanitaryTerminal.

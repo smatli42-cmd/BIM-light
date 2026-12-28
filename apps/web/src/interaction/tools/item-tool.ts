@@ -23,7 +23,7 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
-import { itemDefaults, newItemType, ownParams } from '../../session/item-defaults.ts';
+import { itemDefaults, newItemType, ownParams, type ItemDefaults } from '../../session/item-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { edgesFor, SNAP_PX } from './select/cabinet-ops.ts';
 import { ghostTempViews } from '../furniture-temp.ts';
@@ -43,7 +43,11 @@ export class ItemTool implements Tool {
     label: string;
   } | null = null;
 
-  constructor(private readonly s: Session) {}
+  /** `defaults` = čí druh, míry a natočení vkládá (nástroj Zařizovací předmět má vlastní). */
+  constructor(
+    private readonly s: Session,
+    private readonly defaults: () => ItemDefaults = () => itemDefaults(s),
+  ) {}
 
   hint(): string {
     return 'Klikni: předmět se vloží zadní hranou do bodu (čelo k natočení z info boxu). Šablonu, typ a natočení vyber v info boxu, mezerník otočí o 90°. Esc ukončí.';
@@ -51,7 +55,7 @@ export class ItemTool implements Tool {
 
   /** Šablona, parametry a typ podle info boxu. */
   private spec() {
-    const d = itemDefaults(this.s);
+    const d = this.defaults();
     const m = this.s.model;
     const type = d.typeId ? m.itemTypes[d.typeId] : undefined;
     const source = type?.source ?? sourceOf(m, d.template) ?? { template: 'chair' as const };
@@ -166,7 +170,7 @@ export class ItemTool implements Tool {
   /** Mezerník = natočení čela o 90° (Revit); hodnota je i v info boxu. */
   key(k: KeyInfo): boolean {
     if (k.key !== ' ') return false;
-    const d = itemDefaults(this.s);
+    const d = this.defaults();
     d.rotation = (((d.rotation + 90) % 360) + 360) % 360;
     this.s.changed();
     return true;

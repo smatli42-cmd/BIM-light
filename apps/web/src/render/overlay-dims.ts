@@ -27,13 +27,26 @@ export function drawTempDim(ctx: Ctx, t: TempDimView) {
   ctx.save();
   ctx.translate(t.textAt.x, t.textAt.y);
   ctx.rotate(t.angle);
-  ctx.font = `500 ${uiPx(12)}px ui-monospace, monospace`;
+  ctx.font = `${t.active ? 700 : 500} ${uiPx(t.active ? 14 : 12)}px ui-monospace, monospace`;
+  if (t.active) drawFrame(ctx, ctx.measureText(t.text).width);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(t.text, 0, 0);
   ctx.restore();
   if (t.pin) drawPin(ctx, t.pin);
   if (t.lenEnd) drawTriangle(ctx, t.lenEnd, dir);
+}
+
+/** Rámeček kolem čísla, které se píše. */
+function drawFrame(ctx: Ctx, width: number) {
+  const [w, h] = [width + uiPx(16), uiPx(22)];
+  ctx.fillStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2, w, h, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = AUX;
 }
 
 function drawPin(ctx: Ctx, p: Vec2) {

@@ -50,6 +50,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'kresleni-pudorys',
     until: '2027-01-11',
   },
+  {
+    name: 'zarizovaci-predmety',
+    description:
+      'zařizovací předměty (Z1): vlastní ikona a panel, natočení ke stěně, míra na osu, uchycení a kontrola',
+    owner: 'zarizovaci-predmety',
+    until: '2027-01-15',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

@@ -1,0 +1,165 @@
+// Vybraný zařizovací předmět v panelu předmětu (maketa, scéna Vybrané umyvadlo): druh, míra na osu, stěna, volno vpředu
+// a u staršího volného kusu uchycení ke stěně. Vše jde týmiž příkazy, jaké má AI.
+import {
+  attachTarget,
+  allRoomGeometry,
+  axisValue,
+  findWall,
+  fixtureState,
+  formatLength,
+  isWallFixture,
+  pieceFootprint,
+  roomAt,
+  roomLabel,
+  spotOfItem,
+  stopName,
+  type AxisSide,
+  type FixtureSpot,
+  type Id,
+  type Item,
+} from '@bim-light/core';
+import { useMemo } from 'preact/hooks';
+import { flag } from '../../flags.ts';
+import { fixtureLimits } from '../../session/fixture-limits.ts';
+import { templateKeyOf, wallKindsOf } from '../../session/fixtures.ts';
+import type { Session } from '../../session/session.ts';
+import { Act, Note, Row } from '../cabinet-menu/parts.tsx';
+import { Num } from '../cabinet-panel/fields.tsx';
+import { MountSection } from '../item/MountInfo.tsx';
+import { KindTiles } from './KindTiles.tsx';
+import '../../styles/fixtures.css';
+
+type P = { s: Session; it: Item };
+
+/** Ukazují se u kusu údaje zařizovacího předmětu? */
+export const fixtureShown = ({ s, it }: P): boolean =>
+  flag('zarizovaci-predmety') && isWallFixture(s.model, it);
+
+const hostWall = (it: Item) => {
+  const h = it.mount?.kind === 'face' ? it.mount.host : undefined;
+  return h && 'wall' in h ? h : null;
+};
+
+/** Krátké popisky měr podle makety („Horní hrana“ místo „Horní hrana nad podlahou“). */
+export const FIXTURE_LABEL = (label: string): string => label.replace(/ nad podlahou$/, '');
+
+/** Označení typu a místnost: „U1 · 1.01 Koupelna“. */
+export function fixtureSubtitle({ s, it }: P): string {
+  const m = s.model;
+  const at = pieceFootprint(m, it.id)?.center;
+  const room = at ? roomLabel(m, roomAt(m, allRoomGeometry(m, it.storeyId), at)) : '';
+  return [m.itemTypes[it.typeId]?.mark, room].filter((x) => x).join(' · ');
+}
+
+/** Stěna slovy: název jejího typu. */
+const wallName = (s: Session, id: Id): string => {
+  const w = findWall(s.model, id);
+  return s.model.wallTypes[w?.typeId ?? '']?.name ?? 'stěna';
+};
+
+export function FixtureKinds({ s, it }: P) {
+  const template = templateKeyOf(s.model, it.id);
+  return (
+    <KindTiles
+      m={s.model}
+      kinds={wallKindsOf(template)}
+      value={template}
+      on={(next) => s.run('item.changeKind', { itemId: it.id, template: next })}
+    />
+  );
+}
+
+function AxisFields({ s, it, spot }: P & { spot: FixtureSpot }) {
+  const field = (side: AxisSide) => {
+    const stop = spot.stops[side];
+    return (
+      <Num
+        key={side}
+        label={`Osa od ${stopName(s.model, stop)}`}
+        testid={`fixture-axis-${side}`}
+        of={`${it.id}/${stop.id}`}
+        value={axisValue(stop, spot.t)}
+        on={(value) => s.run('element.setDistance', { elementId: it.id, side, value })}
+      />
+    );
+  };
+  return (
+    <div class="cp-row3 fx-axis">
+      {field('left')}
+      {field('right')}
+    </div>
+  );
+}
+
+/** Volno vpředu a nálezy kontroly u tohoto kusu. */
+function State({ s, it }: P) {
+  const limits = fixtureLimits();
+  const { issues, front } = useMemo(() => fixtureState(s.model, it, limits), [s.model, it, limits]);
+  if (issues.length)
+    return (
+      <div class="fx-warn" data-testid="fixture-issues">
+        {issues.map((i) => (
+          <p key={i.message}>{i.message}</p>
+        ))}
+      </div>
+    );
+  if (!front) return null;
+  return (
+    <p class="fx-ok" data-testid="fixture-ok">
+      {`✓ Volno vpředu ${formatLength(front.free)}, stačí ${formatLength(front.need)}. Dveře nezasahují.`}
+    </p>
+  );
+}
+
+function Attach({ s, it }: P) {
+  const why = useMemo(() => {
+    const r = attachTarget(s.model, it);
+    return 'why' in r ? r.why : null;
+  }, [s.model, it]);
+  return (
+    <>
+      <Act
+        testid="fixture-attach"
+        full
+        main={!why}
+        run={() => void s.run('item.attachToWall', { itemId: it.id })}
+      >
+        Uchytit ke stěně
+      </Act>
+      {why && (
+        <Note>
+          <span data-testid="fixture-attach-why">{why}</span>
+        </Note>
+      )}
+    </>
+  );
+}
+
+export function FixturePlace({ s, it, open }: P & { open: () => void }) {
+  const wall = hostWall(it);
+  const spot = useMemo(() => (wall ? spotOfItem(s.model, it) : null), [s.model, it]);
+  return (
+    <>
+      {spot && !spot.line.arc && <AxisFields s={s} it={it} spot={spot} />}
+      {it.mount?.kind === 'face' ? null : <Attach s={s} it={it} />}
+      <State s={s} it={it} />
+      {wall && (
+        <div class="cm-sez">
+          <Row
+            testid="fixture-wall"
+            name="Stěna"
+            pic="stena"
+            note={`${wallName(s, wall.wall)}, jde s ní`}
+            run={open}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+export const FixtureWallPage = ({ s, it }: P) => (
+  <div class="cm-dnes">
+    <MountSection s={s} it={it} />
+  </div>
+);

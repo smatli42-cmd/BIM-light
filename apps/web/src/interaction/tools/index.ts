@@ -31,6 +31,7 @@ import { StairTool } from './stair-tool.ts';
 import { RailingTool } from './railing-tool.ts';
 import { AtypTool } from './atyp-tool.ts';
 import { NewFurnitureTool } from './new-furniture-tool.ts';
+import { FixtureTool } from './fixture-tool.ts';
 import { ItemTool } from './item-tool.ts';
 import { ElectroTool } from './electro-tool.ts';
 import { is3DFocused } from '../../view3d/state.ts';
@@ -110,6 +111,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   stair: (s) => new StairTool(s),
   railing: (s) => new RailingTool(s),
   item: (s) => new ItemTool(s),
+  fixture: (s) => new FixtureTool(s),
   electro: (s) => new ElectroTool(s),
   beam: (s) => (beamMethod(s, 'plan') === 'line' ? new BeamTool(s) : new BeamPlaceTool(s)),
   join: (s) => new JoinTool(s),

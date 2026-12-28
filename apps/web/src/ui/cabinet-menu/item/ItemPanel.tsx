@@ -14,6 +14,14 @@ import type { Session } from '../../../session/session.ts';
 import { Txt } from '../../cabinet/fields.tsx';
 import { Check, Num } from '../../cabinet-panel/fields.tsx';
 import { PlanOrder } from '../../furniture/PlanOrder.tsx';
+import {
+  FIXTURE_LABEL,
+  FixtureKinds,
+  FixturePlace,
+  fixtureShown,
+  fixtureSubtitle,
+  FixtureWallPage,
+} from '../../fixtures/FixtureParts.tsx';
 import { SelectedItemsInfo } from '../../item/ItemInfo.tsx';
 import { SeatingSection } from '../../item/SeatingInfo.tsx';
 import { MatRow } from '../material.tsx';
@@ -37,19 +45,43 @@ export function panelItem(s: Session): Item | null {
 }
 
 type P = { s: Session; it: Item; type: ItemType };
-type PageKey = 'poloha' | 'vse';
+type PageKey = 'poloha' | 'vse' | 'stena';
 const PAGE_NAMES: Readonly<Record<PageKey, string>> = {
   poloha: 'Označení a poloha',
   vse: 'Typ a šablona',
+  stena: 'Stěna',
 };
 const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
+/** Materiály podle rolí šablony; platí pro celý typ. */
+function Materials({ s, type }: P) {
+  const { roles } = typeTemplate(s.model, type);
+  const same = Object.values(s.model.items).filter((x) => x.typeId === type.id).length;
+  if (!roles.length) return null;
+  return (
+    <Section title="Materiály">
+      {roles.map((r) => (
+        <MatRow
+          key={r.key}
+          m={s.model}
+          label={capital(r.label)}
+          {...(same > 1 && { note: `platí pro všech ${same} kusů typu ${type.mark}` })}
+          testid={`cm-item-mat-${r.key}`}
+          value={type.materials[r.key] ?? null}
+          on={(id) => s.run('itemType.update', { typeId: type.id, materials: { [r.key]: id } })}
+        />
+      ))}
+    </Section>
+  );
+}
+
 function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
   const t = typeTemplate(s.model, type);
-  const same = Object.values(s.model.items).filter((x) => x.typeId === type.id).length;
   const update = (p: Record<string, unknown>) => s.run('item.update', { itemId: it.id, ...p });
+  const fixture = fixtureShown({ s, it });
   return (
     <>
+      {fixture && <FixtureKinds s={s} it={it} />}
       {/* Osazení je první, aby bylo vidět bez rolování (STAV-predmet 14). */}
       <SeatingSection key={it.id} s={s} type={type} it={it} />
       <Section title="Rozměry">
@@ -58,24 +90,12 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
           values={fullParams(t, it.params)}
           of={it.id}
           id="cm-item-param"
+          {...(fixture && { label: FIXTURE_LABEL })}
           on={(params) => update({ params })}
         />
       </Section>
-      {t.roles.length > 0 && (
-        <Section title="Materiály">
-          {t.roles.map((r) => (
-            <MatRow
-              key={r.key}
-              m={s.model}
-              label={capital(r.label)}
-              {...(same > 1 && { note: `platí pro všech ${same} kusů typu ${type.mark}` })}
-              testid={`cm-item-mat-${r.key}`}
-              value={type.materials[r.key] ?? null}
-              on={(id) => s.run('itemType.update', { typeId: type.id, materials: { [r.key]: id } })}
-            />
-          ))}
-        </Section>
-      )}
+      {fixture && <FixturePlace s={s} it={it} open={() => open('stena')} />}
+      <Materials s={s} it={it} type={type} />
       <PlanOrder s={s} ids={[it.id]} />
       <div class="cm-sez">
         <Row
@@ -147,7 +167,9 @@ export function ItemPanel({ s, it }: { s: Session; it: Item }) {
           <ItemPic m={s.model} template={sourceKey(type.source)} params={it.params} />
           <div>
             <h2 data-testid="cm-title">{type.name}</h2>
-            <p>{furnitureFactsOf(s.model, it.id)?.mark}</p>
+            <p>
+              {fixtureShown({ s, it }) ? fixtureSubtitle({ s, it }) : furnitureFactsOf(s.model, it.id)?.mark}
+            </p>
           </div>
         </header>
         <div class="cm-in" key={page ?? 'hlavni'} data-testid="cm-page">
@@ -159,6 +181,7 @@ export function ItemPanel({ s, it }: { s: Session; it: Item }) {
           )}
           {!page && <Main {...p} open={open} />}
           {page === 'poloha' && <PlacePage {...p} />}
+          {page === 'stena' && <FixtureWallPage s={s} it={it} />}
           {page === 'vse' && <SelectedItemsInfo s={s} items={[it]} seated />}
         </div>
       </div>

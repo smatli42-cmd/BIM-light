@@ -33,13 +33,16 @@ function gripPoints(m: Model, { kind, id }: DimElement): readonly Vec2[] {
   return b ? [b.start, b.end] : g ? dormerGripPoints(g) : [];
 }
 
-/** Druhy, které mají dočasné kóty zatím jen za přepínačem (RK7). */
-const NEW_KINDS: ReadonlySet<DimElement['kind']> = new Set(['draft', 'symbol', 'roof']);
+/** Druhy, které mají dočasné kóty zatím jen za přepínačem (RK7, zařizovací předměty Z1). */
+const NEW_KINDS: ReadonlyMap<DimElement['kind'], () => boolean> = new Map([
+  ...(['draft', 'symbol', 'roof'] as const).map((k) => [k, () => flag('kresleni-pudorys')] as const),
+  ['fixture', () => flag('zarizovaci-predmety')],
+]);
 
-/** Prvek s dočasnými kótami; druhy RK7 jen se zapnutým přepínačem. */
+/** Prvek s dočasnými kótami; druhy za přepínačem jen se zapnutým. */
 function shownElement(m: Model, id: Id): DimElement | null {
   const e = dimElement(m, id);
-  return e && NEW_KINDS.has(e.kind) && !flag('kresleni-pudorys') ? null : e;
+  return e && NEW_KINDS.get(e.kind)?.() === false ? null : e;
 }
 
 const square = (q: Vec2, half: number): ScreenRect => ({

@@ -117,7 +117,9 @@ export type ToolId =
   | 'floorDivide'
   | 'atyp'
   // Nový kus nábytku z přehledu s obrázky (menu nábytku E4).
-  | 'newFurniture';
+  | 'newFurniture'
+  // Zařizovací předmět ke stěně s mírou na osu (navrh-zarizovaci-predmety Z1).
+  | 'fixture';
 
 /** Co nástroj kreslí přes výkres (světle modré pomocné značky, katalog kreslení 2). */
 export interface Overlay {
@@ -135,6 +137,12 @@ export interface Overlay {
   readonly pending?: readonly (readonly Vec2[])[];
   /** Pomocné úsečky (osa zrcadlení, směr otočení…). */
   readonly lines?: readonly (readonly [Vec2, Vec2])[];
+  /** Tenké čáry značky vkládaného předmětu (mm). */
+  readonly symbols?: readonly (readonly Vec2[])[];
+  /** Čerchované osy. */
+  readonly axes?: readonly (readonly [Vec2, Vec2])[];
+  /** Popisky v náhledu (volno vpředu). */
+  readonly notes?: readonly { readonly at: Vec2; readonly text: string }[];
   /** Základní body příkazů. */
   readonly markers?: readonly Vec2[];
   /** Kóty nesené na myši (ještě nejsou v modelu). */

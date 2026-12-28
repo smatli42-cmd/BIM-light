@@ -34,6 +34,8 @@ export interface TempDimView {
   readonly edit?: (value: number) => void;
   /** Číslo smí být i 0 (přirazit nábytek ke stěně). */
   readonly zero?: boolean;
+  /** Míra, která se právě píše: číslo v rámečku. */
+  readonly active?: boolean;
   /** Místa, kde stisk patří prvku, ne čáře kóty (kóta od osy jde středem značky). */
   readonly body?: readonly ScreenRect[];
   /** Střed značky prvku na obrazovce (elektro, zařízení v podhledu). */

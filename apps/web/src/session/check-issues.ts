@@ -1,6 +1,7 @@
 // Varování kontroly pro rozhraní: co se ukazuje, na co jde kliknout a červené značky v půdorysu základů (maketa K1).
 // V půdorysu základů je kontrola po spuštění živá – oprava i Zpět hned změní seznam i kresbu.
 import {
+  FIXTURE_CHECKS,
   FOOTING_CHECKS,
   pickKeyOf,
   type CheckIssue,
@@ -8,6 +9,8 @@ import {
   type Id,
   type Model,
 } from '@bim-light/core';
+import { flag } from '../flags.ts';
+import { fixtureLimits } from './fixture-limits.ts';
 import { selectIds } from './groups.ts';
 import type { Session } from './session.ts';
 
@@ -15,8 +18,9 @@ export const isFootingIssue = (i: CheckIssue): boolean => FOOTING_CHECKS.include
 
 /** Varování podlaží; základy první (jejich pořadí = čísla v půdorysu). */
 export function storeyIssues(s: Session): CheckIssue[] {
-  const r = s.editor.query('model.check', { storeyId: s.storeyId });
-  const all = r.ok ? (r.data as CheckIssue[]) : [];
+  const r = s.editor.query('model.check', { storeyId: s.storeyId, fixtureLimits: fixtureLimits() });
+  const hidden: readonly string[] = flag('zarizovaci-predmety') ? [] : FIXTURE_CHECKS;
+  const all = (r.ok ? (r.data as CheckIssue[]) : []).filter((i) => !hidden.includes(i.kind));
   return [...all.filter(isFootingIssue), ...all.filter((i) => !isFootingIssue(i))];
 }
 

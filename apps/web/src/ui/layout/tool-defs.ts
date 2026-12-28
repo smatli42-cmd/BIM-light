@@ -1,6 +1,7 @@
 // Nástroje palety (C) a úpravy lišty příkazů (B): ikona, popisek a zkratka. Popis a zkratku bere
 // z registru příkazů jádra (základ 15), klávesu z tabulky kláves (keys/key-table.ts); nástroje bez
 // vlastního příkazu mají popisek tady.
+import { flag } from '../../flags.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import type { IconName } from '../icons/paths.ts';
@@ -79,6 +80,10 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'newFurniture', icon: 'cabinet', label: 'Nový kus nábytku' },
     // Volný nábytek – předměty (schváleno uživatelem 2026-12-12).
     { tool: 'item', icon: 'item', command: 'item.place' },
+    // Zařizovací předmět ke stěně (za přepínačem `zarizovaci-predmety`).
+    ...(flag('zarizovaci-predmety')
+      ? [{ tool: 'fixture', icon: 'fixture', label: 'Zařizovací předměty' } as const]
+      : []),
     // Elektro E2a: vkládání elektro prvků.
     { tool: 'electro', icon: 'electro', command: 'electro.create' },
     { tool: 'beam', icon: 'beam', command: 'beam.create' },

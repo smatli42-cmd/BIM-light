@@ -1,6 +1,7 @@
 // Nápověda nástroje Výběr ve stavovém řádku podle výběru; u vybrané místnosti s dlažbou i jak posunout
 // počátek spárořezu (krok B připomínek 2026-12-07 – uživatel tažení křížku nenašel).
-import { unrolledFooting } from '@bim-light/core';
+import { isWallFixture, unrolledFooting } from '@bim-light/core';
+import { flag } from '../../../flags.ts';
 import { unrolledOpen } from '../../../session/footing-along.ts';
 import { liveIssues } from '../../../session/check-issues.ts';
 import { openEdgeOf } from '../../../session/ceiling-edge.ts';
@@ -37,12 +38,23 @@ function ceilingHint(s: Session): string | null {
   return 'Klikněte do plochy podhledu nebo na jeho hranu, panel ukáže její nastavení. Del podhled smaže.';
 }
 
+/** Zařizovací předmět uchycený na stěnu: míra na osu jde přepsat v kótě i v panelu (navrh-zarizovaci-predmety Z1). */
+function fixtureSelectHint(s: Session): string | null {
+  const it = s.model.items[s.selection.sole('itemIds') ?? ''];
+  if (!it || !flag('zarizovaci-predmety') || !isWallFixture(s.model, it)) return null;
+  return it.mount?.kind === 'face'
+    ? 'Klik na číslo kóty nebo do pole Osa od… posune předmět po stěně. Předmět jde se stěnou, Del ho smaže.'
+    : 'Předmět stojí volně. Ke stěně ho přisune tlačítko Uchytit ke stěně v panelu. Del ho smaže.';
+}
+
 export function selectHint(s: Session): string {
   if (terrainSelected(s)) return 'Terén se vybírá klikem na vrstevnici nebo na čáru terénu. Del ho smaže.';
   const ceiling = ceilingHint(s);
   if (ceiling) return ceiling;
   if (s.selection.singleOpening)
     return 'Táhni otvor po stěně nebo na jinou stěnu; klik na číslo kóty ho posune. Del smaže.';
+  const fixture = fixtureSelectHint(s);
+  if (fixture) return fixture;
   if (s.selection.single)
     return 'Táhni uzel nebo líc; klik na číslo kóty změní hodnotu; kolečko = trvalá kóta. Mezerník přehodí stranu.';
   if (s.selection.singleSlab)
