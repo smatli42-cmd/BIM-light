@@ -66,7 +66,7 @@ export function clippedTexts(page: Page, root = 'body', skip = 'script'): Promis
               // Celý prvek mimo (sbalený panel) není uříznutý text.
               if (b.left >= c.right || b.right <= c.left) break;
               // Na pružném nebo mřížkovém rodiči tečky nefungují – text by se uřízl.
-            const dots = s.textOverflow === 'ellipsis' && !/flex|grid/.test(s.display);
+              const dots = s.textOverflow === 'ellipsis' && !/flex|grid/.test(s.display);
               if (!dots) out.push({ text, where: name(el), px: Math.round(dx), why: 'uříznuto' });
               else if (!told(el, text))
                 out.push({ text, where: name(el), px: Math.round(dx), why: 'tři tečky bez bubliny' });

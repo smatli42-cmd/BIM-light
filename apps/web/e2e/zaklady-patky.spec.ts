@@ -67,6 +67,8 @@ test(`${N} / 1: nástroj Patka – bublina se sloupkem, klik založí, na volné
   await start(page);
   await run(page, 'footing.delete', { footingIds: (await padsOf(page)).map((f) => f.id) });
   const before = (await footings(page)).length;
+  // Sloupek doprostřed okna: u dolního okraje by se pod kurzor dostalo tlačítko hlášky (v širším písmu se zalomí).
+  await zoomTo(page, P1.x, P1.y, 0.05);
   await tool(page, 'footingPad');
   await moveTo(page, P1.x, P1.y);
   const bubble = page.getByTestId('tool-bubble');
