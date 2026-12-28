@@ -181,8 +181,8 @@ IFC čte v testech zpátky knihovna web-ifc (`packages/ifc/src/ceiling-parts.tes
 
 ## Zbývá
 
-P7 (zařízení v podhledu) schválil uživatel 28. 12. 2026 a je zapnutá natrvalo. P8 (výpis pro rozpočet a IFC) je za přepínačem `podhledy-vypisy` a čeká
-na schválení. P9 až P11 podle návrhu (kapitola 9): rastr od rohu (P9), podkroví (P10), AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
+P7 (zařízení v podhledu) schválil uživatel 28. 12. 2026 a je zapnutá natrvalo. P8 (výpis pro
+rozpočet a IFC po částech) schválil týž den a je také natrvalo. P9 až P11 podle návrhu (kapitola 9): rastr od rohu (P9), podkroví (P10), AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
 ikonu půdorysu, seznam patří Organizátoru.
 
 ## Rozhodl Code
