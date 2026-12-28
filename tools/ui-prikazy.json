@@ -279,6 +279,7 @@
   "element.setGraphicOverride",
   "element.trim",
   "elevation.create",
+  "fixture.dimension",
   "footing.addFoldedSection",
   "footing.addOpening",
   "footing.addStep",
