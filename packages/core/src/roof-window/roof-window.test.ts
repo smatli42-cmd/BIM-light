@@ -6,6 +6,9 @@ import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { createEmptyProject } from '../model/create.ts';
+import { insidePolygons } from '../covering/clip-line.ts';
+import { roofCut } from '../roof/section.ts';
+import { sectionFrame, toFrame } from '../section/frame.ts';
 import { roofSolidsCut } from '../roof/solids.ts';
 import { findRoof } from '../roof/queries.ts';
 import { roofHoleRims } from '../roof/hole-rims.ts';
@@ -150,6 +153,39 @@ describe(`střešní okno – ${N}`, () => {
     const before = roofSolidsCut(ed.model, roof).length;
     run('roofWindow.place', { point: { x: 5000, y: 2000 }, template: 'stresni-kyvne-78x118' });
     expect(roofSolidsCut(ed.model, must(findRoof(ed.model, roofId))).length).toBeGreaterThan(before);
+  });
+
+  it('fronta-nalezu-2 / SO-1: vrstva, kterou prochází spodní líc rámu, má pod ním ostění a nad ním hranol, i u dalšího okna v rovině', () => {
+    const { ed, run, roofId } = scene(45);
+    const place = (x: number) =>
+      run<string[]>('roofWindow.place', { point: { x, y: 2000 }, template: 'stresni-kyvne-78x118' })[0] ?? '';
+    const windows = [2500, 5000, 7500].map((x) => ({ x, id: place(x) }));
+    for (const { x, id } of windows) {
+      const b = roofOpeningBody(ed.model, win(ed, id));
+      if (!b) throw new Error('těleso');
+      const { frame: f } = b;
+      const layer = f.offsets.findIndex((w, i) => w < f.w0 - 1 && (f.offsets[i + 1] ?? 0) > f.w0 + 1);
+      expect(layer, 'latě: spodní líc rámu je uvnitř vrstvy').toBeGreaterThanOrEqual(0);
+      const points = [
+        { x, y: 0 },
+        { x, y: 8000 },
+      ];
+      const cut = sectionFrame({ points, direction: 'left', depth: null });
+      const shapes = roofCut(ed.model, must(findRoof(ed.model, roofId)), cut, null)
+        .filter((p) => p.layer === layer)
+        .flatMap((p) => p.shapes);
+      // Bod 3 mm pod horní hranou stavebního otvoru: nad spodním lícem rámu otvor, těsně pod ním skladba dojde
+      // pod rám až k obložení (ostění je o spáru blíž, Rozhodl Code 49).
+      const inLayer = (w: number) => {
+        const q = roofPoint(f, x, b.place.t + b.place.height - 3, w);
+        return insidePolygons({ x: toFrame(cut, q).u, y: q.z }, shapes);
+      };
+      const [lo, hi] = [f.offsets[layer] ?? 0, f.offsets[layer + 1] ?? 0];
+      for (const w of [f.w0 + 2, (f.w0 + hi) / 2, hi - 1])
+        expect(inLayer(w), `${x} nad rámem ${w}`).toBe(false);
+      expect(inLayer(f.w0 - 2), `${x} pod rámem`).toBe(true);
+      expect(inLayer(Math.max(lo + 1, f.w0 - 3)), `${x} pod rámem`).toBe(true);
+    }
   });
 });
 

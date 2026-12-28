@@ -57,10 +57,6 @@ export function roofOpeningBody(model: Model, o: SlabOpening): RoofOpeningBody |
   return { frame: f, place: p, prism, reveal, liningFaces };
 }
 
-/** Řezy pro vrstvu mezi odsazeními wa < wb: nad spodním lícem rámu hranol, pod ním ostění. */
-export const layerCuts = (b: RoofOpeningBody, wb: number): readonly Cut[] =>
-  wb > b.frame.w0 + 1 ? b.prism : b.reveal;
-
 const planeOfCut = (k: Cut): Plane3 => ({ n: { x: k.n.x, y: k.n.y, z: k.n.z ?? 0 }, k: k.c });
 
 /** Obrys otvoru v rovině odsazení w (3D, proti směru hodin shora); null = roviny se neprotnou. */
