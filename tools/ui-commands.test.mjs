@@ -20,7 +20,13 @@ function sources(dir = ROOT) {
 const used = new Set();
 for (const file of sources()) {
   const src = readFileSync(file, 'utf8');
+  // Přímé volání i příkaz předaný daty (`command: 'x.y'`) nebo volbou (`run(a ? 'x.y' : 'x.z'`).
   for (const m of src.matchAll(/\brun\(\s*['"]([a-zA-Z]+\.[a-zA-Z]+)['"]/g)) used.add(m[1]);
+  for (const m of src.matchAll(/\bcommand:\s*['"]([a-zA-Z0-9]+\.[a-zA-Z0-9]+)['"]/g)) used.add(m[1]);
+  for (const m of src.matchAll(
+    /\brun\([^()'"]*\?\s*['"]([a-zA-Z]+\.[a-zA-Z]+)['"]\s*:\s*['"]([a-zA-Z]+\.[a-zA-Z]+)['"]/g,
+  ))
+    used.add(m[1]).add(m[2]);
 }
 
 describe('základy 6, 15: obrazovka používá jen příkazy, které vidí i AI', () => {
@@ -42,6 +48,17 @@ describe('základy 6, 15: obrazovka používá jen příkazy, které vidí i AI'
     for (const file of sources()) {
       const src = readFileSync(file, 'utf8');
       expect(src, file).not.toMatch(/\.model\s*=[^=]/);
+    }
+  });
+});
+
+describe('základy 6, 15: příkaz předaný proměnnou je také z registru jádra (nález 71-2)', () => {
+  // Jméno v proměnné se staticky nedohledá – stačí ale, že aplikace jiné příkazy než z jádra ani nemá:
+  // registr si nestaví sama a nic do něj nepřidává, takže každé `run(x)` je nástroj pro AI (nebo chyba).
+  it('nález 71-2: aplikace neregistruje vlastní příkazy a registr bere jen z jádra', () => {
+    for (const file of sources()) {
+      const src = readFileSync(file, 'utf8');
+      expect(src, file).not.toMatch(/\bnew CommandRegistry\b|\bdefineCommand\b|registry\.register(Query)?\(/);
     }
   });
 });
