@@ -45,7 +45,7 @@ test('velikost-ui / úzké okno 1280 px s Největší: lišty a panely nepřete�
   // Spodní lišta schová položky do „⋯“ až po ResizeObserveru a překreslení – proto se čeká (poll).
   const overflowing = () =>
     page.evaluate(() =>
-      [...document.querySelectorAll('.appbar *, .commandbar *, .bottombar *, .panel *, .palette *')]
+      [...document.querySelectorAll('.appbar *, .command-row *, .bottombar *, .panel *, .cpal *')]
         .filter((e) => {
           const r = e.getBoundingClientRect();
           return r.width > 0 && (r.right > innerWidth + 0.5 || r.left < -0.5);

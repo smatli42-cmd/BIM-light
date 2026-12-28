@@ -51,12 +51,12 @@ export const ENVIRONMENT: Lesson = {
       text: 'Název projektu, sady zobrazení Studie / Projekt (jak výkres vypadá), Zpět / Znovu, export IFC a přepnutí světlého a tmavého motivu.',
     },
     {
-      target: '.commandbar',
+      target: '[data-testid=commandbar]',
       title: 'Lišta příkazů',
       text: 'Úpravy vybraných prvků: přesunout, kopírovat, otočit, zrcadlit, pole, změnit velikost (Ctrl+K), zarovnat, do rohu, rozdělit. Lupa vlevo = Najít a vybrat prvky podle vlastností.',
     },
     {
-      target: '.palette',
+      target: '[data-testid=palette]',
       title: 'Paleta nástrojů',
       text: 'Výběr, Stěna, Otvor, Kóta a Úhel (stěnu z čáry najdeš v metodách Stěny). Bublina nad ikonou ukáže zkratku (W = stěna, D = kóta…). Dvojklik na Stěnu nabídne typy stěn.',
     },
@@ -103,7 +103,7 @@ export const EDITING: Lesson = {
       setup: selectFirstWall,
     },
     {
-      target: '.commandbar',
+      target: '[data-testid=commandbar]',
       title: 'Úpravy a Zpět',
       text: 'Přesunout (M), Kopírovat (K), Otočit (R), Zrcadlit (F), Pole (P), Změnit velikost (Ctrl+K). Každou změnu vrátí Zpět (Ctrl+Z). Po ukončení lekce se vrátí tvůj projekt.',
     },
