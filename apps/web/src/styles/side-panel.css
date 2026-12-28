@@ -131,6 +131,11 @@
   height: var(--h-sm);
   min-height: 0;
 }
+.lc-head.sd-reset {
+  flex: none;
+  margin: 0;
+  padding-top: 0.5rem;
+}
 .sd-target {
   flex: 1;
   min-width: 0;

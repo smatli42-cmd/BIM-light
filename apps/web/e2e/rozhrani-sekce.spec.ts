@@ -89,6 +89,18 @@ test(`${T} 4: velké okno má panel vedle výkresu od startu a bez tlačítka na
   await expect(page.getByTestId('panel')).toBeVisible();
 });
 
+test(`${T} 7: první úprava vrstvy neposune seznam a × Zrušit úpravy je pod ním`, async ({ page }) => {
+  await start(page, `ukazka=dum&${FLAG}`);
+  await page.getByTestId('tab-layers').click();
+  const eye = page.getByTestId('layer-Okna').getByTestId('layer-state-hidden');
+  const before = (await eye.boundingBox())!.y;
+  await eye.click();
+  await expect(page.getByTestId('layers-reset')).toBeVisible();
+  expect((await eye.boundingBox())!.y).toBe(before);
+  await page.getByTestId('layers-reset').click();
+  await expect(page.getByTestId('layers-reset')).toHaveCount(0);
+});
+
 test(`${T} 2: hledání v Knihovně najde typ a klik ho otevře v Editoru typů`, async ({ page }) => {
   await start(page, `ukazka=dum&${FLAG}`);
   await page.getByTestId('tab-library').click();

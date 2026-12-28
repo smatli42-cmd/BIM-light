@@ -76,25 +76,27 @@ export function ComboTop(p: { s: Session; view: ComboViewOf; plan: boolean; styl
   );
 }
 
-/** Řádek „co panel řídí“ (3D, řez, výkres obkladu) a × Zrušit úpravy; u půdorysu bez úprav není. */
-export function TargetLine(p: { name: string; modified: boolean; reset: () => void }) {
-  if (!p.name && !p.modified) return null;
-  return (
-    <div class="lc-head">
-      <span class="sd-target" data-testid="layers-target">
-        {p.name || 'Upraveno proti sadě'}
-      </span>
-      {p.modified && (
-        <button
-          type="button"
-          class="lc-link"
-          data-testid="layers-reset"
-          title="Zrušit místní úpravy"
-          onClick={p.reset}
-        >
-          × Zrušit úpravy
-        </button>
-      )}
-    </div>
-  );
-}
+/** Co panel řídí, když to není půdorys (3D, řez, výkres obkladu). */
+export const TargetName = ({ name }: { name: string }) => (
+  <div class="lc-head">
+    <span class="sd-target" data-testid="layers-target">
+      {name}
+    </span>
+  </div>
+);
+
+/** Upraveno proti sadě a × Zrušit úpravy: pod seznamem, aby po první úpravě řádky pod myší neposkočily. */
+export const ResetLine = ({ reset }: { reset: () => void }) => (
+  <div class="lc-head sd-reset">
+    <span class="sd-target">Upraveno proti sadě</span>
+    <button
+      type="button"
+      class="lc-link"
+      data-testid="layers-reset"
+      title="Zrušit místní úpravy"
+      onClick={reset}
+    >
+      × Zrušit úpravy
+    </button>
+  </div>
+);

@@ -49,7 +49,7 @@ beze změny obsahu. Nově vede do Údajů i Nastavení ▾ › Projekt › O pro
 | Dnes | S přepínačem | Kroky |
 |---|---|---|
 | nadpis „Vrstvy · Studie“ | výběr kombinace nahoře („Podle sady Studie“); řádek s názvem jen u 3D, řezu a výkresu obkladu | – |
-| × Zrušit úpravy | stejné, řádek se ukáže, když pohled úpravy má | 1 → 1 |
+| × Zrušit úpravy | stejné, řádek pod seznamem se ukáže, když pohled úpravy má | 1 → 1 |
 | hledání, oko / šedě / skrýt, zámek, tažení přes sloupec, klávesy, pravé tlačítko, Všechny vrstvy, Skupiny anotací | stejné | 1 → 1 |
 | počet prvků (v úzkém panelu schovaný) | vidět vždy | – |
 | výběr kombinace v patičce | nahoře | 1 → 1 |

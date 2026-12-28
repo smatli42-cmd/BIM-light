@@ -23,7 +23,7 @@ import { active3d, is3DFocused } from '../view3d/state.ts';
 import { openDisplaySettings } from './display-settings/state.ts';
 import { layerEdit, stopLayerEdit } from './layers-edit.ts';
 import { ComboFooter } from './layers/ComboFooter.tsx';
-import { ComboTop, TargetLine } from './side-panel/ComboTop.tsx';
+import { ComboTop, ResetLine, TargetName } from './side-panel/ComboTop.tsx';
 import { LayersColumns } from './layers/LayersColumns.tsx';
 import type { PanelTarget } from './layers/layer-ops.ts';
 
@@ -203,11 +203,7 @@ export function LayersPanel({ s, comboOnTop }: { s: Session; comboOnTop?: boolea
           ) : comboOnTop ? (
             <>
               {combos && <ComboTop s={s} view={comboView} plan={plan} style={style.name} />}
-              <TargetLine
-                name={t.is3d ? '3D pohled' : t.drawing ? t.view.name : ''}
-                modified={modified}
-                reset={() => t.reset()}
-              />
+              {(t.is3d || t.drawing) && <TargetName name={t.is3d ? '3D pohled' : t.view.name} />}
             </>
           ) : (
             <ColumnsHead
@@ -219,7 +215,11 @@ export function LayersPanel({ s, comboOnTop }: { s: Session; comboOnTop?: boolea
           {locked && <LockedNote style={style.name} />}
         </>
       }
-      foot={!comboOnTop && combos && <ComboFooter s={s} view={comboView} plan={plan} />}
+      foot={
+        comboOnTop
+          ? !edit && modified && <ResetLine reset={() => t.reset()} />
+          : combos && <ComboFooter s={s} view={comboView} plan={plan} />
+      }
     />
   );
 }
