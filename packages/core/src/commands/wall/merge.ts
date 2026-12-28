@@ -9,7 +9,7 @@ import { openingsOf } from '../../opening/geometry.ts';
 import { offsetOn, rehostOpenings } from '../../opening/rehost.ts';
 import { connectionsOf, endToType, sidesFor, typeToEnd } from '../../wall/queries.ts';
 import type { Model } from '../../model/types.ts';
-import { mergeDimensions } from '../../wall/merge-dims.ts';
+import { mergeDimensions, turnedAngles } from '../../wall/merge-dims.ts';
 import { mergeBlock, rehostToMerged } from '../../wall/merge-refs.ts';
 import { variableAt } from '../../wall/taper.ts';
 import type { Wall } from '../../wall/types.ts';
@@ -76,6 +76,7 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
     m = rehostToMerged(model, m, b, merged, sameDirection);
     // Půdorysné kóty obou stěn: odkazy přejdou na sloučenou stěnu, čára zůstane na místě (revize 09-2).
     m = mergeDimensions(model, m, { a, aEnd: p.end, b, bEnd });
-    return { model: mergeWallUses(m, b.id, a.id, sameDirection) };
+    const notes = turnedAngles(model, m);
+    return { model: mergeWallUses(m, b.id, a.id, sameDirection), ...(notes.length && { notes }) };
   },
 });

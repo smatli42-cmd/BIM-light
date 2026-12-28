@@ -3,7 +3,7 @@
 // a kótovací čára zůstane ve výkresu na místě. Čelo ve společném uzlu zaniká: úseky řady se přes něj spojí
 // (merge-dim-chain.ts), kóta s jediným zbylým odkazem se smaže.
 import { dimensionLine, withLineThrough, type DimensionLine } from '../dimension/align.ts';
-import { dimensionWallIds } from '../dimension/measure.ts';
+import { dimensionWallIds, measureDimension } from '../dimension/measure.ts';
 import { isOutlineRef, type Dimension, type DimRef } from '../dimension/types.ts';
 import { endPoint, type PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -130,4 +130,19 @@ export function mergeDimensions(before: Model, m: Model, e: MergeEnds): Model {
     return to ? [{ ...d, alignGroupId: to }] : [];
   });
   return anchors(before, putDimensions(out, regrouped), e, faceMapper(before, e));
+}
+
+/**
+ * Úhlové kóty, které po sloučení ukazují vedlejší úhel (kolo 7 K7-6): rameno kóty míří ke středu stěny a ten se
+ * sloučením přesunul za vrchol. Kóta si stranu nepamatuje, proto na změnu čísla upozorní hláška.
+ */
+export function turnedAngles(before: Model, m: Model): string[] {
+  const text = (v: number) => `${v.toFixed(1).replace('.', ',')}°`;
+  return Object.values(m.dimensions).flatMap((d) => {
+    const old = before.dimensions[d.id];
+    if (d.kind !== 'angular' || !old || old === d) return [];
+    const [was, now] = [measureDimension(before, old), measureDimension(m, d)];
+    if (!(Math.abs(was - now) > 0.05)) return [];
+    return [`Úhlová kóta teď ukazuje vedlejší úhel ${text(now)} místo ${text(was)} – zkontroluj ji.`];
+  });
 }

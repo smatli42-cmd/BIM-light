@@ -201,3 +201,55 @@ describe('revize 09-3: rozdělení stěny a navázané prvky', () => {
     expect(checkIntegrity(f.model)).toEqual([]);
   });
 });
+
+describe('kontrola kola 8 R1204-3: kóta délky líce rozdělené stěny', () => {
+  const lengthDim = (f: Fixture, wallId: Id, extra: Record<string, unknown> = {}) =>
+    f.run('dimension.create', {
+      kind: 'length',
+      ref: { wallId, face: 'ref' },
+      offset: -800,
+      viewId: f.viewId,
+      ...extra,
+    })[0] as Id;
+  const values = (f: Fixture) =>
+    Object.values(f.model.dimensions)
+      .map((d) => Math.round(measureDimension(f.model, d)))
+      .sort((a, b) => a - b);
+
+  it('R1204-3: volná stěna – kóta měří dál celou délku, čára stojí a zámek rozdělení nebrání', () => {
+    const f = fixture();
+    const w = f.line(vec(0, 0), vec(6000, 0));
+    const id = lengthDim(f, w);
+    const c = dimensionLine(f.model, dim(f, id))?.c;
+    f.run('dimension.setLocked', { dimensionId: id, locked: true });
+    f.run('wall.split', { wallId: w, point: vec(2000, 0) });
+    expect(values(f)).toEqual([6000]);
+    expect(dimensionLine(f.model, dim(f, id))?.c).toBeCloseTo(c ?? NaN, 3);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+
+  it('R1204-3: oblouková stěna – délka oblouku zůstane celá, poloměr také', () => {
+    const f = fixture();
+    const [w = ''] = f.run('wall.create', {
+      storeyId: f.storeyId,
+      typeId: f.type('Zdivo 300'),
+      path: { kind: 'arc', start: vec(0, 0), end: vec(4000, 0), bulge: 0.5 },
+    });
+    lengthDim(f, w);
+    lengthDim(f, w, { measure: 'radius' });
+    const before = values(f);
+    f.run('wall.split', { wallId: w, point: vec(2000, -1000) });
+    expect(values(f)).toEqual(before);
+  });
+
+  it('R1204-3: stěna mezi šikmými rohy – místo jedné kóty dvě, součet je původní délka', () => {
+    const f = fixture();
+    const walls = room(f);
+    lengthDim(f, walls[1]);
+    const [total = 0] = values(f);
+    f.run('wall.split', { wallId: walls[1], point: vec(1500, 3000) });
+    const now = values(f);
+    expect(now.reduce((a, b) => a + b, 0)).toBe(total);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
+});

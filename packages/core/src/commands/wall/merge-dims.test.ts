@@ -247,3 +247,17 @@ describe('revize 09-2: půdorysné kóty při sloučení stěn', () => {
     }
   });
 });
+
+describe('kolo 7 K7-6: úhlová kóta při sloučení stěn', () => {
+  it('K7-6: kóta, která by po sloučení ukázala vedlejší úhel, se ohlásí', () => {
+    const f = fixture();
+    const a = f.line(vec(0, 0), vec(2000, 0));
+    f.line(vec(2000, 0), vec(8000, 0), { connections: [{ end: 'start', wallId: a, at: 'ATEND' }] });
+    const c = f.line(vec(2500, 3000), vec(3500, 5000));
+    const [d = ''] = f.run('dimension.create', { kind: 'angular', wallIds: [a, c], viewId: f.viewId });
+    expect(value(f, d)).toBe(117);
+    const r = f.editor.execute('wall.deleteNode', { wallId: a, end: 'end' });
+    expect(value(f, d)).toBe(63);
+    expect(r.ok && r.notes?.join()).toContain('63,4° místo 116,6°');
+  });
+});

@@ -165,18 +165,13 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| R1204-3 | nízký | A | Kóta délky líce (`length`) dělené stěny zůstane u první části a ukáže jen její délku; zamčená zablokuje `wall.split`; bez testu (`wall/split-refs.ts:70`). *(kontrola kola 8)* |
-| 28-2 | nízký | A | Kóty k hranám desek, otvorů v deskách a 2D kresby odkazují pořadovým číslem hrany – po změně obrysu přeskočí (`dimension/types.ts`). *(podezření)* |
 | 28-3 | nízký | B | „Zamčeno“ znamená u kót dvě věci: omezení modelu (půdorys) a jen ochranu před úpravou (výškové kóty, řez) (`constraints/locks.ts`). |
 | 29-1 | vyřešeno | A | ~~Zadání hodnoty kóty nevěří výsledku – když žádný pokus hodnotu nedá, uloží se nepřesná bez hlášky (`commands/dimension/set-value.ts`).~~ 2026-12-27: Hodnota, na kterou posun nedosáhne, se odmítne s hláškou. |
 | 29-2 | nízký | D | Číslem kóty v řezu jde posunout jen trám, stěna a deska ne (`commands/section-dim/set-value.ts`). |
 | 30-1 | nízký | B | Typ čáry anotací je napevno `solid` na 14 místech ve 13 souborech jádra – přepis typu čáry nefunguje (`level-dim/`, `section/`). |
 | 30-2 | nízký | D | Pod názvem „výšková kóta“ (`levelDimIds`) se skrývají čtyři různé záznamy (`commands/level-dim/level-dim.ts`). |
-| K7-4 ([stav](STAV-schranka-koty.md)) | nízký | A | Kopie v témže podlaží: kóta terénu zůstane navázaná na roh původní stěny (vedle 07-2). |
 | K7-5 ([stav](STAV-schranka-koty.md)) | nízký | A | „Okótovat celou stěnu“ nejde na stěnu spojenou v přímce s další (konec není kolmý líc). |
-| K7-6 ([stav](STAV-schranka-koty.md)) | nízký | A | Úhlová kóta k druhé stěně může po sloučení ukázat doplňkový úhel (neověřeno testem). |
-| K7-7 ([stav](STAV-schranka-koty.md)) | nízký | A | Kóty po oblouku (`arc`) k čelu v uzlu se při sloučení stěn nespojují, jen mažou. |
-| K8-1 ([stav](STAV-chyby-prikazu.md)) | nízký | A | Kóta k hraně desky vázané na stěny se po rozdělení nebo sloučení stěny může posunout o hranu (vedle 28-2). |
+| K7-6 ([stav](STAV-schranka-koty.md)) | nízký | A | Úhlová kóta ke stěně může po sloučení ukázat vedlejší úhel (potvrzeno 2026-12-28, 116,6° → 63,4°). Program na to upozorní hláškou; aby kóta stranu držela, potřebuje nový údaj v souboru (kvadrant). |
 
 ## Řezy a okno řezu
 
@@ -189,7 +184,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 32-1 | nízký | C | Skrytý prvek v řezu vytvoří upravenou kopii modelu – mezipaměti podle `Model` se tím zahodí (`section/visible.ts`). |
 | 32-2 | nízký | C | Mezipaměti výběru a přichytávání v řezu jsou klíčované celým modelem (`section/pick.ts`, `section/snap.ts`). |
 | 32-3 | nízký | B | Značka řezu v půdorysu má typ čáry napevno, norma chce čerchovanou (součást 30-1) (`section/mark.ts`). |
-| 33-1 | nízký | A | `section.move` posune čáru řezu bez `checkSection` a bez ohledu na anotace řezu (`commands/section/section.ts`). |
 | K3-1 ([stav](STAV-vykon.md)) | nízký | C | Okno řezu se kreslí při každém oznámení „stav“, i když se ho změna netýká (asi 5 ms). |
 | K5-5 ([stav](STAV-registr-druhu.md)) | nízký | B | Anotace okna řezu (výšková kóta, kóta, popis skladby) mají `viewHide: 'never'` – v řezu nejdou skrýt. |
 

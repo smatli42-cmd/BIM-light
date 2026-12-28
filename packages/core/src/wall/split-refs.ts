@@ -8,6 +8,7 @@ import { isOutlineRef, type Dimension, type DimRef } from '../dimension/types.ts
 import { dropPlace } from '../beam/follow.ts';
 import { carrierOf, dot, intersect, pathLength, pointAt, sub, type Vec2 } from '../geometry/index.ts';
 import { nearestOnPath } from '../geometry/nearest.ts';
+import { splitLength } from './split-length.ts';
 import { splitFooting } from '../footing/rehost.ts';
 import type { Id } from '../ids/index.ts';
 import type { Element, Model } from '../model/types.ts';
@@ -69,12 +70,11 @@ function dimensions(before: Model, m: Model, s: SplitParts): Model {
   const next = Object.values(m.dimensions).flatMap((d): Dimension[] => {
     const old = before.dimensions[d.id];
     if (!old || !dimensionWallIds(old).includes(s.w.id)) return [];
+    if (d.kind === 'length') return splitLength(before, m, d, s);
     const moved: Dimension =
       d.kind === 'angular'
         ? { ...d, wallIds: angular(before, d.wallIds, s) }
-        : d.kind === 'length'
-          ? d
-          : { ...d, refs: [dimRef(d.refs[0], s), dimRef(d.refs[1], s)] };
+        : { ...d, refs: [dimRef(d.refs[0], s), dimRef(d.refs[1], s)] };
     const line = dimensionLine(before, old);
     return [line ? withLineThrough(m, moved, line.start) : moved];
   });
