@@ -4,6 +4,7 @@
 import {
   cross,
   dist,
+  dot,
   endPoint,
   nearestOnPath,
   pathLength,
@@ -49,17 +50,22 @@ function onBody(o: StripInput, p: Vec2, dir: Vec2): number | null {
   return Math.abs(cross(stationAt(path, at).tangent, dir)) < PARALLEL ? null : hit.distance;
 }
 
+/** Jde pas `o` od svého konce `e` týmž směrem? Leží pak na napojovaném pasu a roh s ním netvoří (R2812-6). */
+function alongside(o: StripInput, e: PathEnd, dir: Vec2): boolean {
+  const d = inwardDir(o.base.path, e);
+  return dot(d, dir) > 0 && Math.abs(cross(d, dir)) < PARALLEL;
+}
+
 /** Na co se napojí konec pasu: konce jiných pasů ve stejném bodě, jinak nejbližší pas, v jehož šířce leží. */
 function joinsOf(s: StripInput, end: PathEnd, others: readonly StripInput[]): FreeJoin['relating'][] {
   const p = endPoint(s.base.path, end);
+  const dir = inwardDir(s.base.path, end);
   const corner = others.flatMap((o) =>
-    ENDS.filter((e) => (o.wall || openEnd(o, e)) && dist(endPoint(o.base.path, e), p) <= TOL).map((e) => ({
-      id: o.id,
-      at: TYPE[e],
-    })),
+    ENDS.filter(
+      (e) => (o.wall || openEnd(o, e)) && dist(endPoint(o.base.path, e), p) <= TOL && !alongside(o, e, dir),
+    ).map((e) => ({ id: o.id, at: TYPE[e] })),
   );
   if (corner.length) return corner;
-  const dir = inwardDir(s.base.path, end);
   const near = others
     .flatMap((o) => {
       const d = onBody(o, p, dir);

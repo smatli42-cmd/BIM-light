@@ -98,6 +98,35 @@ describe(N, () => {
     ]);
   });
 
+  it('fronta R2812-6: pas kreslený čarou přes jiný pas téhož směru nemá roh a místo se počítá jednou', () => {
+    const h = house();
+    const storeyId = Object.keys(h.ai.model().storeys)[0];
+    const path = { kind: 'line', start: { x: 0, y: -8000 }, end: { x: 5000, y: -8000 } };
+    const [made = ''] = h.ai.call<string[]>('footing.create', { storeyId, typeId: h.typeId, path });
+    const m = h.ai.model();
+    /** Objem pasů kreslených čarou rovnoběžně s osou x (od, do); příkaz totožný pas nezaloží, starší soubor ho mít může. */
+    const total = (...lines: [number, number][]) => {
+      const list = lines.map(([a, b], k) => ({
+        ...m.footings[made]!,
+        id: `pas-${k}`,
+        place: {
+          on: 'line',
+          width: m.footings[made]!.place.on === 'line' ? m.footings[made]!.place.width : 0,
+          path: { kind: 'line', start: { x: a, y: -8000 }, end: { x: b, y: -8000 } },
+        },
+      })) as Footing[];
+      const of = volumes({ ...m, footings: Object.fromEntries(list.map((x) => [x.id, x])) });
+      return list.reduce((sum, x) => sum + of(x.id), 0);
+    };
+    const [one, long] = [total([0, 5000]), total([0, 8000])];
+    expect(one).toBeGreaterThan(1);
+    expect.soft(total([0, 5000], [0, 5000]), 'totožné').toBeCloseTo(one, 3);
+    expect.soft(total([0, 5000], [5000, 0]), 'totožné obráceně').toBeCloseTo(one, 3);
+    expect.soft(total([0, 5000], [0, 5000], [0, 5000]), 'tři totožné').toBeCloseTo(one, 3);
+    expect.soft(total([0, 5000], [0, 8000]), 'delší ze stejného bodu').toBeCloseTo(long, 3);
+    expect.soft(total([0, 5000], [5000, 8000]), 'navazující').toBeCloseTo(long, 3);
+  });
+
   it('fronta ZAK-1: pas na místě bouraného nebo variantního má celý objem, ať je v seznamu dřív kterýkoli', () => {
     const h = house();
     const storeyId = Object.keys(h.ai.model().storeys)[0];
