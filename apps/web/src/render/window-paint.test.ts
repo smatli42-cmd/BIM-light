@@ -85,6 +85,50 @@ describe('revize 58-1: okna se překreslí, když se jich změna týká', SLOW, 
     expect(calls(passive)).toBe(p);
   });
 
+  it('fronta K3-1: oznámení „stav“ bez změny pro řez neaktivní okno řezu nepřekreslí; aktivní okno ano', () => {
+    const { s, sec, painted } = setup();
+    // Napoprvé se podpis založí, pak už se nic nemění.
+    s.changed();
+    expect(painted(sec, () => s.changed())).toBe(false);
+    // Volba okna půdorysu a rozepsaný panel se řezu netýkají.
+    const other = Object.values(s.model.views).find((v) => v.storeyId !== s.storeyId)!.id;
+    expect(painted(sec, () => setWindowView(s, 1, other))).toBe(false);
+    const front = attachSection(s, houseSection(s.model), 1);
+    s.changed();
+    expect(painted(front, () => s.changed())).toBe(false);
+    activate(s, 1);
+    expect(painted(front, () => s.changed())).toBe(true);
+    activate(s, 0);
+    expect(painted(front, () => s.changed())).toBe(false);
+  });
+
+  it('fronta K3-1: vše, co do řezu vstupuje, neaktivní okno řezu překreslí hned', () => {
+    const { s, sec, painted } = setup();
+    const id = houseSection(s.model);
+    const wall = wallOf(s);
+    const steps: Record<string, () => void> = {
+      výběr: () => (s.selection.only('wallIds', [wall]), s.changed()),
+      'zrušení výběru': () => (s.selection.clear(), s.changed()),
+      nástroj: () => s.setTool('dimension'),
+      podklad: () => ((s.paper = s.paper === 'light' ? 'dark' : 'light'), s.changed()),
+      'tloušťky čar': () => ((s.screen = { ...s.screen, trueWeight: !s.screen.trueWeight }), s.changed()),
+      'měřítko řezu': () => s.run('section.update', { sectionId: id, scale: 20 }),
+      'posun stěny': () => s.run('selection.move', { wallIds: [wall], vector: { x: 40, y: 25 } }),
+      Zpět: () => s.editor.undo(),
+      Znovu: () => s.editor.redo(),
+      'velikost plátna': () => (sec.v.resize(500, 300), s.changed()),
+    };
+    for (const [name, step] of Object.entries(steps)) {
+      s.changed();
+      expect(painted(sec, step), name).toBe(true);
+      expect(
+        painted(sec, () => s.changed()),
+        `${name} – podruhé`,
+      ).toBe(false);
+    }
+    expect(painted(sec, () => sec.paint())).toBe(true);
+  });
+
   it('revize 58-1 / c: pohyb myši, posun a zoom aktivního okna ostatní okna nevykreslí', () => {
     const { active, passive, sec, painted } = setup();
     const p = calls(passive);

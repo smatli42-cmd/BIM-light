@@ -56,7 +56,7 @@ export function attachSection(s: Session, sectionId: Id, index = 1) {
   paint();
   const offs = [
     onHistoryStep(s, () => surface.modelChanged()),
-    s.subscribe((kind) => sectionNeedsPaint(kind) && paint()),
+    s.subscribe((kind) => sectionNeedsPaint(kind) && paint(false)),
     attachSurface(s, index, surface),
   ];
   return { ctx, canvas, v, surface, controller, paint, off: () => offs.forEach((off) => off()) };

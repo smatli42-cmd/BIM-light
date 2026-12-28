@@ -1,7 +1,7 @@
 // Vykreslení řezu / pohledu do plátna pracovního okna: kresba z jádra (drawSection) přes stejné vykreslení
 // primitiv jako půdorys, zvýraznění výběru a prvku pod kurzorem, modré úrovně podlaží a náhled nástroje plochy
 // (interaction/section/surface.ts).
-import { draftGrips, type Drawing, type Vec2 } from '@bim-light/core';
+import { draftGrips, sameData, type Drawing, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { stackedFocus } from '../../session/ceiling-view.ts';
 import { drawsInSection, type SectionSurface } from '../../interaction/section/surface.ts';
@@ -106,12 +106,37 @@ function drawTool(r: RenderContext, c: SectionPaintCtx, o: SectionOverlay) {
   c.canvas.dataset['snap'] = o.snap?.label ?? '';
 }
 
-/** Vykreslí řez do plátna; při prvním kreslení přiblíží na celou kresbu. */
+/**
+ * Všechno, co vstupuje do vykreslení neaktivního okna řezu (K3-1). null = kreslit vždy: aktivní okno a rozdělaná
+ * operace, jejíž náhled se jednoduše porovnat nedá.
+ */
+function passiveSignature(c: SectionPaintCtx, id: string, o: SectionOverlay): readonly unknown[] | null {
+  const { s, v, surface } = c;
+  const busy = o.previewModel || o.draftModel || surface.drafts.edit.preview() || c.panning();
+  if (s.active === c.index || busy) return null;
+  const edited = editedIds(s);
+  return [
+    ...[s.model, sectionDrawing(s, s.model, id), s.selection.version, surface.tool, surface.cursor.inside],
+    ...[v.s, v.ox, v.oy, v.width, v.height],
+    ...[s.paper, s.screen.trueWeight, globalThis.devicePixelRatio || 1],
+    { o, edited: edited && [...edited], layer: hoveredShapes(s, id) },
+  ];
+}
+
+/** Beze změny? Model a kresba totožností, náhled nástroje (sestavuje se pokaždé znovu) obsahem. */
+const unchanged = (a: readonly unknown[], b: readonly unknown[]) =>
+  a.every((x, i) => x === b[i] || (i === a.length - 1 && sameData(x, b[i])));
+
+/**
+ * Vykreslí řez do plátna; při prvním kreslení přiblíží na celou kresbu. `force` = false: neaktivní okno se kreslí,
+ * jen když se změnilo něco, co do něj vstupuje (oznámení „stav“ se ho většinou netýká).
+ */
 export function sectionPainter(c: SectionPaintCtx, ctx: CanvasRenderingContext2D, id: string) {
   const { canvas, s, v, surface } = c;
   let fitted = false;
   let counted: Drawing | null = null;
-  return () => {
+  let last: readonly unknown[] | null = null;
+  return (force = true) => {
     if (!s.model.sections[id]) return;
     if (!fitted) {
       const b = stackedFocus(s, c.index, id);
@@ -120,6 +145,9 @@ export function sectionPainter(c: SectionPaintCtx, ctx: CanvasRenderingContext2D
     }
     fitted = true;
     const o = surface.tool.overlay();
+    const now = passiveSignature(c, id, o);
+    if (!force && last && now && unchanged(now, last)) return;
+    last = now;
     // Náhled přesunu / kopie: kresba řezu z modelu po zkušebním příkazu.
     const d = sectionDrawing(s, o.previewModel ?? s.model, id);
     // Kreslicí nástroj v řezu = kříž, výběr = šipka (jako v půdorysu), posun výkresu = ručička.

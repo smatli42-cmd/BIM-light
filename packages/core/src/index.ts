@@ -157,3 +157,4 @@ export {
   type ViewRenderError,
   type ViewRenderResult,
 } from './ai-render/view-render.ts';
+export { sameData } from './solids-3d/same-data.ts';

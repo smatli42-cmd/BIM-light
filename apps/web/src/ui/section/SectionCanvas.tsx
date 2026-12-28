@@ -38,10 +38,17 @@ function attach(canvas: HTMLCanvasElement, p: CanvasProps): () => void {
   if (!ctx) return () => undefined;
   const v = new Viewport();
   let frame = 0;
-  const schedule = () => {
+  let forced = false;
+  const schedule = (force = true) => {
+    forced ||= force;
     const fields = surface.cursor.inside ? surface.tool.tracker() : null;
     p.onTracker(fields && { fields, at: surface.cursor.screen });
-    if (!frame) frame = requestAnimationFrame(() => ((frame = 0), paint()));
+    if (!frame)
+      frame = requestAnimationFrame(() => {
+        const all = forced;
+        [frame, forced] = [0, false];
+        paint(all);
+      });
   };
   const surface = new SectionSurface(s, sectionId, v, schedule);
   const controller = new Controller(s, surface);
@@ -69,8 +76,8 @@ function attach(canvas: HTMLCanvasElement, p: CanvasProps): () => void {
   observer.observe(canvas);
   const offs = [
     // Pohyb kurzoru a výřez půdorysu se okna řezu netýkají (revize 58-1).
-    s.subscribe((kind) => sectionNeedsPaint(kind) && schedule()),
-    onDrawingFontLoaded(schedule),
+    s.subscribe((kind) => sectionNeedsPaint(kind) && schedule(false)),
+    onDrawingFontLoaded(() => schedule()),
     canvasEvents({
       ...{ canvas, s, index, surface, controller },
       moved: (at, buttons) => {
