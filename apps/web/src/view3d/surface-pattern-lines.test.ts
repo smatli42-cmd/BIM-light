@@ -51,4 +51,22 @@ describe('navrh-povrchove-srafy 5 (P4): povrchové šrafy ve 3D', () => {
     expect(before.size).toBe(1);
     expect(brick.id).not.toBe(wood.id);
   });
+
+  it('fronta PS-4: síť přetřené plochy má v id povrch přetření, nepřetřený zbytek jen materiál vrstvy', () => {
+    const wall = Object.values(model.elements).find((e) => e.category === 'wall' && e.surfaces)!;
+    const paint = Object.values(wall.surfaces ?? {}).find((s) => s.appearanceId)!.appearanceId!;
+    const wood = Object.values(model.materials).find((m) => m.name === 'Obklad dřevěný fasádní')!;
+    const idsOf = (m: Model) =>
+      lines(m, view)
+        .filter((l) => l.roomId === wall.id)
+        .map((l) => l.id);
+    const ids = idsOf(model);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain(`pattern:${wall.id}|${wood.id}|${paint}`);
+    // Zrušené přetření: síť dřeva si id nechá, zmizí jen síť přetřené plochy.
+    const { surfaces: _paint, ...plain } = wall;
+    const reset = idsOf({ ...model, elements: { ...model.elements, [wall.id]: plain } });
+    expect(ids).toEqual(expect.arrayContaining(reset));
+    expect(reset).not.toContain(`pattern:${wall.id}|${wood.id}|${paint}`);
+  });
 });

@@ -91,6 +91,8 @@ export interface Plane3 {
 export interface PlaneStyle {
   readonly pattern: SurfacePattern;
   readonly place?: PatternPlace;
+  /** Povrch přetření (id z knihovny povrchů); chybí = výchozí povrch materiálu. */
+  readonly paint?: string;
 }
 
 /** Osy roviny (u vodorovně vpravo při pohledu na plochu, v po spádu; vodorovná plocha x, y). */
@@ -125,12 +127,14 @@ function groupLines(g: PlaneGroup, style: PlaneStyle, out: number[]) {
 /** Úsečky jednoho tahu (pero, barva): [x, y, z, x, y, z, …] v mm. */
 export interface StrokeLines {
   readonly stroke: SurfacePattern['stroke'];
+  /** Povrch, kterým jsou plochy přetřené; chybí = nepřetřené. */
+  readonly paint?: string;
   readonly positions: number[];
 }
 
 /**
- * Úsečky povrchové šrafy na plochách jednoho materiálu prvku, po tazích (přetřená plocha má tah svého
- * materiálu). `style` dá vzor a ukotvení každé roviny (null = rovina bez vzoru).
+ * Úsečky povrchové šrafy na plochách jednoho materiálu prvku, po povrchu přetření a tahu (přetřená plocha má
+ * tah svého povrchu). `style` dá vzor a ukotvení každé roviny (null = rovina bez vzoru).
  */
 export function patternLines3d(
   faces: readonly Face3[],
@@ -141,8 +145,8 @@ export function patternLines3d(
     const st = style(g);
     if (!st) continue;
     const { stroke } = st.pattern;
-    const key = `${stroke.pen}|${stroke.color}|${stroke.lineType}`;
-    const bucket = out.get(key) ?? { stroke, positions: [] };
+    const key = `${st.paint ?? ''}|${stroke.pen}|${stroke.color}|${stroke.lineType}`;
+    const bucket = out.get(key) ?? { stroke, ...(st.paint && { paint: st.paint }), positions: [] };
     groupLines(g, st, bucket.positions);
     if (bucket.positions.length) out.set(key, bucket);
   }

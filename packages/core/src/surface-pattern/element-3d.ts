@@ -67,6 +67,8 @@ export function elementPatterns3d(
     const f = faces.find((x) => sameNormal(x.n, plane.n) && Math.abs(dot3(x.n, x.origin) - plane.d) < 1);
     if (!f) return own && { pattern: own };
     const pattern = surfacePatternOf(model, f.appearanceId, item, 1);
-    return pattern && { pattern, place: placeIn(f, pattern, plane) };
+    if (!pattern) return null;
+    const paint = f.painted && f.appearanceId ? { paint: f.appearanceId } : {};
+    return { pattern, place: placeIn(f, pattern, plane), ...paint };
   };
 }

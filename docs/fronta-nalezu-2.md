@@ -17,7 +17,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | PS-2 | nízký | B | P5b ovládání myší: výběr plochy Tabem, křížek počátku s přichycením, Podle hrany klikem, nástroj Přetřít (i do půdorysu a pohledu, navrh 10 bod 22) – zatím info box, příkazy a přetažení povrchu do 3D (navrh 4.7, 6.2, 6.3). |
-| PS-4 | nízký | B | Ve 3D jde id sítě přetřené plochy podle materiálu vrstvy (`pattern:<prvek>|<materiál vrstvy>:<n>`), ne přetřeného (`view3d/surface-pattern-lines.ts`). |
+| PS-4 | vyřešeno | B | ~~Ve 3D jde id sítě přetřené plochy podle materiálu vrstvy (`pattern:<prvek>|<materiál vrstvy>:<n>`), ne přetřeného (`view3d/surface-pattern-lines.ts`).~~ 2026-12-28: Id sítě je `pattern:<prvek>|<materiál vrstvy>`, u přetřené plochy navíc `|<povrch přetření>`; pořadové číslo zaniklo, změna přetření ostatní sítě prvku nepřejmenuje. |
 
 ## Spotřebiče (náhled `nahledy/spotrebice`)
 
