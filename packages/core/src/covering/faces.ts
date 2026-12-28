@@ -37,6 +37,8 @@ export interface FaceRun {
   readonly frame: SurfaceFrame;
   /** Líc stěny nad podlahou uvnitř místnosti (bok vikýře, stěna pod stropem). */
   readonly hanging?: true;
+  /** Líc stěny v otvoru jiné stěny: o kolik mm je hlouběji než líc stěny s otvorem (filled.ts). */
+  readonly recess?: number;
   /** u půdorysného bodu na líci. */
   uOf(p: Vec2): number;
   /** Půdorysný bod líce v délce u a směr růstu u v něm. */
@@ -210,6 +212,9 @@ export function loopRuns(model: Model, walls: readonly Wall[], ring: readonly Ve
     const curved = isArc(w.path) && (hit.side === 'ref' || hit.side === 'opp') && points.length > 2;
     return curved
       ? arcRun(w, hit.side, points)
-      : straightRun(hit.wallId, hit.side, moved(points, hit.recess));
+      : {
+          ...straightRun(hit.wallId, hit.side, moved(points, hit.recess)),
+          ...(hit.recess !== undefined && { recess: hit.recess }),
+        };
   });
 }

@@ -122,8 +122,24 @@ const overCeilings = (run: FaceRun, low: NonNullable<FaceLevel['low']>, vt: numb
 function behindHanging(model: Model, room: Room, run: FaceRun, floorZ: number): Vec2[][] {
   const prisms = hangingPrisms(model, room, roomInfo(model, room));
   if (!prisms.length) return [];
-  const front = chords(run, -BESIDE).map((c) => c.wall);
+  const front = chords(run, -BESIDE - (run.recess ?? 0)).map((c) => c.wall);
   return wallRings(front, prisms, floorZ);
+}
+
+/**
+ * Čelo vikýře v líci fasády končí v modelu zkoseným rohem s bokem, ten ale začíná až nad šikminou. Pod ním líc
+ * v místnosti vidět je, proto se doplní do kraje úseku (napojení stěn se nemění).
+ */
+function toCorners(run: FaceRun, polygons: PlanePolygon[], hanging: readonly Vec2[][], vb: number) {
+  if (run.recess === undefined || !hanging.length || !polygons.length) return polygons;
+  const xs = polygons.flatMap((p) => p.outer.map((q) => q.x));
+  const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+  const topAt = (x: number) =>
+    Math.max(...polygons.flatMap((p) => p.outer.filter((q) => Math.abs(q.x - x) < EPS).map((q) => q.y)));
+  const covered = (box: Vec2[]) => hanging.some((h) => polygonsArea(clipRect(planePolygon(h), box)) > EPS);
+  const gaps = [rect(0, vb, x0, topAt(x0)), rect(x1, vb, run.length, topAt(x1))];
+  const own = [x0 > EPS, x1 < run.length - EPS];
+  return unionRings([...polygons.map((p) => [...p.outer]), ...gaps.filter((g, i) => own[i] && covered(g))]);
 }
 
 /** Líc rovné stěny bez střechy pod podhledy různých výšek; pod jedním podhledem je to zase obdélník. */
@@ -160,6 +176,7 @@ export function faceShape(model: Model, room: Room, wall: Wall, run: FaceRun, le
   if (!h.roofTop && !faces.length)
     return low ? underCeilings(run, low, vb, vt, whole) : { vb, vt, polygons: whole, sloped: false };
   const cs = chords(run);
+  const hanging = behindHanging(model, room, run, floorZ);
   let polygons = whole;
   if (h.roofTop) {
     const outlines = wallGeometry(model, wall, Number.NEGATIVE_INFINITY).outlines;
@@ -170,6 +187,7 @@ export function faceShape(model: Model, room: Room, wall: Wall, run: FaceRun, le
       floorZ,
     );
     polygons = unionRings(rings).flatMap((p) => clipRect([p], rect(0, vb, run.length, vt)));
+    polygons = toCorners(run, polygons, hanging, vb);
   }
   const cut = [
     ...aboveRoof(
@@ -180,7 +198,7 @@ export function faceShape(model: Model, room: Room, wall: Wall, run: FaceRun, le
       vt,
     ),
     ...(low ? overCeilings(run, low, vt) : []),
-    ...behindHanging(model, room, run, floorZ),
+    ...hanging,
   ];
   polygons = cut.length ? difference(polygons, cut) : polygons;
   if (!polygons.length) return { vb, vt: vb, polygons, sloped: true };

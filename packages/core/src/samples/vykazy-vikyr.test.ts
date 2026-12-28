@@ -5,7 +5,7 @@ import { roomSurfaces } from '../covering/surfaces.ts';
 import { vec } from '../geometry/index.ts';
 import { roofEdgeSolids } from '../roof-edge/index.ts';
 import { roofLineLengths, roofPlaneAreas } from '../roof-edge/report.ts';
-import { computeSchedule } from '../schedule/index.ts';
+import { computeSchedule, scheduleToCsv } from '../schedule/index.ts';
 import { ROOF_LINES_SCHEDULE, ROOF_PLANES_SCHEDULE } from '../schedule/source-roofs.ts';
 import { roofSoffits } from '../roof-overhang/soffit.ts';
 import { fixture } from '../testing/fixture.ts';
@@ -74,7 +74,9 @@ describe(P, () => {
       const sum = (id?: string) => of(id).reduce((s, r) => s + r.area, 0) / 1e6;
       // Čelo: mezi boky 19,31 − 2 × 0,2575, výška pod střechou vikýře 2,5995, minus devět oken
       // (1,5 − 2 × 0,0125) × (1,5 − 0,0125) po omítku v ostění.
-      expect(sum(front)).toBeCloseTo((WIDTH - 2 * 0.2575) * 2.5995 - 9 * 1.475 * 1.4875, 1);
+      // Pod začátkem boků (od podlahy po šikminu, 1,10 m) jde čelo až do kraje: 2 × 0,2575 × 1,10.
+      const corners = 2 * 0.2575 * 1.1;
+      expect(sum(front)).toBeCloseTo((WIDTH - 2 * 0.2575) * 2.5995 + corners - 9 * 1.475 * 1.4875, 2);
       expect(new Set(of(front).map((r) => r.side))).toEqual(new Set(['ref']));
       // Bok: lichoběžník délky 3,2566 od líce nadezdívky, výška 2,6017 − 1,1061 vpředu a 2,7724 − 2,4219 vzadu.
       for (const c of cheeks) {
@@ -86,4 +88,19 @@ describe(P, () => {
       expect(rows.filter((r) => r.openingId === knee!.id)).toEqual([]);
     },
   );
+
+  it(`${P}: řádek střechy vikýře je ve výkazu i v CSV poznat a dva vikýře jdou rozlišit`, () => {
+    const { f, main } = scene();
+    const marks = () => computeSchedule(f.model, ROOF_PLANES_SCHEDULE).rows.map((r) => r.cells['mark']);
+    expect(marks().filter((x) => x === 'R1')).toHaveLength(4);
+    expect(marks()).toContain('R1, vikýř V1');
+    expect(scheduleToCsv(computeSchedule(f.model, ROOF_PLANES_SCHEDULE))).toContain('R1, vikýř V1');
+    const typeId = Object.values(f.model.dormers ?? {})[0]!.settings.typeId;
+    const small = { width: 2000, frontHeight: 1200, eaveDistance: 1500, roofTo: 'slope', slope: 5 };
+    f.run('dormer.create', { roofId: main.id, edge: 2, along: 14300, typeId, ...small });
+    expect(marks()).toEqual(expect.arrayContaining(['R1, vikýř V1 č. 1', 'R1, vikýř V1 č. 2']));
+    f.run('dormer.detach', { dormerIds: Object.keys(f.model.dormers ?? {}) });
+    expect(marks()).toEqual(expect.arrayContaining(['R1, vikýř 1', 'R1, vikýř 2']));
+    expect(marks().filter((x) => x === 'R1')).toHaveLength(4);
+  });
 });

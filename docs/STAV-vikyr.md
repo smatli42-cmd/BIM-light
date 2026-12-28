@@ -245,7 +245,9 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
 30. **Výkazy kolem vikýře (nález z praxe 2026-12-28):** výkaz střech počítá rovinu bez svislých otvorů (vikýř,
     komín, prostup); střešní okna plochu dál nezmenšují. Přerušený okap nemá okapnici, žlab, prkno ani podbití,
     stejně ve 3D, řezu a IFC. Povrchy: v otvoru vyplněném jinou stěnou se počítá líc té stěny (čelo vikýře),
-    bok vikýře jen vnitřním lícem. Ruční výpočet je v `samples/vykazy-vikyr.test.ts`.
+    bok vikýře jen vnitřním lícem. Čelo v líci fasády se pod začátkem boků počítá až do kraje, i když
+    jeho těleso tam končí zkoseným rohem. Řádek střechy vikýře má ve značce „R1, vikýř V1“ (víc vikýřů téhož
+    typu „č. 1, č. 2“, odpojený „vikýř 1“). Ruční výpočet je v `samples/vykazy-vikyr.test.ts`.
 
 ## Otevřené
 

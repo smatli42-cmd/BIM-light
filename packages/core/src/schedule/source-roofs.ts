@@ -6,6 +6,7 @@ import type { Model } from '../model/types.ts';
 import { ROOF_LINE_NAMES, roofLineLengths, roofPlaneAreas } from '../roof-edge/report.ts';
 import { allRoofs } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
+import { roofScheduleMark } from './dormer-roof-label.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import { DEFAULT_FILTER, type ScheduleDef, type ScheduleRow } from './types.ts';
@@ -22,7 +23,7 @@ function filtered(m: Model, def: ScheduleDef): Roof[] {
 }
 
 const common = (m: Model, r: Roof) => ({
-  mark: m.roofTypes[r.typeId]?.mark ?? '',
+  mark: roofScheduleMark(m, r),
   storey: m.storeys[r.storeyId]?.name ?? '',
   status: STATUS_LABELS[r.status],
   variant: variantLabel(m, r),
