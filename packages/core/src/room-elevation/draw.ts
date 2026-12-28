@@ -17,6 +17,7 @@ import { drawPanel, type PanelCtx } from './draw-panel.ts';
 import { drawLegend, legendNotes, OUTLET_NOTE } from './legend.ts';
 import { legendRows } from './legend-rows.ts';
 import { panelFixtures, spreadPanels } from './fixtures.ts';
+import { frontsOf, placeWithFronts, viewsOnly } from './front-panels.ts';
 import { elevationLook } from './look.ts';
 import { drawKeyPlan, keyPlanGeometry, keyPlanSize } from './key-plan.ts';
 import { elevationPanels, PANEL_GAP_MM, type RoomElevationPanel } from './panels.ts';
@@ -148,13 +149,17 @@ function compute(model: Model, id: Id): Placed {
   };
   const skipped: SkippedItem[] = [];
   const raw = safePanels(model, room, view, skipped);
-  const base = spreadPanels(model, room, view, visiblePanels(view, raw));
-  const panels = shiftPanels(view, base);
+  const base = spreadPanels(model, room, view, visiblePanels(view, viewsOnly(raw)));
+  const all = placeWithFronts(raw, () => shiftPanels(view, base));
+  const panels = viewsOnly(all);
   let bottom = 0;
   panels.forEach((p, i) => {
     try {
       const fs = panelFixtures(model, room, view, p);
-      add1(p.key, 'panel', panelLabel(p), [...drawPanel(c, p, fs), ...drawPanelDims(c, p, look, fs)]);
+      add1(p.key, 'panel', panelLabel(p), [
+        ...drawPanel(c, p, fs, frontsOf(all, p)),
+        ...drawPanelDims(c, p, look, fs),
+      ]);
       bottom = Math.min(bottom, panelBottom(c, base[i] as RoomElevationPanel, fs));
     } catch (e) {
       skipped.push({
@@ -164,7 +169,7 @@ function compute(model: Model, id: Id): Placed {
       });
     }
   });
-  if (panels.length) extras(c, panels, base, bottom, skipped, add1);
+  if (panels.length) extras(c, all, base, bottom, skipped, add1);
   else {
     const lines = raw.length
       ? ['Všechny pohledy jsou odebrané z výkresu – vrať je v záhlaví okna (Skryté pohledy).']

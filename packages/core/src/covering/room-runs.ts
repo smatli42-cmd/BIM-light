@@ -8,6 +8,7 @@ import type { Room } from '../room/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { Wall } from '../wall/types.ts';
 import { loopRuns, type FaceRun } from './faces.ts';
+import { outlineRuns } from './front-faces.ts';
 
 /** Bod před lícem (mm): čelo stěny nad podlahou opřené o stěnu místnosti volné není. */
 const BEFORE = 2;
@@ -27,7 +28,7 @@ export function wallFaceRuns(
     return pointInPolygon(front, g.outline);
   };
   return [
-    ...[g.outline, ...g.holes].flatMap((loop) => loopRuns(model, walls, loop)),
+    ...outlineRuns(model, room, g, walls),
     ...hangingLoops(model, room, g, walls)
       .flatMap((loop) => loopRuns(model, walls, loop))
       .filter(open)

@@ -9,6 +9,7 @@ import { finishModel } from './finish-model.ts';
 import { roomSurfaces } from './surfaces.ts';
 import { partOriginKey } from '../division/data.ts';
 import { polygonsArea, type PlanePolygon } from './polygon.ts';
+import { linkFronts, onFront, type TiledWall } from './front-tiles.ts';
 import { jambOrigin, wrapOrigins } from './tile-links.ts';
 import { partId, partKey, surfaceParts } from './tile-parts.ts';
 import { alignAnchor, bounds, tileLayout, type TileLayout } from './tiling.ts';
@@ -87,10 +88,8 @@ function items(model: Model, room: Room): Item[] {
   });
 }
 
-type Wall = Item & { origin: Vec2; pinned: boolean };
-
 /** Stěny s konečným počátkem: vlastní, nebo navázaný přes roh (klíč a posun hlavní stěny – táhne se jím). */
-function wallFaces(room: Room, list: readonly Item[]): Map<string, Wall> {
+function wallFaces(model: Model, room: Room, list: readonly Item[]): ReadonlyMap<string, TiledWall> {
   const walls = list
     // Plocha přes zóny má vlastní počátek (nenavazuje přes roh).
     .filter((i) => i.surface.place === 'wall' && !i.surface.region)
@@ -99,9 +98,11 @@ function wallFaces(room: Room, list: readonly Item[]): Map<string, Wall> {
       return { ...i, typeId: i.type.id, origin: { x: a.x + i.offset.x, y: a.y + i.offset.y } };
     });
   // Spáry přes roh: líc se nedělí na části (klíč = id plochy).
-  const wrap = room.coverings?.tileWrap ? wrapOrigins(walls) : new Map<string, never>();
+  const wrap = room.coverings?.tileWrap
+    ? wrapOrigins(walls.filter((w) => !onFront(model, w.surface)))
+    : new Map<string, never>();
   const byId = new Map(walls.map((w) => [w.key, w]));
-  return new Map(
+  const own = new Map(
     walls.map((w) => {
       const link = wrap.get(w.key);
       const m = link && link.master !== w.key ? byId.get(link.master) : undefined;
@@ -109,6 +110,7 @@ function wallFaces(room: Room, list: readonly Item[]): Map<string, Wall> {
       return [w.key, { ...next, pinned: !!m }];
     }),
   );
+  return linkFronts(model, own);
 }
 
 /** Vzdálenost bodu od obálky části. */
@@ -131,7 +133,7 @@ function jambEdge(s: CoveringSurface): Vec2 | null {
 }
 
 /** Ostění navázané na líc stěny (stejná stěna, strana, úsek a zóna; část líce u hrany ostění). */
-function jambTiling(i: Item, walls: ReadonlyMap<string, Wall>): SurfaceTiling {
+function jambTiling(i: Item, walls: ReadonlyMap<string, TiledWall>): SurfaceTiling {
   const s = i.surface;
   const edge = jambEdge(s);
   const same = [...walls.values()].filter(
@@ -149,7 +151,7 @@ function jambTiling(i: Item, walls: ReadonlyMap<string, Wall>): SurfaceTiling {
 
 function compute(model: Model, room: Room): SurfaceTiling[] {
   const list = items(model, room);
-  const walls = wallFaces(room, list);
+  const walls = wallFaces(model, room, list);
   return list.map(({ key, ...i }) => {
     if (i.surface.place === 'jamb') return jambTiling({ key, ...i }, walls);
     const w = walls.get(key);

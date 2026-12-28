@@ -2,6 +2,7 @@
 // pohledu ze značky, Archicad Vnitřní pohled: výběr stran): seznam všech výřezů výkresu včetně skrytých
 // s popisem pro člověka a kontrola nového seznamu skrytých (příkaz roomElevation.update › hidden).
 import type { Model } from '../model/types.ts';
+import { viewsOnly } from './front-panels.ts';
 import { elevationPanels, type RoomElevationPanel } from './panels.ts';
 import type { RoomElevation } from './types.ts';
 import { LEGEND_KEY, panelLabel, PLAN_KEY } from './viewports.ts';
@@ -25,7 +26,7 @@ function allPanels(model: Model, e: RoomElevation): readonly RoomElevationPanel[
 
 /** Všechny výřezy výkresu (i skryté) v pořadí pohledy A…, podlaha, strop, legenda, orientační půdorys. */
 export function allViewports(model: Model, e: RoomElevation): ViewportEntry[] {
-  const panels = allPanels(model, e).map((p): ViewportEntry => ({
+  const panels = viewsOnly(allPanels(model, e)).map((p): ViewportEntry => ({
     key: p.key,
     kind: 'panel',
     label: panelLabel(p),

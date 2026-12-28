@@ -10,6 +10,7 @@ import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import type { FaceSide } from '../covering/types.ts';
 import { bounds } from '../covering/tiling.ts';
+import { frontAt, hitOrder, reachable } from './front-panels.ts';
 import {
   originSnaps,
   snapOrigin,
@@ -80,7 +81,7 @@ export function panelPartsOf(roomId: Id, room: Room, panel: RoomElevationPanel):
 export function elevationParts(model: Model, elevationId: Id, flats = false): ElevationPart[] {
   const x = roomOfElevation(model, elevationId);
   if (!x) return [];
-  return viewPanels(model, x.room, x.e)
+  return hitOrder(viewPanels(model, x.room, x.e))
     .filter((panel) => editable(panel, flats))
     .flatMap((panel) => panelPartsOf(x.room.id, x.room, panel));
 }
@@ -97,6 +98,12 @@ export function partUnder(parts: readonly ElevationPart[], at: Vec2): ElevationP
   );
 }
 
+/** Klíč předstěny, která v bodě výkresu zakrývá stěnu za sebou. */
+function coveringFront(model: Model, elevationId: Id, at: Vec2): string | undefined {
+  const x = roomOfElevation(model, elevationId);
+  return x ? frontAt(viewPanels(model, x.room, x.e), at)?.key : undefined;
+}
+
 /** Díl v bodě `at` (mm výkresu), nebo null; `flats` = i podlaha a strop. */
 export function elevationPartAt(
   model: Model,
@@ -104,7 +111,9 @@ export function elevationPartAt(
   at: Vec2,
   flats = false,
 ): ElevationPart | null {
-  return partUnder(elevationParts(model, elevationId, flats), at);
+  const parts = elevationParts(model, elevationId, flats);
+  const front = coveringFront(model, elevationId, at);
+  return partUnder(front ? parts.filter((x) => x.panel.key === front) : parts, at);
 }
 
 export interface ElevationDividerHit {
@@ -124,7 +133,7 @@ export function elevationDividerAt(
 ): ElevationDividerHit | null {
   const x = roomOfElevation(model, elevationId);
   if (!x) return null;
-  const panels = viewPanels(model, x.room, x.e).filter((p) => editable(p, flats));
+  const panels = reachable(viewPanels(model, x.room, x.e), at).filter((p) => editable(p, flats));
   return dividerUnder(x.room, panels, at, tol);
 }
 
@@ -167,7 +176,7 @@ export function editPanelAt(
   const x = roomOfElevation(model, elevationId);
   if (!x) return null;
   return (
-    viewPanels(model, x.room, x.e).find((p) => {
+    hitOrder(viewPanels(model, x.room, x.e)).find((p) => {
       const q = toPlane(p, at);
       const b = p.box;
       return editable(p, flats) && q.x >= b.u0 - 1 && q.x <= b.u1 + 1 && q.y >= b.v0 - 1 && q.y <= b.v1 + 1;

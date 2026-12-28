@@ -10,6 +10,7 @@ import { faceOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import type { FrontSpan } from './place.ts';
+import { withoutWalls } from './without.ts';
 
 export type { FrontSpan };
 
@@ -36,7 +37,7 @@ export interface FrontSize {
 /** Volná místa úseku líce kolem `t`. */
 export function frontGaps(m: Model, line: FaceLine, t: number, size: FrontSize, own?: Id): FrontSpan[] {
   const z = m.storeys[line.wall.storeyId]?.elevation ?? 0;
-  const run = faceRun(own ? without(m, own) : m, line, t);
+  const run = faceRun(own ? withoutWalls(m, [own]) : m, line, t);
   const top = size.height ?? m.storeys[line.wall.storeyId]?.height ?? 3000;
   const band = { storeyId: line.wall.storeyId, depth: size.depth, z0: z, z1: z + top };
   const stay = (id: Id) => {
@@ -53,10 +54,4 @@ export function frontGaps(m: Model, line: FaceLine, t: number, size: FrontSize, 
 export function gapAt(m: Model, line: FaceLine, t: number, size: FrontSize): FrontSpan | null {
   const away = (g: FrontSpan) => Math.max(g.lo - t, 0, t - g.hi);
   return [...frontGaps(m, line, t, size)].sort((a, b) => away(a) - away(b))[0] ?? null;
-}
-
-/** Model bez stěny `id` (konec předstěny se hledá, jako by tu nebyla). */
-export function without(m: Model, id: Id): Model {
-  const { [id]: _own, ...elements } = m.elements;
-  return { ...m, elements };
 }

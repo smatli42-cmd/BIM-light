@@ -1,0 +1,157 @@
+// Povrchy koupelny s předstěnou (docs/navrh-zarizovaci-predmety.md kap. 5 a 8, Z4; akceptační list Z4, body 6 a 7):
+// stěna za předstěnou je dál jedna plocha, spáry přes ni pokračují, polička a boky se obkládají a počítají.
+import { describe, expect, it } from 'vitest';
+import { must } from '../ai/scenario-helpers.ts';
+import { surfacePoint } from '../covering/frame.ts';
+import { polygonsArea } from '../covering/polygon.ts';
+import { roomSurfaces } from '../covering/surfaces.ts';
+import { roomTiling } from '../covering/tiles.ts';
+import { mockupBath } from '../fixture/test-bath.ts';
+import { roomInfo } from '../room/queries.ts';
+
+const T = 'navrh-zarizovaci-predmety 5';
+
+/** Koupelna 3 000 × 2 000 s obkladem do 2 100, soklem nikde; předstěna 900–2 400, hloubka 200. */
+function bath(o: object = {}) {
+  const c = mockupBath();
+  const tile = 'cov-tiling-300x600';
+  c.ai.call('covering.setZones', {
+    roomId: c.roomId,
+    zones: [
+      { typeId: tile, top: 2100 },
+      { typeId: 'cov-paint-white', top: null },
+    ],
+  });
+  const before = c.ai.model();
+  const front = must(
+    c.ai.call<string[]>('wallFront.create', { wallId: c.top, from: 900, to: 2400, ...o })[0],
+  );
+  const room = must(c.ai.model().rooms[c.roomId]);
+  return { ...c, tile, before, front, room };
+}
+type Bath = ReturnType<typeof bath>;
+const area = (list: readonly { area: number }[]) => Math.round(list.reduce((s, x) => s + x.area, 0));
+const surfaces = (c: Bath, wallId: string) =>
+  roomSurfaces(c.ai.model(), c.room).filter((s) => s.wallId === wallId);
+
+describe(`${T}: stěna za předstěnou`, () => {
+  it(`${T}: zůstane jedním úsekem 3 000 a ubude jí zakrytých 1 500 × 1 200`, () => {
+    const c = bath();
+    const now = surfaces(c, c.top).filter((s) => s.place === 'wall');
+    const was = roomSurfaces(c.before, must(c.before.rooms[c.roomId])).filter(
+      (s) => s.wallId === c.top && s.place === 'wall',
+    );
+    expect(now.map((s) => [s.id, s.run, s.faceLength])).toEqual(was.map((s) => [s.id, s.run, s.faceLength]));
+    expect(area(was) - area(now)).toBe(1500 * 1200);
+  });
+
+  it(`${T}: předstěna v rohu ubere boční stěně 200 × 1 200, žádný líc se nerozdělí`, () => {
+    const c = bath({ to: 3000 });
+    const right = (m = c.ai.model()) =>
+      roomSurfaces(m, must(m.rooms[c.roomId])).filter((s) => s.wallId === c.right && s.place === 'wall');
+    expect(right().map((s) => s.id)).toEqual(right(c.before).map((s) => s.id));
+    expect(area(right(c.before)) - area(right())).toBe(200 * 1200);
+  });
+
+  it(`${T}: líc předstěny, boky a polička mají úpravu stěny a počítají se`, () => {
+    const c = bath();
+    const own = surfaces(c, c.front);
+    const by = (f: (s: (typeof own)[number]) => boolean) => area(own.filter(f));
+    expect(by((s) => s.place === 'wall' && s.side === 'ref')).toBe(1500 * 1200);
+    expect(by((s) => s.place === 'wall' && s.side !== 'ref')).toBe(2 * 200 * 1200);
+    expect(by((s) => s.place === 'jamb')).toBe(1500 * 200);
+    expect(new Set(own.map((s) => s.typeId))).toEqual(new Set([c.tile]));
+    const shelf = must(own.find((s) => s.place === 'jamb'));
+    const ys = must(shelf.polygons[0]).outer.map((q) => surfacePoint(shelf.frame, q));
+    expect([...new Set(ys.map((q) => Math.round(q.y)))].sort()).toEqual([1800, 2000]);
+    expect(new Set(ys.map((q) => Math.round(q.z)))).toEqual(new Set([1200]));
+    const tiled = roomTiling(c.ai.model(), c.room).filter((t) => t.surface.wallId === c.front);
+    expect(Math.round(tiled.reduce((s, t) => s + polygonsArea(t.polygons), 0))).toBe(area(own));
+  });
+
+  it(`${T}: předstěna ke stropu poličku nemá`, () => {
+    const c = bath({ height: null });
+    expect(surfaces(c, c.front).some((s) => s.place === 'jamb')).toBe(false);
+  });
+});
+
+describe(`${T}: spáry`, () => {
+  /** Svislé spáry v půdorysném x a vodorovné ve výšce, na lícech stěny `id`. */
+  const phase = (c: Bath, id: string) => {
+    const all = roomTiling(c.ai.model(), c.room).filter(
+      (t) =>
+        t.surface.wallId === id &&
+        t.surface.place === 'wall' &&
+        t.surface.side !== 'start' &&
+        t.surface.side !== 'end',
+    );
+    const t = must(all[0]);
+    const p = surfacePoint(t.surface.frame, t.layout.origin);
+    const [w, h] = [t.tile.width + t.tile.joint, t.tile.height + t.tile.joint];
+    const mod = (v: number, n: number) => (Math.round((((v % n) + n) % n) * 10) / 10) % Math.round(n);
+    return [mod(p.x, w), mod(p.z, h)];
+  };
+
+  it(`${T}: spáry předstěny pokračují ze stěny za ní`, () => {
+    const c = bath();
+    expect(phase(c, c.front)).toEqual(phase(c, c.top));
+  });
+
+  it(`${T}: tažením jdou spáry stěny i předstěny spolu, ať se chytí kterákoli`, () => {
+    const c = bath();
+    c.ai.call('covering.setOrigin', {
+      roomId: c.roomId,
+      place: 'wall',
+      wallId: c.top,
+      side: must(c.ai.model().elements[c.front] as { front?: { face: string } }).front?.face,
+      offset: { x: 70, y: 40 },
+    });
+    c.room = must(c.ai.model().rooms[c.roomId]);
+    expect(phase(c, c.front)).toEqual(phase(c, c.top));
+  });
+});
+
+describe(`${T}: předstěna přes celou stěnu a v rohu`, () => {
+  it(`${T}: přes celou stěnu začíná spárořez od podlahy na předstěně a stěna nad ní navazuje`, () => {
+    const c = bath({ from: 0, to: 3000 });
+    const tiled = roomTiling(c.ai.model(), c.room);
+    const [front, wall] = [c.front, c.top].map((id) =>
+      must(tiled.find((t) => t.surface.wallId === id && t.surface.place === 'wall')),
+    );
+    expect(must(wall).originKey).toBe(must(front).originKey);
+    expect(must(wall).originKey?.startsWith(c.front)).toBe(true);
+  });
+
+  it(`${T}: nízká předstěna v rohu nechá vidět vyšší za sebou`, () => {
+    const c = bath({ from: 0, to: 3000 });
+    const [low] = c.ai.call<string[]>('wallFront.create', {
+      wallId: c.right,
+      height: 900,
+      from: 0,
+      to: 1000,
+    });
+    const own = surfaces(c, c.front).filter((s) => s.place === 'wall' && s.side === 'ref');
+    expect(area(own)).toBe(3000 * 1200 - 200 * 900);
+    expect(area(surfaces(c, must(low)).filter((s) => s.side === 'ref' && s.place === 'wall'))).toBe(
+      1000 * 900,
+    );
+  });
+});
+
+describe(`${T}: místnost`, () => {
+  it(`${T}: plocha 5,70 m², strop celých 6,00 m² a objem bez tělesa předstěny`, () => {
+    const c = bath();
+    const [was, now] = [roomInfo(c.before, must(c.before.rooms[c.roomId])), roomInfo(c.ai.model(), c.room)];
+    expect([was.area, now.area]).toEqual([6e6, 5.7e6]);
+    expect(now.height).toBe(was.height);
+    expect(Math.round(was.volume - now.volume)).toBe(1500 * 200 * 1200);
+    const ceiling = roomSurfaces(c.ai.model(), c.room).filter((s) => s.place === 'ceiling');
+    expect(area(ceiling)).toBe(6e6);
+  });
+
+  it(`${T}: předstěna ke stropu ubere i strop`, () => {
+    const c = bath({ height: null });
+    const ceiling = roomSurfaces(c.ai.model(), c.room).filter((s) => s.place === 'ceiling');
+    expect(area(ceiling)).toBe(5.7e6);
+  });
+});

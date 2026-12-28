@@ -1,6 +1,7 @@
 // Tvar podlahy a stropu v rovině plochy (prvky stavby 9, dělení ploch D3): podlaha = obrys místnosti
 // s proužky v otvorech dveří, strop = obrys místnosti; strop se kreslí zespodu (v = −y, `horizontalPlane`).
 // Jeden zdroj pro plochy povrchů (`surfaces.ts`) i pro rozměry dělení podlahy a stropu (`division/flat.ts`).
+import { roomPolys } from '../ceiling/solve.ts';
 import { BASE_LEVEL } from '../ceiling/types.ts';
 import { roomHeights, type RoomZone } from '../ceiling/zones.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -52,7 +53,9 @@ export function flatShape(model: Model, room: Room, place: FlatPlace): FlatShape
   }
   const { main } = ceilingParts(model, room);
   if (!main) return null;
-  const poly = { outer: flipY(g.outline), holes: g.holes.map(flipY) };
+  // Nad nízkou předstěnou strop pokračuje.
+  const [whole] = roomPolys(model, room);
+  const poly = { outer: flipY(whole?.outer ?? g.outline), holes: (whole?.holes ?? g.holes).map(flipY) };
   return { ...partShape(model, room, g, floorZ, main), poly };
 }
 

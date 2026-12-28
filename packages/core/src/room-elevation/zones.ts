@@ -6,6 +6,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { FaceSide } from '../covering/types.ts';
 import { hasOverride, zoneBands, zonesFor } from '../covering/zones.ts';
+import { frontAt, hitOrder } from './front-panels.ts';
 import { toDrawing, type RoomElevationPanel } from './panels.ts';
 import { viewPanels } from './viewports.ts';
 
@@ -84,7 +85,7 @@ export function elevationZones(model: Model, elevationId: Id): ElevationZone[] {
   const e = model.roomElevations[elevationId];
   const room = e && model.rooms[e.roomId];
   if (!e || !room) return [];
-  return viewPanels(model, room, e).flatMap((p) => panelZones(model, room.id, p));
+  return hitOrder(viewPanels(model, room, e)).flatMap((p) => panelZones(model, room.id, p));
 }
 
 export interface ElevationZoneHit {
@@ -100,7 +101,12 @@ export function elevationZoneAt(
   at: Vec2,
   tol: number,
 ): ElevationZoneHit | null {
-  const zones = elevationZones(model, elevationId);
+  const all = elevationZones(model, elevationId);
+  const front = frontAt(
+    all.map((z) => z.panel),
+    at,
+  );
+  const zones = front ? all.filter((z) => z.panel === front) : all;
   const inX = (z: ElevationZone) => at.x >= z.x0 - 1e-6 && at.x <= z.x1 + 1e-6;
   const edge = zones.find((z) => z.boundary && inX(z) && Math.abs(at.y - z.y1) <= tol);
   if (edge) return { zone: edge, boundary: true };

@@ -204,3 +204,8 @@ export function faceShape(model: Model, room: Room, wall: Wall, run: FaceRun, le
   if (!polygons.length) return { vb, vt: vb, polygons, sloped: true };
   return { vb, vt: Math.min(vt, top(polygons)), polygons, sloped: !!h.roofTop || cut.length > 0 };
 }
+
+/** Líc bez toho, co z něj zakrývají předstěny (front-faces.ts). Výšky zůstanou – zóny a dělení se měří dál od nich. */
+export function coveredShape(s: FaceShape, cut: readonly Vec2[][]): FaceShape {
+  return cut.length ? { ...s, polygons: difference(s.polygons, cut), sloped: true } : s;
+}

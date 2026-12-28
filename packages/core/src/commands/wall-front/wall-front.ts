@@ -11,7 +11,7 @@ import { IFC_CLASS } from '../../model/categories.ts';
 import type { HeightBinding } from '../../model/height.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { putElements, putRooms } from '../../model/update.ts';
-import { FRONT, FRONT_MIN, gapAt, movedItems, without, type FrontSize } from '../../wall-front/gap.ts';
+import { FRONT, FRONT_MIN, gapAt, movedItems, type FrontSize } from '../../wall-front/gap.ts';
 import { faceToRoom } from '../../wall-front/face.ts';
 import {
   FRONT_FACE,
@@ -24,6 +24,7 @@ import {
   type FrontWall,
 } from '../../wall-front/place.ts';
 import { FRONT_DEPTH, frontType } from '../../wall-front/type.ts';
+import { withoutWalls } from '../../wall-front/without.ts';
 import { FLAT_TOP } from '../../wall-height/top-profile.ts';
 import type { Wall } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
@@ -170,7 +171,7 @@ export const wallFrontUpdate = defineCommand<Sizes & { wallId: Id }>({
       ...w,
       typeId,
       ...(p.height !== undefined && { height: binding(m, w.storeyId, p.height) }),
-      ...(moved && { path: pathOn(line, measured(without(m, w.id), line, spanOn(line, w.path), p)) }),
+      ...(moved && { path: pathOn(line, measured(withoutWalls(m, [w.id]), line, spanOn(line, w.path), p)) }),
     };
     return { model: putElements(m, [next]) };
   },

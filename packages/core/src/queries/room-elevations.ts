@@ -53,6 +53,7 @@ function panelsOf(panels: RoomElevationPanel[] | string) {
   return panels.map((p) => ({
     mark: p.mark,
     place: p.place,
+    ...(p.front && { front: p.front }),
     ...(p.wallId && { wallId: p.wallId, side: p.side }),
     x0: r1(p.dx + p.box.u0),
     width: r1(p.box.u1 - p.box.u0),
@@ -84,7 +85,7 @@ export const roomElevationList = defineQuery<{ roomId?: string }, unknown>({
   description:
     'Rozvinuté pohledy místností (výkresy obkladu): id, name, roomId, face (null = celá místnost, jinak ' +
     'wallId:strana), faceMissing (true = stěna výkresu už místnost neohraničuje – přesměruj ' +
-    'roomElevation.update s wallId / side, nebo smaž), scale, narrowCuts (zvýrazněné úzké řezy), styleId a panels = stěny v pořadí A, B… (mark, wallId, side, ' +
+    'roomElevation.update s wallId / side, nebo smaž), scale, narrowCuts (zvýrazněné úzké řezy), styleId a panels = stěny v pořadí A, B… (mark, wallId, side, front = líc předstěny kreslený přes panel s tímto klíčem, ' +
     'x0 = levý okraj panelu ve výkresu, width, height v mm; svisle je výkres stěny v mm nad čistou podlahou, ' +
     'zóny a jejich výšky ukáže covering.faceZones, ' +
     'openings s rozsahem u / v, origins = počátek spárořezu v rovině plochy, cross = křížení spár, at = křížek ' +

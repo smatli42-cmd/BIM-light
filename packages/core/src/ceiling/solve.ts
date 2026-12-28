@@ -32,6 +32,8 @@ import {
   type CeilingType,
 } from './types.ts';
 import { ON_WALL, withoutCoves } from './walls.ts';
+import { lowFronts } from '../wall-front/low.ts';
+import { withoutWalls } from '../wall-front/without.ts';
 
 /** Souvislá plocha podhledu v jedné výšce. */
 export interface CeilingRegion {
@@ -99,9 +101,9 @@ function storeyTop(m: Model, storeyId: Id): number {
 const shapePolys = (s: { outline: PlanePolygon['outer']; holes: PlanePolygon['holes'] }): PlanePolygon[] =>
   s.outline.length ? [{ outer: s.outline, holes: s.holes }] : [];
 
-/** Obrys místnosti jako plocha; neuzavřená místnost = žádná. */
+/** Obrys místnosti pod stropem jako plocha, i nad nízkou předstěnou; neuzavřená místnost = žádná. */
 export function roomPolys(m: Model, r: Room): PlanePolygon[] {
-  const s = roomShape(m, r);
+  const s = roomShape(withoutWalls(m, lowFronts(m, r)), r);
   return s.state === 'ok' ? shapePolys(s) : [];
 }
 

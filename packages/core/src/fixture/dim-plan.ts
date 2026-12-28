@@ -6,7 +6,8 @@ import { isOutlineRef, type Dimension, type DimRef } from '../dimension/types.ts
 import type { Model } from '../model/types.ts';
 import { putDimensions, removeDimensions } from '../model/update.ts';
 import { elevationPanels, type RoomElevationPanel } from '../room-elevation/panels.ts';
-import { panelSpan } from '../room-elevation/fixtures.ts';
+import { panelSpan, spanFixtures } from '../room-elevation/fixtures.ts';
+import { viewsOnly } from '../room-elevation/front-panels.ts';
 import type { Room } from '../room/types.ts';
 import { findWall } from '../wall/queries.ts';
 import { wallThicknesses } from '../wall/taper.ts';
@@ -14,7 +15,7 @@ import { roomAt } from '../furniture/facts.ts';
 import { itemOutline } from '../item/frame.ts';
 import { allRoomGeometry } from '../room/queries.ts';
 import { hasFloorArea, isBathroomItem } from './kind.ts';
-import { onWall, wallFixtures, wallMarks, wallPoint, type WallFixture, type WallSpan } from './wall-marks.ts';
+import { onWall, wallMarks, wallPoint, type WallFixture, type WallSpan } from './wall-marks.ts';
 
 export interface DimRow {
   /** Místo, kterým řada kót prochází. */
@@ -47,9 +48,9 @@ export const fixtureWalls = (m: Model, room: Room): RoomWall[] =>
   roomWalls(m, room).filter((w) => w.items.length);
 
 const roomWalls = (m: Model, room: Room): RoomWall[] =>
-  elevationPanels(m, room, null, 1).flatMap((panel) => {
+  viewsOnly(elevationPanels(m, room, null, 1)).flatMap((panel) => {
     const span = panelSpan(m, room, panel);
-    return span ? [{ panel, span, items: wallFixtures(m, span) }] : [];
+    return span ? [{ panel, span, items: spanFixtures(m, panel, span) }] : [];
   });
 
 const ends = (w: WallSpan): readonly [Vec2, Vec2] => [wallPoint(w, 0, 0), wallPoint(w, w.length, 0)];

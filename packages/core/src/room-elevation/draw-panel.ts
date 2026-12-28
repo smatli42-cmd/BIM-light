@@ -93,7 +93,7 @@ function outline(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
   const { u0, v0, u1, v1 } = p.box;
   const rings =
     p.place === 'wall'
-      ? (p.shape?.map((q) => q.outer) ?? [rect(u0, v0, u1, v1)])
+      ? ((p.outline ?? p.shape)?.map((q) => q.outer) ?? [rect(u0, v0, u1, v1)])
       : p.surfaces.flatMap((s) => s.polygons.flatMap((q) => [q.outer, ...q.holes]));
   return rings.map((r) =>
     line(
@@ -104,6 +104,18 @@ function outline(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
       true,
     ),
   );
+}
+
+/** Viditelné hrany předstěny (boky a horní polička) perem pohledu; dole stojí na podlaze. */
+function frontEdge(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
+  const { u0, v0, u1, v1 } = p.box;
+  const pts = [
+    { x: u0, y: v0 },
+    { x: u0, y: v1 },
+    { x: u1, y: v1 },
+    { x: u1, y: v0 },
+  ].map((q) => toDrawing(p, q));
+  return [line(pts, strokeOf(c.look.room, c.look.room.projectionPen), 'předstěna', p.wallId ?? c.room.id)];
 }
 
 function openings(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
@@ -212,18 +224,30 @@ function tiling(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
   return out;
 }
 
-/** Celý panel: výplně dospod, pak spárořez, hranice zón, otvory, předměty před nimi a obrys navrch. */
-export function drawPanel(
-  c: PanelCtx,
-  p: RoomElevationPanel,
-  fixtures: PanelFixtures | null = null,
-): Primitive[] {
-  const wall = [
+/** Plocha panelu: výplně dospod, pak spárořez, hranice zón a otvory. */
+function face(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
+  return [
     ...(c.coverings ? zoneFills(c, p) : []),
     ...(c.coverings && c.joints ? tiling(c, p) : []),
     ...(c.coverings ? zoneLines(c, p) : []),
     ...(c.coverings ? regionLines(c, p) : []),
     ...openings(c, p),
   ];
-  return [...drawPanelFixtures(c, p, fixtures, wall), ...outline(c, p)];
+}
+
+/** Celý panel: stěna, předstěny před ní, předměty a obrys navrch. */
+export function drawPanel(
+  c: PanelCtx,
+  p: RoomElevationPanel,
+  fixtures: PanelFixtures | null = null,
+  fronts: readonly RoomElevationPanel[] = [],
+): Primitive[] {
+  if (!fronts.length) return [...drawPanelFixtures(c, p, fixtures, face(c, p)), ...outline(c, p)];
+  // Hrany předstěny patří ke stěně: umyvadlo na ní je zakryje.
+  const wall = [
+    ...face(c, p),
+    ...outline(c, p),
+    ...fronts.flatMap((f) => [...face(c, f), ...frontEdge(c, f)]),
+  ];
+  return drawPanelFixtures(c, p, fixtures, wall);
 }

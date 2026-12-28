@@ -10,6 +10,7 @@ import type { Room } from '../room/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { viewShows } from '../view/hidden.ts';
 import { findWall } from '../wall/queries.ts';
+import type { PanelFront } from './front-panels.ts';
 import type { RoomElevationPanel } from './panels.ts';
 import type { RoomElevation } from './types.ts';
 
@@ -25,7 +26,7 @@ export interface HeightChain {
 
 export interface PanelFixtures {
   readonly span: WallSpan;
-  readonly items: readonly WallFixture[];
+  readonly items: readonly PanelFixture[];
   /** Osy a kraje podél stěny (u). */
   readonly marks: readonly number[];
   readonly chains: readonly HeightChain[];
@@ -40,12 +41,32 @@ export function panelSpan(m: Model, room: Room, p: RoomElevationPanel): WallSpan
   return { storeyId: room.storeyId, ...p.planMark, length: p.box.u1 - p.box.u0 };
 }
 
-/** Stejné výšky téhož druhu mají jeden řetěz (dvě stejná umyvadla). */
-function chainsOf(items: readonly WallFixture[], lift: number, top: number): HeightChain[] {
+/** Předmět na stěně panelu nebo na předstěně před ní; u je vždy od kraje panelu. */
+export type PanelFixture = WallFixture & { readonly front?: PanelFront };
+
+/** Předměty stěny panelu zleva doprava i s těmi na předstěně: v pohledu je to jedna stěna. */
+export function spanFixtures(m: Model, p: RoomElevationPanel, span: WallSpan): PanelFixture[] {
+  const own: PanelFixture[] = wallFixtures(m, span);
+  const near = (p.fronts ?? []).flatMap((front) => {
+    const part = { storeyId: span.storeyId, ...front.planMark, length: front.length };
+    return wallFixtures(m, part).map((f): PanelFixture => ({
+      ...{ it: f.it, front, marks: f.marks.map((k) => ({ ...k, u: k.u + front.u0 })) },
+      outlets: f.outlets && { ...f.outlets, u: f.outlets.u + front.u0 },
+    }));
+  });
+  if (!near.length) return own;
+  const ids = new Set(near.map((f) => f.it.id));
+  const at = (f: PanelFixture) => f.marks[0]?.u ?? f.outlets?.u ?? 0;
+  return [...own.filter((f) => !ids.has(f.it.id)), ...near].sort((a, b) => at(a) - at(b));
+}
+
+/** Stejné výšky téhož druhu mají jeden řetěz (dvě stejná umyvadla); na předstěně končí jejím vrškem. */
+function chainsOf(items: readonly PanelFixture[], lift: number, top: number): HeightChain[] {
   const out = new Map<string, HeightChain>();
-  for (const { it, outlets } of items) {
-    const heights = (outlets?.heights ?? []).map((z) => z + lift).filter((z) => z > 1 && z < top);
-    if (!outlets || !heights.length) continue;
+  for (const { it, outlets, front } of items) {
+    const own = (outlets?.heights ?? []).map((z) => z + lift).filter((z) => z > 1 && z < top);
+    if (!outlets || !own.length) continue;
+    const heights = front && front.top < top - 1 ? [...own.filter((z) => z < front.top - 1), front.top] : own;
     const key = `${outlets.label}|${heights.join()}`;
     const had = out.get(key);
     out.set(key, { label: outlets.label, heights, itemIds: [...(had?.itemIds ?? []), it.id] });
@@ -77,7 +98,7 @@ export function panelFixtures(
 function compute(m: Model, room: Room, e: RoomElevation, p: RoomElevationPanel): PanelFixtures | null {
   const span = panelSpan(m, room, p);
   if (!span) return null;
-  const items = wallFixtures(m, span).filter(
+  const items = spanFixtures(m, p, span).filter(
     ({ it }) => viewShows(m, e, it.id) && resolveGraphics(m.display, e, itemFacts(m, it)).effect.visible,
   );
   if (!items.length) return null;

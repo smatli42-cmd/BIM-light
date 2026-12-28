@@ -3,8 +3,10 @@
 // Dveřní otvor se nepočítá (hranice vede v líci stěny), zařizovací předměty se neodečítají.
 // Výsledek se pamatuje pro daný model (data se nemění, každá změna je nový model).
 import type { Vec2 } from '../geometry/index.ts';
+import { insidePolys } from '../ceiling/segments.ts';
 import { roomHeights } from '../ceiling/zones.ts';
 import { countWork } from '../memo/work-counts.ts';
+import { frontBodies } from '../wall-front/low.ts';
 import type { Model } from '../model/types.ts';
 import { polygonPerimeter, signedArea } from '../slab/geometry.ts';
 import { ATTIC_CHECK_HEIGHT, atticArea, atticLimit, type AtticArea } from './attic.ts';
@@ -87,10 +89,19 @@ export function roomGeometry(model: Model, r: Room): RoomGeometry {
   // Otvor v podlaze (schodiště) do výměry nepatří; vzduch nad ním do objemu ano.
   const open = s.state === 'ok' ? floorHoles(model, r, floor) : [];
   const area = open.length ? polygonsArea(difference([{ outer: s.outline, holes: s.holes }], open)) : whole;
-  const parts = zones.flatMap((z) => z.polygons.map((p) => partOf(model, r, p, z.height, floor, open)));
+  // Nízká předstěna: podlaha pod ní není, vzduch a strop nad ní k místnosti patří.
+  const fronts =
+    s.state === 'ok'
+      ? frontBodies(model, r, floor, (p) => zones.some((z) => insidePolys(p, z.polygons)))
+      : [];
+  const gone = [...open, ...fronts.map((f) => f.ring)];
+  const above = fronts.reduce((a, f) => a + Math.abs(signedArea(f.ring)), 0);
+  const parts = zones.flatMap((z) => z.polygons.map((p) => partOf(model, r, p, z.height, floor, gone)));
   const base = { ...s, perimeter, height, structureHeight, floorArea: area };
-  const taken = s.state === 'ok' ? hangingVolume(model, r, s, floor, zones) : 0;
-  const volume = (zones.length > 1 ? sum(parts, (p) => p.volume) : whole * height) - taken;
+  const taken =
+    (s.state === 'ok' ? hangingVolume(model, r, s, floor, zones) : 0) +
+    fronts.reduce((a, f) => a + f.volume, 0);
+  const volume = (zones.length > 1 ? sum(parts, (p) => p.volume) : (whole + above) * height) - taken;
   if (!parts.some((p) => p.attic)) return { ...base, area, volume, attic: null };
   const counted = sum(parts, (p) => p.counted);
   const highShare = counted > 0 ? Math.min(1, sum(parts, (p) => p.high) / counted) : 0;

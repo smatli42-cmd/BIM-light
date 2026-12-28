@@ -8,6 +8,7 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { splitPartKey } from '../covering/tile-parts.ts';
 import { bounds } from '../covering/tiling.ts';
 import type { Room } from '../room/types.ts';
+import { frontAt, hitOrder } from './front-panels.ts';
 import { originSnaps, snapOrigin, type SnappedOrigin } from './origin-snaps.ts';
 import { toDrawing, toPlaneDelta, type RoomElevationPanel } from './panels.ts';
 import { viewPanels } from './viewports.ts';
@@ -41,12 +42,15 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
   const room = e && model.rooms[e.roomId];
   if (!e || !room) return [];
   const seen = new Set<string>();
-  return viewPanels(model, room, e).flatMap((panel) =>
+  const panels = viewPanels(model, room, e);
+  return hitOrder(panels).flatMap((panel) =>
     panel.tilings.flatMap((t) => {
       const key = t.originKey;
       if (!key || seen.has(`${panel.key}|${key}`)) return [];
       seen.add(`${panel.key}|${key}`);
       const { anchor, origin, cross } = t.layout;
+      // Křížek stěny schovaný za předstěnou: spáry táhne křížek předstěny.
+      if (!panel.front && frontAt(panels, toDrawing(panel, cross))) return [];
       const region = t.surface.region;
       const own = region || t.part;
       return [

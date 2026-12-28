@@ -8,7 +8,6 @@ import type { Model } from '../model/types.ts';
 import { putElements } from '../model/update.ts';
 import { findWall } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
-import { without } from './gap.ts';
 import {
   allFronts,
   hostLine,
@@ -19,6 +18,7 @@ import {
   type FrontSpan,
   type FrontWall,
 } from './place.ts';
+import { withoutWalls } from './without.ts';
 
 /** Předstěna odtažená od stěny dál už u ní nestojí (mm; jako předmět na stěně). */
 const REACH = 300;
@@ -37,8 +37,8 @@ function cornered(
   b: FrontSpan,
 ) {
   const [r0, r1] = [
-    faceRun(without(before, id), was, (a.lo + a.hi) / 2),
-    faceRun(without(m, id), line, (b.lo + b.hi) / 2),
+    faceRun(withoutWalls(before, [id]), was, (a.lo + a.hi) / 2),
+    faceRun(withoutWalls(m, [id]), line, (b.lo + b.hi) / 2),
   ];
   const at = (side: 'left' | 'right', old: number, now: number) =>
     r0[side].kind === 'corner' && r1[side].kind === 'corner' && Math.abs(r0[side].t - old) < 1

@@ -4,25 +4,21 @@
 // panel je stěna vpravo. U celé místnosti druhá řada: podlaha (půdorys) a strop (pohled nahoru zrcadlově,
 // tedy v orientaci půdorysu): strop vždy, podlaha s formátem dlaždic. Dno niky je v panelu stěny
 // (panel-jambs.ts). Vše se počítá z ploch povrchů (covering/surfaces.ts).
-import { faceLevel } from '../covering/face-level.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { boundingWalls } from '../room/bounding.ts';
-import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
-import type { Wall } from '../wall/types.ts';
-import { faceShape } from '../covering/face-shape.ts';
-import type { FaceRun } from '../covering/faces.ts';
-import { wallFaceRuns } from '../covering/room-runs.ts';
 import type { PlanePolygon } from '../covering/polygon.ts';
 import type { CoveringSurface } from '../covering/surface-types.ts';
 import { roomSurfaces } from '../covering/surfaces.ts';
 import { roomTiling, type SurfaceTiling } from '../covering/tiles.ts';
 import { bounds } from '../covering/tiling.ts';
 import type { FaceSide } from '../covering/types.ts';
-import { faceOpenings, type FaceOpening } from '../covering/wall-surfaces.ts';
-import { panelJambs } from './panel-jambs.ts';
+import type { FaceOpening } from '../covering/wall-surfaces.ts';
+import { facePanels, type PanelFront } from './front-panels.ts';
+import { wallPanels } from './wall-panels.ts';
+
+export { markOf, orderRuns } from './wall-panels.ts';
 
 export interface PanelBox {
   readonly u0: number;
@@ -45,6 +41,8 @@ export interface RoomElevationPanel {
   readonly box: PanelBox;
   /** Líc seříznutý šikminou nebo vrškem stěny (jinak obdélník `box`). */
   readonly shape?: readonly PlanePolygon[];
+  /** Obrys stěny i za předstěnou (jinak `shape`). */
+  readonly outline?: readonly PlanePolygon[];
   /** Plocha → výkres: x = u + dx, y = (flipV ? −v : v) + dy. */
   readonly dx: number;
   readonly dy: number;
@@ -54,6 +52,10 @@ export interface RoomElevationPanel {
   readonly openings: readonly FaceOpening[];
   /** Stěna: střed úseku líce v půdorysu a směr do místnosti (písmeno v orientačním půdorysu, PR1210-1). */
   readonly planMark?: { readonly at: Vec2; readonly inward: Vec2 };
+  /** Předstěny před touto stěnou (jejich panely následují). */
+  readonly fronts?: readonly PanelFront[];
+  /** Líc předstěny kreslený přes panel stěny za ní: klíč toho panelu. */
+  readonly front?: string;
   /** Ostění a boky nik: v pohledu kolmé, nekreslí se, ale počítají se do rozpisky (krok D 2026-12-07). */
   readonly counted?: {
     readonly surfaces: readonly CoveringSurface[];
@@ -73,103 +75,6 @@ export const toPlaneDelta = (p: RoomElevationPanel, d: Vec2): Vec2 => ({ x: d.x,
 /** Mezera mezi panely a mezi řadami (mm na papíře; vejdou se kóty obou sousedů). */
 export const PANEL_GAP_MM = 32;
 export const ROW_GAP_MM = 44;
-
-interface WallRun {
-  readonly run: FaceRun;
-  readonly index: number;
-  readonly wall: Wall;
-}
-
-/** Úseky líců v pořadí jako plochy povrchů (obrys, pak ostrovy), s pořadím úseku téže stěny a strany. */
-function wallRuns(model: Model, room: Room): WallRun[] {
-  const g = roomInfo(model, room);
-  if (g.state !== 'ok' || !g.outline.length) return [];
-  const walls = boundingWalls(model, room.storeyId, room.status, room.variant);
-  const byId = new Map(walls.map((w) => [w.id, w]));
-  const count = new Map<string, number>();
-  return wallFaceRuns(model, room, g, walls).flatMap((run) => {
-    const wall = byId.get(run.wallId);
-    if (!wall) return [];
-    const key = `${run.wallId}:${run.side}`;
-    const index = count.get(key) ?? 0;
-    count.set(key, index + 1);
-    return [{ run, index, wall }];
-  });
-}
-
-/** Kam se díváme na úsek (vodorovně): u otočené o +90° (u zleva doprava, normála k divákovi). */
-function lookOf(r: FaceRun): Vec2 {
-  const d = r.at(r.length / 2).dir;
-  return { x: -d.y, y: d.x };
-}
-
-const neg = (v: Vec2): Vec2 => ({ x: -v.x, y: -v.y });
-
-/** Úhel pohledu po směru hodin od +Y (0 … 2π). */
-const azimuth = (look: Vec2) => {
-  const a = Math.atan2(look.x, look.y);
-  return a < 0 ? a + 2 * Math.PI : a;
-};
-
-/**
- * Pořadí stěn: obrys je proti směru hodin (místnost vlevo) a u roste proti němu, takže stěna vpravo je
- * předchozí úsek obrysu – pořadí se obrátí. Začne se stěnou s nejmenším azimutem pohledu (k +Y).
- */
-export function orderRuns(runs: readonly WallRun[]): WallRun[] {
-  const rev = [...runs].reverse();
-  if (!rev.length) return rev;
-  let best = 0;
-  rev.forEach((r, i) => {
-    const a = azimuth(lookOf(r.run));
-    const b = azimuth(lookOf((rev[best] as WallRun).run));
-    if (a < b - 1e-6 || (Math.abs(a - b) <= 1e-6 && r.run.length > (rev[best] as WallRun).run.length))
-      best = i;
-  });
-  return [...rev.slice(best), ...rev.slice(0, best)];
-}
-
-/** Označení A, B, … Z, AA… */
-export const markOf = (i: number): string =>
-  i < 26 ? String.fromCharCode(65 + i) : markOf(Math.floor(i / 26) - 1) + String.fromCharCode(65 + (i % 26));
-
-function wallPanels(model: Model, room: Room, tilings: readonly SurfaceTiling[], gap: number) {
-  const floorZ = (model.storeys[room.storeyId]?.elevation ?? 0) + (room.floorOffset ?? 0);
-  const level = faceLevel(model, room, floorZ);
-  const surfaces = roomSurfaces(model, room);
-  let x = 0;
-  return orderRuns(wallRuns(model, room)).map(({ run, index, wall }, i): RoomElevationPanel => {
-    const { vb, vt, polygons, sloped } = faceShape(model, room, wall, run, level);
-    const mine = surfaces.filter(
-      (s) => s.place === 'wall' && s.wallId === run.wallId && s.side === run.side && s.run === index,
-    );
-    const ids = new Set(mine.map((s) => s.id));
-    const j = panelJambs(
-      surfaces.filter(
-        (s) => s.place === 'jamb' && s.wallId === run.wallId && s.side === run.side && s.run === index,
-      ),
-      tilings,
-    );
-    const p: RoomElevationPanel = {
-      key: `${run.wallId}:${run.side}/${index}`,
-      mark: markOf(i),
-      place: 'wall',
-      wallId: run.wallId,
-      side: run.side,
-      box: { u0: 0, v0: vb, u1: run.length, v1: Math.max(vb, vt) },
-      ...(sloped && { shape: polygons }),
-      dx: x,
-      dy: 0,
-      flipV: false,
-      surfaces: [...mine, ...j.shown],
-      tilings: [...tilings.filter((t) => ids.has(t.surface.id)), ...j.shownTilings],
-      openings: faceOpenings(model, room, wall, run, floorZ),
-      planMark: { at: run.at(run.length / 2).point, inward: neg(lookOf(run)) },
-      counted: { surfaces: j.hidden, tilings: j.hiddenTilings },
-    };
-    x += run.length + gap;
-    return p;
-  });
-}
 
 /** Panel podlahy / stropu (plochy celku i dílů dělení, D3) ve druhé řadě s horní hranou `top` a levou `left`. */
 function flatPanel(
@@ -241,8 +146,8 @@ function computePanels(model: Model, room: Room, face: string | null, scale: num
   const tilings = roomTiling(model, room);
   const walls = wallPanels(model, room, tilings, PANEL_GAP_MM * scale);
   if (face !== null) {
-    const mine = walls.filter((p) => `${p.wallId}:${p.side}` === face);
-    const shift = mine[0]?.dx ?? 0;
+    const mine = facePanels(walls, face);
+    const shift = mine.find((p) => !p.front)?.dx ?? 0;
     return mine.map((p) => ({ ...p, dx: p.dx - shift }));
   }
   const top = -ROW_GAP_MM * scale;
