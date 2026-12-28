@@ -33,6 +33,7 @@ test(`${Z}: v okně výkazu jde Ctrl+Z a Ctrl+Y (RR-31)`, async ({ page }) => {
   await open(page);
   await page.getByTestId('ct-project').click();
   await page.getByTestId('open-schedule-Výkaz stěn').click();
+  await page.getByTestId('schedule-settings-toggle').click();
   const byItem = async () => (await model(page)).schedules['schedule-walls']!.itemize;
   const before = await byItem();
   await page.getByTestId('schedule-itemize').click();

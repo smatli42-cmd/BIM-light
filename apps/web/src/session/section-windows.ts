@@ -4,6 +4,7 @@
 import type { Id, RoomElevation, Section, Sheet, View } from '@bim-light/core';
 import { is3DFocused } from '../view3d/state.ts';
 import type { Session } from './session.ts';
+import { showSettings } from './schedule-settings.ts';
 import { leave3D } from './windows.ts';
 import { currentTab, showPlanTab } from './tabs.ts';
 
@@ -49,6 +50,7 @@ export function openSection(s: Session, id: Id) {
 /** Otevře výkaz / výpis v okně, ve kterém se pracuje (záložka okna, dříve dialog). */
 export function openSchedule(s: Session, id: Id) {
   if (!s.model.schedules[id]) return;
+  showSettings(s, s.active, id, false);
   leave3D(s, s.viewId);
   s.menu = null;
   showPlanTab(s, s.active, { kind: 'schedule', id });

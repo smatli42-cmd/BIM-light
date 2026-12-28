@@ -16,6 +16,45 @@
   min-height: 0;
   overflow: hidden;
 }
+/* Záhlaví: název i druh na jednom řádku, zkrátí se třemi tečkami (celý v bublině); tlačítka zůstanou. */
+.schedule-head > .window-tab,
+.schedule-head > .schedule-kind {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.schedule-head > .schedule-kind {
+  flex-shrink: 4;
+}
+.schedule-head > .window-tab > strong,
+.schedule-head > .schedule-kind {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Úzké okno: tlačítka mají krátký text (celý v bublině) a druh výkazu ustoupí, ať se vejde název. */
+.schedule-head .short {
+  display: none;
+}
+@container (max-width: 68rem) {
+  .schedule-head .short {
+    display: inline;
+  }
+  .schedule-head .full,
+  .schedule-head > .schedule-kind {
+    display: none;
+  }
+}
+@container (max-width: 40rem) {
+  .schedule-head {
+    gap: 0.3rem;
+  }
+  .window-head.schedule-head > button[data-testid]:not(.icon-btn) {
+    padding-inline: 0.5rem;
+  }
+  .schedule-head > .window-tab > .icon {
+    display: none;
+  }
+}
 /* Nastavení zavřené tlačítkem v hlavičce: celá šířka patří výkazu. */
 .schedule-body.wide {
   grid-template-columns: 1fr;

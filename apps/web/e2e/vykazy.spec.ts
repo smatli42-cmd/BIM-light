@@ -30,6 +30,7 @@ test.describe('plan-steny / Z8: výkazy v aplikaci', () => {
     await room(page);
     await page.getByTestId('ct-project').click();
     await page.getByTestId('open-schedule-Výkaz stěn').click();
+    await page.getByTestId('schedule-settings-toggle').click();
     await page.getByTestId('schedule-itemize').check();
     await expect(page.getByTestId('schedule-row-item')).toHaveCount(4);
     await page.getByTestId('schedule-field-status').check();

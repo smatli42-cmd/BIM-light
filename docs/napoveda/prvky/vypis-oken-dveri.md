@@ -11,7 +11,7 @@ Stejné kusy jsou na jednom řádku s počtem; jiný rozměr, parapet nebo levé
 
 ## Obrázek a podoba
 
-V okně výkazu vpravo (ozubené kolo nastavení skryje a zase ukáže):
+**Ozubené kolo** vpravo v záhlaví okna výkazu otevře nastavení vedle tabulky a zase ho zavře:
 
 - **Podoba** – klikni na obrázek: *Tabulka* má obrázek v řádku, *Karty* dají na každý řádek jedno pole s velkým
   obrázkem nahoře a údaji pod ním.

@@ -27,6 +27,7 @@ test('navrh-podhledy P8: Otevřít výpis, změna meze otvorů, CSV a export IFC
   expect(rows).toContain(';Podhled celkem;;34,56;;');
   expect(rows).toContain(';Zařízení celkem;;;;12');
   // Mez 0 odečte i výřezy bodovek, výustky a dvířek.
+  await page.getByTestId('schedule-settings-toggle').click();
   await page.getByTestId('schedule-min-opening').fill('0');
   await page.getByTestId('schedule-min-opening').press('Enter');
   await expect(table).not.toContainText('34,56');

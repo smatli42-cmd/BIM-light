@@ -2,6 +2,7 @@
 // a otevře ho v okně, ve kterém se pracuje.
 import type { ScheduleSource } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { showSettings } from '../../session/schedule-settings.ts';
 import { openSchedule } from '../../session/section-windows.ts';
 
 /** Názvy výkazů, které mají zavedené jméno. */
@@ -14,8 +15,10 @@ const NAMES: Partial<Record<ScheduleSource, string>> = {
   'site-limits': 'Ochrany a omezení v místě',
 };
 
-/** Založí výkaz ze zdroje a otevře ho. */
+/** Založí výkaz ze zdroje a otevře ho i s nastavením, kde se volí sloupce a filtr. */
 export function newSchedule(s: Session, source: ScheduleSource) {
   const r = s.run('schedule.create', { name: NAMES[source] ?? 'Nový výkaz', source });
-  if (r.ok && r.created[0]) openSchedule(s, r.created[0]);
+  if (!r.ok || !r.created[0]) return;
+  openSchedule(s, r.created[0]);
+  showSettings(s, s.active, r.created[0], true);
 }

@@ -18,6 +18,7 @@ async function openList(page: Page, name: string) {
 
 test(`${T} 1–4: tabulka dveří s obrázky – vypnout, kóty, měřítko, strana, karty`, async ({ page }) => {
   await openList(page, 'Výpis dveří');
+  await page.getByTestId('schedule-settings-toggle').click();
   const pics = page.getByTestId('schedule-picture');
   const rows = page.getByTestId('schedule-row-item');
   await expect(pics).toHaveCount(await rows.count());
@@ -102,6 +103,7 @@ test(`${T} 5: větší obrázky po umístění – na kresbě výkazu se nabídn
   await page.getByTestId('sheet-drawing-row').first().click();
   await expect(page.getByTestId('sheet-schedule-continue')).toHaveCount(0);
   await page.getByTestId('sheet-schedule-open').click();
+  await page.getByTestId('schedule-settings-toggle').click();
   await page.getByTestId('schedule-picture-scale').selectOption('25');
   await page
     .getByTestId('window-tabs')
