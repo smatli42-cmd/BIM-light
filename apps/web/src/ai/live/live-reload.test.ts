@@ -3,6 +3,8 @@
 import {
   buildSample,
   findSample,
+  LIVE_RELOAD_LATE,
+  LIVE_RELOAD_OTHER_FILE,
   LIVE_RELOAD_REFUSED,
   loadProjectText,
   sequentialIds,
@@ -11,7 +13,7 @@ import {
   type ProjectArchive,
   type Sample,
 } from '@bim-light/core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { setEditLock } from '../../session/edit-lock.ts';
 import { projectState, type ProjectInit } from '../../session/project.ts';
 import { Session } from '../../session/session.ts';
@@ -91,6 +93,48 @@ describe(P, () => {
     const yes = deps(true);
     expect(await liveReload(s, fileOf(s), yes.d)).toMatchObject({ data: { discardedUnsaved: true } });
     expect(yes.opened).toHaveLength(1);
+  });
+
+  it(`fronta MV1209-3: OK až po platnosti obsahu nic nenačte a poradí Soubor › Otevřít`, async () => {
+    const s = app();
+    projectState(s).saved = null;
+    const t = deps(true);
+    let now = 1000;
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      const args = { ...fileOf(s), savedAt: 1000, validMs: 60_000 };
+      const confirm = t.d.confirm;
+      t.d.confirm = (q) => ((now += 61_000), confirm(q));
+      const before = s.model;
+      expect((await liveReload(s, args, t.d)).error?.code).toBe(LIVE_RELOAD_LATE);
+      expect(t.asked).toHaveLength(1);
+      expect(t.opened).toEqual([]);
+      expect(s.model).toBe(before);
+      expect(s.toasts.at(-1)?.text).toMatch(/Soubor › Otevřít/);
+      // Čekalo-li volání ve frontě stránky, na nic se neptá.
+      expect((await liveReload(s, args, t.d)).error?.code).toBe(LIVE_RELOAD_LATE);
+      expect(t.asked).toHaveLength(1);
+      // Včasné OK i starší most bez času načtou jako dřív.
+      t.d.confirm = confirm;
+      expect((await liveReload(s, { ...args, savedAt: now }, t.d)).ok).toBe(true);
+      expect((await liveReload(s, fileOf(s), t.d)).ok).toBe(true);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it(`fronta MV1209-4: otevřená kopie pod jiným názvem souboru se nenačte ani bez neuložených změn`, async () => {
+    const s = app();
+    const t = deps(true);
+    projectState(s).fileName = 'hala-kopie.bim';
+    const r = await liveReload(s, fileOf(s), t.d);
+    expect(r.error).toMatchObject({
+      code: LIVE_RELOAD_OTHER_FILE,
+      message: expect.stringContaining('hala-kopie.bim'),
+    });
+    expect([t.asked, t.opened]).toEqual([[], []]);
+    projectState(s).fileName = 'HALA.bim';
+    expect((await liveReload(s, fileOf(s), t.d)).ok).toBe(true);
   });
 
   it(`${P}: jiný projekt, dávka AI nebo vadný obsah = nenačte se`, async () => {

@@ -119,7 +119,15 @@ export interface LiveReloadArgs {
   readonly text: string;
   /** GlobalId projektu v souboru – stránka s jiným projektem nic nenačte. */
   readonly projectId: string;
+  /** Kdy most soubor uložil (ms, hodiny téhož počítače) a jak dlouho smí stránka obsah načíst (starší most neposílá). */
+  readonly savedAt?: number;
+  readonly validMs?: number;
 }
+
+/** Odpověď stránky: uživatel odpověděl až po `validMs` – obsah už nemusí být poslední, nenačetl se. */
+export const LIVE_RELOAD_LATE = 'late';
+/** Odpověď stránky: má otevřený jiný soubor téhož projektu (Uložit jako), nenačetl se. */
+export const LIVE_RELOAD_OTHER_FILE = 'other-file';
 
 /** Odpověď stránky na načtení: uživatel odmítl zahodit neuložené změny. */
 export const LIVE_RELOAD_REFUSED = 'refused';

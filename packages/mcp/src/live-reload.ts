@@ -4,12 +4,23 @@
 // a ta ho načte jako Soubor › Otevřít. Výsledek uložení řekne AI, jestli se program načetl.
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { LIVE_RELOAD_REFUSED, LIVE_RELOAD_TOOL, type LiveReloadArgs } from '@bim-light/core';
+import {
+  LIVE_RELOAD_LATE,
+  LIVE_RELOAD_OTHER_FILE,
+  LIVE_RELOAD_REFUSED,
+  LIVE_RELOAD_TOOL,
+  type LiveReloadArgs,
+} from '@bim-light/core';
 import type { LivePages } from './live-pages.ts';
 import type { McpResult } from './result.ts';
 
 /** Jak dlouho čekat na stránku při načtení (uživatel může odpovídat na dotaz o neuložených změnách). */
 export const RELOAD_TIMEOUT_MS = 300_000;
+/**
+ * Do kdy smí stránka poslaný obsah načíst (ms). Klient MCP čeká obvykle 60 s; po delším váhání nad dotazem už AI
+ * mohla pokračovat a soubor uložit znovu – pozdní OK by načetlo starý stav (MV1209-3).
+ */
+export const RELOAD_VALID_MS = 60_000;
 
 export const LIVE_WARNING =
   'Přepnuto na soubor; změny se v programu neukážou. Pro práci v programu app_use (soubor otevírej jen na ' +
@@ -35,14 +46,16 @@ export function withField(r: McpResult, key: string, value: unknown): McpResult 
 }
 
 /**
- * Po uložení souboru: stránka s týmž projektem (GlobalId) ho načte. Vrátí pole `program` pro výsledek
- * project_save, nebo null, když žádná stránka není připojená.
+ * Po uložení souboru: stránky s týmž projektem (GlobalId) ho načtou; kopii pod jiným názvem souboru si stránka nechá
+ * (MV1209-4). Vrátí pole `program` pro výsledek project_save – u víc stránek `pages` se stavem každé – nebo null, když
+ * žádná stránka není připojená.
  */
 export async function reloadPages(pages: LivePages, projectId: string, path: string) {
-  const apps = pages.list();
+  // Stránka, kde uživatel teprve vybírá okno, na volání neodpovídá.
+  const apps = pages.list().filter((a) => !a.waiting);
   if (!apps.length) return null;
-  const same = apps.find((a) => a.projectId === projectId);
-  if (!same) {
+  const same = apps.filter((a) => a.projectId === projectId);
+  if (!same.length) {
     const older = apps.some((a) => !a.projectId);
     return {
       reloaded: false,
@@ -59,10 +72,27 @@ export async function reloadPages(pages: LivePages, projectId: string, path: str
     const why = e instanceof Error ? e.message : String(e);
     return { reloaded: false, reason: `Soubor se nepodařilo přečíst: ${why}`, tellUser: OPEN_IN_APP };
   }
-  const args: LiveReloadArgs = { fileName: basename(path), text, projectId };
-  const r = await pages.call(same.appId, LIVE_RELOAD_TOOL, { ...args }, RELOAD_TIMEOUT_MS);
-  if (r.ok) return { reloaded: true, appId: same.appId, ...(r.data as object) };
-  const code = r.error?.code ?? 'error';
+  const args: LiveReloadArgs = {
+    fileName: basename(path),
+    text,
+    projectId,
+    savedAt: Date.now(),
+    validMs: RELOAD_VALID_MS,
+  };
+  const all = await Promise.all(same.map((a) => reloadPage(pages, a.appId, args)));
+  const [first] = all;
+  if (all.length === 1) return first;
+  return { reloaded: all.some((r) => r.reloaded), pages: all };
+}
+
+/** Načtení v jedné stránce: výsledek a co říct uživateli. */
+async function reloadPage(pages: LivePages, appId: string, args: LiveReloadArgs) {
+  const r = await pages.call(appId, LIVE_RELOAD_TOOL, { ...args }, RELOAD_TIMEOUT_MS);
+  if (r.ok) return { reloaded: true, appId, ...(r.data as object) };
+  return { appId, ...failure(r.error?.code ?? 'error', r.error?.message) };
+}
+
+function failure(code: string, message = 'Chyba stránky') {
   if (code === LIVE_RELOAD_REFUSED)
     return {
       reloaded: false,
@@ -76,5 +106,13 @@ export async function reloadPages(pages: LivePages, projectId: string, path: str
       reason: 'Stránka je starší verze a načíst soubor neumí.',
       tellUser: OPEN_IN_APP,
     };
-  return { reloaded: false, reason: r.error?.message ?? 'Chyba stránky', tellUser: OPEN_IN_APP };
+  if (code === LIVE_RELOAD_OTHER_FILE)
+    return {
+      reloaded: false,
+      reason: message,
+      tellUser: 'V programu zůstal jeho soubor. Chce-li uživatel vidět uložený, otevře ho Soubor › Otevřít.',
+    };
+  if (code === LIVE_RELOAD_LATE)
+    return { reloaded: false, late: true, reason: message, tellUser: OPEN_IN_APP };
+  return { reloaded: false, reason: message, tellUser: OPEN_IN_APP };
 }

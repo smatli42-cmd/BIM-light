@@ -1,6 +1,12 @@
 // Soubor vs. připojený program (oprava 2026-12-09): varování při project_open, načtení stránky po project_save,
 // odmítnutí uživatelem, starší stránka bez app.reload. Stránka je falešná, bez sítě.
-import { LIVE_RELOAD_REFUSED, LIVE_RELOAD_TOOL, parseBridgeMessage } from '@bim-light/core';
+import {
+  LIVE_RELOAD_LATE,
+  LIVE_RELOAD_OTHER_FILE,
+  LIVE_RELOAD_REFUSED,
+  LIVE_RELOAD_TOOL,
+  parseBridgeMessage,
+} from '@bim-light/core';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,6 +14,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from './bridge.ts';
 import { LivePages, type PageSocket } from './live-pages.ts';
 import { CALLING_MS } from './live-pages.ts';
+import { RELOAD_VALID_MS } from './live-reload.ts';
 import { Router } from './router.ts';
 
 const P = 'navrh-most-nazivo / soubor vs. program';
@@ -17,7 +24,8 @@ const json = (r: McpResult) => {
   return JSON.parse(t && t.type === 'text' ? t.text : 'null') as Record<string, unknown>;
 };
 
-type Answer = 'load' | 'refuse' | 'old';
+type Answer = 'load' | 'refuse' | 'old' | 'late' | 'other-file';
+const CODES = { refuse: LIVE_RELOAD_REFUSED, late: LIVE_RELOAD_LATE, 'other-file': LIVE_RELOAD_OTHER_FILE };
 
 /** Stránka: odpoví na app.reload podle `answer` (old = starší stránka, nástroj nezná) a zapíše, co dostala. */
 function page(pages: LivePages, o: { projectId?: string; answer?: Answer } = {}) {
@@ -35,8 +43,8 @@ function page(pages: LivePages, o: { projectId?: string; answer?: Answer } = {})
       const answer = o.answer ?? 'load';
       if (answer === 'old' || m.tool !== LIVE_RELOAD_TOOL)
         return reply(m.id, { ok: false, error: { code: 'unknown-tool', message: 'neznám' } });
-      if (answer === 'refuse')
-        return reply(m.id, { ok: false, error: { code: LIVE_RELOAD_REFUSED, message: 'odmítl' } });
+      if (answer !== 'load')
+        return reply(m.id, { ok: false, error: { code: CODES[answer], message: 'nenačteno' } });
       reply(m.id, {
         ok: true,
         data: { reloaded: true, fileName: m.args['fileName'], discardedUnsaved: false },
@@ -114,6 +122,8 @@ describe(P, () => {
         fileName: 'novy-projekt.bim',
         projectId: id,
         text: readFileSync(path, 'utf8'),
+        savedAt: expect.any(Number),
+        validMs: RELOAD_VALID_MS,
       },
     ]);
   });
@@ -147,6 +157,36 @@ describe(P, () => {
     rmSync(dir, { recursive: true, force: true });
     const b = await opened();
     expect(json(await b.router.callTool('project_save'))).not.toHaveProperty('program');
+  });
+
+  it(`fronta MV1209-4: víc stránek s týmž projektem – načtou se všechny, kopie pod jiným názvem zůstane`, async () => {
+    const { pages, router, id } = await opened();
+    const all = [
+      page(pages, { projectId: id }),
+      page(pages, { projectId: id }),
+      page(pages, { projectId: id, answer: 'other-file' }),
+      page(pages, { projectId: 'jiny' }),
+    ];
+    const r = json(await router.callTool('project_save'))['program'];
+    expect(all.map((p) => p.got.length)).toEqual([1, 1, 1, 0]);
+    expect(r).toMatchObject({
+      reloaded: true,
+      pages: [
+        { appId: 'app-1', reloaded: true },
+        { appId: 'app-2', reloaded: true },
+        { appId: 'app-3', reloaded: false, tellUser: expect.stringMatching(/zůstal jeho soubor/) },
+      ],
+    });
+  });
+
+  it(`fronta MV1209-3: pozdní odpověď uživatele = nenačteno, late a rada Soubor › Otevřít`, async () => {
+    const { pages, router, id } = await opened();
+    page(pages, { projectId: id, answer: 'late' });
+    expect(json(await router.callTool('project_save'))['program']).toMatchObject({
+      reloaded: false,
+      late: true,
+      tellUser: expect.stringMatching(/Soubor › Otevřít/),
+    });
   });
 
   it(`fronta MV1209-1: po app_use most stránkám oznámí, že už nevolá`, async () => {

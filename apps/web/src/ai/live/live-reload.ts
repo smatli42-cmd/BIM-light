@@ -3,6 +3,8 @@
 // Otevřít (verze v prohlížeči, nové sezení = nový stav, Zpět začíná znovu). Neuložené změny v programu = dotaz
 // uživatele; odmítnutí nic nemění a AI dostane `refused`. Během dávky AI nebo náhledu okna AI se nenačítá.
 import {
+  LIVE_RELOAD_LATE,
+  LIVE_RELOAD_OTHER_FILE,
   LIVE_RELOAD_REFUSED,
   loadProjectText,
   type Model,
@@ -12,7 +14,13 @@ import {
 import { openSession } from '../../app/boot.ts';
 import { browserArchive } from '../../platform/project-platform.ts';
 import { editLock } from '../../session/edit-lock.ts';
-import { flushAutosave, isDirty, projectTitle, type ProjectInit } from '../../session/project.ts';
+import {
+  flushAutosave,
+  isDirty,
+  projectState,
+  projectTitle,
+  type ProjectInit,
+} from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { userEditing } from '../../session/user-editing.ts';
 import { aiState } from '../ai-state.ts';
@@ -46,6 +54,18 @@ function blocked(s: Session): ToolReply | null {
   return null;
 }
 
+/** Jiný soubor téhož projektu (Uložit jako: GlobalId zůstává)? Název otevřeného souboru, jinak null. */
+function otherFile(s: Session, fileName: string): string | null {
+  const own = projectState(s).fileName;
+  return own && own.toLowerCase() !== fileName.toLowerCase() ? own : null;
+}
+
+/** Uplynula doba, po kterou most za obsah ručí (AI mohla soubor mezitím uložit znovu, MV1209-3)? */
+function tooLate(args: Record<string, unknown>): boolean {
+  const { savedAt, validMs } = args;
+  return typeof savedAt === 'number' && typeof validMs === 'number' && Date.now() - savedAt > validMs;
+}
+
 /** Načtení; výjimka (úložiště, otevření) jde AI zpět jako chyba – řetěz volání mostu se nezastaví. */
 export async function liveReload(
   s: Session,
@@ -65,6 +85,18 @@ async function reload(s: Session, args: Record<string, unknown>, deps: ReloadDep
     return fail('invalid', 'app.reload čeká fileName, text a projectId');
   if (s.model.project.id !== projectId)
     return fail('other-project', 'V programu je teď otevřený jiný projekt – soubor se nenačetl.');
+  const other = otherFile(s, fileName);
+  if (other)
+    return fail(
+      LIVE_RELOAD_OTHER_FILE,
+      `V programu je otevřený jiný soubor téhož projektu (${other}) – ${fileName} se nenačetl.`,
+    );
+  const late = () => {
+    const why = `${fileName} se nenačetl: od uložení uběhlo moc času a AI ho mohla mezitím změnit.`;
+    s.toast(`${why} Otevři ho Soubor › Otevřít.`, 'bad');
+    return fail(LIVE_RELOAD_LATE, why);
+  };
+  if (tooLate(args)) return late();
   const busy = blocked(s);
   if (busy) return busy;
   const dirty = isDirty(s);
@@ -73,6 +105,7 @@ async function reload(s: Session, args: Record<string, unknown>, deps: ReloadDep
     'se zahodí (zůstanou jen ve verzích v prohlížeči).';
   if (dirty && !deps.confirm(ask))
     return fail(LIVE_RELOAD_REFUSED, 'Uživatel odmítl načíst soubor – program ukazuje svůj stav.');
+  if (tooLate(args)) return late();
   const model = s.model;
   await flushAutosave(s, deps.archive);
   const r = await deps.load(deps.archive, text, fileName);
