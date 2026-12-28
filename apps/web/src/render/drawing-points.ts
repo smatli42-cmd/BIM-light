@@ -1,5 +1,5 @@
 // Body toho, co je v půdorysu nakreslené: přiblížení (Home, Z, AI) a místo, které karta prvku nesmí zakrýt.
-import type { Vec2 } from '@bim-light/core';
+import { allWallGeometry, type Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { viewDrawing } from './drawings.ts';
 
@@ -13,4 +13,11 @@ export function drawingPoints(s: Session, ids: ReadonlySet<string> | null): Vec2
     else out.push(...p.polygon);
   }
   return out;
+}
+
+/** Body celého půdorysu základů (kresba i stěny podlaží, pod kterými základ ještě není); jiný pohled = null. */
+export function foundationPoints(s: Session): Vec2[] | null {
+  if (s.model.views[s.viewId]?.kind !== 'foundation') return null;
+  const walls = [...allWallGeometry(s.model, s.storeyId).values()].flatMap((g) => g.outlines.flat());
+  return [...walls, ...drawingPoints(s, null)];
 }

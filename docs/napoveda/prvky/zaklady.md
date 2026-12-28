@@ -53,7 +53,8 @@ s pasem nebo patkou, se počítá jednou.
 
 Vlastní druh pohledu: jen základy, jejich osy, kóty, popisky a značky řezů, bez stěn a nábytku. Šrafu má jen
 sklopený řez. Vznikne s prvním pasem
-a najdeš ho v *Obsah › Pohledy*. Další založíš tamtéž přes **+** ▸ *Nový prázdný půdorys…*, druh **Půdorys základů**.
+a najdeš ho v *Obsah › Pohledy*. Další založíš tamtéž přes **+** ▸ *Nový prázdný půdorys…*, druh **Půdorys základů**. Klávesa **Home** ukáže celý výkres
+i s patkami mimo dům.
 Kótuje se a na výkres se dává jako každý jiný půdorys. V běžném půdorysu podlaží se základy nekreslí.
 
 ## Popsat základy

@@ -29,8 +29,8 @@ async function start(page: Page, view: 'plan' | 'section') {
     await expect(page.getByTestId('footing-layer-wall')).toBeVisible();
   }
   await panelClosed(page);
-  // Patky leží mimo dům, na širším výkrese je ukáže až oddálení.
-  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Oddálit' }).click();
+  // Patky leží mimo dům, Home je ukáže celé.
+  await page.keyboard.press('Home');
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60))));
 }
 

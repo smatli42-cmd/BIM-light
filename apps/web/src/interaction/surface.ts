@@ -3,7 +3,7 @@
 // rovině (Home, Ctrl+A, šipky). Rozvod myši (controller.ts) a kláves (keyboard.ts) je pro všechny plochy jeden.
 import { allWallGeometry, boundsOf, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../canvas/viewport.ts';
-import { drawingPoints } from '../render/drawing-points.ts';
+import { drawingPoints, foundationPoints } from '../render/drawing-points.ts';
 import type { ChangeKind } from '../session/notify.ts';
 import type { Session } from '../session/session.ts';
 import { joinMarkerAt, toggleJoin } from './join-markers.ts';
@@ -39,8 +39,8 @@ export interface Surface {
   nudge(v: Vec2): { x: number; y: number; z?: number } | null;
 }
 
-/** Přiblíží půdorys na všechny stěny, bez nich na celou kresbu (Home), nebo na vybrané prvky (Z); `covered` = pás px vpravo, který zakrývá okno. */
-export function zoomPlan(s: Session, onlySelection: boolean, covered = 0) {
+/** Co má být vidět: vybrané prvky (Z), nebo všechny stěny podlaží, bez nich celá kresba (Home). */
+function planPoints(s: Session, onlySelection: boolean): Vec2[] {
   const geoms = [...allWallGeometry(s.model, s.storeyId).values()].filter(
     (g) => !onlySelection || s.selection.walls.includes(g.wallId),
   );
@@ -48,6 +48,12 @@ export function zoomPlan(s: Session, onlySelection: boolean, covered = 0) {
   // Ostatní vybrané prvky; bez výběru jen podlaží, kde žádná stěna není.
   const others = onlySelection ? s.selection.ids().filter((id) => !s.selection.walls.includes(id)) : null;
   if (others?.length || (!others && !pts.length)) pts.push(...drawingPoints(s, others && new Set(others)));
+  return pts;
+}
+
+/** Přiblíží půdorys na celý obsah (Home; základy i s patkami mimo dům), nebo na vybrané prvky (Z); `covered` = pás px vpravo, který zakrývá okno. */
+export function zoomPlan(s: Session, onlySelection: boolean, covered = 0) {
+  const pts = (!onlySelection && foundationPoints(s)) || planPoints(s, onlySelection);
   if (!pts.length) return;
   const b = boundsOf(pts);
   const free = Math.max(0.3, 1 - covered / s.viewport.width);

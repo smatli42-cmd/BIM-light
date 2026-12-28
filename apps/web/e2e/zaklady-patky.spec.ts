@@ -23,7 +23,7 @@ async function start(page: Page, sample = 'zaklady-patky') {
     timeout: 30_000,
   });
 }
-/** Patky leží mimo dům, na širším výkrese je ukáže až oddálení. */
+/** Sloupky pergoly leží mimo dům; v běžném půdorysu je na širším výkrese ukáže až oddálení. */
 async function showPads(page: Page) {
   for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Oddálit' }).click();
 }
@@ -33,7 +33,8 @@ async function openPlan(page: Page) {
   await page.locator('[data-testid="saved-view"][data-name="Základy"]').click();
   await expect(page.getByTestId('window').getByText('Půdorys základů · pod 1.NP')).toBeVisible();
   await panelClosed(page);
-  await showPads(page);
+  // V půdorysu základů ukáže Home i patky mimo dům.
+  await page.keyboard.press('Home');
 }
 /** Kolečko myši nad bodem modelu: záporné kroky přiblíží, kladné oddálí (bod zůstane na místě). */
 async function wheel(page: Page, x: number, y: number, steps: number) {

@@ -252,3 +252,5 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 77. Zemnicí pásek je v IFC vodič (`IfcCableSegment` CONDUCTORSEGMENT) bez tvaru vývodů, jejich počet je ve vlastnostech.
 78. V knihovně je jen zkosený pas 800 podle návrhu; zkosenou patku uděláš přepnutím tvaru. Maketa zkosený tvar v Editoru
     typů nemá rozkreslený, pole proto jdou podle stupňovitého a kóty výšek jsou vidět pořád.
+79. Home v půdorysu základů ukáže celou kresbu i stěny podlaží, tedy i patky a pasy mimo dům a značky řezů (Revit Zoom to
+    Fit). AI (`app_view zoomTo all`) dá stejný výřez. Běžný půdorys a podhledy dál přiblíží na stěny.

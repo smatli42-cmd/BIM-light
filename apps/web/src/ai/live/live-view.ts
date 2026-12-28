@@ -3,7 +3,7 @@
 // model ani Zpět ne. Postup app_view: pohled (viewId), podlaží (storey), 2D / 3D (mode), přiblížení (zoomTo).
 import type { Id, ToolReply } from '@bim-light/core';
 import { boundsOf } from '@bim-light/core';
-import { drawingPoints } from '../../render/drawing-points.ts';
+import { drawingPoints, foundationPoints } from '../../render/drawing-points.ts';
 import { activeSite } from '../../interaction/site/surface.ts';
 import { selectIds } from '../../session/groups.ts';
 import { windowSite } from '../../session/section-windows.ts';
@@ -27,7 +27,9 @@ function planOfStorey(s: Session, storey: string): Id | null {
 
 /** Přiblížení v půdorysu: na celý obsah pohledu, nebo na prvky. */
 function zoom2D(s: Session, zoomTo: 'all' | readonly string[]): ToolReply | null {
-  const pts = drawingPoints(s, zoomTo === 'all' ? null : new Set(zoomTo));
+  const all = zoomTo === 'all';
+  // Půdorys základů: stejný výřez jako Home.
+  const pts = (all && foundationPoints(s)) || drawingPoints(s, all ? null : new Set(zoomTo));
   if (!pts.length)
     return fail('not-in-view', 'Prvky nejsou v tomto pohledu – jiné podlaží? (app_view {"storey": …})');
   const b = boundsOf(pts);
