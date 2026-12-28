@@ -10,7 +10,7 @@ import type { View3d } from '../view-3d/types.ts';
 import { drawView3d } from './draw.ts';
 import { paperScale, paperWidthOf } from './paper.ts';
 
-/** Části modelu, které 3D pohled nekreslí: anotace, pohledy, výkresy, knihovny 2D, elektro. */
+/** Části modelu, které 3D pohled nekreslí: anotace, pohledy, výkresy, knihovny 2D. */
 const NOT_IN_3D = [
   'dimensions',
   'views',
@@ -26,8 +26,6 @@ const NOT_IN_3D = [
   'schedules',
   'wallTags',
   'electroGroups',
-  'electroTypes',
-  'electroElements',
   'drafts',
   'sheets',
   'sheetFolders',

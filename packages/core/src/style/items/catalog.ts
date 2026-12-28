@@ -2,6 +2,7 @@
 // (`<druh>/draw-items.ts`), tady se jen sbírají. Nová položka = řádek v katalogu druhu; nový druh = řádek zde.
 // Okno Nastavení zobrazení, příkaz display.setItems, dotaz display.items i schéma balíčku se generují odsud.
 import { CEILING_ITEMS } from '../../ceiling/draw-items.ts';
+import { CEILING_FIXTURE_ITEMS } from '../../ceiling-fixture/draw-items.ts';
 import { FOOTING_ITEMS } from '../../footing/draw-items.ts';
 import { HATCH_ITEMS } from '../../hatch/draw-items.ts';
 import { COVERING_ITEMS } from '../../covering/draw-items.ts';
@@ -59,6 +60,7 @@ const ALL = [
   ...SECTION_ITEMS,
   ...FOOTING_ITEMS,
   ...CEILING_ITEMS,
+  ...CEILING_FIXTURE_ITEMS,
   ...TERRAIN_ITEMS,
   ...SITE_ITEMS,
 ] as const;

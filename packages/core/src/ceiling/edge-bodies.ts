@@ -16,6 +16,7 @@ import { ceilingRuns, SAME, type EdgeRun } from './edges.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { ceilingThickness } from './library.ts';
 import { minus } from './minus.ts';
+import { boardCutouts } from '../ceiling-fixture/place.ts';
 import { solvedCeiling, solvedCeilings, type CeilingRegion, type CeilingSolved } from './solve.ts';
 import type { CeilingType } from './types.ts';
 
@@ -147,7 +148,7 @@ export function ceilingFaces(m: Model, s: CeilingSolved): CeilingFace[] {
   return out;
 }
 
-/** Desky podhledu ve skutečné velikosti: vyšší deska sahá nad kaslík, u šikmého čela začíná až za ním. */
+/** Desky podhledu ve skutečné velikosti: vyšší deska sahá nad kaslík, u šikmého čela začíná až za ním; bez otvorů pro zařízení. */
 export function ceilingBoards(m: Model, s: CeilingSolved): CeilingRegion[] {
   const all = solvedCeilings(m)
     .filter((x) => x.ceiling.storeyId === s.ceiling.storeyId)
@@ -162,6 +163,7 @@ export function ceilingBoards(m: Model, s: CeilingSolved): CeilingRegion[] {
       polygons =
         profile.hi < 0 ? unionAll(polygons, intersectPolys(low.polygons, strip)) : minus(polygons, strip);
     }
+    polygons = minus(polygons, boardCutouts(m, s.ceiling.id, r.levelId));
     return polygons.length ? [{ ...r, polygons }] : [];
   });
 }

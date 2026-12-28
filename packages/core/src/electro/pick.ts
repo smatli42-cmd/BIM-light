@@ -1,5 +1,6 @@
 // Výběr elektro prvku klikem v půdorysu (návrh elektro K2, 3.4; E2a): klik do značky (kruh kolem středu
 // značky o velikosti značky na papíře). Jen prvky podlaží pohledu, hlavní model, viditelné a vybíratelné.
+import { drawnFixture, fixturesAt } from '../ceiling-fixture/draw-plan.ts';
 import { add, mul, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -25,10 +26,12 @@ export function electroSymbolDisc(m: Model, el: ElectroElement, view: PlanScale)
 
 /** Elektro prvky pod bodem `p` (nejbližší první); `tol` = přídavek v mm modelu. */
 export function electroAt(m: Model, view: View, p: Vec2, tol: number): Id[] {
-  const hits: { id: Id; d: number }[] = [];
+  const hits = fixturesAt(m, view, p, tol).filter((h) => isSelectable(m, view, h.id));
   for (const el of Object.values(m.electroElements)) {
     if (el.storeyId !== view.storeyId || el.variant.kind !== 'main') continue;
-    if (!isSelectable(m, view, el.id)) continue;
+    // Zařízení nakreslené s podhledem má vlastní obrys (podhledy P7).
+    if (!isSelectable(m, view, el.id) || drawnFixture(m, view, el.id)) continue;
+    if (m.electroTypes[el.typeId]?.family === 'ceiling') continue;
     if (!electroLookIn(m, view, el).symbol) continue; // skrytá značka nebere klik
     const disc = electroSymbolDisc(m, el, view);
     if (!disc) continue;
@@ -39,7 +42,9 @@ export function electroAt(m: Model, view: View, p: Vec2, tol: number): Id[] {
 }
 
 /** Obrys značky pro zvýraznění výběru (kruh jako oblast kliku, 16 bodů); hostitel chybí = []. */
-export function electroOutline(m: Model, el: ElectroElement, view: PlanScale): Vec2[] {
+export function electroOutline(m: Model, el: ElectroElement, view: View): Vec2[] {
+  const own = drawnFixture(m, view, el.id);
+  if (own) return own;
   const disc = electroSymbolDisc(m, el, view);
   if (!disc) return [];
   return Array.from({ length: 16 }, (_, i) => {

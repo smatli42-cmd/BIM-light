@@ -25,6 +25,8 @@ export function drawElectro(m: Model, view: View, log?: SkipLog): Primitive[] {
   return [...Object.values(m.electroElements ?? {}), ...inFurniture].flatMap(
     each(log, 'electro', (el) => {
       if (el.storeyId !== view.storeyId || el.variant.kind !== 'main') return [];
+      // Výústka a dvířka v podhledu do výkresu elektro nepatří (podhledy P7).
+      if (m.electroTypes[el.typeId]?.family === 'ceiling') return [];
       const own = m.electroTypes[el.typeId]?.groupId;
       return drawElectroElement(m, el, {
         scale: view.scale,

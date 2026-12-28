@@ -1,0 +1,45 @@
+// Kontrola zařízení v podhledu (návrh podhledů kap. 4, „Svítidlo v kaslíku nebo na hraně“): jen upozorní.
+import { profiledRuns } from '../ceiling/edge-bodies.ts';
+import { insidePolys, toSegment } from '../ceiling/segments.ts';
+import type { CeilingSolved } from '../ceiling/solve.ts';
+import type { Model } from '../model/types.ts';
+import { fixtureOutline, fixturePlace, fixtures, type Fixture, type FixturePlace } from './place.ts';
+
+type Fault = 'cove' | 'edge';
+
+function faultOf(m: Model, s: CeilingSolved, x: Fixture, place: FixturePlace): Fault | null {
+  if (place.on === 'cove') return 'cove';
+  // Uzavřený kaslík: deska pod ním je, ale nad ní vede krček a pásek.
+  const inNeck = profiledRuns(m, s).some(
+    ({ run, profile }) =>
+      run.levelId === place.levelId &&
+      profile.neck !== null &&
+      profile.neck < 0 &&
+      run.edges.some((e) => toSegment(x.at, [e.a, e.b]) < -(profile.neck ?? 0)),
+  );
+  if (inNeck) return 'cove';
+  const level = s.regions.filter((r) => r.levelId === place.levelId).flatMap((r) => r.polygons);
+  return fixtureOutline(x, 1).every((p) => insidePolys(p, level)) ? null : 'edge';
+}
+
+const TEXT: Readonly<Record<Fault, string>> = {
+  cove: 'leží v kaslíku, ne v podhledu. Posuňte zařízení do plochy.',
+  edge: 'leží přes hranu úrovně nebo přes stěnu. Posuňte zařízení dál.',
+};
+
+/** Hlášky u podhledu, stejná vada u víc kusů jednoho typu je jedna. */
+export function fixtureTexts(m: Model, s: CeilingSolved): string[] {
+  const found = new Map<string, number>();
+  for (const x of fixtures(m)) {
+    if (x.el.variant.kind !== 'main') continue;
+    const place = fixturePlace(m, x);
+    const fault = place.ceilingId === s.ceiling.id ? faultOf(m, s, x, place) : null;
+    if (!fault) continue;
+    const key = `${x.type.name}|${fault}`;
+    found.set(key, (found.get(key) ?? 0) + 1);
+  }
+  return [...found].map(([key, n]) => {
+    const [name = '', fault] = key.split('|') as [string, Fault];
+    return `${name}${n > 1 ? ` (${n}×)` : ''} ${TEXT[fault]}`;
+  });
+}

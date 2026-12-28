@@ -19,6 +19,7 @@ import type { Worktop } from '../worktop/types.ts';
 import { beamSolids3d } from './beam-solids.ts';
 import { ceilingSolids3d, shownCeilingBodies, type ShownCeilingBody } from './ceiling-solids.ts';
 import { cabinetSolids3d, shownCabinets } from './cabinet-solids.ts';
+import { fixtureSolids3d, shownFixtureBodies, type ShownFixtureBody } from './fixture-solids.ts';
 import { footingSolids3d, shownFootings, type ShownFooting } from './footing-solids.ts';
 import { itemSolids3d, shownItems } from './item-solids.ts';
 import { railingSolids3d, shownRailings } from './railing-solids.ts';
@@ -123,6 +124,13 @@ export const FREE_KINDS: readonly SolidKind[] = [
     seen: [],
     shown: shownWorktops,
     build: (m, _, w) => worktopSolids3d(m, w),
+  }),
+  // Zařízení v podhledu (podhledy P7); výšku bere z podhledu, sem jde hotová.
+  kind<ShownFixtureBody>({
+    kind: 'electro',
+    seen: [],
+    shown: shownFixtureBodies,
+    build: (_m, _v, x) => fixtureSolids3d(x),
   }),
 ];
 

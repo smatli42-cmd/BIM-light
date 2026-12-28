@@ -3,6 +3,7 @@
 // vede řez podhledem, proto rámečky nejsou v ose.
 import type { PlanePolygon } from '../covering/polygon.ts';
 import { dist, type Vec2 } from '../geometry/index.ts';
+import { boxOf } from './level-box.ts';
 import { insidePolys, ringsOf } from './segments.ts';
 import type { CeilingLevelKind } from './types.ts';
 
@@ -17,12 +18,13 @@ const WANTED: Readonly<Record<CeilingLevelKind | 'base', Vec2>> = {
 /** Nejvíc zkoušených míst na šířku a výšku. */
 const STEPS = 48;
 
-/** Střed rámečku `w` × `h` (mm modelu) v ploše úrovně; null = nevejde se nikam. */
+/** Střed rámečku `w` × `h` (mm modelu) v ploše úrovně, mimo zařízení `avoid`, když to jde; null = nevejde se nikam. */
 export function tagPlace(
   polygons: readonly PlanePolygon[],
   kind: CeilingLevelKind | 'base',
   w: number,
   h: number,
+  avoid: readonly (readonly Vec2[])[] = [],
 ): Vec2 | null {
   const pts = ringsOf(polygons).flat();
   if (!pts.length) return null;
@@ -43,10 +45,11 @@ export function tagPlace(
     return Array.from({ length: 2 * n + 1 }, (_, i) => from + (i - n) * step).filter((v) => v >= a && v <= b);
   };
   const rows = grid(y0 + h / 2, y1 - h / 2, want.y);
-  return (
-    grid(x0 + w / 2, x1 - w / 2, want.x)
-      .flatMap((x) => rows.map((y): Vec2 => ({ x, y })))
-      .sort((p, q) => dist(p, want) - dist(q, want))
-      .find(fits) ?? null
-  );
+  const boxes = avoid.filter((r) => r.length).map(boxOf);
+  const free = (c: Vec2) =>
+    boxes.every((b) => b.x0 > c.x + w / 2 || b.x1 < c.x - w / 2 || b.y0 > c.y + h / 2 || b.y1 < c.y - h / 2);
+  const spots = grid(x0 + w / 2, x1 - w / 2, want.x)
+    .flatMap((x) => rows.map((y): Vec2 => ({ x, y })))
+    .sort((p, q) => dist(p, want) - dist(q, want));
+  return (boxes.length ? spots.find((c) => free(c) && fits(c)) : undefined) ?? spots.find(fits) ?? null;
 }

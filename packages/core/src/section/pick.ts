@@ -21,6 +21,7 @@ import { sectionElements } from './visible.ts';
 import type { Wall } from '../wall/types.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
 import { suspendedCut, suspendedProjection } from '../ceiling/section.ts';
+import { cutFixtures, projectedFixtures } from '../ceiling-fixture/section.ts';
 import { footingCut } from '../footing/section.ts';
 import { roofProjection } from '../roof/section.ts';
 
@@ -28,7 +29,7 @@ import { roofProjection } from '../roof/section.ts';
 export interface SectionShape {
   readonly id: Id;
   readonly category:
-    'wall' | 'slab' | 'opening' | 'beam' | 'roof' | 'stair' | 'railing' | 'footing' | 'ceiling';
+    'wall' | 'slab' | 'opening' | 'beam' | 'roof' | 'stair' | 'railing' | 'footing' | 'ceiling' | 'electro';
   readonly depth: number;
   readonly shapes: readonly PlanePolygon[];
 }
@@ -107,6 +108,11 @@ function shapesOf(model: Model, s: Section): SectionShape[] {
     for (const pr of suspendedProjection(m, c, f, s.range))
       out.push({ id, category: 'ceiling', depth: pr.depth, shapes: pr.shapes });
   }
+  // Zařízení v podhledu leží před deskou, ve které jsou.
+  for (const { s: x, shapes } of cutFixtures(m, s, f))
+    out.push({ id: x.x.el.id, category: 'electro', depth: -2, shapes });
+  for (const pr of projectedFixtures(m, s, f))
+    out.push({ id: pr.elementId, category: 'electro', depth: pr.depth, shapes: pr.shapes });
   // Střecha (hlášení uživatele 2026-11-28): řezaná rovina jako deska (−1, trám v rovině řezu −2 má přednost),
   // pohledová plocha za rovinou ve své hloubce.
   for (const x of els.roofs) {

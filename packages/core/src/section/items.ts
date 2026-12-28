@@ -1,6 +1,7 @@
 // Co řez / pohled kreslí (vyčleněno ze section/draw.ts): konstrukce proříznuté rovinou a pohledové plochy za
 // ní, prvek po prvku. Vadný prvek kresbu nezruší (revize 34-1) – přeskočí se a zapíše do záznamníku.
 import { beamCut, beamProjection } from '../beam/section.ts';
+import { projectedFixtures } from '../ceiling-fixture/section.ts';
 import { suspendedCut, suspendedProjection } from '../ceiling/section.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Stroke } from '../drawing/primitives.ts';
@@ -190,6 +191,7 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
         (x) => x.s.ceiling.id,
       ),
     ),
+    ...projectedFixtures(m, s, f).map((p): ProjItem => ({ ...p, edge: 'ceiling.view' })),
   ];
 }
 

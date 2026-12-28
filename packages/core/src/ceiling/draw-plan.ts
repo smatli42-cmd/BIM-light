@@ -1,7 +1,8 @@
 // Podhled v pohledu na strop (návrh podhledů, kap. 5; Revit Reflected Ceiling Plan): plochy tónované podle výšky, čela plnou
 // čarou, rub kaslíku čárkovaně, LED, záclona, rastr kazet a výška v rámečku. Orientace je stejná jako v půdorysu.
 import { keyhole, type PlanePolygon } from '../covering/polygon.ts';
-import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import { drawFixtures, fixtureRings } from '../ceiling-fixture/draw-plan.ts';
+import { each, group, type SkipLog } from '../draw-guard/skip-log.ts';
 import { textWidth } from '../drawing/text-width.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -135,7 +136,13 @@ function drawEdges(m: Model, x: ShownCeiling): Primitive[] {
 }
 
 /** Rámeček s výškou, u víc skladeb na podlaží i se značkou skladby; do úzké úrovně se nevejde a vynechá se. */
-function drawTags(m: Model, view: View, x: ShownCeiling, marks: boolean): Primitive[] {
+function drawTags(
+  m: Model,
+  view: View,
+  x: ShownCeiling,
+  marks: boolean,
+  avoid: readonly (readonly Vec2[])[],
+): Primitive[] {
   const item = x.g.item('ceiling.tag')?.stroke;
   if (!item) return [];
   const heightMm = levelTextSize(m.display.paperSizes);
@@ -145,7 +152,7 @@ function drawTags(m: Model, view: View, x: ShownCeiling, marks: boolean): Primit
     const cells = [...(marks ? [l.type.mark] : []), elevationText(l.bottom)];
     const w = cells.reduce((a, t) => a + wide(t), 0);
     const h = heightMm * 1.5 * view.scale;
-    const c = tagPlace(polygonsOf(x, l), l.level?.kind ?? 'base', w, h);
+    const c = tagPlace(polygonsOf(x, l), l.level?.kind ?? 'base', w, h, avoid);
     if (!c) return [];
     const box = (x0: number, x1: number): Vec2[] => [
       { x: x0, y: c.y - h / 2 },
@@ -180,11 +187,13 @@ export function drawCeilingPlan(
   const types = new Set(list.flatMap((x) => x.s.levels.map((l) => l.type.id)));
   const part = (draw: (x: ShownCeiling) => Primitive[]) =>
     list.flatMap(each(log, 'ceiling', draw, (x) => x.s.ceiling.id));
+  const devices = fixtureRings(m, view);
   return {
     under: [...part((x) => drawAreas(x, heights)), ...part((x) => drawHatches(m, view, x))],
     over: [
       ...part((x) => drawEdges(m, x)),
-      ...part((x) => drawTags(m, view, x, types.size > 1 || !!view.ceilingSheet)),
+      ...group(log, 'electro', () => drawFixtures(m, view)),
+      ...part((x) => drawTags(m, view, x, types.size > 1 || !!view.ceilingSheet, devices)),
     ],
   };
 }

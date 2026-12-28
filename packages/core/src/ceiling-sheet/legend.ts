@@ -1,8 +1,11 @@
 // Legenda výkresu podhledů (P6): řádky vznikají z toho, co pohled na strop právě kreslí – použité skladby a druhy čar. Co na
 // výkrese není, v legendě není.
+import { FIXTURE_KINDS, fixtureKindOf } from '../ceiling-fixture/library.ts';
+import { shownFixtures } from '../ceiling-fixture/shown.ts';
 import { drawCeilingPlan } from '../ceiling/draw-plan.ts';
 import { hatchRole } from '../ceiling/hatch-role.ts';
 import type { CeilingGridKind, CeilingHanger, CeilingType } from '../ceiling/types.ts';
+import type { FixtureBody } from '../electro/types.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import type { ScheduleDef } from '../schedule/types.ts';
@@ -27,6 +30,8 @@ export interface CeilingLegendRow {
   /** Rámeček s výškou jako v pohledu. */
   readonly tag?: { readonly text: string; readonly stroke: Stroke };
   readonly hatch?: Extract<Primitive, { kind: 'hatch' }>;
+  /** Značka zařízení v podhledu. */
+  readonly fixture?: { readonly body: FixtureBody; readonly stroke: Stroke };
 }
 
 export function ceilingLegendView(m: Model, def: Pick<ScheduleDef, 'filter'>): View | null {
@@ -64,6 +69,19 @@ function tagRow(all: readonly Primitive[]): CeilingLegendRow[] {
     : [];
 }
 
+/** Zařízení, která pohled kreslí, po typech v pořadí nabídky. */
+function fixtureRows(m: Model, view: View): CeilingLegendRow[] {
+  const out = new Map<string, CeilingLegendRow & { readonly order: number }>();
+  for (const { x, g } of shownFixtures(m, view)) {
+    const stroke = g.item('ceiling.fixture')?.stroke;
+    if (!stroke || x.el.storeyId !== view.storeyId || out.has(x.type.id)) continue;
+    const kind = fixtureKindOf(x.type);
+    const order = kind ? FIXTURE_KINDS.indexOf(kind) : FIXTURE_KINDS.length;
+    out.set(x.type.id, { label: x.type.name, fixture: { body: x.body, stroke }, order });
+  }
+  return [...out.values()].sort((a, b) => a.order - b.order).map(({ order: _, ...r }) => r);
+}
+
 export function ceilingLegend(m: Model, view: View): CeilingLegendRow[] {
   const { under, over } = drawCeilingPlan(m, view);
   const all = [...under, ...over];
@@ -86,5 +104,6 @@ export function ceilingLegend(m: Model, view: View): CeilingLegendRow[] {
       const stroke = strokes.get(role);
       return stroke ? [{ label, stroke }] : [];
     }),
+    ...fixtureRows(m, view),
   ];
 }

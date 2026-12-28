@@ -18,7 +18,7 @@ import { followMainSection } from './main-section.ts';
 const PARTS = [
   ...['ceilings', 'ceilingTypes', 'ceilingEdgeTypes', 'elements', 'relations', 'rooms', 'storeys'],
   ...['openings', 'slabTypes', 'wallTypes', 'profiles', 'views', 'sections', 'schedules', 'dimensions'],
-  ...['display', 'titleBlocks', 'sheets'],
+  ...['display', 'titleBlocks', 'sheets', 'electroElements', 'electroTypes'],
 ] as readonly (keyof Model)[];
 
 /** Titulek půdorysu říká, co kresba je (předloha „Půdorys podhledů“). */

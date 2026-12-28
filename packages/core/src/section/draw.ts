@@ -38,6 +38,7 @@ import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { hideMarksBehind, markOccluders, nearestDepths } from './mark-occlusion.ts';
 import { coverRings, ringsOf, simplePieces } from './pieces.ts';
 import type { Section } from './types.ts';
+import { drawCutFixtures } from '../ceiling-fixture/section.ts';
 import { drawSuspendedDetails } from '../ceiling/section.ts';
 import { drawEarthCut } from '../footing/draw-marks.ts';
 import { sectionElements } from './visible.ts';
@@ -320,6 +321,7 @@ function buildSection(input: Model, sectionId: Id) {
       ...ground.primitives,
       ...group(log, 'footing', () => els.footings.flatMap((x) => drawEarthCut(m, s, x.s, f))),
       ...group(log, 'ceiling', () => drawSuspendedDetails(model, s, els.ceilings, f)),
+      ...group(log, 'electro', () => drawCutFixtures(model, s, f)),
       ...(s.piece
         ? drawPieceCuts(model, s).flatMap((x) => x.prims)
         : drawLevels({ ...ext, range: s.range, scale: s.scale, g })),

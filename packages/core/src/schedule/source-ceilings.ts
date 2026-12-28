@@ -1,5 +1,7 @@
 // Výpis a legenda podhledů na výkrese (podhledy P6): úrovně s výškou a plochou, čela a kaslíky v metrech, LED pásek a
 // součet plochy. Úplný výpis pro rozpočet je P8.
+import { fixtureLabel } from '../ceiling-fixture/label.ts';
+import { fixturePlace, fixtures } from '../ceiling-fixture/place.ts';
 import { profiledRuns } from '../ceiling/edge-bodies.ts';
 import { chainLength } from '../ceiling/edge-chain.ts';
 import type { AnyEdgeKind, CeilingEdgeType } from '../ceiling/edge-types.ts';
@@ -105,12 +107,30 @@ function ledRows(m: Model, list: readonly CeilingSolved[]): Row[] {
   }));
 }
 
+/** Zařízení pod vypisovanými podhledy po typech a rozměrech. */
+function fixtureRows(m: Model, list: readonly CeilingSolved[]): Row[] {
+  const ids = new Set(list.map((s) => s.ceiling.id));
+  const out = new Map<string, number>();
+  for (const x of fixtures(m)) {
+    if (x.el.variant.kind !== 'main' || !ids.has(fixturePlace(m, x).ceilingId ?? '')) continue;
+    const name = fixtureLabel(x);
+    out.set(name, (out.get(name) ?? 0) + 1);
+  }
+  return [...out].map(([name, n]) => ({ mark: '', text: name, size: '', amount: `${n} ks` }));
+}
+
 function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
   const list = chosen(m, def);
   if (!list.length) return [];
   const area = list.reduce((a, s) => a + ceilingSummary(m, s).area, 0);
   const total = { mark: '', text: 'Podhled celkem', size: '', amount: squares(area), [TOTAL_CELL]: true };
-  return [...levelRows(m, list), ...edgeRows(m, list), ...ledRows(m, list), total].map((r, order) => ({
+  return [
+    ...levelRows(m, list),
+    ...edgeRows(m, list),
+    ...ledRows(m, list),
+    ...fixtureRows(m, list),
+    total,
+  ].map((r, order) => ({
     ...(r as ScheduleRow),
     order,
   }));

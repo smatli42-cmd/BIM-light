@@ -7,6 +7,7 @@ import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { boundingWalls } from '../room/bounding.ts';
+import { fixtureTexts } from '../ceiling-fixture/check.ts';
 import { profiledRuns } from './edge-bodies.ts';
 import { offsetChain } from './edge-chain.ts';
 import { insidePolys, lerp, toSegment } from './segments.ts';
@@ -17,7 +18,8 @@ import type { Wall } from '../wall/types.ts';
 /** Výchozí meze (mm, podíl plochy). Podle předpisu, od roku 2027 se mění. */
 export const CEILING_LIMITS = { lowest: 2200, comfort: 2500, lowShare: 0.5 } as const;
 
-export type CeilingCheckKind = 'low' | 'opening' | 'gap' | 'narrow' | 'grid' | 'covered' | 'noShape';
+export type CeilingCheckKind =
+  'low' | 'opening' | 'gap' | 'narrow' | 'grid' | 'covered' | 'fixture' | 'noShape';
 
 export interface CeilingIssue {
   readonly kind: CeilingCheckKind;
@@ -152,7 +154,14 @@ export function noShapeReason(s: CeilingSolved): string {
 
 export function ceilingIssues(m: Model, s: CeilingSolved): CeilingIssue[] {
   const found: Found[] = s.regions.length
-    ? [...lowIssues(m, s), ...openingIssues(m, s), ...coveIssues(m, s), ...gridIssues(s), ...coveredIssues(s)]
+    ? [
+        ...lowIssues(m, s),
+        ...openingIssues(m, s),
+        ...coveIssues(m, s),
+        ...gridIssues(s),
+        ...coveredIssues(s),
+        ...fixtureTexts(m, s).map((text): Found => ['fixture', 'Zařízení', text]),
+      ]
     : [['noShape', 'Bez plochy', `Podhled nemá plochu: ${noShapeReason(s)}.`]];
   return found.map(([kind, title, message]) => ({ kind, ceilingId: s.ceiling.id, title, message }));
 }

@@ -42,8 +42,6 @@ export const NOT_BUILT: readonly Key[] = [
   'schedules',
   'wallTags',
   'electroGroups',
-  'electroTypes',
-  'electroElements',
   'groups',
   'groupTypes',
   'drafts',
@@ -68,6 +66,9 @@ export const ROOM_PARTS: readonly Key[] = [
   'coveringTypes',
   'ceilings',
   'ceilingTypes',
+  // Zařízení v podhledu (P7) dělá otvor v desce; ostatní elektro prvky těleso nemají.
+  'electroElements',
+  'electroTypes',
   'ceilingEdgeTypes',
 ];
 

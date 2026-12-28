@@ -1,6 +1,8 @@
 // Jde prvek v půdorysu vybrat? Jedna odpověď pro všechny druhy z registru (revize 34-2): tabulka základu 7
 // (`selectable`), prvek leží v pohledu, není skrytý a jeho vrstva (kategorie, u anotací skupina anotací) je
 // viditelná a nezamčená. Dřív funkce znala jen stěny, desky, střechy, trámy, místnosti, otvory a kóty.
+import { drawnFixture } from '../ceiling-fixture/draw-plan.ts';
+import { CEILING_SUBJECT } from '../ceiling/facts.ts';
 import { isCeilingDimension, isFootingDimension } from '../dimension/types.ts';
 import { isFootingLabel } from '../footing/label-place.ts';
 import type { Id } from '../ids/index.ts';
@@ -38,6 +40,9 @@ const ON_CEILING: ReadonlySet<ModelItem['kind']> = new Set([
   'section',
 ]);
 
+/** Zařízení v podhledu (podhledy P7): elektro prvek, který se kreslí s podhledem. */
+const inCeiling = (it: ModelItem): boolean => it.kind === 'electro' && !!it.record.inCeiling;
+
 /**
  * Kreslí se prvek v půdorysu pohledu? Běžně prvek svého podlaží; schodiště a zábradlí i na podlaží nad
  * nástupem (kreslí se, kde je řeže rovina řezu), značka řezu na každém podlaží, které řez protíná.
@@ -49,7 +54,7 @@ export function inPlanView(model: Model, view: View, it: ModelItem): boolean {
   if (it.kind === 'dimension' && isCeilingDimension(it.record) && view.kind !== 'ceiling') return false;
   if (it.kind === 'footing' || view.kind === 'foundation') return inFoundationPlan(model, view, it);
   if (it.kind === 'draft' && isFootingLabel(it.record)) return false;
-  if (view.kind === 'ceiling' && !ON_CEILING.has(it.kind)) return false;
+  if (view.kind === 'ceiling' && !ON_CEILING.has(it.kind) && !inCeiling(it)) return false;
   if (it.kind === 'stair') {
     const g = stairGeometry(model, it.record);
     return typeof g !== 'string' && stairCutIn(model, it.record, view, g.bottom, g.top) !== undefined;
@@ -67,6 +72,10 @@ export function isSelectable(model: Model, view: View, id: Id): boolean {
   const r = rulesFor(it.kind);
   if (!r.selectable || !r.category || !inPlanView(model, view, it)) return false;
   const subject = itemSubject(model, it);
+  if (inCeiling(it) && drawnFixture(model, view, id)) {
+    const c = subjectState(model.display, view, CEILING_SUBJECT);
+    return c.visible && !c.locked;
+  }
   const s = r.annotation
     ? annotationState(
         model.display,
