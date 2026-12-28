@@ -7,8 +7,11 @@ import { connectionAt, inwardDir, isFreeEnd } from '../wall/auto-connect.ts';
 import { allWalls } from '../wall/queries.ts';
 import { buildSample, SAMPLES } from './index.ts';
 
-/** Starší scény s nenapojeným koncem (fronta DS2-3); nové sem nepřidávat. */
-const KNOWN = ['desky-kresleni', 'vikyr'];
+/**
+ * Vikýř s čelem v líci fasády (fronta DS2-3): nadezdívka končí na jeho bočnicích, ale napojení by bočnici
+ * v půdorysu vyřízlo i nad korunou nadezdívky (fronta R2812-5). Nové scény sem nepřidávat.
+ */
+const KNOWN = ['vikyr'];
 
 const unjoined = (key: string) => {
   const m = buildSample(
@@ -25,7 +28,7 @@ const unjoined = (key: string) => {
 };
 
 describe('základ 24 / ukázky mají stěny napojené', () => {
-  it('základ 24: žádná ukázka kromě známých nemá konec stěny na jiné stěně bez napojení', () => {
+  it('základ 24, fronta DS2-3: žádná ukázka kromě vikýře nemá konec stěny na jiné stěně bez napojení', () => {
     const bad = SAMPLES.map((s) => s.key).filter((key) => !KNOWN.includes(key) && unjoined(key).length);
     expect(bad).toEqual([]);
   }, 120000);

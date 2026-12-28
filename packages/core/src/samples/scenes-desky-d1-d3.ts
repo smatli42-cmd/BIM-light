@@ -74,6 +74,7 @@ export const SLAB_SCENES_D1_D3: readonly Sample[] = [
           typeId: c.type('Zdivo 300'),
           path: { kind: 'arc', start: vec(12000, 0), end: vec(8000, 0), bulge: 1 },
           referenceLine: 'axis',
+          autoConnect: true,
         })[0] as string,
       ];
       c.run('slab.create', {
