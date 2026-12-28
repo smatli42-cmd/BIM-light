@@ -37,7 +37,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 45-3 | nízký | C | Pět scén je celý ukázkový dům – test všech ukázek staví dům šestkrát (`samples/scenes*.ts`). |
-| 45-4 | nízký | D | Recepty ukázek potichu přeskočí kroky, když nenajdou, co čekají (14 souborů) (`samples/house.ts` a další). |
+| 45-4 | nízký | D | Recepty ukázek potichu přeskočí kroky, když nenajdou, co čekají (14 souborů) (`samples/house.ts` a další). Prověřeno 28. 12.: nečekané tiché přeskočení dnes nenastává (12 případů jsou záměrné filtry), pozdější hlídají zlaté snímky. |
 | 45-5 | nízký | D | Ukázkový dům nemá samostatné zábradlí, ruční kóty v řezu a další nové funkce (`samples/house*.ts`). |
 | 46-1 | nízký | D | Recepty hledají typy podle názvu, ale materiály a povrchy pevným id z knihovny (`samples/scene-helpers.ts`). |
 | 46-2 | nízký | D | Pořadí ukázek „od nejnovější“ drží jen ruční vkládání, pole `date` se nepoužívá (`samples/scenes.ts`). |
@@ -87,16 +87,11 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 71-1 | střední | D | Hlídač „generátory nevolí vzhled samy“ kontroluje jen soubory `draw*` – asi čtvrtinu generátorů (`tools/generator-rules.test.mjs`). |
-| 71-2 | střední | D | Hlídač „rozhraní jen přes příkazy AI“ nevidí příkazy předané proměnnou (`tools/ui-commands.test.mjs`). |
 | 00-1 | nízký | D | Funkce delší než 50 řádků (lint varuje): nejdřív `StairPartsFields.tsx` a `StairTypeFields.tsx`, rozdělit při doteku. |
 | 67-2 | nízký | D | Stejné malé pomůcky (`at`, `click`, `beams`…) se v e2e píšou znovu v mnoha souborech (`e2e/*.spec.ts`). |
-| 70-2 | nízký | D | Žádný e2e test neotevírá soubor uložený starší verzí schématu (`e2e/ukladani.spec.ts`). |
-| 71-4 | nízký | D | Zákaz API prohlížeče v jádře nezahrnuje `Date`, `Math.random`, `performance` (`eslint.config.js`). |
 | R1204-10 | nízký | D | Po přejmenování `apps/sandbox` → `apps/web` mají živé návrhy a rozhodnutí starou cestu: `navrh-napovedy.md` (ř. 23, 51, 52, 55), `navrh-ikon.md` (22, 30), `rozhodnuti-platforma-ui-vystupy.md` (66) – opravit na pokyn uživatele. *(kontrola přejmenování)* |
 | R1209-3 | nízký | R | Nasazení webu: první pokus `deploy-pages` občas selže (3 z prvních 6 běhů, po `main` i po `nahled`; „No artifacts named github-pages“, balík přitom existuje), druhý po 30 s zatím vždy prošel. Příčina neznámá, zkusit čekání před prvním pokusem – běh je zelený, ale s červenými poznámkami (`.github/workflows/pages.yml`). |
 | MV1209-2 | ~~nízký~~ | R | **Opraveno 2026-12-23** (`choosing` v hello, `app_use` › `waiting`; STAV-ai Rozhodl Code 65): Volají-li dvě okna a stránka čeká ve výběru, `app_use` vybere stránku, která most ještě nepřijala – volání skončí po 60 s timeoutem. Most by měl za připojenou brát jen stránku po prvním `status` (`mcp/router.ts`, `live-pages.ts`). *(kontrola výběru mostu)* |
-| MV1209-7 | nízký | D | Testy portu na požádání: chybí uvolnění po obsazení všech portů (`full` → další app_list otevře), přepojení stránky těsně před vypršením; `stdio.test.ts` pevný port 17391 – obsazený jiným procesem = pád testu (`mcp/live-port.test.ts`, `stdio.test.ts`). *(kontrola port na požádání)* |
 | DS2-2 | vyřešeno | B | ~~Náhled Shift+obvodu se počítá při každém pohybu myši (bod kurzoru mění klíč `editor.preview`; `wallLoop` skládá všechny stěny podlaží) – u velkého domu může trhat. Bod držet, dokud se nezmění stěna nebo strana (`tools/slab-walls-tool.ts`). *(kontrola DS2)*~~ 2026-12-27: Bod se drží, dokud vede ke stejnému obvodu (bylo 45 ms na pohyb myši v ukázkovém domě). |
 | DS2-3 | vyřešeno | D | ~~Starší scény `desky-kresleni`, `vikyr` (`mistnost-odkaz` vyřešila oprava DS2-4) mají konec stěny na jiné stěně bez napojení (stěna za posunutou nejde); napojit a vyřadit z výjimek v `samples/wall-joins-sample.test.ts`. *(DS2, hlášení o příčce)*~~ 2026-12-28: `desky-kresleni` napojená; přitom se ukázala a opravila chyba oblouku (zub na druhé straně kružnice, poloviční délka stěny ve výkazu – `junction/arc-far.ts`). `vikyr` zůstává mezi výjimkami: napojení nadezdívky na bočnici by kresbu zhoršilo (R2812-5). |
 | R2812-5 | nízký | A | Nižší stěna napojená v T na vyšší ji v půdorysu vyřízne i tam, kde je rovina řezu nad její korunou: nadezdívka 800 mm napojená na bočnici vikýře nechá v bočnici prázdné místo (`junction/`, výška napojení). Ukázka `vikyr` proto napojená není a je mezi výjimkami v `samples/wall-joins-sample.test.ts`. *(oprava DS2-3)* |
