@@ -61,13 +61,29 @@ export function openingStands(
   };
 }
 
-/** Souvislé kusy řezu stěny (nadpraží a parapet zvlášť); vyhraje nejvyšší, při shodě spodní. */
-function tallest(boxes: readonly Box[]): Box | null {
+/** Skupiny kusů, které spolu podle `near` souvisejí, každá jako jeden obal. */
+function grouped(boxes: readonly Box[], near: (a: Box, b: Box) => boolean): Box[] {
   let groups: Box[] = [];
   for (const b of boxes) {
-    const near = groups.filter((g) => touches(g, b, 1));
-    groups = [...groups.filter((g) => !near.includes(g)), near.reduce(union, b)];
+    const mine = groups.filter((g) => near(g, b));
+    groups = [...groups.filter((g) => !mine.includes(g)), mine.reduce(union, b)];
   }
+  return groups;
+}
+
+/**
+ * Místa, kde rovina řezu stěnu protíná: přímou jednou, obloukovou i dvakrát – každé má svou značku (fronta P5-2).
+ * Kusy nad sebou (nadpraží, parapet) patří k jednomu místu.
+ */
+function crossings(wall: Wall, boxes: readonly Box[]): Box[][] {
+  if (wall.path.kind !== 'arc') return [[...boxes]];
+  const spans = grouped(boxes, (a, b) => a.x0 <= b.x1 + 1 && b.x0 <= a.x1 + 1);
+  return spans.map((g) => boxes.filter((b) => b.x0 >= g.x0 && b.x1 <= g.x1));
+}
+
+/** Souvislé kusy řezu stěny (nadpraží a parapet zvlášť); vyhraje nejvyšší, při shodě spodní. */
+function tallest(boxes: readonly Box[]): Box | null {
+  const groups = grouped(boxes, (a, b) => touches(a, b, 1));
   const height = (b: Box) => b.y1 - b.y0;
   return groups.sort((a, b) => height(b) - height(a) || a.y0 - b.y0)[0] ?? null;
 }
@@ -82,19 +98,22 @@ function wallSide(m: Model, w: Wall, f: SectionFrame, tag: WallTag | undefined, 
   return sheetSide(f, sub(near(faces[tag?.side ?? 'ref']), near(faces.axis)));
 }
 
-/** Řezaná stěna na výkrese; null = rovina ji neprotíná. */
-export function wallStanding(
+/** Řezaná stěna na výkrese, každé místo řezu zvlášť; prázdné = rovina ji neprotíná. */
+export function wallStandings(
   m: Model,
   s: Section,
   x: SectionElements['walls'][number],
   f: SectionFrame,
   tag: WallTag | undefined,
-): Standing | null {
+): Standing[] {
   const pieces = shownWallCut(m, x, f, s.range).flatMap((p) => p.shapes.map((q) => boxOf(q.outer)));
-  const part = tallest(pieces);
-  if (!part) return null;
   const { faces } = wallGeometry(m, x.wall, Number.NEGATIVE_INFINITY).section;
-  const across = part.x1 - part.x0 <= 2 * Math.abs(faces.ref - faces.opp);
-  const side = across ? wallSide(m, x.wall, f, tag, (part.x0 + part.x1) / 2) : 0;
-  return { outline: corners(part), stand: { part, side, gap: m.display.paperSizes.extensionGap * s.scale } };
+  const gap = m.display.paperSizes.extensionGap * s.scale;
+  return crossings(x.wall, pieces).flatMap((boxes) => {
+    const part = tallest(boxes);
+    if (!part) return [];
+    const across = part.x1 - part.x0 <= 2 * Math.abs(faces.ref - faces.opp);
+    const side = across ? wallSide(m, x.wall, f, tag, (part.x0 + part.x1) / 2) : 0;
+    return { outline: corners(part), stand: { part, side, gap } };
+  });
 }

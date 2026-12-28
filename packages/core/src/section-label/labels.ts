@@ -21,7 +21,7 @@ import { fillPlace } from '../window/place.ts';
 import { boxOf, middle, type Box } from './box.ts';
 import type { Sight } from './seen.ts';
 import { freeSpot, labelBox, obstacles } from './place.ts';
-import { openingStands, wallStanding, type Standing } from './stands.ts';
+import { openingStands, wallStandings, type Standing } from './stands.ts';
 import { SECTION_SPOT_ITEM, type SectionLabel, type SectionSpot } from './types.ts';
 
 /** Popiska, která ještě nemá místo. */
@@ -88,17 +88,14 @@ function wallLabels(m: Model, s: Section, c: LabelScene): Pending[] {
       ? annotationState(m.display, s, { kind: 'tag' }, tag.annotationLayerId)
       : subjectState(m.display, s, { kind: 'tag' });
     if (!layer.visible) return [];
-    const at = wallStanding(c.els.model, s, x, c.frame, tag);
-    if (!at) return [];
+    // Posun patří stěně: oblouk proťatý dvakrát má obě značky posunuté stejně, každou od svého místa.
     const offset = offsetOf(s, x.wall.id, 'wall');
     // Značka u líce čáru nemá, odtažená ji dostane sama.
-    return [
-      {
-        ...at,
-        ...{ elementId: x.wall.id, spot: 'wall', typeId: tag?.typeId },
-        ...{ leader: offset && true, locked: layer.locked, offset },
-      },
-    ];
+    return wallStandings(c.els.model, s, x, c.frame, tag).map((at) => ({
+      ...at,
+      ...{ elementId: x.wall.id, spot: 'wall' as const, typeId: tag?.typeId },
+      ...{ leader: offset && true, locked: layer.locked, offset },
+    }));
   });
 }
 

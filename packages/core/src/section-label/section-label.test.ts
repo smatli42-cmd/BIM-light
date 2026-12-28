@@ -242,6 +242,22 @@ describe(`${P}/2: značka stěny v řezu`, () => {
     show(high);
     expect(side(low)).toBe(-side(high));
     expect(side(low)).not.toBe(0);
+    // Fronta P5-2: řez přes obě ramena oblouku má značku u každého místa řezu.
+    const both = section(11500, -1500, 7500);
+    show(both);
+    const marks = () => sectionLabelsOf(f.model, both).filter((x) => x.elementId === arc);
+    expect(
+      marks()
+        .map((l) => Math.sign(l.at.x - l.anchor.x))
+        .sort(),
+    ).toEqual([-1, 1]);
+    expect(Math.abs(marks()[0]!.anchor.x - marks()[1]!.anchor.x)).toBeGreaterThan(4000);
+    // Posunutí drží u obou stejné, každá od svého místa.
+    f.run('label.move', { elementIds: [arc], sectionId: both, offset: { x: 700, y: 300 } });
+    expect(marks().map((l) => [l.at.x - l.anchor.x, l.at.y - l.anchor.y])).toEqual([
+      [700, 300],
+      [700, 300],
+    ]);
   });
 });
 
