@@ -58,3 +58,40 @@ test('prvky stavby 15 / vikýř: nástroj Vikýř, info box, úchyt, Ctrl+Z', as
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await dormers(page))[0]?.along).toBe(5000);
 });
+
+test('prvky stavby 15 / nález 2026-12-28: vikýř 19 310 mm myší na valbové střeše, přes nároží ho program odmítne', async ({
+  page,
+}) => {
+  await open(page);
+  const storeyId = await page.evaluate(() => window.__bim!.storeyId());
+  const typeId = await page.evaluate(() => Object.values(window.__bim!.model().roofTypes)[0]!.id);
+  const rect = { a: { x: 0, y: 0 }, b: { x: 28600, y: 19000 } };
+  await run(page, 'roof.create', { storeyId, typeId, rect, shape: 'hip', slope: 22, refOffset: 1000 });
+  await page.evaluate(() => window.__bim!.setView(0.03, 40, 700));
+  await palTool(page, 'dormer');
+  await page.getByTestId('dormer-new-front').selectOption('facade');
+  await page.getByTestId('dormer-new-roofTo').selectOption('slope');
+  for (const [key, value] of [
+    ['width', '19310'],
+    ['frontHeight', '2600'],
+    ['slope', '3'],
+    ['overhangSide', '150'],
+    ['windows', '9'],
+  ]) {
+    await page.getByTestId(`dormer-new-${key}`).fill(value!);
+    await page.getByTestId(`dormer-new-${key}`).press('Enter');
+  }
+  await clickAt(page, 14300, 1500);
+  await expect.poll(async () => (await dormers(page))[0]?.settings.width).toBe(19310);
+  // 1 px = 33 mm: střed čela přijde na pixel myši, přesně ho zadá pole polohy v info boxu.
+  expect(Math.abs((await dormers(page))[0]!.along - 14300)).toBeLessThan(34);
+  expect((await dormers(page))[0]?.settings.eaveDistance).toBe(0);
+  expect((await dormers(page))[0]?.windowIds).toHaveLength(9);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('tool-select').click();
+  await clickAt(page, 5000, 130);
+  await page.getByTestId('dormer-width').fill('25000');
+  await page.getByTestId('dormer-width').press('Enter');
+  await expect(page.getByText(/přešel by přes nároží.*nejvýš \d+ mm/)).toBeVisible();
+  expect((await dormers(page))[0]?.settings.width).toBe(19310);
+});

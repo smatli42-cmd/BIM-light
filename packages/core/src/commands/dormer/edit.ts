@@ -8,6 +8,7 @@ import { dormerGaps } from '../../dormer/knee-gap.ts';
 import { dropDormer } from '../../dormer/follow.ts';
 import { dormerElements, dormerHoles, generateDormer } from '../../dormer/generate.ts';
 import { dormerGeometry } from '../../dormer/geometry.ts';
+import { sideOverhangNotes } from '../../dormer/side-room.ts';
 import { DORMER_SETTINGS_SCHEMA } from '../../dormer/params.ts';
 import type { Dormer, DormerSettings } from '../../dormer/types.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
@@ -62,10 +63,12 @@ export const dormerUpdate = defineCommand<UpdateParams>({
       ...(along !== undefined && { along }),
       ...(status && { status }),
     };
-    const geo = dormerGeometry(model, roofOf(model, d.roofId), next);
-    if (typeof geo === 'string') fail('invalid', geo);
+    const roof = roofOf(model, d.roofId);
+    const geo = dormerGeometry(model, roof, next);
+    if (typeof geo === 'string') return fail('invalid', geo);
     return {
       model: generateDormer({ ...model, dormers: { ...model.dormers, [d.id]: next } }, next, ctx.newId),
+      notes: sideOverhangNotes(model, roof, next, geo),
     };
   },
 });

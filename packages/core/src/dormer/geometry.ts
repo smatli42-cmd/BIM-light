@@ -14,6 +14,7 @@ import { roofLayerOffsets, roofLayers } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { insidePoly } from '../roof-frame/spec.ts';
 import { dormerSpec, type DormerSpec } from './dormer-type.ts';
+import { dormerDepths, maxDormerWidth } from './side-room.ts';
 import { DORMER_LIMITS, type Dormer } from './types.ts';
 
 export interface DormerGeometry {
@@ -160,12 +161,17 @@ function slopeProblem(st: Dormer['settings'], tanDormer: number, tanMain: number
 function placeProblem(
   g: Omit<DormerGeometry, 'at' | 'slope' | 'spec' | 'back'> & { at: DormerGeometry['at'] },
 ) {
-  const vIn = Math.min(g.vHole, g.vRidge - 1);
-  const v0 = Math.max(g.vf, 0);
+  const [v0, vIn] = dormerDepths(g);
   const corners = [g.at(g.s0, v0), g.at(g.s1, v0), g.at(g.s1, vIn), g.at(g.s0, vIn)];
-  if (g.vHole > g.vRidge + 1 || !corners.every((q) => insidePoly(q, g.plane.polygon)))
+  const deep = g.vHole > g.vRidge + 1;
+  if (!deep && corners.every((q) => insidePoly(q, g.plane.polygon))) return null;
+  const max = deep ? null : maxDormerWidth(g);
+  if (max === null || max >= g.s1 - g.s0)
     return 'Vikýř nevychází do roviny střechy (zmenši šířku, výšku čela nebo odstup od okapu)';
-  return null;
+  return (
+    'Vikýř nevychází do roviny střechy – přešel by přes nároží nebo okraj. Na tomto místě a při této ' +
+    `výšce čela může být široký nejvýš ${max} mm`
+  );
 }
 
 /** Geometrie vikýře, nebo text chyby (rovina neexistuje, vikýř nevychází do roviny, strmý sklon). */

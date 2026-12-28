@@ -24,6 +24,15 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Hotovo
 
+### Vikýř přes celou délku budovy (nález z praxe 2026-12-28) – scéna `?ukazka=vikyr-siroky`
+
+- Mez šířky 12 m → **60 m**, okna v čele nejvýš 6 → **40**; skutečnou šířku hlídá rovina hlavní střechy.
+- Hláška u nároží řekne největší šířku na tom místě; boční přesah přes nároží jen upozorní (`dormer/side-room.ts`).
+- Ověřeno na valbě 28,6 × 19 m, 22°, vikýř 19 310 mm, 3°, čelo v líci fasády: půdorys, řezy, 3D, otvor, výkaz
+  stěn, krov s výměnami; sedlová střecha s vikýřem 24 m (`ai/scenario-vikyr-siroky.test.ts`, e2e `vikyr.spec.ts`).
+- **Neřešeno:** Výkaz střech plochu hlavní střechy o otvor pod vikýřem nezmenšuje a Klempířské prvky počítají
+  okap i v přerušeném úseku (platí pro každý otvor a vikýř, ne jen široký).
+
 ### Vikýř na hřeben bez otvoru u hřebene – střecha vikýře jako druhá rovina téže střechy (připomínka uživatele 2026-12-01) – scéna `?ukazka=vikyr-strecha`
 
 Uživatel: „měl by navazovat, jako kdyby to byla normální střecha, jenom s jiným sklonem. Tady totiž vlastně

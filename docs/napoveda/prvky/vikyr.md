@@ -28,6 +28,12 @@ Výška čela se měří od spodku čela (horní líc hlavní střechy, u fasád
 vikýře. Když se vikýř do roviny střechy nevejde (je moc vysoký nebo blízko hřebene), nástroj ho nevloží
 a napíše proč.
 
+**Vikýř přes celou délku budovy** je jeden prvek: šířka jde zadat až do 60 m a do čela dáš řadu až 40 oken
+(pole *Okna v čele (počet)*). Skutečnou šířku hlídá střecha. Na valbě vikýř nepřejde přes nároží – hláška řekne,
+jak nejvýš může být na tom místě široký; nižší čelo nebo strmější střecha dovolí víc. Přesahuje-li přes
+nároží jen boční přesah střechy, vikýř vznikne a hláška napíše, jaký přesah se vejde. Vyzkoušej ve scéně
+[Vikýř přes celou délku budovy](ukazka:vikyr-siroky).
+
 ## Typ vikýře
 
 **Typ vikýře** určuje tvar a **skladby dílů**: typ stěny čela, typ stěny bočnic a typ střechy vikýře

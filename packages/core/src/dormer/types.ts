@@ -89,8 +89,9 @@ export interface Dormer {
 export const DORMER_PARTS = ['front', 'cheekA', 'cheekB', 'roof', 'hole'] as const;
 export type DormerPart = (typeof DORMER_PARTS)[number];
 
+/** Meze zadání. Skutečnou šířku hlídá rovina hlavní střechy (`geometry.ts` placeProblem): vikýř smí jít přes celou délku budovy. */
 export const DORMER_LIMITS = {
-  width: [600, 12000],
+  width: [600, 60000],
   frontBase: [-1000, 5000],
   frontHeight: [300, 5000],
   eaveDistance: [0, 30000],

@@ -44,7 +44,7 @@ export const WINDOW_SCHEMA: JsonSchema = S.object(
       description: 'šablona okna (výchozí u čela v líci fasády okno-francouzske, jinak okno-2k)',
     },
     typeId: S.id,
-    count: { type: 'integer', minimum: 1, maximum: 6, description: 'počet oken v čele' },
+    count: { type: 'integer', minimum: 1, maximum: 40, description: 'počet oken v čele' },
     sill: S.number('parapet nad spodkem čela (mm)', { minimum: 0 }),
   },
   [],

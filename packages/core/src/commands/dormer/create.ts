@@ -6,6 +6,7 @@ import { dot } from '../../geometry/index.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { dormerGeometry } from '../../dormer/geometry.ts';
+import { sideOverhangNotes } from '../../dormer/side-room.ts';
 import { generateDormer } from '../../dormer/generate.ts';
 import { DORMER_SETTINGS_SCHEMA } from '../../dormer/params.ts';
 import { DEFAULT_DORMER, type Dormer, type DormerSettings } from '../../dormer/types.ts';
@@ -77,7 +78,11 @@ export function createDormer(
   const geo = dormerGeometry(wt.model, roof, d);
   if (typeof geo === 'string') fail('invalid', geo);
   const m = generateDormer({ ...wt.model, dormers: { ...wt.model.dormers, [d.id]: d } }, d, newId);
-  return { model: m, dormer: d };
+  return {
+    model: m,
+    dormer: d,
+    notes: typeof geo === 'string' ? [] : sideOverhangNotes(wt.model, roof, d, geo),
+  };
 }
 
 export const dormerCreate = defineCommand<DormerCreateParams>({
@@ -109,11 +114,15 @@ export const dormerCreate = defineCommand<DormerCreateParams>({
     ['roofId'],
   ),
   run(model, p, ctx) {
-    const { model: m, dormer } = createDormer(model, p, ctx.newId, ctx.variant);
+    const { model: m, dormer, notes } = createDormer(model, p, ctx.newId, ctx.variant);
     const w =
       p.window === false ? { model: m, ids: [], notes: [] } : placeWindows(m, dormer, p.window ?? {}, ctx);
     const parts = Object.keys(w.model.elements).filter((id) => !model.elements[id]);
     const holes = Object.keys(w.model.slabOpenings).filter((id) => !model.slabOpenings[id]);
-    return { model: w.model, created: [dormer.id, ...parts, ...holes, ...w.ids], notes: w.notes };
+    return {
+      model: w.model,
+      created: [dormer.id, ...parts, ...holes, ...w.ids],
+      notes: [...notes, ...w.notes],
+    };
   },
 });
