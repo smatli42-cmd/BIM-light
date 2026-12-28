@@ -14,6 +14,7 @@ import { cutRoofSolids, roofHoles } from './holes.ts';
 import { cutRoofWindows } from '../roof-window/cut.ts';
 import { cutAtJoins, cutAtMainJoints } from './join-cut.ts';
 import { cutAtRidgeJoins } from './join-ridge.ts';
+import { cutOverlaps } from './overlap-cut.ts';
 import { dormerBound, roofJoinPair, type RoofJoinPair } from './join.ts';
 import { dot3, solve, type Plane3 } from './plane3.ts';
 import type { Roof } from './types.ts';
@@ -197,7 +198,8 @@ export function roofSolidsCut(
   // Přesah jen z části skladby (roof-overhang/): vrstvy „končí u stěny“ se oříznou v líci zdi; bez ořezu
   // (trim false) = obálka střechy pro zakrývání v pohledu (přesah uzavírá podbití a čelo).
   const joined = cutAtJoins(model, roof, ridged);
-  return trim ? trimOverhang(model, roof, geo, joined) : joined;
+  // Přesah nízko nad nižší rovinou domu s odskokem se ořízne o její krytinu (overlap-cut.ts).
+  return cutOverlaps(geo, solids, trim ? trimOverhang(model, roof, geo, joined) : joined);
 }
 
 /**

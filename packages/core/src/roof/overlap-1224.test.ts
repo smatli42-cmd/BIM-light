@@ -4,15 +4,18 @@ import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../covering/frame.ts';
 import { vec } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
+import type { Model } from '../model/types.ts';
 import { fixture } from '../testing/fixture.ts';
-import { roofSolids, solidTriangles, type RoofSolid } from './solids.ts';
+import { roofSolids, roofSolidsCut, solidTriangles, type RoofSolid } from './solids.ts';
 import type { Roof } from './types.ts';
 
 const K = 'fronta R1224-1';
 
+const triangles = new WeakMap<RoofSolid, [Vec3, Vec3, Vec3][]>();
 /** Úseky výšky, ve kterých je svislice v bodě (x, y) uvnitř tělesa. */
 function inside(s: RoofSolid, x: number, y: number): [number, number][] {
-  const zs = solidTriangles(s).flatMap(([a, b, c]) => {
+  if (!triangles.has(s)) triangles.set(s, solidTriangles(s));
+  const zs = triangles.get(s)!.flatMap(([a, b, c]) => {
     const den = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
     if (Math.abs(den) < 1e-9) return [];
     const u = ((b.y - c.y) * (x - c.x) + (c.x - b.x) * (y - c.y)) / den;
@@ -23,7 +26,17 @@ function inside(s: RoofSolid, x: number, y: number): [number, number][] {
   return zs.flatMap((z, i) => (i % 2 ? [[zs[i - 1]!, z] as [number, number]] : []));
 }
 
-function house(a: number, b: number, overhang = 500, eaveCut?: Roof['eaveCut']) {
+type SolidsOf = (m: Model, r: Roof) => RoofSolid[];
+/** Celé vrstvy bez zakončení v přesahu. */
+const cut: SolidsOf = (m, r) => roofSolidsCut(m, r, undefined, false);
+
+function house(
+  a: number,
+  b: number,
+  overhang = 500,
+  eaveCut?: Roof['eaveCut'],
+  solidsOf: SolidsOf = roofSolids,
+) {
   const f = fixture();
   const s = (slope: number) => ({ kind: 'slope', slope, overhang });
   const g = { kind: 'gable', slope: 45, overhang };
@@ -34,7 +47,7 @@ function house(a: number, b: number, overhang = 500, eaveCut?: Roof['eaveCut']) 
     edges: [s(a), g, s(b), g, s(45), g],
     ...(eaveCut && { eaveCut }),
   });
-  return roofSolids(f.model, f.model.elements[id!] as Roof);
+  return solidsOf(f.model, f.model.elements[id!] as Roof);
 }
 
 const STEP = 50;
@@ -77,5 +90,59 @@ describe(`${K}: přesah štítu dosedne na krytinu sousední roviny`, () => {
   it(`${K}: stejně při okapu kolmo k rovině i vodorovně`, () => {
     for (const cut of ['perpendicular', 'horizontal'] as const)
       expect(measure(house(30, 45, 500, cut)).both, cut).toBeLessThan(0.01);
+  });
+});
+
+/** Svislá tloušťka krytiny v ploše roviny 0. */
+function tileDepth(list: readonly RoofSolid[]): number {
+  const top = list.filter((s) => s.plane === 0).at(-1)!;
+  const [p, q] = inside(top, 3000.3, 1000.7)[0]!;
+  return q - p;
+}
+
+const L = 'fronta R2812-4';
+describe(`${L}: přesah nízko nad sousední střechou se ořízne zdola o její krytinu`, () => {
+  // Před opravou 33, 171, 15 a 18 litrů prostupu; roviny se nad přesahem neprotnou.
+  for (const [a, b, overhang] of [
+    [45, 30, 500],
+    [45, 30, 1000],
+    [44, 45, 500],
+    [44, 45, 1000],
+  ] as const)
+    it(`${L}: sklony ${a}° a ${b}°, přesah ${overhang} – vrstvy se neprostupují, okap ani krytina se nehnou`, () => {
+      const [before, after] = [roofSolids, cut].map((f) => house(a, b, overhang, undefined, f));
+      const m = measure(after!);
+      expect(measure(before!).both).toBeGreaterThan(10);
+      expect(m.both).toBeLessThan(0.05);
+      expect(m.over).toBeGreaterThan(200);
+      for (const s of after!) expect([sound(s.top), sound(s.bottom)]).toEqual([true, true]);
+      // Krytina přesahu nad nižší střechou zůstala v plné tloušťce (tam, kde přesah nekončí), okap v téže výšce.
+      const tiles = (list: readonly RoofSolid[]) =>
+        list.filter((s) => s.plane === 0 && s.layer === Math.max(...list.map((x) => x.layer)));
+      const low = (list: readonly RoofSolid[]) =>
+        Math.min(...tiles(list).flatMap((s) => s.top.map((q) => q.z)));
+      expect(low(after!)).toBeCloseTo(low(before!), 3);
+      const depth = (y: number) =>
+        tiles(after!)
+          .flatMap((s) => inside(s, 6200.3, y + 0.7))
+          .map(([p, q]) => q - p);
+      expect(depth(1000)).toHaveLength(1);
+      expect(depth(1000)[0]).toBeCloseTo(tileDepth(before!), 0);
+    });
+
+  it(`${L}: kde by zbyl klín tenčí než krytina, přesah skončí; dál od krytiny zůstane`, () => {
+    const solids = house(45, 30, 1000, undefined, cut);
+    const at = (y: number) => solids.filter((s) => s.plane === 0).flatMap((s) => inside(s, 6200.3, y + 0.7));
+    expect(at(-900)).toEqual([]);
+    expect(at(-600).length).toBeGreaterThan(0);
+    expect(solids.filter((s) => s.plane === 0).flatMap((s) => inside(s, 5800.3, -900.3)).length).toBe(7);
+  });
+
+  it(`${L}: přesah, který do krytiny nezasahuje, se nedělí`, () => {
+    for (const [a, b] of [
+      [45, 45],
+      [30, 45],
+    ] as const)
+      expect(house(a, b, 500, undefined, cut)).toEqual(house(a, b, 500));
   });
 });

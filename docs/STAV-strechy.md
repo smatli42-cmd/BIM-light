@@ -244,6 +244,10 @@ Krov (S4) je v `docs/STAV-krov.md`.
 
 - **Odskok a mezištít (2026-12-24, body 10 a 11 revize):** štítek mezi rovinami různého sklonu je štít jako každý
   jiný, stěnu pod něj kreslí uživatel; závětrnou lištu má jen vyšší strana a dosednutí přesahu není úžlabí.
+- **Přesah nízko nad sousední nižší střechou (2026-12-28, R2812-4, rozhodl koordinátor):** okap zůstává, kde ho
+  architekt zadal, nic se neposouvá. Přesah štítu domu s odskokem se ořízne zdola o krytinu sousední roviny
+  (`roof/overlap-cut.ts`: 3D, řez, IFC). Kde by po oříznutí zbyl klín tenčí než krytina, přesah tam skončí. Půdorys
+  zatím kreslí celý přesah a okapové prkno se žlabem jdou až na jeho konec i tam, kde krytina končí dřív.
 - **Přesah střechy (2026-12-01, P1 + P2; otázky 1–4 návrhu bez odpovědi – výchozí řešení):**
   1. Hranice přesahu = svislá rovina nad referenční čárou hrany (vnější líc zdi; u střechy *podle obrysu
      budovy* je to líc nosného zdiva pod zateplením) s volitelným odsazením typu (+ ven).
