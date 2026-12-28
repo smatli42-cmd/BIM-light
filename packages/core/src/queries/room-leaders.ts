@@ -3,7 +3,7 @@
 import { S } from '../commands/schema.ts';
 import { viewOf } from '../commands/lookup.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import { roomGeometry } from '../room/geometry.ts';
+import { roomInfo } from '../room/queries.ts';
 import { leaderEnd } from '../room/leader.ts';
 import { roomLeaderInView } from '../room/leader-view.ts';
 import { stampCenter } from '../room/draw.ts';
@@ -27,7 +27,7 @@ export const roomTagLeaders = defineQuery<{ viewId: string }, unknown>({
     return Object.values(m.rooms)
       .filter((r) => r.storeyId === view.storeyId)
       .map((r) => {
-        const outline = roomGeometry(m, r).outline;
+        const outline = roomInfo(m, r).outline;
         const inside = (q: Vec2) => outline.length > 2 && pointInPolygon(q, outline);
         const l = r.tagLeader;
         return {

@@ -22,6 +22,7 @@ const STATE_TEXT: Readonly<Record<RoomGeometry['state'], string | null>> = {
   'not-enclosed': 'neuzavřená',
   'in-wall': 'bod ve stěně',
   redundant: 'nadbytečná',
+  invalid: 'vadné údaje',
 };
 
 /** Údaje spočítané z obrysu – u neuzavřené místnosti je nahradí varování. */

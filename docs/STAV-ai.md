@@ -363,7 +363,7 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
 43. Týž projekt = shoda GlobalId projektu (`project.id`), ne názvu – název „Nový projekt“ mají skoro všechny
     projekty. Stránka bez `projectId` (starší) se nenačítá, AI dostane radu Soubor › Otevřít.
 44. Načtení po uložení jde do všech stránek s týmž projektem (fronta MV1209-4); stránka s jiným názvem souboru
-    (kopie z Uložit jako má stejné GlobalId) si nechá svůj. Režim mostu zůstane „soubor“ (AI si soubor
+    (kopie z Uložit jako má stejné GlobalId) si nechá svůj. Stránka načtená před 28. 12. název neporovnává. Režim mostu zůstane „soubor“ (AI si soubor
     zvolila), varování ji posílá do `app_use`.
 45. Dotaz na neuložené změny je `window.confirm` jako u ostatních odchodů z projektu; most čeká na odpověď až
     5 minut, ale OK po víc než 60 s od uložení (limit klienta MCP) už nic nenačte a poradí Soubor › Otevřít – AI

@@ -88,5 +88,5 @@ export const ROOM_BOUNDARY_HEIGHT = 1200;
 export const NICHE_MIN_DEPTH = 300;
 export const NICHE_MIN_HEIGHT = 2000;
 
-/** Stav výpočtu: v pořádku, neuzavřená (nemá obrys), bod uvnitř stěny, nadbytečná (sdílí obrys). */
-export type RoomState = 'ok' | 'not-enclosed' | 'in-wall' | 'redundant';
+/** Stav výpočtu: v pořádku, neuzavřená (nemá obrys), bod uvnitř stěny, nadbytečná (sdílí obrys), vadné údaje. */
+export type RoomState = 'ok' | 'not-enclosed' | 'in-wall' | 'redundant' | 'invalid';

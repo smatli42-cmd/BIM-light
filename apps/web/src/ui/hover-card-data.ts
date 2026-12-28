@@ -65,6 +65,7 @@ const STATE: Record<string, string> = {
   'not-enclosed': 'neuzavřená',
   'in-wall': 'bod ve stěně',
   redundant: 'nadbytečná',
+  invalid: 'vadné údaje',
 };
 
 function roomCard(i: Extract<ElementInfo, { kind: 'room' }>): Card {

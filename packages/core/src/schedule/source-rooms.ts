@@ -18,6 +18,7 @@ export const ROOM_STATE_LABELS: Readonly<Record<RoomState, string>> = {
   'not-enclosed': 'neuzavřená',
   'in-wall': 'bod ve stěně',
   redundant: 'nadbytečná',
+  invalid: 'vadné údaje',
 };
 
 /** Upozornění podkroví (ČSN 73 4301): nad méně než polovinou plochy světlá výška pod 2,30 m. */
@@ -89,7 +90,7 @@ export const ROOMS_SOURCE: ScheduleSourceDef = {
         perimeter: ok ? g.perimeter / 1000 : 0,
         height: g?.height ?? 0,
         volume: ok ? g.volume / 1e9 : 0,
-        floorLevel: levelText(level),
+        floorLevel: Number.isFinite(level) ? levelText(level) : '',
         floorFinish: finishText(m, r, 'floorFinish') ?? '',
         wallFinish: finishText(m, r, 'wallFinish') ?? '',
         ceilingFinish: finishText(m, r, 'ceilingFinish') ?? '',

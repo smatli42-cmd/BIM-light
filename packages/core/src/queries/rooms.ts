@@ -17,7 +17,7 @@ export const roomList = defineQuery<{ storeyId?: string }, unknown>({
     'Místnosti: number, name, area (m² podle ČSN 73 4301 – mezi líci stěn včetně omítek, bez sloupů a ' +
     'komínů, s výklenky ≥ 0,30 m), perimeter (mm), height (mm, světlá výška k podhledu, bez něj ke konstrukci), structureHeight (mm, ke konstrukci), volume (m³, pod podhledem), outline a holes (mm), ' +
     'niches (id započítaných výklenků), manual (ruční obrys), state: ok / not-enclosed (neuzavřená) / ' +
-    'in-wall (bod ve stěně) / redundant (nadbytečná – v prostoru je už jiná místnost); category, ' +
+    'in-wall (bod ve stěně) / redundant (nadbytečná – v prostoru je už jiná místnost) / invalid (vadné údaje v souboru, nejde spočítat); category, ' +
     'livingArea / utilityArea (m² podle druhu plochy kategorie), floorOffset (mm), color (vlastní barva), ' +
     'props (povrchy, poznámka, počet osob, teplota). Pod šikmou střechou (podkroví, ČSN 73 4301): area = ' +
     'jen část se světlou výškou ≥ hranice (výchozí 1300 mm, project.setRoomAreaRules), floorArea = celý ' +

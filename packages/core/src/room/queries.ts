@@ -29,16 +29,22 @@ const roomSets = modelMemo((storeyId?: Id) => storeyId ?? '', computeRooms);
 
 /**
  * Geometrie všech místností (případně jen podlaží) s označením nadbytečných. Místnost, kterou nejde spočítat
- * (nečíslo v datech poškozeného souboru), v seznamu chybí a ostatní nezruší (K6-3); `roomGeometry` u ní chybu vyhodí.
+ * (nečíslo v datech poškozeného souboru), má stav `invalid` bez obrysu a ostatní nezruší (K6-3); `roomGeometry` u ní
+ * chybu vyhodí.
  */
 export const allRoomGeometry = (model: Model, storeyId?: Id): Map<Id, RoomGeometry> =>
   new Map(roomSets(model, storeyId));
 
-function tryGeometry(model: Model, r: Room): RoomGeometry | null {
+const INVALID: RoomGeometry = {
+  ...{ state: 'invalid', outline: [], holes: [], niches: [], area: 0, perimeter: 0, floorArea: 0 },
+  ...{ height: 0, structureHeight: 0, volume: 0, attic: null },
+};
+
+function tryGeometry(model: Model, r: Room): RoomGeometry {
   try {
     return roomGeometry(model, r);
   } catch {
-    return null;
+    return INVALID;
   }
 }
 
@@ -48,7 +54,6 @@ function computeRooms(model: Model, storeyId?: Id): ReadonlyMap<Id, RoomGeometry
   const out = new Map<Id, RoomGeometry>();
   rooms.forEach((r, i) => {
     const g = tryGeometry(model, r);
-    if (!g) return;
     const twin = rooms
       .slice(0, i)
       .find((o) => sameGroup(o, r) && !r.manualOutline && covers(out.get(o.id), r));

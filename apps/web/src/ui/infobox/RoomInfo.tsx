@@ -20,6 +20,7 @@ const STATE: Record<string, string> = {
   'not-enclosed': 'Místnost není uzavřená – doplňte stěnu nebo ji smažte.',
   'in-wall': 'Bod místnosti leží ve stěně.',
   redundant: 'Nadbytečná – ve stejném prostoru je už jiná místnost.',
+  invalid: 'Místnost má v souboru vadné údaje a nejde spočítat – smažte ji a založte znovu.',
 };
 
 function Row({ label, value, testid }: { label: string; value: string; testid?: string }) {
@@ -111,6 +112,16 @@ function OneRoom({ s, r }: { s: Session; r: Room }) {
   const g = roomInfo(s.model, r);
   const set = (p: Record<string, unknown>) => s.run('room.update', { roomId: r.id, ...p });
   const top = r.top.kind === 'height' ? r.top.value : Math.round(g.structureHeight);
+  // Ostatní pole počítají z obrysu a výšek, které vadná místnost nemá (K6-3).
+  if (g.state === 'invalid')
+    return (
+      <>
+        <TextField label="Číslo" testid="room-number" value={r.number} onSet={(v) => set({ number: v })} />
+        <p class="bad" data-testid="room-warning">
+          {STATE[g.state]}
+        </p>
+      </>
+    );
   return (
     <>
       <OwnLookNote s={s} ids={[r.id]} />

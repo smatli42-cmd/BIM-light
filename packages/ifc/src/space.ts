@@ -126,8 +126,9 @@ export function writeSpaces(
     c.report.attempt('room', r.id, () => {
       const st = storeys.get(r.storeyId);
       if (!st) return `podlaží ${r.storeyId} neexistuje`;
-      // Vadná místnost v seznamu chybí; výpočet zopakuje chybu a ta jde do zprávy jako důvod (K6-3).
-      const g = geo.get(r.id) ?? roomGeometry(m, r);
+      const known = geo.get(r.id);
+      // Vadná místnost: výpočet zopakuje chybu a ta jde do zprávy jako důvod (K6-3).
+      const g = !known || known.state === 'invalid' ? roomGeometry(m, r) : known;
       const { zones } = roomHeights(m, r);
       // ObjectType = kategorie (funkce) místnosti.
       const cat = m.roomCategories[r.categoryId ?? '']?.name;

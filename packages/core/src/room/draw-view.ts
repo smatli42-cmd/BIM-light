@@ -38,8 +38,9 @@ export function drawRooms(model: Model, view: View, log?: SkipLog): Primitive[] 
   );
   return rooms.flatMap(
     each(log, 'room', (r) => {
-      // Vadná místnost v seznamu chybí: výpočet zopakuje chybu, ať je v nevykreslených s id a důvodem (K6-3).
-      const g = geo.get(r.id) ?? roomGeometry(model, r);
+      const known = geo.get(r.id);
+      // Vadná místnost: výpočet zopakuje chybu, ať je v nevykreslených s id a důvodem (K6-3).
+      const g = !known || known.state === 'invalid' ? roomGeometry(model, r) : known;
       const gx = resolveGraphics(model.display, view, roomFacts(model, r));
       return drawRoom(model, r, g, view.scale, gx, roomsInside(r, g, rooms, geo));
     }),

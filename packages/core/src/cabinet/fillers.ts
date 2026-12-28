@@ -5,7 +5,8 @@
 // nebo sousední skříni (do 300 mm) a ke stropu místnosti.
 import { dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { roomGeometry, roomHeight } from '../room/geometry.ts';
+import { roomHeight } from '../room/geometry.ts';
+import { roomInfo } from '../room/queries.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { Ctx } from './corpus.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
@@ -66,7 +67,7 @@ function topGap(model: Model, c: Cabinet): number | null {
   const centre = toPlan(cabinetFrame(model, c), k.width / 2, k.depth / 2);
   const room = Object.values(model.rooms).find((r) => {
     if (r.storeyId !== c.storeyId) return false;
-    const g = roomGeometry(model, r);
+    const g = roomInfo(model, r);
     return g.state === 'ok' && pointInPolygon(centre, g.outline);
   });
   const ceiling = room ? roomHeight(model, room) : (model.storeys[c.storeyId]?.height ?? 0);
