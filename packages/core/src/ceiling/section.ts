@@ -17,6 +17,7 @@ import { ceilingBoards } from './edge-bodies.ts';
 import { cutEdges, drawEdgeParts } from './edge-section.ts';
 import { bodiesInView } from './edge-view.ts';
 import { hangLevel } from './hang.ts';
+import { boxOf, type LevelBox } from './level-box.ts';
 import { ringsOf } from './segments.ts';
 import type { ShownCeiling } from './shown.ts';
 import { drawSheetParts, onCeilingSheet } from './sheet-parts.ts';
@@ -139,6 +140,25 @@ function drawGrid(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Primi
 const clipToRange = (b: Vec2[], r: SectionRange): (readonly Vec2[])[] =>
   clipRect([{ outer: b, holes: [] }], rect(-1e7, r.bottom, 1e7, r.top)).map((p) => p.outer);
 
+/** Obálky ploch podhledu za řezem, přes které by rámeček výšky ležel (níž zavěšený pás, ostrůvek). */
+function facesBehind(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): LevelBox[] {
+  if (x.s.levels.length < 2) return [];
+  return suspendedProjection(m, x.s, f, s.range)
+    .filter((p) => s.depth === null || p.depth <= s.depth)
+    .flatMap((p) => p.shapes.map((q) => boxOf(q.outer)));
+}
+
+/** Střed rámečku pod výškou `z`: těsně pod podhledem, nebo až pod plochami za ním (ZN2812-4). */
+function levelSpot(z: number, w: number, h: number, u: number, behind: readonly LevelBox[]): number {
+  const hits = (y: number) =>
+    behind.filter(
+      (b) => b.y0 < z - 1 && b.x0 < u + w / 2 && b.x1 > u - w / 2 && b.y0 < y + h * 0.7 && b.y1 > y - h * 0.7,
+    );
+  let y = z - h;
+  for (let own = hits(y); own.length; own = hits(y)) y = Math.min(...own.map((b) => b.y0)) - h;
+  return y;
+}
+
 /** Rámeček s výškou pod podhledem uprostřed každého kusu řezu (maketa); do úzkého se nevejde a vynechá se. */
 function drawLevel(m: Model, s: Section, x: ShownCeiling, f: SectionFrame, mask: boolean): Primitive[] {
   const stroke = x.g.item('ceiling.level')?.stroke;
@@ -146,13 +166,18 @@ function drawLevel(m: Model, s: Section, x: ShownCeiling, f: SectionFrame, mask:
   const heightMm = levelTextSize(m.display.paperSizes);
   const source = { elementId: x.s.ceiling.id, role: 'výška podhledu' };
   const pieces = mergedRegions(x.s.regions).flatMap((r) => spans(r, f).map((span) => ({ r, span })));
+  const behind = facesBehind(m, s, x, f);
+  const h = heightMm * 1.8 * s.scale;
+  const shown = (y: number) => !s.range || (y - h / 2 >= s.range.bottom && y + h / 2 <= s.range.top);
   return pieces.flatMap(({ r, span: [u0, u1] }): Primitive[] => {
     const text = elevationText(r.bottom);
     const w = (textWidth(text, heightMm) + heightMm) * s.scale;
-    const h = heightMm * 1.8 * s.scale;
     if (u1 - u0 < w) return [];
-    const at = { x: (u0 + u1) / 2, y: r.bottom - h };
-    if (s.range && (at.y - h / 2 < s.range.bottom || at.y + h / 2 > s.range.top)) return [];
+    const u = (u0 + u1) / 2;
+    const near = r.bottom - h;
+    const free = levelSpot(r.bottom, w, h, u, behind);
+    const at = { x: u, y: shown(free) ? free : near };
+    if (!shown(at.y)) return [];
     const box = rect(at.x - w / 2, at.y - h / 2, at.x + w / 2, at.y + h / 2);
     const back = {
       kind: 'fill' as const,
@@ -161,8 +186,14 @@ function drawLevel(m: Model, s: Section, x: ShownCeiling, f: SectionFrame, mask:
       transparency: 0,
       source: { ...source, role: SYMBOL_MASK_ROLE },
     };
+    // Odsunutý rámeček spojí s jeho podhledem odkazová čára.
+    const leader = [
+      { x: u, y: r.bottom },
+      { x: u, y: at.y + h / 2 },
+    ];
     return [
       ...(mask ? [back] : []),
+      ...(at.y < near - 1 ? [{ kind: 'line' as const, points: leader, closed: false, stroke, source }] : []),
       { kind: 'line', points: box, closed: true, stroke, source },
       { kind: 'text', at, text, heightMm, angle: 0, color: stroke.color, source },
     ];

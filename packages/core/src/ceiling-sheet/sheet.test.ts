@@ -8,6 +8,10 @@ import { sectionDimValue } from '../section-dim/value.ts';
 import { scheduleTable } from '../schedule/table.ts';
 import { crowded } from '../sheet/layout.ts';
 import type { Sheet } from '../sheet/types.ts';
+import type { Primitive } from '../drawing/primitives.ts';
+import { textWidth } from '../drawing/text-width.ts';
+import { boxOf, type LevelBox } from '../ceiling/level-box.ts';
+import { drawSection } from '../section/draw.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { vec } from '../geometry/index.ts';
 import { sheetDims } from './follow-dims.ts';
@@ -50,6 +54,43 @@ describe('navrh-podhledy P6: výkres na list', () => {
     const s = x.m().sections[mainSectionOf(x.m(), x.sheet())!.source.id]!;
     expect(Object.values(x.m().sectionDims).map((d) => sectionDimValue(x.m(), s, d))).toEqual([2650, 150]);
     expect(x.list().at(-1)).toContain('36,00 m²');
+  });
+
+  it('fronta-nalezu ZN2812-4: v řezu číslo kóty neleží přes výškovou značku stropu ani rámeček přes čáru pásu', () => {
+    const f = fixture();
+    room(f, 4200, 3000);
+    const [roomId] = f.run('room.create', { storeyId: f.storeyId, point: vec(2100, 1500) });
+    const [ceilingId] = f.run('ceiling.create', { roomId, preset: 'band', clearHeight: 2850 });
+    // Řez založený dřív (Dvě okna) má výškovou značku nejvyššího bodu, výkres ho převezme.
+    f.run('section.create', { kind: 'section', points: [vec(2100, -800), vec(2100, 3800)] });
+    const x = made({ f });
+    const id = mainSectionOf(x.m(), x.sheet())!.source.id;
+    const boxes = (pick: (p: Primitive) => boolean) =>
+      drawSection(x.m(), id).primitives.flatMap((p) =>
+        p.kind === 'line' && pick(p) ? [boxOf(p.points)] : [],
+      );
+    const cross = (a: LevelBox, b: LevelBox) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+    const text = drawSection(x.m(), id).primitives.find((p) => p.kind === 'text' && p.text === '150');
+    if (text?.kind !== 'text') throw new Error('chybí kóta 150');
+    const half = (textWidth('150', text.heightMm) / 2) * 50;
+    const wide = (text.heightMm / 2) * 50;
+    const number = { x0: text.at.x - wide, x1: text.at.x + wide, y0: text.at.y - half, y1: text.at.y + half };
+    const marks = boxes((p) => p.source.role === 'výšková kóta');
+    expect(marks.length).toBeGreaterThan(0);
+    expect(marks.filter((b) => cross(number, { ...b, y1: b.y1 + 1 }))).toEqual([]);
+    const frames = boxes((p) => p.source.role === 'výška podhledu').filter((b) => b.x1 - b.x0 > 1);
+    const faces = boxes((p) => p.source.role !== 'výška podhledu' && p.source.elementId === ceilingId);
+    expect(frames).toHaveLength(3);
+    expect(faces.length).toBeGreaterThan(0);
+    expect(frames.flatMap((a) => faces.filter((b) => cross(a, { ...b, y1: b.y1 + 1 })))).toEqual([]);
+    // Větší mezera číslo vrátí doprostřed, ručně posunuté zůstane, kde ho uživatel nechal.
+    const high = () => Object.values(x.m().sectionDims).find((d) => d.sectionId === id && d.b.kind === 'ceiling' && d.b.level === 'structure')!; // prettier-ignore
+    expect(high().textShift).toBeLessThan(0);
+    f.run('ceiling.update', { ceilingIds: [ceilingId], clearHeight: 2400 });
+    expect(high().textShift).toBeUndefined();
+    f.run('sectionDim.update', { dimId: high().id, textShift: 40 });
+    f.run('ceiling.update', { ceilingIds: [ceilingId], clearHeight: 2850 });
+    expect(high().textShift).toBe(40);
   });
 
   it('navrh-podhledy P6: obývák má kóty úrovní, odstupů a kaslíků a detail každého použitého kaslíku', () => {

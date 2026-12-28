@@ -4,10 +4,14 @@ import { ceilingSectionLine } from '../ceiling/section-line.ts';
 import type { CeilingSolved } from '../ceiling/solve.ts';
 import { BASE_LEVEL } from '../ceiling/types.ts';
 import { sectionAnnotationLayer } from '../commands/section/annotation-layer.ts';
+import { formatDimension } from '../dimension/format.ts';
+import { dimensionLookIn } from '../dimension/look.ts';
+import { textWidth } from '../drawing/text-width.ts';
 import { dist, type Vec2 } from '../geometry/index.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { SectionDimension, SectionDimRef } from '../section-dim/types.ts';
+import { annotationFacts } from '../section/facts.ts';
 import { sectionFrame, toFrame } from '../section/frame.ts';
 import type { Section } from '../section/types.ts';
 import type { Box } from '../sheet/source.ts';
@@ -34,17 +38,36 @@ export function sectionCrop(s: CeilingSolved, section: Section): Box {
   };
 }
 
-export type AutoDim = Pick<SectionDimension, 'orientation' | 'a' | 'b' | 'offset'>;
+export type AutoDim = Pick<SectionDimension, 'orientation' | 'a' | 'b' | 'offset' | 'textShift'>;
+
+/** Mezera mezi číslem a výškovou značkou stropu (mm papíru). */
+const CLEAR = 0.5;
+
+/** Číslo nízké mezery pod stropem se posune dolů, ať nekryje výškovou značku stropu nad ním (ZN2812-4). */
+function belowMark(m: Model, section: Section, height: number): Pick<AutoDim, 'textShift'> {
+  const { set } = dimensionLookIn(
+    m.display,
+    section,
+    annotationFacts('', 'dimension', { kind: 'sectionDim' }),
+  );
+  const number = textWidth(formatDimension(height, set), set.textHeight) / 2 + CLEAR;
+  const over = number * section.scale - height / 2;
+  return over > 0 ? { textShift: -over } : {};
+}
 
 /** Výškové kóty řezu podle podhledu, kterým vede. */
 export function sectionAutoDims(m: Model, section: Section, storeyId: Id): AutoDim[] {
   const s = mainCeiling(m, storeyId);
   if (!s) return [];
   const ref = (level: string): SectionDimRef => ({ kind: 'ceiling', ceilingId: s.ceiling.id, level });
+  const height = s.structure - (s.levels.find((l) => l.id === BASE_LEVEL)?.bottom ?? s.structure);
   const offset = sectionCrop(s, section).min.x + LINE * section.scale;
   return [
     { orientation: 'vertical', a: ref(FLOOR), b: ref(BASE_LEVEL), offset },
-    { orientation: 'vertical', a: ref(BASE_LEVEL), b: ref(STRUCTURE), offset },
+    {
+      ...{ orientation: 'vertical', a: ref(BASE_LEVEL), b: ref(STRUCTURE), offset },
+      ...belowMark(m, section, height),
+    },
   ];
 }
 
@@ -71,8 +94,11 @@ export function moveDims(m: Model, sectionId: Id, was: readonly AutoDim[], now: 
     const [a, b] = [was[i], now[i]];
     if (!a || !b) return [];
     const offset = Math.abs(a.offset - d.offset) > 0.5 ? d.offset : b.offset;
-    if (Math.abs(offset - d.offset) < 1e-6 && refsOf(b) === refsOf(d)) return [];
-    return [{ ...d, a: b.a, b: b.b, offset }];
+    const { textShift: shift = 0, ...rest } = d;
+    const kept = Math.abs(shift - (a.textShift ?? 0)) > 0.5 ? shift : (b.textShift ?? 0);
+    if (Math.abs(offset - d.offset) < 1e-6 && Math.abs(kept - shift) < 1e-6 && refsOf(b) === refsOf(d))
+      return [];
+    return [{ ...rest, a: b.a, b: b.b, offset, ...(kept && { textShift: kept }) }];
   });
   if (!moved.length) return m;
   return { ...m, sectionDims: { ...m.sectionDims, ...Object.fromEntries(moved.map((d) => [d.id, d])) } };
