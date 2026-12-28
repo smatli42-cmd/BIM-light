@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import { insidePoly } from '../roof-frame/spec.ts';
 import { roofGeometry } from './planes.ts';
 import { findRoof } from './queries.ts';
-import { mirroredEdge as flipped } from './rehost.ts';
+import { mirroredEdge as flipped, movedSurfaces } from './rehost.ts';
 import type { Roof, RoofJoin } from './types.ts';
 
 function copiedJoin(m: Model, r: Roof, j: RoofJoin, map: ReadonlyMap<Id, Id>, mirrored: boolean) {
@@ -31,7 +31,9 @@ function copiedJoin(m: Model, r: Roof, j: RoofJoin, map: ReadonlyMap<Id, Id>, mi
 
 /** Kopie střechy `r` (už na novém místě, s novým id); `map` = původní → kopie prvků téže operace. */
 export function copiedRoof(m: Model, r: Roof, map: ReadonlyMap<Id, Id>, mirrored = false): Roof {
-  const { generator: _g, joinRoof, ...rest } = r;
+  const n = r.outline.length;
+  const own = mirrored ? movedSurfaces(r, (e) => [flipped(e, n)]) : r;
+  const { generator: _g, joinRoof, ...rest } = own;
   const join = joinRoof && copiedJoin(m, r, joinRoof, map, mirrored);
   return join ? { ...rest, joinRoof: join } : rest;
 }

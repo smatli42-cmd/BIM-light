@@ -91,7 +91,7 @@ Kóty při sloučení stěn (bod 10 je rozhodnutí koordinátora podle Revitu, z
 
 - ~~Schránka drží jen id originálů~~ – vyřešeno 2026-12-08 (`STAV-kopie-mezi-projekty.md`): po smazání originálu se vkládá z balíčku s plnými daty.
 - Samotné okno vložené na jiné podlaží se odmítne; šlo by ho nabídnout do stěny pod kurzorem (jako nástroj Okno).
-- Seříznutí trámu střechou se při kopii na jiné podlaží ruší (jako umístění trámu).
+- ~~Seříznutí trámu střechou se při kopii na jiné podlaží ruší~~ – od 28. 12. 2026 trám seřízne střecha cílového podlaží, leží-li jeho konec pod ní (K7-2).
 - `storey.duplicate` dává kopii místnosti číslo zdrojového podlaží („1.02“ ve 2.NP) – vložení ze schránky čísluje podle cíle.
 - Kopie v témže podlaží: kóta terénu zůstane navázaná na roh původní stěny, konzolové schodiště na původní
   stěnu (nález 07-2, mimo zadání).

@@ -91,14 +91,29 @@ export function checkRailing(m: Model, r: Railing): Railing {
   return r;
 }
 
+/** Podlaží prvku, na kterém úsek stojí (schodiště, deska); volný úsek ho nemá. */
+function hostStorey(m: Model, s: RailingSegment): Id | undefined {
+  if (s.kind === 'stair') return m.stairs?.[s.stairId]?.storeyId;
+  const slab = s.kind === 'slab-edge' ? m.elements[s.slabId] : undefined;
+  return slab?.category === 'slab' ? slab.storeyId : undefined;
+}
+
+/** Zábradlí na schodišti a desce patří podlaží hostitele; jinam ho samotné přepsat nejde (nález 25-2). */
+export function checkHostStorey(m: Model, r: Railing): void {
+  const hosts = r.segments.flatMap((s) => hostStorey(m, s) ?? []);
+  if (hosts.length && !hosts.includes(r.storeyId))
+    fail(
+      'invalid',
+      'Zábradlí stojí na schodišti nebo desce jiného podlaží – přesuň hostitele, zábradlí jde s ním',
+    );
+}
+
 /** Podlaží zábradlí z prvního hostitele (schodiště, deska), jinak zadané. */
 export function storeyOf(m: Model, segs: readonly RailingSegment[], given?: Id): Id {
   if (given) return given;
   for (const s of segs) {
-    if (s.kind === 'stair' && m.stairs?.[s.stairId])
-      return (m.stairs[s.stairId] as { storeyId: Id }).storeyId;
-    if (s.kind === 'slab-edge' && m.elements[s.slabId])
-      return (m.elements[s.slabId] as { storeyId: Id }).storeyId;
+    const id = hostStorey(m, s);
+    if (id) return id;
   }
   return fail('invalid-params', 'storeyId: volné zábradlí potřebuje podlaží');
 }

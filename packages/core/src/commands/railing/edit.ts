@@ -8,6 +8,7 @@ import { railingGeometry } from '../../railing/geometry.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
+  checkHostStorey,
   checkRailing,
   GROUP,
   RAILING_FIELDS,
@@ -27,7 +28,7 @@ export const railingUpdate = defineCommand<UpdateParams>({
   name: 'railing.update',
   label: 'Upravit zábradlí',
   description:
-    'Změní zábradlí railingId: úseky trasy segments, podlaží, typ, výšku madla (null = podle ČSN 74 3305), ' +
+    'Změní zábradlí railingId: úseky trasy segments, podlaží (jen volná trasa, jinak podle hostitele), typ, výšku madla (null = podle ČSN 74 3305), ' +
     'odsazení osy od okraje hostitele, spodek volného úseku, stav, přesah madla na začátku / konci ' +
     '(extensionStart / extensionEnd, null = z typu) a prodloužení / zkrácení konců trasy (extendStart / extendEnd).',
   group: GROUP,
@@ -57,6 +58,7 @@ export const railingUpdate = defineCommand<UpdateParams>({
       extendStart: p.extendStart ?? old.extendStart,
       extendEnd: p.extendEnd ?? old.extendEnd,
     };
+    if (p.storeyId && p.storeyId !== old.storeyId) checkHostStorey(model, r);
     checkRailing(model, r);
     return { model: { ...model, railings: { ...model.railings, [r.id]: r } } };
   },

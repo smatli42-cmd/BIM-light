@@ -9,6 +9,7 @@ import type { Model } from '../model/types.ts';
 import { putSlabOpenings, removeSlabOpenings } from '../model/update.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import { stairGeometry } from './geometry.ts';
+import { matchHoles } from './hole-match.ts';
 import { stairHoleOutlines, stairHoles } from './opening.ts';
 import type { Stair } from './types.ts';
 import { followStairAnnotations } from './follow-annotations.ts';
@@ -32,17 +33,15 @@ const same = (a: readonly { x: number; y: number }[], b: readonly { x: number; y
   a.length === b.length &&
   a.every((p, i) => Math.abs(p.x - (b[i]?.x ?? NaN)) < 0.05 && Math.abs(p.y - (b[i]?.y ?? NaN)) < 0.05);
 
-/** Přepočítá otvory jednoho schodiště (zamčené nechá, ostatní podle klíče zachová id). */
+/** Přepočítá otvory jednoho schodiště (zamčené nechá, ostatní zachová id). */
 export function generateStairHoles(m: Model, s: Stair, newId: IdGenerator): Model {
   const old = stairHoles(m, s.id);
-  const locked = new Set(old.filter((o) => o.generator?.locked).map((o) => o.generator?.key));
   const g = stairGeometry(m, s);
-  const want = typeof g === 'string' ? [] : stairHoleOutlines(m, g).filter((h) => !locked.has(h.key));
-  const byKey = new Map(old.filter((o) => !o.generator?.locked).map((o) => [o.generator?.key, o]));
+  const want = typeof g === 'string' ? [] : matchHoles(old, stairHoleOutlines(m, g));
+  const used = new Set(want.map((w) => w.prev));
   const put: SlabOpening[] = [];
-  for (const h of want) {
-    const prev = byKey.get(h.key);
-    byKey.delete(h.key);
+  for (const { prev, hole: h } of want) {
+    if (prev?.generator?.locked) continue;
     if (prev && same(prev.outline, h.outline) && prev.hostIds.join() === h.hostIds.join()) continue;
     put.push({
       id: prev?.id ?? newId(),
@@ -57,7 +56,7 @@ export function generateStairHoles(m: Model, s: Stair, newId: IdGenerator): Mode
       generator: { generatorId: s.id, locked: false, key: h.key },
     });
   }
-  const gone = [...byKey.values()].map((o) => o.id);
+  const gone = old.filter((o) => !o.generator?.locked && !used.has(o)).map((o) => o.id);
   return putSlabOpenings(gone.length ? removeSlabOpenings(m, gone) : m, put);
 }
 

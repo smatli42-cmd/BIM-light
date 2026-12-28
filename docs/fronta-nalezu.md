@@ -68,13 +68,11 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 07-3 | nízký | D | `mapOpenings` páruje otvory originálu a kopie stěny podle pořadí, ne podle původu (`transform/movers-build.ts`). *(podezření)* |
-| 07-5 | nízký | A | `boundsOf` volá `Math.min(...xs)` nad všemi body – nad ~100 000 hodnot spadne (`selection/box.ts`). *(podezření)* |
 | 07-6 | nízký | D | Přesun a kopie nemají testy pro otvor v desce, elektro, místnost a další druhy (`transform/*.test.ts`). *(podezření)* |
 | R1208-3 | odloženo | C | Každé Ctrl+C (i Ctrl+D v témže projektu) synchronně balí výběr pro kopii mezi projekty (`clipboard.pack`: uzávěr přes kontrolu celistvosti, převod na text) – u velkého výběru zdrží stisk klávesy; šlo by balit až při přepnutí karty nebo na pozadí (`apps/web/src/interaction/keyboard.ts › copyKey`). *(kontrola kopie mezi projekty)* 2026-12-27: Změřeno: 92 prvků ukázkového domu = 13–38 ms; zatím nemá smysl. |
 | R1208-4 | vyřešeno | D | ~~Nečitelná sdílená schránka (jiná verze, poškozená) se při Ctrl+V tiše přeskočí a vloží se vlastní starší výběr bez hlášky (`clip-share.ts › pullShared`). *(kontrola kopie mezi projekty)*~~ 2026-12-27: Program napíše, že výběr z jiné karty nejde vložit. |
 | R1208-5 | ~~nízký~~ | D | **Opraveno 2026-12-23** (most při konci Claude Code zavře spojení i port): Most naživo: `LivePages.closeAll()` se nevolá – při konci mostu stránka pozná odpojení jen z ukončení procesu, ne řízeným zavřením (kód 1001); funguje, ale bez důvodu v hlášce (`packages/mcp/src/main.ts`). *(kontrola most naživo M1)* |
 | R1208-6 | vyřešeno | D | ~~Most naživo M2: obalení `console.error` pro `app_state › errors` zůstane po odpojení mostu natrvalo (zapisuje se jen během připojení, funguje); šlo by vracet původní funkci při odpojení (`apps/web/src/ai/live/live-errors.ts › install`). *(kontrola most naživo M2)*~~ 2026-12-27: Odpojení vrátí původní `console.error`. |
-| K7-2 ([stav](STAV-schranka-koty.md)) | nízký | A | Seříznutí trámu střechou se při kopii na jiné podlaží zruší. |
 
 ## Skupiny
 
@@ -137,8 +135,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | DS1a-1 | vyřešeno | A | ~~Kontrola celistvosti ověřuje u desky jen existenci stěn ve vazbách hran, ne `edgeSegmentCount(edges) === outline.length` ani že deska nemá zároveň `link` (místnost) a `edges`; poškozený soubor tiše přepočítá až `followEdges` (`integrity/check-elements.ts`).~~ DS1b (2026-12-09): `integrity/check-elements.ts` hlásí obojí (`malformed`). |
 | R1204-1 | vyřešeno | A | ~~`followRailings` běží před `followSlabs`.~~ DS1a (2026-12-09): `followSlabs` běží před `followRailings` (`commands/follow.ts`). |
 | S5a-1 | nízký | B | Stupně konzolového schodiště ve 3D nezasahují do stěny (vetknutí); řez by potřeboval odečíst schodiště od stěny a IFC otvor pro vetknutí – s detaily otvorů (`stair/solids-assembled.ts`, STAV-schodiste 61). |
-| 24-2 | nízký | A | Klíč otvoru ve stropě obsahuje pořadí mnohoúhelníku – po spojení otvorů se klíče posunou (`stair/opening.ts`). *(podezření)* |
-| 25-2 | nízký | A | Změna podlaží zábradlí přepíše jen `storeyId`, úseky dál odkazují na schodiště a desky původního podlaží (`commands/railing/edit.ts`). *(podezření)* |
 | K3-1 | nízký | D | Ukázkový dům: schodiště má nástup i výstup u líce nosné zdi (přístup jen z boku) – po přestavbě mezi příčku a nosnou zeď (rozhodl Code 114) ověřit dispozici s uživatelem, případně posunout příčku (`samples/house-stair.ts`). |
 | K4-2 | nízký | D | Točité schodiště není v ukázkovém domě (`samples/house.ts`) – jen ve scénách `schodiste-tocite`, `schodiste-oblouk-rameno`; dům má schodiště na místě podle K3-1 (čeká na uživatele). *(K4a)* |
 | R1222-9 | nízký | D | Řez a pohled kreslí v pohledu na podhled monolitu hrany dělení na plošky (oblouk po 3°, trojúhelníky kosých stupňů) – 3D je skrývá (lom pod 20°, `stair/solid-edges.ts`), řez ne (`stair/section.ts`). *(oprava K2-1)* |
@@ -147,11 +143,9 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 26-3 | nízký | A | Kopie místnosti přebírá výjimky povrchů klíčované id stěn původní místnosti (`transform/movers-hosted.ts`). |
 | 26-4 | nízký | B | Odkazová čára popisky místnosti má typ čáry napevno `solid` (`room/draw-leader.ts`). |
 | 27-2 | nízký | C | Mezipaměti ploch povrchů a spárořezu jsou klíčované celým `Model` (`covering/surfaces.ts`, `tiles.ts`). |
 | 27-3 | nízký | B | Náhradní barva povrchu bez materiálu je napevno `#d8d8d8` mimo funkci grafiky (`covering/color.ts`). |
-| 27-4 | nízký | A | Výjimky povrchů pro stěnu zůstávají v místnosti i po smazání stěny (`covering/types.ts`, `rules/delete.ts`). |
 | R1207-11 | nízký | D | Chybí testy posunu počátku na stropu (`flipV` v `room-elevation/origins.ts › toPlane`), u stěny navázané přes roh s `at` a nástroje `tileOrigin` v půdorysu mimo e2e. *(kontrola kroku B)* |
 | R1207-12 | vyřešeno | C | ~~Najetí myší ve výkresu obkladu volá `elevationRegions` bez paměti.~~ Dělení ploch D1 (2026-12-08): díly a hranice z rozvržení v paměti po panelu a místnosti (`room-elevation/panel-parts.ts › panelLayout`), panely v paměti po modelu. |
 | R1207-13 | vyřešeno | A | ~~`originUnder` vybírá část líce podle obálky, ne podle obrysu (`room-elevation/origins.ts`); u části ve tvaru L kolem plochy může klik „Posunout počátek“ trefit jinou část, než pod kterou je. *(doplnění 2)*~~ 2026-12-27: Rozhoduje obrys části, obálka jen mezi částmi. |
@@ -172,6 +166,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 30-2 | nízký | D | Pod názvem „výšková kóta“ (`levelDimIds`) se skrývají čtyři různé záznamy (`commands/level-dim/level-dim.ts`). |
 | K7-5 ([stav](STAV-schranka-koty.md)) | nízký | A | „Okótovat celou stěnu“ nejde na stěnu spojenou v přímce s další (konec není kolmý líc). |
 | K7-6 ([stav](STAV-schranka-koty.md)) | nízký | A | Úhlová kóta ke stěně může po sloučení ukázat vedlejší úhel (potvrzeno 2026-12-28, 116,6° → 63,4°). Program na to upozorní hláškou; aby kóta stranu držela, potřebuje nový údaj v souboru (kvadrant). |
+| NJ-1 | nízký | A | Sloučení dvou stěn (`commands/wall/merge.ts`) nepřevede povrchy místnosti na zaniklé stěně (`coverings`, klíč `wallId:strana`) na zbylou; rozdělení to umí (`wall/split-refs.ts`). *(podezření z čtení kódu 28. 12. 2026)* |
 
 ## Řezy a okno řezu
 

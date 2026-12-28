@@ -5,6 +5,7 @@ import { dot, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Element, Model } from '../model/types.ts';
 import { putElements, putSlabOpenings } from '../model/update.ts';
+import { withSurfaces } from '../surface-pattern/override.ts';
 import type { Roof } from './types.ts';
 
 const TOL = 1;
@@ -95,10 +96,23 @@ function relinked(e: Element, roofId: Id, to: EdgeMove): Element | undefined {
   return { ...e, joinRoof: { ...j, plane: to.plane(j.plane, near), ...under } };
 }
 
+/** Přepisy povrchu rovin (`plane:<hrana>`) po přečíslování hran; rovina, která zanikla, přepis ztratí (PS-1). */
+export function movedSurfaces(r: Roof, planes: (edge: number) => readonly number[]): Roof {
+  if (!r.surfaces) return r;
+  const moved = Object.entries(r.surfaces).flatMap(([key, v]) => {
+    const edge = /^plane:(\d+)$/.exec(key)?.[1];
+    return edge === undefined ? [[key, v] as const] : planes(+edge).map((e) => [`plane:${e}`, v] as const);
+  });
+  return withSurfaces(r, Object.fromEntries(moved));
+}
+
 /** Střecha `next` v modelu a všechny odkazy na její hrany převedené podle `to`. */
 function putRelinked(m: Model, next: Roof, to: EdgeMove): Model {
   const j = next.joinRoof;
-  const own = j ? { ...next, joinRoof: { ...j, edge: to.plane(j.edge, centre(next.outline)) } } : next;
+  const own = movedSurfaces(
+    j ? { ...next, joinRoof: { ...j, edge: to.plane(j.edge, centre(next.outline)) } } : next,
+    (e) => to.planes(e),
+  );
   const linked = Object.values(m.elements).flatMap((e) => relinked(e, next.id, to) ?? []);
   const windows = Object.values(m.slabOpenings).flatMap((o) => {
     if (!o.roofPlace || o.hostIds[0] !== next.id) return [];

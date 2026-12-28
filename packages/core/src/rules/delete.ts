@@ -2,6 +2,7 @@
 import { detachWallsFromRoofs } from '../wall-roof/attach.ts';
 import { dimensionOpeningIds, dimensionWallIds } from '../dimension/measure.ts';
 import type { SectionDimRef } from '../section-dim/types.ts';
+import { dropWallCoverings } from '../covering/face-keys.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import {
@@ -134,6 +135,7 @@ export function deleteElements(input: Model, ids: readonly Id[]): Model {
     const wallTags = Object.fromEntries(Object.entries(m.wallTags).filter(([, t]) => !gone.has(t.wallId)));
     m = { ...m, wallTags };
   }
-  // Kóty k hranám smazaných desek a otvorů v deskách zaniknou (desky D4).
-  return pruneOutlineDimensions(m);
+  // Povrchy místností na smazaných stěnách zaniknou (nález 27-4); kóty k hranám smazaných desek a otvorů
+  // v deskách také (desky D4).
+  return pruneOutlineDimensions(dropWallCoverings(m, gone));
 }

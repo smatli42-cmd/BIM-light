@@ -6,13 +6,17 @@ import type { CommandContext } from '../commands/types.ts';
 import { fail } from '../commands/types.ts';
 import { autoConnect } from '../commands/wall/instantiate.ts';
 import { FAR, retarget, returnFromFar } from '../group/storeys.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { planLevelRef } from '../level-dim/plan.ts';
 import { heightError, resolveHeight, type HeightBinding, type HeightTop } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
+import { putElements } from '../model/update.ts';
 import { rulesFor, type ElementKind } from '../rules/cross-rules.ts';
 import { carrierIdsOf, itemOf, itemStorey, kindName, updateItems, type ModelItem } from '../rules/items.ts';
 import { nextRoomNumber } from '../room/queries.ts';
+import { allRoofs } from '../roof/queries.ts';
+import { pointInPolygon } from '../selection/pick.ts';
 import { copySelection } from './registry.ts';
 import { relinkToStorey } from './storey-relink.ts';
 import type { CopyMaps, SelectionIds, Vec3 } from './types.ts';
@@ -113,6 +117,29 @@ function settle(model: Model, created: readonly Id[], maps: CopyMaps, storeyId: 
 }
 
 /**
+ * Trám seříznutý střechou se na cílovém podlaží seřízne tamní střechou, leží-li jeho konec pod ní (K7-2);
+ * bez střechy zůstane konec kolmý.
+ */
+function cutByStoreyRoof(m: Model, before: Model, maps: CopyMaps, storeyId: Id): Model {
+  const roofs = allRoofs(m).filter((r) => r.storeyId === storeyId);
+  const beams = maps
+    .flatMap((map) => [...map])
+    .flatMap(([from, to]) => {
+      const [was, b] = [before.elements[from], m.elements[to]];
+      if (was?.category !== 'beam' || b?.category !== 'beam') return [];
+      const cutOf = (key: 'startCut' | 'endCut', p: Vec2) => {
+        const c = was[key];
+        if (b[key] || (c?.kind !== 'roof' && c?.kind !== 'roofPlane')) return {};
+        const roof = roofs.find((r) => pointInPolygon(p, r.outline));
+        return roof ? { [key]: { ...c, roofId: roof.id } } : {};
+      };
+      const cuts = { ...cutOf('startCut', b.start), ...cutOf('endCut', b.end) };
+      return Object.keys(cuts).length ? [{ ...b, ...cuts }] : [];
+    });
+  return beams.length ? putElements(m, beams) : m;
+}
+
+/**
  * Kopie výběru pro každý vektor do podlaží `storeyId` (vektor může být nulový – na stejné místo v půdorysu).
  * Vrací model, id kopií a mapy původní → kopie. Kopie stěn se v cíli napojí na volné konce tamních stěn.
  */
@@ -135,7 +162,7 @@ export function copySelectionToStorey(
   const rest = r.created.filter((id) => !mapped.has(id));
   m = fitTops(retarget(m, new Set(rest), storeyId), spans, r.maps);
   m = settle(returnFromFar(m, r.created, ctx), r.created, r.maps, storeyId);
-  m = relinkToStorey(m, r.created, r.maps, storeyId);
+  m = cutByStoreyRoof(relinkToStorey(m, r.created, r.maps, storeyId), model, r.maps, storeyId);
   const walls = r.created.filter((id) => m.elements[id]?.category === 'wall');
   return { model: autoConnect(m, walls, ctx.newId), created: r.created, maps: r.maps };
 }
