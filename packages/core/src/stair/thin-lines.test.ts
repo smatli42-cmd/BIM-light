@@ -88,6 +88,55 @@ describe(`${K}: schodiště a zábradlí v půdorysu tenkými čarami`, () => {
     expect(JSON.stringify(above)).toContain('význam čáry Schodiště a zábradlí nad rovinou řezu');
   });
 
+  describe('fronta R1209-1, základ 11: pero pohledu z vyššího patra platí i pro čáry schodiště', () => {
+    const F = 'fronta R1209-1';
+    const plan = (ed: Editor) =>
+      Object.values(ed.model.views).find((v) => ed.model.storeys[v.storeyId]?.name === '1.NP')!;
+    /** Pera schodiště bez madla (to je kategorie zábradlí). */
+    const drawn = (m: Model, viewId: string) => {
+      const ps = drawView(m, viewId).primitives;
+      return pensOf(strokesOf(ps, new Set(Object.keys(m.stairs))));
+    };
+    /** Pohled s místní úpravou grafiky (jako ze staršího projektu – příkaz na ni není). */
+    const withLocal = (m: Model, viewId: string, local: object): Model => {
+      const v = m.views[viewId]!;
+      return { ...m, views: { ...m.views, [viewId]: { ...v, local: { ...v.local, ...local } } } };
+    };
+
+    it(`${F}: pravidlo grafiky s perem pohledu změní všechny čáry schodiště a dotaz řekne proč`, () => {
+      const { ed, run } = scene('schodiste-u');
+      const [rule] = run('rule.create', {
+        name: 'Schodiště tlustě',
+        conditions: [{ property: 'category', op: 'eq', value: 'stair' }],
+        effect: { projectionPen: 4 },
+      });
+      run('view.setRules', { viewId: plan(ed).id, ruleIds: [rule] });
+      expect(drawn(ed.model, plan(ed).id)).toEqual(new Set([4]));
+      const r = ed.query('element.graphics', {
+        elementId: Object.keys(ed.model.stairs)[0],
+        viewId: plan(ed).id,
+      });
+      const items = (r.ok ? (r.data as { items: Record<string, unknown>[] }) : { items: [] }).items;
+      expect(JSON.stringify(items.find((i) => i['key'] === 'stair.above'))).toContain('Schodiště tlustě');
+    });
+
+    it(`${F}: místní úprava kategorie v pohledu také; na stejném patře (styl) vyhraje význam čáry`, () => {
+      const { ed, run } = scene('schodiste-u');
+      const v = plan(ed);
+      const m = withLocal(ed.model, v.id, { categoryGraphics: { stair: { projectionPen: 4 } } });
+      expect(drawn(m, v.id)).toEqual(new Set([4]));
+      run('display.setLineMeanings', {
+        styleId: v.styleId,
+        meanings: { stairs: { pen: 2 }, stairsAbove: { pen: 2 } },
+      });
+      const d = ed.model.display;
+      const style = d.styles[v.styleId]!;
+      const categoryGraphics = { ...style.categoryGraphics, stair: { projectionPen: 4 } };
+      const styles = { ...d.styles, [v.styleId]: { ...style, categoryGraphics } };
+      expect(drawn({ ...ed.model, display: { ...d, styles } }, v.id)).toEqual(new Set([2]));
+    });
+  });
+
   it(`${K}: řez se nemění – obrys řezu schodiště zůstává tlustý, pohledové hrany perem pohledu`, () => {
     const { ed, run } = scene('schodiste-rovne');
     const [id] = run('section.create', { start: { x: -500, y: 900 }, end: { x: 7500, y: 900 } });

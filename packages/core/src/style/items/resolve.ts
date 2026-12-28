@@ -6,7 +6,7 @@ import type { LineType } from '../../line-type/library.ts';
 import type { PaperSizes } from '../paper-sizes.ts';
 import type { Level, Reason } from '../reason.ts';
 import type { EffectKey, ResolvedEffect } from '../types.ts';
-import type { ResolvedMeaning } from './meanings.ts';
+import { lineMeaningDef, type ResolvedMeaning } from './meanings.ts';
 import type {
   DrawItem,
   ItemDetail,
@@ -37,6 +37,8 @@ export interface ItemSpec {
   readonly visible: ItemPart<boolean>;
   readonly line: ItemPart<LineMeaningKey>;
   readonly pen: ItemPart<number | PenRef>;
+  /** Pero je z významu, který pero pohledu prvku z vyššího patra přebije (`LineMeaningDef.ownPen`). */
+  readonly ownPen?: true;
   readonly lineType: ItemPart<LineType | 'element'>;
   /** null = barva čáry prvku. */
   readonly color: ItemPart<string | null>;
@@ -138,11 +140,13 @@ export function itemSpec(
   const all = [factory, ...layers];
   const line = pick(def, all, 'line') as ItemPart<LineMeaningKey>;
   const m = meaning(line.value);
+  const pen = pick(def, all, 'pen');
   return {
     key: def.key,
     visible: pick(def, all, 'visible') as ItemPart<boolean>,
     line,
-    pen: pick(def, all, 'pen') ?? m.pen,
+    pen: pen ?? m.pen,
+    ...(!pen && lineMeaningDef(line.value).ownPen ? { ownPen: true as const } : {}),
     lineType: pick(def, all, 'lineType') ?? m.lineType,
     color: pick(def, all, 'color') ?? { value: null, why: elementColor(factory) },
     options: optionParts(def, [factory, ...paperLayer(def, paper), ...layers]),
@@ -161,7 +165,8 @@ const PEN_KEYS = { cut: 'cutPen', projection: 'projectionPen', layer: 'layerPen'
 /** Dosadí do hodnot položky grafiku prvku (odkazy na pera, typ čáry a barvu prvku, viditelnost prvku). */
 export function itemState(spec: ItemSpec, effect: ResolvedEffect, why: EffectWhy): ItemState {
   const via = (r: Reason, what: string): Reason => ({ ...r, source: `${r.source} · ${what}` });
-  const pen = spec.pen.value;
+  const stronger = spec.ownPen && why.projectionPen.level > spec.pen.why.level;
+  const pen = stronger ? 'projection' : spec.pen.value;
   const lt = spec.lineType.value;
   const penKey = typeof pen === 'number' ? null : PEN_KEYS[pen];
   return {

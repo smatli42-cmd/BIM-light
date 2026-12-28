@@ -12,6 +12,11 @@ export interface LineMeaningDef {
   readonly description: string;
   /** Tovární hodnota = kresba před zavedením významů čar. */
   readonly factory: LineMeaning;
+  /**
+   * Vlastní číslo pera místo „pero pohledu prvku“ (fronta R1209-1): pero pohledu nastavené na vyšším patře než
+   * význam (styl, pravidlo, úprava pohledu, přepis prvku) ho přebije jako u ostatních čar prvku (základ 11).
+   */
+  readonly ownPen?: true;
 }
 
 export const LINE_MEANING_DEFS: readonly LineMeaningDef[] = [
@@ -71,6 +76,7 @@ export const LINE_MEANING_DEFS: readonly LineMeaningDef[] = [
     label: 'Schodiště a zábradlí',
     description: 'Půdorys: čáry schodiště a zábradlí pod rovinou řezu a v podlaží nad – tenké.',
     factory: { pen: 1, lineType: 'element' },
+    ownPen: true,
   },
   {
     key: 'stairsAbove',
@@ -78,12 +84,14 @@ export const LINE_MEANING_DEFS: readonly LineMeaningDef[] = [
     description:
       'Půdorys: část schodiště a zábradlí nad rovinou řezu – tenká čerchovaná se dvěma tečkami (drobná).',
     factory: { pen: 1, lineType: 'dash-double-dot-fine' },
+    ownPen: true,
   },
   {
     key: 'stairsHidden',
     label: 'Schodiště a zábradlí zakryté',
     description: 'Půdorys: zakrytá konstrukce schodiště, sloupky a patky pod ním – tenká čárkovaná.',
     factory: { pen: 1, lineType: 'dashed' },
+    ownPen: true,
   },
 ];
 
