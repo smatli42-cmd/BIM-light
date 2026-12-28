@@ -1,6 +1,6 @@
-// Zařizovací předměty ke stěně (docs/navrh-zarizovaci-predmety.md kap. 5 a 6, etapy Z1 a Z2): WC závěsné na 450 od rohu
+// Zařizovací předměty ke stěně (docs/navrh-zarizovaci-predmety.md kap. 5 a 6, etapy Z1 až Z3): WC závěsné na 450 od rohu
 // = ikona, druh a jedna míra; pak přepsání osy v kótě a uchycení staršího volného kusu; sprcha
-// dvěma kliknutími do rohu.
+// dvěma kliknutími do rohu; kóty a výkres koupelny z panelu místnosti.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo } from './helpers.ts';
 
@@ -67,4 +67,20 @@ test('navrh-zarizovaci-predmety 5 / Z2: sprcha do rohu = 2 kliknutí, v pravém 
   await expect(page.getByTestId('cm-item-param-door')).toHaveValue('600');
   await page.getByTestId('fixture-kind-showerTray').click();
   await expect.poll(() => placed(page, 'showerTray')).toEqual({ x: 2550, y: 2000, on: 'face' });
+});
+
+test('navrh-zarizovaci-predmety 8 / Z3: klik na popisek koupelny, kóty vypnout a zapnout, Výkres koupelny jedním kliknutím', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await clickAt(page, 4800, 980);
+  const dims = page.getByTestId('fixture-dims');
+  await expect(dims).toHaveAttribute('aria-pressed', 'true');
+  await dims.click();
+  await expect(dims).toHaveAttribute('aria-pressed', 'false');
+  await dims.click();
+  await expect(dims).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('fixture-drawing').click();
+  await expect(page.getByTestId('elevation-fixtures')).toHaveValue('outlets');
 });

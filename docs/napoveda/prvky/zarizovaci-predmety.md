@@ -60,6 +60,22 @@ ani neposune, zůstane stát volně.
 - **Stěna** ukáže uložení; **Uvolnit** předmět od stěny odpojí, zůstane na místě.
 - Zelený řádek říká, kolik místa je vpředu a že nezasahují dveře. Když něco nevyhovuje, je tam upozornění.
 
+## Kóty a výkres koupelny
+
+Klikni na popisek místnosti (číslo a název). Stojí-li u jejích stěn nějaký předmět, je v panelu nahoře její název, plocha a počet předmětů:
+
+- **Kóty** okótuje v půdorysu osy předmětů a baterií od rohu k rohu; dalším klikem kóty zmizí. **+** znamená, že přibyl
+  předmět bez kóty. Kóty se drží předmětů: posuneš WC a míra se přepočítá. Leží za stěnou; když je za ní jiná místnost,
+  vedou uvnitř před předměty.
+- **Výkres koupelny** ukáže všechny stěny v měřítku 1:25: obklad, předměty, délky k osám a vpravo výšky ke každému druhu.
+  Barevné značky jsou **vývody**: zelená odpad, červená teplá, modrá studená voda. Výšky jsou od čisté podlahy.
+- Zelený řádek říká, že nic nestojí ve stěně ani ve dveřích; jinak je tam, co opravit.
+
+Výkres je [výkres obkladu](napoveda:sparorez) a najdeš ho v Obsahu. Volba **Na stěnách** nahoře v pravém panelu výkresu
+předměty nebo vývody vypne, a stejně je zapne ve starším výkresu.
+
+**Výšku vývodu** změníš u předmětu v řádku **Vývody** (umyvadlo: voda 580, odpad 550). V půdorysu se vývody nekreslí.
+
 ## Starší volné předměty
 
 Otevřením projektu se nepohnou. Vyber předmět a klikni na **Uchytit ke stěně**: přisune se k líci za svými zády, srovná
@@ -77,4 +93,6 @@ prohlížeč.
 - Vložení s mírou na osu je příkaz `item.place` s údajem `along`, například „WC osou 450 od rohu, umyvadlo 600 od něj“,
   „sprcha do pravého rohu s dveřmi 700, WC 450 od zástěny“.
 - Dotaz `item.wallSpots` vypíše volné úseky stěn a osy předmětů.
+- Kóty os udělá `fixture.dimension`, výkres `roomElevation.create` s `fixtures: "outlets"`; výšky a vývody místnosti vypíše
+  dotaz `fixture.room`.
 - Starší kus uchytí `item.attachToWall`, druh změní `item.changeKind`.

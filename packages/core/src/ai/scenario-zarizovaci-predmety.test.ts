@@ -1,4 +1,4 @@
-// AI scénář zařizovacích předmětů (docs/navrh-zarizovaci-predmety.md kap. 6, etapy Z1 a Z2): „WC osou 450 od rohu, umyvadlo
+// AI scénář zařizovacích předmětů (docs/navrh-zarizovaci-predmety.md kap. 6, etapy Z1 až Z3): „WC osou 450 od rohu, umyvadlo
 // 600 od něj“, „sprcha do rohu, WC 450 od zástěny, baterie nad vanu“. Klient zná jen nástroje a JSON; místo u stěny si najde dotazem.
 import { describe, expect, it } from 'vitest';
 import { must, start } from './scenario-helpers.ts';
@@ -100,6 +100,26 @@ describe(`AI scénář: ${T}`, () => {
     expect(c.at(must(wc))).toEqual({ x: 450, y: 2000 });
     c.ai.call('element.setDistance', { elementId: wc, side: 'left', value: 500 });
     expect(c.at(must(wc))).toEqual({ x: 500, y: 2000 });
+  });
+
+  it(`${T} / Z3: „okótuj koupelnu a udělej její výkres s vývody, odpad umyvadla 500“`, () => {
+    const c = bath();
+    const place = (template: string, axis: number) =>
+      must(c.ai.call<string[]>('item.place', { template, along: { wall: c.top, from: 'left', axis } })[0]);
+    place('wcWall', 450);
+    const basin = place('washbasin', 1050);
+    c.ai.call('item.update', { itemId: basin, params: { drain: 500 } });
+    expect(c.ai.call<string[]>('fixture.dimension', { roomId: c.roomId }).length).toBeGreaterThan(0);
+    const [id] = c.ai.call<string[]>('roomElevation.create', { roomId: c.roomId, fixtures: 'outlets' });
+    expect(c.ai.model().roomElevations[must(id)]).toMatchObject({
+      ...{ fixtures: 'outlets', name: expect.stringMatching(/výkres koupelny$/) },
+    });
+    const room = JSON.stringify(c.ai.call('fixture.room', { roomId: c.roomId }));
+    expect(room).toContain(basin);
+    expect(room).toMatch(/500/);
+    c.ai.call('fixture.dimension', { roomId: c.roomId, remove: true });
+    expect(Object.values(c.ai.model().dimensions)).toEqual([]);
+    expect(c.ai.call('model.integrity', {})).toMatchObject({ ok: true, issues: [] });
   });
 
   it(`${T}: stěna, která tu není, a míra mimo stěnu řeknou, co opravit`, () => {
