@@ -320,6 +320,8 @@ Zkosené základy (`zaklady-zkosene`) po změně mimo stavbu: 22 → 0 ms; po zm
 | Řez po posunu stěny          | 113      | 78     | 661              | 331            |
 | 3D po posunu stěny (tělesa)  | 184      | 108    | 753              | 325            |
 
+Po úpravě 3D (níže) je řez po posunu stěny ještě o něco níž: dům 102 → 71, velký model 581 → 273.
+
 Před = `main` `de681b309`, měřeno střídavě na jednom počítači; při zatíženém počítači jsou čísla 2–4× vyšší, poměr stejný.
 
 - **Po kótě:** stavba řezu (`buildBody` v `section/draw.ts`) i obsah pro popisy skladby se drží, dokud se nezmění prvky,
@@ -337,3 +339,19 @@ Před = `main` `de681b309`, měřeno střídavě na jednom počítači; při zat
 - **K3-1:** neaktivní okno řezu se při oznámení „stav“ kreslí, jen když se změnilo něco, co do něj vstupuje
   (`ui/section/section-paint.ts`); aktivní vždy.
 - Otisk všech ukázek před a po: 25 694 položek, 0 rozdílů.
+
+### 3D po posunu stěny (3. kolo; 2026-12-28)
+
+| Medián ms                      | Dům před | Dům po | Velký model před | Velký model po |
+| ------------------------------ | -------- | ------ | ---------------- | -------------- |
+| 3D po posunu stěny (celý obsah) | 156      | 72     | 719              | 227            |
+
+Před = `main` `de681b309` (před 3. kolem); celý obsah = tělesa, povrchy místností, spáry a šrafy.
+
+- S posunutou stěnou jdou i desky a ty četla každá skříň, schodiště, zábradlí i střecha celé. Teď čtou jen to, na čem
+  závisí (`memo/read-value.ts`): líc střech, podlahu u schodiště, volnou hloubku pod zábradlím, stropy napojené na střechu
+  a stěny pod její hranou. V domě se po posunu stěny znovu počítají už jen otvory posunutých stěn.
+- Ověřeno jednorázově na všech 312 ukázkách: po odebrání jednoho prvku od každého druhu je scéna stejná jako od začátku.
+  Natrvalo hlídá `solids-3d/scene-narrow.test.ts` a `view3d/scene-inputs.test.ts`.
+- Zbývá: povrchy místností (`covering/surfaces.ts`, v domě asi 15 ms, ve velkém modelu 70 ms) se počítají pro všechny
+  místnosti. Držet je po místnostech chce znát jejich závislosti – práce na den v oblasti povrchů.
