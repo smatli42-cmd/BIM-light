@@ -261,6 +261,7 @@ describe(`${P} – staré → nové`, () => {
     const own = ['shower', 'showerTray', 'showerScreen', 'tapWall', 'tapConcealed', 'tapDeck'];
     // Stejně tak zbylé předměty koupelny (Z5).
     own.push('washbasinDouble', 'washbasinInset', 'bidetWall', 'bidet', 'bathtubFree', 'bathtubCorner');
+    own.push('kitchenSink', 'slopSink', 'washer', 'dryer', 'towelRadiator');
     expect(own.filter((t) => all.includes(`cm-new-item-${t}`))).toEqual([]);
     const old = ITEM_TEMPLATES.filter(
       (t) => !templateOf(t).front && !templateOf(t).panel && !own.includes(t),

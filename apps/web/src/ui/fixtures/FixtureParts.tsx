@@ -7,6 +7,7 @@ import {
   findWall,
   fixtureState,
   formatLength,
+  isFixture,
   isWallFixture,
   isWallFront,
   pieceFootprint,
@@ -36,6 +37,9 @@ type P = { s: Session; it: Item };
 /** Ukazují se u kusu údaje zařizovacího předmětu? */
 export const fixtureShown = ({ s, it }: P): boolean =>
   flag('zarizovaci-predmety') && isWallFixture(s.model, it);
+
+/** Mají volby předmětu (Odkap: Vpravo / Vlevo) nad sebou název? I u předmětů v desce. */
+export const choicesNamed = ({ s, it }: P): boolean => flag('zarizovaci-predmety') && isFixture(s.model, it);
 
 const hostWall = (it: Item) => {
   const h = it.mount?.kind === 'face' ? it.mount.host : undefined;

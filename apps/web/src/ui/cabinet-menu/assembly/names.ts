@@ -27,6 +27,9 @@ export const SHARED_PICS: Readonly<Record<SharedPartKind, string>> = {
   custom: 'volna',
 };
 
+const isSink = (m: Model, it: Parameters<typeof isBuiltin>[1]) =>
+  isBuiltin(m, it, 'sink') || isBuiltin(m, it, 'kitchenSink');
+
 /** Obrázek kusu: kuchyňské skříňky pozná podle desky nad nimi a výšky nad podlahou, ostatní podle obsahu. */
 export function piecePic(m: Model, c: Cabinet): string {
   if (!c.corpus) return wholePic(c);
@@ -37,7 +40,7 @@ export function piecePic(m: Model, c: Cabinet): string {
     const h = it.mount?.kind === 'face' ? it.mount.host : null;
     return h && 'worktop' in h && h.cabinet === c.id;
   });
-  return over.some((it) => isBuiltin(m, it, 'sink')) ? 'd_drez' : 'd_kuchS';
+  return over.some((it) => isSink(m, it)) ? 'd_drez' : 'd_kuchS';
 }
 
 /** „600 × 860 × 560“ – šířka, výška, hloubka. */
@@ -86,7 +89,7 @@ export function pickedTitle({ s, a }: Asm): { name: string; pic: string } | null
 export const deckPic = (m: Model, it: Parameters<typeof isBuiltin>[1]) =>
   isBuiltin(m, it, 'hob')
     ? 'varna'
-    : isBuiltin(m, it, 'sink')
+    : isSink(m, it)
       ? 'drez'
       : isBuiltin(m, it, 'hood')
         ? 'digestor'

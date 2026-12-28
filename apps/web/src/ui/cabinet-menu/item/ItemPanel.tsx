@@ -19,6 +19,7 @@ import {
   FIXTURE_LABEL,
   FixtureKinds,
   FixturePlace,
+  choicesNamed,
   fixtureShown,
   fixtureSubtitle,
   FixtureWallPage,
@@ -36,14 +37,14 @@ import '../../../styles/cabinet-menu.css';
 import '../../../styles/cabinet-menu-parts.css';
 import '../../../styles/cabinet-menu-new.css';
 
-/** Jediný vybraný předmět, který má panel v podobě menu nábytku (spotřebiče mají své údaje v info boxu). */
+/** Jediný vybraný předmět, který má panel v podobě menu nábytku (kuchyňské spotřebiče mají své údaje v info boxu). */
 export function panelItem(s: Session): Item | null {
   if (s.tool.id !== 'select') return null;
   const it = s.model.items[s.selection.sole('itemIds') ?? ''];
   // Panel a díl nábytku má v projektu jen souhrn (item/FurniturePartInfo.tsx), upravuje se v editoru.
   if (!it || isFurniturePart(s.model, it)) return null;
   const type = s.model.itemTypes[it.typeId];
-  return type && type.function !== 'appliance' ? it : null;
+  return type && (type.function !== 'appliance' || fixtureShown({ s, it })) ? it : null;
 }
 
 type P = { s: Session; it: Item; type: ItemType };
@@ -94,7 +95,8 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
           values={values}
           of={it.id}
           id="cm-item-param"
-          {...(fixture && { label: FIXTURE_LABEL, named: true })}
+          {...(fixture && { label: FIXTURE_LABEL })}
+          named={choicesNamed({ s, it })}
           on={(params) => update({ params })}
         />
       </Section>
@@ -127,12 +129,15 @@ function PlacePage({ s, it }: P) {
   const update = (p: Record<string, unknown>) => s.run('item.update', { itemId: it.id, ...p });
   return (
     <div class="cm-dnes">
-      <Txt
-        label="Označení"
-        testid="cm-item-mark"
-        value={facts?.mark ?? ''}
-        on={(mark) => s.run('furniture.setMark', { elementId: it.id, mark })}
-      />
+      {/* Zařizovací předmět a spotřebič má označení typu, vlastní číslo kusu nemá. */}
+      {facts && (
+        <Txt
+          label="Označení"
+          testid="cm-item-mark"
+          value={facts.mark}
+          on={(mark) => s.run('furniture.setMark', { elementId: it.id, mark })}
+        />
+      )}
       <div class="cp-row3">
         <Num
           label="Natočení"

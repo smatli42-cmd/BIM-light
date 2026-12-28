@@ -12,10 +12,10 @@ Uživatel návrh schválil 28. 12. 2026 slovy „Ano, pak sprcha“ (po Z1 sprch
 | Z3 | kóty os a výkres koupelny | hotovo za týmž přepínačem, čeká na schválení |
 | Z4 | předstěna | hotovo za týmž přepínačem, čeká na schválení |
 | Z5 A | zbylé předměty koupelny: bidety, dvojumyvadlo, zapuštěné umyvadlo, volná a rohová vana, ruční sprcha | hotovo za týmž přepínačem, čeká na schválení |
-| Z5 B | dřez se tvarem, výlevka, pračka, žebřík | – |
+| Z5 B | dřez s odkapem, výlevka, pračka a sušička, otopný žebřík | hotovo za týmž přepínačem, čeká na schválení |
 | Z6 | výpis, legenda a štítky | – |
 
-Ukázky `?flags=zarizovaci-predmety&ukazka=koupelna-osa` a `koupelna-druhy` (Z5), nápověda `docs/napoveda/prvky/zarizovaci-predmety.md`.
+Ukázky `?flags=zarizovaci-predmety&ukazka=koupelna-osa`, `koupelna-druhy` (Z5 A) a `technicka-mistnost` (Z5 B), nápověda `docs/napoveda/prvky/zarizovaci-predmety.md`.
 
 ## Z1 – akceptační list a testy
 
@@ -128,6 +128,14 @@ Z5 A:
 53. Ve výkresu koupelny ustoupí ze značek číslo, které je delší než jeho úsek (30 mezi 550 a 580); jen v řadách předmětů,
     kóty výkresu obkladu zůstávají. První přizpůsobení výkresu nechá volné místo pro lištu nástrojů vlevo.
 54. Vana a sprcha dosedlá na roh v něm po změně druhu nebo šířky zůstane; jinde a u předmětů měřených k ose stojí osa.
+55. Pračka a sušička stojí u stěny jako zařizovací předmět, ale mají funkci spotřebič (zkratka PR a SU v půdorysu, výkaz
+    spotřebičů, IFC `IfcElectricAppliance`). V knihovně kuchyňských spotřebičů nejsou. Měří se od jejich kraje a na
+    předstěnu nepřecházejí, předstěna u nich skončí.
+56. „Na sobě“ je volba pračky: na ní stojí sušička stejné velikosti, je to jeden kus. Kohout 500 je 100 vlevo a sifon 550
+    100 vpravo od osy, ať se značky nekryjí.
+57. Dřez s odkapem má jen osazení do desky s lemem 10; jednoduchý dřez zůstává jako druh i v Nábytku. Kóta a vývody jsou na
+    ose vany. Vana je hluboká 350, aby prošla mezi horní lišty skříňky.
+58. Žebřík je druh vedle radiátoru, 450 × 1 500, spodek 500 nad podlahou, bez vývodů (přívod se v návrhu neřeší).
 
 ## Maketa × program (Z1)
 
@@ -236,7 +244,7 @@ Testy: `fixture/dims.test.ts`, `room-elevation/fixtures.test.ts`, `ui/fixtures/r
 | Název pohledu | „Pohled B – sprcha“ | „Pohled D“ | jako dnešní výkres obkladu |
 | Odkazové čáry od výšek k předmětu | tenké čáry | nejsou, řetěz má název druhu | dnešní kóty výkresu je nemají |
 | Věta pod výkresem | „Zelená odpad, červená teplá…“ | totéž v legendě výkresu | ano |
-| Předstěna a pračka | jsou | nejsou | Z4 a Z5 |
+| Předstěna a pračka | jsou | jsou od Z4 a Z5 B | ano |
 
 Kliknutí: z půdorysu k výkresu koupelny = 3 (popisek místnosti, Kóty, Výkres koupelny).
 
@@ -277,7 +285,7 @@ Testy: 1 a 2 `web/interaction/tools/front-place.test.ts`, `ui/fixtures/room-fixt
 | Plocha předstěny v pohledu | tmavší | barva obkladu stejná, předstěnu ohraničuje čára | bod 43 |
 | Horní polička | druhá čára 25 nad předstěnou | jen skutečná hrana 1 200 | bod 43 |
 | Výšky vpravo | WC 220, 180, 600, 200; umyvadlo 530, 50, 270, 350 | WC 230, 200, 570, 200; umyvadlo 550, 30, 270, 350 | končí na 1 200 jako maketa; výšky vývodů jsou výchozí ze Z3 |
-| Pračka v mezeře 600 | je | není | Z5 |
+| Pračka v mezeře 600 | je | je od Z5 B | ano |
 
 Kliknutí: Předstěna = 2 (dlaždice a stěna), jak chce návrh kap. 5.
 
@@ -303,4 +311,29 @@ Kliknutí: Předstěna = 2 (dlaždice a stěna), jak chce návrh kap. 5.
 | „4 druhy“ u umyvadla, „3 druhy“ u vany, bidet bez počtu | stejně | ano |
 | Značka bidetu, dvojumyvadla, zapuštěného umyvadla, volné a rohové vany | půdorysné značky ze stejných tvarů | ano |
 | Ruční sprcha ve sprše | zaškrtnutí Ruční sprcha, držák a hadice ve výkresu | ano |
-| Dřez, výlevka, pračka, žebřík | část B | zatím ne |
+| Dřez, výlevka, pračka, žebřík | část B, tabulka níže | ano |
+
+## Z5 B – akceptační list
+
+1. Skupina Stěna a teplo: Předstěna, Žebřík „i radiátor“; Technika a kuchyň: Pračka „i sušička“, Dřez „do desky“, Výlevka
+   (`ui/fixtures/fixtures.test.tsx`, `ui/fixtures/utility.test.tsx`).
+2. Žebřík klikem u stěny visí 500 nad podlahou (`utility.test.tsx`).
+3. Pračka 600 × 600 × 850 do rohu, soused se měří od jejího kraje; Na sobě = 1 700 (`fixture/utility.test.ts`,
+   `item/templates/utility.test.ts`).
+4. Dřez s odkapem vyřízne desku, Odkap přesune vanu, kótu i vývody na druhou stranu (tamtéž).
+5. Vývody: pračka 500 a 550, výlevka 180, dřez 580 a 450 (`fixture/utility.test.ts`).
+6. Předstěna skončí u pračky, výlevka na ni přejde (tamtéž).
+7. Starší soubor se otevře beze změny, formát 194 (`persistence/old-files.test.ts`); IFC výlevka SINK
+   (`packages/ifc/src/furniture.test.ts`).
+8. AI: vložení, druh i volby příkazem (`ai/scenario-zarizovaci-predmety.test.ts`).
+
+## Maketa × program (Z5 B)
+
+| Maketa | Program | Shoda |
+| --- | --- | --- |
+| Dlaždice Předstěna, Žebřík „i radiátor“ | stejně | ano |
+| Dlaždice Pračka „i sušička“, Dřez „do desky“, Výlevka | stejně | ano |
+| Značka pračky s kruhem, dřezu s vanou a rýhami, výlevky s mřížkou | půdorysné značky ze stejných tvarů | ano |
+| Pračka v pohledu: ovládací pás 730–850, kruhová dvířka ve výšce 400, zásuvka | stejně | ano |
+| Žebřík v pohledu | sloupky a příčky ve třech skupinách, mezi nimi mezera na ručník | ano |
+| Ve stylu Studie | pračka obrys, čelo a PR, dřez jen obrys | hrubá podrobnost jako u ostatních předmětů |

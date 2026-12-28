@@ -175,6 +175,22 @@ describe(`AI scénář: ${T}`, () => {
     expect(c.ai.call('model.integrity', {})).toMatchObject({ ok: true });
   });
 
+  it(`${T} / Z5: „pračku se sušičkou na sobě do pravého rohu, vedle výlevku a na boční stěnu žebřík“`, () => {
+    const c = bath();
+    const place = (template: string, along: object, o: object = {}) =>
+      must(c.ai.call<string[]>('item.place', { template, along, ...o })[0]);
+    const washer = place('washer', { wall: c.top, from: 'right', axis: 300 }, { params: { stack: 1 } });
+    const slop = place('slopSink', { wall: c.top, from: washer, axis: 350 });
+    expect(c.at(slop).x).toBeCloseTo(3000 - 600 - 350, 6);
+    const ladder = place('towelRadiator', { wall: c.left, from: 'left', axis: 500 });
+    expect(c.ai.model().items[ladder]?.elevation).toBe(500);
+    c.ai.call('item.changeKind', { itemId: ladder, template: 'radiator' });
+    c.ai.call('item.update', { itemId: washer, params: { stack: 0 } });
+    const room = JSON.stringify(c.ai.call('fixture.room', { roomId: c.roomId }));
+    for (const id of [washer, slop]) expect(room).toContain(id);
+    expect(c.ai.call('model.integrity', {})).toMatchObject({ ok: true });
+  });
+
   it(`${T}: mísa na desku a dřez se dál osazují do desky`, () => {
     const c = bath();
     const [cab] = c.ai.call<string[]>('cabinet.create', {
@@ -182,7 +198,7 @@ describe(`AI scénář: ${T}`, () => {
       ...{ width: 900, height: 690, depth: 600, plinth: 0, doors: 2 },
     });
     const [worktop] = c.ai.call<string[]>('worktop.create', { cabinetIds: [cab] });
-    for (const template of ['washbasinTop', 'washbasinInset', 'sink']) {
+    for (const template of ['washbasinTop', 'washbasinInset', 'sink', 'kitchenSink']) {
       const [id] = c.ai.call<string[]>('item.place', {
         ...{ template, storeyId: c.storeyId, point: { x: 1500, y: 1900 } },
         mount: { kind: 'face', host: { worktop } },

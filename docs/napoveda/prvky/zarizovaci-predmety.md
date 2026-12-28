@@ -5,22 +5,23 @@ oddil: Prvky stavby
 poradi: 45
 nastroje: [fixture]
 ---
-**Zařizovací předmět** je umyvadlo, WC, bidet, sprcha, vana, baterie, dřez nebo radiátor. Vkládá se vlastní ikonou v levé paletě: sám se natočí
+**Zařizovací předmět** je umyvadlo, WC, bidet, sprcha, vana, baterie, dřez, výlevka, pračka, radiátor nebo otopný žebřík. Vkládá se vlastní ikonou v levé paletě: sám se natočí
 zády ke stěně a jeho osu umístíš jednou napsanou mírou. **Osa** je svislá rovina středem předmětu, od ní se na stavbě
 měří vývody.
 
 Zatím je za přepínačem: otevři program s adresou `?flags=zarizovaci-predmety`. Vyzkoušej ve scéně
-[Koupelna 3 × 2 m](ukazka:koupelna-osa), všechny druhy jsou ve scéně [Druhy předmětů](ukazka:koupelna-druhy).
+[Koupelna 3 × 2 m](ukazka:koupelna-osa), všechny druhy koupelny jsou ve scéně [Druhy předmětů](ukazka:koupelna-druhy), pračka, dřez,
+výlevka a žebřík ve scéně [Technická místnost](ukazka:technicka-mistnost).
 
 ## Jak vložit
 
-1. Klikni na ikonu **Zařizovací předměty** a na druh (umyvadlo, WC, bidet, sprcha, vana, baterie, radiátor, dřez).
+1. Klikni na ikonu **Zařizovací předměty** a na druh (umyvadlo, WC, pračka…).
 2. Najeď myší ke stěně. Předmět se natočí zády k jejímu líci na straně, kde je myš, i u šikmé a obloukové stěny.
 3. Napiš míru na osu a stiskni **Enter**. Klik vloží předmět tam, kde je, s osou v celých 10 mm.
 
 WC osou 450 od rohu = klik na ikonu, klik na WC, najet ke stěně, `450`, Enter.
 
-- Měří se od nejbližšího rohu, konce zdi nebo osy sousedního předmětu; u vany a skříně od jejího kraje. **Tab** přepne
+- Měří se od nejbližšího rohu, konce zdi nebo osy sousedního předmětu; u vany, pračky a skříně od jejího kraje. **Tab** přepne
   stranu.
 - Při psaní čísla předmět zůstane na své stěně, i když myš uhne. **Esc** rozepsané číslo zahodí, další Esc se vrátí na
   druhy.
@@ -38,6 +39,15 @@ WC osou 450 od rohu = klik na ikonu, klik na WC, najet ke stěně, `450`, Enter.
 - **Bidet** je Závěsný nebo Stojící, 360 × 530; ventily má ve výšce 215 a odpad 150.
 - **Vana**: Vestavěná, **Volná** (ovál) a **Rohová** s jednou mírou **Strana**. Rohová vana u rohu dosedne na obě stěny
   a v pravém rohu se zrcadlí sama.
+
+## Pračka, dřez, výlevka a žebřík
+
+- **Pračka** a **Sušička** mají 600 × 600 × 850. **Na sobě se sušičkou** postaví na pračku sušičku stejné velikosti.
+  Kohout je ve výšce 500 a sifon 550.
+- **Dřez**: **S odkapem** 800 × 500 se vkládá na pracovní desku; **Odkap** je Vpravo, Vlevo, nebo Bez. Druh
+  **Jednoduchý** je dosavadní dřez, umí i osazení pod desku.
+- **Výlevka** 500 × 400 má horní hranu 400 nad podlahou, mřížku na kbelík a odpad 180.
+- **Žebřík** je otopné těleso na ručníky 450 × 1 500, visí 500 nad podlahou. Druh **Radiátor** je pod stejnou dlaždicí.
 
 ## Sprcha a zástěna
 
@@ -79,7 +89,7 @@ Předmět vložený ke stěně je na ni **uchycený**: jde s ní při posunu, ot
 ani neposune, zůstane stát volně.
 
 - **Osa od…** v panelu nebo klik na číslo dočasné kóty posune předmět po stěně, soused stojí.
-- **Druh** přepne závěsné a stojící WC a bidet, umyvadlo a dvojumyvadlo, vany, sprchu se žlabem a s vaničkou i baterii na stěnu a podomítkovou; stěna a osa zůstanou.
+- **Druh** přepne závěsné a stojící WC a bidet, umyvadlo a dvojumyvadlo, vany, pračku a sušičku, žebřík a radiátor, sprchu se žlabem a s vaničkou i baterii na stěnu a podomítkovou; stěna a osa zůstanou.
 - **Stěna** ukáže uložení; **Uvolnit** předmět od stěny odpojí, zůstane na místě.
 - Zelený řádek říká, kolik místa je vpředu a že nezasahují dveře. Když něco nevyhovuje, je tam upozornění.
 

@@ -59,6 +59,14 @@
   stroke-dasharray: 3 2;
 }
 
+/* Zkratka spotřebiče uprostřed značky (PR), jako v půdorysu. */
+.fx-pic .fx-mark {
+  fill: var(--dk, var(--ink));
+  font-size: var(--fs-pic-l);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
 /* Předstěna je na dlaždici vyplněná jako stěna. */
 .fx-pic .fx-wall {
   fill: var(--accent-soft);

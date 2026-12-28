@@ -11,6 +11,7 @@ const WITH_OUTLETS = [
   ...['washbasin', 'washbasinTop', 'wc', 'wcWall', 'sink'],
   ...['shower', 'showerTray', 'tapWall', 'tapConcealed'],
   ...['washbasinDouble', 'washbasinInset', 'bidetWall', 'bidet'],
+  ...['kitchenSink', 'slopSink', 'washer', 'dryer'],
 ];
 
 const has = (list: readonly string[], x: string) => list.includes(x);

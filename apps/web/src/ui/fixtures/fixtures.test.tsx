@@ -63,18 +63,22 @@ describe(`${T} 6: nabídka a vkládání`, () => {
     expect(tiles).toEqual(
       [
         ...['umyvadlo', 'zachod', 'bidet', 'sprcha', 'vana', 'baterie'],
-        ...['wallFront', 'radiator', 'sink'],
+        ...['wallFront', 'zebrik', 'pracka', 'drez', 'slopSink'],
       ].map((x) => `fixture-${x}`),
     );
     expect(p.text('fixture-umyvadlo')).toBe('Umyvadlo4 druhy');
     expect(p.text('fixture-vana')).toBe('Vana3 druhy');
     expect(p.text('fixture-bidet')).toBe('Bidet');
-    expect(p.text('fixture-sink')).toBe('Dřezdo desky');
+    expect(['zebrik', 'pracka', 'drez', 'slopSink'].map((x) => p.text(`fixture-${x}`))).toEqual([
+      'Žebříki radiátor',
+      'PRPračkai sušička',
+      'Dřezdo desky',
+      'Výlevka',
+    ]);
     expect(p.text('fixture-wallFront')).toBe('Předstěnavyplní mezeru');
     expect(p.all()).not.toContain('Vlastní');
     expect(p.text('fixture-sprcha')).toBe('Sprchažlab, vanička');
     expect(p.text('fixture-baterie')).toBe('Bateriena stěnu');
-    expect(p.all()).not.toMatch(/Pračka/);
   });
 
   it(`${T} 6 / nabídka: vlastní zařizovací předmět projektu je ve skupině Vlastní`, () => {
@@ -162,7 +166,7 @@ describe(`${T} 6: nabídka a vkládání`, () => {
     const s = session();
     openFixtures(s);
     const p = panel(() => <FixturePanel s={s} />);
-    p.click('fixture-sink');
+    p.click('fixture-drez');
     expect(p.text('fixture-tool')).toContain('desku');
     expect(p.show().some((x) => x.startsWith('item-new-seating'))).toBe(true);
     expect(p.show()).not.toContain('fixture-axis');

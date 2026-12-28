@@ -96,8 +96,39 @@ const GROUPS: readonly (readonly [string, readonly FixtureTile[]])[] = [
       },
     ],
   ],
-  ['Stěna a teplo', [one(FRONT_KIND, 'Předstěna', 'vyplní mezeru'), one('radiator', 'Radiátor')]],
-  ['Technika a kuchyň', [one('sink', 'Dřez', 'do desky')]],
+  [
+    'Stěna a teplo',
+    [
+      one(FRONT_KIND, 'Předstěna', 'vyplní mezeru'),
+      {
+        ...{ id: 'zebrik', name: 'Žebřík', note: 'i radiátor' },
+        kinds: [
+          { template: 'towelRadiator', name: 'Žebřík' },
+          { template: 'radiator', name: 'Radiátor' },
+        ],
+      },
+    ],
+  ],
+  [
+    'Technika a kuchyň',
+    [
+      {
+        ...{ id: 'pracka', name: 'Pračka', note: 'i sušička' },
+        kinds: [
+          { template: 'washer', name: 'Pračka' },
+          { template: 'dryer', name: 'Sušička' },
+        ],
+      },
+      {
+        ...{ id: 'drez', name: 'Dřez', note: 'do desky' },
+        kinds: [
+          { template: 'kitchenSink', name: 'S odkapem' },
+          { template: 'sink', name: 'Jednoduchý' },
+        ],
+      },
+      one('slopSink', 'Výlevka'),
+    ],
+  ],
 ];
 
 /** Druhy, které měly nabídky Nábytek a nástroj Předmět už dřív; ostatní se vkládají jen tady. */

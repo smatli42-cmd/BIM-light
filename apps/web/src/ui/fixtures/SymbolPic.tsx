@@ -3,7 +3,12 @@ import { flatten, fullParams, sourceOf, templateFor, type FlatShape, type Model 
 import '../../styles/cabinet-menu-pics.css';
 
 const [W, H, PAD] = [76, 60, 4];
-type Drawn = { readonly width: number; readonly depth: number; readonly lines: readonly FlatShape[] };
+type Drawn = {
+  readonly width: number;
+  readonly depth: number;
+  readonly lines: readonly FlatShape[];
+  readonly label: string | undefined;
+};
 
 const cache = new WeakMap<object, Drawn>();
 
@@ -16,7 +21,12 @@ function symbolOf(m: Model, template: string): Drawn | null {
   const have = cache.get(owner);
   if (have) return have;
   const shape = t.build(fullParams(t, {}));
-  const made = { width: shape.width, depth: shape.depth, lines: flatten(shape.plan.fine) };
+  const made = {
+    width: shape.width,
+    depth: shape.depth,
+    lines: flatten(shape.plan.fine),
+    label: t.appliance?.label,
+  };
   cache.set(owner, made);
   return made;
 }
@@ -32,6 +42,11 @@ export function SymbolPic({ m, template }: { m: Model; template: string }) {
         l.kind === 'fill' ? null : (
           <path key={i} class={l.role} d={`M${l.points.map(at).join('L')}${l.closed ? 'Z' : ''}`} />
         ),
+      )}
+      {s?.label && (
+        <text class="fx-mark" x={W / 2} y={H / 2}>
+          {s.label}
+        </text>
       )}
     </svg>
   );
