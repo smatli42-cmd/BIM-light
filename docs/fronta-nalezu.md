@@ -39,7 +39,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 01-13 | nízký | D | Nový projekt se skládá přes ruční `Omit` a `as unknown as Model` – nové pole modelu se může zapomenout bez chyby překladu (`model/create.ts`). |
 | 06-6 | nízký | D | Kopie podlaží jde oklikou o 10 km stranou a zpět – sčítání 1e7 mění souřadnice o zaokrouhlení (`commands/project/storey-duplicate.ts`). |
 | K4-1 ([stav](STAV-zpet-znovu.md)) | vyřešeno | A | ~~Ostatní dialogy (Editor typů, Nastavení podlaží, krovu…) nemají hranici Zpět – Ctrl+Z v nich jde do celé historie.~~ 2026-12-28: Pera, Kóty, Zobrazení a Podlaží hotové natrvalo (R8); Knihovna a okno Obsahu zbývají (soubory R6). |
-| R1204-8 | nízký | C | Pojistka proti nečíslu (`nonFiniteChange`) běží i v náhledu při pohybu myši a projde všechny záznamy změněných částí podle identity – u velkého modelu O(počet prvků) na náhled (`commands/editor.ts`, `model/non-finite.ts`). *(kontrola kola 9)* |
+| R1204-8 | odloženo | C | Pojistka proti nečíslu (`nonFiniteChange`) běží i v náhledu při pohybu myši a projde všechny záznamy změněných částí podle identity – u velkého modelu O(počet prvků) na náhled (`commands/editor.ts`, `model/non-finite.ts`). *(kontrola kola 9)* 2026-12-28: Změřeno: 0,2 ms na náhled u domu i u 468 prvků; nemá smysl. |
 
 ## Ukládání, migrace a start
 
@@ -69,7 +69,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 |---|---|---|---|
 | 07-3 | nízký | D | `mapOpenings` páruje otvory originálu a kopie stěny podle pořadí, ne podle původu (`transform/movers-build.ts`). *(podezření)* |
 | 07-6 | nízký | D | Přesun a kopie nemají testy pro otvor v desce, elektro, místnost a další druhy (`transform/*.test.ts`). *(podezření)* |
-| R1208-3 | odloženo | C | Každé Ctrl+C (i Ctrl+D v témže projektu) synchronně balí výběr pro kopii mezi projekty (`clipboard.pack`: uzávěr přes kontrolu celistvosti, převod na text) – u velkého výběru zdrží stisk klávesy; šlo by balit až při přepnutí karty nebo na pozadí (`apps/web/src/interaction/keyboard.ts › copyKey`). *(kontrola kopie mezi projekty)* 2026-12-27: Změřeno: 92 prvků ukázkového domu = 13–38 ms; zatím nemá smysl. |
+| R1208-3 | odloženo | C | Každé Ctrl+C (i Ctrl+D v témže projektu) synchronně balí výběr pro kopii mezi projekty (`clipboard.pack`: uzávěr přes kontrolu celistvosti, převod na text) – u velkého výběru zdrží stisk klávesy; šlo by balit až při přepnutí karty nebo na pozadí (`apps/web/src/interaction/keyboard.ts › copyKey`). *(kontrola kopie mezi projekty)* 2026-12-27: Změřeno: 92 prvků ukázkového domu = 13–38 ms; zatím nemá smysl. 2026-12-28: celý dům 24 ms, celý model se 468 prvky 146 ms, jedna stěna 2 ms; dál nemá smysl. |
 | R1208-4 | vyřešeno | D | ~~Nečitelná sdílená schránka (jiná verze, poškozená) se při Ctrl+V tiše přeskočí a vloží se vlastní starší výběr bez hlášky (`clip-share.ts › pullShared`). *(kontrola kopie mezi projekty)*~~ 2026-12-27: Program napíše, že výběr z jiné karty nejde vložit. |
 | R1208-5 | ~~nízký~~ | D | **Opraveno 2026-12-23** (most při konci Claude Code zavře spojení i port): Most naživo: `LivePages.closeAll()` se nevolá – při konci mostu stránka pozná odpojení jen z ukončení procesu, ne řízeným zavřením (kód 1001); funguje, ale bez důvodu v hlášce (`packages/mcp/src/main.ts`). *(kontrola most naživo M1)* |
 | R1208-6 | vyřešeno | D | ~~Most naživo M2: obalení `console.error` pro `app_state › errors` zůstane po odpojení mostu natrvalo (zapisuje se jen během připojení, funguje); šlo by vracet původní funkci při odpojení (`apps/web/src/ai/live/live-errors.ts › install`). *(kontrola most naživo M2)*~~ 2026-12-27: Odpojení vrátí původní `console.error`. |
@@ -86,14 +86,14 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 11-1 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`wall-type/usage.ts`, `wallType.delete` přepíše i typ vikýře): „Použití typu stěny“ nezná typy vikýře – `wallType.purgeUnused` smaže typ, na který vikýř odkazuje (`commands/wall-type/edit.ts`). |
-| 11-2 | nízký | C | Mezipaměť spodku a vršku stěn vůči deskám je klíčovaná celým `Model` – každý příkaz i náhled ji zahodí (`wall-height/base-slab.ts`). *(podezření)* |
-| 12-2 | nízký | C | Tři mezipaměti napojení jsou globální proměnné modulu společné všem editorům a drží staré stěny (`junction/wall.ts`, `solve.ts`, `absent.ts`). |
+| 12-2 | odloženo | C | Tři mezipaměti napojení jsou globální proměnné modulu společné všem editorům a drží staré stěny (`junction/wall.ts`, `solve.ts`, `absent.ts`). 2026-12-28: Změřeno: 200 náhledů posunu přidá 1 MB paměti (záznam stěny se přepisuje, strop 20 000); nemá smysl. |
+| VJ-1 | střední | C | Zarážky trámů na stěně pod střechou (`wall-roof/beam-stops.ts` přes `stopCache` v `attach.ts`) se počítají znovu pro každý model: 42 % náhledu posunu stěny (365 z 861 ms, 468 prvků) a 16 % kresby řezu. Námět: držet je podle `builtModel` (`wall/built-model.ts`) a tvar trámu podle objektu trámu. *(kolo jádra 2026-12-28)* |
 
 ## Materiály a skladby
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 13-3 | nízký | C | Náhled priorit spojování staví pro každé vykreslení celý malý projekt s editorem (`join-priority/preview.ts`). *(podezření)* |
+| 13-3 | odloženo | C | Náhled priorit spojování staví pro každé vykreslení celý malý projekt s editorem (`join-priority/preview.ts`). *(podezření)* 2026-12-28: Změřeno: model náhledu 14 ms, jen při otevřeném okně a změně modelu; nemá smysl. |
 | 13-4 | vyřešeno | A | ~~Výběr materiálu přes „…“ si pamatuje cíl (typ, vrstvu) z doby otevření; smaže-li se cíl nebo vrátí Zpět během výběru, Použít skončí chybou příkazu (nic se nepoškodí) (`apps/web/src/session/material-pick.ts`).~~ 2026-12-27: Změnil-li se typ, Použít nic nezapíše a řekne proč. |
 
 ## Otvory, okna a dveře
@@ -101,8 +101,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 15-1 | střední | B | Okna a dveře stojí mimo systém materiálů: barva rámu napevno, materiál jen text (`window/solids.ts`, `window/types.ts`). |
-| 14-1 | nízký | C | `openingsOf` při každém volání filtruje a řadí všechny otvory modelu; volá se pro každou stěnu (`opening/geometry.ts`). |
-| 15-2 | nízký | C | `tagOf` pro jedno okno projde všechny otvory a sestaví mapu označení – popisky stojí okna × otvory (`window/tags.ts`). |
+| 14-1 | odloženo | C | `openingsOf` při každém volání filtruje a řadí všechny otvory modelu; volá se pro každou stěnu (`opening/geometry.ts`). 2026-12-28: Změřeno: všechny stěny modelu 0,02 ms (dům), 0,7 ms (468 prvků, 88 otvorů); nemá smysl. |
+| 15-2 | odloženo | C | `tagOf` pro jedno okno projde všechny otvory a sestaví mapu označení – popisky stojí okna × otvory (`window/tags.ts`). 2026-12-28: Změřeno: všechny otvory 0,1 ms (dům), 4,4 ms (88 otvorů), jen v dotazu a panelu, ne v kresbě; nemá smysl. |
 
 ## Desky
 
@@ -111,6 +111,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 17-1 | nízký | B | Díra v desce existuje dvakrát: pole `holes` desky a samostatný otvor v desce (`slab/types.ts`, `slab-opening/types.ts`). |
 | 17-2 | nízký | C | Kontrola křížení hran obrysu desky porovnává každou hranu s každou – u obloukových obrysů tisíce porovnání (`slab/geometry.ts`). |
 | R1225-2 | nízký | A | Deska, která výškou přesahuje hranici soklu a hlavního pásu stěny, se ořízne jen podle pásu v polovině společné výšky; ve zbytku tloušťky zůstane překryv nebo mezera o rozdíl líců (`junction/slab-wall.ts` `pairCuts`). Řez, výkaz desky a IFC čtou z výřezu jen obrys, ne výšky. |
+| VJ-2 | střední | C | Navázání hran desek na stěny (`slab/wall-contact.ts` `linkFromWalls`) zkouší posunutou stěnu proti každé desce s volnou hranou, i vzdálené: 33 % náhledu (281 z 861 ms, 468 prvků). Námět: předem vyřadit desky, jejichž obálka se stěny nedotýká. *(kolo jádra 2026-12-28)* |
+| VJ-3 | nízký | C | Deska podle místnosti (`slab/link.ts` `linkedShape`) počítá celou geometrii místnosti (výšky, podkroví, objem), potřebuje jen obrys: asi 20 z 79 ms náhledu posunu stěny v domě. *(kolo jádra 2026-12-28)* |
 
 ## Střechy, krov, trámy, vikýř
 
@@ -120,7 +122,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 19-3 | ~~nízký~~ | A | **Opraveno 2026-12-22** (podezření potvrzeno testem; `roof/rehost.ts`): Na roviny a hrany střechy se odkazuje pořadovým číslem – úprava obrysu posune vazby vikýře a stropu (`commands/roof/outline.ts`). |
 | 19-4 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`roof/queries.ts` › `roofTypeUsage`): Použití typu střechy nezná typy vikýře – nepoužitý typ jde smazat, i když na něj vikýř odkazuje (`roof/queries.ts`). |
 | 20-1 | nízký | C | Tři mezipaměti ořezu stěn střechou jsou klíčované celým `Model` (`wall-roof/attach.ts`, `underside.ts`). |
-| 21-2 | nízký | C | Trámy krovu a krov střechy se hledají průchodem všech prvků při každém volání (`roof-frame/generate.ts`). |
+| 21-2 | odloženo | C | Trámy krovu a krov střechy se hledají průchodem všech prvků při každém volání (`roof-frame/generate.ts`). 2026-12-28: Změřeno: jedno hledání 0,01 ms (dům), 0,2 ms (468 prvků); nemá smysl. |
 | 23-2 | ~~nízký~~ | A | **Opraveno 2026-12-22** (podezření potvrzeno testem u přepisu grafiky a náhrady typu; `dormer/follow.ts`): Za „ruční úpravu“ dílu vikýře se bere i hromadná změna, kterou uživatel na vikýři nedělal (`dormer/follow.ts`). |
 | 23-3 | ~~nízký~~ | D | **Opraveno 2026-12-22** (`placeWindows` vrací důvod, `dormer.create` ho ohlásí): Okno, které se do čela vikýře nevejde, se tiše vynechá bez hlášky (`commands/dormer/shared.ts`). |
 | 23-4 | ~~nízký~~ | D | **Opraveno 2026-12-22** (`ui/type-editor/usage-text.ts`: typy vikýře se vypisují zvlášť): Editor typů: „Použití: N stěn / střech“ a důvod zakázaného Smazat neznají typy vikýře, i když se od 2026-12-22 do počtu berou (`ui/type-editor/RoofTypes.tsx`, `WallTypeEditor.tsx`); doplnit text. |
@@ -171,9 +173,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 |---|---|---|---|
 | R1222-1 ([stav](STAV-rezy.md)) | vyřešeno | A | ~~Rámeček v řezu nevybere kóty, popisy ani 2D kresbu (kóty 12) (`interaction/section/select/pick.ts`).~~ 2026-12-27: Rámeček i Ctrl+A berou kóty, popisy a kresbu řezu; neviditelné prvky už nevyberou (`section/annotation-box.ts`). |
 | R1222-2 | vyřešeno | B | ~~Zoom ve spodní liště řídí i u aktivního řezu půdorys (`ui/bottom/groups.tsx`).~~ 2026-12-27: Zoom i procento patří aktivnímu oknu, Oknem jde i v řezu. |
-| 31-2 | nízký | C | Po každém příkazu i náhledu se počítá obálka celé budovy kvůli automatickým pohledům (`commands/section/auto.ts`). |
-| 32-1 | nízký | C | Skrytý prvek v řezu vytvoří upravenou kopii modelu – mezipaměti podle `Model` se tím zahodí (`section/visible.ts`). |
-| 32-2 | nízký | C | Mezipaměti výběru a přichytávání v řezu jsou klíčované celým modelem (`section/pick.ts`, `section/snap.ts`). |
+| 31-2 | odloženo | C | Po každém příkazu i náhledu se počítá obálka celé budovy kvůli automatickým pohledům (`commands/section/auto.ts`). 2026-12-28: Změřeno: 0,1 ms (dům), 1 ms (468 prvků) na příkaz; nemá smysl. |
 | K3-1 ([stav](STAV-vykon.md)) | nízký | C | Okno řezu se kreslí při každém oznámení „stav“, i když se ho změna netýká (asi 5 ms). |
 | K5-5 ([stav](STAV-registr-druhu.md)) | vyřešeno | B | ~~Anotace okna řezu (výšková kóta, kóta, popis skladby) mají `viewHide: 'never'` – v řezu nejdou skrýt.~~ 2026-12-28: Skryjí je příkazy i rozhraní, natrvalo (R8). |
 
@@ -187,7 +187,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | SP2-1 | nízký | D | Zámek pohledu hlídá `editableViewOf` jen v dnešních příkazech místních úprav; nový příkaz s `viewId`, který zapíše `local` nebo fázi, ho může obejít – chybí hlídač (`commands/lookup.ts`, `commands/view/*.ts`). |
 | SP4-1 | odloženo | V | Dialog Převzít nastavení počítá přesný náhled synchronně při každém zaškrtnutí (dva běhy `applyStandards`, kontrola celistvosti a počty použití přes všechny prvky); u velkého projektu se může zadrhávat – zpozdit, nebo kontrolu celistvosti nechat až na potvrzení (`ui/standards/StandardsDialog.tsx`, `standards/preview.ts`). 2026-12-27: Změřeno: ukázkový dům = 50 ms na zaškrtnutí; zatím nemá smysl. |
 | SP4-2 | nízký | T | Schránka mezi projekty po sjednocení slučování hlídá jedinečnost názvu pohledu jen v rámci podlaží (dřív v celé části); chybí na to test ve `clipboard/definitions.test.ts` (`clipboard/def-rules.ts`). |
-| 35-3 | nízký | C | `resolveGraphics` při každém volání vytváří objekty efektu a „proč“ – volá se pro každý prvek (`style/graphics.ts`). |
+| 35-3 | odloženo | C | `resolveGraphics` při každém volání vytváří objekty efektu a „proč“ – volá se pro každý prvek (`style/graphics.ts`). 2026-12-28: Změřeno: 0,02 ms na volání, 4 % kresby půdorysu a 2 % řezu; nemá smysl. |
 | RD-43z | nízký | C | 3D pohled domu na výkrese se na vytíženém počítači počítá 1,1–1,7 s (řez domem, podkroví bez střechy, režim Materiály; `tools/mereni-skrytych-car.mjs`), na webu mimo hlavní vlákno. Čas je rozprostřený: barevné plochy 27–40 %, nejbližší plochy vedle čar 20–27 %, tabulka trojúhelníků a mřížka 12–25 %. Pomohlo by: pamatovat si trojúhelníky a hrany těles mezi překresleními (mění se jen dotčené), plochy počítat v hrubším obraze a zjemnit jen u hranic, pohledy listu počítat ve více vláknech. |
 | 36-1 | nízký | D | Role primitiva je volný český text a kód se podle něj rozhoduje (`drawing/primitives.ts`, viz 54-3). |
 | 37-1 | vyřešeno | A | ~~Odsazení oblouku o víc než poloměr dá záporný poloměr a oblouk se překlopí bez hlášky (`geometry/path.ts`).~~ 2026-12-27: Oblouková stěna se přes střed neodsadí, 2D kresba to hlídala už dřív. |
@@ -239,4 +239,3 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | R1224-3 | nízký | C | Test nabídky kóty v Editoru 2D (`apps/web/e2e/editor-2d.spec.ts`) prošel v CI 24. 12. až napodruhé; příčina nezjištěna. |
 | R1225-1 | ~~střední~~ | A | **Opraveno 2026-12-25** (`18821fa09` a zbytek v etapě Z3, test `footing/buried.test.ts`): Základové pasy pod stěnami, které leží přes sebe: `wall.rectangle` přes stávající stěny ukázky `zaklady` a `foundation.createUnderWalls` (bottom −1300, `strip-600-blocks`) založily pasy bez tvaru a příkaz prošel. Export IFC nepadal, takový pas vynechal se špatným důvodem („nemá tvar, chybí stěna“). Dnes pas bez tvaru nezaloží ani `footing.create`, okno řekne důvod předem a bouraný základ novému beton nebere. |
 | UK-1 | nízký | C | Nabídka Soubor s více posledními projekty je v nižším okně (1117 × 791, 9 projektů) delší než stránka: objeví se posuvník celé stránky a obsah uhne o 10 px. Je i bez přepínače `zalohy` (`styles/priorities.css` `.settings-list`); omezit výšku nabídky na okno a posouvat uvnitř. |
-| ZK-1 | nízký | A | Zkosené základy (kontrola rozdílu 2026-12-25, `footing/bands.ts` `solveBands`): výškový pás se zkosením počítá půdorys všech svých pasů víckrát (rovný jednou). Ukázka `zaklady-zkosene` se přepočítá asi za 40 ms, ukázka `zaklady-vykres` bez zkosení za 3 ms. U velkého domu zvážit výpočet jen dotčených pasů. |

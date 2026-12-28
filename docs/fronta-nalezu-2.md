@@ -64,8 +64,8 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| V3-1 ([stav](STAV-3d.md)) | nízký | C | Místnosti s úpravou povrchu se po každé změně stavby přepočítají všechny; do grafické karty jde jen změněné (`view3d/scene-rooms.ts`). |
-| V3-2 ([stav](STAV-3d.md)) | nízký | C | Změna jen vzhledu (tažení roviny řezu) znovu hledá sousedy hran všech prvků – u velkého modelu může sekat (`view3d/gpu-scene.ts`). |
+| V3-1 ([stav](STAV-3d.md)) | nízký | C | Místnosti s úpravou povrchu se po každé změně stavby přepočítají všechny; do grafické karty jde jen změněné (`view3d/scene-rooms.ts`). 2026-12-28: Změřeno: po posunu stěny čtvrtina přepočtu 3D domu (100 ze 400 ms). Neopraveno: na čem povrchy místnosti závisí, ví jen `covering/surfaces.ts`; bez úpravy tam nejde místnost bezpečně vynechat. |
+| V3-2 ([stav](STAV-3d.md)) | odloženo | C | Změna jen vzhledu (tažení roviny řezu) znovu hledá sousedy hran všech prvků – u velkého modelu může sekat (`view3d/gpu-scene.ts`). 2026-12-28: Změřeno: celý snímek 1,5 ms (dům), 8,7 ms (4 483 těles), zkušební oprava ubrala 0,3 a 2,5 ms; nemá smysl. |
 | V3-3 ([stav](STAV-3d.md)) | vyřešeno | D | ~~Jedno přihlášení posluchače kláves 3D okna nehlídá test (`view3d/View3DWindow.tsx`).~~ 2026-12-27: Hlídá e2e `klavesy-3d.spec.ts`. |
 | 56-3 | nízký | B | Skládání 3D těles stěn a desek je zvlášť v sandboxu a zvlášť v IFC (`view3d/solids.ts`, `scene-parts.ts` a další). |
 

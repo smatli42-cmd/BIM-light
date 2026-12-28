@@ -237,3 +237,34 @@ vytíženém počítači (rozhoduje poměr, ne milisekundy).
 - **Hlídače:** testy `*-work.test.ts` počítají výpočty (`memo/work-counts.ts`), ne čas.
 - **Zbývá:** přenos do mnoha kopií skupiny je dál nejdelší náhled; řezy stěna × deska se po každé změně modelu
   počítají celé znovu.
+
+## Kolo jádra 2 – mezipaměti podle částí modelu (2026-12-28)
+
+Bez změny chování a kresby: otisk všech 311 ukázek před a po (model, půdorysy, řezy, výběr a přichytávání v řezu,
+výšky a geometrie stěn, základy, 3D; po příkazu, Zpět a Znovu) má 25 616 položek a žádný rozdíl.
+
+Model po příkazu je nový objekt, a tím se zahodily všechny mezipaměti, i když se změnila jen kóta. `sameParts`
+(`memo/model-parts.ts`) najde dřívější model se stejnými částmi, které výpočet čte. Seznam nečtených částí hlídají
+testy se záznamem čtení (`trackModel`); nová část modelu se porovnává sama.
+
+Medián v ms (rozptyl asi ±10 %), původní a nové jádro střídavě v jednom procesu; velký model = 4 ukázkové domy, 468 prvků, 52 místností.
+
+| Měření | Dům před | Dům po | Velký před | Velký po |
+| ------ | -------- | ------ | ---------- | -------- |
+| Po kótě: kresba půdorysu | 85 | 65 | 848 | 346 |
+| Po kótě: výběr v řezu | 192 | 0 | 1 166 | 0 |
+| Po kótě: přichytávání v řezu | 125 | 0 | 846 | 0 |
+| Po kótě: kresba řezu | 522 | 469 | 2 475 | 2 383 |
+| Po kótě: řez, výběr a přichytávání dohromady | 788 | 544 | 2 309 | 1 962 |
+| Po kótě: výšky všech stěn | 17 | 0 | 478 | 0,5 |
+| Náhled posunu stěny | 72 | 64 | 673 | 696 |
+| 3D po posunu stěny | 529 | 539 | 2 097 | 2 099 |
+
+Zkosené základy (`zaklady-zkosene`) po změně mimo stavbu: 22 → 0 ms; po změně stavby se počítají dál celé.
+
+- **Opraveno:** 11-2, 32-1, 32-2, ZK-1. „Kóta“ zastupuje každou změnu mimo stavbu: popisku, 2D kresbu, měřítko
+  pohledu; výšky stěn a základy platí i po změně nábytku a místnosti.
+- **Změřeno, nemá smysl:** 12-2, 13-3, 14-1, 15-2, 21-2, 31-2, 35-3, R1204-8, R1208-3, V3-2 (čísla ve frontě).
+- **Neopraveno:** V3-1 (závislosti zná jen `covering/surfaces.ts`).
+- **Posun stěny, posun prvku ve 3D ani kresbu řezu žádný z nálezů nezdržoval.** Co je zdržuje, je nově ve frontě:
+  VJ-1 a VJ-2 (dohromady tři čtvrtiny náhledu ve velkém modelu), VJ-3.
