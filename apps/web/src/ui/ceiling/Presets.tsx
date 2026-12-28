@@ -1,6 +1,14 @@
 // Předlohy v panelu Nový podhled (docs/navrh-podhledy, stav #novy): obrázky vestavěných a vlastních předloh.
-import type { CeilingPresetKey } from '@bim-light/core';
-import { choosePreset, deletePreset, ownPresets, presetChoice } from '../../session/ceiling-presets.ts';
+import type { CeilingPresetKey, PresetRow } from '@bim-light/core';
+import {
+  addBrowserPresets,
+  browserOnlyPresets,
+  choosePreset,
+  chosenOwn,
+  deletePreset,
+  ownPresetRows,
+  presetChoice,
+} from '../../session/ceiling-presets.ts';
 import type { Session } from '../../session/session.ts';
 import { Act, Grid, Section, Tile } from '../cabinet-menu/parts.tsx';
 import { FlatPic, LedBandPic, LedIslandPic, LevelPic } from './pics.tsx';
@@ -20,7 +28,7 @@ const BUILT_IN: readonly (readonly [Key, string, string])[] = [
 export function PresetPic({ s }: { s: Session }) {
   const c = presetChoice(s);
   if ('key' in c) return pic(c.key);
-  const level = ownPresets().find((p) => p.name === c.own)?.levels[0];
+  const level = chosenOwn(s)?.preset.levels[0];
   return level ? <LevelPic kind={level.kind} /> : <FlatPic />;
 }
 
@@ -35,8 +43,13 @@ const pic = (key: Key) =>
     <LevelPic kind={key} />
   );
 
+/** Kde předloha leží, když není na obou místech. */
+const placeNote = (r: PresetRow) =>
+  !r.projectId ? 'jen v prohlížeči' : r.browser ? 'vlastní' : 'z projektu';
+
 export function Presets({ s }: { s: Session }) {
   const now = presetChoice(s);
+  const here = browserOnlyPresets(s).length;
   return (
     <Section title="Jak má vypadat">
       <Grid>
@@ -51,18 +64,25 @@ export function Presets({ s }: { s: Session }) {
             run={() => choosePreset(s, { key })}
           />
         ))}
-        {ownPresets().map((p) => (
+        {ownPresetRows(s).map((r) => (
           <Tile
-            key={p.name}
-            testid={`ceiling-preset-own-${p.name}`}
-            name={p.name}
-            note="vlastní"
-            pic={p.levels[0] ? <LevelPic kind={p.levels[0].kind} /> : <FlatPic />}
-            on={'own' in now && now.own === p.name}
-            run={() => choosePreset(s, { own: p.name })}
+            key={r.key}
+            testid={`ceiling-preset-own-${r.key}`}
+            name={r.preset.name}
+            note={placeNote(r)}
+            pic={r.preset.levels[0] ? <LevelPic kind={r.preset.levels[0].kind} /> : <FlatPic />}
+            on={'own' in now && now.own === r.key}
+            run={() => choosePreset(s, { own: r.key })}
           />
         ))}
       </Grid>
+      {here > 0 && (
+        <div class="cm-tlac">
+          <Act testid="ceiling-presets-to-project" run={() => addBrowserPresets(s)}>
+            Přidat předlohy z prohlížeče do projektu ({here})
+          </Act>
+        </div>
+      )}
       {'own' in now && (
         <div class="cm-tlac">
           <Act testid="ceiling-preset-delete" run={() => deletePreset(s, now.own)}>

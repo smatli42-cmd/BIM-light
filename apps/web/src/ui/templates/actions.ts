@@ -21,6 +21,8 @@ import { openSession } from '../../app/boot.ts';
 import { readStored, writeStored } from '../../platform/stored.ts';
 import { DEFAULT_TEMPLATE, openTemplateFile, saveTemplateFile } from '../../platform/template-files.ts';
 import { browserTemplates } from '../../platform/template-platform.ts';
+import { addBrowserAtyps, ensureAtypLibrary } from '../../session/atyp-library.ts';
+import { addBrowserPresets } from '../../session/ceiling-presets.ts';
 import type { Session } from '../../session/session.ts';
 import { leaveProject } from '../project/leave.ts';
 
@@ -101,11 +103,18 @@ export interface SaveAsTemplate {
   /** Přepsat uloženou šablonu (nová verze); chybí = nová šablona. */
   readonly replaceId?: string | undefined;
   readonly makeDefault: boolean;
+  /** Přidat do projektu i šablony Moje atypy a předlohy, které má jen prohlížeč. */
+  readonly library?: boolean;
 }
 
 /** Uloží aktuální projekt jako šablonu do prohlížeče; vrací id, null = chyba (ohlášená). */
 export async function saveAsTemplate(s: Session, o: SaveAsTemplate): Promise<string | null> {
   try {
+    if (o.library) {
+      await ensureAtypLibrary();
+      addBrowserAtyps(s);
+      addBrowserPresets(s);
+    }
     const t = await browserTemplates.save(templateModel(s.model, o.parts), {
       name: o.name,
       description: o.description,

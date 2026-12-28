@@ -3,14 +3,16 @@
 // Duplikovat, Exportovat do souboru…, Smazat z knihovny… Správa = jádro manageAtypLibrary (atypLibrary.manage).
 import { libraryCategories, type AtypEntry } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { atypLibraryState, exportAtypLibrary, manageAtyp } from '../../../session/atyp-library.ts';
+import { atypLibraryOf, exportAtypLibrary, libraryRow, manageAtyp } from '../../../session/atyp-library.ts';
 import { chooseFurniture, setFurnitureUi } from '../../../session/furniture-library-state.ts';
 import type { Session } from '../../../session/session.ts';
 import { Dropdown } from '../../kit/Dropdown.tsx';
 import { MenuHead, MenuItem, MenuSep } from '../../kit/Menu.tsx';
 
 export function deleteFurniture(s: Session, e: AtypEntry) {
-  const ask = `Smazat „${e.name}“ z knihovny? Kusy vložené do výkresů zůstanou (jsou to kopie).`;
+  const row = libraryRow(s, e.id);
+  const where = !row?.projectId ? 'z prohlížeče' : row.browserId ? 'z prohlížeče i z projektu' : 'z projektu';
+  const ask = `Smazat „${e.name}“ z knihovny (${where})? Kusy vložené do výkresů zůstanou (jsou to kopie).`;
   if (!window.confirm(ask)) return;
   setFurnitureUi(s, { item: null });
   void manageAtyp(s, { op: 'delete', id: e.id }).then(
@@ -23,8 +25,8 @@ export async function duplicateFurniture(s: Session, e: AtypEntry) {
   if (entry) setFurnitureUi(s, { item: entry.id });
 }
 
-function MoveTo(p: { s: Session; e: AtypEntry; close: () => void }) {
-  const st = atypLibraryState();
+function MoveTo({ s, ...p }: { s: Session; e: AtypEntry; close: () => void }) {
+  const st = atypLibraryOf(s);
   return (
     <>
       <MenuHead>Přesunout do kategorie</MenuHead>
@@ -36,7 +38,7 @@ function MoveTo(p: { s: Session; e: AtypEntry; close: () => void }) {
           checked={p.e.category === c}
           onClick={() => {
             p.close();
-            if (c !== p.e.category) void manageAtyp(p.s, { op: 'move', id: p.e.id, category: c });
+            if (c !== p.e.category) void manageAtyp(s, { op: 'move', id: p.e.id, category: c });
           }}
         />
       ))}

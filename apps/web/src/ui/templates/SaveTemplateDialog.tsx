@@ -1,9 +1,12 @@
 // Soubor › Uložit jako šablonu… (návrh šablon a pohledů 4.2): název, popis, části podle tabulky 4.1, nová šablona
 // nebo přepsat uloženou (nová verze, stejné id – tak se šablona „upravuje“: Nový z ní, změnit, uložit zpět),
-// nastavit jako výchozí. Model projektu se nemění.
+// nastavit jako výchozí. Projekt se mění jen tím, že na přání přibere uložené věci z prohlížeče (SB9).
 import { DEFAULT_TEMPLATE_PARTS, type TemplateParts } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
+import { browserOnlyAtyps } from '../../session/atyp-library.ts';
+import { browserOnlyPresets } from '../../session/ceiling-presets.ts';
+import { useAtypLibrary } from '../atyp-library/use-library.ts';
 import { saveAsTemplate, templateRows, type TemplateRow } from './actions.ts';
 import { TemplateDialog } from './TemplateDialog.tsx';
 import { Button } from '../kit/Button.tsx';
@@ -15,26 +18,49 @@ const PARTS: readonly (readonly [keyof TemplateParts, string])[] = [
   ['elements', 'Včetně prvků (razítko, typický detail)'],
 ];
 
-function PartsBox({ parts, set }: { parts: TemplateParts; set: (p: TemplateParts) => void }) {
+interface PartsProps {
+  parts: TemplateParts;
+  set: (p: TemplateParts) => void;
+  /** Kolik uložených věcí má jen prohlížeč a zda je vzít. */
+  here: number;
+  library: boolean;
+  setLibrary: (v: boolean) => void;
+}
+
+function PartsBox({ parts, set, here, library, setLibrary }: PartsProps) {
   return (
     <fieldset class="template-parts">
       <legend>Co šablona ponese</legend>
       <span class="muted">
         Vždy: styly, vrstvy a kombinace, pera, významy čar, šrafy, typy, skladby, materiály, značky 2D,
-        razítka a údaje kanceláře. Nikdy: údaje klienta a stavby.
+        razítka, Moje atypy a předlohy podhledů z projektu a údaje kanceláře. Nikdy: údaje klienta a stavby.
       </span>
       {PARTS.map(([k, label]) => (
-        <label key={k}>
+        <label key={k} class="template-check">
           <input
             type="checkbox"
             data-testid={`template-part-${k}`}
             checked={parts[k] || (k === 'sheets' && parts.elements)}
             disabled={k === 'sheets' && parts.elements}
             onChange={(e) => set({ ...parts, [k]: e.currentTarget.checked })}
-          />{' '}
-          {label}
+          />
+          <span>{label}</span>
         </label>
       ))}
+      {here > 0 && (
+        <label class="template-check">
+          <input
+            type="checkbox"
+            data-testid="template-library"
+            checked={library}
+            onChange={(e) => setLibrary(e.currentTarget.checked)}
+          />
+          <span>
+            Moje atypy a předlohy podhledů, které jsou jen v tomto prohlížeči ({here}); přidají se i do
+            projektu
+          </span>
+        </label>
+      )}
     </fieldset>
   );
 }
@@ -50,6 +76,7 @@ function useSaveForm(s: Session) {
   const [description, setDescription] = useState('');
   const [parts, setParts] = useState<TemplateParts>(DEFAULT_TEMPLATE_PARTS);
   const [makeDefault, setMakeDefault] = useState(false);
+  const [library, setLibrary] = useState(true);
   function pickReplace(id: string, rows = saved) {
     setReplaceId(id);
     const r = rows.find((x) => x.id === id);
@@ -71,12 +98,13 @@ function useSaveForm(s: Session) {
   return {
     saved,
     pickReplace,
-    form: { name, description, parts, replaceId, makeDefault },
+    form: { name, description, parts, replaceId, makeDefault, library },
     set: {
       setName: (v: string) => ((typed.current = true), setName(v)),
       setDescription: (v: string) => ((typed.current = true), setDescription(v)),
       setParts,
       setMakeDefault,
+      setLibrary,
     },
   };
 }
@@ -109,6 +137,7 @@ function useSaveOnce(write: () => Promise<string | null>, done: () => void) {
 }
 
 export function SaveTemplateDialog({ s, onClose }: { s: Session; onClose: () => void }) {
+  useAtypLibrary(s);
   const { saved, pickReplace, form, set } = useSaveForm(s);
   const save = useSaveOnce(() => saveAsTemplate(s, form), onClose);
   return (
@@ -143,15 +172,21 @@ export function SaveTemplateDialog({ s, onClose }: { s: Session; onClose: () => 
       <label class="template-field">
         Popis <input value={form.description} onInput={(e) => set.setDescription(e.currentTarget.value)} />
       </label>
-      <PartsBox parts={form.parts} set={set.setParts} />
-      <label>
+      <PartsBox
+        parts={form.parts}
+        set={set.setParts}
+        here={browserOnlyAtyps(s).length + browserOnlyPresets(s).length}
+        library={form.library}
+        setLibrary={set.setLibrary}
+      />
+      <label class="template-check">
         <input
           type="checkbox"
           data-testid="template-default"
           checked={form.makeDefault}
           onChange={(e) => set.setMakeDefault(e.currentTarget.checked)}
-        />{' '}
-        Nastavit jako výchozí šablonu (Soubor › Nový ji předvybere)
+        />
+        <span>Nastavit jako výchozí šablonu (Soubor › Nový ji předvybere)</span>
       </label>
     </TemplateDialog>
   );

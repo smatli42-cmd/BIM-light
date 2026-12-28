@@ -3,7 +3,7 @@
 // a zaškrtávátko „Aktualizovat i další K kopie ve výkresu“ (příkaz atypLibrary.update {ids}).
 import type { AtypEntry, AtypLibraryLink, Id } from '@bim-light/core';
 import { useMemo, useState } from 'preact/hooks';
-import { atypLibraryState, packForLibrary } from '../../session/atyp-library.ts';
+import { libraryEntry, packForLibrary } from '../../session/atyp-library.ts';
 import { linkCopies, linkDiff, updateCopies } from '../../session/atyp-link.ts';
 import type { Session } from '../../session/session.ts';
 import { Dialog } from '../kit/Dialog.tsx';
@@ -26,7 +26,7 @@ function useCurrent(s: Session, id: Id, link: AtypLibraryLink): AtypEntry | null
 }
 
 export function ChangesDialog({ s, id, link, onClose }: Props) {
-  const lib = atypLibraryState().entries.get(link.itemId);
+  const lib = libraryEntry(s, link.itemId);
   const d = useMemo(() => linkDiff(s, id, link.itemId), [s, id, link]);
   const now = useCurrent(s, id, link);
   const others = linkCopies(s, link.itemId).filter(

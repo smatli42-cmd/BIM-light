@@ -74,7 +74,10 @@ Panel má dvě karty:
 - **Nastavit**: výšky, míry, skladba a výměry toho, co máš vybrané.
 
 Na stránce hrany je velký řez s kótami, mění se s mírami. **Uložit jako předlohu** na kartě *Nastavit* přidá podhled mezi
-obrázky u nového podhledu. Předloha se pamatuje v tomto prohlížeči; vybranou smaže *Smazat předlohu*.
+obrázky u nového podhledu. Předloha se uloží do prohlížeče i do projektu, takže ji
+nese soubor i šablona. Předlohu *jen v prohlížeči* doplní do projektu tlačítko **Přidat předlohy z prohlížeče do
+projektu**. Vybranou smaže *Smazat předlohu* všude, kde je. Pro AI: `ceilingPreset.save`, `ceilingPreset.list`,
+`ceilingPreset.delete` a `ceiling.create` s `presetId`.
 
 Tlačítko **Dvě okna** nad výkresem ukáže nahoře výkres a dole horní část řezu, druhý klik se vrátí k jednomu oknu. Když
 podhledem žádný řez nevede, založí se. Dělítko mezi okny jde táhnout.

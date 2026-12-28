@@ -47,6 +47,19 @@
   margin-left: auto;
   color: var(--muted);
 }
+.lib-only-here {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  font-size: var(--fs-sm);
+  border-bottom: 1px solid var(--border);
+}
+.lib-only-here .btn {
+  flex: none;
+}
 .lib-sec-foot {
   display: flex;
   align-items: center;

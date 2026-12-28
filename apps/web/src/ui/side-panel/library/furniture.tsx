@@ -9,7 +9,7 @@ import {
   type CustomTemplate,
   type FurnitureItem,
 } from '@bim-light/core';
-import { atypLibraryState } from '../../../session/atyp-library.ts';
+import { atypLibraryOf } from '../../../session/atyp-library.ts';
 import { chooseFurniture } from '../../../session/furniture-library-state.ts';
 import { openLibrary } from '../../../session/library-state.ts';
 import { openCabinetEditor } from '../../../session/section-windows.ts';
@@ -89,7 +89,7 @@ export const FURNITURE_KIND: LibKind = {
   icon: 'cabinet',
   testid: 'tab-furniture',
   rows: ({ s }, query) => [
-    ...[...atypLibraryState().entries.values()]
+    ...[...atypLibraryOf(s).entries.values()]
       .filter((e) => found(`${e.name} ${e.category}`, query))
       .sort(byName)
       .map((e) => entryRow(s, e)),

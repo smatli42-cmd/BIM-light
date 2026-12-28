@@ -1,6 +1,6 @@
 // Karta Nábytek okna Knihovna (maketa docs/maketa-moje-atypy.md body 1–2, 5; A5b-1, ?flags=moje-atypy): vlevo
 // hledání, Naposledy použité, oddíl Moje atypy s kategoriemi (výchozí + vlastní, „+ Nová kategorie“) a sbalitelná
-// skupina Šablony programu; uprostřed dlaždice; vpravo panel Položka. Knihovna je mimo projekt (Platform).
+// skupina Šablony programu; uprostřed dlaždice; vpravo panel Položka. Moje atypy = prohlížeč a projekt dohromady (session/atyp-library.ts).
 import {
   furnitureCatalog,
   isDefaultCategory,
@@ -103,7 +103,7 @@ function Templates({ s, ui }: { s: Session; ui: FurnitureUi }) {
 }
 
 function Side({ s, ui, all }: { s: Session; ui: FurnitureUi; all: readonly AtypEntry[] }) {
-  const st = useAtypLibrary();
+  const st = useAtypLibrary(s);
   const cats = libraryCategories(st.categories, all);
   const recent = ui.recent.filter((id) => st.entries.has(id)).length;
   return (
@@ -168,7 +168,7 @@ function heading(ui: FurnitureUi): [string, string] {
 }
 
 export function FurnitureTab({ s }: { s: Session }) {
-  const st = useAtypLibrary();
+  const st = useAtypLibrary(s);
   const ui = furnitureUi(s);
   const all = [...st.entries.values()].sort((a, b) => a.name.localeCompare(b.name, 'cs'));
   const templates = ui.cat === TEMPLATES_CAT;

@@ -77,6 +77,17 @@
   border-radius: var(--r-sm);
   padding: 0.6rem 0.8rem;
 }
+/* Zaškrtávátko vedle textu; popisky v oknech jinak skládají pole pod popis. */
+.template-dialog .template-check {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.template-check input {
+  flex: none;
+  margin: 0.15rem 0 0;
+}
 .template-row-actions {
   display: flex;
   gap: 0.4rem;

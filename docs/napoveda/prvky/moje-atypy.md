@@ -6,9 +6,19 @@ poradi: 46
 nastroje: []
 skupiny: []
 ---
-**Moje atypy** je vlastní knihovna atypů (skříní, stolů) a celých sestav. Je uložená v programu (v tomto
-prohlížeči), ne v projektu – položku uloženou v jednom projektu vložíš do kteréhokoli jiného. Ukázka
-[Moje atypy](ukazka:moje-atypy).
+**Moje atypy** je vlastní knihovna atypů (skříní, stolů) a celých sestav. Každá položka se uloží na dvě místa:
+do tohoto prohlížeče (vložíš ji do kteréhokoli projektu na tomto počítači) a do otevřeného projektu (nese ji
+soubor i šablona, takže ji máš i na jiném počítači). Ukázka [Moje atypy](ukazka:moje-atypy).
+
+## Prohlížeč a projekt dohromady
+
+- Knihovna ukazuje obojí v jednom seznamu, stejnou položku jednou. Kde položka není na obou místech, má na dlaždici
+  **jen v prohlížeči** nebo **z projektu**.
+- Položky z dřívějška zůstávají v prohlížeči. Do projektu je přidá **Přidat do projektu** nad dlaždicemi, nebo
+  zaškrtávátko v okně *Uložit jako šablonu…*; z prohlížeče přitom nezmizí.
+- Má-li prohlížeč a projekt pod stejným názvem různý obsah, uvidíš obě položky a nic se nepřepíše.
+- Přejmenování, přesun do kategorie a smazání platí všude, kde položka leží. **Zpět** vrací jen změnu v projektu.
+- Položka si nese své materiály, profily a styly čel; údaje o projektu a klientovi ne.
 
 ## Jak uložit
 
@@ -70,5 +80,5 @@ výkresech ji poznají), **Ponechat obě** (vedle jako „… (2)“) nebo **Př
 a **nahrát ze souboru**. Poškozený soubor se ukáže s důvodem a jde jen smazat.
 
 Pro AI: dotazy `atypLibrary.pack`, `atypLibrary.list`, příkazy `atypLibrary.save`, `atypLibrary.place`,
-`atypLibrary.update` (i více kopií `ids`), `atypLibrary.unlink`, dotazy `atypLibrary.linkState`,
+`atypLibrary.update` (i více kopií `ids`), `atypLibrary.unlink`, `atypLibrary.add`, `atypLibrary.edit` (položky projektu), dotazy `atypLibrary.linkState`,
 `atypLibrary.diff`, `atypLibrary.copies`, `atypLibrary.import`, správa (kategorie, přesun, duplikát) dotazem `atypLibrary.manage`.

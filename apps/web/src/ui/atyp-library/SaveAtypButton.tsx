@@ -3,7 +3,7 @@
 // jako nová verze téže položky.
 import type { AtypKind, AtypLibraryLink, Id } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
-import { atypLibraryState, ensureAtypLibrary } from '../../session/atyp-library.ts';
+import { libraryEntry, ensureAtypLibrary } from '../../session/atyp-library.ts';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { SaveToLibraryDialog } from './SaveToLibraryDialog.tsx';
@@ -23,14 +23,14 @@ interface Props {
 function SaveToLibraryButton({ s, id, link, suggest, testid = 'atyp-save' }: Props) {
   const [open, setOpen] = useState(false);
   useEffect(() => void ensureAtypLibrary(), []);
-  const own = link ? atypLibraryState().entries.get(link.itemId) : undefined;
+  const own = link ? libraryEntry(s, link.itemId) : undefined;
   return (
     <>
       <button
         type="button"
         class="btn"
         data-testid={testid}
-        title="Uložit do knihovny: kus uloží do knihovny Nábytek (mimo projekt)"
+        title="Uložit do knihovny: kus uloží do knihovny Nábytek v prohlížeči i do tohoto projektu"
         onClick={() => setOpen(true)}
       >
         {/* Ikona jen v úzkém záhlaví editoru, kde text ustoupí názvu pohledu (editor-head.css). */}

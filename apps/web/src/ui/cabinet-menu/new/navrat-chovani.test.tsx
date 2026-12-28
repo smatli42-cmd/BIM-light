@@ -129,6 +129,6 @@ describe(N(6), () => {
     const last = next.ids().filter((t) => t.startsWith('cm-new-atyp-'));
     expect(last).toEqual([...all].reverse().slice(0, 4));
     next.tap(must(last[1]));
-    expect(lib.atypPlacing()?.id).toBe(must(last[1]).replace('cm-new-atyp-', ''));
+    expect(lib.atypPlacing(s)?.id).toBe(must(last[1]).replace('cm-new-atyp-', ''));
   });
 });

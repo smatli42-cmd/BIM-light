@@ -32,7 +32,7 @@ interface Armed {
 /** Co drží nástroj pod kurzorem; null = vybírá se druh. */
 function armed(s: Session): Armed | null {
   if (s.tool.id === 'atyp')
-    return { name: atypPlacing()?.name ?? 'Moje atypy', page: 'atypy', body: <AtypDetail s={s} /> };
+    return { name: atypPlacing(s)?.name ?? 'Moje atypy', page: 'atypy', body: <AtypDetail s={s} /> };
   if (s.tool.id === 'item') {
     const { template } = itemDefaults(s);
     const source = sourceOf(s.model, template);
@@ -129,7 +129,7 @@ function Choose({ s }: { s: Session }) {
 }
 
 export function NewPanel({ s }: { s: Session }) {
-  useAtypLibrary();
+  useAtypLibrary(s);
   const a = armed(s);
   const back = () => {
     setNewFurniture(s, { page: a?.page ?? null });

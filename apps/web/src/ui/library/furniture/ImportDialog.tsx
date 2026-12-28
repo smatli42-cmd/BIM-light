@@ -3,7 +3,7 @@
 // Přeskočit. Plán i provedení počítá jádro (importPlan / applyImport, dotaz atypLibrary.import).
 import { ATYP_KIND_NAMES, libraryCategories, type ImportChoice, type ImportRow } from '@bim-light/core';
 import { useRef, useState } from 'preact/hooks';
-import { atypLibraryState, importAtypLibrary } from '../../../session/atyp-library.ts';
+import { atypLibraryOf, importAtypLibrary } from '../../../session/atyp-library.ts';
 import type { Session } from '../../../session/session.ts';
 import { Dialog } from '../../kit/Dialog.tsx';
 import { Segment } from '../kit.tsx';
@@ -76,7 +76,7 @@ const initial = (rows: readonly ImportRow[]): Record<string, Pick> =>
   );
 
 export function ImportDialog({ s, text, rows, onClose }: Props) {
-  const st = atypLibraryState();
+  const st = atypLibraryOf(s);
   const cats = libraryCategories(st.categories, [...st.entries.values()]);
   const [picks, setPicks] = useState<Record<string, Pick>>(() => initial(rows));
   const n = Object.values(picks).filter((p) => p.on).length;

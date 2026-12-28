@@ -62,7 +62,7 @@ function Search({ s, query }: { s: Session; query: string }) {
 }
 
 export function Library({ s }: { s: Session }) {
-  useAtypLibrary();
+  useAtypLibrary(s);
   const { kind, query } = sidePanel(s);
   const [open, setOpen] = useState<string | null>(null);
   const c: LibCtx = { s, open, setOpen };

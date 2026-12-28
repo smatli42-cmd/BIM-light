@@ -1,7 +1,7 @@
 // Přehled druhů nového nábytku (maketa „Nový kus“): dlaždice záložky, výsledky hledání a stránky s dalšími obrázky –
 // židle a křesla, moje atypy (uložené kusy i typy projektu) a předměty.
 import type { Cabinet, Model } from '@bim-light/core';
-import { atypLibraryState } from '../../../session/atyp-library.ts';
+import { atypLibraryOf } from '../../../session/atyp-library.ts';
 import { chooseFurniture, furnitureUi } from '../../../session/furniture-library-state.ts';
 import { openLibrary } from '../../../session/library-state.ts';
 import {
@@ -48,11 +48,11 @@ export const projectPieces = (m: Model): Piece[] =>
     .sort((a, b) => a.name.localeCompare(b.name, 'cs'))
     .map((t) => typePiece(t, wholePic(t.body as Cabinet)));
 
-const atyps = () =>
-  [...atypLibraryState().entries.values()].sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+const atyps = (s: Session) =>
+  [...atypLibraryOf(s).entries.values()].sort((a, b) => a.name.localeCompare(b.name, 'cs'));
 
 const AtypTile = ({ s, id, name, note }: { s: Session; id: string; name: string; note?: string }) => {
-  const entry = atypLibraryState().entries.get(id);
+  const entry = atypLibraryOf(s).entries.get(id);
   return (
     <Tile
       testid={`cm-new-atyp-${id}`}
@@ -69,7 +69,7 @@ const RECENT_SHOWN = 4;
 
 /** Naposledy použité kusy z Moje atypy: další vložení na jeden klik. */
 export function Recent({ s }: { s: Session }) {
-  const { entries } = atypLibraryState();
+  const { entries } = atypLibraryOf(s);
   const list = furnitureUi(s).recent.flatMap((id) => entries.get(id) ?? []);
   if (!list.length) return null;
   return (
@@ -84,7 +84,7 @@ export function Recent({ s }: { s: Session }) {
 }
 
 function Atyps({ s }: { s: Session }) {
-  const own = atyps();
+  const own = atyps(s);
   const types = projectPieces(s.model);
   return (
     <>
@@ -161,7 +161,7 @@ const tabName = (x: Piece) => NEW_TABS.find(([id]) => id === x.tab)?.[1] ?? '';
 export function Found({ s, query }: { s: Session; query: string }) {
   const kinds = PIECES.filter((x) => hits(query, x.name, x.note ?? '', x.words ?? '', tabName(x)));
   const types = projectPieces(s.model).filter((x) => hits(query, x.name, 'uložený atyp'));
-  const own = atyps().filter((e) => hits(query, e.name, 'moje atypy'));
+  const own = atyps(s).filter((e) => hits(query, e.name, 'moje atypy'));
   const items = [['Židle a křesla', seatKinds()] as const, ...itemGroups(s.model)].flatMap(([g, xs]) =>
     xs.filter((x) => hits(query, x.name, g)).map((x) => ({ g, x })),
   );

@@ -147,7 +147,7 @@ export function ItemDetail({ s }: { s: Session }) {
 
 /** Uložený kus z Moje atypy: míry má pevné, po vložení se mění v editoru. */
 export function AtypDetail({ s }: { s: Session }) {
-  const e = atypPlacing();
+  const e = atypPlacing(s);
   if (!e) return <Note>Kus v knihovně už není.</Note>;
   const ui = furnitureUi(s);
   return (

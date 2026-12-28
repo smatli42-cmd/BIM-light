@@ -14,7 +14,7 @@ import {
 } from '@bim-light/core';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import {
-  atypLibraryState,
+  atypLibraryOf,
   packForLibrary,
   sameAtypEntry,
   saveToAtypLibrary,
@@ -34,8 +34,8 @@ interface Props {
 
 const NEW = '\u0000new';
 
-function CategoryField(p: { value: string; onSet: (v: string) => void }) {
-  const st = atypLibraryState();
+function CategoryField({ s, ...p }: { s: Session; value: string; onSet: (v: string) => void }) {
+  const st = atypLibraryOf(s);
   const all = libraryCategories(st.categories, [...st.entries.values()]);
   const [adding, setAdding] = useState(false);
   if (adding)
@@ -146,13 +146,13 @@ const draftEntry = (name: string, kind: AtypKind, category: string, pkg: ClipPac
 
 export function SaveToLibraryDialog({ s, id, suggest, onClose }: Props) {
   const pack = useMemo(() => packForLibrary(s, id), [s, id]);
-  const st = atypLibraryState();
+  const st = atypLibraryOf(s);
   const [name, setName] = useState(suggest);
   const [picked, setCat] = useState<string | null>(null);
   const [mode, setMode] = useState<'version' | 'new'>('version');
   const saving = useRef(false); // druhý klik během zápisu by položku uložil znovu
   if (!pack) return null;
-  const old = sameAtypEntry(name.trim(), pack.kind);
+  const old = sameAtypEntry(s, name.trim(), pack.kind);
   // Nová verze zůstává ve své kategorii, dokud ji uživatel nezmění (kontrola rozdílu A5b-1).
   const cat = picked ?? old?.category ?? defaultCategory(pack.kind);
   const entry = draftEntry(name, pack.kind, cat, pack.pkg);
@@ -187,7 +187,7 @@ export function SaveToLibraryDialog({ s, id, suggest, onClose }: Props) {
         </label>
         <label>
           Kategorie
-          <CategoryField value={cat} onSet={setCat} />
+          <CategoryField s={s} value={cat} onSet={setCat} />
         </label>
         <label>
           Druh{' '}

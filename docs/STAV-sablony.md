@@ -28,7 +28,6 @@ Starší etapy SP3 a SP4: `STAV-zobrazeni.md`; návrh `navrh-sablony-pohledy.md`
 | rozvinuté pohledy místností, výkresy kusů | patří místnosti a kusu |
 | výkresy | kreslí pohledy projektu; šablona umí jen prázdné listy |
 | odstup a skrytí automatických pohledů | poloha této stavby |
-| předlohy podhledů, Moje atypy | knihovna prohlížeče, mají ji všechny projekty; šablona ji nenese |
 
 ### Rozhodl Code
 
@@ -43,3 +42,22 @@ Starší etapy SP3 a SP4: `STAV-zobrazeni.md`; návrh `navrh-sablony-pohledy.md`
 - **SB6** Prázdný list nese název (i automatický podle první kresby), číslo, formát, rámeček, razítko a složku; ne datum
   vydání, revizi, kreslil a kontroloval ani čáry a texty nakreslené přímo na listu.
 - **SB7** Zdroj, který údaje kanceláře nemá, se hlásí jako shoda (dřív „přepíše se“ bez změny).
+
+## Moje atypy a předlohy podhledů nese projekt (pokyn uživatele 2026-12-28, formát 189)
+
+- Nové části modelu `atypLibrary`, `atypCategories` a `ceilingPresets`; starší soubor je dostane prázdné. Přenáší je
+  šablona, nový projekt, Převzít nastavení i Uložit do šablony, stejně jako ostatní nastavení.
+- Aplikace ukazuje prohlížeč a projekt dohromady (`atyp-library/union.ts`, `ceiling/own-presets.ts`), stejné jednou,
+  a ukládá na obě místa (`session/atyp-library.ts`, `session/ceiling-presets.ts`).
+
+### Rozhodl Code
+
+- **SB8** Stejnost se pozná podle obsahu, ne podle verze, data a kategorie. Stejný název nebo id s jiným obsahem =
+  dvě položky; na odkaz kopie ve výkresu slyší vyšší verze.
+- **SB9** Položky prohlížeče se do projektu nepřidávají samy: tlačítko **Přidat do projektu** v Knihovně a v panelu
+  podhledu, nebo zaškrtávátko v okně Uložit jako šablonu (výchozí zapnuté, jen když je co přidat).
+- **SB10** Převzetí má u předloh a atypů výchozí režim *ponechat obě*; společné „všude přepsat“ se jich netýká.
+- **SB11** Položka je v projektu uzavřený balíček (text): výkazy, kontrola ani přečíslování do ní nezasahují. Název
+  projektu, údaje klienta a georeference se z balíčku vynechávají.
+- **SB12** Bez přepínače: klikání v Knihovně zůstalo, přibyl popisek místa a tlačítko.
+- **SB13** Zrušen strop 12 předloh podhledů; nejstarší se při něm potichu ztratila.

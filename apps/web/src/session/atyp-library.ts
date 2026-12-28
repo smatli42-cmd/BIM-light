@@ -1,103 +1,56 @@
-// Knihovna Moje atypy v aplikaci (A5b; navrh-atyp-nabytek-2 3.13): jedna pro celý program (mimo projekt).
-// Položky se načtou celé do paměti – nástroj vkládání potřebuje obrys hned při pohybu myši. Uložení = dotaz
-// jádra atypLibrary.pack + úložiště + příkaz atypLibrary.save (odkaz); vložení a aktualizace = příkazy
-// atypLibrary.place / update s položkou (jeden krok Zpět).
+// Zápisy do Moje atypy (A5b; pokyn uživatele 2026-12-28): nová a upravená položka se uloží do prohlížeče i do
+// projektu, takže ji má každý projekt na tomto počítači a zároveň ji nese soubor a šablona. Projekt mění
+// příkazy atypLibrary.save / add / edit (Zpět vrací jen projekt). Totéž id s jiným obsahem na druhém místě se
+// nepřepisuje, zůstanou obě.
 import {
-  atypLibraryFileName,
+  ATYP_LIBRARY_FORMAT,
   atypEntryObject,
+  atypLibraryFileName,
+  createGlobalId,
+  defaultCategory,
+  duplicateEntry,
+  freeName,
+  manageAtypLibrary,
+  serializeAtypLibrary,
   type AtypEntry,
   type AtypKind,
   type AtypLibraryOp,
-  type AtypLibraryStore,
   type ClipPackage,
   type Id,
   type ImportPick,
   type ImportRow,
-  type StoredAtypEntry,
+  type LibraryRow,
 } from '@bim-light/core';
+import { openAtypLibraryFile, saveAtypLibraryFile } from '../platform/atyp-library-platform.ts';
 import {
-  browserAtypLibrary,
-  openAtypLibraryFile,
-  saveAtypLibraryFile,
-} from '../platform/atyp-library-platform.ts';
+  atypLibraryOf,
+  atypLibraryState,
+  atypStore,
+  libraryRow,
+  libraryEntry,
+  refreshAtypLibrary,
+  why,
+} from './atyp-library-state.ts';
 import type { Session } from './session.ts';
 
-export interface AtypLibraryState {
-  readonly loaded: boolean;
-  /** Řádky seznamu (čitelné hlavičky i poškozené soubory s důvodem). */
-  readonly rows: readonly StoredAtypEntry[];
-  /** Načtené položky podle id. */
-  readonly entries: ReadonlyMap<string, AtypEntry>;
-  /** Položky, které nejdou načíst (id → důvod). */
-  readonly failed: ReadonlyMap<string, string>;
-  /** Vlastní kategorie (A5b-1). */
-  readonly categories: readonly string[];
-}
+export * from './atyp-library-state.ts';
 
-const EMPTY: AtypLibraryState = {
-  loaded: false,
-  rows: [],
-  entries: new Map(),
-  failed: new Map(),
-  categories: [],
+/** Leží id ve druhém místě s jiným obsahem? Pak se tam úprava nezapisuje. */
+const free = {
+  browser: (r: LibraryRow) => !atypLibraryState().entries.has(r.entry.id),
+  project: (s: Session, r: LibraryRow) => !s.model.atypLibrary[r.entry.id],
 };
-let store: AtypLibraryStore = browserAtypLibrary;
-let state: AtypLibraryState = EMPTY;
-let loading: Promise<void> | null = null;
-const listeners = new Set<() => void>();
 
-const why = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
-/** Jiné úložiště (testy). */
-export function useAtypLibraryStore(next: AtypLibraryStore) {
-  store = next;
-  state = EMPTY;
-  loading = null;
-}
-
-export const atypLibraryState = () => state;
-
-export function onAtypLibrary(fn: () => void): () => void {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
-}
-
-async function load(): Promise<void> {
-  const rows = await store.list().catch(() => []);
-  const entries = new Map<string, AtypEntry>();
-  const failed = new Map<string, string>();
-  for (const r of rows) {
-    if (r.broken !== undefined) continue;
-    const e = await store.read(r.id).catch((x: unknown) => ({ ok: false as const, error: why(x) }));
-    if (e.ok) entries.set(r.id, e.entry);
-    else failed.set(r.id, e.error);
-  }
-  const categories = await store.categories().catch(() => []);
-  state = { loaded: true, rows, entries, failed, categories };
-  listeners.forEach((fn) => fn());
-}
-
-/** Načte knihovnu znovu (po uložení, správě, při otevření nabídky). */
-export function refreshAtypLibrary(): Promise<void> {
-  loading = load().finally(() => (loading = null));
-  return loading;
-}
-
-/** Načte knihovnu, pokud ještě není. */
-export function ensureAtypLibrary(): Promise<void> {
-  if (state.loaded) return Promise.resolve();
-  return loading ?? refreshAtypLibrary();
-}
-
-/** Položka podle id pro příkaz (obsah souboru .json). */
-export function entryParam(id: string): Record<string, unknown> | null {
-  const e = state.entries.get(id);
-  return e ? (JSON.parse(JSON.stringify(atypEntryObject(e))) as Record<string, unknown>) : null;
+function addToProject(s: Session, entries: readonly AtypEntry[], mode: 'both' | 'replace'): boolean {
+  if (!entries.length) return true;
+  const categories = entries.map((e) => e.category);
+  const library = { format: ATYP_LIBRARY_FORMAT, categories, entries: entries.map(atypEntryObject) };
+  return s.run('atypLibrary.add', { library, mode }).ok;
 }
 
 /** Položka se stejným názvem a druhem (uložit znovu = nová verze, A5b 5). */
-export function sameAtypEntry(name: string, kind: AtypKind): AtypEntry | undefined {
-  return [...state.entries.values()].find((e) => e.name === name.trim() && e.kind === kind);
+export function sameAtypEntry(s: Session, name: string, kind: AtypKind): AtypEntry | undefined {
+  return [...atypLibraryOf(s).entries.values()].find((e) => e.name === name.trim() && e.kind === kind);
 }
 
 /** Druh a balíček atypu nebo sestavy (dotaz atypLibrary.pack); null = chyba ohlášená v hlášce. */
@@ -108,25 +61,50 @@ export function packForLibrary(s: Session, id: Id): { kind: AtypKind; pkg: ClipP
   return { kind: d.kind, pkg: d.package };
 }
 
+export interface SaveAtyp {
+  readonly name: string;
+  readonly replaceId?: string | undefined;
+  readonly category?: string;
+  readonly mode?: 'version' | 'new';
+}
+
+/** Hlavička ukládané položky: nová, nebo nová verze řádku `row` (číslo nad všemi jejími podobami). */
+function headOf(s: Session, o: SaveAtyp, kind: AtypKind, row: LibraryRow | undefined) {
+  const { list } = atypLibraryOf(s);
+  const name = o.name.trim();
+  if (!name) throw new Error('Atyp v knihovně musí mít název');
+  const versions = list.flatMap((r) => (row && r.entry.id === row.entry.id ? [r.entry.version] : []));
+  const names = list.flatMap((r) => (r === row ? [] : [r.entry.name]));
+  return {
+    id: row?.entry.id ?? createGlobalId(),
+    name: row ? name : freeName(names, name),
+    kind,
+    category: o.category?.trim() || row?.entry.category || defaultCategory(kind),
+    version: Math.max(0, ...versions) + 1,
+    savedAt: new Date().toISOString(),
+  };
+}
+
 /** Uloží atyp nebo sestavu do knihovny (nová položka, nebo nová verze `replaceId`); null = chyba. */
-export async function saveToAtypLibrary(
-  s: Session,
-  id: Id,
-  o: { name: string; replaceId?: string | undefined; category?: string; mode?: 'version' | 'new' },
-): Promise<AtypEntry | null> {
+export async function saveToAtypLibrary(s: Session, id: Id, o: SaveAtyp): Promise<AtypEntry | null> {
   const p = packForLibrary(s, id);
   if (!p) return null;
+  const same = o.mode === 'new' ? undefined : sameAtypEntry(s, o.name, p.kind);
+  const key = o.replaceId ?? same?.id;
+  const row = key ? libraryRow(s, key) : undefined;
   try {
-    const e = await store.save(p.pkg, {
-      name: o.name,
-      kind: p.kind,
-      ...(o.replaceId && { replaceId: o.replaceId }),
-      ...(o.category && { category: o.category }),
-      ...(o.mode && { mode: o.mode }),
-    });
+    const e: AtypEntry = { ...headOf(s, o, p.kind, row), package: p.pkg };
+    const inBrowser = !row || !!row.browserId || free.browser(row);
+    const inProject = !row || !!row.projectId || free.project(s, row);
+    if (inBrowser) await atypStore().put(e);
     await refreshAtypLibrary();
-    s.run('atypLibrary.save', { id, itemId: e.id, name: e.name, version: e.version });
-    s.toast(`Uloženo do Moje atypy: „${e.name}“ (verze ${e.version}).`, 'ok');
+    const itemId = row?.projectId ?? e.id;
+    const { name, version, category, savedAt } = e;
+    const r = s.run('atypLibrary.save', {
+      ...{ id, itemId, name, version, category, savedAt },
+      ...(!inProject && { linkOnly: true }),
+    });
+    if (r.ok) s.toast(`Uloženo do Moje atypy: „${name}“ (verze ${version}).`, 'ok');
     return e;
   } catch (e) {
     s.toast(`Uložení do Moje atypy se nepodařilo: ${why(e)}`, 'bad');
@@ -134,46 +112,46 @@ export async function saveToAtypLibrary(
   }
 }
 
-/** Aktualizovat z knihovny: verze položky, na kterou atyp nebo sestava odkazuje (jeden krok Zpět). */
-export function updateFromAtypLibrary(s: Session, id: Id, itemId: string): boolean {
-  const entry = entryParam(itemId);
-  if (!entry) return (s.toast('Položka v Moje atypy už není.', 'bad'), false);
-  const r = s.run('atypLibrary.update', { id, entry });
-  if (r.ok) s.toast(`Aktualizováno z Moje atypy (verze ${String(entry['version'])}).`, 'ok');
-  return r.ok;
-}
+/** Položky, které má jen prohlížeč: soubor ani šablona je zatím nenesou. */
+export const browserOnlyAtyps = (s: Session): AtypEntry[] =>
+  atypLibraryOf(s).list.flatMap((r) => (!r.projectId && free.project(s, r) ? [r.entry] : []));
 
-export async function renameAtypEntry(s: Session, id: string, name: string) {
-  await store.rename(id, name).catch((e: unknown) => s.toast(why(e), 'bad'));
-  await refreshAtypLibrary();
-}
-
-export async function removeAtypEntry(s: Session, idOrFile: string, label: string) {
-  const ask = `Smazat „${label}“ z Moje atypy? Kusy vložené do projektů zůstanou (jsou to kopie).`;
-  if (!window.confirm(ask)) return;
-  await store.remove(idOrFile).catch((e: unknown) => s.toast(why(e), 'bad'));
-  await refreshAtypLibrary();
-  s.toast(`„${label}“ smazáno z Moje atypy.`);
+/** Přidá do projektu všechno, co má jen prohlížeč (jeden krok Zpět); v prohlížeči zůstane. */
+export function addBrowserAtyps(s: Session): number {
+  const list = browserOnlyAtyps(s);
+  return list.length && addToProject(s, list, 'both') ? list.length : 0;
 }
 
 /** Export celé knihovny (nebo jedné položky `id`) do souboru .json. */
 export async function exportAtypLibrary(s: Session, id?: string) {
   try {
-    const text = await store.exportText(id);
-    const label = (id && state.entries.get(id)?.name) || 'Moje atypy';
-    const name = await saveAtypLibraryFile(atypLibraryFileName(label), text);
+    const lib = atypLibraryOf(s);
+    const one = id ? libraryRow(s, id)?.entry : undefined;
+    const names = new Set<string>();
+    // Druhá podoba téže položky jde do souboru jako samostatná, jinak by ji import přepsal první.
+    const all = lib.list.map((r) => {
+      const name = freeName([...names], r.entry.name);
+      names.add(name);
+      return r.key === r.entry.id ? { ...r.entry, name } : { ...r.entry, name, id: createGlobalId() };
+    });
+    const text = one ? serializeAtypLibrary([one]) : serializeAtypLibrary(all, lib.categories);
+    const name = await saveAtypLibraryFile(atypLibraryFileName(one?.name ?? 'Moje atypy'), text);
     if (name) s.toast(`Uloženo do souboru: ${name}`, 'ok');
   } catch (e) {
     s.toast(`Knihovnu se nepodařilo uložit do souboru: ${why(e)}`, 'bad');
   }
 }
 
+/** Položky, které má jen projekt: import je bere jako známé. */
+const projectOnly = (s: Session): AtypEntry[] =>
+  atypLibraryOf(s).list.flatMap((r) => (!r.browserId && free.browser(r) ? [r.entry] : []));
+
 /** Import ze souboru, krok 1: přečte soubor a vrátí plán (řádky se stavem a výchozí volbou); null = zrušeno. */
 export async function planAtypImport(s: Session): Promise<{ text: string; rows: ImportRow[] } | null> {
   try {
     const text = await openAtypLibraryFile();
     if (text === null) return null;
-    const plan = await store.importPlan(text);
+    const plan = await atypStore().importPlan(text, projectOnly(s));
     for (const x of plan.broken) s.toast(x, 'bad');
     if (!plan.rows.length) return (s.toast('V souboru není žádná položka knihovny.', 'bad'), null);
     return { text, rows: plan.rows };
@@ -186,7 +164,12 @@ export async function planAtypImport(s: Session): Promise<{ text: string; rows: 
 /** Import ze souboru, krok 2: podle voleb Nahradit / Ponechat obě / Přeskočit (maketa bod 6). */
 export async function importAtypLibrary(s: Session, text: string, picks: Record<string, ImportPick>) {
   try {
-    const r = await store.importText(text, picks);
+    // Podobu, kterou má projekt jinak než prohlížeč, volba v okně neukázala: zůstane.
+    const { list } = atypLibraryOf(s);
+    const apart = new Set(list.flatMap((r) => (r.browserId || free.browser(r) ? [] : [r.entry.id])));
+    const r = await atypStore().importText(text, picks, projectOnly(s));
+    const written = r.written.filter((e) => !apart.has(e.id));
+    addToProject(s, written, 'replace');
     await refreshAtypLibrary();
     const parts = [
       r.added.length ? `přidáno ${r.added.length}` : '',
@@ -200,16 +183,57 @@ export async function importAtypLibrary(s: Session, text: string, picks: Record<
   }
 }
 
+type ItemOp = Extract<AtypLibraryOp, { readonly id: string }>;
+type CategoryOp = Exclude<AtypLibraryOp, ItemOp>;
+
+async function manageCategory(s: Session, op: CategoryOp) {
+  const lib = atypLibraryOf(s);
+  // Kontrola nad oběma místy najednou: prázdná kategorie a volný název.
+  manageAtypLibrary({ entries: [...lib.entries.values()], categories: lib.categories }, op, {
+    newId: createGlobalId,
+    now: '',
+  });
+  const name = op.op === 'renameCategory' ? op.from : op.name;
+  const fresh = op.op === 'createCategory';
+  const has = (names: readonly string[], entries: readonly { readonly category: string }[]) =>
+    names.includes(name) || entries.some((e) => e.category === name);
+  const own = Object.values(s.model.atypCategories).map((c) => c.name);
+  const known = atypLibraryState();
+  if (fresh || has(known.categories, [...known.entries.values()])) await atypStore().manage(op);
+  if (fresh || has(own, Object.values(s.model.atypLibrary))) s.run('atypLibrary.edit', op);
+}
+
+async function manageItem(s: Session, op: ItemOp): Promise<AtypEntry | null> {
+  const row = libraryRow(s, op.id);
+  if (!row) throw new Error('Položka v knihovně už není');
+  if (op.op === 'duplicate') {
+    const lib = { entries: [...atypLibraryOf(s).entries.values()], categories: [] };
+    const e = duplicateEntry(lib, row.key, createGlobalId(), new Date().toISOString());
+    await atypStore().put(e);
+    addToProject(s, [e], 'both');
+    return e;
+  }
+  const change =
+    op.op === 'rename' ? { name: op.name.trim() } : op.op === 'move' ? { category: op.category } : null;
+  if (op.op === 'rename' && !op.name.trim()) throw new Error('Název nesmí být prázdný');
+  if (row.browserId) await atypStore().manage({ ...op, id: row.browserId });
+  else if (change && free.browser(row)) await atypStore().put({ ...row.entry, ...change });
+  if (row.projectId) s.run('atypLibrary.edit', { ...op, id: row.projectId });
+  else if (change && free.project(s, row)) addToProject(s, [{ ...row.entry, ...change }], 'both');
+  return null;
+}
+
 /** Správa knihovny (přejmenovat, přesunout, duplikovat, smazat, kategorie); ok = povedlo se (chybu ohlásí), entry = nová položka duplikátu. */
 export async function manageAtyp(
   s: Session,
   op: AtypLibraryOp,
 ): Promise<{ ok: boolean; entry: AtypEntry | null }> {
   try {
-    const e = await store.manage(op);
+    const entry = 'id' in op ? await manageItem(s, op) : (await manageCategory(s, op), null);
     await refreshAtypLibrary();
-    return { ok: true, entry: e ?? null };
+    return { ok: true, entry };
   } catch (e) {
+    await refreshAtypLibrary();
     s.toast(why(e), 'bad');
     return { ok: false, entry: null };
   }
@@ -217,7 +241,8 @@ export async function manageAtyp(
 
 /** Položka čekající na vložení kliknutím (nástroj atyp). */
 let placing: string | null = null;
-export const atypPlacing = (): AtypEntry | null => (placing ? (state.entries.get(placing) ?? null) : null);
+export const atypPlacing = (s: Session): AtypEntry | null =>
+  (placing ? libraryEntry(s, placing) : null) ?? null;
 
 /** Klik na položku v Moje atypy: zapne nástroj vkládání (obrys pod kurzorem, mezerník otočí). */
 export function startAtypPlacing(s: Session, itemId: string) {

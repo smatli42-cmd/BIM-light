@@ -1,7 +1,13 @@
 // Pravá část karty Nábytek (maketa docs/maketa-moje-atypy.md bod 1, obrazovka Main): záhlaví (kategorie,
 // „Moje atypy · N položek“), přepínač 3D / Pohled, velikost dlaždic a dlaždice s náhledem, odznakem „ve výkresu
 // N×“, rozměry a verzí. Klik = kus na kurzor (okno se zavře), tažení = vložit puštěním; ⋯ = správa.
-import { cabinetTemplate, summarizeAtypEntry, type AtypEntry, type FurnitureItem } from '@bim-light/core';
+import {
+  cabinetTemplate,
+  summarizeAtypEntry,
+  type AtypEntry,
+  type FurnitureItem,
+  type LibraryRow,
+} from '@bim-light/core';
 import {
   setFurnitureUi,
   type FurnitureUi,
@@ -18,6 +24,7 @@ import { FurnitureTileMenu } from './FurnitureMenus.tsx';
 import { FurniturePreview } from './FurniturePreview.tsx';
 import { startTileDrag } from './tile-drag.ts';
 import { usageBadge } from './ItemCopies.tsx';
+import { addBrowserAtyps, browserOnlyAtyps, libraryRow } from '../../../session/atyp-library.ts';
 import { linkCopies } from '../../../session/atyp-link.ts';
 
 const VIEWS: readonly (readonly [FurnitureView, preact.ComponentChildren, string])[] = [
@@ -33,14 +40,46 @@ const SIZES: readonly (readonly [TileSize, preact.ComponentChildren, string])[] 
 export const items = (n: number) => `${n} ${n === 1 ? 'položka' : n >= 2 && n <= 4 ? 'položky' : 'položek'}`;
 const mm = (n: number) => Math.round(n).toLocaleString('cs-CZ');
 
+/** Kde položka leží, když není na obou místech. */
+const placeNote = (r: LibraryRow | undefined) =>
+  !r?.projectId ? 'jen v prohlížeči' : r.browserId ? '' : 'z projektu';
+
+/** Položky, které soubor ani šablona zatím nenesou, a tlačítko, které je do projektu přidá. */
+function OnlyHere({ s }: { s: Session }) {
+  const n = browserOnlyAtyps(s).length;
+  if (!n) return null;
+  return (
+    <p class="lib-only-here" data-testid="lib-furn-only-here">
+      <span>{items(n)} jen v tomto prohlížeči. Soubor a šablona je ponesou, až je přidáš do projektu.</span>
+      <button
+        type="button"
+        class="btn"
+        data-testid="lib-furn-to-project"
+        onClick={() => {
+          const added = addBrowserAtyps(s);
+          if (added) s.toast(`Přidáno do projektu: ${items(added)}.`, 'ok');
+        }}
+      >
+        Přidat do projektu
+      </button>
+    </p>
+  );
+}
+
 function EntryTile({ s, e, ui }: { s: Session; e: AtypEntry; ui: FurnitureUi }) {
   const sz = summarizeAtypEntry(e).size;
   const badge = usageBadge(linkCopies(s, e.id), e);
+  const place = placeNote(libraryRow(s, e.id));
   return (
     <Tile
       name={e.name}
       size={`${mm(sz.width)} × ${mm(sz.depth)} × ${mm(sz.height)}`}
-      source={<span class="lib-ver">v{e.version}</span>}
+      source={
+        <span class="lib-ver" data-testid="lib-furn-place">
+          v{e.version}
+          {place && ` · ${place}`}
+        </span>
+      }
       selected={ui.item === e.id}
       testid={`lib-furn-tile-${e.id}`}
       preview={
@@ -119,6 +158,7 @@ export function FurnitureGrid(p: {
         </span>
       </header>
       <div class="lib-scroll">
+        {p.entries && <OnlyHere s={s} />}
         {!n && (
           <p class="muted lib-empty" data-testid="lib-furn-empty">
             Tady zatím nic není. Nový kus: vyber ho ve výkresu › Uložit do knihovny…

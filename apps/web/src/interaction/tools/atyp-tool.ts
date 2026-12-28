@@ -57,8 +57,8 @@ export class AtypTool implements Tool {
   }
 
   private place(p: PointerInfo) {
-    const e = atypPlacing();
-    const entry = e ? entryParam(e.id) : null;
+    const e = atypPlacing(this.s);
+    const entry = e ? entryParam(this.s, e.id) : null;
     if (!e || !entry) return;
     this.alt = p.alt;
     const w = this.where(e, p.world);
@@ -103,13 +103,13 @@ export class AtypTool implements Tool {
   }
 
   overlay(): Overlay {
-    const e = atypPlacing();
+    const e = atypPlacing(this.s);
     if (!this.at || !e) return {};
     return { ghosts: placedOutlines(e, this.where(e, this.at).pose) };
   }
 
   tracker(): readonly TrackerField[] | null {
-    const e = atypPlacing();
+    const e = atypPlacing(this.s);
     if (!e) return [{ label: 'Moje atypy', value: 'nic nevybráno', active: true }];
     const d = this.dims(e);
     return [{ label: e.name, value: `${d.width} × ${d.depth} mm, ${this.turn}°`, active: true }];

@@ -1,18 +1,19 @@
 // Překreslení při změně knihovny Moje atypy (načtení, uložení, správa) – knihovna je mimo sezení.
 import { useEffect, useState } from 'preact/hooks';
 import {
-  atypLibraryState,
+  atypLibraryOf,
   ensureAtypLibrary,
   onAtypLibrary,
-  type AtypLibraryState,
+  type AtypLibraryView,
 } from '../../session/atyp-library.ts';
+import type { Session } from '../../session/session.ts';
 
-export function useAtypLibrary(): AtypLibraryState {
+export function useAtypLibrary(s: Session): AtypLibraryView {
   const [, setV] = useState(0);
   useEffect(() => {
     const off = onAtypLibrary(() => setV((v) => v + 1));
     void ensureAtypLibrary();
     return off;
   }, []);
-  return atypLibraryState();
+  return atypLibraryOf(s);
 }

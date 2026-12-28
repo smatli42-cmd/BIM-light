@@ -6,8 +6,8 @@ poradi: 24
 ---
 **Šablona projektu** je projekt bez prvků: nese všechno, co určuje vzhled a typy – styly (Studie, Projekt,
 Elektro i vlastní), vrstvy a jejich kombinace, pravidla, pera, významy čar, šrafy, typy stěn, desek, oken…,
-skladby a materiály, profily, styly čel, vlastní značky 2D a razítka i s kresbou, nahraná loga, složky pohledů
-a výkresů, budovu s podlažími a uložené pohledy. Nový projekt ze šablony začne s tímto nastavením.
+skladby a materiály, profily, styly čel, vlastní značky 2D a razítka i s kresbou, nahraná loga, předlohy
+podhledů, Moje atypy, složky pohledů a výkresů, budovu s podlažími a uložené pohledy. Nový projekt ze šablony začne s tímto nastavením.
 Vzor je šablona projektu v Archicadu (`.tpl`) a v Revitu (`.rte`).
 
 Změnu vykreslení ukládáš na třech úrovních: **pohled** (jen tento pohled – [Uložené
@@ -22,6 +22,8 @@ sady](napoveda:styly-sady)) a **šablona** (všechny budoucí projekty).
 - **Výkresové listy (prázdné, s razítkem)** – volba v témž okně, výchozí vypnutá: šablona ponese i listy s
   názvem, číslem, formátem, rámečkem, razítkem a složkou, ale bez vložených pohledů, výkazů a bez data vydání.
   Hodí se, když má každá zakázka stejnou sadu výkresů.
+- **Moje atypy a předlohy podhledů, které jsou jen v tomto prohlížeči** – volba se ukáže, když takové máš, a je
+  zapnutá: přidají se do projektu i do šablony. V prohlížeči zůstanou.
 - **Soubor › Nový…** nabídne šablony: výchozí nahoře, vestavěné *BIM-light – základní* a *Ukázková –
   rodinný dům* a tvoje. Pod seznamem je náhled (styly, podlaží, pohledy, počet typů). Zadej název
   projektu a **Vytvořit** (nebo dvojklik na šablonu).

@@ -6,7 +6,7 @@ poradi: 25
 ---
 **Převzít nastavení** přenese do otevřeného projektu vybrané části nastavení z [šablony](napoveda:sablony-projektu)
 nebo z jiného projektu: styly, vrstvy a jejich kombinace, pravidla, pera a významy čar, šrafy, materiály,
-skladby, typy stěn, desek, oken…, profily, styly čel, značky 2D, razítka, loga, uložené pohledy a složky. Prvky modelu se nepřenášejí ani nemění. Vzor je
+skladby, typy stěn, desek, oken…, profily, styly čel, značky 2D, razítka, loga, Moje atypy, předlohy podhledů, uložené pohledy a složky. Prvky modelu se nepřenášejí ani nemění. Vzor je
 *Transfer Project Standards* v Revitu a *Správce atributů* v Archicadu.
 
 Opačným směrem jde **Uložit do šablony**: vybrané položky projektu se zapíšou do uložené šablony jako její

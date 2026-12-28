@@ -2,7 +2,7 @@
 // Název a Kategorie (zápis po Enter / opuštění pole), druh a rozměry, verze a datum uložení, ve výkresu N×,
 // Vložit do výkresu, Duplikovat, Exportovat…, Smazat. Otevře ho ⋯ › Přejmenovat a údaje…
 import { ATYP_KIND_NAMES, libraryCategories, summarizeAtypEntry, type AtypEntry } from '@bim-light/core';
-import { atypLibraryState, exportAtypLibrary, manageAtyp } from '../../../session/atyp-library.ts';
+import { atypLibraryOf, exportAtypLibrary, manageAtyp } from '../../../session/atyp-library.ts';
 import {
   chooseFurniture,
   setFurnitureUi,
@@ -102,7 +102,7 @@ function Fields({ s, e, cats }: { s: Session; e: AtypEntry; cats: readonly strin
 }
 
 export function ItemPanel({ s, ui }: { s: Session; ui: FurnitureUi }) {
-  const st = atypLibraryState();
+  const st = atypLibraryOf(s);
   const e = ui.item ? st.entries.get(ui.item) : undefined;
   if (!e) return null;
   const sz = summarizeAtypEntry(e).size;
