@@ -65,6 +65,24 @@ describe('koncepce 3 Elektro: příkazy prvků (základ 6)', () => {
     expect(f.model.electroElements[id ?? '']?.host).toMatchObject({ offset: 1500, side: 'opp' });
   });
 
+  it('fronta 39-2: null zruší jen svou vlastní hodnotu, vynechaný parametr nechá ostatní beze změny', () => {
+    const f = electroFixture();
+    const own = { height: 1700, board: { width: 400 }, mark: 'RH' };
+    const [id = ''] = f.run('electro.create', {
+      typeId: T('board-main'),
+      wallId: f.wallId,
+      offset: 1000,
+      ...own,
+    });
+    f.run('electro.update', { elementId: id, status: 'existing' });
+    expect(f.model.electroElements[id]).toMatchObject({ ...own, status: 'existing' });
+    f.run('electro.update', { elementId: id, board: null });
+    expect(f.model.electroElements[id]).not.toHaveProperty('board');
+    expect(f.model.electroElements[id]).toMatchObject({ height: 1700, mark: 'RH' });
+    f.run('electro.update', { elementId: id, height: null });
+    expect(f.model.electroElements[id]).not.toHaveProperty('height');
+  });
+
   it('electro.move: prvek na stěně jen po líci, volný prvek o celý vektor; electro.delete smaže', () => {
     const f = electroFixture();
     const [a] = f.run('electro.create', { typeId: T('socket'), wallId: f.wallId, offset: 1000 });

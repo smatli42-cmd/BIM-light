@@ -200,7 +200,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 39-2 | nízký | D | Úprava vlastností elektro prvku jde přes `Record<string, unknown>` a přetypování (`commands/electro/element.ts`). |
+| 39-2 | vyřešeno | D | ~~Úprava vlastností elektro prvku jde přes `Record<string, unknown>` a přetypování (`commands/electro/element.ts`).~~ 2026-12-29: Vlastnosti se skládají s kontrolou typu, bez přetypování; chování beze změny. |
 
 ## Výkazy
 

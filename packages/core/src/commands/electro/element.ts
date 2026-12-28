@@ -35,16 +35,29 @@ interface Props extends HostParams {
 
 /** Vlastnosti z parametrů; null = zrušit vlastní hodnotu (platí typ). */
 function withProps(el: ElectroElement, p: Props): ElectroElement {
-  const reset = new Set(['height', 'slots', 'board', 'length'].filter((k) => p[k as keyof Props] === null));
-  const out: Record<string, unknown> = Object.fromEntries(Object.entries(el).filter(([k]) => !reset.has(k)));
-  for (const key of ['height', 'slots', 'board', 'length'] as const)
-    if (p[key] !== undefined && p[key] !== null) out[key] = p[key];
-  if (p.mark !== undefined) out['mark'] = p.mark;
-  if (p.status !== undefined) out['status'] = p.status;
-  if (p.layout !== undefined) out['layout'] = p.layout;
-  if (p.symbol !== undefined) out['symbol'] = { ...el.symbol, ...p.symbol };
-  return out as unknown as ElectroElement;
+  const { height, slots, board, length, ...rest } = el;
+  const own = {
+    height: ownValue(p.height, height),
+    slots: ownValue(p.slots, slots),
+    board: ownValue(p.board, board),
+    length: ownValue(p.length, length),
+  };
+  return {
+    ...rest,
+    ...(own.height !== undefined && { height: own.height }),
+    ...(own.slots !== undefined && { slots: own.slots }),
+    ...(own.board !== undefined && { board: own.board }),
+    ...(own.length !== undefined && { length: own.length }),
+    ...(p.mark !== undefined && { mark: p.mark }),
+    ...(p.status !== undefined && { status: p.status }),
+    ...(p.layout !== undefined && { layout: p.layout }),
+    ...(p.symbol !== undefined && { symbol: { ...el.symbol, ...p.symbol } }),
+  };
 }
+
+/** Vlastní hodnota prvku po úpravě: null ji zruší, vynechaný parametr nechá starou. */
+const ownValue = <V>(next: V | null | undefined, old: V | undefined): V | undefined =>
+  next === null ? undefined : (next ?? old);
 
 /** Zařízení v podhledu po úpravě v elektru: na stěně nebo s jiným typem ztratí, co patřilo podhledu. */
 function keepCeiling(before: ElectroElement, el: ElectroElement, t: ElectroType, p: Props): ElectroElement {
