@@ -1,6 +1,5 @@
 // Zkušební scéna pro průřezové služby (registr druhů, revize 07-4, 06-4): jedno podlaží, na kterém je od
 // každého druhu s klíčem výběru právě jeden kus (stěny čtyři, řezů pět – ruční a čtyři automatické pohledy).
-import { electroTypeId } from '../electro/library.ts';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { fixture } from './fixture.ts';
@@ -42,7 +41,8 @@ export function kindsScene() {
     storeyId,
     segments: [{ kind: 'free', points: [vec(6000, 1000), vec(8000, 1000)] }],
   });
-  f.run('electro.create', { typeId: electroTypeId('lamp'), storeyId, point: vec(4500, 3000) });
+  // Těleso má jen elektro prvek v podhledu.
+  f.run('ceiling.addFixture', { storeyId, kind: 'pendant', point: vec(4500, 3000) });
   f.run('dimension.create', { kind: 'length', ref: { wallId: wall, face: 'ref' }, viewId: f.viewId });
   f.run('planLevelDim.create', { storeyId, point: vec(2000, 4500) });
   f.run('draft.create', { storeyId, shape: { kind: 'line', a: vec(500, 5000), b: vec(2500, 5000) } });

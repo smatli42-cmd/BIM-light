@@ -27,7 +27,7 @@ export {
   type TableUnder,
 } from './level-snap.ts';
 export { levelDefaultHeight, LEVEL_KIND_NAMES } from './level-new.ts';
-export { ceilingFacts } from './facts.ts';
+export { CEILING_SUBJECT, ceilingFacts } from './facts.ts';
 export { shownCeilings, type ShownCeiling } from './shown.ts';
 export { ownOutline } from './follow.ts';
 export {

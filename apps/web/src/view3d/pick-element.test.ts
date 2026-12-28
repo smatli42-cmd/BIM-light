@@ -29,7 +29,9 @@ describe('fronta 57-2: klik ve 3D vybere každý druh z registru', () => {
     expect(modelSolids(f.model, firstView3d(f.model)).some((s) => s.elementId === id)).toBe(true);
     expect(pickedElement(f.model, firstView3d(f.model), id)?.id).toBe(id);
     const it = itemOf(f.model, id);
-    const layerId = it && itemLayerId(f.model, it);
+    // Zařízení v podhledu zamyká vrstva podhledů.
+    const layerOf = kind === 'electro' ? itemOf(f.model, ofKind(f, 'ceiling')) : it;
+    const layerId = layerOf && itemLayerId(f.model, layerOf);
     f.run('view3d.setLayerState', { viewId: firstView3d(f.model).id, layerId, locked: true });
     expect(pickedElement(f.model, firstView3d(f.model), id)).toBeUndefined();
   });

@@ -19,6 +19,7 @@ const storeysIn3d = async (page: Page) => {
               m.cabinets[id] ??
               m.worktops[id] ??
               m.ceilings[id] ??
+              m.electroElements[id] ??
               m.items[id]) as {
               storeyId: string;
             }
@@ -98,6 +99,7 @@ test('koncepce-rozhrani / G 10: 3D pohled je uložený – vlastní fáze, nový
               m.cabinets[id] ??
               m.worktops[id] ??
               m.ceilings[id] ??
+              m.electroElements[id] ??
               m.items[id]) as {
               status: string;
             }
