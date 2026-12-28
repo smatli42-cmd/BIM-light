@@ -1,6 +1,6 @@
 // Příkazy elektro prvku (koncepce 3): vložení na líc stěny nebo do bodu (strop, místnost) a úprava
 // vlastností (Ardit: Osazení, Rámeček, Značka v půdorysu, Rozvaděč). Každý je jeden krok Zpět.
-import type { ElectroElement } from '../../electro/types.ts';
+import type { ElectroElement, ElectroType } from '../../electro/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
@@ -46,6 +46,17 @@ function withProps(el: ElectroElement, p: Props): ElectroElement {
   return out as unknown as ElectroElement;
 }
 
+/** Zařízení v podhledu po úpravě v elektru: na stěně nebo s jiným typem ztratí, co patřilo podhledu. */
+function keepCeiling(before: ElectroElement, el: ElectroElement, t: ElectroType, p: Props): ElectroElement {
+  if (t.family === 'ceiling' && (!before.inCeiling || el.host.kind === 'wall'))
+    fail('invalid', `${t.name} patří do podhledu, vloží ji ceiling.addFixture`);
+  if (!before.inCeiling) return el;
+  const { inCeiling, body, ...rest } = el;
+  if (el.host.kind === 'wall') return rest;
+  if (typeof p.height === 'number') fail('invalid', 'Výšku zařízení v podhledu určuje úroveň podhledu');
+  return { ...rest, ...(inCeiling && { inCeiling }), ...(body && el.typeId === before.typeId && { body }) };
+}
+
 export const electroCreate = defineCommand<Props & { typeId: Id; storeyId?: Id }>({
   name: 'electro.create',
   label: 'Elektro prvek',
@@ -69,6 +80,7 @@ export const electroCreate = defineCommand<Props & { typeId: Id; storeyId?: Id }
   run(model, p, ctx) {
     const t = electroTypeOf(model, p.typeId);
     checkSlots(t, p.slots);
+    if (t.family === 'ceiling') fail('invalid', `${t.name} patří do podhledu, vloží ji ceiling.addFixture`);
     if (p.wallId === undefined && p.storeyId === undefined)
       fail('invalid', 'Prvek mimo stěnu potřebuje storeyId');
     const blank: ElectroElement = {
@@ -111,7 +123,7 @@ export const electroUpdate = defineCommand<Props & { elementId: Id; typeId?: Id 
     el = withProps(el, p);
     if (el.slots && t.symbol.kind !== 'glyphs') el = withProps(el, { slots: null });
     checkSlots(t, p.slots);
-    return { model: putElectro(model, [el]) };
+    return { model: putElectro(model, [keepCeiling(before, el, t, p)]) };
   },
 });
 

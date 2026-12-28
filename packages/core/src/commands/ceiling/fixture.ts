@@ -79,6 +79,16 @@ interface UpdateParams extends FixtureSizes, Partial<Record<LevelSide, number>> 
   axis?: boolean;
 }
 
+/** Každý směr jen jednou, jinak by poslední hodnota tiše přepsala předchozí. */
+function checkMove(p: UpdateParams) {
+  const given = (a: LevelSide, b: LevelSide) => p[a] !== undefined && p[b] !== undefined;
+  if (given('left', 'right') || given('top', 'bottom'))
+    fail('invalid-params', 'Zadej left, nebo right a top, nebo bottom; druhý odstup se dopočítá');
+  const ways = [p.point, p.axis || undefined, GAPS.some((g) => p[g] !== undefined) || undefined];
+  if (ways.filter((w) => w !== undefined).length > 1)
+    fail('invalid-params', 'Polohu zadej jen jednou: point, axis, nebo odstupy od stěn');
+}
+
 /** Nový bod kusu: zadaný, na odstup od stěny, nebo na osu úrovně. */
 function movedPoint(m: Model, x: Fixture, p: UpdateParams): Vec2 {
   const at = p.axis ? onAxis(m, x) : (p.point ?? x.at);
@@ -95,7 +105,7 @@ export const ceilingUpdateFixture = defineCommand<UpdateParams>({
   label: 'Upravit zařízení v podhledu',
   description:
     'Změní zařízení v podhledu: rozměry (width, depth, hang), natočení angle, označení mark. Polohu jen u jednoho ' +
-    'kusu: point, odstup osy od stěny left / right / top / bottom (mm), nebo axis = na osu úrovně. Co není zadané, zůstane.',
+    'kusu: point, odstup osy od stěny (left nebo right a top nebo bottom, mm), nebo axis = na osu úrovně. Co není zadané, zůstane.',
   group: GROUP,
   examples: [{ fixtureIds: ['FIXTURE_ID'], left: 1200, top: 900 }],
   params: S.object(
@@ -111,6 +121,7 @@ export const ceilingUpdateFixture = defineCommand<UpdateParams>({
   run(m, p) {
     const list = p.fixtureIds.map((id) => fixtureOr(m, id));
     const moves = p.axis || p.point || GAPS.some((g) => p[g] !== undefined);
+    checkMove(p);
     if (moves && list.length > 1) fail('invalid', 'Polohu jde zadat jen u jednoho zařízení');
     const next = list.map((x) => {
       const { host } = x.el;

@@ -12,6 +12,7 @@ export const adoptable = (m: Model, s: CeilingSolved): ElectroElement[] =>
       el.host.kind === 'free' &&
       el.storeyId === s.ceiling.storeyId &&
       el.variant.kind === 'main' &&
+      (el.status === 'demolished') === (s.ceiling.status === 'demolished') &&
       el.height === undefined &&
       m.electroTypes[el.typeId]?.mount === 'ceiling' &&
       insidePolys(el.host.point, s.plan),

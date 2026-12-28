@@ -69,6 +69,12 @@ function checked(f: RowFrame, z: RowSpec, size: readonly [number, number]): RowS
   return problem ? fail('invalid', problem) : z;
 }
 
+/** Každý kus musí být v podhledu nebo v místnosti (místnost do L). */
+function placed(m: Model, of: Parameters<typeof checkSpot>[1], points: readonly Vec2[]): readonly Vec2[] {
+  for (const q of points) checkSpot(m, of, q);
+  return points;
+}
+
 export const ceilingArrayFixtures = defineCommand<
   Partial<RowSpec> & FixtureSizes & { storeyId: Id; point: Vec2; kind?: FixtureKind }
 >({
@@ -96,7 +102,7 @@ export const ceilingArrayFixtures = defineCommand<
     const angle = angleOf(f.u);
     const make = (point: Vec2) => sized(newFixture(type, { ...of, point, angle, kind }, ctx), type, p);
     const size = sizeOf(model, make(p.point), type);
-    const els = rowPoints(f, checked(f, spec, size)).map(make);
+    const els = placed(model, of, rowPoints(f, checked(f, spec, size))).map(make);
     return { model: putElectro(model, els), created: els.map((e) => e.id) };
   },
 });
@@ -117,7 +123,7 @@ export const ceilingSetFixtureRow = defineCommand<Partial<RowSpec> & { fixtureId
     if (!first || !row) return fail('invalid', 'Vybraná zařízení neleží v pravidelné řadě');
     const { frame: f, ids } = row;
     const size = sizeOf(m, first.el, first.type);
-    const points = rowPoints(f, checked(f, changedRow(f, row.spec, wanted(p)), size));
+    const points = placed(m, first.el, rowPoints(f, checked(f, changedRow(f, row.spec, wanted(p)), size)));
     const { host } = first.el;
     const angle = host.kind === 'free' ? host.angle : 0;
     const created: Id[] = [];
@@ -126,7 +132,7 @@ export const ceilingSetFixtureRow = defineCommand<Partial<RowSpec> & { fixtureId
       if (was) return { ...was, host: { kind: 'free' as const, point, angle } };
       const id = ctx.newId();
       created.push(id);
-      return { ...first.el, id, host: { kind: 'free' as const, point, angle } };
+      return { ...first.el, id, mark: '', host: { kind: 'free' as const, point, angle } };
     });
     const model = { ...m, electroElements: omitIds(m.electroElements, ids.slice(points.length)) };
     return { model: putElectro(model, els), created };

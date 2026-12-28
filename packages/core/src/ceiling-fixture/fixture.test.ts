@@ -14,6 +14,7 @@ import { scheduleTable } from '../schedule/table.ts';
 import { drawSection } from '../section/draw.ts';
 import { fixtureSolids3d, shownFixtureBodies } from '../solids-3d/fixture-solids.ts';
 import { drawView } from '../view/draw-view.ts';
+import { isSelectable } from '../view/selectable.ts';
 
 /** Odpověď dotazu; chyba dotazu shodí test. */
 const ask = (f: ReturnType<typeof flat>['f'], name: string, params: object): unknown => {
@@ -158,5 +159,41 @@ describe('navrh-podhledy P7: zařízení v podhledu', () => {
     expect(get()[0]?.point).toEqual({ x: 3600, y: 2500 });
     expect(() => set({ hang: 500 })).toThrow(/není závěsné/);
     expect(() => set({ left: 9000 })).toThrow(/mimo podhled/);
+  });
+
+  it('navrh-podhledy P7: co pohled nekreslí, nejde vybrat; každý směr polohy jde zadat jen jednou', () => {
+    const t = flat();
+    t.add({ clearHeight: 2600 });
+    const [spot, vent] = [put(t, 'spot', 3000, 1000), put(t, 'vent', 1800, 4250)];
+    const m = () => t.f.model;
+    const picks = () => [spot, vent].map((id) => isSelectable(m(), view(t, 'ceiling'), id));
+    expect(picks()).toEqual([true, true]);
+    t.f.run('view.hideElements', { viewId: view(t, 'ceiling').id, elementIds: [spot, vent] });
+    expect(picks()).toEqual([false, false]);
+    for (const p of [
+      { left: 500, right: 500 },
+      { axis: true, left: 500 },
+      { point: vec(1, 1), top: 5 },
+    ])
+      expect(t.f.editor.execute('ceiling.updateFixture', { fixtureIds: [spot], ...p }).ok).toBe(false);
+  });
+
+  it('navrh-podhledy P7: elektro výustku nevloží, změna typu a posun na stěnu nenechají zbytky po podhledu', () => {
+    const t = flat();
+    t.add({ clearHeight: 2600 });
+    const vent = put(t, 'vent', 1800, 4250);
+    const el = (id: Id) => t.f.model.electroElements[id]!;
+    const go = (name: string, p: object) => t.f.editor.execute(name, p).ok;
+    const at = { storeyId: t.f.storeyId, point: vec(2000, 2000) };
+    expect(go('electro.create', { typeId: el(vent).typeId, ...at })).toBe(false);
+    const spot = put(t, 'spot', 3000, 1000, { width: 120 });
+    expect(go('electro.update', { elementId: spot, height: 1200 })).toBe(false);
+    const smoke = put(t, 'smoke', 5000, 2000);
+    expect(go('electro.update', { elementId: spot, typeId: el(smoke).typeId })).toBe(true);
+    expect(el(spot)).toMatchObject({ inCeiling: true });
+    expect(el(spot).body).toBeUndefined();
+    const wallId = Object.values(t.f.model.elements).find((e) => e.ifcClass === 'IfcWall')?.id;
+    expect(go('electro.update', { elementId: spot, wallId, offset: 1000 })).toBe(true);
+    expect(el(spot).inCeiling).toBeUndefined();
   });
 });

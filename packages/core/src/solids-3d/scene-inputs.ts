@@ -77,7 +77,10 @@ export function partsWithout(m: Model, skip: readonly Key[]): readonly unknown[]
   const no = new Set<string>(skip);
   return Object.entries(m)
     .filter(([k]) => !no.has(k))
-    .map(([, v]) => v as unknown);
+    .flatMap(([k, v]): unknown[] =>
+      // Těleso mají jen zařízení v podhledu; posun zásuvky scénu nemění.
+      k === 'electroElements' ? Object.values(m.electroElements).filter((e) => e.inCeiling) : [v],
+    );
 }
 
 /** Vstupy stavby bez částí `skip`: změna schodiště ji přepočte, jen když se změní jeho patky v zemi. */

@@ -55,3 +55,19 @@ test('navrh-podhledy P7: rozteč, od stěny, počet a druhá řada se dopočíta
   await page.getByTestId('undo').click();
   await expect(page.getByTestId('infobox-title')).toHaveText('Bodovka, 5 ks');
 });
+
+test('navrh-podhledy P7: vybraná bodovka 250 od stěny jde chytit za střed a posunout', async ({ page }) => {
+  await open(page, 'podhledy-zarizeni');
+  await page.getByText('Pohledy', { exact: true }).first().click();
+  await page.getByText('Podhledy 1.NP').first().dblclick();
+  await expect(page.getByText('Výkres podhledů 1.NP')).toBeVisible();
+  await click(page, 6950, 1700);
+  await expect(page.getByTestId('ceiling-fixture-right')).toHaveValue('250');
+  const [a, b] = [await px(page, 6950, 1700), await px(page, 5450, 1700)];
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move((a.x + b.x) / 2, a.y, { steps: 4 });
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByTestId('ceiling-fixture-right')).toHaveValue(/^1[67]\d\d$/);
+});

@@ -239,7 +239,9 @@ export function hitAt(s: Session, p: Vec2, hidden: readonly Id[] = []): Hit | nu
   for (const g of gripViews(s)) if (near(p, g.at, 9)) return { kind: 'grip', grip: g };
   for (const g of windowFlipGrips(s)) if (near(p, g.at, 9)) return { kind: 'window-flip', grip: g };
   for (const g of slabGripViews(s)) if (near(p, g.at, 9)) return { kind: 'slab-vertex', grip: g };
-  for (const t of temps) if (inRect(p, t.textRect)) return { kind: 'temp-text', temp: t };
+  // Číslo krátké kóty sahá až na značku prvku: stisk přímo na jejím středu bere prvek.
+  for (const t of temps)
+    if (inRect(p, t.textRect) && !(t.center && near(p, t.center, 6))) return { kind: 'temp-text', temp: t };
   for (const d of perms) if (inRect(p, d.textRect)) return { kind: 'dim-text', dim: d };
   for (const t of temps)
     if (segDist(p, t.a, t.b) <= 5 && !t.body?.some((r) => inRect(p, r)))

@@ -72,9 +72,10 @@ export function isSelectable(model: Model, view: View, id: Id): boolean {
   const r = rulesFor(it.kind);
   if (!r.selectable || !r.category || !inPlanView(model, view, it)) return false;
   const subject = itemSubject(model, it);
-  if (inCeiling(it) && drawnFixture(model, view, id)) {
-    const c = subjectState(model.display, view, CEILING_SUBJECT);
-    return c.visible && !c.locked;
+  if (it.kind === 'electro' && it.record.inCeiling) {
+    if (drawnFixture(model, view, id)) return !subjectState(model.display, view, CEILING_SUBJECT).locked;
+    // Nenakreslené jde vybrat jen podle značky elektra; pohled na strop ji nemá, výustka a dvířka nikde.
+    if (view.kind === 'ceiling' || model.electroTypes[it.record.typeId]?.family === 'ceiling') return false;
   }
   const s = r.annotation
     ? annotationState(

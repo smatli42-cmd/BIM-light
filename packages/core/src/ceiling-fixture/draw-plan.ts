@@ -29,7 +29,17 @@ interface Drawn extends ShownFixture {
   readonly body: FixtureBody;
 }
 
-function drawn(m: Model, view: View): Drawn[] {
+const cache = new WeakMap<Model, WeakMap<View, readonly Drawn[]>>();
+
+/** Nakreslená zařízení; klik se ptá na každý prvek zvlášť, proto se počítají jednou na model a pohled. */
+function drawn(m: Model, view: View): readonly Drawn[] {
+  const own = cache.get(m) ?? new WeakMap<View, readonly Drawn[]>();
+  const list = own.get(view) ?? drawnIn(m, view);
+  cache.set(m, own.set(view, list));
+  return list;
+}
+
+function drawnIn(m: Model, view: View): Drawn[] {
   if (view.kind === 'ceiling')
     return onStorey(m, view).flatMap((s): Drawn[] => {
       const item = s.g.item('ceiling.fixture');

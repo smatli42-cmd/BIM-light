@@ -65,9 +65,12 @@ export function elementTempViews(s: Session, model: Model): TempDimView[] | null
   const taken = grips(s, model, e);
   // Kóta od osy začíná uprostřed prvku: stisk tam bere prvek, ne čáru kóty.
   const body = [...taken, ...gaps.map((g) => square(s.viewport.toScreen(g.from), 8))];
+  const el = model.electroElements[e.id];
+  const disc = el && electroSymbolDisc(model, el, s.view);
+  const center = disc ? s.viewport.toScreen(disc.center) : null;
   return gapViews(s, e.id, gaps, taken).map((v) => ({
     ...v,
-    body,
+    ...{ body, center },
     zero: gapAllowsZero(e.kind),
     edit: (value) => s.run('element.setDistance', { elementId: e.id, side: sideOf(v), value }),
   }));

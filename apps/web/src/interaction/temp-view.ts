@@ -36,6 +36,8 @@ export interface TempDimView {
   readonly zero?: boolean;
   /** Místa, kde stisk patří prvku, ne čáře kóty (kóta od osy jde středem značky). */
   readonly body?: readonly ScreenRect[];
+  /** Střed značky prvku na obrazovce (elektro, zařízení v podhledu). */
+  readonly center?: Vec2 | null;
   /** Výchozí bod a směr posunu čáry (mm) pro tažení. */
   readonly base: Vec2;
   readonly shiftDir: Vec2;
