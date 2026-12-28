@@ -11,7 +11,7 @@ Info* v Archicadu ([ukázka](ukazka:informace-o-projektu)).
 
 ## Jak na to
 
-- V pravé liště klikni na **⌂ Informace o projektu** (domeček hned pod Obsahem). Pole jsou po **skupinách**
+- V pravé liště klikni na **Údaje** (domeček), nebo otevři **Nastavení ▾ › O projektu…** Pole jsou po **skupinách**
   (Projekt, Stavba, Investor a objednatel, Zpracovatel, Projektanti, Vlastník dokumentu, Prezentace);
   skupinu sbalíš klikem na nadpis, **(i)** u pole řekne, co do něj patří.
 - Hodnota se zapíše, když pole opustíš (Tab nebo klik jinam). Každé pole je jeden krok **Zpět**.

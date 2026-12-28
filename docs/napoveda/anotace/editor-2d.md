@@ -13,7 +13,8 @@ Zkus [scénu Editoru 2D](ukazka:ed2).
 
 ## Jak na to
 
-- **Otevřít:** panel vpravo › **Knihovna 2D** › **Nový symbol**, nebo u symbolu **Upravit** (dvojklik).
+- **Otevřít:** panel vpravo › **Knihovna** › **Symboly 2D** › **Nakreslit nový ▾** › **Symbol**; hotový symbol upravíš
+  dvojklikem nebo tužkou na jeho řádku.
 - **Kresli tak, jak to bude na výkrese:** v info boxu vybereš **tloušťku v mm** (náhled vedle) a **barvu**
   z palety. Tak čára vypadá v Editoru 2D, v půdorysu i na výkrese. Styl pohledu ji smí přepsat (pravidlo
   „vše šedě“) a grafika řekne proč. **Podle stylu** (na konci seznamu) = tloušťka z kategorie Kresba 2D.
@@ -36,14 +37,14 @@ Zkus [scénu Editoru 2D](ukazka:ed2).
 
 ## Typický postup
 
-1. Knihovna 2D › Nový symbol, nakresli obrys umyvadla obdélníkem, mísu kružnicí.
+1. Knihovna › Symboly 2D › Nakreslit nový ▾ › Symbol, nakresli obrys umyvadla obdélníkem, mísu kružnicí.
 2. `B` Enter, klikni střed zadní hrany – tam bude symbol sedět u stěny.
 3. V půdorysu nakreslenou recepci vyber › info box › **Vytvořit blok z výběru** › klikni bod vložení:
-   vznikne symbol v Knihovně 2D, kresba v půdorysu zůstane (vkládání symbolů přijde později).
+   vznikne symbol v Knihovně › Symboly 2D, kresba v půdorysu zůstane (vkládání symbolů přijde později).
 
 ## Hladiny a Vlastnosti
 
-Okno je uspořádané jako AutoCAD (ukázka `?ukazka=ed2b`, Knihovna 2D › Sloup):
+Okno je uspořádané jako AutoCAD (ukázka `?ukazka=ed2b`, Knihovna › Symboly 2D › Sloup):
 
 - **Vlevo paleta** se skupinami Kreslit, Šrafy, Blok, Upravit, Text, Kóta; skupinu sbalíš klikem na název.
 - **Hladiny** vpravo nahoře = skupiny anotací (stejné jako ve stromu vrstev). Každá může mít **tloušťku,
@@ -61,9 +62,9 @@ Okno je uspořádané jako AutoCAD (ukázka `?ukazka=ed2b`, Knihovna 2D › Slou
 ## Profily (průřezy lišt, vlysů a tyčí)
 
 Profil je průřez z knihovny projektu – vlys rámových dvířek, lišta, šatní tyč, později hrany desek. Najdeš ho
-v **Knihovně 2D › Profily** (ikona průřezu lišty s drážkou). Ukázka `?ukazka=ed5`.
+v panelu vpravo › **Knihovna › Symboly 2D** (řádky s druhem *profil*; klik rozbalí míry a akce). Ukázka `?ukazka=ed5`.
 
-- **Nový profil…** – prázdný (nakreslíš ho), nebo ze šablony: Vlys 70 × 20 s drážkou, ovál tyče, kruh,
+- **Nakreslit nový ▾** – **Profil** prázdný (nakreslíš ho), nebo ze šablony: Vlys 70 × 20 s drážkou, ovál tyče, kruh,
   trubka, jekly, plochá ocel. Ovál, trubka a jekl jsou **parametrické** – mění se čísly v knihovně;
   **Kreslit v Editoru 2D** je převede na kreslené.
 - **Dvojklik** na profil otevře okno Editoru 2D přes celou plochu se všemi nástroji, hladinami, kótami

@@ -143,7 +143,7 @@ Schváleno 27. 12. 2026, bez přepínače, formát 187. Příklady 1 až 3 jsou 
 
 ## P7, zařízení v podhledu: akceptační list (příklady s mírami)
 
-Za přepínačem `?flags=podhledy-zarizeni`, formát 188. Příklady 1 až 3 jsou na `?ukazka=podhledy-bodovky` (prázdný pokoj 4 000 × 5 000 s
+**Zapnuto natrvalo 28. 12. 2026** („Zapnout oboje“), formát 188. Příklady 1 až 3 jsou na `?ukazka=podhledy-bodovky` (prázdný pokoj 4 000 × 5 000 s
 rovným podhledem +2,600), příklady 4 až 8 na `?ukazka=podhledy-zarizeni` (obývací pokoj 7 200 × 5 000 s úrovněmi z makety).
 
 1. **Řada bodovek.** Vybraný podhled, dlaždice *Řada bodovek*, klik u stěny dlouhé 5 000: vzniknou 4 bodovky, od stěny k první 625,
@@ -181,7 +181,7 @@ IFC čte v testech zpátky knihovna web-ifc (`packages/ifc/src/ceiling-parts.tes
 
 ## Zbývá
 
-P7 (zařízení v podhledu) schválil uživatel 28. 12. 2026. P8 (výpis pro rozpočet a IFC) je za přepínačem `podhledy-vypisy` a čeká
+P7 (zařízení v podhledu) schválil uživatel 28. 12. 2026 a je zapnutá natrvalo. P8 (výpis pro rozpočet a IFC) je za přepínačem `podhledy-vypisy` a čeká
 na schválení. P9 až P11 podle návrhu (kapitola 9): rastr od rohu (P9), podkroví (P10), AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
 ikonu půdorysu, seznam patří Organizátoru.
 

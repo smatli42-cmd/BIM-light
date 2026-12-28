@@ -42,7 +42,7 @@ je výška číslic a velkých písmen.
 
 ## Zobrazení – položky stylu
 
-Co se ukazuje, je volba **stylu** – panel **Vrstvy** → **Nastavení zobrazení…** › „Kóty oken a dveří“
+Co se ukazuje, je volba **stylu** – panel **Vrstvy** → nabídka vedle výběru kombinace → **Nastavení zobrazení…** › „Kóty oken a dveří“
 (sloupec *Tento pohled* = změna jen v pohledu, **Uložit jako nový styl…** z ní udělá styl), pro AI `style.setParts` / `view.setParts` a dotaz `style.parts`:
 
 | Položka | Studie | Projekt |

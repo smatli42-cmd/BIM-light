@@ -1,8 +1,8 @@
 # Stav: pravý panel (revize rozhraní R6)
 
 Zadání: `navrh-revize-rozhrani.md` (5.1 F', část 6 R6, část 7), schválená
-[maketa](https://claude.ai/artifact/C9sxwSED1dQn67StPdgmWq). Přepínač `?flags=rozhrani-sekce`, výchozí stav programu
-se nemění. Formát dat beze změny. Kód: `apps/web/src/ui/side-panel/`, stav `apps/web/src/session/side-panel.ts`.
+[maketa](https://claude.ai/artifact/C9sxwSED1dQn67StPdgmWq). **Zapnuto natrvalo 28. 12. 2026** („Zapnout oboje“);
+přepínač `rozhrani-sekce` je výchozí zapnutý, starý panel (`ContentPanel.tsx`) se smaže po pár dnech používání. Formát dat beze změny. Kód: `apps/web/src/ui/side-panel/`, stav `apps/web/src/session/side-panel.ts`.
 
 ## Akceptační list
 
@@ -94,12 +94,13 @@ beze změny obsahu. Nově vede do Údajů i Nastavení ▾ › Projekt › O pro
 7. **Otevření pohledu zavírá vysunutý panel až po 0,4 s**, aby dál šel dvojklik na přejmenování pohledu. Dokud je
    v panelu rozepsané pole (název nového pohledu), panel počká na klik do výkresu; ten rozepsanou hodnotu zapíše.
 8. **Šířka panelu** má vlastní paměť (výchozí 24,2 rem podle makety), dnešní šířka panelu se nemění.
-9. **Rozměry makety** jsou v px při 12 px / rem; v programu jsou v rem, takže rostou s velikostí rozhraní.
-10. **Nastavení ▾ › Panel vpravo** je přepínač se dvěma tlačítky podle makety, první v části Program, aby byl vidět i na malém okně.
-11. **Na úvodní stránce Nápovědy** není tlačítko Rozcestník (už na něm jsi), hledání je proto široké jako v maketě. Zpět se
+9. **Šrafy mají v názvu číslo** podle Arditu (jako výběr šrafy u materiálu), dřív bylo v mřížce taky.
+10. **Rozměry makety** jsou v px při 12 px / rem; v programu jsou v rem, takže rostou s velikostí rozhraní.
+11. **Nastavení ▾ › Panel vpravo** je přepínač se dvěma tlačítky podle makety, první v části Program, aby byl vidět i na malém okně.
+12. **Na úvodní stránce Nápovědy** není tlačítko Rozcestník (už na něm jsi), hledání je proto široké jako v maketě. Zpět se
     ukáže, když je kam se vrátit.
-12. **Typy:** v seznamu jsou všechny druhy z Editoru typů; Povrchy a Materiály mají vlastní dlaždici.
-13. **Ukázková scéna:** nová není potřeba. Ukázkový dům má položky ve všech šesti dlaždicích, hlídá to test
+13. **Typy:** v seznamu jsou všechny druhy z Editoru typů; Povrchy a Materiály mají vlastní dlaždici.
+14. **Ukázková scéna:** nová není potřeba. Ukázkový dům má položky ve všech šesti dlaždicích, hlídá to test
     `side-panel/library/library.test.tsx`; povrchy ve 3D má scéna `knihovna-materialu`, symboly scéna `znacky`.
 
 ## Maketa × program
@@ -121,7 +122,7 @@ beze změny obsahu. Nově vede do Údajů i Nastavení ▾ › Projekt › O pro
 
 Naklikáno myší v ukázkovém domě, na šířkách 1366 a 1920 stejně.
 
-| Úloha | Dnes | S přepínačem |
+| Úloha | Starý panel | Nový panel |
 |---|---|---|
 | vybrat materiál | 2 | 3 (podruhé 2, Knihovna si dlaždici pamatuje) |
 | najít typ stěny a otevřít ho | 2 | 2 |

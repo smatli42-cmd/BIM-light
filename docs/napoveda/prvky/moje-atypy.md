@@ -37,7 +37,8 @@ a stav pro nové prvky.
 ## Okno Knihovna › Nábytek
 
 Moje atypy se otevírají v okně **Knihovna** na kartě **Nábytek**
-(tlačítko Knihovna v pravé liště nebo Nábytek › Knihovna…):
+(panel vpravo › Knihovna › Nábytek › **Knihovna nábytku…**, nebo Nábytek › Knihovna…). Vložit kus jde i rovnou
+z řádku v panelu: klik ho dá na kurzor, tažení vloží puštěním. V okně najdeš:
 
 - vlevo hledání, **Naposledy použité**, kategorie **Skříně / Stoly / Sestavy / Kuchyň spodní / Kuchyň
   horní** a vlastní přes **+ Nová kategorie**; sbalitelná skupina **Šablony programu**;

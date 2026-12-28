@@ -26,10 +26,9 @@ Podobně to má Vectorworks. Vyzkoušej na [ukázce panelu](ukazka:panel-hladin)
   a **Sbalit vše**.
 - **Rozbalení:** klik na název nebo na šipku vpravo. Odsazuje se jen název.
 - **Modrá tečka** = upraveno jen v tomto pohledu (oproti stylu); **klik na ni** vrátí jen tuhle vrstvu podle stylu,
-  **× Zrušit úpravy** vrátí všechny.
+  **× Zrušit úpravy** pod seznamem vrátí všechny.
 - **Alt + klik na Normální** = jen tato vrstva, znovu vrátí ostatní. **Pravý klik** na ikonu skryje / zobrazí.
-- **Číslo vpravo** = kolik prvků podkategorie je v tomto podlaží. V úzkém panelu je v bublině u názvu a akce
-  kombinací jsou pod **Další ▾**.
+- **Číslo vpravo** = kolik prvků podkategorie je v tomto podlaží.
 - **Hledání** prohledá celý strom i skupiny anotací (najde i „řez“, „kót“, „hladina“, „popiska“).
 - **Klávesy** platí po kliknutí na název (nebo přes Tab): ↑ ↓ řádky, → ← rozbalit a sbalit, **1 2 3** stav, mezerník
   skrýt / zobrazit, **Z** zámek, Shift + ↑ ↓ výběr více řádků, písmeno skočí na vrstvu, Ctrl + F hledání. Když
@@ -78,10 +77,12 @@ jen pro pohled; výchozí styly ji nekreslí.
 ## Kombinace vrstev
 
 **Kombinace vrstev** = uložený stav všech vrstev (normální / šedá / skrytá, zámek) pod vlastním názvem – jako
-v Archicadu. Je **nezávislá na stylu** a může jich být kolik chceš. Hned pod stromem je
-rozbalovací seznam (strom má vlastní posuvník, takže seznam je vždy vidět): výběr přepne vrstvy aktivního půdorysu (nebo 3D okna) a pohled si kombinaci zapamatuje (**pohled = styl
-\+ kombinace**); styl v horní liště zůstane. *Výchozí stylu* = kombinace, kterou má styl (Elektro a Nábytek
+v Archicadu. Je **nezávislá na stylu** a může jich být kolik chceš. Nahoře nad stromem je
+rozbalovací seznam, vždy na očích: výběr přepne vrstvy aktivního půdorysu (nebo 3D okna) a pohled si kombinaci zapamatuje (**pohled = styl
+\+ kombinace**); styl v horní liště zůstane. *Podle sady …* = kombinace, kterou má styl (Elektro a Nábytek
 v ní mají šedou stavbu); přepnutí stylu vrátí pohled na ni.
+
+Tlačítko vedle seznamu otevře nabídku:
 
 - **Uložit jako…** – uloží stav vrstev pohledu (i s modrými tečkami) jako novou kombinaci; název napíšeš
   do pole, Enter potvrdí, Esc zruší.
@@ -89,7 +90,7 @@ v ní mají šedou stavbu); přepnutí stylu vrátí pohled na ni.
 - **Přepsat** – zapíše úpravy pohledu (modré tečky) do vybrané kombinace; platí ve všech pohledech s ní.
 - **Smazat** – výchozí kombinaci stylu smazat nejde; půdorysy s mazanou kombinací se vrátí na výchozí stylu.
 
-Pod kombinacemi jsou v půdorysu odkazy **Nastavení zobrazení…** a **Nastavení kót…**; volby „co je vidět“
+V téže nabídce jsou v půdorysu i **Nastavení zobrazení…** a **Nastavení kót…**; volby „co je vidět“
 (okna a dveře, kóty oken…) jsou v Nastavení zobrazení. Kombinace i styly se ukládají do šablony a přebírají se s ní (*Převzít nastavení*).
 
 Vyzkoušej na ukázce [kuchyně se stavebními řezy a řezy nábytku](ukazka:hladiny).

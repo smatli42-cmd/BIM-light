@@ -183,7 +183,7 @@ i zvenku **drobně čárkovaně** (obě položky – k pozorovateli i od něj �
 Ve Studii i v Projektu se kreslí všechny značky; volba stylu **Jen hlavní směr** (u položky Směr otevírání
 v pohledu) nechá u otvíravě-sklopného okna jen značku z boku.
 
-- **Ručně:** panel **Vrstvy** → **Nastavení zobrazení…** › skupina Okna nebo Dveře – zaškrtni, co chceš vidět.
+- **Ručně:** panel **Vrstvy** → nabídka vedle výběru kombinace → **Nastavení zobrazení…** › skupina Okna nebo Dveře – zaškrtni, co chceš vidět.
   Sloupec *Tento pohled* platí jen v pohledu (styl je „upraveno“), sloupec stylu ve všech jeho pohledech;
   **Uložit jako nový styl…** (⋯ u sloupce *Tento pohled*) z úpravy udělá nový styl.
 - **Slovně přes AI:** popiš, co má být vidět (např. „styl pro stavební povolení: okna s otevíráním, bez

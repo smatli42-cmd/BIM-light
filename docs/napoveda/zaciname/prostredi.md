@@ -16,7 +16,7 @@ vpravo obsah projektu a další panely, dole zobrazení.
 | Paleta nástrojů | vlevo | Výběr, Stěna, Okno, Dveře, Otvor, Deska, Střecha, Trám, Místnost, Řez, kóty a popisy |
 | Info box | vedle palety | nastavení aktivního nástroje, nebo vlastnosti vybraných prvků; přepínač **Instance / Typ** |
 | Okno pohledu | uprostřed | výkres (půdorys podlaží, řez, pohled, 3D); víc oken vedle sebe, bez záhlaví |
-| Pravý panel | vpravo | Obsah projektu (podlaží, pohledy, řezy, výkazy), Vrstvy, Materiály, Šrafy, **Nápověda** |
+| Pravý panel | vpravo | šest sekcí: Obsah projektu, Vrstvy, Knihovna, Údaje, AI, **Nápověda** |
 | Spodní lišta | dole | jeden řádek: přiblížení, rozvržení oken, trasování podlaží, **Přichytávání ▾**, vrstvy, **Zobrazení ⋯**, nápověda nástroje, souřadnice |
 
 ## Info box bez výběru
@@ -31,7 +31,7 @@ v nabídce **Přichytávání ▾** dole. Karta prvku po najetí myší se odsun
 
 ## Pravý panel se šesti sekcemi
 
-Zkušební podoba pravého panelu (adresa s `?flags=rozhrani-sekce`) má jen šest sekcí s názvem pod ikonou:
+Pravý panel má šest sekcí s názvem pod ikonou:
 **Obsah**, **Vrstvy**, **Knihovna**, **Údaje** (o projektu), **AI** a **Nápověda** (nahoře i průvodní lekce).
 
 **Knihovna** drží pohromadě všechno, z čeho se staví. Dlaždice Typy, Materiály, Povrchy, Šrafy, Symboly 2D
@@ -71,7 +71,7 @@ klávesová zkratka a › u podnabídky. Tmavý motiv (měsíc v horní liště)
 
 Horní lišta
 má vlevo Soubor, název projektu a **Sada** (Studie / Projekt / Elektro…, hvězdička = okno má úpravy proti
-sadě; v nabídce i Vrátit na sadu, Nastavení stylu a Nová sada). Vpravo Zpět / Znovu, Nábytek, lekce a jedno
+sadě; v nabídce i Vrátit na sadu, Nastavení stylu a Nová sada). Vpravo Zpět / Znovu a jedno
 tlačítko **Nastavení** pro projekt (podlaží, kóty, zobrazení, priority) i program (motiv, papír, velikost
 rozhraní). Pod ní **řádek příkazů s popisky**: ikona nad krátkým názvem, příbuzné příkazy pod ▾; bez výběru
 jsou úpravy vybraného (Přesunout … Velikost) šedé, ve 3D šedne, co tam nejde; co se nevejde, je pod ⋯.

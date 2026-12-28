@@ -27,7 +27,7 @@ Prázdné pole = neurčeno. Materiály z knihovny mají **orientační tabulkov�
 
 ## Záložka Materiály
 
-Otevře ji pravá lišta › Editor typů › záložka **Materiály**, panel Materiály › **Editor materiálů…**, nebo **„…“**
+Otevře ji panel vpravo › **Knihovna › Materiály** › **Editor materiálů…**, záložka **Materiály** v Editoru typů, nebo **„…“**
 vedle výběru materiálu. Seznam, náhled a sekce popisuje [Editor typů – povrchy a materiály](napoveda:typy-povrchu).
 
 - **Nový ▾** založí prázdný materiál (`material.create`), nebo načte víc materiálů z knihovny najednou

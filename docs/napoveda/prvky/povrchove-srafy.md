@@ -26,8 +26,8 @@ odkaz RAL), povrchová šrafa s formátem (dílec, spára, vazba), natočení a 
   (`material.update` › `appearanceId`). **Upravit povrch** otevře jeho barvu, šrafu, formát a natočení
   (`appearance.update`), **Vlastní kopie** (`appearance.own`) oddělí povrch od ostatních, kdo ho používají. Materiál bez
   povrchu nabídne **Vytvořit povrch z barvy materiálu** (`appearance.fromMaterial`). Šrafa řezu zůstává u materiálu.
-- **Záložka Povrchy** je celá knihovna, viz [Editor typů – povrchy](napoveda:typy-povrchu). Panel **Povrchy** v pravé
-  liště je jen výběr a tažení na plochu; **Upravit v editoru typů** otevře vybraný povrch v této záložce.
+- **Záložka Povrchy** je celá knihovna, viz [Editor typů – povrchy](napoveda:typy-povrchu). V panelu vpravo
+  je **Knihovna › Povrchy** jen na výběr a tažení na plochu; **Upravit v Editoru typů** otevře vybraný povrch v této záložce.
 - **Vlastní povrch:** `appearance.create` (název, barva, modelová šrafa, kategorie Vlastní). Smazat ho jde
   `appearance.delete`; když ho používá materiál nebo přetřená plocha, chce náhradu. Převzít nastavení má
   část **Povrchy** – vlastní povrchy jdou přenést z jiného projektu nebo šablony.
@@ -48,10 +48,10 @@ odkaz RAL), povrchová šrafa s formátem (dílec, spára, vazba), natočení a 
   materiál ani tloušťka se nemění) – a **Natočení vzoru** navíc k natočení povrchu (`surface.setPattern`). **Automaticky** přepis smaže (`surface.reset`).
   Přepis drží i po změně prvku (je vztažený k automatickému počátku plochy). Posun počátku a natočení
   podle hrany zatím jen příkazem (`surface.setPattern` › `origin`, `alignEdge`; body dá `surface.originPoints`).
-- **Přetáhnout povrch myší:** panel **Povrchy** (vpravo, ikona vzoru) › najdi povrch › chyť ho a táhni do 3D
+- **Přetáhnout povrch myší:** panel vpravo › **Knihovna › Povrchy** › najdi povrch › chyť ho a táhni do 3D
   okna. Plocha pod kurzorem se podbarví a štítek řekne, co se přetře (např. „Bobrovka → Rovina střechy 1“);
   puštěním se přetře (`surface.paint`, Ctrl+Z vrátí) a ve 3D (režim Materiály) dostane barvu povrchu. Se **Shiftem** se přetřou i ostatní plochy prvku se
-  stejným povrchem (obě roviny střechy). Táhnout jde i řádek v panelu **Materiály** – přetře výchozím povrchem
+  stejným povrchem (obě roviny střechy). Táhnout jde i řádek v **Knihovna › Materiály** – přetře výchozím povrchem
   materiálu. Esc nebo puštění mimo nic nezmění. Půdorys a pohled zatím jen přes info box.
 - **Vlastní vzor:** `hatch.create` založí modelovou šrafu (např. prkna 120 mm), `hatch.update` ji upraví;
   vlastní povrch ji pak použije. Modelová šrafa nemůže být šrafou řezu.
@@ -71,7 +71,7 @@ hustší než 0,5 mm (cihelný obklad v 1 : 500), vzor se nekreslí – výkres 
 - **Štít jiným obkladem:** vyber štítovou stěnu › Povrchy › Protější líc (nebo líc u reference – ten, který je
   venku) › Povrch › hledej „cihla“ › Lícová cihla červená. AI: `surface.faces` (plocha s normálou ven),
   `appearance.list` a `surface.paint`.
-- **Plechová střecha:** panel Povrchy › hledej „plech“ › Plech na stojatou drážku antracit › táhni se Shiftem
+- **Plechová střecha:** Knihovna › Povrchy › hledej „plech“ › Plech na stojatou drážku antracit › táhni se Shiftem
   na střechu ve 3D (obě roviny najednou). Nebo vyber střechu › Povrchy › každá rovina › Povrch.
 - **Terasa kolmo k domu:** vyber desku terasy › Povrchy › Horní líc › Natočení vzoru 90.
 - Vyzkoušej [ukázku](ukazka:povrchove-srafy) a [knihovnu povrchů](ukazka:knihovna-materialu).

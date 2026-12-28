@@ -39,7 +39,7 @@ v části **Míry ostrůvku**, kdykoli na ostrůvek klikneš; klik na kótu v ob
 
 ## Řada bodovek na přesné míry
 
-Zatím je za přepínačem, zapne ho [odkaz s prázdným pokojem](https://smatli42-cmd.github.io/BIM-light/?flags=podhledy-zarizeni&ukazka=podhledy-bodovky).
+Vyzkoušej ji v [prázdném pokoji](ukazka:podhledy-bodovky).
 
 1. V paletě klikni na **Podhled** a do místnosti. Podhled, který už v ní je, se tím vybere.
 2. Na kartě **Přidat** v části **Do podhledu** klikni na *Řada bodovek*.

@@ -326,7 +326,7 @@ Ukázka [atyp A3b](ukazka:a3b).
   dílce, x po délce, y po šířce. **Hotovo** obrys zkontroluje (uzavřený, bez křížení) a uloží – řez, pohled,
   3D i seznam dílců se přepočítají; ve výpisu je obalový rozměr a poznámka „tvar dle výkresu“. **Obdélník**
   tvar zruší. Tah hrany tvarovaný dílec protáhne (posune se strana za středem).
-- **Profil hrany** – na téže stránce vyber u přímé hrany (přední, zadní…) profil z Knihovny 2D › Profily,
+- **Profil hrany** – na téže stránce vyber u přímé hrany (přední, zadní…) profil z Knihovny › Symboly 2D,
   např. šablonu *Hrana R3*. V řezu je hrana zaoblená, ve výpisu „hrana: R3 (přední) 1200 mm“. Oblý roh mezi
   dvěma rovnými hranami se stejným profilem ho dostane sám a jeho délka se počítá. Profil hrany je pás
   hrany: levá strana se napojí na desku, pravá je líc hrany; jiná tloušťka desky ho protáhne.

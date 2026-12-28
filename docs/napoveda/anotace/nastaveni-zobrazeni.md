@@ -22,7 +22,7 @@ je *Visibility / Graphics* a *Object Styles*, v Archicadu *Model View Options* a
 
 1. Klikni na **ozubené kolečko Nastavení stylu** vedle přepínače sad nahoře, nebo otevři **Zobrazení ⋯ ▸
    Nastavení zobrazení…** ve spodní liště. Stejné okno otevře **Nastavení ▸ Nastavení zobrazení…** a
-   tlačítko v panelu **Vrstvy**.
+   nabídka vedle výběru kombinace v panelu **Vrstvy**.
 2. Vlevo vyber skupinu: **Významy čar**, Stěny, Desky, Okna, Dveře a další.
 3. Uprostřed je tabulka se **styly vedle sebe**. Buňka ukazuje vzorek čáry, číslo pera a barvu, nebo
    *skryto*. Tečka znamená *upraveno oproti výchozímu*. Hlavička sloupce ukazuje, z čeho se styl skládá:
