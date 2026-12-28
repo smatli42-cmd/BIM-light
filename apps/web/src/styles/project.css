@@ -1,6 +1,13 @@
 /* Nabídka Projekt, Poslední projekty a nabídka obnovy (sekce 17). */
 .project-menu .settings-list {
   min-width: 26rem;
+  /* Nabídka se vejde do okna (UK-1): nejdřív se zkrátí seznam posledních projektů, pak se posouvá celá. */
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+}
+
+.project-menu .settings-list > * {
+  flex-shrink: 0;
 }
 
 .recent-list {
@@ -9,6 +16,11 @@
   padding: 0;
   max-height: 40vh;
   overflow-y: auto;
+}
+
+.project-menu .settings-list > .recent-list {
+  flex-shrink: 1;
+  min-height: 9rem;
 }
 
 .recent-list li {
