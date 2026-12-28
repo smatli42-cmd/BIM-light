@@ -183,6 +183,22 @@ describe(`${N}: trouba a myčka v lince`, () => {
     expect(cabinetBox(side)).toMatchObject({ dx: 18, dy: 578, dz: 862 });
   });
 
+  it(`${N}, ZN2812-5: myčka v lince 920 a 840 – nika nesedí na výšku, tlačítko nastaví výšku linky`, () => {
+    for (const [height, label] of [
+      [920, 'Snížit linku na 900'],
+      [840, 'Zvýšit linku na 900'],
+    ] as const) {
+      const f = fixture();
+      const { cabs } = row(f, { height, upper: true });
+      const d = put(f, 'dishwasher', cabs[2]!);
+      const [p] = facts(f, d).problems;
+      expect(p!.message).toContain('potřebuje niku v 815–875');
+      expect(p!.fix!.label).toBe(label);
+      fix(f, p!.fix);
+      expect(facts(f, d).problems).toEqual([]);
+    }
+  });
+
   it(`${N}.7: trouba v ostrůvku – hláška a Přidat krycí záda; u stěny nic`, () => {
     const f = fixture();
     const at = [

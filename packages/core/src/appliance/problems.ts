@@ -49,6 +49,23 @@ export function widthFix(m: Model, c: Cabinet, width: number): ApplianceFix {
   };
 }
 
+/** Výška linky, do které se myčka vejde: běžná výška nové linky, když stačí, jinak nejbližší možná. */
+function heightFix(m: Model, c: Cabinet, n: ApplianceNiche): ApplianceFix | undefined {
+  const a = assemblyOfMember(m, c.id);
+  const top = Object.values(m.worktops ?? {}).find((w) => w.cabinetIds.includes(c.id));
+  if (!c.corpus?.bay || !a || !top) return undefined;
+  const now = c.elevation + c.corpus.height + top.thickness;
+  const [lo, hi] = [n.height.min, n.height.max].map((h) => Math.round(c.elevation + h + top.thickness)) as [
+    number,
+    number,
+  ];
+  const height = Math.min(hi, Math.max(lo, ROW_KINDS.kitchen.height));
+  return {
+    label: `${height < now ? 'Snížit' : 'Zvýšit'} linku na ${height}`,
+    commands: [{ name: 'assembly.setSize', params: { assemblyId: a.id, worktopId: top.id, height } }],
+  };
+}
+
 /** Hloubka, se kterou nika vyjde: hloubka nové linky, když stačí; zadní líc zůstane na místě. */
 function depthFix(m: Model, slot: HostSlot, n: ApplianceNiche): ApplianceFix | undefined {
   const c = slot.cabinet;
@@ -80,7 +97,7 @@ function nicheFix(m: Model, it: Item, slot: HostSlot): ApplianceFix | undefined 
   const whole = c.corpus.width - slot.width <= 2 * c.roles.carcass.thickness + 1;
   if (slot.width < n.width.min - 0.5 || slot.width > n.width.max + 0.5)
     return whole ? widthFix(m, c, widthFor(c, n, !!c.corpus.bay)) : undefined;
-  if (slot.height < n.height.min - 0.5 || slot.height > n.height.max + 0.5) return undefined;
+  if (slot.height < n.height.min - 0.5 || slot.height > n.height.max + 0.5) return heightFix(m, c, n);
   return depthFix(m, slot, n);
 }
 
