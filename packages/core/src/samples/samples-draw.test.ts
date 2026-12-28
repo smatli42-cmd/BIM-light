@@ -39,7 +39,8 @@ describe('revize 45-1: každá ukázka se vykreslí (půdorysy, řezy, pohledy)'
         expect(r.problems).toEqual([]);
       },
       // Ukázkové domy: stavba ~2,5 s + kresba 7 půdorysů a 13 řezů / pohledů ~1,9 s (bez zátěže 4,4 s); při
-      // souběžných bězích přes 20 s – vlastní limit, ať nepadá pod zátěží.
-      s.key.startsWith('dum') ? 60_000 : undefined,
+      // souběžných bězích přes 20 s – vlastní limit, ať nepadá pod zátěží. Dům staví i ukázky jiných názvů
+      // (export-pdf, 3d-na-vykrese), proto platí pro všechny.
+      60_000,
     );
 });
