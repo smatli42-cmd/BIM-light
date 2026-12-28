@@ -34,6 +34,16 @@ export function TemplatePreview({ id }: { id: string }) {
       <dd>
         {p.types} / {p.materials}
       </dd>
+      <dt>Značky 2D / razítka</dt>
+      <dd>
+        {p.symbols} / {p.titleBlocks}
+      </dd>
+      {p.sheets > 0 && (
+        <>
+          <dt>Výkresové listy</dt>
+          <dd>{p.sheets}</dd>
+        </>
+      )}
       {p.elements > 0 && (
         <>
           <dt>Prvky</dt>

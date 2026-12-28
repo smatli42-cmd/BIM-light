@@ -11,6 +11,7 @@ import { Button } from '../kit/Button.tsx';
 const PARTS: readonly (readonly [keyof TemplateParts, string])[] = [
   ['storeys', 'Budova a všechna podlaží (jinak jen podlaží ±0,000)'],
   ['views', 'Uložené pohledy'],
+  ['sheets', 'Výkresové listy (prázdné, s razítkem)'],
   ['elements', 'Včetně prvků (razítko, typický detail)'],
 ];
 
@@ -19,14 +20,16 @@ function PartsBox({ parts, set }: { parts: TemplateParts; set: (p: TemplateParts
     <fieldset class="template-parts">
       <legend>Co šablona ponese</legend>
       <span class="muted">
-        Vždy: styly, vrstvy a kombinace, pera, významy čar, šrafy, typy, skladby a materiály.
+        Vždy: styly, vrstvy a kombinace, pera, významy čar, šrafy, typy, skladby, materiály, značky 2D,
+        razítka a údaje kanceláře. Nikdy: údaje klienta a stavby.
       </span>
       {PARTS.map(([k, label]) => (
         <label key={k}>
           <input
             type="checkbox"
             data-testid={`template-part-${k}`}
-            checked={parts[k]}
+            checked={parts[k] || (k === 'sheets' && parts.elements)}
+            disabled={k === 'sheets' && parts.elements}
             onChange={(e) => set({ ...parts, [k]: e.currentTarget.checked })}
           />{' '}
           {label}

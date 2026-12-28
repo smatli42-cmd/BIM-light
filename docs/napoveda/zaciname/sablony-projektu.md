@@ -6,7 +6,8 @@ poradi: 24
 ---
 **Šablona projektu** je projekt bez prvků: nese všechno, co určuje vzhled a typy – styly (Studie, Projekt,
 Elektro i vlastní), vrstvy a jejich kombinace, pravidla, pera, významy čar, šrafy, typy stěn, desek, oken…,
-skladby a materiály, budovu s podlažími a uložené pohledy. Nový projekt ze šablony začne s tímto nastavením.
+skladby a materiály, profily, styly čel, vlastní značky 2D a razítka i s kresbou, nahraná loga, složky pohledů
+a výkresů, budovu s podlažími a uložené pohledy. Nový projekt ze šablony začne s tímto nastavením.
 Vzor je šablona projektu v Archicadu (`.tpl`) a v Revitu (`.rte`).
 
 Změnu vykreslení ukládáš na třech úrovních: **pohled** (jen tento pohled – [Uložené
@@ -17,8 +18,10 @@ sady](napoveda:styly-sady)) a **šablona** (všechny budoucí projekty).
 
 - **Soubor › Uložit jako šablonu…** uloží nastavení otevřeného projektu jako šablonu: název, popis a co
   ponese – budovu a všechna podlaží (jinak jen podlaží ±0,000), uložené pohledy a na výslovnou volbu i prvky
-  (firemní razítko, typický detail). Georeference se nepřenáší, patří stavbě. Zaškrtnutím **Nastavit jako
-  výchozí** ji Soubor › Nový předvybere.
+  (typický detail). Zaškrtnutím **Nastavit jako výchozí** ji Soubor › Nový předvybere.
+- **Výkresové listy (prázdné, s razítkem)** – volba v témž okně, výchozí vypnutá: šablona ponese i listy s
+  názvem, číslem, formátem, rámečkem, razítkem a složkou, ale bez vložených pohledů, výkazů a bez data vydání.
+  Hodí se, když má každá zakázka stejnou sadu výkresů.
 - **Soubor › Nový…** nabídne šablony: výchozí nahoře, vestavěné *BIM-light – základní* a *Ukázková –
   rodinný dům* a tvoje. Pod seznamem je náhled (styly, podlaží, pohledy, počet typů). Zadej název
   projektu a **Vytvořit** (nebo dvojklik na šablonu).
@@ -35,8 +38,13 @@ nastavení…* – obojí viz [Převzít nastavení](napoveda:prevzit-nastaveni)
 
 ## Co je dobré vědět
 
-- Šablony se ukládají **v tomto prohlížeči** (stejně jako verze projektů); *Nastavení › Obnovit rozhraní*
-  je nesmaže. Do jiného prohlížeče je přenes souborem.
+- Šablony jsou uložené **jen v tomto prohlížeči** (*Nastavení › Obnovit rozhraní* je nesmaže, smazání dat
+  prohlížeče ano). Každou důležitou šablonu si proto po uložení **stáhni** (*Soubor › Šablony… › Stáhnout*):
+  soubor `.bimtpl` je záloha i přenos na jiný počítač.
+- **Údaje klienta a stavby šablona nenese:** z [Informací o projektu](napoveda:informace-o-projektu) zůstanou
+  vyplněné jen skupiny Zpracovatel, Projektanti a Vlastník dokumentu. Investor, stavba, název zakázky, adresa
+  i georeference zůstanou prázdné; vlastní pole se přenesou všechna, ale mimo tyto tři skupiny bez hodnot. Platí
+  to i pro starší šablonu, která je v sobě ještě má.
 - Šablona ze starší verze programu se při použití **převede** (stejně jako starší projekt). Poškozený nebo
   novější soubor program odmítne s vysvětlením a nic nezmění.
 - Nový projekt ze šablony má budovu a podlaží s novým označením; typy, styly a pohledy si označení nechají

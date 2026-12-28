@@ -110,4 +110,5 @@ i *texts* a *smallestFormat*.
 
 ## Zatím ne
 
-Typy textu (TX); razítko v šabloně a kancelářském standardu; tisk rovnou na tiskárnu.
+Typy textu (TX); razítko v souboru kancelářského standardu (šablona a Převzít nastavení ho
+přenesou); tisk rovnou na tiskárnu.

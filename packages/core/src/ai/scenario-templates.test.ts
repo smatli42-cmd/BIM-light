@@ -49,4 +49,35 @@ describe('AI scénář: šablona projektu (SP3)', () => {
     });
     expect(bad.error?.message).toMatch(/poškozen/);
   });
+
+  it('pokyn uživatele 2026-12-28 / šablona nese všechno: „Ulož kancelář jako šablonu i s výkresy a převezmi z ní značku a razítko“', () => {
+    const a = start();
+    const [category] = a.ai.call<string[]>('symbolCategory.create', { name: 'Kotvení', kind: 'paper' });
+    const symbol = { purpose: 'symbol', name: 'Kotva', units: 'paper', category };
+    const [blockId] = a.ai.call<string[]>('block.create', symbol);
+    a.ai.call('draft.create', {
+      blockId,
+      shape: { kind: 'line', a: { x: 0, y: 0 }, b: { x: 20, y: 0 } },
+    });
+    const [titleBlockId] = a.ai.call<string[]>('titleBlock.create', { name: 'Ateliér' });
+    const [sheetId] = a.ai.call<string[]>('sheet.create', { name: 'Půdorys 1.NP' });
+    a.ai.call('sheet.update', { sheetId, titleBlockId });
+    a.ai.call('project.setInfo', { values: { officeName: 'Ateliér Vzor', clientName: 'Rodina Vzorova' } });
+
+    const packed = a.ai.call<Packed & { summary: { symbols: number; titleBlocks: number; sheets: number } }>(
+      'template.pack',
+      { parts: { sheets: true } },
+    );
+    expect(packed.summary).toMatchObject({ symbols: 1, titleBlocks: 1, sheets: 1 });
+    expect(JSON.stringify(packed.project)).not.toContain('Rodina Vzorova');
+
+    const template = { format: 'bim-light-template', id: 'TPL', name: 'Ateliér', version: 1 };
+    const source = { ...template, project: packed.project };
+    const b = start();
+    b.ai.call('project.applyStandards', { source, parts: { blocks: ['Kotva'], titleBlocks: true } });
+    const blocks = b.ai.call<{ blocks: { name: string; drafts: number }[] }>('block.list');
+    expect(blocks.blocks).toContainEqual(expect.objectContaining({ name: 'Kotva' }));
+    const stamps = JSON.stringify(b.ai.call('titleBlock.list'));
+    expect(stamps).toContain('Ateliér');
+  });
 });

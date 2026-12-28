@@ -36,8 +36,9 @@ export const TEMPLATE_TOOLS: readonly ToolDescription[] = [
     name: 'template.saveAs',
     description:
       'Uloží otevřený projekt jako šablonu (.bimtpl): nastavení zobrazení (styly, kombinace, pera, šrafy), typy, ' +
-      'skladby, materiály, podlaží a uložené pohledy – bez prvků a georeference. replaceId = přepsat šablonu ' +
-      '(nová verze, stejné id). parts: storeys / views / elements jako u template.pack (elements ponechá všechna podlaží). Na webu ji uživatel ' +
+      'skladby, materiály, značky 2D, razítka, podlaží a uložené pohledy – bez prvků, georeference a údajů klienta. ' +
+      'replaceId = přepsat šablonu (nová verze, stejné id). parts: storeys / views / elements / sheets jako u ' +
+      'template.pack (elements ponechá všechna podlaží, sheets přidá prázdné výkresové listy). Na webu ji uživatel ' +
       'nahraje přes Soubor › Šablony… › Nahrát ze souboru.',
     inputSchema: {
       type: 'object',
@@ -51,6 +52,7 @@ export const TEMPLATE_TOOLS: readonly ToolDescription[] = [
             storeys: { type: 'boolean' },
             views: { type: 'boolean' },
             elements: { type: 'boolean' },
+            sheets: { type: 'boolean' },
           },
         },
         dir: DIR,

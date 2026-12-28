@@ -15,6 +15,8 @@ export interface TemplateParts {
   readonly views: boolean;
   /** Prvky (stěny, kóty, 2D kresba…) – jen na výslovnou volbu (Rozhodl Code 12). */
   readonly elements: boolean;
+  /** Výkresové listy bez kreseb: název, formát, razítko a složka (chybí = ne; s prvky jdou výkresy celé). */
+  readonly sheets?: boolean;
 }
 
 export const DEFAULT_TEMPLATE_PARTS: TemplateParts = { storeys: true, views: true, elements: false };
@@ -43,5 +45,9 @@ export interface TemplateSummary {
   readonly views: number;
   readonly types: number;
   readonly materials: number;
+  /** Značky 2D v knihovně projektu a vlastní razítka. */
+  readonly symbols: number;
+  readonly titleBlocks: number;
+  readonly sheets: number;
   readonly elements: number;
 }

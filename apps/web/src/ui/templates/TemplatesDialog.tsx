@@ -90,7 +90,7 @@ export function TemplatesDialog({ s, onClose }: { s: Session; onClose: () => voi
   return (
     <TemplateDialog
       title="Šablony projektu"
-      note="uložené v tomto prohlížeči"
+      note="jen v tomto prohlížeči – stáhněte si je jako zálohu"
       testid="templates-dialog"
       onClose={onClose}
       footEnd={

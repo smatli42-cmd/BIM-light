@@ -5,6 +5,7 @@
 import { idMap, remapIds } from '../clipboard/remap.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { withoutClientInfo } from '../project-info/standard.ts';
 import { originPrints } from '../standards/prints.ts';
 import { TEMPLATE_ELEMENT_PARTS } from './strip.ts';
 import { summarizeTemplate } from './summary.ts';
@@ -15,7 +16,8 @@ export function projectFromTemplate(t: Template, newId: IdGenerator, name: strin
   const p = t.project as unknown as Record<string, object>;
   for (const part of ['buildings', 'storeys', ...TEMPLATE_ELEMENT_PARTS])
     for (const id of Object.keys(p[part] ?? {})) map.set(id, newId());
-  const m = remapIds(t.project, idMap(map));
+  // Šablona uložená dřív (do vydání 1) ještě mohla nést údaje klienta – do nového projektu nesmí.
+  const m = remapIds(withoutClientInfo(t.project), idMap(map));
   const { templateRef: _old, ...project } = m.project;
   const templateRef = { id: t.id, name: t.name, version: t.version, items: originPrints(m) };
   return { ...m, project: { ...project, id: newId(), name: name.trim() || 'Nový projekt', templateRef } };

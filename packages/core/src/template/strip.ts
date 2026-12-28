@@ -1,13 +1,16 @@
 // Model šablony z projektu (návrh šablon a pohledů 4.1): nastavení zobrazení, typy, skladby, materiály, šrafy,
-// kombinace a pohledy zůstanou; prvky, vztahy mezi nimi a údaje stavby (georeference) se odeberou. Co je prvek,
+// kombinace a pohledy zůstanou; prvky, vztahy mezi nimi a údaje klienta a stavby (i georeference) se odeberou. Co je prvek,
 // neříká ruční seznam: vše, co není definice (rules/parts.ts), je prvek – nová část modelu se zařadí sama.
 import { definitionDrafts } from '../drafting/definition-draft.ts';
 import type { Id } from '../ids/index.ts';
 import type { RecordPart } from '../integrity/names.ts';
 import { RECORD_PARTS } from '../integrity/names.ts';
 import type { Model, Storey } from '../model/types.ts';
+import { withoutClientInfo } from '../project-info/standard.ts';
 import { DEFINITION_PARTS } from '../rules/parts.ts';
 import { filterFor } from '../schedule/filter-scope.ts';
+import { sheetName } from '../sheet/fields.ts';
+import type { Sheet } from '../sheet/types.ts';
 import { keepInFolders } from '../view-folder/edit.ts';
 import { viewRefKey, viewsInList } from '../view-folder/folders.ts';
 import type { View } from '../view/types.ts';
@@ -15,8 +18,9 @@ import type { View3d } from '../view-3d/types.ts';
 import { DEFAULT_TEMPLATE_PARTS, type TemplateParts } from './types.ts';
 
 /**
- * Definice, které přesto patří prvkům: napojení stěn, sestavy nábytku, rozvinuté pohledy místností, výkresy kusů a výkresy (kreslí pohledy
- * projektu). Složky výkresů v šabloně zůstanou (struktura dokumentace kanceláře).
+ * Definice, které přesto patří prvkům: napojení stěn, sestavy nábytku, rozvinuté pohledy místností, výkresy kusů
+ * a výkresy (kreslí pohledy projektu; na přání jdou prázdné). Složky výkresů v šabloně zůstanou (struktura
+ * dokumentace kanceláře).
  */
 const ELEMENT_BOUND: readonly RecordPart[] = [
   'relations',
@@ -59,6 +63,12 @@ function keepStoreys(m: Model, parts: TemplateParts): Set<Id> {
   return new Set(g ? [g.id] : []);
 }
 
+/** Prázdný výkres do šablony: bez kreseb a údajů vydání; automatický název podle první kresby se zapíše. */
+function emptySheet(m: Model, s: Sheet): Sheet {
+  const name = s.name ?? (s.drawings.length ? sheetName(m, s) : undefined);
+  return { ...s, ...(name && { name }), data: {}, drawings: [] };
+}
+
 const byId = <T extends { id: Id }>(items: readonly T[]) => Object.fromEntries(items.map((x) => [x.id, x]));
 
 /** Model šablony; `parts` podle tabulky 4.1 (výchozí: podlaží a pohledy ano, prvky ne). */
@@ -78,12 +88,13 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
     ...s,
     filter: filterFor(s.filter, (id) => storeyIds.has(id)),
   }));
-  const { templateRef: _ref, ...project } = model.project;
+  const { templateRef: _ref, ...project } = withoutClientInfo(model).project;
   // Terén patří k poloze stavby (S-JTSK), a tu šablona nemá – do šablony nejde nikdy.
   const { site: _site, ...rest } = model;
   const out: Record<string, unknown> = {
     ...rest,
-    project: { ...project, georef: EMPTY_GEOREF },
+    // Název zakázky je údaj klienta stejně jako investor a stavba.
+    project: { ...project, name: 'Šablona', georef: EMPTY_GEOREF },
     buildings: byId(Object.values(model.buildings).filter((b) => buildingIds.has(b.id))),
     storeys: byId(storeys),
     views: byId(parts.elements ? views : views.map(cleanView)),
@@ -92,6 +103,7 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
   };
   if (!parts.elements) {
     for (const p of TEMPLATE_ELEMENT_PARTS) out[p] = {};
+    if (parts.sheets) out['sheets'] = byId(Object.values(model.sheets).map((s) => emptySheet(model, s)));
     // Kresba značek 2D a vlastních razítek patří k nim (RD-5); kresba podlaží a výkresů do šablony nejde.
     out['drafts'] = definitionDrafts(model);
     out['elevationsAround'] = { ...model.elevationsAround, removed: [] };

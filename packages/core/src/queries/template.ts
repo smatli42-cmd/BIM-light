@@ -20,6 +20,11 @@ const PARTS = S.object(
       type: 'boolean',
       description: 'i prvky (stěny, kóty…) – jen pro firemní razítko a typický detail',
     },
+    sheets: {
+      type: 'boolean',
+      description:
+        'výkresové listy bez kreseb: název, formát, razítko a složka (výchozí ne; s elements jdou celé)',
+    },
   },
   [],
 );
@@ -29,12 +34,14 @@ export const templatePack = defineQuery<{ parts?: Partial<TemplateParts> }, unkn
   label: 'Projekt jako šablona',
   description:
     'Model šablony z otevřeného projektu (Soubor › Uložit jako šablonu): celé nastavení zobrazení (styly, ' +
-    'vrstvy, kombinace, pravidla, pera, významy čar, šrafy), typy, skladby, materiály, budova a podlaží, uložené ' +
-    'pohledy – bez prvků a bez georeference. parts mění výchozí výběr (podlaží a pohledy ano, prvky ne). ' +
+    'vrstvy, kombinace, pravidla, pera, významy čar, šrafy), typy, skladby, materiály, značky 2D, razítka, profily, ' +
+    'styly čel, loga, složky, budova a podlaží, uložené pohledy – bez prvků, georeference a údajů klienta a stavby ' +
+    '(z informací o projektu zůstane zpracovatel, projektanti, vlastník a názvy vlastních polí). parts mění výchozí ' +
+    'výběr (podlaží a pohledy ano; prvky a prázdné výkresové listy ne). ' +
     'Vrací { project, summary }; zapsat soubor šablony umí aplikace a most (template_saveAs). Model nemění.',
   group: 'Projekt',
   params: S.object({ parts: PARTS }, []),
-  examples: [{}, { parts: { storeys: false } }],
+  examples: [{}, { parts: { storeys: false } }, { parts: { sheets: true } }],
   run(m, p) {
     const project = templateModel(m, { ...DEFAULT_TEMPLATE_PARTS, ...p.parts });
     return { project, summary: summarizeTemplate(project) };
@@ -46,8 +53,8 @@ export const templateInspect = defineQuery<{ template: unknown }, unknown>({
   label: 'Obsah šablony',
   description:
     'Ověří soubor šablony (.bimtpl jako JSON) a vrátí hlavičku (id, name, version), ze které verze schématu ' +
-    'se převedl (migratedFrom) a souhrn obsahu: styly, podlaží, počet uložených pohledů, typů, materiálů a ' +
-    'prvků. Poškozená nebo novější šablona = chyba s důvodem. Model nemění.',
+    'se převedl (migratedFrom) a souhrn obsahu: styly, podlaží, počet uložených pohledů, typů, materiálů, značek ' +
+    '2D (symbols), razítek (titleBlocks), výkresů (sheets) a prvků. Poškozená nebo novější šablona = chyba s důvodem. Model nemění.',
   group: 'Projekt',
   params: S.object({ template: { type: 'object', description: 'obsah souboru .bimtpl' } }, ['template']),
   examples: [{ template: { format: 'bim-light-template' } }],

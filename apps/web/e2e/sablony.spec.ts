@@ -2,7 +2,7 @@
 // Uložit jako šablonu → Nový ze šablony (výchozí nahoře, náhled) → nový projekt bez prvků se stylem a pohledy;
 // Šablony…: přejmenovat, přepsat = verze 2, stažení a nahrání souboru, poškozený soubor nic nezmění.
 import { expect, test, type Page } from './base.ts';
-import { model } from './helpers.ts';
+import { model, run } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -102,5 +102,62 @@ test.describe('navrh-sablony-pohledy / část 4: šablony projektu (SP3)', () =>
     await (await chooser).setFiles(bad);
     await expect(page.getByTestId('toast').last()).toContainText('poškozená');
     await expect(dlg.getByTestId('template-item')).toHaveCount(count);
+  });
+
+  test('pokyn uživatele 2026-12-28 / šablona nese všechno kromě modelu: značka, razítko a prázdný list do nového i do jiného projektu', async ({
+    page,
+  }) => {
+    const category = Object.values((await model(page)).symbolCategories).find((c) => c.kind === 'paper')?.id;
+    await run(page, 'block.create', { purpose: 'symbol', name: 'Kotva', units: 'paper', category });
+    const symbol = Object.values((await model(page)).blocks).find((b) => b.name === 'Kotva');
+    const shape = { kind: 'line', a: { x: 0, y: 0 }, b: { x: 20, y: 0 } };
+    await run(page, 'draft.create', { blockId: symbol?.id, shape });
+    await run(page, 'titleBlock.duplicate', { sourceId: 'cz', name: 'Ateliér' });
+    const stamp = Object.values((await model(page)).titleBlocks).find((t) => t.name === 'Ateliér');
+    await run(page, 'sheet.create', { name: 'Půdorys 1.NP' });
+    const sheetId = Object.keys((await model(page)).sheets)[0];
+    await run(page, 'sheet.update', { sheetId, titleBlockId: stamp?.id });
+    const values = { officeName: 'Ateliér Vzor', clientName: 'Rodina Vzorova' };
+    await run(page, 'project.setInfo', { values });
+
+    await menu(page, 'template-save-as');
+    const save = page.getByTestId('save-template-dialog');
+    await save.getByTestId('template-replace').selectOption('');
+    await save.getByTestId('template-name').fill('Kancelář 2027');
+    await expect(save.getByTestId('template-part-sheets')).not.toBeChecked();
+    await save.getByTestId('template-part-sheets').check();
+    await save.getByTestId('template-default').check();
+    await save.getByTestId('template-save').click();
+    await expect(save).toBeHidden();
+
+    await menu(page, 'project-new');
+    const dlg = page.getByTestId('new-project-dialog');
+    await dlg.getByTestId('new-project-name').fill('Vila Na Stráni');
+    await dlg.getByTestId('new-project-create').click();
+    await expect(page.getByTestId('project-title')).toHaveText('Vila Na Stráni');
+    const made = await model(page);
+    expect(Object.values(made.blocks).map((b) => b.name)).toContain('Kotva');
+    expect(Object.values(made.sheets).map((x) => [x.name, x.drawings.length])).toEqual([['Půdorys 1.NP', 0]]);
+    expect(made.project.info?.values).toEqual({ officeName: 'Ateliér Vzor' });
+
+    // Jiný projekt: Převzít nastavení nabídne značku i razítko a přinese jejich kresbu.
+    await page.goto('./?ukazka=prevzit');
+    await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
+    await menu(page, 'standards-apply');
+    const std = page.getByTestId('standards-dialog');
+    const source = std.getByTestId('standards-source');
+    const key = await source.locator('option', { hasText: 'Kancelář 2027' }).getAttribute('value');
+    await source.selectOption(key);
+    await std.getByTestId('standards-check-blocks').check();
+    await std.getByTestId('standards-check-titleBlocks').check();
+    await std.getByTestId('standards-confirm').click();
+    await expect(std).toBeHidden();
+    const other = await model(page);
+    const taken = Object.values(other.blocks).find((b) => b.name === 'Kotva');
+    const drawn = Object.values(other.drafts).filter(
+      (d) => d.owner.kind === 'block' && d.owner.blockId === taken?.id,
+    );
+    expect(drawn).toHaveLength(1);
+    expect(Object.values(other.titleBlocks).map((t) => t.name)).toContain('Ateliér');
   });
 });
