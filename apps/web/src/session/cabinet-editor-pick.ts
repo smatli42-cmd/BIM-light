@@ -34,6 +34,24 @@ function drawnFirst(c: Cabinet, boards: readonly string[]): readonly string[] {
   return [...boards.filter((id) => !hidden(id)), ...boards.filter(hidden)];
 }
 
+/** Je v bodě w něco, co by Shift / Ctrl+klik přidal do výběru (stejná pravidla jako editorPick)? */
+export function editorHas(
+  s: Session,
+  id: Id,
+  view: CabinetEditorDrawing,
+  w: Vec2,
+  tol: number,
+  item: string | null = null,
+): boolean {
+  const found = s.model.cabinets?.[id];
+  if (!found) return false;
+  const c = cutCabinet(found);
+  if (item || editorBoardsAt(s.model, c, view, w, tol).length) return true;
+  // K vybraným dílcům se přihrádka nepřidává.
+  if (pickedBoardsOf(id).length) return false;
+  return !!(view === 'front' ? editorSpaceAt(s.model, c, w) : editorApplianceAt(s.model, c, view, w));
+}
+
 /** Výběr klikem v bodě w (souřadnice kresby pohledu), tol = tolerance v mm kresby. */
 export function editorPick(
   s: Session,

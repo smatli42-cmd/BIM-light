@@ -43,6 +43,8 @@ interface ValuesProps {
   readonly at: Place;
   readonly box: AxisBox;
   readonly scale: number;
+  /** Je pod číslem kus? Shift / Ctrl pak vybírá ten a číslo se neotevře (pravidla-interakce: Výběr). */
+  readonly pieceUnder?: (e: MouseEvent) => boolean;
 }
 
 /** Čísla kót jako tlačítka nad plochou; otevřené číslo je pole k přepsání. */
@@ -62,7 +64,8 @@ export function TempDimValues(p: ValuesProps) {
       {p.dims.map((d) => {
         const q = place(d, p.at, p.box);
         const style = { left: `${q.tx * p.scale}px`, top: `${q.ty * p.scale}px` };
-        const stop = (e: Event) => e.stopPropagation();
+        const skip = (e: MouseEvent) => (e.ctrlKey || e.shiftKey) && !!p.pieceUnder?.(e);
+        const stop = (e: MouseEvent) => (edit === d.key || !skip(e)) && e.stopPropagation();
         return (
           <div key={d.key} class="asm-tdim" style={style} onPointerDown={stop} title={`od: ${d.ref}`}>
             {edit === d.key ? (
@@ -79,7 +82,11 @@ export function TempDimValues(p: ValuesProps) {
                 onBlur={() => setEdit(null)}
               />
             ) : (
-              <button type="button" data-testid={`asm-tdim-${d.key}`} onClick={() => setEdit(d.key)}>
+              <button
+                type="button"
+                data-testid={`asm-tdim-${d.key}`}
+                onClick={(e) => !skip(e) && setEdit(d.key)}
+              >
                 {dimNum(d.value)}
               </button>
             )}

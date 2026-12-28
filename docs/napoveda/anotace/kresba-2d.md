@@ -46,6 +46,7 @@ Tato část je zatím za přepínačem: do adresy přidej `?flags=kresleni-pudor
 - **Modrá čísla u vybrané kresby.** Klikni na čáru, šrafu, text, značku nebo střechu – ukáže se vzdálenost
   k nejbližším sousedům. Klikni na číslo, napiš novou hodnotu a Enter: posune se vybraný prvek, sousedé stojí.
   Čára se měří kolmo, text od vložného bodu.
+  Když číslo leží přes jiný prvek, Shift+klik vybere ten prvek.
 - **Rozmístit rovnoměrně** (nahoře **Pole ▾**). Vyber tři nebo víc prvků; krajní zůstanou, vnitřní se posunou
   tak, aby mezi nimi byly stejné mezery. Platí pro kresbu, příčky, okna ve stěně, svítidla i nábytek.
 - **Text na účaří.** Při psaní i tažení se text chytí spodkem písmen k účaří jiného textu, i když je jinak

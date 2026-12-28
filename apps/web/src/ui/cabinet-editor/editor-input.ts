@@ -18,7 +18,7 @@ import {
   pickedDimOf,
 } from '../../session/cabinet-dim-tool.ts';
 import { pickAutoDim, pickedAutoDimsOf } from '../../session/cabinet-auto-dims.ts';
-import { editorPick } from '../../session/cabinet-editor-pick.ts';
+import { editorHas, editorPick } from '../../session/cabinet-editor-pick.ts';
 import type { Session } from '../../session/session.ts';
 import { boardDragHost } from './board-drag.ts';
 import { railDragHost } from './rail-drag.ts';
@@ -75,15 +75,17 @@ export function click(
     return ui.onDim(label as DimLabel);
   }
   if (pickedAutoDimsOf(id).length) pickAutoDim(s, id, null);
-  if (label) {
+  const view = editorView(s, id, kind, v);
+  const item = view && itemUnder(view, q);
+  // Shift / Ctrl vybírá: číslo se přeskočí, když je pod ním co vybrat (pravidla-interakce: Výběr).
+  if (label && !(add && editorHas(s, id, kind, w, 5 / v.s, item))) {
     e.preventDefault(); // fokus zůstane políčku kóty, ne plátnu
     return ui.onDim(label);
   }
   // Klik na čáru vlastní kóty ji vybere (A1: Delete ji pak smaže).
   const line = lineDimAt(s, id, kind, w, 5 / v.s);
   if (line) return pickDim(s, id, line);
-  const view = editorView(s, id, kind, v);
-  editorPick(s, id, kind, w, add, 5 / v.s, view && itemUnder(view, q), !!view?.bare);
+  editorPick(s, id, kind, w, add, 5 / v.s, item, !!view?.bare);
 }
 
 function lineDimAt(s: Session, id: string, kind: EditorViewKind, w: Vec2, tol: number) {

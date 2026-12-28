@@ -263,7 +263,15 @@ export function AssemblyStage({ s, a, kind }: { s: Session; a: FurnitureAssembly
         </StagePic>
       )}
       {at && one && g.tdims && (
-        <TempDimValues s={s} id={one} dims={g.tdims.dims} at={at} box={g.tdims.box} scale={scale} />
+        <TempDimValues
+          s={s}
+          id={one}
+          dims={g.tdims.dims}
+          at={at}
+          box={g.tdims.box}
+          scale={scale}
+          pieceUnder={(e) => !!pieceAt(toMm(e), true)}
+        />
       )}
       {at && <UserDimValues s={s} a={a} kind={kind} at={at} scale={scale} />}
       {at && kind === 'plan' && <EditorJunctionMarks s={s} a={a} sel={sel} at={at} scale={scale} />}

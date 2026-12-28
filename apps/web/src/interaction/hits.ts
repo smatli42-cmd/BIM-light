@@ -228,9 +228,9 @@ export function slabGripViews(s: Session): SlabGripView[] {
   return [...vertices, ...mids];
 }
 
-/** Co je pod kurzorem (v pořadí: kolečko, zámek, trojúhelník, uzel, čísla, čáry). */
-export function hitAt(s: Session, p: Vec2, hidden: readonly Id[] = []): Hit | null {
-  const temps = tempDimViews(s);
+/** Co je pod kurzorem (v pořadí: kolečko, zámek, trojúhelník, uzel, čísla, čáry); `temp` false = bez dočasných kót. */
+export function hitAt(s: Session, p: Vec2, hidden: readonly Id[] = [], temp = true): Hit | null {
+  const temps = temp ? tempDimViews(s) : [];
   const perms = s.tool.id === 'select' ? permDimViews(s, hidden) : [];
   for (const t of temps) if (t.pin && near(p, t.pin, 9)) return { kind: 'pin', temp: t };
   for (const d of perms)

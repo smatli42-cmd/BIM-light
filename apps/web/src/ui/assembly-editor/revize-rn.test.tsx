@@ -15,7 +15,7 @@ import { expect, it } from 'vitest';
 import { assemblyPicks, boxAssemblyPick, setAssemblyPick } from '../../session/assembly-editor.ts';
 import { openAsmPage } from '../../session/assembly-menu.ts';
 import { Session } from '../../session/session.ts';
-import { byId, El, fire, installDom, must } from '../../testing/tiny-dom.ts';
+import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
 
 installDom();
 const { AssemblyMenu } = await import('../../ui/cabinet-menu/assembly/AssemblyMenu.tsx');
@@ -46,6 +46,42 @@ it('STAV-nabytek (revize 2026-12-24): prázdné pole dočasné kóty společnéh
   input.value = '';
   act(() => fire(input, 'keydown', { key: 'Enter' }));
   expect(s.model.cabinets[part.id]).toBe(before);
+});
+
+it('pravidla-interakce / Výběr: Shift a modré číslo v editoru sestavy – vybere se kus pod ním, číslo se neotevře', () => {
+  const { s, a, root, draw } = app();
+  const part = must(sharedParts(s.model, a().id).find((c) => sharedTempDims(s.model, c.id).length));
+  const dims = sharedTempDims(s.model, part.id);
+  const key = must(dims[0]).key;
+  const box = { x0: 0, y0: 0, z0: 0, x1: 1, y1: 1, z1: 1 };
+  let under = true;
+  const show = () =>
+    draw(
+      <TempDimValues
+        s={s}
+        id={part.id}
+        dims={dims}
+        at={{ k: 1, x: 0, y: 0 }}
+        box={box}
+        scale={1}
+        pieceUnder={() => under}
+      />,
+    );
+  show();
+  const press = (keys: Record<string, unknown>) => {
+    let stopped = false;
+    const number = byId(root, `asm-tdim-${key}`);
+    const frame = number.parentNode as unknown as El;
+    act(() => fire(frame, 'pointerdown', { ...keys, stopPropagation: () => (stopped = true) }));
+    act(() => fire(number, 'click', keys));
+    return stopped;
+  };
+  const open = () => ids(root).includes(`asm-tdim-in-${key}`);
+  // Stisk projde kresbě pod číslem, ta kus přidá do výběru (useStageBox).
+  expect([press({ shiftKey: true }), open()]).toEqual([false, false]);
+  expect([press({ ctrlKey: true }), open()]).toEqual([false, false]);
+  under = false;
+  expect([press({ shiftKey: true }), open()]).toEqual([true, true]);
 });
 
 it('STAV-nabytek (revize 2026-12-24): výška soklu první skříňky jde zadat všem kusům, i když ji pole už ukazuje', () => {

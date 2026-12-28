@@ -104,6 +104,9 @@ Kód: `element-dims/draft.ts`, `element-dims/roof.ts`, `distribute/`, `snap/text
     dá příkaz (`by: centre`). Směr řady se pozná sám. Klávesu nemá.
 18. **Text na účaří (RK7):** řádky se nabízejí jen u vodorovných čar a hran; konec čáry a Shift mají přednost.
     Tažený text se chytá vložným bodem, ne místem, za které se drží (standard 2.7).
+19. **Shift a modré číslo (2026-12-28, platí hned):** se Shiftem nebo Ctrl se modré číslo přeskočí a do výběru se
+    přidá (ubere) prvek pod ním – půdorys, editor skříně i sestavy; výkres obkladu to uměl. Není-li pod číslem
+    nic, platí číslo dál. Automatické kóty editoru skříně se s Ctrl / Shift dál vybírají samy (víc kót najednou).
 
 ## Otevřené
 

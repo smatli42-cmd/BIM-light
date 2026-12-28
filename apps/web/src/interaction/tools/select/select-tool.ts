@@ -49,6 +49,7 @@ import { boxOpOf } from './box-op.ts';
 import { PickCycle } from '../../../session/pick-cycle.ts';
 import { draftUnder, pressDraft } from './draft-modes.ts';
 import { pressAnnotation } from './annotation-press.ts';
+import { pressHit } from './press-hit.ts';
 import { slabEdgePress } from './slab-edge-ops.ts';
 import { pressCutout } from './cutout-mode.ts';
 
@@ -101,7 +102,7 @@ export class SelectTool implements Tool {
     if (slabEdgePress(this.s, p, this.setMode)) return;
     if (p.button === 2) return this.context(p);
     if (p.button !== 0) return;
-    const hit = hitAt(this.s, p.screen);
+    const hit = pressHit(this.s, p);
     const onLine = hit?.kind === 'temp-line' || hit?.kind === 'dim-line';
     if (hit && !onLine) return this.onHit(hit, p);
     if ((this.mode = pressAnnotation(this.s, p) ?? pressCutout(this.s, p, onLine) ?? null)) return;
