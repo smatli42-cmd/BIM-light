@@ -45,6 +45,7 @@ const EXEMPT: Record<string, string> = {
   'element.setGraphicOverride': 'přepis u jednoho prvku jako v Revitu – šablona pohledu ho nezakazuje',
   'dimension.create': CONTENT,
   'dimension.createSet': CONTENT,
+  'fixture.dimension': CONTENT,
   'dimension.wholeWall': CONTENT,
   'dimension.openings': CONTENT,
   'planLevelDim.create': CONTENT,
