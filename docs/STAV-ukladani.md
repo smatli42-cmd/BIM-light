@@ -127,6 +127,14 @@ Zadání uživatele: jednoduché ukládání ikonou a automatické zálohy něko
     těles), porovná se `verze.txt` s běžícím sestavením. Jiná verze = lišta „Vyšla nová verze programu“ s Uložit
     a Načíst znovu; stejná = lišta řekne jen, že se část nestáhla; bez připojení jen hláška. Načíst znovu dopíše práci
     do prohlížeče (když to nejde, nenačte nic) a otevře tentýž projekt. Kroky Zpět se načtením ztratí.
+38. **Soubor změněný někým jiným** (schválil uživatel 28. 12.): kontrola hned po otevření, při návratu do okna a po 30 s,
+    dokud je stránka vidět. Obsah se čte, jen když se změnilo datum nebo velikost. Lišta nabídne Načíst, nic se nenačte
+    samo; neuložená práce zůstane mezi verzemi natrvalo, a když ji tam nejde odložit, nenačte se nic. Načtená verze si
+    nechá pohled, přiblížení i 3D kameru; editory (skříň, sestava, šablona) se zavřou a kroky Zpět zmizí. Načíst čeká na
+    konec dávky AI, návrhu v okně AI, úpravy skupiny a Editoru 2D. Co se nedá zjistit (smazaný nebo nedostažený soubor,
+    chybějící povolení), se nehlásí. **Mez:** po novém spuštění bez trvalého povolení prohlížeče program soubor číst
+    nesmí a ptát se sám nemá, takže změnu pozná až po prvním Uložit (to se zeptá, bod RD-25) nebo po Otevřít….
+    Firefox a Safari k souboru přístup nemají nikdy.
 
 ## Otevřené
 

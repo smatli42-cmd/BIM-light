@@ -7,8 +7,10 @@ import { useEffect, useState } from 'preact/hooks';
 import { zoomTo } from '../interaction/keyboard.ts';
 import type { Controller } from '../interaction/controller.ts';
 import type { Session } from '../session/session.ts';
+import { viewKept } from '../session/keep-view.ts';
 import { isStacked } from '../session/windows.ts';
 import { onSwap, startApp, type Boot } from './boot.ts';
+import { ChangedFileBanner } from '../ui/project/ChangedFileBanner.tsx';
 import { CopyBanner } from '../ui/project/CopyBanner.tsx';
 import { IntegrityBanner } from '../ui/project/IntegrityBanner.tsx';
 import { LiveBanner } from '../ui/ai/LiveBanner.tsx';
@@ -137,7 +139,7 @@ function Shell({ boot }: { boot: Boot }) {
   useDialogs(session);
   // Ukázka a otevřený projekt se otevřou přiblížené na celý výkres (jako Home), až okno zná svou velikost.
   useEffect(() => {
-    if (!fit) return;
+    if (!fit || viewKept(session)) return;
     requestAnimationFrame(() => {
       zoomTo(session, false);
       session.changed();
@@ -150,6 +152,7 @@ function Shell({ boot }: { boot: Boot }) {
       <FlagsBanner />
       <RecoveryBanner s={session} />
       <CopyBanner s={session} />
+      <ChangedFileBanner s={session} />
       <IntegrityBanner s={session} />
       <Guard name="Most k AI">
         <LiveBanner s={session} />

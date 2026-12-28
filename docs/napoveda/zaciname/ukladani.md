@@ -28,6 +28,24 @@ Průběžné verze jsou sbalené pod řádkem **Průběžné verze z prohlíže�
 **Obnovit** otevře starší stav téhož projektu. Soubor se změní až dalším Uložit a jeho dosavadní obsah se tím také
 zazálohuje, takže se můžeš vrátit zpátky. Zálohu neotvírej přes Otevřít…, otevřela by se jako samostatná kopie.
 
+## Jeden projekt na dvou počítačích
+
+Projekt ve sdílené složce (OneDrive) může otevřít víc lidí, ale **pracovat v něm má vždy jen jeden**. Současnou práci
+program neslučuje.
+
+1. Kdo končí, dá **Uložit** a počká, až OneDrive ukáže u souboru **zelenou fajfku** (soubor je odeslaný).
+2. Druhý počká na zelenou fajfku u sebe a soubor **znovu otevře** přes Soubor › Otevřít….
+
+Když soubor mezitím změní někdo jiný, nahoře se ukáže lišta **„Soubor … změnil někdo jiný“**:
+
+- **Načíst** otevře novou verzi, pohled a přiblížení zůstanou. Samo se nenačte nic.
+- S neuloženou prací si vyber: **Uložit moji práci jako kopii…**, nebo **Načíst novou verzi**. Tvoje práce pak zůstane
+  v Soubor › Zálohy.
+- **Zavřít** lištu schová do další změny. Uložit se i tak zeptá, než cizí změnu přepíše.
+
+Lišta potřebuje Chrome nebo Edge a povolení k souboru. Po novém spuštění ho program má jen tehdy, když jsi dřív
+zvolil **Povolit při každé návštěvě**; jinak soubor radši znovu otevři.
+
 ## Když by se práce mohla ztratit
 
 - **Vyšla nová verze programu:** lišta nahoře se ukáže, až když se stará otevřená stránka nedostane k části programu

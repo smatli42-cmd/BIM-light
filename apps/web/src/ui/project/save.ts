@@ -14,10 +14,10 @@ import { afterBackup } from './backup-actions.ts';
 /** Navržený název nového souboru u kopie. */
 export const copyName = (fileName: string) => `${baseOfFile(fileName)} – kopie`;
 
-async function write(s: Session, model: Model, as: boolean) {
+async function write(s: Session, model: Model, as: boolean, name?: string) {
   const st = projectState(s);
   const base = { ref: st.ref, sample: st.sample };
-  const suggested = st.copyOf && copyName(st.copyOf);
+  const suggested = name ?? (st.copyOf && copyName(st.copyOf));
   const r = await saveProjectFile(platform, archive, model, { ...base, as, suggested });
   if (r.ok || !('changed' in r)) return r;
   const answer = await askChoice(s, {
@@ -36,11 +36,11 @@ async function write(s: Session, model: Model, as: boolean) {
 }
 
 /** false = uživatel uložení zrušil nebo se nepovedlo. */
-async function saveOnce(s: Session, as: boolean): Promise<boolean> {
+async function saveOnce(s: Session, as: boolean, name?: string): Promise<boolean> {
   // Rozdělané průběžné uložení se nejdřív dokončí, aby ruční verze byla v prohlížeči poslední (revize 05-4).
   await flushAutosave(s, archive);
   const model = s.model;
-  const r = await write(s, model, as);
+  const r = await write(s, model, as, name);
   if (!r.ok) {
     if (!r.cancelled) s.toast(r.error, 'bad');
     return false;
@@ -66,7 +66,8 @@ const running = new WeakMap<Session, { again: boolean; as: boolean }>();
 /** Soubor se právě zapisuje. */
 export const isSaving = (s: Session) => running.has(s);
 
-export async function saveFile(s: Session, as = false) {
+/** `name` = navržený název nového souboru. */
+export async function saveFile(s: Session, as = false, name?: string) {
   // Cvičný projekt lekce se neukládá – jinak by přepsal soubor projektu uživatele (revize 05-1).
   if (!ownModel(s))
     return s.toast(
@@ -79,7 +80,7 @@ export async function saveFile(s: Session, as = false) {
   const run = { again: false, as: false };
   running.set(s, run);
   try {
-    let ok = await saveOnce(s, as);
+    let ok = await saveOnce(s, as, name);
     while (run.as || (ok && run.again && isDirty(s))) {
       const next = run.as;
       run.again = run.as = false;

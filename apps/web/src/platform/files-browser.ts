@@ -142,6 +142,15 @@ export const browserFiles: ProjectFiles = {
     const h = (ref as BrowserFileRef).handle;
     return h && readHandle(h);
   },
+  async peek(ref) {
+    try {
+      // getFile se na povolení neptá: bez něj (po obnovení stránky, odebrané) skončí chybou.
+      const f = await (ref as BrowserFileRef).handle?.getFile();
+      return f && { at: f.lastModified, size: f.size, text: () => f.text() };
+    } catch {
+      return undefined;
+    }
+  },
   async savedAt(ref) {
     const h = (ref as BrowserFileRef).handle;
     return h && modified(h);

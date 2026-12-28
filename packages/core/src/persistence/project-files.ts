@@ -19,11 +19,19 @@ export interface FileRef {
   readonly stamp?: string | undefined;
 }
 
+/** Datum (ms) a velikost souboru při posledním přečtení obsahu. */
+export interface FileSeen {
+  readonly at: number;
+  readonly size: number;
+}
+
 export interface ProjectFiles {
   /** Dialog Otevřít; null = uživatel zrušil. */
   open(): Promise<{ ref: FileRef; text: string } | null>;
   /** Současný obsah souboru před přepsáním; undefined = není co přepsat (soubor není, nebo se jen stahuje). */
   read(ref: FileRef): Promise<string | undefined>;
+  /** Datum, velikost a na požádání obsah; nikdy se neptá na povolení. undefined = soubor není nebo se číst nesmí. */
+  peek?(ref: FileRef): Promise<(FileSeen & { text(): Promise<string> }) | undefined>;
   /** Kdy byl soubor naposledy uložený; undefined = neví se. */
   savedAt?(ref: FileRef): Promise<Date | undefined>;
   /** Bezpečně přepíše soubor (dočasný soubor → nahrazení). */

@@ -32,6 +32,8 @@ export interface View3DState {
   projection: Projection3d | null;
   /** Kamera otevřeného okna jako parametry příkazu view3d.setCamera; null = okno nekreslí. */
   camera: (() => Camera3d & { projection: Projection3d }) | null;
+  /** Kamera, se kterou se okno poprvé otevře (načtená nová verze souboru, session/keep-view.ts). */
+  start: (Camera3d & { projection: Projection3d }) | null;
 }
 
 const states = new WeakMap<Session, View3DState>();
@@ -56,6 +58,7 @@ export function view3d(s: Session): View3DState {
       openCabinets: false,
       projection: null,
       camera: null,
+      start: null,
     };
     states.set(s, st);
   }

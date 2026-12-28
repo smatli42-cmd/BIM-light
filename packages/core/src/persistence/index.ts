@@ -9,4 +9,5 @@ export * from './project-files.ts';
 export * from './memory-archive.ts';
 export * from './project-archive.ts';
 export * from './project-io.ts';
+export * from './changed-file.ts';
 export type { MadeBackups } from './overwrite-file.ts';

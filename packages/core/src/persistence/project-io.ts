@@ -139,7 +139,7 @@ async function askUnsaved(
 }
 
 /** Odložená práce zůstane mezi verzemi natrvalo: průběžné verze by další ukládání časem vytlačilo. */
-async function keepWork(archive: ProjectArchive, key: string) {
+export async function keepWork(archive: ProjectArchive, key: string) {
   // Práci z novějšího programu tenhle neotevře, odloží se ale také (otevře ji zase novější).
   const head = (await archive.store.getMeta(key))?.head;
   const newer = (await archive.versions(key)).find((v) => v.id === head && isNewer(v));

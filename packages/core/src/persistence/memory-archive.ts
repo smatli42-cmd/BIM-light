@@ -101,6 +101,16 @@ export class MemoryProjectFiles implements ProjectFiles {
   async read(ref: FileRef) {
     return this.disk.get(ref.name);
   }
+  /** Data souborů pro průběžnou kontrolu a kolikrát se při ní četl obsah. */
+  readonly dates = new Map<string, number>();
+  contentReads = 0;
+
+  async peek(ref: FileRef) {
+    const text = this.disk.get(ref.name);
+    if (text === undefined) return undefined;
+    const read = async () => (this.contentReads++, text);
+    return { at: this.dates.get(ref.name) ?? 0, size: text.length, text: read };
+  }
   /** Další zápis souboru selže (plný disk); soubor zůstane, jak byl. */
   failSave = false;
 

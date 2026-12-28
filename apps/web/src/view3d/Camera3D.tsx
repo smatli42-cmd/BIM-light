@@ -117,7 +117,11 @@ export function useSavedCamera(s: Session, viewer: Viewer | null) {
     return () => void (st.camera = null);
   }, [viewer]);
   useEffect(() => {
-    viewer?.open((!st.fitAll && v.camera) || null, v.projection);
+    if (!viewer) return;
+    const { start } = st;
+    st.start = null;
+    if (start) viewer.open(start, start.projection);
+    else viewer.open((!st.fitAll && v.camera) || null, v.projection);
   }, [viewer, st.fit]);
   useEffect(() => {
     const old = shown.current;
