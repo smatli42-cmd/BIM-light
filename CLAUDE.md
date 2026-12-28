@@ -30,8 +30,10 @@ odborný pojem vysvětli jednou větou. Jak spolu pracujeme (role, tři stupně 
 - Žádné pevné milimetry čar, barvy ani šrafy v generátorech – vždy přes funkci grafiky (základy 11, 32).
 - Jádro bez DOM, souborů a prohlížeče (základy 9, 13) – hlídá ESLint.
 - Plocha s kreslením myší = sada z `docs/standard-rucni-kresleni.md` přes službu `interaction` (hlídá `tools/kresleni-plochy.test.mjs`).
-- **Vývojová fáze (pokyn uživatele 2026-12-09):** změna formátu dat bez migrací a vzorů, jen zvýšit
-  `SCHEMA_VERSION` o +1 v jednom commitu; platí, dokud uživatel neohlásí ostrou práci.
+- **Formát dat od vydání 1 (pokyn uživatele 2026-12-27):** soubory z každého vydání pracovní verze musí otevřít každá
+  další verze beze ztráty. Změna formátu = `SCHEMA_VERSION` +1 (i nové nepovinné pole) a krok převodu v jednom
+  commitu; co test vypíše, zapiš do `tools/prevody-formatu.json` s důvodem. Zahodit data jen se souhlasem uživatele.
+  Formáty starší než vydání 1 se nehlídají. Postup `docs/postup-ci-prepinace.md` 8.
 - Velikost (základ 33): zdrojový soubor cíl 250 řádků (varování), tvrdý limit 400 (CI); funkce do 50 řádků.
   Dělení = samostatný commit bez změny chování. Výjimky jen v `tools/size-exceptions.json` se souhlasem
   uživatele. Dokumenty v `docs/` do ~40 KB (dělí jen uživatel), `CLAUDE.md` do 150 řádků.
@@ -41,8 +43,8 @@ odborný pojem vysvětli jednou větou. Jak spolu pracujeme (role, tři stupně 
 1–3 model ve tvaru IFC (GlobalId, Projekt → Budova → Podlaží → prvek, typ + instance, vztahy jako objekty);
 prvek nese kategorii, profesi, stav a variantu; data 3D od začátku. 4 nic se neukládá jako kresba, geometrie
 k hostiteli. 5 tři podrobnosti kresby. 6 každá změna = pojmenovaný příkaz s JSON, Undo. 7 průřezová pravidla
-v tabulce „pravidlo × typ prvku“. 8 výkazy a legendy jeden mechanismus. 9 mm, `SCHEMA_VERSION` (migrace až po
-vývojové fázi), jádro bez DOM. 10 typ = výškové pásy × vrstvy, referenční čára. 11 grafika jednou funkcí,
+v tabulce „pravidlo × typ prvku“. 8 výkazy a legendy jeden mechanismus. 9 mm, `SCHEMA_VERSION` (převody povinné od
+vydání 1), jádro bez DOM. 10 typ = výškové pásy × vrstvy, referenční čára. 11 grafika jednou funkcí,
 6 pater přepisů, umí „proč“. 12 výška vázaná na podlaží. 13 soubory a systém jen přes `Platform`. 14 povrchy
 logicky (místnost + stěna + strana + zóna). 15 ovládání z popisů (registr příkazů, parametry, nastavení).
 16 generované prvky a ruční úpravy se zámkem. 17 georeference (S-JTSK, natočení, Bpv). 18 mřížka polí jeden
