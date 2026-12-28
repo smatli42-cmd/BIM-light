@@ -244,4 +244,12 @@ export const DEV_STEPS: Migrations = {
   // 187 → 188: zařízení v podhledu – elektro prvek smí mít `inCeiling` a `body`, typ `body` a druh `ceiling`; starší
   // projekt je nemá a zůstává beze změny.
   187: (data) => data,
+  // 188 → 189: projekt nese vlastní předlohy podhledů, Moje atypy a jejich kategorie; starší projekt je má prázdné
+  // (co je v prohlížeči, tam zůstává a do projektu se přidá na pokyn).
+  188: (data) => ({
+    ...data,
+    ceilingPresets: data['ceilingPresets'] ?? {},
+    atypLibrary: data['atypLibrary'] ?? {},
+    atypCategories: data['atypCategories'] ?? {},
+  }),
 };

@@ -11,6 +11,7 @@ import {
 } from './edge-type.ts';
 import { CEILING_FIXTURE_COMMANDS } from './fixture.ts';
 import { ceilingCreateIsland, ceilingUpdateIsland } from './island.ts';
+import { OWN_PRESET_COMMANDS } from './own-preset.ts';
 import { ceilingCreateSheet } from './sheet.ts';
 import { ceilingAddLevel, ceilingDeleteLevel, ceilingOrderLevel } from './level.ts';
 import { ceilingMoveLevel, ceilingUpdateLevel } from './level-edit.ts';
@@ -37,6 +38,7 @@ export const CEILING_COMMANDS = [
   ceilingSetEdge,
   ceilingSetWallEdge,
   ceilingCreateSheet,
+  ...OWN_PRESET_COMMANDS,
   ...CEILING_FIXTURE_COMMANDS,
   ceilingTypeCreate,
   ceilingTypeUpdate,

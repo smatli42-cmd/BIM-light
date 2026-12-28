@@ -87,6 +87,9 @@ type BaseModel = Omit<
   | 'ceilings'
   | 'ceilingTypes'
   | 'ceilingEdgeTypes'
+  | 'ceilingPresets'
+  | 'atypLibrary'
+  | 'atypCategories'
   | 'furnitureAssemblies'
   | 'drainTypes'
   | 'groups'
@@ -148,6 +151,9 @@ export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): 
     ceilings: {},
     ceilingTypes: {},
     ceilingEdgeTypes: {},
+    ceilingPresets: {},
+    atypLibrary: {},
+    atypCategories: {},
     display: withSetHalftone(withJointLayers(withFinishLayer(withLayerTree(m2.display)))),
   });
 }
@@ -179,6 +185,9 @@ type CoreProject = Omit<
   | 'ceilings'
   | 'ceilingTypes'
   | 'ceilingEdgeTypes'
+  | 'ceilingPresets'
+  | 'atypLibrary'
+  | 'atypCategories'
   | 'furnitureAssemblies'
 >;
 

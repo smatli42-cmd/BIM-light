@@ -13,6 +13,7 @@ import { solvedCeiling, solvedCeilings, type CeilingSolved } from '../ceiling/so
 import { ISLAND_KEYS } from '../ceiling/island.ts';
 import { ceilingSummary, type LevelSummary } from '../ceiling/summary.ts';
 import { tablesUnder } from '../ceiling/level-snap.ts';
+import { presetBody, projectPresets } from '../ceiling/own-presets.ts';
 import { presetOf } from '../ceiling/presets.ts';
 import { roomHeights } from '../ceiling/zones.ts';
 import { S } from '../commands/schema.ts';
@@ -232,8 +233,20 @@ const asPreset = defineQuery<{ ceilingId: string; name?: string }, unknown>({
   },
 });
 
+const presetList = defineQuery<object, unknown>({
+  name: 'ceilingPreset.list',
+  label: 'Vlastní předlohy podhledů',
+  description:
+    'Vlastní předlohy podhledů uložené v projektu: presetId, název a tvar recipe (úrovně, hrany, ukončení u stěn). ' +
+    'Založení: ceiling.create s presetId; uložení a smazání: ceilingPreset.save, ceilingPreset.delete.',
+  group: 'Podhledy',
+  params: S.object({}, []),
+  run: (m) => projectPresets(m).map((p) => ({ presetId: p.id, name: p.name, recipe: presetBody(p) })),
+});
+
 export const CEILING_QUERIES = [
   asPreset,
+  presetList,
   list,
   get,
   check,

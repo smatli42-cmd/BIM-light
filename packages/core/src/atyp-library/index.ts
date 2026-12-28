@@ -20,7 +20,14 @@ export {
   ATYP_LIBRARY_DIR,
   ATYP_LIBRARY_FORMAT,
 } from './types.ts';
-export type { AtypEntry, AtypEntryMeta, AtypEntrySummary, AtypKind } from './types.ts';
+export type {
+  AtypCategory,
+  AtypEntry,
+  AtypEntryMeta,
+  AtypEntrySummary,
+  AtypKind,
+  AtypLibraryItem,
+} from './types.ts';
 export type { AtypLibraryLink } from '../furniture/library-link.ts';
 export { atypUsage } from '../furniture/library-link.ts';
 export {
@@ -41,3 +48,7 @@ export { LINK_STATES, atypCopies, atypLinkState } from './link-state.ts';
 export type { AtypCopy, AtypLinkInfo, AtypLinkState } from './link-state.ts';
 export { IMPORT_CHOICES, applyImport, importPlan } from './import.ts';
 export type { ImportChoice, ImportPick, ImportRow } from './import.ts';
+export { ADD_MODES, addAtyps, atypContent, entryOfItem, itemOfEntry, projectAtyps } from './project.ts';
+export type { AddMode, ProjectAtyps } from './project.ts';
+export { libraryRows, atypRow } from './union.ts';
+export type { LibraryRow } from './union.ts';

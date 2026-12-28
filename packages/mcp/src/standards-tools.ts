@@ -35,7 +35,7 @@ const PARTS = {
     'railingTypes, coveringTypes, electroTypes, cabinetTypes, itemTypes, itemTemplates, electroGroups, ' +
     'roomCategories, stairRules, railingRules, profiles, frontStyles, blocks (značky 2D), symbolCategories, ' +
     'titleBlocks (razítka), assets (loga), sectionPresets, schedules, views, views3d, viewFolders, sheetFolders ' +
-    '(složky bez obsahu). Bez parts = vše. Závislosti jdou samy (styl → kombinace vrstev, typ → skladba → ' +
+    '(složky bez obsahu), atypLibrary (Moje atypy), atypCategories, ceilingPresets (předlohy podhledů). Bez parts = vše. Závislosti jdou samy (styl → kombinace vrstev, typ → skladba → ' +
     'materiál → šrafa, značka a razítko → jejich kresba).',
 } as const;
 const MODE = {

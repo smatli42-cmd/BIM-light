@@ -4,7 +4,7 @@
 import type { ClipPackage } from '../clipboard/types.ts';
 import { createGlobalId } from '../ids/index.ts';
 import type { Platform } from '../persistence/platform.ts';
-import { defaultCategory, freeName } from './categories.ts';
+import { defaultCategory, freeName, isDefaultCategory } from './categories.ts';
 import {
   checkEntryPackage,
   parseAtypEntry,
@@ -50,6 +50,8 @@ export interface AtypImportResult {
   readonly broken: readonly string[];
   /** Poškozené soubory knihovny, na jejichž místo se zapsalo: zůstaly vedle pod tímto názvem. */
   readonly kept: readonly string[];
+  /** Zapsané položky (aplikace je dá i do projektu). */
+  readonly written: readonly AtypEntry[];
 }
 
 const clean = (s: string | undefined) => (s ?? '').trim();
@@ -72,6 +74,20 @@ export class AtypLibraryStore {
 
   private write(e: AtypEntry) {
     return this.platform.writeTextAtomic(this.path(e.id), serializeAtypEntry(e));
+  }
+
+  /** Zapíše položku, jak je (tatáž je i v projektu); kategorii přidá mezi vlastní. */
+  async put(e: AtypEntry): Promise<void> {
+    checkEntryPackage(e);
+    await this.write(e);
+    await this.addCategories([e.category]);
+  }
+
+  /** Doplní vlastní kategorie; výchozí a známé přeskočí. */
+  async addCategories(names: readonly string[]): Promise<void> {
+    const own = await this.categories();
+    const fresh = [...new Set(names)].filter((c) => c.trim() && !isDefaultCategory(c) && !own.includes(c));
+    if (fresh.length) await this.writeCategories([...own, ...fresh]);
   }
 
   /** Položky podle druhu a názvu; poškozené soubory na konci s důvodem. */
@@ -195,10 +211,18 @@ export class AtypLibraryStore {
     return serializeAtypLibrary(entries, id === undefined ? await this.categories() : []);
   }
 
+  /** Knihovna i s položkami `extra`, které má jen projekt. */
+  private async withExtra(extra: readonly AtypEntry[]) {
+    return { entries: [...(await this.all()), ...extra], categories: await this.categories() };
+  }
+
   /** Plán importu: řádky se stavem nová / novější / stejná / starší a výchozí volbou (maketa bod 6). */
-  async importPlan(text: string): Promise<{ rows: ImportRow[]; broken: readonly string[] }> {
+  async importPlan(
+    text: string,
+    extra: readonly AtypEntry[] = [],
+  ): Promise<{ rows: ImportRow[]; broken: readonly string[] }> {
     const file = parseAtypLibrary(text);
-    const lib = { entries: await this.all(), categories: await this.categories() };
+    const lib = await this.withExtra(extra);
     return { rows: importPlan(lib, file.entries), broken: file.broken };
   }
 
@@ -217,9 +241,10 @@ export class AtypLibraryStore {
   async importText(
     text: string,
     picks: Readonly<Record<string, ImportPick>> = {},
+    extra: readonly AtypEntry[] = [],
   ): Promise<AtypImportResult> {
     const file = parseAtypLibrary(text);
-    const lib = { entries: await this.all(), categories: await this.categories() };
+    const lib = await this.withExtra(extra);
     const r = applyImport(lib, file.entries, picks, this.newId);
     // Zálohy napřed: když se některá nepovede, import nic nepřepíše.
     const kept: string[] = [];
@@ -230,7 +255,8 @@ export class AtypLibraryStore {
     for (const e of r.written) await this.write(e);
     if (r.library.categories.length !== lib.categories.length)
       await this.writeCategories(r.library.categories);
-    return { added: r.added, updated: r.replaced, skipped: r.skipped, broken: file.broken, kept };
+    const counts = { added: r.added, updated: r.replaced, skipped: r.skipped };
+    return { ...counts, broken: file.broken, kept, written: r.written };
   }
 }
 

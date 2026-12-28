@@ -11,6 +11,7 @@ import {
   type CeilingPresetKey,
   type PresetLevel,
 } from '../../ceiling/presets.ts';
+import { presetBody } from '../../ceiling/own-presets.ts';
 import { isCeilingPreset, presetErrors } from '../../ceiling/preset-schema.ts';
 import { solvedCeiling, type CeilingSolved } from '../../ceiling/solve.ts';
 import type { CeilingHeight } from '../../ceiling/types.ts';
@@ -21,10 +22,12 @@ import { fail, type CommandContext } from '../types.ts';
 import { ceilingSetEdge, ceilingSetWallEdge } from './edge.ts';
 import { edgeRef } from './edge-ref.ts';
 import { ceilingAddLevel } from './level.ts';
+import { ownPresetOf } from './own-preset.ts';
 
 export interface PresetInput {
   preset?: CeilingPresetKey;
   recipe?: Record<string, unknown>;
+  presetId?: Id;
 }
 
 export const PRESET_SCHEMA = {
@@ -37,9 +40,14 @@ export const PRESET_SCHEMA = {
     type: 'object' as const,
     description: 'vlastní předloha z dotazu ceiling.asPreset (úrovně a hrany s odstupy od stěn)',
   },
+  presetId: { ...S.id, description: 'vlastní předloha uložená v projektu (dotaz ceilingPreset.list)' },
 };
 
-export function presetFor(p: PresetInput): CeilingPreset {
+export function presetFor(m: Model, p: PresetInput): CeilingPreset {
+  if (p.presetId) {
+    if (p.preset || p.recipe) fail('invalid-params', 'Zadej preset, presetId, nebo recipe, jen jedno');
+    return presetBody(ownPresetOf(m, p.presetId));
+  }
   if (p.recipe === undefined) return CEILING_PRESETS[p.preset ?? 'flat'];
   if (p.preset) fail('invalid-params', 'Zadej preset, nebo recipe, ne obojí');
   return isCeilingPreset(p.recipe)

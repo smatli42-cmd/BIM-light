@@ -99,6 +99,16 @@ function withRuleTargets(source: Model, m: Model): Model {
   return out;
 }
 
+/** Předloha podhledu odkazuje skladbu úrovně a průřez hrany; chybějící jí nevadí, proto je celistvost nehlásí. */
+function withPresetTypes(source: Model, m: Model): Model {
+  const used = stringsIn(Object.values(m.ceilingPresets));
+  let out = m;
+  for (const slot of ['ceilingTypes', 'profiles'])
+    for (const [id, rec] of Object.entries(recordsOf(source, slot)))
+      if (used.has(id) && !recordsOf(out, slot)[id]) out = putDef(out, slot, rec);
+  return out;
+}
+
 /**
  * Doplní povrchy a šrafy, na které odkazují záznamy balíčku (efekt pravidla, grafika kategorie stylu, výchozí
  * povrch materiálu, šrafa povrchu), a výchozí typy popisek.
@@ -120,7 +130,11 @@ function withHatches(source: Model, m: Model, extra: readonly unknown[]): Model 
 function closed(source: Model, start: Model, globals: readonly unknown[]): Model {
   let m = start;
   for (let round = 0; round < 20; round++) {
-    const next = withHatches(source, withRuleTargets(source, closure(source, m)), globals);
+    const next = withHatches(
+      source,
+      withPresetTypes(source, withRuleTargets(source, closure(source, m))),
+      globals,
+    );
     const done = count(next) === count(m);
     m = next;
     if (done) break;

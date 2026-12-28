@@ -33,6 +33,9 @@ const NOT_IN_3D = [
   'blocks',
   'symbols',
   'symbolCategories',
+  'ceilingPresets',
+  'atypLibrary',
+  'atypCategories',
 ] as const satisfies readonly (keyof Model)[];
 
 /** Na čem kresba závisí; stejný obsah pohledu bez názvu, slunce a mřížky = stejná kresba. */

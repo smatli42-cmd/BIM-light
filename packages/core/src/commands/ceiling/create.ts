@@ -96,7 +96,7 @@ export const ceilingCreate = defineCommand<Params>({
   run(model, p, ctx) {
     const place = placeOf(model, p, ctx.variant);
     const t = ensureCeilingType(model, p.typeId, ctx.newId);
-    const preset = presetFor(p);
+    const preset = presetFor(model, p);
     const wanted = heightOf(p) ?? DEFAULT_HEIGHT;
     const c: Ceiling = {
       id: ctx.newId(),

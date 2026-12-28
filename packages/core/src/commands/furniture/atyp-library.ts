@@ -1,16 +1,19 @@
-// Knihovna Moje atypy mimo projekt (navrh-atyp-nabytek-2 3.13, A5b; základ 21 typ = kopie s odkazem na
-// knihovnu). Knihovna není v modelu: příkazy dostanou položku jako parametr (obsah souboru .json, jako balíček
-// u clipboard.paste); zapsat ji do knihovny umí aplikace a most k AI (dotaz atypLibrary.pack + úložiště).
+// Knihovna Moje atypy (navrh-atyp-nabytek-2 3.13, A5b; základ 21 typ = kopie s odkazem na knihovnu). Položky nese
+// projekt (atyp-library/project.ts) a drží je i prohlížeč: příkazy berou položku z projektu podle itemId, nebo
+// jako parametr entry (obsah souboru .json, jako balíček u clipboard.paste).
 import { withContentHash } from '../../atyp-library/content-hash.ts';
 import { parseAtypEntry } from '../../atyp-library/file.ts';
 import { atypKindOf } from '../../atyp-library/pack.ts';
 import { placeAssembly, updateAssembly } from '../../atyp-library/place-assembly.ts';
-import { libraryLink, placeAtyp, updateAtyp } from '../../atyp-library/place-atyp.ts';
+import { placeAtyp, updateAtyp } from '../../atyp-library/place-atyp.ts';
+import { entryOfItem } from '../../atyp-library/project.ts';
 import { ATYP_ENTRY_FORMAT, type AtypEntry } from '../../atyp-library/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { belowRoof } from '../cabinet/put-new.ts';
+import { atypLibraryAdd, atypLibraryEdit } from './atyp-project.ts';
+import { atypLibrarySave } from './atyp-save.ts';
 import { storeyOf, wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
@@ -22,8 +25,21 @@ export const ATYP_ENTRY_SCHEMA: JsonSchema = {
   description: `položka knihovny Moje atypy (obsah souboru .json, format „${ATYP_ENTRY_FORMAT}“)`,
 };
 
-function entryOf(input: unknown): AtypEntry {
-  const r = parseAtypEntry(input);
+const ITEM_ID: JsonSchema = {
+  type: 'string',
+  description: 'id položky Moje atypy uložené v projektu (dotaz atypLibrary.list), místo entry',
+};
+
+interface EntryInput {
+  entry?: unknown;
+  itemId?: string;
+}
+
+function entryOf(m: Model, p: EntryInput): AtypEntry {
+  if ((p.entry === undefined) === !p.itemId) fail('invalid-params', 'Zadej entry, nebo itemId');
+  const own = p.itemId ? m.atypLibrary[p.itemId] : undefined;
+  if (p.itemId && !own) fail('not-found', `Položka ${p.itemId} v projektu není`);
+  const r = own ? entryOfItem(own) : parseAtypEntry(p.entry);
   return r.ok ? r.entry : fail('invalid-params', r.error);
 }
 
@@ -34,49 +50,7 @@ function targetOf(m: Model, id: Id): 'atyp' | 'sestava' {
   return fail('not-found', `Atyp ani sestava ${id} neexistuje`);
 }
 
-interface SaveParams {
-  id: Id;
-  itemId: string;
-  name: string;
-  version: number;
-}
-
-export const atypLibrarySave = defineCommand<SaveParams>({
-  name: 'atypLibrary.save',
-  label: 'Uložit do Moje atypy',
-  description:
-    'Po uložení atypu (skříň, stůl) nebo sestavy id do knihovny Moje atypy (mimo projekt; obsah položky dá ' +
-    'dotaz atypLibrary.pack) zapíše odkaz na položku itemId s názvem name a verzí version – info box pak ' +
-    'ukáže „Z knihovny: název (verze N)“ a nabídne Aktualizovat z knihovny. Tělo se nemění.',
-  group: GROUP,
-  params: S.object(
-    {
-      id: { ...S.id, description: 'id atypu (skříně, stolu) nebo sestavy' },
-      itemId: { type: 'string', description: 'id položky v knihovně' },
-      name: { type: 'string', description: 'název položky v knihovně' },
-      version: S.number('verze položky (1, 2…)', { minimum: 1 }),
-    },
-    ['id', 'itemId', 'name', 'version'],
-  ),
-  examples: [{ id: 'CABINET_ID', itemId: 'ITEM_ID', name: 'Kuchyň Novák', version: 1 }],
-  run(model, p) {
-    if (!p.itemId.trim() || !p.name.trim()) fail('invalid-params', 'itemId a name nesmí být prázdné');
-    const library = libraryLink({ id: p.itemId, name: p.name.trim(), version: Math.round(p.version) });
-    const cab = model.cabinets[p.id];
-    if (targetOf(model, p.id) === 'atyp' && cab) {
-      const next = { ...model, cabinets: { ...model.cabinets, [p.id]: { ...cab, library } } };
-      return { model: withContentHash(next, p.id) };
-    }
-    const old = model.furnitureAssemblies[p.id];
-    if (!old) fail('not-found', `Sestava ${p.id} neexistuje`);
-    const a = { ...old, library };
-    const next = { ...model, furnitureAssemblies: { ...model.furnitureAssemblies, [p.id]: a } };
-    return { model: withContentHash(next, p.id) };
-  },
-});
-
-interface PlaceParams {
-  entry: unknown;
+interface PlaceParams extends EntryInput {
   storeyId?: Id;
   point: Vec2;
   rotation?: number;
@@ -89,7 +63,7 @@ export const atypLibraryPlace = defineCommand<PlaceParams>({
   name: 'atypLibrary.place',
   label: 'Vložit z Moje atypy',
   description:
-    'Vloží položku knihovny Moje atypy (entry = obsah souboru .json) jako celek. Atyp: levým předním rohem ' +
+    'Vloží položku Moje atypy (itemId = uložená v projektu, nebo entry = obsah souboru .json) jako celek. Atyp: levým předním rohem ' +
     'v bodě point s natočením rotation (°) na podlaží storeyId, nebo zády ke stěně wallId (point = střed ' +
     'šířky); spotřebiče v přihrádkách jdou s ním. Sestava: střed obálky v bodě point, natočení rotation; ' +
     'členové, společné díly, pracovní deska a spotřebiče. Typy, profily a styly čel se zkopírují (stejný ' +
@@ -98,6 +72,7 @@ export const atypLibraryPlace = defineCommand<PlaceParams>({
   params: S.object(
     {
       entry: ATYP_ENTRY_SCHEMA,
+      itemId: ITEM_ID,
       storeyId: { ...S.id, description: 'podlaží (bez wallId povinné)' },
       point: S.point,
       rotation: S.number('natočení (°), výchozí 0'),
@@ -105,9 +80,10 @@ export const atypLibraryPlace = defineCommand<PlaceParams>({
       wallId: { ...S.id, description: 'stěna, ke které atyp přiléhá zády (jen atyp, ne sestava)' },
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new; výchozí new'),
     },
-    ['entry', 'point'],
+    ['point'],
   ),
   examples: [
+    { itemId: 'ITEM_ID', storeyId: 'STOREY_ID', point: { x: 0, y: 0 } },
     { entry: { format: ATYP_ENTRY_FORMAT }, storeyId: 'STOREY_ID', point: { x: 0, y: 0 } },
     {
       entry: { format: ATYP_ENTRY_FORMAT },
@@ -117,7 +93,7 @@ export const atypLibraryPlace = defineCommand<PlaceParams>({
     },
   ],
   run(model, p, ctx) {
-    const e = entryOf(p.entry);
+    const e = entryOf(model, p);
     const wall = p.wallId ? wallOf(model, p.wallId) : undefined;
     if (wall && e.kind === 'assembly') fail('invalid-params', 'wallId: sestava se ke stěně nevkládá');
     const storeyId = wall ? wall.storeyId : p.storeyId;
@@ -152,12 +128,12 @@ function updateOne(model: Model, id: Id, e: AtypEntry, ctx: CommandContext) {
   return { ...r, model: withContentHash(r.model, id) };
 }
 
-export const atypLibraryUpdate = defineCommand<{ id?: Id; ids?: Id[]; entry: unknown }>({
+export const atypLibraryUpdate = defineCommand<EntryInput & { id?: Id; ids?: Id[] }>({
   name: 'atypLibrary.update',
   label: 'Aktualizovat z knihovny',
   description:
     'Nahradí atyp nebo sestavu id (nebo víc kopií ids najednou – hromadná aktualizace z dialogu Co se ' +
-    'změní) verzí z knihovny Moje atypy (entry = položka .json, obvykle ta, na kterou odkazuje; stejná ' +
+    'změní) verzí z Moje atypy (itemId = položka v projektu, nebo entry = položka .json, obvykle ta, na kterou odkazuje; stejná ' +
     'verze = Vrátit podle knihovny). Atyp: tělo a spotřebiče v přihrádkách; sestava: členové, společné ' +
     'díly, pracovní deska a spotřebiče vcelku (první člen dosedne na místo starého). Poloha, natočení, ' +
     'podlaží, označení, stav a varianta zůstanou; kóty na zmizelé kusy zmizí. Druh položky musí sedět. ' +
@@ -168,8 +144,9 @@ export const atypLibraryUpdate = defineCommand<{ id?: Id; ids?: Id[]; entry: unk
       id: S.id,
       ids: { type: 'array', items: S.id, description: 'víc kopií najednou (místo id)' },
       entry: ATYP_ENTRY_SCHEMA,
+      itemId: ITEM_ID,
     },
-    ['entry'],
+    [],
   ),
   examples: [
     { id: 'ASSEMBLY_ID', entry: { format: ATYP_ENTRY_FORMAT } },
@@ -178,7 +155,7 @@ export const atypLibraryUpdate = defineCommand<{ id?: Id; ids?: Id[]; entry: unk
   run(model, p, ctx) {
     const ids = [...new Set([...(p.id ? [p.id] : []), ...(p.ids ?? [])])];
     if (!ids.length) fail('invalid-params', 'id nebo ids: chybí prvek k aktualizaci');
-    const e = entryOf(p.entry);
+    const e = entryOf(model, p);
     let m = model;
     const created: Id[] = [];
     for (const id of ids) {
@@ -214,6 +191,8 @@ export const atypLibraryUnlink = defineCommand<{ id: Id }>({
 
 export const ATYP_LIBRARY_COMMANDS = [
   atypLibrarySave,
+  atypLibraryAdd,
+  atypLibraryEdit,
   atypLibraryPlace,
   atypLibraryUpdate,
   atypLibraryUnlink,

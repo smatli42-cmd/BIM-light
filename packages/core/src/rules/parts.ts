@@ -33,6 +33,10 @@ export const DEFINITION_PARTS = [
   'footingTypes',
   'ceilingTypes',
   'ceilingEdgeTypes',
+  // vlastní předlohy podhledů a Moje atypy (šablona nese všechno)
+  'ceilingPresets',
+  'atypLibrary',
+  'atypCategories',
   // knihovna profilů (atyp A3a)
   'profiles',
   // styly čel skříní (atyp A3c)

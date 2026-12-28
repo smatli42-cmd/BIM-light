@@ -40,6 +40,17 @@ export interface AtypEntry extends AtypEntryMeta {
   readonly package: ClipPackage;
 }
 
+/** Položka uložená v projektu: hlavička a balíček jako text, aby se nemíchal s prvky projektu; převádí se až při čtení. */
+export interface AtypLibraryItem extends AtypEntryMeta {
+  readonly data: string;
+}
+
+/** Vlastní kategorie v projektu. */
+export interface AtypCategory {
+  readonly id: string;
+  readonly name: string;
+}
+
 /** Souhrn položky (dotaz atypLibrary.list, náhled v nástroji). */
 export interface AtypEntrySummary extends AtypEntryMeta {
   /** Celkové rozměry v mm (obálka v půdorysu × výška). */

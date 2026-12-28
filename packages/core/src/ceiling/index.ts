@@ -37,6 +37,13 @@ export {
   type CeilingPreset,
   type CeilingPresetKey,
 } from './presets.ts';
+export {
+  presetBody,
+  presetRows,
+  projectPresets,
+  type OwnCeilingPreset,
+  type PresetRow,
+} from './own-presets.ts';
 export { isCeilingPreset } from './preset-schema.ts';
 export { ceilingSectionBox, ceilingSectionLine, sectionThrough } from './section-line.ts';
 export * from './island.ts';

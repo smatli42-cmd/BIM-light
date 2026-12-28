@@ -53,6 +53,9 @@ export const NOT_BUILT: readonly Key[] = [
   'blocks',
   'symbols',
   'symbolCategories',
+  'ceilingPresets',
+  'atypLibrary',
+  'atypCategories',
   'site',
 ];
 

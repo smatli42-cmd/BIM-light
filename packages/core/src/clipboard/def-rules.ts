@@ -1,6 +1,8 @@
 // Pravidla částí při přenosu definic mezi projekty (schránka i Převzít nastavení – jeden mechanismus): podle
 // čeho se záznam páruje s cílem, která pole při přepsání patří cíli a kdy je obsah „stejný“. Výchozí pravidlo
 // = párovat podle názvu, přepsat celý záznam.
+import { itemContent } from '../atyp-library/project.ts';
+import type { AtypLibraryItem } from '../atyp-library/types.ts';
 import { isLibraryBlock, type Block2D } from '../block/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { RecordPart } from '../integrity/names.ts';
@@ -26,6 +28,8 @@ export interface SlotRule {
   readonly merge?: (incoming: Def, target: Def) => Def;
   /** Nezdvojuje se ani v režimu „ponechat obě“ (vrstva: jedna kategorie prvků = jedna vrstva). */
   readonly single?: boolean;
+  /** Obsah k porovnání, když se liší od záznamu (položka Moje atypy: bez verze, data uložení a tvaru textu). */
+  readonly compare?: (rec: Def) => Record<string, unknown>;
 }
 
 /** Vazby pohledu na prvky projektu: skryté prvky, přepisy prvků, dočasné skrytí. */
@@ -53,6 +57,12 @@ export const SLOT_RULES: Readonly<Record<string, SlotRule>> = {
   viewFolders: { keep: ['order', 'items'] },
   // Složky výkresů smí mít stejný název, liší se předponou čísla (D.1, D.2).
   sheetFolders: { scope: (r) => String(r['prefix']), keep: ['order'] },
+  // Skříň a sestava stejného názvu jsou dvě položky; přepsaná dostane vyšší verzi, aby ji kopie ve výkresu poznaly.
+  atypLibrary: {
+    scope: (r) => String(r['kind']),
+    compare: (r) => itemContent(r as unknown as AtypLibraryItem),
+    merge: (inc, t) => ({ ...inc, version: Math.max(Number(inc['version']), Number(t['version']) + 1) }),
+  },
 };
 
 const ruleOf = (slot: string): SlotRule => SLOT_RULES[slot] ?? {};
@@ -72,7 +82,8 @@ export function mergedOnto(slot: string, incoming: Def, target: Def): Def {
 
 /** Obsah k porovnání a otisku: bez id a bez polí, která patří cíli. */
 export function comparable(slot: string, rec: Def): Record<string, unknown> {
-  return without(rec, ['id', ...(ruleOf(slot).keep ?? [])]);
+  const rule = ruleOf(slot);
+  return rule.compare?.(rec) ?? without(rec, ['id', ...(rule.keep ?? [])]);
 }
 
 export const sameDef = (slot: string, a: Def, b: Def): boolean =>

@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "verze": 189,
+    "cesta": "ceilingPresets",
+    "duvod": "doplněno: vlastní předlohy podhledů nese projekt; starší soubor je má prázdné"
+  },
+  {
+    "verze": 189,
+    "cesta": "atypLibrary",
+    "duvod": "doplněno: Moje atypy nese projekt; starší soubor je má prázdné, položky v prohlížeči zůstávají"
+  },
+  {
+    "verze": 189,
+    "cesta": "atypCategories",
+    "duvod": "doplněno: vlastní kategorie Moje atypy nese projekt; starší soubor je má prázdné"
+  }
+]

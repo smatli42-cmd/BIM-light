@@ -52,13 +52,15 @@ import type { Cabinet, CabinetType } from '../cabinet/types.ts';
 import type { Worktop } from '../worktop/types.ts';
 import type { Footing, FootingType, FoundationRules } from '../footing/types.ts';
 import type { CeilingEdgeType } from '../ceiling/edge-types.ts';
+import type { OwnCeilingPreset } from '../ceiling/own-presets.ts';
 import type { Ceiling, CeilingType } from '../ceiling/types.ts';
+import type { AtypCategory, AtypLibraryItem } from '../atyp-library/types.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { CustomTemplate } from '../item-template/custom-types.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 188;
+export const SCHEMA_VERSION = 189;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -242,6 +244,12 @@ export interface Model {
   readonly ceilingTypes: Readonly<Record<Id, CeilingType>>;
   /** Druhy hran podhledů: LED kaslík, záclonový kaslík, šikmé čelo… s mírami a světlem. */
   readonly ceilingEdgeTypes: Readonly<Record<Id, CeilingEdgeType>>;
+  /** Vlastní předlohy podhledů (ceiling/own-presets.ts): nese je projekt i šablona, ne jen prohlížeč. */
+  readonly ceilingPresets: Readonly<Record<Id, OwnCeilingPreset>>;
+  /** Moje atypy v projektu (atyp-library/project.ts): uložené skříně, stoly a sestavy s celým obsahem. */
+  readonly atypLibrary: Readonly<Record<Id, AtypLibraryItem>>;
+  /** Vlastní kategorie Moje atypy, i prázdné. */
+  readonly atypCategories: Readonly<Record<Id, AtypCategory>>;
   /** Skladby společné pro stěny, desky a střechy (koncepce rozhraní 11a); pásy typů na ně odkazují. */
   readonly compositions: Readonly<Record<Id, Composition>>;
   readonly elements: Readonly<Record<Id, Element>>;

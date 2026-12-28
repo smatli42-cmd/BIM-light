@@ -13,6 +13,16 @@ import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import type { AtypKind } from './types.ts';
 
+const NO_GEOREF = { sjtskY: 0, sjtskX: 0, rotationDeg: 0, elevationBpv: 0 } as const;
+const NAME = 'Moje atypy';
+
+/** Balíček bez údajů zakázky (název projektu, klient, poloha a terén): knihovna a šablona jdou do jiných projektů. */
+export function withoutProjectData(pkg: ClipPackage): ClipPackage {
+  const { site: _s, ...model } = pkg.model;
+  const project = { id: model.project.id, name: NAME, georef: NO_GEOREF };
+  return { ...pkg, source: { ...pkg.source, projectName: NAME }, model: { ...model, project } };
+}
+
 /** Kus přesunutý ze skříně `from` do skříně `to` (aktualizace atypu ponechá id skříně). */
 export function rehostItem(it: Item, from: Id, to: Id): Item {
   const m = it.mount;
@@ -51,7 +61,8 @@ export function atypPackage(model: Model, cabinetId: Id): ClipPackage {
   const c = model.cabinets[cabinetId] ?? fail('not-found', `Atyp ${cabinetId} neexistuje`);
   const cabinets = { ...model.cabinets, [c.id]: plain(c, false) };
   const source = { ...model, worktops: {}, furnitureAssemblies: {}, cabinets, items: unmarkedItems(model) };
-  return packSelection(source, { cabinetIds: [c.id], itemIds: hostedIn(model, new Set([c.id])) });
+  const itemIds = hostedIn(model, new Set([c.id]));
+  return withoutProjectData(packSelection(source, { cabinetIds: [c.id], itemIds }));
 }
 
 /** Atypy sestavy: členové a společné díly. */
@@ -90,7 +101,7 @@ export function assemblyPackage(model: Model, assemblyId: Id): ClipPackage {
     worktopIds,
   });
   const furnitureAssemblies = { [a.id]: plainAssembly(a) };
-  return { ...pkg, model: { ...pkg.model, furnitureAssemblies } };
+  return withoutProjectData({ ...pkg, model: { ...pkg.model, furnitureAssemblies } });
 }
 
 /** Jediná sestava balíčku (položka druhu sestava). */

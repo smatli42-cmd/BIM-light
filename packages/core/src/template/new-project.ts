@@ -17,7 +17,9 @@ export function projectFromTemplate(t: Template, newId: IdGenerator, name: strin
   for (const part of ['buildings', 'storeys', ...TEMPLATE_ELEMENT_PARTS])
     for (const id of Object.keys(p[part] ?? {})) map.set(id, newId());
   // Šablona uložená dřív (do vydání 1) ještě mohla nést údaje klienta – do nového projektu nesmí.
-  const m = remapIds(withoutClientInfo(t.project), idMap(map));
+  const { atypLibrary, ...rest } = withoutClientInfo(t.project);
+  // Položka Moje atypy je uzavřený balíček s vlastními id; přepsaná by se lišila od téže položky v prohlížeči.
+  const m: Model = { ...remapIds(rest, idMap(map)), atypLibrary };
   const { templateRef: _old, ...project } = m.project;
   const templateRef = { id: t.id, name: t.name, version: t.version, items: originPrints(m) };
   return { ...m, project: { ...project, id: newId(), name: name.trim() || 'Nový projekt', templateRef } };

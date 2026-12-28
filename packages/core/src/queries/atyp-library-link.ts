@@ -3,7 +3,8 @@
 import { atypDiff } from '../atyp-library/diff.ts';
 import { parseAtypEntry, parseAtypLibrary, libraryObject } from '../atyp-library/file.ts';
 import { IMPORT_CHOICES, applyImport, importPlan, type ImportPick } from '../atyp-library/import.ts';
-import { atypCopies, atypLinkState } from '../atyp-library/link-state.ts';
+import { atypCopies, atypLinkState, linkOf } from '../atyp-library/link-state.ts';
+import { entryOfItem } from '../atyp-library/project.ts';
 import { ATYP_LIBRARY_FORMAT } from '../atyp-library/types.ts';
 import { S, type JsonSchema } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
@@ -33,34 +34,41 @@ export const atypLibraryLinkState = defineQuery<{ id: Id; version?: number }, un
   label: 'Stav kopie z knihovny',
   description:
     'Stav vložené kopie (atyp nebo sestava id) proti knihovně Moje atypy: version = verze položky ' +
-    'v knihovně (chybí = položka v knihovně už není). state: ok (shodná), newer (knihovna má novější – ' +
+    'v knihovně (chybí = podle Moje atypy v projektu; není-li ani tam, položka v knihovně už není). state: ok (shodná), newer (knihovna má novější – ' +
     'atypLibrary.diff, atypLibrary.update), edited (upraveno v projektu podle otisku obsahu – uložit ' +
     'jako novou verzi, nebo Vrátit = atypLibrary.update stejnou verzí), both (obojí), gone (Uložit znovu ' +
     'nebo atypLibrary.unlink). null = prvek nemá odkaz. Model nemění.',
   group: GROUP,
   params: S.object(
-    { id: S.id, version: S.number('verze položky v knihovně; chybí = smazaná', { minimum: 1 }) },
+    { id: S.id, version: S.number('verze položky v knihovně; chybí = podle projektu', { minimum: 1 }) },
     ['id'],
   ),
   examples: [{ id: 'CABINET_ID', version: 2 }],
   run(m, p) {
     if (!m.cabinets[p.id] && !m.furnitureAssemblies[p.id]) fail('not-found', `Prvek ${p.id} neexistuje`);
-    return atypLinkState(m, p.id, p.version);
+    const own = m.atypLibrary[linkOf(m, p.id)?.itemId ?? ''];
+    return atypLinkState(m, p.id, p.version ?? own?.version);
   },
 });
 
-export const atypLibraryDiff = defineQuery<{ id: Id; entry: unknown }, unknown>({
+export const atypLibraryDiff = defineQuery<{ id: Id; entry?: unknown }, unknown>({
   name: 'atypLibrary.diff',
   label: 'Co se změní',
   description:
-    'Co změní aktualizace kopie id na položku entry z knihovny (dialog Co se změní): from / to (verze), ' +
+    'Co změní aktualizace kopie id na položku entry z knihovny (chybí = položka projektu, na kterou odkazuje) (dialog Co se změní): from / to (verze), ' +
     'changes (kind edit / add / remove / warn a text – změněné kusy, nové a ubývající kusy a spotřebiče, ' +
     'změna šířky „zkontroluj místo u stěny“), changed (indexy změněných kusů náhledu), width a keeps ' +
     '(co zůstane). Další kopie téže položky dá atypLibrary.copies. Model nemění.',
   group: GROUP,
-  params: S.object({ id: S.id, entry: ENTRY }, ['id', 'entry']),
+  params: S.object({ id: S.id, entry: ENTRY }, ['id']),
   examples: [{ id: 'ASSEMBLY_ID', entry: { format: 'bim-light-atyp' } }],
-  run: (m, p) => atypDiff(m, p.id, entryOf(p.entry)),
+  run(m, p) {
+    if (p.entry !== undefined) return atypDiff(m, p.id, entryOf(p.entry));
+    const own = m.atypLibrary[linkOf(m, p.id)?.itemId ?? ''];
+    if (!own) return fail('invalid-params', 'entry: položka v projektu není, předej ji celou');
+    const r = entryOfItem(own);
+    return r.ok ? atypDiff(m, p.id, r.entry) : fail('invalid', r.error);
+  },
 });
 
 export const atypLibraryCopies = defineQuery<{ itemId: string }, unknown>({

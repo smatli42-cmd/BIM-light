@@ -86,6 +86,10 @@ export const STANDARDS_PARTS: readonly StandardsPart[] = [
   type('footingTypes', 'Typy základů'),
   type('ceilingTypes', 'Typy podhledů'),
   type('ceilingEdgeTypes', 'Druhy hran podhledů'),
+  // Uložené věci uživatele: stejný název s jiným obsahem = zůstanou obě, nic se nepřepíše potichu.
+  { ...lib('ceilingPresets', 'Předlohy podhledů'), defaultMode: 'keep-both', ownMode: true },
+  { ...lib('atypLibrary', 'Moje atypy'), defaultMode: 'keep-both', ownMode: true },
+  lib('atypCategories', 'Kategorie Moje atypy'),
   lib('electroGroups', 'Skupiny elektro'),
   lib('roomCategories', 'Kategorie místností'),
   // Kreslený profil v sobě nese svůj blok (drawn.ts).

@@ -2,6 +2,7 @@
 // Část, která už v novém projektu záznam má, dostane jeho přejmenovanou kopii; ostatní recept z příkazů. Nová
 // část modelu bez záznamu i receptu test shodí – je potřeba ji sem doplnit a zařadit v parts.ts.
 import { LOGO_SVG } from '../asset/testing.ts';
+import { CEILING_PRESETS } from '../ceiling/presets.ts';
 import { putDef, recordsOf } from '../clipboard/def-rules.ts';
 import { vec } from '../geometry/index.ts';
 import { sequentialIds } from '../ids/index.ts';
@@ -48,6 +49,13 @@ const RECIPES: Readonly<Record<string, (p: Project) => unknown>> = {
   ceilingTypes: (p) => p.run('ceilingType.create', { from: 'po1', name: OWN }),
   ceilingEdgeTypes: (p) => p.run('ceilingEdgeType.create', { kind: 'led', name: OWN }),
   itemTemplates: (p) => p.run('itemTemplate.create', { definition: { ...COFFEE_TABLE, name: OWN } }),
+  ceilingPresets: (p) => p.run('ceilingPreset.save', { recipe: { ...CEILING_PRESETS.band, name: OWN } }),
+  atypCategories: (p) => p.run('atypLibrary.edit', { op: 'createCategory', name: OWN }),
+  atypLibrary(p) {
+    const at = { storeyId: p.storeyId, point: vec(0, 3000) };
+    const [id] = p.run('cabinet.create', { ...at, width: 450, height: 720, depth: 560 });
+    p.run('atypLibrary.save', { id, name: OWN });
+  },
   cabinetTypes(p) {
     const at = { storeyId: p.storeyId, point: vec(0, 0) };
     const [cabinetId] = p.run('cabinet.create', { ...at, width: 600, height: 800, depth: 400 });
