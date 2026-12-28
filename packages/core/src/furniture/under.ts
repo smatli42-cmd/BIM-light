@@ -7,7 +7,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { itemFrame, itemShape } from '../item/frame.ts';
 import { faceOf, type FaceHost } from '../item/mount-types.ts';
-import { itemsAt } from '../item/pick.ts';
+import { isThin, itemsAt } from '../item/pick.ts';
 import type { Model } from '../model/types.ts';
 import type { View } from '../view/types.ts';
 import { worktopGeometry } from '../worktop/geometry.ts';
@@ -74,7 +74,10 @@ function onTop(m: Model, h: FurnitureHit, p: Vec2, all: readonly FurnitureHit[])
   });
 }
 
-/** Kusy pod bodem, první = co vybere klik; `inside` = i pracovní deska pod vnitřkem (jen pro Tab). */
+/**
+ * Kusy pod bodem, první = co vybere klik; tenký kus (sklo zástěny) se bere do `tol` od hrany a před tím, vedle čeho stojí,
+ * ostatní předměty do `tol` od hrany, jen když pod bodem nic jiného není; `inside` = i pracovní deska pod vnitřkem (jen pro Tab).
+ */
 export function furnitureUnder(m: Model, view: View, p: Vec2, tol: number, inside = false): FurnitureHit[] {
   const edge = worktopsAt(m, view, p, tol);
   const deep = inside ? worktopsAt(m, view, p, tol, true).filter((id) => !edge.includes(id)) : [];
@@ -85,9 +88,16 @@ export function furnitureUnder(m: Model, view: View, p: Vec2, tol: number, insid
     ...of('worktop', deep),
     ...of('item', itemsAt(m, view, p)),
   ];
+  const near = of('item', itemsAt(m, view, p, tol));
+  if (!all.length) return near;
+  const thin = near.filter((h) => isThin(m, h.id, tol));
   // Co kus nese, se hledá i mezi deskami pod vnitřkem, které klik sám nevybírá.
   const under = inside ? all : [...all, ...of('worktop', worktopsAt(m, view, p, tol, true))];
   const top = all.filter((h) => onTop(m, h, p, under));
   const height = (h: FurnitureHit) => levels(m, h)?.z1 ?? 0;
-  return [...top.sort((a, b) => height(b) - height(a)), ...all.filter((h) => !top.includes(h))];
+  const first = [...thin, ...top.sort((a, b) => height(b) - height(a))];
+  const seen = new Set(first.map((h) => h.id));
+  return [...first, ...all.filter((h) => !seen.has(h.id))].filter(
+    (h, i, l) => l.findIndex((x) => x.id === h.id) === i,
+  );
 }

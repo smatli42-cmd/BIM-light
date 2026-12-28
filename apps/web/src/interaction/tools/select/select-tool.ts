@@ -49,7 +49,7 @@ import { boxOpOf } from './box-op.ts';
 import { PickCycle } from '../../../session/pick-cycle.ts';
 import { draftUnder, pressDraft } from './draft-modes.ts';
 import { pressAnnotation } from './annotation-press.ts';
-import { pressHit } from './press-hit.ts';
+import { anyUnder, pressHit } from './press-hit.ts';
 import { slabEdgePress } from './slab-edge-ops.ts';
 import { pressCutout } from './cutout-mode.ts';
 
@@ -57,7 +57,7 @@ export class SelectTool implements Tool {
   readonly id = 'select';
   private mode: Mode | null = null;
   private hover: Id | null = null;
-  /** Značka řezu pod kurzorem: klik ji vezme před prvky pod ní, předvýběr proto ukáže ji. */
+  /** Značka řezu nebo kóta pod kurzorem: klik ji vezme před prvky pod ní, předvýběr proto ukáže ji. */
   private mark: Id | null = null;
   private onLevel = false;
   /** Kandidáti pod kurzorem a Tab jako v Revitu (pravidla-interakce: Výběr – Tab). */
@@ -102,7 +102,7 @@ export class SelectTool implements Tool {
     if (slabEdgePress(this.s, p, this.setMode)) return;
     if (p.button === 2) return this.context(p);
     if (p.button !== 0) return;
-    const hit = pressHit(this.s, p);
+    const hit = pressHit(this.s, p, hold);
     const onLine = hit?.kind === 'temp-line' || hit?.kind === 'dim-line';
     if (hit && !onLine) return this.onHit(hit, p);
     if ((this.mode = pressAnnotation(this.s, p) ?? pressCutout(this.s, p, onLine) ?? null)) return;
@@ -112,6 +112,12 @@ export class SelectTool implements Tool {
       this.petOnClick = () => edgePet(this.s, id, face, p, this.setMode);
     };
     if (!p.shift && this.faceOfSelected(p, onFace)) return;
+    // Čára míry začíná na hraně souseda (sklo sprchy): tah ji odsune, klik bez tahu vybere, co je pod ní.
+    if (hit?.kind === 'temp-line' && anyUnder(this.s, p)) {
+      const drag = new TempDimDragMode(this.s, hit.temp, false, p);
+      this.mode = new HoldSelectedMode(p, drag, (up) => this.clickAt(p, up));
+      return;
+    }
     if (hit) return this.onHit(hit, p);
     if (this.pressLevel(p)) return;
     if (hold && (this.mode = holdSelected(this.s, p, (up) => this.clickAt(p, up)))) return;
@@ -246,8 +252,9 @@ export class SelectTool implements Tool {
     // Čáru řezu bere klik první, Tab z ní přejde na prvek pod ní.
     const under = allUnder(this.s, p);
     this.cycle.update([...(this.mark ? [this.mark] : []), ...under]);
+    this.mark ??= dimUnder(this.s, p);
     this.hover =
-      dimUnder(this.s, p) ??
+      this.mark ??
       electroUnder(this.s, p) ??
       openingUnder(this.s, p) ??
       roofUnder(this.s, p, true) ??

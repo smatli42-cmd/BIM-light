@@ -15,7 +15,7 @@ import { roofUnder } from './slab-modes.ts';
 import { openingUnder, wallsUnder } from './under.ts';
 
 /** Je pod kurzorem prvek nebo značka, kterou by klik vybral? */
-const anyUnder = (s: Session, p: PointerInfo): boolean =>
+export const anyUnder = (s: Session, p: PointerInfo): boolean =>
   !!(
     sectionUnder(s, p) ??
     planMarkUnder(s, p) ??
@@ -29,8 +29,9 @@ const anyUnder = (s: Session, p: PointerInfo): boolean =>
     flatUnder(s, p)
   );
 
-export function pressHit(s: Session, p: PointerInfo): Hit | null {
-  const hit = hitAt(s, p.screen);
+/** `temp` false = klik puštěný bez tahu na čáře dočasné kóty: bere, co je pod ní. */
+export function pressHit(s: Session, p: PointerInfo, temp = true): Hit | null {
+  const hit = hitAt(s, p.screen, [], temp);
   if (!p.shift || !hit || !('temp' in hit)) return hit;
   const below = hitAt(s, p.screen, [], false);
   return below || anyUnder(s, p) ? below : hit;
