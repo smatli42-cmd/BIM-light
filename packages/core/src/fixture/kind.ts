@@ -7,9 +7,14 @@ import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 
 /** Vestavěné šablony, které stojí nebo visí zády ke stěně. */
-export const WALL_FIXTURES = ['washbasin', 'wc', 'wcWall', 'bathtub', 'radiator'] as const;
+export const WALL_FIXTURES = [
+  ...(['washbasin', 'wc', 'wcWall', 'bathtub', 'radiator'] as const),
+  ...(['shower', 'showerTray', 'showerScreen', 'tapWall', 'tapConcealed'] as const),
+] as const;
 /** Vestavěné šablony, které leží v desce nábytku. */
-export const TOP_FIXTURES = ['washbasinTop', 'sink'] as const;
+export const TOP_FIXTURES = ['washbasinTop', 'sink', 'tapDeck'] as const;
+/** Od vany, sprchy a zástěny se měří k hraně. */
+const BY_EDGE = ['bathtub', 'shower', 'showerTray', 'showerScreen'];
 
 const has = (list: readonly string[], id: string) => list.includes(id);
 
@@ -35,15 +40,25 @@ export const isFixture = (m: Model, it: Item): boolean => {
   return wallTemplate(t) || (!!t && !t.custom && has(TOP_FIXTURES, t.id));
 };
 
-/** Od takového souseda se měří k ose; od vany, skříně a ostatního nábytku k hraně. */
+const keyOf = (m: Model, it: Item) => builtinOf(m.itemTypes?.[it.typeId]?.source) ?? '';
+
+/** Sprchový kout: stojí v rohu a zabírá celou svou plochu. */
+export const isShower = (m: Model, it: Item): boolean => has(['shower', 'showerTray'], keyOf(m, it));
+/** Sklo sprchy u kraje kusu: samostatná zástěna, nebo kout, který ji má. */
+export const hasScreen = (m: Model, it: Item): boolean =>
+  keyOf(m, it) === 'showerScreen' || (isShower(m, it) && it.params['pane'] !== 'Bez');
+/** Baterie na stěně: visí nad vanou, umyvadlem i ve sprše a místo u stěny nezabírá. */
+export const isWallTap = (m: Model, it: Item): boolean => has(['tapWall', 'tapConcealed'], keyOf(m, it));
+
+/** Od takového souseda se měří k ose; od vany, sprchy, skříně a ostatního nábytku k hraně. */
 export const axisFixture = (m: Model, it: Item): boolean => {
   const t = itemTemplateOf(m, it);
-  return wallTemplate(t) && t?.id !== 'bathtub';
+  return !!t && wallTemplate(t) && !has(BY_EDGE, t.id);
 };
 
 /** Druh pro meze volného prostoru; null = mez pro něj není. */
 export function limitKind(m: Model, it: Item): 'wc' | 'basin' | 'bath' | null {
-  const id = builtinOf(m.itemTypes?.[it.typeId]?.source);
+  const id = keyOf(m, it);
   if (id === 'wc' || id === 'wcWall') return 'wc';
   if (id === 'washbasin') return 'basin';
   return id === 'bathtub' ? 'bath' : null;

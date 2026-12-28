@@ -27,6 +27,7 @@ export const ITEM_IFC_CLASSES = [
   'IfcDiscreteAccessory',
   'IfcOutlet',
   'IfcSanitaryTerminal',
+  'IfcValve',
 ] as const;
 export type ItemIfcClass = (typeof ITEM_IFC_CLASSES)[number];
 
@@ -68,6 +69,12 @@ export const ITEM_TEMPLATES = [
   'wcWall',
   'bathtub',
   'cushionPanel',
+  'shower',
+  'showerTray',
+  'showerScreen',
+  'tapWall',
+  'tapConcealed',
+  'tapDeck',
 ] as const;
 export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
 

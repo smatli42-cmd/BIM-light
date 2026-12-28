@@ -7,8 +7,8 @@ import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { faceLine } from './face-line.ts';
-import { isWallFixture } from './kind.ts';
-import { wallMount } from './place.ts';
+import { isShower, isWallFixture } from './kind.ts';
+import { cornered, wallMount } from './place.ts';
 import { ATTACH_REACH, nearestWall, type WallHit } from './spot.ts';
 
 /** Leží místo `u` na líci stěny? V rohu smí být líc delší než referenční čára. */
@@ -44,6 +44,22 @@ export function newWall(m: Model, it: Item, turned: boolean): FaceMount | null {
   const near = (fits?: (h: WallHit) => boolean) => nearestWall(m, it.storeyId, it.point, ATTACH_REACH, fits);
   const h = near(same) ?? (turned ? null : near());
   return h && wallMount(m, it, h.line, h.line.tOf(it.point));
+}
+
+/** Sprcha přesunutá do druhého rohu se zrcadlí, aby baterie zůstala na stěně. */
+export function cornerAfterMove(
+  was: Item | undefined,
+  m: Model,
+  it: Item,
+  mount: FaceMount,
+  moved: boolean,
+): Item {
+  // Ruční zrcadlení a kus, se kterým nikdo nehnul, zůstanou.
+  if (!was || was.mirrored !== it.mirrored || !isShower(m, it)) return it;
+  if (!moved && JSON.stringify(was.mount) === JSON.stringify(mount)) return it;
+  const { host } = mount;
+  const line = 'wall' in host ? faceLine(m, host.wall, host.face) : null;
+  return line ? cornered(m, it, line, line.tOf(it.point)) : it;
 }
 
 /** O kolik výš je střed kusu, když změna míry nemá hnout spodkem. */

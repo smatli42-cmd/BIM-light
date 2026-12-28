@@ -16,6 +16,9 @@ const KNOWN: Readonly<Record<ItemIfcClass, string>> = {
   IfcOutlet: 'AUDIOVISUALOUTLET COMMUNICATIONSOUTLET POWEROUTLET DATAOUTLET TELEPHONEOUTLET',
   IfcSanitaryTerminal:
     'BATH BIDET CISTERN SHOWER SINK SANITARYFOUNTAIN TOILETPAN URINAL WASHHANDBASIN WCSEAT',
+  IfcValve:
+    'AIRRELEASE ANTIVACUUM CHANGEOVER CHECK COMMISSIONING DIVERTING DRAWOFFCOCK DOUBLECHECK DOUBLEREGULATING FAUCET ' +
+    'FLUSHING GASCOCK GASTAP ISOLATING MIXING PRESSUREREDUCING PRESSURERELIEF REGULATING SAFETYCUTOFF STEAMTRAP STOPCOCK',
 };
 
 export const predefinedOf = (cls: ItemIfcClass, value: string): string =>
@@ -30,4 +33,5 @@ export const COMMON_PSET: Readonly<Record<ItemIfcClass, string>> = {
   IfcDiscreteAccessory: 'BIMlight_AccessoryCommon',
   IfcOutlet: 'Pset_OutletTypeCommon',
   IfcSanitaryTerminal: 'Pset_SanitaryTerminalTypeCommon',
+  IfcValve: 'Pset_ValveTypeCommon',
 };

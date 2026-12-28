@@ -8,8 +8,9 @@ import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { allWalls, findWall } from '../wall/queries.ts';
 import { faceLine, hollowGap, type FaceLine } from './face-line.ts';
+import { isWallTap } from './kind.ts';
 import { isMain } from './main.ts';
-import { neighbours, type Band, type Neighbour } from './neighbours.ts';
+import { bodyHeights, neighbours, type Band, type Neighbour } from './neighbours.ts';
 import { faceRun, type FaceRun } from './run.ts';
 import { axisStops, type AxisStops } from './stops.ts';
 
@@ -75,8 +76,11 @@ export function spanOf(m: Model, it: Item, turn: Turn = 0): { along: number; awa
 /** Pás u líce, který předmět zabere. */
 function bandOf(m: Model, it: Item, line: FaceLine, turn: Turn): Band {
   const { away, height } = spanOf(m, it, turn);
+  const base = { storeyId: line.wall.storeyId, depth: away };
   const z0 = (m.storeys[line.wall.storeyId]?.elevation ?? 0) + it.elevation;
-  return { storeyId: line.wall.storeyId, depth: away, z0, z1: z0 + height };
+  if (!isWallTap(m, it)) return { ...base, z0, z1: z0 + height };
+  const own = bodyHeights(m, { ...it, storeyId: line.wall.storeyId });
+  return { ...base, ...own, tap: true };
 }
 
 export interface Lane {

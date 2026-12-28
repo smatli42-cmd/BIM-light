@@ -101,7 +101,7 @@ export const itemPlace = defineCommand<PlaceParams>({
   description:
     'Vloží předmět (volný nábytek: židle, stůl, pohovka, postel; vybavení: radiátor – topení pod stolem či ' +
     'pultem, tiskárna; zařizovací předměty: závěsné umyvadlo washbasin, umyvadlo na desku washbasinTop (samo dosedne na pracovní desku a vyřízne ' +
-    'otvor odpadu), WC kombi wc, závěsné WC wcWall, vana bathtub; doplňky stolu: průchodka grommet, blok zásuvek powerBlock, zásuvka pod deskou ' +
+    'otvor odpadu), WC kombi wc, závěsné WC wcWall, vana bathtub, sprcha do rohu se žlabem shower a s vaničkou showerTray (params pane = Pevná / S dveřmi / Bez, tap = Boční / Zadní / Bez; v pravém rohu se zrcadlí sama), zástěna showerScreen, baterie na stěnu tapWall a podomítková tapConcealed (axis = výška, shower 1 = s hlavicí head), stojánková baterie do desky tapDeck; doplňky stolu: průchodka grommet, blok zásuvek powerBlock, zásuvka pod deskou ' +
     'deskDrawer, kabelový žlab cableTray; spotřebiče) podle typu typeId, nebo ze šablony template ' +
     '(použije typ šablony v projektu, jinak ho založí). point = střed zadní hrany, rotation = natočení čela ' +
     '(0 = čelo k −y, ° proti směru hodin), mirrored = zrcadlově. params přepíšou výchozí parametry typu jen ' +
@@ -122,7 +122,7 @@ export const itemPlace = defineCommand<PlaceParams>({
     'skříňkou visí na jejím spodním líci. Komínová digestoř bez elevation: spodek 650 mm nad pracovní ' +
     'deskou pod ní, jinak 1 500 mm; radiátor 150 mm. seating = osazení do desky (umyvadlo, dřez): použije typ ' +
     's tímto osazením, nebo založí jeho kopii; náraz do dílců skříňky hlásí notes. along = zařizovací předmět zády ' +
-    'ke stěně s mírou na osu (umyvadlo, WC, vana, radiátor), místo point a mount; storeyId netřeba. Vrací id předmětu.',
+    'ke stěně s mírou na osu (umyvadlo, WC, vana, sprcha, baterie, radiátor), místo point a mount; storeyId netřeba. Vrací id předmětu.',
   group: GROUP,
   examples: [
     { template: 'chair', storeyId: 'STOREY_ID', point: { x: 1000, y: 2000 }, rotation: 180 },
@@ -182,7 +182,7 @@ export const itemPlace = defineCommand<PlaceParams>({
           here: !!p.point,
           height: p.elevation !== undefined,
         })
-      : putItem(r.model, p.along ? itemAlong(r.model, placed, p.along, p.point) : placed);
+      : putItem(r.model, p.along ? alongPlaced(r.model, placed, p) : placed);
     const niche = nicheProblem(out, out.items[it.id] as Item);
     if (niche) notes.push(niche);
     const doors = slidingClash(out, out.items[it.id] as Item);
@@ -195,6 +195,12 @@ export const itemPlace = defineCommand<PlaceParams>({
     };
   },
 });
+
+/** Kus u stěny; zadané zrcadlení má přednost před tím podle rohu (sprcha). */
+function alongPlaced(m: Model, it: Item, p: PlaceParams): Item {
+  const at = p.along ? itemAlong(m, it, p.along, p.point) : it;
+  return p.mirrored === undefined ? at : { ...at, mirrored: p.mirrored };
+}
 
 /** Uložení, které polohu určí samo (přihrádka, zadaná plocha, mezi skříněmi) – bod netřeba. */
 const hasPlace = (m?: MountParam) => !!m && m.kind !== 'free' && (m.kind !== 'face' || !!m.host);

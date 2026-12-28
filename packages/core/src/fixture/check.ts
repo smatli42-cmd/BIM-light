@@ -7,9 +7,9 @@ import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { boxesMeet, boxOfPts, clipConvex, hull } from '../stair/clash-geom.ts';
 import { doorZones, type DoorZone } from './doors.ts';
-import { isWallFixture, limitKind } from './kind.ts';
+import { hasScreen, isShower, isWallFixture, isWallTap, limitKind } from './kind.ts';
 import { isMain } from './main.ts';
-import { itemBodies, solidsAround, type Solid } from './solids.ts';
+import { itemBodies, showerZone, solidsAround, type Solid } from './solids.ts';
 
 export type FixtureCheckKind =
   'fixtureWall' | 'fixtureDoor' | 'fixtureClash' | 'fixtureAxis' | 'fixtureFront';
@@ -111,8 +111,12 @@ function clashes(m: Model, b: Body, around: readonly Solid[]): FixtureIssue[] {
   const other = (id: Id) => m.items?.[id];
   const stands = (id: Id) => !!limitKind(m, b.it) && !!other(id) && !!limitKind(m, other(id) as Item);
   const worst = new Map<Id, Hit & { wall: boolean }>();
-  for (const mine of b.solids)
+  const inShower = (it: Item | undefined) =>
+    !!it && !isShower(m, it) && (isWallTap(m, it) || hasScreen(m, it));
+  for (const mine of [...b.solids, ...showerZone(m, b.it)])
     for (const o of around) {
+      // Baterie a zástěna do koutu patří.
+      if ((mine.zone && inShower(other(o.id))) || (o.zone && inShower(b.it))) continue;
       if (!boxesMeet(mine.box, o.box) || (levels(mine, o) <= TOL && !stands(o.id))) continue;
       const h = meet(b, mine.ring, o.ring);
       if (h && h.depth > (worst.get(o.id)?.depth ?? 0)) worst.set(o.id, { ...h, wall: o.wall });
@@ -179,7 +183,8 @@ function frontAt(b: Body, around: readonly Solid[], x0: number, x1: number): Nea
   const ring = strip(b, x0, x1, b.depth, b.depth + LOOK);
   let best: Near | null = null;
   for (const o of around) {
-    if (levels({ z0: b.floor + FEET, z1: b.floor + HEAD }, o) <= TOL || !meet(b, ring, o.ring)) continue;
+    if (o.zone || levels({ z0: b.floor + FEET, z1: b.floor + HEAD }, o) <= TOL || !meet(b, ring, o.ring))
+      continue;
     for (const p of clipConvex(o.ring, ring)) {
       const value = Math.max(0, b.toLocal(p).y - b.depth);
       if (!best || value < best.value) best = { value, id: o.id, at: p };

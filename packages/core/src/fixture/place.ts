@@ -5,6 +5,8 @@ import type { Item } from '../item/types.ts';
 import { wallFrame } from '../item/wall-face.ts';
 import type { Model } from '../model/types.ts';
 import type { FaceLine } from './face-line.ts';
+import { isShower } from './kind.ts';
+import { faceRun } from './run.ts';
 import { nearestWall, poseOnLine, spanOf, type FixtureSpot } from './spot.ts';
 
 /** Uložení na líci: střed kusu po stěně a výška středu nad podlahou. */
@@ -16,13 +18,26 @@ export function wallMount(m: Model, it: Item, line: FaceLine, t: number): FaceMo
   return { kind: 'face', host, side: 'front', u: line.toU(t), v, angle: 0 };
 }
 
+/** Tak blízko rohu ještě sprcha stojí v něm (mm). */
+const IN_CORNER = 50;
+
+/** Sprcha v rohu má baterii na jeho boční stěně a sklo do místnosti: v pravém rohu je zrcadlená, v levém ne. */
+export function cornered(m: Model, it: Item, line: FaceLine, t: number): Item {
+  if (!isShower(m, it)) return it;
+  const { left, right } = faceRun(m, line, t);
+  const half = spanOf(m, it).along / 2;
+  const at = (e: typeof left) => e.kind === 'corner' && Math.abs(e.t - t) <= half + IN_CORNER;
+  const mirrored = at(left) ? false : at(right) || it.mirrored;
+  return mirrored === it.mirrored ? it : { ...it, mirrored };
+}
+
 /** Dotýká se zády líce (mm)? */
 const TOUCH = 1;
 
 export function fixtureAt(m: Model, item: Item, s: Pick<FixtureSpot, 'line' | 't' | 'turn'>): Item {
   const { mount: _mount, laid: _laid, ...bare } = item;
   const it: Item = { ...bare, ...poseOnLine(m, item, s.line, s.t, s.turn) };
-  if (s.turn === 0) return { ...it, mount: wallMount(m, it, s.line, s.t) };
+  if (s.turn === 0) return { ...cornered(m, it, s.line, s.t), mount: wallMount(m, it, s.line, s.t) };
   const back = nearestWall(
     m,
     it.storeyId,

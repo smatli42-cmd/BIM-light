@@ -20,7 +20,7 @@ export const ALONG_SCHEMA: JsonSchema = {
         type: 'string',
         description:
           'od čeho se měří: left / right = roh (nebo konec zdi) vlevo / vpravo při pohledu na stěnu z místnosti; id ' +
-          'zařizovacího předmětu = jeho osa; id vany, skříně nebo jiného nábytku = jeho bližší kraj; id stěny = roh s ní',
+          'zařizovacího předmětu = jeho osa; id vany, sprchy, zástěny, skříně nebo jiného nábytku = jeho bližší kraj; id stěny = roh s ní',
       },
       axis: S.number('vzdálenost osy předmětu od toho místa (mm)', { exclusiveMinimum: 0 }),
       side: S.enumOf(
@@ -49,7 +49,7 @@ export function itemAlong(m: Model, it: Item, p: AlongParam, at?: Vec2): Item {
   if (!isWallFixture(m, it))
     fail(
       'invalid-params',
-      'along: ke stěně se takhle vkládá umyvadlo, WC, vana, radiátor a vlastní zařizovací předmět; ostatní mají mount',
+      'along: ke stěně se takhle vkládá umyvadlo, WC, vana, sprcha, zástěna, baterie na stěnu, radiátor a vlastní zařizovací předmět; ostatní mají mount',
     );
   const r = alongSpot(m, it, p, at);
   return 'why' in r ? fail('invalid-params', r.why) : fixtureAt(m, it, r.spot);

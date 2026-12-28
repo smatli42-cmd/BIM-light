@@ -6,6 +6,7 @@ import { followLeft, followSlots } from '../appliance/host.ts';
 import { followOffset, hostAt } from '../electro/follow.ts';
 import { newWall, onWallFace, riseOf, turnedAway } from '../fixture/follow.ts';
 import { isWallFixture } from '../fixture/kind.ts';
+import { cornerAfterMove } from '../fixture/follow.ts';
 import { dot, pathLength, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -143,8 +144,8 @@ function followFace(before: Model, m: Model, it: Item, mount: FaceMount): Item |
   const pose = next && facePose(m, own, next);
   if (!next || !pose) return null;
   const changed = JSON.stringify(next) !== JSON.stringify(mount);
-  if (!changed && samePose(it, pose)) return it;
-  return { ...own, ...pose, mount: next };
+  const put = !changed && samePose(it, pose) ? it : { ...own, ...pose, mount: next };
+  return cornerAfterMove(before.items?.[it.id], m, put, next, moved || changed);
 }
 
 function freeNote(before: Model, m: Model, it: Item, mount: FaceMount): string {

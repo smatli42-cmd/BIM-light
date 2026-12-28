@@ -22,7 +22,7 @@ export const itemChangeKind = defineCommand<{ itemId: Id; template: string }>({
   name: 'item.changeKind',
   label: 'Změnit druh předmětu',
   description:
-    'Změní zařizovací předmět u stěny itemId na jinou šablonu template (wcWall ↔ wc, washbasin…): id, stěna a osa ' +
+    'Změní zařizovací předmět u stěny itemId na jinou šablonu template (wcWall ↔ wc, shower ↔ showerTray, tapWall ↔ tapConcealed…): id, stěna a osa ' +
     'zůstanou, míry a výška jsou výchozí nové šablony.',
   group: GROUP,
   params: S.object({ itemId: S.id, template: TEMPLATE_SCHEMA }, ['itemId', 'template']),

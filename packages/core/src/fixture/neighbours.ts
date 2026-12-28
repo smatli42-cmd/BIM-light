@@ -11,7 +11,7 @@ import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import type { PiecePart } from '../temp-dims/types.ts';
 import type { FaceLine } from './face-line.ts';
-import { axisFixture } from './kind.ts';
+import { axisFixture, isWallTap } from './kind.ts';
 import { isMain } from './main.ts';
 
 export interface Neighbour {
@@ -29,6 +29,8 @@ export interface Band {
   readonly depth: number;
   readonly z0: number;
   readonly z1: number;
+  /** Hledá se místo pro baterii: vadí jí jen druhá baterie a to, co je v její výšce. */
+  readonly tap?: boolean;
 }
 
 /** Předmět zády u stěny, i když na ní není uchycený (mm od líce). */
@@ -58,10 +60,29 @@ function axisOf(m: Model, line: FaceLine, it: Item): number | null {
 /** Kus leží na desce nebo v přihrádce – místo u zdi zabírá skříň, ne on. */
 const carried = (it: Item) => !!slotOf(it) || (!!faceOf(it) && !isUpright(faceOf(it)?.side ?? 'top'));
 
+/** Výška těles kusu nad ±0. */
+export function bodyHeights(m: Model, it: Item): { z0: number; z1: number } {
+  const s = itemShape(m, it);
+  const { z0 } = itemFrame(m, it, s?.width ?? 0);
+  const boxes = s?.boxes ?? [];
+  return {
+    z0: z0 + Math.min(...boxes.map((b) => b.z)),
+    z1: z0 + Math.max(...boxes.map((b) => b.z + b.dz)),
+  };
+}
+
 interface Standing {
   readonly id: Id;
   readonly part: PiecePart;
   readonly item?: Item;
+  readonly tap?: boolean;
+}
+
+/** Kus s výškou, kterou opravdu zabírá: baterie začíná svým spodním dílem, ne podlahou. */
+function standingItem(m: Model, item: Item): Standing {
+  const tap = isWallTap(m, item);
+  const part = itemPart(m, item);
+  return { id: item.id, part: tap ? { ...part, ...bodyHeights(m, item) } : part, item, tap };
 }
 
 /** Kusy podlaží s obrysem a výškou; jednou pro model, při pohybu myši se nepočítají znovu. */
@@ -70,7 +91,7 @@ const standing = modelMemo(
   (m, storeyId: Id): Standing[] => [
     ...Object.values(m.items ?? {})
       .filter((it) => it.storeyId === storeyId && isMain(it) && !carried(it))
-      .map((item) => ({ id: item.id, part: itemPart(m, item), item })),
+      .map((item) => standingItem(m, item)),
     ...Object.values(m.cabinets ?? {})
       .filter((c) => c.storeyId === storeyId && isMain(c) && c.boards.length > 0)
       .map((c) => ({ id: c.id, part: cabinetPart(m, c) })),
@@ -79,8 +100,8 @@ const standing = modelMemo(
 
 export function neighbours(m: Model, line: FaceLine, b: Band, own: ReadonlySet<Id>): Neighbour[] {
   return standing(m, b.storeyId)
-    .flatMap(({ id, part, item }): Neighbour[] => {
-      if (own.has(id)) return [];
+    .flatMap(({ id, part, item, tap }): Neighbour[] => {
+      if (own.has(id) || (tap && !b.tap)) return [];
       const axis = item ? axisOf(m, line, item) : null;
       const r = rangeIn(line, part, axis === null ? b : { ...b, z0: -FAR, z1: FAR });
       return r ? [{ id, ...r, ...(axis !== null && { axis }) }] : [];

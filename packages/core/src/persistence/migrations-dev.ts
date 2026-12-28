@@ -252,4 +252,6 @@ export const DEV_STEPS: Migrations = {
     atypLibrary: data['atypLibrary'] ?? {},
     atypCategories: data['atypCategories'] ?? {},
   }),
+  // 189 → 190: zařizovací předměty Z2 – šablony sprchy, zástěny a baterií, IFC třída IfcValve; starší projekt je nemá.
+  189: (data) => data,
 };

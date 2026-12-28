@@ -26,6 +26,9 @@ import { BATHTUB } from './bathtub.ts';
 import { CUSHION_PANEL } from './cushion-panel.ts';
 import { WC, WC_WALL } from './toilets.ts';
 import { WASHBASIN, WASHBASIN_TOP } from './washbasins.ts';
+import { SHOWER_SCREEN } from './shower-glass.ts';
+import { SHOWER, SHOWER_TRAY } from './showers.ts';
+import { TAP_CONCEALED, TAP_DECK, TAP_WALL } from './taps.ts';
 import { HANDLE_BAR, HANDLE_EDGE, HANDLE_KNOB } from './handles.ts';
 import { CABLE_TRAY, DESK_DRAWER, GROMMET, POWER_BLOCK } from './table-accessories.ts';
 
@@ -66,6 +69,12 @@ export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
   wcWall: WC_WALL,
   bathtub: BATHTUB,
   cushionPanel: CUSHION_PANEL,
+  shower: SHOWER,
+  showerTray: SHOWER_TRAY,
+  showerScreen: SHOWER_SCREEN,
+  tapWall: TAP_WALL,
+  tapConcealed: TAP_CONCEALED,
+  tapDeck: TAP_DECK,
 };
 
 export const templateOf = (id: ItemTemplateId): ItemTemplate => TEMPLATES[id];

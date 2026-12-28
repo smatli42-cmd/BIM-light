@@ -24,8 +24,21 @@ const FIXTURE_COLOR: Readonly<Record<string, string>> = {
   seat: '#fbfbf9',
   panel: '#fbfbf9',
   metal: '#b4bac0',
+  glass: '#dfe9ea',
 };
-const SANITARY: ReadonlySet<string> = new Set(['washbasin', 'washbasinTop', 'wc', 'wcWall', 'bathtub']);
+const SANITARY: ReadonlySet<string> = new Set([
+  'washbasin',
+  'washbasinTop',
+  'wc',
+  'wcWall',
+  'bathtub',
+  'shower',
+  'showerTray',
+  'showerScreen',
+  'tapWall',
+  'tapConcealed',
+  'tapDeck',
+]);
 
 /** Barva role bez materiálu podle druhu předmětu. */
 export function itemRoleColor(model: Model, it: Item, role: string): string {

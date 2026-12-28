@@ -3,18 +3,21 @@ import { boardBox, boxOutline, cabinetFrame } from '../cabinet/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { typeFunction } from '../item/functions.ts';
-import { itemFrame, itemShape, itemToPlan } from '../item/frame.ts';
+import { itemFrame, itemOutline, itemShape, itemToPlan } from '../item/frame.ts';
 import { slotOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { boxOfPts, hull, wallPlan, type Box2 } from '../stair/clash-geom.ts';
 import { allWalls } from '../wall/queries.ts';
+import { isShower } from './kind.ts';
 import { isMain } from './main.ts';
 
 export interface Solid {
   readonly id: Id;
   readonly wall: boolean;
+  /** Volná plocha sprchového koutu: jiný předmět v ní vadí, kdo jí projde, ne. */
+  readonly zone?: true;
   readonly ring: readonly Vec2[];
   readonly box: Box2;
   readonly z0: number;
@@ -40,6 +43,14 @@ export function itemBodies(m: Model, it: Item): Solid[] {
     ];
     return solid(it.id, hull(ring), f.z0 + b.z, f.z0 + b.z + b.dz);
   });
+}
+
+/** Plocha sprchy jako jedno těleso do výšky zástěny. */
+export function showerZone(m: Model, it: Item): Solid[] {
+  const s = isShower(m, it) && itemShape(m, it);
+  if (!s) return [];
+  const { z0 } = itemFrame(m, it, s.width);
+  return [{ ...solid(it.id, hull(itemOutline(m, it)), z0, z0 + Number(it.params['height'])), zone: true }];
 }
 
 /** Doplňky, štafáž a el. přístroje místo nezabírají; spotřebič v přihrádce zastupuje jeho skříň. */
@@ -76,7 +87,7 @@ const furnitureSolids = modelMemo(
       }),
     ...Object.values(m.items ?? {})
       .filter((it) => it.storeyId === storeyId && takesRoom(m, it))
-      .flatMap((it) => itemBodies(m, it)),
+      .flatMap((it) => [...itemBodies(m, it), ...showerZone(m, it)]),
   ],
 );
 

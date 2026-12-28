@@ -41,6 +41,7 @@ const CLASSES: Record<string, number> = {
   IfcCommunicationsAppliance: WebIFC.IFCCOMMUNICATIONSAPPLIANCE,
   IfcDiscreteAccessory: WebIFC.IFCDISCRETEACCESSORY,
   IfcOutlet: WebIFC.IFCOUTLET,
+  IfcValve: WebIFC.IFCVALVE,
 };
 const near = (a: Box, b: Box) => Math.max(...a.map((v, i) => Math.abs(v - (b[i] as number))));
 const count = (text: string, entity: string) => text.split(`=${entity}(`).length - 1;
@@ -263,6 +264,24 @@ describe(`${T}: předměty a nábytek v IFC`, () => {
     expect(r.text.split("IFCLABEL('DEMOLISH')").length - 1).toBe(2);
     expect(r.body(a.expressID).box[2]).toBeCloseTo(f.model.storeys[upper as string]!.elevation, 1);
     r.close();
+  });
+
+  it('navrh-zarizovaci-predmety 6: sprcha je IfcSanitaryTerminal SHOWER, baterie IfcValve FAUCET i s typem', () => {
+    const f = fixture();
+    const templates = ['shower', 'showerTray', 'showerScreen', 'tapWall', 'tapConcealed'];
+    templates.forEach((template, i) =>
+      f.run('item.place', { template, storeyId: f.storeyId, point: { x: i * 2000, y: 0 } }),
+    );
+    const r = open(f.model);
+    const kinds = (cls: number) =>
+      [...r.byGlobalId(cls).values()].map((l) => String(l.PredefinedType?.value)).sort();
+    expect(kinds(WebIFC.IFCSANITARYTERMINAL)).toEqual(['SHOWER', 'SHOWER', 'USERDEFINED']);
+    expect(kinds(WebIFC.IFCVALVE)).toEqual(['FAUCET', 'FAUCET']);
+    expect(kinds(WebIFC.IFCVALVETYPE)).toEqual(['FAUCET', 'FAUCET']);
+    expect(r.skipped).toEqual([]);
+    expect(stepProblems(r.text)).toEqual([]);
+    r.close();
+    expect(compare(f.model).off.filter((x) => !(x.off < 0.1))).toEqual([]);
   });
 
   it(`${T} 5: zpráva počítá předměty; doplňky a štafáž vyjmenuje zvlášť, kus bez typu jako vynechaný`, () => {

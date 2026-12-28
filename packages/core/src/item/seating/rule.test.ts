@@ -46,6 +46,8 @@ describe(N, () => {
       ['grommet', 'recessed', null],
       ['powerBlock', 'recessed', null],
       ['washbasinTop', 'top recessed under', 20],
+      // Stojánková baterie (navrh-zarizovaci-predmety 6, Z2) stojí na desce, otvor má pod sebou.
+      ['tapDeck', 'top', null],
     ]);
   });
 

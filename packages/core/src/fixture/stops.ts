@@ -2,6 +2,7 @@
 // míra posune předmět, doraz stojí.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { hasScreen } from './kind.ts';
 import type { Neighbour } from './neighbours.ts';
 import type { FaceRun, RunEnd } from './run.ts';
 
@@ -50,8 +51,9 @@ export function stopName(m: Model, s: AxisStop): string {
   const side = s.side === 'left' ? 'vlevo' : 'vpravo';
   if (s.kind === 'corner') return `rohu ${side}`;
   if (s.kind === 'end') return `konce zdi ${side}`;
-  const c = m.cabinets?.[s.id];
-  const type = m.itemTypes?.[m.items?.[s.id]?.typeId ?? ''];
+  const [c, it] = [m.cabinets?.[s.id], m.items?.[s.id]];
+  if (s.kind === 'edge' && it && hasScreen(m, it)) return 'zástěny';
+  const type = m.itemTypes?.[it?.typeId ?? ''];
   const name = c ? c.mark || c.name : type?.mark || type?.name || 'souseda';
   return s.kind === 'edge' ? `kraje ${name}` : name;
 }
