@@ -52,7 +52,7 @@ export function boxRuns(m: Model, storeyId: Id): ReadonlyMap<Id, Found> {
       if (place !== 'edge' || !BOXES.includes(type.kind)) continue;
       const length = chainLength(run.run.chain);
       if (length > (out.get(type.id)?.length ?? 0) + 1)
-        out.set(type.id, { run, length, structure: s.structure });
+        out.set(type.id, { run, length, structure: s.top });
     }
   }
   const types = Object.keys(m.ceilingEdgeTypes);

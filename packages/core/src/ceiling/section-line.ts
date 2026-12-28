@@ -43,7 +43,7 @@ export function ceilingSectionLine(s: CeilingSolved, levelId?: Id, over = OVER):
 export function sectionThrough(m: Model, s: CeilingSolved, levelId?: Id): Section | null {
   const plan = s.levels.find((l) => l.level && l.id === levelId)?.plan ?? s.plan;
   const sides = ringsOf(plan).flatMap(edgesOf);
-  const z = (s.bottom + s.structure) / 2;
+  const z = (s.bottom + s.top) / 2;
   const cuts = (x: Section) =>
     x.points.slice(1).some((b, i) => {
       const a = x.points[i] as Vec2;
@@ -68,8 +68,8 @@ export function ceilingSectionBox(s: CeilingSolved, section: Section): LevelBox 
   const lowest = Math.min(s.bottom, ...s.levels.map((l) => l.bottom));
   return {
     x0: Math.max(0, Math.min(...us) - OVER),
-    y0: Math.min(s.structure - BELOW, lowest - 300),
+    y0: Math.min(s.top - BELOW, lowest - 300),
     x1: Math.min(f.length, Math.max(...us) + OVER),
-    y1: s.structure + ABOVE,
+    y1: s.top + ABOVE,
   };
 }

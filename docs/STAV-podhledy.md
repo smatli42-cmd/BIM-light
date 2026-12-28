@@ -324,3 +324,10 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
 79. **P8, IFC:** výměry nesou jen části, celek je nemá, aby se nepočítaly dvakrát. Rovný podhled bez čel je jeden prvek. LED pásek
     a kolejnice jsou v tělese svého kaslíku. Čela jednoho druhu u jedné úrovně jsou jedna část.
 80. **P8, IFC zařízení** se zapíšou i pod stropem bez podhledu. Ostatní elektro v IFC zatím není.
+81. **Výška podle konstrukce** (nález ze skutečného projektu 28. 12. 2026). Mez světlé výšky je 30 mm pod nejvyšším místem
+    desky, střechy nebo střechy vikýře nad podhledem. Úroveň podlaží platí, jen když nad místem nic není.
+82. **Snížení pod stropem** se měří dál od stropu místnosti (deska, jinak podlaží), aby se hotové podhledy neposunuly. Když je
+    podhled nad ním, panel pole *Pod stropem* neukazuje.
+83. **Závěsy a volná čela** jdou k tomu, co nad místem skutečně je, i když je to výš než podlaží.
+84. **Nižší konstrukce** se hlásí při zadání výšky, v panelu a v `ceiling.check` (plocha, strana, nejnižší místo). Deska s více
+    než 1 800 mm volného místa nad sebou je patro v místnosti, ne strop.

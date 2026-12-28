@@ -44,6 +44,7 @@ import {
   GROUP,
   HEIGHT_SCHEMA,
   heightOf,
+  lowerNotes,
   putCeilings,
   TYPE_SCHEMA,
   type HeightInput,
@@ -151,7 +152,8 @@ export const ceilingUpdateLevel = defineCommand<UpdateParams>({
     const next = p.levelId === BASE_LEVEL ? base(s.ceiling, p) : withLevel(s.ceiling, edited(s, p));
     const m = putCeilings(t?.model ?? model, [next]);
     if (height) checkHeight(m, next, height);
-    return { model: keptIsland(model, m, p.ceilingId, p.levelId, ctx) };
+    const out = keptIsland(model, m, p.ceilingId, p.levelId, ctx);
+    return { model: out, ...(height && { notes: lowerNotes(out, [p.ceilingId]) }) };
 
     function base(c: Ceiling, q: UpdateParams): Ceiling {
       if (q.name !== undefined) fail('invalid', 'Základní úroveň vlastní název nemá');

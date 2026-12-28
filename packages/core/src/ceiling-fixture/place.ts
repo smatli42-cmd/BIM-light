@@ -6,6 +6,7 @@ import type { ElectroElement, ElectroType, FixtureBody } from '../electro/types.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { hangLevel } from '../ceiling/hang.ts';
 import { insidePolys } from '../ceiling/segments.ts';
 import {
   allCeilings,
@@ -106,7 +107,7 @@ export function surfaceOver(m: Model, of: Spot, p: Vec2): FixturePlace {
   }
   if (over) {
     const { s } = over;
-    return { level: s.structure, floor: s.floor, ceilingId: s.ceiling.id, levelId: null, on: 'cove' };
+    return { level: hangLevel(m, s, p), floor: s.floor, ceilingId: s.ceiling.id, levelId: null, on: 'cove' };
   }
   const near = planePolygon(ring({ width: 200, depth: 200 }, p, { x: 1, y: 0 }));
   const { floor, structure } = ceilingBase(m, of, roomAt(m, of, p), near);

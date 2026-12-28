@@ -1,4 +1,6 @@
 // Společné pro příkazy podhledů: vyhledání, typ z knihovny, výška a její meze.
+import { lowerPlaces } from '../../ceiling/check-lower.ts';
+import { solvedCeiling } from '../../ceiling/solve.ts';
 import {
   CEILING_LIBRARY,
   ceilingTypeFromLibrary,
@@ -32,9 +34,11 @@ export interface HeightInput {
 }
 export const HEIGHT_SCHEMA = {
   clearHeight: S.number(
-    'světlá výška od čisté podlahy (mm), 2000 až strop − 30; při změně stropu zůstane stejná',
+    'světlá výška od čisté podlahy (mm), 2000 až 30 pod nejvyšším místem konstrukce nad podhledem (deska, střecha, vikýř); při změně stropu zůstane stejná',
   ),
-  drop: S.number('snížení pod stropem (mm), 30 až 800; při změně stropu jde podhled s ním'),
+  drop: S.number(
+    'snížení pod stropem místnosti (deska, jinak úroveň podlaží nad) v mm, 30 až 800; při změně stropu jde podhled s ním',
+  ),
 };
 
 export const IDS_SCHEMA = {
@@ -111,3 +115,10 @@ export function heightOf(p: HeightInput): CeilingHeight | null {
 }
 
 export const DEFAULT_HEIGHT: CeilingHeight = { from: 'slab', value: DEFAULT_CEILING_DROP };
+
+/** Poznámky k výsledku: kde je nad podhledem konstrukce níž, než leží. */
+export const lowerNotes = (m: Model, ids: readonly Id[]): string[] =>
+  ids.flatMap((id) => {
+    const s = solvedCeiling(m, id);
+    return s ? lowerPlaces(m, s).map((x) => x.text) : [];
+  });

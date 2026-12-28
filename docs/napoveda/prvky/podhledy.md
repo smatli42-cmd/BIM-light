@@ -18,6 +18,10 @@ Nejčastěji potřebuješ jednu z těchhle dvou věcí. Obě si vyzkoušej v [by
    Druhá se dopočítá.
 3. Klikni do místnosti. Podhled vyplní její obrys a jde s jejími stěnami. Jedno Zpět ho odebere.
 
+Světlá výška jde zadat až 30 mm pod nejvyšší místo skutečné konstrukce nad podhledem: desky, střechy i vikýře. Podhled
+tak může být i výš než podlaží nad ním. Kde je konstrukce níž, podhled chybí a program napíše, kolik plochy to je, na
+které straně a jak nízko tam konstrukce je. Zadaná výška se nemění.
+
 Jinou **skladbu** desky vybereš obrázkem před kliknutím i potom. Klik do místnosti, která už podhled má, ho jen vybere.
 
 ## Ostrůvek s LED

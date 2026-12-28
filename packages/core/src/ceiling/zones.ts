@@ -4,6 +4,7 @@ import { difference, intersectPolys, polygonsArea, type PlanePolygon } from '../
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
+import { facesOver, lowParts, openAt } from './above.ts';
 import {
   allCeilings,
   roomFloorLevel,
@@ -11,6 +12,7 @@ import {
   roomStructureLevel,
   sharesSpace,
   solvedCeiling,
+  type CeilingSolved,
 } from './solve.ts';
 
 export interface RoomZone {
@@ -36,13 +38,33 @@ export interface RoomHeights {
 /** Zbytek menší než 100 cm² je nepřesnost výpočtu, ne kus holého stropu. */
 const SLIVER = 1e4;
 
+/** Část podhledu; kde je nad ním deska níž, podhled není a světlá výška jde k desce. */
+function underSlabs(
+  m: Model,
+  s: CeilingSolved,
+  polygons: readonly PlanePolygon[],
+  bottom: number,
+  height: number,
+  of: { readonly ceilingId: Id; readonly id: Id },
+): RoomZone[] {
+  const slabs = facesOver(m, s.ceiling, s.plan, s.floor).filter((f) => f.kind === 'slab');
+  const low = lowParts(slabs, polygons, bottom).filter((p) => polygonsArea(p.polygons) >= SLIVER);
+  const free = low.length ? openAt(slabs, polygons, bottom) : polygons;
+  return [
+    ...low.map((p) => ({ ceilingId: null, levelId: null, height: p.face.c - s.floor, polygons: p.polygons })),
+    ...(polygonsArea(free) >= SLIVER
+      ? [{ ceilingId: of.ceilingId, levelId: of.id, height, polygons: free }]
+      : []),
+  ];
+}
+
 function compute(m: Model, r: Room): RoomHeights {
   const floor = roomFloorLevel(m, r);
   const structure = roomStructureLevel(m, r) - floor;
   const own = allCeilings(m)
     .filter((c) => sharesSpace(c, r))
     .flatMap((c) => solvedCeiling(m, c.id) ?? [])
-    .flatMap((s) => s.levels.map((l) => ({ ...l, ceilingId: s.ceiling.id })))
+    .flatMap((s) => s.levels.map((l) => ({ ...l, ceilingId: s.ceiling.id, top: s.top - floor, s })))
     .filter((l) => l.plan.length)
     .sort((a, b) => a.bottom - b.bottom);
   let rest: readonly PlanePolygon[] = roomPolys(m, r);
@@ -65,18 +87,15 @@ function compute(m: Model, r: Room): RoomHeights {
     const holes = part.flatMap((p) => p.holes.map((h) => ({ outer: h, holes: [] })));
     const inside = holes.length ? intersectPolys(rest, holes) : [];
     const next = [...left, ...inside].filter((p) => polygonsArea([p]) >= SLIVER);
-    zones.push({
-      ceilingId: l.ceilingId,
-      levelId: l.id,
-      height: Math.min(structure, l.bottom - floor),
-      polygons: next.length ? part : rest,
-    });
+    const height = Math.min(l.top, l.bottom - floor);
+    zones.push(...underSlabs(m, l.s, next.length ? part : rest, l.bottom, height, l));
     rest = next;
     if (!rest.length) break;
   }
   if (rest.length) zones.push({ ceilingId: null, levelId: null, height: structure, polygons: rest });
   const heights = zones.map((z) => z.height);
-  return { structure, clear: Math.min(...heights), highest: Math.max(...heights), zones };
+  const top = Math.max(structure, ...own.map((l) => l.top));
+  return { structure: top, clear: Math.min(...heights), highest: Math.max(...heights), zones };
 }
 
 const cache = new WeakMap<Model, WeakMap<Room, RoomHeights>>();

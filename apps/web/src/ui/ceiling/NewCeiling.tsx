@@ -4,6 +4,7 @@ import {
   setCeilingDefaults,
   ceilingDefaults,
   newCeilingType,
+  highestOverRooms,
   newHeights,
   type CeilingShape,
 } from '../../session/ceiling-state.ts';
@@ -73,7 +74,9 @@ function Where({ s }: { s: Session }) {
 
 /** Výška mimo meze se nezapíše (stejné meze má ceiling.create). */
 function setHeight(s: Session, height: CeilingHeight, structure: number) {
-  const { min, max } = heightLimits(structure)[height.from === 'slab' ? 'drop' : 'clear'];
+  const { min, max } = heightLimits(structure, highestOverRooms(s))[
+    height.from === 'slab' ? 'drop' : 'clear'
+  ];
   if (height.value < min || height.value > max)
     return s.toast(`Hodnota jde od ${mm(min)} do ${mm(max)} mm.`, 'bad');
   setCeilingDefaults(s, { height });

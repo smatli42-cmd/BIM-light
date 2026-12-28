@@ -1,5 +1,10 @@
 // Společné díly panelu podhledu: dvojice výšek (jedna hodnota, dvě pole), dlaždice skladeb a přepínač voleb.
-import { ceilingTypeOptions, type CeilingHeight, type CeilingTypeOption } from '@bim-light/core';
+import {
+  ceilingTypeOptions,
+  MIN_CEILING_DROP,
+  type CeilingHeight,
+  type CeilingTypeOption,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../cabinet-panel/fields.tsx';
 import { Glyph, Grid, Section, Tile } from '../cabinet-menu/parts.tsx';
@@ -28,11 +33,13 @@ export function HeightFields(p: {
       on={(v) => p.on({ from, value: v })}
     />
   );
+  // Pod střechou nebo vikýřem může podhled ležet nad stropem místnosti, od kterého se snížení měří.
+  const above = p.drop !== null && p.drop < MIN_CEILING_DROP - 0.5;
   return (
     <Section title="Výška">
       <div class="cp-row2">
         {field('floor', 'Světlá výška', p.clear)}
-        {field('slab', 'Pod stropem', p.drop)}
+        {!above && field('slab', 'Pod stropem', p.drop)}
       </div>
     </Section>
   );

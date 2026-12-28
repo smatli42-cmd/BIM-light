@@ -16,6 +16,7 @@ import {
   GROUP,
   HEIGHT_SCHEMA,
   heightOf,
+  lowerNotes,
   putCeilings,
   TYPE_SCHEMA,
   type HeightInput,
@@ -109,9 +110,11 @@ export const ceilingCreate = defineCommand<Params>({
     };
     const m = putCeilings(t.model, [c]);
     checkHeight(m, c);
+    const made = withPreset(m, c.id, preset, wanted, ctx);
     return {
-      model: withCeilingView(withPreset(m, c.id, preset, wanted, ctx), c.storeyId, ctx.newId),
+      model: withCeilingView(made, c.storeyId, ctx.newId),
       created: [c.id],
+      notes: lowerNotes(made, [c.id]),
     };
   },
 });

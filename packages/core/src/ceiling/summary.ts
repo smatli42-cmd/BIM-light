@@ -103,7 +103,7 @@ export function ceilingSummary(m: Model, s: CeilingSolved): CeilingSummary {
   return {
     clearHeight: s.bottom - s.floor,
     drop: s.structure - s.bottom,
-    structureHeight: s.structure - s.floor,
+    structureHeight: s.top - s.floor,
     level: elevationText(s.bottom),
     area: ceilingArea(s),
     levels: s.levels.map((l) => levelRow(m, s, l)),
@@ -117,9 +117,9 @@ export function ceilingSummary(m: Model, s: CeilingSolved): CeilingSummary {
   };
 }
 
-/** Meze polí výšky pro strop ve výšce `structure` nad podlahou (mm). */
-export const heightLimits = (structure: number) => ({
-  clear: { min: MIN_CLEAR_HEIGHT, max: Math.max(MIN_CLEAR_HEIGHT, structure - MIN_CEILING_DROP) },
+/** Meze polí výšky (mm): strop místnosti `structure` a nejvyšší místo konstrukce `highest` nad podlahou. */
+export const heightLimits = (structure: number, highest = structure) => ({
+  clear: { min: MIN_CLEAR_HEIGHT, max: Math.max(MIN_CLEAR_HEIGHT, highest - MIN_CEILING_DROP) },
   drop: { min: MIN_CEILING_DROP, max: MAX_CEILING_DROP },
 });
 

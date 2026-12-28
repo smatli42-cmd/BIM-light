@@ -7,6 +7,8 @@ import {
   roomFloorLevel,
   roomPolys,
   roomStructureLevel,
+  ceilingLimit,
+  type Room,
   type CeilingHeight,
   type CeilingTypeOption,
   type Id,
@@ -58,11 +60,31 @@ export function newCeilingType(s: Session): CeilingTypeOption | undefined {
   return list.find((t) => t.ref === typeRef) ?? list.find((t) => t.key === typeRef) ?? list[0];
 }
 
-/** Výška stropu nad podlahou (mm): místnost pod kurzorem, jinak první uzavřená místnost podlaží, jinak podlaží. */
-export function structureOver(s: Session): number {
+/** Místnost pod kurzorem, jinak první uzavřená místnost podlaží. */
+function roomFor(s: Session): Room | undefined {
   const { over } = ceilingDefaults(s);
   const here = Object.values(s.model.rooms).filter((r) => r.storeyId === s.storeyId);
-  const room = here.find((r) => r.id === over) ?? here.find((r) => roomPolys(s.model, r).length);
+  return here.find((r) => r.id === over) ?? here.find((r) => roomPolys(s.model, r).length);
+}
+
+/**
+ * Nejvyšší místo konstrukce nad místnostmi podlaží od podlahy (mm): po něj jde světlá výška zadat před kliknutím,
+ * kdy se ještě neví, do které místnosti podhled přijde. Mez té místnosti hlídá příkaz.
+ */
+export function highestOverRooms(s: Session): number {
+  const m = s.model;
+  const tops = Object.values(m.rooms)
+    .filter((r) => r.storeyId === s.storeyId)
+    .map((r) => {
+      const base = { floor: roomFloorLevel(m, r), structure: roomStructureLevel(m, r) };
+      return Math.floor(ceilingLimit(m, r, roomPolys(m, r), base) - base.floor);
+    });
+  return Math.max(structureOver(s), ...tops);
+}
+
+/** Výška stropu nad podlahou (mm): místnost, bez ní podlaží. */
+export function structureOver(s: Session): number {
+  const room = roomFor(s);
   if (room) return Math.round(roomStructureLevel(s.model, room) - roomFloorLevel(s.model, room));
   return s.model.storeys[s.storeyId]?.height ?? 2800;
 }

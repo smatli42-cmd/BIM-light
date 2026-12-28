@@ -20,6 +20,7 @@ import {
   HEIGHT_SCHEMA,
   heightOf,
   IDS_SCHEMA,
+  lowerNotes,
   putCeilings,
   TYPE_SCHEMA,
   type HeightInput,
@@ -47,8 +48,9 @@ export const ceilingUpdate = defineCommand<HeightInput & { ceilingIds: string[];
       return height ? { ...typed, height } : typed;
     });
     const m = putCeilings(t?.model ?? model, list);
-    if (height) list.forEach((c) => checkHeight(m, c));
-    return { model: m };
+    if (!height) return { model: m };
+    list.forEach((c) => checkHeight(m, c));
+    return { model: m, notes: lowerNotes(m, p.ceilingIds) };
   },
 });
 

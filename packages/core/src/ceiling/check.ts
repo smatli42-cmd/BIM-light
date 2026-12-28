@@ -1,6 +1,7 @@
 // Kontroly podhledu (návrh podhledů, kap. 4): jen upozorní. Nízko (vyhláška 146/2024 Sb.: nejnižší místo obytné
 // místnosti 2 200 mm, pod 2 500 mm nejvýš polovina plochy), podhled pod nadpražím otvoru, málo místa na rošt.
 import { intersectPolys, planePolygon, polygonsArea } from '../covering/polygon.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingFootprint } from '../opening/footprint.ts';
@@ -8,6 +9,8 @@ import { openingLevels } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { boundingWalls } from '../room/bounding.ts';
 import { fixtureTexts } from '../ceiling-fixture/check.ts';
+import { ceilingLimit } from './check-height.ts';
+import { lowerPlaces } from './check-lower.ts';
 import { profiledRuns } from './edge-bodies.ts';
 import { offsetChain } from './edge-chain.ts';
 import { insidePolys, lerp, toSegment } from './segments.ts';
@@ -19,13 +22,15 @@ import type { Wall } from '../wall/types.ts';
 export const CEILING_LIMITS = { lowest: 2200, comfort: 2500, lowShare: 0.5 } as const;
 
 export type CeilingCheckKind =
-  'low' | 'opening' | 'gap' | 'narrow' | 'grid' | 'covered' | 'fixture' | 'noShape';
+  'low' | 'opening' | 'gap' | 'narrow' | 'grid' | 'covered' | 'fixture' | 'lower' | 'noShape';
 
 export interface CeilingIssue {
   readonly kind: CeilingCheckKind;
   readonly ceilingId: Id;
   readonly title: string;
   readonly message: string;
+  /** Místo v půdorysu, kterého se týká (nižší konstrukce). */
+  readonly at?: Vec2;
 }
 
 const mm = (v: number) =>
@@ -65,10 +70,14 @@ function openingAbove(m: Model, s: CeilingSolved): number | null {
 }
 
 /** Úroveň, které k stropu zbývá nejméně místa na rošt; null = vejdou se všechny. */
-const tightest = (s: CeilingSolved): SolvedLevel | undefined =>
-  s.levels
-    .filter((l) => l.plan.length && s.structure - l.bottom < l.type.minDrop - 0.5)
-    .sort((a, b) => b.bottom - a.bottom)[0];
+function tightest(m: Model, s: CeilingSolved): { level: SolvedLevel; left: number } | undefined {
+  const over = (l: SolvedLevel) => ceilingLimit(m, s.ceiling, l.plan, s) - l.bottom;
+  return s.levels
+    .filter((l) => l.plan.length)
+    .map((level) => ({ level, left: over(level) }))
+    .filter(({ level, left }) => left < level.type.minDrop - 0.5)
+    .sort((a, b) => b.level.bottom - a.level.bottom)[0];
+}
 
 /** Mezera nad lemem LED kaslíku, pod kterou se světlo po stropě nerozlije (mm, návrh kap. 4). */
 export const LED_GAP = 100;
@@ -126,11 +135,12 @@ function openingIssues(m: Model, s: CeilingSolved): Found[] {
   return [['opening', 'Okno', `${text} Dejte sem záclonový kaslík nebo podhled zvedněte.`]];
 }
 
-function gridIssues(s: CeilingSolved): Found[] {
-  const tight = tightest(s);
-  if (!tight) return [];
+function gridIssues(m: Model, s: CeilingSolved): Found[] {
+  const found = tightest(m, s);
+  if (!found) return [];
+  const { level: tight, left } = found;
   const where = s.levels.length > 1 ? `${tight.name}: pod` : 'Pod';
-  const text = `${where} stropem zbývá ${mm(s.structure - tight.bottom)} mm, rošt s deskou potřebuje`;
+  const text = `${where} stropem zbývá ${mm(Math.max(0, left))} mm, rošt s deskou potřebuje`;
   return [['grid', 'Rošt', `${text} aspoň ${mm(tight.type.minDrop)} mm.`]];
 }
 
@@ -158,10 +168,17 @@ export function ceilingIssues(m: Model, s: CeilingSolved): CeilingIssue[] {
         ...lowIssues(m, s),
         ...openingIssues(m, s),
         ...coveIssues(m, s),
-        ...gridIssues(s),
+        ...gridIssues(m, s),
         ...coveredIssues(s),
         ...fixtureTexts(m, s).map((text): Found => ['fixture', 'Zařízení', text]),
       ]
     : [['noShape', 'Bez plochy', `Podhled nemá plochu: ${noShapeReason(s)}.`]];
-  return found.map(([kind, title, message]) => ({ kind, ceilingId: s.ceiling.id, title, message }));
+  const ceilingId = s.ceiling.id;
+  const lower = s.regions.length ? lowerPlaces(m, s) : [];
+  return [
+    ...lower.map(({ text, at }) => ({
+      ...{ kind: 'lower' as const, ceilingId, title: 'Konstrukce', message: text, at },
+    })),
+    ...found.map(([kind, title, message]) => ({ kind, ceilingId, title, message })),
+  ];
 }

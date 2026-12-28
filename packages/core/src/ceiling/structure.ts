@@ -9,6 +9,7 @@ import { boundingStatuses } from '../room/bounding.ts';
 import { DEFAULT_ROOM_TOP, ROOM_BOUNDARY_HEIGHT } from '../room/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
+import type { Slab } from '../slab/types.ts';
 
 /** Podíl plochy, který musí deska krýt, aby byla stropem místnosti. */
 const COVER = 0.5;
@@ -37,6 +38,24 @@ function near(polys: readonly PlanePolygon[]): (outline: readonly { x: number; y
     o.some((p) => p.x > x0) && o.some((p) => p.x < x1) && o.some((p) => p.y > y0) && o.some((p) => p.y < y1);
 }
 
+/** Desky budovy nad plochami, výš než hranice místnosti nad podlahou `floor`, od nejnižší. */
+export function slabsOver(
+  model: Model,
+  of: Below,
+  polys: readonly PlanePolygon[],
+  floor: number,
+): { readonly slab: Slab; readonly bottom: number; readonly top: number }[] {
+  const inBox = near(polys);
+  const statuses = boundingStatuses(of.status);
+  const buildingId = model.storeys[of.storeyId]?.buildingId;
+  return allSlabs(model)
+    .filter((s) => statuses.includes(s.status) && sameVariant(s.variant, of.variant))
+    .filter((s) => model.storeys[s.storeyId]?.buildingId === buildingId && inBox(s.outline))
+    .map((slab) => ({ slab, ...slabLevels(model, slab) }))
+    .filter((x) => x.bottom > floor + ROOM_BOUNDARY_HEIGHT)
+    .sort((a, b) => a.bottom - b.bottom);
+}
+
 /**
  * Spodní líc stropu nad plochami (mm nad ±0,000), nebo null, když je žádná deska dost nekryje. Hledá se od výšky
  * hranic místnosti nad podlahou `floor` po úroveň `limit` (podlaží nad); deska na vyšším podlaží stropem není.
@@ -50,18 +69,10 @@ export function slabAbove(
 ): number | null {
   const total = polygonsArea(polys);
   if (total < 1) return null;
-  const inBox = near(polys);
-  const statuses = boundingStatuses(of.status);
-  const buildingId = model.storeys[of.storeyId]?.buildingId;
-  let low: number | null = null;
-  for (const s of allSlabs(model)) {
-    if (!statuses.includes(s.status) || !sameVariant(s.variant, of.variant)) continue;
-    if (model.storeys[s.storeyId]?.buildingId !== buildingId || !inBox(s.outline)) continue;
-    const { bottom } = slabLevels(model, s);
-    if (bottom <= floor + ROOM_BOUNDARY_HEIGHT || bottom >= limit) continue;
-    if (low !== null && bottom >= low) continue;
-    const cover = intersectPolys(polys, [{ outer: s.outline, holes: s.holes ?? [] }]);
-    if (polygonsArea(cover) >= total * COVER) low = bottom;
-  }
-  return low;
+  const low = slabsOver(model, of, polys, floor).find(({ slab, bottom }) => {
+    if (bottom >= limit) return false;
+    const cover = intersectPolys(polys, [{ outer: slab.outline, holes: slab.holes ?? [] }]);
+    return polygonsArea(cover) >= total * COVER;
+  });
+  return low?.bottom ?? null;
 }

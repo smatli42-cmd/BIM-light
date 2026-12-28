@@ -22,7 +22,7 @@ export function ceilingLevelZ(m: Model, ref: CeilingLevelRef): number | null {
   const s = solvedCeiling(m, ref.ceilingId);
   if (!s) return null;
   if (ref.level === FLOOR) return s.floor;
-  if (ref.level === STRUCTURE) return s.structure;
+  if (ref.level === STRUCTURE) return s.top;
   return s.levels.find((l) => l.id === ref.level)?.bottom ?? null;
 }
 

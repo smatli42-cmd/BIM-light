@@ -85,5 +85,8 @@ export function loweredShapes(model: Model, room: Room): { key: string; shape: F
   const floorZ = (model.storeys[room.storeyId]?.elevation ?? 0) + (room.floorOffset ?? 0);
   const key = (z: RoomZone) =>
     [z.ceilingId, ...(z.levelId && z.levelId !== BASE_LEVEL ? [z.levelId] : [])].join('/');
-  return lowered.map((z) => ({ key: key(z), shape: partShape(model, room, g, floorZ, z) }));
+  return lowered.map((z, i) => ({
+    key: z.ceilingId ? key(z) : `deska/${i}`,
+    shape: partShape(model, room, g, floorZ, z),
+  }));
 }

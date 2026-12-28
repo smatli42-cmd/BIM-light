@@ -16,15 +16,16 @@ import { boundingStatuses } from '../room/bounding.ts';
 import { ceilingHoles } from '../room/floor-openings.ts';
 import { roomShape } from '../room/shape.ts';
 import type { Room } from '../room/types.ts';
+import { facesOver, highestOver, openAt } from './above.ts';
 import { ceilingThickness } from './library.ts';
 import { levelPlans } from './levels.ts';
 import { ringPoints } from './ring.ts';
 import { edgesOf, ringsOf, toSegment } from './segments.ts';
 import { isDefaultTop, slabAbove } from './structure.ts';
-import { underRoof } from './under-roof.ts';
 import {
   BASE_LEVEL,
   BASE_LEVEL_NAME,
+  MIN_CEILING_DROP,
   type Ceiling,
   type CeilingHeight,
   type CeilingLevel,
@@ -68,10 +69,12 @@ export interface CeilingSolved {
   /** Úrovně od základní v pořadí překrytí. */
   readonly levels: readonly SolvedLevel[];
   readonly regions: readonly CeilingRegion[];
-  /** Čistá podlaha, spodní líc základní úrovně a strop nad ním nad ±0,000 (mm). */
+  /** Čistá podlaha, spodní líc základní úrovně a strop místnosti nad ±0,000 (mm); od stropu se měří snížení. */
   readonly floor: number;
   readonly bottom: number;
   readonly structure: number;
+  /** Strop pro kresbu a kóty: jako `structure`, u podhledu nad ním nejvyšší místo skutečné konstrukce. */
+  readonly top: number;
 }
 
 export const allCeilings = (m: Model): Ceiling[] => Object.values(m.ceilings);
@@ -195,17 +198,32 @@ export function solve(m: Model, c: Ceiling, keep: KeepHole = every): CeilingSolv
     plan: plans[i] ?? [],
     bottom: at((l ?? c).height),
   }));
+  const high = Math.max(...levels.map((l) => l.bottom)) > structure - MIN_CEILING_DROP + 0.5;
+  const top = high ? Math.max(structure, highestOver(m, c, plan, floor) ?? structure) : structure;
+  const faces = facesOver(m, c, plan, floor);
   const regions = levels.flatMap((l): CeilingRegion[] => {
     if (!l.plan.length) return [];
     const holes = room ? ceilingHoles(m, room, floor, l.bottom).filter(keep) : [];
     const cut = holes.length ? difference(l.plan, holes) : l.plan;
-    const polygons = underRoof(m, c.storeyId, cut, l.bottom);
+    const polygons = openAt(faces, cut, l.bottom);
     if (!polygons.length) return [];
     return [
       { levelId: l.id, polygons, bottom: l.bottom, top: l.bottom + ceilingThickness(l.type), type: l.type },
     ];
   });
-  return { ceiling: c, type, room, plan, boards, levels, regions, floor, bottom: at(c.height), structure };
+  return {
+    ceiling: c,
+    type,
+    room,
+    plan,
+    boards,
+    levels,
+    regions,
+    floor,
+    bottom: at(c.height),
+    structure,
+    top,
+  };
 }
 
 const cache = new WeakMap<Model, Map<Id, CeilingSolved | null>>();

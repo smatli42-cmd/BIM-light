@@ -32,6 +32,7 @@ import {
   GROUP,
   HEIGHT_SCHEMA,
   heightOf,
+  lowerNotes,
   putCeilings,
   TYPE_SCHEMA,
   type HeightInput,
@@ -116,7 +117,7 @@ export const ceilingAddLevel = defineCommand<AddParams>({
     const next = withLevels(c, p.kind === 'band' ? [level, ...old] : [...old, level]);
     const m = putCeilings(t?.model ?? model, [next]);
     checkHeight(m, next, level.height);
-    return { model: m, created: [level.id] };
+    return { model: m, created: [level.id], ...(heightOf(p) && { notes: lowerNotes(m, [c.id]) }) };
   },
 });
 

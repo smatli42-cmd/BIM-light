@@ -34,7 +34,7 @@ export function sectionCrop(s: CeilingSolved, section: Section): Box {
   const us = s.plan.flatMap((p) => p.outer).map((p) => toFrame(f, p).u);
   return {
     min: { x: Math.min(...us) - LEFT, y: s.floor - UNDER },
-    max: { x: Math.max(...us) + RIGHT, y: s.structure + OVER },
+    max: { x: Math.max(...us) + RIGHT, y: s.top + OVER },
   };
 }
 
@@ -60,7 +60,7 @@ export function sectionAutoDims(m: Model, section: Section, storeyId: Id): AutoD
   const s = mainCeiling(m, storeyId);
   if (!s) return [];
   const ref = (level: string): SectionDimRef => ({ kind: 'ceiling', ceilingId: s.ceiling.id, level });
-  const height = s.structure - (s.levels.find((l) => l.id === BASE_LEVEL)?.bottom ?? s.structure);
+  const height = s.top - (s.levels.find((l) => l.id === BASE_LEVEL)?.bottom ?? s.top);
   const offset = sectionCrop(s, section).min.x + LINE * section.scale;
   return [
     { orientation: 'vertical', a: ref(FLOOR), b: ref(BASE_LEVEL), offset },

@@ -58,7 +58,7 @@ const list = defineQuery<{ storeyId?: string; roomId?: string }, unknown>({
   label: 'Seznam podhledů',
   description:
     'Podhledy: typ (mark, typeName), místnost, bound (drží se obrysu místnosti), clearHeight = světlá výška a ' +
-    'drop = snížení pod stropem (mm), heightFrom (floor = zadaná světlá výška, slab = zadané snížení), level = ' +
+    'drop = snížení pod stropem místnosti (mm; záporné = podhled pod střechou nebo vikýřem je nad úrovní podlaží), heightFrom (floor = zadaná světlá výška, slab = zadané snížení), level = ' +
     'spodní líc nad ±0,000 (mm), area (m²), levels = počet úrovní (výšky v řádku jsou základní úroveň), lowShare = ' +
     'podíl místnosti pod 2 500 mm (%) a issues = upozornění.',
   group: 'Podhledy',

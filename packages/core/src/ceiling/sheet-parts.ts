@@ -36,7 +36,7 @@ function curtain(b: LevelBox, floor: number): Vec2[] {
 function glow(m: Model, x: ShownCeiling, q: CeilingFace, b: LevelBox, f: SectionFrame): Vec2[] | null {
   const c = (b.x0 + b.x1) / 2;
   const upper = q.upper && solvedCeiling(m, q.upper.ceilingId);
-  const top = upper?.levels.find((l) => l.id === q.upper?.levelId)?.bottom ?? x.s.structure;
+  const top = upper?.levels.find((l) => l.id === q.upper?.levelId)?.bottom ?? x.s.top;
   const low = x.s.regions
     .filter((r) => r.levelId === q.levelId)
     .flatMap((r) => lineIntervals(f, ringsOf(r.polygons)));
