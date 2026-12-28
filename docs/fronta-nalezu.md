@@ -151,6 +151,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | R1208-7 | nízký | A | Přečíslování hranic zón pro dělení ploch páruje podle výšek jen při změně počtu zón; zápis zón se stejným počtem, který jednu hranici smaže a jinou přidá (`covering.setZones`), nechá odkazy čar `zone:i` na pořadí – čára se naváže na jinou hranici (`division/zone-remap.ts › boundaryMap`). *(kontrola dělení ploch D1)* |
 | R1208-8 | nízký | A | Ovládání výkresu obkladu VO1 / VO2 ještě nemá: výběr hranice zóny a křížku počátku do panelu výběru, klikatelnou dočasnou kótu (teď jen text), sbalení panelu (⟩) a posuvnou hranu panelu; zámek nástroje zůstane i po Esc (`ElevationProps.tsx`, `region-overlay.ts › tempDim`). *(kontrola ovládání výkresu obkladu)* 2026-12-27: Dočasné kóty s číslem má výkres od RK4. Zbytek mění ovládání, čeká na rozhodnutí uživatele. |
 | R1207-15 | nízký | A | Id části líce je pořadí zleva a zdola (`covering/tile-parts.ts › partId`, `r0z1p<k>`); přidání, posun nebo smazání otvoru či plochy může vlastní posun části přesunout na jinou část nebo ho nechat viset (pak platí posun líce). Stabilní identita části (např. podle sousedního otvoru) až na pokyn. *(kontrola doplnění 2)* |
+| R2812-1 | nízký | A | Místnost pod bouranou střechou: světlá výška, objem a povrchy šikmin s ní počítají, nový podhled už ne (`wall-roof/underside.ts` nefiltruje stav střechy). |
 
 ## Kóty
 
