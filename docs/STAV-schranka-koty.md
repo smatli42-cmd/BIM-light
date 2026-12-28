@@ -96,8 +96,7 @@ Kóty při sloučení stěn (bod 10 je rozhodnutí koordinátora podle Revitu, z
 - Kopie v témže podlaží: kóta terénu zůstane navázaná na roh původní stěny, konzolové schodiště na původní
   stěnu (nález 07-2, mimo zadání).
 - ~~`wall.split` posune čáru příčné kóty~~ – opraveno v kole 8 (09-3, `docs/STAV-chyby-prikazu.md`).
-- „Okótovat celou stěnu“ nejde na stěnu spojenou v přímce s další (konec není kolmý líc) – čelo v uzlu jde
-  kótovat jen příkazem `dimension.createSet` nebo kótou vzniklou před spojením.
+- ~~„Okótovat celou stěnu“ nejde na stěnu spojenou v přímce s další~~ – od 28. 12. 2026 se kótuje ke spoji (K7-5).
 - Úhlová kóta k druhé stěně může po sloučení ukázat doplňkový úhel, když vrchol leží uvnitř sloučené stěny
   (neověřeno testem).
 - Kóty po oblouku (`arc`) k čelu v uzlu se nespojují, jen mažou.

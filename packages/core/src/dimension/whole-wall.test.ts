@@ -94,4 +94,23 @@ describe('plan-steny / Z4: kóty k otvorům', () => {
     const t = openingTempDimensions(f.model, a as string, 'ref');
     expect(t.map((x) => Math.round(x.value))).toEqual([500, 1000]);
   });
+
+  it('fronta K7-5: stěna spojená v přímce s další se okótuje ke spoji', () => {
+    const f = fixture();
+    const [, top = ''] = room(f);
+    f.run('opening.create', { wallId: top, offset: 500, width: 1000 });
+    const before = f.run('dimension.wholeWall', { wallId: top, viewId: f.viewId });
+    const total = values(f, before).at(-1)!;
+    f.run('dimension.delete', { dimensionIds: before });
+    const path = f.wall(top).path;
+    const at = (d: number) => vec(path.start.x + Math.sign(path.end.x - path.start.x) * d, path.start.y);
+    const [rest = ''] = f.run('wall.split', { wallId: top, point: at(2200) });
+    const rows = [top, rest].map((id) =>
+      values(f, f.run('dimension.wholeWall', { wallId: id, viewId: f.viewId })),
+    );
+    expect(rows[0]).toHaveLength(4);
+    expect(rows[0]!.slice(0, 3).reduce((a, b) => a + b, 0)).toBe(rows[0]![3]);
+    expect(rows[1]).toHaveLength(1);
+    expect(rows[0]!.at(-1)! + rows[1]!.at(-1)!).toBe(total);
+  });
 });

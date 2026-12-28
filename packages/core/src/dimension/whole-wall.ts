@@ -20,7 +20,7 @@ import { stationAt } from '../opening/along.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingsOf } from '../opening/geometry.ts';
-import { wallEndLimit } from '../opening/limits.ts';
+import { wallEndEdge } from '../opening/limits.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { getWall } from '../wall/queries.ts';
 import type { FaceRef } from './types.ts';
@@ -99,8 +99,8 @@ export function wholeWallRows(
   step: number,
   opts: { walls?: boolean } = {},
 ): WholeWallRows | null {
-  const start = wallEndLimit(model, wallId, 'start', side);
-  const end = wallEndLimit(model, wallId, 'end', side);
+  const start = wallEndEdge(model, wallId, 'start', side);
+  const end = wallEndEdge(model, wallId, 'end', side);
   if (!start || !end) return null;
   const inner: FaceRef[] = [];
   for (const o of openingsOf(model, wallId))
