@@ -141,6 +141,26 @@ Schváleno 27. 12. 2026, bez přepínače, formát 187. Příklady 1 až 3 jsou 
 9. PDF z exportu má stránku 420 × 297 mm a čáry v tloušťkách per 0,13 až 0,70 mm podle nastavení per.
 10. AI: `ceiling.createSheet` udělá totéž co tlačítko, `ceiling.sheet` řekne, co na listu je.
 
+## P7, zařízení v podhledu: akceptační list (příklady s mírami)
+
+Za přepínačem `?flags=podhledy-zarizeni`, formát 188. Příklady 1 až 3 jsou na `?ukazka=podhledy-bodovky` (prázdný pokoj 4 000 × 5 000 s
+rovným podhledem +2,600), příklady 4 až 8 na `?ukazka=podhledy-zarizeni` (obývací pokoj 7 200 × 5 000 s úrovněmi z makety).
+
+1. **Řada bodovek.** Vybraný podhled, dlaždice *Řada bodovek*, klik u stěny dlouhé 5 000: vzniknou 4 bodovky, od stěny k první 625,
+   rozteč 1 250, polohy 625, 1 875, 3 125 a 4 375. Panel hned ukáže jeden obrázek s těmito čísly. Jedno Zpět řadu odebere.
+2. **Přesné míry.** *Od stěny k řadě* 800: všechny čtyři leží 800 od stěny. *Rozteč* 1 200: polohy 700, 1 900, 3 100, 4 300, kraje
+   zůstanou stejné. *Od stěny k první* 500: rozteč 1 333. *Počet* 5: 500, 1 000, 1 000, 1 000, 1 000, 500.
+3. **Dvě řady.** *Řad* 2: druhá řada je souměrně u protější stěny, tedy 800 od ní, mezi řadami 2 400, celkem 8 bodovek.
+4. **Výška z úrovně.** Bodovka v pásu +2,500 má spodní líc 2 500, v základní ploše 2 650. Závěsné svítidlo na 900 mm pod ostrůvkem
+   +2,400 má spodek 1 500. Po smazání podhledu všechna zařízení zůstanou v místnosti pod stropem 2 800.
+5. **Otvor v desce.** Bodovka Ø 90 udělá otvor Ø 75, dvířka 400 × 400 a výústka 1 200 × 100 svůj; hlásič a závěsné svítidlo ne.
+   Otvor je vidět v řezu i ve 3D. Plocha podhledu ve výpisu se jím nemění.
+6. **Kde je vidět.** Pohled na strop: skutečný obrys se značkou podle makety; půdorys: čárkovaně; řez, 3D a list s legendou
+   a výpisem po kusech (bodovka 7 ks).
+7. **Elektro.** Bodovka z podhledu je na výkrese elektro na témže místě a v legendě elektro jednou; výústka a dvířka tam nejsou.
+   Svítidlo vložené dřív v elektru se do podhledu převezme tlačítkem, nevznikne druhé.
+8. **Kontrola.** Bodovka v záclonovém kaslíku ohlásí „leží v kaslíku, ne v podhledu“. AI udělá příklady 1 až 3 příkazem.
+
 ## Zbývá
 
 P7 až P11 podle návrhu (kapitola 9), začnou po vydání pracovní verze: zařízení v podhledu (P7), výpis (P8), rastr od rohu (P9),
