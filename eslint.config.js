@@ -42,12 +42,25 @@ export default tseslint.config(
       'no-new-func': 'error',
       'no-restricted-globals': [
         'error',
-        ...['window', 'document', 'navigator', 'localStorage', 'sessionStorage', 'indexedDB', 'fetch'].map(
-          (name) => ({
-            name,
-            message: 'Jádro nesmí volat API prohlížeče (základ 13), použij rozhraní Platform.',
-          }),
-        ),
+        ...[
+          'window',
+          'document',
+          'navigator',
+          'localStorage',
+          'sessionStorage',
+          'indexedDB',
+          'fetch',
+          'performance',
+        ].map((name) => ({
+          name,
+          message: 'Jádro nesmí volat API prohlížeče (základ 13), použij rozhraní Platform.',
+        })),
+      ],
+      // Čas a náhoda se do jádra předávají zvenku (hodiny Platform, zdroj náhody), ať je výsledek opakovatelný.
+      'no-restricted-properties': [
+        'error',
+        { object: 'Math', property: 'random', message: 'Náhodu předej parametrem (základ 13).' },
+        { object: 'Date', property: 'now', message: 'Čas předej parametrem (hodiny Platform, základ 13).' },
       ],
       'no-restricted-imports': [
         'error',
@@ -61,6 +74,11 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    // Testy jádra smí měřit čas a losovat (fuzz má vlastní semínko, měření výkonu `performance`).
+    files: ['packages/core/**/*.test.ts', 'packages/ifc/src/**/*.test.ts'],
+    rules: { 'no-restricted-globals': 'off', 'no-restricted-properties': 'off' },
   },
   {
     // Ráčna nastavení zobrazení (NZ1): generátory kresby nevolí pero ani typ čáry a nevětví podle

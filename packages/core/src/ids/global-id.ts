@@ -19,6 +19,8 @@ export function globalIdFromBytes(bytes: readonly number[]): Id {
 }
 
 /** Nové náhodné GlobalId. */
+// Jediné místo jádra se zdrojem náhody: výchozí hodnota, testy předávají vlastní.
+// eslint-disable-next-line no-restricted-properties
 export function createGlobalId(random: RandomSource = Math.random): Id {
   const bytes: number[] = [];
   for (let i = 0; i < 16; i++) bytes.push(Math.floor(random() * 256));
