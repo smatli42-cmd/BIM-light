@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Zařizovací předměty – maketa</title>
+<meta name="claude:search" content="Klikací maketa zařizovacích předmětů v programu BIM-light. Na vymyšlené koupelně 3 × 2 m ukazuje nabídku, vkládání na osu, kóty v půdorysu, pohled na obklad s vývody, značky ve třech podrobnostech a výpis.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Vzhled podle docs/prirucka-vzhledu.md (1 rem = 12 px), stejný základ jako maketa podhledů. */
+:root {
+  --bg: #e7eaf0; --surface: #f8f9fb; --surface-2: #eef1f5; --paper: #fff; --ink: #182033; --muted: #5f6b7e; --line: #e0e4ea;
+  --line-strong: #cdd3dc; --field: #fff; --field-line: #d3d9e2; --btn: #fff; --btn-line: #d3d9e2; --accent: #2463eb; --accent-ink: #fff;
+  --accent-soft: #e3ecfd; --heading: #1c3a7a; --hover: #e9edf3; --warn: #b45309; --warn-soft: #fdf1e3; --stena: #d9d9d9; --obk: #e6edf1;
+  --mal: #f6f2ea; --pred: #cfdbe2; --spara: #b4c1c9; --tepla: #c2410c; --studena: #1d4ed8; --odpad: #15803d; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0b0e13; --surface: #161a21; --surface-2: #1d222b; --paper: #1c2027; --ink: #e7eaf0; --muted: #98a1b0; --line: #262c36;
+    --line-strong: #343b47; --field: #0e1116; --field-line: #2c333e; --btn: #222833; --btn-line: #313846; --accent: #4a8dff;
+    --accent-soft: #1b2d4d; --heading: #8fb6ff; --hover: #232a35; --warn: #f0a040; --warn-soft: #33260f; --stena: #3b424e; --obk: #26313a;
+    --mal: #2b2a26; --pred: #33434e; --spara: #4a5964; --tepla: #fb923c; --studena: #7fb0ff; --odpad: #4ade80; color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #0b0e13; --surface: #161a21; --surface-2: #1d222b; --paper: #1c2027; --ink: #e7eaf0; --muted: #98a1b0; --line: #262c36;
+  --line-strong: #343b47; --field: #0e1116; --field-line: #2c333e; --btn: #222833; --btn-line: #313846; --accent: #4a8dff;
+  --accent-soft: #1b2d4d; --heading: #8fb6ff; --hover: #232a35; --warn: #f0a040; --warn-soft: #33260f; --stena: #3b424e; --obk: #26313a;
+  --mal: #2b2a26; --pred: #33434e; --spara: #4a5964; --tepla: #fb923c; --studena: #7fb0ff; --odpad: #4ade80; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { font-size: 12px; height: 100%; }
+body { margin: 0; height: 100%; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 400 1.3rem/1.35 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+h2, h3, p { margin: 0; }
+.stavy { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; padding: 0.6rem 1rem; border-bottom: 1px solid var(--line-strong); }
+.stavy button { min-height: 2.6rem; padding: 0 0.8rem; border-radius: 0.6rem; }
+.stavy button:hover { background: var(--hover); }
+.stavy button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+.okno { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr auto; background: var(--surface); }
+.hlava { display: flex; align-items: center; gap: 0.8rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--line); overflow: hidden; }
+.hlava strong { color: var(--heading); font-size: 1.4rem; margin-right: 0.6rem; }
+.karta { padding: 0.5rem 1rem; border-radius: 0.6rem; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.karta.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.telo { min-height: 0; display: grid; grid-template-columns: 4.6rem 24rem minmax(0, 1fr); }
+.telo.cele { grid-template-columns: minmax(0, 1fr); }
+.telo.cele .paleta, .telo.cele .panel { display: none; }
+.paleta { border-right: 1px solid var(--line); padding: 0.6rem 0.4rem; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+.paleta span { width: 3.6rem; height: 3.2rem; border-radius: 0.6rem; display: grid; place-items: center; }
+.paleta svg { width: 2.2rem; height: 2.2rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.paleta .on { background: var(--accent); color: var(--accent-ink); }
+.panel { min-width: 0; overflow-y: auto; padding: 1rem 1.1rem; border-right: 1px solid var(--line-strong); display: flex; flex-direction: column; gap: 0.9rem; }
+.panel h2 { font-size: 1.5rem; font-weight: 600; color: var(--heading); } .panel h2 + p { color: var(--muted); font-size: 1.15rem; }
+h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; }
+.dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.t { display: flex; flex-direction: column; align-items: center; border: 1px solid var(--btn-line); border-radius: 0.6rem; background: var(--btn); padding: 0.5rem 0.2rem; text-align: center; }
+.t:hover { background: var(--hover); } .t svg { width: 5.6rem; height: 4.6rem; }
+.t.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.t b { font-size: 1.1rem; font-weight: 600; line-height: 1.2; } .t small { font-size: 1rem; color: var(--muted); line-height: 1.2; }
+.ukaz { padding: 0.7rem 0.9rem; border-radius: 0.6rem; background: var(--accent-soft); } .ukaz b { display: block; font-weight: 600; }
+.pole { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem 0.5rem; }
+.f { min-width: 0; font-size: 1.1rem; color: var(--muted); display: flex; flex-direction: column; justify-content: flex-end; gap: 0.2rem; }
+.f span { display: flex; align-items: center; justify-content: space-between; height: 3rem; border: 1px solid var(--field-line); border-radius: 0.6rem; background: var(--field); padding: 0 0.7rem; font-size: 1.3rem; color: var(--ink); }
+.f i { font-style: normal; font-size: 1.05rem; color: var(--muted); } .f.on span { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.rad { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.7rem 0.2rem; border-top: 1px solid var(--line); } .rad b { font-weight: 600; color: var(--heading); } .rad small { color: var(--muted); font-size: 1.1rem; display: block; }
+.ok { color: var(--odpad); } .pozor { background: var(--warn-soft); color: var(--warn); border-radius: 0.6rem; padding: 0.7rem 0.9rem; }
+.b { height: 3rem; padding: 0 1rem; border: 1px solid var(--btn-line); border-radius: 0.6rem; background: var(--btn); text-align: center; }
+.b.p { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.pozn { font-size: 1.15rem; color: var(--muted); }
+.plocha { min-width: 0; min-height: 0; background: var(--paper); overflow: auto; display: grid; place-items: center; padding: 1rem; }
+.plocha > svg { width: 100%; height: 100%; max-height: 100%; }
+.spodek { padding: 0.6rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 1.15rem; }
+
+/* Kresba (tloušťky na obrazovce, měřítko je nemění) */
+svg.kr * { vector-effect: non-scaling-stroke; }
+.kr .o, .kr .i, .kr .ram, .kr .p, .kr .s { fill: none; stroke: var(--ink); }
+.kr .o { fill: var(--paper); stroke-width: 1.5; } .kr .i { stroke-width: 0.8; } .kr .p { fill: var(--ink); } .kr .ram { stroke-width: 2.2; }
+.kr .s { stroke-width: 0.8; stroke-dasharray: 5 3; } .kr .c { fill: none; stroke: none; }
+.kr .w { fill: var(--stena); stroke: var(--ink); stroke-width: 2; } .kr .sk { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 1; }
+.kr .sk2 { fill: var(--ink); opacity: 0.55; } .kr .sk3 { fill: var(--accent); fill-opacity: 0.08; stroke: var(--ink); stroke-width: 1; }
+.kr .obk { fill: var(--obk); } .kr .mal { fill: var(--mal); } .kr .pr { fill: var(--pred); stroke: var(--ink); stroke-width: 1.5; } .kr .sp { stroke: var(--spara); stroke-width: 0.9; }
+.kr text { fill: var(--ink); font-family: 'Segoe UI', system-ui, sans-serif; } .kr .th { fill: var(--accent); font-weight: 700; } .kr .tm { fill: var(--muted); }
+.kr .k { stroke: var(--ink); stroke-width: 0.8; } .kr .kt { stroke: var(--ink); stroke-width: 1.6; } .kr .kv { stroke: var(--muted); stroke-width: 0.6; }
+.kr .ax { stroke: var(--ink); stroke-width: 0.8; } .kr .tv { fill: var(--tepla); } .kr .sv { fill: var(--studena); } .kr .od { fill: none; stroke: var(--odpad); stroke-width: 2; }
+.kr .tag { fill: var(--paper); stroke: var(--ink); stroke-width: 1; } .kr .osa { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 9 3 2 3; }
+.kr .vyb .o { stroke: var(--accent); fill: var(--accent-soft); stroke-width: 2; } .kr .vyb .i { stroke: var(--accent); }
+.kr .vol { fill: var(--accent); fill-opacity: 0.08; stroke: var(--accent); stroke-dasharray: 5 4; stroke-width: 1; }
+.kr .pole-m { fill: var(--field); stroke: var(--accent); stroke-width: 2; }
+table { border-collapse: collapse; background: var(--paper); width: min(100%, 92rem); } th, td { border: 1px solid var(--line-strong); padding: 0.6rem 0.8rem; text-align: left; vertical-align: middle; } th { background: var(--surface-2); font-weight: 600; }
+td svg { width: 7rem; height: 4.6rem; } td.c { text-align: right; font-variant-numeric: tabular-nums; }
+.zn { display: grid; grid-template-columns: repeat(auto-fill, minmax(25rem, 1fr)); gap: 0.8rem; width: 100%; align-self: start; }
+.zn figure { margin: 0; border: 1px solid var(--line-strong); border-radius: 0.6rem; padding: 0.7rem; } .zn div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; } .zn svg { width: 100%; height: 6.6rem; } .zn figcaption { font-weight: 600; margin-top: 0.3rem; } .zn small { color: var(--muted); font-weight: 400; }
+@media (max-width: 760px) { .telo { grid-template-columns: 1fr; grid-template-rows: auto minmax(24rem, 1fr); overflow: auto; } .paleta { display: none; } .panel { border-right: 0; } }
+</style>
+</head>
+<body>
+<nav class="stavy" id="stavy" aria-label="Stavy makety"></nav>
+<main class="okno">
+<div class="hlava"><strong>BIM-light</strong><span id="karty" style="display:flex;gap:.6rem"></span></div>
+<div class="telo" id="telo"><nav class="paleta" id="paleta" aria-label="Nástroje"></nav><aside class="panel" id="panel"></aside><div class="plocha" id="plocha"></div></div>
+<div class="spodek" id="spodek"></div>
+</main>
+<script>
+// Kresby makety v mm: koupelna 3 000 × 2 000, značky v půdorysu a předměty v pohledu. Každý předmět má osu x = 0 a záda y = 0.
+const r1 = (v) => Math.round(v * 10) / 10;
+const el = (n, a, c = '') => `<${n} ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')}>${c}</${n}>`;
+const box = (x, y, w, h, c = 'o', r = 0) => el('rect', { x: r1(x), y: r1(y), width: r1(w), height: r1(h), rx: r, class: c });
+const ln = (x1, y1, x2, y2, c = 'i') => el('line', { x1, y1, x2, y2, class: c });
+const ci = (x, y, r, c = 'i') => el('circle', { cx: x, cy: y, r, class: c });
+const pa = (d, c = 'o') => el('path', { d, class: c });
+const tx = (x, y, s, c = 't', size = 75, a = 'middle') => el('text', { x, y, class: c, 'font-size': size, 'text-anchor': a }, s);
+const g = (x, y, rot, c, cls = '') => `<g class="${cls}" transform="translate(${x} ${y}) rotate(${rot})">${c}</g>`;
+const dMisa = (w, y0, y1) => `M${-w / 2} ${y0}V${y1 - w / 2}A${w / 2} ${w / 2} 0 0 0 ${w / 2} ${y1 - w / 2}V${y0}Z`;
+const kriz = (x, y, s = 45) => ln(x - s, y, x + s, y, 'ax') + ln(x, y - s, x, y + s, 'ax');
+
+/** Značka v půdorysu; d = 1 hrubá, 2 střední, 3 jemná. Záda nahoře. */
+const ZN = {
+  umyvadlo: (d) => box(-300, 0, 600, 450, 'o', 40) + (d > 1 ? box(-265, 110, 530, 305, 'i', 90) + ci(0, 60, 18) : '') + (d > 2 ? ci(0, 225, 23) + ln(0, 60, 0, 160) : ''),
+  umyvadloDeska: (d) => box(-450, 0, 900, 500, 'o') + (d > 1 ? box(-250, 80, 500, 380, 'i', 110) + ci(0, 40, 18) : '') + (d > 2 ? box(-238, 92, 476, 356, 'i', 98) + ci(0, 270, 23) + ln(0, 40, 0, 160) : ''),
+  umyvadloZap: (d) => box(-450, 0, 900, 500, 'o') + (d > 1 ? el('ellipse', { cx: 0, cy: 270, rx: 260, ry: 190, class: 'i' }) + ci(0, 45, 18) : '') + (d > 2 ? el('ellipse', { cx: 0, cy: 270, rx: 230, ry: 160, class: 'i' }) + ci(0, 270, 23) + ln(0, 45, 0, 170) : ''),
+  dvoj: (d) => box(-600, 0, 1200, 480, 'o', 40) + (d > 1 ? [-300, 300].map((x) => box(x - 255, 110, 510, 330, 'i', 80) + ci(x, 60, 18) + (d > 2 ? ci(x, 250, 23) + ln(x, 60, x, 170) : '')).join('') : ''),
+  wc: (d) => pa(dMisa(360, 0, 530)) + (d > 1 ? el('ellipse', { cx: 0, cy: 300, rx: 125, ry: 180, class: 'i' }) : '') + (d > 2 ? ln(-170, 65, 170, 65) + pa(dMisa(330, 65, 515), 'i') : ''),
+  wcKombi: (d) => box(-180, 0, 360, 170, 'o', 20) + pa(dMisa(360, 170, 650)) + (d > 1 ? el('ellipse', { cx: 0, cy: 430, rx: 125, ry: 170, class: 'i' }) : '') + (d > 2 ? ci(0, 85, 24) + ln(-170, 225, 170, 225) : ''),
+  bidet: (d) => pa(dMisa(360, 0, 530)) + (d > 1 ? el('ellipse', { cx: 0, cy: 320, rx: 120, ry: 155, class: 'i' }) + ci(0, 90, 18) : '') + (d > 2 ? ci(0, 280, 20) + ln(0, 90, 0, 190) : ''),
+  vana: (d) => box(-850, 0, 1700, 750, 'o', 12) + (d > 1 ? box(-740, 62, 1505, 626, 'i', 90) + ci(520, 375, 26) : '') + (d > 2 ? box(-430, 120, 1120, 510, 'i', 80) + ci(700, 375, 14) : ''),
+  vanaVolna: (d) => box(-850, 0, 1700, 780, 'o', 390) + (d > 1 ? box(-800, 50, 1600, 680, 'i', 340) + ci(0, 390, 26) : '') + (d > 2 ? box(-560, 150, 1120, 480, 'i', 240) : ''),
+  vanaRoh: (d) => pa('M-700 0H700V500A900 900 0 0 1 -200 1400H-700Z') + (d > 1 ? pa('M-610 90H610V470A760 760 0 0 1 -190 1290H-610Z', 'i') + ci(-330, 330, 26) : '') + (d > 2 ? pa('M-480 220H450V460A600 600 0 0 1 -180 1100H-480Z', 'i') : ''),
+  sprcha: (d) => box(-450, 0, 900, 900, 'o') + (d > 1 ? ln(-450, 0, 450, 900) + ln(450, 0, -450, 900) + ci(0, 450, 45, 'p') : '') + (d > 2 ? box(-410, 40, 820, 820, 'i', 40) : ''),
+  zlab: (d) => box(-450, 0, 900, 1200, 'c') + box(-375, 60, 750, 70, 'o') + (d > 1 ? ln(-450, 1200, -375, 130, 's') + ln(440, 1200, 375, 130, 's') + ln(-375, 95, 375, 95) : '') + (d > 2 ? box(-45, 50, 90, 90, 'i') + pa('M0 900V420M-40 500L0 420L40 500', 's') : '') + box(442, 0, 8, 1200, 'sk'),
+  drez: (d) => box(-400, 0, 800, 500, 'o', 20) + (d > 1 ? box(-360, 60, 400, 390, 'i', 50) + ci(-160, 30, 18) : '') + (d > 2 ? ci(-160, 255, 40) + [120, 180, 240, 300].map((x) => ln(x, 90, x, 420)).join('') : ''),
+  vylevka: (d) => box(-250, 0, 500, 400, 'o', 30) + (d > 1 ? box(-215, 70, 430, 295, 'i', 40) : '') + (d > 2 ? [-120, -40, 40, 120].map((x) => ln(x, 90, x, 345)).join('') + ci(0, 217, 45) : ''),
+  pracka: (d) => box(-300, 0, 600, 600, 'o') + (d > 1 ? ln(-300, 540, 300, 540) + tx(0, 330, 'PR', 't', 150) : '') + (d > 2 ? ci(0, 280, 215, 's') : ''),
+  zebrik: (d) => box(-225, 60, 450, 40, 'o') + (d > 1 ? ln(-180, 0, -180, 60) + ln(180, 0, 180, 60) : '') + (d > 2 ? ln(-225, 80, 225, 80) : ''),
+  predstena: (d) => box(-750, 0, 1500, 200, 'w') + (d > 1 ? ln(-750, 160, 750, 160) : '') + (d > 2 ? [-700, -350, -25, 300, 650].map((x) => box(x, 25, 50, 110, 'i')).join('') : ''),
+  baterie: (d) => box(-90, 0, 180, 60, 'o', 25) + (d > 1 ? ln(0, 60, 0, 170) : '') + (d > 2 ? ci(-60, 30, 18) + ci(60, 30, 18) : ''),
+};
+
+/** Předmět v pohledu na stěnu: podlaha y = 0, nahoru záporně. */
+const PO = {
+  wc: () => pa('M-180 -400C-180 -250 -120 -120 -105 -95H105C120 -120 180 -250 180 -400Z', 'o') + box(-177, -440, 354, 38, 'o', 14) + box(-123, -1082, 246, 164, 'o', 8) + box(-108, -1066, 128, 132, 'i', 5) + box(26, -1066, 78, 132, 'i', 5),
+  umyvadlo: () => pa('M-300 -850H300V-815C300 -760 210 -680 170 -670H-170C-210 -680 -300 -760 -300 -815Z') + ln(-300, -815, 300, -815) + box(-22, -970, 44, 120, 'o', 8) + box(-10, -990, 20, 22, 'o', 4) + box(-17, -670, 34, 150, 'o') + box(-32, -585, 64, 90, 'o', 12),
+  pracka: () => box(-300, -850, 600, 850, 'o', 10) + ln(-300, -730, 300, -730) + ci(0, -400, 190, 'o') + ci(0, -400, 145) + box(-270, -815, 180, 60, 'i', 6) + ci(170, -785, 28),
+  sprchaBok: () => ci(0, -1100, 30, 'o') + box(-150, -1130, 300, 60, 'o', 28) + box(-12, -2050, 24, 920, 'o') + box(-125, -2060, 250, 22, 'o', 10) + box(60, -1750, 50, 160, 'o', 20) + pa('M85 -1590C130 -1300 60 -1250 20 -1130', 'i'),
+};
+
+/** Kótovací řetěz; body v mm, směr h / v, poloha čáry, poloha odkud vedou odkazy. */
+function kota(ps, at, smer = 'h', hot = -1, size = 75, od = null) {
+  const P = (a) => (smer === 'h' ? [a, at] : [at, a]);
+  let s = '';
+  const [z, k] = [P(ps[0]), P(ps[ps.length - 1])];
+  s += ln(z[0], z[1], k[0], k[1], 'k');
+  ps.forEach((a) => {
+    const [x, y] = P(a);
+    s += ln(x - 28, y + 28, x + 28, y - 28, 'kt');
+    if (od !== null) s += smer === 'h' ? ln(x, od, x, at + (od > at ? -40 : 40), 'kv') : ln(od, y, at + (od > at ? -40 : 40), y, 'kv');
+  });
+  for (let i = 0; i + 1 < ps.length; i++) {
+    const m = (ps[i] + ps[i + 1]) / 2;
+    const v = Math.abs(Math.round(ps[i + 1] - ps[i])).toLocaleString('cs-CZ').replace(/\u00a0/g, ' ');
+    const c = i === hot ? 'th' : 't';
+    s += smer === 'h' ? tx(m, at - 28, v, c, size) : `<g transform="translate(${at - 28} ${m}) rotate(-90)">${tx(0, 0, v, c, size)}</g>`;
+  }
+  return s;
+}
+
+/** Poloha předmětů v koupelně (osa po stěně od levého rohu) – jediný zdroj všech kót makety. */
+const K = { w: 3000, h: 2000, sprcha: 900, wc: 1350, um: 1950, pr: 2700, pred: 200, zeb: 1400, bat: 600, zaskl: 1200, dvere: [1550, 2250], obklad: 2100 };
+
+/** Půdorys koupelny; co = které předměty už stojí. */
+function pudorys(co, o = {}) {
+  const T = 150, [W, H] = [K.w, K.h], d = o.d ?? 3, [a, b] = K.dvere;
+  let s = pa(`M${-T} ${-T}H${W + T}V${H + T}H${b}V${H}H${W}V0H0V${H}H${a}V${H + T}H${-T}Z`, 'w');
+  s += o.dvere === false ? '' : ln(b, H, b, H - 700, 'o') + pa(`M${b} ${H - 700}A700 700 0 0 0 ${a} ${H}`, 'i');
+  const Z = {
+    sprcha: () => g(K.sprcha / 2, 0, 0, ZN.zlab(d)) + g(0, K.bat, -90, ZN.baterie(d)) + ci(330, K.bat, 125, 's'),
+    pracka: () => g(K.pr, 0, 0, ZN.pracka(2)),
+    predstena: () => box(K.sprcha, 0, 2400 - K.sprcha, K.pred, 'w'),
+    wc: () => g(K.wc, K.pred, 0, ZN.wc(d)),
+    umyvadlo: () => g(K.um, K.pred, 0, ZN.umyvadlo(d)),
+    zebrik: () => g(W, K.zeb, 90, ZN.zebrik(2)),
+  };
+  for (const k of co) s += g(0, 0, 0, Z[k](), o.vyber === k ? 'vyb' : '');
+  if (o.znacky) s += [['S1', 640, 700], ['PR1', 2700, 730], ['WC1', K.wc, 850], ['U1', K.um, 775], ['OT1', 2770, 1430]].map(([t, x, y]) => box(x - 95, y - 58, 190, 92, 'tag', 20) + tx(x, y + 14, t, 't', 70)).join('');
+  return s;
+}
+
+/** Pohled A na stěnu s předstěnou. */
+function pohledA(o = {}) {
+  const [W, V] = [K.w, 2600];
+  let s = box(0, -V, W, V, 'mal') + box(0, -K.obklad, W, K.obklad, 'obk');
+  for (let x = 600; x < W; x += 600) s += ln(x, -K.obklad, x, 0, 'sp');
+  for (let y = 300; y < K.obklad; y += 300) s += ln(0, -y, W, -y, 'sp');
+  s += box(K.sprcha, -1200, 2400 - K.sprcha, 1200, 'pr') + [1200, 1800].map((x) => ln(x, -1200, x, 0, 'sp')).join('') + [300, 600, 900].map((y) => ln(K.sprcha, -y, 2400, -y, 'sp')).join('') + ln(K.sprcha, -1225, 2400, -1225, 'i');
+  if (o.predmety !== false) {
+    s += box(75, -12, 750, 12, 'o') + g(K.wc, 0, 0, PO.wc()) + g(K.um, 0, 0, PO.umyvadlo()) + g(K.pr, 0, 0, PO.pracka()) + box(K.sprcha - 8, -2000, 8, 2000, 'sk2');
+  }
+  s += box(0, -V, W, V, 'ram');
+  if (o.vyvody) s += [[K.wc, 220], [K.um, 530], [K.um - 50, 580], [K.um + 50, 580], [K.wc, 1000]].map(([x, y], i) => kriz(x, -y, 42) + (i === 2 ? ci(x, -y, 22, 'tv') : i === 3 ? ci(x, -y, 22, 'sv') : i < 2 ? ci(x, -y, i ? 25 : 45, 'od') : '')).join('');
+  return s;
+}
+
+/** Pohled B na stěnu se sprchou: vlevo dveřní stěna, vpravo roh s předstěnovou stěnou. */
+function pohledB() {
+  const [W, V] = [K.h, 2600];
+  let s = box(0, -V, W, V, 'mal') + box(0, -K.obklad, W, K.obklad, 'obk');
+  for (let x = W - 600; x > 0; x -= 600) s += ln(x, -K.obklad, x, 0, 'sp');
+  for (let y = 300; y < K.obklad; y += 300) s += ln(0, -y, W, -y, 'sp');
+  const x = W - K.bat;
+  s += g(x, 0, 0, PO.sprchaBok()) + box(W - K.zaskl, -2000, K.zaskl, 2000, 'sk3') + box(0, -V, W, V, 'ram');
+  return s + kriz(x - 75, -1100, 55) + kriz(x + 75, -1100, 55);
+}
+
+// Stavy makety a panel. Čísla v kresbě i v panelu jdou z tabulky K v kresba.js.
+const svg = (vb, c, cls = '') => `<svg class="kr ${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${c}</svg>`;
+const VEL = { umyvadlo: [600, 450], umyvadloDeska: [900, 500], umyvadloZap: [900, 500], dvoj: [1200, 480], wc: [360, 530], wcKombi: [360, 650], bidet: [360, 530], vana: [1700, 750], vanaVolna: [1700, 780], vanaRoh: [1400, 1400], sprcha: [900, 900], zlab: [900, 1200], drez: [800, 500], vylevka: [500, 400], pracka: [600, 600], zebrik: [450, 100], predstena: [1500, 200], baterie: [180, 170] };
+const ikona = (k, d = 3) => { const [w, h] = VEL[k], m = Math.max(w, h) * 0.06; return svg(`${-w / 2 - m} ${-m} ${w + 2 * m} ${h + 2 * m}`, ZN[k](d)); };
+const dl = (k, n, s, on) => `<div class="t ${on ? 'on' : ''}">${ikona(k)}<b>${n}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+const f = (n, v, on, j = 'mm') => `<div class="f ${on ? 'on' : ''}">${n}<span>${v}<i>${j}</i></span></div>`;
+const rad = (n, s, v = '›') => `<div class="rad"><div><b>${n}</b><small>${s}</small></div><span>${v}</span></div>`;
+
+const NABIDKA = `<div><h2>Zařizovací předmět</h2><p>vyberte druh a najeďte ke stěně</p></div>
+<div><h3>Koupelna</h3><div class="dl">${dl('umyvadlo', 'Umyvadlo', '4 druhy')}${dl('wc', 'WC', '2 druhy')}${dl('bidet', 'Bidet')}${dl('zlab', 'Sprcha', 'žlab, vanička')}${dl('vana', 'Vana', '3 druhy')}${dl('baterie', 'Baterie', 'na stěnu')}</div></div>
+<div><h3>Stěna a teplo</h3><div class="dl">${dl('predstena', 'Předstěna', 'vyplní mezeru')}${dl('zebrik', 'Žebřík', 'i radiátor')}</div></div>
+<div><h3>Technika a kuchyň</h3><div class="dl">${dl('pracka', 'Pračka', 'i sušička')}${dl('drez', 'Dřez', 'do desky')}${dl('vylevka', 'Výlevka')}</div></div>
+<p class="pozn">Vlastní tvary z AI jsou pod tím ve skupině Vlastní.</p>`;
+const VLOZENI = `<div><h2>‹ Zařizovací předměty</h2></div>
+<div class="ukaz"><b>WC závěsné</b>Najeďte ke stěně, napište míru na osu, Enter.</div>
+<div><h3>Druh</h3><div class="dl">${dl('wc', 'Závěsné', '', 1)}${dl('wcKombi', 'Stojící')}</div></div>
+<div class="pole">${f('Šířka', 360)}${f('Vyložení', 530)}${f('Horní hrana', 400)}</div>
+<div class="pole">${f('Osa odpadu', 220)}${f('Splachování', 1000)}${f('Volno vpředu', 500)}</div>
+<div class="ukaz"><b>Osa od zástěny: 450</b>Tab měří z druhé strany, Mezerník otočí.</div>
+<p class="pozn">Po vložení se vrátí nabídka druhů. Se Shiftem zůstane WC v ruce.</p>`;
+const VYBRANO = `<div><h2>Umyvadlo závěsné</h2><p>U1 · 1.01 Koupelna</p></div>
+<div><h3>Druh</h3><div class="dl">${dl('umyvadlo', 'Závěsné', '', 1)}${dl('umyvadloDeska', 'Na desku')}${dl('umyvadloZap', 'Zapuštěné')}${dl('dvoj', 'Dvoj\u00adumyvadlo')}</div></div>
+<div class="pole">${f('Šířka', 600)}${f('Hloubka', 450)}${f('Horní hrana', 850)}</div>
+<div class="pole">${f('Osa od WC', 600, 1)}${f('Osa k pračce', 450)}</div>
+<div>${rad('Vývody', 'voda 580, rozteč 100, odpad 530')}${rad('Baterie', 'stojánková')}${rad('Stěna', 'předstěna 1 200, jde s ní')}${rad('Výrobek a výpis', 'výrobce, kód, poznámka')}</div>
+<p class="ok">✓ Volno vpředu 1 350, stačí 650. Dveře nezasahují.</p>`;
+const HOTOVO = `<div><h2>1.01 Koupelna</h2><p>5,70 m² · 5 předmětů a předstěna</p></div>
+<div>${rad('Kóty', 'osy předmětů a baterií', '✓')}${rad('Štítky', 'WC1, U1, S1…', '✓')}${rad('Volný prostor', 'nekreslí se', '–')}</div>
+<button class="b p">Výkres koupelny</button><button class="b">Výpis zařizovacích předmětů</button>
+<p class="ok">✓ Nic nestojí ve stěně ani ve dveřích.</p>`;
+
+const vlozeni = () => pudorys(['sprcha', 'pracka', 'predstena', 'wc'], { vyber: 'wc' }) + ln(K.wc, -80, K.wc, 900, 'osa') + box(K.wc - 300, 730, 600, 500, 'vol') + tx(K.wc, 1010, 'volno 500', 'tm', 70)
+  + kota([K.sprcha, K.wc, 2400], -330, 'h', 0, 85, -160) + box(955, -505, 340, 155, 'pole-m', 20) + tx(1125, -393, '450', 'th', 95);
+const vybrano = () => pudorys(['sprcha', 'pracka', 'predstena', 'wc', 'umyvadlo', 'zebrik'], { vyber: 'umyvadlo' }) + ln(K.um, -80, K.um, 760, 'osa') + kota([K.wc, K.um, 2400], 900, 'h', 0, 85);
+const hotovo = () => pudorys(['sprcha', 'pracka', 'predstena', 'wc', 'umyvadlo', 'zebrik'], { znacky: 1 })
+  + kota([0, K.sprcha, K.wc, K.um, 2400, 3000], -330, 'h', -1, 75, -160) + kota([0, 3000], -520, 'h', -1, 75, null)
+  + kota([0, K.bat, 2000], -330, 'v', -1, 75, -160) + kota([0, 2000], -520, 'v')
+  + kota([0, 600, K.zeb, 2000], 3420, 'v', -1, 75, 3160) + kota([0, 1550, 2250, 3000], 2420, 'h', -1, 75, 2160);
+const stena = () => pohledA({ vyvody: 1 }) + kota([0, K.sprcha, K.wc, K.um, 2400, 3000], 240, 'h', -1, 75, 20) + kota([0, 3000], 430) + kota([0, -K.obklad, -2600], -190, 'v')
+  + kota([0, -220, -400, -1000, -1200], 3230, 'v', -1, 66, 1500) + tx(3230, 130, 'WC', 'tm', 70) + kota([0, -530, -580, -850, -1200], 3530, 'v', -1, 66, 2110) + tx(3530, 130, 'umyvadlo', 'tm', 70) + tx(1500, 600, 'Pohled A', 't', 95)
+  + g(4250, 0, 0, pohledB() + kota([0, 1400, 2000], 240, 'h', -1, 75, 20) + kota([0, 2000], 430) + kota([0, -1100, -2050], 2240, 'v', -1, 75, 1500) + tx(1000, 600, 'Pohled B – sprcha', 't', 95));
+
+const DRUHY = [['umyvadlo', 'Umyvadlo závěsné'], ['umyvadloDeska', 'Umyvadlo na desku'], ['umyvadloZap', 'Umyvadlo zapuštěné'], ['dvoj', 'Dvojumyvadlo'], ['wc', 'WC závěsné'], ['wcKombi', 'WC stojící'], ['bidet', 'Bidet'], ['vana', 'Vana vestavěná'], ['vanaVolna', 'Vana volná'], ['vanaRoh', 'Vana rohová'], ['sprcha', 'Sprchová vanička'], ['zlab', 'Sprcha se žlabem'], ['drez', 'Dřez'], ['vylevka', 'Výlevka'], ['pracka', 'Pračka, sušička'], ['zebrik', 'Žebřík'], ['predstena', 'Předstěna'], ['baterie', 'Baterie na stěnu']];
+const znacky = () => `<div class="zn">${DRUHY.map(([k, n]) => `<figure><div>${[1, 2, 3].map((d) => ikona(k, d)).join('')}</div><figcaption>${n} <small>${VEL[k].join(' × ')}</small></figcaption></figure>`).join('')}</div>`;
+const VYPIS = [['WC1', 'wc', 'WC závěsné s předstěnovou nádržkou', '360 × 530', '400', 'S, K DN 90'], ['U1', 'umyvadlo', 'Umyvadlo závěsné, baterie stojánková', '600 × 450', '850', 'S, T, K DN 40'], ['S1', 'zlab', 'Sprcha se žlabem 750, zástěna 1 200 × 2 000, baterie nástěnná', '900 × 1 200', '1 100', 'S, T, K DN 50'], ['PR1', 'pracka', 'Pračka volně stojící', '600 × 600 × 850', '–', 'S, K DN 40, 230 V'], ['OT1', 'zebrik', 'Otopný žebřík', '450 × 1 500', '–', 'topení']];
+const vypis = () => `<table><tr><th>Označení</th><th>Značka</th><th>Popis</th><th>Rozměry</th><th>Výška</th><th>Připojení</th><th>Místnost</th><th>Ks</th></tr>${VYPIS.map(([a, k, n, r, v, p]) => `<tr><td><b>${a}</b></td><td>${ikona(k, 2)}</td><td>${n}</td><td>${r}</td><td class="c">${v}</td><td>${p}</td><td>1.01</td><td class="c">1</td></tr>`).join('')}</table>`;
+
+const VB = '-720 -700 4400 3320';
+const STAVY = {
+  nabidka: ['Nabídka', NABIDKA, () => svg(VB, pudorys(['sprcha', 'pracka'])), '1.NP', 'Vyberte druh předmětu vlevo.'],
+  vlozeni: ['Vkládání WC', VLOZENI, () => svg(VB, vlozeni()), '1.NP', 'WC se samo otočilo zády k předstěně. Napište míru na osu a Enter.'],
+  vybrano: ['Vybrané umyvadlo', VYBRANO, () => svg(VB, vybrano()), '1.NP', 'Klik na číslo kóty nebo do pole Osa od WC posune umyvadlo.'],
+  pudorys: ['Hotový půdorys', HOTOVO, () => svg(VB, hotovo()), '1.NP', 'Kóty jdou na osy a po změně se přepočítají. Míry od líce místnosti.'],
+  stena: ['Pohled na obklad', '', () => svg('-420 -2760 7000 3480', stena()), 'Výkres koupelny', 'Zelená odpad, červená teplá, modrá studená voda. Výšky od čisté podlahy.'],
+  znacky: ['Značky', '', znacky, 'Značky', 'Zleva hrubá, střední a jemná podrobnost.'],
+  vypis: ['Výpis', '', vypis, 'Výpis', 'Jeden výkaz: tabulka i legenda se značkou.'],
+};
+const IK = { sten: 'M3 8h18v8H3z', okno: 'M5 3h14v18H5zM12 3v18', nab: 'M5 3h14v18H5zM12 3v18M10 11v2M14 11v2', zid: 'M7 3v18M7 12h10v9', san: 'M4 10h16c0 5-3 8-8 8s-8-3-8-8zM12 10V4h4', kota: 'M3 12h18M3 8v8M21 8v8' };
+const okno = (k) => {
+  const s = STAVY[k] ?? STAVY.nabidka;
+  document.getElementById('stavy').innerHTML = `<b>Maketa:</b>${Object.entries(STAVY).map(([id, x]) => `<button data-s="${id}" aria-pressed="${id === k}">${x[0]}</button>`).join('')}`;
+  document.getElementById('karty').innerHTML = ['1.NP', 'Výkres koupelny', 'Výpis'].map((x) => `<span class="karta ${x === s[3] ? 'on' : ''}">${x}</span>`).join('');
+  document.getElementById('telo').className = `telo ${s[1] ? '' : 'cele'}`;
+  document.getElementById('paleta').innerHTML = Object.entries(IK).map(([id, d]) => `<span class="${id === 'san' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></span>`).join('');
+  document.getElementById('panel').innerHTML = s[1];
+  document.getElementById('plocha').innerHTML = s[2]();
+  document.getElementById('spodek').textContent = s[4];
+};
+const jdi = () => okno(STAVY[location.hash.slice(1)] ? location.hash.slice(1) : 'nabidka');
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) location.hash = b.dataset.s; });
+addEventListener('hashchange', jdi);
+jdi();
+</script>
+</body>
+</html>
