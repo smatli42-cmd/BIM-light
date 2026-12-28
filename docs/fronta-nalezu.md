@@ -172,7 +172,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | R1222-1 ([stav](STAV-rezy.md)) | vyřešeno | A | ~~Rámeček v řezu nevybere kóty, popisy ani 2D kresbu (kóty 12) (`interaction/section/select/pick.ts`).~~ 2026-12-27: Rámeček i Ctrl+A berou kóty, popisy a kresbu řezu; neviditelné prvky už nevyberou (`section/annotation-box.ts`). |
 | R1222-2 | vyřešeno | B | ~~Zoom ve spodní liště řídí i u aktivního řezu půdorys (`ui/bottom/groups.tsx`).~~ 2026-12-27: Zoom i procento patří aktivnímu oknu, Oknem jde i v řezu. |
 | 31-2 | odloženo | C | Po každém příkazu i náhledu se počítá obálka celé budovy kvůli automatickým pohledům (`commands/section/auto.ts`). 2026-12-28: Změřeno: 0,1 ms (dům), 1 ms (468 prvků) na příkaz; nemá smysl. |
-| K3-1 ([stav](STAV-vykon.md)) | nízký | C | Okno řezu se kreslí při každém oznámení „stav“, i když se ho změna netýká (asi 5 ms). |
+| K3-1 ([stav](STAV-vykon.md)) | vyřešeno | C | ~~Okno řezu se kreslí při každém oznámení „stav“, i když se ho změna netýká (asi 5 ms).~~ 2026-12-28: Neaktivní okno řezu se kreslí, jen když se ho změna týká. |
 | K5-5 ([stav](STAV-registr-druhu.md)) | vyřešeno | B | ~~Anotace okna řezu (výšková kóta, kóta, popis skladby) mají `viewHide: 'never'` – v řezu nejdou skrýt.~~ 2026-12-28: Skryjí je příkazy i rozhraní, natrvalo (R8). |
 
 ## Pohledy, styly, grafika, šrafy

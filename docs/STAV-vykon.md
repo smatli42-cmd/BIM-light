@@ -308,6 +308,32 @@ Zkosené základy (`zaklady-zkosene`) po změně mimo stavbu: 22 → 0 ms; po zm
 - **V3-1:** místnosti se dál přepočítávají všechny, ale ořezy mnohoúhelníků se berou z paměti podle souřadnic
   (`covering/clip-memo.ts`), takže nezměněná místnost skoro nic nestojí. Výsledek závisí jen na vstupu operace, ne na
   modelu, proto nemůže zastarat. Paměť je společná všem ořezům přes `covering/polygon.ts` (stěny, střechy, řez) a drží
-  nejvýš 2 × 400 000 čísel; nejdéle nepoužité vypadne. Vynechávat celé místnosti by chtělo znát jejich závislosti.
+  nejvýš 2 × 1 000 000 čísel (400 000 velkému modelu nestačilo); nejdéle nepoužité vypadne. Vynechávat celé místnosti by chtělo znát jejich závislosti.
 - Testy porovnávají výsledek po každé změně, Zpět a Znovu s výpočtem od začátku (`clip-memo.test.ts`,
   `beam-stop-memo.test.ts`). Otisk všech ukázek před a po: 25 694 položek, 0 rozdílů.
+
+### Řez po kótě a po posunu stěny (3. kolo; 2026-12-28)
+
+| Medián ms                    | Dům před | Dům po | Velký model před | Velký model po |
+| ---------------------------- | -------- | ------ | ---------------- | -------------- |
+| Řez po kótě                  | 88       | 4      | 438              | 3              |
+| Řez po posunu stěny          | 113      | 78     | 661              | 331            |
+| 3D po posunu stěny (tělesa)  | 184      | 108    | 753              | 325            |
+
+Před = `main` `de681b309`, měřeno střídavě na jednom počítači; při zatíženém počítači jsou čísla 2–4× vyšší, poměr stejný.
+
+- **Po kótě:** stavba řezu (`buildBody` v `section/draw.ts`) i obsah pro popisy skladby se drží, dokud se nezmění prvky,
+  typy nebo nastavení kresby. Kóty, popisky a 2D kresba se skládají zvlášť. Co stavba nesmí číst, hlídá
+  `section/body-work.test.ts` (našel čtení výkresu podhledů – ten je teď součást klíče).
+- **Po posunu stěny:** nábytek a značky skříní po kusech (`section/furniture.ts`, stejný zápis vstupů jako ve 3D), ostění
+  nezměněných otvorů se neřeže znovu (`reveal/section.ts`), neprotnutá stěna se vynechá, zakrývání se zkouší jen proti
+  blízkým plochám.
+- **Mezivýsledek jako vstup (`memo/read-value.ts`):** skříň pod střechou a schodiště četly všechny desky domu, takže je
+  přepočítala každá posunutá stěna. Teď se porovná jen to, co z nich opravdu berou (líc střech, podlaha u schodiště).
+  Pomohlo to i 3D.
+- **Dům po posunu stěny je o třetinu níž, ne o polovinu.** Zbytek je rozdrobený: asi 25 ms jsou napojení stěn, uložení
+  stropů a místnosti, které půdorys potřebuje stejně, a 16 ms plochy úprav (`covering/surfaces.ts`), které se počítají pro
+  celou místnost, i když řez chce jen líce stěn. Místnost po místnosti by šly držet, až budou známé jejich závislosti.
+- **K3-1:** neaktivní okno řezu se při oznámení „stav“ kreslí, jen když se změnilo něco, co do něj vstupuje
+  (`ui/section/section-paint.ts`); aktivní vždy.
+- Otisk všech ukázek před a po: 25 694 položek, 0 rozdílů.
