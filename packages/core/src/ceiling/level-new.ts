@@ -19,7 +19,7 @@ export function levelDefaultHeight(s: CeilingSolved, kind: CeilingLevelKind): Ce
   const { from } = s.ceiling.height;
   const structure = (from === 'floor' ? s.top : s.structure) - s.floor;
   const { clear, drop } = heightLimits(structure);
-  const lowest = Math.max(clear.min, structure - drop.max);
+  const lowest = Math.max(clear.min, s.structure - s.floor - drop.max);
   const wanted = Math.min(s.bottom - s.floor - LOWER[kind], structure - Math.max(drop.min, s.type.minDrop));
   const value = Math.round(Math.max(lowest, wanted));
   return { from, value: from === 'floor' ? value : Math.round(structure - value) };

@@ -20,6 +20,8 @@ export interface RoomZone {
   readonly ceilingId: Id | null;
   /** Úroveň podhledu (`base` = základní); null = holý strop. */
   readonly levelId: Id | null;
+  /** Stropní deska, která je v tomto místě níž než podhled. */
+  readonly slabId?: Id;
   /** Světlá výška nad čistou podlahou (mm). */
   readonly height: number;
   readonly polygons: readonly PlanePolygon[];
@@ -51,11 +53,27 @@ function underSlabs(
   const low = lowParts(slabs, polygons, bottom).filter((p) => polygonsArea(p.polygons) >= SLIVER);
   const free = low.length ? openAt(slabs, polygons, bottom) : polygons;
   return [
-    ...low.map((p) => ({ ceilingId: null, levelId: null, height: p.face.c - s.floor, polygons: p.polygons })),
+    ...low.map((p) => ({
+      ceilingId: null,
+      levelId: null,
+      slabId: p.face.id,
+      height: p.face.c - s.floor,
+      polygons: p.polygons,
+    })),
     ...(polygonsArea(free) >= SLIVER
       ? [{ ceilingId: of.ceilingId, levelId: of.id, height, polygons: free }]
       : []),
   ];
+}
+
+/** Přidá části; stejná deska nad víc úrovněmi je jedna část. */
+function joinZones(zones: RoomZone[], more: readonly RoomZone[]): void {
+  for (const z of more) {
+    const i = z.slabId ? zones.findIndex((x) => x.slabId === z.slabId) : -1;
+    const same = zones[i];
+    if (same) zones[i] = { ...same, polygons: [...same.polygons, ...z.polygons] };
+    else zones.push(z);
+  }
 }
 
 function compute(m: Model, r: Room): RoomHeights {
@@ -88,13 +106,14 @@ function compute(m: Model, r: Room): RoomHeights {
     const inside = holes.length ? intersectPolys(rest, holes) : [];
     const next = [...left, ...inside].filter((p) => polygonsArea([p]) >= SLIVER);
     const height = Math.min(l.top, l.bottom - floor);
-    zones.push(...underSlabs(m, l.s, next.length ? part : rest, l.bottom, height, l));
+    joinZones(zones, underSlabs(m, l.s, next.length ? part : rest, l.bottom, height, l));
     rest = next;
     if (!rest.length) break;
   }
   if (rest.length) zones.push({ ceilingId: null, levelId: null, height: structure, polygons: rest });
   const heights = zones.map((z) => z.height);
-  const top = Math.max(structure, ...own.map((l) => l.top));
+  const used = new Set(zones.map((z) => z.ceilingId));
+  const top = Math.max(structure, ...own.filter((l) => used.has(l.ceilingId)).map((l) => l.top));
   return { structure: top, clear: Math.min(...heights), highest: Math.max(...heights), zones };
 }
 

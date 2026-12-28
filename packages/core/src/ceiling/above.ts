@@ -1,7 +1,7 @@
 // Skutečná konstrukce nad podhledem: spodní líc střech (i střechy vikýře, vázaného i odpojeného) a stropních desek.
 // Odsud je mez výšky podhledu, délka závěsů a hlášení, kde je konstrukce níž. Vršek místnosti podle podlaží je jen
 // podklad pro výšku zadanou pod stropem a platí tam, kde nad místem nic není.
-import { difference, intersectPolys, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
+import { intersectPolys, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -10,6 +10,7 @@ import { lowestPart, type PlanFace } from '../wall-roof/lowest.ts';
 import { aboveLevel } from '../wall-roof/prisms.ts';
 import { roomRoofFaces } from '../wall-roof/room-faces.ts';
 import { flatPlane, zAt } from '../wall-roof/underside.ts';
+import { minus } from './minus.ts';
 import { insidePolys } from './segments.ts';
 import { slabsOver, type Below } from './structure.ts';
 
@@ -100,17 +101,9 @@ export function lowParts(
     const under = intersectPolys(left, face.region);
     if (!under.length) return [];
     const free = aboveLevel(under, face, z);
-    const polygons = free.length
-      ? difference(
-          under,
-          free.map((p) => p.outer),
-        )
-      : under;
+    const polygons = minus(under, free);
     if (!polygons.length) return [];
-    left = difference(
-      left,
-      polygons.map((p) => p.outer),
-    );
+    left = minus(left, polygons);
     return [{ face, polygons }];
   });
 }
@@ -121,11 +114,4 @@ export const openAt = (
   polys: readonly PlanePolygon[],
   z: number,
 ): PlanePolygon[] =>
-  lowParts(faces, polys, z).reduce<PlanePolygon[]>(
-    (left, low) =>
-      difference(
-        left,
-        low.polygons.map((p) => p.outer),
-      ),
-    [...polys],
-  );
+  lowParts(faces, polys, z).reduce<PlanePolygon[]>((left, low) => minus(left, low.polygons), [...polys]);

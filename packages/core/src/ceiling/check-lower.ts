@@ -54,7 +54,7 @@ export function lowerPlaces(m: Model, s: CeilingSolved): LowerPlace[] {
     );
     const text =
       `Nad ${size} m² podhledu${side} je ${NAMES[kind]} níž, nejníž ${mm(low.z - s.floor)} mm nad podlahou. ` +
-      'Podhled tam chybí, jeho výška zůstala.';
+      'Podhled tam končí, zadaná výška zůstala.';
     return [{ text, at: { x: Math.round(low.at.x), y: Math.round(low.at.y) } }];
   });
 }

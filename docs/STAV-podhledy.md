@@ -330,4 +330,6 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
     podhled nad ním, panel pole *Pod stropem* neukazuje.
 83. **Závěsy a volná čela** jdou k tomu, co nad místem skutečně je, i když je to výš než podlaží.
 84. **Nižší konstrukce** se hlásí při zadání výšky, v panelu a v `ceiling.check` (plocha, strana, nejnižší místo). Deska s více
-    než 1 800 mm volného místa nad sebou je patro v místnosti, ne strop.
+    než 1 800 mm volného místa nad sebou je patro v místnosti, ne strop. Pod nižší deskou podhled
+    končí a světlá výška jde k ní; dřív tam deskou procházel. V podkroví se hlásí i běžný doběh do šikminy.
+85. **Bouraná střecha** nový podhled neomezuje. Světlá výška a povrchy místnosti s ní zatím počítají (fronta nálezů R2812-1).

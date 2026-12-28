@@ -9,6 +9,7 @@ import { openingLevels } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
 import { boundingWalls } from '../room/bounding.ts';
 import { fixtureTexts } from '../ceiling-fixture/check.ts';
+import { facesOver } from './above.ts';
 import { ceilingLimit } from './check-height.ts';
 import { lowerPlaces } from './check-lower.ts';
 import { profiledRuns } from './edge-bodies.ts';
@@ -71,7 +72,15 @@ function openingAbove(m: Model, s: CeilingSolved): number | null {
 
 /** Úroveň, které k stropu zbývá nejméně místa na rošt; null = vejdou se všechny. */
 function tightest(m: Model, s: CeilingSolved): { level: SolvedLevel; left: number } | undefined {
-  const over = (l: SolvedLevel) => ceilingLimit(m, s.ceiling, l.plan, s) - l.bottom;
+  // Strop z desky platí, i když je vedle ní něco výš; podlaží jen tam, kde nad místem nic není.
+  const slab = facesOver(m, s.ceiling, s.plan, s.floor).some(
+    (f) => f.kind === 'slab' && Math.abs(f.c - s.structure) < 0.5,
+  );
+  const over = (l: SolvedLevel) => {
+    const left = s.structure - l.bottom;
+    if (left >= l.type.minDrop || (slab && left > 0)) return left;
+    return ceilingLimit(m, s.ceiling, l.plan, s) - l.bottom;
+  };
   return s.levels
     .filter((l) => l.plan.length)
     .map((level) => ({ level, left: over(level) }))
@@ -176,9 +185,9 @@ export function ceilingIssues(m: Model, s: CeilingSolved): CeilingIssue[] {
   const ceilingId = s.ceiling.id;
   const lower = s.regions.length ? lowerPlaces(m, s) : [];
   return [
+    ...found.map(([kind, title, message]) => ({ kind, ceilingId, title, message })),
     ...lower.map(({ text, at }) => ({
       ...{ kind: 'lower' as const, ceilingId, title: 'Konstrukce', message: text, at },
     })),
-    ...found.map(([kind, title, message]) => ({ kind, ceilingId, title, message })),
   ];
 }

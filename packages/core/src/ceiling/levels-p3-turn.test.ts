@@ -85,9 +85,11 @@ describe(`${P}: úrovně jdou s celou místností`, () => {
 
   it(`${P}: kde je konstrukce níž než podhled, volný okraj čelo nemá`, () => {
     const t = island({ points: box(0, 200, 7200, 5000) });
-    const s = t.ceiling(t.ceilingId);
-    const free = (structure: number) =>
-      ceilingEdges({ ...t.f.model }, { ...s, structure }).filter((e) => !e.upper).length;
-    expect([free(2800), free(2500)]).toEqual([1, 0]);
+    const free = () => ceilingEdges(t.f.model, t.ceiling(t.ceilingId)).filter((e) => !e.upper).length;
+    expect(free()).toBe(1);
+    const type = Object.values(t.f.model.slabTypes).find((x) => x.loadBearing)?.id;
+    const outline = box(-300, -300, 7500, 200);
+    t.f.run('slab.create', { storeyId: t.f.storeyId, typeId: type, outline, topOffset: 2700 });
+    expect(free()).toBe(0);
   });
 });

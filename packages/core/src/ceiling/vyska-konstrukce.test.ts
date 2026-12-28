@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { roomSurfaces } from '../covering/surfaces.ts';
 import { fixturePlace, fixtures } from '../ceiling-fixture/index.ts';
+import { polygonsArea } from '../covering/polygon.ts';
 import { vec } from '../geometry/index.ts';
 import { ceilingSolids3d, shownCeilingBodies } from '../solids-3d/index.ts';
 import { sectionContent } from '../section/content.ts';
@@ -11,6 +12,8 @@ import { roomGeometry } from '../room/geometry.ts';
 import { ceilingIssues } from './check.ts';
 import { ceilingEdges } from './edges.ts';
 import { hangLevel } from './hang.ts';
+import { ceilingArea, solvedCeiling } from './solve.ts';
+import type { Slab } from '../slab/types.ts';
 import { box, flat } from './testing.ts';
 import { underDormer } from './testing-dormer.ts';
 import { roomHeights } from './zones.ts';
@@ -113,5 +116,39 @@ describe(`${P}: stropní deska`, () => {
     expect(zones.map((z) => z.ceilingId)).toEqual([null, id]);
     expect(zones[0]?.height).toBeLessThan(2600);
     expect(zones[1]?.height).toBe(2700);
+  });
+
+  it(`${P}: otvorem v nižší desce podhled pokračuje a plocha místnosti se neztratí`, () => {
+    const t = flat(false);
+    const type = Object.values(t.f.model.slabTypes).find((x) => x.loadBearing)?.id;
+    const { storeyId } = t.f;
+    const [slabId] = t.f.run('slab.create', {
+      ...{ storeyId, typeId: type, outline: box(-300, -300, 3000, 5300), topOffset: 2600 },
+    });
+    const id = t.add({ clearHeight: 2700 });
+    const slab = t.f.model.elements[slabId as string] as Slab;
+    const holed = { ...slab, holes: [box(1000, 1000, 2000, 3000)] };
+    const m = { ...t.f.model, elements: { ...t.f.model.elements, [slab.id]: holed } };
+    expect(ceilingArea(solvedCeiling(m, id)!) / 1e6).toBeCloseTo(36 - 15 + 2, 2);
+    const zones = roomHeights(m, t.room()).zones;
+    const area = zones.reduce((a, z) => a + polygonsArea(z.polygons), 0);
+    expect(area / 1e6).toBeCloseTo(36, 2);
+  });
+
+  it(`${P}: vysoký podhled nemění vedlejší místnost a nová sníženina je pod ním`, () => {
+    const t = underDormer();
+    const { storeyId } = t.f;
+    const typeId = t.f.type('Příčka 125');
+    const path = { kind: 'line', start: vec(10500, 0), end: vec(10500, 10000) };
+    t.f.run('wall.create', { storeyId, typeId, path });
+    const room = (x: number) => t.f.run('room.create', { storeyId, point: vec(x, 5000) })[0] as string;
+    const [big, side] = [room(7000), room(12500)];
+    const height = (id: string) => roomHeights(t.f.model, t.f.model.rooms[id]!).structure;
+    const before = height(side);
+    const [ceilingId = ''] = t.f.run('ceiling.create', { roomId: big, clearHeight: 3020 });
+    expect(height(big)).toBeGreaterThan(before);
+    expect(height(side)).toBe(before);
+    t.f.run('ceiling.addLevel', { ceilingId, kind: 'drop', points: box(6000, 3000, 8000, 5000) });
+    expect(t.solved(ceilingId).levels[1]?.bottom).toBe(2820);
   });
 });
