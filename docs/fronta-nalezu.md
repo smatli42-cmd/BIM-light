@@ -38,7 +38,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 01-11 | střední | B | Uloženým vztahem je jen napojení stěn; otvor–hostitel, vršek na desce, trám–stěna a další jsou jen pole s id (`relation/types.ts`). |
 | 01-13 | nízký | D | Nový projekt se skládá přes ruční `Omit` a `as unknown as Model` – nové pole modelu se může zapomenout bez chyby překladu (`model/create.ts`). |
 | 06-6 | nízký | D | Kopie podlaží jde oklikou o 10 km stranou a zpět – sčítání 1e7 mění souřadnice o zaokrouhlení (`commands/project/storey-duplicate.ts`). |
-| K4-1 ([stav](STAV-zpet-znovu.md)) | vyřešeno | A | ~~Ostatní dialogy (Editor typů, Nastavení podlaží, krovu…) nemají hranici Zpět – Ctrl+Z v nich jde do celé historie.~~ 2026-12-28: Za přepínačem `rozhrani-drobnosti` (R8); Knihovna a okno Obsahu zbývají (soubory R6). |
+| K4-1 ([stav](STAV-zpet-znovu.md)) | vyřešeno | A | ~~Ostatní dialogy (Editor typů, Nastavení podlaží, krovu…) nemají hranici Zpět – Ctrl+Z v nich jde do celé historie.~~ 2026-12-28: Pera, Kóty, Zobrazení a Podlaží hotové natrvalo (R8); Knihovna a okno Obsahu zbývají (soubory R6). |
 | R1204-8 | nízký | C | Pojistka proti nečíslu (`nonFiniteChange`) běží i v náhledu při pohybu myši a projde všechny záznamy změněných částí podle identity – u velkého modelu O(počet prvků) na náhled (`commands/editor.ts`, `model/non-finite.ts`). *(kontrola kola 9)* |
 
 ## Ukládání, migrace a start
@@ -59,7 +59,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 04-4 | vyřešeno | B | ~~Pouhé prohlížení zapisuje do modelu: otevření podlaží spustí `view.create`, přepnutí sady `view.setStyle` – kroky Zpět navíc (`session/sets.ts`).~~ 2026-12-28: Za přepínačem `rozhrani-drobnosti` (R8). |
+| 04-4 | vyřešeno | B | ~~Pouhé prohlížení zapisuje do modelu: otevření podlaží spustí `view.create`, přepnutí sady `view.setStyle` – kroky Zpět navíc (`session/sets.ts`).~~ 2026-12-28: Hotovo natrvalo (R8). |
 | 04-5 | vyřešeno | D | ~~Hláška „Změněno ve všech N instancích“ pozná nový krok podle délky historie – po limitu 200 kroků zmizí (`session/group-watch.ts`).~~ 2026-12-27: Krok se pozná podle čísla, ne podle délky historie. |
 | 04-6 | vyřešeno | D | ~~Po Zpět nebo smazání typu se opraví jen zapamatovaný typ stěny a desky, ostatní výchozí typy mohou mířit na neexistující typ (`session/slab-defaults.ts`).~~ 2026-12-27: Už neplatí: všechny výchozí typy se před použitím ověřují (`session/*-defaults.ts`, `window-state.ts`). |
 
@@ -175,7 +175,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 32-1 | nízký | C | Skrytý prvek v řezu vytvoří upravenou kopii modelu – mezipaměti podle `Model` se tím zahodí (`section/visible.ts`). |
 | 32-2 | nízký | C | Mezipaměti výběru a přichytávání v řezu jsou klíčované celým modelem (`section/pick.ts`, `section/snap.ts`). |
 | K3-1 ([stav](STAV-vykon.md)) | nízký | C | Okno řezu se kreslí při každém oznámení „stav“, i když se ho změna netýká (asi 5 ms). |
-| K5-5 ([stav](STAV-registr-druhu.md)) | vyřešeno | B | ~~Anotace okna řezu (výšková kóta, kóta, popis skladby) mají `viewHide: 'never'` – v řezu nejdou skrýt.~~ 2026-12-28: Příkazy je skryjí, v rozhraní za přepínačem `rozhrani-drobnosti` (R8). |
+| K5-5 ([stav](STAV-registr-druhu.md)) | vyřešeno | B | ~~Anotace okna řezu (výšková kóta, kóta, popis skladby) mají `viewHide: 'never'` – v řezu nejdou skrýt.~~ 2026-12-28: Skryjí je příkazy i rozhraní, natrvalo (R8). |
 
 ## Pohledy, styly, grafika, šrafy
 

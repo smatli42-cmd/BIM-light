@@ -7,7 +7,6 @@ import type { IconName } from '../icons/paths.ts';
 import { keyLabel, toolShortcut } from '../../keys/key-table.ts';
 import { DRAFT_EDIT_TOOLS } from '../../interaction/tools/draft-edit/toolset.ts';
 import { DRAFT_GROUPS } from '../draft-edit/DraftEditButtons.tsx';
-import { symbolIcon } from '../icons/symbol-icon.ts';
 
 /**
  * Jedno Přesunout / Kopírovat / Zrcadlit pro celý výběr (ED 46; AutoCAD, Revit): tlačítka
@@ -73,7 +72,7 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     // Plochá střecha P1: vpusť do desky s funkcí Střecha.
     { tool: 'drain', icon: 'drain', command: 'drain.place' },
     // Značky 2D (Z1).
-    { tool: 'symbol', icon: symbolIcon(), command: 'symbol.place' },
+    { tool: 'symbol', icon: 'symbol-2d', command: 'symbol.place' },
     { tool: 'stair', icon: 'stair', command: 'stair.create' },
     { tool: 'railing', icon: 'railing', command: 'railing.create' },
     // Přehled druhů nábytku s obrázky (menu nábytku E4, schváleno uživatelem 2026-12-26).

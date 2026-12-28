@@ -1,8 +1,7 @@
 // Dočasné skrytí / izolace v okně, ve kterém se pracuje (Revit HH / HI / HR, Archicad „Skrýt vybrané“):
 // 3D okno, řez, nebo půdorys. Jen příkazy jádra view.hideTemporary / isolateTemporary / resetTemporary
 // (stejné jako pro AI); stav je v pohledu, prvky se nemění.
-import { itemOf, kindName, type Id, type TempVisibility } from '@bim-light/core';
-import { flag } from '../flags.ts';
+import type { Id, TempVisibility } from '@bim-light/core';
 import { active3d, is3DFocused } from '../view3d/state.ts';
 import { shownView, windowSection } from './section-windows.ts';
 import type { Session } from './session.ts';
@@ -25,24 +24,9 @@ export function temporaryOf(s: Session, viewId: Id): TempVisibility | null {
  */
 export const selectedElements = (s: Session): Id[] => s.selection.ids();
 
-/** Prvky pro akci Skrýt / Izolovat; jen v akci, ne při vykreslení – může vypsat hlášku. */
-export function elementsToHide(s: Session): Id[] {
-  const ids = selectedElements(s);
-  if (flag('rozhrani-drobnosti')) return ids;
-  // Bez přepínače kóty a popisy v řezu skrýt nejdou (K5-5); smíšený výběr skryje jen ostatní.
-  const rest = ids.filter((id) => !sectionNote(s, id));
-  const name =
-    ids.length && !rest.length ? kindName(itemOf(s.model, ids[0] as Id)?.kind ?? 'levelDim')[0] : '';
-  if (name) s.toast(`${name} je anotace okna řezu – ta skrýt nejde`, 'bad');
-  return rest;
-}
-
-const sectionNote = (s: Session, id: Id): boolean =>
-  !!(s.model.levelDims[id] ?? s.model.sectionDims[id] ?? s.model.compositionTags[id]);
-
 /** Skrýt výběr (Alt+H): vybrané zmizí z okna a výběr se zruší. */
 export function hideSelection(s: Session, viewId = activeViewId(s)): boolean {
-  const ids = elementsToHide(s);
+  const ids = selectedElements(s);
   if (!ids.length) return false;
   const ok = s.run('view.hideTemporary', { viewId, elementIds: ids }).ok;
   if (ok) s.selection.clear();
@@ -51,7 +35,7 @@ export function hideSelection(s: Session, viewId = activeViewId(s)): boolean {
 
 /** Izolovat výběr (Alt+I): v okně zůstane jen vybrané. */
 export function isolateSelection(s: Session, viewId = activeViewId(s)): boolean {
-  const ids = elementsToHide(s);
+  const ids = selectedElements(s);
   return ids.length > 0 && s.run('view.isolateTemporary', { viewId, elementIds: ids }).ok;
 }
 

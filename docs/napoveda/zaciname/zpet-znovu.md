@@ -7,7 +7,8 @@ poradi: 3
 **Zpět** (Ctrl+Z, šipka vlevo nahoře v liště) vrátí poslední změnu modelu, **Znovu** (Ctrl+Y nebo
 Ctrl+Shift+Z) ji zopakuje. Každý příkaz je jeden krok – i když změní víc prvků najednou (tloušťka pěti
 vybraných stěn = jeden krok). Program si pamatuje posledních 200 kroků. Nový příkaz po Zpět smaže kroky,
-které šly zopakovat. Zpět se týká jen modelu: výběr, přiblížení ani zvolený nástroj nevrací.
+které šly zopakovat. Zpět se týká jen modelu: výběr, přiblížení ani zvolený nástroj nevrací. Krokem Zpět není ani
+přepnutí **sady** nahoře a otevření podlaží: Ctrl+Z vrátí tvou poslední úpravu a sada zůstane.
 
 Zpět a Znovu fungují všude stejně – v půdorysu, v řezu, ve 3D okně i v dialozích. Na třech místech mají
 **hranici**, aby nevrátily něco, co nevidíš:
@@ -21,16 +22,12 @@ a Ctrl+Z nic neudělá – starší kroky projektu jsou za hranicí.
 - **Zrušit** vrátí model přesně do stavu při vstupu. Zrušené úpravy už nejdou zopakovat (Znovu je prázdné).
 - Po skončení režimu jde Zpět zase dál do starších kroků.
 
-## V Editoru typů a v okně Priority spojování
+## V Editoru typů a v oknech nastavení
 
-Dialog zakrývá výkres, proto Zpět vrací jen změny udělané **v dialogu od jeho otevření**. Hned po otevření
+Platí pro Editor typů, **Priority spojování**, **Pera**, **Nastavení kót**, **Nastavení zobrazení**
+a **Nastavení podlaží**. Dialog zakrývá výkres, proto Zpět vrací jen změny udělané **v dialogu od jeho otevření**. Hned po otevření
 Ctrl+Z nic neudělá (dřív smazalo třeba naposledy nakreslenou stěnu pod dialogem). Po zavření dialogu jde
 Zpět dál – nejdřív vrátí změny z dialogu, pak starší kroky.
-
-## Zkouší se (přepínač `rozhrani-drobnosti`)
-
-- Stejnou hranici mají i okna **Pera**, **Nastavení kót**, **Nastavení zobrazení** a **Nastavení podlaží**.
-- Přepnutí **sady** nahoře a otevření podlaží nejsou krok Zpět: Ctrl+Z vrátí tvou poslední úpravu, sada zůstane.
 
 ## Při kreslení a rozdělaném příkazu
 

@@ -113,13 +113,12 @@ describe('revize 04-3: Skrýt / Izolovat myší pro všechny druhy z registru', 
     expect(after[c.stair]).toMatch(/^Smazaný prvek [12]$/);
   });
 
-  it('revize 04-3: anotace okna řezu skrýt nejde – jádro vrátí hlášku, výběr zůstane', () => {
+  it('revize 04-3: anotace okna řezu jde skrýt jako ostatní (K5-5), výběr se zruší', () => {
     const c = scene();
     const { s } = c;
     s.selection.only('levelDimIds', [c.level]);
-    expect(hideSelection(s, c.section)).toBe(false);
-    expect(s.toasts.at(-1)?.text).toMatch(/anotace okna řezu – ta skrýt nejde/);
-    expect(s.selection.of('levelDimIds')).toEqual([c.level]);
-    expect(temporaryOf(s, c.section)).toBeNull();
+    expect(hideSelection(s, c.section)).toBe(true);
+    expect(s.selection.of('levelDimIds')).toEqual([]);
+    expect(temporaryOf(s, c.section)?.elementIds).toEqual([c.level]);
   });
 });

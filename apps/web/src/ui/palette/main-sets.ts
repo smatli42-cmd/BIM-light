@@ -3,7 +3,6 @@
 // je stejný jako v layout/tool-defs.ts (testy a nápověda). Akci dodá MainPalette / paleta okna podle `tool`.
 import type { ToolId } from '../../interaction/types.ts';
 import type { IconName } from '../icons/paths.ts';
-import { symbolIcon } from '../icons/symbol-icon.ts';
 import type { PalGroup, PalSet, PalTool } from './pal-model.ts';
 
 const t = (tool: ToolId, label: string, icon: IconName): PalTool => ({
@@ -150,7 +149,7 @@ const DOC_GROUP: PalGroup = {
 // ve dvousloupcové mřížce volné místo, takže paleta zůstává ve výškách makety a nic se nesbalí navíc.
 const DRAW_WITH_SYMBOL: PalGroup = {
   ...DRAW,
-  tools: [...DRAW.tools, t('symbol', 'Značka 2D', symbolIcon())],
+  tools: [...DRAW.tools, t('symbol', 'Značka 2D', 'symbol-2d')],
 };
 
 export const MODEL_SET: PalSet = { select: SELECT, groups: [MODEL_GROUP, DOC_GROUP, DRAW_WITH_SYMBOL] };

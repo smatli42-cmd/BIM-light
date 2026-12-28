@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Controller } from '../interaction/controller.ts';
 import { fieldKeepsKey } from '../keys/field.ts';
 import { at } from '../testing/house-session.ts';
+import { openUndoScope } from './history.ts';
 import { Session } from './session.ts';
 import { switchSet } from './sets.ts';
 import { materialUses } from '../ui/surface-picture/material-stack.ts';
@@ -87,15 +88,23 @@ describe('revize rozhraní 2026-12-24: přepnutí podlaží', () => {
 });
 
 describe('revize rozhraní 2026-12-24: jeden krok Zpět', () => {
-  it('základ 6: přepnutí sady s dvěma okny je jeden krok Zpět (RR-6)', () => {
+  it('základ 6: přepnutí sady s dvěma okny není krok Zpět, v otevřeném okně nastavení je jeden (RR-6, 04-4)', () => {
     const { s } = start('select');
     const view2 = secondStorey(s);
     setLayout(s, 2);
     s.windows[1]!.viewId = view2;
-    const before = s.model;
-    const other = Object.keys(s.model.display.styles).find((id) => id !== s.view.styleId)!;
+    const styles = () => s.windows.map((w) => s.model.views[w.viewId]!.styleId);
+    const own = s.view.styleId;
+    const other = Object.keys(s.model.display.styles).find((id) => id !== own)!;
+    s.run('storey.update', { storeyId: s.storeyId, name: 'Zkouška' });
     switchSet(s, other);
-    expect(s.model).not.toBe(before);
+    s.undo();
+    expect(s.model.storeys[s.storeyId]!.name).not.toBe('Zkouška');
+    expect(styles()).toEqual([other, other]);
+    openUndoScope(s, 'zkouska', () => true);
+    const before = s.model;
+    switchSet(s, own);
+    expect(styles()).toEqual([own, own]);
     s.undo();
     expect(s.model).toBe(before);
   });

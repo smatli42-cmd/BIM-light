@@ -6,12 +6,12 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
-### Revize rozhraní R8: uříznuté texty a zbylé drobnosti (2026-12-28; drobnosti za přepínačem `rozhrani-drobnosti`)
+### Revize rozhraní R8: uříznuté texty a zbylé drobnosti (2026-12-28, drobnosti schváleny „Zapnout drobnosti“ a zapnuty natrvalo 2026-12-28)
 
 Hlídač `e2e/uriznute-texty.spec.ts` (1117, 1366, 1920 px). Platí hned: širší levá lišta („Dokumentovat“ celé), názvy
 hladin Editoru 2D se zalomí, zkrácené popisky mají celý text v bublině, bubliny neopakují název.
 
-| Nález | Dosud | S přepínačem | Vzor |
+| Nález | Dřív | Teď | Vzor |
 |---|---|---|---|
 | 04-4 | přepnutí sady a otevření podlaží je krok Zpět | Zpět vrátí poslední úpravu, sada zůstane | Archicad (nastavení pohledu není v historii) |
 | K4-1 | Ctrl+Z v okně Pera, Kóty, Zobrazení a Podlaží vrací i starší úpravy výkresu | jen změny od otevření okna | Revit, Archicad |

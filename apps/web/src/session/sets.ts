@@ -1,6 +1,5 @@
 // Sady zobrazení a pracovní okno podlaží (koncepce rozhraní, část 4): přepínač sad nahoře překreslí
 // pracovní okno (u otevřeného řezu změní styl řezu, okno zůstane) a filtruje Obsah; uložené pohledy se nemění. Vše přes příkazy jádra.
-import { flag } from '../flags.ts';
 import { oneStep, undoFloor } from './history.ts';
 import { openInActive } from './windows.ts';
 import { windowSection } from './section-windows.ts';
@@ -21,7 +20,7 @@ export function currentSet(s: Session): Id {
  * Prohlížení nedělá kroky Zpět (04-4; Archicad, nastavení pohledu není v historii). Uvnitř hranice Zpět (úprava
  * skupiny, otevřené okno) krok zůstane: Zrušit tam vrací model zapamatovaný při otevření.
  */
-const quiet = (s: Session): boolean => flag('rozhrani-drobnosti') && !undoFloor(s);
+const quiet = (s: Session): boolean => !undoFloor(s);
 
 /** Otevře pracovní okno podlaží (vytvoří ho, když ve starém projektu chybí). */
 export function openStorey(s: Session, storeyId: Id): void {

@@ -45,9 +45,8 @@ poradi: 2
   je v info boxu (oddíl Zobrazení v okně) a v nabídce pravého tlačítka. **Skrýt v pohledu** skryje trvale –
   pohled si to pamatuje – a **Odkrýt vše** to vrátí.
 - Jde to pro **všechny druhy** ve výběru: stěny, okna a dveře, desky, střechy, trámy, schodiště, zábradlí,
-  místnosti, kóty, značky řezů i 2D kresbu. Izolace prvku stavby nechá kóty a 2D kresbu být.
-  Kóty a popisy **v okně řezu** skrýt nejdou; program to napíše. (Zkouší se, že půjdou jako ostatní –
-  přepínač `rozhrani-drobnosti`.)
+  místnosti, kóty, značky řezů i 2D kresbu, v okně řezu také jeho kóty a popisy. Izolace prvku stavby nechá
+  kóty a 2D kresbu být.
 - **Vrstvy označených** (spodní lišta › ikona Rychlé volby vrstev): **Skrýt vrstvy označených** skryje vrstvu každého vybraného
   prvku, **Skrýt ostatní vrstvy** nechá jen je. Vrstva je přepínač viditelnosti celé kategorie prvků; bere se
   z druhu prvku, u kót a 2D kresby je to jejich skupina anotací. Funguje s jakýmkoli vybraným prvkem – i s deskou,
