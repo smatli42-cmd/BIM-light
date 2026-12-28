@@ -268,11 +268,16 @@ Dřív se skoro každá větev testovala dvakrát až čtyřikrát, protože se 
 - Červený vlak (spadlý test, hlídač, sloučení) se rozpojí a každá větev jede sama jako dřív.
 - Konflikt: větev se z vlaku vynechá, běh to nahlásí žlutou anotací. Konflikt s jinou větví = pojede příště;
   konflikt s `main` = pustí se sama, skončí červeně a je potřeba ji přestavět ručně.
-- Sama jede i větev, která mění `.github/workflows` nebo neprošla hlídačem změn (hlídač posuzuje před nástupem
-  každou zvlášť). Formát dat smí ve vlaku měnit jen jedna.
+- Sama jede větev, která neprošla hlídačem změn (posuzuje před nástupem každou zvlášť). Formát dat smí ve vlaku
+  měnit jen jedna.
+- Větev, která mění `.github/workflows`, nečeká a jede hned: GitHub by ji po posunu `main` nedovolil přeskládat.
+- Přepíšeš-li (force push) nebo smažeš větev, která právě jede ve vlaku, vlak se do `main` nedostane a ostatní
+  pojedou novým. Commit navíc nevadí – pojede příště.
 - Běžící běh se neruší. Nový commit do větve, která právě jede, pojede dalším vlakem.
 - Když se něco zasekne, rozvrh spustí vlak každých 30 minut. Ručně: Actions → Společný vlak → Run workflow.
 - `main`, `prace` a `nahledy/` beze změny.
+
+- Spadne-li sám skript vlaku, pushnutá větev dostane CI rovnou a běh vlaku je červený.
 
 **Návrat k dřívějšímu chování:** v `tools/vlak.json` nastav `"zapnuto": false` – každá větev dostane hned vlastní
 běh. Úplné odstranění: revert commitu, který vlak zavedl.

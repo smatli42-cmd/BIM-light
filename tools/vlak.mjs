@@ -2,10 +2,12 @@
 // `auto/vlak-…` a CI otestuje všechny najednou. Sloučení a kontroly dělá beze změny ci.yml; tady se jen rozhoduje,
 // kdy a co pustit. Pouští .github/workflows/vlak.yml vždy po jednom (skupina concurrency).
 // Použití v CI: node tools/vlak.mjs [id běhu CI, který právě končí]   (potřebuje GH_TOKEN a GITHUB_REPOSITORY)
+//               node tools/vlak.mjs --cestujici <commit>   (úloha sloučení; kód 1 = do main nepouštět)
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { SCHEMA_FILE } from './hlidac-zmen.mjs';
 
@@ -15,6 +17,12 @@ const MEMBER = /^Větev: (auto\/\S+) ([0-9a-f]{40})$/gm;
 const ACTIVE = (run) => run.status !== 'completed';
 
 export const members = (message) => [...message.matchAll(MEMBER)].map((m) => ({ name: m[1], tip: m[2] }));
+
+/** Cestující vlaku `sha`, jejichž větev už jeho verzi neobsahuje (přepsaná nebo smazaná). Commit navíc nevadí. */
+export const changedRiders = (git, sha) =>
+  members(git('log', '-1', '--format=%B', sha)).filter(
+    (m) => !git.ok('merge-base', '--is-ancestor', m.tip, `refs/remotes/origin/${m.name}`),
+  );
 
 /** Git v pracovní složce; `ok` = jen zda příkaz prošel. */
 export function gitIn(cwd) {
@@ -75,12 +83,30 @@ async function handleTrain(io, train) {
   const runs = await runsOf(io, train);
   if (runs.some((r) => ACTIVE(r) && r.id !== io.caller)) return io.log(`Vlak ${train.name} jede, čekám.`);
   if (!runs.length) return io.dispatch(train.name);
+  // Stažený nebo přepsaný cestující: úloha sloučení vlak nepustila do main – ostatní pojedou novým vlakem.
+  if (changedRiders(io.git, train.tip).length) {
+    remove(io, train, 'cestující se během jízdy změnil');
+    return false;
+  }
   const riders = members(io.git('log', '-1', '--format=%B', train.tip));
   io.log(`::warning::Vlak ${train.name} neprošel – větve jedou jednotlivě.`);
   remove(io, train, 'neprošel');
   const now = remoteBranches(io.git);
   for (const r of riders)
     if (now.some((b) => b.name === r.name && b.tip === r.tip)) await io.dispatch(r.name);
+}
+
+/** Změnu workflow GitHub nedovolí přeskládat (token), proto nečeká a jede hned – jako před vlakem. */
+const changesWorkflows = (git, tip) =>
+  git('diff', '--name-only', `origin/main...${tip}`, '--', '.github/workflows') !== '';
+
+/** Pustí větve měnící workflow a vrátí ostatní čekající. */
+async function sendWorkflowBranches(io, waiting) {
+  const rest = [];
+  for (const b of waiting)
+    if (changesWorkflows(io.git, b.tip)) await io.dispatch(b.name);
+    else rest.push(b);
+  return rest;
 }
 
 /** Commity větve, které ještě nejsou v main; po dřívějším vlaku jen ty nové. */
@@ -103,14 +129,6 @@ const changesSchema = (git, base, tip) =>
   git('log', '--format=%H', '-G', 'export const SCHEMA_VERSION =', `${base}..${tip}`, '--', SCHEMA_FILE) !==
   '';
 
-/** Proč větev nesmí do vlaku a musí jet sama (null = může). */
-function soloReason(io, base, branch) {
-  if (io.git('diff', '--name-only', `${base}...${branch.tip}`, '--', '.github/workflows'))
-    return 'mění workflow (GitHub by přeskládané commity odmítl)';
-  if (!io.guard(base, branch.tip)) return 'neprošla hlídačem změn';
-  return null;
-}
-
 /** Poskládá čekající větve na main: `riders` jedou spolu, `solo` = první větev, která musí jet sama. */
 function assemble(io, waiting) {
   const main = io.git('rev-parse', 'origin/main');
@@ -119,9 +137,8 @@ function assemble(io, waiting) {
   const riders = [];
   for (const branch of waiting) {
     const base = baseOf(io.git, branch);
-    const reason = soloReason(io, base, branch);
-    if (reason) {
-      io.log(`::warning::${branch.name} nejede vlakem: ${reason}.`);
+    if (!io.guard(base, branch.tip)) {
+      io.log(`::warning::${branch.name} nejede vlakem: neprošla hlídačem změn.`);
       if (!riders.length) return { main, head, riders, solo: branch };
       continue;
     }
@@ -173,13 +190,13 @@ export async function run(io) {
   io.git('fetch', '-q', '--prune', 'origin');
   const branches = cleanUp(io);
   const train = remoteBranches(io.git).find((b) => b.name.startsWith(TRAIN));
+  const waiting = await sendWorkflowBranches(io, await waitingOf(io, branches));
   if (train && io.git.ok('merge-base', '--is-ancestor', train.tip, 'origin/main'))
     remove(io, train, 'vlak dojel');
-  else if (train && io.enabled) return handleTrain(io, train);
+  else if (train && io.enabled && (await handleTrain(io, train)) !== false) return;
   const busy = (await io.autoRuns()).filter((r) => ACTIVE(r) && r.id !== io.caller);
   if (busy.length && io.enabled)
     return io.log(`Běží ${busy.map((r) => r.branch).join(', ')} – další čekají.`);
-  const waiting = await waitingOf(io, branches);
   if (!waiting.length) return io.log('Nic nečeká.');
   // Vypnutý vlak (tools/vlak.json) = dřívější chování: každá větev má hned vlastní běh.
   if (!io.enabled) for (const b of waiting) await io.dispatch(b.name);
@@ -220,6 +237,9 @@ export function githubIo(repo, caller, enabled) {
       execFileSync('gh', ['workflow', 'run', 'ci.yml', '--repo', repo, '--ref', branch], {
         stdio: 'inherit',
       });
+      // API nový běh ukáže se zpožděním; bez čekání by ho další průchod pustil podruhé a první zrušil.
+      const query = `branch=${encodeURIComponent(branch)}&per_page=5`;
+      for (let i = 0; i < 10 && !runs(query).some(ACTIVE); i++) await sleep(3000);
     },
     guard: (base, tip) => {
       try {
@@ -233,6 +253,11 @@ export function githubIo(repo, caller, enabled) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  if (process.argv[2] === '--cestujici') {
+    const changed = changedRiders(gitIn(process.cwd()), process.argv[3]);
+    for (const m of changed) console.log(`::warning::${m.name} se během jízdy vlaku změnila nebo zmizela.`);
+    process.exit(changed.length ? 1 : 0);
+  }
   const { default: config } = await import('./vlak.json', { with: { type: 'json' } });
   const caller = Number(process.argv[2]) || 0;
   await run(githubIo(process.env.GITHUB_REPOSITORY, caller, config.zapnuto));

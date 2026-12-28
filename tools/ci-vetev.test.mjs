@@ -103,6 +103,15 @@ describe('postup-ci-prepinace 9: společný vlak ve workflow', () => {
     expect(job('next')).toContain('gh workflow run vlak.yml --ref main -f skonceny=');
   });
 
+  it(`${R}: přepsaný nebo stažený cestující se do main nedostane; chyba vlaku nenechá větev bez CI`, () => {
+    const merge = job('merge');
+    expect(merge.indexOf('tools/vlak.mjs --cestujici')).toBeLessThan(
+      merge.indexOf('git push origin "$GITHUB_SHA:refs/heads/main"'),
+    );
+    expect(merge).toContain("steps.push.outputs.pushed == ''");
+    expect(train).toContain('elif ! node tools/vlak.mjs "$CALLER"; then alone; exit 1');
+  });
+
   it(`${R}: vlak sám main neposouvá a nesahá na prace ani nahledy`, () => {
     expect(train).not.toMatch(/git push|refs\/heads\/main|prace|nahled/);
   });

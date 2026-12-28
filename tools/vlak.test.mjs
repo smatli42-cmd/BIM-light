@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { gitIn, members, run } from './vlak.mjs';
+import { changedRiders, gitIn, members, run } from './vlak.mjs';
 
 const T = 'postup-ci-prepinace 9 / vlak';
 let dir;
@@ -175,6 +175,41 @@ describe(`${T}: skládání`, { timeout: 180_000 }, () => {
     branch('a', 'stejny.txt', 'stejně', base);
     await run(io);
     expect(heads()).toEqual(['main']);
+  });
+
+  it(`${T} 14: přepsaný nebo smazaný cestující vlak zneplatní, commit navíc ne`, async () => {
+    const a = branch('a', 'a.txt');
+    branch('b', 'b.txt');
+    await run(io);
+    const check = () => {
+      io.git('fetch', '-q', '--prune', 'origin');
+      return changedRiders(io.git, sha('auto/vlak-1')).map((m) => m.name);
+    };
+    author('checkout', '-q', '-B', 'work', a);
+    commit('a2.txt', 'další', 'a: další');
+    author('push', '-q', '-f', 'origin', 'HEAD:refs/heads/auto/a');
+    expect(check()).toEqual([]);
+    branch('a', 'a.txt', 'opraveno');
+    remote('update-ref', '-d', 'refs/heads/auto/b');
+    expect(check().sort()).toEqual(['auto/a', 'auto/b']);
+    finishAll();
+    io.id = '2';
+    io.caller = 1;
+    await run(io);
+    expect(started).toEqual(['auto/vlak-1', 'auto/a']);
+    expect(heads()).not.toContain('auto/vlak-1');
+  });
+
+  it(`${T} 15: větev měnící workflow nečeká na běžící vlak`, async () => {
+    branch('a', 'a.txt');
+    branch('b', 'b.txt');
+    await run(io);
+    author('checkout', '-q', '-B', 'work', 'origin/main');
+    mkdirSync(join(dir, 'author', '.github/workflows'), { recursive: true });
+    commit('.github/workflows/x.yml', 'name: x');
+    author('push', '-q', 'origin', 'HEAD:refs/heads/auto/w');
+    await run(io);
+    expect(started).toEqual(['auto/vlak-1', 'auto/w']);
   });
 
   it(`${T} 6: neúspěšný vlak se rozpojí a větve jedou jednotlivě`, async () => {

@@ -41,12 +41,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
-      # Bez logiky v main (první nasazení, návrat revertem) se pushnutá větev testuje rovnou.
+      # Bez logiky v main (první nasazení, návrat revertem) nebo při její chybě se pushnutá větev testuje rovnou.
       - name: Vlak
         env:
           CALLER: ${{ inputs.skonceny }}
         run: |
           set -euo pipefail
-          if [ -f tools/vlak.mjs ]; then node tools/vlak.mjs "$CALLER"
-          elif [ "$GITHUB_EVENT_NAME" = push ]; then gh workflow run ci.yml --ref "$GITHUB_REF_NAME"
+          alone() { [ "$GITHUB_EVENT_NAME" != push ] || gh workflow run ci.yml --ref "$GITHUB_REF_NAME"; }
+          if [ ! -f tools/vlak.mjs ]; then alone
+          elif ! node tools/vlak.mjs "$CALLER"; then alone; exit 1
           fi

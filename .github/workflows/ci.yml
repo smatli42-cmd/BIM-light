@@ -305,7 +305,11 @@ jobs:
         id: push
         if: steps.state.outputs.mode == 'ff'
         run: |
-          if git push origin "$GITHUB_SHA:refs/heads/main"; then
+          # Vlak: cestující přepsaný nebo stažený během testu se ve staré verzi sloučit nesmí.
+          git fetch -q --prune origin
+          if ! node tools/vlak.mjs --cestujici "$GITHUB_SHA"; then
+            echo "pushed=skip" >> "$GITHUB_OUTPUT"
+          elif git push origin "$GITHUB_SHA:refs/heads/main"; then
             echo "pushed=1" >> "$GITHUB_OUTPUT"
             echo "::notice::main posunut na $GITHUB_SHA z větve $BRANCH."
           else
@@ -325,7 +329,7 @@ jobs:
           gh workflow run pages.yml --ref main
           git push origin --delete "$BRANCH" || echo "::warning::Větev $BRANCH se nepodařilo smazat."
       - name: Přestavět větev nad nový main
-        if: steps.state.outputs.mode == 'rebase' || (steps.state.outputs.mode == 'ff' && steps.push.outputs.pushed != '1')
+        if: steps.state.outputs.mode == 'rebase' || (steps.state.outputs.mode == 'ff' && steps.push.outputs.pushed == '')
         run: |
           set -euo pipefail
           base=$(git merge-base origin/main "$GITHUB_SHA")
