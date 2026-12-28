@@ -70,7 +70,8 @@ export const BATHROOM_AXIS_SCENE: Sample = {
     c.run('view.setMany', { viewIds: Object.keys(c.model.views), scale: 50 });
     c.run('fixture.dimension', { roomId });
     c.run('roomElevation.create', { roomId, fixtures: 'outlets' });
-    // Z4: předstěna k hotovým předmětům, WC a umyvadlo na ni přejdou; vpravo zbude 600.
+    // Z4: předstěna k hotovým předmětům, WC a umyvadlo na ni přejdou; vpravo zbude 600. Kóty dostanou i její kraj.
     c.run('wallFront.create', { wallId: top, from: 900, to: 2400 });
+    c.run('fixture.dimension', { roomId });
   },
 };

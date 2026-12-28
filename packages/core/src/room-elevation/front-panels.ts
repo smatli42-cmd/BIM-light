@@ -8,6 +8,7 @@ import type { PanelBox, RoomElevationPanel } from './panels.ts';
 
 /** Předstěna před stěnou panelu: kde na ní začíná a kam sahá. */
 export interface PanelFront {
+  readonly wallId: Id;
   readonly key: string;
   readonly u0: number;
   readonly length: number;
@@ -39,7 +40,7 @@ export function withFronts(
       {
         ...panel,
         fronts: placed.map(({ panel: p, run: r, u0 }): PanelFront => ({
-          ...{ key: p.key, u0, length: r.length, top: p.box.v1 },
+          ...{ wallId: p.wallId ?? '', key: p.key, u0, length: r.length, top: p.box.v1 },
           planMark: p.planMark ?? { at: r.at(r.length / 2).point, inward: { x: 0, y: 0 } },
         })),
       },

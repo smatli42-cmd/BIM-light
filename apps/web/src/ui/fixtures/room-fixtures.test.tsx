@@ -70,13 +70,15 @@ describe(`${T}: koupelna v panelu místnosti`, () => {
     expect(y()).toBeCloseTo(1800, 6);
     p.type('front-depth', '160');
     expect(y()).toBeCloseTo(1840, 6);
-    p.click('front-top-ceiling');
+    (p.el('front-ceiling') as unknown as { checked: boolean }).checked = true;
+    p.fire('front-ceiling', 'change');
     expect(p.show()).not.toContain('front-height');
     expect(itemPanel(s, 'washbasin').p.text('fixture-wall')).toMatch(/předstěna ke stropu, jde s ní$/);
-    p.click('front-top-own');
+    (p.el('front-ceiling') as unknown as { checked: boolean }).checked = false;
+    p.fire('front-ceiling', 'change');
     expect(p.el('front-height').value).toBe('1200');
     on.value = false;
-    expect(panel(() => <SelectedWallsInfo s={s} walls={walls()} />).show()).not.toContain('front-section');
+    expect(panel(() => <SelectedWallsInfo s={s} walls={walls()} />).show()).not.toContain('front-depth');
   });
 
   it(`${T}: řádek Kóty osy smaže a znovu okótuje, každé je jeden krok Zpět`, () => {

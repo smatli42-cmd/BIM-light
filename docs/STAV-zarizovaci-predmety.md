@@ -100,9 +100,13 @@ Z4:
 37. Místo má aspoň 100 mm, hloubka je 50 až 600 mm. Kraje jdou zadat jen příkazem, v panelu je hloubka a výška.
 38. Vzduch a strop nad nízkou předstěnou k místnosti patří (objem, plocha stropu, malba nad ní). Podlahu zmenší jako každá stěna.
 39. Ve výkresu je předstěna přes svou stěnu bez vlastního písmene. Obrys pohledu vede kolem celé stěny, hrany
-    předstěny jsou tenčí. Řetěz výšek u předmětů na ní končí její horní hranou. Křížek počátku spár má jen viditelná plocha.
+    předstěny jsou tenčí. Řetěz výšek u předmětů na ní končí její horní hranou, řetěz os má i její kraje. Křížek počátku spár má jen viditelná plocha.
 40. Polička se ve výkazu povrchů počítá k obkladu stěny, ne do ostění.
 41. Formát 192: vazba stěny na líc za ní. Starší nízké stěny zůstanou stěnami, převod nic nedoplňuje.
+42. Půdorys předstěny kreslí tatáž pravidla jako u každé stěny: obrys je společný, hranice vrstev ukáže styl Projekt.
+    Zvláštní čára jen pro předstěnu by porušila jednotnou kresbu stěn.
+43. Obklad předstěny má ve výkresu barvu svého typu, tmavší plocha by v legendě vypadala jako jiný obklad. Polička je
+    vodorovná a z čelního pohledu je vidět jen její hrana.
 
 ## Maketa × program (Z1)
 
@@ -235,3 +239,23 @@ Zdroj: návrh kap. 2, 4, 5, 6 a 8 (Z4) a maketa. Koupelna 3 000 × 2 000, sprcha
 Testy: 1 a 2 `web/interaction/tools/front-place.test.ts`, `ui/fixtures/room-fixtures.test.tsx`; 3, 4, 5 a 9
 `core/wall-front/wall-front.test.ts`, `ai/scenario-zarizovaci-predmety.test.ts`; 6 `core/wall-front/elevation.test.ts`; 7
 `core/wall-front/surfaces.test.ts`; 8 `room-fixtures.test.tsx`; 10 `persistence`; kliknutí e2e `zarizovaci-predmety.spec.ts`.
+
+## Maketa × program (Z4)
+
+| Místo | Maketa | Program | Shoda |
+|---|---|---|---|
+| Nabídka, skupina Stěna a teplo | dlaždice Předstěna první, „vyplní mezeru“ | totéž | ano |
+| Obrázek dlaždice | pás s opláštěním a pěti sloupky | totéž | ano |
+| Vložení | klik na Předstěnu a na horní stěnu, mezera 1 500 | totéž, náhled s kótou šířky | ano |
+| Hloubka a výška | 200 a 1 200, nebo ke stropu | pole v panelu před vložením i u vybrané předstěny | v maketě obraz není |
+| Půdorys, předstěna | obrys kolem dokola | ve stylu Studie splývá se stěnou, v Projektu je mezi nimi čára | bod 42 |
+| Kóty nahoře | 900, 450, 600, 450, 600 a 3 000 | totéž | ano |
+| Panel místnosti | „5,70 m² · 5 předmětů a předstěna“ | totéž | ano |
+| Vybrané umyvadlo, řádek Stěna | „předstěna 1 200, jde s ní“ | totéž, číslo bez mezery | jako ostatní čísla panelu |
+| Pohled A | jeden pohled 3 000, předstěna přes obklad | totéž | ano |
+| Plocha předstěny v pohledu | tmavší | barva obkladu stejná, předstěnu ohraničuje čára | bod 43 |
+| Horní polička | druhá čára 25 nad předstěnou | jen skutečná hrana 1 200 | bod 43 |
+| Výšky vpravo | WC 220, 180, 600, 200; umyvadlo 530, 50, 270, 350 | totéž | ano |
+| Pračka v mezeře 600 | je | není | Z5 |
+
+Kliknutí: Předstěna = 2 (dlaždice a stěna), jak chce návrh kap. 5.

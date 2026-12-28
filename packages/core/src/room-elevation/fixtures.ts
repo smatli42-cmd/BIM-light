@@ -2,8 +2,10 @@
 // pod pohledem a výšky podle druhu vpravo. Kreslí se jen s volbou `RoomElevation.fixtures`; bez ní zůstává výkres,
 // jak byl. Obloukové stěny předměty nemají (rozvinutá plocha není průmět).
 import type { Id } from '../ids/index.ts';
+import type { DimRef } from '../dimension/types.ts';
+import { endPoint } from '../geometry/index.ts';
 import { isArcWall } from '../fixture/face-line.ts';
-import { wallFixtures, wallMarks, type WallFixture, type WallSpan } from '../fixture/wall-marks.ts';
+import { onWall, wallFixtures, wallMarks, type WallFixture, type WallSpan } from '../fixture/wall-marks.ts';
 import { itemFacts } from '../item/draw-view.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
@@ -60,6 +62,35 @@ export function spanFixtures(m: Model, p: RoomElevationPanel, span: WallSpan): P
   return [...own.filter((f) => !ids.has(f.it.id)), ...near].sort((a, b) => at(a) - at(b));
 }
 
+/** Osa, kraj předmětu nebo kraj předstěny na stěně panelu a hrana, na kterou se kótuje. */
+export interface SpanMark {
+  readonly u: number;
+  readonly ref: DimRef;
+}
+
+/** Místa řetězu kót zleva doprava; kraj předstěny jen tam, kde není předmět, od kterého začíná. */
+export function spanMarks(
+  m: Model,
+  p: RoomElevationPanel,
+  span: WallSpan,
+  items: readonly PanelFixture[],
+): SpanMark[] {
+  const own = wallMarks(items).map((k): SpanMark => ({
+    u: k.u,
+    ref: { outline: 'item', ownerId: k.itemId, edge: k.edge },
+  }));
+  if (!own.length) return own;
+  const edges = (p.fronts ?? []).flatMap(({ wallId }) => {
+    const w = findWall(m, wallId);
+    return (['start', 'end'] as const).flatMap((face): SpanMark[] => {
+      const u = w ? onWall(span, endPoint(w.path, face)).u : 0;
+      const free = u > 1 && u < span.length - 1 && own.every((k) => Math.abs(k.u - u) > 1);
+      return free ? [{ u, ref: { wallId, face } }] : [];
+    });
+  });
+  return [...own, ...edges].sort((a, b) => a.u - b.u);
+}
+
 /** Stejné výšky téhož druhu mají jeden řetěz (dvě stejná umyvadla); na předstěně končí jejím vrškem. */
 function chainsOf(items: readonly PanelFixture[], lift: number, top: number): HeightChain[] {
   const out = new Map<string, HeightChain>();
@@ -105,7 +136,7 @@ function compute(m: Model, room: Room, e: RoomElevation, p: RoomElevationPanel):
   const lift = -(room.floorOffset ?? 0);
   return {
     ...{ span, items, lift },
-    marks: wallMarks(items).map((k) => k.u),
+    marks: spanMarks(m, p, span, items).map((k) => k.u),
     chains: chainsOf(items, lift, p.box.v1),
   };
 }

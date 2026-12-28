@@ -2,7 +2,15 @@
 // hotovo; WC se pak měří od jejího kraje. Myš volá tentýž příkaz jako AI.
 import { buildSample, findSample, frontDepth, isWallFront, sequentialIds, type Vec2 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
-import { chooseFixture, FRONT_KIND, fixtureUi, openFixtures, setFixtureUi } from '../../session/fixtures.ts';
+import { axisText } from '../../session/fixture-texts.ts';
+import {
+  chooseFixture,
+  FRONT_KIND,
+  fixtureTool,
+  fixtureUi,
+  openFixtures,
+  setFixtureUi,
+} from '../../session/fixtures.ts';
 import { Session } from '../../session/session.ts';
 import { at, attachPlan } from '../../testing/house-session.ts';
 
@@ -64,7 +72,11 @@ describe(`${T}: předstěna vyplní mezeru`, () => {
     const have = new Set(Object.keys(s.model.items));
     chooseFixture(s, 'wcWall');
     move(1300, 1500);
-    ['4', '5', '0', 'Enter'].forEach(key);
+    ['4', '5', '0'].forEach(key);
+    expect(axisText(s.model, fixtureTool(s)?.now() ?? null, s.typed.len)).toBe(
+      'Osa od kraje předstěny vlevo: 450',
+    );
+    key('Enter');
     const [wc] = Object.values(s.model.items).filter((x) => !have.has(x.id));
     expect(wc?.point.x).toBeCloseTo(1350, 6);
     expect(wc?.point.y).toBeCloseTo(1800, 6);

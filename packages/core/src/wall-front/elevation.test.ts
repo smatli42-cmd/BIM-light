@@ -2,6 +2,7 @@
 // stěnou za ní jeden pohled, jeden řetěz os a výšky po horní hranu předstěny.
 import { describe, expect, it } from 'vitest';
 import { must } from '../ai/scenario-helpers.ts';
+import { measureDimension } from '../dimension/measure.ts';
 import { mockupBath } from '../fixture/test-bath.ts';
 import {
   drawRoomElevation,
@@ -57,11 +58,19 @@ describe(`${T}: předstěna ve výkresu`, () => {
     const c = bath();
     const wall = must(c.panels.find((p) => p.wallId === c.top));
     const fs = must(panelFixtures(c.m, c.room, c.e, wall) ?? undefined);
-    expect(fs.marks.map(Math.round)).toEqual([900, 1350, 1950]);
+    expect(fs.marks.map(Math.round)).toEqual([900, 1350, 1950, 2400]);
     const chains = Object.fromEntries(fs.chains.map((x) => [x.label, x.heights.map(Math.round)]));
     expect(chains['WC']?.at(-1)).toBe(1200);
     expect(chains['umyvadlo']?.at(-1) ?? chains['Umyvadlo']?.at(-1)).toBe(1200);
+    // Řetěz v půdorysu má i kraj předstěny, jako v maketě: 900, 450, 600, 450, 600.
     c.ai.call('fixture.dimension', { roomId: c.roomId });
+    const m = c.ai.model();
+    const values = Object.values(m.dimensions).flatMap((d) =>
+      d.kind === 'linear' && d.refs.some((r) => !('outline' in r) && r.wallId === c.front)
+        ? [Math.round(measureDimension(m, d))]
+        : [],
+    );
+    expect(values.sort()).toEqual([450, 600]);
     expect(texts(c)).toEqual(expect.arrayContaining(['900', '450', '600']));
   });
 

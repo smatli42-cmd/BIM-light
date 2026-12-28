@@ -2,6 +2,8 @@
 // míra posune předmět, doraz stojí.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { isWallFront } from '../wall-front/place.ts';
+import { findWall } from '../wall/queries.ts';
 import { hasScreen } from './kind.ts';
 import type { Neighbour } from './neighbours.ts';
 import type { FaceRun, RunEnd } from './run.ts';
@@ -46,11 +48,11 @@ export function axisStops(run: FaceRun, near: readonly Neighbour[], t: number): 
 
 export const axisValue = (s: AxisStop, t: number): number => Math.abs(t - s.t);
 
-/** Od čeho se měří, slovy do panelu: „rohu vlevo“, „konce zdi vpravo“, „WC1“. */
+/** Od čeho se měří, slovy do panelu: „rohu vlevo“, „konce zdi vpravo“, „kraje předstěny vlevo“, „WC1“. */
 export function stopName(m: Model, s: AxisStop): string {
   const side = s.side === 'left' ? 'vlevo' : 'vpravo';
   if (s.kind === 'corner') return `rohu ${side}`;
-  if (s.kind === 'end') return `konce zdi ${side}`;
+  if (s.kind === 'end') return `${isWallFront(findWall(m, s.id)) ? 'kraje předstěny' : 'konce zdi'} ${side}`;
   const [c, it] = [m.cabinets?.[s.id], m.items?.[s.id]];
   if (s.kind === 'edge' && it && hasScreen(m, it)) return 'zástěny';
   const type = m.itemTypes?.[it?.typeId ?? ''];

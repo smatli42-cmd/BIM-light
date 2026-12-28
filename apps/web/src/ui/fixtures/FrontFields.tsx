@@ -7,10 +7,8 @@ import { fixtureUi, setFixtureUi } from '../../session/fixtures.ts';
 import type { Session } from '../../session/session.ts';
 import { Note, Tabs } from '../cabinet-menu/parts.tsx';
 import { Num } from '../cabinet-panel/fields.tsx';
-import '../../styles/cabinet-panel.css';
-import '../../styles/cabinet-fields.css';
-import '../../styles/cabinet-menu-parts.css';
-import '../../styles/fixtures.css';
+import { Section } from '../infobox/Section.tsx';
+import { NumberInput } from '../NumberInput.tsx';
 
 type Size = { depth: number; height: number | null };
 
@@ -78,14 +76,33 @@ export function FrontPlace({ s }: { s: Session }) {
 /** Vybraná předstěna: záda zůstanou na stěně, předměty jdou s lícem. */
 export function FrontSection({ s, wall }: { s: Session; wall: Wall }) {
   if (!flag('zarizovaci-predmety') || !isWallFront(wall)) return null;
+  const height = frontHeight(wall);
+  const set = (v: Partial<Size>) => s.run('wallFront.update', { wallId: wall.id, ...v });
   return (
-    <div class="fx fx-front" data-testid="front-section">
-      <b>Předstěna</b>
-      <Fields
-        size={{ depth: frontDepth(s.model, wall), height: frontHeight(wall) }}
-        of={wall.id}
-        on={(v) => s.run('wallFront.update', { wallId: wall.id, ...v })}
-      />
-    </div>
+    <Section title="Předstěna" info="Záda zůstanou na stěně, předměty jdou s lícem.">
+      <label>
+        Hloubka (mm)
+        <NumberInput
+          testid="front-depth"
+          value={frontDepth(s.model, wall)}
+          onSet={(depth) => set({ depth })}
+        />
+      </label>
+      {height !== null && (
+        <label>
+          Výška nad podlahou (mm)
+          <NumberInput testid="front-height" value={height} onSet={(v) => set({ height: v })} />
+        </label>
+      )}
+      <label class="check">
+        <input
+          type="checkbox"
+          data-testid="front-ceiling"
+          checked={height === null}
+          onChange={(e) => set({ height: e.currentTarget.checked ? null : FRONT.height })}
+        />
+        Ke stropu
+      </label>
+    </Section>
   );
 }

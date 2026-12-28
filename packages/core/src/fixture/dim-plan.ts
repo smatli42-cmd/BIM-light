@@ -6,7 +6,7 @@ import { isOutlineRef, type Dimension, type DimRef } from '../dimension/types.ts
 import type { Model } from '../model/types.ts';
 import { putDimensions, removeDimensions } from '../model/update.ts';
 import { elevationPanels, type RoomElevationPanel } from '../room-elevation/panels.ts';
-import { panelSpan, spanFixtures } from '../room-elevation/fixtures.ts';
+import { panelSpan, spanFixtures, spanMarks } from '../room-elevation/fixtures.ts';
 import { viewsOnly } from '../room-elevation/front-panels.ts';
 import type { Room } from '../room/types.ts';
 import { findWall } from '../wall/queries.ts';
@@ -15,7 +15,7 @@ import { roomAt } from '../furniture/facts.ts';
 import { itemOutline } from '../item/frame.ts';
 import { allRoomGeometry } from '../room/queries.ts';
 import { hasFloorArea, isBathroomItem } from './kind.ts';
-import { onWall, wallMarks, wallPoint, type WallFixture, type WallSpan } from './wall-marks.ts';
+import { onWall, wallPoint, type WallFixture, type WallSpan } from './wall-marks.ts';
 
 export interface DimRow {
   /** Místo, kterým řada kót prochází. */
@@ -110,11 +110,10 @@ export function fixtureDimPlan(m: Model, room: Room, d: DimSpacing = LEAST): Dim
   const all = roomWalls(m, room);
   const rooms = allRoomGeometry(m, room.storeyId);
   const rows = all.flatMap((w) => {
-    const marks = wallMarks(w.items);
+    const marks = spanMarks(m, w.panel, w.span, w.items);
     if (!marks.length) return [];
     const [a, b] = ends(w.span).map((p) => cornerRef(all, w, p));
-    const inner = marks.map((k): DimRef => ({ outline: 'item', ownerId: k.itemId, edge: k.edge }));
-    const refs = [...(a ? [a] : []), ...inner, ...(b ? [b] : [])];
+    const refs = [...(a ? [a] : []), ...marks.map((k) => k.ref), ...(b ? [b] : [])];
     const pairs = refs.slice(1).map((r, i) => [refs[i] as DimRef, r] as const);
     return [{ span: w.span, pairs, lane: laneOf(m, w, rooms, d), whole: a && b ? ([a, b] as const) : null }];
   });
@@ -140,7 +139,12 @@ export function fixtureDims(m: Model, roomId: Id): Dimension[] {
   const room = m.rooms[roomId];
   const made = Object.values(m.dimensions).filter((d) => d.generatorId === roomId);
   if (!room || !made.length) return [];
-  const own = new Set(roomWalls(m, room).flatMap((w) => [w.panel.wallId, ...w.items.map((x) => x.it.id)]));
+  const own = new Set(
+    roomWalls(m, room).flatMap(({ panel, items }) => [
+      ...[panel.wallId, ...(panel.fronts ?? []).map((f) => f.wallId)],
+      ...items.map((x) => x.it.id),
+    ]),
+  );
   const ofRoom = (r: DimRef) => own.has(isOutlineRef(r) ? r.ownerId : r.wallId);
   return made.filter((d) => d.kind === 'linear' && d.refs.some(ofRoom));
 }
