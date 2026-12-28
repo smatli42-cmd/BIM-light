@@ -2,6 +2,7 @@
 // po nahrání šablony v Knihovně a jdou vložit; co bylo jen v prohlížeči, doplní do šablony zaškrtávátko.
 import { expect, test, type Page } from './base.ts';
 import { model, run } from './helpers.ts';
+import { openLibraryWindow } from './panel-helpers.ts';
 
 const P = 'pokyn uživatele 2026-12-28 / knihovna v šabloně';
 
@@ -38,11 +39,6 @@ async function saveCabinet(page: Page, name: string) {
 const tile = (page: Page, name: string) =>
   page.locator('[data-testid^="lib-furn-tile-"]').filter({ hasText: name });
 
-async function openLibrary(page: Page) {
-  await page.getByTestId('tab-library').click();
-  await page.getByTestId('lib-tab-furniture').click();
-}
-
 async function templateFile(page: Page): Promise<string> {
   await menu(page, 'template-save-as');
   const dlg = page.getByTestId('save-template-dialog');
@@ -71,7 +67,7 @@ test(`${P}: druhý počítač dostane položku se šablonou a vloží ji`, async
   await saveCabinet(page, 'Linka Vzor');
   // Projekt založený dřív položku nemá, prohlížeč ano.
   await open(page, '?ukazka=moje-atypy');
-  await openLibrary(page);
+  await openLibraryWindow(page, 'furniture');
   await expect(tile(page, 'Linka Vzor')).toContainText('jen v prohlížeči');
   await expect(page.getByTestId('lib-furn-only-here')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -94,7 +90,7 @@ test(`${P}: druhý počítač dostane položku se šablonou a vloží ji`, async
   await dlg.getByTestId('new-project-name').fill('Vila Na Stráni');
   await dlg.getByTestId('new-project-create').click();
   await expect(other.getByTestId('project-title')).toHaveText('Vila Na Stráni');
-  await openLibrary(other);
+  await openLibraryWindow(other, 'furniture');
   await expect(tile(other, 'Linka Vzor')).toContainText('z projektu');
   const itemId = Object.keys((await model(other)).atypLibrary)[0];
   const storeyId = Object.keys((await model(other)).storeys)[0];
@@ -108,7 +104,7 @@ test(`${P}: tlačítko Přidat do projektu doplní položku a hláška zmizí`, 
   await open(page, '?ukazka=moje-atypy');
   await saveCabinet(page, 'Linka Vzor');
   await open(page, '?ukazka=moje-atypy');
-  await openLibrary(page);
+  await openLibraryWindow(page, 'furniture');
   await page.getByTestId('lib-furn-to-project').click();
   await expect(page.getByTestId('lib-furn-only-here')).toBeHidden();
   await expect(tile(page, 'Linka Vzor')).toHaveCount(1);
