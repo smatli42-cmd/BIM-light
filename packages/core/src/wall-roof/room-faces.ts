@@ -3,19 +3,31 @@
 import { difference, intersectPolys, planePolygon, type PlanePolygon } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
-import type { Model } from '../model/types.ts';
-import { buildingUnderside, type ZPlane } from './underside.ts';
+import type { Model, Status } from '../model/types.ts';
+import { boundingStatuses } from '../room/bounding.ts';
+import { buildingUnderside, type RoofFace, type ZPlane } from './underside.ts';
 
 export interface RoomFace extends ZPlane {
   readonly roofId: Id;
   readonly region: readonly PlanePolygon[];
 }
 
+/** Střechy, které k místnosti patří stavem jako stěny: bouraná nad novou místností není (fronta R2812-1). */
+function roofsFor(model: Model, storeyId: Id, status: Status): RoofFace[] {
+  const statuses = boundingStatuses(status);
+  return buildingUnderside(model, storeyId).filter((f) => {
+    const roof = model.elements[f.roofId];
+    return !!roof && statuses.includes(roof.status);
+  });
+}
+
+const faceKey = (storeyId: Id, status: Status) => `${storeyId}/${status}`;
+
 export const roomRoofFaces = modelMemo(
-  (storeyId: Id) => storeyId,
-  (model: Model, storeyId: Id): readonly RoomFace[] => {
+  faceKey,
+  (model: Model, storeyId: Id, status: Status): readonly RoomFace[] => {
     const holes = Object.values(model.slabOpenings).filter((o) => !o.roofPlace);
-    return buildingUnderside(model, storeyId).map(({ roofId, polygon, a, b, c }) => {
+    return roofsFor(model, storeyId, status).map(({ roofId, polygon, a, b, c }) => {
       const cut = holes.filter((o) => o.hostIds.includes(roofId)).map((o) => o.outline);
       const base = [{ outer: polygon, holes: [] }];
       return { roofId, a, b, c, region: cut.length ? difference(planePolygon(polygon), cut) : base };
@@ -28,10 +40,10 @@ export const roomRoofFaces = modelMemo(
  * platí její líc. Nad komínem ani prostupem střecha dál výšku omezuje, ať se plocha pod šikminou nezvětší.
  */
 export const headroomFaces = modelMemo(
-  (storeyId: Id) => storeyId,
-  (model: Model, storeyId: Id): readonly RoomFace[] => {
+  faceKey,
+  (model: Model, storeyId: Id, status: Status): readonly RoomFace[] => {
     const holes = Object.values(model.slabOpenings).filter((o) => !o.roofPlace);
-    const all = buildingUnderside(model, storeyId);
+    const all = roofsFor(model, storeyId, status);
     return all.map(({ roofId, polygon, a, b, c }) => {
       const above = all.filter((f) => f.roofId !== roofId).map((f) => ({ outer: f.polygon, holes: [] }));
       const cut = holes

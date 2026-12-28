@@ -172,7 +172,7 @@ export function faceShape(model: Model, room: Room, wall: Wall, run: FaceRun, le
   const vt = Math.min(roomH, h.top - floorZ);
   if (vt - vb < EPS || run.length < EPS) return { vb, vt, polygons: [], sloped: false };
   const whole = planePolygon(rect(0, vb, run.length, vt));
-  const faces = roomRoofFaces(model, room.storeyId);
+  const faces = roomRoofFaces(model, room.storeyId, room.status);
   if (!h.roofTop && !faces.length)
     return low ? underCeilings(run, low, vb, vt, whole) : { vb, vt, polygons: whole, sloped: false };
   const cs = chords(run);

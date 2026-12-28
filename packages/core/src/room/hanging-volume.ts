@@ -26,7 +26,7 @@ export function hangingVolume(
 ): number {
   const prisms = hangingPrisms(model, room, shape);
   if (!prisms.length) return 0;
-  const faces = headroomFaces(model, room.storeyId).filter((f) => f.region.length > 0);
+  const faces = headroomFaces(model, room.storeyId, room.status).filter((f) => f.region.length > 0);
   const ceiling = (p: Vec2) => {
     const zone = zones.find((z) => within(p, z.polygons));
     const roofs = faces.filter((f) => within(p, f.region)).map((f) => zAt(f, p));

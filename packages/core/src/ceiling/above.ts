@@ -5,7 +5,6 @@ import { intersectPolys, polygonsArea, type PlanePolygon } from '../covering/pol
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { boundingStatuses } from '../room/bounding.ts';
 import { lowestPart, type PlanFace } from '../wall-roof/lowest.ts';
 import { aboveLevel } from '../wall-roof/prisms.ts';
 import { roomRoofFaces } from '../wall-roof/room-faces.ts';
@@ -28,11 +27,7 @@ const LOFT = 1800;
 
 /** Střechy budovy, které k podhledu patří stavem (bouraná nad novým podhledem není). */
 function roofsOver(m: Model, of: Below): AboveFace[] {
-  const statuses = boundingStatuses(of.status);
-  return roomRoofFaces(m, of.storeyId).flatMap((f) => {
-    const roof = m.elements[f.roofId];
-    return roof && statuses.includes(roof.status) ? [{ ...f, id: f.roofId, kind: 'roof' as const }] : [];
-  });
+  return roomRoofFaces(m, of.storeyId, of.status).map((f) => ({ ...f, id: f.roofId, kind: 'roof' as const }));
 }
 
 const cache = new WeakMap<readonly PlanePolygon[], { model: Model; faces: readonly AboveFace[] }>();

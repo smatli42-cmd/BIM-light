@@ -5,6 +5,7 @@ import { vec } from '../geometry/index.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { elevationPanels } from '../room-elevation/panels.ts';
 import { panelLabel } from '../room-elevation/viewports.ts';
+import { roomGeometry } from '../room/geometry.ts';
 import { roomRoofFaces } from '../wall-roof/room-faces.ts';
 import { surfacePoint } from './frame.ts';
 import { insidePolygons } from './clip-line.ts';
@@ -35,7 +36,7 @@ function attic(attach = true) {
 /** Výška spodního líce střechy nad bodem. */
 const roofZ = (a: ReturnType<typeof attic>, x: number, y: number) =>
   Math.min(
-    ...roomRoofFaces(a.f.model, a.f.storeyId)
+    ...roomRoofFaces(a.f.model, a.f.storeyId, 'new')
       .filter((p) => insidePolygons({ x, y }, p.region))
       .map((p) => p.a * x + p.b * y + p.c),
   );
@@ -119,6 +120,39 @@ describe('fronta-nalezu-2 / DP-2: povrchy pod šikminou', () => {
   });
 });
 
+describe('fronta R2812-1: stav střechy a místnosti pod ní', () => {
+  const measures = (a: ReturnType<typeof attic>) => {
+    const g = roomGeometry(a.f.model, a.f.model.rooms[a.roomId]!);
+    const slopes = a.list().filter((s) => s.place === 'slope').length;
+    return { attic: g.attic !== null, area: g.area / 1e6, volume: g.volume / 1e9, slopes };
+  };
+
+  it('bouraná střecha novou místnost nezmenší: rovný strop, celá plocha a objem', () => {
+    const a = attic(false);
+    expect(measures(a)).toMatchObject({ attic: true, slopes: 2 });
+    a.f.run('roof.update', { roofIds: [a.roofId], status: 'demolished' });
+    const m = measures(a);
+    expect(m).toMatchObject({ attic: false, slopes: 0 });
+    expect(m.area).toBeCloseTo(30, 2);
+    expect(m.volume).toBeCloseTo(30 * (H / 1000), 2);
+    const wall = a.list().filter((s) => s.place === 'wall').reduce((x, s) => x + s.area, 0) / 1e6; // prettier-ignore
+    expect(wall).toBeCloseTo(22 * (H / 1000), 1);
+  });
+
+  it('bouranou místnost bouraná střecha omezuje dál, novou střechu stávající místnost nevidí', () => {
+    const a = attic(false);
+    const under = measures(a);
+    a.f.run('roof.update', { roofIds: [a.roofId], status: 'demolished' });
+    a.f.run('wall.setProperties', { wallIds: a.walls, status: 'existing' });
+    a.f.run('room.update', { roomId: a.roomId, status: 'demolished' });
+    expect(measures(a)).toEqual(under);
+    a.f.run('room.update', { roomId: a.roomId, status: 'existing' });
+    expect(measures(a)).toEqual(under);
+    a.f.run('roof.update', { roofIds: [a.roofId], status: 'new' });
+    expect(measures(a)).toMatchObject({ attic: false, slopes: 0 });
+  });
+});
+
 describe('fronta-nalezu-2 / DP-2: nižší střecha a rozvinutý pohled', () => {
   it('střecha přístavku pod podlahou místnosti malbu stěny neřeže', () => {
     const f = fixture();
@@ -137,7 +171,7 @@ describe('fronta-nalezu-2 / DP-2: nižší střecha a rozvinutý pohled', () => 
       ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'shed', slope: 10, refOffset: 1000 },
       rect: { a: vec(-300, -3000), b: vec(5300, 1000) },
     });
-    expect(roomRoofFaces(f.model, upper).length).toBeGreaterThan(0);
+    expect(roomRoofFaces(f.model, upper, 'new').length).toBeGreaterThan(0);
     expect(area()).toBeCloseTo(before, 0);
   });
 

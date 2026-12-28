@@ -42,7 +42,7 @@ function slopedUnder(
   top: number,
 ): SlopedPart[] {
   // Střecha nižšího přístavku celá pod podlahou místnosti podhled netvoří.
-  const faces = roomRoofFaces(model, room.storeyId).filter(
+  const faces = roomRoofFaces(model, room.storeyId, room.status).filter(
     (f) => polygonsArea(aboveLevel(intersectPolys(base, f.region), f, floorZ)) > 1,
   );
   return faces.flatMap((face, i) => {

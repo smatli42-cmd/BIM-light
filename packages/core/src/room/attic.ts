@@ -123,7 +123,7 @@ export function atticArea(
   const top = floor + height;
   const base = difference(planePolygon(outline), holes);
   // Jen plochy nad místností, které jsou aspoň zčásti pod jejím vrškem.
-  const faces = headroomFaces(model, room.storeyId).filter((f) => {
+  const faces = headroomFaces(model, room.storeyId, room.status).filter((f) => {
     const r = intersectPolys(base, f.region);
     if (!r.length || polygonsArea(aboveLevel(r, f, top)) >= polygonsArea(r) - 1) return false;
     // Střecha nižšího přístavku celá pod podlahou místnosti ji nezmenšuje.
