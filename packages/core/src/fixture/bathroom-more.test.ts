@@ -99,20 +99,45 @@ describe(`${T}: zbylé předměty u stěny`, () => {
 
   it(`${T}: druh se přepne na místě – vana vestavěná, volná, rohová; bidet; umyvadlo na dvojumyvadlo`, () => {
     const c = bath();
-    const tub = c.place('bathtub', { from: 'right', axis: 850 });
-    for (const [template, mirrored] of [
-      ['bathtubFree', false],
-      ['bathtubCorner', false],
-    ] as const) {
+    const tub = c.place('bathtub', { from: 'right', axis: 1400 });
+    for (const template of ['bathtubFree', 'bathtubCorner']) {
       c.ai.call('item.changeKind', { itemId: tub, template });
-      expect(c.item(tub)).toMatchObject({ mirrored, mount: { host: { wall: c.top } } });
-      expect(c.item(tub).point.x).toBeCloseTo(3150, 3);
+      expect(c.item(tub)).toMatchObject({ mirrored: false, mount: { host: { wall: c.top } } });
+      expect(c.item(tub).point.x).toBeCloseTo(2600, 3);
     }
     const basin = c.place('washbasin', { axis: 900 });
     c.ai.call('item.changeKind', { itemId: basin, template: 'washbasinDouble' });
     expect(c.item(basin)).toMatchObject({ params: { width: 1200, depth: 480 }, point: { x: near(900) } });
     c.ai.call('item.changeKind', { itemId: basin, template: 'bidet' });
     expect(c.item(basin).params['rim']).toBe(430);
+  });
+
+  it(`${T}: vana a sprcha v rohu v něm zůstanou i po změně druhu nebo šířky (kontrola rozdílu Z5)`, () => {
+    const c = bath();
+    const x = (id: string) => Math.round(c.item(id).point.x);
+    for (const [from, at] of [
+      ['right', (half: number) => 4000 - half],
+      ['left', (half: number) => half],
+    ] as const) {
+      const id = c.place('bathtub', { from, axis: 850 });
+      const kind = (template: string) => c.ai.call('item.changeKind', { itemId: id, template });
+      kind('bathtubCorner');
+      expect([from, x(id), c.item(id).mirrored]).toEqual([from, at(700), from === 'right']);
+      c.ai.call('item.update', { itemId: id, params: { width: 1600 } });
+      expect([from, x(id), c.item(id).mirrored]).toEqual([from, at(800), from === 'right']);
+      kind('bathtub');
+      expect([from, x(id)]).toEqual([from, at(850)]);
+      c.ai.call('item.update', { itemId: id, params: { width: 1800, height: 550 } });
+      expect([from, x(id), c.item(id).elevation]).toEqual([from, at(900), 0]);
+      c.ai.call('item.delete', { itemIds: [id] });
+    }
+    const shower = c.place('shower', { from: 'right', axis: 450 });
+    c.ai.call('item.update', { itemId: shower, params: { width: 1000 } });
+    expect(x(shower)).toBe(3500);
+    // Od umyvadla se měří k ose, ta se změnou šířky nehne.
+    const basin = c.place('washbasin', { axis: 300 });
+    c.ai.call('item.update', { itemId: basin, params: { width: 700 } });
+    expect(x(basin)).toBe(300);
   });
 
   it(`${T}: kontrola hlídá u bidetu osu a místo jako u WC, u dvojumyvadla jako u umyvadla`, () => {

@@ -90,6 +90,6 @@ export const deckPic = (m: Model, it: Parameters<typeof isBuiltin>[1]) =>
       ? 'drez'
       : isBuiltin(m, it, 'hood')
         ? 'digestor'
-        : isBuiltin(m, it, 'washbasinTop')
+        : isBuiltin(m, it, 'washbasinTop') || isBuiltin(m, it, 'washbasinInset')
           ? 'umyvadlo'
           : 'dilAi';

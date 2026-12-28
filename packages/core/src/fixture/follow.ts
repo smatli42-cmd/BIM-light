@@ -8,7 +8,7 @@ import type { Model } from '../model/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { faceLine } from './face-line.ts';
 import { isCornerItem, isWallFixture } from './kind.ts';
-import { cornerOf, wallMount } from './place.ts';
+import { cornerAxis, cornerOf, wallMount } from './place.ts';
 import { ATTACH_REACH, nearestWall, type WallHit } from './spot.ts';
 
 /** Leží místo `u` na líci stěny? V rohu smí být líc delší než referenční čára. */
@@ -62,6 +62,17 @@ export function cornerAfterMove(before: Model, m: Model, it: Item, mount: FaceMo
   const old = was && faceOf(was);
   if (!corner || (old && cornerIn(before, was, old) === corner)) return it;
   return it.mirrored === (corner === 'right') ? it : { ...it, mirrored: corner === 'right' };
+}
+
+/** Uložení po změně šířky: vana a sprcha v rohu v něm zůstane (cornerAxis). */
+export function keptCorner(before: Model, m: Model, it: Item, mount: FaceMount): FaceMount {
+  const was = before.items?.[it.id];
+  if (!was || !('wall' in mount.host) || !isWallFixture(m, it)) return mount;
+  if (itemShape(before, was)?.width === itemShape(m, it)?.width) return mount;
+  const line = faceLine(m, mount.host.wall, mount.host.face);
+  const t = line?.toT(mount.u);
+  const next = line && t !== undefined ? cornerAxis(before, was, m, it, line, t) : t;
+  return line && next !== undefined && next !== t ? { ...mount, u: line.toU(next) } : mount;
 }
 
 /** O kolik výš je střed kusu, když změna míry nemá hnout spodkem. */

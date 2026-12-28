@@ -4,7 +4,7 @@
 // stát a příkaz vrátí upozornění (Rozhodl Code 5, nikdy potichu).
 import { followLeft, followSlots } from '../appliance/host.ts';
 import { followOffset, hostAt } from '../electro/follow.ts';
-import { newWall, onWallFace, riseOf, turnedAway } from '../fixture/follow.ts';
+import { keptCorner, newWall, onWallFace, riseOf, turnedAway } from '../fixture/follow.ts';
 import { isWallFixture } from '../fixture/kind.ts';
 import { cornerAfterMove } from '../fixture/follow.ts';
 import { dot, pathLength, sub } from '../geometry/index.ts';
@@ -141,7 +141,7 @@ function followFace(before: Model, m: Model, it: Item, mount: FaceMount): Item |
   const at = again ? faceMountAt(m, it, mount.host, mount.side) : onWall(before, m, it, mount);
   const turned = moved && sameWall(before, m, mount) && turnedAway(before.items?.[it.id], m, it, mount);
   const here = again && at && (turned || away(m, it, at)) ? null : at;
-  const next = here ?? (moved ? rehosted(m, it, mount.side, turned) : null);
+  const next = here ? keptCorner(before, m, it, here) : moved ? rehosted(m, it, mount.side, turned) : null;
   const params = next && hostKey(next.host) !== hostKey(mount.host) ? shrunkParams(m, it, next) : it.params;
   const own = params === it.params ? it : { ...it, params };
   const pose = next && facePose(m, own, next);

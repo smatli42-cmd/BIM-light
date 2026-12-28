@@ -123,10 +123,11 @@ Z5 A:
 50. Rohová vana má jednu míru Strana (čtverec se zaobleným rohem) a v pravém rohu se zrcadlí jako sprcha.
     Volná vana se u stěny také uchytí; dál od ní stojí volně (Alt).
 51. Ruční sprcha je u koutu zapnutá, u baterie na stěnu na přání a u podomítkové není. Sprchy ve starších souborech ji
-    po otevření mít nebudou (formát 193), aby se jejich kresba nezměnila.
+    po otevření mít nebudou (formát 193), aby se jejich kresba nezměnila; ani nové kusy vložené typem z takového souboru.
 52. U vybraného kusu jde přepnout jen mezi druhy u stěny, jako u bodu 11.
 53. Ve výkresu koupelny ustoupí ze značek číslo, které je delší než jeho úsek (30 mezi 550 a 580); jen v řadách předmětů,
     kóty výkresu obkladu zůstávají. První přizpůsobení výkresu nechá volné místo pro lištu nástrojů vlevo.
+54. Vana a sprcha dosedlá na roh v něm po změně druhu nebo šířky zůstane; jinde a u předmětů měřených k ose stojí osa.
 
 ## Maketa × program (Z1)
 

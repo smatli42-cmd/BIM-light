@@ -1,7 +1,7 @@
 // Jiný druh téhož předmětu (Závěsné ↔ Stojící v panelu vybraného WC): kus si nechá id, stěnu i osu, míry dostane ze
 // své nové šablony.
 import { isCornerItem, isWallFixture } from '../../fixture/kind.ts';
-import { fixtureAt } from '../../fixture/place.ts';
+import { cornerAxis, fixtureAt } from '../../fixture/place.ts';
 import { spotOfItem } from '../../fixture/spot.ts';
 import type { Id } from '../../ids/index.ts';
 import { sourceKey, sourceOf, typeTemplate } from '../../item/template-for.ts';
@@ -23,7 +23,7 @@ export const itemChangeKind = defineCommand<{ itemId: Id; template: string }>({
   label: 'Změnit druh předmětu',
   description:
     'Změní zařizovací předmět u stěny itemId na jinou šablonu template (wcWall ↔ wc, shower ↔ showerTray, tapWall ↔ tapConcealed, bidetWall ↔ bidet, bathtub ↔ bathtubFree ↔ bathtubCorner, washbasin ↔ washbasinDouble): id, stěna a osa ' +
-    'zůstanou, míry a výška jsou výchozí nové šablony.',
+    '(vana a sprcha v rohu svůj roh) zůstanou, míry a výška jsou výchozí nové šablony.',
   group: GROUP,
   params: S.object({ itemId: S.id, template: TEMPLATE_SCHEMA }, ['itemId', 'template']),
   run(given, p, ctx) {
@@ -43,7 +43,8 @@ export const itemChangeKind = defineCommand<{ itemId: Id; template: string }>({
         'template: druh jde změnit jen mezi zařizovacími předměty, které stojí nebo visí u stěny',
       );
     const spot = spotOfItem(given, it);
-    const put = spot ? fixtureAt(model, next, spot) : next;
+    const t2 = spot && spot.turn === 0 ? cornerAxis(given, it, model, next, spot.line, spot.t) : spot?.t;
+    const put = spot ? fixtureAt(model, next, { ...spot, t: t2 ?? spot.t }) : next;
     // Sprcha i rohová vana zůstává ve svém rohu, tedy i s ručním zrcadlením.
     const kept =
       isCornerItem(given, it) && isCornerItem(model, next) ? { ...put, mirrored: it.mirrored } : put;

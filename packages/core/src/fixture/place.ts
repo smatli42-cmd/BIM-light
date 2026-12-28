@@ -5,7 +5,7 @@ import type { Item } from '../item/types.ts';
 import { wallFrame } from '../item/wall-face.ts';
 import type { Model } from '../model/types.ts';
 import type { FaceLine } from './face-line.ts';
-import { isCornerItem } from './kind.ts';
+import { hasFloorArea, isCornerItem } from './kind.ts';
 import { faceRun } from './run.ts';
 import { nearestWall, poseOnLine, spanOf, type FixtureSpot } from './spot.ts';
 
@@ -17,6 +17,9 @@ export function wallMount(m: Model, it: Item, line: FaceLine, t: number): FaceMo
   const v = it.elevation + floor - z0 + spanOf(m, it).height / 2;
   return { kind: 'face', host, side: 'front', u: line.toU(t), v, angle: 0 };
 }
+
+/** Dotýká se zády líce (mm)? */
+const TOUCH = 1;
 
 /** Tak blízko rohu ještě sprcha stojí v něm (mm). */
 const IN_CORNER = 50;
@@ -37,8 +40,20 @@ export function cornered(m: Model, it: Item, line: FaceLine, t: number): Item {
   return mirrored === it.mirrored ? it : { ...it, mirrored };
 }
 
-/** Dotýká se zády líce (mm)? */
-const TOUCH = 1;
+/**
+ * Osa po změně druhu nebo šířky: vana a sprcha, která krajem dosedala na roh, u něj zůstane. Ve výklenku na míru (oba rohy)
+ * a mimo roh se osa nehne.
+ */
+export function cornerAxis(before: Model, was: Item, m: Model, now: Item, line: FaceLine, t: number): number {
+  if (!hasFloorArea(before, was) || !hasFloorArea(m, now)) return t;
+  const [half, next] = [spanOf(before, was).along / 2, spanOf(m, now).along / 2];
+  const { left, right } = faceRun(m, line, t);
+  const flush = [left, right].filter(
+    (e) => e.kind === 'corner' && Math.abs(Math.abs(e.t - t) - half) < TOUCH,
+  );
+  const [end, both] = flush;
+  return end && !both ? end.t + Math.sign(t - end.t) * next : t;
+}
 
 export function fixtureAt(m: Model, item: Item, s: Pick<FixtureSpot, 'line' | 't' | 'turn'>): Item {
   const { mount: _mount, laid: _laid, ...bare } = item;
