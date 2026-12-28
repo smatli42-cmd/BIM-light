@@ -8,6 +8,7 @@ import {
   fixtureState,
   formatLength,
   isWallFixture,
+  isWallFront,
   pieceFootprint,
   roomAt,
   roomLabel,
@@ -21,6 +22,7 @@ import {
 import { useMemo } from 'preact/hooks';
 import { flag } from '../../flags.ts';
 import { fixtureLimits } from '../../session/fixture-limits.ts';
+import { frontName } from '../../session/fixture-texts.ts';
 import { templateKeyOf, wallKindsOf } from '../../session/fixtures.ts';
 import type { Session } from '../../session/session.ts';
 import { Act, Note, Row } from '../cabinet-menu/parts.tsx';
@@ -51,9 +53,10 @@ export function fixtureSubtitle({ s, it }: P): string {
   return [m.itemTypes[it.typeId]?.mark, room].filter((x) => x).join(' · ');
 }
 
-/** Stěna slovy: název jejího typu. */
+/** Stěna slovy: název jejího typu, u předstěny její výška. */
 const wallName = (s: Session, id: Id): string => {
   const w = findWall(s.model, id);
+  if (w && isWallFront(w)) return frontName(w);
   return s.model.wallTypes[w?.typeId ?? '']?.name ?? 'stěna';
 };
 

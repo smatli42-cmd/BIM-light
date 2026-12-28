@@ -59,6 +59,16 @@
   stroke-dasharray: 3 2;
 }
 
+/* Předstěna: na dlaždici vyplněná jako stěna, u vybrané stěny blok nad ostatními údaji. */
+.fx-pic .fx-wall {
+  fill: var(--accent-soft);
+}
+.fx-front {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
 /* Volba s více možnostmi: jméno nad přepínačem jako u číselných polí. */
 .fx-choice {
   display: grid;

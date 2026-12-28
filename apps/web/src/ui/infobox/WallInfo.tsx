@@ -6,6 +6,7 @@ import { useState } from 'preact/hooks';
 import { selectSameType } from '../../interaction/tools/select/wall-items.ts';
 import type { Session } from '../../session/session.ts';
 import { LayerMaterials } from '../LayerMaterials.tsx';
+import { FrontSection } from '../fixtures/FrontFields.tsx';
 import { TypeSelect } from '../WallFields.tsx';
 import { WallHeightFields } from '../WallHeightFields.tsx';
 import { WallRoofFields } from '../WallRoofFields.tsx';
@@ -121,6 +122,7 @@ function SelectedInstance({ s, walls }: { s: Session; walls: Wall[] }) {
   const sameRef = walls.every((w) => w.referenceLine === first.referenceLine);
   return (
     <>
+      {walls.length === 1 && <FrontSection s={s} wall={first} />}
       <Section title="Referenční čára" info={REF_INFO}>
         <RefLineButtons
           value={sameRef ? first.referenceLine : ''}

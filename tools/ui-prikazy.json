@@ -765,6 +765,8 @@
   "wall.split",
   "wall.straighten",
   "wall.trimToCorner",
+  "wallFront.create",
+  "wallFront.update",
   "wallTag.create",
   "wallTag.delete",
   "wallTag.move",

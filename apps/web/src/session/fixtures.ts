@@ -1,6 +1,7 @@
 // Zařizovací předměty (docs/navrh-zarizovaci-predmety.md, etapa Z1): druhy v nabídce a stav nástroje – vybraný druh, míry
 // před vložením, pootočení a strana, od které se měří. Jen stav rozhraní, jeden na session.
 import {
+  FRONT,
   sourceKey,
   sourceOf,
   templateFor,
@@ -9,6 +10,7 @@ import {
   WALL_FIXTURES,
   wallTemplate,
   type AxisSide,
+  type FrontSize,
   type ItemParams,
   type ItemTemplateId,
   type Model,
@@ -37,6 +39,9 @@ const one = (template: string, name: string, note?: string): FixtureTile => ({
   ...{ id: template, name, ...(note && { note }) },
   kinds: [{ template, name }],
 });
+
+/** Předstěna v nabídce; není předmět, vkládá se do mezery na stěně. */
+export const FRONT_KIND = 'wallFront';
 
 const GROUPS: readonly (readonly [string, readonly FixtureTile[]])[] = [
   [
@@ -75,7 +80,7 @@ const GROUPS: readonly (readonly [string, readonly FixtureTile[]])[] = [
       },
     ],
   ],
-  ['Stěna a teplo', [one('radiator', 'Radiátor')]],
+  ['Stěna a teplo', [one(FRONT_KIND, 'Předstěna', 'vyplní mezeru'), one('radiator', 'Radiátor')]],
   ['Technika a kuchyň', [one('sink', 'Dřez', 'do desky')]],
 ];
 
@@ -143,11 +148,16 @@ export interface FixtureUi {
   readonly facing: number;
   /** Strana, od které se měří; null = nejbližší doraz. */
   readonly side: AxisSide | null;
+  /** Hloubka a výška nové předstěny. */
+  readonly front: FrontSize;
 }
 
 const states = new WeakMap<Session, FixtureUi>();
 const blank = (template: string): ItemDefaults => ({ template, typeId: null, rotation: 0, seating: null });
-const INITIAL: FixtureUi = { template: null, item: blank('wcWall'), turn: 0, facing: 0, side: null };
+const INITIAL: FixtureUi = {
+  ...{ template: null, item: blank('wcWall'), turn: 0, facing: 0, side: null },
+  front: FRONT,
+};
 
 export const fixtureUi = (s: Session): FixtureUi => states.get(s) ?? INITIAL;
 
@@ -164,7 +174,7 @@ export function openFixtures(s: Session) {
 
 /** Klik na druh: drží pod kurzorem s výchozími mírami. */
 export function chooseFixture(s: Session, template: string) {
-  setFixtureUi(s, { template, item: blank(template), turn: 0, side: null });
+  setFixtureUi(s, { template, item: blank(template), turn: 0, side: null, front: FRONT });
   s.setTool('fixture');
 }
 

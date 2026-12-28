@@ -4,6 +4,7 @@ import { fullParams, sourceOf, templateFor, type FixtureLimits } from '@bim-ligh
 import { fixtureLimits, setFixtureLimits } from '../../session/fixture-limits.ts';
 import {
   chooseFixture,
+  FRONT_KIND,
   fixtureGroups,
   fixtureUi,
   goesInTop,
@@ -21,8 +22,9 @@ import { Num } from '../cabinet-panel/fields.tsx';
 import { NewSeating } from '../item/NewItemInfo.tsx';
 import { AxisBox } from './AxisBox.tsx';
 import { FIXTURE_LABEL } from './FixtureParts.tsx';
+import { FrontPlace } from './FrontFields.tsx';
 import { KindTiles } from './KindTiles.tsx';
-import { SymbolPic } from './SymbolPic.tsx';
+import { FrontPic, SymbolPic } from './SymbolPic.tsx';
 import '../../styles/cabinet-panel.css';
 import '../../styles/cabinet-fields.css';
 import '../../styles/cabinet-menu.css';
@@ -40,7 +42,7 @@ function Menu({ s }: { s: Session }) {
         testid={`fixture-${t.id}`}
         name={t.name}
         note={t.note}
-        pic={<SymbolPic m={s.model} template={first} />}
+        pic={first === FRONT_KIND ? <FrontPic /> : <SymbolPic m={s.model} template={first} />}
         run={() => chooseFixture(s, first)}
       />
     );
@@ -81,6 +83,11 @@ function Front({ s, template }: { s: Session; template: string }) {
 }
 
 function Placing({ s, template }: { s: Session; template: string }) {
+  if (template === FRONT_KIND) return <FrontPlace s={s} />;
+  return <PlacingItem s={s} template={template} />;
+}
+
+function PlacingItem({ s, template }: { s: Session; template: string }) {
   const source = sourceOf(s.model, template);
   if (!source) return null;
   const { item } = fixtureUi(s);

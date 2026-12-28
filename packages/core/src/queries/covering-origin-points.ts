@@ -55,7 +55,9 @@ export const coveringOriginPoints = defineQuery<Params, unknown>({
     const room = m.rooms[p.roomId] ?? fail('not-found', `Místnost ${p.roomId} neexistuje`);
     if (p.place === 'wall' && (!p.wallId || !p.side)) fail('invalid-params', 'U stěny chybí wallId a side');
     const face = p.place === 'wall' ? faceKey(p.wallId as string, p.side as FaceSide) : null;
-    const panels = elevationPanels(m, room, face, 1).filter((x) => x.place === p.place);
+    const panels = elevationPanels(m, room, face, 1).filter(
+      (x) => x.place === p.place && (!face || (x.wallId === p.wallId && x.side === p.side)),
+    );
     return panels.flatMap((panel) =>
       panel.tilings
         // Jeden záznam na klíč = část líce nebo plochy (rozhodnutí uživatele 2026-12-07 / 2).

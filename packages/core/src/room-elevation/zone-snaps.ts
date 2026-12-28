@@ -8,6 +8,7 @@ import { alignShift, bounds } from '../covering/tiling.ts';
 import type { SurfaceTiling } from '../covering/tiles.ts';
 import { faceKey, type FaceSide } from '../covering/types.ts';
 import { zonesFor } from '../covering/zones.ts';
+import { ownPanels } from './front-panels.ts';
 import { elevationPanels, type RoomElevationPanel } from './panels.ts';
 
 export type ZoneSnapKind = 'row' | 'head' | 'sill' | 'zone';
@@ -99,7 +100,7 @@ function unique(list: readonly ZoneSnap[], lo: number, hi: number): ZoneSnap[] {
  */
 export function faceZoneBoundaries(model: Model, room: Room, wallId: Id, side: FaceSide): ZoneBoundary[] {
   const key = faceKey(wallId, side);
-  const panels = elevationPanels(model, room, key, 1);
+  const panels = ownPanels(elevationPanels(model, room, key, 1), wallId, side);
   const faceTop = Math.max(0, ...panels.map((p) => p.box.v1));
   const zones = zonesFor(room, wallId, side);
   return zones.flatMap((z, index): ZoneBoundary[] => {

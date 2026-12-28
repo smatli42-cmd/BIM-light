@@ -22,7 +22,8 @@ const where = (t: SurfaceTiling) => ({
   surfaceId: t.surface.id,
   place: t.surface.place,
   ...(t.surface.wallId && { wallId: t.surface.wallId, side: t.surface.side }),
-  ...(t.surface.openingId && { openingId: t.surface.openingId, jambPart: t.surface.jambPart }),
+  ...(t.surface.openingId && { openingId: t.surface.openingId }),
+  ...(t.surface.jambPart && { jambPart: t.surface.jambPart }),
   ...(t.surface.zone !== undefined && { zone: t.surface.zone }),
   ...(t.surface.region !== undefined && { region: t.surface.region }),
 });

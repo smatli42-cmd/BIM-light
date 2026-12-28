@@ -6,6 +6,7 @@ import {
   fixtureDrawingName,
   fixtureIssues,
   fixtureWalls,
+  roomFronts,
   roomInfo,
   roomLabel,
   type Room,
@@ -53,6 +54,10 @@ function Dims({ s, r }: P) {
     </button>
   );
 }
+
+/** „5 předmětů a předstěna“. */
+const withFronts = (n: number, fronts: number) =>
+  `${pieces(n)}${fronts === 0 ? '' : fronts === 1 ? ' a předstěna' : ` a ${fronts} předstěny`}`;
 
 /** Otevře výkres místnosti s předměty, nebo ho založí; dosavadní výkres obkladu nemění. */
 export function openFixtureDrawing(s: Session, r: Room) {
@@ -115,7 +120,7 @@ function Shown({ s, r }: P) {
     <div class="fx-room" data-testid="fixture-room">
       <header>
         <b>{roomLabel(s.model, r.id)}</b>
-        <small>{`${area} m² · ${pieces(ids.size)}`}</small>
+        <small>{`${area} m² · ${withFronts(ids.size, roomFronts(s.model, r).length)}`}</small>
       </header>
       <Dims s={s} r={r} />
       {ids.size > 0 && <Drawing s={s} r={r} ids={ids} />}

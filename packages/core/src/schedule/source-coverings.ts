@@ -28,9 +28,10 @@ function deducted(m: Model, def: ScheduleDef, openingId: string): boolean {
 }
 
 function areas(m: Model, def: ScheduleDef, s: CoveringSurface) {
-  if (s.place === 'jamb') {
+  // Horní polička předstěny má tvar ostění, ale k žádnému otvoru nepatří: počítá se jako stěna.
+  if (s.place === 'jamb' && s.openingId) {
     const rule = def.jambRule ?? 'deducted';
-    const counted = rule === 'all' || (rule === 'deducted' && deducted(m, def, s.openingId ?? ''));
+    const counted = rule === 'all' || (rule === 'deducted' && deducted(m, def, s.openingId));
     return counted ? { area: s.area, openingArea: 0, jambArea: s.area } : null;
   }
   const kept = s.openings.filter((o) => !deducted(m, def, o.openingId)).reduce((a, o) => a + o.area, 0);

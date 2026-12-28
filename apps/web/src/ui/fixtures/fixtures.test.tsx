@@ -61,14 +61,17 @@ describe(`${T} 6: nabídka a vkládání`, () => {
     expect(p.text('cm-title')).toBe('Zařizovací předmět');
     const tiles = p.show().filter((x) => /^fixture-(?!panel)/.test(x));
     expect(tiles).toEqual(
-      ['umyvadlo', 'zachod', 'sprcha', 'bathtub', 'baterie', 'radiator', 'sink'].map((x) => `fixture-${x}`),
+      ['umyvadlo', 'zachod', 'sprcha', 'bathtub', 'baterie', 'wallFront', 'radiator', 'sink'].map(
+        (x) => `fixture-${x}`,
+      ),
     );
     expect(p.text('fixture-umyvadlo')).toBe('Umyvadlo2 druhy');
     expect(p.text('fixture-sink')).toBe('Dřezdo desky');
+    expect(p.text('fixture-wallFront')).toBe('Předstěnavyplní mezeru');
     expect(p.all()).not.toContain('Vlastní');
     expect(p.text('fixture-sprcha')).toBe('Sprchažlab, vanička');
     expect(p.text('fixture-baterie')).toBe('Bateriena stěnu');
-    expect(p.all()).not.toMatch(/Bidet|Předstěna|Pračka/);
+    expect(p.all()).not.toMatch(/Bidet|Pračka/);
   });
 
   it(`${T} 6 / nabídka: vlastní zařizovací předmět projektu je ve skupině Vlastní`, () => {

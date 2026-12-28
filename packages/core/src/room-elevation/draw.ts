@@ -80,7 +80,7 @@ interface Placed {
 function planPrims(c: PanelCtx, base: readonly RoomElevationPanel[], skipped: SkippedItem[]): Primitive[] {
   try {
     // Písmena jen viditelných pohledů (VO4: Revit smazaný pohled zmizí i ze značky v půdorysu).
-    const room = c.view.face === null ? base : elevationPanels(c.model, c.room, null, c.scale);
+    const room = c.view.face === null ? base : viewsOnly(elevationPanels(c.model, c.room, null, c.scale));
     const all = room.filter((p) => !isHidden(c.view, p.key));
     const k = keyPlanGeometry(c, all);
     if (!k) return [];

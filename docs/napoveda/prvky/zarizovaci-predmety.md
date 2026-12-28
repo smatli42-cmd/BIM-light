@@ -42,6 +42,20 @@ V pravém rohu se kout zrcadlí sám, i když ho tam přesuneš později.
 - Vedle sprchy se měří **od zástěny**: WC 450 od ní má osu přesně 450 mm od skla.
 - Spád 2 % ke žlabu ukazují čárkované čáry, v jemné podrobnosti i šipka.
 
+## Předstěna
+
+**Předstěna** je nízká stěna před stěnou, ve které vedou trubky a na které visí WC a umyvadlo. Klik na **Předstěna** a klik
+u stěny: vyplní volnou mezeru mezi rohy a sousedy (sprcha, vana, skříň).
+
+- **Hloubka** je 200 a **výška** 1 200 mm, nebo **Ke stropu**. Změníš je před vložením i u vybrané předstěny; její záda
+  zůstanou na stěně a předměty jdou s lícem.
+- Umyvadlo, WC a radiátor, které na stěně už visí, přejdou na předstěnu a jejich osa zůstane. Když předstěnu smažeš,
+  vrátí se na stěnu.
+- Další předměty k ní vkládáš jako ke každé stěně, míra se píše od jejího kraje.
+- Předstěna jde se stěnou, za kterou stojí. Místnost je pod ní menší, strop a objem nad nízkou předstěnou se počítají dál.
+- Obklad přechází ze stěny na předstěnu se stejnými spárami, obkládá se i její horní polička a boky. Ve výkresu koupelny
+  je se stěnou v jednom pohledu.
+
 ## Baterie
 
 - **Na stěnu** a **Pod omítku** se vkládají jako ostatní předměty, míra na osu se píše stejně. **Výška** je osa baterie
@@ -95,4 +109,6 @@ prohlížeč.
 - Dotaz `item.wallSpots` vypíše volné úseky stěn a osy předmětů.
 - Kóty os udělá `fixture.dimension`, výkres `roomElevation.create` s `fixtures: "outlets"`; výšky a vývody místnosti vypíše
   dotaz `fixture.room`.
+- Předstěnu postaví `wallFront.create` (bez měr vyplní mezeru) a změní `wallFront.update`; předmět k ní vloží `item.place`,
+  stěna je `id` předstěny.
 - Starší kus uchytí `item.attachToWall`, druh změní `item.changeKind`.

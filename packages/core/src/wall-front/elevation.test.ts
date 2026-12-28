@@ -10,6 +10,7 @@ import {
   viewPanels,
   wallPanelAt,
 } from '../room-elevation/index.ts';
+import { computeSchedule } from '../schedule/index.ts';
 import { panelFixtures } from '../room-elevation/fixtures.ts';
 
 const T = 'navrh-zarizovaci-predmety 5';
@@ -101,6 +102,23 @@ describe(`${T}: předstěna ve výkresu`, () => {
     }
   });
 
+  it(`${T}: dotaz na zóny a křížky jednoho líce vypíše jen ten líc`, () => {
+    const c = bath();
+    const front = { roomId: c.roomId, wallId: c.front, side: 'ref' };
+    const wall = { ...front, wallId: c.top, side: must(c.panels.find((p) => p.wallId === c.top)?.side) };
+    const height = (p: object) => c.ai.call<{ height: number }>('covering.faceZones', p).height;
+    expect([height(front), height(wall)]).toEqual([
+      1200,
+      must(c.panels.find((p) => p.wallId === c.top)).box.v1,
+    ]);
+    // Líc předstěny a stěna za ní mají jeden počátek spár, křížek je proto týž.
+    const keys = (p: object) =>
+      c.ai.call<{ key: string }[]>('covering.originPoints', { ...p, place: 'wall' }).map((x) => x.key);
+    expect(keys(wall).length).toBeGreaterThan(0);
+    expect(keys(front)).toHaveLength(1);
+    expect(keys(wall)).toContain(keys(front)[0]);
+  });
+
   it(`${T}: rozpiska výkresu počítá předstěnu, boky i poličku stejně jako výkaz`, () => {
     const c = bath();
     const [row] = c.ai
@@ -109,5 +127,11 @@ describe(`${T}: předstěna ve výkresu`, () => {
       .map((x) => must(x.legend.find((l) => l.typeId === 'cov-tiling-300x600')));
     const plain = 2 * (3 + 2) * 2.1;
     expect(must(row).areaM2).toBeCloseTo(plain + 1.5 * 0.2 + 2 * 0.2 * 1.2, 1);
+    const def = must(c.m.schedules['schedule-coverings']);
+    const table = computeSchedule(c.m, { ...def, groupBy: ['type'], fields: ['type', 'area', 'jambArea'] });
+    const tiled = must(table.rows.find((r) => String(r.cells['type']).startsWith('Obklad')));
+    // Polička není ostění otvoru, výkaz ji počítá vždy.
+    expect(Number(tiled.cells['area'])).toBeCloseTo(must(row).areaM2, 1);
+    expect(tiled.cells['jambArea']).toBe(0);
   });
 });

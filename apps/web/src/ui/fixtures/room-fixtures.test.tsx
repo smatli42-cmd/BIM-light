@@ -1,9 +1,12 @@
 // Koupelna v panelu místnosti a řádek Vývody (docs/navrh-zarizovaci-predmety.md, etapa Z3): kóty zapnout a vypnout, výkres
 // jedním kliknutím, výšky vývodů u předmětu; bez přepínače zůstávají panely jako dřív.
 import {
+  allWalls,
   buildSample,
   findSample,
+  findWall,
   fixtureDimState,
+  isWallFront,
   sequentialIds,
   typeTemplate,
   type Room,
@@ -21,6 +24,7 @@ installPanelDom();
 const { RoomFixtures } = await import('./RoomFixtures.tsx');
 const { partParams } = await import('../../session/fixture-outlets.ts');
 const { DrawingFixtures } = await import('./DrawingFixtures.tsx');
+const { SelectedWallsInfo } = await import('../infobox/WallInfo.tsx');
 const { ItemPanel } = await import('../cabinet-menu/item/ItemPanel.tsx');
 
 const T = 'navrh-zarizovaci-predmety 8';
@@ -49,9 +53,30 @@ afterEach(() => {
 describe(`${T}: koupelna v panelu místnosti`, () => {
   it(`${T}: číslo a název, plocha, počet předmětů a věta z kontroly`, () => {
     const p = roomPanel(session());
-    expect(p.text('fixture-room')).toMatch(/Koupelna 26,00 m² · 5 předmětů/);
+    expect(p.text('fixture-room')).toMatch(/Koupelna 25,70 m² · 5 předmětů a předstěna/);
     expect(p.text('fixture-drawing')).toBe('Výkres koupelny');
     expect(p.text('fixture-room-ok')).toBe('✓ Nic nestojí ve stěně ani ve dveřích.');
+  });
+
+  it(`${T} / Z4: vybraná předstěna má hloubku a výšku, předměty jdou s lícem; umyvadlo píše „předstěna, jde s ní“`, () => {
+    const s = session();
+    const front = present(allWalls(s.model).find(isWallFront));
+    const walls = () => [present(findWall(s.model, front.id))];
+    const p = panel(() => <SelectedWallsInfo s={s} walls={walls()} />);
+    expect([p.el('front-depth').value, p.el('front-height').value]).toEqual(['200', '1200']);
+    const basin = itemPanel(s, 'washbasin');
+    expect(basin.p.text('fixture-wall')).toMatch(/předstěna 1200, jde s ní$/);
+    const y = () => present(s.model.items[basin.id]).point.y;
+    expect(y()).toBeCloseTo(1800, 6);
+    p.type('front-depth', '160');
+    expect(y()).toBeCloseTo(1840, 6);
+    p.click('front-top-ceiling');
+    expect(p.show()).not.toContain('front-height');
+    expect(itemPanel(s, 'washbasin').p.text('fixture-wall')).toMatch(/předstěna ke stropu, jde s ní$/);
+    p.click('front-top-own');
+    expect(p.el('front-height').value).toBe('1200');
+    on.value = false;
+    expect(panel(() => <SelectedWallsInfo s={s} walls={walls()} />).show()).not.toContain('front-section');
   });
 
   it(`${T}: řádek Kóty osy smaže a znovu okótuje, každé je jeden krok Zpět`, () => {
@@ -59,6 +84,8 @@ describe(`${T}: koupelna v panelu místnosti`, () => {
     const count = () => Object.keys(s.model.dimensions).length;
     const before = count();
     expect(before).toBeGreaterThan(0);
+    // Předstěna postavená až po kótách je nezruší ani nerozbije.
+    expect(fixtureDimState(s.model, room(s, 'Koupelna 2'))).toBe('all');
     roomPanel(s).click('fixture-dims');
     expect(count()).toBe(0);
     expect(fixtureDimState(s.model, room(s, 'Koupelna 2'))).toBe('none');

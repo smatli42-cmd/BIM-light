@@ -122,6 +122,26 @@ describe(`AI scénář: ${T}`, () => {
     expect(c.ai.call('model.integrity', {})).toMatchObject({ ok: true, issues: [] });
   });
 
+  it(`${T} / Z4: „mezi sprchu a skříň dej předstěnu 1 200, WC na ni 450 od kraje a umyvadlo 600 od něj“`, () => {
+    const c = bath();
+    const place = (template: string, wall: string, from: string, axis: number) =>
+      must(c.ai.call<string[]>('item.place', { template, along: { wall, from, axis } })[0]);
+    place('shower', c.top, 'left', 450);
+    const [front = ''] = c.ai.call<string[]>('wallFront.create', { wallId: c.top, to: 2400 });
+    const wc = place('wcWall', front, 'left', 450);
+    const basin = place('washbasin', front, wc, 600);
+    expect([c.at(wc), c.at(basin)]).toEqual([
+      { x: 1350, y: 1800 },
+      { x: 1950, y: 1800 },
+    ]);
+    const wall = c.ai.call<{ id: string; front?: unknown }[]>('wall.list', {}).find((w) => w.id === front);
+    expect(wall?.front).toMatchObject({ predefinedType: 'PLUMBINGWALL' });
+    c.ai.call('wallFront.update', { wallId: front, depth: 160 });
+    expect(c.at(basin).y).toBeCloseTo(1840, 6);
+    expect(c.ai.call('model.integrity', {})).toMatchObject({ ok: true, issues: [] });
+    expect(c.ai.call('model.check', {})).toEqual([]);
+  });
+
   it(`${T}: stěna, která tu není, a míra mimo stěnu řeknou, co opravit`, () => {
     const c = bath();
     const place = (along: object) => c.ai.raw('item.place', { template: 'wcWall', along }).error?.message;

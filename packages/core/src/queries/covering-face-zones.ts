@@ -10,6 +10,7 @@ import { roomParts } from '../division/room.ts';
 import { roomSurfaces } from '../covering/surfaces.ts';
 import { hasOverride, zoneBands, zonesFor } from '../covering/zones.ts';
 import { faceZoneBoundaries } from '../room-elevation/zone-snaps.ts';
+import { ownPanels } from '../room-elevation/front-panels.ts';
 import { elevationPanels } from '../room-elevation/panels.ts';
 import { defineQuery } from './types.ts';
 
@@ -35,7 +36,7 @@ export const coveringFaceZones = defineQuery<{ roomId: string; wallId: string; s
   ]),
   run(m, p) {
     const room = m.rooms[p.roomId] ?? fail('not-found', `Místnost ${p.roomId} neexistuje`);
-    const panels = elevationPanels(m, room, `${p.wallId}:${p.side}`, 1);
+    const panels = ownPanels(elevationPanels(m, room, `${p.wallId}:${p.side}`, 1), p.wallId, p.side);
     if (!panels.length) fail('not-found', `Stěna ${p.wallId} (${p.side}) místnost neohraničuje`);
     const top = Math.max(...panels.map((x) => x.box.v1));
     const zones = zonesFor(room, p.wallId, p.side);

@@ -10,7 +10,7 @@ Uživatel návrh schválil 28. 12. 2026 slovy „Ano, pak sprcha“ (po Z1 sprch
 | Z1 | umístění ke stěně: ikona, natočení, uchycení, míra na osu, kontrola | hotovo za přepínačem `zarizovaci-predmety`, čeká na schválení |
 | Z2 | sprcha a baterie | hotovo za týmž přepínačem, čeká na schválení |
 | Z3 | kóty os a výkres koupelny | hotovo za týmž přepínačem, čeká na schválení |
-| Z4 | předstěna | rozpracováno na `auto/zarizovaci-z4` |
+| Z4 | předstěna | hotovo za týmž přepínačem, čeká na schválení |
 | Z5 | zbylé předměty | – |
 | Z6 | výpis, legenda a štítky | – |
 
@@ -91,6 +91,18 @@ Z3:
 33. Štítky a Výpis z panelu makety patří do Z6. Řádek Volný prostor není: kontrola ho hlídá a kreslí se při vkládání.
 34. Formát 191: volba předmětů u výkresu, kóta na předmět a míry vývodů u šablon. Test vydání 1 žádnou ztrátu nevypsal,
     v `tools/prevody-formatu.json` proto není záznam.
+
+Z4:
+
+35. Předstěna je stěna s vazbou na líc stěny za ní, skladba rám a opláštění 2 × 12,5. Nejde k jiné předstěně a nenapojuje
+    se do uzlů stěn. Zmizí-li stěna za ní, zůstane na místě jako obyčejná nízká stěna.
+36. Umyvadlo, WC a radiátor v mezeře místo nezabírají, přejdou na předstěnu. Sprcha, vana, skříň a baterie zůstanou.
+37. Místo má aspoň 100 mm, hloubka je 50 až 600 mm. Kraje jdou zadat jen příkazem, v panelu je hloubka a výška.
+38. Vzduch a strop nad nízkou předstěnou k místnosti patří (objem, plocha stropu, malba nad ní). Podlahu zmenší jako každá stěna.
+39. Ve výkresu je předstěna přes svou stěnu bez vlastního písmene. Obrys pohledu vede kolem celé stěny, hrany
+    předstěny jsou tenčí. Řetěz výšek u předmětů na ní končí její horní hranou. Křížek počátku spár má jen viditelná plocha.
+40. Polička se ve výkazu povrchů počítá k obkladu stěny, ne do ostění.
+41. Formát 192: vazba stěny na líc za ní. Starší nízké stěny zůstanou stěnami, převod nic nedoplňuje.
 
 ## Maketa × program (Z1)
 
@@ -219,3 +231,7 @@ Zdroj: návrh kap. 2, 4, 5, 6 a 8 (Z4) a maketa. Koupelna 3 000 × 2 000, sprcha
 8. Panel místnosti píše „předmětů a předstěna“, vybraný předmět „předstěna 1 200, jde s ní“.
 9. Předstěnu založí a změní příkaz se stejným výsledkem jako myš, AI má krok ve scénáři. Pro IFC je PLUMBINGWALL.
 10. Formát 192: starší soubory se otevřou beze ztráty a nízké stěny v nich zůstanou stěnami jako dnes.
+
+Testy: 1 a 2 `web/interaction/tools/front-place.test.ts`, `ui/fixtures/room-fixtures.test.tsx`; 3, 4, 5 a 9
+`core/wall-front/wall-front.test.ts`, `ai/scenario-zarizovaci-predmety.test.ts`; 6 `core/wall-front/elevation.test.ts`; 7
+`core/wall-front/surfaces.test.ts`; 8 `room-fixtures.test.tsx`; 10 `persistence`; kliknutí e2e `zarizovaci-predmety.spec.ts`.

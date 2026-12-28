@@ -1,6 +1,6 @@
-// Zařizovací předměty ke stěně (docs/navrh-zarizovaci-predmety.md kap. 5 a 6, etapy Z1 až Z3): WC závěsné na 450 od rohu
+// Zařizovací předměty ke stěně (docs/navrh-zarizovaci-predmety.md kap. 5 a 6, etapy Z1 až Z4): WC závěsné na 450 od rohu
 // = ikona, druh a jedna míra; pak přepsání osy v kótě a uchycení staršího volného kusu; sprcha
-// dvěma kliknutími do rohu; kóty a výkres koupelny z panelu místnosti.
+// dvěma kliknutími do rohu; kóty a výkres koupelny z panelu místnosti; předstěna.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo } from './helpers.ts';
 
@@ -83,4 +83,36 @@ test('navrh-zarizovaci-predmety 8 / Z3: klik na popisek koupelny, kóty vypnout 
   await expect(dims).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('fixture-drawing').click();
   await expect(page.getByTestId('elevation-fixtures')).toHaveValue('outlets');
+});
+
+test('navrh-zarizovaci-predmety 5 / Z4: předstěna vyplní mezeru dvěma kliknutími, WC k ní 450 od kraje, hloubka v panelu', async ({
+  page,
+}) => {
+  const fronts = () =>
+    page.evaluate(() => {
+      type W = { front?: object; path: { start: { x: number }; end: { x: number } } };
+      const m = window.__bim!.model() as unknown as { elements: Record<string, W> };
+      const w = Object.values(m.elements).filter((x) => x.front);
+      return w.map((x) => [x.path.start.x, x.path.end.x].map(Math.round).sort((a, b) => a - b));
+    });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await page.getByTestId('tool-fixture').click();
+  await page.getByTestId('fixture-wallFront').click();
+  await clickAt(page, 1100, 1700);
+  await expect.poll(fronts).toContainEqual([0, 3000]);
+
+  await page.getByTestId('fixture-zachod').click();
+  await moveTo(page, 1100, 1500);
+  await page.keyboard.type('450');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => placed(page, 'wcWall')).toEqual({ x: 450, y: 1800, on: 'face' });
+
+  await page.keyboard.press('Escape');
+  await clickAt(page, 1500, 1900);
+  const depth = page.getByTestId('front-depth');
+  await expect(depth).toHaveValue('200');
+  await depth.fill('160');
+  await depth.press('Enter');
+  await expect.poll(() => placed(page, 'wcWall')).toEqual({ x: 450, y: 1840, on: 'face' });
 });

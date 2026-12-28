@@ -36,3 +36,22 @@ export function SymbolPic({ m, template }: { m: Model; template: string }) {
     </svg>
   );
 }
+
+/** Předstěna 1 500 × 200 shora podle makety: opláštění vpředu a sloupky rámu. */
+export function FrontPic() {
+  const k = (W - 2 * PAD) / 1500;
+  const y = (H - 200 * k) / 2;
+  const box = (x: number, top: number, w: number, d: number) => {
+    const [l, t] = [W / 2 + x * k, y + top * k];
+    return `M${l.toFixed(1)} ${t.toFixed(1)}h${(w * k).toFixed(1)}v${(d * k).toFixed(1)}h${(-w * k).toFixed(1)}Z`;
+  };
+  return (
+    <svg class="cm-pic plain fx-pic" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <path class="outline fx-wall" d={box(-750, 0, 1500, 200)} />
+      <path d={`M${PAD} ${(y + 160 * k).toFixed(1)}h${W - 2 * PAD}`} />
+      {[-700, -350, -25, 300, 650].map((x) => (
+        <path key={x} d={box(x, 25, 50, 110)} />
+      ))}
+    </svg>
+  );
+}

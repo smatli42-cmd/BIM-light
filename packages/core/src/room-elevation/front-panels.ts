@@ -1,7 +1,9 @@
 // Předstěna ve výkresu obkladu (docs/navrh-zarizovaci-predmety.md kap. 5, Z4): se stěnou za ní tvoří jeden pohled. Její
 // líc je překryvný panel na místě té stěny – bez vlastního písmene, kót a výřezu –, boky a polička se jen počítají.
+import type { FaceSide } from '../covering/types.ts';
 import type { FaceRun } from '../covering/faces.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { PanelBox, RoomElevationPanel } from './panels.ts';
 
 /** Předstěna před stěnou panelu: kde na ní začíná a kam sahá. */
@@ -74,6 +76,10 @@ export function placeWithFronts(
 /** Pohledy bez překryvů (výřezy, písmena, kóty). */
 export const viewsOnly = (panels: readonly RoomElevationPanel[]): RoomElevationPanel[] =>
   panels.filter((p) => !p.front);
+
+/** Panely jen zadaného líce, bez stěny za předstěnou a bez předstěn před ním. */
+export const ownPanels = (panels: readonly RoomElevationPanel[], wallId: Id, side: FaceSide) =>
+  panels.filter((p) => p.wallId === wallId && p.side === side);
 
 /** Předstěny před stěnou panelu. */
 export const frontsOf = (panels: readonly RoomElevationPanel[], p: RoomElevationPanel) =>

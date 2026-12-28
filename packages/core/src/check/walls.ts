@@ -23,6 +23,7 @@ import { endNode } from '../junction/nodes.ts';
 import type { Model } from '../model/types.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
+import { isWallFront } from '../wall-front/place.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 
 /**
@@ -137,8 +138,10 @@ function apart(m: Model, a: Wall, b: Wall): boolean {
   return stacked(m, a, b);
 }
 
-function unconnected(m: Model, bodies: readonly Body[]): CheckIssue[] {
+/** Předstěna stojí na líci stěny a do uzlů stěn nepatří, její konce nenapojené nejsou. */
+function unconnected(m: Model, all: readonly Body[]): CheckIssue[] {
   const out: CheckIssue[] = [];
+  const bodies = all.filter((b) => !isWallFront(b.wall));
   for (const a of bodies)
     for (const end of ['start', 'end'] as const) {
       if (endNode(m, a.wall.id, end).kind !== 'free') continue;

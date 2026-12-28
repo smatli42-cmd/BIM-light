@@ -15,8 +15,15 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import { fixtureLimits } from '../../session/fixture-limits.ts';
-import { fixtureHint } from '../../session/fixture-texts.ts';
-import { fixturePlaced, fixtureUi, goesInTop, openFixtures, setFixtureUi } from '../../session/fixtures.ts';
+import { fixtureHint, frontHint } from '../../session/fixture-texts.ts';
+import {
+  FRONT_KIND,
+  fixturePlaced,
+  fixtureUi,
+  goesInTop,
+  openFixtures,
+  setFixtureUi,
+} from '../../session/fixtures.ts';
 import type { Session } from '../../session/session.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
 import { gapViews } from '../gap-view.ts';
@@ -30,6 +37,7 @@ import {
   typedSpot,
   type Placed,
 } from './fixture-place.ts';
+import { FrontPlacing } from './front-place.ts';
 import { ItemTool } from './item-tool.ts';
 
 /** Kótovací čára za stěnou (px od jejího vnějšího líce). */
@@ -51,11 +59,17 @@ export class FixtureTool implements Tool {
   private readonly drafts = new DraftCache();
   /** Mísa a dřez: dosavadní osazení do desky. */
   private readonly inTop: ItemTool;
+  private readonly front: FrontPlacing;
   private shown: { key: string; model: unknown; now: FixtureNow | null } | null = null;
 
   constructor(private readonly s: Session) {
     this.inTop = new ItemTool(s, () => fixtureUi(s).item);
+    this.front = new FrontPlacing(s);
     clearTyped(s.typed);
+  }
+
+  private get isFront(): boolean {
+    return fixtureUi(this.s).template === FRONT_KIND;
   }
 
   private get top(): boolean {
@@ -86,7 +100,7 @@ export class FixtureTool implements Tool {
   /** Náhled pro kresbu i panel; počítá se jednou na polohu, míru a model. */
   now(): FixtureNow | null {
     const { s, at, alt } = this;
-    if (this.top) return null;
+    if (this.top || this.isFront) return null;
     const limits = fixtureLimits();
     const { item, template, turn, side, facing } = fixtureUi(s);
     const key = JSON.stringify([
@@ -112,6 +126,7 @@ export class FixtureTool implements Tool {
   }
 
   hint(): string {
+    if (this.isFront) return frontHint(this.front.now(this.at));
     if (this.top)
       return 'Klikni na pracovní desku nebo stůl: předmět se osadí do desky i s výřezem. Mezerník otočí, Shift ho nechá v ruce, Esc zpět na druhy.';
     return fixtureHint(this.s.model, fixtureUi(this.s).template, this.now());
@@ -133,6 +148,7 @@ export class FixtureTool implements Tool {
   }
 
   private place(keep: boolean) {
+    if (this.isFront) return this.front.place(this.at) && fixturePlaced(this.s, keep);
     const r = this.spot();
     if (!r) return;
     const side = this.held?.stop.side ?? fixtureUi(this.s).side;
@@ -151,11 +167,12 @@ export class FixtureTool implements Tool {
   key(k: KeyInfo): boolean {
     if (!fixtureUi(this.s).template) return false;
     if (this.top) return this.inTop.key(k);
-    if (k.key === ' ') return this.turn();
+    if (k.key === ' ' && !this.isFront) return this.turn();
     if (k.key === 'Enter') {
       this.place(k.shift);
       return true;
     }
+    if (this.isFront) return false;
     if (k.key === 'Tab') return this.otherSide();
     return this.type(k);
   }
@@ -198,6 +215,7 @@ export class FixtureTool implements Tool {
 
   overlay(): Overlay {
     if (this.top) return this.inTop.overlay();
+    if (this.isFront) return this.front.overlay(this.at);
     const now = this.now();
     if (!now?.preview) return {};
     const { symbol, outline, axis, front } = now.preview;
