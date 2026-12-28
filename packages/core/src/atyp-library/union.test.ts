@@ -32,6 +32,20 @@ describe(P, () => {
     ]);
   });
 
+  it(`${P}: číslovaná kopie názvu se stejným obsahem je tatáž položka, přednost má přesný název`, () => {
+    expect(short([entry('a', 'Skříňka')], [entry('b', 'Skříňka (2)')])).toEqual([['a', 'a', 'b']]);
+    const two = [entry('b', 'Skříňka (2)'), entry('c', 'Skříňka')];
+    expect(short([entry('a', 'Skříňka')], two)).toEqual([
+      ['a', 'a', 'c'],
+      ['b', '-', 'b'],
+    ]);
+  });
+
+  it(`${P}: stejný obsah s vyšší verzí a novým názvem v projektu ukáže řádek podle projektu`, () => {
+    const [row] = libraryRows([entry('a', 'Skříňka', 1)], [entry('a', 'Dřez', 3)]);
+    expect([row?.key, row?.entry.name, row?.entry.version]).toEqual(['a', 'Dřez', 3]);
+  });
+
   it(`${P}: totéž id s jiným obsahem zůstane dvakrát a na odkaz kopie slyší novější verze`, () => {
     expect(short([entry('a', 'Skříňka', 1)], [entry('a', 'Skříňka', 3, 800)])).toEqual([
       ['a@prohlizec', 'a', '-'],

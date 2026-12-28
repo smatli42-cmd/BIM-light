@@ -53,7 +53,9 @@ Starší etapy SP3 a SP4: `STAV-zobrazeni.md`; návrh `navrh-sablony-pohledy.md`
 ### Rozhodl Code
 
 - **SB8** Stejnost se pozná podle obsahu, ne podle verze, data a kategorie. Stejný název nebo id s jiným obsahem =
-  dvě položky; na odkaz kopie ve výkresu slyší vyšší verze.
+  dvě položky; na odkaz kopie ve výkresu slyší vyšší verze. Při stejném obsahu dá název a kategorii vyšší verze.
+  Uloží-li se nová verze, zatímco druhé místo má pod týmž id jiný obsah, zůstane tamní podoba vedle jako „… (2)“
+  (`keepOld`). Číslovaná kopie se stejným obsahem se bere jako tatáž položka, opakované přidání nic nezdvojí.
 - **SB9** Položky prohlížeče se do projektu nepřidávají samy: tlačítko **Přidat do projektu** v Knihovně a v panelu
   podhledu, nebo zaškrtávátko v okně Uložit jako šablonu (výchozí zapnuté, jen když je co přidat).
 - **SB10** Převzetí má u předloh a atypů výchozí režim *ponechat obě*; společné „všude přepsat“ se jich netýká.

@@ -88,6 +88,57 @@ describe(P, () => {
     expect([inBrowser(), inProject(t.model)]).toEqual([[['Nová', 2]], [['Skříňka', 1]]]);
   });
 
+  it(`${P}: nová verze po Zpět nebo ze staršího souboru se do projektu dostane a stará podoba zůstane vedle`, async () => {
+    const s = new Session();
+    const id = cabinet(s);
+    await lib.saveToAtypLibrary(s, id, { name: 'Skříňka' });
+    s.run('cabinet.setCorpus', { cabinetId: id, depth: 560 });
+    await lib.saveToAtypLibrary(s, id, { name: 'Skříňka' });
+    s.undo();
+    s.run('cabinet.setCorpus', { cabinetId: id, depth: 500 });
+    await lib.saveToAtypLibrary(s, id, { name: 'Skříňka' });
+    expect(inBrowser()).toEqual([['Skříňka', 3]]);
+    expect(inProject(s.model)).toEqual([
+      ['Skříňka', 3],
+      ['Skříňka (2)', 1],
+    ]);
+    expect(names(s)).toHaveLength(2);
+    expect(lib.browserOnlyAtyps(s)).toEqual([]);
+  });
+
+  it(`${P}: dvě podoby téže verze (každá z jiného počítače) uložení nové verze obě zachová`, async () => {
+    const s = new Session();
+    const id = cabinet(s);
+    const e = must(await lib.saveToAtypLibrary(s, id, { name: 'Skříňka' }));
+    const t = new Session();
+    const other = cabinet(t, 800);
+    t.run('atypLibrary.save', { id: other, itemId: e.id, name: 'Skříňka', version: 1 });
+    expect(names(t)).toHaveLength(2);
+    t.run('cabinet.setCorpus', { cabinetId: other, depth: 500 });
+    await lib.saveToAtypLibrary(t, other, { name: 'Skříňka', replaceId: e.id });
+    const both = [
+      ['Skříňka', 2],
+      ['Skříňka (2)', 1],
+    ].sort();
+    expect([inBrowser().sort(), inProject(t.model).sort()]).toEqual([both, both]);
+  });
+
+  it(`${P}: Přidat do projektu u téhož id s jiným obsahem nechá obě a podruhé už nic nepřidá`, async () => {
+    const s = new Session();
+    const id = cabinet(s);
+    await lib.saveToAtypLibrary(s, id, { name: 'Skříňka' });
+    const old = s.model;
+    s.run('cabinet.setCorpus', { cabinetId: id, depth: 560 });
+    await lib.saveToAtypLibrary(s, id, { name: 'Skříňka' });
+    const t = new Session(old);
+    expect([lib.addBrowserAtyps(t), lib.addBrowserAtyps(t)]).toEqual([1, 0]);
+    expect(inProject(t.model)).toEqual([
+      ['Skříňka', 1],
+      ['Skříňka (2)', 2],
+    ]);
+    expect(names(t)).toHaveLength(2);
+  });
+
   it(`${P}: přejmenování a smazání jde na obě místa, duplikát taky`, async () => {
     const s = new Session();
     await lib.saveToAtypLibrary(s, cabinet(s), { name: 'Skříňka' });

@@ -23,16 +23,29 @@ export interface PresetRow {
   readonly projectId?: Id;
 }
 
+/** Táž předloha v projektu: stejný tvar a stejný název, nebo název s číslem, které dostal při shodě názvů. */
+export function presetTwin(own: readonly OwnCeilingPreset[], p: CeilingPreset): OwnCeilingPreset | undefined {
+  const same = own.filter((x) => sameContent({ ...presetBody(x), name: '' }, { ...p, name: '' }));
+  const numbered = (name: string) =>
+    name.startsWith(`${p.name} `) && /^\d+$/.test(name.slice(p.name.length + 1));
+  return same.find((x) => x.name === p.name) ?? same.find((x) => numbered(x.name));
+}
+
 /** Předlohy projektu a prohlížeče dohromady: stejné jednou, stejný název s jiným obsahem obě. */
 export function presetRows(m: Model, browser: readonly CeilingPreset[]): PresetRow[] {
   const own = projectPresets(m);
-  const same = (p: CeilingPreset) => own.find((x) => sameContent(presetBody(x), p));
+  const names = new Set(browser.map((p) => p.name));
+  const used = new Set<Id>();
   const rows = browser.map((p): PresetRow => {
-    const hit = same(p);
+    // Záznam, který patří jiné předloze prohlížeče podle názvu, se nebere.
+    const hit = presetTwin(
+      own.filter((x) => !used.has(x.id) && (x.name === p.name || !names.has(x.name))),
+      p,
+    );
+    if (hit) used.add(hit.id);
     return { key: p.name, preset: p, browser: true, ...(hit && { projectId: hit.id }) };
   });
-  const used = new Set(rows.map((r) => r.projectId));
-  const rest = own.filter((x) => !used.has(x.id) && !browser.some((p) => sameContent(presetBody(x), p)));
+  const rest = own.filter((x) => !used.has(x.id));
   return [
     ...rows,
     ...rest.map((x): PresetRow => ({ key: x.id, preset: presetBody(x), browser: false, projectId: x.id })),

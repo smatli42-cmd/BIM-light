@@ -9,7 +9,7 @@ import type { IdGenerator } from '../ids/index.ts';
 import { RECORD_PARTS } from '../integrity/names.ts';
 import type { Model } from '../model/types.ts';
 import { fingerprint } from '../standards/fingerprint.ts';
-import { freeName, isDefaultCategory } from './categories.ts';
+import { freeName, isDefaultCategory, isNumberedCopy } from './categories.ts';
 import { checkEntryPackage, type AtypEntryLoad } from './file.ts';
 import type { AtypLibraryData } from './manage.ts';
 import { withoutProjectData } from './pack.ts';
@@ -125,6 +125,19 @@ export interface AddedAtyps {
   readonly replaced: readonly string[];
 }
 
+/** Táž položka pod jiným id: stejný druh a obsah, stejný název nebo jeho číslovaná kopie „… (2)“. */
+export function twinOf(have: readonly AtypEntry[], e: AtypEntry): AtypEntry | undefined {
+  const same = have.filter((x) => x.kind === e.kind && isNumberedCopy(x.name, e.name));
+  const exact = same.filter((x) => x.name === e.name);
+  return [...exact, ...same].find((x) => atypContent(x) === atypContent(e));
+}
+
+/** Dosavadní podoba položky vedle nové: nové id a volný název. */
+export function setAside(m: Model, old: AtypEntry, newId: IdGenerator): Model {
+  const names = Object.values(m.atypLibrary).map((r) => r.name);
+  return withAtyps(m, [{ ...old, id: newId(), name: freeName(names, old.name) }]);
+}
+
 /** Co projekt pod id nebo názvem položky už má a co s tím podle režimu. */
 function fate(m: Model, e: AtypEntry, mode: AddMode): { keep: string } | { write: string | null } {
   const have = projectAtyps(m).entries;
@@ -133,11 +146,13 @@ function fate(m: Model, e: AtypEntry, mode: AddMode): { keep: string } | { write
     // Stejný obsah: jen přepsání převezme i název, verzi a kategorii.
     if (mode === 'replace') return { write: e.id };
     const same = own && atypContent(own) === atypContent(e);
-    return same || mode === 'skip' ? { keep: e.id } : { write: null };
+    if (same || mode === 'skip') return { keep: e.id };
+    const twin = twinOf(have, e);
+    return twin ? { keep: twin.id } : { write: null };
   }
-  const named = have.filter((x) => x.name === e.name && x.kind === e.kind);
   const twin =
-    named.find((x) => atypContent(x) === atypContent(e)) ?? (mode === 'skip' ? named[0] : undefined);
+    twinOf(have, e) ??
+    (mode === 'skip' ? have.find((x) => x.name === e.name && x.kind === e.kind) : undefined);
   return twin ? { keep: twin.id } : { write: e.id };
 }
 

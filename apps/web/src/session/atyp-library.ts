@@ -35,7 +35,7 @@ import type { Session } from './session.ts';
 
 export * from './atyp-library-state.ts';
 
-/** Leží id ve druhém místě s jiným obsahem? Pak se tam úprava nezapisuje. */
+/** Je id ve druhém místě volné? Jinak tam leží jiný obsah a nepřepisuje se. */
 const free = {
   browser: (r: LibraryRow) => !atypLibraryState().entries.has(r.entry.id),
   project: (s: Session, r: LibraryRow) => !s.model.atypLibrary[r.entry.id],
@@ -48,9 +48,11 @@ function addToProject(s: Session, entries: readonly AtypEntry[], mode: 'both' | 
   return s.run('atypLibrary.add', { library, mode }).ok;
 }
 
-/** Položka se stejným názvem a druhem (uložit znovu = nová verze, A5b 5). */
+/** Položka se stejným názvem a druhem (uložit znovu = nová verze, A5b 5); ze dvou podob ta s vyšší verzí. */
 export function sameAtypEntry(s: Session, name: string, kind: AtypKind): AtypEntry | undefined {
-  return [...atypLibraryOf(s).entries.values()].find((e) => e.name === name.trim() && e.kind === kind);
+  return [...atypLibraryOf(s).entries.values()]
+    .filter((e) => e.name === name.trim() && e.kind === kind)
+    .sort((a, b) => b.version - a.version)[0];
 }
 
 /** Druh a balíček atypu nebo sestavy (dotaz atypLibrary.pack); null = chyba ohlášená v hlášce. */
@@ -73,7 +75,11 @@ function headOf(s: Session, o: SaveAtyp, kind: AtypKind, row: LibraryRow | undef
   const { list } = atypLibraryOf(s);
   const name = o.name.trim();
   if (!name) throw new Error('Atyp v knihovně musí mít název');
-  const versions = list.flatMap((r) => (row && r.entry.id === row.entry.id ? [r.entry.version] : []));
+  const ids = row ? [row.entry.id, row.projectId ?? row.entry.id] : [];
+  const versions = ids.flatMap((id) => [
+    atypLibraryState().entries.get(id)?.version ?? 0,
+    s.model.atypLibrary[id]?.version ?? 0,
+  ]);
   const names = list.flatMap((r) => (r === row ? [] : [r.entry.name]));
   return {
     id: row?.entry.id ?? createGlobalId(),
@@ -85,6 +91,18 @@ function headOf(s: Session, o: SaveAtyp, kind: AtypKind, row: LibraryRow | undef
   };
 }
 
+/**
+ * Totéž id má prohlížeč i projekt s jiným obsahem: nová verze jde na obě místa a podoba, kterou uživatel
+ * neupravoval, zůstane vedle jako „… (2)“. Při stejné verzi nejde poznat, ze které kopie vznikla, zůstanou obě.
+ */
+function asideOf(s: Session, row: LibraryRow | undefined) {
+  const here = row && atypLibraryState().entries.get(row.entry.id);
+  const own = row && s.model.atypLibrary[row.entry.id];
+  if (!row || !here || !own || (row.browserId && row.projectId)) return { browser: null, project: false };
+  const tie = here.version === own.version;
+  return { browser: tie || !row.browserId ? here : null, project: tie || !row.projectId };
+}
+
 /** Uloží atyp nebo sestavu do knihovny (nová položka, nebo nová verze `replaceId`); null = chyba. */
 export async function saveToAtypLibrary(s: Session, id: Id, o: SaveAtyp): Promise<AtypEntry | null> {
   const p = packForLibrary(s, id);
@@ -94,15 +112,19 @@ export async function saveToAtypLibrary(s: Session, id: Id, o: SaveAtyp): Promis
   const row = key ? libraryRow(s, key) : undefined;
   try {
     const e: AtypEntry = { ...headOf(s, o, p.kind, row), package: p.pkg };
-    const inBrowser = !row || !!row.browserId || free.browser(row);
-    const inProject = !row || !!row.projectId || free.project(s, row);
-    if (inBrowser) await atypStore().put(e);
+    const aside = asideOf(s, row);
+    if (aside.browser) {
+      const names = [...atypLibraryState().entries.values()].map((x) => x.name);
+      const other = freeName([...names, e.name], aside.browser.name);
+      await atypStore().put({ ...aside.browser, id: createGlobalId(), name: other });
+    }
+    await atypStore().put(e);
     await refreshAtypLibrary();
     const itemId = row?.projectId ?? e.id;
     const { name, version, category, savedAt } = e;
     const r = s.run('atypLibrary.save', {
       ...{ id, itemId, name, version, category, savedAt },
-      ...(!inProject && { linkOnly: true }),
+      ...(aside.project && { keepOld: true }),
     });
     if (r.ok) s.toast(`Uloženo do Moje atypy: „${name}“ (verze ${version}).`, 'ok');
     return e;
@@ -114,7 +136,7 @@ export async function saveToAtypLibrary(s: Session, id: Id, o: SaveAtyp): Promis
 
 /** Položky, které má jen prohlížeč: soubor ani šablona je zatím nenesou. */
 export const browserOnlyAtyps = (s: Session): AtypEntry[] =>
-  atypLibraryOf(s).list.flatMap((r) => (!r.projectId && free.project(s, r) ? [r.entry] : []));
+  atypLibraryOf(s).list.flatMap((r) => (r.projectId ? [] : [r.entry]));
 
 /** Přidá do projektu všechno, co má jen prohlížeč (jeden krok Zpět); v prohlížeči zůstane. */
 export function addBrowserAtyps(s: Session): number {

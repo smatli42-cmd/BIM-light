@@ -5,7 +5,7 @@ import { model, run } from './helpers.ts';
 
 const P = 'pokyn uživatele 2026-12-28 / knihovna v šabloně';
 
-async function open(page: Page, query: string) {
+async function prepare(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     delete w['showOpenFilePicker'];
@@ -13,6 +13,9 @@ async function open(page: Page, query: string) {
   });
   page.on('dialog', (d) => void d.accept());
   await page.setViewportSize({ width: 1700, height: 1000 });
+}
+
+async function open(page: Page, query: string) {
   await page.goto(`./${query}`);
   await page.waitForFunction(() => !!window.__bim);
 }
@@ -47,7 +50,7 @@ async function templateFile(page: Page): Promise<string> {
   const box = dlg.getByTestId('template-library');
   await expect(box).toBeChecked();
   // Zaškrtávátko stojí vlevo vedle svého textu, ne nad ním.
-  const label = dlg.locator('label.template-check').filter({ has: box });
+  const label = dlg.locator('label.template-check').filter({ has: page.getByTestId('template-library') });
   const [mark, text] = [await box.boundingBox(), await label.locator('span').boundingBox()];
   expect(mark!.x + mark!.width).toBeLessThanOrEqual(text!.x);
   expect(mark!.y).toBeLessThan(text!.y + text!.height);
@@ -63,6 +66,7 @@ async function templateFile(page: Page): Promise<string> {
 }
 
 test(`${P}: druhý počítač dostane položku se šablonou a vloží ji`, async ({ page, browser, baseURL }) => {
+  await prepare(page);
   await open(page, '?ukazka=moje-atypy');
   await saveCabinet(page, 'Linka Vzor');
   // Projekt založený dřív položku nemá, prohlížeč ano.
@@ -76,6 +80,7 @@ test(`${P}: druhý počítač dostane položku se šablonou a vloží ji`, async
 
   const context = await browser.newContext(baseURL ? { baseURL } : {});
   const other = await context.newPage();
+  await prepare(other);
   await open(other, '');
   await menu(other, 'templates');
   const chooser = other.waitForEvent('filechooser');
@@ -99,6 +104,7 @@ test(`${P}: druhý počítač dostane položku se šablonou a vloží ji`, async
 });
 
 test(`${P}: tlačítko Přidat do projektu doplní položku a hláška zmizí`, async ({ page }) => {
+  await prepare(page);
   await open(page, '?ukazka=moje-atypy');
   await saveCabinet(page, 'Linka Vzor');
   await open(page, '?ukazka=moje-atypy');

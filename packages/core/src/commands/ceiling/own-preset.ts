@@ -1,7 +1,6 @@
 // Vlastní předlohy podhledů v projektu: uložit z hotového podhledu nebo z tvaru (recipe), smazat. Zakládá se z nich
 // ceiling.create s presetId; šablona a převzetí nastavení je nesou dál.
-import { sameContent } from '../../clipboard/remap.ts';
-import { presetBody, projectPresets, type OwnCeilingPreset } from '../../ceiling/own-presets.ts';
+import { presetTwin, projectPresets, type OwnCeilingPreset } from '../../ceiling/own-presets.ts';
 import { isCeilingPreset, presetErrors } from '../../ceiling/preset-schema.ts';
 import { presetOf, type CeilingPreset } from '../../ceiling/presets.ts';
 import { solvedCeiling } from '../../ceiling/solve.ts';
@@ -52,7 +51,7 @@ function bodiesOf(m: Model, p: SaveParams): CeilingPreset[] {
 /** Zapíše předlohu (`id` = přepsat); shodnou nechá, obsazenému názvu dá číslo. */
 function put(m: Model, body: CeilingPreset, id: Id | undefined, newId: () => Id) {
   const others = projectPresets(m).filter((x) => x.id !== id);
-  const same = !id && others.find((x) => sameContent(presetBody(x), body));
+  const same = !id && presetTwin(others, body);
   if (same) return { model: m, preset: same };
   const names = others.map((x) => x.name);
   const name = uniqueName(names, body.name, (i) => `${body.name} ${i}`);

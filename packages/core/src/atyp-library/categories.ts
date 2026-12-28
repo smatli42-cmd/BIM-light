@@ -25,7 +25,15 @@ export function libraryCategories(
 
 export const isDefaultCategory = (name: string) => (DEFAULT_CATEGORIES as readonly string[]).includes(name);
 
+const NUMBERED = / \((\d+)\)$/;
+
+/** Je `name` název `base`, nebo číslo, které mu kvůli shodě názvů dal `freeName`? */
+export function isNumberedCopy(name: string, base: string): boolean {
+  const n = (x: string) => Number(NUMBERED.exec(x)?.[1] ?? 1);
+  return name === base || (name.replace(NUMBERED, '') === base.replace(NUMBERED, '') && n(name) > n(base));
+}
+
 /** Volný název: „Název“, jinak „Název (2)“, „Název (3)“… (jako kopie mezi projekty). */
 export function freeName(taken: readonly string[], name: string): string {
-  return uniqueName(taken, name.trim(), (i) => `${name.trim().replace(/ \(\d+\)$/, '')} (${i})`);
+  return uniqueName(taken, name.trim(), (i) => `${name.trim().replace(NUMBERED, '')} (${i})`);
 }

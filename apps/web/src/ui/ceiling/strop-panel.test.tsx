@@ -108,6 +108,24 @@ describe(`${P}: předlohy`, () => {
     expect(q.pressed('ceiling-preset-flat')).toBe('true');
   });
 
+  it('pokyn uživatele 2026-12-28 / předlohy v projektu i prohlížeči: Přidat předlohy nechá u shody názvu obě a podruhé nic nezdvojí', () => {
+    const recipe = (lower: number) => ({ name: 'Obývák', lower, levels: [], edges: [] });
+    localStorage.setItem('bim-light.ceiling-presets', JSON.stringify({ v: 1, data: [recipe(50)] }));
+    const p = open('podhledy', false);
+    p.s.run('ceilingPreset.save', { recipe: recipe(0) });
+    const inProject = () => Object.values(p.s.model.ceilingPresets).map((x) => [x.name, x.lower]);
+    p.show();
+    p.click('ceiling-presets-to-project');
+    expect(inProject()).toEqual([
+      ['Obývák', 0],
+      ['Obývák 2', 50],
+    ]);
+    expect(p.ids()).not.toContain('ceiling-presets-to-project');
+    expect(ownPresets()).toHaveLength(1);
+    p.s.run('ceilingPreset.save', { recipes: [recipe(50)] });
+    expect(inProject()).toHaveLength(2);
+  });
+
   it(`${P}: poškozená uložená předloha se přeskočí`, () => {
     localStorage.setItem('bim-light.ceiling-presets', JSON.stringify({ v: 1, data: [{ name: 'x' }, 5] }));
     const p = open('podhledy', false);

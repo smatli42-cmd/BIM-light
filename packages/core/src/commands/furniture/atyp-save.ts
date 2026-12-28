@@ -4,7 +4,13 @@ import { defaultCategory, freeName } from '../../atyp-library/categories.ts';
 import { withContentHash } from '../../atyp-library/content-hash.ts';
 import { assemblyPackage, atypKindOf, atypPackage } from '../../atyp-library/pack.ts';
 import { libraryLink } from '../../atyp-library/place-atyp.ts';
-import { projectAtyps, withAtyps, withCategories } from '../../atyp-library/project.ts';
+import {
+  entryOfItem,
+  projectAtyps,
+  setAside,
+  withAtyps,
+  withCategories,
+} from '../../atyp-library/project.ts';
 import type { AtypEntry } from '../../atyp-library/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -19,6 +25,7 @@ interface SaveParams {
   category?: string;
   savedAt?: string;
   linkOnly?: boolean;
+  keepOld?: boolean;
 }
 
 /** Odkaz na položku knihovny a otisk obsahu na atypu nebo sestavě. */
@@ -62,7 +69,7 @@ export const atypLibrarySave = defineCommand<SaveParams>({
     'nastavení) i s materiály, profily a styly čel a zapíše na kus odkaz na položku. Bez itemId vznikne nová ' +
     'položka, s itemId položky projektu její nová verze. Název obsazený jinou položkou dostane číslo. Info ' +
     'box pak ukáže „Z knihovny: název (verze N)“. linkOnly = jen odkaz na položku mimo projekt (itemId, ' +
-    'name, version). Tělo se nemění. Vrací itemId, name a version.',
+    'name, version). keepOld = dosavadní podobu položky nechá vedle jako „… (2)“. Tělo se nemění. Vrací itemId, name a version.',
   group: 'Nábytek',
   params: S.object(
     {
@@ -72,6 +79,7 @@ export const atypLibrarySave = defineCommand<SaveParams>({
       version: S.number('verze položky (1, 2…); chybí = o 1 vyšší', { minimum: 1 }),
       category: { type: 'string', description: 'kategorie; chybí = dosavadní, nebo podle druhu' },
       savedAt: { type: 'string', description: 'čas uložení (ISO)' },
+      keepOld: { type: 'boolean', description: 'dosavadní obsah položky itemId nechat jako další položku' },
       linkOnly: { type: 'boolean', description: 'jen odkaz, obsah se do projektu neuloží' },
     },
     ['id'],
@@ -93,7 +101,11 @@ export const atypLibrarySave = defineCommand<SaveParams>({
     }
     const e = newEntry(model, p, p.itemId ?? ctx.newId());
     const names = [...projectAtyps(model).categories, e.category];
-    const m = withCategories(withAtyps(model, [e]), names, ctx.newId);
+    const own = model.atypLibrary[e.id];
+    const old = p.keepOld && own ? entryOfItem(own) : null;
+    if (old && !old.ok) return fail('invalid-params', `Položku „${own?.name}“ nejde načíst: ${old.error}`);
+    const next = withAtyps(model, [e]);
+    const m = withCategories(old ? setAside(next, old.entry, ctx.newId) : next, names, ctx.newId);
     return { model: linked(m, p.id, e), output: { itemId: e.id, name: e.name, version: e.version } };
   },
 });
