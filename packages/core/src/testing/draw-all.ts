@@ -1,16 +1,19 @@
 // Revize 45-1: každá ukázka se nejen postaví, ale i vykreslí – všechny půdorysy, všechny ruční řezy a pohledy
 // i automatické pohledy kolem budovy. Ukázky jsou to, na co uživatel po každém kroku kliká; pohled, který
 // spadne při kreslení (47-1), musí chytit test jádra, ne až uživatel.
-import { describe, expect, it } from 'vitest';
+// Testy jsou po dílech v samples/samples-draw-<k>.test.ts.
 import type { Drawing } from '../drawing/primitives.ts';
-import { sequentialIds } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { SAMPLES } from '../samples/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
-import { buildSample, SAMPLES } from './index.ts';
+import { samplePart } from './sample-part.ts';
+
+export const DRAW_PARTS = 4;
+export const drawPart = (part: number) => samplePart(SAMPLES, part, DRAW_PARTS);
 
 /** Vykreslí vše, co jde v ukázce otevřít z Obsahu; vrátí kresby, které spadly nebo něco vynechaly. */
-function drawAll(m: Model): { drawn: number; problems: string[] } {
+export function drawAll(m: Model): { drawn: number; problems: string[] } {
   const problems: string[] = [];
   let drawn = 0;
   const attempt = (what: string, draw: () => Drawing) => {
@@ -28,19 +31,3 @@ function drawAll(m: Model): { drawn: number; problems: string[] } {
     attempt(`${s.kind === 'section' ? 'řez' : 'pohled'} „${s.name}“`, () => drawSection(m, s.id));
   return { drawn, problems };
 }
-
-describe('revize 45-1: každá ukázka se vykreslí (půdorysy, řezy, pohledy)', () => {
-  for (const s of SAMPLES)
-    it(
-      `revize 45-1: ukázka „${s.key}“ se vykreslí bez chyby a bez vynechaných prvků`,
-      () => {
-        const r = drawAll(buildSample(s, sequentialIds()));
-        expect(r.drawn).toBeGreaterThan(0);
-        expect(r.problems).toEqual([]);
-      },
-      // Ukázkové domy: stavba ~2,5 s + kresba 7 půdorysů a 13 řezů / pohledů ~1,9 s (bez zátěže 4,4 s); při
-      // souběžných bězích přes 20 s – vlastní limit, ať nepadá pod zátěží. Dům staví i ukázky jiných názvů
-      // (export-pdf, 3d-na-vykrese), proto platí pro všechny.
-      60_000,
-    );
-});

@@ -2,7 +2,7 @@
 // podlaží, každý řez a každý pohled (i automatické pohledy kolem budovy). Test nic neměří ani nekliká do
 // výkresu; hlídá jen to, že se okno otevře a stránka při tom neohlásí chybu (společný základ base.ts, revize
 // 67-1: výjimka, hláška „Nastala chyba“, pád části rozhraní) a že kresba nic nevynechala (revize 34-1).
-// Jádro totéž hlídá testem samples/samples-draw.test.ts (revize 45-1); tady navíc plátno, okna a panely.
+// Jádro totéž hlídá testem samples/samples-draw-<k>.test.ts (revize 45-1); tady navíc plátno, okna a panely.
 // Nepokrývá: 3D okna a výkazy (mají vlastní testy) a pohledy uložené v záložce Pohledy.
 import { SAMPLES } from '@bim-light/core';
 import { expect, test, type Page } from './base.ts';
