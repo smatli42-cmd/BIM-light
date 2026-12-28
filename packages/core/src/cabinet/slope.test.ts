@@ -11,6 +11,7 @@ import { fixture } from '../testing/fixture.ts';
 import { cabinetFrame } from './frame.ts';
 import { cabinetParts } from './parts.ts';
 import { cabinetCut, cabinetSolids } from './solids.ts';
+import { slopeFromRoof } from './slope.ts';
 import type { Cabinet } from './types.ts';
 
 const N = 'nábytek – šikmina (připomínka 2026-12-11)';
@@ -109,5 +110,33 @@ describe(N, () => {
     const c = f.model.cabinets[cid]!;
     expect(cabinetCut(f.model, c).cover.length).toBeGreaterThan(0);
     expect(topZ(f.model, c) - cabinetFrame(f.model, c).z0).toBeLessThanOrEqual(2000.5);
+  });
+
+  it('fronta R2812-2: bouraná střecha novou skříň nezkosí, stávající a bouranou ano', () => {
+    const f = sceneEditor();
+    const id = byMark(f.model, 'A12').id;
+    const state = () => {
+      const c = f.model.cabinets[id]!;
+      return {
+        cover: cabinetCut(f.model, c).cover.length > 0,
+        slope: slopeFromRoof(f.model, c) !== null,
+        top: topZ(f.model, c) - cabinetFrame(f.model, c).z0,
+      };
+    };
+    const under = state();
+    expect(under).toMatchObject({ cover: true, slope: true });
+    const roofIds = Object.values(f.model.elements).flatMap((e) => (e.category === 'roof' ? [e.id] : []));
+    f.run('roof.update', { roofIds, status: 'demolished' });
+    const free = state();
+    expect(free).toMatchObject({ cover: false, slope: false });
+    expect(free.top).toBeGreaterThan(under.top);
+    for (const status of ['existing', 'demolished']) {
+      f.run('cabinet.update', { cabinetId: id, status });
+      expect(state(), status).toEqual(under);
+    }
+    // Stávající skříň novou střechu nevidí.
+    f.run('cabinet.update', { cabinetId: id, status: 'existing' });
+    f.run('roof.update', { roofIds, status: 'new' });
+    expect(state()).toEqual(free);
   });
 });

@@ -6,7 +6,8 @@ import { countWork } from '../memo/work-counts.ts';
 import { readValue } from '../memo/read-value.ts';
 import type { Model } from '../model/types.ts';
 import { roofPrisms } from '../wall-roof/prisms.ts';
-import { buildingUnderside, zAt, type RoofFace, type ZPlane } from '../wall-roof/underside.ts';
+import { roofsFor } from '../wall-roof/room-faces.ts';
+import { zAt, type RoofFace, type ZPlane } from '../wall-roof/underside.ts';
 import { boxOutline, cabinetBox, cabinetFrame, toPlan, type CabinetFrame, type LocalBox } from './frame.ts';
 import type { Cabinet, CabinetSlope, ManualSlope, SlopeLow } from './types.ts';
 
@@ -57,9 +58,9 @@ export function slopeFaces(model: Model, c: Cabinet, roof?: readonly RoofFace[])
     const plane = toWorld(f, manualPlane(k, s.manual));
     return [{ ...plane, roofId: '', polygon: boxOutline(f, big) }];
   }
-  const under =
-    roof ?? readValue(model, `buildingUnderside/${c.storeyId}`, (m) => buildingUnderside(m, c.storeyId));
-  return under.map((r) => lowered(r, s.offset));
+  const near =
+    roof ?? readValue(model, `roofsFor/${c.storeyId}/${c.status}`, (m) => roofsFor(m, c.storeyId, c.status));
+  return near.map((r) => lowered(r, s.offset));
 }
 
 const r1 = (v: number) => Math.round(v * 10) / 10;

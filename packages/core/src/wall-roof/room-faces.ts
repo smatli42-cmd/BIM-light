@@ -12,8 +12,11 @@ export interface RoomFace extends ZPlane {
   readonly region: readonly PlanePolygon[];
 }
 
-/** Střechy, které k místnosti patří stavem jako stěny: bouraná nad novou místností není (fronta R2812-1). */
-function roofsFor(model: Model, storeyId: Id, status: Status): RoofFace[] {
+/**
+ * Střechy, které k místnosti nebo skříni patří stavem jako stěny: bouraná nad novou není (fronta R2812-1,
+ * R2812-2).
+ */
+export function roofsFor(model: Model, storeyId: Id, status: Status): RoofFace[] {
   const statuses = boundingStatuses(status);
   return buildingUnderside(model, storeyId).filter((f) => {
     const roof = model.elements[f.roofId];
