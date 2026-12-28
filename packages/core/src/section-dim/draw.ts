@@ -15,6 +15,7 @@ import type { SectionDimension } from './types.ts';
 import { sectionRefCoord } from './value.ts';
 import { sectionRefReach } from './reach.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
+import { viewShows } from '../view/hidden.ts';
 
 /** Co kresba kóty potřebuje z kóty (i generované kóty výkresu obkladu, room-elevation/draw-dims.ts). */
 export interface DimLike extends Pick<SectionDimension, 'id' | 'orientation' | 'textShift'> {
@@ -207,6 +208,7 @@ export function drawSectionDims(model: Model, s: Section, log?: SkipLog): Primit
     each(log, 'sectionDim', (d) => {
       if (
         d.sectionId !== s.id ||
+        !viewShows(model, s, d.id) ||
         !annotationState(model.display, s, { kind: 'sectionDim' }, d.annotationLayerId).visible
       )
         return [];

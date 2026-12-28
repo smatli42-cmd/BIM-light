@@ -1,10 +1,12 @@
 // Pera a barvy (koncepce rozhraní, část 2 G; základ 32): tabulka pero × měřítko → mm na papíře.
 // Změna jde přes příkaz display.setPenWidth. Sady per (Studie, Projekt, TZB…) přijdou s etapou 7.
 import type { Session } from '../../session/session.ts';
+import { useUndoScope } from '../kit/use-undo-scope.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { NumberInput } from '../NumberInput.tsx';
 
 export function PensDialog({ s, onClose }: { s: Session; onClose: () => void }) {
+  useUndoScope(s, 'pens', true);
   const t = s.model.display.penTable;
   return (
     <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>

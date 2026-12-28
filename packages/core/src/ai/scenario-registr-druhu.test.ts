@@ -163,7 +163,7 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('group.setMembers', { groupId: group, add: [c.stair] });
     expect(c.ai.call<{ groupId: string }>('group.of', { id: c.stair }).groupId).toBe(group);
     expect(c.ai.raw('group.setMembers', { groupId: group, add: [c.railing] }).error?.code).toBe('not-found');
-    // Anotace okna řezu skrýt nejde – chyba řekne proč (stejnou hlášku ukáže rozhraní po Alt+H).
+    // Kóta v řezu jde skrýt i odkrýt (fronta K5-5).
     const [section] = c.ai.call<string[]>('section.create', {
       start: { x: -1000, y: 2000 },
       end: { x: 8000, y: 2000 },
@@ -173,7 +173,13 @@ describe(`AI scénář: ${P}`, () => {
       ref: { kind: 'storey', storeyId: c.storeyId },
       at: 2000,
     });
-    const r = c.ai.raw('view.hideTemporary', { viewId: section, elementIds: [dim] });
-    expect(r.error?.message).toMatch(/anotace okna řezu/);
+    c.ai.call('view.hideElements', { viewId: section, elementIds: [dim] });
+    expect(JSON.stringify(c.ai.call('view.hidden', { viewId: section }))).toContain(dim);
+    c.ai.call('view.unhideElements', { viewId: section });
+    // Posun čáry podél sebe nechá kresbu řezu u konstrukce (fronta 33-1).
+    c.ai.call('section.move', { sectionId: section, delta: { x: 500, y: 0 } });
+    expect(c.ai.call<{ id: string; at: number }[]>('levelDim.list', { sectionId: section })[0]?.at).toBe(
+      1500,
+    );
   });
 });

@@ -13,6 +13,7 @@ import {
 import { closeDimensionSettings, dimensionSettingsSection } from '../../session/dimension-settings-dialog.ts';
 import { localKeys, resetLookItems, setLookItems, type LookView } from '../../session/look-items.ts';
 import type { Session } from '../../session/session.ts';
+import { useUndoScope } from '../kit/use-undo-scope.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
 import { DimensionFields } from './DimensionFields.tsx';
@@ -70,6 +71,7 @@ function Actions({ s, v, sectionId }: { s: Session; v: LookView; sectionId: stri
 export function DimensionSettingsDialog({ s }: { s: Session }) {
   useSession(s);
   const sectionId = dimensionSettingsSection(s);
+  useUndoScope(s, 'dimension-settings', sectionId !== undefined);
   if (sectionId === undefined) return null;
   const sec = sectionId ? s.model.sections[sectionId] : undefined;
   // Smazaný řez: okno zmizí, nepřepne se potichu na styl půdorysu (kontrola rozdílu 2026-12-12).

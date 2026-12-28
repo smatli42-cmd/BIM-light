@@ -106,6 +106,24 @@ export class History {
     return entry.after;
   }
 
+  /**
+   * Přepíše modely všech kroků: změna, která kroky Zpět nedělá (přepnutí sady), v nich bude, jako by tu byla
+   * vždycky, a Zpět ji nevrátí. Sousední kroky sdílejí model, proto se každý přepíše jen jednou.
+   */
+  rewrite(change: (m: Model) => Model) {
+    const done = new Map<Model, Model>();
+    const next = (m: Model): Model => {
+      const was = done.get(m);
+      if (was) return was;
+      const now = change(m);
+      done.set(m, now);
+      return now;
+    };
+    const all = (h: HistoryEntry): HistoryEntry => ({ ...h, before: next(h.before), after: next(h.after) });
+    this.undoStack = this.undoStack.map(all);
+    this.redoStack = this.redoStack.map(all);
+  }
+
   clear() {
     this.undoStack = [];
     this.redoStack = [];

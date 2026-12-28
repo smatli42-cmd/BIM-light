@@ -29,6 +29,12 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
+    name: 'rozhrani-drobnosti',
+    description: 'drobnosti rozhraní R8: Zpět po prohlížení a v oknech, skrytí kót v řezu, ikona Značka 2D',
+    owner: 'rozhrani',
+    until: '2027-01-11',
+  },
+  {
     name: 'znacky-menu',
     description:
       'okno Knihovna › Značky 2D (Z2): menu značek s kategoriemi, náhledy a vložením klikem či tažením',

@@ -32,7 +32,7 @@ function putHidden(m: Model, viewId: Id, hidden: readonly Id[]): Model {
 /** Popis parametru `elementIds` příkazů skrytí (trvalého i dočasného). */
 export const ELEMENT_IDS =
   'id prvků a anotací všech druhů s vlastní kresbou: stěny, desky, střechy, trámy, schodiště, zábradlí, ' +
-  'místnosti, otvory, elektro prvky, kóty, výškové kóty půdorysu, značky stěn, značky řezů, 2D kresba';
+  'místnosti, otvory, elektro prvky, kóty, výškové kóty, popisy skladby, značky stěn, značky řezů, 2D kresba';
 
 const VIEW_ID = { ...S.id, description: 'id půdorysu, řezu nebo 3D pohledu' };
 

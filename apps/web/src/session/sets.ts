@@ -1,6 +1,7 @@
 // Sady zobrazení a pracovní okno podlaží (koncepce rozhraní, část 4): přepínač sad nahoře překreslí
 // pracovní okno (u otevřeného řezu změní styl řezu, okno zůstane) a filtruje Obsah; uložené pohledy se nemění. Vše přes příkazy jádra.
-import { oneStep } from './history.ts';
+import { flag } from '../flags.ts';
+import { oneStep, undoFloor } from './history.ts';
 import { openInActive } from './windows.ts';
 import { windowSection } from './section-windows.ts';
 import { currentTab } from './tabs.ts';
@@ -16,11 +17,18 @@ export function currentSet(s: Session): Id {
   return workingViewOf(s.model, s.storeyId)?.styleId ?? s.view.styleId;
 }
 
+/**
+ * Prohlížení nedělá kroky Zpět (04-4; Archicad, nastavení pohledu není v historii). Uvnitř hranice Zpět (úprava
+ * skupiny, otevřené okno) krok zůstane: Zrušit tam vrací model zapamatovaný při otevření.
+ */
+const quiet = (s: Session): boolean => flag('rozhrani-drobnosti') && !undoFloor(s);
+
 /** Otevře pracovní okno podlaží (vytvoří ho, když ve starém projektu chybí). */
 export function openStorey(s: Session, storeyId: Id): void {
   let w = workingViewOf(s.model, storeyId);
   if (!w) {
-    const r = s.run('view.create', { storeyId, styleId: currentSet(s), scale: s.view.scale, saved: false });
+    const params = { storeyId, styleId: currentSet(s), scale: s.view.scale, saved: false };
+    const r = s.run('view.create', params, quiet(s));
     w = r.ok && r.created[0] ? (s.model.views[r.created[0]] ?? null) : null;
   }
   if (w) openInActive(s, w.id);
@@ -42,11 +50,11 @@ function applySet(s: Session, styleId: Id) {
   const w = s.windows[s.active];
   const kind = w ? currentTab(s, w).kind : 'plan';
   const sec = windowSection(s, s.active);
-  if (sec && sec.styleId !== styleId) s.run('section.update', { sectionId: sec.id, styleId });
+  if (sec && sec.styleId !== styleId) s.run('section.update', { sectionId: sec.id, styleId }, quiet(s));
   if (kind === 'plan') openStorey(s, s.storeyId);
   const ids = new Set(s.windows.map((w) => w.viewId));
   for (const id of ids) {
     const v = s.model.views[id];
-    if (v && !v.saved && v.styleId !== styleId) s.run('view.setStyle', { viewId: id, styleId });
+    if (v && !v.saved && v.styleId !== styleId) s.run('view.setStyle', { viewId: id, styleId }, quiet(s));
   }
 }

@@ -183,10 +183,15 @@ export class Session {
     this.changes.emit(kind);
   }
 
-  /** Spustí příkaz jádra; chybu ukáže hláškou a zvýrazní kóty, které brání (katalog kreslení 4). */
-  run(name: string, params: unknown): ExecuteResult {
+  /**
+   * Spustí příkaz jádra; chybu ukáže hláškou a zvýrazní kóty, které brání (katalog kreslení 4).
+   * `quiet` = prohlížení, ne úprava: krok Zpět nevznikne (session/sets.ts).
+   */
+  run(name: string, params: unknown, quiet = false): ExecuteResult {
     // Ruční úpravy stojí, dokud AI upravuje projekt (most naživo, RC 2); pohled jde dál.
-    const r = editLocked(this) ?? this.editor.execute(name, params);
+    const r =
+      editLocked(this) ??
+      (quiet ? this.editor.executeQuiet(name, params) : this.editor.execute(name, params));
     if (!r.ok) {
       const ids = [...(r.error.dimensionIds ?? [])];
       const unlock = ids.length ? { label: 'Odemknout kótu', run: () => this.unlock(ids) } : undefined;

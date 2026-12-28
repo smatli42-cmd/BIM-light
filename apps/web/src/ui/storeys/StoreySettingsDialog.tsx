@@ -4,6 +4,7 @@
 // příkaz storey.* (Ctrl+Z ji vrátí). Otevírá se z Nastavení, z hlavičky Podlaží v Obsahu a pravým klikem.
 import { storeyRows, type StoreyRow } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { useUndoScope } from '../kit/use-undo-scope.ts';
 import { openStorey } from '../../session/sets.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
@@ -84,6 +85,7 @@ function Table(p: { s: Session; rows: readonly StoreyRow[]; selected: string }) 
 export function StoreySettingsDialog({ s }: { s: Session }) {
   useSession(s);
   const selected = storeySettingsSelected(s);
+  useUndoScope(s, 'storey-settings', !!selected);
   if (!selected) return null;
   const buildingId = s.model.storeys[s.storeyId]?.buildingId;
   const rows = storeyRows(s.model, buildingId);

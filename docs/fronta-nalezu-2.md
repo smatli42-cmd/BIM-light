@@ -137,7 +137,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| ED2b-1 | nízký | D | `draft.create` bez `pen` / `lineType` dá pero 1 a plnou čáru (Rozhodl Code 30); AI musí „Dle hladiny“ zadat výslovně `null`. Po schválení ed2b zvážit výchozí null. |
+| ED2b-1 | nízký | D | `draft.create` bez `pen` / `lineType` dá pero 1 a plnou čáru (Rozhodl Code 30); AI musí „Dle hladiny“ zadat výslovně `null`. Po schválení ed2b zvážit výchozí null. 2026-12-28: Zůstává (STAV-rozhrani, R8): kreslení myší „Dle hladiny“ má, AI to má v popisu příkazu. |
 | ED2b-2 | vyřešeno | A | ~~Náhled kreslené čáry v řezu a na papíře (`ui/section/section-draft.ts`, `ui/sheet/paper-overlay.ts`) má `annotationLayerId: ''` – ukazuje vzhled bez hladiny, ne ten, který čára po dokončení dostane.~~ 2026-12-27: Náhled má hladinu, tloušťku a typ čáry výsledku (`tools/draft/preview-item.ts`); barva náhledu zůstává pomocná modrá jako u všech nástrojů. |
 | ED2b-3 | vyřešeno | A | ~~Barva hladiny i kresby se neověřuje na tvar `#rrggbb` (`commands/view/annotation-layers.ts`, `PROP_FIELDS.color`).~~ 2026-12-27: Schéma bere jen #rrggbb. |
 | ED2b-4 | vyřešeno | B | ~~Bez přepínače ed2b má starý výběr typu čáry volbu „Dle hladiny“ – nutná kvůli datům s `lineType: null`; zmizí se zapnutím ed2b.~~ 2026-12-27: Už neplatí: přepínač ed2b je pryč, volba patří do hotového panelu. |

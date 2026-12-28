@@ -71,7 +71,7 @@ export const ANNOTATION_KINDS = {
     category: 'dimension',
     home: 'section',
     groupMember: 'levelDim',
-    viewHide: 'never',
+    viewHide: 'stay',
   },
   /** Délková kóta v řezu. */
   sectionDim: {
@@ -80,7 +80,7 @@ export const ANNOTATION_KINDS = {
     category: 'dimension',
     home: 'section',
     groupMember: 'levelDim',
-    viewHide: 'never',
+    viewHide: 'stay',
   },
   /** Popis skladby v řezu. */
   compositionTag: {
@@ -89,6 +89,6 @@ export const ANNOTATION_KINDS = {
     category: 'label',
     home: 'section',
     groupMember: 'levelDim',
-    viewHide: 'never',
+    viewHide: 'stay',
   },
 } as const satisfies Record<string, CrossRules>;

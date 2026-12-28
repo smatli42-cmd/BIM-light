@@ -3,6 +3,7 @@
 // je stejný jako v dosavadní paletě (testy a nápověda). Akci dodá MainPalette / paleta okna podle `tool`.
 import type { ToolId } from '../../interaction/types.ts';
 import type { IconName } from '../icons/paths.ts';
+import { symbolIcon } from '../icons/symbol-icon.ts';
 import type { PalGroup, PalSet, PalTool } from './pal-model.ts';
 
 const t = (tool: ToolId, label: string, icon: IconName): PalTool => ({
@@ -147,7 +148,10 @@ const DOC_GROUP: PalGroup = {
 /** Půdorys, řez a 3D: Modelovat, Dokumentovat, Kreslit 2D. */
 // Značka 2D (Z1) je poslední nástroj Kreslit 2D v hlavním okně: skupina má 13 nástrojů, lichý počet nechává
 // ve dvousloupcové mřížce volné místo, takže paleta zůstává ve výškách makety a nic se nesbalí navíc.
-const DRAW_WITH_SYMBOL: PalGroup = { ...DRAW, tools: [...DRAW.tools, t('symbol', 'Značka 2D', 'item')] };
+const DRAW_WITH_SYMBOL: PalGroup = {
+  ...DRAW,
+  tools: [...DRAW.tools, t('symbol', 'Značka 2D', symbolIcon())],
+};
 
 export const MODEL_SET: PalSet = { select: SELECT, groups: [MODEL_GROUP, DOC_GROUP, DRAW_WITH_SYMBOL] };
 

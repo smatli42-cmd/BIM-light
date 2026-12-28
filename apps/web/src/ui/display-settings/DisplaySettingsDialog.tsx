@@ -6,6 +6,7 @@
 // vrátí a výkres i náhled se hned překreslí.
 import { shownView, windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
+import { useUndoScope } from '../kit/use-undo-scope.ts';
 import { Button } from '../kit/Button.tsx';
 import { Dialog } from '../kit/Dialog.tsx';
 import { useSession } from '../use-session.ts';
@@ -126,6 +127,7 @@ function Detail({ s, table }: { s: Session; table: Table }) {
 export function DisplaySettingsDialog({ s }: { s: Session }) {
   useSession(s);
   const ui = displayUi(s);
+  useUndoScope(s, 'display-settings', ui.open);
   if (!ui.open) return null;
   // „Tento pohled“ = to, co aktivní okno ukazuje: řez / pohled na fasádu, jinak půdorys.
   const view = windowSection(s, s.active) ?? shownView(s);

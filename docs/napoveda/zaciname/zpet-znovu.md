@@ -27,6 +27,11 @@ Dialog zakrývá výkres, proto Zpět vrací jen změny udělané **v dialogu od
 Ctrl+Z nic neudělá (dřív smazalo třeba naposledy nakreslenou stěnu pod dialogem). Po zavření dialogu jde
 Zpět dál – nejdřív vrátí změny z dialogu, pak starší kroky.
 
+## Zkouší se (přepínač `rozhrani-drobnosti`)
+
+- Stejnou hranici mají i okna **Pera**, **Nastavení kót**, **Nastavení zobrazení** a **Nastavení podlaží**.
+- Přepnutí **sady** nahoře a otevření podlaží nejsou krok Zpět: Ctrl+Z vrátí tvou poslední úpravu, sada zůstane.
+
 ## Při kreslení a rozdělaném příkazu
 
 - **Řetěz stěn:** Ctrl+Z dělá totéž co **Backspace** – vrátí poslední stěnu řetězu a řetěz pokračuje z konce

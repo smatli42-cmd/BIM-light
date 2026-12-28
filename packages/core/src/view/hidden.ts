@@ -5,7 +5,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { annotationStays, isHideable, tempOwners, tempShows, type TempVisibility } from './temporary.ts';
-import { rulesFor, type ElementKind } from '../rules/cross-rules.ts';
+import type { ElementKind } from '../rules/cross-rules.ts';
 import { itemOf, kindName } from '../rules/items.ts';
 import { pieceScope } from '../piece-drawing/scope.ts';
 import type { PieceRef } from '../piece-drawing/types.ts';
@@ -53,18 +53,13 @@ export function withoutHidden(hidden: readonly Id[] | null | undefined, ids?: re
   return (hidden ?? []).filter((x) => !gone.has(x));
 }
 
-/** Proč druh s `viewHide: 'never'` skrýt nejde: anotaci okna řezu kresba řezu vynechat neumí, ostatní nemají kresbu. */
-function whyNot(kind: ElementKind): string {
-  const name = kindName(kind)[0];
-  if (rulesFor(kind).home === 'section')
-    return `${name} je anotace okna řezu – ta skrýt nejde (kresba řezu ji vynechat neumí)`;
-  return `${name} nemá v pohledu vlastní kresbu – skrývá se přes své členy nebo díly`;
-}
+/** Proč druh s `viewHide: 'never'` skrýt nejde: nemá v pohledu vlastní kresbu. */
+const whyNot = (kind: ElementKind): string =>
+  `${kindName(kind)[0]} nemá v pohledu vlastní kresbu – skrývá se přes své členy nebo díly`;
 
 /**
  * Id, která jdou v pohledu skrýt (existují a mají vlastní kresbu – registr druhů, revize 34-2). Když nejde
- * žádné, vrátí důvod: prvek neexistuje, nebo se skrývá jinak (krov přes trámy, skupina přes členy), nebo je to
- * anotace okna řezu (revize 04-3).
+ * žádné, vrátí důvod: prvek neexistuje, nebo se skrývá jinak (krov přes trámy, skupina přes členy).
  */
 export function hideableIds(model: Model, ids: readonly Id[]): { ids: Id[]; reason: string } {
   const ok = ids.filter((id) => isHideable(model, id));

@@ -111,6 +111,30 @@ export class Editor {
   }
 
   /**
+   * Příkaz bez kroku Zpět (prohlížení: přepnutí sady, otevření podlaží – 04-4). Změna se promítne i do uložených
+   * kroků, takže Zpět vrátí poslední úpravu a sadu nechá. Krok, na který příkaz nejde použít, zůstane.
+   */
+  executeQuiet(name: string, input: unknown): ExecuteResult {
+    const { result, model } = this.compute(name, input);
+    const def = this.options.registry.get(name);
+    if (!result.ok || !def || sameContent(this.current, model)) return result;
+    this.steps.rewrite((m) => this.replay(def, input, result.created, m));
+    this.set(model);
+    return result;
+  }
+
+  /** Tentýž příkaz se stejnými id nad starším modelem; když na něj nejde použít, model beze změny. */
+  private replay(def: AnyCommand, input: unknown, ids: readonly string[], m: Model): Model {
+    try {
+      const params = coercePoints(def.params, copyParams(input));
+      return this.withIds(ids, () => def.run(m, params, { newId: this.nextId, variant: this.variant }).model);
+    } catch (e) {
+      if (e instanceof CommandFailure) return m;
+      throw e;
+    }
+  }
+
+  /**
    * Příkaz nanečisto (AI, dryRun): stejná odpověď jako `execute` a model, jaký by vznikl; model editoru,
    * Zpět ani Znovu se nezmění a posluchači se nic nedozví.
    */

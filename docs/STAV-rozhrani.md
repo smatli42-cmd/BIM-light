@@ -6,6 +6,24 @@ a další krok jsou v `docs/STAV.md`.
 
 ## Hotovo (rozhraní)
 
+### Revize rozhraní R8: uříznuté texty a zbylé drobnosti (2026-12-28; drobnosti za přepínačem `rozhrani-drobnosti`)
+
+Hlídač `e2e/uriznute-texty.spec.ts` (1117, 1366, 1920 px). Platí hned: širší levá lišta („Dokumentovat“ celé), názvy
+hladin Editoru 2D se zalomí, zkrácené popisky mají celý text v bublině, bubliny neopakují název.
+
+| Nález | Dosud | S přepínačem | Vzor |
+|---|---|---|---|
+| 04-4 | přepnutí sady a otevření podlaží je krok Zpět | Zpět vrátí poslední úpravu, sada zůstane | Archicad (nastavení pohledu není v historii) |
+| K4-1 | Ctrl+Z v okně Pera, Kóty, Zobrazení a Podlaží vrací i starší úpravy výkresu | jen změny od otevření okna | Revit, Archicad |
+| K5-5 | kóty a popisy v řezu nejdou skrýt | Skrýt v pohledu i Alt+H jako v půdorysu | Revit |
+| ikona | Značka 2D má stejnou židli jako Předmět | strom | – |
+
+- Rozhodl Code: přepnutí sady dál označí projekt jako neuložený, protože se ukládá s ním. V úpravě skupiny a v otevřeném
+  okně krokem Zpět zůstává (Zrušit vrací stav při otevření).
+- Rozhodl Code: ED2b-1 beze změny – `draft.create` bez pera dává pero 1, AI píše null (bod 30 v STAV-editor-2d).
+- Rozhodl Code: PS-2 (povrchy myší), 29-2 (posun stěny a desky číslem kóty v řezu) a R1208-8 (panel výkresu obkladu)
+  nejsou drobnosti, ale nové funkce na pokyn uživatele.
+
 ### Revize rozhraní R5: info box pohledu, výkresu a razítka (2026-12-18, schváleno a zapnuto natrvalo)
 
 Maketa Schváleno, vlastnosti A. Kód `ui/infopanel/` (ViewInfo, SheetInfo, BlockInfo, ScheduleInfo, skupiny

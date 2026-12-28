@@ -5,6 +5,7 @@ import { electroTypeId } from '../electro/library.ts';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { draftsAt } from '../drafting/pick.ts';
+import { drawSection } from '../section/draw.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawView, isSelectable } from './draw-view.ts';
 
@@ -146,19 +147,26 @@ describe('revize 34-2: skrytí a výběr v pohledu pro všechny druhy prvků', (
     expect(temp.ok).toBe(false);
   });
 
-  it('revize 04-3: anotace okna řezu (výšková kóta) skrýt nejde a hláška řekne proč – bez řeči o členech', () => {
+  it('fronta K5-5: výškovou kótu, kótu i popis skladby jde v řezu skrýt a zase odkrýt', () => {
     const s = scene();
     const { f } = s;
-    const [level] = f.run('levelDim.create', {
-      sectionId: s.section,
-      ref: { kind: 'storey', storeyId: f.storeyId },
-      at: 2000,
-    });
-    const r = f.editor.execute('view.hideTemporary', { viewId: s.section, elementIds: [level!] });
-    expect(!r.ok && r.error.message).toMatch(/Výšková kóta je anotace okna řezu – ta skrýt nejde/);
-    expect(!r.ok && r.error.message).not.toMatch(/členy/);
-    // Ve smíšeném výběru se skryje, co skrýt jde; anotaci řezu příkaz vynechá.
+    const at = { sectionId: s.section, ref: { kind: 'storey', storeyId: f.storeyId }, at: 2000 };
+    const [level] = f.run('levelDim.create', at);
+    const shown = () =>
+      drawSection(f.model, s.section).primitives.some(
+        (p) => (p.source.dimensionId ?? p.source.elementId) === level,
+      );
+    expect(shown()).toBe(true);
     f.run('view.hideTemporary', { viewId: s.section, elementIds: [level!, s.wall] });
-    expect(f.model.sections[s.section]?.temporary?.elementIds).toEqual([s.wall]);
+    expect(f.model.sections[s.section]?.temporary?.elementIds).toEqual([level, s.wall]);
+    expect(shown()).toBe(false);
+    f.run('view.resetTemporary', { viewId: s.section });
+    f.run('view.hideElements', { viewId: s.section, elementIds: [level!] });
+    expect(shown()).toBe(false);
+    f.run('view.unhideElements', { viewId: s.section });
+    expect(shown()).toBe(true);
+    // Izolace stěny kótu nechá, stejně jako kóty v půdorysu.
+    f.run('view.isolateTemporary', { viewId: s.section, elementIds: [s.wall] });
+    expect(shown()).toBe(true);
   });
 });
