@@ -28,7 +28,7 @@ o klik méně (panel si ji pamatuje).
 | Obsah `tab-contents` | Obsah | 1 → 1 |
 | Informace o projektu `tab-info` | **Údaje** (název „Projekt“ už má záložka v Obsahu; tak ho má maketa) | 1 → 1 |
 | Vrstvy `tab-layers` | Vrstvy | 1 → 1 |
-| Editor typů `tab-types` (otevřel rovnou okno) | Knihovna › Typy; řádek otevře typ v okně, dole Otevřít Editor typů | okno 1 → 2–3, určitý typ 3–4 → 2–3 |
+| Editor typů `tab-types` (otevřel rovnou okno) | Knihovna › Typy; řádek otevře typ v okně, dole Otevřít Editor typů | okno 1 → 2–3, určitý typ 2–4 → 2–3 |
 | Materiály `tab-materials` | Knihovna › Materiály | 1 → 2 |
 | Povrchy `tab-appearances` | Knihovna › Povrchy | 1 → 2 |
 | Šrafy `tab-hatches` | Knihovna › Šrafy | 1 → 2 |
@@ -116,3 +116,14 @@ beze změny obsahu. Nově vede do Údajů i Nastavení ▾ › Projekt › O pro
 | Údaje: Stavba, Zpracovatel, šest polí | dnešní panel s vlastními poli a standardem | odchylka: dnešní funkce |
 | Nápověda: hledání, Průvodní lekce, Kapitoly | stejné; navíc Otevřít v okně, připravované lekce a text úvodní stránky | odchylka: dnešní funkce |
 | Nastavení: O projektu…, Panel vpravo a věta pod ním | stejné | ano |
+
+## Kroky čtyř nejčastějších úloh
+
+Naklikáno myší v ukázkovém domě, na šířkách 1366 a 1920 stejně.
+
+| Úloha | Dnes | S přepínačem |
+|---|---|---|
+| vybrat materiál | 2 | 3 (podruhé 2, Knihovna si dlaždici pamatuje) |
+| najít typ stěny a otevřít ho | 2 | 2 |
+| vypnout vrstvu | 2 | 2 |
+| vložit nábytek ze šablony | 4 | 3 |
