@@ -3,8 +3,10 @@
 // Souhrn skupiny řekne, co kontrola našla. Stejné dotazy a testid jako dosavadní sekce Kontrola.
 import type { CheckIssue } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
 import { liveIssues, pickIssue, startLiveCheck, storeyIssues } from '../../session/check-issues.ts';
 import type { Session } from '../../session/session.ts';
+import { FixtureLimitFields } from '../fixtures/FixtureLimits.tsx';
 import { IssueList } from '../infobox/IssueList.tsx';
 import type { IntegrityResult } from '../infobox/ModelCheck.tsx';
 import { Group, Link } from './parts.tsx';
@@ -82,6 +84,7 @@ export function CheckGroup({ s }: { s: Session }) {
         </p>
       )}
       {all && <Integrity s={s} res={all} />}
+      {flag('zarizovaci-predmety') && <FixtureLimitFields s={s} />}
     </Group>
   );
 }

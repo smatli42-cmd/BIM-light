@@ -5,10 +5,8 @@
 import type { CheckIssue, IntegrityIssue, Model } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { storeyIssues } from '../../session/check-issues.ts';
-import { flag } from '../../flags.ts';
 import { selectIds } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
-import { FixtureLimitFields } from '../fixtures/FixtureLimits.tsx';
 import { IssueList } from './IssueList.tsx';
 import { Section } from './Section.tsx';
 
@@ -94,7 +92,6 @@ export function ModelCheckSection({ s }: { s: Session }) {
       )}
       {old && <Old />}
       {issues && issues.length > 0 && <IssueList s={s} issues={issues} rerun={run} />}
-      {flag('zarizovaci-predmety') && <FixtureLimitFields s={s} />}
       <IntegrityList s={s} />
     </Section>
   );

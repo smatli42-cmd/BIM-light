@@ -18,7 +18,8 @@ vi.mock('../../flags.ts', async (original) => {
 });
 installPanelDom();
 const { FixturePanel } = await import('./FixturePanel.tsx');
-const { FixtureLimitFields } = await import('./FixtureLimits.tsx');
+const { CheckGroup } = await import('../infopanel/check-group.tsx');
+const { toggleGroup } = await import('../infopanel/parts.tsx');
 const { MODEL_SET } = await import('../palette/main-sets.ts');
 const { paletteLevels } = await import('../palette/pal-model.ts');
 const { ItemPanel } = await import('../cabinet-menu/item/ItemPanel.tsx');
@@ -184,8 +185,10 @@ describe(`${T} 6: kontrola, meze a přepínač`, () => {
     const { s, id } = near();
     const kinds = () => storeyIssues(s).map((i) => i.kind);
     expect(kinds()).toContain('fixtureAxis');
-    const p = panel(() => <FixtureLimitFields s={s} />);
-    setFixtureLimits({ axis: 300 });
+    toggleGroup(s, 'kontr');
+    const p = panel(() => <CheckGroup s={s} />);
+    expect(p.show()).not.toContain('fixture-limits-reset');
+    p.pick('fixture-limit-axis', '300');
     expect(fixtureLimits().axis).toBe(300);
     expect(kinds()).not.toContain('fixtureAxis');
     p.click('fixture-limits-reset');
@@ -197,6 +200,8 @@ describe(`${T} 6: kontrola, meze a přepínač`, () => {
   it(`${T} 6: bez přepínače se nové nálezy, údaje ani kóty neukazují`, () => {
     const { s, id } = near();
     on.value = false;
+    toggleGroup(s, 'kontr');
+    expect(panel(() => <CheckGroup s={s} />).show()).not.toContain('fixture-limits');
     expect(storeyIssues(s).filter((i) => i.kind.startsWith('fixture'))).toEqual([]);
     selectIds(s, [id]);
     s.run('item.attachToWall', { itemId: id });

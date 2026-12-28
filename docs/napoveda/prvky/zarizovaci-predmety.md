@@ -48,7 +48,7 @@ se s ním a dál jde se stěnou. Je-li stěna dál než 300 mm, panel řekne pro
 
 ## Kontrola
 
-**Zkontrolovat podlaží** (nástroj Výběr bez výběru, sekce Kontrola) upozorní na předmět ve stěně, ve dveřích nebo v jejich
+**Zkontrolovat podlaží** (nástroj Výběr bez výběru, skupina Kontrola) upozorní na předmět ve stěně, ve dveřích nebo v jejich
 otevření, v jiném předmětu, na osu WC a umyvadla blíž než 450 mm od boční stěny a na málo místa vpředu (WC 500, umyvadlo
 a vana 650 mm). Jen upozorní, vložení nikdy nebrání. Meze změníš pod **Meze zařizovacích předmětů**; platí pro tento
 prohlížeč.

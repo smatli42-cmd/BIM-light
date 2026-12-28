@@ -1,8 +1,9 @@
-// Meze kontroly zařizovacích předmětů v sekci Kontrola: osa od boční stěny a volno vpředu podle druhu.
+// Meze kontroly zařizovacích předmětů ve skupině Kontrola: osa od boční stěny a volno vpředu podle druhu.
 import { FIXTURE_LIMITS, type FixtureLimits } from '@bim-light/core';
 import { fixtureLimits, setFixtureLimits } from '../../session/fixture-limits.ts';
 import type { Session } from '../../session/session.ts';
-import { Num } from '../stair/StairFields.tsx';
+import { Link, Row } from '../infopanel/parts.tsx';
+import { Input } from '../kit/Input.tsx';
 
 const FIELDS: readonly (readonly [keyof FixtureLimits, string])[] = [
   ['axis', 'Osa od boční stěny'],
@@ -18,20 +19,30 @@ export function FixtureLimitFields({ s }: { s: Session }) {
     s.changed();
   };
   return (
-    <details data-testid="fixture-limits">
-      <summary>Meze zařizovacích předmětů (mm)</summary>
+    <div data-testid="fixture-limits">
+      <p class="muted">Meze zařizovacích předmětů</p>
       {FIELDS.map(([key, label]) => (
-        <Num
-          key={key}
-          label={label}
-          testid={`fixture-limit-${key}`}
-          value={now[key]}
-          on={(v) => set({ [key]: Math.max(0, v) })}
-        />
+        <Row key={key} label={label}>
+          <span class="ib5-unit" data-unit="mm">
+            <Input
+              data-testid={`fixture-limit-${key}`}
+              type="number"
+              min={0}
+              step={50}
+              value={now[key]}
+              onChange={(e) => {
+                const v = Number(e.currentTarget.value);
+                if (v >= 0) set({ [key]: v });
+              }}
+            />
+          </span>
+        </Row>
       ))}
-      <button data-testid="fixture-limits-reset" onClick={() => set(FIXTURE_LIMITS)}>
-        Vrátit výchozí
-      </button>
-    </details>
+      {FIELDS.some(([key]) => now[key] !== FIXTURE_LIMITS[key]) && (
+        <Link icon="back" testid="fixture-limits-reset" onClick={() => set(FIXTURE_LIMITS)}>
+          Vrátit výchozí meze
+        </Link>
+      )}
+    </div>
   );
 }
