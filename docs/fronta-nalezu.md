@@ -221,8 +221,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 40-1 | vyřešeno | A | ~~Export CSV nechrání texty začínající `=`, `+`, `-`, `@` – Excel je vyhodnotí jako vzorec (`schedule/csv.ts`).~~ 2026-12-27: Text ve tvaru vzorce dostane apostrof. |
-| 40-2 | nízký | A | Objem stěny odečítá otvor jako kvádr i u oblouku a kruhu (`schedule/quantities.ts`). *(podezření)* |
-| 40-3 | nízký | B | Zdroje výkazů nemají střechy, zábradlí ani elektro (`schedule/types.ts`); schodiště a díly schodiště hotové v K5b. |
+| 40-3 | nízký | B | Výkaz zábradlí a výpis elektro prvků chybí (`schedule/types.ts`); střechy, schodiště a legenda elektro už jsou. Je to nový zdroj výkazu = funkce, ne oprava (28. 12. 2026). |
 
 ## Dotazy a AI
 
@@ -246,7 +245,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | Z3-1 | ~~nízký~~ | B | **Opraveno 2026-12-27 (`itemType.delete` uklidí i kresbu značky, celistvost ztracený typ hlásí):** Značky 2D Z3 (kontrola rozdílu 2026-12-21): blok itemSymbol po itemType.delete zůstane s neplatným typeId (bez úklidu, model.integrity ho nezná); otevření Editoru 2D založí blok mimo Zahodit. |
 | P3-1 | nízký | D | Popisky oken a dveří (kontrola rozdílu 2026-12-22): počet u typu a `visible` v `label.list` (`label/usage.ts` `openingLabelShown`) neberou v úvahu skrytí jednoho prvku v pohledu, jeho přepis ani okno nad rovinou řezu. |
 | P5-2 | nízký | B | Popisky v řezech: oblouková stěna, kterou rovina řezu protne dvakrát, dostane jen jednu značku (`section-label/stands.ts` `tallest`). |
-| R1224-1 | nízký | A | Dům s odskokem (po revizi 24. 12.): přesahuje-li mírnější střecha nad strmější, vrstvy se v malém klínu prostupují a výkaz ho počítá dvakrát. Zjištěno čtením kódu, neověřeno měřením. |
+| R1224-1 | nízký | A | Dům s odskokem (po revizi 24. 12.): přesahuje-li mírnější střecha nad strmější, vrstvy se v malém klínu prostupují v kresbě řezu a 3D. Výkaz podle čtení kódu dvojí množství nemá: počítá plochy krytiny rovin (nad sebou jsou tam opravdu dvě) a objem vrstev střech nevykazuje. Prostup neměřen, odhad 0,5 × 0,65 m v půdorysu. |
 | R1224-3 | nízký | C | Test nabídky kóty v Editoru 2D (`apps/web/e2e/editor-2d.spec.ts`) prošel v CI 24. 12. až napodruhé; příčina nezjištěna. |
 | R1225-1 | ~~střední~~ | A | **Opraveno 2026-12-25** (`18821fa09` a zbytek v etapě Z3, test `footing/buried.test.ts`): Základové pasy pod stěnami, které leží přes sebe: `wall.rectangle` přes stávající stěny ukázky `zaklady` a `foundation.createUnderWalls` (bottom −1300, `strip-600-blocks`) založily pasy bez tvaru a příkaz prošel. Export IFC nepadal, takový pas vynechal se špatným důvodem („nemá tvar, chybí stěna“). Dnes pas bez tvaru nezaloží ani `footing.create`, okno řekne důvod předem a bouraný základ novému beton nebere. |
 | UK-1 | nízký | C | Nabídka Soubor s více posledními projekty je v nižším okně (1117 × 791, 9 projektů) delší než stránka: objeví se posuvník celé stránky a obsah uhne o 10 px. Je i bez přepínače `zalohy` (`styles/priorities.css` `.settings-list`); omezit výšku nabídky na okno a posouvat uvnitř. |

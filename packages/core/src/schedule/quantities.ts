@@ -8,6 +8,7 @@ import { signedArea } from '../junction/half-plane.ts';
 import type { Model } from '../model/types.ts';
 import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels } from '../opening/geometry.ts';
+import { openingAreaMm2 } from '../opening/outline.ts';
 import type { Opening } from '../opening/types.ts';
 import { wallGeometry, type WallGeometry } from '../wall/geometry.ts';
 import { hasBandParts, wallGeometryBands, type WallBandGeometry } from '../wall/geometry-bands.ts';
@@ -132,12 +133,12 @@ interface WallFacts {
   readonly holeMm2: (o: Opening) => number;
 }
 
-/** Část výšky otvoru (0–1), která leží v úseku stěny. */
+/** Část plochy otvoru (0–1), která leží v úseku stěny. */
 function shareIn(p: Part, o: Opening): number {
   if (p.bottom === -Infinity && p.top === Infinity) return 1;
   const lv = openingLevels(p.model, o, p.wall);
-  const dz = Math.min(lv.top, p.top) - Math.max(lv.bottom, p.bottom);
-  return lv.top > lv.bottom ? Math.max(0, dz) / (lv.top - lv.bottom) : 0;
+  const full = openingAreaMm2(p.model, o);
+  return full > 0 ? openingAreaMm2(p.model, o, p.bottom - lv.bottom, p.top - lv.bottom) / full : 0;
 }
 
 /** Plocha (mm²) a objem (mm³) vrstvy `i` v jednom úseku stěny po odečtu otvorů, nik a stropů. */
@@ -154,7 +155,7 @@ function layerIn(m: Model, w: Wall, p: Part, f: WallFacts, i: number) {
   const faces = { ref: p.geometry.section.faces.ref, opp: p.geometry.section.faces.opp };
   const niches = f.openings
     .filter((o) => o.kind === 'niche')
-    .reduce((s, o) => s + o.width * o.height * shareIn(p, o) * nicheDepthIn(w, o, l.span, faces), 0);
+    .reduce((s, o) => s + openingAreaMm2(m, o) * shareIn(p, o) * nicheDepthIn(w, o, l.span, faces), 0);
   const full = layerLevels(f.h, i, p.band);
   const r = { bottom: Math.max(full.bottom, p.bottom), top: Math.min(full.top, p.top) };
   const plan = l.polygons.reduce((s, q) => s + Math.abs(signedArea(q)), 0);
@@ -199,9 +200,9 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
   const h = wh.height;
   const openings = Object.values(m.openings).filter((o) => o.hostId === w.id);
   const through = openings.filter((o) => o.kind === 'through');
-  const deducted = through.filter((o) => (o.width * o.height) / M2 > minOpeningArea);
+  const deducted = through.filter((o) => openingAreaMm2(m, o) / M2 > minOpeningArea);
   const shares = new Map(through.map((o) => [o.id, openingShare(m, w, o, wh, geom.outlines)]));
-  const holeMm2 = (o: Opening) => o.width * o.height * (shares.get(o.id) ?? 1);
+  const holeMm2 = (o: Opening) => openingAreaMm2(m, o) * (shares.get(o.id) ?? 1);
   const lengthMm = pathLength(geom.faces.axis);
   const deductMm2 = deducted.reduce((s, o) => s + holeMm2(o), 0) * widthAt(w, geom.section.faces.axis);
   const layers = wallLayers(m, w, { h: wh, openings, deducted, holeMm2 }, geom);

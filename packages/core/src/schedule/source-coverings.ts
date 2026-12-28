@@ -7,6 +7,7 @@ import { roomSurfaces } from '../covering/surfaces.ts';
 import type { CoveringSurface } from '../covering/surface-types.ts';
 import { COVERING_KIND_LABELS } from '../covering/types.ts';
 import type { Model } from '../model/types.ts';
+import { openingAreaMm2 } from '../opening/outline.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { filteredRooms } from './source-rooms.ts';
 import { STATUS_LABELS } from './source-walls.ts';
@@ -23,7 +24,7 @@ const PLACE_LABELS: Readonly<Record<CoveringSurface['place'], string>> = {
 /** Odečítá se otvor podle pravidla výkazu? (plocha celého otvoru nad mezí) */
 function deducted(m: Model, def: ScheduleDef, openingId: string): boolean {
   const o = m.openings[openingId];
-  return !!o && (o.width * o.height) / 1e6 > def.minOpeningArea + 1e-9;
+  return !!o && openingAreaMm2(m, o) / 1e6 > def.minOpeningArea + 1e-9;
 }
 
 function areas(m: Model, def: ScheduleDef, s: CoveringSurface) {

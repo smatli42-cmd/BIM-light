@@ -10,6 +10,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingLevels, sillAboveStorey } from '../opening/geometry.ts';
 import { layerForCategory } from '../view/effective.ts';
+import { openingAreaMm2 } from '../opening/outline.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { getWall, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
@@ -176,7 +177,7 @@ function wallInfo(m: Model, w: Wall): WallInfo {
   const length = r1(pathLength(wallGeometry(m, w).faces.ref));
   const height = r1(wallHeight(m, w).height);
   const holes = Object.values(m.openings).filter((o) => o.hostId === w.id && o.kind === 'through');
-  const holeArea = holes.reduce((sum, o) => sum + o.width * o.height, 0);
+  const holeArea = holes.reduce((sum, o) => sum + openingAreaMm2(m, o), 0);
   return {
     kind: 'wall',
     id: w.id,
