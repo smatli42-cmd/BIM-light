@@ -1,5 +1,7 @@
 // Prohlížečové testy: ukládání projektu (rozhodnutí 17, sekce 17a). Souborové API prohlížeče se v testu
 // vypne (náhradní cesta: stažení a výběr souboru), protože systémový dialog Uložit jako nejde ovládat.
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { expect, test, type Page } from './base.ts';
 import { model, open, room } from './helpers.ts';
 
@@ -54,6 +56,20 @@ test(`${T}: uložit → nový → otevřít dá stejný model, Zpět začíná �
   expect(await model(page)).toEqual(before);
   await expect(page.getByTestId('undo')).toBeDisabled();
   await expect(title(page)).not.toContainText('*');
+});
+
+test(`${T}: soubor ze starší verze formátu (vydání 1) se otevře a převede (nález 70-2)`, async ({ page }) => {
+  const old = gunzipSync(
+    readFileSync(new URL('../../../tools/vzory/vydani-1/projekt-calouneni.bim.gz', import.meta.url)),
+  );
+  const saved = JSON.parse(old.toString('utf8')) as { schemaVersion: number; elements: object };
+  await open(page);
+  const chooser = page.waitForEvent('filechooser');
+  await menu(page, 'project-open');
+  await (await chooser).setFiles({ name: 'starsi.bim', mimeType: 'application/json', buffer: old });
+  await expect.poll(() => elementCount(page)).toBe(Object.keys(saved.elements).length);
+  expect((await model(page)).schemaVersion).toBeGreaterThan(saved.schemaVersion);
+  await expect(page.getByTestId('guard-error')).toHaveCount(0);
 });
 
 test('revize 02-3: kopie souboru s jiným názvem se otevře jako samostatný projekt s hláškou', async ({
