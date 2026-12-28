@@ -6,6 +6,8 @@ import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Path, PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
+import { NOT_BUILT, ROOM_PARTS, sameParts } from '../memo/model-parts.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { solveCovers } from './cover.ts';
@@ -93,6 +95,7 @@ function segmentsOf(p: Prepared, i: number, bands: readonly Band[]): FootingSegm
 }
 
 function build(m: Model): FootingSolved[] {
+  countWork('foundation');
   const list = prepared(m);
   if (!list.length) return [];
   const taken = groundPads(m).filter((p) => p.status !== 'demolished');
@@ -129,8 +132,13 @@ function build(m: Model): FootingSolved[] {
   });
 }
 
-/** Základy projektu; drží se podle modelu (neměnný), při pohybu myši se nepočítají. */
-export const foundation = modelMemo(() => '', build);
+const solved = modelMemo(() => '', build);
+
+/** Základy na kótách, nábytku ani místnostech nezávisí (fronta ZK-1; hlídá foundation-memo.test.ts). */
+const groundModel = sameParts([...NOT_BUILT, ...ROOM_PARTS]);
+
+/** Základy projektu; drží se podle stavby (model je neměnný), při pohybu myši se nepočítají. */
+export const foundation = (m: Model): readonly FootingSolved[] => solved(groundModel(m));
 
 /** Stěna nebo sloupek nad základem. */
 export const hostIdOf = (s: FootingSolved): Id | null => s.wall?.id ?? s.post?.id ?? null;
