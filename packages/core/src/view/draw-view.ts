@@ -16,7 +16,8 @@ import { restylePlanLines } from '../reveal/restyle.ts';
 import { modelForReveals, revealLooks } from '../reveal/style.ts';
 import { drawWalls as drawWallItems, type WallDrawItem } from '../wall/draw.ts';
 import { scopeOf, scopeShows } from '../layered/scope.ts';
-import { drawProjected, drawRefLine, filterLayers } from '../wall/draw-extras.ts';
+import { drawRefLine, filterLayers } from '../wall/draw-extras.ts';
+import { drawOutsideCut, type OutsideCut } from '../wall/draw-outside.ts';
 import { modelAtCut } from '../wall/band-model.ts';
 import { allWallGeometry } from '../wall/geometry.ts';
 import { annotationState } from './effective.ts';
@@ -92,12 +93,14 @@ function drawWalls(model: Model, view: View): Primitive[] {
   const geoms = allWallGeometry(modelForReveals(vis.model, looks), view.storeyId, view.cutPlane);
   const items: WallDrawItem[] = [];
   const look = drawLookup(model, view);
-  const extra: Primitive[] = [];
+  // Obrysy mimo rovinu řezu zakryjí proříznuté stěny, proto až budou všechny (`items`).
+  const extra: (() => Primitive[])[] = [];
   for (const { wall: w, g } of vis.shown) {
     const geom = geoms.get(w.id);
     if (!geom) continue;
     if (!scopeShows(model, w, g)) continue;
     const scope = scopeOf(g, 'wall');
+    const outside: OutsideCut[] = [];
     // Plán stěn Z6: jen stěna, kterou protíná rovina řezu, se kreslí v řezu (výplň, šrafy, vrstvy).
     const cut = wallCutRelation(model, w, view.cutPlane);
     // Stěna pod střechou (střechy S3): proříznutá jen část, kde je vršek nad rovinou řezu.
@@ -105,15 +108,22 @@ function drawWalls(model: Model, view: View): Primitive[] {
     const split = cut === 'cut' ? wallRoofSplit(model, w, geom, level) : null;
     if (split) {
       if (split.cut && scope) items.push({ geom: filterLayers(split.cut, scope), g });
-      if (split.below) extra.push(...drawProjected(split.below, g, 'below'));
-      if (split.over) extra.push(...drawProjected(split.over, g, 'above'));
+      if (split.below) outside.push({ geom: split.below, g, at: 'below' });
+      if (split.over) outside.push({ geom: split.over, g, at: 'above' });
     } else if (cut === 'cut') {
       if (scope) items.push({ geom: filterLayers(geom, scope), g });
-    } else extra.push(...drawProjected(geom, g, cut));
-    extra.push(...drawRefLine(geom, g), ...drawCoping(model, w, g));
+    } else outside.push({ geom, g, at: cut });
+    extra.push(() => [
+      ...drawOutsideCut(vis.model, outside, items),
+      ...drawRefLine(geom, g),
+      ...drawCoping(model, w, g),
+    ]);
   }
   const plane = (model.storeys[view.storeyId]?.elevation ?? 0) + view.cutPlane;
-  return [...restylePlanLines(model, looks, geoms, plane, drawWallItems(items, look)), ...extra];
+  return [
+    ...restylePlanLines(model, looks, geoms, plane, drawWallItems(items, look)),
+    ...extra.flatMap((draw) => draw()),
+  ];
 }
 
 /** Otvory mimo rovinu řezu (čárkovaně, plán stěn Z4). */

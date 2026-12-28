@@ -48,6 +48,18 @@ export function attic(c: SampleContext, gap?: [number, number]): string {
   return roofId;
 }
 
+/** Nadezdívka po obou stranách čela v líci fasády končí na bočnicích vikýře (fronta DS2-3, R2812-5). */
+function joinCheeks(c: SampleContext): void {
+  const walls = Object.values(c.model.elements).flatMap((e) => (e.category === 'wall' ? [e] : []));
+  const at = (x: number) => walls.find((w) => w.path.start.x === x && w.path.end.x === x)?.id;
+  for (const w of walls) {
+    if (w.path.start.y !== 0 || w.path.end.y !== 0 || w.status !== 'existing') continue;
+    const [end, x] =
+      w.path.start.x === 0 ? (['end', w.path.end.x] as const) : (['start', w.path.start.x] as const);
+    c.run('wall.connect', { wallId: w.id, end, toWallId: at(x), at: 'ATPATH' });
+  }
+}
+
 export const DORMER_SCENE: Sample = {
   key: 'vikyr',
   title: 'Vikýř – pultový vikýř s francouzskými okny, otvor ve střeše, výměny v krovu',
@@ -76,6 +88,7 @@ export const DORMER_SCENE: Sample = {
       slope: 15,
       window: { count: 2 },
     });
+    joinCheeks(c);
     c.run('dormer.create', {
       roofId,
       point: vec(5000, SPAN - 1200),

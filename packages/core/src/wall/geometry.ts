@@ -13,6 +13,7 @@ import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { CrossSection, LayerSpan } from './layers.ts';
 import { modelAtCut } from './band-model.ts';
+import { absentAtCut } from './plan-absent.ts';
 import { builtModel } from './built-model.ts';
 import { allWalls, wallSection } from './queries.ts';
 import { slantedLine } from './taper.ts';
@@ -132,10 +133,12 @@ const wallSets = modelMemo(
     const out = new Map<Id, WallGeometry>();
     // Stěna, kterou nejde spočítat (chybí typ, nečíslo – revize 10-3, 34-1), geometrii nemá a z napojení
     // ostatních vypadne; jinak by jediná vadná stěna shodila přichytávání a výběr na celém podlaží.
-    // Stěna s více výškovými pásy: půdorys bere pás v rovině řezu (band-model.ts).
+    // Stěna s více výškovými pásy: půdorys bere pás v rovině řezu (band-model.ts); napojené stěny, které v ní
+    // nejsou, řezanou stěnu nevyříznou (plan-absent.ts).
     const usable = modelAtCut(usableModel(model), cutPlane);
     for (const w of allWalls(usable)) {
-      if (storeyId === undefined || w.storeyId === storeyId) out.set(w.id, wallGeometry(usable, w, cutPlane));
+      if (storeyId === undefined || w.storeyId === storeyId)
+        out.set(w.id, wallGeometry(usable, w, cutPlane, absentAtCut(usable, w, cutPlane)));
     }
     return out;
   },

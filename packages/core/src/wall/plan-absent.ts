@@ -1,0 +1,26 @@
+// Napojení stěn v rovině řezu půdorysu (fronta R2812-5): stěna, která v ní není – koruna je níž nebo začíná
+// výš –, řezanou stěnu nevyřízne. Stejné pravidlo mají výškové pásy řezu a 3D (geometry-bands.ts). Stěna, která
+// sama v rovině řezu není, si nechá napojení, jak se potkávají.
+import type { Id } from '../ids/index.ts';
+import { joinedWalls } from '../junction/joined.ts';
+import type { Model } from '../model/types.ts';
+import { wallHeight } from '../wall-height/resolve.ts';
+import { crownAtGable } from '../wall-roof/attach.ts';
+import { wallCutRelation } from './cut.ts';
+import type { Wall } from './types.ts';
+
+const EPS = 1;
+
+/** Stěny napojené na `wall`, které v rovině řezu `cutPlane` (mm nad podlažím) nejsou. */
+export function absentAtCut(model: Model, wall: Wall, cutPlane?: number): ReadonlySet<Id> | undefined {
+  if (cutPlane === undefined || !Number.isFinite(cutPlane)) return undefined;
+  const joined = joinedWalls(model, wall);
+  if (!joined.length || wallCutRelation(model, wall, cutPlane) !== 'cut') return undefined;
+  const level = (model.storeys[wall.storeyId]?.elevation ?? 0) + cutPlane;
+  const out = joined.filter((id) => {
+    const other = model.elements[id] as Wall;
+    const h = wallHeight(model, other);
+    return h.bottom > level + EPS || (crownAtGable(model, other, wall.id) ?? h.top) < level - EPS;
+  });
+  return out.length ? new Set(out) : undefined;
+}

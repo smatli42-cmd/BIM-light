@@ -68,6 +68,10 @@ Aktualizuje Claude Code. Souhrn je v `docs/STAV.md`; pravidlo v `docs/katalog-kr
 12. Dosedá-li nová stěna svým koncem na stěnu, jejíž volný konec zároveň leží na nové stěně, zůstane jen první
     napojení (jedna dvojice stěn v jednom místě = jeden vztah).
 13. Jen nově kreslené a vkládané stěny; posun stávající stěny na volný konec příčky nic nenapojí (jako dosud).
+14. **Půdorys: stěna, která v rovině řezu není, řezanou stěnu nevyřízne** (fronta R2812-5, upřesňuje bod 5): štít
+    nad okapovou zdí nebo stěna nad nadezdívkou jde v půdorysu celá, stejně jako v řezu a 3D. Výška napojené
+    stěny podle bodu 6. Obrys stěny pod řezem se uvnitř proříznutých stěn nekreslí. Stěny, které jsou v rovině
+    řezu obě, se kreslí jako dosud.
 
 ## Otevřené
 
