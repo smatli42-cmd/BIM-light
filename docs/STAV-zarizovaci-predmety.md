@@ -56,3 +56,29 @@ Ukázka `?flags=zarizovaci-predmety&ukazka=koupelna-osa`, nápověda `docs/napov
     stěny, protože je nová kontrola oprávněně hlásila.
 14. Ukázka se jmenuje `koupelna-osa`: klíč `koupelna` už má ukázka 3D tvarů, na které stojí testy.
 15. Od stěn ke zbourání a od stěn jiné varianty se neměří a předmět na ně nejde uchytit, ani přes AI.
+
+## Maketa × program (Z1)
+
+| Místo | Maketa | Program | Shoda |
+|---|---|---|---|
+| Ikona v paletě | umyvadlo za Nábytkem | totéž | ano |
+| Nabídka, záhlaví a skupiny | Koupelna, Stěna a teplo, Technika a kuchyň | totéž | ano |
+| Nabídka, dlaždice | 12 druhů | umyvadlo, WC, vana, radiátor, dřez | podle zadání, další v dalších etapách |
+| Dlaždice Žebřík | „i radiátor“ | Radiátor | žebřík program ještě nemá |
+| Věta o vlastních tvarech z AI | pod skupinami vždy | jen má-li projekt vlastní tvar | úmyslně |
+| Vkládání, modrý rámeček s návodem | druh a věta | totéž | ano |
+| Druh | dvě dlaždice s půdorysnou značkou | totéž | ano |
+| Míry WC | šest polí | pět; bez Splachování, Horní hrana = Výška sedátka 430 | bod 12 |
+| Rámeček s osou | „Osa od zástěny: 450“, Tab, Mezerník | „Osa od rohu vlevo: 450“, totéž | ano |
+| Poklop a tlačítko | nejsou | dnešní zaškrtnutí pod rámečkem s osou | navíc, dnešní funkce nesmí zmizet |
+| Kresba při vkládání | předmět modře, osa, volno, kóta s rámečkem | totéž; volno v šířce předmětu | bod 9 |
+| Podrobnost značky v půdorysu | vždy s mísou | podle podrobnosti pohledu, v 1:100 obrys | jako dnes (základ 5) |
+| Vybraný kus, záhlaví | „Umyvadlo závěsné“, U1 · 1.01 Koupelna | „Umyvadlo“, totéž | název šablony |
+| Vybrané umyvadlo, Druh | čtyři dlaždice | není | bod 11, další druhy v Z5 |
+| Osa od… | dvě pole a kóta s klikacím číslem | totéž | ano |
+| Vývody, Baterie, Výrobek a výpis | řádky | nejsou | Z2, Z3 a Z6 |
+| Stěna | řádek „jde s ní“ | totéž | ano |
+| Volno vpředu | zelený řádek „✓ Volno vpředu 1 350, stačí 650. Dveře nezasahují.“ dole | totéž, výš pod mírami na osu | ano, čísla bez mezery jako jinde |
+| Materiály, poloha, typ | nejsou | dnešní sekce dole | navíc, dnešní funkce nesmí zmizet |
+
+Kliknutí: WC závěsné na 450 od rohu = 2 kliknutí a jedna míra s Enterem; umyvadlo 600 od něj = 1 kliknutí a jedna míra.
