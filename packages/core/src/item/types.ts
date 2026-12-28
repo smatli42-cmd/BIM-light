@@ -81,6 +81,11 @@ export const ITEM_TEMPLATES = [
   'bidet',
   'bathtubFree',
   'bathtubCorner',
+  'kitchenSink',
+  'slopSink',
+  'washer',
+  'dryer',
+  'towelRadiator',
 ] as const;
 export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
 

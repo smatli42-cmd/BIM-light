@@ -9,6 +9,7 @@ import {
   type ApplianceNiche,
   type ApplianceSpec,
 } from '../../appliance/types.ts';
+import { WALL_FIXTURES } from '../../fixture/kind.ts';
 import { HOOD_CLEARANCE } from '../../item/place-default.ts';
 import type { Id } from '../../ids/index.ts';
 import { itemShape } from '../../item/frame.ts';
@@ -89,9 +90,9 @@ export const applianceSetType = defineCommand<{
   },
 });
 
-/** Šablony spotřebičů v pořadí knihovny. */
+/** Šablony kuchyňských spotřebičů v pořadí knihovny; pračka a sušička stojí u stěny jako zařizovací předměty. */
 export const APPLIANCE_TEMPLATES = (Object.keys(TEMPLATES) as ItemTemplateId[]).filter(
-  (k) => TEMPLATES[k].function === 'appliance',
+  (k) => TEMPLATES[k].function === 'appliance' && !(WALL_FIXTURES as readonly string[]).includes(k),
 );
 
 export const applianceLibrary = defineCommand<Record<string, never>>({

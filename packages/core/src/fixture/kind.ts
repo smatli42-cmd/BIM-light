@@ -11,12 +11,13 @@ export const WALL_FIXTURES = [
   ...(['washbasin', 'wc', 'wcWall', 'bathtub', 'radiator'] as const),
   ...(['shower', 'showerTray', 'showerScreen', 'tapWall', 'tapConcealed'] as const),
   ...(['washbasinDouble', 'bidetWall', 'bidet', 'bathtubFree', 'bathtubCorner'] as const),
+  ...(['slopSink', 'washer', 'dryer', 'towelRadiator'] as const),
 ] as const;
 /** Vestavěné šablony, které leží v desce nábytku. */
-export const TOP_FIXTURES = ['washbasinTop', 'washbasinInset', 'sink', 'tapDeck'] as const;
+export const TOP_FIXTURES = ['washbasinTop', 'washbasinInset', 'sink', 'kitchenSink', 'tapDeck'] as const;
 const BATHS = ['bathtub', 'bathtubFree', 'bathtubCorner'];
-/** Od vany, sprchy a zástěny se měří k hraně. */
-const BY_EDGE = [...BATHS, 'shower', 'showerTray', 'showerScreen'];
+/** Od vany, sprchy, zástěny a pračky se měří k hraně. */
+const BY_EDGE = [...BATHS, 'shower', 'showerTray', 'showerScreen', 'washer', 'dryer'];
 
 const has = (list: readonly string[], id: string) => list.includes(id);
 
@@ -57,6 +58,11 @@ export const isCornerItem = (m: Model, it: Item): boolean =>
   isShower(m, it) || keyOf(m, it) === 'bathtubCorner';
 /** Dvě mísy vedle sebe: má dvě osy. */
 export const isDouble = (m: Model, it: Item): boolean => keyOf(m, it) === 'washbasinDouble';
+/** Dřez s odkapem: osa vany není uprostřed kusu. */
+export const isDrainerSink = (m: Model, it: Item): boolean => keyOf(m, it) === 'kitchenSink';
+/** Drží se rohu po změně šířky (vana, sprcha, pračka)? Zástěna ne: sklo nestojí v rohu, ale na kraji koutu. */
+export const keepsCorner = (m: Model, it: Item): boolean =>
+  has(BY_EDGE, keyOf(m, it)) && keyOf(m, it) !== 'showerScreen';
 /** Sklo sprchy u kraje kusu: samostatná zástěna, nebo kout, který ji má. */
 export const hasScreen = (m: Model, it: Item): boolean =>
   isScreen(m, it) || (isShower(m, it) && it.params['pane'] !== 'Bez');

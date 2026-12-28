@@ -5,7 +5,7 @@ import type { Item } from '../item/types.ts';
 import { wallFrame } from '../item/wall-face.ts';
 import type { Model } from '../model/types.ts';
 import type { FaceLine } from './face-line.ts';
-import { hasFloorArea, isCornerItem } from './kind.ts';
+import { keepsCorner, isCornerItem } from './kind.ts';
 import { faceRun } from './run.ts';
 import { nearestWall, poseOnLine, spanOf, type FixtureSpot } from './spot.ts';
 
@@ -41,11 +41,11 @@ export function cornered(m: Model, it: Item, line: FaceLine, t: number): Item {
 }
 
 /**
- * Osa po změně druhu nebo šířky: vana a sprcha, která krajem dosedala na roh, u něj zůstane. Ve výklenku na míru (oba rohy)
+ * Osa po změně druhu nebo šířky: vana, sprcha a pračka, která krajem dosedala na roh, u něj zůstane. Ve výklenku na míru (oba rohy)
  * a mimo roh se osa nehne.
  */
 export function cornerAxis(before: Model, was: Item, m: Model, now: Item, line: FaceLine, t: number): number {
-  if (!hasFloorArea(before, was) || !hasFloorArea(m, now)) return t;
+  if (!keepsCorner(before, was) || !keepsCorner(m, now)) return t;
   const [half, next] = [spanOf(before, was).along / 2, spanOf(m, now).along / 2];
   const { left, right } = faceRun(m, line, t);
   const flush = [left, right].filter(

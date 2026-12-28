@@ -134,6 +134,9 @@ describe(`${T}: zbylé předměty u stěny`, () => {
     const shower = c.place('shower', { from: 'right', axis: 450 });
     c.ai.call('item.update', { itemId: shower, params: { width: 1000 } });
     expect(x(shower)).toBe(3500);
+    // Zástěna místo koutu zůstane na jeho ose, k boční stěně neskočí.
+    c.ai.call('item.changeKind', { itemId: shower, template: 'showerScreen' });
+    expect(x(shower)).toBe(3500);
     // Od umyvadla se měří k ose, ta se změnou šířky nehne.
     const basin = c.place('washbasin', { axis: 300 });
     c.ai.call('item.update', { itemId: basin, params: { width: 700 } });

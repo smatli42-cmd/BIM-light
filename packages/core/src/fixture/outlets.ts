@@ -5,6 +5,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { itemFrame, itemShape, itemTemplateOf, itemToPlan } from '../item/frame.ts';
 import { builtinOf } from '../item/template-for.ts';
+import { sinkAxis } from '../item/templates/kitchen-sink.ts';
 import { fullParams } from '../item/templates/spec.ts';
 import type { Item, ItemParams } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
@@ -57,6 +58,8 @@ interface Spec {
   /** Výšky předmětu mimo vývody; `top` = horní hrana kusu nad podlahou. */
   readonly heights: (p: ItemParams, top: number) => (number | null)[];
   readonly top?: true;
+  /** Osa vývodů od středu kusu, když není uprostřed (vana dřezu s odkapem). */
+  readonly offset?: (p: ItemParams) => number;
 }
 
 const gapOf = (p: ItemParams) => n(p, 'portGap') ?? 0;
@@ -68,6 +71,12 @@ const BASIN = (p: ItemParams) => [...drain(n(p, 'drain')), ...pair(n(p, 'supply'
 /** Vývody obou mís: každá ve čtvrtině šířky. */
 const BOWLS = (p: ItemParams) =>
   [-1, 1].flatMap((k) => BASIN(p).map((o) => ({ ...o, shift: o.shift + (k * (n(p, 'width') ?? 0)) / 4 })));
+/** Vývody pračky vedle sebe: kohout vlevo, sifon vpravo, ať se nekryjí. */
+const ASIDE = 100;
+const WASHER: Spec['outlets'] = (p) => [
+  ...(n(p, 'supply') === null ? [] : [{ kind: 'cold' as const, shift: -ASIDE, z: n(p, 'supply') ?? 0 }]),
+  ...drain(n(p, 'waste')).map((o) => ({ ...o, shift: ASIDE })),
+];
 const RIM = (p: ItemParams) => [n(p, 'rim')];
 const BATH: Spec = { label: 'vana', outlets: () => [], heights: (p) => [n(p, 'height')] };
 
@@ -79,6 +88,15 @@ const SPECS: Readonly<Record<string, Spec>> = {
   washbasinInset: { label: 'umyvadlo', outlets: WASTE, heights: (_p, top) => [top], top: true },
   washbasinTop: { label: 'umyvadlo', outlets: WASTE, heights: (_p, top) => [top], top: true },
   sink: { label: 'dřez', outlets: WASTE, heights: (_p, top) => [top], top: true },
+  kitchenSink: {
+    ...{ label: 'dřez', outlets: WASTE, heights: (_p, top) => [top], top: true },
+    offset: (p) => sinkAxis(p) - (n(p, 'width') ?? 0) / 2,
+  },
+  slopSink: { label: 'výlevka', outlets: (p) => drain(n(p, 'drain')), heights: RIM },
+  washer: { label: 'pračka', outlets: WASHER, heights: (_p, top) => [top] },
+  dryer: { label: 'sušička', outlets: WASHER, heights: (_p, top) => [top] },
+  // Spodek a vršek otopného žebříku.
+  towelRadiator: { label: 'žebřík', outlets: () => [], heights: (p) => [0, n(p, 'height')] },
   wc: {
     label: 'WC',
     // Rohový ventil nádržky vedle mísy.
@@ -115,13 +133,14 @@ export function outletsOf(m: Model, it: Item): OutletGroup | null {
   // Baterie koutu na boční stěně míří do sprchy, ostatní předměty jsou ke stěně zády.
   const side = p['pane'] !== undefined && p['tap'] !== 'Zadní';
   const outlets = spec.outlets(p);
+  const aside = (spec.offset?.(p) ?? 0) * (it.mirrored ? -1 : 1);
   const lift = spec.top ? 0 : f.z0 - floor;
   const top = f.z0 - floor + s.height;
   return {
     ...{ itemId: it.id, label: spec.label, reach: spec.top ? OVER_TOP : AT_WALL },
     at: side ? itemToPlan(f, 0, s.depth / 2) : itemToPlan(f, s.width / 2, 0),
     out: side ? f.ex : f.ey,
-    outlets: outlets.map((o) => ({ ...o, z: o.z + lift })),
+    outlets: outlets.map((o) => ({ ...o, shift: o.shift + aside, z: o.z + lift })),
     heights:
       p['tap'] === 'Bez'
         ? []

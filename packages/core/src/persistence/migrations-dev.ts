@@ -263,4 +263,6 @@ export const DEV_STEPS: Migrations = {
   // 192 → 193: zbylé předměty koupelny Z5 – nové šablony (dvojumyvadlo, bidet, vany…) a ruční sprcha; starší sprcha ji má
   // vypnutou.
   192: handShowerOff,
+  // 193 → 194: dřez s odkapem, výlevka, pračka, sušička a otopný žebřík (Z5 B) – jen nové šablony; starší projekt je nemá.
+  193: (data) => data,
 };

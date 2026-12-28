@@ -50,6 +50,8 @@ describe(N, () => {
       ['tapDeck', 'top', null],
       // Oválné umyvadlo (Z5) leží okrajem 20 mm na desce.
       ['washbasinInset', 'recessed under', 20],
+      // Dřez s odkapem (Z5) má lem 10 mm na desce; pod desku jde jednoduchý dřez.
+      ['kitchenSink', 'recessed', 10],
     ]);
   });
 

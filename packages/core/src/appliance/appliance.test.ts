@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { allFurnitureFacts } from '../furniture/facts.ts';
 import { typeIfcClass } from '../item/functions.ts';
 import { itemSolids } from '../item/solids.ts';
-import { TEMPLATES } from '../item/templates/index.ts';
+import { APPLIANCE_TEMPLATES } from '../commands/appliance/appliance.ts';
 import { itemPlanShapes } from '../item/symbol.ts';
 import type { ScheduleDef } from '../schedule/types.ts';
 import { APPLIANCES_SOURCE } from '../schedule/source-appliances.ts';
@@ -35,9 +35,8 @@ describe(`${N}: spotřebič jako předmět`, () => {
   });
 
   it(`${N} 2: devět šablon spotřebičů – každá má 3D tělesa a půdorysnou značku`, () => {
-    const ids = Object.values(TEMPLATES)
-      .filter((t) => t.function === 'appliance')
-      .map((t) => t.id);
+    // Pračka a sušička (návrh zařizovacích předmětů, Z5) v knihovně kuchyně nejsou.
+    const ids = APPLIANCE_TEMPLATES;
     expect(ids).toEqual([
       'oven',
       'microwave',

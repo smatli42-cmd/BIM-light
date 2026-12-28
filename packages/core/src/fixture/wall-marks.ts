@@ -8,7 +8,7 @@ import { slotOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { ITEM_EDGE, itemDimEdge } from './dim-edges.ts';
-import { inWorktop, isDouble, isFixture, isScreen, isShower, limitKind } from './kind.ts';
+import { inWorktop, isDouble, isDrainerSink, isFixture, isScreen, isShower, limitKind } from './kind.ts';
 import { isMain } from './main.ts';
 import { outletsOf, type OutletGroup } from './outlets.ts';
 
@@ -68,7 +68,7 @@ function touchOf(m: Model, it: Item, w: WallSpan): Touch | null {
 
 /** Které hrany se na stěně kótují: osa (u dvojumyvadla obě), u vany, sprchy a spotřebiče kraje, u sprchy na stěně baterie její osa. */
 function edgesOf(m: Model, it: Item, touch: Touch): readonly number[] {
-  const { left, right, back, front, axis, sideTap, leftBowl, rightBowl } = ITEM_EDGE;
+  const { left, right, back, front, axis, sideTap, leftBowl, rightBowl, sinkBowl } = ITEM_EDGE;
   const appliance = typeFunction(m.itemTypes[it.typeId]) === 'appliance';
   if (isShower(m, it)) {
     if (touch === 'side') return it.params['tap'] === 'Boční' ? [sideTap] : [back, front];
@@ -77,6 +77,7 @@ function edgesOf(m: Model, it: Item, touch: Touch): readonly number[] {
   if (isScreen(m, it)) return touch === 'back' ? [left, right] : [];
   if (appliance || limitKind(m, it) === 'bath') return touch === 'side' ? [back, front] : [left, right];
   if (touch === 'side') return [];
+  if (isDrainerSink(m, it)) return [sinkBowl];
   return isDouble(m, it) ? [leftBowl, rightBowl] : [axis];
 }
 

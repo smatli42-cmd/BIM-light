@@ -44,6 +44,9 @@ const SANITARY: ReadonlySet<string> = new Set([
   'bidet',
   'bathtubFree',
   'bathtubCorner',
+  'kitchenSink',
+  'slopSink',
+  'towelRadiator',
 ]);
 
 /** Barva role bez materiálu podle druhu předmětu. */

@@ -27,6 +27,10 @@ import { BATHTUB_CORNER, BATHTUB_FREE } from './bathtubs-more.ts';
 import { BIDET, BIDET_WALL } from './bidets.ts';
 import { CUSHION_PANEL } from './cushion-panel.ts';
 import { WC, WC_WALL } from './toilets.ts';
+import { KITCHEN_SINK } from './kitchen-sink.ts';
+import { DRYER, WASHER } from './laundry.ts';
+import { SLOP_SINK } from './slop-sink.ts';
+import { TOWEL_RADIATOR } from './towel-radiator.ts';
 import { WASHBASIN, WASHBASIN_TOP } from './washbasins.ts';
 import { WASHBASIN_DOUBLE, WASHBASIN_INSET } from './washbasins-more.ts';
 import { SHOWER_SCREEN } from './shower-glass.ts';
@@ -84,6 +88,11 @@ export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
   bidet: BIDET,
   bathtubFree: BATHTUB_FREE,
   bathtubCorner: BATHTUB_CORNER,
+  kitchenSink: KITCHEN_SINK,
+  slopSink: SLOP_SINK,
+  washer: WASHER,
+  dryer: DRYER,
+  towelRadiator: TOWEL_RADIATOR,
 };
 
 export const templateOf = (id: ItemTemplateId): ItemTemplate => TEMPLATES[id];
