@@ -33,6 +33,8 @@ export interface ArchiveVersionInfo {
   readonly size: number;
   /** Název datované verze („Projekt_2026-11-21_0915.bim“) u ručního uložení. */
   readonly label?: string;
+  /** Otisk celého textu projektu (stejný obsah v okně Zálohy jen jednou); starší verze ho nemají. */
+  readonly stamp?: string;
   /** Klíče snímků, které text verze jen odkazuje (archive-images.ts). */
   readonly images?: readonly string[];
 }

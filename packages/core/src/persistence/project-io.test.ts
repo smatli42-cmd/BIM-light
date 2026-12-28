@@ -38,6 +38,30 @@ describe(T, () => {
     expect((await archive.projects())[0]).toMatchObject({ dirty: false, fileName: 'Dům.bim' });
   });
 
+  it('STAV-ukladani 36: uložení beze změny nezaloží další ruční verzi, změna a jiný název ano', async () => {
+    const { p, archive, f } = setup();
+    const { id } = f.model.project;
+    const manual = async () => (await archive.versions(id)).filter((v) => v.kind === 'manual').length;
+    const first = await saveProjectFile(p, archive, f.model);
+    if (!first.ok) throw new Error('neuložilo se');
+    await archive.setDirty(id, true);
+    const again = await saveProjectFile(p, archive, f.model, { ref: first.ref });
+    expect(again).toMatchObject({ ok: true, label: first.label });
+    expect(await manual()).toBe(1);
+    expect((await archive.store.getMeta(id))?.dirty).toBe(false);
+    // Poškozená verze se nepočítá, uloží se znovu.
+    for (const [k, v] of p.archive.versions) p.archive.versions.set(k, { ...v, text: 'x' });
+    await saveProjectFile(p, archive, f.model, { ref: first.ref });
+    expect(await manual()).toBe(2);
+    p.files.saveAsName = 'Jiný.bim';
+    await saveProjectFile(p, archive, f.model, { as: true });
+    expect(await manual()).toBe(3);
+    expect((await archive.store.getMeta(id))?.fileName).toBe('Jiný.bim');
+    room(f);
+    await saveProjectFile(p, archive, f.model, { ref: await p.files.recall(id) });
+    expect(await manual()).toBe(4);
+  });
+
   it(`${T}: Uložit přepíše zapamatovaný soubor bez dialogu; zrušený dialog nic neuloží`, async () => {
     const { p, archive, f } = setup();
     p.files.saveAsName = null;

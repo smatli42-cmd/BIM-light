@@ -58,3 +58,7 @@
   min-width: 0;
   flex: none;
 }
+.dialog .backup-auto {
+  align-self: flex-start;
+  flex: none;
+}

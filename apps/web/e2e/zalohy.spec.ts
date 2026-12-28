@@ -32,25 +32,27 @@ async function start(page: Page, flags = '?flags=zalohy') {
 const walls = async (page: Page) => Object.keys((await model(page)).elements).length;
 const dot = (page: Page) => page.getByTestId('save-dot');
 
-/** Uloží ikonou a počká na dokončení (i beze změny, kdy tečka není): přibude ruční verze v prohlížeči. */
+/** Uloží ikonou a počká na dokončení i beze změny, kdy tečka není: posune se čas projektu v prohlížeči. */
 async function save(page: Page) {
-  const before = await manualVersions(page);
+  const before = await savedAt(page);
   await page.getByTestId('save').click();
-  await expect.poll(() => manualVersions(page)).toBeGreaterThan(before);
+  await expect.poll(() => savedAt(page)).not.toBe(before);
+  await expect(page.getByTestId('toast').last()).toContainText(/Uloženo|Projekt je|Soubor byl/);
   await expect(dot(page)).toHaveCount(0);
 }
 
-const manualVersions = (page: Page) =>
+const savedAt = (page: Page) =>
   page.evaluate(
     () =>
-      new Promise<number>((resolve, reject) => {
+      new Promise<string>((resolve, reject) => {
         const open = indexedDB.open('bim-light-projekty');
         open.onerror = () => reject(open.error ?? new Error('databáze'));
         open.onsuccess = () => {
-          const all = open.result.transaction('verze').objectStore('verze').getAll();
+          const all = open.result.transaction('projekty').objectStore('projekty').getAll();
           all.onsuccess = () => {
             open.result.close();
-            resolve((all.result as { kind: string }[]).filter((v) => v.kind === 'manual').length);
+            const list = all.result as { updatedAt: string; dirty: boolean }[];
+            resolve(list.flatMap((m) => (m.dirty ? [] : [m.updatedAt])).join());
           };
         };
       }),
@@ -120,9 +122,9 @@ for (const width of [1117, 1366])
     await menu(page, 'project-backups');
     const disk = page.locator('[data-testid="backup-item"][data-from="disk"]');
     await expect(disk).toHaveCount(1);
-    await expect(page.locator('[data-testid="backup-item"][data-from="prohlížeč"]').first()).toContainText(
-      'aktuální',
-    );
+    // Totéž není dvakrát: současný stav a jedna záloha z disku, průběžné verze jsou v nich obsažené.
+    await expect(page.getByTestId('backup-item')).toHaveCount(2);
+    await expect(page.getByTestId('backup-item').first()).toContainText('aktuální');
     await page.screenshot({ path: test.info().outputPath(`zalohy-${width}.png`) });
     await disk.getByTestId('backup-restore').click();
     await expect.poll(() => walls(page)).toBe(4);
@@ -233,4 +235,31 @@ test(`${T}: prohlížeč bez přístupu k souborům má verze v prohlížeči a 
   await menu(page, 'project-backups');
   await expect(page.getByTestId('backup-item').first()).toContainText('prohlížeč');
   await expect(page.getByTestId('versions-cleanup')).toBeVisible();
+});
+
+test('STAV-ukladani 36 / zálohy: průběžné verze jsou sbalené pod jedním řádkem a jdou obnovit', async ({
+  page,
+}) => {
+  await start(page);
+  await room(page);
+  await save(page);
+  const items = page.getByTestId('backup-item');
+  // Otevření okna rozdělanou změnu nejdřív uloží jako průběžnou verzi.
+  for (let i = 0; i < 2; i++) {
+    await change(page);
+    await menu(page, 'project-backups');
+    await expect(items.first()).toContainText('aktuální');
+    if (i === 0) await page.keyboard.press('Escape');
+  }
+  const shown = await items.count();
+  const auto = page.getByTestId('backups-auto');
+  await expect(auto).toContainText('Průběžné verze z prohlížeče (');
+  const hidden = Number(/\((\d+)\)/.exec((await auto.textContent()) ?? '')?.[1]);
+  expect(hidden).toBeGreaterThan(0);
+  await auto.click();
+  await expect(items).toHaveCount(shown + hidden);
+  await page.screenshot({ path: test.info().outputPath('prubezne.png') });
+  // Nejnovější průběžná verze = stav po první změně.
+  await items.nth(shown).getByTestId('backup-restore').click();
+  await expect.poll(() => walls(page)).toBe(3);
 });

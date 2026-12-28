@@ -24,6 +24,7 @@ Když složka chybí nebo do ní nejde psát, projekt se uloží i tak a starš�
 jednou oznámí. Firefox a Safari do složek psát neumí, tam jsou zálohy jen v prohlížeči.
 
 **Návrat ke starší verzi:** Soubor › **Zálohy…** ukáže zálohy z disku i verze z prohlížeče, nejnovější nahoře.
+Průběžné verze jsou sbalené pod řádkem **Průběžné verze z prohlížeče**.
 **Obnovit** otevře starší stav téhož projektu. Soubor se změní až dalším Uložit a jeho dosavadní obsah se tím také
 zazálohuje, takže se můžeš vrátit zpátky. Zálohu neotvírej přes Otevřít…, otevřela by se jako samostatná kopie.
 

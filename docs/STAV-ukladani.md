@@ -120,6 +120,9 @@ Zadání uživatele: jednoduché ukládání ikonou a automatické zálohy něko
     nestihne-li se druhý dotaz do několika sekund po kliku, záloha se udělá až při dalším Uložit.
 35. Uložit a zálohy nejsou příkazy modelu ani nemají ukázku (jako bod 13). Rozhraní složky (`BackupPlace`, `BackupDir`)
     je v jádru, desktop dodá vlastní.
+36. **Okno Zálohy** (připomínka koordinátora 28. 12.): stejný obsah jen jednou (přednost má disk), průběžné verze sbalené
+    pod jedním řádkem, sekundy jen u řádků ze stejné minuty. Nic se tím nemaže. Uložit beze změny nezakládá další ruční
+    verzi v prohlížeči, i bez přepínače. Verze ze staršího programu nemají otisk obsahu a ukážou se všechny.
 
 ## Otevřené
 

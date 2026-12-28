@@ -202,7 +202,7 @@ export async function saveProjectFile(
   return {
     ok: true,
     ref,
-    label,
+    label: (v.ok && v.label) || label,
     backups: made,
     ...(v.ok ? {} : { warning: v.error }),
   };

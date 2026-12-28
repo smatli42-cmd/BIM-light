@@ -3,6 +3,7 @@
 // hlídání místa a trvalé úložiště. Ruční (datované) verze se nemažou.
 import type { IntegrityIssue } from '../integrity/types.ts';
 import { SCHEMA_VERSION, type Model } from '../model/types.ts';
+import { textStamp } from '../standards/fingerprint.ts';
 import {
   isQuotaError,
   type ArchiveMeta,
@@ -33,7 +34,8 @@ export interface SaveVersionInput {
 }
 
 export type SaveVersionResult =
-  | { readonly ok: true; readonly versionId: string }
+  /** `label` = název verze; u uložení beze změny té dosavadní. */
+  | { readonly ok: true; readonly versionId: string; readonly label?: string | undefined }
   | { readonly ok: false; readonly error: string; readonly quota: boolean };
 
 export type LoadVersionResult =
@@ -110,13 +112,18 @@ export class ProjectArchive {
 
   private async saveNow(input: SaveVersionInput): Promise<SaveVersionResult> {
     let text: string;
+    let stamp: string;
     let images: ReadonlyMap<string, string>;
     try {
-      ({ text, images } = splitImages(this.store, input.model, input.text ?? serializeProject(input.model)));
+      const full = input.text ?? serializeProject(input.model);
+      stamp = textStamp(full);
+      ({ text, images } = splitImages(this.store, input.model, full));
     } catch (e) {
       return { ok: false, quota: false, error: why(e) };
     }
     const key = input.model.project.id;
+    const same = await this.sameManual(input, text).catch(() => undefined);
+    if (same) return same;
     if (!(await this.hasRoom(key, text.length)))
       return { ok: false, quota: true, error: 'V úložišti prohlížeče dochází místo' };
     await this.askPersist();
@@ -129,6 +136,7 @@ export class ProjectArchive {
       kind: input.kind,
       schemaVersion: input.schemaVersion ?? input.model.schemaVersion,
       size: text.length,
+      stamp,
       text,
       ...(input.label ? { label: input.label } : {}),
       ...(images.size ? { images: [...images.keys()] } : {}),
@@ -153,7 +161,22 @@ export class ProjectArchive {
     await this.prune(key, this.keep).catch(() => 0);
     // Jiná karta mohla snímek uklidit dřív, než verze začala platit: chybí-li, zapíše se znovu.
     if (this.store.images) await putImages(this.store.images, key, images).catch(() => undefined);
-    return { ok: true, versionId: id };
+    return { ok: true, versionId: id, label: input.label };
+  }
+
+  /**
+   * Ruční uložení beze změny: poslední verze je už ruční se stejným obsahem i souborem, další by seznam jen plnila.
+   * Obsah se porovná s tím, co v úložišti opravdu je, takže poškozená verze se uloží znovu.
+   */
+  private async sameManual(input: SaveVersionInput, text: string): Promise<SaveVersionResult | undefined> {
+    if (input.kind !== 'manual') return undefined;
+    const key = input.model.project.id;
+    const meta = await this.store.getMeta(key);
+    const head = meta?.head ? await this.store.getVersion(meta.head) : undefined;
+    if (!head || head.kind !== 'manual' || head.text !== text || meta?.fileName !== input.fileName)
+      return undefined;
+    await this.pointTo(key, head.id, this.now().toISOString(), input);
+    return { ok: true, versionId: head.id, label: head.label };
   }
 
   /** Přepne ukazatel projektu na novou verzi (záznam projektu v úložišti). */
@@ -251,7 +274,7 @@ export class ProjectArchive {
     const at = this.now();
     const id = `${key}:${at.getTime()}:${String(++this.seq).padStart(6, '0')}`;
     const base = { id, key, createdAt: at.toISOString(), kind: 'original' as const, label };
-    await this.store.putVersion({ ...base, schemaVersion, size: text.length, text });
+    await this.store.putVersion({ ...base, schemaVersion, size: text.length, stamp: textStamp(text), text });
     if ((await this.store.getVersion(id))?.text !== text) throw new Error('verze se nepřečetla stejná');
   }
 
