@@ -115,3 +115,27 @@ describe(`${T}: sprcha a baterie`, () => {
       }
     }, 30_000);
 });
+
+const T5 = 'navrh-zarizovaci-predmety, maketa Pohled na sprchu';
+describe(`${T5}: ruční sprcha`, () => {
+  const mid = (b: { x: number; y: number; dx: number; dy: number }) => [b.x + b.dx / 2, b.y + b.dy / 2];
+
+  it(`${T5}: sprcha má ruční sprchu 1 590 až 1 750 vpravo od osy a hadici k baterii, jde vypnout`, () => {
+    const hand = part('shower', 'Ruční sprcha', { tap: 'Zadní' });
+    expect([hand.z, hand.z + hand.dz, mid(hand)[0]]).toEqual([near(1590), near(1750), near(535)]);
+    const hose = part('shower', 'Hadice sprchy', { tap: 'Zadní' });
+    expect(hose.z).toBeLessThan(1130);
+    expect(hose.z + hose.dz).toBeGreaterThan(1580);
+    // Na boční stěně vlevo je vpravo blíž k rohu.
+    expect(mid(part('shower', 'Ruční sprcha'))[1]).toBeCloseTo(515, 1);
+    for (const p of [{ hand: 0 }, { tap: 'Bez' }])
+      expect(names('showerTray', p)).not.toEqual(expect.arrayContaining(['Ruční sprcha']));
+  });
+
+  it(`${T5}: pod nízkou hlavicí se ruční sprcha sníží, baterie na stěnu ji má na přání`, () => {
+    const low = part('shower', 'Ruční sprcha', { axis: 1400, head: 1900 });
+    expect(low.z + low.dz).toBeLessThan(1900);
+    expect(names('tapWall')).not.toContain('Ruční sprcha');
+    expect(names('tapWall', { hand: 1 })).toEqual(expect.arrayContaining(['Ruční sprcha', 'Hadice sprchy']));
+  });
+});

@@ -10,11 +10,13 @@ import type { Model } from '../model/types.ts';
 export const WALL_FIXTURES = [
   ...(['washbasin', 'wc', 'wcWall', 'bathtub', 'radiator'] as const),
   ...(['shower', 'showerTray', 'showerScreen', 'tapWall', 'tapConcealed'] as const),
+  ...(['washbasinDouble', 'bidetWall', 'bidet', 'bathtubFree', 'bathtubCorner'] as const),
 ] as const;
 /** Vestavěné šablony, které leží v desce nábytku. */
-export const TOP_FIXTURES = ['washbasinTop', 'sink', 'tapDeck'] as const;
+export const TOP_FIXTURES = ['washbasinTop', 'washbasinInset', 'sink', 'tapDeck'] as const;
+const BATHS = ['bathtub', 'bathtubFree', 'bathtubCorner'];
 /** Od vany, sprchy a zástěny se měří k hraně. */
-const BY_EDGE = ['bathtub', 'shower', 'showerTray', 'showerScreen'];
+const BY_EDGE = [...BATHS, 'shower', 'showerTray', 'showerScreen'];
 
 const has = (list: readonly string[], id: string) => list.includes(id);
 
@@ -50,6 +52,11 @@ const keyOf = (m: Model, it: Item) => builtinOf(m.itemTypes?.[it.typeId]?.source
 
 /** Sprchový kout: stojí v rohu a zabírá celou svou plochu. */
 export const isShower = (m: Model, it: Item): boolean => has(['shower', 'showerTray'], keyOf(m, it));
+/** Sprcha a rohová vana mají svůj roh vlevo vzadu, v pravém rohu místnosti se zrcadlí. */
+export const isCornerItem = (m: Model, it: Item): boolean =>
+  isShower(m, it) || keyOf(m, it) === 'bathtubCorner';
+/** Dvě mísy vedle sebe: má dvě osy. */
+export const isDouble = (m: Model, it: Item): boolean => keyOf(m, it) === 'washbasinDouble';
 /** Sklo sprchy u kraje kusu: samostatná zástěna, nebo kout, který ji má. */
 export const hasScreen = (m: Model, it: Item): boolean =>
   isScreen(m, it) || (isShower(m, it) && it.params['pane'] !== 'Bez');
@@ -65,16 +72,18 @@ export const axisFixture = (m: Model, it: Item): boolean => {
 };
 
 /** Sprcha a vana: plocha, přes kterou smí vést kóta. */
-export const hasFloorArea = (m: Model, it: Item): boolean => isShower(m, it) || keyOf(m, it) === 'bathtub';
+export const hasFloorArea = (m: Model, it: Item): boolean => isShower(m, it) || has(BATHS, keyOf(m, it));
 
+const BASINS = ['washbasin', 'washbasinDouble', 'washbasinTop', 'washbasinInset'];
+const PANS = ['wc', 'wcWall', 'bidet', 'bidetWall'];
 /** Předmět, podle kterého je místnost koupelna nebo WC. */
 export const isBathroomItem = (m: Model, it: Item): boolean =>
-  isShower(m, it) || has(['washbasin', 'washbasinTop', 'wc', 'wcWall', 'bathtub'], keyOf(m, it));
+  isShower(m, it) || has([...BATHS, ...BASINS, ...PANS], keyOf(m, it));
 
-/** Druh pro meze volného prostoru; null = mez pro něj není. */
+/** Druh pro meze volného prostoru (bidet jako WC); null = mez pro něj není. */
 export function limitKind(m: Model, it: Item): 'wc' | 'basin' | 'bath' | null {
   const id = keyOf(m, it);
-  if (id === 'wc' || id === 'wcWall') return 'wc';
-  if (id === 'washbasin') return 'basin';
-  return id === 'bathtub' ? 'bath' : null;
+  if (has(PANS, id)) return 'wc';
+  if (id === 'washbasin' || id === 'washbasinDouble') return 'basin';
+  return has(BATHS, id) ? 'bath' : null;
 }

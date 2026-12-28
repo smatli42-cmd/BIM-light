@@ -31,7 +31,10 @@ const SAME = 0.5;
 
 /** Doraz od souseda na straně `side`. */
 export function stopOf(n: Neighbour, side: AxisSide): AxisStop {
-  if (n.axis !== undefined) return { side, t: n.axis, kind: 'axis', id: n.id };
+  if (n.axis !== undefined) {
+    const t = n.axes?.[side === 'left' ? 1 : 0] ?? n.axis;
+    return { side, t, kind: 'axis', id: n.id };
+  }
   return { side, t: side === 'left' ? n.hi : n.lo, kind: 'edge', id: n.id };
 }
 

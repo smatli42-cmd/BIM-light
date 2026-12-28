@@ -23,9 +23,12 @@ import { PRINTER, RADIATOR } from './room-equipment.ts';
 import { SINK } from './sink.ts';
 import { TABLE } from './table.ts';
 import { BATHTUB } from './bathtub.ts';
+import { BATHTUB_CORNER, BATHTUB_FREE } from './bathtubs-more.ts';
+import { BIDET, BIDET_WALL } from './bidets.ts';
 import { CUSHION_PANEL } from './cushion-panel.ts';
 import { WC, WC_WALL } from './toilets.ts';
 import { WASHBASIN, WASHBASIN_TOP } from './washbasins.ts';
+import { WASHBASIN_DOUBLE, WASHBASIN_INSET } from './washbasins-more.ts';
 import { SHOWER_SCREEN } from './shower-glass.ts';
 import { SHOWER, SHOWER_TRAY } from './showers.ts';
 import { TAP_CONCEALED, TAP_DECK, TAP_WALL } from './taps.ts';
@@ -75,6 +78,12 @@ export const TEMPLATES: Readonly<Record<ItemTemplateId, ItemTemplate>> = {
   tapWall: TAP_WALL,
   tapConcealed: TAP_CONCEALED,
   tapDeck: TAP_DECK,
+  washbasinDouble: WASHBASIN_DOUBLE,
+  washbasinInset: WASHBASIN_INSET,
+  bidetWall: BIDET_WALL,
+  bidet: BIDET,
+  bathtubFree: BATHTUB_FREE,
+  bathtubCorner: BATHTUB_CORNER,
 };
 
 export const templateOf = (id: ItemTemplateId): ItemTemplate => TEMPLATES[id];

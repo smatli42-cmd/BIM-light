@@ -108,6 +108,61 @@ const spout = (w: TapWall, { id, along, z }: TapSpot, from: number, down = 0): P
   ...{ ...at(w, along, from), z: `${z} - ${down}` },
 });
 
+/** Ruční sprcha: vedle osy baterie, výška držáku nad osou a délka sluchátka (mm; maketa pohled na sprchu). */
+const HAND = { side: 85, out: 62, rise: 490, len: 160, below: 210 } as const;
+/** Kam nad osu baterie ruční sprcha sahá (mm). */
+export const HAND_TOP = HAND.rise + HAND.len;
+
+/**
+ * Ruční sprcha v držáku vpravo od baterie (při pohledu na stěnu) s hadicí k jejímu tělesu. `on` = podmínka, `withHead` =
+ * nad ní je hlavice, pod kterou se musí vejít.
+ */
+export function handShower(w: TapWall, { id, along, z, headZ }: TapSpot, on: Formula, withHead: Formula) {
+  // Na boční stěně vlevo je vpravo směrem k rohu.
+  const right = w === 'back' ? 1 : -1;
+  const x = `${along} + ${right * HAND.side}`;
+  const rise = `if(${withHead}, min(${HAND.rise}, ${headZ} - (${z}) - ${HAND.below}), ${HAND.rise})`;
+  const low = 24;
+  const hose = [
+    [HAND.side, HAND.out, 1],
+    [HAND.side + 18, HAND.out + 14, 0.68],
+    [HAND.side - 4, HAND.out + 14, 0.34],
+    [HAND.side / 2, HAND.out, 0.14],
+    [20, BODY, 0],
+  ] as const;
+  const from = hose[0];
+  const parts: PartDef[] = [
+    {
+      ...{ id: `${id}rucni`, name: 'Ruční sprcha', role: 'metal' },
+      shape: {
+        ...{ kind: 'loft', axis: 'z', segments: 32, rimFillet: 6, baseFillet: 3 },
+        sections: [
+          { at: 0, contour: { roundRect: [24, 24, 11] } },
+          { at: HAND.len * 0.5, contour: { roundRect: [28, 26, 12] } },
+          { at: HAND.len, contour: { roundRect: [50, 34, 14] } },
+        ],
+      },
+      ...{ ...at(w, x, HAND.out), z: `${z} + ${rise}` },
+    },
+    rod(w, {
+      ...{ id: `${id}drzak`, name: 'Držák sprchy', dir: 'out', along: x, out: 0 },
+      ...{ z: `${z} + ${rise} + 40`, d: 20, len: HAND.out },
+    }),
+    {
+      ...{ id: `${id}hadice`, name: 'Hadice sprchy', role: 'metal' },
+      shape: {
+        ...{ kind: 'tube', d: 12, bend: 40, segments: 12 },
+        path: hose.map(([a, o, f]) => ({
+          ...at(w, right * (a - from[0]), o - from[1]),
+          z: `(${rise} - ${low}) * ${f - 1}`,
+        })),
+      },
+      ...{ ...at(w, x, HAND.out), z: `${z} + ${rise} + 2` },
+    },
+  ];
+  return when(on, parts);
+}
+
 const when = (cond: Formula, parts: readonly PartDef[]): PartDef[] =>
   parts.map((p) => ({ ...p, when: cond }));
 

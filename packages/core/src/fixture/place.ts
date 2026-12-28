@@ -5,7 +5,7 @@ import type { Item } from '../item/types.ts';
 import { wallFrame } from '../item/wall-face.ts';
 import type { Model } from '../model/types.ts';
 import type { FaceLine } from './face-line.ts';
-import { isShower } from './kind.ts';
+import { isCornerItem } from './kind.ts';
 import { faceRun } from './run.ts';
 import { nearestWall, poseOnLine, spanOf, type FixtureSpot } from './spot.ts';
 
@@ -30,9 +30,9 @@ export function cornerOf(m: Model, it: Item, line: FaceLine, t: number): 'left' 
   return at(left) ? 'left' : 'right';
 }
 
-/** Sprcha v rohu má baterii na jeho boční stěně a sklo do místnosti: v pravém rohu je zrcadlená, v levém ne. */
+/** Sprcha a rohová vana mají roh vlevo vzadu: v pravém rohu místnosti jsou zrcadlené, v levém ne. */
 export function cornered(m: Model, it: Item, line: FaceLine, t: number): Item {
-  const corner = isShower(m, it) ? cornerOf(m, it, line, t) : null;
+  const corner = isCornerItem(m, it) ? cornerOf(m, it, line, t) : null;
   const mirrored = corner ? corner === 'right' : it.mirrored;
   return mirrored === it.mirrored ? it : { ...it, mirrored };
 }

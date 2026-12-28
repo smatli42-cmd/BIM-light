@@ -7,6 +7,8 @@ import type { ItemParams } from '../types.ts';
 import { circle, loop, METAL, mmOf, portGapOf, turned, yesNo } from './sanitary-parts.ts';
 import {
   concealedMixer,
+  HAND_TOP,
+  handShower,
   HEAD_D,
   HEAD_OUT,
   HEAD_TOP,
@@ -31,14 +33,21 @@ const CHECK = {
   message: 'hlavice musí být aspoň 300 mm nad baterií',
 };
 
-/** Šířka tělesa baterie; s hlavicí je kus široký jako ona. */
+/** Šířka tělesa baterie; s hlavicí je kus široký jako ona, s ruční sprchou sahá na obě strany stejně daleko. */
 const BODY_W = 180;
-const widthOf = (p: ItemParams) => (withHead(p) ? HEAD_D : BODY_W);
+const HAND_W = 220;
+const widthOf = (p: ItemParams) => (withHead(p) ? HEAD_D : num(p, 'hand') ? HAND_W : BODY_W);
 const SPOT: TapSpot = { id: '', along: 'mid', z: 'axis', headZ: 'head' };
 
 /** Baterie zády na stěně: `half` = polovina výšky tělesa nad osou. */
 const wallTap = (
-  d: { readonly id: string; readonly name: string; readonly shower: 0 | 1; readonly half: number },
+  d: {
+    readonly id: string;
+    readonly name: string;
+    readonly shower: 0 | 1;
+    readonly half: number;
+    readonly hand?: true;
+  },
   parts: readonly PartDef[],
 ): ItemTemplate =>
   builtinItemTemplate(
@@ -47,26 +56,36 @@ const wallTap = (
         id: d.id,
         name: d.name,
         ...IFC,
-        params: measures(d.shower),
+        params: [
+          ...measures(d.shower),
+          ...(d.hand ? [{ ...yesNo('hand', 'Ruční sprcha'), default: 0 }] : []),
+        ],
         checks: [CHECK],
         roles: [METAL],
         parts,
       },
-      derived: [{ key: 'mid', formula: `if(shower = 1, ${HEAD_D / 2}, ${BODY_W / 2})` }],
+      derived: [
+        {
+          key: 'mid',
+          formula: `if(shower = 1, ${HEAD_D / 2}, ${d.hand ? `if(hand, ${HAND_W / 2}, ${BODY_W / 2})` : BODY_W / 2})`,
+        },
+      ],
     },
     {
       size: (p) => ({
         width: widthOf(p),
         depth: withHead(p) ? HEAD_OUT + HEAD_D / 2 : SPOUT,
-        height: withHead(p) ? num(p, 'head') + HEAD_TOP : num(p, 'axis') + d.half,
+        height: withHead(p)
+          ? num(p, 'head') + HEAD_TOP
+          : num(p, 'axis') + (num(p, 'hand') ? HAND_TOP : d.half),
       }),
       plan: (p) => tapPlan('back', widthOf(p) / 2, withHead(p)),
     },
   );
 
 export const TAP_WALL = wallTap(
-  { id: 'tapWall', name: 'Baterie na stěnu', shower: 0, half: 28 },
-  wallMixer('back', SPOT, '1 = 1', 'shower = 1'),
+  { id: 'tapWall', name: 'Baterie na stěnu', shower: 0, half: 28, hand: true },
+  [...wallMixer('back', SPOT, '1 = 1', 'shower = 1'), ...handShower('back', SPOT, 'hand', 'shower = 1')],
 );
 export const TAP_CONCEALED = wallTap(
   { id: 'tapConcealed', name: 'Baterie podomítková', shower: 1, half: 80 },

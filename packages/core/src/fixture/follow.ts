@@ -7,7 +7,7 @@ import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { faceLine } from './face-line.ts';
-import { isShower, isWallFixture } from './kind.ts';
+import { isCornerItem, isWallFixture } from './kind.ts';
 import { cornerOf, wallMount } from './place.ts';
 import { ATTACH_REACH, nearestWall, type WallHit } from './spot.ts';
 
@@ -52,12 +52,12 @@ const cornerIn = (m: Model, it: Item, { host }: FaceMount) => {
 };
 
 /**
- * Sprcha přesunutá nebo zkopírovaná do druhého rohu se zrcadlí, aby baterie zůstala na stěně. Zůstala-li ve svém
+ * Sprcha a rohová vana přesunutá nebo zkopírovaná do druhého rohu se zrcadlí, aby zůstala oběma stranami u stěn. Zůstala-li ve svém
  * rohu, platí její (i ruční) zrcadlení. Nový kus s hotovým uložením (`shifted` = false) je vložený, ne kopie.
  */
 export function cornerAfterMove(before: Model, m: Model, it: Item, mount: FaceMount, shifted: boolean): Item {
   const was = before.items?.[it.id];
-  if (!isShower(m, it) || (was ? was.mirrored !== it.mirrored : !shifted)) return it;
+  if (!isCornerItem(m, it) || (was ? was.mirrored !== it.mirrored : !shifted)) return it;
   const corner = cornerIn(m, it, mount);
   const old = was && faceOf(was);
   if (!corner || (old && cornerIn(before, was, old) === corner)) return it;

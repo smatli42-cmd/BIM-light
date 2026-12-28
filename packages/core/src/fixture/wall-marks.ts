@@ -8,7 +8,7 @@ import { slotOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { ITEM_EDGE, itemDimEdge } from './dim-edges.ts';
-import { inWorktop, isFixture, isScreen, isShower, limitKind } from './kind.ts';
+import { inWorktop, isDouble, isFixture, isScreen, isShower, limitKind } from './kind.ts';
 import { isMain } from './main.ts';
 import { outletsOf, type OutletGroup } from './outlets.ts';
 
@@ -66,9 +66,9 @@ function touchOf(m: Model, it: Item, w: WallSpan): Touch | null {
   return facing > 0.99 ? 'back' : 'side';
 }
 
-/** Které hrany se na stěně kótují: osa, u vany, sprchy a spotřebiče kraje, u sprchy na stěně baterie její osa. */
+/** Které hrany se na stěně kótují: osa (u dvojumyvadla obě), u vany, sprchy a spotřebiče kraje, u sprchy na stěně baterie její osa. */
 function edgesOf(m: Model, it: Item, touch: Touch): readonly number[] {
-  const { left, right, back, front, axis, sideTap } = ITEM_EDGE;
+  const { left, right, back, front, axis, sideTap, leftBowl, rightBowl } = ITEM_EDGE;
   const appliance = typeFunction(m.itemTypes[it.typeId]) === 'appliance';
   if (isShower(m, it)) {
     if (touch === 'side') return it.params['tap'] === 'Boční' ? [sideTap] : [back, front];
@@ -76,7 +76,8 @@ function edgesOf(m: Model, it: Item, touch: Touch): readonly number[] {
   }
   if (isScreen(m, it)) return touch === 'back' ? [left, right] : [];
   if (appliance || limitKind(m, it) === 'bath') return touch === 'side' ? [back, front] : [left, right];
-  return touch === 'side' ? [] : [axis];
+  if (touch === 'side') return [];
+  return isDouble(m, it) ? [leftBowl, rightBowl] : [axis];
 }
 
 /** Ze dvou líců tenkého skla ten, který je dál od rohu: za sklem u rohu je sprcha, měří se z druhé strany. */

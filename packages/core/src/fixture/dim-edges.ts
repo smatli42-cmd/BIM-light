@@ -1,14 +1,23 @@
 // Kóta na předmět (docs/navrh-zarizovaci-predmety.md, Z3): stálé hrany kusu v půdorysu – 0 a 1 boky, 2 záda, 3 čelo,
-// 4 osa kusu kolmo ke stěně, 5 osa baterie na boční stěně sprchy. Index se s mírami nemění, kóta jde s předmětem.
+// 4 osa kusu kolmo ke stěně, 5 osa baterie na boční stěně sprchy, 6 a 7 osy mís dvojumyvadla. Index se s mírami nemění, kóta jde s předmětem.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { itemFrame, itemShape, itemToPlan } from '../item/frame.ts';
 import type { Model } from '../model/types.ts';
-import { isShower } from './kind.ts';
+import { isDouble, isShower } from './kind.ts';
 
-export const ITEM_DIM_EDGES = 6;
+export const ITEM_DIM_EDGES = 8;
 /** Hrany podle jména. */
-export const ITEM_EDGE = { left: 0, right: 1, back: 2, front: 3, axis: 4, sideTap: 5 } as const;
+export const ITEM_EDGE = {
+  left: 0,
+  right: 1,
+  back: 2,
+  front: 3,
+  axis: 4,
+  sideTap: 5,
+  leftBowl: 6,
+  rightBowl: 7,
+} as const;
 
 type Edge = { readonly start: Vec2; readonly end: Vec2 };
 
@@ -27,6 +36,7 @@ export function itemDimEdge(m: Model, id: Id, edge: number): Edge | null {
     isShower(m, it) && it.params['tap'] !== 'Zadní' && it.params['tap'] !== 'Bez'
       ? [0, d / 2, w, d / 2]
       : null,
+    ...[w / 4, (3 * w) / 4].map((x) => (isDouble(m, it) ? ([x, 0, x, d] as const) : null)),
   ];
   const l = lines[edge];
   if (!l) return null;

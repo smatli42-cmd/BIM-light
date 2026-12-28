@@ -38,6 +38,12 @@ const SANITARY: ReadonlySet<string> = new Set([
   'tapWall',
   'tapConcealed',
   'tapDeck',
+  'washbasinDouble',
+  'washbasinInset',
+  'bidetWall',
+  'bidet',
+  'bathtubFree',
+  'bathtubCorner',
 ]);
 
 /** Barva role bez materiálu podle druhu předmětu. */

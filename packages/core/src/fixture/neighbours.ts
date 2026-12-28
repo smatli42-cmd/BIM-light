@@ -11,7 +11,7 @@ import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import type { PiecePart } from '../temp-dims/types.ts';
 import type { FaceLine } from './face-line.ts';
-import { axisFixture, isWallTap } from './kind.ts';
+import { axisFixture, isDouble, isWallTap } from './kind.ts';
 import { isMain } from './main.ts';
 
 export interface Neighbour {
@@ -21,6 +21,8 @@ export interface Neighbour {
   readonly hi: number;
   /** Osa, když se k sousedovi měří na osu. */
   readonly axis?: number;
+  /** Dvojumyvadlo: osy obou mís zleva doprava, měří se od bližší. */
+  readonly axes?: readonly [number, number];
 }
 
 /** Pás, ve kterém se soused hledá: hloubka před lícem a výšky nad ±0 (mm). */
@@ -55,6 +57,12 @@ function axisOf(m: Model, line: FaceLine, it: Item): number | null {
   if (!s || d < -BY_WALL || d > BY_WALL) return null;
   const t = line.tOf(it.point);
   return dot(itemFrame(m, it, s.width).ey, line.at(t).out) > 0.999 ? t : null;
+}
+
+/** Osy mís dvojumyvadla se středem na ose `t`. */
+function bowlsOf(m: Model, it: Item, t: number): Pick<Neighbour, 'axes'> {
+  const quarter = isDouble(m, it) ? (itemShape(m, it)?.width ?? 0) / 4 : 0;
+  return quarter ? { axes: [t - quarter, t + quarter] } : {};
 }
 
 /** Kus leží na desce nebo v přihrádce – místo u zdi zabírá skříň, ne on. */
@@ -104,7 +112,7 @@ export function neighbours(m: Model, line: FaceLine, b: Band, own: ReadonlySet<I
       if (own.has(id) || (tap && !b.tap)) return [];
       const axis = item ? axisOf(m, line, item) : null;
       const r = rangeIn(line, part, axis === null ? b : { ...b, z0: -FAR, z1: FAR });
-      return r ? [{ id, ...r, ...(axis !== null && { axis }) }] : [];
+      return r ? [{ id, ...r, ...(axis !== null && item && { axis, ...bowlsOf(m, item, axis) }) }] : [];
     })
     .sort((x, y) => x.lo - y.lo);
 }

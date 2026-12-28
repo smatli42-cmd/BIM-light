@@ -64,12 +64,19 @@ const tapHeights = (p: ItemParams) => [n(p, 'axis'), p['shower'] === 0 ? null : 
 const taps = (p: ItemParams) => (p['tap'] === 'Bez' ? [] : pair(n(p, 'axis'), gapOf(p)));
 const WASTE = (p: ItemParams) => [...drain(n(p, 'waste')), ...pair(n(p, 'supply'), gapOf(p))];
 
+const BASIN = (p: ItemParams) => [...drain(n(p, 'drain')), ...pair(n(p, 'supply'), gapOf(p))];
+/** Vývody obou mís: každá ve čtvrtině šířky. */
+const BOWLS = (p: ItemParams) =>
+  [-1, 1].flatMap((k) => BASIN(p).map((o) => ({ ...o, shift: o.shift + (k * (n(p, 'width') ?? 0)) / 4 })));
+const RIM = (p: ItemParams) => [n(p, 'rim')];
+const BATH: Spec = { label: 'vana', outlets: () => [], heights: (p) => [n(p, 'height')] };
+
 const SPECS: Readonly<Record<string, Spec>> = {
-  washbasin: {
-    label: 'umyvadlo',
-    outlets: (p) => [...drain(n(p, 'drain')), ...pair(n(p, 'supply'), gapOf(p))],
-    heights: (p) => [n(p, 'rim')],
-  },
+  washbasin: { label: 'umyvadlo', outlets: BASIN, heights: RIM },
+  washbasinDouble: { label: 'umyvadlo', outlets: BOWLS, heights: RIM },
+  bidetWall: { label: 'bidet', outlets: BASIN, heights: RIM },
+  bidet: { label: 'bidet', outlets: BASIN, heights: RIM },
+  washbasinInset: { label: 'umyvadlo', outlets: WASTE, heights: (_p, top) => [top], top: true },
   washbasinTop: { label: 'umyvadlo', outlets: WASTE, heights: (_p, top) => [top], top: true },
   sink: { label: 'dřez', outlets: WASTE, heights: (_p, top) => [top], top: true },
   wc: {
@@ -83,7 +90,7 @@ const SPECS: Readonly<Record<string, Spec>> = {
     outlets: (p) => drain(n(p, 'drain')),
     heights: (p) => [n(p, 'seat'), p['flush'] === 0 ? null : n(p, 'plate')],
   },
-  bathtub: { label: 'vana', outlets: () => [], heights: (p) => [n(p, 'height')] },
+  ...{ bathtub: BATH, bathtubFree: BATH, bathtubCorner: BATH },
   shower: { label: 'sprcha', outlets: taps, heights: tapHeights },
   showerTray: { label: 'sprcha', outlets: taps, heights: tapHeights },
   tapWall: { label: 'baterie', outlets: taps, heights: tapHeights },

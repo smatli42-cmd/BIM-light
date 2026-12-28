@@ -266,16 +266,19 @@ describe(`${T}: předměty a nábytek v IFC`, () => {
     r.close();
   });
 
-  it('navrh-zarizovaci-predmety 6: sprcha je IfcSanitaryTerminal SHOWER, baterie IfcValve FAUCET i s typem', () => {
+  it('navrh-zarizovaci-predmety 6: sprcha je IfcSanitaryTerminal SHOWER, bidet BIDET, vana BATH, baterie IfcValve FAUCET i s typem', () => {
     const f = fixture();
     const templates = ['shower', 'showerTray', 'showerScreen', 'tapWall', 'tapConcealed'];
+    templates.push('bidetWall', 'washbasinDouble', 'bathtubFree', 'bathtubCorner');
     templates.forEach((template, i) =>
       f.run('item.place', { template, storeyId: f.storeyId, point: { x: i * 2000, y: 0 } }),
     );
     const r = open(f.model);
     const kinds = (cls: number) =>
       [...r.byGlobalId(cls).values()].map((l) => String(l.PredefinedType?.value)).sort();
-    expect(kinds(WebIFC.IFCSANITARYTERMINAL)).toEqual(['SHOWER', 'SHOWER', 'USERDEFINED']);
+    expect(kinds(WebIFC.IFCSANITARYTERMINAL)).toEqual([
+      ...['BATH', 'BATH', 'BIDET', 'SHOWER', 'SHOWER', 'USERDEFINED', 'WASHHANDBASIN'],
+    ]);
     expect(kinds(WebIFC.IFCVALVE)).toEqual(['FAUCET', 'FAUCET']);
     expect(kinds(WebIFC.IFCVALVETYPE)).toEqual(['FAUCET', 'FAUCET']);
     expect(r.skipped).toEqual([]);

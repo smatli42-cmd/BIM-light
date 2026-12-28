@@ -75,6 +75,12 @@ export const ITEM_TEMPLATES = [
   'tapWall',
   'tapConcealed',
   'tapDeck',
+  'washbasinDouble',
+  'washbasinInset',
+  'bidetWall',
+  'bidet',
+  'bathtubFree',
+  'bathtubCorner',
 ] as const;
 export type ItemTemplateId = (typeof ITEM_TEMPLATES)[number];
 

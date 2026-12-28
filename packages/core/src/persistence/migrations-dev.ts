@@ -4,6 +4,7 @@ import { withCeilings } from '../ceiling/project.ts';
 import { withFootings } from '../footing/project.ts';
 import { defaultSymbolCategories } from '../symbol/types.ts';
 import type { DisplaySettings } from '../style/types.ts';
+import { handShowerOff } from './migrate-hand-shower.ts';
 import type { Migrations } from './migrate.ts';
 import { displayV16toV17 } from '../style/migrate-v157.ts';
 import { displayV17toV18 } from '../style/migrate-v170.ts';
@@ -259,4 +260,7 @@ export const DEV_STEPS: Migrations = {
   190: (data) => data,
   // 191 → 192: předstěna Z4 – stěna smí mít `front` (líc stěny za ní); starší nízké stěny zůstanou stěnami.
   191: (data) => data,
+  // 192 → 193: zbylé předměty koupelny Z5 – nové šablony (dvojumyvadlo, bidet, vany…) a ruční sprcha; starší sprcha ji má
+  // vypnutou.
+  192: handShowerOff,
 };

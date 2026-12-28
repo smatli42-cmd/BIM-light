@@ -16,8 +16,8 @@ import {
   screenPlan,
   text,
 } from './shower-glass.ts';
-import { circle, METAL, mmOf, portGapOf, shapeAt, waste } from './sanitary-parts.ts';
-import { HEAD_TOP, tapPlan, wallMixer } from './shower-parts.ts';
+import { circle, METAL, mmOf, portGapOf, shapeAt, waste, yesNo } from './sanitary-parts.ts';
+import { handShower, HEAD_TOP, tapPlan, wallMixer } from './shower-parts.ts';
 import { num, rect, seg, type ItemTemplate } from './spec.ts';
 
 const TRAY = { key: 'body', label: 'vanička', material: 'sanitary-acrylic' } as const;
@@ -46,9 +46,13 @@ function showerPlan(p: ItemParams, floor: Plan): Plan {
 
 const mixers = (): PartDef[] => {
   const z = { z: 'axis', headZ: 'head' };
+  const side = { id: 'b', along: 'depth / 2', ...z };
+  const back = { id: 'z', along: 'width / 2', ...z };
   return [
-    ...wallMixer('side', { id: 'b', along: 'depth / 2', ...z }, 'tap = "Boční"', '1 = 1'),
-    ...wallMixer('back', { id: 'z', along: 'width / 2', ...z }, 'tap = "Zadní"', '1 = 1'),
+    ...wallMixer('side', side, 'tap = "Boční"', '1 = 1'),
+    ...wallMixer('back', back, 'tap = "Zadní"', '1 = 1'),
+    ...handShower('side', side, 'tap = "Boční" and hand', '1 = 1'),
+    ...handShower('back', back, 'tap = "Zadní" and hand', '1 = 1'),
   ];
 };
 
@@ -58,6 +62,7 @@ const TAP_MEASURES = [
   portGapOf(150),
   choice('pane', 'Zástěna', PANES),
   choice('tap', 'Baterie na stěně', TAPS),
+  yesNo('hand', 'Ruční sprcha'),
 ];
 const DOOR_CHECK = {
   formula: `pane <> "S dveřmi" or door <= width - ${PANE}`,

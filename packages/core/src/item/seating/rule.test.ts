@@ -48,6 +48,8 @@ describe(N, () => {
       ['washbasinTop', 'top recessed under', 20],
       // Stojánková baterie (navrh-zarizovaci-predmety 6, Z2) stojí na desce, otvor má pod sebou.
       ['tapDeck', 'top', null],
+      // Oválné umyvadlo (Z5) leží okrajem 20 mm na desce.
+      ['washbasinInset', 'recessed under', 20],
     ]);
   });
 
