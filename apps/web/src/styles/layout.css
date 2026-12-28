@@ -32,7 +32,6 @@ body,
 
 /* Lišty A, B, G */
 .appbar,
-.commandbar,
 .bottombar {
   display: flex;
   align-items: center;
@@ -43,13 +42,6 @@ body,
   flex: none;
 }
 /* Úzké okno nebo velké rozhraní: lišty se zalomí do dalšího řádku, nic nepřeteče. */
-.commandbar {
-  min-height: 3.8rem;
-}
-.commandbar .tool-group + .tool-group {
-  border-left: 1px solid var(--line);
-  padding-left: 0.8rem;
-}
 .bottombar {
   min-height: 3.8rem;
   font-size: var(--fs-sm);
@@ -62,8 +54,7 @@ body,
   white-space: nowrap;
 }
 
-/* C paleta, D info box, F Obsah, F' lišta sekcí */
-.palette,
+/* D info box, F Obsah, F' lišta sekcí (paleta C je v palette-b.css) */
 .sections {
   width: 4.4rem;
   flex: none;
@@ -74,23 +65,6 @@ body,
   padding: 0.6rem 0;
   background: var(--surface);
   overflow-y: auto;
-}
-.palette {
-  border-right: 1px solid var(--line);
-}
-/* Paleta: ikona 24 v tlačítku 34 (koncepce rozhraní 6a, připomínka uživatele 2026-12-01). */
-.palette .icon-btn {
-  --icon-size: 2.4rem;
-  width: 3.4rem;
-  height: 3.4rem;
-}
-.palette .tool-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding-bottom: 0.6rem;
-  margin-bottom: 0.6rem;
-  border-bottom: 1px solid var(--line);
 }
 .sections {
   width: 4rem;
@@ -106,9 +80,8 @@ body,
   /* V úzkém okně nejvýš čtvrtina šířky, aby výkresu zbylo místo. */
   width: min(var(--infobox-w, 23.3rem), 25vw);
 }
-/* Druhý sloupec palety si bere z info boxu vedle ní, ne z výkresu (ToolPalette.tsx). */
 .main > .infobox {
-  width: calc(min(var(--infobox-w, 23.3rem), 25vw) - var(--palette-extra, 0px));
+  width: min(var(--infobox-w, 23.3rem), 25vw);
 }
 .infobox-head {
   display: flex;
@@ -294,48 +267,4 @@ body,
   scrollbar-width: thin;
   background: var(--surface-2);
   border-bottom: 1px solid var(--line);
-}
-.view-tab {
-  flex: 0 1 16rem;
-  min-width: 6rem;
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--line);
-  border-bottom: none;
-  border-radius: var(--r-sm) var(--r-sm) 0 0;
-  background: var(--surface);
-  opacity: 0.75;
-}
-.view-tab.active {
-  opacity: 1;
-  box-shadow: inset 0 2px 0 var(--accent);
-}
-.view-tab > button {
-  border: none;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-.view-tab > button[role='tab'] {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0 0.6rem;
-  font-size: var(--fs-sm);
-}
-.view-tab > button[role='tab'] > span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.view-tab-close {
-  flex: none;
-  width: 2rem;
-  font-size: var(--fs-lg);
-  line-height: 1;
-}
-.view-tab-close:hover {
-  color: var(--accent);
 }

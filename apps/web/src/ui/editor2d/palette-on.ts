@@ -1,4 +1,4 @@
-// Zvýraznění položky palety Editoru 2D (dosavadní paleta i paleta C podle makety).
+// Zvýraznění položky palety Editoru 2D (paleta C podle makety).
 import type { Editor2DInput } from '../../interaction/editor2d/host.ts';
 import type { Session } from '../../session/session.ts';
 import type { PaletteItem } from './palette.ts';

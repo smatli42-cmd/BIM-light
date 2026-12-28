@@ -23,7 +23,7 @@ import { flag } from '../flags.ts';
 import { ContentPanel } from '../ui/layout/ContentPanel.tsx';
 import { SidePanel } from '../ui/side-panel/SidePanel.tsx';
 import { LeftPanel } from '../ui/layout/LeftPanel.tsx';
-import { ToolPalette } from '../ui/layout/ToolPalette.tsx';
+import { MainPalette } from '../ui/palette/MainPalette.tsx';
 import { ShortcutPalette } from '../ui/cabinet-menu/ShortcutPalette.tsx';
 import { AsmPalette } from '../ui/cabinet-menu/assembly/AsmPalette.tsx';
 import { TemplatePalette } from '../ui/template-editor/TemplatePalette.tsx';
@@ -86,7 +86,7 @@ function Palette({ s }: { s: Session }) {
   const t = editedTemplate(s);
   if (t) return <TemplatePalette key={t.id} s={s} t={t} />;
   if (a) return <AsmPalette key={a.id} s={s} a={a} />;
-  if (!c) return <ToolPalette s={s} />;
+  if (!c) return <MainPalette s={s} />;
   return <ShortcutPalette key={c.id} s={s} c={c} />;
 }
 

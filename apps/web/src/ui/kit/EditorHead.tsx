@@ -78,17 +78,3 @@ export function EditorHead(p: EditorHeadProps) {
     </div>
   );
 }
-
-/** Patička okenního editoru v rámečku R7: vpravo Hotovo, vlevo vedlejší akce. */
-export function EditorFoot(p: { start?: ComponentChildren; onDone: () => void; doneTestid: string }) {
-  return (
-    <footer class="dlg-foot edh-foot">
-      <div class="dlg-foot-start">{p.start}</div>
-      <div class="dlg-foot-end">
-        <Button kind="primary" testid={p.doneTestid} onClick={p.onDone}>
-          Hotovo
-        </Button>
-      </div>
-    </footer>
-  );
-}

@@ -1,6 +1,6 @@
 // Sady palety C podle schválené makety (revize rozhraní R3, varianta B, app1.js PAL): půdorys a řez (model),
 // výkres (sheet), Editor 2D (d2) a razítko. Názvy, ikony a pořadí jsou z makety; klíč tlačítka `tool-<nástroj>`
-// je stejný jako v dosavadní paletě (testy a nápověda). Akci dodá MainPalette / paleta okna podle `tool`.
+// je stejný jako v layout/tool-defs.ts (testy a nápověda). Akci dodá MainPalette / paleta okna podle `tool`.
 import type { ToolId } from '../../interaction/types.ts';
 import type { IconName } from '../icons/paths.ts';
 import { symbolIcon } from '../icons/symbol-icon.ts';
@@ -124,7 +124,7 @@ const DOC_GROUP: PalGroup = {
   tools: [
     t('section', 'Řez a pohled', 'section'),
     fam('dim', 'Kóta', [
-      // Kóty 2D dosavadní palety, které maketa nevypsala, jsou v nabídce Kóty – žádný nástroj nezmizí.
+      // Kóty 2D ze seznamu PALETTE, které maketa nevypsala, jsou v nabídce Kóty – žádný nástroj nezmizí.
       withMenu(
         t('dimension', 'Kóta', 'dimension'),
         t('draftDimAligned', 'Zarovnaná kóta 2D', 'cad-dim-aligned'),

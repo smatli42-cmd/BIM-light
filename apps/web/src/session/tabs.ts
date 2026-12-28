@@ -81,12 +81,6 @@ export function windowTabs(s: Session, i: number): ViewTab[] {
   );
 }
 
-/** Zapamatuje si, co okno ukazuje, jako záložku. */
-export function rememberTab(s: Session, i: number) {
-  const w = s.windows[i];
-  if (w) w.tabs = windowTabs(s, i);
-}
-
 /** Přepne okno na pohled záložky (3D řeší view3d/state.ts); záložku přidá, pokud chybí. */
 export function showPlanTab(s: Session, i: number, tab: Exclude<ViewTab, { kind: '3d' }>) {
   // Situace je v seznamu pohledů mezi půdorysy, ale otevírá se do svého okna.

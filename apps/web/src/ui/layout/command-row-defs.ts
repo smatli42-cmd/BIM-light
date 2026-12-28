@@ -1,4 +1,4 @@
-// Řádek příkazů s popisky (revize rozhraní R4, schválená varianta B): stejné nástroje jako dosavadní lišta
+// Řádek příkazů s popisky (revize rozhraní R4, schválená varianta B): stejné nástroje jako původní lišta
 // úprav (EDITS), jen sloučené do příbuzných skupin. Tlačítko s ▾ otevře nabídku celé skupiny; první položka
 // je nástroj tlačítka. Popis a zkratka dál z registru a tabulky kláves (describeTool, základ 15).
 import type { ToolId } from '../../interaction/types.ts';

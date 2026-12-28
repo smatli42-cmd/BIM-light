@@ -1,24 +1,4 @@
-/* Paleta ve dvou sloupcích (souvislá mřížka), když se nevejde na výšku (ToolPalette.tsx, Archicad Toolbox). */
-.main > .palette {
-  width: calc(4.4rem + var(--palette-extra, 0px));
-}
-.palette.multi-col {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  align-content: start;
-  justify-content: center;
-  padding: 0.6rem 0.4rem;
-}
-.palette.multi-col .tool-group {
-  display: contents;
-}
-/* Skupina ED3 / ED4 jedním tlačítkem: roh se značkou nabídky, nabídka vpravo nad plochou. */
-.palette-flyout {
-  display: inline-flex;
-}
-.palette-flyout .icon-btn {
-  position: relative;
-}
+/* Roh se značkou nabídky u položky palety (palette/GroupPalette.tsx). */
 .flyout-mark {
   position: absolute;
   right: 0.2rem;
@@ -26,35 +6,4 @@
   border-left: 0.5rem solid transparent;
   border-bottom: 0.5rem solid currentColor;
   opacity: 0.6;
-}
-.palette-flyout-menu {
-  position: fixed;
-  z-index: var(--z-flyout);
-  min-width: 24rem;
-  padding: 0.4rem;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow);
-}
-.palette-flyout-menu > button {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.4rem 0.8rem;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  font-weight: 400;
-  text-align: left;
-}
-.palette-flyout-menu > button:hover {
-  background: var(--hover);
-}
-.palette-flyout-menu > button.on {
-  background: var(--accent-soft);
-}
-.palette-flyout-menu .muted {
-  margin-left: auto;
 }

@@ -1,4 +1,4 @@
-// Nástroj Značka (návrh Značky 2D, Z1; za přepínačem `znacky`): vloží značku 2D do půdorysu aktivního
+// Nástroj Značka (návrh Značky 2D, Z1): vloží značku 2D do půdorysu aktivního
 // podlaží. Klik = bod vložení, druhý klik = natočení (Archicad Objekt / Revit Detail Component), obojí se přichytává
 // jako při kreslení; Tab vybere další symbol. Kreslí jen příkaz symbol.place – stejný, jaký má AI.
 import { symbolBounds, type Block2D, type SymbolInstance, type Vec2 } from '@bim-light/core';

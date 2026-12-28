@@ -143,50 +143,6 @@
   border-color: var(--accent);
 }
 /* ED2b – okno à la AutoCAD: paleta vlevo, panely Hladiny / Vlastnosti / Blok vpravo. */
-.ed2-palette {
-  flex: none;
-  width: 15.5rem;
-  overflow: auto;
-  background: var(--surface);
-  border-right: 1px solid var(--line);
-}
-.ed2-pal-group {
-  border-bottom: 1px solid var(--line);
-}
-.ed2-pal-head {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  width: 100%;
-  padding: 0.3rem 0.6rem;
-  font-weight: 600;
-  color: var(--heading);
-  text-align: left;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.ed2-pal-chev {
-  width: 1rem;
-  color: var(--muted);
-}
-.ed2-pal-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem;
-  padding: 0.2rem 0.5rem 0.6rem;
-}
-.ed2-pal-items button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.35rem;
-}
-.ed2-pal-items button.on {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
 .ed2-side.panel {
   padding: 0;
 }

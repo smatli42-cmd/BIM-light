@@ -227,8 +227,7 @@ kbd {
   background: var(--hover);
 }
 .appbar button.active,
-.panel button.active,
-.viewbar button.active {
+.panel button.active {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);

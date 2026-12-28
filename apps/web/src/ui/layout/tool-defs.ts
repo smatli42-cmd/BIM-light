@@ -72,7 +72,7 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'roofWindow', icon: 'roof-window', command: 'roofWindow.place' },
     // Plochá střecha P1: vpusť do desky s funkcí Střecha.
     { tool: 'drain', icon: 'drain', command: 'drain.place' },
-    // Značky 2D Z1 (za přepínačem `znacky`).
+    // Značky 2D (Z1).
     { tool: 'symbol', icon: symbolIcon(), command: 'symbol.place' },
     { tool: 'stair', icon: 'stair', command: 'stair.create' },
     { tool: 'railing', icon: 'railing', command: 'railing.create' },
@@ -80,7 +80,7 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     { tool: 'newFurniture', icon: 'cabinet', label: 'Nový kus nábytku' },
     // Volný nábytek – předměty (schváleno uživatelem 2026-12-12).
     { tool: 'item', icon: 'item', command: 'item.place' },
-    // Elektro E2a: vkládání elektro prvků (za přepínačem).
+    // Elektro E2a: vkládání elektro prvků.
     { tool: 'electro', icon: 'electro', command: 'electro.create' },
     { tool: 'beam', icon: 'beam', command: 'beam.create' },
     { tool: 'room', icon: 'room', command: 'room.create' },

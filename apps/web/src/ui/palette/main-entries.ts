@@ -1,5 +1,5 @@
 // Akce palety C v okně programu (R3): nástroj plochy se zapne s.setTool, bublina má zkratku z tabulky kláves
-// a popis z registru příkazů (základ 15) – stejně jako dosavadní paleta (tool-defs.ts). Ve 3D okně jsou
+// a popis z registru příkazů (základ 15) (layout/tool-defs.ts). Ve 3D okně jsou
 // nástroje, které tam nejdou, zašedlé s bublinou „ve 3D zatím nejde“.
 import { DRAFT_EDIT_TOOLS } from '../../interaction/tools/draft-edit/toolset.ts';
 import type { ToolId } from '../../interaction/types.ts';
@@ -10,7 +10,7 @@ import { describeTool, PALETTE, type ToolDef } from '../layout/tool-defs.ts';
 import type { PalEntry } from './GroupPalette.tsx';
 import { setTools, type PalSet, type PalTool } from './pal-model.ts';
 
-/** Popis nástroje: dosavadní paleta, jinak sada úprav 2D kresby, jinak jen klávesa. */
+/** Popis nástroje: seznam PALETTE, jinak sada úprav 2D kresby, jinak jen klávesa. */
 function defOf(tool: ToolId): ToolDef {
   const d = PALETTE.flat().find((x) => x.tool === tool && !x.flyout);
   if (d) return d;

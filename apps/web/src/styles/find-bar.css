@@ -1,7 +1,4 @@
 /* Najít a vybrat, spodní lišta a dialogy (koncepce rozhraní, část 2 B a G). */
-.commandbar {
-  position: relative;
-}
 .find-panel {
   position: absolute;
   left: 4.8rem;

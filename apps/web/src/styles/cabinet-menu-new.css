@@ -1,7 +1,7 @@
 /* Přehled „Nový kus nábytku“ vedle půdorysu (maketa docs/navrh-menu-nabytku, scéna Nový kus): šířku má jako info box,
    ve kterém stojí, záložky jsou čtyři různě dlouhé a vybraný druh má velký náhled. */
 .main > .infobox.panel.cab-editor-props.cab-r7-panel {
-  width: calc(min(var(--infobox-w, 23.3rem), 25vw) - var(--palette-extra, 0px));
+  width: min(var(--infobox-w, 23.3rem), 25vw);
 }
 .cm-novy .cm-hd {
   flex: none;
