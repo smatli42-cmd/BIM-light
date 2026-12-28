@@ -2,7 +2,7 @@
 // a jedno volání. Bez sítě.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
-import { connect } from 'node:net';
+import { connect, createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,9 +22,19 @@ const listening = (port: number) =>
     s.once('error', () => resolve(false));
   });
 
+/** Volný port od systému: pevné číslo mohl držet jiný proces (třeba druhý běh testů) a test spadl (MV1209-7). */
+const freePort = () =>
+  new Promise<number>((resolve) => {
+    const s = createServer().listen(0, '127.0.0.1', () => {
+      const { port } = s.address() as AddressInfo;
+      s.close(() => resolve(port));
+    });
+  });
+
 describe(`${P}: server přes stdio`, () => {
   it('STAV-ai / kontrola mostu 2026-12-23: konec Claude Code ukončí most i s připojenou stránkou, port se uvolní', async () => {
-    const env = { ...process.env, BIM_LIGHT_LIVE_PORTS: '17392', CLAUDE_PROJECT_DIR: '/data/pult' };
+    const port = await freePort();
+    const env = { ...process.env, BIM_LIGHT_LIVE_PORTS: String(port), CLAUDE_PROJECT_DIR: '/data/pult' };
     const p = spawn(process.execPath, [BIN], { stdio: ['pipe', 'pipe', 'ignore'], env });
     const exit = new Promise<number | null>((resolve) => p.once('exit', resolve));
     const reply = (id: number, method: string, params: object) =>
@@ -42,7 +52,7 @@ describe(`${P}: server přes stdio`, () => {
       await reply(1, 'initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo });
       const list = await reply(2, 'tools/call', { name: 'app_list', arguments: {} });
       expect(list).toMatch(/folder\\":\\"pult/);
-      const ws = new WebSocket('ws://127.0.0.1:17392', { origin: 'http://localhost:5173' });
+      const ws = new WebSocket(`ws://127.0.0.1:${port}`, { origin: 'http://localhost:5173' });
       const closed = new Promise<number>((resolve) => ws.once('close', resolve));
       const hello = { type: 'hello', protocol: 1, appVersion: 't', schemaVersion: 1, projectName: 'Dům' };
       ws.once('open', () => ws.send(JSON.stringify({ ...hello, url: 'x', busy: false })));
@@ -50,14 +60,15 @@ describe(`${P}: server přes stdio`, () => {
       p.stdin.end();
       expect(await exit).toBe(0);
       expect(await closed).toBe(1001);
-      expect(await listening(17392)).toBe(false);
+      expect(await listening(port)).toBe(false);
     } finally {
       p.kill();
     }
   }, 120_000);
 
   it('STAV-ai / kontrola mostu 2026-12-23: konec Claude Code neutne rozdělaná volání – odpověď ještě přijde', async () => {
-    const env = { ...process.env, BIM_LIGHT_LIVE_PORTS: '17393' };
+    const port = await freePort();
+    const env = { ...process.env, BIM_LIGHT_LIVE_PORTS: String(port) };
     const p = spawn(process.execPath, [BIN], { stdio: ['pipe', 'pipe', 'ignore'], env });
     let out = '';
     p.stdout.on('data', (d: Buffer) => (out += d.toString()));
@@ -84,20 +95,22 @@ describe(`${P}: server přes stdio`, () => {
   }, 120_000);
 
   it('STAV-ai / připojení samo: BIM_LIGHT_LIVE_STAY=1 otevře port hned po startu a s koncem mostu ho pustí', async () => {
-    const env = { ...process.env, BIM_LIGHT_LIVE_PORTS: '17394', BIM_LIGHT_LIVE_STAY: '1' };
+    const port = await freePort();
+    const env = { ...process.env, BIM_LIGHT_LIVE_PORTS: String(port), BIM_LIGHT_LIVE_STAY: '1' };
     const p = spawn(process.execPath, [BIN], { stdio: ['pipe', 'pipe', 'ignore'], env });
     const exit = new Promise<number | null>((resolve) => p.once('exit', resolve));
     try {
-      await expect.poll(() => listening(17394), { timeout: 45_000 }).toBe(true);
+      await expect.poll(() => listening(port), { timeout: 45_000 }).toBe(true);
       p.stdin.end();
       expect(await exit).toBe(0);
-      expect(await listening(17394)).toBe(false);
+      expect(await listening(port)).toBe(false);
     } finally {
       p.kill();
     }
   }, 60_000);
 
   it(`${P}: klient MCP se připojí, vidí nástroje a pokyny, založí projekt z ukázky`, async () => {
+    const port = await freePort();
     const dir = mkdtempSync(join(tmpdir(), 'bim-stdio-'));
     const client = new Client({ name: 'test', version: '0.0.0' });
     await client.connect(
@@ -106,7 +119,7 @@ describe(`${P}: server přes stdio`, () => {
         args: [BIN],
         stderr: 'ignore',
         // Most naživo na testovacím portu (neobsadí porty mostu uživatele).
-        env: { ...(process.env as Record<string, string>), BIM_LIGHT_LIVE_PORTS: '17391' },
+        env: { ...(process.env as Record<string, string>), BIM_LIGHT_LIVE_PORTS: String(port) },
       }),
     );
     try {
@@ -125,10 +138,10 @@ describe(`${P}: server přes stdio`, () => {
         summary: { name: 'Schodiště K0 – prázdná hala pro zkoušku s AI (Claude Code přes MCP)' },
       });
       // navrh-most-nazivo / port na požádání: práce se souborem port mostu naživo neotevře, app_list ano.
-      expect(await listening(17391)).toBe(false);
+      expect(await listening(port)).toBe(false);
       const list = await client.callTool({ name: 'app_list', arguments: {} });
-      expect((list.content as { text: string }[])[0]?.text).toMatch(/"port":17391/);
-      expect(await listening(17391)).toBe(true);
+      expect((list.content as { text: string }[])[0]?.text).toMatch(new RegExp(`"port":${port}`));
+      expect(await listening(port)).toBe(true);
     } finally {
       await client.close();
       rmSync(dir, { recursive: true, force: true });

@@ -131,6 +131,28 @@ describe(P, () => {
     expect(live.port()).toBe(0);
   });
 
+  it(`${P}: po obsazení všech portů se port uvolní a další app_list ho otevře (nález MV1209-7)`, async () => {
+    const free: number[] = [];
+    const { live, router } = setup(free);
+    expect(json(await router.callTool('app_list'))['bridge']).toBeNull();
+    free.push(17333);
+    const r = json(await router.callTool('app_list'));
+    expect(r).toMatchObject({ bridge: { port: 17333 } });
+    expect(r).not.toHaveProperty('bridgeError');
+    expect(live.port()).toBe(17333);
+  });
+
+  it(`${P}: stránka připojená znovu těsně před vypršením port udrží (nález MV1209-7)`, async () => {
+    const { pages, live, router, log } = setup();
+    await router.callTool('app_list');
+    page(pages)();
+    await vi.advanceTimersByTimeAsync(IDLE_MS - 1);
+    page(pages);
+    await vi.advanceTimersByTimeAsync(IDLE_MS * 3);
+    expect(live.port()).toBe(17321);
+    expect(log).toEqual(['open 17321']);
+  });
+
   it(`${P}: dvě volání najednou otevřou jen jeden port`, async () => {
     const { live, log } = setup([17321, 17322]);
     await Promise.all([live.open(), live.open()]);
