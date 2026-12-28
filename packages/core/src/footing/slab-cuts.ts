@@ -84,9 +84,14 @@ export function slabPartsOverFootings(
 const partsVolume = (parts: readonly SlabPart[]): number => parts.reduce((v, p) => v + loftVolume(p), 0);
 
 /** Objem, který z desky s půdorysem `plan` zabraly základy (mm³). */
-export function footingVolumeInSlab(m: Model, slab: Slab, plan: readonly PlanePolygon[]): number {
-  const { bottom, top } = slabLevels(m, slab);
-  return polygonsArea(plan) * (top - bottom) - partsVolume(slabPartsOverFootings(m, slab, plan));
+export function footingVolumeInSlab(
+  m: Model,
+  slab: Slab,
+  plan: readonly PlanePolygon[],
+  range: { readonly bottom: number; readonly top: number } = slabLevels(m, slab),
+): number {
+  const whole = polygonsArea(plan) * (range.top - range.bottom);
+  return whole - partsVolume(slabPartsOverFootings(m, slab, plan, range));
 }
 
 /** Objem vrstvy desky mezi výškami `bottom` a `top` bez základů, které jí procházejí (m³). */

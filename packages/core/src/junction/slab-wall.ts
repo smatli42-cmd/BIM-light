@@ -117,13 +117,12 @@ function pairCuts(
   const h = wallHeight(m, w);
   const lv = slab.levels();
   if (lv.bottom >= h.top || lv.top <= h.bottom) return;
-  // Výškové pásy skladby (wall/band-model.ts): každý pás ve výšce desky má svoje výřezy, desku ořízne pás
-  // v polovině jejich společné výšky.
+  // Výškové pásy skladby (wall/band-model.ts): každý pás ve výšce desky má svoje výřezy a desku ořízne ve své
+  // výšce (fronta R1225-2); nad korunou a pod patou stěny platí krajní pás.
   if (!isStackedWall(m, w)) {
     const g = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
     return bandCuts(m, w, slab, g, { wall: (i, c) => addTo(out.wall, i, c), slab: (c) => out.slab.push(c) });
   }
-  const mid = (Math.max(lv.bottom, h.bottom) + Math.min(lv.top, h.top)) / 2;
   const seen = new Set<number>();
   for (const b of wallGeometryBands(m, w)) {
     if (b.bottom >= lv.top || b.top <= lv.bottom) continue;
@@ -131,7 +130,7 @@ function pairCuts(
     seen.add(b.band);
     bandCuts(m, w, slab, b.geometry, {
       wall: (i, c) => first && addTo(out.wall, bandLayer(i, b.band), c),
-      slab: (c) => b.bottom <= mid && b.top > mid && out.slab.push(c),
+      slab: (c) => addLevel(out.slab, c, Math.max(b.bottom, lv.bottom), Math.min(b.top, lv.top)),
     });
   }
 }
@@ -141,6 +140,18 @@ const bandLayer = (layer: number, band: number): number => layer + band * 1000;
 
 const addTo = (map: Map<number, PlanCut[]>, key: number, cuts: readonly PlanCut[]) =>
   map.set(key, [...(map.get(key) ?? []), ...cuts]);
+
+const sameFootprint = (a: readonly Vec2[], b: readonly Vec2[]): boolean =>
+  a.length === b.length && a.every((p, i) => p.x === b[i]?.x && p.y === b[i]?.y);
+
+/** Přidá výřez desky ve výšce `bottom`–`top`; navazuje-li na stejný výřez pod ním, jen ho prodlouží. */
+function addLevel(cuts: PlanCut[], c: PlanCut, bottom: number, top: number): void {
+  const i = cuts.findIndex(
+    (x) => x.by === c.by && x.top === bottom && sameFootprint(x.footprint, c.footprint),
+  );
+  if (i >= 0) cuts[i] = { ...(cuts[i] as PlanCut), top };
+  else cuts.push({ ...c, bottom, top });
+}
 
 /** Výřezy desky a stěny s jednou skladbou (geometrie `g`). */
 function bandCuts(

@@ -9,7 +9,7 @@ import {
   isExcluded,
   planePolygon,
   simplePieces,
-  slabCutsByWalls,
+  slabCutLevels,
   unionAll,
   hasBandParts,
   wallGeometry,
@@ -96,13 +96,14 @@ export function roofedParts(m: Model, w: Wall, h: WallHeight): Prism[] | null {
   return out;
 }
 
-/** Půdorys desky bez vrstev stěn, které jdou přes její čelo (a bez ostrovů). */
-export function slabPolygons(m: Model, s: Slab): PlanePolygon[] {
+/** Půdorys desky po výškách bez vrstev stěn, které jdou přes její čelo (a bez ostrovů). */
+export function slabLevelPlans(m: Model, s: Slab): WallPart[] {
   const whole = [{ outer: s.outline, holes: s.holes ?? [] }];
-  const walls = slabCutsByWalls(m, s.id).flatMap((c) => (isExcluded(m, c.by) ? [] : [c.footprint]));
-  if (!walls.length) return whole;
-  const left = solid(difference(planePolygon(s.outline), [...(s.holes ?? []), ...walls]));
-  return left.length ? left : whole;
+  return slabCutLevels(m, s, (c) => !isExcluded(m, c.by)).map(({ z0, z1, footprints }) => {
+    if (!footprints.length) return { z0, z1, polygons: whole };
+    const left = solid(difference(planePolygon(s.outline), [...(s.holes ?? []), ...footprints]));
+    return { z0, z1, polygons: left.length ? left : whole };
+  });
 }
 
 /** Profil z obrysu s dírami; `point` zapíše bod půdorysu. */

@@ -14,7 +14,7 @@ import { slabPlan } from '../slab/plan.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { isStructural, type Slab } from '../slab/types.ts';
 import { openingAreaIn, slabNetArea, slabOpeningsOf } from '../slab-opening/geometry.ts';
-import { slabCutsByWalls } from '../junction/slab-wall.ts';
+import { slabCutLevels } from '../junction/slab-cut-levels.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import type { ScheduleDef } from './types.ts';
@@ -82,12 +82,16 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         ...counted.filter((o) => o.outline.length >= 3).map((o) => o.outline),
       ]);
       // Uložení stropu: vrstvy stěn s předností (zateplení přes čelo) desku ořízly (junction/slab-wall.ts).
-      const byWalls = isStructural(s)
-        ? slabCutsByWalls(m, s.id).flatMap((c) => (isExcluded(m, c.by) ? [] : [c.footprint]))
-        : [];
+      const byWalls = slabCutLevels(m, s, (c) => isStructural(s) && !isExcluded(m, c.by));
       const plan = slabPlan(m, s);
-      const cuts = [...walls, ...byWalls];
-      const left = cuts.length ? difference(plan, cuts) : plan;
+      const body = byWalls.reduce((v, l) => {
+        const cuts = [...walls, ...l.footprints];
+        const left = cuts.length ? difference(plan, cuts) : plan;
+        const range = { bottom: l.z0, top: l.z1 };
+        // Jeden úsek = celá tloušťka skladby.
+        const dz = byWalls.length > 1 ? l.z1 - l.z0 : thickness;
+        return v + polygonsArea(left) * dz - footingVolumeInSlab(m, s, left, range);
+      }, 0);
       // Strop napojený na střechu: plocha podhledu a objem vrstev po pokosu (slab-roof/solids.ts).
       const joined = ceilingMeasures(m, s);
       return {
@@ -106,8 +110,7 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         // Otvory (půdní schody) z objemu napojeného stropu vždy, přes celou tloušťku.
         volume: joined
           ? Math.max(0, joined.volume - (area - slabNetArea(m, s)) * thickness) / 1e9
-          : (polygonsArea(left) * thickness + slabWedgeVolume(m, s, plan) - footingVolumeInSlab(m, s, left)) /
-            1e9,
+          : (body + slabWedgeVolume(m, s, plan)) / 1e9,
         openings: holes.length,
         count: 1,
       };

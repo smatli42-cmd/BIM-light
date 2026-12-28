@@ -44,8 +44,8 @@ export function slabSolids(
     // Vrstvy stěn s předností (zateplení přes čelo desky) desku ořízly – pravidlo z jádra.
     ...slabCutsByWalls(model, slab.id).map((c) => ({
       footprint: c.footprint,
-      bottom: lv.bottom - 1,
-      top: lv.top + 1,
+      bottom: c.bottom <= lv.bottom ? lv.bottom - 1 : c.bottom,
+      top: c.top >= lv.top ? lv.top + 1 : c.top,
     })),
     // Deska končí u líce základu, který jí prochází (návrh základů 3.7).
     ...footingCutters(model, slab),

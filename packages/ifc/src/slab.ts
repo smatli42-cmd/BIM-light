@@ -17,7 +17,7 @@ import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { LAYER_CATEGORY, material } from './materials.ts';
 import { bool, en, str, typed, type Raw } from './step.ts';
 import { loftItems, loftRep } from './loft-shape.ts';
-import { slabPolygons } from './slab-joint.ts';
+import { slabLevelPlans } from './slab-joint.ts';
 import { joinedSlabBody } from './slab-roof.ts';
 import { meshFaceSet } from './brep.ts';
 
@@ -133,7 +133,9 @@ function writePset(c: IfcContext, m: Model, s: Slab, entity: Raw, reference: str
 function body(c: IfcContext, m: Model, s: Slab): Raw {
   // Bez vrstev stěn přes čelo stropu; ostrovy podlahy (sloup v místnosti) = vnitřní křivky profilu.
   // Deska končí u líce základu: tam se rozdělí po výškách (stejný výpočet jako 3D a výkaz).
-  const parts = slabPartsOverFootings(m, s, slabPolygons(m, s));
+  const parts = slabLevelPlans(m, s).flatMap(({ z0, z1, polygons }) =>
+    slabPartsOverFootings(m, s, polygons, { bottom: z0, top: z1 }),
+  );
   const rep = loftRep(c, loftItems(c, parts, slabLevels(m, s).bottom));
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }

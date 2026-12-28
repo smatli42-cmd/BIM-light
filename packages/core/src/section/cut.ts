@@ -214,7 +214,9 @@ function parapetPieces(elementId: Id, cuts: readonly ParapetCut[], range: Sectio
 }
 
 import { slabPlan } from '../slab/plan.ts';
-import { slabCutsByWalls, wallLayerSlabCuts } from '../junction/slab-wall.ts';
+import { slabCutLevels } from '../junction/slab-cut-levels.ts';
+import { wallLayerSlabCuts } from '../junction/slab-wall.ts';
+import { piecesByLevels } from './slab-levels.ts';
 import { ceilingCut } from '../slab-roof/section.ts';
 import { slopedSlabCut, type SlopedLayerCut } from '../flat-roof/section.ts';
 import { copingCut, upturnCut, type ParapetCut } from '../parapet/section.ts';
@@ -257,18 +259,18 @@ export function slabCut(model: Model, slab: Slab, f: SectionFrame, range: Sectio
   const comp = type ? model.compositions[type.compositionId] : undefined;
   if (!comp) return [];
   // Stěny, které mají přednost (zateplení přes čelo desky, nosná ŽB stěna u dřevěné desky), desku ořízly.
-  const plan = difference(
-    slabPlan(model, slab),
-    slabCutsByWalls(model, slab.id).map((c) => c.footprint),
-  );
-  const intervals = lineIntervals(
-    f,
-    plan.flatMap((p) => [p.outer, ...p.holes]),
-  );
-  const upturn = parapetPieces(slab.id, upturnCut(model, slab, f), range);
-  const sloped = slopedSlabCut(model, slab, f, intervals);
-  if (sloped) return [...slopedPieces(slab, comp.layers, sloped, range), ...upturn];
-  return [...flatSlabPieces(model, slab, comp.layers, intervals, range), ...upturn];
+  const whole = slabPlan(model, slab);
+  const pieces = piecesByLevels(slabCutLevels(model, slab), ({ footprints }) => {
+    const intervals = lineIntervals(
+      f,
+      difference(whole, footprints).flatMap((p) => [p.outer, ...p.holes]),
+    );
+    const sloped = slopedSlabCut(model, slab, f, intervals);
+    return sloped
+      ? slopedPieces(slab, comp.layers, sloped, range)
+      : flatSlabPieces(model, slab, comp.layers, intervals, range);
+  });
+  return [...pieces, ...parapetPieces(slab.id, upturnCut(model, slab, f), range)];
 }
 
 /** Vrstvy rovné desky na úsecích přímky řezu. */
