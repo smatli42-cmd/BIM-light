@@ -54,9 +54,8 @@ export const D2_GROUPS: readonly PalGroup[] = [
   },
 ];
 
-export function PaletteB({ s, h }: { s: Session; h: Editor2DInput | null }) {
+export function PaletteB({ s, h }: { s: Session; h: Editor2DInput }) {
   const go = (it: PaletteItem) => {
-    if (!h) return;
     h.line.remember(it.target);
     runTarget(h, it.target);
     s.changed();

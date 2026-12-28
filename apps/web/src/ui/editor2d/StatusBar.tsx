@@ -6,8 +6,8 @@ import type { Session } from '../../session/session.ts';
 import { setScreen } from '../bottom/groups.tsx';
 import type { Editor2DInput } from '../../interaction/editor2d/host.ts';
 
-export function StatusBar({ s, h }: { s: Session; h: Editor2DInput | null }) {
-  const zoom = h ? h.v.s : 0;
+export function StatusBar({ s, h }: { s: Session; h: Editor2DInput }) {
+  const zoom = h.v.s;
   return (
     <div class="ed2-status" data-testid="editor2d-status">
       <FKeyToggles s={s} prefix="editor2d" />

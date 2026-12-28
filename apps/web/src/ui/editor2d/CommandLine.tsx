@@ -5,8 +5,7 @@ import { promptOf } from '../../interaction/editor2d/command-line.ts';
 import type { Editor2DInput } from '../../interaction/editor2d/host.ts';
 import type { Session } from '../../session/session.ts';
 
-export function CommandLine({ s, h }: { s: Session; h: Editor2DInput | null }) {
-  if (!h) return null;
+export function CommandLine({ s, h }: { s: Session; h: Editor2DInput }) {
   const pr = promptOf(h.hint(), h.draft.tracker());
   const option = (key: string) => {
     h.draft.key({ key, shift: false, ctrl: false, alt: false });

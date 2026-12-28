@@ -4,6 +4,6 @@ import type { Editor2DInput } from '../../interaction/editor2d/host.ts';
 import type { Session } from '../../session/session.ts';
 import { PaletteB } from './PaletteB.tsx';
 
-export function Palette({ s, h }: { s: Session; h: Editor2DInput | null }) {
+export function Palette({ s, h }: { s: Session; h: Editor2DInput }) {
   return <PaletteB s={s} h={h} />;
 }

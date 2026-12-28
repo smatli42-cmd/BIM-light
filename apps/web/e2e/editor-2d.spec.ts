@@ -18,6 +18,7 @@ async function openNewSymbol(page: Page) {
 /** Klik do plátna okna v mm bloku (převod z data-view plátna). */
 async function clickMm(page: Page, x: number, y: number) {
   const canvas = page.getByTestId('editor2d-canvas');
+  await expect(canvas).toHaveAttribute('data-view', /"s"/);
   const view = JSON.parse((await canvas.getAttribute('data-view')) ?? '{}') as {
     s: number;
     ox: number;
@@ -28,6 +29,30 @@ async function clickMm(page: Page, x: number, y: number) {
 }
 
 const blockItems = (m: Model) => Object.values(m.drafts).filter((d) => d.owner.kind === 'block');
+
+test('standard-rucni-kresleni 2.16: Editor 2D se otevře rovnou přiblížený jako po Home, obraz po otevření neuskočí', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.assign(window, { __views: seen });
+    new MutationObserver((list) => {
+      for (const { target } of list) seen.push((target as HTMLElement).dataset['view'] ?? '');
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-view'] });
+  });
+  await openNewSymbol(page);
+  const canvas = page.getByTestId('editor2d-canvas');
+  await expect(canvas).toHaveAttribute('data-view', /"s"/);
+  await canvas.focus();
+  await page.keyboard.press('Home');
+  // Dva snímky: Home se kreslí v nejbližším dalším.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const views = await page.evaluate(() =>
+    (window as unknown as { __views: string[] }).__views.filter((v) => v.includes('"s"')),
+  );
+  expect(views.length).toBeGreaterThan(0);
+  expect([...new Set(views)]).toEqual([await canvas.getAttribute('data-view')]);
+});
 
 test('navrh-editor-2d-2 ED2 1, 3: Nový symbol, REC Enter a dva kliky, B Enter 5;5, Hotovo = jeden krok Zpět', async ({
   page,
