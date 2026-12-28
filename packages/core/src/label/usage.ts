@@ -5,10 +5,10 @@ import { draftOwnerId } from '../drafting/types.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
-import { openingLayerState } from '../opening/layer.ts';
 import type { Opening } from '../opening/types.ts';
 import { sectionLabelRefs, sectionTagShown } from '../section-label/refs.ts';
 import { itemVisibleInView } from '../style/items/view-items.ts';
+import { openingLabelIn } from '../view/shown-openings.ts';
 import { fillKind } from '../window/tags.ts';
 import { SECTION_SPOT_ITEM } from '../section-label/types.ts';
 import { labelTypeFor } from './registry.ts';
@@ -28,7 +28,7 @@ export interface OpeningLabelRef {
 export interface LabelUsage {
   /** Popisky na výkresech celkem (bez vypnutých). */
   readonly count: number;
-  /** Popisky, které teď žádný výkres nekreslí (vypnutá položka nebo vrstva). */
+  /** Popisky, které teď žádný výkres nekreslí (vypnutá položka nebo vrstva, skrytý prvek, okno nad rovinou řezu). */
   readonly hidden: number;
   /** Popisky nábytku (položky 2D kresby). */
   readonly labelIds: readonly Id[];
@@ -58,15 +58,9 @@ export function openingSpots(m: Model, o: Opening): readonly OpeningSpot[] {
   return kind && o.kind === 'through' ? (LABEL_SPOTS[kind] as readonly OpeningSpot[]) : [];
 }
 
-/** Kreslí popisku otvoru některý půdorys jeho podlaží? (styl, místní úprava pohledu, vrstva Okna / Dveře) */
+/** Kreslí popisku otvoru některý půdorys jeho podlaží? (stejné podmínky jako kresba, view/shown-openings.ts) */
 export function openingLabelShown(m: Model, o: Opening, spot: OpeningSpot): boolean {
-  if (o.variant.kind !== 'main') return false;
-  return Object.values(m.views).some(
-    (v) =>
-      v.storeyId === o.storeyId &&
-      itemVisibleInView(m.display, v, spot) &&
-      openingLayerState(m, v, o).visible,
-  );
+  return Object.values(m.views).some((v) => openingLabelIn(m, v, o, spot));
 }
 
 interface Tally {
@@ -141,16 +135,11 @@ class Counter {
   }
 
   openings() {
-    // Stejné pro všechna okna (dveře) podlaží, zjistí se jednou.
-    const shown = new Map<string, boolean>();
     for (const o of Object.values(this.m.openings))
       for (const spot of openingSpots(this.m, o)) {
-        const key = `${o.storeyId}|${spot}|${o.variant.kind}`;
-        const show = shown.get(key) ?? openingLabelShown(this.m, o, spot);
-        shown.set(key, show);
         const t = this.of(spot, o.fill?.labelTypes?.[spot]);
         t.openings.push({ openingId: o.id, spot });
-        if (show) this.put(t, o.storeyId, planName(this.m, o.storeyId));
+        if (openingLabelShown(this.m, o, spot)) this.put(t, o.storeyId, planName(this.m, o.storeyId));
         else t.hidden++;
       }
   }

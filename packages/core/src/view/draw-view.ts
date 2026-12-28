@@ -1,6 +1,5 @@
 // Kresba pohledu: vše se počítá z modelu (základ 4). Styl mění jen vzhled (základ 26),
 // měřítko jen tloušťky čar (základ 29) – ty ale určí až vykreslení přes tabulku per.
-import { openingLayerState } from '../opening/layer.ts';
 import { drawFloorParts } from '../covering/draw-floor-parts.ts';
 import { drawDimension } from '../dimension/draw.ts';
 import { dimensionProblem } from '../dimension/measure.ts';
@@ -10,7 +9,6 @@ import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { type ElementFacts } from '../style/conditions.ts';
-import { resolveGraphics } from '../style/graphics.ts';
 import { wallCutRelation } from '../wall/cut.ts';
 import { wallRoofSplit } from '../wall-roof/plan.ts';
 import { visibleWalls } from './visible-walls.ts';
@@ -25,8 +23,9 @@ import { annotationState } from './effective.ts';
 import { drawLookup } from './draw-lookup.ts';
 import type { View } from './types.ts';
 import { viewShows } from './hidden.ts';
+import { shownOpening } from './shown-openings.ts';
 import { hasExcluded } from '../group/excluded.ts';
-import { drawOpening, openingFacts } from '../opening/draw.ts';
+import { drawOpening } from '../opening/draw.ts';
 import { drawFillInView } from '../window/plan-draw.ts';
 import { drawRenovationPatches } from '../opening/renovation.ts';
 import { shownTagGraphics, wallLabelPrims } from '../tag/draw.ts';
@@ -119,18 +118,12 @@ function drawWalls(model: Model, view: View): Primitive[] {
 
 /** Otvory mimo rovinu řezu (čárkovaně, plán stěn Z4). */
 function drawOpenings(model: Model, view: View, log: SkipLog): Primitive[] {
-  const { hidden, shown } = visibleWalls(model, view);
-  // Jen jádro nosných skryje i otvory nenosných stěn (plán stěn Z7).
   // Otvor i okno ve skladbě výškového pásu, který protíná rovina řezu (stejně jako stěna).
   const level = modelAtCut(model, view.cutPlane);
-  const unscoped = new Set(shown.filter((x) => !scopeShows(model, x.wall, x.g)).map((x) => x.wall.id));
   return Object.values(model.openings).flatMap(
     each(log, 'opening', (o) => {
-      if (o.storeyId !== view.storeyId || o.variant.kind !== 'main' || hidden.has(o.hostId)) return [];
-      if (unscoped.has(o.hostId)) return [];
-      if (!openingLayerState(model, view, o).visible) return [];
-      const g = resolveGraphics(model.display, view, openingFacts(model, o));
-      if (!g.effect.visible) return [];
+      const g = shownOpening(model, view, o);
+      if (!g) return [];
       if (view.kind === 'ceiling' && isPassage(model, o)) return drawLintel(model, o, g);
       const fill = o.fill ? drawFillInView(level, o, view, g) : [];
       return [...drawOpening(level, o, view.cutPlane, g), ...fill];
