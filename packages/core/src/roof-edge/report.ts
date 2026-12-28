@@ -14,6 +14,7 @@ import { roofGeometry, type RoofGeometry } from '../roof/planes.ts';
 import type { Gutter, Roof } from '../roof/types.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { HalfSpace } from '../slab-roof/joint.ts';
+import { endedAreas, endedLines, overlapPairs } from '../roof/overlap-zones.ts';
 import { openRoofLines } from './open-lines.ts';
 
 export interface RoofPlaneArea {
@@ -98,8 +99,11 @@ export function roofPlaneAreas(
 ): RoofPlaneArea[] {
   const offset = overhangOffset(model, roof);
   const soffits = roofSoffits(model, roof, geo);
-  const holes = roofHoles(model, roof.id);
+  const open = roofHoles(model, roof.id);
+  const pairs = overlapPairs(model, roof, geo);
   return geo.planes.map((p) => {
+    // Kde přesah nad nižší střechou skončil (R2812-7), střecha není – stejně jako v otvoru.
+    const holes = [...open, ...endedAreas(pairs, p.edge, p.polygon)];
     const sloped = (plan: number) => plan / p.normal.z / 1e6;
     const area = p.area / 1e6 - sloped(holeArea(p.polygon, holes));
     const { eave, gable } = overhangEdges(geo, p.edge);
@@ -138,12 +142,13 @@ export function roofLineLengths(
 ): RoofLineLength[] {
   const gutter = model.roofTypes[roof.typeId]?.edgeProfiles?.gutter;
   const joined = roof.joinRoof?.edge;
+  const pairs = overlapPairs(model, roof, geo);
   // Nižší rovina u mezištítu lištu nemá, nad ní přesahuje vyšší; dosednutí přesahu není úžlabí.
   // Okap přerušený vikýřem v líci fasády se počítá jen tam, kde je.
   const lines = openRoofLines(
     model,
     roof,
-    geo.lines.filter((l) => !l.abut && !l.overlap),
+    endedLines(pairs, geo.lines).filter((l) => !l.abut && !l.overlap),
   );
   return lines.map((l) => ({
     kind: l.kind,

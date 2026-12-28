@@ -59,9 +59,11 @@ const cutEdges = (list: readonly RoofSolid[]) =>
 /** Hrany čelního prkna a žlabu (STAV-strechy P3): obrys čel a podélné hrany v rozích (u žlabu okraje). */
 function profileEdges(s: EdgeProfileSolid): number[] {
   const n = s.bottom.length;
-  if (n <= 8) return planeEdges(s.bottom, s.top);
+  const [seamA, seamB] = s.seams ?? [false, false];
+  const rings = [...(seamA ? [] : ringEdges(s.bottom)), ...(seamB ? [] : ringEdges(s.top))];
+  if (n <= 8) return [...rings, ...s.bottom.flatMap((p, k) => flat([p, s.top[k] as Vec3]))];
   const along = [0, n / 2 - 1, n / 2, n - 1].flatMap((k) => flat([s.bottom[k] as Vec3, s.top[k] as Vec3]));
-  return [...ringEdges(s.bottom), ...ringEdges(s.top), ...along];
+  return [...rings, ...along];
 }
 
 export function roofSolids3d(model: Model, roof: Roof): Solid[] {
@@ -81,7 +83,8 @@ export function roofSolids3d(model: Model, roof: Roof): Solid[] {
     ? [
         ...plain.filter((p) => p.layer === last).flatMap((p) => ringEdges(p.top)),
         ...cut.filter((p) => p.layer === 0 && !lifted.has(p.plane)).flatMap((p) => ringEdges(p.bottom)),
-        ...soffits.flatMap((p) => ringEdges(p.bottom)),
+        ...soffits.filter((p) => !lifted.has(p.plane)).flatMap((p) => ringEdges(p.bottom)),
+        ...cutEdges(soffits.filter((p) => lifted.has(p.plane))),
         ...holeEdges(model, roof),
         ...profiles.flatMap(profileEdges),
       ]

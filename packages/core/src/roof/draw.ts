@@ -11,6 +11,8 @@ import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import type { EdgeLine } from './edge-lines.ts';
 import { classifyLines, type RoofLineKind } from './lines.ts';
+import type { OverlapPair } from './overlap-cut.ts';
+import { endedAreas, endedLines, overlapPairs } from './overlap-zones.ts';
 import { roofSolids } from './solids.ts';
 import { roofHoles } from './holes.ts';
 import { roofWindowHoles } from '../roof-window/cut.ts';
@@ -99,17 +101,19 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
   const top = geo.planes.map((p) => ({ ...p, polygon: surface(p, last, 'top') }));
   const holes = [...roofHoles(model, roof.id), ...roofWindowHoles(model, roof.id)];
   const out: Primitive[] = [];
-  for (const l of classifyLines(top, geo.edges, geo).filter((x) => !x.abut))
-    for (const [a, b, above] of split(l.a, l.b, cut)) out.push(...seen(a, b, above, ROLE[l.kind]));
+  const pairs = overlapPairs(model, roof, geo);
+  for (const [a0, b0, role] of topEdges(geo, top, pairs))
+    for (const [a, b, above] of split(a0, b0, cut)) out.push(...seen(a, b, above, role));
   for (const p of cutStroke ? geo.planes : []) {
     const sec = 1 / p.normal.z;
+    const gone = [...holes, ...endedAreas(pairs, p.edge, surface(p, last, 'top'))];
     const faces: [readonly Vec2[], number][] = [
       [surface(p, last, 'top'), offsets.at(-1) ?? 0],
       [surface(p, 0, 'bottom'), offsets[0] ?? 0],
     ];
     for (const [poly, d] of faces)
       for (const [a0, b0] of contour(geo, p, poly, cut - d * sec))
-        for (const [a, b] of outside(a0, b0, holes))
+        for (const [a, b] of outside(a0, b0, gone))
           out.push(line(a, b, cutStroke as Stroke, 'střecha v řezu'));
   }
   // Čelní prkno a žlab (STAV-strechy P3): obrys shora položkami hran střechy.
@@ -122,6 +126,36 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
       for (const [p, q, above] of split(a, b, cut)) out.push(...seen(p, q, above, 'otvor ve střeše'));
     });
   return out;
+}
+
+/** Hrany horního líce; přesah, který nad nižší střechou skončil (R2812-7), má místo svých hran okraj, kde končí. */
+function topEdges(
+  geo: RoofGeometry,
+  top: readonly RoofPlane[],
+  pairs: readonly OverlapPair[],
+): [Vec3, Vec3, string][] {
+  const lines = endedLines(pairs, classifyLines(top, geo.edges, geo)).filter((l) => !l.abut);
+  const rims = top.flatMap((p) => innerSides(endedAreas(pairs, p.edge, p.polygon), p.polygon));
+  return [
+    ...lines.map((l): [Vec3, Vec3, string] => [l.a, l.b, ROLE[l.kind]]),
+    ...rims.map(([a, b]): [Vec3, Vec3, string] => [a, b, 'konec přesahu']),
+  ];
+}
+
+/** Strany ploch, které neleží na obrysu roviny. */
+function innerSides(areas: readonly Vec3[][], outline: readonly Vec3[]): [Vec3, Vec3][] {
+  const on = (p: Vec2, a: Vec2, b: Vec2) =>
+    Math.abs((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) < Math.hypot(b.x - a.x, b.y - a.y);
+  return areas.flatMap((ring) =>
+    ring.flatMap((p, i): [Vec3, Vec3][] => {
+      const q = ring[(i + 1) % ring.length] as Vec3;
+      const rim = outline.some((a, k) => {
+        const b = outline[(k + 1) % outline.length] as Vec3;
+        return on(p, a, b) && on(q, a, b);
+      });
+      return rim || Math.hypot(q.x - p.x, q.y - p.y) < 1 ? [] : [[p, q]];
+    }),
+  );
 }
 
 /** Části úsečky mimo všechny otvory. */

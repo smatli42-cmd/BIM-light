@@ -19,7 +19,7 @@ interface Face {
   readonly c: number;
 }
 
-interface Pair {
+export interface OverlapPair {
   readonly plane: number;
   /** Pás přesahu za lícem štítu a půdorys krytiny sousední roviny. */
   readonly beyond: Cut;
@@ -31,19 +31,22 @@ interface Pair {
 }
 
 const flip = (k: Cut): Cut => ({ n: { x: -k.n.x, y: -k.n.y }, c: -k.c });
-const zOf = (f: Face, p: { x: number; y: number }) => f.a * p.x + f.b * p.y + f.c;
+export const zOf = (f: Face, p: { x: number; y: number }) => f.a * p.x + f.b * p.y + f.c;
 
+/** Plocha rovnoběžná s rovinou střechy; vodorovná u vodorovného podbití. */
 function faceOf(p: RoofPlane, pts: readonly Vec3[]): Face {
-  const [a, b] = [-p.normal.x / p.normal.z, -p.normal.y / p.normal.z];
   const q = pts[0] as Vec3;
+  const level = pts.every((v) => Math.abs(v.z - q.z) < 1e-6);
+  const [a, b] = level ? [0, 0] : [-p.normal.x / p.normal.z, -p.normal.y / p.normal.z];
   return { a, b, c: q.z - a * q.x - b * q.y };
 }
 
-/** Kde plocha `hi` leží nad plochou `lo`; rovnoběžné = null. */
-function above(hi: Face, lo: Face): Cut | null {
+/** Kde plocha `hi` leží nad plochou `lo`; rovnoběžné (stejné sklony): všude, nebo nikde. */
+function above(hi: Face, lo: Face): Cut {
   const n = { x: hi.a - lo.a, y: hi.b - lo.b };
   const l = Math.hypot(n.x, n.y);
-  return l < 1e-9 ? null : { n: { x: n.x / l, y: n.y / l }, c: (lo.c - hi.c) / l };
+  if (l < 1e-9) return { n: { x: 0, y: 0 }, c: hi.c >= lo.c ? -1 : 1 };
+  return { n: { x: n.x / l, y: n.y / l }, c: (lo.c - hi.c) / l };
 }
 
 const area = (b: Body) => {
@@ -73,7 +76,7 @@ function outlineCuts(top: readonly Vec3[]): Cut[] {
 }
 
 /** Štít roviny p s přesahem, o který z druhé strany končí nižší rovina. */
-function gablesOver(geo: RoofGeometry, p: RoofPlane): { e: EdgeLine; low: RoofPlane }[] {
+export function gablesOver(geo: RoofGeometry, p: RoofPlane): { e: EdgeLine; low: RoofPlane }[] {
   const at = (b: RoofBound, abut: boolean) => (b.kind === 'gable' && !!b.abut === abut ? [b.edge] : []);
   return [...new Set(p.bounds.flatMap((b) => at(b, false)))].flatMap((edge) => {
     const e = gableLine(geo, edge);
@@ -86,11 +89,11 @@ function gablesOver(geo: RoofGeometry, p: RoofPlane): { e: EdgeLine; low: RoofPl
   });
 }
 
-function pairsOf(geo: RoofGeometry, whole: readonly RoofSolid[]): Pair[] {
+export function pairsOf(geo: RoofGeometry, whole: readonly RoofSolid[]): OverlapPair[] {
   const last = Math.max(...whole.map((s) => s.layer));
   const tiles = (plane: number) => whole.find((s) => s.plane === plane && s.layer === last);
   return geo.planes.flatMap((p) =>
-    gablesOver(geo, p).flatMap(({ e, low }): Pair[] => {
+    gablesOver(geo, p).flatMap(({ e, low }): OverlapPair[] => {
       const [own, other] = [tiles(p.edge), tiles(low.edge)];
       if (!own || !other) return [];
       const beyond = { n: { x: -e.n.x, y: -e.n.y }, c: -e.c };
@@ -99,7 +102,7 @@ function pairsOf(geo: RoofGeometry, whole: readonly RoofSolid[]): Pair[] {
       const over = under.reduce<Body | null>(part, part(own, beyond));
       const end = above(faceOf(p, own.bottom), top);
       if (!over) return [];
-      return [{ plane: p.edge, beyond, under, top, end: end && part(over, flip(end)) ? end : null }];
+      return [{ plane: p.edge, beyond, under, top, end: part(over, flip(end)) ? end : null }];
     }),
   );
 }
@@ -107,7 +110,6 @@ function pairsOf(geo: RoofGeometry, whole: readonly RoofSolid[]): Pair[] {
 /** Kus tělesa nad krytinou: spodek pod ní se zvedne na ni, co je celé pod ní, zmizí. */
 function lifted(b: Body, layer: { readonly low: Face; readonly high: Face }, top: Face): Body[] {
   const [clear, some] = [above(layer.low, top), above(layer.high, top)];
-  if (!clear || !some) return [b];
   const free = part(b, clear);
   const mid = part(part(b, flip(clear)), some);
   const raise = (p: Vec3, q: Vec3): Vec3 => {
@@ -120,7 +122,7 @@ function lifted(b: Body, layer: { readonly low: Face; readonly high: Face }, top
   return [...(free ? [free] : []), ...(cut ? [cut] : [])];
 }
 
-function cutSolid<T extends RoofSolid>(s: T, pair: Pair, p: RoofPlane): T[] {
+function cutSolid<T extends RoofSolid>(s: T, pair: OverlapPair, p: RoofPlane): T[] {
   const strip = part(s, pair.beyond);
   const over = pair.under.reduce<Body | null>(part, strip);
   if (!strip || !over) return [s];
@@ -146,8 +148,17 @@ export function cutOverlaps<T extends RoofSolid>(
   whole: readonly RoofSolid[],
   solids: readonly T[],
 ): T[] {
+  return cutPairs(geo, whole.length ? pairsOf(geo, whole) : [], solids);
+}
+
+/** Tělesa rovin (vrstvy, podbití) oříznutá podle spočtených přesahů. */
+export function cutPairs<T extends RoofSolid>(
+  geo: RoofGeometry,
+  pairs: readonly OverlapPair[],
+  solids: readonly T[],
+): T[] {
   let out = [...solids];
-  for (const pair of whole.length ? pairsOf(geo, whole) : []) {
+  for (const pair of pairs) {
     const p = geo.planes.find((q) => q.edge === pair.plane) as RoofPlane;
     out = out.flatMap((s) => (s.plane === pair.plane ? cutSolid(s, pair, p) : [s]));
   }

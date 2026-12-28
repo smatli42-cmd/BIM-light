@@ -6,6 +6,8 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { cutRoofSolids, roofHoles } from '../roof/holes.ts';
+import { cutPairs } from '../roof/overlap-cut.ts';
+import { overlapPairs } from '../roof/overlap-zones.ts';
 import { roofGeometry, type RoofGeometry, type RoofPlane } from '../roof/planes.ts';
 import { roofPlaneSurfaces, type RoofSolid } from '../roof/solids.ts';
 import type { Roof, Soffit } from '../roof/types.ts';
@@ -81,6 +83,7 @@ export function roofSoffits(
       }
     return out;
   });
-  // Vikýř v líci fasády přesah přeruší, podbití v něm není.
-  return cutRoofSolids(all, roofHoles(model, roof.id));
+  // Nad nižší střechou končí podbití s přesahem (R2812-7). Vikýř v líci fasády přesah přeruší, podbití v něm není.
+  const over = cutPairs(geo, overlapPairs(model, roof, geo), all);
+  return cutRoofSolids(over, roofHoles(model, roof.id));
 }

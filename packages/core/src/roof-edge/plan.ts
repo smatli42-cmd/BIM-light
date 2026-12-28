@@ -30,11 +30,12 @@ export function profileOutlines(solids: readonly EdgeProfileSolid[]): ProfileOut
       return { x: p.x, y: p.y, z: (ring === s.bottom ? a : b).z + zTop };
     };
     const role = ROLE[s.profile];
+    const [seamA, seamB] = s.seams ?? [false, false];
     return [
       { a: up(s.bottom, lo), b: up(s.top, lo), role },
       { a: up(s.bottom, hi), b: up(s.top, hi), role },
-      { a: up(s.bottom, lo), b: up(s.bottom, hi), role },
-      { a: up(s.top, lo), b: up(s.top, hi), role },
+      ...(seamA ? [] : [{ a: up(s.bottom, lo), b: up(s.bottom, hi), role }]),
+      ...(seamB ? [] : [{ a: up(s.top, lo), b: up(s.top, hi), role }]),
     ];
   });
 }

@@ -246,8 +246,12 @@ Krov (S4) je v `docs/STAV-krov.md`.
   jiný, stěnu pod něj kreslí uživatel; závětrnou lištu má jen vyšší strana a dosednutí přesahu není úžlabí.
 - **Přesah nízko nad sousední nižší střechou (2026-12-28, R2812-4, rozhodl koordinátor):** okap zůstává, kde ho
   architekt zadal, nic se neposouvá. Přesah štítu domu s odskokem se ořízne zdola o krytinu sousední roviny
-  (`roof/overlap-cut.ts`: 3D, řez, IFC). Kde by po oříznutí zbyl klín tenčí než krytina, přesah tam skončí. Půdorys
-  zatím kreslí celý přesah a okapové prkno se žlabem jdou až na jeho konec i tam, kde krytina končí dřív.
+  (`roof/overlap-cut.ts`: 3D, řez, IFC). Kde by po oříznutí zbyl klín tenčí než krytina, přesah tam skončí; stejně
+  při stejných sklonech.
+- **Hrany oříznutého přesahu (2026-12-29, R2812-7, zadal koordinátor):** podbití, závětrná lišta, okapnice, čelní
+  prkno a žlab končí s přesahem, stejně v půdorysu, řezu, 3D, IFC i výkazu (délky, plocha přesahu, podbití).
+  Rozhodl Code: podbití a prkno štítu, které by ležely v sousední krytině, se zkrátí zdola jako vrstvy skladby;
+  celé pod ní nejsou.
 - **Přesah střechy (2026-12-01, P1 + P2; otázky 1–4 návrhu bez odpovědi – výchozí řešení):**
   1. Hranice přesahu = svislá rovina nad referenční čárou hrany (vnější líc zdi; u střechy *podle obrysu
      budovy* je to líc nosného zdiva pod zateplením) s volitelným odsazením typu (+ ven).

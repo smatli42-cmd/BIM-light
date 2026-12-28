@@ -12,6 +12,8 @@ import type { RoofSolid } from '../roof/solids.ts';
 import { triangulate } from '../roof/triangulate.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { Fascia, Gutter, Roof } from '../roof/types.ts';
+import { zOf, type OverlapPair } from '../roof/overlap-cut.ts';
+import { clearParts, endedLines, overlapPairs } from '../roof/overlap-zones.ts';
 import { openRoofLines } from './open-lines.ts';
 
 /** Těleso profilu: `bottom` = průřez na začátku hrany, `top` = na konci (stejné pořadí vrcholů). */
@@ -22,6 +24,8 @@ export interface EdgeProfileSolid extends RoofSolid {
   readonly length: number;
   /** Trojúhelníky čel (indexy do `bottom` / `top`). */
   readonly caps: readonly [number, number, number][];
+  /** Čelo na začátku / konci je jen spoj s dalším kusem téže hrany (nekreslí se). */
+  readonly seams?: readonly [boolean, boolean];
 }
 
 /** Tloušťka plechu žlabu (mm). */
@@ -67,6 +71,9 @@ interface Run {
   /** Vodorovný směr ven od střechy. */
   readonly out: Vec2;
   readonly plane: number;
+  /** Krytina nižší střechy, na kterou prkno shora dosedne (přesah štítu, fronta R2812-7). */
+  readonly onto?: OverlapPair;
+  readonly seams?: readonly [boolean, boolean];
 }
 
 type Tri = [number, number, number];
@@ -81,10 +88,32 @@ export function edgeRuns(roof: Roof, geo: RoofGeometry): Run[] {
     if (roof.joinRoof && roof.joinRoof.edge === plane && line.kind === 'eave') return [];
     const dx = line.b.x - line.a.x;
     const dy = line.b.y - line.a.y;
-    const len = Math.hypot(dx, dy);
-    if (len < 1) return [];
-    return [{ line, out: { x: dy / len, y: -dx / len }, plane }];
+    if (Math.hypot(dx, dy) < 1) return [];
+    return [{ line, out: outward(line), plane }];
   });
+}
+
+/** Vodorovný směr ven od střechy (vpravo od hrany). */
+function outward({ a, b }: RoofLine): Vec2 {
+  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  return { x: (b.y - a.y) / len, y: -(b.x - a.x) / len };
+}
+
+/** Prkno nad nižší střechou: kde by leželo v její krytině, dosedne na ni zdola; celé pod ní není (R2812-7). */
+function boardRuns(r: Run, pairs: readonly OverlapPair[], section: Vec2[]): Run[] {
+  return pairs.reduce<Run[]>(
+    (runs, o) =>
+      runs.flatMap((x) => {
+        const parts = clearParts(o, x.line, x.out, section);
+        const goes = (i: number, old = false) => (parts[i] ? parts[i][1] !== 'under' : old);
+        return parts.flatMap(([line, c], i): Run[] => {
+          if (c === 'under') return [];
+          const seams = [goes(i - 1, x.seams?.[0]), goes(i + 1, x.seams?.[1])] as const;
+          return [{ ...x, line, seams, ...(c === 'partly' && { onto: o }) }];
+        });
+      }),
+    [r],
+  );
 }
 
 /** Posun bodu o s ven: na konci, kde se hrana potká s jinou hranou stejného profilu, na pokos. */
@@ -107,7 +136,10 @@ function miters(runs: readonly Run[]): Map<string, Vec2>[] {
 function sweep(roof: Roof, r: Run, at: Map<string, Vec2>, section: Vec2[], s: Partial<EdgeProfileSolid>) {
   const place = (ring: Vec2[], p: Vec3) => {
     const m = at.get(key(p)) ?? r.out;
-    return ring.map((q) => ({ x: p.x + m.x * q.x, y: p.y + m.y * q.x, z: p.z + q.y }));
+    return ring.map((q) => {
+      const v = { x: p.x + m.x * q.x, y: p.y + m.y * q.x, z: p.z + q.y };
+      return r.onto ? { ...v, z: Math.max(v.z, zOf(r.onto.top, v)) } : v;
+    });
   };
   // Pořadí průřezu tak, aby čelo na konci mířilo po směru hrany (boky i čela pak mají normály ven):
   // v rovině (ven, nahoru) při pohledu proti směru hrany jde průřez proti směru hodinových ručiček.
@@ -128,6 +160,7 @@ function sweep(roof: Roof, r: Run, at: Map<string, Vec2>, section: Vec2[], s: Pa
     bottom,
     top,
     caps,
+    ...(r.seams?.some(Boolean) && { seams: r.seams }),
     ...s,
   } as EdgeProfileSolid;
 }
@@ -138,12 +171,16 @@ export function roofEdgeSolids(model: Model, roof: Roof, geometry?: RoofGeometry
   const { fascia, gutter } = t?.edgeProfiles ?? { fascia: null, gutter: null };
   if (!fascia && !gutter) return [];
   const geo = geometry ?? roofGeometry(model, roof);
-  const runs = edgeRuns(roof, { ...geo, lines: openRoofLines(model, roof, geo.lines) });
+  const pairs = overlapPairs(model, roof, geo);
+  const lines = openRoofLines(model, roof, endedLines(pairs, geo.lines));
+  const runs = edgeRuns(roof, { ...geo, lines });
   const out: EdgeProfileSolid[] = [];
   const soffit = (r: Run) =>
     (r.line.kind === 'eave' ? t?.overhang?.eave : t?.overhang?.gable)?.thickness ?? 0;
   if (fascia) {
-    const own = runs.filter((r) => r.line.kind === 'eave' || fascia.edges === 'eave-gable');
+    const own = runs
+      .filter((r) => r.line.kind === 'eave' || fascia.edges === 'eave-gable')
+      .flatMap((r) => boardRuns(r, pairs, fasciaSection(fascia, soffit(r))));
     const at = miters(own);
     own.forEach((r, i) =>
       out.push(sweep(roof, r, at[i] ?? new Map(), fasciaSection(fascia, soffit(r)), fasciaPart(fascia))),
