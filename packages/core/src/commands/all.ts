@@ -43,6 +43,7 @@ import { wallConnect, wallDelete, wallDisconnect } from './wall/connect.ts';
 import { wallCross, wallSetJoin } from './wall/join.ts';
 import { wallSetJoinStyle } from './wall/join-style.ts';
 import { wallCreate } from './wall/create.ts';
+import { wallFrontCreate, wallFrontUpdate } from './wall-front/wall-front.ts';
 import { wallChain } from './wall/chain.ts';
 import { wallCopy } from './wall/copy.ts';
 import { wallPaste } from './wall/paste.ts';
@@ -143,6 +144,8 @@ export const CORE_COMMANDS = [
   ...PROJECT_COMMANDS,
   ...SHEET_COMMANDS,
   wallCreate,
+  wallFrontCreate,
+  wallFrontUpdate,
   wallChain,
   wallDelete,
   wallMove,

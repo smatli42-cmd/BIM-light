@@ -35,6 +35,7 @@ function summary(m: Model, w: Wall) {
     thickness: wallSection(m, w).thickness,
     ...(w.taper ? { taper: wallThicknesses(m, w) } : {}),
     ...(w.outline ? { outline: outlineAbsolute({ ...w, outline: w.outline }) } : {}),
+    ...(w.front ? { front: w.front } : {}),
     path: w.path,
     referenceLine: w.referenceLine,
     side: w.side,
@@ -72,7 +73,7 @@ export const wallList = defineQuery<{ storeyId?: string }, unknown>({
   label: 'Seznam stěn',
   description:
     'Vrátí stěny (volitelně jen jednoho podlaží): id, typ, tloušťka (mm), referenční čára (path, mm), ' +
-    'u oblouku arc (střed, poloměr, středový úhel), ' +
+    'u oblouku arc (střed, poloměr, středový úhel), u předstěny front (stěna a líc za ní), ' +
     'strana tloušťky, stav, vazba výšky (height: spodek = podlaží + odsazení, vršek = pevná výška nebo ' +
     'podlaží + N + odsazení), spočítaný spodek, vršek a výška nad ±0 (bottom, top, wallHeight; stěna na skladbě podlahy do 300 mm sahá spodkem k hornímu líci nosné desky pod sebou), horní profil, délka referenčního líce po oříznutí v rozích (mm), druh konců ' +
     '(free = volný, corner = roh, tee = T, straight = v přímce, multiple = tři a více) a napojení na jiné ' +

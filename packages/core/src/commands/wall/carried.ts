@@ -10,7 +10,8 @@ import { findRoof } from '../../roof/queries.ts';
 import { cleanSurfaces } from '../../surface-pattern/override.ts';
 import type { Wall, WallRoofAttach } from '../../wall/types.ts';
 
-type CarriedKey = 'properties' | 'graphicOverride' | 'surfaces' | 'coping' | 'roofAttach' | 'roofBase';
+type CarriedKey =
+  'properties' | 'graphicOverride' | 'surfaces' | 'coping' | 'roofAttach' | 'roofBase' | 'front';
 export type CarriedFields = Partial<Pick<Wall, CarriedKey>>;
 
 export const carriedOf = (w: Wall): CarriedFields => ({
@@ -20,6 +21,7 @@ export const carriedOf = (w: Wall): CarriedFields => ({
   ...(w.coping && { coping: w.coping }),
   ...(w.roofAttach && { roofAttach: w.roofAttach }),
   ...(w.roofBase && { roofBase: w.roofBase }),
+  ...(w.front && { front: w.front }),
 });
 
 /** Totéž bez odkazů, které v modelu nejsou (schránka z doby před smazáním povrchu, materiálu nebo střechy). */
@@ -41,6 +43,8 @@ export function carriedInto(model: Model, s: CarriedFields): CarriedFields {
     ...(s.coping && model.materials[s.coping.materialId] && { coping: s.coping }),
     ...(findRoof(model, s.roofAttach?.roofId) && { roofAttach: s.roofAttach as WallRoofAttach }),
     ...(findRoof(model, s.roofBase?.roofId) && { roofBase: s.roofBase as WallRoofAttach }),
+    // Kopie najde stěnu za sebou sama (wall-front/follow.ts).
+    ...(s.front && { front: s.front }),
   };
 }
 

@@ -257,4 +257,6 @@ export const DEV_STEPS: Migrations = {
   // 190 → 191: výkres koupelny Z3 – kóta smí mířit na předmět (`outline: 'item'`), výkres obkladu smí mít `fixtures`,
   // šablony zařizovacích předmětů mají míry vývodů; starší projekt nic z toho nemá, chybějící míra = výchozí hodnota.
   190: (data) => data,
+  // 191 → 192: předstěna Z4 – stěna smí mít `front` (líc stěny za ní); starší nízké stěny zůstanou stěnami.
+  191: (data) => data,
 };

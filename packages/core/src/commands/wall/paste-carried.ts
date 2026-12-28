@@ -30,4 +30,8 @@ export const CARRIED_PROPS: Record<string, JsonSchema> = {
   ),
   roofAttach: roofLink('vršek připojený ke střeše'),
   roofBase: roofLink('spodek připojený ke střeše'),
+  front: {
+    ...S.object({ wallId: S.id, face: S.enumOf(['ref', 'opp'], 'líc stěny') }, ['wallId', 'face']),
+    description: 'předstěna: líc stěny za ní',
+  },
 };

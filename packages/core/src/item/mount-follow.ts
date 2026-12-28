@@ -122,6 +122,9 @@ function onWall(before: Model, m: Model, it: Item, mount: FaceMount): FaceMount 
   const long = u !== null && isWallFixture(m, it) && onWallFace(m, mount.host, u);
   if (now && u !== null && (long || (u >= -1 && u <= pathLength(now.path) + 1)))
     return u === mount.u && !rise ? mount : { ...mount, u, v: mount.v + rise };
+  // Smazaná předstěna: předmět se vrátí na stěnu za ní.
+  const back = !now && was.front && findWall(m, was.front.wallId) ? was.front : null;
+  if (back) return faceMountAt(m, it, { wall: back.wallId, face: back.face }, 'front');
   const w = hostAt(before, m, it, it.point, now?.id);
   return w ? faceMountAt(m, it, { wall: w.id, face: nearFace(m, w, it.point).face }, 'front') : null;
 }

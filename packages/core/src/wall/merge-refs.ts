@@ -39,6 +39,7 @@ export function mergeBlock(model: Model, a: Wall, b: Wall, sameDirection: boolea
     return 'Stěny mají různý stav (stávající / nový / bourání); nejdřív ho sjednoť';
   if (!same(a.properties, b.properties) || !same(a.coping, b.coping))
     return 'Stěny mají různé vlastnosti (například požární odolnost) nebo oplechování; nejdřív je sjednoť';
+  if (!same(a.front, b.front)) return 'Předstěna jde sloučit jen s předstěnou u téže stěny';
   if (a.taper || b.taper) return null;
   const [la, lb] = [body(model, a, false), body(model, b, !sameDirection)];
   const near = (x: number, y: number | undefined) => y !== undefined && Math.abs(x - y) <= 0.5;

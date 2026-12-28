@@ -21,6 +21,7 @@ export const OPTIONAL = new Set([
   'endCut',
   'roofAttach',
   'roofBase',
+  'front',
   'roofJoin',
   'joinRoof',
   'link',

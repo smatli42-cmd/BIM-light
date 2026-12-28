@@ -29,6 +29,7 @@ import { followRoofFrames } from '../roof-frame/follow.ts';
 import { followRoofWindows } from '../roof-window/follow.ts';
 import { followSlabs } from '../slab/link.ts';
 import { followStairs } from '../stair/follow.ts';
+import { followFronts } from '../wall-front/follow.ts';
 import { followElevations } from './section/auto.ts';
 import { followTerrainLevels } from '../level-dim/terrain-section.ts';
 import type { CommandContext } from './types.ts';
@@ -39,7 +40,8 @@ import type { CommandContext } from './types.ts';
  */
 export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: string[]): Model {
   const own: string[] = [];
-  const m = followOnce(b, after, ctx, own);
+  // Předstěna za svou stěnou jako první: otvory, předměty i místnosti pak vidí hotové stěny.
+  const m = followOnce(b, followFronts(b, after, own), ctx, own);
   notes?.push(...own.filter((n, i) => own.indexOf(n) === i && !notes.includes(n)));
   return m;
 }
@@ -73,7 +75,7 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   const m = followBeamPlaces(b, framed);
   // Zakončení trámů ke zmizelým prvkům se ruší až po krovu (ten maže své trámy).
   // Kóty k dílcům až po sestavách: společný díl (sokl) odebere vlastní dílec skříně (RD-64).
-  // Uložené předměty jdou za přihrádkou, deskou nebo dílcem (S2, J1); zaniklý hostitel je nechá volně stát.
+  // Předměty jdou za přihrádkou, deskou nebo dílcem (S2, J1); zaniklý hostitel je nechá volně stát.
   const cabs = followMounts(
     b,
     followWorktops(

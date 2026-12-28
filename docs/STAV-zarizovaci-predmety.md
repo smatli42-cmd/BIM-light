@@ -10,7 +10,7 @@ Uživatel návrh schválil 28. 12. 2026 slovy „Ano, pak sprcha“ (po Z1 sprch
 | Z1 | umístění ke stěně: ikona, natočení, uchycení, míra na osu, kontrola | hotovo za přepínačem `zarizovaci-predmety`, čeká na schválení |
 | Z2 | sprcha a baterie | hotovo za týmž přepínačem, čeká na schválení |
 | Z3 | kóty os a výkres koupelny | hotovo za týmž přepínačem, čeká na schválení |
-| Z4 | předstěna | další na řadě |
+| Z4 | předstěna | rozpracováno na `auto/zarizovaci-z4` |
 | Z5 | zbylé předměty | – |
 | Z6 | výpis, legenda a štítky | – |
 
@@ -202,3 +202,20 @@ Testy: `fixture/dims.test.ts`, `room-elevation/fixtures.test.ts`, `ui/fixtures/r
 | Předstěna a pračka | jsou | nejsou | Z4 a Z5 |
 
 Kliknutí: z půdorysu k výkresu koupelny = 3 (popisek místnosti, Kóty, Výkres koupelny).
+
+## Z4 – akceptační list
+
+Zdroj: návrh kap. 2, 4, 5, 6 a 8 (Z4) a maketa. Koupelna 3 000 × 2 000, sprcha 900 vlevo, vpravo kus 600.
+
+1. Nabídka má ve skupině Stěna a teplo jako první dlaždici Předstěna „vyplní mezeru“. Klik na ni a klik na horní stěnu
+   vyplní mezeru 1 500 mezi sprchou a kusem vpravo, hloubka 200, výška 1 200.
+2. Hloubka a výška (1 200 nebo ke stropu) jdou zadat před vložením i u vložené předstěny. Záda zůstanou na stěně.
+3. WC se k předstěně postaví s mírou 450 od jejího kraje. Před WC zbude 1 270, před umyvadlem 1 350.
+4. Předměty, které už na stěně visely, přejdou na líc předstěny a osa jim zůstane. Po smazání předstěny se vrátí na stěnu.
+5. Předstěna jde se stěnou za ní, kopíruje se s ní a po rozdělení stěny přejde na tu, která za ní zůstala.
+6. Výkres má za stěnu s předstěnou jeden pohled 3 000. Spáry pokračují přes předstěnu, výšky končí na 1 200 a řetěz os
+   je jeden. Obklad horní poličky a boků je ve výměře i v počtu dlaždic.
+7. Plocha místnosti je 5,70 m². Strop a objem nad nízkou předstěnou se počítají, sokl za ní ne.
+8. Panel místnosti píše „předmětů a předstěna“, vybraný předmět „předstěna 1 200, jde s ní“.
+9. Předstěnu založí a změní příkaz se stejným výsledkem jako myš, AI má krok ve scénáři. Pro IFC je PLUMBINGWALL.
+10. Formát 192: starší soubory se otevřou beze ztráty a nízké stěny v nich zůstanou stěnami jako dnes.
