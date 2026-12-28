@@ -121,7 +121,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 19-4 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`roof/queries.ts` › `roofTypeUsage`): Použití typu střechy nezná typy vikýře – nepoužitý typ jde smazat, i když na něj vikýř odkazuje (`roof/queries.ts`). |
 | 20-1 | nízký | C | Tři mezipaměti ořezu stěn střechou jsou klíčované celým `Model` (`wall-roof/attach.ts`, `underside.ts`). |
 | 21-2 | nízký | C | Trámy krovu a krov střechy se hledají průchodem všech prvků při každém volání (`roof-frame/generate.ts`). |
-| 22-1 | nízký | B | Značky trámů mají typ čáry napevno `solid` místo funkce grafiky (`beam/draw.ts`, `beam/section-tags.ts`). |
 | 23-2 | ~~nízký~~ | A | **Opraveno 2026-12-22** (podezření potvrzeno testem u přepisu grafiky a náhrady typu; `dormer/follow.ts`): Za „ruční úpravu“ dílu vikýře se bere i hromadná změna, kterou uživatel na vikýři nedělal (`dormer/follow.ts`). |
 | 23-3 | ~~nízký~~ | D | **Opraveno 2026-12-22** (`placeWindows` vrací důvod, `dormer.create` ho ohlásí): Okno, které se do čela vikýře nevejde, se tiše vynechá bez hlášky (`commands/dormer/shared.ts`). |
 | 23-4 | ~~nízký~~ | D | **Opraveno 2026-12-22** (`ui/type-editor/usage-text.ts`: typy vikýře se vypisují zvlášť): Editor typů: „Použití: N stěn / střech“ a důvod zakázaného Smazat neznají typy vikýře, i když se od 2026-12-22 do počtu berou (`ui/type-editor/RoofTypes.tsx`, `WallTypeEditor.tsx`); doplnit text. |
@@ -143,9 +142,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 26-4 | nízký | B | Odkazová čára popisky místnosti má typ čáry napevno `solid` (`room/draw-leader.ts`). |
 | 27-2 | nízký | C | Mezipaměti ploch povrchů a spárořezu jsou klíčované celým `Model` (`covering/surfaces.ts`, `tiles.ts`). |
-| 27-3 | nízký | B | Náhradní barva povrchu bez materiálu je napevno `#d8d8d8` mimo funkci grafiky (`covering/color.ts`). |
 | R1207-11 | nízký | D | Chybí testy posunu počátku na stropu (`flipV` v `room-elevation/origins.ts › toPlane`), u stěny navázané přes roh s `at` a nástroje `tileOrigin` v půdorysu mimo e2e. *(kontrola kroku B)* |
 | R1207-12 | vyřešeno | C | ~~Najetí myší ve výkresu obkladu volá `elevationRegions` bez paměti.~~ Dělení ploch D1 (2026-12-08): díly a hranice z rozvržení v paměti po panelu a místnosti (`room-elevation/panel-parts.ts › panelLayout`), panely v paměti po modelu. |
 | R1207-13 | vyřešeno | A | ~~`originUnder` vybírá část líce podle obálky, ne podle obrysu (`room-elevation/origins.ts`); u části ve tvaru L kolem plochy může klik „Posunout počátek“ trefit jinou část, než pod kterou je. *(doplnění 2)*~~ 2026-12-27: Rozhoduje obrys části, obálka jen mezi částmi. |
@@ -162,7 +159,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 28-3 | nízký | B | „Zamčeno“ znamená u kót dvě věci: omezení modelu (půdorys) a jen ochranu před úpravou (výškové kóty, řez) (`constraints/locks.ts`). |
 | 29-1 | vyřešeno | A | ~~Zadání hodnoty kóty nevěří výsledku – když žádný pokus hodnotu nedá, uloží se nepřesná bez hlášky (`commands/dimension/set-value.ts`).~~ 2026-12-27: Hodnota, na kterou posun nedosáhne, se odmítne s hláškou. |
 | 29-2 | nízký | D | Číslem kóty v řezu jde posunout jen trám, stěna a deska ne (`commands/section-dim/set-value.ts`). |
-| 30-1 | nízký | B | Typ čáry anotací je napevno `solid` na 14 místech ve 13 souborech jádra – přepis typu čáry nefunguje (`level-dim/`, `section/`). |
 | 30-2 | nízký | D | Pod názvem „výšková kóta“ (`levelDimIds`) se skrývají čtyři různé záznamy (`commands/level-dim/level-dim.ts`). |
 | K7-5 ([stav](STAV-schranka-koty.md)) | nízký | A | „Okótovat celou stěnu“ nejde na stěnu spojenou v přímce s další (konec není kolmý líc). |
 | K7-6 ([stav](STAV-schranka-koty.md)) | nízký | A | Úhlová kóta ke stěně může po sloučení ukázat vedlejší úhel (potvrzeno 2026-12-28, 116,6° → 63,4°). Program na to upozorní hláškou; aby kóta stranu držela, potřebuje nový údaj v souboru (kvadrant). |
@@ -175,10 +171,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | R1222-1 ([stav](STAV-rezy.md)) | vyřešeno | A | ~~Rámeček v řezu nevybere kóty, popisy ani 2D kresbu (kóty 12) (`interaction/section/select/pick.ts`).~~ 2026-12-27: Rámeček i Ctrl+A berou kóty, popisy a kresbu řezu; neviditelné prvky už nevyberou (`section/annotation-box.ts`). |
 | R1222-2 | vyřešeno | B | ~~Zoom ve spodní liště řídí i u aktivního řezu půdorys (`ui/bottom/groups.tsx`).~~ 2026-12-27: Zoom i procento patří aktivnímu oknu, Oknem jde i v řezu. |
 | 31-2 | nízký | C | Po každém příkazu i náhledu se počítá obálka celé budovy kvůli automatickým pohledům (`commands/section/auto.ts`). |
-| 31-3 | nízký | B | Čára výškových úrovní v řezu má typ čáry napevno (součást 30-1) (`section/levels.ts`). |
 | 32-1 | nízký | C | Skrytý prvek v řezu vytvoří upravenou kopii modelu – mezipaměti podle `Model` se tím zahodí (`section/visible.ts`). |
 | 32-2 | nízký | C | Mezipaměti výběru a přichytávání v řezu jsou klíčované celým modelem (`section/pick.ts`, `section/snap.ts`). |
-| 32-3 | nízký | B | Značka řezu v půdorysu má typ čáry napevno, norma chce čerchovanou (součást 30-1) (`section/mark.ts`). |
 | K3-1 ([stav](STAV-vykon.md)) | nízký | C | Okno řezu se kreslí při každém oznámení „stav“, i když se ho změna netýká (asi 5 ms). |
 | K5-5 ([stav](STAV-registr-druhu.md)) | nízký | B | Anotace okna řezu (výšková kóta, kóta, popis skladby) mají `viewHide: 'never'` – v řezu nejdou skrýt. |
 

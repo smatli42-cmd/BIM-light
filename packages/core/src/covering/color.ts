@@ -9,6 +9,7 @@ import { categoryState } from '../view/effective.ts';
 import type { GraphicView } from '../view/types.ts';
 import { blendColor } from '../style/hatch-graphics.ts';
 import { DEFAULT_HALFTONE } from '../style/layer-mode.ts';
+import { DEFAULT_SURFACE_COLOR } from '../style/presets/defaults.ts';
 import type { CoveringType } from './types.ts';
 import { coveringColor } from './look.ts';
 
@@ -42,7 +43,7 @@ export function surfaceLook(
 ): SurfaceLook {
   const type = typeId ? model.coveringTypes[typeId] : undefined;
   if (!type) return { visible: true, color: null, transparency: 0 };
-  const own = coveringColor(model, type) ?? '#d8d8d8';
+  const own = coveringColor(model, type) ?? DEFAULT_SURFACE_COLOR;
   if (!view) return { visible: true, color: own, transparency: 0 };
   const e = resolveGraphics(model.display, view, coveringFacts(room, type)).effect;
   const color = e.surfaceColor ?? own;

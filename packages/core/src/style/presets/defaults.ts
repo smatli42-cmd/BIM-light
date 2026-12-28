@@ -19,6 +19,9 @@ export const BASE_GRAPHICS: ResolvedEffect = {
   refLine: false,
 };
 
+/** Barva plochy s úpravou povrchu, jejíž typ nemá povrch ani materiál s barvou (fronta 27-3). */
+export const DEFAULT_SURFACE_COLOR = '#d8d8d8';
+
 export const CATEGORY_GRAPHICS: CategoryGraphics = {
   wall: { cutPen: 6, projectionPen: 3, layerPen: 1, hatch: 'material' },
   column: { cutPen: 6, projectionPen: 3, layerPen: 1, hatch: 'material' },
