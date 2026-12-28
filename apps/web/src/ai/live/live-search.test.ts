@@ -28,6 +28,7 @@ afterEach(async () => {
   FakeSocket.bridges.clear();
   FakeSocket.byPort.clear();
   FakeSocket.silent.clear();
+  FakeSocket.who.clear();
 });
 
 describe(P, () => {
@@ -53,6 +54,29 @@ describe(P, () => {
     late.onopen?.();
     await wait(ROUND_MS);
     expect(liveLink).toMatchObject({ status: 'on', port: 17335 });
+  });
+
+  it(`fronta DS2-7: odpověděl jen nevolající most – čeká se na volající, který prohlížeč zdržel o 5 s`, async () => {
+    const { s } = hall();
+    FakeSocket.bridges.add(17321);
+    FakeSocket.silent.add(17335);
+    void connectAi(s);
+    await wait(5000);
+    expect(liveLink.status).toBe('searching');
+    const late = FakeSocket.byPort.get(17335) as FakeSocket;
+    FakeSocket.who.set(17335, { calling: true });
+    late.onopen?.();
+    await wait(ROUND_MS);
+    expect(liveLink).toMatchObject({ status: 'on', port: 17335 });
+  });
+
+  it(`fronta DS2-7: nikdo nevolá – stránka se připojí k jedinému mostu nejpozději po ${ROUND_MS} ms`, async () => {
+    const { s } = hall();
+    FakeSocket.bridges.add(17321);
+    FakeSocket.silent.add(17335);
+    void connectAi(s);
+    await wait(ROUND_MS + 100);
+    expect(liveLink).toMatchObject({ status: 'on', port: 17321 });
   });
 
   it(`${P}: bez mostu se „nenalezen“ ohlásí jednou, až po vyčerpání pokusů`, async () => {

@@ -24,8 +24,6 @@ export interface Found extends BridgeChoice {
  */
 /** Jeden pokus: nejdelší čekání na odpověď mostu (ms) – víc než největší zdržení prohlížečem. */
 export const ROUND_MS = 6000;
-/** Když už nějaký most odpověděl, na ostatní porty se nečeká déle než do této doby od začátku pokusu (ms). */
-const PROBE_MS = 2000;
 /** Po prvním volajícím mostu („volá vás“) ještě chvíli počkat na ostatní volající, pak konec pokusu. */
 export const AFTER_FOUND_MS = 400;
 /** Bez nálezu se pokus opakuje (most otevírá port až na požádání AI), nové pokusy začínají do této doby (ms). */
@@ -102,29 +100,23 @@ export function probe(s: Session, port: number, refused?: () => void, quiet = fa
 
 /**
  * Jeden pokus, všechny porty najednou (navrh-most-nazivo, 20 portů): konec, až odpoví všechny, nebo AFTER_FOUND_MS
- * po prvním volajícím mostu. Nevolající most (starší, nebo okno bez app_list) pokus před PROBE_MS nezkrátí – pod
- * zátěží by volající most odpověděl až po něm a chyběl. Bez nálezu se čeká až ROUND_MS. Most nalezený po konci
- * pokusu se zavře.
+ * po prvním volajícím mostu. Nevolající most (starší, nebo okno bez app_list) pokus nezkrátí: volající, jehož spojení
+ * prohlížeč zdržel, by odpověděl až po něm a stránka by se připojila jinam (DS2-7). Nejdéle ROUND_MS. Most nalezený
+ * po konci pokusu se zavře.
  */
 export function probeAll(s: Session, ports: readonly number[], refused?: () => void): Promise<Found[]> {
   return new Promise((resolve) => {
     const found: Found[] = [];
     let left = ports.length;
     let over = false;
-    let late = false;
     let soon: ReturnType<typeof setTimeout> | null = null;
     const finish = () => {
       if (over) return;
       over = true;
-      clearTimeout(enough);
       clearTimeout(limit);
       if (soon) clearTimeout(soon);
       resolve(found.sort((a, b) => ports.indexOf(a.port) - ports.indexOf(b.port)));
     };
-    const enough = setTimeout(() => {
-      late = true;
-      if (found.length) finish();
-    }, PROBE_MS);
     const limit = setTimeout(finish, ROUND_MS);
     if (!left) finish();
     for (const port of ports)
@@ -132,7 +124,7 @@ export function probeAll(s: Session, ports: readonly number[], refused?: () => v
         if (f && over) f.socket.close();
         else if (f) {
           found.push(f);
-          if (f.calling || late) soon ??= setTimeout(finish, AFTER_FOUND_MS);
+          if (f.calling) soon ??= setTimeout(finish, AFTER_FOUND_MS);
         }
         if (--left === 0) finish();
       });
