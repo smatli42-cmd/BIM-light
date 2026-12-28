@@ -266,7 +266,7 @@ Stejná šablona podruhé se použije stávající, jiný obsah se stejným náz
 profil (trubka, hranol) jede v souboru se šablonou; šablonu s kresleným profilem přenes schránkou – zkopíruj kus
 (Ctrl+C) a vlož ho v jiném projektu (Ctrl+V), přijde i šablona a profil. Soubor se jen čte jako data: upravený
 soubor, třeba s `eval(…)` ve vzorci, skončí českou chybou s cestou a nic nezaloží. Šablony předmětů a
-parametrické profily převezmeš i přes **Soubor › Převzít nastavení…** (přepsaná šablona přepočítá kusy).
+profily (i kreslené) převezmeš i přes **Soubor › Převzít nastavení…** (přepsaná šablona přepočítá kusy).
 Vyzkoušej ve scéně [Sdílení šablon předmětů](ukazka:sablony-sdileni).
 
 **Díl nábytku:** šablona nemusí být samostatný kus. V editoru šablon v sekci *Předmět* volba **Slouží jako** určí,

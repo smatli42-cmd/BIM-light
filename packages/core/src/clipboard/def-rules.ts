@@ -1,6 +1,7 @@
 // Pravidla částí při přenosu definic mezi projekty (schránka i Převzít nastavení – jeden mechanismus): podle
 // čeho se záznam páruje s cílem, která pole při přepsání patří cíli a kdy je obsah „stejný“. Výchozí pravidlo
 // = párovat podle názvu, přepsat celý záznam.
+import { isLibraryBlock, type Block2D } from '../block/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { RecordPart } from '../integrity/names.ts';
 import { labelTypesOf } from '../label/registry.ts';
@@ -43,6 +44,12 @@ export const SLOT_RULES: Readonly<Record<string, SlotRule>> = {
     keep: VIEW_KEEP,
   },
   views3d: { keep: VIEW_KEEP },
+  // Pracovní kresby (blok profilu, obrys dílce) nejsou značky, i když se jmenují stejně.
+  blocks: { candidate: (r) => isLibraryBlock(r as unknown as Block2D) },
+  symbolCategories: { scope: (r) => String(r['kind']), keep: ['order'] },
+  // Složky jsou jen struktura: pohledy v nich patří projektu.
+  viewFolders: { keep: ['order', 'items'] },
+  sheetFolders: { keep: ['order'] },
 };
 
 const ruleOf = (slot: string): SlotRule => SLOT_RULES[slot] ?? {};

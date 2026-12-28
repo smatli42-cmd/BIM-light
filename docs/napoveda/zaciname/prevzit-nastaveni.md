@@ -6,7 +6,7 @@ poradi: 25
 ---
 **Převzít nastavení** přenese do otevřeného projektu vybrané části nastavení z [šablony](napoveda:sablony-projektu)
 nebo z jiného projektu: styly, vrstvy a jejich kombinace, pravidla, pera a významy čar, šrafy, materiály,
-skladby, typy stěn, desek, oken… a uložené pohledy. Prvky modelu se nepřenášejí ani nemění. Vzor je
+skladby, typy stěn, desek, oken…, profily, styly čel, značky 2D, razítka, loga, uložené pohledy a složky. Prvky modelu se nepřenášejí ani nemění. Vzor je
 *Transfer Project Standards* v Revitu a *Správce atributů* v Archicadu.
 
 Opačným směrem jde **Uložit do šablony**: vybrané položky projektu se zapíšou do uložené šablony jako její
@@ -19,7 +19,8 @@ další verze. Oba směry jsou jeden dialog a jedno pravidlo slučování.
 - Seznam je po **částech** (Styly, Typy stěn, Materiály…). Část zaškrtni celou, nebo ji rozbal šipkou a vyber
   jednotlivé položky. U každé položky je **stav** proti tvému projektu (*nové*, *liší se*, *stejné*) a co se
   stane (*přidá se*, *přepíše se*, *zůstane*).
-- **Závislosti jdou samy** – styl si vezme svou kombinaci vrstev, pravidla a šrafy, typ své materiály.
+- **Závislosti jdou samy** – styl si vezme svou kombinaci vrstev, pravidla a šrafy, typ své materiály, značka
+  2D a razítko svou kresbu, styl čela profil a materiál.
   V seznamu jsou zaškrtnuté šedě se slovem *závislost*.
 - **Při stejném názvu** s jiným obsahem máš tři režimy, u každé části zvlášť (nebo jeden pro všechno dole):
   **přepsat** (položka projektu dostane obsah zdroje a zůstane na svém místě – pohledy a prvky ji dál
@@ -34,6 +35,21 @@ další verze. Oba směry jsou jeden dialog a jedno pravidlo slučování.
 Model se převzetím nemění – s jedinou výjimkou: když necháš **přepsat typ** (stěny, desky, okna…), změní se
 všechny prvky, které ho používají. Dialog to u položky vždy vyznačí „⚠ změní 14 prvků“ a ve shrnutí sečte;
 u stylu podobně „⚠ změní 7 pohledů“. Proto jsou typy ve výchozím stavu *jen nové*.
+
+## Značky 2D, razítka a loga
+
+[Značka 2D](napoveda:editor-2d), vlastní razítko i kreslený profil přijdou **i s kresbou**; liší-li se jen
+kresba, má položka stav *liší se*. *Přepsat* vymění kresbu a vložené značky a výkresy ji hned ukážou (u razítka
+dialog napíše, kolika výkresů se změna týká). Různá nahraná loga se často jmenují stejně, proto je u nich
+výchozí *ponechat obě*.
+
+## Složky a informace o projektu
+
+- **Složky pohledů a výkresů** se přenesou jako struktura bez obsahu: název a pořadí, u výkresů i číslování.
+- Z [Informací o projektu](napoveda:informace-o-projektu) jde jen zpracovatel, projektanti, vlastník dokumentu
+  a **názvy** vlastních polí. Investora, stavbu ani jiné údaje klienta převzetí nepřenese a v projektu nezmění.
+- Nepřenáší se, co patří stavbě: prvky, podlaží, varianty, typy skupin (nesou prvky, přenes je
+  Ctrl+C / Ctrl+V), sestavy nábytku, výkresy a terén.
 
 ## Uložené pohledy
 

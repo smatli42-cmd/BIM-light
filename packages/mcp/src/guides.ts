@@ -68,7 +68,7 @@ const SHARE_GUIDE = [
   'Přenos prvků mezi projekty: project_open zdroj, clipboard_saveFile (ids, cesta .bimmod), project_open cíl,',
   'clipboard_pasteFile (storeyId, point; nejdřív dryRun), project_save; stejné jméno typu s jiným obsahem =',
   '„Název (2)“ – řekni to uživateli. Šablony: template_list, project_newFromTemplate {path, templateId},',
-  'template_saveAs {name}. Převzít nastavení (styly, typy, materiály, pohledy) z projektu nebo šablony:',
+  'template_saveAs {name}. Převzít nastavení (styly, typy, materiály, značky 2D, razítka, pohledy) z projektu nebo šablony:',
   'project_applyStandards {templateId | path, parts} – nejdřív dryRun a řekni, co přibude a co se přepíše (přepsaný',
   'typ mění prvky). project_templateStatus = co se změnilo v šabloně, template_update = uložit nastavení do šablony',
   '(jen se souborem). Značky 2D z DXF (ramínka, postavy, zařizovací předměty): dxf_importFile {path, inspect: true},',

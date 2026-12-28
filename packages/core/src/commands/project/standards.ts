@@ -39,7 +39,8 @@ export const STANDARDS_MODES_SCHEMA: JsonSchema = S.object(
 export const STANDARDS_HELP =
   `Části (parts): ${STANDARDS_PARTS.map((p) => p.key).join(', ')}; chybí = vše. Položky části globals: ` +
   `${GLOBAL_ITEMS.map((g) => g.key).join(', ')}. Závislosti jdou samy (styl → kombinace vrstev → vrstvy, ` +
-  'pravidla → materiály, typ → skladba → materiál → šrafa). Stejný název s jiným obsahem: mode / modes – ' +
+  'pravidla → materiály, typ → skladba → materiál → šrafa, styl čela → profil a materiál, značka 2D a razítko → ' +
+  'jejich kresba, kategorie a vlastní pole). Hodnoty polí klienta a stavby se nepřenášejí. Stejný název s jiným obsahem: mode / modes – ' +
   'overwrite přepíše položku projektu a zachová její id (pohledy a prvky dál fungují), new-only ji nechá, ' +
   'keep-both přidá kopii „Název (2)“; bez mode se zobrazení a pohledy přepisují a typy, skladby a materiály ' +
   'jen doplňují. Shodný obsah se nikdy nepřepisuje ani nezdvojuje. Uložené pohledy se párují s podlažím ' +
@@ -63,7 +64,8 @@ export const projectApplyStandards = defineCommand<StandardsParams>({
   label: 'Převzít nastavení',
   description:
     'Převezme do projektu nastavení z jiného projektu nebo šablony: styly, kombinace vrstev a přepisů, pravidla, ' +
-    'šrafy, pera a významy čar, materiály, skladby, typy, výkazy, uložené pohledy. Prvky modelu se nemění; ' +
+    'šrafy, pera a významy čar, materiály, skladby, typy, značky 2D, razítka, profily, styly čel, loga, výkazy, ' +
+    'uložené pohledy, složky pohledů a výkresů (prázdné). Prvky modelu se nemění; ' +
     'jen přepsaný typ, skladba nebo materiál změní prvky, které ho používají. Jeden krok Zpět. Nejdřív ' +
     `zavolej project.standardsPreview se stejnými parametry (přesný náhled). ${STANDARDS_HELP} ` +
     'Po převzetí ze šablony si projekt zapíše její id a verzi (project.templateStatus).',

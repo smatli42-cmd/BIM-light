@@ -90,7 +90,7 @@ function pendingOf(pkg: Model, slots: readonly string[]): Pending[] {
 }
 
 /** Všechna id cíle, která nesmí dostat nová definice (záznamy modelu i nastavení zobrazení). */
-function takenIds(target: Model): Set<Id> {
+export function takenIds(target: Model): Set<Id> {
   const out = allIds(target);
   for (const part of Object.values(target.display))
     if (part && typeof part === 'object' && !Array.isArray(part))

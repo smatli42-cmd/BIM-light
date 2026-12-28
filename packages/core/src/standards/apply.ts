@@ -6,7 +6,9 @@ import { recordsOf } from '../clipboard/definitions.ts';
 import { sameContent } from '../clipboard/remap.ts';
 import type { IdGenerator } from '../ids/index.ts';
 import type { Model, TemplateRef } from '../model/types.ts';
+import { withoutClientInfo } from '../project-info/standard.ts';
 import type { Template } from '../template/types.ts';
+import { withDrawings } from './drawn.ts';
 import { fingerprint, fingerprintKey } from './fingerprint.ts';
 import { globalItem } from './globals.ts';
 import { GLOBALS_PART } from './parts.ts';
@@ -33,6 +35,7 @@ function reportOf(source: StandardsSource, t: Transfer): StandardsReport {
     counts,
     elementsChanged: over.reduce((n, i) => n + (i.elements ?? 0), 0),
     viewsChanged: over.reduce((n, i) => n + (i.views ?? 0), 0),
+    sheetsChanged: over.reduce((n, i) => n + (i.sheets ?? 0), 0),
   };
 }
 
@@ -104,7 +107,7 @@ export function mergeIntoTemplate(
   };
   // Otisk položky projektu pod id položky šablony: co se právě uložilo, má projekt i šablona stejné.
   const prints: Record<string, string> = {};
-  const own = withOwnLabelTypes(project);
+  const own = withDrawings(withOwnLabelTypes(project));
   for (const u of t.uses) {
     const rec = recordsOf(own, u.part)[u.sourceId];
     const taken = u.action !== 'skip' && !(u.action === 'reuse' && u.theirs !== u.ours);
@@ -117,5 +120,6 @@ export function mergeIntoTemplate(
   const ref = project.project.templateRef;
   const next = linkedRef(ref, { ...template, version: template.version + 1 }, prints);
   const link = next && next !== ref ? next : null;
-  return { project: t.model, report: reportOf(source, t), link };
+  // Dřív uložená šablona mohla nést údaje klienta; její další verze už ne.
+  return { project: withoutClientInfo(t.model), report: reportOf(source, t), link };
 }

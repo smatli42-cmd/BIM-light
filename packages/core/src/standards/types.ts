@@ -58,6 +58,8 @@ export interface StandardsItem {
   readonly elements?: number;
   /** Kolik pohledů používá styl, který by přepsání změnilo. */
   readonly views?: number;
+  /** Kolik výkresů má razítko nebo složku, kterou by přepsání změnilo. */
+  readonly sheets?: number;
 }
 
 export interface StandardsSkipped {
@@ -76,4 +78,6 @@ export interface StandardsReport {
   readonly elementsChanged: number;
   /** Pohledy, které změní přepsané styly. */
   readonly viewsChanged: number;
+  /** Výkresy, které změní přepsaná razítka a složky výkresů. */
+  readonly sheetsChanged: number;
 }

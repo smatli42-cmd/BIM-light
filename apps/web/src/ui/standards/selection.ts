@@ -68,7 +68,7 @@ const plural = (n: number, one: string, few: string, many: string) =>
 
 /** Co se s vybranou položkou stane, slovy; `target` = „projekt“ nebo „šablona“. */
 export function actionText(
-  i: { action: string | null; as: string; name: string; elements?: number; views?: number },
+  i: { action: string | null; as: string; name: string; elements?: number; views?: number; sheets?: number },
   target: string,
 ): string {
   if (i.action === 'add') return 'přidá se';
@@ -79,19 +79,21 @@ export function actionText(
   const warn = [
     i.elements ? `změní ${plural(i.elements, 'prvek', 'prvky', 'prvků')}` : '',
     i.views ? `změní ${plural(i.views, 'pohled', 'pohledy', 'pohledů')}` : '',
+    i.sheets ? `změní ${plural(i.sheets, 'výkres', 'výkresy', 'výkresů')}` : '',
   ].filter(Boolean);
   return warn.length ? `přepíše se ⚠ ${warn.join(', ')}` : 'přepíše se';
 }
 
 /** Shrnutí pod seznamem: „Přibude 3, přepíše se 2 (změní 14 prvků), kopie 1.“ */
 export function summaryText(
-  p: Pick<StandardsPreview, 'counts' | 'elementsChanged' | 'viewsChanged'>,
+  p: Pick<StandardsPreview, 'counts' | 'elementsChanged' | 'viewsChanged'> & { sheetsChanged?: number },
 ): string {
   const c = p.counts;
   if (c.add + c.overwrite + c.rename === 0) return 'Není vybráno nic, co by se změnilo.';
   const touched = [
     p.elementsChanged ? `změní ${plural(p.elementsChanged, 'prvek', 'prvky', 'prvků')}` : '',
     p.viewsChanged ? `${plural(p.viewsChanged, 'pohled', 'pohledy', 'pohledů')}` : '',
+    p.sheetsChanged ? `${plural(p.sheetsChanged, 'výkres', 'výkresy', 'výkresů')}` : '',
   ].filter(Boolean);
   const parts = [
     c.add ? `přibude ${c.add}` : '',

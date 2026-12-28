@@ -3,6 +3,7 @@
 // Odkazy se nehledají ručním výčtem polí: odkaz je id definice kdekoli v záznamu (stejně jako ve schránce).
 import { recordsOf } from '../clipboard/definitions.ts';
 import { stringsIn } from '../clipboard/remap.ts';
+import { definitionDrafts } from '../drafting/definition-draft.ts';
 import type { Id } from '../ids/index.ts';
 import { labelTypeUsage } from '../label/usage.ts';
 import type { Model } from '../model/types.ts';
@@ -17,6 +18,8 @@ const LIBRARY_SLOTS = STANDARDS_PARTS.filter(
 export interface Usage {
   readonly elements: number;
   readonly views: number;
+  /** Výkresy s tímto razítkem nebo v této složce výkresů. */
+  readonly sheets?: number;
 }
 
 /** Definice knihoven (materiály, skladby, typy…), které odkazují na `id` – i přes jiné definice. */
@@ -44,13 +47,18 @@ export function usageCounts(m: Model, ids: ReadonlyMap<Id, string>): Map<Id, Usa
     const own = (rec: unknown, self?: Id) => [...stringsIn(rec)].filter((s) => s !== self && defIds.has(s));
     for (const slot of LIBRARY_SLOTS)
       for (const rec of Object.values(recordsOf(m, slot))) refs.set(rec.id, own(rec, rec.id));
-    for (const it of allItems(m)) itemRefs.push(own(it.record));
+    // Kresba značek a razítek není prvek projektu, patří ke své definici.
+    const drawings = definitionDrafts(m);
+    for (const it of allItems(m)) if (!drawings[it.id]) itemRefs.push(own(it.record));
   }
   for (const [id, slot] of ids) {
     if (slot === 'display.styles') {
       out.set(id, { elements: 0, views: styleUserCount(styleUsers(m, id)) });
     } else if (slot === 'display.labelTypes') {
       out.set(id, { elements: 0, views: labelTypeUsage(m, id).places.length });
+    } else if (slot === 'titleBlocks' || slot === 'sheetFolders') {
+      const sheets = Object.values(m.sheets).filter((s) => s.titleBlockId === id || s.folderId === id).length;
+      out.set(id, { elements: 0, views: 0, sheets });
     } else if (LIBRARY_SLOTS.includes(slot)) {
       const reach = dependents(refs, id);
       out.set(id, { elements: itemRefs.filter((r) => r.some((x) => reach.has(x))).length, views: 0 });

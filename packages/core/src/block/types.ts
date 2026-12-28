@@ -64,5 +64,12 @@ export interface BlockItemSymbol {
   readonly detail: 'coarse' | 'medium' | 'fine';
 }
 
+/**
+ * Je blok značka z knihovny 2D? Ostatní účely jsou pracovní kresby svého vlastníka (profil, obrys dílce, dráha
+ * lišty, značka typu předmětu) – samy o sobě se nenabízejí ani nepřenášejí.
+ */
+export const isLibraryBlock = (b: Pick<Block2D, 'purpose'>): boolean =>
+  !['profile', 'boardOutline', 'profilePath', 'itemSymbol'].includes(b.purpose);
+
 export type SymbolDirection = 'top' | 'elevation';
 export const SYMBOL_DIRECTIONS: readonly SymbolDirection[] = ['top', 'elevation'];

@@ -1,5 +1,5 @@
 // Šablony předmětů v Převzít nastavení (navrh-p2b-sablony 9, PS8): nová šablona přijde s parametrickým
-// profilem, přepsání přepočítá kusy projektu, šablona s kresleným profilem se přeskočí s důvodem.
+// profilem, přepsání přepočítá kusy projektu, kreslený profil přijde i se svou kresbou (2026-12-28).
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -49,19 +49,23 @@ describe(`${P}: šablony předmětů ve standardech`, () => {
     expect(errors(t.model)).toEqual([]);
   });
 
-  it(`${P}: šablona s kresleným profilem se přeskočí s důvodem, ostatní projdou`, () => {
+  it(`${P}: šablona s kresleným profilem přijde i s profilem a jeho kresbou`, () => {
     const src = project(1);
     const [tube] = src.run('profile.create', { template: 'tube-25' });
     src.run('itemTemplate.create', { definition: tubeTable(String(tube)) });
     src.run('profile.toDrawn', { profileId: tube });
-    src.run('itemTemplate.create', { definition: COFFEE_TABLE });
     const t = project(2);
-    const pre = preview(t, { source: templateFile(src), parts: { itemTemplates: true } });
-    expect(pre.skipped).toEqual([
-      { part: 'itemTemplates', name: tubeTable('x').name, reason: expect.stringMatching(/kreslený profil/) },
-    ]);
-    t.run('project.applyStandards', { source: templateFile(src), parts: { itemTemplates: true } });
-    expect(Object.values(t.model.itemTemplates).map((x) => x.name)).toEqual([COFFEE_TABLE.name]);
+    const params = { source: templateFile(src), parts: { itemTemplates: true } };
+    expect(preview(t, params).skipped).toEqual([]);
+    t.run('project.applyStandards', params);
+    expect(Object.values(t.model.itemTemplates).map((x) => x.name)).toEqual([tubeTable('x').name]);
+    const [profile] = Object.values(t.model.profiles);
+    const blockId = profile?.shape.kind === 'drawn' ? profile.shape.blockId : '';
+    const drawing = Object.values(t.model.drafts).filter(
+      (d) => d.owner.kind === 'block' && d.owner.blockId === blockId,
+    );
+    expect(drawing.length).toBe(Object.keys(src.model.drafts).length);
+    expect(drawing.length).toBeGreaterThan(0);
     expect(errors(t.model)).toEqual([]);
   });
 

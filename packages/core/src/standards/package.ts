@@ -3,14 +3,13 @@
 // odkazy do prázdna a ty se doplní ze zdroje (styl → kombinace vrstev → vrstvy, typ → skladba → materiál);
 // navíc cíle podmínek pravidel grafiky (materiál, typ) a šrafy z efektů. Pohledy se párují s podlažím podle
 // názvu; pohled k podlaží, které cíl nemá, se přeskočí. Vazby pohledu na prvky zdroje se nepřenášejí.
+import { isLibraryBlock } from '../block/types.ts';
 import { putDef, recordsOf } from '../clipboard/definitions.ts';
 import { withOwnLabelTypes, type Def } from '../clipboard/def-rules.ts';
 import { closure, skeleton, withLabelTypes } from '../clipboard/pack.ts';
 import { stringsIn } from '../clipboard/remap.ts';
 import { fail } from '../commands/types.ts';
 import type { Id } from '../ids/index.ts';
-import type { CustomTemplate } from '../item-template/custom-types.ts';
-import { templateProfileIds } from '../item-template/profiles-used.ts';
 import type { Model } from '../model/types.ts';
 import { filterFor } from '../schedule/filter-scope.ts';
 import type { ScheduleFilter } from '../schedule/types.ts';
@@ -31,24 +30,19 @@ export interface StandardsPackage {
   readonly skipped: readonly StandardsSkipped[];
 }
 
-/** Položky části, které zdroj nabízí (pohledy: jen uložené – pracovní okno podlaží se nepřebírá; profily jen
- * parametrické – kreslený odkazuje na blok Editoru 2D). */
+/** Položky části, které zdroj nabízí (pohledy: jen uložené – pracovní okno podlaží se nepřebírá; značky 2D bez
+ * pracovních kreseb profilů, dílců a značek typů). */
 export function offered(source: Model, part: StandardsPart): Def[] {
   if (!part.slot) return [];
   const recs = Object.values(recordsOf(source, part.slot));
   if (part.key === 'views') return recs.filter((r) => r['saved'] === true);
-  if (part.key === 'profiles') return recs.filter((r) => (r['shape'] as { kind?: string }).kind === 'param');
+  if (part.key === 'blocks') return Object.values(source.blocks).filter(isLibraryBlock) as unknown as Def[];
   return recs;
 }
 
-/** Proč položku nejde převzít (šablona předmětu s kresleným profilem – navrh-p2b-sablony PS8), jinak nic. */
-function refused(source: Model, slot: string, rec: Def): string | undefined {
-  if (slot === 'views3d' && rec['piece']) return 'pohled patří výkresu kusu nábytku';
-  if (slot !== 'itemTemplates') return undefined;
-  const ids = templateProfileIds(rec as unknown as CustomTemplate);
-  const drawn = ids.map((id) => source.profiles[id]).find((p) => p?.shape.kind === 'drawn');
-  return drawn && `používá kreslený profil „${drawn.name}“ – přeneste ji schránkou`;
-}
+/** Proč položku nejde převzít, jinak nic. */
+const refused = (slot: string, rec: Def): string | undefined =>
+  slot === 'views3d' && rec['piece'] ? 'pohled patří výkresu kusu nábytku' : undefined;
 
 const ALL: StandardsSelection = Object.fromEntries(STANDARDS_PARTS.map((p) => [p.key, true]));
 
@@ -134,8 +128,9 @@ function closed(source: Model, start: Model, globals: readonly unknown[]): Model
   return m;
 }
 
-/** Jen odkazy na podlaží, která má i cíl; prázdný výběr 3D pohledu = všechna podlaží. */
-function withKnownStoreys(slot: string, rec: Def, storeys: ReadonlyMap<Id, Id>): Def {
+/** Bez obsahu projektu: jen podlaží, která má i cíl (prázdný výběr 3D pohledu = všechna), složky bez pohledů. */
+function withoutContent(slot: string, rec: Def, storeys: ReadonlyMap<Id, Id>): Def {
+  if (slot === 'viewFolders') return { ...rec, items: [] };
   const known = (ids: unknown) => (ids as readonly Id[]).filter((id) => storeys.has(id));
   if (slot === 'views3d' && Array.isArray(rec['storeyIds'])) {
     const ids = known(rec['storeyIds']);
@@ -170,13 +165,13 @@ export function packStandards(from: Model, target: Model, parts?: StandardsSelec
         skipped.push({ part: key, name: String(raw.name), reason: `podlaží „${name}“ v projektu není` });
         continue;
       }
-      const why = refused(source, slot, raw);
+      const why = refused(slot, raw);
       if (why) {
         skipped.push({ part: key, name: String(raw.name), reason: why });
         continue;
       }
       const view = slot === 'views' || slot === 'views3d';
-      const rec = withKnownStoreys(slot, view ? cleanView(raw as never) : raw, storeys);
+      const rec = withoutContent(slot, view ? cleanView(raw as never) : raw, storeys);
       m = putDef(m, slot, rec);
       picked.add(`${slot}/${rec.id}`);
     }

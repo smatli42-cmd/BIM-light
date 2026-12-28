@@ -3,10 +3,12 @@
 // zůstat tytéž, náhled sedět s výsledkem a Zpět vrátit model bit po bitu. Projekty se stejnou řadou id zkouší
 // i srážku id mezi soubory.
 import { describe, expect, it } from 'vitest';
+import { isLibraryBlock, type Block2D } from '../block/types.ts';
 import { recordsOf } from '../clipboard/definitions.ts';
 import { sameContent } from '../clipboard/remap.ts';
 import type { Model } from '../model/types.ts';
 import { parseProject, serializeProject } from '../persistence/project-file.ts';
+import { withDrawings } from './drawn.ts';
 import { mutate, pick, randomParams, rng, type Rng } from './fuzz.ts';
 import { STANDARDS_SLOTS } from './parts.ts';
 import type { StandardsPreview } from './preview.ts';
@@ -14,7 +16,8 @@ import { errors, fromTemplate, project, projectFile, templateFile, type Project 
 
 const P = 'navrh-sablony-pohledy / část 5';
 /** Části modelu, které převzetí smí změnit; všechno ostatní (prvky, podlaží, vztahy…) musí zůstat tentýž objekt. */
-const MAY_CHANGE = new Set(['display', 'project', 'joinPriorities', ...STANDARDS_SLOTS]);
+const MAY_CHANGE = new Set(['display', 'project', 'joinPriorities', 'drafts', ...STANDARDS_SLOTS]);
+const PROJECT_MAY_CHANGE = new Set(['templateRef', 'roomArea', 'info', 'shelfSpans']);
 
 interface Case {
   readonly target: Project;
@@ -37,22 +40,27 @@ function randomCase(seed: number): Case {
   return { target, source, sourceModel: src.model, params: { source, ...randomParams(src.model, r) } };
 }
 
-/** Rozdíl částí nastavení: nové záznamy a záznamy se stejným id a jiným obsahem. */
-function diff(before: Model, after: Model) {
+/** Rozdíl částí nastavení i s kresbou značek a razítek: nové záznamy a záznamy se stejným id a jiným obsahem. */
+function diff(old: Model, now: Model) {
+  const [before, after] = [withDrawings(old), withDrawings(now)];
   const added: string[] = [];
   const changed: string[] = [];
+  // Pracovní kresba profilu patří profilu (s přepsaným na parametrický zmizí), vlastní položka zprávy není.
+  const working = (slot: string, rec: unknown) => slot === 'blocks' && !isLibraryBlock(rec as Block2D);
   for (const slot of STANDARDS_SLOTS) {
     const [a, b] = [recordsOf(before, slot), recordsOf(after, slot)];
     expect(
-      Object.keys(a).filter((id) => !b[id]),
+      Object.keys(a).filter((id) => !b[id] && !working(slot, a[id])),
       `${slot}: nic nezmizí`,
     ).toEqual([]);
     for (const [id, rec] of Object.entries(b)) {
+      if (working(slot, rec)) continue;
       if (!a[id]) added.push(`${slot}:${String(rec.name)}`);
-      else if (a[id] !== rec) {
-        expect(sameContent(a[id], rec), `${slot}/${id}: nový objekt jen se změnou`).toBe(false);
-        changed.push(`${slot}/${id}`);
-      }
+      else if (!sameContent(a[id], rec)) changed.push(`${slot}/${id}`);
+      else
+        expect(recordsOf(now, slot)[id], `${slot}/${id}: nový objekt jen se změnou`).toBe(
+          recordsOf(old, slot)[id],
+        );
     }
   }
   return { added: added.sort(), changed: changed.sort() };
@@ -64,7 +72,7 @@ function checkApplied(c: Case, before: Model, pre: StandardsPreview): void {
   for (const key of Object.keys(before) as (keyof Model)[])
     if (!MAY_CHANGE.has(key)) expect(after[key], `část ${key} se nesmí změnit`).toBe(before[key]);
   for (const key of Object.keys(before.project) as (keyof Model['project'])[])
-    if (key !== 'templateRef' && key !== 'roomArea') expect(after.project[key]).toBe(before.project[key]);
+    if (!PROJECT_MAY_CHANGE.has(key)) expect(after.project[key]).toBe(before.project[key]);
   // Náhled je přesný: co ohlásil jako přidané a přepsané, to se stalo – a nic jiného.
   const items = pre.parts.flatMap((part) => part.items.map((i) => ({ ...i, part: part.key })));
   const defs = items.filter((i) => i.part !== 'globals');
@@ -74,6 +82,9 @@ function checkApplied(c: Case, before: Model, pre: StandardsPreview): void {
   expect(d.added).toEqual(added.map((i) => `${slotOf(i.part)}:${i.as}`).sort());
   const over = defs.filter((i) => i.action === 'overwrite');
   expect(d.changed).toEqual(over.map((i) => `${slotOf(i.part)}/${i.targetId}`).sort());
+  // Kresba na podlaží zůstane.
+  for (const [id, dr] of Object.entries(before.drafts))
+    if (dr.owner.kind === 'storey') expect(after.drafts[id]).toBe(dr);
   // Uložený soubor se znovu načte (projekt po převzetí je platný soubor).
   expect(parseProject(serializeProject(after)).ok).toBe(true);
 }

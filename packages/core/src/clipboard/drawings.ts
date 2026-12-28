@@ -11,7 +11,7 @@ import type { DraftItem, DraftOwner } from '../drafting/types.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { importDefinitions, type DefinitionImport } from './definitions.ts';
-import { remapIds } from './remap.ts';
+import { remapIds, sameContent } from './remap.ts';
 
 type Folded = { readonly id: Id; readonly drawing?: readonly Omit<DraftItem, 'id' | 'owner'>[] };
 type Recs = Readonly<Record<Id, Folded>>;
@@ -59,26 +59,40 @@ export function folded(m: Model): Model {
   return { ...m, ...Object.fromEntries(parts) } as Model;
 }
 
-/** Opak `folded` po přenosu: bloky cíle beze změny, přidaným se kresba založí s novými id. */
-export function unfolded(m: Model, target: Model, newId: IdGenerator): Model {
-  const drafts: Record<Id, DraftItem> = { ...m.drafts };
+/**
+ * Opak `folded` po přenosu: bloky cíle beze změny, přidaným a přepsaným se kresba založí s novými id. `kept` =
+ * cíl před přenosem ve tvaru `folded` (podle něj se pozná, co se nezměnilo).
+ */
+export function unfolded(m: Model, target: Model, newId: IdGenerator, kept: Model): Model {
+  // Kresba přepsaného bloku zmizí, nahradí ji kresba ze záznamu.
+  const stays = (d: DraftItem): boolean => {
+    const def = draftDefinition(d);
+    const old = def && (target[def.part] as Recs | undefined)?.[def.id];
+    return !def || !old || (m[def.part] as Recs)[def.id] === (kept[def.part] as Recs)[def.id];
+  };
+  const left = Object.entries(m.drafts).filter(([, d]) => stays(d));
+  const drawn: [Id, DraftItem][] = [];
   const unfold = (part: DrawnPart, rec: Folded): Folded => {
     const old = (target[part] as Recs | undefined)?.[rec.id];
-    if (old) return old;
+    if (old && rec === (kept[part] as Recs)[rec.id]) return old;
     const { drawing = [], ...rest } = rec;
     const ids = drawing.map(() => newId());
     const owner: DraftOwner =
       part === 'blocks' ? { kind: 'block', blockId: rec.id } : { kind: 'titleBlock', titleBlockId: rec.id };
-    drawing.forEach((d, i) => (drafts[ids[i] as Id] = { ...d, id: ids[i] as Id, owner }));
-    return remap(
+    drawing.forEach((d, i) => drawn.push([ids[i] as Id, { ...d, id: ids[i] as Id, owner }]));
+    const next = remap(
       rest,
       ids.map((id, i) => [mark(i), id] as const),
     );
+    // Změnila se jen kresba: záznam zůstane týž.
+    return old && sameContent(old, next) ? old : next;
   };
   const parts = DRAWN_PARTS.map((part) => [
     part,
     Object.fromEntries(Object.entries((m[part] ?? {}) as Recs).map(([id, r]) => [id, unfold(part, r)])),
   ]);
+  const same = !drawn.length && left.length === Object.keys(m.drafts).length;
+  const drafts = same ? m.drafts : Object.fromEntries([...left, ...drawn]);
   return { ...m, ...Object.fromEntries(parts), drafts } as Model;
 }
 
@@ -91,6 +105,7 @@ export function withoutDefinitionDrafts(m: Model): Model {
 
 /** Definice balíčku schránky v cíli (`importDefinitions`) i s kresbou bloků a razítek. */
 export function importPackage(target: Model, pkg: Model, newId: IdGenerator): DefinitionImport {
-  const r = importDefinitions(folded(target), folded(pkg), newId);
-  return { ...r, model: unfolded(r.model, target, newId) };
+  const kept = folded(target);
+  const r = importDefinitions(kept, folded(pkg), newId);
+  return { ...r, model: unfolded(r.model, target, newId, kept) };
 }

@@ -3,6 +3,7 @@
 import { comparable, withOwnLabelTypes } from '../clipboard/def-rules.ts';
 import type { Model } from '../model/types.ts';
 import { fingerprint, fingerprintKey } from './fingerprint.ts';
+import { withDrawings } from './drawn.ts';
 import { GLOBAL_ITEMS } from './globals.ts';
 import { offered } from './package.ts';
 import { GLOBALS_PART, STANDARDS_PARTS } from './parts.ts';
@@ -10,7 +11,7 @@ import { GLOBALS_PART, STANDARDS_PARTS } from './parts.ts';
 /** Otisk každé položky nastavení modelu pod klíčem „část/id“ (id šablony = id v novém projektu). */
 export function originPrints(model: Model): Record<string, string> {
   // Neupravené typy popisek projekt neukládá, šablona je ale nabízí stejně jako upravené (package.ts).
-  const m = withOwnLabelTypes(model);
+  const m = withDrawings(withOwnLabelTypes(model));
   const out: Record<string, string> = {};
   for (const part of STANDARDS_PARTS)
     for (const rec of offered(m, part))

@@ -2,6 +2,7 @@
 // vždy tentýž projekt, takže selhání jde zopakovat. Operace jsou běžné příkazy; která selže, ta se přeskočí.
 import { vec } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { TITLE_BLOCK_CZ } from '../sheet/title-block-cells.ts';
 import { STANDARDS_PARTS } from './parts.ts';
 import { offered } from './package.ts';
 import { roomWalls, type Project } from './testing.ts';
@@ -30,6 +31,7 @@ const VIEWS = ['Stropy', 'Betony', 'Prezentace', 'Elektro – zásuvky'];
 const COMBOS = ['Stavba šedě', 'Jen konstrukce', 'Bez nábytku'];
 const RULES = ['Beton modře', 'Nové červeně', 'Stávající šedě'];
 const STOREYS = ['2.NP', '3.NP', '1.PP'];
+const SYMBOLS = ['Kotva', 'Sever', 'Zásuvka', 'Kancelář'];
 const COLORS = ['#1565c0', '#c62828', '#757575'];
 
 const ids = (rec: Readonly<Record<string, unknown>>) => Object.keys(rec);
@@ -125,6 +127,30 @@ const OPS: readonly Op[] = [
   (_p, r) => [
     'roomCategory.create',
     { name: pick(r, ['Obytné', 'Technické', 'Sklady']), color: pick(r, COLORS) },
+  ],
+  // Knihovna 2D, razítka, profily, čela, složky a vlastní pole (šablona nese všechno, 2026-12-28).
+  (_p, r) => ['symbolCategory.create', { name: pick(r, SYMBOLS), kind: pick(r, ['paper', 'model']) }],
+  (p, r) => {
+    const c = pick(r, Object.values(p.model.symbolCategories));
+    return c
+      ? ['block.create', { purpose: 'symbol', name: pick(r, SYMBOLS), units: c.kind, category: c.id }]
+      : null;
+  },
+  (p, r) => {
+    const blockId = pick(r, ids(p.model.blocks));
+    const b = vec(10 + Math.floor(r() * 3) * 10, 5);
+    return blockId ? ['draft.create', { blockId, shape: { kind: 'line', a: vec(0, 0), b } }] : null;
+  },
+  (_p, r) => ['titleBlock.duplicate', { sourceId: TITLE_BLOCK_CZ, name: pick(r, SYMBOLS) }],
+  (_p, r) => ['profile.create', { template: pick(r, ['tube-25', 'tube-80x3']) }],
+  (p, r) => ['profile.toDrawn', { profileId: pick(r, ids(p.model.profiles)) }],
+  (p, r) => ['profile.update', { profileId: pick(r, ids(p.model.profiles)), name: pick(r, SYMBOLS) }],
+  (_p, r) => ['frontStyle.create', { template: 'ramove-dub', name: pick(r, SYMBOLS) }],
+  (_p, r) => ['viewFolder.create', { name: pick(r, VIEWS) }],
+  (_p, r) => ['sheetFolder.create', { name: pick(r, VIEWS), prefix: pick(r, ['D.1', 'D.2']) }],
+  (_p, r) => [
+    'project.addInfoField',
+    { label: pick(r, SYMBOLS), group: pick(r, ['client', 'office']), value: pick(r, SYMBOLS) },
   ],
   (_p, r) => ['view3d.create', { name: pick(r, ['Axonometrie', 'Řez domem']) }],
 ];

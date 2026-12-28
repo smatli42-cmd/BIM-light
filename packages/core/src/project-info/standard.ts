@@ -37,6 +37,19 @@ export function infoStandardOf(m: Model): InfoStandardData | undefined {
   return { values, custom };
 }
 
+/**
+ * Model bez údajů klienta a stavby (šablona projektu): zůstanou hodnoty kancelářského standardu a názvy všech
+ * vlastních polí. Model bez takových údajů se vrátí beze změny.
+ */
+export function withoutClientInfo(m: Model): Model {
+  if (!m.project.info) return m;
+  const { custom } = infoOf(m);
+  const all = infoOf(m).values;
+  const values = infoStandardOf(m)?.values ?? {};
+  if (Object.keys(values).length === Object.keys(all).length) return m;
+  return { ...m, project: { ...m.project, info: { values, custom } } };
+}
+
 export function infoStandardFile(m: Model): InfoStandardFile {
   return { format: INFO_STANDARD_FORMAT, version: 1, ...(infoStandardOf(m) ?? { values: {}, custom: [] }) };
 }

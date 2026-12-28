@@ -1,31 +1,23 @@
-// Loga převzatých typů skříní (atyp A6): soubor není samostatná položka nastavení, jde se svým typem.
-import type { Asset } from '../asset/index.ts';
+// Loga převzatá jen kvůli typu skříně (atyp A6), který se nakonec nepřevzal: do projektu nepatří.
 import { assetUsers } from '../commands/cabinet/asset.ts';
-import type { Id, IdGenerator } from '../ids/index.ts';
-import type { Model } from '../model/types.ts';
+import type { DefinitionImport } from '../clipboard/definitions.ts';
+import { omitIds } from '../model/update.ts';
 
-const same = (a: Asset, b: Asset) => JSON.stringify({ ...a, id: '' }) === JSON.stringify({ ...b, id: '' });
-
-/** Cíl doplněný o soubory balíčku a jejich id v cíli; stejný soubor se nepřidá podruhé. */
-export function withAssets(
-  target: Model,
-  pkg: Model,
-  newId: IdGenerator,
-): { model: Model; map: Map<Id, Id> } {
-  const map = new Map<Id, Id>();
-  const assets: Record<Id, Asset> = { ...target.assets };
-  for (const a of Object.values(pkg.assets ?? {})) {
-    const have = Object.values(assets).find((x) => x.name === a.name && x.width === a.width && same(x, a));
-    const id = have?.id ?? (assets[a.id] ? newId() : a.id);
-    assets[id] ??= { ...a, id };
-    map.set(a.id, id);
-  }
-  return { model: map.size ? { ...target, assets } : target, map };
-}
-
-/** Bez nově přidaných souborů, které nakonec nikdo nepoužil (typ se nepřevzal). */
-export function withoutIdle(m: Model, before: Model): Model {
-  const idle = Object.keys(m.assets).filter((id) => !before.assets[id] && !assetUsers(m, id).length);
-  if (!idle.length) return m;
-  return { ...m, assets: Object.fromEntries(Object.entries(m.assets).filter(([id]) => !idle.includes(id))) };
+/** Výsledek přenosu bez nových log, která si nikdo nevybral (`picked`) a nic je nepoužívá. */
+export function withoutIdleAssets(r: DefinitionImport, picked: ReadonlySet<string>): DefinitionImport {
+  const idle = r.uses.filter(
+    (u) =>
+      u.part === 'assets' &&
+      (u.action === 'add' || u.action === 'rename') &&
+      !picked.has(`assets/${u.sourceId}`) &&
+      !assetUsers(r.model, u.targetId).length,
+  );
+  if (!idle.length) return r;
+  const ids = new Set(idle.map((u) => u.targetId));
+  return {
+    ...r,
+    model: { ...r.model, assets: omitIds(r.model.assets, ids) },
+    added: r.added.filter((id) => !ids.has(id)),
+    uses: r.uses.filter((u) => !idle.includes(u)),
+  };
 }

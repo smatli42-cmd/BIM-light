@@ -61,6 +61,9 @@ describe('navrh-sablony-pohledy / část 5.1: výběr v dialogu', () => {
     expect(actionText({ ...base, action: 'overwrite', views: 2 }, 'projekt')).toBe(
       'přepíše se ⚠ změní 2 pohledy',
     );
+    expect(actionText({ ...base, action: 'overwrite', sheets: 3 }, 'projekt')).toBe(
+      'přepíše se ⚠ změní 3 výkresy',
+    );
     expect(actionText({ ...base, action: 'rename', as: 'Zdivo 300 (2)' }, 'projekt')).toBe(
       'přidá se jako „Zdivo 300 (2)“',
     );

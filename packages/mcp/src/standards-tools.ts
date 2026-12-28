@@ -30,10 +30,13 @@ const PARTS = {
   description:
     'co převzít: část → true (vše), nebo názvy či id položek. Části: styles, layerCombinations, layers, ' +
     'overrideCombinations, rules, hatches, globals (penTable, lineMeanings, baseGraphics, categoryGraphics, ' +
-    'paperSizes, farArea, roomArea, joinPriorities), materials, compositions, wallTypes, slabTypes, roofTypes, ' +
-    'beamTypes, dormerTypes, windowTypes, stairTypes, railingTypes, coveringTypes, electroTypes, electroGroups, ' +
-    'roomCategories, stairRules, railingRules, sectionPresets, schedules, views, views3d. Bez parts = vše. ' +
-    'Závislosti jdou samy (styl → kombinace vrstev, typ → skladba → materiál → šrafa).',
+    'paperSizes, farArea, sheetGraphics, roomArea, projectInfo, infoFields, shelfSpans, joinPriorities…), ' +
+    'materials, compositions, wallTypes, slabTypes, roofTypes, beamTypes, dormerTypes, windowTypes, stairTypes, ' +
+    'railingTypes, coveringTypes, electroTypes, cabinetTypes, itemTypes, itemTemplates, electroGroups, ' +
+    'roomCategories, stairRules, railingRules, profiles, frontStyles, blocks (značky 2D), symbolCategories, ' +
+    'titleBlocks (razítka), assets (loga), sectionPresets, schedules, views, views3d, viewFolders, sheetFolders ' +
+    '(složky bez obsahu). Bez parts = vše. Závislosti jdou samy (styl → kombinace vrstev, typ → skladba → ' +
+    'materiál → šrafa, značka a razítko → jejich kresba).',
 } as const;
 const MODE = {
   type: 'string',

@@ -81,47 +81,38 @@ export const STANDARDS_PARTS: readonly StandardsPart[] = [
   type('ceilingEdgeTypes', 'Druhy hran podhledů'),
   lib('electroGroups', 'Skupiny elektro'),
   lib('roomCategories', 'Kategorie místností'),
-  // Jen parametrické profily (PS8: závislost šablon předmětů); kreslené odkazují na blok – až s ED6.
-  lib('profiles', 'Profily (parametrické)'),
+  // Kreslený profil v sobě nese svůj blok (drawn.ts).
+  lib('profiles', 'Profily'),
+  lib('frontStyles', 'Styly čel'),
+  // Značky i razítka se přenášejí se svou kresbou (drawn.ts).
+  lib('blocks', 'Značky 2D'),
+  lib('symbolCategories', 'Kategorie značek 2D'),
+  lib('titleBlocks', 'Razítka'),
+  // Dvě různá loga se často jmenují stejně („logo.svg“): zůstanou obě, typ skříně nesmí dostat cizí.
+  { ...lib('assets', 'Nahraná loga'), defaultMode: 'keep-both' },
   lib('stairRules', 'Pravidla schodišť'),
   lib('railingRules', 'Pravidla zábradlí'),
   plain('sectionPresets', 'Styly řezu', 'library'),
   plain('schedules', 'Výkazy a legendy', 'library'),
   plain('views', 'Uložené pohledy', 'views'),
   plain('views3d', '3D pohledy', 'views'),
+  // Složky jen jako struktura, bez pohledů a výkresů.
+  lib('viewFolders', 'Složky pohledů', 'views'),
+  lib('sheetFolders', 'Složky výkresů', 'views'),
 ];
 
-/**
- * Definice, které se nepřebírají, s důvodem: stavba projektu (podlaží se párují podle názvu, nepřenášejí se),
- * varianty a typy skupin patří prvkům, napojení a rozvinuté pohledy místností jsou vazby na prvky.
- */
-export const NOT_STANDARDS: readonly RecordPart[] = [
-  'buildings',
-  'storeys',
-  'variantSets',
-  'groupTypes',
-  'relations',
-  'roomElevations',
-  // Výkresy patří projektu; složky výkresů přinese šablona při vzniku projektu (převzetí až podle potřeby).
-  'sheets',
-  'sheetFolders',
-  // Složky pohledů drží pohledy projektu; do projektu je přinese šablona (template/strip.ts).
-  'viewFolders',
-  // Výkres kusu patří ke kusu v projektu.
-  'pieceDrawings',
-  // Vlastní razítka mají kresbu ve 2D kresbě projektu – přenos do šablony / standardu až s V3+ (STAV-vykresy).
-  'titleBlocks',
-  // Kategorie značek 2D (Z1) patří k blokům projektu – do šablony s knihovnou značek (Z3).
-  'symbolCategories',
-  // Bloky Editoru 2D (ED2) mají kresbu ve 2D kresbě projektu – knihovna symbolů do šablony až s ED6.
-  'blocks',
-  // Styly čel (A3c) odkazují na profily a materiály projektu – převzetí spolu s profily až s ED6 / A5.
-  'frontStyles',
-  // Sestavy nábytku (A5a) jsou obsah projektu (vztah mezi skříněmi); uložená sestava do knihovny až s A5b.
-  'furnitureAssemblies',
-  // Loga na dílcích (atyp A6) jdou s nábytkem, na kterém jsou (schránka, Moje atypy, převzatý typ skříně – assets.ts).
-  'assets',
-];
+/** Definice, které se nepřebírají, a proč. Nová část modelu patří sem, nebo do `STANDARDS_PARTS` (hlídá test). */
+export const NOT_STANDARDS: Readonly<Partial<Record<RecordPart, string>>> = {
+  buildings: 'stavba projektu; přinese ji šablona při založení projektu',
+  storeys: 'stavba projektu; pohledy se párují s podlažím podle názvu, přinese je šablona při založení',
+  variantSets: 'varianty patří prvkům projektu',
+  groupTypes: 'obsah projektu: typ skupiny nese její prvky, přenáší se schránkou',
+  relations: 'napojení konkrétních stěn',
+  furnitureAssemblies: 'sestava je vztah mezi skříněmi projektu, do knihovny jde přes Moje atypy',
+  roomElevations: 'rozvinutý pohled patří místnosti projektu',
+  sheets: 'výkresy kreslí pohledy projektu; prázdné listy umí ponést šablona',
+  pieceDrawings: 'výkres kusu patří ke kusu v projektu',
+};
 
 export const STANDARDS_SLOTS: readonly string[] = STANDARDS_PARTS.flatMap((p) => (p.slot ? [p.slot] : []));
 
