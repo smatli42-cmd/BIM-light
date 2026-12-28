@@ -188,12 +188,21 @@ export async function run(io) {
 
 /** Skutečné napojení na GitHub (gh) a repozitář v aktuální složce. */
 export function githubIo(repo, caller, enabled) {
-  const api = (path) =>
-    JSON.parse(execFileSync('gh', ['api', `repos/${repo}/${path}`], { encoding: 'utf8' }));
+  // Celé odpovědi mají přes 1 MB (nad limit execFileSync), proto z nich --jq nechá jen potřebné.
   const runs = (query) =>
-    api(`actions/workflows/ci.yml/runs?${query}`)
-      .workflow_runs.filter((r) => r.event !== 'pull_request')
-      .map((r) => ({ id: r.id, status: r.status, branch: r.head_branch }));
+    execFileSync(
+      'gh',
+      [
+        'api',
+        `repos/${repo}/actions/workflows/ci.yml/runs?${query}`,
+        '--jq',
+        '.workflow_runs[] | select(.event != "pull_request") | {id, status, branch: .head_branch}',
+      ],
+      { encoding: 'utf8' },
+    )
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line));
   const git = gitIn(process.cwd());
   const dir = mkdtempSync(join(tmpdir(), 'vlak-'));
   git('worktree', 'add', '-q', '--detach', dir);
