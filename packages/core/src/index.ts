@@ -26,6 +26,7 @@ export * from './railing/index.ts';
 export * from './asset/index.ts';
 export * from './cabinet/index.ts';
 export * from './item/index.ts';
+export * from './fixture/index.ts';
 export * from './board-job/index.ts';
 export {
   manifoldKernel,

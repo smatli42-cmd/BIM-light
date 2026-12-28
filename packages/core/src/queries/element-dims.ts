@@ -13,7 +13,7 @@ export const elementTempDimensions = defineQuery<{ elementId: string }, unknown>
   label: 'Dočasné kóty prvku',
   description:
     'Odstupy trámu, sloupku, schodiště, vpusti, elektro prvku, střešního okna, vikýře, volného zábradlí, střechy, 2D kresby ' +
-    '(i textu) nebo značky ' +
+    '(i textu), značky nebo zařizovacího předmětu uchyceného na stěnu (left / right od jeho osy) ' +
     'v půdorysu: dims = side (left, right, front, back), value (mm), ' +
     'from, to a other = k čemu se měří (kind wall / opening / beam / stair / slab / roof / draft…; id). Trám a sloupek od osy k ose ' +
     'rovnoběžného trámu nebo k líci stěny, schodiště od obrysu, vpusť, elektro a zábradlí od osy (prvek na stěně ' +

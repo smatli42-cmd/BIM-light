@@ -98,7 +98,7 @@ function views(c: SampleContext) {
   c.run('section.create', { ...across(2840), name: 'Řez umyvadly a WC' });
   c.run('section.create', { ...across(900), name: 'Řez WC kombi' });
   c.run('section.create', { ...along(675), name: 'Řez vanou' });
-  c.run('section.create', { ...along(3300), name: 'Řez závěsným WC' });
+  c.run('section.create', { ...along(3250), name: 'Řez závěsným WC' });
   c.run('section.create', { ...across(1300), kind: 'elevation', name: 'Pohled na umyvadla a WC' });
 }
 
@@ -131,7 +131,7 @@ export const BATHROOM_SCENE: Sample = {
     washstand(c);
     const at = (x: number, y: number) => ({ storeyId: c.storeyId, point: vec(x, y) });
     c.run('item.place', { template: 'washbasin', ...at(2550, 3100) });
-    c.run('item.place', { template: 'wcWall', ...at(3300, 3100) });
+    c.run('item.place', { template: 'wcWall', ...at(3250, 3100) });
     c.run('item.place', { template: 'bathtub', ...at(300, 2250), rotation: 90 });
     c.run('item.place', { template: 'wc', ...at(300, 900), rotation: 90 });
     tiles(c);

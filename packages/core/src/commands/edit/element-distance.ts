@@ -25,7 +25,7 @@ export const elementSetDistance = defineCommand<{ elementId: Id; side: PieceSide
   label: 'Odstup prvku',
   description:
     'Posune v půdorysu trám, sloupek, schodiště, vpusť, elektro prvek, střešní okno, vikýř, volné zábradlí, ' +
-    'střechu, 2D kresbu (čára, křivka, šrafa, text, popiska) nebo značku tak, aby dočasná kóta na straně side měla ' +
+    'střechu, 2D kresbu (čára, křivka, šrafa, text, popiska), značku nebo zařizovací předmět uchycený na stěnu tak, aby dočasná kóta na straně side měla ' +
     'hodnotu value (mm). Trám a sloupek se měří od osy k ose rovnoběžného trámu (sloupku) nebo k líci stěny, ' +
     'value > 0; schodiště od obrysu ke stěně nebo sousedovi, 0 = přirazit. Strany: trám left / right při ' +
     'pohledu od začátku ke konci osy, sloupek left / right / front / back podle průřezu, schodiště ve směru ' +
@@ -36,7 +36,8 @@ export const elementSetDistance = defineCommand<{ elementId: Id; side: PieceSide
     'měří v rovině střechy: left / right po okapu, front k okapu a back ke hřebeni ve skutečné délce po sklonu; ' +
     'vikýř (id vikýře nebo jeho dílu) jen left / right podél okapu; 0 = přirazit. Střecha se měří ' +
     'od referenční čáry ven; čára jen kolmo, uzavřený tvar od obrysu, oblouk a kružnice od obálky, text, ' +
-    'popiska a výkresová značka od vložného bodu. Soused stojí. Strany a hodnoty ' +
+    'popiska a výkresová značka od vložného bodu. Předmět na stěně jen left / right: osa od rohu, od osy sousedního ' +
+    'předmětu nebo od kraje vany a skříně, value > 0. Soused stojí. Strany a hodnoty ' +
     'vrací dotaz element.tempDimensions; nábytek má furniture.setDistance.',
   group: 'Úpravy',
   params: S.object(

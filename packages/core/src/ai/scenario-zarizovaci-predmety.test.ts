@@ -1,0 +1,103 @@
+// AI scénář zařizovacích předmětů (docs/navrh-zarizovaci-predmety.md kap. 6, etapa Z1): „WC osou 450 od rohu, umyvadlo
+// 600 od něj“. Klient zná jen nástroje a JSON; místo u stěny si najde dotazem.
+import { describe, expect, it } from 'vitest';
+import { must, start } from './scenario-helpers.ts';
+
+const T = 'navrh-zarizovaci-predmety 6';
+
+interface Spot {
+  wall: string;
+  face: string;
+  room: string | null;
+  length: number;
+  left: { kind: string; wallId: string };
+  free: { from: number; to: number; width: number }[];
+  neighbours: { id: string; mark: string; axis?: number }[];
+}
+interface Row {
+  id: string;
+  point: { x: number; y: number };
+}
+
+function bath() {
+  const c = start();
+  const walls = c.ai.call<string[]>('wall.chain', {
+    ...{ storeyId: c.storeyId, typeId: c.typeId, closed: true },
+    points: [
+      { x: 0, y: 0 },
+      { x: 0, y: 2000 },
+      { x: 3000, y: 2000 },
+      { x: 3000, y: 0 },
+    ],
+  });
+  const [roomId] = c.ai.call<string[]>('room.create', {
+    ...{ storeyId: c.storeyId, point: { x: 1500, y: 1000 }, name: 'Koupelna' },
+  });
+  const at = (id: string) =>
+    must(c.ai.call<{ items: Row[] }>('item.list', {}).items.find((x) => x.id === id)).point;
+  return { ...c, top: must(walls[1]), roomId: must(roomId), at };
+}
+
+describe(`AI scénář: ${T}`, () => {
+  it(`${T}: WC osou 450 od rohu, umyvadlo 600 od něj`, () => {
+    const c = bath();
+    const spots = () => c.ai.call<Spot[]>('item.wallSpots', { roomId: c.roomId });
+    const spot = must(spots().find((s) => s.wall === c.top));
+    expect(spots().length).toBe(4);
+    expect(spot).toMatchObject({ length: 3000, left: { kind: 'corner' }, neighbours: [] });
+    expect(spot.room).toMatch(/Koupelna/);
+    expect(spot.free).toEqual([{ from: 0, to: 3000, width: 3000 }]);
+    const wall = { wall: spot.wall, face: spot.face };
+    const [wc] = c.ai.call<string[]>('item.place', {
+      ...{ template: 'wcWall', along: { ...wall, from: 'left', axis: 450 } },
+    });
+    const [basin] = c.ai.call<string[]>('item.place', {
+      ...{ template: 'washbasin', along: { ...wall, from: wc, axis: 600 } },
+    });
+    expect(c.at(must(wc))).toEqual({ x: 450, y: 2000 });
+    expect(c.at(must(basin))).toEqual({ x: 1050, y: 2000 });
+    const after = must(spots().find((s) => s.wall === c.top));
+    expect(after.neighbours.map((n) => [n.id, n.axis])).toEqual([
+      [wc, 450],
+      [basin, 1050],
+    ]);
+    expect(after.free.at(-1)).toEqual({ from: 1350, to: 3000, width: 1650 });
+    expect(c.ai.call('model.check', {})).toEqual([]);
+  });
+
+  it(`${T}: starší volné WC uchytí na zadanou míru`, () => {
+    const c = bath();
+    const [wc] = c.ai.call<string[]>('item.place', {
+      ...{ template: 'wcWall', storeyId: c.storeyId, point: { x: 520, y: 1900 } },
+    });
+    c.ai.call('item.attachToWall', { itemId: wc, along: { wall: c.top, from: 'left', axis: 450 } });
+    expect(c.at(must(wc))).toEqual({ x: 450, y: 2000 });
+    c.ai.call('element.setDistance', { elementId: wc, side: 'left', value: 500 });
+    expect(c.at(must(wc))).toEqual({ x: 500, y: 2000 });
+  });
+
+  it(`${T}: stěna, která tu není, a míra mimo stěnu řeknou, co opravit`, () => {
+    const c = bath();
+    const place = (along: object) => c.ai.raw('item.place', { template: 'wcWall', along }).error?.message;
+    expect(place({ wall: 'x', from: 'left', axis: 450 })).toMatch(/Stěna x neexistuje/);
+    expect(place({ wall: c.top, from: 'left', axis: 5000 })).toMatch(/úsek má 3000 mm/);
+    expect(place({ wall: c.top, from: 'x', axis: 450 })).toMatch(/vypíše item\.wallSpots/);
+  });
+
+  it(`${T}: mísa na desku a dřez se dál osazují do desky`, () => {
+    const c = bath();
+    const [cab] = c.ai.call<string[]>('cabinet.create', {
+      ...{ wallId: c.top, point: { x: 1500, y: 2000 } },
+      ...{ width: 900, height: 690, depth: 600, plinth: 0, doors: 2 },
+    });
+    const [worktop] = c.ai.call<string[]>('worktop.create', { cabinetIds: [cab] });
+    for (const template of ['washbasinTop', 'sink']) {
+      const [id] = c.ai.call<string[]>('item.place', {
+        ...{ template, storeyId: c.storeyId, point: { x: 1500, y: 1900 } },
+        mount: { kind: 'face', host: { worktop } },
+      });
+      expect(c.ai.model().items[must(id)]?.mount).toMatchObject({ kind: 'face', host: { worktop } });
+      c.ai.call('selection.delete', { itemIds: [id] });
+    }
+  });
+});

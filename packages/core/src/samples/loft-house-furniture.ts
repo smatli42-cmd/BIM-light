@@ -22,7 +22,7 @@ const GROUND: readonly Row[] = [
   ['desk', [7900, 0, 9300, 700], 'N'],
   ['bed', [9750, 300, W, 2350], 'W', { mattressWidth: 900 }],
   ['wc', [9420, 5425, 9780, Y.entry[0]], 'S'],
-  ['washbasin', [8590, 5625, 9190, Y.entry[0]], 'S'],
+  ['washbasin', [8670, 5625, 9270, Y.entry[0]], 'S'],
 ];
 
 const UPPER: readonly Row[] = [

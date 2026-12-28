@@ -4,6 +4,7 @@
 import { boxOutline, cabinetBox, cabinetFrame } from '../../cabinet/frame.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
+import { isWallFixture } from '../../fixture/kind.ts';
 import { itemOutline } from '../../item/frame.ts';
 import { itemHostId } from '../../item/host-id.ts';
 import { betweenOf, faceOf, isUpright } from '../../item/mount-types.ts';
@@ -53,7 +54,7 @@ export const itemRotate90 = defineCommand<Params>({
   description:
     'Otočí předměty itemIds a skříně cabinetIds o 90° (výchozí proti směru hodin, clockwise = po směru) ' +
     'kolem středu jejich společného půdorysu – mezerník u vybraného nábytku. Kus na svislé ploše (bok, dvířka, ' +
-    'stěna) se otočí v ní. Jeden krok Zpět.',
+    'stěna) se otočí v ní, zařizovací předmět u stěny na podlaze (uvolní se z ní, není-li za ním jiná). Jeden krok Zpět.',
   group: GROUP,
   params: S.object(
     {
@@ -74,7 +75,8 @@ export const itemRotate90 = defineCommand<Params>({
     for (const id of p.itemIds ?? []) {
       const it = itemOf(m, id);
       const face = faceOf(it);
-      if (face && isUpright(face.side)) {
+      // Zařizovací předmět u stěny se otáčí na podlaze jako volný kus (navrh-zarizovaci-predmety 6).
+      if (face && isUpright(face.side) && !isWallFixture(m, it)) {
         // Kus na svislé ploše se otočí v ní (při pohledu na ni); jede-li s ním skříň, otočí se s ní.
         const host = itemHostId(it);
         if (!host || !p.cabinetIds?.includes(host))

@@ -1,7 +1,9 @@
 // Příkazy předmětů – volný nábytek (návrh volného nábytku P1, značka typu P2), spotřebiče (S1–S3).
 import { applianceLibrary, appliancePlaceHood, applianceSetType } from '../appliance/appliance.ts';
 import { applianceRestoreCabinet } from '../appliance/arrange.ts';
+import { itemAttachToWall } from './along.ts';
 import { itemArray } from './array.ts';
+import { itemChangeKind } from './change-kind.ts';
 import { itemFillFace, itemMirrorOnFace } from './face-tools.ts';
 import { itemDelete, itemPlace, itemUpdate } from './place.ts';
 import { itemRotate90 } from './rotate.ts';
@@ -27,6 +29,8 @@ export const ITEM_COMMANDS = [
   itemPlace,
   itemUpdate,
   itemDelete,
+  itemAttachToWall,
+  itemChangeKind,
   itemArray,
   itemFillFace,
   itemMirrorOnFace,

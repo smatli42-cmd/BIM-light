@@ -16,6 +16,7 @@ import {
 import type { Vec2 } from '../geometry/index.ts';
 import type { CabinetClashKind } from '../cabinet/clash.ts';
 import type { DrainageCheckKind } from '../flat-roof/check.ts';
+import type { FixtureCheckKind } from '../fixture/check.ts';
 import type { FootingCheckKind } from '../footing/check.ts';
 import type { Id } from '../ids/index.ts';
 import { endNode } from '../junction/nodes.ts';
@@ -40,6 +41,7 @@ export type CheckKind =
   | DrainageCheckKind
   | CabinetClashKind
   | FootingCheckKind
+  | FixtureCheckKind
   | 'seatingClash'
   | 'panelClash';
 

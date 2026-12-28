@@ -131,6 +131,7 @@ import {
 import { cabinetSpaces } from './cabinet-spaces.ts';
 import { cabinetFronts } from './cabinet-fronts.ts';
 import { cabinetDimsQuery } from './cabinet-dims.ts';
+import { itemWallSpots } from './fixtures.ts';
 import { itemList, itemSymbol, itemTemplates } from './items.ts';
 import { itemFunctionsQuery } from './item-functions.ts';
 import {
@@ -289,6 +290,7 @@ export const CORE_QUERIES = [
   itemTemplateLanguage,
   itemFunctionsQuery,
   itemList,
+  itemWallSpots,
   itemSymbol,
   applianceList,
   worktopList,

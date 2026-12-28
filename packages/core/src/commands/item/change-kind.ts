@@ -1,0 +1,48 @@
+// Jiný druh téhož předmětu (Závěsné ↔ Stojící v panelu vybraného WC): kus si nechá id, stěnu i osu, míry dostane ze
+// své nové šablony.
+import { isWallFixture } from '../../fixture/kind.ts';
+import { fixtureAt } from '../../fixture/place.ts';
+import { spotOfItem } from '../../fixture/spot.ts';
+import type { Id } from '../../ids/index.ts';
+import { sourceKey, sourceOf, typeTemplate } from '../../item/template-for.ts';
+import type { Item, ItemType } from '../../item/types.ts';
+import type { Model } from '../../model/types.ts';
+import { S } from '../schema.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
+import { checkedParams, GROUP, itemOf, putItem, TEMPLATE_SCHEMA } from './shared.ts';
+import { newItemType } from './types.ts';
+
+function typeOf(m: Model, ctx: CommandContext, template: string): { model: Model; type: ItemType } {
+  const src = sourceOf(m, template);
+  const have = src && Object.values(m.itemTypes).find((t) => sourceKey(t.source) === sourceKey(src));
+  return have ? { model: m, type: have } : newItemType(m, ctx, template, {});
+}
+
+export const itemChangeKind = defineCommand<{ itemId: Id; template: string }>({
+  name: 'item.changeKind',
+  label: 'Změnit druh předmětu',
+  description:
+    'Změní zařizovací předmět u stěny itemId na jinou šablonu template (wcWall ↔ wc, washbasin…): id, stěna a osa ' +
+    'zůstanou, míry a výška jsou výchozí nové šablony.',
+  group: GROUP,
+  params: S.object({ itemId: S.id, template: TEMPLATE_SCHEMA }, ['itemId', 'template']),
+  run(given, p, ctx) {
+    const it = itemOf(given, p.itemId);
+    const { model, type } = typeOf(given, ctx, p.template);
+    const t = typeTemplate(model, type);
+    const { stale: _stale, ...fresh } = it;
+    const next: Item = {
+      ...fresh,
+      typeId: type.id,
+      params: checkedParams(t, type.params),
+      elevation: t.elevation ?? 0,
+    };
+    if (!isWallFixture(given, it) || !isWallFixture(model, next))
+      fail(
+        'invalid-params',
+        'template: druh jde změnit jen mezi zařizovacími předměty, které stojí nebo visí u stěny',
+      );
+    const spot = spotOfItem(given, it);
+    return { model: putItem(model, spot ? fixtureAt(model, next, spot) : next) };
+  },
+});

@@ -4,6 +4,8 @@
 // stát a příkaz vrátí upozornění (Rozhodl Code 5, nikdy potichu).
 import { followLeft, followSlots } from '../appliance/host.ts';
 import { followOffset, hostAt } from '../electro/follow.ts';
+import { newWall, onWallFace, riseOf, turnedAway } from '../fixture/follow.ts';
+import { isWallFixture } from '../fixture/kind.ts';
 import { dot, pathLength, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -85,8 +87,9 @@ function untouched(before: Model, m: Model, it: Item, h: FaceHost): boolean {
  * Kus posunutý mimo svou plochu nad jinou plochou se k ní převáže (Rozhodl Code J2 3, jako gravitace
  * v Archicadu); jinak null. Zaniklý hostitel kus nepřeváže – zůstane volně (RC5).
  */
-function rehosted(m: Model, it: Item, side: FaceMount['side']): FaceMount | null {
+function rehosted(m: Model, it: Item, side: FaceMount['side'], turned: boolean): FaceMount | null {
   if (isUpright(side)) {
+    if (isWallFixture(m, it)) return newWall(m, it, turned);
     const w = itemTemplateOf(m, it)?.panel ? wallUnder(m, it.storeyId, it.point, REACH) : null;
     return w && faceMountAt(m, it, w, 'front');
   }
@@ -113,11 +116,18 @@ function onWall(before: Model, m: Model, it: Item, mount: FaceMount): FaceMount 
   const [was, now] = [findWall(before, mount.host.wall), findWall(m, mount.host.wall)];
   if (!was) return now ? mount : null;
   const u = now ? (now.path === was.path ? mount.u : followOffset(mount.u, was.path, now.path)) : null;
-  if (now && u !== null && u >= -1 && u <= pathLength(now.path) + 1)
-    return u === mount.u ? mount : { ...mount, u };
+  const b = before.items?.[it.id];
+  const rise = b && JSON.stringify(faceOf(b)) === JSON.stringify(mount) ? riseOf(before, m, b, it) : 0;
+  const long = u !== null && isWallFixture(m, it) && onWallFace(m, mount.host, u);
+  if (now && u !== null && (long || (u >= -1 && u <= pathLength(now.path) + 1)))
+    return u === mount.u && !rise ? mount : { ...mount, u, v: mount.v + rise };
   const w = hostAt(before, m, it, it.point, now?.id);
   return w ? faceMountAt(m, it, { wall: w.id, face: nearFace(m, w, it.point).face }, 'front') : null;
 }
+
+/** Hostitelská stěna se příkazem nepohnula. */
+const sameWall = (before: Model, m: Model, { host }: FaceMount): boolean =>
+  'wall' in host && findWall(before, host.wall)?.path === findWall(m, host.wall)?.path;
 
 /** Kus na ploše po příkazu: nová poloha z hostitele, nebo nové uložení z polohy; null = kus se uvolní. */
 function followFace(before: Model, m: Model, it: Item, mount: FaceMount): Item | null {
@@ -125,8 +135,9 @@ function followFace(before: Model, m: Model, it: Item, mount: FaceMount): Item |
   const moved = movedItself(before, it, mount);
   const again = moved || newBase(before, m, mount.host);
   const at = again ? faceMountAt(m, it, mount.host, mount.side) : onWall(before, m, it, mount);
-  const here = again && at && away(m, it, at) ? null : at;
-  const next = here ?? (moved ? rehosted(m, it, mount.side) : null);
+  const turned = moved && sameWall(before, m, mount) && turnedAway(m, it, mount);
+  const here = again && at && (turned || away(m, it, at)) ? null : at;
+  const next = here ?? (moved ? rehosted(m, it, mount.side, turned) : null);
   const params = next && hostKey(next.host) !== hostKey(mount.host) ? shrunkParams(m, it, next) : it.params;
   const own = params === it.params ? it : { ...it, params };
   const pose = next && facePose(m, own, next);

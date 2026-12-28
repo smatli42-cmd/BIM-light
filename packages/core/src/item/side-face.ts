@@ -7,6 +7,9 @@ import { cabinetBox, cabinetFrame, toPlan } from '../cabinet/frame.ts';
 import { uncutBoard } from '../cabinet/plinth-cut.ts';
 import type { Board, Cabinet } from '../cabinet/types.ts';
 import type { Cutout } from '../cutout/types.ts';
+import { faceLine, hollowGap } from '../fixture/face-line.ts';
+import { onWallFace } from '../fixture/follow.ts';
+import { isWallFixture } from '../fixture/kind.ts';
 import { dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -130,10 +133,18 @@ function within(f: SideFrame, c: Cutout): boolean {
   return c.x - w > -0.01 && c.x + w < f.length + 0.01 && c.y - h > -0.01 && c.y + h < f.height - f.low + 0.01;
 }
 
+/** Odstup zad předmětu od vyduté stěny, aby jeho rohy nebyly ve zdi; jiný kus drží zády přímo na ploše. */
+function hollowOff(m: Model, it: Item, h: FaceHost, width: number): number {
+  return 'wall' in h && isWallFixture(m, it) ? hollowGap(faceLine(m, h.wall, h.face), width) : 0;
+}
+
 /** Drží kus na ploše: panel částí svého rubu, ostatní středem. */
 function onSide(m: Model, it: Item, mount: FaceMount, f: SideFrame): boolean {
-  if (!itemTemplateOf(m, it)?.panel)
-    return mount.u >= 0 && mount.u <= f.length && mount.v >= f.low && mount.v <= f.height;
+  if (!itemTemplateOf(m, it)?.panel) {
+    const past = 'wall' in mount.host && isWallFixture(m, it) && onWallFace(m, mount.host, mount.u);
+    const along = past || (mount.u >= 0 && mount.u <= f.length);
+    return along && mount.v >= f.low && mount.v <= f.height;
+  }
   const s = ownShape(m, it);
   const rings = f.low
     ? [sideRect(f.length, f.height).map((p) => ({ x: p.x, y: Math.max(p.y, f.low) }))]
@@ -148,8 +159,9 @@ export function sidePose(m: Model, it: Item, mount: FaceMount) {
   if (!f) return null;
   const on = { ...it, mount, rotation: f.facing };
   if (!onSide(m, on, mount, f)) return null;
-  const h = itemShape(m, on)?.height ?? 0;
-  const point = toPlan(f, mount.u, softLift(m, on, mount));
+  const s = itemShape(m, on);
+  const h = s?.height ?? 0;
+  const point = toPlan(f, mount.u, softLift(m, on, mount) + hollowOff(m, on, mount.host, s?.width ?? 0));
   const elevation = f.z0 + mount.v - h / 2 - floorOf(m, f);
   const pose = { storeyId: f.storeyId, point, rotation: f.facing, elevation };
   if (!sideCutouts(m, { ...on, ...pose }, mount).every((c) => within(f, c))) return null;

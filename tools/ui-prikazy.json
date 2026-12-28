@@ -330,6 +330,8 @@
   "hatch.create",
   "hatch.update",
   "item.array",
+  "item.attachToWall",
+  "item.changeKind",
   "item.delete",
   "item.fillFace",
   "item.mirrorOnFace",

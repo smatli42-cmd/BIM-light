@@ -8,13 +8,30 @@ import { checkRoofWindows } from '../check/roof-windows.ts';
 import { checkDimTexts } from '../check/dim-text.ts';
 import { checkTerrainRt } from '../check/terrain-rt.ts';
 import { cabinetClashes } from '../cabinet/clash.ts';
+import { FIXTURE_LIMITS, fixtureIssues, type FixtureLimits } from '../fixture/check.ts';
 import { panelClashes } from '../item/panel-clash.ts';
 import { seatingClashes } from '../item/seating/index.ts';
 import { S } from '../commands/schema.ts';
 import type { Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
 
-export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, CheckIssue[]>({
+const limit = (what: string, v: number) => S.number(`${what} (mm), výchozí ${v}`, { minimum: 0 });
+
+/** Meze předmětů; program je bere z nastavení uživatele. */
+const LIMITS_SCHEMA = S.object(
+  {
+    axis: limit('osa WC a umyvadla od boční stěny', FIXTURE_LIMITS.axis),
+    wc: limit('volno před WC', FIXTURE_LIMITS.wc),
+    basin: limit('volno před umyvadlem', FIXTURE_LIMITS.basin),
+    bath: limit('volno před vanou', FIXTURE_LIMITS.bath),
+  },
+  [],
+);
+
+export const modelCheck = defineQuery<
+  { storeyId?: Id; minLength?: number; fixtureLimits?: Partial<FixtureLimits> },
+  CheckIssue[]
+>({
   name: 'model.check',
   label: 'Kontrola modelu',
   description:
@@ -30,11 +47,20 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     '[předmět, skříň]), panelClash (čalouněný panel naráží, brání otevření nebo nesedí mezi skříněmi; wallIds = [panel, ' +
     'skříň, stěna nebo panel]), základy: footingMissing (nosná stěna nebo sloupek bez základu na podlaží, kde už základy jsou), footingShallow ' +
     '(spára mělčí než mez), footingOffset (pas mimo stěnu; meze project.setFoundationRules), footingBuried (základ celý v jiném, nemá tvar), footingFlat (základ nemá výšku – horní líc pod tlustou deskou není nad spárou), footingOpening (prostup u spáry, rohu nebo odskoku), ' +
-    'footingStep (odskok vyšší než beton pasu). Každé má ' +
+    'footingStep (odskok vyšší než beton pasu), zařizovací předměty (wallIds = [předmět, stěna, dveře nebo druhý kus]): ' +
+    'fixtureWall (zasahuje do stěny), fixtureDoor (v průchodu dveří nebo v dráze křídla), fixtureClash (překrývá jiný kus), ' +
+    'fixtureAxis (osa WC nebo umyvadla blízko boční stěny), fixtureFront (málo volna vpředu; meze fixtureLimits). Každé má ' +
     'stěny, místo (mm) a text; fix = {command, params} oprava jedním příkazem. ' +
     'Volitelně jen podlaží storeyId.',
   group: 'Kontrola',
-  params: S.object({ storeyId: S.id, minLength: S.number('mez krátké stěny (mm)', { minimum: 0 }) }, []),
+  params: S.object(
+    {
+      storeyId: S.id,
+      minLength: S.number('mez krátké stěny (mm)', { minimum: 0 }),
+      fixtureLimits: LIMITS_SCHEMA,
+    },
+    [],
+  ),
   run: (m, p) => [
     ...checkWalls(m, p),
     ...checkParapets(m, p.storeyId),
@@ -52,6 +78,12 @@ export const modelCheck = defineQuery<{ storeyId?: Id; minLength?: number }, Che
     ...seatingClashes(m, { storeyId: p.storeyId }).map((x) => ({
       kind: 'seatingClash' as const,
       wallIds: [x.itemId, x.cabinetId],
+      at: x.at,
+      message: x.message,
+    })),
+    ...fixtureIssues(m, p.storeyId, { ...FIXTURE_LIMITS, ...p.fixtureLimits }).map((x) => ({
+      kind: x.kind,
+      wallIds: [x.itemId, ...(x.otherId ? [x.otherId] : [])],
       at: x.at,
       message: x.message,
     })),

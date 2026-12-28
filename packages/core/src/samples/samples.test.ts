@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkWalls } from '../check/walls.ts';
+import { fixtureIssues } from '../fixture/check.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { visibleWalls } from '../view/visible-walls.ts';
@@ -16,6 +17,8 @@ describe('pokyn uživatele 2026-11-26: ukázky se postaví příkazy v aktuáln�
       expect(Object.keys(m.elements).length).toBeGreaterThan(0);
       // revize 43-2: žádná ukázka nesmí nechat model s porušenou celistvostí (visící odkazy, zdvojené díly).
       expect(checkIntegrity(m).map((i) => i.message)).toEqual([]);
+      // navrh-zarizovaci-predmety 6: kontrola předmětů u stěny v ukázkách nehlásí nic planého.
+      expect(fixtureIssues(m).map((i) => i.message)).toEqual([]);
     });
 
   it('klíče ukázek jsou jedinečné, popis říká, co zkusit', () => {

@@ -16,13 +16,24 @@ import { drainGaps } from './drain.ts';
 import { draftGaps, isDimmedDraft, symbolGaps } from './draft.ts';
 import { beamMoveEffects } from './effects.ts';
 import { electroGaps } from './electro.ts';
+import { fixtureGaps, onStraightWall } from './fixture.ts';
 import { isFreeRailing, railingGaps } from './railing.ts';
 import { dormerGaps, roofWindowGaps, roofWindowShift } from './roof-plane.ts';
 import { roofGaps } from './roof.ts';
 import { stairGaps } from './stair.ts';
 
 export type DimElementKind =
-  'beam' | 'stair' | 'drain' | 'electro' | 'roofWindow' | 'dormer' | 'railing' | 'roof' | 'draft' | 'symbol';
+  | 'beam'
+  | 'stair'
+  | 'drain'
+  | 'electro'
+  | 'roofWindow'
+  | 'dormer'
+  | 'railing'
+  | 'roof'
+  | 'draft'
+  | 'symbol'
+  | 'fixture';
 
 interface DimRule {
   /** Id prvku, který se měří a posouvá (u dílu vikýře vikýř); null = není to tento druh. */
@@ -126,6 +137,13 @@ const RULES: Readonly<Record<DimElementKind, DimRule>> = {
     gaps: (m, id, around) => some(m.drafts[id], (d) => draftGaps(d, around)),
     zero: true,
     key: 'draftIds',
+  },
+  fixture: {
+    owner: (m, id) => (onStraightWall(m, m.items?.[id]) ? id : null),
+    storey: (m, id) => m.items[id]?.storeyId ?? null,
+    gaps: (m, id, around) => some(m.items[id], (it) => fixtureGaps(m, it, around)),
+    zero: false,
+    key: 'itemIds',
   },
   symbol: {
     owner: (m, id) => (ownerStorey(m.symbols?.[id]?.owner) ? id : null),

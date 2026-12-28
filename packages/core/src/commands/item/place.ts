@@ -29,6 +29,9 @@ import {
   TEMPLATE_SCHEMA,
 } from './shared.ts';
 import type { ArraySpec } from '../../item/face-array.ts';
+import type { AlongParam } from '../../fixture/along.ts';
+import { riseOf } from '../../fixture/follow.ts';
+import { ALONG_SCHEMA, itemAlong } from './along.ts';
 import { arrayed, ARRAY_FIELDS } from './array.ts';
 import { dressed, MATERIALS_SCHEMA, redressed } from './dress.ts';
 import { byHand, withMount } from './mount.ts';
@@ -47,6 +50,7 @@ interface PlaceParams {
   storeyId?: Id;
   point?: Vec2;
   mount?: MountParam;
+  along?: AlongParam;
   rotation?: number;
   mirrored?: boolean;
   elevation?: number;
@@ -117,9 +121,13 @@ export const itemPlace = defineCommand<PlaceParams>({
     'žlab visí pod deskou stolu pod sebou; vestavná digestoř pod horní ' +
     'skříňkou visí na jejím spodním líci. Komínová digestoř bez elevation: spodek 650 mm nad pracovní ' +
     'deskou pod ní, jinak 1 500 mm; radiátor 150 mm. seating = osazení do desky (umyvadlo, dřez): použije typ ' +
-    's tímto osazením, nebo založí jeho kopii; náraz do dílců skříňky hlásí notes. Vrací id předmětu.',
+    's tímto osazením, nebo založí jeho kopii; náraz do dílců skříňky hlásí notes. along = zařizovací předmět zády ' +
+    'ke stěně s mírou na osu (umyvadlo, WC, vana, radiátor), místo point a mount; storeyId netřeba. Vrací id předmětu.',
   group: GROUP,
-  examples: [{ template: 'chair', storeyId: 'STOREY_ID', point: { x: 1000, y: 2000 }, rotation: 180 }],
+  examples: [
+    { template: 'chair', storeyId: 'STOREY_ID', point: { x: 1000, y: 2000 }, rotation: 180 },
+    { template: 'wcWall', along: { wall: 'WALL_ID', from: 'left', axis: 450 } },
+  ],
   params: S.object(
     {
       typeId: S.id,
@@ -132,6 +140,7 @@ export const itemPlace = defineCommand<PlaceParams>({
       params: PARAMS_SCHEMA,
       status: S.enumOf(STATUSES, 'stav: existing / demolished / new; výchozí new'),
       mount: MOUNT_SCHEMA,
+      along: ALONG_SCHEMA,
       seating: SEATING_SCHEMA,
       materials: MATERIALS_SCHEMA,
       array: { ...S.object(ARRAY_FIELDS, []), description: 'řada nebo mřížka na ploše (jako item.array)' },
@@ -139,10 +148,12 @@ export const itemPlace = defineCommand<PlaceParams>({
     [],
   ),
   run(model, p, ctx) {
+    if (p.along && p.mount)
+      fail('invalid-params', 'along a mount: zadej jen jedno, along předmět na stěnu uchytí');
     const r = dressed(typeFor(model, p, ctx), ctx, p.materials);
     const notes: string[] = [];
     const storeyId = placeStorey(model, p);
-    const point = p.point ?? (hasPlace(p.mount) ? { x: 0, y: 0 } : undefined);
+    const point = p.point ?? (p.along || hasPlace(p.mount) ? { x: 0, y: 0 } : undefined);
     if (!storeyId || !point)
       fail('invalid-params', 'storeyId a point: předmět potřebuje podlaží a bod (nebo mount s hostitelem)');
     storeyOf(model, storeyId);
@@ -162,7 +173,7 @@ export const itemPlace = defineCommand<PlaceParams>({
       params: checkedParams(typeTemplate(r.model, r.type), r.type.params, p.params),
     };
     const placed = p.elevation === undefined ? { ...it, elevation: defaultElevation(r.model, it) } : it;
-    const mount = p.mount ?? autoMount(r.model, placed, p.elevation !== undefined);
+    const mount = p.along ? undefined : (p.mount ?? autoMount(r.model, placed, p.elevation !== undefined));
     if (!p.mount && mount?.kind === 'face' && p.elevation !== undefined)
       notes.push('Předmět leží na ploše, výšku dává plocha; zadaná výška platí jen s mount { kind: "free" }');
     const out = mount
@@ -171,7 +182,7 @@ export const itemPlace = defineCommand<PlaceParams>({
           here: !!p.point,
           height: p.elevation !== undefined,
         })
-      : putItem(r.model, placed);
+      : putItem(r.model, p.along ? itemAlong(r.model, placed, p.along, p.point) : placed);
     const niche = nicheProblem(out, out.items[it.id] as Item);
     if (niche) notes.push(niche);
     const doors = slidingClash(out, out.items[it.id] as Item);
@@ -190,6 +201,7 @@ const hasPlace = (m?: MountParam) => !!m && m.kind !== 'free' && (m.kind !== 'fa
 
 /** Podlaží nového kusu: zadané, jinak podle skříně (přihrádka) nebo hostitele plochy. */
 function placeStorey(m: Model, p: PlaceParams): Id | undefined {
+  if (p.along) return wallOf(m, p.along.wall).storeyId;
   if (p.storeyId) return p.storeyId;
   if (p.mount?.kind === 'slot') return cabinetOf(m, p.mount.cabinetId).storeyId;
   if (p.mount?.kind === 'between') return p.mount.cabinets && cabinetOf(m, p.mount.cabinets[0]).storeyId;
@@ -301,7 +313,8 @@ function slid(m: Model, it: Item, next: Item, face: FaceMount, p: UpdateParams):
   // Nové míry drží střed kusu na místě; bod a výška spodku ho posunou.
   if (!p.point && p.elevation === undefined) return face;
   const at = faceMountFor(m, next, face.host, face.side);
-  return p.elevation === undefined ? { ...at, v: face.v } : p.point ? at : { ...at, u: face.u };
+  const v = face.v + riseOf(m, m, it, next);
+  return p.elevation === undefined ? { ...at, v } : p.point ? at : { ...at, u: face.u };
 }
 
 /**
