@@ -145,7 +145,7 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
           <RoomElevationCanvas s={s} id={e.id} index={index} />
           {!suffix && <ActiveOverlays s={s} id={e.id} />}
         </main>
-        {!suffix && room && <ElevationProps s={s} r={room} />}
+        {!suffix && room && <ElevationProps s={s} r={room} e={e} />}
       </div>
     </section>
   );

@@ -13,6 +13,7 @@ import { OwnLookNote } from './OwnLook.tsx';
 import { RoomStampSection } from './RoomStamp.tsx';
 import { RoomLeaderFields } from './RoomLeaderFields.tsx';
 import { Section } from './Section.tsx';
+import { RoomFixtures } from '../fixtures/RoomFixtures.tsx';
 import { RoomFurnitureLabels } from '../furniture/FurnitureLabels.tsx';
 
 const dec = (v: number, d: number) => v.toFixed(d).replace('.', ',');
@@ -124,6 +125,7 @@ function OneRoom({ s, r }: { s: Session; r: Room }) {
     );
   return (
     <>
+      <RoomFixtures s={s} r={r} />
       <OwnLookNote s={s} ids={[r.id]} />
       <TextField label="Číslo" testid="room-number" value={r.number} onSet={(v) => set({ number: v })} />
       <TextField label="Název" testid="room-name" value={r.name} onSet={(v) => set({ name: v })} />

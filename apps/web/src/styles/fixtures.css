@@ -68,3 +68,58 @@
   font-size: var(--fs-xs);
   color: var(--muted);
 }
+
+/* Koupelna nahoře v panelu místnosti: řádek s čárkou, hlavní tlačítko, věta z kontroly. */
+.fx-room {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+.fx-room header,
+.fx-line span {
+  display: grid;
+  gap: 0.1rem;
+}
+.fx-room small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.fx-room .fx-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.6rem 0.2rem;
+  border: 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.fx-room .fx-line:hover {
+  background: var(--accent-soft);
+}
+.fx-line b {
+  font-weight: 600;
+}
+.fx-line i {
+  font-style: normal;
+}
+.fx-room .fx-ok,
+.fx-room .fx-warn {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+/* Volba předmětů nahoře v panelu výkresu místnosti. */
+.fx-drawing {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  margin-bottom: var(--gap-3);
+}
+.fx-drawing select {
+  flex: 1;
+  min-width: 0;
+}

@@ -13,6 +13,7 @@ import {
   type ItemType,
   type ParamSpec,
 } from '@bim-light/core';
+import { bodyParams } from '../../session/fixture-outlets.ts';
 import type { Session } from '../../session/session.ts';
 import { PieceDrawingSection } from '../piece-drawing/PieceDrawingSection.tsx';
 import { Section } from '../infobox/Section.tsx';
@@ -220,7 +221,7 @@ function OneItem({ s, it, seated }: { s: Session; it: Item; seated: boolean }) {
       </Section>
       {appliance && <ApplianceTypeSection s={s} type={type} />}
       <Section title="Rozměry kusu" info="Mění jen tento kus; typ a ostatní kusy zůstanou.">
-        {t.params.map((spec) => (
+        {bodyParams(sourceKey(type.source), t.params, fullParams(t, it.params)).map((spec) => (
           <ParamField
             key={spec.key}
             spec={spec}

@@ -9,8 +9,8 @@ Uživatel návrh schválil 28. 12. 2026 slovy „Ano, pak sprcha“ (po Z1 sprch
 |---|---|---|
 | Z1 | umístění ke stěně: ikona, natočení, uchycení, míra na osu, kontrola | hotovo za přepínačem `zarizovaci-predmety`, čeká na schválení |
 | Z2 | sprcha a baterie | hotovo za týmž přepínačem, čeká na schválení |
-| Z3 | výkres koupelny | další na řadě |
-| Z4 | předstěna | – |
+| Z3 | kóty os a výkres koupelny | hotovo za týmž přepínačem, čeká na schválení |
+| Z4 | předstěna | další na řadě |
 | Z5 | zbylé předměty | – |
 | Z6 | výpis, legenda a štítky | – |
 
@@ -73,6 +73,24 @@ Z2:
 24. Zástěna je v IFC `IfcSanitaryTerminal` bez druhu (IFC4 ho nemá). Označení SP, ZA a BA, protože S má stůl.
 25. Formát 190 nepřidává pole, jen druhy šablon a třídu `IfcValve`; test vydání 1 nevypsal žádnou změnu, proto v
     `tools/prevody-formatu.json` není záznam.
+
+Z3:
+
+26. Místnost se vybírá klikem na popisek jako dosud (`docs/napoveda/prvky/mistnosti.md`), ne klikem do plochy.
+27. Kóty leží za stěnou jako v maketě. Je-li za ní jiná místnost, vedou uvnitř před předměty, jinak by patřily k ní.
+    Odstupy rostou s měřítkem půdorysu (6 a 7 mm na papíře, nejmíň 180 a 190 mm).
+28. Celková délka je v každém směru jen jednou, jako v maketě. U zástěny se kótuje vzdálenější líc, u sprchy na boční
+    stěně jen osa baterie. Dveře se samy nekótují, patří ke kótám stavby. Obloukové stěny kóty ani předměty ve výkresu nemají.
+    U šikmého rohu řetěz začne až první osou, protože kolmá míra k šikmé stěně není. Smazaná místnost vezme své kóty os s sebou
+    (zamčené zůstanou), kopie místnosti má své vlastní.
+29. Předmět ve výkresu je bílý a zakryje obklad za sebou, sklo je jen obrys. Skříňka pod mísou se nekreslí.
+30. Výšky mají jeden řetěz na druh předmětu, dva stejné kusy ve stejné výšce se neopakují.
+31. Výkres je výkres obkladu s volbou Na stěnách (bez předmětů / předměty / předměty a vývody). Je v pravém panelu
+    výkresu, v záhlaví by se na 1366 px nevešel název výkresu ani měřítko. Dosavadní výkres se nemění, založí se druhý.
+32. Mimo koupelnu (třeba kuchyň s dřezem) se jmenuje „Výkres předmětů“.
+33. Štítky a Výpis z panelu makety patří do Z6. Řádek Volný prostor není: kontrola ho hlídá a kreslí se při vkládání.
+34. Formát 191: volba předmětů u výkresu, kóta na předmět a míry vývodů u šablon. Test vydání 1 žádnou ztrátu nevypsal,
+    v `tools/prevody-formatu.json` proto není záznam.
 
 ## Maketa × program (Z1)
 
@@ -140,3 +158,47 @@ Testy: `fixture/shower.test.ts`, `item/templates/showers.test.ts`, `ui/fixtures/
 | Volby zástěny a baterie | nejsou nakreslené | přepínače Zástěna a Baterie na stěně pod mírami | podle kap. 4 |
 
 Kliknutí: sprcha do rohu = 2 kliknutí; WC 450 od zástěny = 1 kliknutí a jedna míra; baterie nad vanu = 2 kliknutí.
+
+## Z3 – akceptační list
+
+1. Klik na popisek místnosti s předměty: panel nahoře ukáže řádek Kóty (osy předmětů a baterií), tlačítko Výkres koupelny a větu
+   z kontroly. Klik na Kóty je zapne a vypne. Místnost bez předmětů a program bez přepínače se nezmění.
+2. Kóty v půdorysu: u každé stěny s předměty řetěz od rohu k rohu přes osy (WC, umyvadlo, baterie) a hrany (vana, zástěna)
+   a celková kóta za ním. Koupelna 3 000: 900 + 450 + 600 + … = 3 000. Jsou to běžné kóty: jdou s předmětem i se stěnou.
+3. Kóta jde na předmět i ručně: nástroj Kóta chytá osu předmětu a jeho kraje. Smazaný předmět vezme svou kótu s sebou.
+4. Výkres koupelny = výkres obkladu s předměty a vývody. Pohled na stěnu ukáže předměty, které u ní stojí nebo na ni
+   navazují, ve skutečném tvaru; sprchu v pohledu na zadní i na boční stěnu.
+5. Kóty v pohledu: dole řetěz os od rohu a celková délka, vpravo výšky podle druhu (WC odpad, hrana, tlačítko; umyvadlo
+   odpad, ventily, hrana; sprcha baterie, hlavice) s názvem druhu pod řetězem.
+6. Vývody: odpad zeleně, teplá červeně, studená modře. Výšky a rozteč jdou změnit u kusu v řádku Vývody. Jdou vypnout,
+   předměty zůstanou.
+7. Dosavadní výkres obkladu zůstane bez předmětů, dokud je v jeho panelu někdo nezapne. Soubor vydání 1 se otevře beze
+   ztráty (formát 191).
+8. AI: kóty, výkres i výšky vývodů jedním příkazem, dotaz vrátí předměty a vývody v pohledu; krok ve scénáři.
+
+Testy: `fixture/dims.test.ts`, `room-elevation/fixtures.test.ts`, `ui/fixtures/room-fixtures.test.tsx`, scénář AI
+`scenario-zarizovaci-predmety.test.ts`, formát `tools/vydani-prevody.test.mjs`, e2e `zarizovaci-predmety.spec.ts`.
+
+## Maketa × program (Z3)
+
+| Místo | Maketa | Program | Shoda |
+|---|---|---|---|
+| Panel, záhlaví | „1.01 Koupelna“, „5,70 m² · 5 předmětů…“ | totéž, pod ním dnešní pole místnosti | ano |
+| Řádek Kóty | „osy předmětů a baterií“, ✓ | totéž; – vypnuto, + chybí nový předmět | ano |
+| Řádky Štítky a Volný prostor, tlačítko Výpis | jsou | nejsou | bod 33 |
+| Tlačítko Výkres koupelny | modré přes celou šířku | totéž | ano |
+| Věta z kontroly | „✓ Nic nestojí ve stěně ani ve dveřích.“ | totéž v zeleném poli jako u předmětu | ano |
+| Kóty půdorysu nahoře | 900, 450, 600…, za nimi 3 000 | totéž | ano |
+| Kóty půdorysu vlevo | 600, 1 400, za nimi 2 000 | totéž, v ukázce uvnitř (vedle je jiná místnost) | bod 27 |
+| Kóty dveří dole | 1 550, 700, 750 | nejsou, dole je osa a kraj předmětu | bod 28 |
+| Pohled A: předměty | WC, tlačítko, umyvadlo s baterií a sifonem | tělesa předmětů ve skutečných mírách | ano |
+| Pohled A: kóty dole | osy a celková délka | totéž | ano |
+| Pohled A: výšky vpravo | řetěz WC a umyvadlo s názvem | totéž; bez horní míry k předstěně | předstěna je Z4 |
+| Vývody | zelený odpad, červená a modrá voda | totéž s křížkem | ano |
+| Pohled na sprchu | baterie 1 100, hlavice + 950, sklo | totéž; sklo bez modré plochy, bez ruční sprchy | bod 29, ruční sprcha není v zadání |
+| Název pohledu | „Pohled B – sprcha“ | „Pohled D“ | jako dnešní výkres obkladu |
+| Odkazové čáry od výšek k předmětu | tenké čáry | nejsou, řetěz má název druhu | dnešní kóty výkresu je nemají |
+| Věta pod výkresem | „Zelená odpad, červená teplá…“ | totéž v legendě výkresu | ano |
+| Předstěna a pračka | jsou | nejsou | Z4 a Z5 |
+
+Kliknutí: z půdorysu k výkresu koupelny = 3 (popisek místnosti, Kóty, Výkres koupelny).

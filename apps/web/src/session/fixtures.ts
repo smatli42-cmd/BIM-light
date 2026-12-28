@@ -16,6 +16,7 @@ import {
   type Turn,
 } from '@bim-light/core';
 import type { FixtureTool } from '../interaction/tools/fixture-tool.ts';
+import { bodyParams } from './fixture-outlets.ts';
 import { ownParams, type ItemDefaults } from './item-defaults.ts';
 import type { Session } from './session.ts';
 
@@ -96,7 +97,9 @@ export const shownParams = (
   params: readonly ParamSpec[],
   values: ItemParams,
 ): readonly ParamSpec[] =>
-  onlyFixtureTool(template) ? params.filter((x) => NEEDS[x.key]?.(values) ?? true) : params;
+  bodyParams(template, params, values).filter(
+    (x) => !onlyFixtureTool(template) || (NEEDS[x.key]?.(values) ?? true),
+  );
 
 const inTop = (template: string) => (TOP_FIXTURES as readonly string[]).includes(template);
 

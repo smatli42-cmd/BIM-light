@@ -2,6 +2,7 @@
 // Prázdný korpus má i desky, sokl a záda z dosavadního úvodního formuláře, nástěnné kusy výšku nad podlahou.
 import { fullParams, sourceOf, templateFor } from '@bim-light/core';
 import { atypPlacing } from '../../../session/atyp-library.ts';
+import { bodyParams } from '../../../session/fixture-outlets.ts';
 import { furnitureUi, setFurnitureUi } from '../../../session/furniture-library-state.ts';
 import { itemDefaults, newItemType, ownParams } from '../../../session/item-defaults.ts';
 import type { Piece, PieceSource, Size } from '../../../session/new-furniture-pieces.ts';
@@ -129,7 +130,7 @@ export function ItemDetail({ s }: { s: Session }) {
       </div>
       <Section title={t.name}>
         <ItemFields
-          params={t.params}
+          params={bodyParams(d.template, t.params, params)}
           values={params}
           of={d.template}
           id="cm-new-param"

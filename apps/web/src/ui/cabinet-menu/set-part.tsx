@@ -1,7 +1,8 @@
 // Nastavit u dílu z knihovny (maketa menu nábytku 5): míry šablony, na čem drží, poloha ke středu, otočení, zrcadlení,
 // počet pod sebou s roztečí a materiály.
-import { faceExtent, typeTemplate, type FaceMount, type Item } from '@bim-light/core';
+import { faceExtent, sourceKey, typeTemplate, type FaceMount, type Item } from '@bim-light/core';
 import { openMenuPage } from '../../session/cabinet-menu.ts';
+import { partParams } from '../../session/fixture-outlets.ts';
 import { Num, Select } from '../cabinet-panel/fields.tsx';
 import { columnOf, setColumn } from '../item-place/column.ts';
 import { HolderFields } from '../item-place/HolderFields.tsx';
@@ -19,10 +20,11 @@ const round = (v: number) => Math.round(v * 10) / 10;
 export function PartSizes({ x, it }: Pick<P, 'x' | 'it'>) {
   const type = x.s.model.itemTypes[it.typeId];
   if (!type) return null;
+  const t = typeTemplate(x.s.model, type);
   return (
     <Section title="Míry">
       <div class="cp-row3 cm-vic">
-        {typeTemplate(x.s.model, type).params.map((p) => {
+        {partParams(sourceKey(type.source), t.params, it.params).map((p) => {
           const v = it.params[p.key] ?? p.default;
           const testid = `cm-item-${p.key}`;
           if (p.options)

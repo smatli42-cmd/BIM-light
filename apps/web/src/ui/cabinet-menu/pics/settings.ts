@@ -36,6 +36,13 @@ def(
     D('M52 46a12 12 0 0 1 -20 0M32 52v-6h6', 'ar'),
 );
 // Stěna, na které předmět visí: řez stěnou a kus zády k ní (navrh-zarizovaci-predmety Z1).
+def(
+  'vyvody',
+  () =>
+    R(2, 4, 72, 52, 'wall') +
+    D('M28 24m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M48 24m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0', 'nt') +
+    D('M38 42m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M27 42h22M38 31v22', 'nt'),
+);
 def('stena', () => R(2, 4, 72, 12, 'wall') + R(24, 16, 28, 34, 'nt') + D('M38 54V22M33 27l5 -5 5 5', 'ar'));
 def(
   'pole',

@@ -2,7 +2,7 @@
 // vpravo v okně, sekce podle výběru – dělicí čára, díly, zóna, stěna (vlastní zóny), spárořez stěny, štětec,
 // místnost (bez výběru). Sekce jsou seznam dat: zařizovací předměty, popisky a kóty (návrh 3.4) přibudou
 // jako další položky. Komponenty a příkazy stejné jako dřív v info boxu místnosti.
-import { NO_ZONES, type Room } from '@bim-light/core';
+import { NO_ZONES, type Room, type RoomElevation } from '@bim-light/core';
 import type { ComponentType } from 'preact';
 import type { FacePick, FlatPick } from '../../session/selection.ts';
 import type { Session } from '../../session/session.ts';
@@ -11,6 +11,7 @@ import { RegionPick } from '../infobox/CoveringRegionPick.tsx';
 import { FaceOrigin } from '../infobox/CoveringTiles.tsx';
 import { ZoneEditor } from '../infobox/CoveringZones.tsx';
 import { ZonePick } from '../infobox/CoveringZonePick.tsx';
+import { DrawingFixtures } from '../fixtures/DrawingFixtures.tsx';
 import { BrushPalette } from './BrushPalette.tsx';
 import { DividerProps } from './DividerProps.tsx';
 import { currentFace, currentFlat } from './part-actions.ts';
@@ -60,11 +61,12 @@ function caption(f: FacePick | null, l: FlatPick | null): string {
   return 'Stěna';
 }
 
-export function ElevationProps({ s, r }: Props) {
+export function ElevationProps({ s, r, e }: Props & { e?: RoomElevation }) {
   const f = currentFace(s, r);
   const l = currentFlat(s, r);
   return (
     <aside class="elev-props infobox" data-testid="elevation-props">
+      {e && <DrawingFixtures s={s} e={e} />}
       <div class="elev-props-head" data-testid="elevation-props-head">
         {caption(f, l)}
       </div>

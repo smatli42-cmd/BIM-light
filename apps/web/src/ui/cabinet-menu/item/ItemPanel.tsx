@@ -23,6 +23,7 @@ import {
   fixtureSubtitle,
   FixtureWallPage,
 } from '../../fixtures/FixtureParts.tsx';
+import { OutletsPage, OutletsRow } from '../../fixtures/Outlets.tsx';
 import { SelectedItemsInfo } from '../../item/ItemInfo.tsx';
 import { SeatingSection } from '../../item/SeatingInfo.tsx';
 import { MatRow } from '../material.tsx';
@@ -46,11 +47,12 @@ export function panelItem(s: Session): Item | null {
 }
 
 type P = { s: Session; it: Item; type: ItemType };
-type PageKey = 'poloha' | 'vse' | 'stena';
+type PageKey = 'poloha' | 'vse' | 'stena' | 'vyvody';
 const PAGE_NAMES: Readonly<Record<PageKey, string>> = {
   poloha: 'Označení a poloha',
   vse: 'Typ a šablona',
   stena: 'Stěna',
+  vyvody: 'Vývody',
 };
 const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
@@ -97,6 +99,7 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
         />
       </Section>
       {fixture && <FixturePlace s={s} it={it} open={() => open('stena')} />}
+      <OutletsRow s={s} it={it} open={() => open('vyvody')} />
       <Materials s={s} it={it} type={type} />
       <PlanOrder s={s} ids={[it.id]} />
       <div class="cm-sez">
@@ -184,6 +187,7 @@ export function ItemPanel({ s, it }: { s: Session; it: Item }) {
           {!page && <Main {...p} open={open} />}
           {page === 'poloha' && <PlacePage {...p} />}
           {page === 'stena' && <FixtureWallPage s={s} it={it} />}
+          {page === 'vyvody' && <OutletsPage s={s} it={it} />}
           {page === 'vse' && <SelectedItemsInfo s={s} items={[it]} seated />}
         </div>
       </div>
