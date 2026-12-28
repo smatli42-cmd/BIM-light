@@ -55,4 +55,28 @@ describe(N, () => {
     expect(inside).toEqual([]);
     expect(high).toBeTruthy();
   });
+
+  it.each([
+    ['nový parapet na místě bourané stěny', 'demolished', 'new'],
+    ['bouraný parapet na místě nové stěny', 'new', 'demolished'],
+  ] as const)(`${N}: %s se v půdorysu kreslí celý (kontrola rozdílu)`, (_, full, low) => {
+    const f = fixture();
+    const wall = (value: number, status: 'new' | 'demolished') => {
+      const [id = ''] = f.run('wall.create', {
+        storeyId: f.storeyId,
+        typeId: f.type('Zdivo 300'),
+        path: { kind: 'line', start: vec(0, 0), end: vec(4000, 0) },
+        referenceLine: 'axis',
+        height: { baseStoreyId: f.storeyId, baseOffset: 0, top: { kind: 'height', value } },
+      });
+      f.run('wall.setProperties', { wallIds: [id], status });
+      return id;
+    };
+    wall(3000, full);
+    const side = wall(800, low);
+    const lines = drawView(f.model, f.viewId).primitives.filter(
+      (p) => p.kind === 'line' && p.source.elementId === side,
+    );
+    expect(lines.length).toBeGreaterThan(0);
+  });
 });

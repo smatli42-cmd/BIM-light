@@ -127,14 +127,15 @@ function cutSolid<T extends RoofSolid>(s: T, pair: Pair, p: RoofPlane): T[] {
   const layer = { low: faceOf(p, s.bottom), high: faceOf(p, s.top) };
   if (!pair.end && over.bottom.every((q) => zOf(layer.low, q) >= zOf(pair.top, q) - 0.01)) return [s];
   const main = part(s, flip(pair.beyond));
-  const ended = pair.end ? part(strip, pair.end) : strip;
   const out: Body[] = main ? [main] : [];
-  let rest = ended;
+  let rest: Body | null = strip;
   for (const k of pair.under) {
     const beside = part(rest, flip(k));
     if (beside) out.push(beside);
     rest = part(rest, k);
   }
+  // Přesah končí jen nad sousední rovinou; vedle ní (za jejím hřebenem, před okapem) pokračuje.
+  if (pair.end) rest = part(rest, pair.end);
   if (rest) out.push(...lifted(rest, layer, pair.top));
   return out.map((b) => ({ ...s, bottom: b.bottom, top: b.top }));
 }
@@ -151,4 +152,10 @@ export function cutOverlaps<T extends RoofSolid>(
     out = out.flatMap((s) => (s.plane === pair.plane ? cutSolid(s, pair, p) : [s]));
   }
   return out;
+}
+
+/** Roviny s přesahem, který se o sousední krytinu ořízl nebo tam skončil (hrany ve 3D). */
+export function overlapPlanes(geo: RoofGeometry, whole: readonly RoofSolid[]): ReadonlySet<number> {
+  const kept = new Set(cutOverlaps(geo, whole, whole));
+  return new Set(whole.flatMap((s) => (kept.has(s) ? [] : [s.plane])));
 }

@@ -174,6 +174,34 @@ function smoothAt(own: readonly Projected[], m: Vec2, n: Vec2): boolean {
   return dot3(a.face.n, b.face.n) >= COS_SMOOTH;
 }
 
+interface Box {
+  readonly x0: number;
+  readonly x1: number;
+  readonly y0: number;
+  readonly y1: number;
+}
+const boxes = new WeakMap<Projected, Box>();
+function boxOf(p: Projected): Box {
+  let b = boxes.get(p);
+  if (!b) {
+    const pts = ringsOf(p.shapes).flat();
+    const [xs, ys] = [pts.map((q) => q.x), pts.map((q) => q.y)];
+    b = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    boxes.set(p, b);
+  }
+  return b;
+}
+
+/** Kusy, které mohou mít něco společného s hranou (zábradlí jich má stovky, u hrany leží pár). */
+function around([a, b]: Seg, own: readonly Projected[]): Projected[] {
+  const [x0, x1] = [Math.min(a.x, b.x) - GAP, Math.max(a.x, b.x) + GAP];
+  const [y0, y1] = [Math.min(a.y, b.y) - GAP, Math.max(a.y, b.y) + GAP];
+  return own.filter((p) => {
+    const o = boxOf(p);
+    return o.x0 <= x1 && o.x1 >= x0 && o.y0 <= y1 && o.y1 >= y0;
+  });
+}
+
 /** Části viditelných úseček, na kterých se povrch prvku láme nebo končí. */
 export function withoutSmoothSeams(segs: readonly Seg[], own: readonly Projected[] | undefined): Seg[] {
   if (!own) return [...segs];
@@ -182,11 +210,12 @@ export function withoutSmoothSeams(segs: readonly Seg[], own: readonly Projected
     if (len < 1e-6) return [];
     const n = { x: -(b.y - a.y) / len, y: (b.x - a.x) / len };
     const at = (t: number): Vec2 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-    const ts = [0, 1, ...own.flatMap((o) => crossings(a, b, ringsOf(o.shapes)))].sort((x, y) => x - y);
+    const near = around([a, b], own);
+    const ts = [0, 1, ...near.flatMap((o) => crossings(a, b, ringsOf(o.shapes)))].sort((x, y) => x - y);
     const kept: [number, number][] = [];
     ts.slice(1).forEach((t1, i) => {
       const t0 = ts[i] as number;
-      if ((t1 - t0) * len < 1e-3 || smoothAt(own, at((t0 + t1) / 2), n)) return;
+      if ((t1 - t0) * len < 1e-3 || smoothAt(near, at((t0 + t1) / 2), n)) return;
       const last = kept.at(-1);
       if (last && (t0 - last[1]) * len < 1e-3) last[1] = t1;
       else kept.push([t0, t1]);

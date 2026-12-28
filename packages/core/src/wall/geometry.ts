@@ -60,7 +60,7 @@ function layerAt(section: CrossSection, o: number): number {
  */
 const built = modelMemo(
   () => '',
-  () => new WeakMap<Wall, Map<number | undefined, WallGeometry>>(),
+  () => new WeakMap<Wall, Map<number | string | undefined, WallGeometry>>(),
 );
 
 /**
@@ -75,15 +75,15 @@ export function wallGeometry(
 ): WallGeometry {
   // Kóta nebo nábytek tvar stěny nemění: platí výsledek předchozího modelu (built-model.ts, fronta 11-2).
   const input = builtModel(given);
-  // Pásy bez některých sousedů (`absent`) se nedrží – jsou vzácné a klíčem by byla celá množina.
-  if (absent?.size) return buildGeometry(input, wall, cutPlane, absent);
+  // Bez některých sousedů (`absent`): nižší napojená stěna v půdorysu, výškové pásy řezu.
+  const key = absent?.size ? `${cutPlane ?? ''}|${[...absent].sort().join('|')}` : cutPlane;
   const ofModel = built(input);
   let ofWall = ofModel.get(wall);
   if (!ofWall) ofModel.set(wall, (ofWall = new Map()));
-  const hit = ofWall.get(cutPlane);
+  const hit = ofWall.get(key);
   if (hit) return hit;
-  const g = buildGeometry(input, wall, cutPlane);
-  ofWall.set(cutPlane, g);
+  const g = buildGeometry(input, wall, cutPlane, absent);
+  ofWall.set(key, g);
   return g;
 }
 

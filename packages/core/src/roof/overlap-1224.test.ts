@@ -6,6 +6,7 @@ import { vec } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { Model } from '../model/types.ts';
 import { fixture } from '../testing/fixture.ts';
+import { roofSolids3d } from '../solids-3d/roof-solids.ts';
 import { roofSolids, roofSolidsCut, solidTriangles, type RoofSolid } from './solids.ts';
 import type { Roof } from './types.ts';
 
@@ -30,13 +31,13 @@ type SolidsOf = (m: Model, r: Roof) => RoofSolid[];
 /** Celé vrstvy bez zakončení v přesahu. */
 const cut: SolidsOf = (m, r) => roofSolidsCut(m, r, undefined, false);
 
-function house(
+function houseOf<T>(
   a: number,
   b: number,
-  overhang = 500,
-  eaveCut?: Roof['eaveCut'],
-  solidsOf: SolidsOf = roofSolids,
-) {
+  overhang: number,
+  eaveCut: Roof['eaveCut'] | undefined,
+  of: (m: Model, r: Roof) => T,
+): T {
   const f = fixture();
   const s = (slope: number) => ({ kind: 'slope', slope, overhang });
   const g = { kind: 'gable', slope: 45, overhang };
@@ -47,8 +48,15 @@ function house(
     edges: [s(a), g, s(b), g, s(45), g],
     ...(eaveCut && { eaveCut }),
   });
-  return solidsOf(f.model, f.model.elements[id!] as Roof);
+  return of(f.model, f.model.elements[id!] as Roof);
 }
+const house = (
+  a: number,
+  b: number,
+  overhang = 500,
+  eaveCut?: Roof['eaveCut'],
+  solidsOf: SolidsOf = roofSolids,
+) => houseOf(a, b, overhang, eaveCut, solidsOf);
 
 const STEP = 50;
 /** Objem prostupu mírnější roviny 0 a strmější 2 (litry) a objem přesahu roviny 0 za štítkem x = 6000. */
@@ -144,5 +152,35 @@ describe(`${L}: přesah nízko nad sousední střechou se ořízne zdola o její
       [30, 45],
     ] as const)
       expect(house(a, b, 500, undefined, cut)).toEqual(house(a, b, 500));
+  });
+});
+
+/** Úsečky hran střechy ve 3D. */
+const edges3d: (m: Model, r: Roof) => [Vec3, Vec3][] = (m, r) => {
+  const e = roofSolids3d(m, r).flatMap((s) => s.edges ?? []);
+  const at = (i: number): Vec3 => ({ x: e[i]!, y: e[i + 1]!, z: e[i + 2]! });
+  return Array.from({ length: e.length / 6 }, (_, i) => [at(i * 6), at(i * 6 + 3)]);
+};
+
+describe(`${L}: hrany ve 3D a rozsah konce přesahu (kontrola rozdílu)`, () => {
+  it(`${L}: ve 3D nezůstane obrys přesahu tam, kde přesah skončil, ani čára dělení v líci štítu`, () => {
+    const all = houseOf(45, 30, 1000, undefined, edges3d);
+    const roof0 = houseOf(45, 30, 1000, undefined, cut).filter((s) => s.plane === 0);
+    // Vnější hrana přesahu roviny 0 (x = 7000) začíná až tam, kde začíná její těleso, ne u okapu (y = −1000).
+    const outer = (ps: readonly Vec3[]) => ps.filter((q) => Math.abs(q.x - 7000) < 1 && q.y < 3000);
+    const from = Math.min(...outer(roof0.flatMap((s) => [...s.top, ...s.bottom])).map((q) => q.y));
+    expect(from).toBeGreaterThan(-900);
+    expect(Math.min(...outer(all.flat()).map((q) => q.y))).toBeCloseTo(from, 0);
+    // Krytina přesahu navazuje na krytinu střechy: v líci štítu (x = 6000) na ní dělicí čára není.
+    const top = Math.max(...roof0.map((s) => s.layer));
+    const seam = roof0
+      .filter((s) => s.layer === top)
+      .flatMap((s) => s.top)
+      .filter((q) => Math.abs(q.x - 6000) < 0.5);
+    expect(seam.length).toBeGreaterThan(1);
+    const onSeam = all.filter(([a, b]) =>
+      [a, b].every((p) => seam.some((q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) < 0.5)),
+    );
+    expect(onSeam.filter(([a, b]) => Math.max(a.y, b.y) > from + 100)).toEqual([]);
   });
 });
