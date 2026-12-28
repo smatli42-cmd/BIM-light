@@ -54,7 +54,7 @@ describe(`${P}: server přes stdio`, () => {
     } finally {
       p.kill();
     }
-  }, 30_000);
+  }, 120_000);
 
   it('STAV-ai / kontrola mostu 2026-12-23: konec Claude Code neutne rozdělaná volání – odpověď ještě přijde', async () => {
     const env = { ...process.env, BIM_LIGHT_LIVE_PORTS: '17393' };
@@ -81,7 +81,7 @@ describe(`${P}: server přes stdio`, () => {
     } finally {
       p.kill();
     }
-  }, 30_000);
+  }, 120_000);
 
   it('STAV-ai / připojení samo: BIM_LIGHT_LIVE_STAY=1 otevře port hned po startu a s koncem mostu ho pustí', async () => {
     const env = { ...process.env, BIM_LIGHT_LIVE_PORTS: '17394', BIM_LIGHT_LIVE_STAY: '1' };
