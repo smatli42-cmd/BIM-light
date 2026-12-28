@@ -3,6 +3,7 @@
 // půdorysu, 3D i výkresu obkladu).
 import { expect, test, type Page } from './base.ts';
 import { typeKind, typeRow, typeSection } from './helpers.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 interface Joints {
   place: string;
@@ -37,7 +38,7 @@ test('rozhodnuti-prvky-stavby / 9: natočení dlažby 45° → 0° v okně typů
   page,
 }) => {
   await expect.poll(() => diagonal(page)).toBe(1);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   const dialog = page.getByTestId('type-editor-dialog');
   await typeKind(page, 'coverings');
   await typeRow(page, 'Dlažba 300×300 pod 45°').click();
@@ -57,7 +58,7 @@ test('rozhodnuti-prvky-stavby / 9: vazba obkladu na střih dá průběžné svis
     return Math.max(...wall.filter((s) => s.a.x === s.b.x).map((s) => Math.abs(s.b.y - s.a.y)));
   };
   expect(await longest()).toBeLessThanOrEqual(102.1);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'coverings');
   await page.locator('.fp-type').filter({ hasText: 'Obklad metro' }).click();
   await openFormat(page);

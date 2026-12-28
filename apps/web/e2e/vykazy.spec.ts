@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from './base.ts';
 import { clickAt, model, open, room, run } from './helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -17,6 +18,7 @@ test.describe('plan-steny / Z8: výkazy v aplikaci', () => {
   }) => {
     const [left] = await room(page);
     await page.getByTestId('ct-project').click();
+    await openSection(page, 'contents');
     await page.getByTestId('open-schedule-Výkaz stěn').click();
     await expect(page.getByTestId('schedule-dialog')).toBeVisible();
     // sloupce: značka, typ, tloušťka, počet, délka, hrubá, otvory, čistá, objem
@@ -29,6 +31,7 @@ test.describe('plan-steny / Z8: výkazy v aplikaci', () => {
   test('plan-steny / Z8: nastavení – po prvcích a sloupec Stav; filtr stavu', async ({ page }) => {
     await room(page);
     await page.getByTestId('ct-project').click();
+    await openSection(page, 'contents');
     await page.getByTestId('open-schedule-Výkaz stěn').click();
     await page.getByTestId('schedule-settings-toggle').click();
     await page.getByTestId('schedule-itemize').check();

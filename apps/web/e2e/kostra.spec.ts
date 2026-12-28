@@ -1,5 +1,6 @@
 import { expect, test } from './base.ts';
 import { settingsPick } from './rozhrani-helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 test('kostra: stránka BIM-light ukáže prázdné plátno', async ({ page }) => {
   await page.goto('./');
@@ -22,11 +23,13 @@ test('koncepce-rozhrani / 2: rozložení A–G (lišty, paleta, info box, okno, 
   page,
 }) => {
   await page.goto('./');
-  for (const id of ['appbar', 'commandbar', 'palette', 'infobox', 'window', 'panel', 'bottombar'])
+  for (const id of ['appbar', 'commandbar', 'palette', 'infobox', 'window', 'bottombar'])
     await expect(page.getByTestId(id)).toBeVisible();
+  await expect(page.locator('.sections')).toBeVisible();
+  await openSection(page, 'contents');
   await page.getByTestId('panel-close').click();
   await expect(page.getByTestId('panel')).toHaveCount(0);
-  await page.getByTestId('tab-layers').click();
+  await openSection(page, 'layers');
   await expect(page.getByTestId('panel')).toBeVisible();
 });
 

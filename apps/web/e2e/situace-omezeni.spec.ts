@@ -1,6 +1,7 @@
 // Prohlížečové testy okna Ochrany a omezení v místě (navrh-situace kap. 8, etapa S4) s falešnými odpověďmi služeb.
 import { LIMIT_HOSTS, limitAnswer } from '../src/ui/site/fake-limits.ts';
 import { expect, test, type Page } from './base.ts';
+import { openSection } from './panel-helpers.ts';
 
 /** Falešná síť; `down` = služba, která neodpovídá. Vrací adresy, které program volal. */
 async function fakeNet(page: Page, state: { down?: string }) {
@@ -17,6 +18,7 @@ async function fakeNet(page: Page, state: { down?: string }) {
 async function openLimits(page: Page) {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('./?ukazka=situace-omezeni');
+  await openSection(page, 'contents');
   await page.getByTestId('ct-views').click();
   await page.getByTestId('saved-view').filter({ hasText: 'Koordinační situace' }).click();
   await page.getByTestId('limits-open').click();

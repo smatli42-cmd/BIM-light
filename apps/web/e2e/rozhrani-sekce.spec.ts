@@ -1,10 +1,9 @@
-// Pravý panel se šesti sekcemi (revize rozhraní R6, ?flags=rozhrani-sekce, docs/STAV-pravy-panel.md): vyjíždí na
-// malém okně, stojí vedle na velkém, Knihovna místo šesti ikon; bez přepínače zůstává dnešní lišta.
+// Pravý panel se šesti sekcemi (revize rozhraní R6, docs/STAV-pravy-panel.md): vyjíždí na
+// malém okně, stojí vedle na velkém, Knihovna místo šesti ikon.
 import { expect, test, type Page } from './base.ts';
 import { px } from './helpers.ts';
 
 const T = 'STAV-pravy-panel';
-const FLAG = 'flags=rozhrani-sekce';
 const SMALL = { width: 1366, height: 768 };
 const LARGE = { width: 1920, height: 1000 };
 
@@ -21,10 +20,14 @@ async function clickDrawing(page: Page) {
   await page.mouse.click(b.x + 40, b.y + b.height - 40);
 }
 
-test(`${T} 1, 7: bez přepínače má lišta dnešních jedenáct ikon a tlačítko lekcí`, async ({ page }) => {
+test(`${T} 1, 7: lekce jsou v Nápovědě místo tlačítka ? a materiály v Knihovně místo vlastní ikony`, async ({
+  page,
+}) => {
   await start(page, 'ukazka=dum');
-  await expect(page.locator('.sections [data-testid^=tab-]')).toHaveCount(11);
-  await expect(page.getByTestId('lessons-open')).toBeVisible();
+  await expect(page.getByTestId('lessons-open')).toHaveCount(0);
+  await page.getByTestId('tab-help').click();
+  await expect(page.getByTestId('lesson-environment')).toBeVisible();
+  await page.getByTestId('tab-library').click();
   await page.getByTestId('tab-materials').click();
   await expect(page.getByTestId('material-row').first()).toBeVisible();
 });
@@ -32,7 +35,7 @@ test(`${T} 1, 7: bez přepínače má lišta dnešních jedenáct ikon a tlačí
 test(`${T} 1, 3: šest sekcí; na malém okně panel vyjede přes výkres a zavře ho klik do výkresu`, async ({
   page,
 }) => {
-  await start(page, `ukazka=dum&${FLAG}`);
+  await start(page, `ukazka=dum`);
   await expect(page.locator('.sections .sd-tab')).toHaveText([
     'Obsah',
     'Vrstvy',
@@ -55,7 +58,7 @@ test(`${T} 1, 3: šest sekcí; na malém okně panel vyjede přes výkres a zav�
 });
 
 test(`${T} 3: otevření pohledu z Obsahu vysunutý panel zavře`, async ({ page }) => {
-  await start(page, `ukazka=dum&${FLAG}`);
+  await start(page, `ukazka=dum`);
   await page.getByTestId('tab-contents').click();
   await page.getByTestId('panel').getByText('2.NP', { exact: true }).click();
   await expect(page.getByTestId('panel')).toHaveCount(0);
@@ -64,7 +67,7 @@ test(`${T} 3: otevření pohledu z Obsahu vysunutý panel zavře`, async ({ page
 test(`${T} 4, 5: vedle výkresu se výkres zúží, klik do něj panel nezavře a volba přežije načtení`, async ({
   page,
 }) => {
-  await start(page, `ukazka=dum&${FLAG}`);
+  await start(page, `ukazka=dum`);
   const width = await canvasWidth(page);
   await page.getByTestId('tab-contents').click();
   await page.getByTestId('panel-pin').click();
@@ -82,7 +85,7 @@ test(`${T} 4, 5: vedle výkresu se výkres zúží, klik do něj panel nezavře 
 });
 
 test(`${T} 4: velké okno má panel vedle výkresu od startu a bez tlačítka na přepnutí`, async ({ page }) => {
-  await start(page, `ukazka=dum&${FLAG}`, LARGE);
+  await start(page, `ukazka=dum`, LARGE);
   await expect(page.getByTestId('panel')).toHaveAttribute('data-over', 'false');
   await expect(page.getByTestId('panel-pin')).toHaveCount(0);
   await clickDrawing(page);
@@ -90,7 +93,7 @@ test(`${T} 4: velké okno má panel vedle výkresu od startu a bez tlačítka na
 });
 
 test(`${T} 7: první úprava vrstvy neposune seznam a × Zrušit úpravy je pod ním`, async ({ page }) => {
-  await start(page, `ukazka=dum&${FLAG}`);
+  await start(page, `ukazka=dum`);
   await page.getByTestId('tab-layers').click();
   const eye = page.getByTestId('layer-Okna').getByTestId('layer-state-hidden');
   const before = (await eye.boundingBox())!.y;
@@ -102,7 +105,7 @@ test(`${T} 7: první úprava vrstvy neposune seznam a × Zrušit úpravy je pod 
 });
 
 test(`${T} 2: hledání v Knihovně najde typ a klik ho otevře v Editoru typů`, async ({ page }) => {
-  await start(page, `ukazka=dum&${FLAG}`);
+  await start(page, `ukazka=dum`);
   await page.getByTestId('tab-library').click();
   await page.getByTestId('library-search').fill('pricka 125');
   await page.locator('[data-testid^=library-type-]').first().click();
@@ -110,7 +113,7 @@ test(`${T} 2: hledání v Knihovně najde typ a klik ho otevře v Editoru typů`
 });
 
 test(`${T} 7: symbol z Knihovny – klik na kurzor a do výkresu, tažení vloží puštěním`, async ({ page }) => {
-  await start(page, `ukazka=znacky&${FLAG}`);
+  await start(page, `ukazka=znacky`);
   await page.evaluate(() => window.__bim!.setView(0.03, 200, 500));
   const count = () => page.evaluate(() => Object.keys(window.__bim!.model().symbols).length);
   const before = await count();
@@ -136,7 +139,7 @@ test(`${T} 7: symbol z Knihovny – klik na kurzor a do výkresu, tažení vlož
 });
 
 test(`${T} 7: šablona nábytku z Knihovny se vloží a otevře v editoru`, async ({ page }) => {
-  await start(page, `ukazka=dum&${FLAG}`);
+  await start(page, `ukazka=dum`);
   await page.getByTestId('tab-library').click();
   await page.getByTestId('tab-furniture').click();
   await page.getByTestId('library-search').fill('šatní skříň');
@@ -145,7 +148,7 @@ test(`${T} 7: šablona nábytku z Knihovny se vloží a otevře v editoru`, asyn
 });
 
 test(`${T} 7: povrch z Knihovny jde přetáhnout na plochu ve 3D`, async ({ page }) => {
-  await start(page, `ukazka=knihovna-materialu&3d&${FLAG}`, LARGE);
+  await start(page, `ukazka=knihovna-materialu&3d`, LARGE);
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
   await page.getByTestId('tab-library').click();
   await page.getByTestId('tab-appearances').click();
@@ -179,7 +182,7 @@ test(`${T} 7: povrch z Knihovny jde přetáhnout na plochu ve 3D`, async ({ page
 });
 
 test(`${T} 6: návod v AI a O projektu otevřou správnou sekci`, async ({ page }) => {
-  await start(page, `ukazka=dum&${FLAG}`);
+  await start(page, `ukazka=dum`);
   await page.getByTestId('tab-ai').click();
   await page
     .getByTestId('panel')
@@ -193,7 +196,7 @@ test(`${T} 6: návod v AI a O projektu otevřou správnou sekci`, async ({ page 
 });
 
 test(`${T} 7: lekce Prostředí aplikace se spustí z Nápovědy a má osm kroků`, async ({ page }) => {
-  await start(page, `ukazka=dum&${FLAG}`);
+  await start(page, `ukazka=dum`);
   await expect(page.getByTestId('lessons-open')).toHaveCount(0);
   await page.getByTestId('tab-help').click();
   await page.getByTestId('lesson-environment').click();
@@ -210,7 +213,7 @@ test(`${T} 7: lekce Prostředí aplikace se spustí z Nápovědy a má osm krok�
 });
 
 test(`${T} 7: nový pohled z okna drží vysunutý panel, dokud se nepřepíše jeho název`, async ({ page }) => {
-  await start(page, `ukazka=dum&${FLAG}`);
+  await start(page, `ukazka=dum`);
   await page.getByTestId('tab-contents').click();
   await page.getByTestId('ct-views').click();
   await page.getByTestId('view-new').click();
@@ -229,7 +232,7 @@ test(`${T} 7: nový pohled z okna drží vysunutý panel, dokud se nepřepíše 
 });
 
 test(`${T} 7: rozepsaný údaj projektu se klikem do výkresu zapíše`, async ({ page }) => {
-  await start(page, `ukazka=dum&${FLAG}`);
+  await start(page, `ukazka=dum`);
   await page.getByTestId('tab-info').click();
   await page.getByTestId('pi-projectName').fill('Dům Vzor');
   await clickDrawing(page);
@@ -239,7 +242,7 @@ test(`${T} 7: rozepsaný údaj projektu se klikem do výkresu zapíše`, async (
 });
 
 test(`${T} 7: dvojklik na symbol otevře Editor 2D a nenechá symbol na kurzoru`, async ({ page }) => {
-  await start(page, `ukazka=znacky&${FLAG}`);
+  await start(page, `ukazka=znacky`);
   await page.getByTestId('tab-library').click();
   await page.getByTestId('tab-library2d').click();
   await page.locator('[data-testid^=library2d-item-]', { hasText: 'Keř' }).first().dblclick();

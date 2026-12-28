@@ -2,6 +2,7 @@
 // výběr kategorie se zvýrazní, klik na dlaždici zavře okno a značka visí na kurzoru, ⋯ na levý klik, tažení.
 import { expect, test } from './base.ts';
 import { px } from './helpers.ts';
+import { openLibraryWindow } from './panel-helpers.ts';
 
 const T = 'maketa-znacky-2d / Z2';
 
@@ -30,7 +31,7 @@ test(`${T}: Shift+Z zvolí Značku, druhé Shift+Z otevře okno; kategorie se zv
 });
 
 test(`${T}: klik na dlaždici zavře okno a klik do výkresu značku vloží`, async ({ page }) => {
-  await page.getByTestId('tab-library').click();
+  await openLibraryWindow(page, 'symbols');
   await page.getByTestId('lib-cat-sc-vegetation').click();
   const before = await symbolCount(page);
   await page.locator('.lib-tile', { hasText: 'Keř' }).click();
@@ -42,7 +43,7 @@ test(`${T}: klik na dlaždici zavře okno a klik do výkresu značku vloží`, a
 });
 
 test(`${T}: ⋯ na levý klik nabídne Duplikovat; tažení dlaždice vloží značku puštěním`, async ({ page }) => {
-  await page.getByTestId('tab-library').click();
+  await openLibraryWindow(page, 'symbols');
   await page.getByTestId('lib-cat-sc-vegetation').click();
   const tile = page.locator('.lib-tile', { hasText: 'Keř' });
   await tile.locator('.lib-dots').click();

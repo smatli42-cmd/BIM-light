@@ -2,6 +2,7 @@
 // Ukázková data jsou vymyšlená.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './base.ts';
+import { openSection } from './panel-helpers.ts';
 
 const T = 'navrh-vykresove-listy / 3.2 informace o projektu';
 
@@ -17,7 +18,7 @@ async function openPanel(page: Page, query: string) {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto(`./${query}`);
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-info').click();
+  await openSection(page, 'info');
   await expect(page.getByTestId('project-info')).toBeVisible();
 }
 

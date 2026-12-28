@@ -1,6 +1,7 @@
 // Editor typů – Stěny, Desky a Střechy (docs/maketa-editor-typu-ostatni.md, scéna
 // editor-typu-skladby): společný seznam vrstev, náhled a sekce. Změny jdou příkazy jádra.
 import { expect, test, type Page } from './base.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const M = 'maketa-editor-typu-ostatni';
 type Kind = 'wallTypes' | 'slabTypes' | 'roofTypes';
@@ -36,7 +37,7 @@ async function open(page: Page, kind: string, mark: string, size = { width: 1600
   await page.setViewportSize(size);
   await page.goto('./?ukazka=editor-typu-skladby');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await page.getByTestId(`type-kind-${kind}`).click();
   await page.getByTestId(`window-type-${mark}`).click();
 }

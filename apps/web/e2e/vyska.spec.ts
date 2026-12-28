@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from './base.ts';
 import { clickAt, model, open, room, run, wall } from './helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -11,7 +12,7 @@ test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v aplikac
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
     await clickAt(page, 2000, 150);
     await expect(page.getByTestId('h-result')).toContainText('Výška 3000 mm');
-    await page.getByTestId('tab-contents').click();
+    await openSection(page, 'contents');
     await page.getByTestId('storeys-settings').click();
     await page.getByTestId('storey-height-0').fill('3100');
     await page.getByTestId('storey-height-0').press('Enter');
@@ -22,7 +23,7 @@ test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v aplikac
     page,
   }) => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
-    await page.getByTestId('tab-contents').click();
+    await openSection(page, 'contents');
     await page.getByTestId('storeys-settings').click();
     await page.getByTestId('storey-insert-above').click();
     await page.getByTestId('storey-height-0').fill('3300');
@@ -36,7 +37,7 @@ test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v aplikac
   });
 
   test('plan-steny / Z3: vršek přes dvě podlaží a odsazení v panelu Vlastnosti', async ({ page }) => {
-    await page.getByTestId('tab-contents').click();
+    await openSection(page, 'contents');
     await page.getByTestId('storeys-settings').click();
     await page.getByTestId('storey-insert-above').click();
     await expect(page.getByTestId('storey-name-1')).toHaveValue('2.NP');
@@ -58,7 +59,7 @@ test.describe('plan-steny / Z3: výška stěny, podlaží a export IFC v aplikac
 
   test('plan-steny / Z3: smazání podlaží se stěnou se odmítne s počtem prvků', async ({ page }) => {
     await room(page);
-    await page.getByTestId('tab-contents').click();
+    await openSection(page, 'contents');
     await page.getByTestId('storeys-settings').click();
     await page.getByTestId('storey-insert-above').click();
     await page.getByTestId('storey-row-0').click();

@@ -1,5 +1,6 @@
 // Pomocníci e2e panelu Vrstvy – Sloupce (docs/maketa-panel-hladin.md).
 import { expect, type Page } from './base.ts';
+import { openSection } from './panel-helpers.ts';
 
 export const M = 'maketa-panel-hladin';
 
@@ -11,7 +12,7 @@ export async function open(page: Page, query = 'ukazka=panel-hladin', size = { w
   await page.setViewportSize(size);
   await page.goto(`./?${query}`);
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-layers').click();
+  await openSection(page, 'layers');
   await expect(page.getByTestId('layers-panel')).toBeVisible();
 }
 

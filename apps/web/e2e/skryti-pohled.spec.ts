@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import type { Element } from '@bim-light/core';
 import { model } from './helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const elements3d = (page: Page) => page.evaluate(() => [...window.__bim3d!.elements()].sort());
 const view3d = (page: Page) => page.evaluate(() => Object.values(window.__bim!.model().views3d)[0]!);
@@ -25,7 +26,7 @@ async function click3d(page: Page, id: string) {
 
 /** Klik do půdorysu přes Obsah (3D okno se zavře), pak zpět do 3D přes Obsah. */
 async function planAndBack(page: Page) {
-  await page.getByTestId('tab-contents').click();
+  await openSection(page, 'contents');
   await page.getByTestId('ct-project').click();
   await page.locator('[data-testid^="open-storey-"]').first().click();
   await expect(page.getByTestId('window-3d')).toHaveCount(0);

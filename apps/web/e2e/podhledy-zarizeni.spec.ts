@@ -1,12 +1,13 @@
 // Podhledy P7 (docs/STAV-podhledy.md, akceptační list): řada bodovek na přesné míry jen levým tlačítkem a stránka kusu.
 import { expect, test } from './base.ts';
 import { px } from './helpers.ts';
+import { openSection, panelClosed } from './panel-helpers.ts';
 
 type Page = import('@playwright/test').Page;
 
 const open = async (page: Page, sample: string) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto(`./?ukazka=${sample}&flags=podhledy-zarizeni`);
+  await page.goto(`./?ukazka=${sample}`);
   await page.waitForFunction(() => !!window.__bim);
 };
 const click = async (page: Page, x: number, y: number) => {
@@ -58,9 +59,11 @@ test('navrh-podhledy P7: rozteč, od stěny, počet a druhá řada se dopočíta
 
 test('navrh-podhledy P7: vybraná bodovka 250 od stěny jde chytit za střed a posunout', async ({ page }) => {
   await open(page, 'podhledy-zarizeni');
+  await openSection(page, 'contents');
   await page.getByText('Pohledy', { exact: true }).first().click();
-  await page.getByText('Podhledy 1.NP').first().dblclick();
+  await page.getByText('Podhledy 1.NP').first().click();
   await expect(page.getByText('Výkres podhledů 1.NP')).toBeVisible();
+  await panelClosed(page);
   await click(page, 6950, 1700);
   await expect(page.getByTestId('ceiling-fixture-right')).toHaveValue('250');
   const [a, b] = [await px(page, 6950, 1700), await px(page, 5450, 1700)];

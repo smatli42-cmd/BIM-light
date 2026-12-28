@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, typeKind, typeRow as rowOf, typeSection } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const P = 'navrh-editor-popisek P3';
 const M = 'maketa-editor-popisek';
@@ -27,7 +28,7 @@ async function openLabels(page: Page, large = false) {
     );
   await openFlag(page, '&ukazka=popisky-okna');
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'labels');
 }
 
@@ -105,7 +106,7 @@ test(`${M} 10 / Nový typ pro Okno a Dveře, náhled na vzorovém kusu bez prvku
   page,
 }) => {
   await openFlag(page);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'labels');
   for (const [target, mark] of [
     ['window', 'O01'],

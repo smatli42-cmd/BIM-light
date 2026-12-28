@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { px, run, typeKind, typeSection } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const P = 'navrh-editor-popisek P5';
 
@@ -143,7 +144,7 @@ test(`${P} a maketa-editor-typu-ostatni 2.10 / typ v Editoru typů: podmínka �
   page,
 }) => {
   await openSection(page, 'Jižní');
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'labels');
   // Okna: druhý řádek s výškou otvoru jen u širokých oken.
   await page.getByTestId('window-type-label-window-circle').click();

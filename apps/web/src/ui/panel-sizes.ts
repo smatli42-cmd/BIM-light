@@ -5,7 +5,7 @@
 import { STACK_SPLIT } from '../session/screen.ts';
 import { finiteNumber, plainObject, readStored, writeStored, type StoredSpec } from '../platform/stored.ts';
 
-/** `side` = pravý panel po revizi R6 (?flags=rozhrani-sekce), `content` = dnešní. */
+/** `side` = pravý panel po revizi R6, `content` = starý (do úklidu). */
 export type PanelName = 'infobox' | 'content' | 'cabinet' | 'side';
 
 /** Info box 233 = 280 px při Střední velikosti (1 rem = 12 px), jako schválená maketa R5. */

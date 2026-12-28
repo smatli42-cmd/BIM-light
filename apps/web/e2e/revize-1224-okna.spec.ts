@@ -4,6 +4,7 @@ import { expect, test, type Page } from './base.ts';
 import { clickAt, model, open, run } from './helpers.ts';
 import { openGroup, openSnapMenu, settingsPick } from './rozhrani-helpers.ts';
 import { viewGroup } from './contents-helpers.ts';
+import { newSymbol2D, openLibraryWindow, openSection, openTypeEditor } from './panel-helpers.ts';
 
 const P = 'prirucka-vzhledu 6';
 const Z = 'základ 6';
@@ -19,8 +20,7 @@ test(`${P}: Esc v názvu hladiny Editoru 2D název nechá, Enter je jeden krok Z
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-library2d').click();
-  await page.getByTestId('library2d-new').click();
+  await newSymbol2D(page);
   await page.getByTestId('editor2d-layer-new').click();
   const layer = Object.values((await look(page)).layers).find((l) => l.name === 'Hladina 1')!;
   const name = async () => (await look(page)).layers[layer.id]?.name;
@@ -58,7 +58,7 @@ test('standard-rucni-kresleni: Ctrl+Z v hledání Editoru typů vrací psaný te
   await open(page);
   await run(page, 'storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
   const before = await whole(page);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await page.getByTestId('type-search').click();
   await page.keyboard.type('zdivo');
   await page.keyboard.press('Control+z');
@@ -68,7 +68,7 @@ test('standard-rucni-kresleni: Ctrl+Z v hledání Editoru typů vrací psaný te
 
 test('STAV-materialy: zaškrtnutý materiál knihovny přežije další hledání (RR-66)', async ({ page }) => {
   await open(page);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await page.getByTestId('type-kind-materials').click();
   await page.getByTestId('window-type-new').click();
   const rows = page.getByTestId('mat-lib-row');
@@ -109,7 +109,7 @@ test('prirucka-vzhledu: záporná rozteč mřížky se odmítne a mřížka jde 
 
 test(`${Z}: stupeň dokumentace ukáže po Zpět volbu z modelu (RR-77)`, async ({ page }) => {
   await open(page);
-  await page.getByTestId('tab-info').click();
+  await openSection(page, 'info');
   const stage = page.getByTestId('pi-stage');
   await stage.selectOption('DPS');
   await stage.selectOption('__vlastni');
@@ -251,6 +251,7 @@ test(`${P}: Esc ve výšce základu hodnotu vrátí a nezapíše (RR-68)`, async
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('./?ukazka=zaklady');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().footings ?? {}).length > 0);
+  await openSection(page, 'contents');
   await page.getByRole('tab', { name: 'Pohledy' }).click();
   await page.locator('[data-testid="saved-view"][data-name="Základy"]').click();
   await clickAt(page, -165, 2500);
@@ -268,7 +269,7 @@ test(`${P}: Esc v nové kategorii značek ji nezaloží (RR-72)`, async ({ page 
   await page.waitForFunction(() => !!window.__bim);
   const names = () =>
     page.evaluate(() => Object.values(window.__bim!.model().symbolCategories).map((c) => c.name));
-  await page.getByTestId('tab-library').click();
+  await openLibraryWindow(page, 'symbols');
   await page.getByTestId('lib-new-cat').first().click();
   await page.getByTestId('lib-new-cat-input').fill('Omylem');
   await page.getByTestId('lib-new-cat-input').press('Escape');

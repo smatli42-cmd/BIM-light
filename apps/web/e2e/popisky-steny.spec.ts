@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, typeKind, typeSection } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const P = 'navrh-editor-popisek P4';
 const M = 'maketa-editor-popisek';
@@ -25,7 +26,7 @@ async function openLabels(page: Page, large = false) {
     );
   await openFlag(page, '&ukazka=popisky-steny');
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'labels');
 }
 
@@ -68,7 +69,7 @@ test(`${P}/3 / klik na značku vybere stěnu, jiný typ jen u ní, odkaz do edit
 
 test(`${P}/2 a ${M} 10 / Nový typ pro Stěnu na vzorové stěně, Nastavit jako výchozí`, async ({ page }) => {
   await openFlag(page);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'labels');
   await page.getByTestId('window-type-new').click();
   await page.getByTestId('label-type-new-wall').click();

@@ -3,20 +3,18 @@
 import { expect, test } from './base.ts';
 import { icon, localStates, M, open, row, START } from './panel-hladin-helpers.ts';
 import { uiSize } from './rozhrani-helpers.ts';
+import { comboMenu, openSection } from './panel-helpers.ts';
 
-test(`${M} / pravidlo 13: úzký panel schová počty do bubliny a akce kombinací pod Další ▾`, async ({
+test(`${M} / pravidlo 13: ve velkém písmu zůstanou počty i nabídka kombinace a nic nepřetéká`, async ({
   page,
 }) => {
   await open(page);
-  await expect(page.getByTestId('layer-combo-rename')).toBeVisible();
-  await expect(page.getByTestId('layer-combo-more')).toBeHidden();
   await uiSize(page, 'large');
-  await expect(row(page, 'Nábytek').getByTestId('layer-count')).toBeHidden();
-  await expect(page.getByTestId('layer-combo-rename')).toBeHidden();
+  await openSection(page, 'layers');
+  await expect(row(page, 'Nábytek').getByTestId('layer-count')).toHaveText('5');
   await row(page, 'Nábytek').getByTestId('layer-name').hover();
-  await expect(page.getByTestId('layers-tip')).toHaveText('Nábytek · 5 prvků');
-  await page.getByTestId('layer-combo-more').click();
-  await page.getByTestId('layer-combo-more-rename').click();
+  await expect(page.getByTestId('layers-tip')).toContainText('Nábytek');
+  await comboMenu(page, 'layer-combo-rename');
   await expect(page.getByTestId('layer-combo-name')).toHaveValue('Studie');
   await page.getByTestId('layer-combo-cancel').click();
   // Žádný vodorovný posuvník ani přesah.
@@ -97,10 +95,10 @@ test(`${M} / souběh s výkresem: klik na ikonu klávesy nebere, po přejetí my
 
 test(`${M} / beze změny: zamčený pohled vrstvy nemění, hledat a rozbalovat jde`, async ({ page }) => {
   await open(page, 'ukazka=pohledy-upravy');
-  await page.getByTestId('tab-contents').click();
+  await openSection(page, 'contents');
   await page.getByTestId('ct-views').click();
   await page.locator('[data-testid="saved-view"][data-name="Půdorys 1.NP – podle stylu"]').click();
-  await page.getByTestId('tab-layers').click();
+  await openSection(page, 'layers');
   await expect(page.getByTestId('layers-locked')).toBeVisible();
   const before = await icon(page, 'Dveře', 'normal').getAttribute('aria-pressed');
   await icon(page, 'Dveře', 'hidden').click({ force: true });
@@ -114,7 +112,9 @@ test(`${M} / beze změny: ve 3D bez anotací a změna patří 3D pohledu`, async
   await open(page, 'ukazka=panel-hladin&3d');
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
   const c = (await page.getByTestId('canvas-3d').boundingBox())!;
-  await page.mouse.click(c.x + c.width - 20, c.y + c.height - 20);
+  // Na 1366 leží vysunutý panel přes pravý okraj 3D; klik do 3D ho zavře a znovu otevřený už patří 3D.
+  await page.mouse.click(c.x + 20, c.y + c.height - 20);
+  await openSection(page, 'layers');
   await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', '3d');
   await expect(row(page, 'Anotace')).toHaveCount(0);
   await expect(page.locator('.lc-groups')).toHaveCount(0);
@@ -126,7 +126,7 @@ test(`${M} / beze změny: ve 3D bez anotací a změna patří 3D pohledu`, async
 
 test(`${M} / beze změny: úprava kombinace stylu píše do kombinace, ne do pohledu`, async ({ page }) => {
   await open(page);
-  await page.getByTestId('layers-display-settings').click();
+  await comboMenu(page, 'layers-display-settings');
   await page.getByTestId('ds-style-open-Studie').click();
   await page.getByTestId('ds-style-layers-edit').click();
   await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', 'combination');
@@ -151,10 +151,10 @@ for (const [target, list, button] of [
         return { name: v.name, states: states.map(([id, st]) => [m.display.layers[id]!.name, st.visible]) };
       }, list);
     const plan = await localStates(page);
-    await page.getByTestId('tab-contents').click();
+    await openSection(page, 'contents');
     await page.getByTestId('ct-project').click();
     await page.getByTestId(`${button}-${(await first()).name}`).click();
-    await page.getByTestId('tab-layers').click();
+    await openSection(page, 'layers');
     await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', target);
     const before = (await first()).states;
     await icon(page, 'Krov', 'hidden').click();

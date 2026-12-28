@@ -2,6 +2,7 @@
 // řezu, základ v řezu, zemnicí pásek a izolace v typu. Data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, model, moveTo } from './helpers.ts';
+import { openSection, panelClosed } from './panel-helpers.ts';
 
 const N = 'navrh-zaklady Z4';
 /** Snímky pro porovnání s maketou: SNIMKY=<složka> npx playwright test … zaklady-vykres. */
@@ -17,16 +18,19 @@ async function start(page: Page, view: 'plan' | 'section') {
     timeout: 30_000,
   });
   if (view === 'plan') {
+    await openSection(page, 'contents');
     await page.getByRole('tab', { name: 'Pohledy' }).click();
     await page.locator('[data-testid="saved-view"][data-name="Základy"]').click();
     await expect(page.getByTestId('window').getByText('Půdorys základů · pod 1.NP')).toBeVisible();
   } else {
+    await openSection(page, 'contents');
     await page.getByRole('tab', { name: 'Projekt' }).click();
-    await page.getByText('Detail A').first().dblclick();
+    await page.getByText('Detail A').first().click();
     await expect(page.getByTestId('footing-layer-wall')).toBeVisible();
   }
-  await page.getByTestId('panel-close').click();
-  await expect(page.getByTestId('panel')).toHaveCount(0);
+  await panelClosed(page);
+  // Patky leží mimo dům, na širším výkrese je ukáže až oddálení.
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Oddálit' }).click();
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60))));
 }
 

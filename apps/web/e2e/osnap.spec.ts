@@ -5,6 +5,7 @@ import { expect, test, type Page } from './base.ts';
 import type { Model } from '@bim-light/core';
 import { model } from './helpers.ts';
 import { palTool } from './rozhrani-helpers.ts';
+import { newSymbol2D } from './panel-helpers.ts';
 
 const T = 'standard ručního kreslení 2.19 / úchopy F3';
 
@@ -12,8 +13,7 @@ async function openNewSymbol(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-library2d').click();
-  await page.getByTestId('library2d-new').click();
+  await newSymbol2D(page);
   await expect(page.getByTestId('editor2d')).toBeVisible();
 }
 

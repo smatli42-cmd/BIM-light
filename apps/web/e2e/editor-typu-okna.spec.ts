@@ -1,6 +1,7 @@
 // Editor typů – Okna a dveře podle varianty A (docs/maketa-editor-typu.md, scéna
 // editor-typu-okna): pravidla chování 1–4, 6–8 a pole, která dřív neměla místo. Změny jdou příkazy jádra.
 import { expect, test, type Page } from './base.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const M = 'maketa-editor-typu';
 
@@ -36,7 +37,7 @@ async function open(page: Page, mark: string, size = { width: 1600, height: 1000
   await page.setViewportSize(size);
   await page.goto('./?ukazka=editor-typu-okna');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await page.getByTestId('type-kind-openings').click();
   await page.getByTestId(`window-type-${mark}`).click();
 }

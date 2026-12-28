@@ -1,6 +1,7 @@
 // Editor typů – členění okna přímo v náhledu (docs/maketa-editor-typu.md, pravidlo 5; scéna editor-typu-okna-2): nástroje, tah s přichycením, přepis kót dílů, zrcadlový pohled zvenku, klávesy v okně.
 import type { GridNode, GridPanel, GridSplit } from '@bim-light/core';
 import { expect, test, type Page } from './base.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const M = 'maketa-editor-typu';
 const URL2 = './?ukazka=editor-typu-okna-2';
@@ -17,7 +18,7 @@ async function open(page: Page, mark: string) {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto(URL2);
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await page.getByTestId('type-kind-openings').click();
   await page.getByTestId(`window-type-${mark}`).click();
   const head = page.getByTestId('fp-sec-grid-head');

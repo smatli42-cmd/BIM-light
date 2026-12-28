@@ -1,6 +1,7 @@
 // Import DXF do knihovny značek (docs/navrh-znacky-2d.md 9.1 a 9.3, etapa Z4): dialog
 // s náhledem, bloky → značky, velikost, čáry a barvy, chybný soubor.
 import { expect, test, type Page } from './base.ts';
+import { openLibraryWindow } from './panel-helpers.ts';
 
 const T = 'navrh-znacky-2d / Z4';
 
@@ -13,7 +14,7 @@ const open = async (page: Page) => {
   });
   await page.goto('./?ukazka=znacky-dxf');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-library').click();
+  await openLibraryWindow(page, 'symbols');
 };
 const names = (page: Page) =>
   page.evaluate(() => Object.values(window.__bim!.model().blocks).map((b) => b.name));

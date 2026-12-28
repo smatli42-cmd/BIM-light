@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { fill, t, template } from './editor-sablon-helpers.ts';
 import { addFn, frontPoint, openFlag } from './nabytek-helpers.ts';
+import { openLibraryWindow } from './panel-helpers.ts';
 
 const P = 'STAV-calouneni 11';
 const snap = async (page: Page, name: string) => {
@@ -22,8 +23,7 @@ async function drawPoint(page: Page, x: number, y: number) {
 }
 
 async function blankUpholstery(page: Page) {
-  await t(page, 'tab-library').click();
-  await t(page, 'lib-tab-furniture').click();
+  await openLibraryWindow(page, 'furniture');
   await t(page, 'lib-furn-own').getByRole('button').first().click();
   await t(page, 'lib-furn-own-new').click();
   await expect(t(page, 'tpl-title')).toContainText('Nová šablona');

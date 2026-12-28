@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, model, open, run, typeKind, typeSection, viewMore, wall, walls } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
+import { comboMenu, openSection, openTypeEditor } from './panel-helpers.ts';
 
 const P = 'prirucka-vzhledu 6';
 
@@ -116,19 +117,13 @@ test('navrh-hladiny-kategorie H1b: rozepsané přejmenování platí kombinaci, 
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=hladiny-sede');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-layers').click();
+  await openSection(page, 'layers');
   const combos = await page.evaluate(() =>
     Object.values(window.__bim!.model().display.layerCombinations).map((c) => ({ id: c.id, name: c.name })),
   );
   const [a, b] = combos;
   await page.getByTestId('layer-combo-select').selectOption(a!.id);
-  // V úzkém panelu jsou příkazy kombinace pod „Další ▾“.
-  const direct = page.getByTestId('layer-combo-rename');
-  if (await direct.isVisible()) await direct.click();
-  else {
-    await page.getByTestId('layer-combo-more').click();
-    await page.getByTestId('layer-combo-more-rename').click();
-  }
+  await comboMenu(page, 'layer-combo-rename');
   await page.getByTestId('layer-combo-name').fill('Moje kombinace');
   await page.getByTestId('layer-combo-select').selectOption(b!.id);
   await page.getByTestId('layer-combo-ok').click();
@@ -202,7 +197,7 @@ const labelRows = (page: Page) =>
 
 async function openRows(page: Page) {
   await openFlag(page, '&ukazka=popisky');
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'labels');
   await page.getByTestId('window-type-new').click();
   await page.getByTestId('label-type-new-furniture').click();

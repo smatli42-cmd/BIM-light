@@ -2,12 +2,12 @@
 // Nábytek – klik vkládá kus, ⋯ › Upravit šablonu otevře editor, + Nová šablona založí prázdnou.
 import { expect, test, type Page } from './base.ts';
 import { openFlag } from './nabytek-helpers.ts';
+import { openLibraryWindow } from './panel-helpers.ts';
 
 const P = 'navrh-p2b-sablony PS6 / knihovna';
 
 async function openOwn(page: Page) {
-  await page.getByTestId('tab-library').click();
-  await page.getByTestId('lib-tab-furniture').click();
+  await openLibraryWindow(page, 'furniture');
   await page.getByTestId('lib-furn-own').getByRole('button').first().click();
 }
 const tile = (page: Page) =>

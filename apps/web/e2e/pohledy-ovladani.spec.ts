@@ -4,6 +4,7 @@
 // Přejmenovat, Smazat (u pohledu na výkresu se zeptá).
 import { expect, test, type Page } from './base.ts';
 import { newView, rowMenu } from './contents-helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
@@ -54,7 +55,7 @@ test.describe('navrh-pohledy-ovladani: ovládání uložených pohledů', () => 
 
     // Úprava zobrazení (skrýt Nábytek) jde do otevřeného pohledu, pracovní okno zůstane.
     const before = await workingLocal(page);
-    await page.getByTestId('tab-layers').click();
+    await openSection(page, 'layers');
     await page.getByTestId('layer-Nábytek').getByTestId('layer-state-hidden').click();
     expect(await overrides(page, 'Pro statika')).toBe(1);
     expect(await workingLocal(page)).toBe(before);
@@ -62,7 +63,7 @@ test.describe('navrh-pohledy-ovladani: ovládání uložených pohledů', () => 
     // 4–5. ← Pracovní okno (v info boxu): uložený pohled zmizí z hlavičky, záložka pracovního okna; klik v seznamu pohled zase otevře.
     await page.getByTestId('back-to-working').click();
     await expect(page.getByTestId('infobox-sub')).not.toContainText('uložený pohled');
-    await page.getByTestId('tab-contents').click();
+    await openSection(page, 'contents');
     await page.getByTestId('ct-views').click();
     await expect(page.getByTestId('view-row-open')).toHaveCount(0);
     await row(page, 'Pro statika').click();

@@ -2,6 +2,7 @@
 // ?ukazka=nastaveni-zobrazeni). Okno se generuje z katalogu jádra; změna je příkaz display.setItems nebo
 // display.setLineMeanings, Ctrl+Z ji vrátí a výkres se hned překreslí.
 import { expect, test, type Page } from './base.ts';
+import { comboMenu, openSection } from './panel-helpers.ts';
 
 interface Row {
   key: string;
@@ -107,9 +108,9 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení', () =
     expect(local).toEqual({ 'window.planHardware': { visible: true } });
     // Z panelu Vrstvy se do okna dostaneš tlačítkem Nastavení zobrazení… (H1b: volby co je vidět jsou jen tady).
     await page.getByTestId('display-settings-close').click();
-    await page.getByTestId('tab-layers').click();
+    await openSection(page, 'layers');
     await expect(page.getByTestId('drawing-parts')).toHaveCount(0);
-    await page.getByTestId('layers-display-settings').click();
+    await comboMenu(page, 'layers-display-settings');
     await expect(page.getByTestId('display-settings-dialog')).toBeVisible();
   });
 });

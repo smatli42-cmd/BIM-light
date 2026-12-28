@@ -2,6 +2,7 @@
 // říká jiný commit. Jedna lišta pro export PDF, 3D na výkrese i odečítání těles; Načíst znovu neztratí práci.
 import { expect, test, type Page } from './base.ts';
 import { model, room } from './helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const T = 'nález ZN2812-1 / nová verze programu';
 
@@ -30,8 +31,9 @@ async function exportPdf(page: Page) {
 }
 
 async function openSheet(page: Page) {
+  await openSection(page, 'contents');
   await page.getByTestId('ct-sheets').click();
-  await page.getByText('3D pohledy domu').first().dblclick();
+  await page.getByText('3D pohledy domu').first().click();
 }
 
 /** Klikne na Načíst znovu a počká na nový start; dotaz prohlížeče „Opustit stránku?“ přijít nesmí. */

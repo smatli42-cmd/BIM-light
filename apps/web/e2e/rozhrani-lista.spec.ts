@@ -1,6 +1,7 @@
 // Prohlížečový test: revize rozhraní R2 + R4 (dřív za přepínačem rozhrani-lista, zapnuto natrvalo) – horní lišta, záložky otevřených
 // pohledů přes celé okno, záhlaví pohledu bez navíc voleb a řádek příkazů s popisky.
 import { expect, test, type Page } from './base.ts';
+import { panelBeside } from './panel-helpers.ts';
 
 const T = 'navrh-revize-rozhrani / R2 + R4';
 
@@ -20,6 +21,7 @@ const OPEN = [
 
 async function start(page: Page) {
   await page.setViewportSize({ width: 1366, height: 768 });
+  await panelBeside(page);
   await page.goto('./?ukazka=dum');
   await page.waitForFunction(() => !!window.__bim);
 }

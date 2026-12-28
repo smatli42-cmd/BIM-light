@@ -2,6 +2,7 @@
 // Rozhodl Code 20–22; pokyn uživatele 2026-12-11). Při tažení se plocha zvýrazní a štítek řekne, co se
 // přetře; puštění = příkaz surface.paint (stejný výsledek jako info box a AI), Ctrl+Z ho vrátí jedním krokem.
 import { expect, test, type Page } from './base.ts';
+import { openTile } from './panel-helpers.ts';
 
 const LOOK = 'povrch.cihla-cervena';
 
@@ -34,8 +35,8 @@ test('navrh-povrchove-srafy 4.7: tažení povrchu na plochu ve 3D – zvýrazně
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=knihovna-materialu&3d');
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
-  await page.getByTestId('tab-appearances').click();
-  await page.getByTestId('appearances-search').fill('cihla červená');
+  await openTile(page, 'appearances');
+  await page.getByTestId('library-search').fill('cihla červená');
   const source = page.getByTestId(`appearance-${LOOK}`);
   await expect(source).toBeVisible();
 
@@ -90,8 +91,8 @@ test('Rozhodl Code 21: tažení se Shiftem na rovinu střechy přetře i druhou 
     return null;
   });
   expect(roof).not.toBeNull();
-  await page.getByTestId('tab-appearances').click();
-  await page.getByTestId('appearances-search').fill('bobrovka');
+  await openTile(page, 'appearances');
+  await page.getByTestId('library-search').fill('bobrovka');
   const source = page.locator('[data-testid^="appearance-povrch."]').first();
   const look = (await source.getAttribute('data-testid'))!.replace('appearance-', '');
 
@@ -112,8 +113,8 @@ test('navrh-povrchove-srafy 4.7: puštění mimo 3D okno nic nezmění a zvýraz
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=knihovna-materialu&3d');
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
-  await page.getByTestId('tab-appearances').click();
-  await page.getByTestId('appearances-search').fill('cihla červená');
+  await openTile(page, 'appearances');
+  await page.getByTestId('library-search').fill('cihla červená');
   const t = (await target(page))!;
   const before = await faces(page, t.id);
   await page.evaluate(

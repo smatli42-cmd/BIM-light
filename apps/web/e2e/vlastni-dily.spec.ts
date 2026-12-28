@@ -2,6 +2,7 @@
 // u stolu a tvar konzole u police dlaždicí; každá volba je jeden krok Zpět.
 import { expect, test, type Page } from './base.ts';
 import { addGroup, openFlag } from './nabytek-helpers.ts';
+import { openLibraryWindow } from './panel-helpers.ts';
 
 const P = 'STAV-tvary-3d';
 const t = (page: Page, id: string) => page.getByTestId(id);
@@ -37,8 +38,7 @@ const templateId = (page: Page, name: string) =>
 
 test(`${P} D 1: „Slouží jako“ a převzaté rozměry v editoru šablon`, async ({ page }) => {
   await openFlag(page, '&ukazka=vlastni-dily');
-  await t(page, 'tab-library').click();
-  await t(page, 'lib-tab-furniture').click();
+  await openLibraryWindow(page, 'furniture');
   await t(page, 'lib-furn-own').getByRole('button').first().click();
   const id = await templateId(page, 'Trubková podnož');
   // Díl se do půdorysu nevkládá: klik na dlaždici ho otevře k úpravě.

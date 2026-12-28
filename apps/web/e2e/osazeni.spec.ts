@@ -4,6 +4,7 @@ import { expect, test, type Page } from './base.ts';
 import { clickAt, run, selection } from './helpers.ts';
 import { fill, openTable, t } from './editor-sablon-helpers.ts';
 import { openFlag, openNewItem } from './nabytek-helpers.ts';
+import { openLibraryWindow } from './panel-helpers.ts';
 
 type Listing = {
   types: { id: string; name: string; seating?: { kind: string; above?: number } }[];
@@ -157,8 +158,7 @@ test('základ 19 osazení 11: dlaždice v Knihovně ukážou desku podle osazen�
   page,
 }) => {
   await openFlag(page, '&ukazka=osazeni');
-  await t(page, 'tab-library').click();
-  await t(page, 'lib-tab-furniture').click();
+  await openLibraryWindow(page, 'furniture');
   await t(page, 'lib-furn-own').getByRole('button').first().click();
   const tile = (name: string) => t(page, 'lib-furn-own-grid').locator('.lib-tile').filter({ hasText: name });
   await expect(tile('Mísa na desku').getByTestId('seat-slab')).toHaveAttribute('data-kind', 'top');
@@ -173,6 +173,6 @@ test('základ 19 osazení 11: dlaždice v Knihovně ukážou desku podle osazen�
   await t(page, 'tpl-counter').selectOption('under');
   await expect(slab).toHaveAttribute('data-kind', 'under');
   await t(page, 'tpl-counter').selectOption('none');
-  await expect(page.getByTestId('seat-slab')).toHaveCount(0);
+  await expect(slab).toHaveCount(0);
   expect(await page.evaluate(() => JSON.stringify(window.__bim!.model()))).toBe(before);
 });

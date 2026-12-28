@@ -3,6 +3,7 @@ import { expect, test, type Page } from './base.ts';
 import { clickAt, dims, model, open, selection, wall } from './helpers.ts';
 import { openGroup, pickSet } from './rozhrani-helpers.ts';
 import { newView } from './contents-helpers.ts';
+import { comboMenu, openSection } from './panel-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -45,7 +46,7 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
 
   test('panel Vrstvy: oko skryje stěny, styl je „upraveno“, Vrátit úpravy zruší', async ({ page }) => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
-    await page.getByTestId('tab-layers').click();
+    await openSection(page, 'layers');
     await page.getByTestId('layer-Stěny a sloupy').getByTestId('layer-state-hidden').click();
     await expect(page.getByTestId('style-state')).toHaveText('styl: Studie (upraveno)');
     await clickAt(page, 2000, 150);
@@ -58,8 +59,8 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
     page,
   }) => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
-    await page.getByTestId('tab-layers').click();
-    await page.getByTestId('layers-display-settings').click();
+    await openSection(page, 'layers');
+    await comboMenu(page, 'layers-display-settings');
     await page.getByTestId('ds-group-Okna').click();
     await page.getByTestId('ds-mode-view').check();
     await page.getByTestId('ds-cell-window.planHardware-Tento pohled').click();
@@ -74,17 +75,17 @@ test.describe('katalog-pohledy / krok 4: zobrazení v aplikaci', () => {
 
   test('zamčená vrstva nejde vybrat', async ({ page }) => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
-    await page.getByTestId('tab-layers').click();
+    await openSection(page, 'layers');
     await page.getByTestId('layer-Stěny a sloupy').getByTestId('layer-lock').click();
     await clickAt(page, 2000, 150);
     expect((await selection(page)).walls).toEqual([]);
   });
 
   test('Uložit jako styl: nový styl v přepínači, pohled ho používá a není „upraveno“', async ({ page }) => {
-    await page.getByTestId('tab-layers').click();
+    await openSection(page, 'layers');
     await page.getByTestId('layer-Stěny a sloupy').getByTestId('layer-lock').click();
     // H1b: z panelu Vrstvy se ukládá kombinace; nový styl z pohledu v Nastavení zobrazení › Tento pohled.
-    await page.getByTestId('layers-display-settings').click();
+    await comboMenu(page, 'layers-display-settings');
     await page.getByTestId('ds-group-Okna').click();
     await page.getByTestId('ds-mode-view').check();
     page.once('dialog', (d) => d.accept('Studie zamčená'));

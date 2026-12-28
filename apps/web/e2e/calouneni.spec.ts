@@ -2,6 +2,7 @@
 // společném sedáku sestavy, „čalounění desky“ a měkký povrch v editoru šablon; každá volba je jeden krok Zpět.
 import { expect, test, type Page } from './base.ts';
 import { addFn, frontPoint, openFlag } from './nabytek-helpers.ts';
+import { openLibraryWindow } from './panel-helpers.ts';
 
 const P = 'STAV-calouneni';
 const t = (page: Page, id: string) => page.getByTestId(id);
@@ -110,8 +111,7 @@ test(`${P} 8: společný sedák sestavy – vzor z obrázků a zpátky hladká p
 
 test(`${P} 1, 4: nová šablona z měkkého povrchu a „čalounění desky“ v editoru šablon`, async ({ page }) => {
   await openFlag(page, '&ukazka=calouneni');
-  await t(page, 'tab-library').click();
-  await t(page, 'lib-tab-furniture').click();
+  await openLibraryWindow(page, 'furniture');
   await t(page, 'lib-furn-own').getByRole('button').first().click();
   await t(page, 'lib-furn-own-new').click();
   await expect(t(page, 'tpl-title')).toContainText('Nová šablona');

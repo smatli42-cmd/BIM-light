@@ -3,6 +3,7 @@
 import type { DormerType, StairType } from '@bim-light/core';
 import { expect, test, type Page } from './base.ts';
 import { typeKind } from './helpers.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const M = 'maketa-editor-typu-ostatni';
 const SCENE = './?ukazka=editor-typu-schodiste';
@@ -22,7 +23,7 @@ async function open(page: Page, kind: string, mark: string, size = { width: 1600
   await page.setViewportSize(size);
   await page.goto(SCENE);
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, kind);
   await page.getByTestId(`window-type-${mark}`).click();
 }

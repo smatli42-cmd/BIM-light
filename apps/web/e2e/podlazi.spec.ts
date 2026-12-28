@@ -2,6 +2,7 @@
 // Obsah (dvojklik přejmenuje, pravý klik otevře okno), úrovně v řezu (tažení, dvojklik). Scéna ?ukazka=podlazi.
 import { expect, test, type Page } from './base.ts';
 import { model, run } from './helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const names = async (page: Page) =>
   page.evaluate(() =>
@@ -37,7 +38,7 @@ test('správa podlaží 1: Nastavení ▸ Nastavení podlaží – Vložit nad 1
 test('správa podlaží 6: Duplikovat 1.NP zkopíruje stěny, okno a místnost; Smazat prázdné vrátí stav', async ({
   page,
 }) => {
-  await page.getByTestId('tab-contents').click();
+  await openSection(page, 'contents');
   await page.getByTestId('storeys-settings').click();
   await page.getByTestId('storey-row-1').click();
   await page.getByTestId('storey-duplicate').click();
@@ -55,7 +56,7 @@ test('správa podlaží 6: Duplikovat 1.NP zkopíruje stěny, okno a místnost; 
 test('správa podlaží 5: v Obsahu dvojklik přejmenuje podlaží, pravý klik › Nastavení podlaží otevře okno s ním vybraným', async ({
   page,
 }) => {
-  await page.getByTestId('tab-contents').click();
+  await openSection(page, 'contents');
   await page.getByTestId('open-storey-1.PP').dblclick();
   await page.getByTestId('cl-rename-input').fill('Sklep');
   await page.getByTestId('cl-rename-input').press('Enter');
@@ -71,7 +72,7 @@ test('správa podlaží 5: v Obsahu dvojklik přejmenuje podlaží, pravý klik 
 test('správa podlaží 7 / úrovně 2026-12-19: modrá značka – název táhne úroveň, šipka konec, klik na výšku, dvojklik přejmenuje', async ({
   page,
 }) => {
-  await page.getByTestId('tab-contents').click();
+  await openSection(page, 'contents');
   await page.getByTestId('open-section-Řez A').click();
   const c = page.getByTestId('section-canvas');
   await expect(c).toHaveAttribute('data-view', /"s"/);

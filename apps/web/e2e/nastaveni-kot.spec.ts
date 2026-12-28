@@ -1,6 +1,7 @@
 // Prohlížečové testy: okno Nastavení kót (pokyn uživatele 2026-11-30, scéna ?ukazka=nastaveni-kot).
 // Změna v okně je příkaz display.setItems (NZ6); Ctrl+Z ji vrátí; okno jde otevřít i z vybrané kóty.
 import { expect, test, type Page } from './base.ts';
+import { comboMenu, openSection } from './panel-helpers.ts';
 
 interface Item {
   key: string;
@@ -48,8 +49,8 @@ test.describe('STAV-koty-nastaveni: okno Nastavení kót', () => {
   test('STAV-koty-nastaveni: okno jde otevřít z panelu Vrstvy', async ({ page }) => {
     await page.goto('./?ukazka=nastaveni-kot');
     await page.waitForFunction(() => Object.keys(window.__bim?.model().dimensions ?? {}).length > 0);
-    await page.getByTestId('tab-layers').click();
-    await page.getByTestId('layers-dim-settings').click();
+    await openSection(page, 'layers');
+    await comboMenu(page, 'layers-dim-settings');
     await expect(page.getByTestId('dim-settings-dialog')).toBeVisible();
     await page.getByTestId('dim-settings-done').click();
     await expect(page.getByTestId('dim-settings-dialog')).toHaveCount(0);

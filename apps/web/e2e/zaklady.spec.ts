@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { openPdf, readLayers } from '../../../packages/mcp/src/pdf/read.ts';
 import { expect, test, type Page } from './base.ts';
 import { clickAt, model, moveTo, px, selection } from './helpers.ts';
+import { openSection, panelClosed } from './panel-helpers.ts';
 
 const N = 'navrh-zaklady Z1';
 /** Snímky pro porovnání s maketou: SNIMKY=<složka> npx playwright test … zaklady. */
@@ -33,9 +34,11 @@ async function startTool(page: Page) {
 
 /** Otevře půdorys základů z Obsahu. */
 async function openPlan(page: Page) {
+  await openSection(page, 'contents');
   await page.getByRole('tab', { name: 'Pohledy' }).click();
   await page.locator('[data-testid="saved-view"][data-name="Základy"]').click();
   await expect(page.getByTestId('window').getByText('Půdorys základů · pod 1.NP')).toBeVisible();
+  await panelClosed(page);
 }
 
 test(`${N} / 5: nástroj Pas – bublina se stěnou a délkou, klik založí, Tab přepne typ, Zpět vrátí`, async ({
@@ -86,6 +89,7 @@ test(`${N} / 1: Založit pod stěnami – 5 pasů a deska, 14,78 m³, příčky 
   expect(await footings(page)).toHaveLength(5);
   // Po založení je otevřený půdorys základů.
   await expect(page.getByTestId('window').getByText('Půdorys základů · pod 1.NP')).toBeVisible();
+  await panelClosed(page);
   await page.keyboard.press('Control+z');
   expect(await footings(page)).toHaveLength(0);
 });
@@ -158,7 +162,9 @@ test(`${N} / 6: půdorys základů jde na výkres a do PDF`, async ({ page }) =>
 
 test(`${N} / T1: 3D Jen základy – součty, klik vybere pas`, async ({ page }) => {
   await start(page, 'zaklady');
+  await openSection(page, 'contents');
   await page.getByTestId('open-3d-3D').click();
+  await panelClosed(page);
   await page.getByTestId('ib-storeys-3d').selectOption('foundation');
   await expect(page.getByTestId('foundation-Pasy Z1')).toHaveText('14,78 m³');
   await expect(page.getByTestId('foundation-Ztracené bednění')).toHaveText('24,78 m²');
@@ -172,7 +178,9 @@ test(`${N} / T1: 3D Jen základy – součty, klik vybere pas`, async ({ page })
 
 test(`${N} / 7: řez obvodem – klik v řezu vybere pas`, async ({ page }) => {
   await start(page, 'zaklady');
+  await openSection(page, 'contents');
   await page.getByTestId('open-section-Řez A').click();
+  await panelClosed(page);
   await expect(page.getByText('Řez · Řez A · 1:20')).toBeVisible();
   await expect(page.getByTestId('section-canvas')).toHaveAttribute('data-view', /"s"/);
   // Přiblížení na patu západní stěny kolečkem; bod leží 0,2 m nad základovou spárou v betonu pasu.
@@ -208,6 +216,7 @@ test(`${N} / 1: i v úzkém okně prohlížeče vyplní půdorys základů po za
   await page.getByTestId('footing-under-walls').click();
   await page.getByTestId('under-walls').getByRole('button', { name: 'Založit', exact: true }).click();
   await expect(page.getByTestId('window').getByText('Půdorys základů · pod 1.NP')).toBeVisible();
+  await panelClosed(page);
   const part = await page.evaluate(() => {
     const b = window.__bim!;
     const c = document.querySelector('[data-testid="drawing-canvas"]')!.getBoundingClientRect();

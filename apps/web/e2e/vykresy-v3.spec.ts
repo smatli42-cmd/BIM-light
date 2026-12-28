@@ -2,6 +2,7 @@
 // Upravit (duplikát vestavěného), editor razítka – nástroj Pole, Čára, Logo, Zpět. Ukázková data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
 import { palTool, openGroup, stampTool } from './rozhrani-helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const T = 'navrh-vykresove-listy / V3';
 
@@ -108,7 +109,7 @@ test(`${T}: studijní razítko v ukázce, Upravit vestavěné = vlastní razítk
 test(`${T}: logo kanceláře v ⌂ Informace o projektu › Zpracovatel`, async ({ page }) => {
   await page.goto('./?ukazka=vykresy');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-info').click();
+  await openSection(page, 'info');
   await expect(page.getByTestId('pi-officeLogo')).toBeVisible();
   await expect(page.getByTestId('pi-officeLogo-remove')).toBeVisible();
 });

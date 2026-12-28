@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run } from './helpers.ts';
 import { addGroup as openAddGroup, frontPoint } from './nabytek-helpers.ts';
+import { newSymbol2D } from './panel-helpers.ts';
 
 const T = 'navrh-revize-rozhrani / R7 A';
 
@@ -142,8 +143,7 @@ test(`${T}: Editor 2D má společné záhlaví s Hotovo`, async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-library2d').click();
-  await page.getByTestId('library2d-new').click();
+  await newSymbol2D(page);
   await expect(page.getByTestId('editor2d')).toBeVisible();
   await expect(page.locator('.edh')).toHaveCount(1);
   await expect(page.getByTestId('editor2d-title')).toBeVisible();

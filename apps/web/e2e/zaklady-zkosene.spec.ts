@@ -2,6 +2,7 @@
 // v Editoru typů, číselná pole a náhled. Data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
 import { model, typeKind } from './helpers.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const N = 'navrh-zaklady zkosený tvar';
 
@@ -11,7 +12,7 @@ async function editor(page: Page, sample: string, mark: string) {
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 5, undefined, {
     timeout: 30_000,
   });
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'footings');
   await page.getByTestId(`window-type-${mark}`).click();
 }

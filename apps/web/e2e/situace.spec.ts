@@ -5,6 +5,7 @@ import { areasAnswer } from '../src/ui/terrain/fake-cuzk-map.ts';
 import { answer } from '../src/ui/terrain/fake-cuzk.ts';
 import { expect, test, type Locator, type Page } from './base.ts';
 import { newView } from './contents-helpers.ts';
+import { openSection, panelClosed } from './panel-helpers.ts';
 
 const CUZK = /(ags|services|dmvs)\.cuzk\.gov\.cz/;
 
@@ -201,9 +202,11 @@ test('navrh-situace S2 6: území bez digitální mapy řekne důvod a stáhne o
 async function openNetworks(page: Page) {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('./?ukazka=situace-site');
+  await openSection(page, 'contents');
   await page.getByTestId('ct-views').click();
   await page.getByTestId('saved-view').filter({ hasText: 'Koordinační situace' }).click();
   await expect(page.getByTestId('site-canvas')).toBeVisible();
+  await panelClosed(page);
 }
 
 test('navrh-situace S3 1, 3: sítě po druzích, stálé upozornění, správce po kliku a hláška bez internetu', async ({

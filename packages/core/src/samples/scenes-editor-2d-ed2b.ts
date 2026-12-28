@@ -34,7 +34,7 @@ export const EDITOR_2D_ED2B_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-15',
   description:
-    'Přepínač ed2b. Panel vpravo › Knihovna 2D › Sloup › Upravit: vlevo paleta (Kreslit, Šrafy, Blok, Upravit, ' +
+    'Přepínač ed2b. Panel vpravo › Knihovna › Symboly 2D › Sloup (tužka): vlevo paleta (Kreslit, Šrafy, Blok, Upravit, ' +
     'Text, Kóta), vpravo Hladiny a Vlastnosti. Kresba sloupu je „Dle hladiny“: v Hladinách vyber Osy a změň ' +
     'barvu nebo typ čáry – osy se překreslí. ● nastaví aktuální hladinu, nová čára se nakreslí na ni. Vyber ' +
     'čáru: Vlastnosti ukáží Barva / Hladina / Typ čáry / Tloušťka; rozbal Typ čáry – každá položka má náhled. ' +

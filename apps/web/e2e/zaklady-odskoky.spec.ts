@@ -2,6 +2,7 @@
 // Rozvinutý pas, nabídka výšky po modulu, nástroj Prostup základem. Data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, model, moveTo } from './helpers.ts';
+import { openSection, panelClosed } from './panel-helpers.ts';
 
 const N = 'navrh-zaklady Z3';
 /** Snímky pro porovnání s maketou: SNIMKY=<složka> npx playwright test … zaklady-odskoky. */
@@ -20,12 +21,11 @@ async function start(page: Page) {
       timeout: 30_000,
     },
   );
+  await openSection(page, 'contents');
   await page.getByRole('tab', { name: 'Pohledy' }).click();
   await page.locator('[data-testid="saved-view"][data-name="Základy"]').click();
   await expect(page.getByTestId('window').getByText('Půdorys základů · pod 1.NP')).toBeVisible();
-  await page.getByTestId('panel-close').click();
-  // Půdorys se rozšíří do uvolněného místa až po překreslení.
-  await expect(page.getByTestId('panel')).toHaveCount(0);
+  await panelClosed(page);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60))));
 }
 

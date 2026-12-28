@@ -3,6 +3,7 @@
 // druhé uložení pod stejným názvem nabídne novou verzi, ⋯ › Duplikovat a Smazat z knihovny.
 import { expect, test, type Page } from './base.ts';
 import { openFlag } from './nabytek-helpers.ts';
+import { openLibraryWindow } from './panel-helpers.ts';
 
 const T = 'maketa-moje-atypy A5b-1';
 
@@ -28,8 +29,7 @@ test(`${T} 1–5: uložit do knihovny, karta Nábytek, vložit, nová verze, ⋯
   await page.keyboard.press('Escape');
 
   // 1: karta Nábytek – kategorie Sestavy má kus, dlaždice nese štítek ve výkresu.
-  await page.getByTestId('tab-library').click();
-  await page.getByTestId('lib-tab-furniture').click();
+  await openLibraryWindow(page, 'furniture');
   await expect(page.getByTestId('lib-furn-cat-Sestavy')).toContainText('1');
   await page.getByTestId('lib-furn-cat-Sestavy').click();
   const tile = page.locator('[data-testid^="lib-furn-tile-"]').filter({ hasText: 'Linka 2 m' });
@@ -56,7 +56,7 @@ test(`${T} 1–5: uložit do knihovny, karta Nábytek, vložit, nová verze, ⋯
   await page.keyboard.press('Escape');
 
   // 4: ⋯ › Duplikovat přidá položku, Smazat z knihovny ji odebere.
-  await page.getByTestId('tab-library').click();
+  await openLibraryWindow(page, 'furniture');
   await page.getByTestId('lib-furn-cat-Sestavy').click();
   await page.locator('[data-testid^="lib-furn-menu-"]').first().click();
   await page.getByTestId('lib-furn-duplicate').click();

@@ -45,7 +45,7 @@ export const PROJECT_INFO_SCENE: Sample = {
   date: '2026-12-11',
   description:
     'Malý dům s vyplněnými (vymyšlenými) údaji projektu a vlastním polem „Číslo ' +
-    'smlouvy“. Zkus: v pravé liště domeček ⌂ Informace o projektu – skupiny Projekt, Stavba, Investor, ' +
+    'smlouvy“. Zkus: v pravé liště Údaje (domeček) – skupiny Projekt, Stavba, Investor, ' +
     'Zpracovatel, Projektanti… se sbalují, (i) u pole napoví. Změň stupeň na DPS nebo „vlastní…“, datum ' +
     'kalendářem, parcelní čísla na víc řádků; + Přidat pole, přejmenuj ho, šipkami posuň, ✕ smaže. Ctrl+Z ' +
     'vrátí každou změnu. Uložit jako standard… stáhne kancelář a projektanty, Načíst ze standardu… je vrátí.',

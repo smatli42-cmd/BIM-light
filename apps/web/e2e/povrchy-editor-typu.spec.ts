@@ -5,6 +5,7 @@
 import type { Appearance } from '@bim-light/core';
 import { expect, test, type Page } from './base.ts';
 import { typeKind, typeSection } from './helpers.ts';
+import { openTile, openTypeEditor } from './panel-helpers.ts';
 
 async function openApp(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
@@ -19,7 +20,7 @@ test('pokyn uživatele 2026-12-12 (Rozhodl Code 25, 27): nový materiál – Vyt
   page,
 }) => {
   await openApp(page);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   const dialog = page.getByTestId('type-editor-dialog');
   await typeKind(page, 'materials');
   await dialog.getByTestId('window-type-new').click();
@@ -46,8 +47,8 @@ test('pokyn uživatele 2026-12-12 (Rozhodl Code 25): panel Povrchy › Upravit v
   page,
 }) => {
   await openApp(page);
-  await page.getByTestId('tab-appearances').click();
-  await page.getByTestId('appearances-search').fill('dlažba 600');
+  await openTile(page, 'appearances');
+  await page.getByTestId('library-search').fill('dlažba 600');
   await page.getByTestId('appearance-povrch.dlazba-600-seda').click();
   await page.getByTestId('appearances-edit').click();
   const dialog = page.getByTestId('type-editor-dialog');

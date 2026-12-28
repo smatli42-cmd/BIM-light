@@ -1,16 +1,14 @@
 // Prohlížečový test: seznamy Projekt a Pohledy podle schválené makety (docs/navrh-obsah.md, Projekt A a Pohledy A;
 // scéna obsah-dlouhy). Jen levým klikem a klávesami jako uživatel.
 import { expect, test, type Page } from './base.ts';
+import { panelBeside } from './panel-helpers.ts';
 
 const T = 'navrh-obsah';
 const LONG = './?ukazka=obsah-dlouhy';
 
 async function open(page: Page, content = 286) {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.addInitScript((w) => {
-    if (!localStorage.getItem('bim-light.panels'))
-      localStorage.setItem('bim-light.panels', JSON.stringify({ v: 1, data: { content: w } }));
-  }, content);
+  await panelBeside(page, content);
   await page.goto(LONG);
   await page.waitForFunction(() => Object.keys(window.__bim?.model().sheets ?? {}).length > 0);
 }

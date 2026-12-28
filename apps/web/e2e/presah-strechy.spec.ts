@@ -1,6 +1,7 @@
 // Pokyn uživatele 2026-12-01 (přesah střechy P1 + P2): Editor typů › Střechy – u vrstvy „V přesahu“
 // (auto / pokračuje / končí u stěny), podbití okapu (rovnoběžně / vodorovně) a štítu. Scéna presah-strechy.
 import { expect, test } from './base.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const roofType = (page: import('@playwright/test').Page) =>
   page.evaluate(() => {
@@ -19,7 +20,7 @@ test('pokyn uživatele 2026-12-01 / presah-strechy: editor typů – vrstva v p�
   await page.goto('./?ukazka=presah-strechy');
   await page.waitForFunction(() => !!window.__bim);
   // Editor typů › Střechy › R1 (pálená krytina).
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await page.getByTestId('type-kind-roofs').click();
   await page.getByTestId('type-search').fill('pálená');
   await page.getByTestId('window-type-R1').click();
@@ -90,7 +91,7 @@ test('fronta-pripominek PR1209-3 / presah-strechy: přesah a podbití hned pod s
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto('./?ukazka=presah-strechy');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await page.getByTestId('type-kind-roofs').click();
   await page.getByTestId('type-search').fill('pálená');
   await page.getByTestId('window-type-R1').click();

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { openPdf } from '../../../packages/mcp/src/pdf/read.ts';
 import { expect, test, type Page } from './base.ts';
 import { model } from './helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const T = 'vypis-oken';
 
@@ -11,6 +12,7 @@ async function openList(page: Page, name: string) {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('./?ukazka=vypis-oken');
   await page.waitForFunction(() => !!window.__bim, undefined, { timeout: 30_000 });
+  await openSection(page, 'contents');
   await page.getByTestId('ct-project').click();
   await page.getByTestId(`open-schedule-${name}`).click();
   await expect(page.getByTestId('schedule-dialog')).toBeVisible();

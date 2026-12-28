@@ -2,6 +2,7 @@
 // kořen Šrafy › Šrafy řezu / Povrchové šrafy ve stromu (stav klikem na ikonu) a skupina Šrafy v okně
 // Nastavení zobrazení – obojí píše stejné příkazy jako AI (view.setLayerState, display.setItems).
 import { expect, test, type Page } from './base.ts';
+import { comboMenu, openSection } from './panel-helpers.ts';
 
 const P = 'navrh-hladiny-kategorie H1c / pokyn uživatele 13. 12.';
 const row = (page: Page, name: string) => page.getByTestId(`layer-${name}`);
@@ -10,7 +11,7 @@ async function open(page: Page, query: string) {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto(`./?${query}`);
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-layers').click();
+  await openSection(page, 'layers');
 }
 
 /** Uložená místní úprava vrstvy v prvním pohledu (normal / halftone / hidden), nebo null. */
@@ -38,7 +39,7 @@ test(`${P}: Nastavení zobrazení › Šrafy – vypnutí šraf řezu ve stylu j
   page,
 }) => {
   await open(page, 'ukazka=srafy');
-  await page.getByTestId('layers-display-settings').click();
+  await comboMenu(page, 'layers-display-settings');
   await page.getByTestId('ds-group-Šrafy').click();
   await expect(page.getByTestId('ds-row-hatch.surface')).toBeVisible();
   await expect(page.getByTestId('ds-row-hatch.finish')).toContainText('Spárořez');
@@ -60,10 +61,10 @@ test(`${P} / připomínka 13. 12.: na otevřené fasádě panel Vrstvy mění st
   const name = await page.evaluate(
     () => Object.values(window.__bim!.model().sections).find((s) => s.kind === 'elevation')!.name,
   );
-  await page.getByTestId('tab-contents').click();
+  await openSection(page, 'contents');
   await page.getByTestId('ct-project').click();
   await page.getByTestId(`open-section-${name}`).click();
-  await page.getByTestId('tab-layers').click();
+  await openSection(page, 'layers');
   await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', 'section');
   await row(page, 'Šrafy').getByTestId('layer-expand').click();
   await row(page, 'Povrchové šrafy').getByTestId('layer-state-hidden').click();
@@ -81,10 +82,10 @@ test(`${P} / připomínka 13. 12.: výkres obkladu – Spárořez Skrytá je roo
 }) => {
   await open(page, 'ukazka=srafy');
   const name = await page.evaluate(() => Object.values(window.__bim!.model().roomElevations)[0]!.name);
-  await page.getByTestId('tab-contents').click();
+  await openSection(page, 'contents');
   await page.getByTestId('ct-project').click();
   await page.getByTestId(`open-elevation-${name}`).click();
-  await page.getByTestId('tab-layers').click();
+  await openSection(page, 'layers');
   await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', 'room-elevation');
   await row(page, 'Šrafy').getByTestId('layer-expand').click();
   await row(page, 'Spárořez').getByTestId('layer-state-hidden').click();
@@ -118,7 +119,7 @@ test(`${P} / připomínka 13. 12.: panel Vrstvy ve 3D jako v půdorysu – Šraf
     return [local[id('hatches.finish')]?.visible, local[id('finishes')]?.halftone];
   });
   expect(states).toEqual([true, true]);
-  await page.getByTestId('layer-combo-save-as').click();
+  await comboMenu(page, 'layer-combo-save-as');
   await page.getByTestId('layer-combo-name').fill('3D se spárami');
   await page.getByTestId('layer-combo-ok').click();
   await expect(page.getByTestId('layer-combo-select')).toContainText('3D se spárami');

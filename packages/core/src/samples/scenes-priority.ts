@@ -27,7 +27,7 @@ export const PRIORITY_SCENES: readonly Sample[] = [
       'Úrovně jsou shora dolů, výš projede níž. Šipkou ↑ (nebo tažením za ⠿) posuň „Tepelná izolace“ nad ' +
       '„Zdivo“ – ve vnitřním rohu (v náhledu i ve výkresu) izolace projede zdí a vpravo se ukáže podezřelé ' +
       'místo; Ctrl+Z vrátí. Materiál přesuneš volbou vedle něj nebo tažením do jiné úrovně. Úroveň jde ' +
-      'přejmenovat, přidat dole a smazat (neprázdnou s přesunem). V panelu Materiály je u materiálu volba ' +
+      'přejmenovat, přidat dole a smazat (neprázdnou s přesunem). V Knihovně › Materiály je u materiálu volba ' +
       '„Priorita spojování“ (podle kategorie / úroveň).',
     build(c) {
       const walls = c.run('wall.chain', {

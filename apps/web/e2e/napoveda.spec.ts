@@ -2,6 +2,7 @@
 // stránka z markdownu, generované přehledy příkazů a kláves, hledání, ?napoveda=, samostatné okno.
 import { expect, test } from './base.ts';
 import { open } from './helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const T = 'návrh-nápovědy N1';
 
@@ -9,8 +10,9 @@ test(`${T}: ikona Nápověda v pravé liště otevře rozcestník, odkaz vede na
   page,
 }) => {
   await open(page);
-  await page.getByTestId('tab-help').click();
+  await openSection(page, 'help');
   await expect(page.getByTestId('help-page-body-rozcestnik')).toBeVisible();
+  await page.getByTestId('help-chapter-Začínáme').click();
   await page.getByTestId('help-page-prostredi').click();
   await expect(page.getByTestId('help-page-body-prostredi')).toContainText('Info box');
   await page.getByLabel('Zpět', { exact: true }).last().click();

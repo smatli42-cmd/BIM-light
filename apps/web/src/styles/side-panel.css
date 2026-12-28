@@ -1,4 +1,4 @@
-/* Pravý panel po revizi R6 (docs/STAV-pravy-panel.md, ?flags=rozhrani-sekce). Rozměry jsou ze schválené makety
+/* Pravý panel po revizi R6 (docs/STAV-pravy-panel.md). Rozměry jsou ze schválené makety
    (px při 12 px / rem převedené na rem), barvy a písmo z theme.css. Tlačítka mají třídy sd-…, obecná pravidla
    .panel button je proto vynechávají (controls.css). */
 .main:has(> .sd-strip) {
@@ -147,6 +147,9 @@
 }
 .sd-side .lc-panel .lc-count {
   display: inline;
+}
+.sd-side .lc-panel .lc-name {
+  --lc-step: 1.17rem;
 }
 
 /* Knihovna: hledání, dlaždice, seznam a tlačítka dole. */

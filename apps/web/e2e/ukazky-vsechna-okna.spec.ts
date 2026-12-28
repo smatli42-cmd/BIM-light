@@ -33,6 +33,8 @@ for (const sample of SAMPLES)
   test(`revize 68-1: ukázka „${sample.key}“ – půdorysy, řezy a pohledy z Obsahu se otevřou bez chyby`, async ({
     page,
   }) => {
+    // Široké okno: Obsah stojí vedle výkresu a otevřením pohledu se nezavře (na malém ho hlídá rozhrani-sekce 3).
+    await page.setViewportSize({ width: 1700, height: 1000 });
     await page.goto(`./?ukazka=${sample.key}`);
     await page.waitForFunction(() => !!window.__bim);
     await expect(page.getByTestId('contents')).toBeVisible();

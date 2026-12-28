@@ -2,6 +2,7 @@
 // a kontrola s opravou. Zapnuto natrvalo. Data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, model, selection, typeKind } from './helpers.ts';
+import { openSection, openTypeEditor, panelClosed } from './panel-helpers.ts';
 
 const M = 'maketa-zaklady';
 
@@ -24,9 +25,11 @@ const concrete = (page: Page) =>
     () => (window.__bim!.query('foundation.list', {}) as { total: { concrete: number } }).total.concrete,
   );
 async function openPlan(page: Page) {
+  await openSection(page, 'contents');
   await page.getByRole('tab', { name: 'Pohledy' }).click();
   await page.locator('[data-testid="saved-view"][data-name="Základy"]').click();
   await expect(page.getByTestId('window').getByText('Půdorys základů · pod 1.NP')).toBeVisible();
+  await panelClosed(page);
 }
 async function check(page: Page) {
   await openPlan(page);
@@ -58,7 +61,7 @@ test(`${M} / E1: z pasu do Editoru typů; výška, přesah v kótě a Zpět plat
 
 test(`${M} / E1–E3: části, tvar, osa, výšky a betonáž zapíšou typ`, async ({ page }) => {
   await start(page, 'zaklady-typy');
-  await id(page, 'tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'footings');
   await id(page, 'window-type-Z2').click();
   await expect(page.getByText('Typ zatím není v projektu použitý.')).toBeVisible();
@@ -109,6 +112,7 @@ test(`${M} / K1: tři varování, oprava tlačítkem je hned smaže, meze jdou z
 
 test(`${M} / V1: výkaz základů mezi výchozími výkazy – beton a bednění`, async ({ page }) => {
   await start(page, 'zaklady');
+  await openSection(page, 'contents');
   await id(page, 'open-schedule-Výkaz základů').click();
   const row = page.getByRole('row', { name: /základový pas vnitřní/ });
   await expect(row).toContainText('3,16');

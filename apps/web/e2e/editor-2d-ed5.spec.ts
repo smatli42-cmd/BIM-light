@@ -3,6 +3,7 @@
 // použije, s chybou okno zůstane a Zavřít bez použití ho zavře; parametrický profil čísly a převod.
 import { expect, test, type Page } from './base.ts';
 import { openFlag } from './nabytek-helpers.ts';
+import { openTile } from './panel-helpers.ts';
 
 const T = 'STAV-editor-2d / ED5';
 
@@ -23,9 +24,8 @@ async function atMm(page: Page, x: number, y: number): Promise<[number, number]>
 
 async function openProfiles(page: Page) {
   await openFlag(page, '&ukazka=ed5');
-  await page.getByTestId('tab-library2d').click();
-  await page.getByTestId('library2d-tab-profiles').click();
-  await expect(page.getByTestId('profiles2d')).toBeVisible();
+  await openTile(page, 'library2d');
+  await expect(page.locator('[data-testid^="profile-item-"]').first()).toBeVisible();
 }
 
 test(`${T} 1/6: Knihovna 2D › Profily, dvojklik na Vlys 60 otevře okno s ✓ 60 × 20; Hotovo zavře`, async ({
@@ -33,7 +33,8 @@ test(`${T} 1/6: Knihovna 2D › Profily, dvojklik na Vlys 60 otevře okno s ✓ 
 }) => {
   await openProfiles(page);
   const id = await profileId(page, 'Vlys 60');
-  await expect(page.getByTestId(`profile-item-${id}`)).toContainText('60 × 20 mm');
+  await page.getByTestId(`profile-item-${id}`).click();
+  await expect(page.locator('.sd-detail')).toContainText('60 × 20 mm');
   await page.getByTestId(`profile-item-${id}`).dblclick();
   await expect(page.getByTestId('editor2d')).toBeVisible();
   await expect(page.getByTestId('editor2d-title')).toContainText('Vlys 60');
@@ -47,6 +48,7 @@ test(`${T} 2: Lišta s mezerou 0,5 mm – hláška s místem, Hotovo nezavře, Z
 }) => {
   await openProfiles(page);
   const id = await profileId(page, 'Lišta – oprav mezeru');
+  await page.getByTestId(`profile-item-${id}`).click();
   await page.getByTestId(`profile-edit-${id}`).click();
   await expect(page.getByTestId('profile-issue').first()).toContainText('mezera 0,5 mm');
   await page.getByTestId('editor2d-done').click();
@@ -65,10 +67,11 @@ test(`${T} 6: parametrická Trubka – čísla v knihovně, Kreslit v Editoru 2D
 }) => {
   await openProfiles(page);
   const id = await profileId(page, 'Trubka 30 × 2');
-  const d = page.getByTestId(`profile-item-${id}`).getByTestId('profile-dim-d');
+  await page.getByTestId(`profile-item-${id}`).click();
+  const d = page.getByTestId('profile-dim-d');
   await d.fill('40');
   await d.press('Enter');
-  await expect(page.getByTestId(`profile-item-${id}`)).toContainText('40 × 40 mm');
+  await expect(page.locator('.sd-detail')).toContainText('40 × 40 mm');
   await page.getByTestId(`profile-edit-${id}`).click();
   await expect(page.getByTestId('editor2d')).toBeVisible();
   await expect(page.getByTestId('profile-check')).toContainText('otvory: 1');

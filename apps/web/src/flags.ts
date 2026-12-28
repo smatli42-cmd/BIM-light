@@ -47,6 +47,7 @@ export const FLAGS: readonly FeatureFlag[] = [
     description: 'pravý panel se šesti sekcemi a jednou Knihovnou, na malém okně vyjíždí (R6)',
     owner: 'pravy-panel',
     until: '2027-01-15',
+    defaultOn: true,
   },
   {
     name: 'podhledy-zarizeni',
@@ -54,6 +55,7 @@ export const FLAGS: readonly FeatureFlag[] = [
       'podhled › Přidat › Do podhledu (P7): bodovky v řadě na míry, svítidla, výustka, dvířka, hlásič',
     owner: 'podhledy',
     until: '2027-01-11',
+    defaultOn: true,
   },
   {
     name: 'podhledy-vypisy',

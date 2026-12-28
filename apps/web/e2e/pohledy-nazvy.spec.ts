@@ -3,6 +3,7 @@
 // pohledu je celý vidět, je ve viditelné části seznamu, má celý název v title; prázdný půdorys má popisky.
 import { expect, test, type Locator } from './base.ts';
 import { newView } from './contents-helpers.ts';
+import { panelBeside } from './panel-helpers.ts';
 
 const T = 'připomínka uživatele 2026-12-13 / názvy v Pohledech';
 
@@ -20,9 +21,10 @@ test(`${T}: v nejužším panelu je název nového pohledu celý a vidět; práz
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
+  await panelBeside(page);
   await page.goto('./?ukazka=dum');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
-  await page.evaluate(() => document.documentElement.style.setProperty('--content-w', '20rem'));
+  await page.evaluate(() => document.documentElement.style.setProperty('--side-w', '20rem'));
   await page.getByTestId('ct-views').click();
   for (const name of ['Půdorys krovu', 'Půdorys 1.NP – podle stylu'])
     await readable(page.locator(`[data-testid="saved-view"][data-name="${name}"]`), name, true);

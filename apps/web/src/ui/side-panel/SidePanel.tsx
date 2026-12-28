@@ -1,4 +1,4 @@
-// Pravý panel po revizi R6 (docs/STAV-pravy-panel.md, ?flags=rozhrani-sekce): lišta šesti sekcí s názvy a panel
+// Pravý panel po revizi R6 (docs/STAV-pravy-panel.md): lišta šesti sekcí s názvy a panel
 // otevřené sekce. Na malém okně panel vyjíždí přes výkres, nebo stojí vedle něj (volba v Nastavení ▾ › Program
 // i tlačítkem v hlavičce); na velkém okně je vedle výkresu vždy.
 import type { Session } from '../../session/session.ts';

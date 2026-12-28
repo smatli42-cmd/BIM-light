@@ -2,6 +2,7 @@
 // sbalení zespodu v nízkém okně, Nábytek v paletě, stejná paleta na výkrese, v razítku a v Editoru 2D.
 import { expect, test, type Page } from './base.ts';
 import { openGroup } from './rozhrani-helpers.ts';
+import { newSymbol2D } from './panel-helpers.ts';
 
 const T = 'navrh-revize-rozhrani R3';
 
@@ -71,8 +72,7 @@ test(`${T}: výkres a razítko mají tutéž paletu, lišty v papíru zmizí`, a
 
 test(`${T}: Editor 2D má paletu se skupinami Kreslit, Popsat a Upravit`, async ({ page }) => {
   await start(page, 1700, 1000);
-  await page.getByTestId('tab-library2d').click();
-  await page.getByTestId('library2d-new').click();
+  await newSymbol2D(page);
   await expect(page.getByTestId('editor2d-palette')).toHaveClass(/cpal/);
   for (const g of ['draw', 'note', 'edit']) await expect(page.getByTestId(`pal-group-${g}`)).toBeVisible();
   await page.getByTestId('editor2d-tool-draftLine').click();

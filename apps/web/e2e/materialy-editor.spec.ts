@@ -2,6 +2,7 @@
 // (rozhodnutí uživatele 2026-12-08).
 import { expect, test, type Page } from './base.ts';
 import { model, open, typeKind, typeRow, typeSection } from './helpers.ts';
+import { openTile, openTypeEditor } from './panel-helpers.ts';
 
 const byName = async (page: Page, name: string) =>
   Object.values((await model(page)).materials).find((m) => m.name === name);
@@ -10,7 +11,7 @@ const wallLayer = async (page: Page, type: string, i: number) =>
   Object.values((await model(page)).wallTypes).find((t) => t.name === type)?.bands[0]?.layers[i]?.materialId;
 
 async function openTypes(page: Page) {
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await expect(page.getByTestId('type-editor-dialog')).toBeVisible();
 }
 
@@ -74,8 +75,8 @@ test('STAV-materialy: Esc při výběru přes „…“ vrátí okno bez změny'
 
 test('STAV-materialy: panel Materiály – + Nový založí a rozbalí materiál', async ({ page }) => {
   await open(page);
-  await page.getByTestId('tab-materials').click();
+  await openTile(page, 'materials');
   await page.getByTestId('material-new').click();
-  await expect(page.locator('[data-testid=materials] h2')).toContainText('Materiály · 31');
+  await expect(page.getByTestId('library-rows-materials').locator('h3')).toContainText('Materiály · 31');
   await expect(page.getByTestId('material-detail').getByTestId('field-name')).toHaveValue('Nový materiál');
 });

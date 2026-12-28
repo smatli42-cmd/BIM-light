@@ -2,6 +2,7 @@
 // popisované části okna, kroky Další / Zpět, cvičný projekt a návrat původního projektu.
 import { expect, test } from './base.ts';
 import { open, walls } from './helpers.ts';
+import { openLesson } from './panel-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -10,10 +11,9 @@ test.beforeEach(async ({ page }) => {
 test('průvodce prostředím: lekce Prostředí aplikace orámuje postupně části okna a skončí', async ({
   page,
 }) => {
-  await page.getByTestId('lessons-open').click();
-  await expect(page.getByTestId('lessons-dialog')).toBeVisible();
-  await page.getByTestId('lesson-environment').click();
-  await expect(page.getByTestId('lessons-dialog')).toHaveCount(0);
+  // Lekce jsou od 28. 12. 2026 nahoře v Nápovědě, tlačítko ? v horní liště už není.
+  await expect(page.getByTestId('lessons-open')).toHaveCount(0);
+  await openLesson(page, 'environment');
   const frame = page.getByTestId('lesson-frame');
   const appbar = (await page.getByTestId('appbar').boundingBox())!;
   expect(Math.abs((await frame.boundingBox())!.y - appbar.y)).toBeLessThan(4);
@@ -29,8 +29,7 @@ test('průvodce: lekce Výběr a úpravy běží ve cvičném projektu, po ukon�
   page,
 }) => {
   expect((await walls(page)).length).toBe(0);
-  await page.getByTestId('lessons-open').click();
-  await page.getByTestId('lesson-editing').click();
+  await openLesson(page, 'editing');
   expect((await walls(page)).length).toBe(4);
   await page.getByTestId('lesson-next').click();
   expect((await page.evaluate(() => window.__bim!.selection())).walls.length).toBe(1);
@@ -44,8 +43,7 @@ test('revize 05-1: Ctrl+S během cvičné lekce nic neuloží (cvičný projekt 
 }) => {
   let downloads = 0;
   page.on('download', () => downloads++);
-  await page.getByTestId('lessons-open').click();
-  await page.getByTestId('lesson-editing').click();
+  await openLesson(page, 'editing');
   expect((await walls(page)).length).toBe(4);
   await page.keyboard.press('Control+s');
   await expect(page.getByTestId('toast').last()).toContainText('Cvičný projekt');
@@ -62,8 +60,7 @@ test('revize 05-1: Nový projekt během cvičné lekce nejdřív vrátí původn
     const path = { kind: 'line', start: { x: 0, y: 0 }, end: { x: 3000, y: 0 } };
     h.run('wall.create', { storeyId: h.storeyId(), typeId: h.typeId('Zdivo 300'), path });
   });
-  await page.getByTestId('lessons-open').click();
-  await page.getByTestId('lesson-editing').click();
+  await openLesson(page, 'editing');
   expect((await walls(page)).length).toBe(4);
   await page.getByTestId('project-menu').click();
   await page.getByTestId('project-new').click();
@@ -80,8 +77,7 @@ test('revize 60-2: Zpět během cvičné lekce nesáhne na kroky projektu z doby
     h.run('wall.create', { storeyId: h.storeyId(), typeId: h.typeId('Zdivo 300'), path });
   });
   await expect(page.getByTestId('undo')).toBeEnabled();
-  await page.getByTestId('lessons-open').click();
-  await page.getByTestId('lesson-editing').click();
+  await openLesson(page, 'editing');
   expect((await walls(page)).length).toBe(4);
   await expect(page.getByTestId('undo')).toBeDisabled();
   await page.keyboard.press('Control+z');

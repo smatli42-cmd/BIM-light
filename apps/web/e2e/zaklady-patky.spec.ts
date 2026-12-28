@@ -2,6 +2,7 @@
 // nástroj Patka, pas kreslený čarou, tažení úchytů a info box patky. Data jsou vymyšlená.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, model, moveTo, near, px, run, selection, type Pt } from './helpers.ts';
+import { openSection, panelClosed } from './panel-helpers.ts';
 
 const N = 'navrh-zaklady Z2';
 /** Snímky pro porovnání s maketou: SNIMKY=<složka> npx playwright test … zaklady-patky. */
@@ -22,10 +23,17 @@ async function start(page: Page, sample = 'zaklady-patky') {
     timeout: 30_000,
   });
 }
+/** Patky leží mimo dům, na širším výkrese je ukáže až oddálení. */
+async function showPads(page: Page) {
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Oddálit' }).click();
+}
 async function openPlan(page: Page) {
+  await openSection(page, 'contents');
   await page.getByRole('tab', { name: 'Pohledy' }).click();
   await page.locator('[data-testid="saved-view"][data-name="Základy"]').click();
   await expect(page.getByTestId('window').getByText('Půdorys základů · pod 1.NP')).toBeVisible();
+  await panelClosed(page);
+  await showPads(page);
 }
 /** Kolečko myši nad bodem modelu: záporné kroky přiblíží, kladné oddálí (bod zůstane na místě). */
 async function wheel(page: Page, x: number, y: number, steps: number) {
@@ -65,6 +73,7 @@ test(`${N} / 1: nástroj Patka – bublina se sloupkem, klik založí, na volné
   page,
 }) => {
   await start(page);
+  await showPads(page);
   await run(page, 'footing.delete', { footingIds: (await padsOf(page)).map((f) => f.id) });
   const before = (await footings(page)).length;
   // Sloupek doprostřed okna: u dolního okraje by se pod kurzor dostalo tlačítko hlášky (v širším písmu se zalomí).
@@ -92,6 +101,7 @@ test(`${N} / 1: nástroj Patka – bublina se sloupkem, klik založí, na volné
 
 test(`${N} / 1: posun sloupku v půdorysu podlaží posune patku pod ním`, async ({ page }) => {
   await start(page);
+  await showPads(page);
   const at = () => page.evaluate(() => JSON.stringify(window.__bim!.query('foundation.outline', {})));
   const was = await at();
   await clickAt(page, P1.x, P1.y);
@@ -283,6 +293,7 @@ test(`${N} / E4 a T1: typ patky v editoru a patky v 3D Jen základy`, async ({ p
   await page.keyboard.press('Control+z');
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
+  await openSection(page, 'contents');
   await page.getByRole('tab', { name: 'Projekt', exact: true }).click();
   await page.getByTestId('open-3d-3D').click();
   await page.getByTestId('ib-storeys-3d').selectOption('foundation');

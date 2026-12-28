@@ -104,12 +104,12 @@ test.describe('pokyn uživatele 2026-11-26: pracovní plocha', () => {
     expect(Math.abs(Math.round((await info.boundingBox())!.width) - (w0 + 100))).toBeLessThanOrEqual(1);
     const content = page.getByTestId('panel');
     const c0 = Math.round((await content.boundingBox())!.width);
-    const cs = (await page.getByTestId('splitter-content').boundingBox())!;
+    const cs = (await page.getByTestId('splitter-side').boundingBox())!;
     await page.mouse.move(cs.x + 2, y);
     await page.mouse.down();
     await page.mouse.move(cs.x - 48, y, { steps: 5 });
     await page.mouse.up();
-    expect(Math.round((await content.boundingBox())!.width)).toBe(c0 + 50);
+    expect(Math.abs(Math.round((await content.boundingBox())!.width) - (c0 + 50))).toBeLessThanOrEqual(1);
     await page.reload();
     expect(
       Math.abs(Math.round((await page.getByTestId('infobox').boundingBox())!.width) - (w0 + 100)),

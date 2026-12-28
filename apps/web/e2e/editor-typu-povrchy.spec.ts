@@ -2,6 +2,7 @@
 // 2.8–2.10, scéna editor-typu-povrchy): náhled, sekce, kóty, kopie. Změny jdou příkazy jádra.
 import { expect, test, type Page } from './base.ts';
 import { typeKind } from './helpers.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const M = 'maketa-editor-typu-ostatni';
 const TILING = 'cov-tiling-300x600';
@@ -10,7 +11,7 @@ async function open(page: Page, kind: string, name: string, size = { width: 1600
   await page.setViewportSize(size);
   await page.goto('./?ukazka=editor-typu-povrchy');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, kind);
   await pick(page, name);
 }

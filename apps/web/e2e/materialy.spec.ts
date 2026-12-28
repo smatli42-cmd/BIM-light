@@ -1,6 +1,7 @@
 // Prohlížečové testy: knihovna šraf, panel Materiály a materiál vrstvy (doplněk šraf a materiálů).
 import { expect, test } from './base.ts';
 import { clickAt, model, open, wall } from './helpers.ts';
+import { openTile } from './panel-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -10,7 +11,7 @@ test.describe('katalog-sraf-materialu / UI', () => {
   test('knihovna šraf ukáže všech 40 šraf v pořadí z arditu, modelové povrchy až za nimi (navrh-povrchove-srafy 4.1)', async ({
     page,
   }) => {
-    await page.getByTestId('tab-hatches').click();
+    await openTile(page, 'hatches');
     const items = page.getByTestId('hatch-item');
     await expect(items.first()).toContainText('1. bez šrafy');
     await expect(items.nth(39)).toContainText('40. Krytina');
@@ -22,9 +23,9 @@ test.describe('katalog-sraf-materialu / UI', () => {
     page,
   }) => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
-    await page.getByTestId('tab-materials').click();
-    await expect(page.locator('[data-testid=materials] h2')).toContainText('Materiály · 30'); // 15 základních + 8 úprav povrchů (i Omítka štuková) + 5 střech + dřevo C24 a ocel S235 (krov)
-    await page.getByTestId('material-search').fill('zdivo keram');
+    await openTile(page, 'materials');
+    await expect(page.getByTestId('library-rows-materials').locator('h3')).toContainText('Materiály · 30'); // 15 základních + 8 úprav povrchů (i Omítka štuková) + 5 střech + dřevo C24 a ocel S235 (krov)
+    await page.getByTestId('library-search').fill('zdivo keram');
     await expect(page.getByTestId('material-row')).toHaveCount(1);
     await page.getByTestId('material-row').click();
     await expect(page.getByTestId('material-usage')).toContainText('1 prvek');

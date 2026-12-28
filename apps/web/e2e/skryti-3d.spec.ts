@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import type { Element } from '@bim-light/core';
 import { model } from './helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const elements3d = (page: Page) => page.evaluate(() => [...window.__bim3d!.elements()].sort());
 
@@ -40,7 +41,7 @@ test('úkol skrytí ve 3D: střecha skrytá vrstvou 3D pohledu, krov vidět; oko
   // Klik do 3D okna = pracuje se ve 3D; panel Vrstvy pak mění vrstvy 3D pohledu, ne půdorys.
   const c = (await page.getByTestId('canvas-3d').boundingBox())!;
   await page.mouse.click(c.x + 8, c.y + c.height - 8);
-  await page.getByTestId('tab-layers').click();
+  await openSection(page, 'layers');
   await expect(page.getByTestId('layers-panel')).toHaveAttribute('data-target', '3d');
   // Panel ve 3D jako v půdorysu (H1c): ikona „Normální“ střechu vrátí.
   await page.getByTestId('layer-Střechy').getByTestId('layer-state-normal').click();

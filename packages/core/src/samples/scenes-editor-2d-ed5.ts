@@ -62,7 +62,7 @@ export const EDITOR_2D_ED5_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-16',
   description:
-    'Knihovna 2D › Profily: Vlys 60 (šablona 70 × 20 se zaoblenou hranou R 3, kóty R 3, k bodu vložení a šířky – ' +
+    'Knihovna › Symboly 2D: Vlys 60 (šablona 70 × 20 se zaoblenou hranou R 3, kóty R 3, k bodu vložení a šířky – ' +
     'přepis čísla tvar protáhne), Tyč ovál a Trubka z čísel, Recepce – pult 2 400 × 900 a Lišta z čar s mezerou ' +
     '0,5 mm (kontrola ukáže místo chyby). Šatna A51 má tyč z profilu Tyč ovál – vyber skříň › Upravit v editoru › ' +
     'tyč › Upravit profil…. Dvojklik na profil otevře okno Editoru 2D, Hotovo profil použije.',

@@ -4,6 +4,7 @@ import { expect, test, type Page } from './base.ts';
 import { model, open, run, typeKind } from './helpers.ts';
 import { settingsPick } from './rozhrani-helpers.ts';
 import { newView, viewGroup } from './contents-helpers.ts';
+import { openTile, openTypeEditor } from './panel-helpers.ts';
 
 const P = 'prirucka-vzhledu 6';
 const Z = 'základ 6';
@@ -48,8 +49,8 @@ test('navrh-editor-2d ED5: dvojklik do rozměru profilu označí číslo, profil
   page,
 }) => {
   await scene(page, '?ukazka=ed5');
-  await page.getByTestId('tab-library2d').click();
-  await page.getByTestId('library2d-tab-profiles').click();
+  await openTile(page, 'library2d');
+  await page.locator('[data-testid^="profile-item-"]').filter({ hasText: 'Trubka' }).click();
   const field = page.locator('[data-testid^="profile-dim-"]').first();
   await field.dblclick();
   await page.waitForTimeout(200);
@@ -98,7 +99,7 @@ test('základy 58-1: pohyb myši nad panely výkres obkladu nepřekresluje (RR-4
 
 test(`${P}: „Jiný kód…“ jde vzít zpět klávesou Esc i odchodem z pole (RR-56)`, async ({ page }) => {
   await scene(page, '?ukazka=editor-typu-okna');
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'openings');
   await page.getByTestId('window-type-O9').click();
   const head = page.getByTestId('fp-sec-dims-head');
@@ -121,7 +122,7 @@ test(`${P}: „Jiný kód…“ jde vzít zpět klávesou Esc i odchodem z pole 
 
 test('navrh-panel-tramu: věta pod náhledem popisuje vrstvu, jaká je teď (RR-55)', async ({ page }) => {
   await scene(page, '?ukazka=editor-typu-skladby');
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'walls');
   await page.getByTestId('window-type-S1').or(page.locator('.fp-type')).first().click();
   const hint = page.getByTestId('type-hint');

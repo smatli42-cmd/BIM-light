@@ -15,7 +15,7 @@ export const EDITOR_2D_ED2_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-15',
   description:
-    'Okno Editor 2D (přepínač ed2, s ed1 i úpravy): panel vpravo › Knihovna 2D › Umyvadlo › Upravit otevře ' +
+    'Okno Editor 2D (přepínač ed2, s ed1 i úpravy): panel vpravo › Knihovna › Symboly 2D › Umyvadlo (tužka) otevře ' +
     'okno přes celou plochu. Kresli jako na výkrese – tloušťku v mm a barvu vybereš v info boxu. Dole ' +
     'příkazový řádek: napiš O Enter (Odsadit), F Enter (Zaoblit), L (Čára), B (bod vložení), mezerník zopakuje ' +
     'příkaz. F3 přichytávání, F7 rastr, F8 ortho, F10 polární úhly. Dvojklik na kótu 120 → 150 posune roh ' +

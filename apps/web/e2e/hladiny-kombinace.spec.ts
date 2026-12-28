@@ -1,6 +1,7 @@
 // Kombinace vrstev nezávislé na stylu (etapa H1b, pokyn uživatele 13. 12.): pod stromem Vrstev
 // výběr uložených kombinací, Uložit jako… / Přejmenovat / Přepsat / Smazat; styl v horní liště se nemění.
 import { expect, test, type Page } from './base.ts';
+import { comboMenu, openSection } from './panel-helpers.ts';
 
 const P = 'navrh-hladiny-kategorie H1b / pokyn uživatele 13. 12.';
 
@@ -8,7 +9,7 @@ async function open(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=hladiny-sede');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tab-layers').click();
+  await openSection(page, 'layers');
 }
 
 const state = (page: Page) =>
@@ -47,7 +48,7 @@ test(`${P}: výběr kombinace přepne vrstvy pohledu, styl zůstane`, async ({ p
 test(`${P}: Uložit jako… založí kombinaci, ne styl; přejmenovat, přepsat a smazat`, async ({ page }) => {
   await open(page);
   const before = await state(page);
-  await page.getByTestId('layer-combo-save-as').click();
+  await comboMenu(page, 'layer-combo-save-as');
   await page.getByTestId('layer-combo-name').fill('Moje kombinace');
   await page.getByTestId('layer-combo-ok').click();
   await expect(page.getByTestId('layer-combo-name')).toHaveCount(0);
@@ -55,36 +56,36 @@ test(`${P}: Uložit jako… založí kombinaci, ne styl; přejmenovat, přepsat 
   expect(st.styles).toBe(before.styles);
   expect(st.combo).toBe('Moje kombinace');
   expect(st.local).toBe(0);
-  await page.getByTestId('layer-combo-rename').click();
+  await comboMenu(page, 'layer-combo-rename');
   await page.getByTestId('layer-combo-name').fill('Přejmenovaná');
   await page.getByTestId('layer-combo-name').press('Enter');
   expect((await state(page)).combo).toBe('Přejmenovaná');
   // Místní úprava (modrá tečka) nad kombinací → Přepsat ji zapíše do kombinace.
   await page.getByTestId('layer-Desky').getByTestId('layer-state-hidden').click();
   expect((await state(page)).local).toBe(1);
-  await page.getByTestId('layer-combo-overwrite').click();
+  await comboMenu(page, 'layer-combo-overwrite');
   st = await state(page);
   expect([st.combo, st.local]).toEqual(['Přejmenovaná', 0]);
-  await page.getByTestId('layer-combo-delete').click();
+  await comboMenu(page, 'layer-combo-delete');
   st = await state(page);
   expect(st.names).not.toContain('Přejmenovaná');
   expect(st.combo).toBeNull();
 });
 
-test(`${P}: kombinace hned pod stromem, strom má vlastní posuvník; Co je vidět je v Nastavení zobrazení`, async ({
+test(`${P}: kombinace hned nad stromem (R6), strom má vlastní posuvník; Co je vidět je v Nastavení zobrazení`, async ({
   page,
 }) => {
   await open(page);
   await page.getByTestId('layers-expand-all').click();
   const box = (id: string) => page.getByTestId(id).boundingBox();
   const [tree, combos] = [await box('layer-tree'), await box('layer-combos')];
-  expect(combos!.y).toBeGreaterThan(tree!.y);
+  expect(combos!.y).toBeLessThan(tree!.y);
   // Ovládání je vidět i při rozbaleném stromu (strom roluje uvnitř).
   await expect(page.getByTestId('layer-combo-select')).toBeInViewport();
   await expect(page.getByTestId('drawing-parts')).toHaveCount(0);
-  await page.getByTestId('layer-combo-save-as').click();
+  await comboMenu(page, 'layer-combo-save-as');
   await page.getByTestId('layer-combo-name').press('Escape');
   await expect(page.getByTestId('layer-combo-name')).toHaveCount(0);
-  await page.getByTestId('layers-display-settings').click();
+  await comboMenu(page, 'layers-display-settings');
   await expect(page.getByTestId('display-settings-dialog')).toBeVisible();
 });

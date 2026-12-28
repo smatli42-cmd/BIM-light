@@ -1,13 +1,14 @@
 // Prohlížečové testy: okno Editor typů a skladba typu stěny (plán stěn Z1, rozhodnutí 2026-11-26).
 import { expect, test, type Page } from './base.ts';
 import { clickAt, model, open, wall } from './helpers.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
 });
 
 async function openType(page: Page, name: string) {
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await page.getByTestId('type-search').fill(name);
   await rows(page).first().click();
 }
@@ -23,7 +24,7 @@ const typeByName = async (page: Page, name: string) =>
 test.describe('plán stěn Z1 / okno Editor typů', () => {
   test('seznam typů z knihovny, hledání a Použití', async ({ page }) => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
-    await page.getByTestId('tab-types').click();
+    await openTypeEditor(page);
     await expect(page.getByTestId('type-editor-dialog')).toBeVisible();
     await expect(rows(page)).toHaveCount(8);
     await page.getByTestId('type-search').fill('Zdivo 300');
@@ -78,7 +79,7 @@ test.describe('plán stěn Z1 / okno Editor typů', () => {
 
   test('vyčistit nepoužité a načíst typ z knihovny zpět', async ({ page }) => {
     await wall(page, { x: 0, y: 0 }, { x: 4000, y: 0 });
-    await page.getByTestId('tab-types').click();
+    await openTypeEditor(page);
     await page.getByTestId('type-more').click();
     await page.getByTestId('type-purge').click();
     await page.getByTestId('type-search').fill('');
@@ -105,7 +106,7 @@ test.describe('plán stěn Z1 / okno Editor typů', () => {
   });
 
   test('rozhodnutí 2026-11-26: nový typ se v okně hned vybere a upravuje', async ({ page }) => {
-    await page.getByTestId('tab-types').click();
+    await openTypeEditor(page);
     await page.getByTestId('window-type-new').click();
     await page.getByTestId('type-template-blank').click();
     await expect(page.getByTestId('type-name')).toHaveValue('Nový typ');

@@ -2,12 +2,13 @@
 // velký náhled typu schodiště a zábradlí zvýrazní volbu pod myší a napíše, co dělá; po změně hodnoty se překreslí.
 // Scéna ?ukazka=schodiste-obrazky-typu (data vymyšlená).
 import { expect, test, type Page } from './base.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 async function openStairTypes(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=schodiste-obrazky-typu');
   await page.waitForFunction(() => !!window.__bim && Object.keys(window.__bim.model().stairs).length > 0);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await page.getByTestId('type-kind-stairs').click();
   await expect(page.getByTestId('type-preview')).toBeVisible();
 }

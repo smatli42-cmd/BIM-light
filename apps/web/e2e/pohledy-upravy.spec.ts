@@ -3,6 +3,7 @@
 // tečka v záložce okna, zamčený pohled v panelu Vrstvy a v okně Nastavení zobrazení.
 import { expect, test, type Page } from './base.ts';
 import { expandAll, listRow, viewGroup } from './contents-helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
@@ -87,7 +88,7 @@ test.describe('navrh-sablony-pohledy / část 3: uložené pohledy (SP2)', () =>
       overrides: 0,
     });
     await row(page, 'Půdorys 1.NP – s úpravami').click();
-    await page.getByTestId('tab-layers').click();
+    await openSection(page, 'layers');
     await expect(page.getByTestId('layers-locked')).toBeVisible();
     await expect(page.getByTestId('tab-locked')).toBeVisible();
   });

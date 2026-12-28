@@ -1,4 +1,4 @@
-// Stav pravého panelu po revizi R6 (docs/STAV-pravy-panel.md, ?flags=rozhrani-sekce): otevřená sekce, dlaždice
+// Stav pravého panelu po revizi R6 (docs/STAV-pravy-panel.md): otevřená sekce, dlaždice
 // a hledání Knihovny a volba, jestli panel na malém okně vyjíždí přes výkres, nebo stojí vedle něj.
 // Volba obrazovky, ne data projektu; pamatuje se v prohlížeči (platform/stored.ts, základ 35a).
 import { readStored, writeStored, type StoredSpec } from '../platform/stored.ts';

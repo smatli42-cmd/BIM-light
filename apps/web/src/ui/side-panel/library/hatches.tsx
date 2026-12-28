@@ -23,7 +23,8 @@ export const HATCHES_KIND: LibKind = {
     return HATCH_LIBRARY.filter((h) => found(h.name, query)).map((h) => ({
       id: h.id,
       testid: 'hatch-item',
-      name: h.name,
+      // Číslo podle Arditu, stejné jako ve výběru šrafy u materiálu.
+      name: `${h.order}. ${h.name}`,
       note: h.units === 'model' ? hatchSize(h) : '',
       title: `${h.order}. ${h.name}${h.variantOf ? ` · varianta: ${h.variantOf}` : ''}`,
       swatch: () => <HatchSwatch hatch={h} lines={color} fill={fill} size={48} />,

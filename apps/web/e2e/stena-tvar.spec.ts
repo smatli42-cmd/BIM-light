@@ -2,6 +2,7 @@
 // Stěna, Geometrie stěny v info boxu vybrané stěny, úchyt tloušťky na rohu šikmého líce.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, open, px, wall, walls } from './helpers.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await open(page);
@@ -110,7 +111,7 @@ test('STAV-steny-tvar / obrys 6: kouzelná hůlka a Převést na stěnu, úchyt 
 test('STAV-steny-tvar / lichoběžník 7: proměnná vrstva v editoru typů (spádová izolace)', async ({
   page,
 }) => {
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await page.getByTestId('type-search').fill('Obvodová zateplená 465');
   await page.getByTestId('type-editor-dialog').locator('.fp-type').first().click();
   // Vnější vrstva (ve výpisu první).

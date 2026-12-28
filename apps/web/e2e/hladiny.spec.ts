@@ -2,6 +2,7 @@
 // Vrstvy klikem – rozbalit, skrýt podkategorii (tečka pod ikonou rodiče, modrá tečka), hledat „řez“; Obsah › Řezy podle účelu.
 import { expect, test, type Page } from './base.ts';
 import { run } from './helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const P = 'navrh-hladiny-kategorie 4.5';
 
@@ -20,7 +21,7 @@ const pick = (page: Page, name: string, mode: string) =>
 test(`${P}: strom – rozbalit Anotace › Značky řezů, skrýt stavební řezy jen v pohledu, hledat „řez“`, async ({
   page,
 }) => {
-  await page.getByTestId('tab-layers').click();
+  await openSection(page, 'layers');
   await row(page, 'Anotace').getByTestId('layer-expand').click();
   await row(page, 'Značky řezů').getByTestId('layer-expand').click();
   // Ve Studii jsou vidět jen stavební řezy (2), řezy nábytku skryté stylem.
@@ -41,7 +42,7 @@ test(`${P}: strom – rozbalit Anotace › Značky řezů, skrýt stavební řez
 test(`pokyn uživatele 2026-12-13: Obsah › Řezy podle účelu, změna účelu přesune řez do jiné skupiny`, async ({
   page,
 }) => {
-  await page.getByTestId('tab-contents').click();
+  await openSection(page, 'contents');
   await page.getByTestId('ct-project').click();
   const item = page.getByTestId('open-section-Řez skříní S1');
   // Nadpis účelu nad řádkem.

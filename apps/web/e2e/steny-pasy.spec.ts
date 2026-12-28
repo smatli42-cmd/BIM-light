@@ -1,5 +1,6 @@
 // Výškové pásy a zakončení vrstev stěny v Editoru typů (docs/editor-typu-skladby.md, scéna steny-pasy).
 import { expect, test, type Page } from './base.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const DOC = 'editor-typu-skladby / pásy';
 const NAME = 'Obvodová se soklem 300';
@@ -18,7 +19,7 @@ async function open(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto('./?ukazka=steny-pasy');
   await page.waitForFunction(() => !!window.__bim);
-  await id(page, 'tab-types').click();
+  await openTypeEditor(page);
   await id(page, 'type-kind-walls').click();
   await page.locator('[data-testid^="window-type-S"]').filter({ hasText: NAME }).click();
 }

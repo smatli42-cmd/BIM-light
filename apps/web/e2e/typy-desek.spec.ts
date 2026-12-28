@@ -2,6 +2,7 @@
 // příkazy slabType.* (scéna ?ukazka=typy-desek).
 import { expect, test, type Page } from './base.ts';
 import { model } from './helpers.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const slabTypes = async (page: Page) => Object.values((await model(page)).slabTypes);
 const typeId = async (page: Page, name: string) => (await slabTypes(page)).find((t) => t.name === name)?.id;
@@ -16,7 +17,7 @@ const thickness = (page: Page, name: string) =>
 async function openSlabs(page: Page, name: string) {
   await page.goto('./?ukazka=typy-desek');
   await expect.poll(() => typeId(page, 'ŽB strop 200')).toBeTruthy();
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await page.getByTestId('type-kind-slabs').click();
   await page.getByTestId('type-search').fill(name);
   await rows(page).first().click();

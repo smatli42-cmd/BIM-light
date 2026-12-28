@@ -3,6 +3,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, run, typeKind, typeRow, typeSection } from './helpers.ts';
 import { openFlag } from './nabytek-helpers.ts';
+import { openTypeEditor } from './panel-helpers.ts';
 
 const P = 'navrh-editor-popisek P2';
 const M = 'maketa-editor-popisek';
@@ -26,7 +27,7 @@ async function openLabels(page: Page, size?: { width: number; height: number }, 
     );
   await openFlag(page, '&ukazka=popisky');
   if (size) await page.setViewportSize(size);
-  await page.getByTestId('tab-types').click();
+  await openTypeEditor(page);
   await typeKind(page, 'labels');
   await expect(page.getByTestId('type-name')).toHaveValue('Kolečko');
 }

@@ -3,6 +3,7 @@
 import { allSlabs, type Model } from '@bim-light/core';
 import { expect, test, type Page } from './base.ts';
 import { clickAt, model, open, room } from './helpers.ts';
+import { openSection } from './panel-helpers.ts';
 
 const T = 'kontrola-menu 3, 4';
 
@@ -24,6 +25,7 @@ test(`${T}: výkres i složku smaže nabídka ⋯ v Obsahu i v Organizátoru, Zp
   const sheets = async () => Object.keys((await model(page)).sheets).length;
   const folders = async () => Object.keys((await model(page)).sheetFolders).length;
   const [n, f] = [await sheets(), await folders()];
+  await openSection(page, 'contents');
   await page.getByTestId('ct-sheets').click();
   const row = page.locator('.view-row', { has: page.locator('[data-testid^="sheet-row-"]') }).first();
   await row.getByTestId('row-more').click();
