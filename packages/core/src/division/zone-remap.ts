@@ -2,6 +2,8 @@
 // odkazy na pořadí se jinak tiše posunou): na jednom místě – při každém zápisu povrchů místnosti – se
 // hranice `zone:i` / `z<i>` přečíslují podle horních hran zón. Rozdělení zóny přidá hranici (indexy nad ní
 // +1), sloučení ji odebere: konec čáry se naváže na další hranici za ní, strana v podpisu dílu se vypustí.
+// Při stejném počtu zón se posunutá hranice pozná podle toho, že mezi hranicemi, které zůstaly na své výšce,
+// jí odpovídá právě jedna nová; jinak jedna hranice zmizela a jiná přibyla (fronta R1208-7).
 import { zonesFor } from '../covering/zones.ts';
 import type { CoveringZone, RoomCoverings } from '../covering/types.ts';
 import type { Room } from '../room/types.ts';
@@ -13,7 +15,6 @@ export function boundaryMap(
   before: readonly CoveringZone[],
   after: readonly CoveringZone[],
 ): ((i: number) => number | null) | null {
-  if (before.length === after.length) return null;
   const a = before.map((z) => z.top);
   const b = after.map((z) => z.top);
   const out = new Map<number, number>();
@@ -26,7 +27,26 @@ export function boundaryMap(
       j = k + 1;
     }
   });
+  if (a.length === b.length) {
+    pairMoved(a, b, out);
+    if (a.every((top, i) => top === null || out.get(i) === i)) return null;
+  }
   return (i) => out.get(i) ?? null;
+}
+
+type Tops = readonly (number | null)[];
+
+/** Mezi hranicemi na své výšce (`out`) spáruje posunuté po pořadí, je-li jich tam před změnou i po ní stejně. */
+function pairMoved(a: Tops, b: Tops, out: Map<number, number>): void {
+  const kept = [...out, [a.length, b.length] as const];
+  const inside = (tops: Tops, from: number, to: number) =>
+    tops.flatMap((top, i) => (i > from && i < to && top !== null ? [i] : []));
+  let [i0, k0] = [-1, -1];
+  for (const [i1, k1] of kept) {
+    const [old, now] = [inside(a, i0, i1), inside(b, k0, k1)];
+    if (old.length === now.length) old.forEach((i, n) => out.set(i, now[n] as number));
+    [i0, k0] = [i1, k1];
+  }
 }
 
 /** Dělení s přečíslovanými odkazy na hranice zón. */

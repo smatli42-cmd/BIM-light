@@ -117,4 +117,32 @@ describe('navrh-deleni-ploch / příkazy dělení', () => {
     });
     expect(parts().map((p) => [p.id, p.box])).toEqual(before);
   });
+
+  it('fronta R1208-7: stejný počet zón, jedna hranice zmizí a jiná přibude – čáry drží své hranice', () => {
+    const { f, face, parts, b } = setup();
+    f.run('covering.divideGrid', { ...face, zone: 1, cols: 2, rows: 2 });
+    const upper = () =>
+      parts()
+        .map((p) => p.box)
+        .filter((x) => x.v1 > 1200)
+        .map((x) => [x.u0, x.u1, x.v0, x.v1]);
+    const before = upper();
+    // Sokl (hranice 100) pryč, přibyla hranice 2 500 nad obkladem.
+    f.run('covering.setZones', {
+      roomId: b.roomId,
+      zones: [
+        { typeId: 'cov-tiling-300x600', top: 2100 },
+        { typeId: 'cov-skirting-tiles', top: 2500 },
+        { typeId: 'cov-paint-white', top: null },
+      ],
+    });
+    expect(upper()).toEqual(before);
+  });
+
+  it('fronta R1208-7: posun hranice zóny nechá čáry navázané na ni', () => {
+    const { f, face, parts, b } = setup();
+    f.run('covering.divideGrid', { ...face, zone: 1, cols: 2, rows: 2 });
+    f.run('covering.setZone', { roomId: b.roomId, index: 1, top: 2300 });
+    expect(Math.max(...parts().map((p) => p.box.v1))).toBe(2300);
+  });
 });

@@ -120,3 +120,48 @@ describe('připomínky výkres obkladu 2026-12-07 / 2 (kontrola): rozdělení st
     expect(keys).toEqual([`${b}:end/r0z1p0`, `${b}:${ref}/r0z1p0`, `${stub}:${ref}/r0z1p0`].sort());
   });
 });
+
+describe('fronta R1207-14 / fronta-nalezu-2 DP-3: řez uvnitř jedné hrany obrysu místnosti', () => {
+  const setupNorth = () => {
+    const f = fixture();
+    const bath = testBath(f);
+    const list = () => roomSurfaces(f.model, f.model.rooms[bath.roomId]!).filter((s) => s.place === 'wall');
+    const side = list().find((s) => s.wallId === bath.north)!.side!;
+    const face = { roomId: bath.roomId, wallId: bath.north, side };
+    return { f, bath, list, face };
+  };
+
+  it('každá část stěny dostane svůj kus líce, díl přes řez je na obou a výměry dají původní součet', () => {
+    const { f, bath, list, face } = setupNorth();
+    f.run('covering.addRegion', { ...face, u0: 300, u1: 2000, v0: 0, v1: 1500, typeId: TILES });
+    const sum = (id: string) => total(list().filter((s) => s.wallId === id));
+    const region = (id: string) => total(list().filter((s) => s.wallId === id && s.region));
+    const before = [sum(bath.north), region(bath.north)];
+    const [b = ''] = f.run('wall.split', { wallId: bath.north, point: vec(600, 2000) });
+    const lengths = [bath.north, b].map((id) => list().find((s) => s.wallId === id)?.faceLength ?? 0);
+    expect(lengths.map(Math.round)).toEqual([600, 2400]);
+    expect(region(bath.north)).toBeCloseTo(300 * 1500, 0);
+    expect(region(b)).toBeCloseTo(1400 * 1500, 0);
+    expect(sum(bath.north) + sum(b)).toBeCloseTo(before[0]!, 0);
+    expect(region(bath.north) + region(b)).toBeCloseTo(before[1]!, 0);
+  });
+
+  it('šikmá čára přes řez ve 600 mm dělí líc obou částí', () => {
+    const { f, bath, list, face } = setupNorth();
+    const line = { zone: 2, dir: 'free', a: { u: 0, v: 2300 }, b: { u: 3000, v: 2700 } };
+    f.run('covering.divide', { roomId: face.roomId, surface: `${face.wallId}:${face.side}`, ...line });
+    const areas = (ids: string[]) => {
+      const out: Record<string, number> = {};
+      for (const s of list())
+        if (s.region && ids.includes(s.wallId!)) out[s.region] = (out[s.region] ?? 0) + s.area;
+      return out;
+    };
+    const before = areas([bath.north]);
+    const [b = ''] = f.run('wall.split', { wallId: bath.north, point: vec(600, 2000) });
+    const divs = f.model.rooms[bath.roomId]!.coverings!.divisions!;
+    for (const id of [bath.north, b]) expect(divs[`${id}:${face.side}`]?.dividers, id).toHaveLength(1);
+    const after = areas([bath.north, b]);
+    expect(Object.keys(after).sort()).toEqual(Object.keys(before).sort());
+    for (const [k, v] of Object.entries(before)) expect(after[k], k).toBeCloseTo(v, -3);
+  });
+});
