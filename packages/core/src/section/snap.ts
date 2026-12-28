@@ -7,6 +7,7 @@ import type { Model } from '../model/types.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
 import { shownRoofCut, shownSlabCut, shownWallCut } from './shown-cut.ts';
 import { beamAxis } from '../beam/geometry.ts';
+import { sectionMemo } from './drawn-model.ts';
 import { effectiveFrame, toFrame } from './frame.ts';
 import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
@@ -70,14 +71,10 @@ function itemEdges(m: Model, s: Section, f: ReturnType<typeof effectiveFrame>): 
   });
 }
 
-const cache = new WeakMap<Model, Map<string, SectionSnapEdge[]>>();
+/** Hrany řezu pro přichytávání (mezipaměť podle prvků modelu a řezu). */
+export const sectionSnapEdges = sectionMemo(snapEdges);
 
-/** Hrany řezu pro přichytávání (mezipaměť podle modelu a řezu). */
-export function sectionSnapEdges(model: Model, s: Section): SectionSnapEdge[] {
-  const byId = cache.get(model) ?? new Map<string, SectionSnapEdge[]>();
-  cache.set(model, byId);
-  const hit = byId.get(s.id);
-  if (hit) return hit;
+function snapEdges(model: Model, s: Section): SectionSnapEdge[] {
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
   const m = els.model;
@@ -116,9 +113,7 @@ export function sectionSnapEdges(model: Model, s: Section): SectionSnapEdge[] {
     label: st.name,
     ownerId: st.id,
   }));
-  const out = [...cut, ...seen, ...itemEdges(m, s, f), ...axes, ...levels];
-  byId.set(s.id, out);
-  return out;
+  return [...cut, ...seen, ...itemEdges(m, s, f), ...axes, ...levels];
 }
 
 const dist = (p: Vec2, q: Vec2) => Math.hypot(p.x - q.x, p.y - q.y);

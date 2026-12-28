@@ -4,6 +4,8 @@
 import { shownCeilings, type ShownCeiling } from '../ceiling/shown.ts';
 import { sectionFootings, type SectionFooting } from '../footing/section.ts';
 import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { removeElements, removeOpenings, removeRelations } from '../model/update.ts';
 import { modelForReveals, revealLooks } from '../reveal/style.ts';
@@ -50,7 +52,26 @@ function shown<T extends Wall | Slab | Roof | Beam>(model: Model, s: Section, it
   return { out, hidden };
 }
 
+const known = modelMemo(
+  () => '',
+  () => new WeakMap<Section, SectionElements>(),
+);
+
+/**
+ * Prvky řezu; jednou pro model a řez (fronta 32-1). Kresba, výběr i přichytávání tak dostanou týž model bez
+ * skrytých prvků a mezipaměti podle modelu platí pro všechny tři.
+ */
 export function sectionElements(model: Model, s: Section): SectionElements {
+  const ofModel = known(model);
+  const hit = ofModel.get(s);
+  if (hit) return hit;
+  const out = findElements(model, s);
+  ofModel.set(s, out);
+  return out;
+}
+
+function findElements(model: Model, s: Section): SectionElements {
+  countWork('sectionElements');
   const w = shown(model, s, allWalls(model));
   const sl = shown(model, s, allSlabs(model));
   const rf = shown(model, s, allRoofs(model));

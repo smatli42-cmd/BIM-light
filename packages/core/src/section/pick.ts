@@ -12,6 +12,7 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { inRect, polygonTouchesRect, type Rect } from '../selection/rect.ts';
 import { cropToRange } from './cut.ts';
 import { shownRoofCut, shownSlabCut, shownWallCut } from './shown-cut.ts';
+import { sectionMemo } from './drawn-model.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
 import { extentInZone, slabProjection, wallProjection } from './projection.ts';
 import { planePolygon } from '../covering/polygon.ts';
@@ -60,16 +61,8 @@ export function openingShapes(m: Model, wall: Wall, f: SectionFrame): SectionSha
   });
 }
 
-const cache = new WeakMap<Model, Map<Id, SectionShape[]>>();
-
-/** Plochy všech viditelných prvků řezu (výběr, rámeček); mezipaměť podle modelu a řezu. */
-export function sectionShapes(model: Model, s: Section): SectionShape[] {
-  const byId = cache.get(model) ?? new Map<Id, SectionShape[]>();
-  cache.set(model, byId);
-  const out = byId.get(s.id) ?? shapesOf(model, s);
-  byId.set(s.id, out);
-  return out;
-}
+/** Plochy všech viditelných prvků řezu (výběr, rámeček); mezipaměť podle prvků modelu a řezu. */
+export const sectionShapes = sectionMemo(shapesOf);
 
 function shapesOf(model: Model, s: Section): SectionShape[] {
   const f = effectiveFrame(model.sectionPresets, s);
