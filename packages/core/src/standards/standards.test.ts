@@ -193,3 +193,43 @@ describe(`${P}: převzít nastavení`, () => {
     expect(t.model).toBe(before);
   });
 });
+
+describe(`${P}: jedinečnost názvu pohledu (nález SP4-2)`, () => {
+  const twoStoreys = (n: number) => {
+    const p = project(n);
+    const [upper] = p.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const save = (storeyId: string, name: string) => {
+      const view = Object.values(p.model.views).find((v) => v.storeyId === storeyId && !v.saved);
+      return p.run('view.save', { viewId: view?.id, name })[0] as string;
+    };
+    return { p, upper: upper as string, save };
+  };
+
+  it(`${P}: stejný název pohledu na jiném podlaží není kolize, na témže podlaží ano`, () => {
+    const src = twoStoreys(1);
+    const viewId = src.save(src.upper, 'Detail');
+    src.p.run('view.setDetail', { viewId, detail: 'coarse' });
+    const t = twoStoreys(2);
+    t.save(t.p.storeyId, 'Detail');
+    const names = () =>
+      Object.values(t.p.model.views)
+        .filter((v) => v.saved)
+        .map((v) => [v.storeyId === t.upper ? '2.NP' : '1.NP', v.name])
+        .sort();
+    const params = { source: templateFile(src.p), parts: { views: true } };
+    expect(previewItem(preview(t.p, params), 'views', 'Detail').action).toBe('add');
+    t.p.run('project.applyStandards', params);
+    expect(names()).toEqual([
+      ['1.NP', 'Detail'],
+      ['2.NP', 'Detail'],
+    ]);
+    expect(errors(t.p.model)).toEqual([]);
+    // Na témže podlaží s jiným obsahem: kopie „Detail (2)“ (výchozí režim kolize).
+    const same = twoStoreys(3);
+    const own = same.save(same.p.storeyId, 'Detail');
+    same.p.run('view.setDetail', { viewId: own, detail: 'fine' });
+    const again = { source: templateFile(same.p), parts: { views: true }, mode: 'keep-both' };
+    t.p.run('project.applyStandards', again);
+    expect(names()).toContainEqual(['1.NP', 'Detail (2)']);
+  });
+});
