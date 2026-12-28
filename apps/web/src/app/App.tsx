@@ -35,6 +35,7 @@ import { WindowSplitter } from '../ui/layout/WindowSplitter.tsx';
 import { useSession } from '../ui/use-session.ts';
 import { Guard } from '../ui/guard/Guard.tsx';
 import { SafeModeBanner } from '../ui/safe/SafeModeBanner.tsx';
+import { UpdateBanner } from '../ui/safe/UpdateBanner.tsx';
 import { FlagsBanner } from '../ui/safe/FlagsBanner.tsx';
 import { view3d } from '../view3d/state.ts';
 import { View3DWindow } from '../view3d/View3DWindow.tsx';
@@ -145,6 +146,7 @@ function Shell({ boot }: { boot: Boot }) {
   return (
     <div class="app">
       <SafeModeBanner s={session} skipped={skipped} />
+      <UpdateBanner s={session} />
       <FlagsBanner />
       <RecoveryBanner s={session} />
       <CopyBanner s={session} />

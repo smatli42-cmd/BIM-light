@@ -65,12 +65,32 @@ it('navrh-situace S1 6: vlákno, které se nenačetlo, se zahodí a export v ně
   expect(alive()).toHaveLength(0);
 });
 
-it('zkouška 2026-12-28: po vydání nové verze export řekne, že stačí uložit a načíst stránku znovu', async () => {
-  const run = start();
-  await settle();
+it('nález ZN2812-1: nestažené vlákno i knihovna – po nové verzi export odkáže na lištu, bez sítě řekne proč', async () => {
+  const parts = await import('./program-part.ts');
+  const web = (verze: () => Promise<Response>) =>
+    vi.stubGlobal('fetch', (url: string) =>
+      url.includes('verze.txt') ? verze() : Promise.resolve(new Response(new Uint8Array(4))),
+    );
+  const fail = async (how: (w: FakeWorker) => void) => {
+    const run = start();
+    await settle();
+    how(FakeWorker.all.at(-1)!);
+    return run.result.then(String, (e: Error) => e.message);
+  };
   // Nenalezený soubor vlákna hlásí prohlížeč bez textu.
-  FakeWorker.all[0]!.onerror?.({ message: '' });
-  await expect(run.result).rejects.toThrow(/nová verze.*Uložte projekt a načtěte stránku znovu/);
+  const noWorker = (w: FakeWorker) => w.onerror?.({ message: '' });
+  web(() => Promise.reject(new TypeError('Failed to fetch')));
+  expect(await fail(noWorker)).toMatch(/chybí připojení/);
+  expect(parts.partBar()).toBeNull();
+  web(() => Promise.resolve(new Response('b'.repeat(40))));
+  expect(await fail(noWorker)).toMatch(/vyšla nová verze/);
+  expect(parts.partBar()).toBe('version');
+  expect(await fail((w) => w.onmessage?.({ data: { kind: 'error', message: 'x', missing: true } }))).toMatch(
+    /vyšla nová verze/,
+  );
+  expect(await fail((w) => w.onmessage?.({ data: { kind: 'error', message: 'chyba výkresu' } }))).toBe(
+    'chyba výkresu',
+  );
 });
 
 it('navrh-situace S1 6: zrušený export vlákno ukončí a připraví nové; dva exporty najednou se nepletou', async () => {

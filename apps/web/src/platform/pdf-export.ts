@@ -3,6 +3,7 @@ import { infoValue, modelFonts, type Model, type PdfExportPlan } from '@bim-ligh
 import type { PdfFontFile } from '@bim-light/core/pdf';
 import osifontUrl from '../assets/fonts/osifont.ttf?url';
 import { browserPlatform } from './browser.ts';
+import { loadFile, missingPart, PartMissing, reportPart, workerMissing } from './program-part.ts';
 import type { PdfFileOut, PdfMessage, PdfRequest, PdfWarm } from './pdf-worker.ts';
 
 export interface PdfRunProgress {
@@ -19,8 +20,7 @@ export interface PdfRun {
 
 let osifont: Promise<Uint8Array> | null = null;
 const loadOsifont = () =>
-  (osifont ??= fetch(osifontUrl)
-    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('Písmo výkresu se nestáhlo'))))
+  (osifont ??= loadFile(osifontUrl)
     .then((b) => new Uint8Array(b))
     .catch((e: unknown) => {
       osifont = null;
@@ -107,7 +107,7 @@ export function runPdfExport(m: Model, plan: PdfExportPlan, tell: (p: PdfRunProg
     return out;
   };
   return {
-    result: Promise.race([work(), cancelled]).finally(() => {
+    result: Promise.race([work().catch(explain), cancelled]).finally(() => {
       // Vlákno po povedeném exportu zůstane pro příště; po zrušení nebo chybě se připraví nové.
       const keep = warm && done && !spare;
       if (keep) spare = worker;
@@ -121,17 +121,24 @@ export function runPdfExport(m: Model, plan: PdfExportPlan, tell: (p: PdfRunProg
   };
 }
 
-/** Vlákno se nestáhlo: po vydání nové verze už stará otevřená stránka své části programu na webu nenajde. */
-const NOT_LOADED =
-  'část programu se nestáhla – nejspíš mezitím vyšla nová verze. Uložte projekt a načtěte stránku znovu (F5).';
+/** Část programu se nestáhla: řekne proč, po vydání nové verze ukáže i společnou lištu. */
+const WHY = {
+  version: 'vyšla nová verze programu. Načti stránku znovu tlačítkem v liště nahoře.',
+  broken: 'část programu se nestáhla. Načti stránku znovu tlačítkem v liště nahoře.',
+  offline: 'chybí připojení k internetu, část programu se nestáhla.',
+};
+async function explain(e: unknown): Promise<never> {
+  throw e instanceof PartMissing ? new Error(WHY[await missingPart()], { cause: e }) : e;
+}
 
 function finished(w: Worker, r: PdfRequest, tell: (p: PdfRunProgress) => void) {
   return new Promise<readonly PdfFileOut[]>((done, fail) => {
-    w.onerror = (e) => fail(new Error(e.message || NOT_LOADED));
+    w.onerror = (e) => fail(workerMissing(e) ? new PartMissing('vlákno exportu') : new Error(e.message));
     w.onmessage = ({ data }: MessageEvent<PdfMessage>) => {
       if (data.kind === 'progress') tell(data);
       else if (data.kind === 'done') done(data.files);
-      else fail(new Error(data.message));
+      else if (data.kind === 'no-kernel') void reportPart('odečítání těles');
+      else fail(data.missing ? new PartMissing(data.message) : new Error(data.message));
     };
     w.postMessage(r);
   });

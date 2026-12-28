@@ -123,6 +123,10 @@ Zadání uživatele: jednoduché ukládání ikonou a automatické zálohy něko
 36. **Okno Zálohy** (připomínka koordinátora 28. 12.): stejný obsah jen jednou (přednost má disk), průběžné verze sbalené
     pod jedním řádkem, sekundy jen u řádků ze stejné minuty. Nic se tím nemaže. Uložit beze změny nezakládá další ruční
     verzi v prohlížeči, i bez přepínače. Verze ze staršího programu nemají otisk obsahu a ukážou se všechny.
+37. **Nová verze webu a stará stránka** (ZN2812-1): když se část programu nestáhne (export PDF, 3D na výkrese, odečítání
+    těles), porovná se `verze.txt` s běžícím sestavením. Jiná verze = lišta „Vyšla nová verze programu“ s Uložit
+    a Načíst znovu; stejná = lišta řekne jen, že se část nestáhla; bez připojení jen hláška. Načíst znovu dopíše práci
+    do prohlížeče (když to nejde, nenačte nic) a otevře tentýž projekt. Kroky Zpět se načtením ztratí.
 
 ## Otevřené
 

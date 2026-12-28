@@ -14,6 +14,7 @@ import {
   type View3dDrawer,
 } from '@bim-light/core';
 import { modelDelta } from './model-delta.ts';
+import { reportPart, workerMissing } from './program-part.ts';
 import type { DrawAnswer, DrawRequest } from './view3d-worker.ts';
 
 /** Kolik kreseb se drží. */
@@ -100,13 +101,19 @@ export function watchView3dDrawings(changed: () => void): void {
     const worker = new Worker(new URL('./view3d-worker.ts', import.meta.url), { type: 'module' });
     worker.onerror = (e) => {
       console.error('[3D pohled na výkrese] vlákno', e.message);
+      if (workerMissing(e)) void reportPart('3D na výkrese');
       setView3dDrawer(null);
       changed();
     };
     return drawingQueue(
       {
         post: (r) => worker.postMessage(r),
-        onAnswer: (fn) => (worker.onmessage = (e: MessageEvent<DrawAnswer>) => fn(e.data)),
+        onAnswer: (fn) => {
+          worker.onmessage = ({ data }: MessageEvent<DrawAnswer>) => {
+            if (data.missing) void reportPart('odečítání těles');
+            fn(data);
+          };
+        },
       },
       changed,
     );

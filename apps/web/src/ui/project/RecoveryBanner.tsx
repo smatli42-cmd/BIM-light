@@ -6,6 +6,7 @@ import { openElsewhere } from '../../platform/project-locks.ts';
 import { browserArchive } from '../../platform/project-platform.ts';
 import { projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
+import { resumeProject } from './reload.ts';
 import { dismissRecovery, openRecent, versionTime } from './actions.ts';
 
 let offered: Promise<ArchiveMeta[]> | null = null;
@@ -26,14 +27,18 @@ async function lost(again = true): Promise<ArchiveMeta[]> {
   return list.filter((m) => !elsewhere.has(m.key));
 }
 
-/** Nabídka při startu stránky (pak se už nemění). */
-const recoverable = () => (offered ??= lost().catch(() => []));
+/** Nabídka při startu stránky (pak se už nemění); po Načíst znovu se napřed otevře projekt, který byl otevřený. */
+const recoverable = (s: Session) =>
+  (offered ??= resumeProject(s)
+    .catch((e: unknown) => console.error('[načíst znovu]', e))
+    .then(() => lost())
+    .catch(() => []));
 
 export function RecoveryBanner({ s }: { s: Session }) {
   const [list, setList] = useState<ArchiveMeta[]>([]);
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
-    void recoverable().then((l) => setList(l.filter((m) => m.key !== projectState(s).key)));
+    void recoverable(s).then((l) => setList(l.filter((m) => m.key !== projectState(s).key)));
   }, []);
   const first = list[0];
   if (hidden || !first) return null;

@@ -14,6 +14,8 @@ export interface DrawAnswer {
   readonly job: number;
   readonly drawing?: Drawing;
   readonly error?: string;
+  /** Knihovna odečítání se nestáhla, díly jsou bez výřezů. */
+  readonly missing?: true;
 }
 
 /** Vlákno bez typů prohlížečového okna. */
@@ -23,12 +25,13 @@ const port = self as unknown as {
 };
 
 let model: Model | null = null;
+let missing = false;
 let kernel: Promise<void> | null = null;
 // Odečítání těles si řekne o knihovnu až při prvním výpočtu; ten se pak udělá znovu.
 let loaded: () => void = () => {};
 watchSolidKernel(
   () => loaded(),
-  () => loaded(),
+  (part) => ((missing = part), loaded()),
   () => (kernel = new Promise((done) => (loaded = done))),
 );
 
@@ -45,7 +48,10 @@ async function draw(m: Model, viewId: Id): Promise<Drawing> {
 port.onmessage = ({ data }) => {
   model = applyDelta(model, data.delta);
   draw(model, data.viewId).then(
-    (drawing) => port.postMessage({ job: data.job, drawing }),
+    (drawing) => {
+      port.postMessage({ job: data.job, drawing, ...(missing && { missing }) });
+      missing = false;
+    },
     (e: unknown) => port.postMessage({ job: data.job, error: e instanceof Error ? e.message : String(e) }),
   );
 };

@@ -64,6 +64,9 @@ async function saveOnce(s: Session, as: boolean): Promise<boolean> {
 /** Běžící uložení; `again` / `as` = během něj přišlo Uložit / Uložit jako. */
 const running = new WeakMap<Session, { again: boolean; as: boolean }>();
 
+/** Soubor se právě zapisuje. */
+export const isSaving = (s: Session) => running.has(s);
+
 export async function saveFile(s: Session, as = false) {
   // Cvičný projekt lekce se neukládá – jinak by přepsal soubor projektu uživatele (revize 05-1).
   if (!ownModel(s))

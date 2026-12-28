@@ -5,6 +5,7 @@ import type { Model } from '@bim-light/core';
 import { Controller } from '../interaction/controller.ts';
 import { isStoredSafeMode } from '../platform/stored.ts';
 import { watchSolidKernel } from '../platform/solid-kernel.ts';
+import { onPartOffline, reportPart } from '../platform/program-part.ts';
 import { watchView3dDrawings } from '../platform/view3d-drawer.ts';
 import { holdOnly } from '../platform/project-locks.ts';
 import { browserArchive } from '../platform/project-platform.ts';
@@ -29,18 +30,26 @@ export interface Boot {
 
 let seq = 0;
 let current: Session | null = null;
+let first: Session | null = null;
+
+/** Sezení ze startu stránky: nezměněné ho nové načtení postaví samo. */
+export const isFirstSession = (s: Session) => s === first;
 
 /** Odečítání těles se načte, až ho šablona potřebuje; pak se tvary přepočítají v otevřeném projektu. */
 function prepareSolidKernel() {
   watchSolidKernel(
     () => current && refreshShapes(current),
-    () => current?.toast('Odečítání těles se nepodařilo načíst – předměty jsou zatím bez otvorů.', 'bad'),
+    (missing) =>
+      missing
+        ? void reportPart('odečítání těles')
+        : current?.toast('Odečítání těles se nepodařilo načíst – předměty jsou zatím bez otvorů.', 'bad'),
   );
 }
 
 function boot(model: Model | undefined, init: ProjectInit, fit: boolean, skipped: string[] = []): Boot {
   const s = new Session(model);
   current = s;
+  first ??= s;
   applyTheme(s.theme);
   applyPanelSizes();
   applyWindowSplit();
@@ -55,6 +64,7 @@ function boot(model: Model | undefined, init: ProjectInit, fit: boolean, skipped
 
 /** První start: ukázka z adresy, v bezpečném režimu prázdný projekt (základ 35b). */
 export function startApp(): Boot {
+  onPartOffline((text) => current?.toast(text, 'bad'));
   prepareSolidKernel();
   watchView3dDrawings(() => current?.changed());
   const safe = isStoredSafeMode();

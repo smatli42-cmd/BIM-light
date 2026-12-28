@@ -30,6 +30,8 @@ zazálohuje, takže se můžeš vrátit zpátky. Zálohu neotvírej přes Otevř
 
 ## Když by se práce mohla ztratit
 
+- **Vyšla nová verze programu:** lišta nahoře se ukáže, až když se stará otevřená stránka nedostane k části programu
+  (třeba exportu PDF). Klikni na **Načíst znovu**; otevře se tentýž projekt i s neuloženou prací, jen kroky Zpět zmizí.
 - **Soubor mezitím změnil někdo jiný** (jiný počítač, jiná karta, AI): Uložit ho bez dotazu nepřepíše. Nabídne
   **Uložit jako kopii**, nebo **Přepsat soubor**.
 - **Projekt je otevřený ve druhé kartě:** druhá karta pracuje v **samostatné kopii** a nahoře to připomíná pruh.

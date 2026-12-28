@@ -5,6 +5,7 @@ import { browserArchive } from '../../platform/project-platform.ts';
 import { flushAutosave, isDirty, projectTitle } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { saveFile } from './actions.ts';
+import { isReloading } from './reload.ts';
 
 export function useProjectKeys(s: Session) {
   useEffect(() => {
@@ -15,6 +16,7 @@ export function useProjectKeys(s: Session) {
       void saveFile(s, e.shiftKey);
     };
     const onUnload = (e: BeforeUnloadEvent) => {
+      if (isReloading()) return;
       void flushAutosave(s, browserArchive);
       if (!isDirty(s)) return;
       e.preventDefault();

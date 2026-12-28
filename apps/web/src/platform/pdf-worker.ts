@@ -2,6 +2,7 @@
 // 3D kresby si dopočítá samo; knihovna pro PDF se stahuje až tady.
 import type { Model } from '@bim-light/core';
 import type { PdfFontFile, PdfOptions } from '@bim-light/core/pdf';
+import { loadPart, PartMissing } from './program-part.ts';
 import { loadSolidKernel } from './solid-kernel.ts';
 
 export interface PdfRequest {
@@ -29,11 +30,14 @@ export interface PdfFileOut {
 export type PdfMessage =
   | { readonly kind: 'progress'; readonly done: number; readonly total: number; readonly label: string }
   | { readonly kind: 'done'; readonly files: readonly PdfFileOut[] }
-  | { readonly kind: 'error'; readonly message: string };
+  /** Knihovna odečítání se nestáhla; export pokračuje. */
+  | { readonly kind: 'no-kernel' }
+  /** `missing` = část programu se nestáhla. */
+  | { readonly kind: 'error'; readonly message: string; readonly missing?: boolean };
 
 /** Sestaví soubory jeden po druhém a hlásí průběh přes všechny. */
 async function buildPdfFiles(r: PdfRequest, tell: (m: PdfMessage) => void): Promise<PdfFileOut[]> {
-  const { exportPdf } = await import('@bim-light/core/pdf');
+  const { exportPdf } = await loadPart(() => import('@bim-light/core/pdf'));
   const total = r.files.reduce((n, f) => n + f.sheetIds.length, 0);
   const out: PdfFileOut[] = [];
   let before = 0;
@@ -63,13 +67,17 @@ port.onmessage = async ({ data }) => {
   }
   try {
     // Bez knihovny se díly „odečíst“ nakreslí bez výřezů – stejně jako na obrazovce.
-    await loadSolidKernel().catch((e: unknown) => console.error('[odečítání těles]', e));
+    await loadSolidKernel().catch((e: unknown) => {
+      console.error('[odečítání těles]', e);
+      if (e instanceof PartMissing) port.postMessage({ kind: 'no-kernel' });
+    });
     const files = await buildPdfFiles(data, (m) => port.postMessage(m));
     port.postMessage(
       { kind: 'done', files },
       files.map((f) => f.bytes.buffer as ArrayBuffer),
     );
   } catch (e) {
-    port.postMessage({ kind: 'error', message: e instanceof Error ? e.message : String(e) });
+    const message = e instanceof Error ? e.message : String(e);
+    port.postMessage({ kind: 'error', message, missing: e instanceof PartMissing });
   }
 };
