@@ -2,10 +2,10 @@
 // napojení na stěny a zařízení po kusech. Otvor do meze (2 m²) se od plochy neodečítá. Totéž čte výkaz, dotaz i AI.
 import { fixtureLabel } from '../ceiling-fixture/label.ts';
 import { fixtureOutline, fixturePlace, fixtures } from '../ceiling-fixture/place.ts';
-import { planePolygon, polygonsArea } from '../covering/polygon.ts';
+import { intersectPolys, planePolygon, polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import type { Model } from '../model/types.ts';
+import type { Model, Status } from '../model/types.ts';
 import { ceilingHoles } from '../room/floor-openings.ts';
 import { profiledRuns } from './edge-bodies.ts';
 import { chainLength } from './edge-chain.ts';
@@ -36,6 +36,10 @@ export interface CeilingQuantity {
 const lower = (s: string) => s.charAt(0).toLocaleLowerCase('cs') + s.slice(1);
 const holeArea = (h: readonly Vec2[]) => polygonsArea(planePolygon(h));
 
+/** Leží otvor aspoň zčásti v podhledu? Strop dává otvory celé budovy. */
+const hits = (s: CeilingSolved) => (h: readonly Vec2[]) =>
+  polygonsArea(intersectPolys(planePolygon(h), s.plan)) > 1;
+
 interface Cut {
   readonly area: number;
   /** Úroveň, ve které je vyříznuté zařízení; otvory obrysu a stropu řeší výpočet podhledu. */
@@ -45,7 +49,7 @@ interface Cut {
 /** Otvory podhledu: ve vlastním obrysu, v desce nad ním (schodiště, šachta) a pro zapuštěná zařízení. */
 function cuts(m: Model, s: CeilingSolved): Cut[] {
   const own = s.ceiling.outline.kind === 'own' ? (s.ceiling.outline.holes ?? []) : [];
-  const above = s.room ? ceilingHoles(m, s.room, s.floor, s.bottom) : [];
+  const above = s.room ? ceilingHoles(m, s.room, s.floor, s.bottom).filter(hits(s)) : [];
   const devices = fixtures(m).flatMap((x): Cut[] => {
     if (x.body.rim === undefined || x.el.variant.kind !== 'main') return [];
     const at = fixturePlace(m, x);
@@ -58,8 +62,13 @@ function cuts(m: Model, s: CeilingSolved): Cut[] {
 const over = (area: number, limit: number) => area > limit * 1e6 + 1;
 
 /** Plochy úrovní (mm²) bez otvorů větších než mez (m²). */
-export function levelAreas(m: Model, s: CeilingSolved, limit: number): ReadonlyMap<Id, number> {
-  const all = cuts(m, s);
+export function levelAreas(
+  m: Model,
+  s: CeilingSolved,
+  limit: number,
+  withDevices = true,
+): ReadonlyMap<Id, number> {
+  const all = cuts(m, s).filter((c) => withDevices || c.levelId === undefined);
   const fill = all.some((c) => c.levelId === undefined && !over(c.area, limit));
   const filled = fill ? (solve(m, s.ceiling, (h) => over(holeArea(h), limit)) ?? s) : s;
   const out = new Map<Id, number>();
@@ -82,10 +91,12 @@ function merge(out: Map<string, CeilingQuantity>, key: string, q: CeilingQuantit
 }
 
 /** Úrovně; stejná skladba, název a výška ve víc místnostech je jeden řádek. */
-function levels(m: Model, list: readonly CeilingSolved[], limit: number): CeilingQuantity[] {
+type LevelAreas = (s: CeilingSolved) => ReadonlyMap<Id, number>;
+
+function levels(m: Model, list: readonly CeilingSolved[], areasOf: LevelAreas): CeilingQuantity[] {
   const out = new Map<string, CeilingQuantity>();
   for (const s of list) {
-    const areas = levelAreas(m, s, limit);
+    const areas = areasOf(s);
     for (const l of ceilingSummary(m, s).levels) {
       const area = areas.get(l.id) ?? 0;
       if (area < 1) continue;
@@ -145,12 +156,12 @@ function leds(m: Model, list: readonly CeilingSolved[]): CeilingQuantity[] {
   return [...out.values()];
 }
 
-/** Zařízení pod vypisovanými podhledy po typech a rozměrech. */
-function devices(m: Model, list: readonly CeilingSolved[]): CeilingQuantity[] {
-  const ids = new Set(list.map((s) => s.ceiling.id));
+/** Zařízení pod podhledy `ids` po typech a rozměrech; `status` = jen v tomto stavu. */
+function devices(m: Model, ids: ReadonlySet<Id>, status?: Status): CeilingQuantity[] {
   const out = new Map<string, CeilingQuantity>();
   for (const x of fixtures(m)) {
     if (x.el.variant.kind !== 'main' || !ids.has(fixturePlace(m, x).ceilingId ?? '')) continue;
+    if (status && x.el.status !== status) continue;
     const text = fixtureLabel(x);
     merge(out, text, { kind: 'fixture', mark: '', text, count: 1 });
   }
@@ -160,27 +171,58 @@ function devices(m: Model, list: readonly CeilingSolved[]): CeilingQuantity[] {
 const total = (rows: readonly CeilingQuantity[], k: 'area' | 'count') =>
   rows.reduce((a, r) => a + (r[k] ?? 0), 0);
 
-/** Všechny výměry podhledů `list` v pořadí výpisu; bez podhledu prázdné. */
+/** Řádky a součty jednoho stavu. */
+function block(
+  m: Model,
+  list: readonly CeilingSolved[],
+  areas: LevelAreas,
+  pieces: readonly CeilingQuantity[],
+): CeilingQuantity[] {
+  const plan = levels(m, list, areas);
+  const { rows, joints } = edges(m, list);
+  const faces = total(rows, 'area');
+  const line = (on: boolean, q: CeilingQuantity) => (on ? [q] : []);
+  return [
+    ...plan,
+    ...rows,
+    ...leds(m, list),
+    ...line(joints > 0.5, { kind: 'wall', mark: '', text: 'Napojení na stěny', length: joints }),
+    ...pieces,
+    ...line(!!list.length, { kind: 'area', mark: '', text: 'Podhled celkem', area: total(plan, 'area') }),
+    ...line(faces > 0, { kind: 'faces', mark: '', text: 'Čela a kaslíky celkem', area: faces }),
+    ...line(!!pieces.length, {
+      ...{ kind: 'pieces', mark: '', text: 'Zařízení celkem' },
+      count: total(pieces, 'count'),
+    }),
+  ];
+}
+
+/** Nový stav bez předpony; stávající a bourané se do něj v rozpočtu nesčítají. */
+const PREFIX: readonly (readonly [Status, string])[] = [
+  ['new', ''],
+  ['existing', 'Stávající: '],
+  ['demolished', 'Bourané: '],
+];
+
+/** Výměry podhledů `list` pro rozpočet, každý stav zvlášť; otvory do `limit` (m²) se neodečítají. */
 export function ceilingQuantities(
   m: Model,
   list: readonly CeilingSolved[],
   limit: number = CEILING_OPENING_LIMIT,
 ): CeilingQuantity[] {
-  if (!list.length) return [];
-  const plan = levels(m, list, limit);
-  const { rows, joints } = edges(m, list);
-  const pieces = devices(m, list);
-  const faces = total(rows, 'area');
-  return [
-    ...plan,
-    ...rows,
-    ...leds(m, list),
-    ...(joints > 0.5 ? [{ kind: 'wall', mark: '', text: 'Napojení na stěny', length: joints } as const] : []),
-    ...pieces,
-    { kind: 'area', mark: '', text: 'Podhled celkem', area: total(plan, 'area') },
-    ...(faces > 0 ? [{ kind: 'faces', mark: '', text: 'Čela a kaslíky celkem', area: faces } as const] : []),
-    ...(pieces.length
-      ? [{ kind: 'pieces', mark: '', text: 'Zařízení celkem', count: total(pieces, 'count') } as const]
-      : []),
-  ];
+  const ids = new Set(list.map((s) => s.ceiling.id));
+  return PREFIX.flatMap(([status, prefix]) => {
+    const own = list.filter((s) => s.ceiling.status === status);
+    return block(m, own, (s) => levelAreas(m, s, limit), devices(m, ids, status)).map((q) => ({
+      ...q,
+      text: prefix + q.text,
+    }));
+  });
+}
+
+/** Řádky výpisu na výkrese (P6): viditelná plocha, výřezy zařízení ji nemění a stavy jsou dohromady. */
+export function sheetQuantities(m: Model, list: readonly CeilingSolved[], limit: number): CeilingQuantity[] {
+  const only = (q: CeilingQuantity) => !['wall', 'faces', 'pieces'].includes(q.kind);
+  const pieces = devices(m, new Set(list.map((s) => s.ceiling.id)));
+  return block(m, list, (s) => levelAreas(m, s, limit, false), pieces).filter(only);
 }

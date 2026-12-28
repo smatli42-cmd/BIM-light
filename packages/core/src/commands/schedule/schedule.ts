@@ -140,17 +140,18 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
   run(model, p, ctx) {
     checkFilter(model, p.filter);
     const grouped = (p.itemize ? undefined : SCHEDULE_SOURCE_DEFS[p.source].defaultGroupBy) ?? [];
+    const fields = p.fields ?? defaultFields(p.source);
     const def: ScheduleDef = {
       id: ctx.newId(),
       name: p.name.trim(),
       source: p.source,
-      fields: p.fields ?? defaultFields(p.source),
+      fields,
       groupBy: p.groupBy ?? [...grouped],
       // Výchozí seskupení zdroje (výpis nábytku) = jeden řádek za skupinu; zadané seskupení po prvcích.
       itemize: p.itemize ?? !(grouped.length && !p.groupBy),
       sortBy: p.sortBy ?? SCHEDULE_SOURCE_DEFS[p.source].defaultSortBy ?? null,
       filter: { ...DEFAULT_FILTER, ...p.filter },
-      minOpeningArea: p.minOpeningArea ?? SCHEDULE_SOURCE_DEFS[p.source].defaultMinOpening ?? 0,
+      minOpeningArea: p.minOpeningArea ?? SCHEDULE_SOURCE_DEFS[p.source].defaultMinOpening?.(fields) ?? 0,
       ...(p.jambRule && { jambRule: p.jambRule }),
       ...(p.wastePercent !== undefined && { wastePercent: p.wastePercent }),
       ...(p.form && { form: p.form }),

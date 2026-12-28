@@ -106,10 +106,39 @@ describe(`${P}: otvor v podhledu`, () => {
 
   it(`${P}: poznámka o mezi je v tabulce jen tehdy, když se nějaký otvor neodečetl`, () => {
     const notes = (t: ReturnType<typeof flat>) => {
-      const [id = ''] = t.f.run('schedule.create', { source: 'ceilings', name: 'Výpis' });
+      const [id = ''] = t.f.run('schedule.create', { ...CEILING_BUDGET, fields: [...CEILING_BUDGET.fields] });
       return computeSchedule(t.f.model, t.f.model.schedules[id]!).notes ?? [];
     };
     expect(notes(own(box(1000, 1000, 2000, 1500))).at(-1)).toBe('Otvory do 2 m² se od plochy neodečítají.');
     expect(notes(own(box(1000, 1000, 2000, 3500)))).toHaveLength(1);
+  });
+
+  it(`${P}: prostup jinde v domě poznámku nepřidá a výpis na výkres má dál viditelnou plochu bez výřezů zařízení`, () => {
+    const t = flat();
+    t.add({ points: box(0, 0, 3000, 3000), clearHeight: 2650 });
+    const { storeyId } = t.f;
+    t.f.run('slabOpening.create', { storeyId, slabIds: [t.slabId], outline: box(5000, 1000, 6000, 1500) });
+    const table = (p: object) => {
+      const [id = ''] = t.f.run('schedule.create', { source: 'ceilings', name: 'Výpis', ...p });
+      return computeSchedule(t.f.model, t.f.model.schedules[id]!);
+    };
+    expect(table({ fields: [...CEILING_BUDGET.fields] }).notes).toHaveLength(1);
+    t.f.run('ceiling.addFixture', { storeyId, kind: 'access', point: { x: 1500, y: 1500 } });
+    const [id = ''] = t.f.run('schedule.create', { source: 'ceilings', name: 'Na list' });
+    expect(t.f.model.schedules[id]?.minOpeningArea).toBe(0);
+    const sheet = table({});
+    expect(sheet.rows.at(-1)?.cells['amount']).toBe('9,00 m²');
+    expect(sheet.notes).toHaveLength(1);
+  });
+
+  it(`${P}: bouraný podhled se s novým nesčítá, má vlastní řádky`, () => {
+    const t = flat();
+    t.add({ points: box(0, 0, 3000, 3000), clearHeight: 2650 });
+    t.add({ points: box(4000, 0, 6000, 2000), clearHeight: 2650, status: 'demolished' });
+    const rows = ceilingQuantities(t.f.model, solvedCeilings(t.f.model)).filter((r) => r.kind === 'area');
+    expect(rows.map((r) => [r.text, m2(r.area)])).toEqual([
+      ['Podhled celkem', 9],
+      ['Bourané: Podhled celkem', 4],
+    ]);
   });
 });

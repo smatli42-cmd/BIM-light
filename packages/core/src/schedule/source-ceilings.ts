@@ -3,6 +3,7 @@
 import {
   CEILING_OPENING_LIMIT,
   ceilingQuantities,
+  sheetQuantities,
   keepsOpenings,
   type CeilingQuantity,
 } from '../ceiling/quantities.ts';
@@ -33,7 +34,6 @@ function chosen(m: Model, def: ScheduleDef): CeilingSolved[] {
 
 /** Sloupce s čísly; výpis s nimi má navíc napojení na stěny a součty čel a kusů. */
 const NUMBERS = ['area', 'length', 'count'] as const;
-const FULL_ONLY: readonly CeilingQuantity['kind'][] = ['wall', 'faces', 'pieces'];
 const hasNumbers = (fields: readonly string[]) => NUMBERS.some((k) => fields.includes(k));
 
 /** Množství jedním textem na výkres: délka, plocha, nebo kusy. */
@@ -67,9 +67,10 @@ function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
   const full = hasNumbers(def.fields);
   return byRoom(def, chosen(m, def))
     .flatMap(([room, list]) =>
-      ceilingQuantities(m, list, def.minOpeningArea)
-        .filter((q) => full || !FULL_ONLY.includes(q.kind))
-        .map((q) => ({ ...cells(q), room })),
+      (full ? ceilingQuantities : sheetQuantities)(m, list, def.minOpeningArea).map((q) => ({
+        ...cells(q),
+        room,
+      })),
     )
     .map((r, order) => ({ ...(r as ScheduleRow), order }));
 }
@@ -93,11 +94,11 @@ export const CEILINGS_SOURCE: ScheduleSourceDef = {
   ],
   defaultFields: ['mark', 'text', 'size', 'amount'],
   defaultSortBy: 'order',
-  defaultMinOpening: CEILING_OPENING_LIMIT,
+  defaultMinOpening: (fields) => (hasNumbers(fields) ? CEILING_OPENING_LIMIT : 0),
   rows,
   notes: (m, def) => [
     'Výšky podhledů jsou výšky spodního líce nad podlahou ±0,000.',
-    ...(keepsOpenings(m, chosen(m, def), def.minOpeningArea)
+    ...(hasNumbers(def.fields) && keepsOpenings(m, chosen(m, def), def.minOpeningArea)
       ? [`Otvory do ${String(def.minOpeningArea).replace('.', ',')} m² se od plochy neodečítají.`]
       : []),
   ],

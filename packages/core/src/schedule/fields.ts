@@ -28,8 +28,8 @@ export interface ScheduleSourceDef {
   /** Sloupce a řazení nového výkazu; chybí = všechna pole, řazení podle prvního sloupce. */
   readonly defaultFields?: readonly string[];
   readonly defaultSortBy?: string;
-  /** Mez odečtu otvorů nového výkazu (m²); chybí = 0, odečtou se všechny. */
-  readonly defaultMinOpening?: number;
+  /** Mez odečtu otvorů nového výkazu (m²) podle jeho sloupců; chybí = 0, odečtou se všechny. */
+  defaultMinOpening?(fields: readonly string[]): number;
   /** Seskupení nového výkazu – stejné prvky na jednom řádku se součtem; chybí = každý prvek zvlášť. */
   readonly defaultGroupBy?: readonly string[];
   /** Řádky zdroje po použití filtru definice (hodnoty v jednotkách polí, nezaokrouhlené). */

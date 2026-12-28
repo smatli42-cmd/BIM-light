@@ -10,7 +10,6 @@ import { mainCeiling } from '../../ceiling-sheet/plan-pairs.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putView } from '../../model/update.ts';
-import { SCHEDULE_SOURCE_DEFS } from '../../schedule/compute.ts';
 import { DEFAULT_FILTER, type ScheduleDef } from '../../schedule/types.ts';
 import type { Section } from '../../section/types.ts';
 import { folderPreset } from '../../sheet/folders.ts';
@@ -72,11 +71,7 @@ function withTables(m: Model, view: View, newId: IdGenerator): { m: Model; ids: 
     return (
       own ?? {
         ...{ id: newId(), name: t.name, source: t.source, fields: t.fields, groupBy: [], itemize: true },
-        ...{
-          sortBy: 'order',
-          filter: { ...DEFAULT_FILTER, viewId: view.id },
-          minOpeningArea: SCHEDULE_SOURCE_DEFS[t.source].defaultMinOpening ?? 0,
-        },
+        ...{ sortBy: 'order', filter: { ...DEFAULT_FILTER, viewId: view.id }, minOpeningArea: 0 },
       }
     );
   });

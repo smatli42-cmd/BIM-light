@@ -5,7 +5,7 @@ import { openSchedule } from './section-windows.ts';
 import type { Session } from './session.ts';
 
 /** P8: výpis pro rozpočet a IFC po částech. */
-export const ceilingBudgetOn = (): boolean => flag('podhledy-vypis');
+export const ceilingBudgetOn = (): boolean => flag('podhledy-vypisy');
 
 export function openCeilingBudget(s: Session): void {
   const own = ceilingBudgetOf(s.model);

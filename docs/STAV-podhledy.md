@@ -163,7 +163,7 @@ rovným podhledem +2,600), příklady 4 až 8 na `?ukazka=podhledy-zarizeni` (ob
 
 ## P8, výpisy a IFC: akceptační list (příklady s mírami)
 
-Za přepínačem `?flags=podhledy-vypis`, formát beze změny (188). Příklady jsou na `?ukazka=podhledy-zarizeni` (obývací pokoj 7 200 × 5 000).
+Za přepínačem `?flags=podhledy-vypisy`, formát beze změny (188). Příklady jsou na `?ukazka=podhledy-zarizeni` (obývací pokoj 7 200 × 5 000).
 
 1. **Otevřít výpis** (Nastavit › Výměry) založí tabulku *Výpis podhledů pro rozpočet*, druhý klik otevře tutéž. Čísla jsou ve
    sloupcích Plocha (m²), Délka (m) a Počet (ks) a **Exportovat CSV** je dá do Excelu.
@@ -172,8 +172,8 @@ Za přepínačem `?flags=podhledy-vypis`, formát beze změny (188). Příklady 
 3. **Otvor** 0,5 m² v podhledu 36 m² plochu nezmění, otvor 2,5 m² dá 33,50 m². Otvor přesně 2 m² se neodečte. Mez jde ve výkazu změnit.
    Platí pro otvor v obrysu, v desce nad místností i pro výřez zařízení.
 4. **Po místnostech:** *Seskupit podle* Místnost dá každé místnosti vlastní řádky a součty.
-5. **IFC:** podhled je v místnosti (`IfcSpace`), jeho části jsou čtyři úrovně (`CEILING`) a čela s kaslíky (`MOLDING`). Výměry
-   v souboru jsou stejné jako ve výpisu, tělesa jsou uzavřená a leží v téže výšce.
+5. **IFC:** podhled je v místnosti (`IfcSpace`), jeho části jsou čtyři úrovně (`CEILING`) a čela s kaslíky (`MOLDING`). Hrubá
+   plocha úrovní, délky a plochy čel jsou stejné jako ve výpisu, čistá plocha je bez všech otvorů; tělesa jsou uzavřená a leží v téže výšce.
 6. **Zařízení v IFC:** 9 svítidel, výustka, dvířka a hlásič ve své třídě v téže místnosti, spojené s podhledem.
 7. **AI:** `ceiling.quantities` vrátí tytéž řádky.
 
@@ -181,8 +181,8 @@ IFC čte v testech zpátky knihovna web-ifc (`packages/ifc/src/ceiling-parts.tes
 
 ## Zbývá
 
-P7 (zařízení v podhledu) je za přepínačem `podhledy-zarizeni` a P8 (výpis pro rozpočet a IFC) za `podhledy-vypis`, obě čekají na
-schválení. P9 až P11 podle návrhu (kapitola 9): rastr od rohu (P9), podkroví (P10), AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
+P7 (zařízení v podhledu) schválil uživatel 28. 12. 2026. P8 (výpis pro rozpočet a IFC) je za přepínačem `podhledy-vypisy` a čeká
+na schválení. P9 až P11 podle návrhu (kapitola 9): rastr od rohu (P9), podkroví (P10), AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
 ikonu půdorysu, seznam patří Organizátoru.
 
 ## Rozhodl Code
@@ -317,8 +317,8 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
 | bodovky, výustka, hlásič, dvířka, svítidla | nejsou | P7 |
 | poznámka dole na listu | pod výpisem | drží se výpisu, když se list změní |
 75. **P8, výpis pro rozpočet** je obyčejný výkaz ze zdroje Podhledy: úprava, filtr, list i CSV jsou stejné jako u ostatních.
-76. **P8, mez 2 m²** mají nové výpisy podhledů včetně toho na listu; panel ukazuje dál viditelnou plochu. Když se nějaký otvor
-    neodečetl, je to pod tabulkou napsané. Dřív založený výpis má mez 0, tedy odečte všechno včetně výřezů pro zařízení.
+76. **P8, mez 2 m²** má jen výpis pro rozpočet. Výpis na listu a panel ukazují dál viditelnou plochu. Když se nějaký otvor
+    neodečetl, je to pod tabulkou napsané. Stávající a bourané podhledy mají v rozpočtu vlastní řádky.
 77. **P8, sloup a komín** nejsou otvor: podhled kolem nich končí jako u stěny a do plochy se nepočítají.
 78. **P8, prořez, rošt a závěsy** ve výpisu nejsou. Prořez je podle návrhu údaj skladby, a to je změna formátu.
 79. **P8, IFC:** výměry nesou jen části, celek je nemá, aby se nepočítaly dvakrát. Rovný podhled bez čel je jeden prvek. LED pásek

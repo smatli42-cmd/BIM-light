@@ -105,7 +105,7 @@ Vyzkoušej to v ukázce [výkres na list](ukazka:podhledy-vykres).
 
 ## Výpis pro rozpočet
 
-*(zatím za přepínačem `podhledy-vypis`)*
+*(zatím za přepínačem `podhledy-vypisy`)*
 
 1. Vyber podhled a na kartě **Nastavit** klikni dole u výměr na **Otevřít výpis**.
 2. Tabulka má plochy úrovní, čela a kaslíky v m² i v metrech, LED pásek, napojení na stěny a zařízení po kusech.
