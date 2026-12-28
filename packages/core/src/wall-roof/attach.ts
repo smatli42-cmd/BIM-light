@@ -9,6 +9,7 @@ import { putElements } from '../model/update.ts';
 import { allRoofs } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
+import { builtModel } from '../wall/built-model.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallTop } from '../wall-height/base-slab.ts';
@@ -21,6 +22,7 @@ import { wallFootprint } from './footprint.ts';
 export { wallFootprint } from './footprint.ts';
 export { wallRoofFaces } from './faces.ts';
 
+// Mezipaměti drží výsledky podle stavby (built-model.ts, fronta 20-1): kóta ani nábytek ořez stěny nemění.
 const topCache = new WeakMap<Model, Map<Id, { min: number; max: number } | null>>();
 
 /** Hranoly stěny připojené ke střeše vrškem (`roofAttach`) a / nebo spodkem (`roofBase`). */
@@ -41,12 +43,13 @@ function attachedPrisms(
 
 /** Nejnižší a nejvyšší bod vršku připojené stěny (mm nad ±0), bez vazby null. */
 export function wallRoofTopRange(
-  model: Model,
+  given: Model,
   wall: Wall,
   bottom: number,
   flatTop: number,
 ): { min: number; max: number } | null {
   if (!wall.roofAttach && !wall.roofBase) return null;
+  const model = builtModel(given);
   let byWall = topCache.get(model);
   if (!byWall) topCache.set(model, (byWall = new Map()));
   const key = `${wall.id}/${bottom}/${flatTop}`;
@@ -73,10 +76,11 @@ export function wallLayerPrisms(
 const stopCache = new WeakMap<Model, Map<string, TopStop[]>>();
 
 /** Trámy, které leží na připojené stěně (pozednice) – vršek stěny pod nimi končí (beam-stops.ts). */
-function wallStops(model: Model, wall: Wall, faces: readonly RoofFace[], offset: number): TopStop[] {
+function wallStops(given: Model, wall: Wall, faces: readonly RoofFace[], offset: number): TopStop[] {
   // Stěny vikýře nekončí pod trámy hlavního krovu (pozednice pod čelem v líci fasády se přeruší výměnou).
-  const dormer = !!wall.generator && !!model.dormers?.[wall.generator.generatorId];
+  const dormer = !!wall.generator && !!given.dormers?.[wall.generator.generatorId];
   if (!wall.roofAttach || dormer) return [];
+  const model = builtModel(given);
   let byWall = stopCache.get(model);
   if (!byWall) stopCache.set(model, (byWall = new Map()));
   // Zarážky se hledají pro celou stěnu (spodek a vršek bez prodloužení vrstev a bez pásů 3D), ať mají

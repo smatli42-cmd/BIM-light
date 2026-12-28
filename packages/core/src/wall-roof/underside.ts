@@ -5,6 +5,7 @@ import { differenceNear, planePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { builtModel } from '../wall/built-model.ts';
 import type { Vec3 } from '../roof/skeleton.ts';
 import { roofSolids, type RoofSolid } from '../roof/solids.ts';
 import { joinedCeilings } from '../slab-roof/solids.ts';
@@ -98,10 +99,12 @@ function lowestFaces(solids: readonly RoofSolid[], roofId: Id): RoofFace[] {
   return out;
 }
 
+/** Podle stavby (built-model.ts, fronta 20-1): kóta ani nábytek líc střechy nemění. */
 const cache = new WeakMap<Model, Map<string, RoofFace[]>>();
 
 /** Líc střechy po rovinách: spodní líc vrstvy `at` (výchozí nejspodnější), nebo horní líc nejvyšší vrstvy. */
-function roofFaces(model: Model, roof: Roof, side: 'bottom' | 'top', at = 0): RoofFace[] {
+function roofFaces(given: Model, roof: Roof, side: 'bottom' | 'top', at = 0): RoofFace[] {
+  const model = builtModel(given);
   let byRoof = cache.get(model);
   if (!byRoof) cache.set(model, (byRoof = new Map()));
   const key = `${roof.id}/${side}/${at}`;

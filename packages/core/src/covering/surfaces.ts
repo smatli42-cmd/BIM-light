@@ -1,6 +1,6 @@
 // Plochy povrchů místnosti (prvky stavby 9, základ 14) – jeden zdroj pro 3D, rozvinutý pohled i výkaz:
 // líce stěn po obvodu i kolem ostrovů (minus otvory, po zónách), ostění, podlaha a strop z obrysu.
-// Vždy se počítá z modelu; výsledek se pamatuje pro daný model (každá změna je nový model).
+// Vždy se počítá z modelu; výsledek se pamatuje, dokud se nezmění stavba nebo povrchy (finish-model.ts).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -8,6 +8,7 @@ import { boundingWalls } from '../room/bounding.ts';
 import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
 import type { Wall } from '../wall/types.ts';
+import { finishModel } from './finish-model.ts';
 import { faceShape } from './face-shape.ts';
 import { faceLevel } from './face-level.ts';
 import { wallFaceRuns } from './room-runs.ts';
@@ -121,7 +122,8 @@ function compute(model: Model, room: Room): CoveringSurface[] {
 }
 
 /** Plochy povrchů jedné místnosti (prázdné u neuzavřené / nadbytečné místnosti). */
-export function roomSurfaces(model: Model, room: Room): CoveringSurface[] {
+export function roomSurfaces(given: Model, room: Room): CoveringSurface[] {
+  const model = finishModel(given);
   const m = cache.get(model) ?? new Map<Id, CoveringSurface[]>();
   cache.set(model, m);
   const hit = m.get(room.id);

@@ -5,6 +5,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import type { CoveringSurface } from './surface-types.ts';
+import { finishModel } from './finish-model.ts';
 import { roomSurfaces } from './surfaces.ts';
 import { partOriginKey } from '../division/data.ts';
 import { polygonsArea, type PlanePolygon } from './polygon.ts';
@@ -163,8 +164,9 @@ function compute(model: Model, room: Room): SurfaceTiling[] {
   });
 }
 
-/** Spárořez všech obkládaných ploch místnosti (pamatuje se pro daný model). */
-export function roomTiling(model: Model, room: Room): SurfaceTiling[] {
+/** Spárořez všech obkládaných ploch místnosti (pamatuje se, dokud se nezmění stavba nebo povrchy). */
+export function roomTiling(given: Model, room: Room): SurfaceTiling[] {
+  const model = finishModel(given);
   const m = cache.get(model) ?? new Map<string, SurfaceTiling[]>();
   cache.set(model, m);
   const hit = m.get(room.id);
