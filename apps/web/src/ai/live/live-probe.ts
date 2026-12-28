@@ -42,7 +42,7 @@ export function setLiveSocketFactory(fn: (url: string) => WebSocket) {
 
 export const busyOf = (s: Session) => liveBatch(s) !== null;
 
-function hello(s: Session): LiveHello {
+function hello(s: Session, background: boolean): LiveHello {
   return {
     type: 'hello',
     protocol: LIVE_PROTOCOL_VERSION,
@@ -53,11 +53,12 @@ function hello(s: Session): LiveHello {
     url: typeof location === 'undefined' ? '' : location.href,
     busy: busyOf(s),
     choosing: true,
+    ...(background ? { background } : {}),
   };
 }
 
-/** Jeden port: otevřít, poslat hello, počkat na welcome; jinak null (a hláška z refuse). */
-export function probe(s: Session, port: number, refused?: () => void): Promise<Found | null> {
+/** Jeden port: otevřít, poslat hello, počkat na welcome; jinak null (a hláška z refuse, když není `quiet`). */
+export function probe(s: Session, port: number, refused?: () => void, quiet = false): Promise<Found | null> {
   return new Promise((resolve) => {
     let ws: WebSocket;
     try {
@@ -71,7 +72,7 @@ export function probe(s: Session, port: number, refused?: () => void): Promise<F
       resolve(f);
     };
     const timer = setTimeout(() => done(null), ROUND_MS);
-    ws.onopen = () => ws.send(JSON.stringify(hello(s)));
+    ws.onopen = () => ws.send(JSON.stringify(hello(s, quiet)));
     ws.onerror = () => done(null);
     ws.onclose = () => done(null);
     /** Nalezený most; welcome, které přijde ještě během hledání ostatních portů, jen obnoví „volá vás“. */
@@ -92,7 +93,7 @@ export function probe(s: Session, port: number, refused?: () => void): Promise<F
         return done(found);
       }
       if (m?.type !== 'refuse') return;
-      s.toast(m.message, 'bad');
+      if (!quiet) s.toast(m.message, 'bad');
       refused?.();
       done(null);
     };

@@ -16,7 +16,13 @@ import { StandardsDialog } from '../standards/StandardsDialog.tsx';
 import { openPdfExport } from '../../session/pdf-export.ts';
 import { exportIfcFile } from '../ExportIfc.tsx';
 import { pasteFromFile, saveSelectionFile } from '../../interaction/clip-share.ts';
-import { connectAi, disconnectAi, liveLink } from '../../ai/live/live-link.ts';
+import {
+  connectAi,
+  disconnectAi,
+  isWaitingForAi,
+  liveLink,
+  stopWaitingForAi,
+} from '../../ai/live/live-link.ts';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
 import { useEsc } from '../kit/use-esc.ts';
 
@@ -129,6 +135,7 @@ export function ProjectMenu({ s }: { s: Session }) {
           {liveLink.status === 'off'
             ? item('live-connect', 'Připojit AI', () => void connectAi(s))
             : item('live-disconnect-menu', 'Odpojit AI', disconnectAi)}
+          {isWaitingForAi(s) && item('live-stop-waiting', 'Nepřipojovat AI samo', () => stopWaitingForAi(s))}
           <MenuSep />
           <MenuHead>Poslední projekty</MenuHead>
           <Recent s={s} close={close} />

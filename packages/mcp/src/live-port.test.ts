@@ -3,11 +3,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Bridge, type McpResult } from './bridge.ts';
 import { LivePages, type PageSocket } from './live-pages.ts';
-import { IDLE_MS, LivePort } from './live-port.ts';
+import { IDLE_MS, LivePort, STAY_RETRY_MS } from './live-port.ts';
 import type { LiveServer } from './live-server.ts';
 import { Router } from './router.ts';
 
 const P = 'navrh-most-nazivo / port na požádání';
+
+const S = 'STAV-ai / připojení samo';
 
 const json = (r: McpResult) => {
   const t = r.content.find((c) => c.type === 'text');
@@ -15,16 +17,16 @@ const json = (r: McpResult) => {
 };
 
 /** Náhrada serveru: `free` = volné porty; zapisuje otevřené a zavřené porty. */
-function setup(free: number[] = [17321]) {
+function setup(free: number[] = [17321], stay = false) {
   const log: string[] = [];
-  const pages = new LivePages({ client: () => 'claude-code', port: (): number => live.port() });
+  const pages = new LivePages({ client: () => 'claude-code', port: (): number => live.port(), stay });
   const start = (_: LivePages, ports: readonly number[]): Promise<LiveServer | null> => {
     const port = ports.find((p) => free.includes(p));
     if (port === undefined) return Promise.resolve(null);
     log.push(`open ${port}`);
     return Promise.resolve({ port, close: () => Promise.resolve(void log.push(`close ${port}`)) });
   };
-  const live = new LivePort(pages, { start });
+  const live = new LivePort(pages, { start, stay });
   return { pages, live, log, router: new Router(new Bridge(), pages, live) };
 }
 
@@ -42,6 +44,35 @@ function page(pages: LivePages) {
   const hello = { type: 'hello', protocol: 1, appVersion: 't', schemaVersion: 1, projectName: 'Hala' };
   toBridge(JSON.stringify({ ...hello, url: 'http://localhost:5173/BIM-light/', busy: false }));
   return () => closed();
+}
+
+/** Stránka, která mosty teprve hledá (hello s choosing); `choose` = připojila se k tomuto. */
+function looking(pages: LivePages) {
+  let toBridge: (t: string) => void = () => {};
+  let closed: () => void = () => {};
+  const got: Record<string, unknown>[] = [];
+  pages.attach({
+    send: (t) => got.push(JSON.parse(t) as Record<string, unknown>),
+    close: () => closed(),
+    onMessage: (fn) => (toBridge = fn),
+    onClose: (fn) => (closed = fn),
+  });
+  const base = { projectName: 'Hala', busy: false };
+  const hello = {
+    type: 'hello',
+    protocol: 1,
+    appVersion: 't',
+    schemaVersion: 1,
+    url: 'x',
+    choosing: true,
+    background: true,
+  };
+  toBridge(JSON.stringify({ ...hello, ...base }));
+  return {
+    last: () => got.at(-1),
+    choose: () => toBridge(JSON.stringify({ type: 'status', ...base })),
+    drop: () => closed(),
+  };
 }
 
 beforeEach(() => vi.useFakeTimers());
@@ -120,5 +151,80 @@ describe(P, () => {
     await opening;
     expect(live.port()).toBe(0);
     expect(log).toEqual(['open 17321', 'close 17321']);
+  });
+
+  it(`${S}: stránka, která most jen hledá, port nedrží otevřený ani neprodlužuje`, async () => {
+    const { pages, live, router } = setup();
+    await router.callTool('app_list');
+    for (let i = 0; i < 11; i++) {
+      await vi.advanceTimersByTimeAsync(IDLE_MS / 12);
+      looking(pages).drop();
+    }
+    expect(live.port()).toBe(17321);
+    await vi.advanceTimersByTimeAsync(IDLE_MS / 12);
+    expect(live.port()).toBe(0);
+  });
+
+  it(`${S}: připojená stránka odešla, když most zrovna zkouší jiná – lhůta 2 min běží od odpojení`, async () => {
+    const { pages, live, router } = setup();
+    await router.callTool('app_list');
+    const drop = page(pages);
+    await vi.advanceTimersByTimeAsync(IDLE_MS * 3);
+    const other = looking(pages);
+    drop();
+    other.drop();
+    await vi.advanceTimersByTimeAsync(IDLE_MS - 1);
+    expect(live.port()).toBe(17321);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(live.port()).toBe(0);
+  });
+
+  it(`${S}: stránku, která most jen zkouší na pozadí, AI v app_list nevidí; po připojení ano`, async () => {
+    const { pages, router } = setup();
+    const p = looking(pages);
+    expect(json(await router.callTool('app_list'))['apps']).toEqual([]);
+    p.choose();
+    expect(json(await router.callTool('app_list'))['apps']).toHaveLength(1);
+  });
+
+  it(`${S}: stálý most otevře port hned, volá a drží ho; po odpojení poslední stránky volá znovu`, async () => {
+    const { pages, live, log } = setup([17321], true);
+    await live.stay();
+    await vi.advanceTimersByTimeAsync(IDLE_MS * 10);
+    expect(live.port()).toBe(17321);
+    const a = looking(pages);
+    const b = looking(pages);
+    expect(a.last()).toMatchObject({ type: 'welcome', calling: true });
+    a.choose();
+    expect(b.last()).not.toHaveProperty('calling');
+    expect(looking(pages).last()).not.toHaveProperty('calling');
+    a.drop();
+    expect(b.last()).toMatchObject({ type: 'welcome', calling: true });
+    b.drop();
+    await vi.advanceTimersByTimeAsync(IDLE_MS * 10);
+    expect(looking(pages).last()).toMatchObject({ calling: true });
+    expect(log).toEqual(['open 17321']);
+  });
+
+  it(`${S}: stálý most volá dál i po app_list, app_use bez stránky a po 2 min`, async () => {
+    const { pages, live, router } = setup([17321], true);
+    await live.stay();
+    await router.callTool('app_list');
+    await router.callTool('app_use');
+    await vi.advanceTimersByTimeAsync(IDLE_MS * 2);
+    expect(looking(pages).last()).toMatchObject({ calling: true });
+  });
+
+  it(`${S}: stálý most při obsazených portech zkouší dál, výchozí most sám port neotevře`, async () => {
+    const free: number[] = [];
+    const { live } = setup(free, true);
+    await live.stay();
+    expect(live.port()).toBe(0);
+    free.push(17330);
+    await vi.advanceTimersByTimeAsync(STAY_RETRY_MS);
+    expect(live.port()).toBe(17330);
+    const plain = setup();
+    await plain.live.stay();
+    expect(plain.live.port()).toBe(0);
   });
 });

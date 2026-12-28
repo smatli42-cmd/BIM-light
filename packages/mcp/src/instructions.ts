@@ -16,7 +16,7 @@ export const REGISTRY_GUIDE =
 export const INSTRUCTIONS = [
   'BIM-light: lehký BIM program. Projekt čteš a měníš jen přes tyto nástroje; míry v mm, výšky od ±0,000.',
   'Kde pracovat: app_list. Je-li program připojený (apps), zavolej app_use a pracuj v něm – uživatel vidí změny hned.',
-  'Není-li, řekni uživateli, ať klikne Soubor › Připojit AI (most ho 2 minuty volá), pak znovu app_list a app_use.',
+  'Není-li, počkej 20 s a zkus app_list znovu (dřív připojený program se připojí sám); pak teprve řekni uživateli, ať klikne Soubor › Připojit AI.',
   'Soubor (project_open) otevírej jen na výslovný pokyn.',
   REGISTRY_GUIDE,
   'Zápis: celou úpravu podle jedné věty dělej v jedné dávce – ai_batch begin {label} … commit = jeden krok Zpět,',

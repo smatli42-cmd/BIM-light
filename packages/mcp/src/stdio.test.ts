@@ -83,6 +83,20 @@ describe(`${P}: server přes stdio`, () => {
     }
   }, 30_000);
 
+  it('STAV-ai / připojení samo: BIM_LIGHT_LIVE_STAY=1 otevře port hned po startu a s koncem mostu ho pustí', async () => {
+    const env = { ...process.env, BIM_LIGHT_LIVE_PORTS: '17394', BIM_LIGHT_LIVE_STAY: '1' };
+    const p = spawn(process.execPath, [BIN], { stdio: ['pipe', 'pipe', 'ignore'], env });
+    const exit = new Promise<number | null>((resolve) => p.once('exit', resolve));
+    try {
+      await expect.poll(() => listening(17394), { timeout: 45_000 }).toBe(true);
+      p.stdin.end();
+      expect(await exit).toBe(0);
+      expect(await listening(17394)).toBe(false);
+    } finally {
+      p.kill();
+    }
+  }, 60_000);
+
   it(`${P}: klient MCP se připojí, vidí nástroje a pokyny, založí projekt z ukázky`, async () => {
     const dir = mkdtempSync(join(tmpdir(), 'bim-stdio-'));
     const client = new Client({ name: 'test', version: '0.0.0' });

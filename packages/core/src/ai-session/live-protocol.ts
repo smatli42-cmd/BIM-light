@@ -51,6 +51,8 @@ export interface LiveHello {
    * volání nástrojů neodpovídá. Starší stránka pole neposílá – most ji bere za připojenou hned.
    */
   readonly choosing?: boolean;
+  /** Stránka zkouší most sama na pozadí, uživatel nic nevybírá – most ji AI neukáže, dokud se nepřipojí. */
+  readonly background?: boolean;
 }
 
 /** Stránka → most: změnil se projekt nebo obsazenost (otevřený jiný projekt, dávka). */
@@ -157,7 +159,8 @@ export function parsePageMessage(raw: string): PageMessage | null {
     num(o, 'protocol') &&
     num(o, 'schemaVersion') &&
     bool(o, 'busy') &&
-    optBool(o, 'choosing')
+    optBool(o, 'choosing') &&
+    optBool(o, 'background')
   )
     return o as unknown as LiveHello;
   if (o['type'] === 'status' && project && str(o, 'projectName') && bool(o, 'busy'))

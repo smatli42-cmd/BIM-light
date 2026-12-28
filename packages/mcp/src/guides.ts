@@ -33,8 +33,8 @@ export const PART_GUIDE =
   'cols, rows }; vlastní vzor = šablona s mounts ["upholstery"] a tvarem cushion.';
 
 const APP_GUIDE = [
-  'app_list ukáže připojené stránky; při jedné app_use bez appId. Když nic nenajde, most 2 minuty „volá“ (calling):',
-  'řekni uživateli, ať klikne Soubor › Připojit AI (tlačítko „volá vás“); pak app_list a app_use. Uživatel vidí zápisy',
+  'app_list ukáže připojené stránky; při jedné app_use bez appId. Když nic nenajde, most „volá“ (calling): dřív',
+  'připojený program se do půl minuty připojí sám (počkej 20 s a zkus app_list znovu); jinak řekni uživateli, ať klikne Soubor › Připojit AI (tlačítko „volá vás“); pak app_list a app_use. Uživatel vidí zápisy',
   'hned; celou úpravu podle jedné věty dělej v ai_batch begin … commit (jeden krok Zpět „AI: název“), během dávky',
   'jsou ruční úpravy zamčené, tak ji nenechávej otevřenou. Ověřovací smyčka po zápisu: app_capture (snímek plátna;',
   'app_view mode 3d + zoomTo, storey = jiné podlaží) a app_state (errors = nové chyby programu – oprav nebo řekni',

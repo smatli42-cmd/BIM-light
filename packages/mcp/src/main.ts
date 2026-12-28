@@ -25,16 +25,19 @@ const server = new Server(
 );
 // Složka a čas spuštění: stránka podle nich v nabídce Připojit AI ukáže, které okno Claude Code je které.
 const folder = windowFolder();
+// Stálý most (okno AI, které pracuje v programu): port otevře hned, volá a drží ho, dokud neskončí.
+const stay = process.env['BIM_LIGHT_LIVE_STAY'] === '1';
 const pages = new LivePages({
   client: () => server.getClientVersion()?.name ?? 'AI',
   port: (): number => live.port(),
   ...(folder ? { folder } : {}),
   startedAt: new Date().toISOString(),
+  stay,
 });
 // Port mostu naživo se otevře až na požádání (první nástroj app_*), ať okna, která program nepotřebují, porty
 // nedrží. Porty z proměnné prostředí jen pro testy (e2e nesmí potkat most jiného okna Claude Code).
 const envPorts = process.env['BIM_LIGHT_LIVE_PORTS']?.split(',').map(Number).filter(Number.isInteger);
-const live: LivePort = new LivePort(pages, envPorts?.length ? { ports: envPorts } : {});
+const live: LivePort = new LivePort(pages, { stay, ...(envPorts?.length ? { ports: envPorts } : {}) });
 const router = new Router(new Bridge(), pages, live, freshness);
 server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: router.listTools() }));
 server.setRequestHandler(CallToolRequestSchema, (req) =>
@@ -57,4 +60,7 @@ const quit = async () => {
 process.stdin.once('end', () => void quit()).once('close', () => void quit());
 
 await server.connect(new StdioServerTransport());
-console.error('BIM-light MCP server běží (stdio); most naživo otevře port až při app_list.');
+console.error(
+  `BIM-light MCP server běží (stdio); most naživo ${stay ? 'drží port stále' : 'otevře port až při app_list'}.`,
+);
+await live.stay();

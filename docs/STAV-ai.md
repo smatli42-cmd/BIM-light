@@ -5,6 +5,16 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### Připojení samo (2026-12-28, pokyn uživatele: „potřebuji, aby to fungovalo bez mých zásahů“)
+
+- Po jednom *Připojit AI* se stránka připojuje znovu sama (`apps/web/src/ai/live/live-again.ts`): po konci mostu
+  i po novém načtení, jakmile je otevřený týž projekt. Odpojit nebo *Nepřipojovat AI samo* to vypne.
+- Zkouší naposledy použitý port a tři další po 10 s (skrytá záložka 30 s), obyčejným dotazem místo WebSocketu, aby
+  Chromium nezdržovalo ruční připojení. Zavřený port prohlížeč do konzole vypíše vždy, stránka to vypnout neumí.
+- Most: `BIM_LIGHT_LIVE_STAY=1` = port hned při startu a volání, kdykoli není připojená stránka. Stránka, která most
+  jen zkouší, lhůtu 2 min neprodlužuje (starší most ano, dokud se okno nespustí znovu).
+- Testy: `live-again.test.ts`, `live-port.test.ts`, `stdio.test.ts`, e2e `most-samo.spec.ts`.
+
 ### Kontrola mostu (2026-12-23, pokyn uživatele: je server v pořádku a nešel by vylepšit?)
 
 Každý nástroj kromě `app_*` se zavolal přes skutečný stdio server na vymyšleném projektu; `app_*` hlídají testy
@@ -394,3 +404,13 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
 - Okno AI: ukládat rozhovor s projektem? (teď platí do zavření stránky); streamování textu odpovědi.
 - Běh okna AI se skutečným klíčem (uživatel) – výsledek do tabulky Běhy s AI.
 - Další nástroje mostu podle etap K1–K3 (štítky, vazby k hraně, kontrola kolizí); obrázek 3D až s 3D v jádře.
+
+## Rozhodl Code – připojení samo (pokyn uživatele 2026-12-28, podrobnosti k potvrzení)
+
+66. **Mění zásadu** „spojení otevírá jen uživatel, nikdy samo“ (`navrh-most-nazivo.md` část 2 a 4) podle pokynu uživatele
+    2026-12-28 „potřebuji, aby to fungovalo bez mých zásahů“: souhlas dá jednou kliknutím *Připojit AI*, dál se
+    spojení obnovuje samo. Zůstává: jen 127.0.0.1, kontrola adresy stránky, pruh „AI připojena“, Přerušit, Odpojit.
+67. Okno se pozná podle složky bez popisu práce za „ – “ a musí volat; most bez složky se nepamatuje. Záložka se pozná
+    podle GlobalId projektu; po Nový / Otevřít v připojené stránce platí povolení pro nově otevřený projekt.
+    Pamatuje se jedno, naposledy ručně připojené okno.
+68. Ukázka z adresy dostane při každém načtení nové GlobalId, proto se po načtení sama nepřipojí.

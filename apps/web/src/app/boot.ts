@@ -17,7 +17,7 @@ import { applyPanelSizes, applyWindowSplit } from '../ui/panel-sizes.ts';
 import { sampleFromUrl, SAMPLE_PARAM } from '../ui/samples/open.ts';
 import { applyTheme } from '../ui/theme.ts';
 import { installTestHook } from './test-hook.ts';
-import { setLiveSession } from '../ai/live/live-link.ts';
+import { setLiveSession, watchLive } from '../ai/live/live-link.ts';
 
 export interface Boot {
   readonly id: number;
@@ -70,6 +70,7 @@ export function startApp(): Boot {
   const safe = isStoredSafeMode();
   const opened = safe ? {} : sampleFromUrl(window.location.search);
   const key = new URLSearchParams(window.location.search).get(SAMPLE_PARAM);
+  watchLive();
   const b = boot(opened.model, opened.model && opened.key ? { sample: opened.key } : {}, !!opened.model);
   if (opened.problem) b.session.toast(opened.problem, 'bad');
   return safe && key ? { ...b, skipped: [`ukázka „${key}“`] } : b;

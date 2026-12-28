@@ -38,14 +38,15 @@ export async function portTaken(client: Client) {
   return !bridge;
 }
 
-export async function bridge(): Promise<Client> {
+/** Spustí most jako Claude Code; `env` = další proměnné (stálý most, složka okna). */
+export async function bridge(more: Record<string, string> = {}): Promise<Client> {
   const client = new Client({ name: 'claude-code', version: '0.0.0' });
   await client.connect(
     new StdioClientTransport({
       command: process.execPath,
       args: [BIN],
       stderr: 'ignore',
-      env: { ...(process.env as Record<string, string>), BIM_LIGHT_LIVE_PORTS: String(PORT) },
+      env: { ...(process.env as Record<string, string>), BIM_LIGHT_LIVE_PORTS: String(PORT), ...more },
     }),
   );
   return client;

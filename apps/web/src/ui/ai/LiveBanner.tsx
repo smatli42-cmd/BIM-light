@@ -1,6 +1,7 @@
 // Pruh mostu k AI naživo (navrh-most-nazivo část 2, bezpečnost): když je AI připojená, je to vidět vždy –
 // „AI připojena (Claude Code) · Odpojit“, během dávky „AI upravuje projekt · Přerušit“ (vrátí celou úpravu),
-// při hledání a při více mostech nabídka. Spojení otevírá jen uživatel (Soubor › Připojit AI).
+// při hledání a při více mostech nabídka. Poprvé připojí uživatel (Soubor › Připojit AI), pak se spojení
+// obnovuje samo, dokud nedá Odpojit.
 import { bridgeLabel, newestPort } from '../../ai/live/live-label.ts';
 import { chooseBridge, connectedName, disconnectAi, interruptAi, liveLink } from '../../ai/live/live-link.ts';
 import { liveBatch } from '../../ai/live/live-runner.ts';

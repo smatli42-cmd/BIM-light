@@ -54,6 +54,22 @@ AI pracuje přímo v projektu, který máš otevřený, jako MCP pro 3ds Max neb
 6. Ukládáš ty: *Soubor › Uložit*. Most na disk nesahá; AI ti to připomene.
 7. **Odpojit** v pruhu (nebo *Soubor › Odpojit AI*) spojení ukončí; rozpracovaná úprava AI se přitom vrátí.
 
+### Připojíš jednou, dál se připojuje samo
+
+*Připojit AI* stačí kliknout **jednou**. Program si zapamatuje složku okna Claude Code a otevřený projekt; když
+spojení skončí (zavřel jsi okno AI, začal nové) nebo stránku načteš znovu a otevřeš týž projekt, připojí se do
+chvíle sám. Pruh „AI připojena“ je vidět vždy, **Přerušit** a **Odpojit** fungují stejně.
+
+- Připojí se jen k oknu, které volá a má **stejnou složku**. K cizímu oknu, nebo když volají dvě okna téže
+  složky, se samo nepřipojí – vyber ho přes *Připojit AI*.
+- Z víc záložek se připojí jen ta s projektem, který byl připojený.
+- **Odpojit** to vypne, dokud znovu neklikneš *Připojit AI*. Když AI zrovna připojená není, vypneš čekání přes
+  *Soubor › Nepřipojovat AI samo*.
+- Na záložce, kterou nevidíš, se zkouší méně často; po návratu na ni hned.
+- Aby okno AI volalo pořád, ne jen 2 minuty po „připoj se“, přidej mostu proměnnou `BIM_LIGHT_LIVE_STAY=1`
+  (`claude mcp add … --env BIM_LIGHT_LIVE_STAY=1 …`). Dej ji jen oknu, které pracuje v programu – port pak drží
+  po celou dobu běhu.
+
 Okno AI v programu ([Okno AI](napoveda:okno-ai)) a most naživo nepracují současně – když jeden upravuje
 projekt, druhý počká. Zkus to na ukázce [Most naživo](ukazka:most-nazivo). Nástroj `app_state` dává AI stav
 programu (projekt, pohled, výběr, nástroj, kroky Zpět a chyby programu od připojení).

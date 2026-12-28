@@ -24,8 +24,8 @@ import { cleanLabel } from './window-name.ts';
 const UPDATE_TOOLS = new Set(['app.list', 'app.use', 'project.open', 'project.newFromTemplate']);
 
 const LOST =
-  'Program, ve kterém se pracovalo, je odpojený; rozpracovaná dávka se vrátila a nic se nezapsalo. Uživatel ho ' +
-  'připojí znovu (Soubor › Připojit AI), pak app_list a app_use. Do souboru přejdeš jen výslovně: project_open ' +
+  'Program, ve kterém se pracovalo, je odpojený; rozpracovaná dávka se vrátila a nic se nezapsalo. Zavolej app_list: ' +
+  'obvykle se do půl minuty připojí sám, jinak ho připojí uživatel (Soubor › Připojit AI); pak app_use. Do souboru přejdeš jen výslovně: project_open ' +
   '(jeho dřívější neuložené změny uloží project_save).';
 
 const waitingMessage = (port: number) =>
@@ -273,7 +273,9 @@ export class Router {
     return {
       until,
       tellUser:
-        `Řekni uživateli: v BIM-light klikni Soubor › Připojit AI. Tlačítko tohoto okna bude první se „volá vás“ ` +
+        'Program, který uživatel k tomuto oknu už dřív připojil, se připojí sám do půl minuty: počkej 20 s a zavolej ' +
+        'app_list znovu. Není-li ani pak připojený, ' +
+        `řekni uživateli: v BIM-light klikni Soubor › Připojit AI. Tlačítko tohoto okna bude první se „volá vás“ ` +
         `(port ${port}); když volá jen toto okno, stránka se připojí sama. Pak znovu app_list a app_use.`,
     };
   }

@@ -1,10 +1,18 @@
-// Spojení stránky s mostem k AI (navrh-most-nazivo část 2, 4; M1). Spojení otevírá jen uživatel (Soubor ›
-// Připojit AI), nikdy samo: stránka zkusí všech 20 portů na 127.0.0.1 najednou, s každým mostem si vymění hello /
+// Spojení stránky s mostem k AI (navrh-most-nazivo část 2, 4; M1). Poprvé ho otevře uživatel (Soubor › Připojit
+// AI), po přerušení a novém načtení se do Odpojit obnovuje samo (live-again.ts). Při kliknutí stránka zkusí všech 20 portů na 127.0.0.1 najednou, s každým mostem si vymění hello /
 // welcome a při jednom se připojí rovnou, při více ukáže výběr (volající most první, jediný volající = rovnou).
 // Volání nástrojů od mostu spustí live-runner; odpojení nebo Přerušit vrátí rozpracovanou dávku (RC 6). Jedno spojení na stránku, platí pro právě
 // otevřený projekt (Nový / Otevřít vymění sezení, spojení zůstane).
 import { LIVE_PORTS, LIVE_RELOAD_TOOL, parseBridgeMessage, type ToolReply } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import {
+  forgetBridge,
+  moveAgain,
+  rememberBridge,
+  restartAgain,
+  waitsForAi,
+  watchAgain,
+} from './live-again.ts';
 import { startLiveErrors, stopLiveErrors } from './live-errors.ts';
 import { callingFirst, clientName, onlyCaller, type BridgeChoice } from './live-label.ts';
 import { busyOf, searchBridges, type Found } from './live-probe.ts';
@@ -39,8 +47,27 @@ const changed = () => current?.changed();
 export function setLiveSession(s: Session) {
   const from = current;
   current = s;
-  if (from && from !== s && liveLink.status === 'on') moveLive(from, s);
+  if (from && from !== s) {
+    if (liveLink.status === 'on') {
+      moveLive(from, s);
+      moveAgain(from, s);
+    } else restartAgain();
+  }
   sendStatus(true);
+}
+
+/** Start stránky: povolené spojení se obnovuje samo (live-again.ts). */
+export const watchLive = () =>
+  watchAgain({ session: () => current, free: () => liveLink.status === 'off', adopt });
+
+/** Projekt čeká na AI: připojí se sama, až se její okno ozve (nabídka Soubor). */
+export const isWaitingForAi = (s: Session) => liveLink.status === 'off' && waitsForAi(s);
+
+/** Soubor › Nepřipojovat AI samo: zruší čekání, dokud uživatel znovu nepřipojí. */
+export function stopWaitingForAi(s: Session) {
+  forgetBridge(s);
+  restartAgain(false);
+  s.changed();
 }
 
 function sendStatus(force = false) {
@@ -57,6 +84,7 @@ export async function connectAi(s: Session) {
   current = s;
   if (liveLink.status !== 'off') return;
   liveLink.status = 'searching';
+  restartAgain(false);
   changed();
   const mine = ++search;
   const cancelled = () => mine !== search;
@@ -122,6 +150,7 @@ function adopt(f: Found) {
   lastBusy = false;
   f.socket.onmessage = (e: MessageEvent) => void onCall(String(e.data));
   startLiveErrors();
+  if (current) rememberBridge(current, f);
   f.socket.onclose = () => dropped(f.socket);
   f.socket.onerror = () => f.socket.close();
   current?.toast(`AI připojena (${connectedName()}).`);
@@ -167,6 +196,7 @@ function dropped(ws: WebSocket) {
   if (ws !== socket) return;
   socket = null;
   stopLiveErrors();
+  restartAgain();
   Object.assign(liveLink, { status: 'off', client: '', port: 0, folder: '' });
   if (!current) return;
   const label = abortLive(current);
@@ -177,8 +207,12 @@ function dropped(ws: WebSocket) {
   changed();
 }
 
-/** Odpojit, nebo Zrušit hledání a výběr (pruh, Soubor › Odpojit AI); rozpracovaná dávka se vrátí. */
+/**
+ * Odpojit, nebo Zrušit hledání a výběr (pruh, Soubor › Odpojit AI); rozpracovaná dávka se vrátí. Po Odpojit i Zrušit se
+ * stránka sama nepřipojí, dokud uživatel znovu neklikne Připojit AI.
+ */
 export function disconnectAi() {
+  if (current) forgetBridge(current);
   search++;
   for (const p of pending) p.socket.close();
   pending = [];

@@ -42,6 +42,8 @@ export interface LivePagesOptions {
   readonly startedAt?: string;
   /** Jak dlouho čekat na odpověď stránky (ms). */
   readonly timeoutMs?: number;
+  /** Volat pořád, když žádná stránka není připojená (BIM_LIGHT_LIVE_STAY), ne jen 2 min po app_list. */
+  readonly stay?: boolean;
   /** Hodiny (ms) – v testu pevné, pro platnost „volá vás“. */
   readonly now?: () => number;
 }
@@ -51,6 +53,8 @@ export const CALLING_MS = 120_000;
 
 interface Page {
   info: PageInfo;
+  /** Zkouší most sama na pozadí; dokud se nepřipojí, AI o ní neví. */
+  readonly background: boolean;
   readonly socket: PageSocket;
   readonly pending: Map<number, (r: ToolReply) => void>;
 }
@@ -60,8 +64,8 @@ const DISCONNECTED: ToolReply = {
   error: {
     code: 'disconnected',
     message:
-      'Stránka BIM-light se odpojila; rozpracovaná dávka se v programu vrátila. Uživatel ji připojí znovu ' +
-      '(Soubor › Připojit AI), pak app_list a app_use.',
+      'Stránka BIM-light se odpojila; rozpracovaná dávka se v programu vrátila. Zavolej app_list: ' +
+      'stránka se obvykle do půl minuty připojí sama, jinak ji připojí uživatel (Soubor › Připojit AI); pak app_use.',
   },
 };
 
@@ -86,7 +90,7 @@ export class LivePages {
   private callingUntil = 0;
   private callingTimer: ReturnType<typeof setTimeout> | null = null;
   private label = '';
-  private countListeners: ((count: number) => void)[] = [];
+  private countListeners: ((count: number, looked: boolean) => void)[] = [];
 
   constructor(private readonly options: LivePagesOptions) {}
 
@@ -97,13 +101,21 @@ export class LivePages {
     this.announce();
   }
 
-  /** Změna počtu připojených stránek (port na požádání – live-port.ts). */
-  onCount(fn: (count: number) => void) {
+  /**
+   * Změna počtu stránek u mostu (port na požádání – live-port.ts). `looked` = přišla nebo odešla stránka, která most jen
+   * hledá a nepřipojila se (stránky to na pozadí zkoušejí opakovaně, port kvůli tomu nesmí zůstat otevřený).
+   */
+  onCount(fn: (count: number, looked: boolean) => void) {
     this.countListeners.push(fn);
   }
 
-  private counted() {
-    for (const fn of this.countListeners) fn(this.pages.size);
+  private counted(looked = false) {
+    for (const fn of this.countListeners) fn(this.pages.size, looked);
+  }
+
+  /** Je připojená aspoň jedna stránka (ne jen taková, která mosty teprve hledá)? */
+  connected(): boolean {
+    return this.list().some((p) => !p.waiting);
   }
 
   /** Nové spojení: stránka se zapíše až po platném `hello`. */
@@ -114,8 +126,10 @@ export class LivePages {
       if (!msg) return;
       if (msg.type === 'hello') page = page ?? this.hello(socket, msg);
       else if (page && msg.type === 'status') {
-        const { waiting: _w, ...info } = page.info;
+        const { waiting, ...info } = page.info;
         page.info = { ...info, ...projectOf(msg), busy: msg.busy };
+        // Stálý most přestal volat: ostatní stránky se k němu už samy nepřipojí.
+        if (waiting && this.options.stay) this.announce();
       } else if (page && msg.type === 'reply') this.reply(page, msg);
     });
     socket.onClose(() => {
@@ -123,7 +137,8 @@ export class LivePages {
       this.pages.delete(page.info.appId);
       for (const done of page.pending.values()) done(DISCONNECTED);
       page.pending.clear();
-      this.counted();
+      if (this.options.stay && !page.info.waiting) this.announce();
+      this.counted(!!page.info.waiting);
     });
   }
 
@@ -146,12 +161,13 @@ export class LivePages {
         busy,
         ...(msg.choosing ? { waiting: true } : {}),
       },
+      background: !!msg.background,
       socket,
       pending: new Map(),
     };
     this.pages.set(appId, page);
     socket.send(this.welcome());
-    this.counted();
+    this.counted(!!msg.choosing);
     return page;
   }
 
@@ -190,7 +206,7 @@ export class LivePages {
   }
 
   calling(): boolean {
-    return this.nowMs() < this.callingUntil;
+    return (!!this.options.stay && !this.connected()) || this.nowMs() < this.callingUntil;
   }
 
   private reply(page: Page, msg: LiveReply) {
@@ -213,7 +229,7 @@ export class LivePages {
   }
 
   list(): PageInfo[] {
-    return [...this.pages.values()].map((p) => p.info);
+    return [...this.pages.values()].filter((p) => !(p.background && p.info.waiting)).map((p) => p.info);
   }
 
   has(appId: string): boolean {
