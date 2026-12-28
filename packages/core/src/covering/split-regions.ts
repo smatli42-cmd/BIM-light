@@ -27,11 +27,11 @@ function runsByFace(model: Model, room: Room): Runs {
 }
 
 /** Poloha svislé čáry vázané na konec líce (čára od otvoru a šikmá jdou s otvorem / body: NaN). */
-const posOf = (d: Divider, len: number) =>
+export const posOf = (d: Divider, len: number) =>
   d.dir !== 'v' ? NaN : d.at.from === 'end' ? len - d.at.d : d.at.from === 'start' ? d.at.d : NaN;
 
 /** Vazba svislé čáry v `u` na části: drží původní konec, leží-li konec líce i na části, jinak bližší konec. */
-function bind(d: Divider, u: number, R: FaceRun, P: FaceRun): DividerAt {
+export function bind(d: Divider, u: number, R: FaceRun, P: FaceRun): DividerAt {
   const keepStart = d.at.from === 'start' && Math.abs(P.uOf(R.at(0).point)) < 1;
   const keepEnd = d.at.from === 'end' && Math.abs(P.uOf(R.at(R.length).point) - P.length) < 1;
   const r = (x: number) => Math.round(x * 10) / 10;

@@ -53,3 +53,36 @@ export function dropWallCoverings(m: Model, gone: ReadonlySet<Id>): Model {
   });
   return changed.length ? putRooms(m, changed) : m;
 }
+
+/** Pole povrchů s klíči líců. */
+export const FACE_FIELDS = ['wallOverrides', 'divisions', 'tileOrigins'] as const;
+
+/** Klíč (`stěna:strana`, i s příponou dílu nebo části) patří líci `face`. */
+export const onFace = (key: string, face: string) =>
+  key === face || key.startsWith(`${face}#`) || key.startsWith(`${face}/`);
+
+/** Povrchy s klíči přepsanými funkcí; null = klíč se vypustí. */
+export function mapKeys(c: RoomCoverings, f: (key: string) => string | null): RoomCoverings {
+  let next = c;
+  for (const field of FACE_FIELDS) {
+    if (!c[field]) continue;
+    const all = Object.entries(c[field]).flatMap(([k, v]) => {
+      const to = f(k);
+      return to === null ? [] : [[to, v] as const];
+    });
+    const { [field]: _old, ...rest } = next;
+    next = all.length ? { ...rest, [field]: Object.fromEntries(all) } : rest;
+  }
+  return next;
+}
+
+export const hasKeys = (c: RoomCoverings, face: string) =>
+  FACE_FIELDS.some((f) => Object.keys(c[f] ?? {}).some((k) => onFace(k, face)));
+
+/** Povrchy jednoho líce bez klíče stěny (porovnání dvou líců). */
+export const faceData = (c: RoomCoverings, face: string) =>
+  JSON.stringify(
+    FACE_FIELDS.map((f) =>
+      Object.entries(c[f] ?? {}).flatMap(([k, v]) => (onFace(k, face) ? [[k.slice(face.length), v]] : [])),
+    ),
+  );

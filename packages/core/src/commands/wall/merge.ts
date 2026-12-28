@@ -1,6 +1,7 @@
 // Příkaz: smazat uzel (katalog kreslení 5): dvě stěny stejného typu v jedné přímce, spojené
 // v uzlu, se sloučí do jedné. Napojení na vzdálených koncích zůstanou; otvory obou stěn zůstanou na místě.
 import { mergeWallUses } from '../../ceiling/wall-refs.ts';
+import { mergeFaceCoverings } from '../../covering/merge-faces.ts';
 import { cross, endPoint, tangentAt, type PathEnd } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { putElements, putRelations, removeElements, removeRelations } from '../../model/update.ts';
@@ -38,7 +39,7 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
     'Sloučí dvě stěny stejného typu, které leží v jedné přímce a jsou spojené v uzlu, do jedné stěny. ' +
     'Otvory, elektro prvky, značka typu, výškové kóty, popis skladby i půdorysné kóty druhé stěny přejdou ' +
     'na sloučenou a kótovací čáry zůstanou na místě; úseky řetězové kóty se přes zaniklé čelo v uzlu spojí ' +
-    'v jeden, kóta jen k tomuto čelu zanikne. Stěny s různou výškou, stavem nebo polohou těla se nesloučí ' +
+    'v jeden, kóta jen k tomuto čelu zanikne. Povrchy místností na obou stěnách zůstanou na místě (rozdílné jako díly dělení plochy). Stěny s různou výškou, stavem nebo polohou těla se nesloučí ' +
     '(hláška řekne proč).',
   group: 'Stěna',
   params: S.object({ wallId: S.id, end: END_SCHEMA }, ['wallId', 'end']),
@@ -76,7 +77,14 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
     m = rehostToMerged(model, m, b, merged, sameDirection);
     // Půdorysné kóty obou stěn: odkazy přejdou na sloučenou stěnu, čára zůstane na místě (revize 09-2).
     m = mergeDimensions(model, m, { a, aEnd: p.end, b, bEnd });
-    const notes = turnedAngles(model, m);
-    return { model: mergeWallUses(m, b.id, a.id, sameDirection), ...(notes.length && { notes }) };
+    // Povrchy místností na obou stěnách zůstanou na místě (NJ-1).
+    const faces = mergeFaceCoverings(model, mergeWallUses(m, b.id, a.id, sameDirection), {
+      keptId: a.id,
+      lostId: b.id,
+      end: p.end,
+      sameDirection,
+    });
+    const notes = [...turnedAngles(model, m), ...faces.notes];
+    return { model: faces.model, ...(notes.length && { notes }) };
   },
 });
