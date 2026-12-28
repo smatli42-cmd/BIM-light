@@ -64,6 +64,13 @@ export const axisFixture = (m: Model, it: Item): boolean => {
   return !!t && wallTemplate(t) && !has(BY_EDGE, t.id);
 };
 
+/** Sprcha a vana: plocha, přes kterou smí vést kóta. */
+export const hasFloorArea = (m: Model, it: Item): boolean => isShower(m, it) || keyOf(m, it) === 'bathtub';
+
+/** Předmět, podle kterého je místnost koupelna nebo WC. */
+export const isBathroomItem = (m: Model, it: Item): boolean =>
+  isShower(m, it) || has(['washbasin', 'washbasinTop', 'wc', 'wcWall', 'bathtub'], keyOf(m, it));
+
 /** Druh pro meze volného prostoru; null = mez pro něj není. */
 export function limitKind(m: Model, it: Item): 'wc' | 'basin' | 'bath' | null {
   const id = keyOf(m, it);

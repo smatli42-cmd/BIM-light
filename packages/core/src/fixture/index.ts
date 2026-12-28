@@ -10,12 +10,13 @@ export { fixtureAt } from './place.ts';
 export {
   FIXTURE_CHECKS,
   FIXTURE_LIMITS,
+  fixtureIssues,
   fixtureState,
   type FixtureCheckKind,
   type FixtureLimits,
   type FixtureState,
 } from './check.ts';
 export { OUTLET_PARAMS } from './outlets.ts';
-export { fixtureDimState, fixtureWalls } from './dim-plan.ts';
+export { fixtureDims, fixtureDimState, fixtureDrawingName, fixtureWalls } from './dim-plan.ts';
 export { axisGaps, axisGapsBehind } from './gaps.ts';
 export { fixturePreview, type FixturePreview } from './preview.ts';

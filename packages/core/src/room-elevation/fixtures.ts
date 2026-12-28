@@ -53,14 +53,29 @@ function chainsOf(items: readonly WallFixture[], lift: number, top: number): Hei
   return [...out.values()];
 }
 
-/** Předměty panelu; null = výkres je bez předmětů nebo na stěně nic není. */
+const cache = new WeakMap<Model, WeakMap<RoomElevation, Map<string, PanelFixtures | null>>>();
+
+/** Předměty panelu; null = výkres je bez předmětů nebo na stěně nic není. Pamatuje se: rozmístění čte i pohyb myši. */
 export function panelFixtures(
   m: Model,
   room: Room,
   e: RoomElevation,
   p: RoomElevationPanel,
 ): PanelFixtures | null {
-  const span = e.fixtures ? panelSpan(m, room, p) : null;
+  if (!e.fixtures) return null;
+  const views = cache.get(m) ?? new WeakMap<RoomElevation, Map<string, PanelFixtures | null>>();
+  cache.set(m, views);
+  const byKey = views.get(e) ?? new Map<string, PanelFixtures | null>();
+  views.set(e, byKey);
+  const hit = byKey.get(p.key);
+  if (hit !== undefined) return hit;
+  const made = compute(m, room, e, p);
+  byKey.set(p.key, made);
+  return made;
+}
+
+function compute(m: Model, room: Room, e: RoomElevation, p: RoomElevationPanel): PanelFixtures | null {
+  const span = panelSpan(m, room, p);
   if (!span) return null;
   const items = wallFixtures(m, span).filter(
     ({ it }) => viewShows(m, e, it.id) && resolveGraphics(m.display, e, itemFacts(m, it)).effect.visible,
@@ -77,6 +92,15 @@ export function panelFixtures(
 /** Řetězy výšek se vejdou vpravo od panelu: o kolik mm na papíře se další panel odsune. */
 const extraGap = (chains: number) => Math.max(0, chains - 1) * HEIGHT_ROW_MM;
 
+/** Počet řetězů výšek; vadný předmět rozmístění neshodí, chybu ohlásí až kresba svého panelu. */
+function chainCount(m: Model, room: Room, e: RoomElevation, p: RoomElevationPanel): number {
+  try {
+    return panelFixtures(m, room, e, p)?.chains.length ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
 /** Panely stěn rozestoupené o řetězy výšek; bez předmětů beze změny. */
 export function spreadPanels(
   m: Model,
@@ -89,7 +113,7 @@ export function spreadPanels(
   return panels.map((p) => {
     if (p.place !== 'wall') return p;
     const moved = dx ? { ...p, dx: p.dx + dx } : p;
-    dx += extraGap(panelFixtures(m, room, e, p)?.chains.length ?? 0) * e.scale;
+    dx += extraGap(chainCount(m, room, e, p)) * e.scale;
     return moved;
   });
 }

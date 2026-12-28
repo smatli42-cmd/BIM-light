@@ -13,6 +13,8 @@ import type { ProjItem } from '../section/draw-fills.ts';
 import { drawProjection, drawProjectionFills } from '../section/draw.ts';
 import type { SectionFrame } from '../section/frame.ts';
 import { meshProjection } from '../section/mesh-section.ts';
+import { occluder, visibleParts } from '../section/occlude.ts';
+import { coverRings } from '../section/pieces.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { PanelCtx } from './draw-panel.ts';
 import type { PanelFixtures } from './fixtures.ts';
@@ -23,7 +25,7 @@ import { movePrimitives } from './viewports.ts';
 /** Odkud se na stěnu díváme (mm od líce): dál než nejhlubší předmět. */
 const EYE = 4000;
 /** Poloměr vývodu vody a odpadu a přesah křížku (mm ve skutečnosti). */
-const [WATER_R, DRAIN_R, CROSS] = [28, 45, 1.5];
+const [WATER_R, DRAIN_R, CROSS] = [26, 45, 1.4];
 
 /** Rovina pohledu před stěnou panelu; výška je nad ±0,000. */
 const frameOf = (w: WallSpan): SectionFrame => ({
@@ -61,7 +63,7 @@ const ring = (at: Vec2, r: number): Vec2[] =>
 
 function outletMark(c: PanelCtx, o: Outlet, at: Vec2, id: string): Primitive[] {
   const e = c.look.outlet(o.kind);
-  const st: Stroke = strokeOf(e, e.projectionPen);
+  const st: Stroke = strokeOf(e, e.layerPen);
   const source = { elementId: id, role: o.kind === 'drain' ? 'vývod odpadu' : 'vývod vody' };
   const r = o.kind === 'drain' ? DRAIN_R : WATER_R;
   const line = (points: readonly Vec2[], closed = false): Primitive => ({
@@ -93,14 +95,51 @@ function drawOutlets(c: PanelCtx, p: RoomElevationPanel, fs: PanelFixtures): Pri
   );
 }
 
-export function drawPanelFixtures(c: PanelCtx, p: RoomElevationPanel, fs: PanelFixtures | null): Primitive[] {
-  if (!fs) return [];
+/** Čáry obkladu a otvorů bez částí, které předměty zakryjí (kresba maluje výplně pod všechny čáry). */
+function behind(prims: readonly Primitive[], items: readonly ProjItem[], o: Vec2): Primitive[] {
+  const occ = items.map((p) => occluder(p.elementId, p.depth, coverRings(p), p.front, p.at, p.solid));
+  const wall = { elementId: '', depth: Number.MAX_VALUE };
+  const local = (p: Vec2): Vec2 => ({ x: p.x - o.x, y: p.y - o.y });
+  const near = (p: Extract<Primitive, { kind: 'line' }>) => {
+    const pts = p.points.map(local);
+    const box = occluder('', 0, [pts]).box;
+    return occ.some(
+      (k) =>
+        k.box.min.x < box.max.x + 1 &&
+        k.box.max.x > box.min.x - 1 &&
+        k.box.min.y < box.max.y + 1 &&
+        k.box.max.y > box.min.y - 1,
+    );
+  };
+  return prims.flatMap((p): Primitive[] => {
+    if (p.kind !== 'line' || !near(p)) return [p];
+    const pts = p.closed ? [...p.points, p.points[0] as Vec2] : p.points;
+    return pts.slice(1).flatMap((b, i) =>
+      visibleParts(local(pts[i] as Vec2), local(b), wall, occ).map((s) => ({
+        ...p,
+        points: s.map((q) => ({ x: q.x + o.x, y: q.y + o.y })),
+        closed: false,
+      })),
+    );
+  });
+}
+
+/** Kresba stěny `under` a předměty před ní; bez předmětů beze změny. */
+export function drawPanelFixtures(
+  c: PanelCtx,
+  p: RoomElevationPanel,
+  fs: PanelFixtures | null,
+  under: readonly Primitive[],
+): Primitive[] {
+  if (!fs) return [...under];
   const f = frameOf(fs.span);
   const items = fs.items.flatMap(({ it }) => projected(c, it, f));
   const floor = c.model.storeys[c.room.storeyId]?.elevation ?? 0;
   const bodies = [...drawProjectionFills(items, []), ...drawProjection(items, [])];
+  const at = { x: p.dx, y: p.dy + fs.lift - floor };
   return [
-    ...movePrimitives(bodies, { x: p.dx, y: p.dy + fs.lift - floor }),
+    ...behind(under, items, at),
+    ...movePrimitives(bodies, at),
     ...(c.view.fixtures === 'outlets' ? drawOutlets(c, p, fs) : []),
   ];
 }

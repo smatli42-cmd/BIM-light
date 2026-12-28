@@ -218,13 +218,12 @@ export function drawPanel(
   p: RoomElevationPanel,
   fixtures: PanelFixtures | null = null,
 ): Primitive[] {
-  return [
+  const wall = [
     ...(c.coverings ? zoneFills(c, p) : []),
     ...(c.coverings && c.joints ? tiling(c, p) : []),
     ...(c.coverings ? zoneLines(c, p) : []),
     ...(c.coverings ? regionLines(c, p) : []),
     ...openings(c, p),
-    ...drawPanelFixtures(c, p, fixtures),
-    ...outline(c, p),
   ];
+  return [...drawPanelFixtures(c, p, fixtures, wall), ...outline(c, p)];
 }

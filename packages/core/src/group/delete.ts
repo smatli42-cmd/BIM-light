@@ -3,6 +3,7 @@
 import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { dropRoomDims } from '../fixture/dim-plan.ts';
 import { omitIds, removeDimensions, removeRooms, removeSlabOpenings } from '../model/update.ts';
 import { deleteElements, deleteOpenings } from '../rules/delete.ts';
 import { pruneStairAnnotations } from '../stair/follow-annotations.ts';
@@ -12,7 +13,10 @@ import { deleteStairs } from './stairs.ts';
 export function deleteMembers(model: Model, ids: readonly Id[]): Model {
   const k = idsByKind(model, ids);
   let m = deleteOpenings(model, k.opening);
-  m = removeSlabOpenings(removeDimensions(removeRooms(m, k.room), k.dimension), k.slabOpening);
+  m = removeSlabOpenings(
+    removeDimensions(removeRooms(dropRoomDims(m, k.room), k.room), k.dimension),
+    k.slabOpening,
+  );
   m = deleteStairs(deleteElements(m, [...k.wall, ...k.slab, ...k.roof, ...k.beam]), k.stair);
   const out: Model = {
     ...m,

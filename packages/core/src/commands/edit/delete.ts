@@ -1,6 +1,7 @@
 // Příkaz: smazat výběr najednou (pravidla-interakce, kóty 12): vybrané stěny, otvory i kóty jedním krokem.
 // Parametry jsou klíče výběru `SELECTION_KEYS` (stejné jako přesun, kopie a výběr rámečkem, revize 06-4).
 import type { Id } from '../../ids/index.ts';
+import { dropRoomDims } from '../../fixture/dim-plan.ts';
 import { omitIds, removeDimensions, removeRooms, removeSlabOpenings } from '../../model/update.ts';
 import { removeSections, sectionOf } from '../section/section.ts';
 import { anyLevelDimOf, removeLevelDims } from '../level-dim/level-dim.ts';
@@ -96,7 +97,7 @@ export const selectionDelete = defineCommand<Params>({
     const drafts = of('draftIds');
     const m = deleteOpenings(
       removeSlabOpenings(
-        removeDimensions(removeRooms(model, of('roomIds')), of('dimensionIds')),
+        removeDimensions(removeRooms(dropRoomDims(model, of('roomIds')), of('roomIds')), of('dimensionIds')),
         of('slabOpeningIds'),
       ),
       of('openingIds').filter((id) => model.openings[id]),

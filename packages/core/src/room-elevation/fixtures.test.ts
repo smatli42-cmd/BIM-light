@@ -143,4 +143,32 @@ describe(`${T}: výkres koupelny`, () => {
       .filter((p) => p.kind === 'fill');
     expect(face.length).toBeGreaterThan(0);
   });
+
+  it(`${T}: spáry a hranice zóny za předmětem se nekreslí, vedle něj zůstanou`, () => {
+    const c = mockupBath();
+    c.ai.call('covering.setZones', {
+      ...{
+        roomId: c.roomId,
+        zones: [
+          { typeId: 'cov-tiling-300x600', top: 2100 },
+          { typeId: 'cov-paint-white', top: null },
+        ],
+      },
+    });
+    const id = create(c, { fixtures: 'items' });
+    const a = drawn(c, id, c.top);
+    const joints = a.all.primitives.filter((p) => p.source?.role === 'spárořez').flatMap(pointsOf);
+    /** Bod spáry uvnitř mísy WC (osa 1 350, výška 200 až 300). */
+    const crosses = (x0: number, x1: number) => {
+      const lines = a.all.primitives.filter((p) => p.source?.role === 'spárořez' && p.kind === 'line');
+      return lines.some((p) => {
+        const [q, r] = pointsOf(p) as [{ x: number; y: number }, { x: number; y: number }];
+        const [lo, hi] = [Math.min(q.y, r.y), Math.max(q.y, r.y)];
+        const x = q.x - a.panel.dx;
+        return Math.abs(q.x - r.x) < 1 && x > x0 && x < x1 && lo < 250 && hi > 250;
+      });
+    };
+    expect(joints.length).toBeGreaterThan(20);
+    expect([crosses(1230, 1470), crosses(2300, 2900)]).toEqual([false, true]);
+  });
 });

@@ -5,6 +5,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { heightError, type HeightTop } from '../../model/height.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
+import { dropRoomDims } from '../../fixture/dim-plan.ts';
 import { putRooms, removeRooms } from '../../model/update.ts';
 import { roomGeometry } from '../../room/geometry.ts';
 import { nextRoomNumber } from '../../room/queries.ts';
@@ -87,6 +88,6 @@ export const roomDelete = defineCommand<{ roomIds: Id[] }>({
   params: S.object({ roomIds: IDS }, ['roomIds']),
   run(model, p) {
     p.roomIds.forEach((id) => roomOf(model, id));
-    return { model: removeRooms(model, p.roomIds) };
+    return { model: removeRooms(dropRoomDims(model, p.roomIds), p.roomIds) };
   },
 });

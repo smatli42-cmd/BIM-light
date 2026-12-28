@@ -2,6 +2,7 @@
 // pro celou místnost nebo jednu stěnu, úprava (název, měřítko, styl, filtr fáze) a smazání. Pohled je jen
 // odkaz na místnost; model (prvky) se nemění. Posun počátku spárořezu je společný příkaz covering.setOrigin.
 import { FACE_SIDES, faceKey, type FaceSide } from '../../covering/types.ts';
+import { fixtureDrawingName } from '../../fixture/dim-plan.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
@@ -85,7 +86,7 @@ export const roomElevationCreate = defineCommand<CreateParams>({
     'dál po směru hodin) se zónami, spárořezem, otvory, kótami a legendou, u celé místnosti i dlažba podlahy ' +
     'a obklad stropu (pohled nahoru zrcadlově), mají-li formát. wallId + side = jen jedna stěna. scale = ' +
     'měřítko (výchozí 25), styleId = styl zobrazení (výchozí styl prvního půdorysu, je-li hrubý, tak Projekt), name (výchozí „číslo název ' +
-    '– rozvinutý pohled“, je-li obsazený, tak s „(2)“; další výkres téže místnosti = nový samostatný výkres). fixtures = outlets je výkres koupelny: předměty, vývody a jejich kóty. Kresbu vrací dotaz roomElevation.list; počátek spárořezu posune covering.setOrigin.',
+    '– rozvinutý pohled“, s předměty „– výkres koupelny“, je-li obsazený, tak s „(2)“; další výkres téže místnosti = nový samostatný výkres). fixtures = outlets je výkres koupelny: předměty, vývody a jejich kóty. Kresbu vrací dotaz roomElevation.list; počátek spárořezu posune covering.setOrigin.',
   group: GROUP,
   params: S.object(
     {
@@ -106,9 +107,11 @@ export const roomElevationCreate = defineCommand<CreateParams>({
     const styleId = p.styleId ?? drawingStyleId(model);
     styleOf(model, styleId);
     const label = [room.number, room.name].filter(Boolean).join(' ') || 'Místnost';
+    const fixtures = p.fixtures === 'none' ? undefined : p.fixtures;
+    const kind = fixtures ? fixtureDrawingName(model, room).toLowerCase() : 'rozvinutý pohled';
     const e: RoomElevation = {
       id: ctx.newId(),
-      name: p.name?.trim() || freeName(model, `${label} – ${face ? `pohled ${mark}` : 'rozvinutý pohled'}`),
+      name: p.name?.trim() || freeName(model, `${label} – ${face ? `pohled ${mark}` : kind}`),
       roomId: room.id,
       face,
       scale: p.scale ?? DEFAULT_ROOM_ELEVATION_SCALE,
@@ -116,7 +119,7 @@ export const roomElevationCreate = defineCommand<CreateParams>({
       local: {},
       elementOverrides: {},
       phaseFilterId: null,
-      ...(p.fixtures && p.fixtures !== 'none' && { fixtures: p.fixtures }),
+      ...(fixtures && { fixtures }),
     };
     return { model: put(model, e), created: [e.id] };
   },

@@ -1,7 +1,7 @@
 // Kóty na osy zařizovacích předmětů v půdorysu (docs/navrh-zarizovaci-predmety.md kap. 8 a 9, etapa Z3; akceptační list
 // STAV-zarizovaci-predmety Z3, body 2 a 3).
 import { describe, expect, it } from 'vitest';
-import { must } from '../ai/scenario-helpers.ts';
+import { must, start } from '../ai/scenario-helpers.ts';
 import { dimensionLine } from '../dimension/align.ts';
 import { measureDimension } from '../dimension/measure.ts';
 import { pickOutlineRef } from '../dimension/outline-pick.ts';
@@ -35,7 +35,8 @@ describe(`${T}: kóty na osy v půdorysu`, () => {
     expect(chain?.[1]).toEqual([900, 450, 600, 1050]);
     expect(total?.[1]).toEqual([3000]);
     expect(Number(chain?.[0])).toBeGreaterThan(2150);
-    expect(Number(total?.[0]) - Number(chain?.[0])).toBe(190);
+    const { scale } = must(Object.values(c.ai.model().views)[0]);
+    expect(Number(total?.[0]) - Number(chain?.[0])).toBe(Math.max(190, 7 * scale));
     expect(fixtureDimState(c.ai.model(), must(c.ai.model().rooms[c.roomId]))).toBe('all');
     expect(c.ai.call('model.integrity', {})).toMatchObject({ ok: true, issues: [] });
   });
@@ -49,6 +50,74 @@ describe(`${T}: kóty na osy v půdorysu`, () => {
       .map((d) => Math.round(measureDimension(m, d)))
       .sort((a, b) => a - b);
     expect(side).toEqual([600, 1400, 2000]);
+  });
+
+  it(`${T}: za stěnou je jiná místnost – řetěz i celková délka vedou uvnitř před předměty`, () => {
+    const c = mockupBath();
+    const point = (x: number, y: number) => ({ x, y });
+    c.ai.call('wall.chain', {
+      ...{ storeyId: c.storeyId, typeId: c.typeId },
+      points: [point(0, 2000), point(0, 5000), point(3000, 5000), point(3000, 2000)],
+    });
+    c.ai.call('room.create', { storeyId: c.storeyId, point: point(1500, 3500), name: 'Ložnice' });
+    c.ai.call('fixture.dimension', { roomId: c.roomId, distance: 200, spacing: 300 });
+    const all = rows(c);
+    // Nejhlubší předmět s osou je WC 530 od líce, sprchou smí kóta projít.
+    const y = 2000 - 530 - 200;
+    expect(all).toEqual([
+      [y - 300, [3000]],
+      [y, [900, 450, 600, 1050]],
+    ]);
+  });
+
+  it(`${T}: kopie koupelny má svoje kóty – vypnutí u originálu je nesmaže a naopak`, () => {
+    const c = mockupBath();
+    c.ai.call('fixture.dimension', { roomId: c.roomId });
+    const before = fixtureDims(c.ai.model(), c.roomId).length;
+    const all = (k: 'elements' | 'items' | 'rooms' | 'dimensions') => Object.keys(c.ai.model()[k]);
+    const copy = (rooms: string[]) => {
+      c.ai.call('selection.copy', {
+        ...{ wallIds: all('elements'), itemIds: all('items'), dimensionIds: all('dimensions') },
+        ...{ roomIds: rooms, vector: { x: 0, y: 9000, z: 0 } },
+      });
+    };
+    copy(all('rooms'));
+    const twin = must(all('rooms').find((id) => id !== c.roomId));
+    const state = (id: string) => fixtureDimState(c.ai.model(), must(c.ai.model().rooms[id]));
+    expect([state(c.roomId), state(twin)]).toEqual(['all', 'all']);
+    c.ai.call('fixture.dimension', { roomId: c.roomId, remove: true });
+    expect([state(c.roomId), state(twin)]).toEqual(['none', 'all']);
+    expect(all('dimensions')).toHaveLength(before);
+  });
+
+  it(`${T}: smazaná místnost vezme své kóty os s sebou, zamčená zůstane`, () => {
+    const c = mockupBath();
+    c.ai.call('fixture.dimension', { roomId: c.roomId });
+    const keep = must(fixtureDims(c.ai.model(), c.roomId)[0]).id;
+    c.ai.call('dimension.setLocked', { dimensionId: keep, locked: true });
+    c.ai.call('room.delete', { roomIds: [c.roomId] });
+    expect(Object.keys(c.ai.model().dimensions)).toEqual([keep]);
+    expect(c.ai.call('model.integrity', {})).toMatchObject({ ok: true, issues: [] });
+  });
+
+  it(`${T}: šikmý roh – řetěz začne až první osou, osamělý předmět mezi šikmými rohy řekne proč`, () => {
+    const c = start();
+    const p = (x: number, y: number) => ({ x, y });
+    const walls = c.ai.call<string[]>('wall.chain', {
+      ...{ storeyId: c.storeyId, typeId: c.typeId, closed: true },
+      points: [p(-800, 0), p(0, 2000), p(3000, 2000), p(3800, 0)],
+    });
+    const [roomId] = c.ai.call<string[]>('room.create', {
+      ...{ storeyId: c.storeyId, point: p(1500, 1000), name: 'Koupelna' },
+    });
+    const place = (template: string, axis: number) =>
+      c.ai.call('item.place', { template, along: { wall: walls[1], from: 'left', axis } });
+    place('wcWall', 800);
+    expect(c.ai.raw('fixture.dimension', { roomId }).error?.message).toMatch(/mezi šikmými rohy/);
+    place('washbasin', 1500);
+    c.ai.call('fixture.dimension', { roomId });
+    const m = c.ai.model();
+    expect(fixtureDims(m, must(roomId)).map((d) => Math.round(measureDimension(m, d)))).toEqual([700]);
   });
 
   it(`${T}: kóty jdou s předmětem, opakování je nahradí a remove smaže; ruční kóta zůstane`, () => {

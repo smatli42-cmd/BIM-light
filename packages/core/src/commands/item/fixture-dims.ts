@@ -4,10 +4,11 @@
 import { withLineThrough } from '../../dimension/align.ts';
 import { measureDimension } from '../../dimension/measure.ts';
 import type { Dimension } from '../../dimension/types.ts';
-import { FIXTURE_DIM_SPACING, fixtureDimPlan, fixtureDims } from '../../fixture/dim-plan.ts';
+import { fixtureDimPlan, fixtureDims, fixtureDimSpacing, fixtureWalls } from '../../fixture/dim-plan.ts';
 import type { Id } from '../../ids/index.ts';
 import { putDimensions, removeDimensions } from '../../model/update.ts';
 import type { Model } from '../../model/types.ts';
+import type { View } from '../../view/types.ts';
 import { activeAnnotationLayer } from '../../view/effective.ts';
 import { annotationLayerFor, buildDimension } from '../dimension/create.ts';
 import { roomOf } from '../room/room.ts';
@@ -23,11 +24,15 @@ interface Params {
   remove?: boolean;
 }
 
-function layerOf(m: Model, p: Params, storeyId: Id): Id {
+/** Půdorys, pro který se kótuje: zadaný, jinak první půdorys podlaží. */
+function viewFor(m: Model, p: Params, storeyId: Id): View | undefined {
   const v = p.viewId ? m.views[p.viewId] : undefined;
   if (v && v.storeyId !== storeyId) fail('invalid-params', 'Pohled viewId je jiného podlaží než místnost');
+  return v ?? Object.values(m.views).find((x) => x.storeyId === storeyId);
+}
+
+function layerOf(m: Model, p: Params, view: View | undefined): Id {
   if (p.viewId || p.annotationLayerId) return annotationLayerFor(m, p);
-  const view = Object.values(m.views).find((x) => x.storeyId === storeyId);
   return view ? activeAnnotationLayer(m, view) : fail('invalid', 'Podlaží nemá půdorys – zadejte viewId');
 }
 
@@ -36,10 +41,10 @@ export const fixtureDimension = defineCommand<Params>({
   label: 'Okótovat zařizovací předměty',
   description:
     'Okótuje v půdorysu zařizovací předměty místnosti roomId: u každé rovné stěny s předměty řetěz od rohu přes osy ' +
-    '(WC, umyvadlo, baterie) a kraje (vana, sprcha, spotřebič) k rohu, od líce stěny, a za ním celkovou délku. Kóty jdou ' +
-    's předmětem i se stěnou; opakované volání nahradí kóty z dřívějšího volání (ruční a zamčené zůstanou). remove = true ' +
-    'je jen smaže. distance = odstup řetězu od vnější strany stěny (mm, výchozí 180), spacing = odstup celkové délky ' +
-    '(výchozí 190); skupina anotací z viewId / annotationLayerId, jinak aktivní skupina půdorysu podlaží. Vrací id nových kót.',
+    '(WC, umyvadlo, baterie) a kraje (vana, sprcha, spotřebič) k rohu, od líce stěny, a za ním celkovou délku. Řady ' +
+    'leží za stěnou, u stěny se sousední místností uvnitř před předměty. Kóty jdou s předmětem i se stěnou; opakované volání nahradí kóty z dřívějšího volání (ruční a zamčené zůstanou). remove = true ' +
+    'je jen smaže. distance = odstup řetězu od stěny nebo předmětů, spacing = odstup celkové délky (mm, výchozí podle ' +
+    'měřítka půdorysu); skupina anotací z viewId / annotationLayerId, jinak aktivní skupina půdorysu podlaží. Vrací id nových kót.',
   group: 'Nábytek',
   examples: [{ roomId: 'ROOM_ID' }, { roomId: 'ROOM_ID', remove: true }],
   params: S.object(
@@ -47,7 +52,7 @@ export const fixtureDimension = defineCommand<Params>({
       roomId: S.id,
       viewId: S.id,
       annotationLayerId: S.id,
-      distance: S.number('odstup řetězu od vnější strany stěny (mm)', { exclusiveMinimum: 0 }),
+      distance: S.number('odstup řetězu od stěny nebo předmětů (mm)', { exclusiveMinimum: 0 }),
       spacing: S.number('odstup celkové délky od řetězu (mm)', { exclusiveMinimum: 0 }),
       remove: { type: 'boolean', description: 'jen smazat kóty z dřívějšího volání' },
     },
@@ -61,10 +66,12 @@ export const fixtureDimension = defineCommand<Params>({
       old.map((d) => d.id),
     );
     if (p.remove) return { model: m };
-    const layer = layerOf(m, p, room.storeyId);
+    const view = viewFor(m, p, room.storeyId);
+    const layer = layerOf(m, p, view);
+    const auto = fixtureDimSpacing(view?.scale ?? 50);
     const rows = fixtureDimPlan(m, room, {
-      distance: p.distance ?? FIXTURE_DIM_SPACING.distance,
-      spacing: p.spacing ?? FIXTURE_DIM_SPACING.spacing,
+      distance: p.distance ?? auto.distance,
+      spacing: p.spacing ?? auto.spacing,
     });
     const made = rows.flatMap((row): Dimension[] => {
       const alignGroupId = row.pairs.length > 1 ? ctx.newId() : null;
@@ -74,7 +81,13 @@ export const fixtureDimension = defineCommand<Params>({
         return { ...placed, alignGroupId, generatorId: room.id };
       });
     });
-    if (!made.length) fail('invalid', 'V místnosti není u rovné stěny žádný zařizovací předmět');
+    if (!made.length) {
+      const some = fixtureWalls(m, room).length > 0;
+      const why = some
+        ? 'Předmět stojí mezi šikmými rohy, od kterých osu nejde kolmo změřit – okótujte ho ručně'
+        : 'V místnosti není u rovné stěny žádný zařizovací předmět';
+      fail('invalid', why);
+    }
     const next = putDimensions(m, made);
     for (const d of made)
       if (!Number.isFinite(measureDimension(next, d))) fail('invalid', 'Kótu nelze změřit');
