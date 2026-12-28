@@ -4,6 +4,7 @@
 // Výsledek se pamatuje pro daný model (data se nemění, každá změna je nový model).
 import type { Vec2 } from '../geometry/index.ts';
 import { roomHeights } from '../ceiling/zones.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { polygonPerimeter, signedArea } from '../slab/geometry.ts';
 import { ATTIC_CHECK_HEIGHT, atticArea, atticLimit, type AtticArea } from './attic.ts';
@@ -75,6 +76,7 @@ function partOf(
 const sum = (parts: readonly Part[], f: (p: Part) => number) => parts.reduce((s, p) => s + f(p), 0);
 
 export function roomGeometry(model: Model, r: Room): RoomGeometry {
+  countWork('roomGeometry');
   const s = roomShape(model, r);
   const whole = signedArea(s.outline) + s.holes.reduce((a, h) => a + signedArea(h), 0);
   const perimeter = s.outline.length

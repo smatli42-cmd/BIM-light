@@ -17,6 +17,7 @@ import {
 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight } from '../model/height.ts';
+import { countWork } from '../memo/work-counts.ts';
 import { MAX_BUILDUP } from '../wall-height/base-slab.ts';
 import type { Model } from '../model/types.ts';
 import { allWalls } from '../wall/queries.ts';
@@ -55,10 +56,15 @@ const isArcWall = (w: Wall) => w.path.kind === 'arc' && Math.abs(w.path.bulge) >
 /**
  * Stěny, které se desky svisle dotýkají nebo ji protínají (i ze sousedních podlaží). Spodek stěny se bere
  * i o skladbu podlahy níž (do MAX_BUILDUP) – stěna stojí na nosné desce pod podlahou (Rozhodl Code DS1a).
+ * `among` = jen tyto stěny (v pořadí modelu).
  */
-export function verticalWalls(model: Model, s: Slab): { wall: Wall; below: boolean }[] {
+export function verticalWalls(
+  model: Model,
+  s: Slab,
+  among: readonly Wall[] = allWalls(model),
+): { wall: Wall; below: boolean }[] {
   const lv = slabLevels(model, s);
-  return allWalls(model).flatMap((wall) => {
+  return among.flatMap((wall) => {
     if (wall.variant.kind !== s.variant.kind) return [];
     let h;
     try {
@@ -118,6 +124,7 @@ export function segmentHits(
 ): Hit[] {
   if (dist(p, q) < CONTACT_TOL) return [];
   return walls.flatMap(({ wall, below }): Hit[] => {
+    countWork('slabEdgeWall');
     for (const side of [1, -1] as const) {
       const h = hitOnSide(model, wall, side, p, q);
       if (!h) continue;

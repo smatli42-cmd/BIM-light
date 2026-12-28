@@ -266,5 +266,18 @@ Zkosené základy (`zaklady-zkosene`) po změně mimo stavbu: 22 → 0 ms; po zm
   pohledu; výšky stěn a základy platí i po změně nábytku a místnosti.
 - **Změřeno, nemá smysl:** 12-2, 13-3, 14-1, 15-2, 21-2, 31-2, 35-3, R1204-8, R1208-3, V3-2 (čísla ve frontě).
 - **Neopraveno:** V3-1 (závislosti zná jen `covering/surfaces.ts`).
-- **Posun stěny, posun prvku ve 3D ani kresbu řezu žádný z nálezů nezdržoval.** Co je zdržuje, je nově ve frontě:
-  VJ-1 a VJ-2 (dohromady tři čtvrtiny náhledu ve velkém modelu), VJ-3.
+- **Posun stěny, posun prvku ve 3D ani kresbu řezu žádný z nálezů nezdržoval.** Co je zdržuje: VJ-1 (ve frontě),
+  VJ-2 a VJ-3 (opravené, další část).
+
+### Posun stěny: desky u stěn (VJ-2, VJ-3; 2026-12-28)
+
+| Náhled posunu stěny (medián ms) | Před | Po  |
+| ------------------------------- | ---- | --- |
+| Dům                             | 36   | 25  |
+| Velký model (468 prvků)         | 364  | 244 |
+
+- **VJ-2:** volná hrana desky dostane vazbu, jen když se jí dotkne změněná stěna. Zkoušejí se proto nejdřív jen
+  změněné stěny; všechny (sousedé na téže čáře) až po dotyku (`slab/wall-contact.ts`). Test porovnává s úplným hledáním.
+- **VJ-3:** deska podle místnosti bere jen obrys (`roomShape`, `roomFloorOutline`), ne výšky, podkroví a objem. Jediný
+  rozdíl: místnost s vadnou výškou, třeba nečíslem (jen poškozený soubor), desku dál vede, dřív deska zůstala stát.
+- Mezipaměť žádná nepřibyla. Kresba půdorysu a 3D po posunu stěny beze změny (281 → 298 a 261 → 258 ms, šum).

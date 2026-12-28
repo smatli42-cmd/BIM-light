@@ -36,10 +36,14 @@ export type WorkKind =
   | 'connectionIndex'
   /** Dvojice stěna × deska, u které se počítá překryv v půdorysu (fronta 12-1). */
   | 'slabWallPair'
+  /** Úsečka obrysu desky zkoušená proti jedné stěně při hledání dotyku (fronta VJ-2). */
+  | 'slabEdgeWall'
   /** Dvojice hran obrysů stěn zkoušená při hledání místností (fronta 26-1). */
   | 'roomEdgePair'
   /** Geometrie všech místností podlaží (fronta 26-2). */
   | 'roomSet'
+  /** Geometrie jedné místnosti včetně výšek a objemu (fronta VJ-3). */
+  | 'roomGeometry'
   /** Sestavení kresby řezu (fronta 31-1). */
   | 'sectionDrawing'
   /** Přepočet krovu jedné střechy (generátor trámů). */
@@ -61,8 +65,10 @@ const counts: Record<WorkKind, number> = {
   foundation: 0,
   connectionIndex: 0,
   slabWallPair: 0,
+  slabEdgeWall: 0,
   roomEdgePair: 0,
   roomSet: 0,
+  roomGeometry: 0,
   sectionDrawing: 0,
   roofFrame: 0,
   roofSlope: 0,

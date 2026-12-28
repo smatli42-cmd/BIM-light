@@ -111,8 +111,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 17-1 | nízký | B | Díra v desce existuje dvakrát: pole `holes` desky a samostatný otvor v desce (`slab/types.ts`, `slab-opening/types.ts`). |
 | 17-2 | nízký | C | Kontrola křížení hran obrysu desky porovnává každou hranu s každou – u obloukových obrysů tisíce porovnání (`slab/geometry.ts`). |
 | R1225-2 | vyřešeno | A | ~~Deska, která výškou přesahuje hranici soklu a hlavního pásu stěny, se ořízne jen podle pásu v polovině společné výšky; ve zbytku tloušťky zůstane překryv nebo mezera o rozdíl líců (`junction/slab-wall.ts` `pairCuts`). Řez, výkaz desky a IFC čtou z výřezu jen obrys, ne výšky.~~ 2026-12-28: Každý výškový pás stěny ořízne desku ve své výšce; stejné úseky čte řez, 3D, výkaz i IFC (`junction/slab-cut-levels.ts`). Zkušební deska 4 × 4 m přes hranici soklu: objem 4,004 → 3,996 m³ (o 20 mm silnější hlavní pás v horních 100 mm). |
-| VJ-2 | střední | C | Navázání hran desek na stěny (`slab/wall-contact.ts` `linkFromWalls`) zkouší posunutou stěnu proti každé desce s volnou hranou, i vzdálené: 33 % náhledu (281 z 861 ms, 468 prvků). Námět: předem vyřadit desky, jejichž obálka se stěny nedotýká. *(kolo jádra 2026-12-28)* |
-| VJ-3 | nízký | C | Deska podle místnosti (`slab/link.ts` `linkedShape`) počítá celou geometrii místnosti (výšky, podkroví, objem), potřebuje jen obrys: asi 20 z 79 ms náhledu posunu stěny v domě. *(kolo jádra 2026-12-28)* |
 
 ## Střechy, krov, trámy, vikýř
 

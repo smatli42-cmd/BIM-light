@@ -7,8 +7,8 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { putElements } from '../model/update.ts';
 import { followOutlineDims } from '../dimension/outline-follow.ts';
-import { roomFloorShape } from '../room/floor.ts';
-import { roomGeometry } from '../room/geometry.ts';
+import { roomFloorOutline } from '../room/floor.ts';
+import { roomShape } from '../room/shape.ts';
 import { findWall } from '../wall/queries.ts';
 import { relinkByContact } from './contact-edges.ts';
 import { shapeFromEdges } from './edge-link.ts';
@@ -28,10 +28,10 @@ export interface SlabShape {
 export function linkedShape(model: Model, link: SlabLink): SlabShape | null {
   try {
     const room = model.rooms[link.roomId];
-    const g = room ? roomGeometry(model, room) : undefined;
+    const g = room ? roomShape(model, room) : undefined;
     if (!room || !g || g.state !== 'ok' || !g.outline.length) return null;
     // Podlaha vede i pod otvory dveří (proužky v otvorech, room/floor.ts).
-    const f = roomFloorShape(model, room, g);
+    const f = roomFloorOutline(model, room, g);
     const outline = normalizeOutline(f.outline);
     return outlineError(outline) ? null : { outline, holes: f.holes };
   } catch {
