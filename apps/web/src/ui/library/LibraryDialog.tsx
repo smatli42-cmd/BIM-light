@@ -1,7 +1,6 @@
-// Okno Knihovna (maketa docs/maketa-znacky-2d.md, varianta 1 rámu z makety Moje atypy; Z2, ?flags=znacky-menu):
+// Okno Knihovna (maketa docs/maketa-znacky-2d.md, varianta 1 rámu z makety Moje atypy; Z2):
 // hlavička „Knihovna“ s kartami Nábytek | Značky 2D, obsah karty, patička. Karta Nábytek = A5b-1
-// (maketa docs/maketa-moje-atypy.md, ?flags=moje-atypy); bez přepínače znacky-menu je jen ona.
-import { flag } from '../../flags.ts';
+// (maketa docs/maketa-moje-atypy.md, ?flags=moje-atypy).
 import { newSymbol } from '../../session/editor2d.ts';
 import { closeLibrary, libraryUi, setLibraryUi, type LibraryTab } from '../../session/library-state.ts';
 import { hasDxfSample, openDxfSample, pickDxf } from '../../session/dxf-import.ts';
@@ -25,7 +24,7 @@ const TABS: readonly (readonly [LibraryTab, string, IconName])[] = [
 function Tabs({ s, tab }: { s: Session; tab: LibraryTab }) {
   return (
     <span class="lib-tabs" role="tablist">
-      {TABS.filter(([id]) => id === 'furniture' || flag('znacky-menu')).map(([id, label, icon]) => (
+      {TABS.map(([id, label, icon]) => (
         <button
           key={id}
           type="button"
@@ -123,7 +122,7 @@ export function LibraryDialog({ s }: { s: Session }) {
   useSession(s);
   const ui = libraryUi(s);
   if (!ui.open) return null;
-  const symbols = ui.tab === 'symbols' && flag('znacky-menu');
+  const symbols = ui.tab === 'symbols';
   return (
     <Dialog
       title="Knihovna"

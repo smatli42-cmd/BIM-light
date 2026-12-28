@@ -19,7 +19,6 @@ import type { KeyInfo, ToolId } from './types.ts';
 import { SHIFT_TOOL_KEYS, TOOL_KEYS } from '../keys/key-table.ts';
 import { hasMovable, moveSelectionParams } from '../session/move-selection.ts';
 import { fKey } from '../session/fkeys.ts';
-import { flag } from '../flags.ts';
 import { backToGroup } from '../session/group-inner.ts';
 import { backToAssembly } from '../session/assembly-group.ts';
 import { openLibrary } from '../session/library-state.ts';
@@ -174,7 +173,7 @@ export function handleKey(s: Session, k: KeyInfo, on: Surface = planSurface(s)):
     on.zoomTo(false);
     return true;
   }
-  if (lower === 'z' && k.shift && flag('znacky-menu') && on.offers('symbol')) return symbolKey(s);
+  if (lower === 'z' && k.shift && on.offers('symbol')) return symbolKey(s);
   if (lower === 'z') {
     on.zoomTo(true);
     return true;
@@ -187,7 +186,7 @@ export function handleKey(s: Session, k: KeyInfo, on: Surface = planSurface(s)):
   return false;
 }
 
-/** Shift+Z (Z2, za přepínačem znacky-menu): nástroj Značka; je-li už zapnutý, otevře Knihovna › Značky 2D. */
+/** Shift+Z (Z2): nástroj Značka; je-li už zapnutý, otevře Knihovna › Značky 2D. */
 function symbolKey(s: Session): boolean {
   if (s.tool.id === 'symbol') openLibrary(s, 'symbols');
   else s.setTool('symbol');

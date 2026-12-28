@@ -34,7 +34,7 @@ přepínače, ukázka `?ukazka=znacky`, nápověda `docs/napoveda/anotace/znacky
 16. Nástroj Značka 2D je v paletě na konci skupiny Kreslit 2D (jen v hlavním okně), ne v Popisu: Popis má sudý počet
     nástrojů a další by přidal řádek a sbalil paletu (v 1000 px by zmizela Čára). Kreslit 2D má lichý počet.
 
-## Z2 – okno Knihovna › Značky 2D (`?flags=znacky-menu`, 2026-12-21)
+## Z2 – okno Knihovna › Značky 2D (2026-12-21)
 
 Rozhodl Code (k potvrzení):
 
@@ -72,7 +72,7 @@ Rozhodl Code (k potvrzení):
 Snímky programu: `docs/znacky-z2-snimky/Z2-okno-1920.png`, `Z2-okno-1366.png`, `Z2-menu-*.png`,
 `Z2-nastroj-*.png`; maketa: `A-1920.png` ve složce makety.
 
-**Schváleno 2026-12-21 („Z2 OK“):** přepínač `znacky-menu` je výchozně zapnutý (`defaultOn` ve `flags.ts`); kód přepínače se odstraní později.
+**Schváleno 2026-12-21 („Z2 OK“):** přepínač `znacky-menu` je od 2026-12-28 odstraněný, funkce je zapnutá natrvalo.
 
 ## Z3 – předměty po J8 (náhled `nahledy/znacky-z3`, 2026-12-21)
 

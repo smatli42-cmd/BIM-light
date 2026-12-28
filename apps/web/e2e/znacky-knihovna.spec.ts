@@ -1,4 +1,4 @@
-// Okno Knihovna › Značky 2D (maketa docs/maketa-znacky-2d.md, etapa Z2, ?flags=znacky-menu): Shift+Z dvakrát,
+// Okno Knihovna › Značky 2D (maketa docs/maketa-znacky-2d.md, etapa Z2): Shift+Z dvakrát,
 // výběr kategorie se zvýrazní, klik na dlaždici zavře okno a značka visí na kurzoru, ⋯ na levý klik, tažení.
 import { expect, test } from './base.ts';
 import { px } from './helpers.ts';
@@ -8,7 +8,7 @@ const T = 'maketa-znacky-2d / Z2';
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1740, height: 1000 });
-  await page.goto('./?ukazka=znacky&flags=znacky-menu');
+  await page.goto('./?ukazka=znacky');
   await page.waitForFunction(() => !!window.__bim);
   await page.evaluate(() => window.__bim!.setView(0.03, 600, 700));
 });

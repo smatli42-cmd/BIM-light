@@ -1,4 +1,4 @@
-// Info box nástroje Značka (maketa docs/maketa-znacky-2d.md kap. 2; Z2, ?flags=znacky-menu): vzorové tlačítko
+// Info box nástroje Značka (maketa docs/maketa-znacky-2d.md kap. 2; Z2): vzorové tlačítko
 // s náhledem, názvem a velikostí (▾ otevře Knihovna › Značky 2D), Naposledy použité (4 náhledy, klik = zvolit)
 // a „Všechny značky…“. Pole Poměr, Natočení a Skupina (kap. 2) platí pro další vložené značky.
 import { symbolLibrary } from '@bim-light/core';

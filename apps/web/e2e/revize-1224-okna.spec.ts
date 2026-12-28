@@ -265,7 +265,7 @@ test(`${P}: Esc ve výšce základu hodnotu vrátí a nezapíše (RR-68)`, async
 
 test(`${P}: Esc v nové kategorii značek ji nezaloží (RR-72)`, async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?ukazka=znacky&flags=znacky-menu');
+  await page.goto('./?ukazka=znacky');
   await page.waitForFunction(() => !!window.__bim);
   const names = () =>
     page.evaluate(() => Object.values(window.__bim!.model().symbolCategories).map((c) => c.name));

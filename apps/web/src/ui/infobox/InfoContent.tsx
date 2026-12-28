@@ -1,7 +1,6 @@
 // Obsah info boxu podle situace (koncepce rozhraní, část 2 D): příkaz nad výběrem → jeho volby;
 // výběr → vlastnosti vybraných prvků; nástroj Stěna → výchozí nastavení nových stěn; Otvor → rozměry
 // nového otvoru; Deska → výchozí nastavení nové desky; Výběr bez výběru → metoda výběru.
-import { flag } from '../../flags.ts';
 import { NewSymbolInfo } from './NewSymbolInfo.tsx';
 import { NewFootingInfo } from '../footing/NewFootingInfo.tsx';
 import { NewOpeningInfo } from '../footing/OpeningsSection.tsx';
@@ -93,7 +92,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (id === 'opening') return <OpeningPanel s={s} />;
   if (id === 'join') return <JoinInfo s={s} />;
   if (id === 'dimension' && !any) return <DimensionOptions s={s} />;
-  if (id === 'symbol' && !any && flag('znacky-menu')) return <NewSymbolInfo s={s} />;
+  if (id === 'symbol' && !any) return <NewSymbolInfo s={s} />;
   // Kreslicí nástroj ukáže svoje nastavení i při výběru (hlášení uživatele 2026-11-28: po Střeše klik na
   // Trám ukazoval dál vybranou střechu, takže to vypadalo, že nástroj zůstal Střecha).
   if (showsSelection(s)) return <Selection s={s} />;

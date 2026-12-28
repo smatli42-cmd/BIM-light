@@ -35,14 +35,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-11',
   },
   {
-    name: 'znacky-menu',
-    description:
-      'okno Knihovna › Značky 2D (Z2): menu značek s kategoriemi, náhledy a vložením klikem či tažením',
-    owner: 'znacky',
-    until: '2027-01-03',
-    defaultOn: true,
-  },
-  {
     name: 'rozhrani-sekce',
     description: 'pravý panel se šesti sekcemi a jednou Knihovnou, na malém okně vyjíždí (R6)',
     owner: 'pravy-panel',
