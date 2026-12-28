@@ -84,6 +84,16 @@ describe(T, () => {
     expect(await saveProjectFile(p, archive, r.model, { ref: again })).toMatchObject({ ok: true });
   });
 
+  it(`${T}: nejde-li nová verze zapsat do prohlížeče, zůstane starý otisk a Uložit se zase zeptá`, async () => {
+    const { p, archive, ref, own, write, key } = await saved();
+    write(foreign(own), 5000);
+    const r = await readChangedFile(p.files, ref, key);
+    if (!r.ok) throw new Error(r.error);
+    p.archive.failNextWrite = new Error('plno');
+    expect(await adoptFile(p, archive, r)).toBe(false);
+    expect((await p.files.recall(key))?.stamp).toBe(ref.stamp);
+  });
+
   it(`${T}: když v prohlížeči není žádná verze práce, odložení se nepovede`, async () => {
     const { p, archive, key } = await saved();
     p.archive.versions.clear();

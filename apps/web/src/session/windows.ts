@@ -49,6 +49,18 @@ export function stackWindows(s: Session) {
   s.changed();
 }
 
+/** Okna pod sebou přejdou i do nového sezení s týmiž okny (načtená nová verze souboru, session/keep-view.ts). */
+export function copyStack(from: Session, to: Session) {
+  const st = stacks.get(from);
+  const was = st?.was.flatMap(({ window, tab }) => {
+    const same = to.windows[from.windows.indexOf(window)];
+    return same && tabExists(to, tab) ? [{ window: same, tab }] : [];
+  });
+  if (!st || was?.length !== st.was.length) return;
+  stacks.set(to, { ...st, was });
+  checkStack(to);
+}
+
 /** Zpět na rozvržení, které bylo před Dvěma okny. */
 export function unstackWindows(s: Session) {
   const st = stacks.get(s);

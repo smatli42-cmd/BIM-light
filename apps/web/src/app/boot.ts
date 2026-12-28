@@ -35,6 +35,9 @@ let first: Session | null = null;
 /** Sezení ze startu stránky: nezměněné ho nové načtení postaví samo. */
 export const isFirstSession = (s: Session) => s === first;
 
+/** Sezení, které je teď otevřené (jiný projekt ho mezitím mohl nahradit). */
+export const isCurrentSession = (s: Session) => s === current;
+
 /** Odečítání těles se načte, až ho šablona potřebuje; pak se tvary přepočítají v otevřeném projektu. */
 function prepareSolidKernel() {
   watchSolidKernel(

@@ -5,7 +5,7 @@ import { active3d, focus3D, view3d } from '../view3d/state.ts';
 import type { WindowState } from './screen.ts';
 import type { Session } from './session.ts';
 import { tabExists } from './tabs.ts';
-import { fallbackView } from './windows.ts';
+import { copyStack, fallbackView } from './windows.ts';
 
 const EDITORS = new Set(['cabinet', 'assembly', 'itemTemplate']);
 const kept = new WeakSet<Session>();
@@ -40,5 +40,6 @@ export function keepView(from: Session, to: Session) {
     b.projection = b.start?.projection ?? null;
     if (a.focused) focus3D(to);
   }
+  copyStack(from, to);
   to.changed();
 }

@@ -1,14 +1,24 @@
 // Hlídání souboru otevřeného projektu a načtení nové verze (docs/STAV-ukladani.md 38). Platforma je v paměti.
-import { memoryProjectPlatform, ProjectArchive, saveProjectFile } from '@bim-light/core';
+import {
+  buildSample,
+  findSample,
+  memoryProjectPlatform,
+  ProjectArchive,
+  saveProjectFile,
+  sequentialIds,
+  type Sample,
+} from '@bim-light/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { liveAppState } from '../../ai/live/live-state.ts';
 import { closeChange, foreignChange, shownChange } from '../../session/changed-file.ts';
 import { setEditLock } from '../../session/edit-lock.ts';
 import { keepView, viewKept } from '../../session/keep-view.ts';
 import { flushAutosave, initProject, isDirty, projectState } from '../../session/project.ts';
 import { Session } from '../../session/session.ts';
+import { isStacked, stackWindows, unstackWindows } from '../../session/windows.ts';
 import { CHECK_MS, checkChanged, loadChanged, watchChanged, type ChangedFileDeps } from './changed-file.ts';
 
-vi.mock('../../app/boot.ts', () => ({ openSession: () => undefined }));
+vi.mock('../../app/boot.ts', () => ({ openSession: () => undefined, isCurrentSession: () => true }));
 
 const T = 'STAV-ukladani 38 / soubor změněný jinde';
 const FILE = 'Dům.bim';
@@ -24,6 +34,7 @@ async function setup() {
   initProject(s, { ref: r.ref });
   const opened: Session[] = [];
   const d: ChangedFileDeps = {
+    isCurrent: () => true,
     platform,
     archive,
     open: (model, init) => {
@@ -60,11 +71,23 @@ describe(T, () => {
     closeChange(s);
     await checkChanged(s, d);
     expect(shownChange(s)).toBeNull();
-    // Stav pro AI o zavřené liště neví, soubor je pořád jiný.
     expect(foreignChange(s)).not.toBeNull();
     foreign('B');
     await checkChanged(s, d);
     expect(shownChange(s)).not.toBeNull();
+  });
+
+  it(`${T}: AI se z app_state dozví, že program má starou verzi, i po zavření lišty`, async () => {
+    const { s, d, foreign } = await setup();
+    await checkChanged(s, d);
+    expect(liveAppState(s, null).project.fileChanged).toBeNull();
+    foreign('A');
+    await checkChanged(s, d);
+    expect(liveAppState(s, null).project.fileChanged).toMatch(
+      /Dům\.bim změnil .*stará verze.*klikne na Načíst/,
+    );
+    closeChange(s);
+    expect(liveAppState(s, null).project.fileChanged).toMatch(/stará verze.*Soubor › Otevřít/);
   });
 
   it(`${T}: vlastní uložení během kontroly se nehlásí`, async () => {
@@ -141,6 +164,15 @@ describe(T, () => {
     expect((await platform.files.recall(key))?.stamp).toBe(ref?.stamp);
   });
 
+  it(`${T}: dvojklik načte jednou a mezitím otevřený jiný projekt se nepřepne zpět`, async () => {
+    const { s, d, opened, foreign } = await setup();
+    foreign('Od kolegy');
+    await Promise.all([loadChanged(s, d), loadChanged(s, d)]);
+    expect(opened).toHaveLength(1);
+    await loadChanged(s, { ...d, isCurrent: () => false });
+    expect(opened).toHaveLength(1);
+  });
+
   it(`${T}: během dávky AI Načíst počká`, async () => {
     const { s, d, opened, foreign } = await setup();
     foreign('Od kolegy');
@@ -191,6 +223,21 @@ describe(T, () => {
     const other = new Session();
     keepView(s, other);
     expect(other.model.views[other.viewId]).toBeDefined();
+  });
+
+  it(`${T}: dvě okna podhledu pod sebou zůstanou a jdou vrátit na jedno`, () => {
+    const s = new Session(buildSample(findSample('podhledy-ostruvek') as Sample, sequentialIds()));
+    s.viewId = Object.values(s.model.views).find((v) =>
+      Object.values(s.model.ceilings).some((c) => c.storeyId === v.storeyId),
+    )?.id as string;
+    stackWindows(s);
+    expect(isStacked(s)).toBe(true);
+    const n = new Session(s.model);
+    keepView(s, n);
+    expect(isStacked(n)).toBe(true);
+    unstackWindows(n);
+    expect(n.windows).toHaveLength(1);
+    expect(s.windows).toHaveLength(2);
   });
 
   it(`${T}: průběžné uložení práce soubor ani jeho otisk nemění`, async () => {

@@ -9,7 +9,7 @@ import {
   type ProjectPlatform,
 } from '@bim-light/core';
 import { aiState } from '../../ai/ai-state.ts';
-import { openSession } from '../../app/boot.ts';
+import { isCurrentSession, openSession } from '../../app/boot.ts';
 import { browserArchive, browserProjectPlatform } from '../../platform/project-platform.ts';
 import { VERSIONS_MENU } from '../../session/backup-ui.ts';
 import { watchedFile } from '../../session/changed-file.ts';
@@ -27,11 +27,13 @@ export interface ChangedFileDeps {
   platform: ProjectPlatform;
   archive: ProjectArchive;
   open(model: Model, init: ProjectInit): Session;
+  isCurrent(s: Session): boolean;
 }
 const browser: ChangedFileDeps = {
   platform: browserProjectPlatform,
   archive: browserArchive,
   open: openSession,
+  isCurrent: isCurrentSession,
 };
 
 /** Jedna kontrola souboru; výsledek, který mezitím přestal platit (vlastní uložení), se zahodí. */
@@ -78,8 +80,21 @@ function busy(s: Session): boolean {
   return !!why;
 }
 
+const loading = new WeakSet<Session>();
+
 /** Otevře novou verzi souboru se stejným pohledem; neuložená práce zůstane mezi verzemi v prohlížeči. */
 export async function loadChanged(s: Session, d: ChangedFileDeps = browser): Promise<void> {
+  // Druhý klik, než se soubor přečte (OneDrive ho může teprve stahovat).
+  if (loading.has(s)) return;
+  loading.add(s);
+  try {
+    await load(s, d);
+  } finally {
+    loading.delete(s);
+  }
+}
+
+async function load(s: Session, d: ChangedFileDeps): Promise<void> {
   const st = projectState(s);
   const { ref, key } = st;
   if (!ref || !ownModel(s) || busy(s)) return;
@@ -96,13 +111,16 @@ export async function loadChanged(s: Session, d: ChangedFileDeps = browser): Pro
         'bad',
       );
   }
+  // Uživatel mezitím otevřel jiný projekt.
+  if (!d.isCurrent(s)) return;
   // Mezitím přibyla úprava nebo uložení: nic nezahodit.
   if (s.model !== model || st.ref !== ref)
     return s.toast('Projekt se mezitím změnil. Klikni na Načíst znovu.', 'bad');
   if (busy(s)) return;
   const n = d.open(f.model, { ref: f.ref, issues: f.issues });
   keepView(s, n);
-  await adoptFile(d.platform, d.archive, f);
+  if (!(await adoptFile(d.platform, d.archive, f)))
+    n.toast('Nová verze je otevřená, do prohlížeče se ale neuložila. Ulož projekt do souboru.', 'bad');
   n.toast(`Načtená nová verze: ${ref.name}.${work ? ` Tvoje práce zůstala v ${VERSIONS_MENU}.` : ''}`);
   if (f.migratedFrom !== undefined)
     n.toast('Soubor je ze starší verze programu, převede se až dalším Uložit.');

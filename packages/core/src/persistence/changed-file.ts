@@ -77,12 +77,21 @@ export async function keepUnsaved(archive: ProjectArchive, key: string): Promise
   }
 }
 
-/** Otevřená nová verze platí i pro prohlížeč: verze „otevřená“ a otisk souboru. Chyba úložiště práci nebrání. */
-export async function adoptFile(platform: ProjectPlatform, archive: ProjectArchive, f: LoadedFile) {
+/**
+ * Otevřená nová verze platí i pro prohlížeč: verze „otevřená“ a otisk souboru. Nejde-li verze zapsat, zůstane i starý
+ * otisk (vrací false): po obnovení stránky se otevře stará práce a Uložit se před přepsáním souboru zase zeptá.
+ */
+export async function adoptFile(
+  platform: ProjectPlatform,
+  archive: ProjectArchive,
+  f: LoadedFile,
+): Promise<boolean> {
   const { model, text, ref, migratedFrom } = f;
   const kind = migratedFrom === undefined ? 'opened' : 'original';
-  await archive
+  const saved = await archive
     .save({ model, kind, dirty: false, text, fileName: ref.name, schemaVersion: migratedFrom })
     .catch(() => undefined);
+  if (!saved?.ok) return false;
   await platform.files.remember(model.project.id, ref).catch(() => undefined);
+  return true;
 }

@@ -78,6 +78,8 @@ export interface LiveAppState {
     readonly name: string;
     readonly fileName: string | null;
     readonly unsaved: boolean;
+    /** Soubor na disku změnil někdo jiný, v programu je stará verze (věta pro AI); null = nic se neví. */
+    readonly fileChanged: string | null;
     readonly schemaVersion: number;
   };
   readonly view: {

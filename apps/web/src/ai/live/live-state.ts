@@ -2,6 +2,7 @@
 // výběr, nástroj, kroky Zpět a dávka. Jen čte; počty prvků bere z dotazu project.summary (žádný ruční výčet
 // druhů). Chyby programu od připojení (M2) drží live-errors.ts.
 import type { LiveAppState } from '@bim-light/core';
+import { foreignChange, shownChange } from '../../session/changed-file.ts';
 import { isDirty, projectState } from '../../session/project.ts';
 import { shownView, windowSite } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
@@ -31,6 +32,19 @@ export function viewOf(s: Session): LiveAppState['view'] {
   };
 }
 
+/** V programu je stará verze souboru: AI to má říct dřív, než začne pracovat (docs/STAV-ukladani.md 38). */
+function fileChanged(s: Session): string | null {
+  const c = foreignChange(s);
+  if (!c) return null;
+  const what = `Soubor ${projectState(s).fileName ?? ''} změnil ${c.at.toLocaleString('cs-CZ')} někdo jiný, v programu je stará verze.`;
+  const how = c.newer
+    ? 'Uložila ho novější verze programu, tahle ho neotevře.'
+    : shownChange(s)
+      ? 'Ať v liště nahoře nejdřív klikne na Načíst.'
+      : 'Ať soubor nejdřív znovu otevře (Soubor › Otevřít…).';
+  return `${what} Než začneš pracovat, řekni to uživateli. ${how}`;
+}
+
 export function liveAppState(s: Session, batch: string | null): LiveAppState {
   const summary = s.editor.query('project.summary', {});
   const counts = summary.ok ? (summary.data as { counts: Record<string, number> }).counts : {};
@@ -40,6 +54,7 @@ export function liveAppState(s: Session, batch: string | null): LiveAppState {
       name: s.model.project.name,
       fileName: projectState(s).fileName ?? null,
       unsaved: isDirty(s),
+      fileChanged: fileChanged(s),
       schemaVersion: s.model.schemaVersion,
     },
     view: viewOf(s),
