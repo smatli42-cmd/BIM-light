@@ -42,6 +42,7 @@ import { edgesOf, facesByElement, withoutSmoothSeams } from './smooth-seams.ts';
 import type { Section } from './types.ts';
 import { drawCutFixtures } from '../ceiling-fixture/section.ts';
 import { drawSuspendedDetails } from '../ceiling/section.ts';
+import { onCeilingSheet } from '../ceiling/sheet-parts.ts';
 import { drawEarthCut } from '../footing/draw-marks.ts';
 import { sectionElements, type SectionElements } from './visible.ts';
 import { joinSectionCuts } from './joins.ts';
@@ -286,10 +287,12 @@ interface Body {
   readonly skipped: { readonly before: readonly SkippedItem[]; readonly after: readonly SkippedItem[] };
 }
 
-/** Stavba v řezu; po kótě nebo popisce se nepočítá znovu (drawn-model.ts, test draw-work.test.ts). */
-const sectionBody = sectionMemo(buildBody, 'sectionBody');
+/** Stavba v řezu; po kótě nebo popisce se nepočítá znovu (drawn-model.ts, test body-work.test.ts). */
+const plainBody = sectionMemo((m, s) => buildBody(m, s, false), 'sectionBody');
+const ceilingSheetBody = sectionMemo((m, s) => buildBody(m, s, true), 'sectionBody');
 
-function buildBody(input: Model, s: Section): Body {
+/** `sheet` = řez je na výkrese podhledů (záclona, svit LED); je v pohledech, které stavba sama číst nesmí. */
+export function buildBody(input: Model, s: Section, sheet: boolean): Body {
   const log = new SkipLog();
   const model = drawableModel(input, log);
   const f = effectiveFrame(model.sectionPresets, s);
@@ -334,7 +337,7 @@ function buildBody(input: Model, s: Section): Body {
     ...stairSteelFills(model, joined),
     ...ground.primitives,
     ...group(log, 'footing', () => els.footings.flatMap((x) => drawEarthCut(m, s, x.s, f))),
-    ...group(log, 'ceiling', () => drawSuspendedDetails(model, s, els.ceilings, f)),
+    ...group(log, 'ceiling', () => drawSuspendedDetails(model, s, els.ceilings, f, sheet)),
     ...group(log, 'electro', () => drawCutFixtures(model, s, f)),
   ];
   const late = new SkipLog();
@@ -354,7 +357,7 @@ function buildBody(input: Model, s: Section): Body {
 function buildSection(input: Model, sectionId: Id) {
   const s = input.sections[sectionId];
   if (!s) throw new Error(`Řez ${sectionId} neexistuje`);
-  const b = sectionBody(input, s);
+  const b = (onCeilingSheet(input, s.id) ? ceilingSheetBody : plainBody)(input, s);
   const model = drawableModel(input, new SkipLog());
   const log = new SkipLog();
   b.skipped.before.forEach((x) => log.add(x.kind, x.id, x.reason));

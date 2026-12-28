@@ -1,23 +1,27 @@
 // Řez po kótě a po posunu stěny (STAV-vykon, 3. kolo): počítá se jen to, čeho se změna týká, a výsledek je vždy
 // týž jako výpočet od začátku.
 import { describe, expect, it } from 'vitest';
+import { createCoreRegistry } from '../commands/all.ts';
+import { Editor } from '../commands/editor.ts';
 import { houseEditor } from '../draw-cache/house.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { DRAWN_PARTS } from '../memo/model-parts.ts';
 import { workCounts, workSince } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
-import { buildSample, findSample } from '../samples/index.ts';
+import { buildSample, findSample, SAMPLES } from '../samples/index.ts';
 import { cachedCutRows } from '../section-dim/value.ts';
 import { trackModel } from '../solids-3d/scene-track.ts';
 import { kindsScene } from '../testing/kinds-scene.ts';
-import { drawSection } from './draw.ts';
-import { drawCabinetSectionMarks, sectionFurniture } from './furniture.ts';
+import { sectionContent } from './content.ts';
+import { buildBody, drawSection } from './draw.ts';
 import type { Section } from './types.ts';
 
 const P = 'STAV-vykon / řez';
 /** Týž obsah bez společných objektů: žádná mezipaměť ho nezná. */
 const fresh = (m: Model): Model => JSON.parse(JSON.stringify(m)) as Model;
 const sec = (m: Model, id: string) => m.sections[id] as Section;
+/** Ukázky s podhledy v řezu (výkres podhledů přidává do řezu záclonu, svit a masky). */
+const CEILINGS = SAMPLES.filter((s) => s.key.startsWith('podhled')).map((s) => s.key);
 const sample = (key: string) => {
   if (key === 'kusy') return kindsScene().model;
   const s = findSample(key);
@@ -64,20 +68,43 @@ describe(`${P}: po kótě se stavba řezu nepočítá`, () => {
     expect(checked(h.editor.model, h.sectionId)).toEqual(seen.at(-1));
   });
 
-  it.each(['kusy', 'dum', 'dum-podkrovi', 'vikyr', 'zaklady-dum', 'skryti-pohled'])(
-    `${P}: nábytek a značky skříní nečtou části, jejichž změnu stavba řezu přeskočí (%s)`,
+  it.each(['kusy', 'dum', 'dum-podkrovi', 'vikyr', 'zaklady-dum', 'skryti-pohled', ...CEILINGS])(
+    `${P}: stavba řezu nečte části, jejichž změnu přeskočí (%s)`,
     (key) => {
       const m = sample(key);
       for (const s of Object.values(m.sections)) {
         const { model, reads } = trackModel(m);
-        sectionFurniture(model, s);
-        drawCabinetSectionMarks(model, s);
+        buildBody(model, s, true);
+        sectionContent(model, s);
         const parts = new Set([...reads.keys()].map((k) => k.split('/')[0]));
         expect(DRAWN_PARTS.filter((p) => parts.has(p))).toEqual([]);
       }
     },
     60_000,
   );
+});
+
+describe(`${P}: výkres podhledů`, () => {
+  it(`${P}: řez nakreslený před výkresem podhledů dostane záclonu a svit hned, po Zpět o ně přijde`, () => {
+    const registry = createCoreRegistry();
+    const editor = new Editor(sample('podhledy-vykres'), { registry, newId: sequentialIds(77) });
+    const run = (name: string, args: unknown) =>
+      expect(editor.execute(name, args)).toMatchObject({ ok: true });
+    const ids = () => Object.keys(editor.model.sections);
+    const draw = (m = editor.model) => ids().map((id) => drawSection(m, id));
+    const curtains = () =>
+      draw().flatMap((d) => d.primitives.filter((p) => p.source.role === 'záclona v řezu')).length;
+    run('section.create', { start: { x: -1000, y: 2500 }, end: { x: 9000, y: 2500 }, scale: 50 });
+    expect(curtains()).toBe(0);
+    const view = Object.values(editor.model.views).find((v) => v.kind === 'ceiling')!;
+    run('ceiling.createSheet', { viewId: view.id });
+    expect(curtains()).toBeGreaterThan(0);
+    expect(draw()).toEqual(draw(fresh(editor.model)));
+    editor.undo();
+    expect(curtains()).toBe(0);
+    editor.redo();
+    expect(draw()).toEqual(draw(fresh(editor.model)));
+  });
 });
 
 describe(`${P}: po změně prvku`, () => {

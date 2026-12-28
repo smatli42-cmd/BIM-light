@@ -20,7 +20,7 @@ import { hangLevel } from './hang.ts';
 import { boxOf, type LevelBox } from './level-box.ts';
 import { ringsOf } from './segments.ts';
 import type { ShownCeiling } from './shown.ts';
-import { drawSheetParts, onCeilingSheet } from './sheet-parts.ts';
+import { drawSheetParts } from './sheet-parts.ts';
 import { mergedRegions, type CeilingRegion, type CeilingSolved } from './solve.ts';
 import type { CeilingGridKind } from './types.ts';
 
@@ -200,15 +200,15 @@ function drawLevel(m: Model, s: Section, x: ShownCeiling, f: SectionFrame, mask:
   });
 }
 
-/** Rošt, závěsy a výška podhledů protnutých řezem; v pohledu na fasádu nic. */
+/** Rošt, závěsy a výška podhledů protnutých řezem; `sheet` = řez výkresu podhledů. V pohledu na fasádu nic. */
 export const drawSuspendedDetails = (
   m: Model,
   s: Section,
   list: readonly ShownCeiling[],
   f: SectionFrame,
+  sheet: boolean,
 ): Primitive[] => {
   if (s.kind !== 'section') return [];
-  const sheet = list.length > 0 && onCeilingSheet(m, s.id);
   return list.flatMap((x) => [
     ...(sheet ? drawSheetParts(m, s, x, f) : []),
     ...drawGrid(m, s, x, f),
