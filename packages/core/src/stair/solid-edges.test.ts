@@ -5,7 +5,7 @@ import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { allStairs, stairGeometry, type StairGeometry } from './geometry.ts';
 import { prism, stairSolids, type StairSolid } from './solids.ts';
-import { solidEdges } from './solid-edges.ts';
+import { solidEdges, withSoffit } from './solid-edges.ts';
 
 const P = 'katalog-schodiste 27 (hlášení 2026-12-09)';
 
@@ -157,5 +157,53 @@ describe(`${P}: kontrola rozdílu – klín, nekonvexní kus, zalomení u podest
     const t0 = Date.now();
     solidEdges(list);
     expect(Date.now() - t0).toBeLessThan(2000);
+  });
+});
+
+describe('fronta R2812-3: podhled ramene je ve 3D jedna plocha', () => {
+  /** Hrany společné dvěma šikmým ploškám podhledu: kolik jich je a kolik se jich kreslí. */
+  const inSoffit = (s: ReturnType<typeof stairSolids>) => {
+    const down = new Map<string, number>();
+    const id = (x: Seg) =>
+      [x.a, x.b]
+        .map((p) => [p.x, p.y, p.z].map(Math.round).join())
+        .sort()
+        .join('|');
+    for (const x of s)
+      for (const f of x.faces) {
+        // Newellova normála: ploška míří dolů, má-li v půdorysu zápornou plochu a není svislá.
+        const area = f.reduce((sum, p, i) => {
+          const q = f[(i + 1) % f.length]!;
+          return sum + p.x * q.y - q.x * p.y;
+        }, 0);
+        // Vodorovná ploška (rameno dosedá na podlahu) tvoří se šikmým podhledem skutečnou hranu.
+        if (area > -100 || f.every((p) => Math.abs(p.z - f[0]!.z) < 0.01)) continue;
+        f.forEach((a, i) => {
+          const k = id({ a, b: f[(i + 1) % f.length]! });
+          down.set(k, (down.get(k) ?? 0) + 1);
+        });
+      }
+    const shared = [...down.values()].filter((n) => n > 1).length;
+    const e = segs(solidEdges(withSoffit(s)));
+    return { shared, drawn: e.filter((x) => (down.get(id(x)) ?? 0) > 1).length, all: e.length };
+  };
+
+  for (const [shape, asm] of [
+    ['curved', 'zb-deska'],
+    ['L-winders', 'zb-deska'],
+    ['U-winders', 'zb-deska'],
+  ] as const)
+    it(`fronta R2812-3: ${shape} – plošky podhledu nemají mezi sebou hrany`, () => {
+      const g = stair(shape, asm);
+      const r = inSoffit(stairSolids(g));
+      expect(r.shared).toBeGreaterThan(3);
+      expect(r.drawn).toBe(0);
+      // Hrany stupňů a okraj podhledu zůstávají.
+      expect(r.all).toBeGreaterThan(g.layout.treads.length * 4);
+    });
+
+  it('fronta R2812-3: rameno s podestou – zlom ramene a podesty zdola zůstává hranou', () => {
+    const list = stairSolids(stair('straight-landing', 'zb-deska'));
+    expect(solidEdges(withSoffit(list))).toEqual(solidEdges(list));
   });
 });

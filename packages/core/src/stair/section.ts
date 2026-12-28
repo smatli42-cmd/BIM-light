@@ -12,6 +12,7 @@ import type { CutPiece } from '../section/cut.ts';
 import type { SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
+import { soffitOf } from './solid-edges.ts';
 import { stairAllSolids } from './solids-all.ts';
 import type { StairSolid } from './solids.ts';
 import type { Stair } from './types.ts';
@@ -48,7 +49,7 @@ export function stairProjection(
 ): Projected[] {
   const base = model.stairTypes?.[s.typeId]?.materialId ?? '';
   return convexProjection(s.id, solidsOf(model, s), f, range, (x) => {
-    const run = /^run:\d+/.exec(x.key)?.[0];
+    const run = soffitOf(x.key);
     return { material: x.materialId ?? base, ...(run && { soffit: run }) };
   });
 }

@@ -6,7 +6,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Model } from '../model/types.ts';
 import { stairFacts } from '../stair/draw-view.ts';
 import { stairGeometry } from '../stair/geometry.ts';
-import { solidEdges } from '../stair/solid-edges.ts';
+import { solidEdges, withSoffit } from '../stair/solid-edges.ts';
 import { stairAllSolidsOf } from '../stair/solids-all.ts';
 import { type StairSolid, stairTriangles } from '../stair/solids.ts';
 import type { Stair } from '../stair/types.ts';
@@ -39,7 +39,7 @@ export function stairSolids3d(model: Model, s: Stair): Solid[] {
       slabs: [],
       mesh: list.flatMap((x) => stairTriangles(x).flatMap(flat)),
       edges: solidEdges(
-        list,
+        withSoffit(list),
         all.filter((x) => !list.includes(x)),
       ),
     };

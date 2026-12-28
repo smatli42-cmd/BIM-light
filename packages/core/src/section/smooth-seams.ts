@@ -7,7 +7,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import { dot3, sub3 } from '../beam/vec3.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import { SMOOTH_DEG } from '../stair/solid-edges.ts';
+import { DOWN, SMOOTH_DEG } from '../stair/solid-edges.ts';
 import { atFrame, toFrame, type SectionFrame, type SectionPart } from './frame.ts';
 import { crossings } from './occlude.ts';
 import { ringsOf } from './pieces.ts';
@@ -39,8 +39,6 @@ export type FaceAt = (p: Vec2) => SeenFace | null;
 const SIDE = 0.2;
 /** Největší skok hloubky, který je ještě návaznost (mm). */
 const GAP = 1;
-/** Ploška podhledu míří dolů aspoň o tolik (z normály). */
-const DOWN = -0.2;
 const COS_SMOOTH = Math.cos((SMOOTH_DEG * Math.PI) / 180);
 
 /** Leží bod uvnitř smyčky (sudá-lichá)? */

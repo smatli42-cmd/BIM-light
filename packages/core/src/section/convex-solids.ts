@@ -85,6 +85,9 @@ const drawnLimits = (f: SectionFrame, part: SectionPart, range: SectionRange | n
   ...(range ? [(p: Vec3) => p.z - range.bottom, (p: Vec3) => range.top - p.z] : []),
 ];
 
+/** Kus složeného tělesa; `outline` = kreslí se jen jeho obrys (prut zábradlí), ne hrany uvnitř něj. */
+export type PieceLook = Omit<PieceFace, 'at' | 'inner'> & { readonly outline?: boolean };
+
 /**
  * Tělesa za rovinou řezu do hloubky pohledu promítnutá na výkres (plocha na těleso a úsek). `piece` = kusy
  * tvoří jedno těleso: plynulé hrany mezi kusy téhož materiálu se nekreslí (smooth-seams.ts).
@@ -94,7 +97,7 @@ export function convexProjection<S extends ConvexSolid>(
   solids: readonly S[],
   f: SectionFrame,
   range: SectionRange | null,
-  piece?: (solid: S) => Omit<PieceFace, 'at' | 'inner'>,
+  piece?: (solid: S) => PieceLook,
 ): Projected[] {
   return solids.flatMap((solid) =>
     f.parts.flatMap((part) => {
@@ -106,10 +109,11 @@ export function convexProjection<S extends ConvexSolid>(
       const shapes = cropToRange(clipRect(planePolygon(poly), rect(part.u0, -BIG, part.u1, BIG)), range);
       if (!shapes.length) return [];
       const depth = Math.max(0, Math.min(...pts.map(d)));
+      const { outline = false, ...look } = piece?.(solid) ?? { material: '' };
       const face = piece && {
-        ...piece(solid),
+        ...look,
         at: frontFace(f, part, solid.faces, range),
-        inner: innerEdges(f, solid.faces, [...limits, ...drawnLimits(f, part, range)]),
+        inner: outline ? [] : innerEdges(f, solid.faces, [...limits, ...drawnLimits(f, part, range)]),
       };
       const at = convexDepth(f, part, solid.faces, depth);
       return [{ elementId, depth, shapes, at, ...(face && { face }) }];

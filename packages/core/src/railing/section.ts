@@ -7,12 +7,14 @@ import type { SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
 import { railingGeometry } from './geometry.ts';
+import { joinedParts } from './joined.ts';
+import type { RailingParts } from './parts.ts';
 import { railingSolids, type RailingSolid } from './solids.ts';
 import type { Railing } from './types.ts';
 
-function solidsOf(model: Model, r: Railing): RailingSolid[] {
+function solidsOf(model: Model, r: Railing, shape = (p: RailingParts) => p): RailingSolid[] {
   const g = railingGeometry(model, r);
-  return typeof g === 'string' ? [] : railingSolids(g.parts);
+  return typeof g === 'string' ? [] : railingSolids(shape(g.parts));
 }
 
 export function railingCut(
@@ -33,5 +35,10 @@ export function railingProjection(
   f: SectionFrame,
   range: SectionRange | null,
 ): Projected[] {
-  return convexProjection(r.id, solidsOf(model, r), f, range);
+  // Madlo po oblouku je z krátkých dílků: spára mezi nimi není hrana (fronta R2812-3).
+  return convexProjection(r.id, solidsOf(model, r, joinedParts), f, range, (x) => ({
+    // Sloupek pod madlem je jiný díl: jejich společná hrana se kreslí, i když lícují.
+    material: `${x.materialId ?? ''}|${x.key.split(':')[0]}`,
+    outline: true,
+  }));
 }

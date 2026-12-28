@@ -11,6 +11,10 @@ import { boxIndex, pointIndex } from './box-index.ts';
 
 /** Jemnější lom než tento úhel (°) hranu nedostane – plynulá plocha z dílků (oblouk). */
 export const SMOOTH_DEG = 20;
+/** Ploška podhledu míří dolů aspoň o tolik (z normály; bok je svislý) – stejně v řezu (section/smooth-seams.ts). */
+export const DOWN = -0.1;
+/** Téměř vodorovná ploška podhledu. */
+const FLAT = -Math.cos((3 * Math.PI) / 180);
 const R = 0.3;
 const N = 72;
 const TOL = 1e-6;
@@ -21,7 +25,20 @@ type V = Vec3;
 /** Konvexní těleso (stěny s vrcholy) – kus schodiště i zábradlí. */
 export interface EdgeSolid {
   readonly faces: readonly (readonly Vec3[])[];
+  /** Kusy se společným podhledem (jedno rameno): lom mezi jejich ploškami dolů není hrana. */
+  readonly soffit?: string;
 }
+
+/** Rameno, ke kterému kus schodiště patří (klíč `run:1:…`); jiný kus společný podhled nemá. */
+export const soffitOf = (key: string): string | undefined => /^run:\d+/.exec(key)?.[0];
+
+/** Kusy schodiště s ramenem jako společným podhledem – pro hrany ve 3D. */
+export const withSoffit = (list: readonly { key: string; faces: EdgeSolid['faces'] }[]): EdgeSolid[] =>
+  list.map(({ key, faces }) => {
+    const soffit = soffitOf(key);
+    return soffit ? { faces, soffit } : { faces };
+  });
+
 const sub = (a: V, b: V): V => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 const add = (a: V, b: V): V => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
 const mul = (a: V, k: number): V => ({ x: a.x * k, y: a.y * k, z: a.z * k });
@@ -42,6 +59,7 @@ interface Body {
   readonly lo: V;
   readonly hi: V;
   readonly convex: boolean;
+  readonly soffit: string | undefined;
 }
 
 /** Rovina stěny (Newell; normála ven podle pořadí vrcholů). */
@@ -75,7 +93,7 @@ function bodyOf(s: EdgeSolid): Body {
   const planes = raw.map((p) => (dot(p.n, c) - p.d > 0 ? { n: mul(p.n, -1), d: -p.d } : p));
   // Nekonvexní kus (vrchol nad rovinou jiné stěny) test „uvnitř“ neumí – kreslí se obvody jeho stěn.
   const convex = pts.every((q) => planes.every((pl) => dot(pl.n, q) - pl.d <= 0.01));
-  return { lo, hi, planes, convex };
+  return { lo, hi, planes, convex, soffit: s.soffit };
 }
 
 const near = (b: Body, p: V, e: number) =>
@@ -88,27 +106,52 @@ const near = (b: Body, p: V, e: number) =>
 
 const inside = (b: Body, p: V) => b.planes.every((pl) => dot(pl.n, p) - pl.d <= TOL);
 
-/** Obsazenost kružnice kolem bodu m v rovině kolmé na směr d (true = materiál). */
-function ring(at: (p: V) => readonly Body[], m: V, d: V): boolean[] {
+/** Kružnice kolem bodu m v rovině kolmé na směr d: které těleso leží v jejím i-tém bodě (undefined = prázdno). */
+function ring(at: (p: V) => readonly Body[], m: V, d: V) {
   const helper = Math.abs(d.x) < 0.9 ? { x: 1, y: 0, z: 0 } : { x: 0, y: 1, z: 0 };
   const a = unit(cross(d, helper));
   const b = cross(d, a);
   const here = at(m).filter((x) => near(x, m, 2 * R));
-  return Array.from({ length: N }, (_, i) => {
+  const dirs = Array.from({ length: N }, (_, i) => {
     const t = PHASE + (2 * Math.PI * i) / N;
-    const p = add(m, add(mul(a, R * Math.cos(t)), mul(b, R * Math.sin(t))));
-    return here.some((x) => inside(x, p));
+    return add(mul(a, Math.cos(t)), mul(b, Math.sin(t)));
   });
+  return dirs.map((dir) => {
+    const p = add(m, mul(dir, R));
+    return { dir, body: here.find((x) => inside(x, p)) };
+  });
+}
+type Ring = ReturnType<typeof ring>;
+
+/** Šikmá ploška dolů; vodorovná (dosedá na podlahu, končí u podesty) se šikmou skutečnou hranu tvoří. */
+const isSlope = (nz: number) => nz < DOWN && nz > FLAT;
+
+/**
+ * Lom uvnitř jednoho podhledu (šroubová plocha, kosé stupně – fronta R2812-3): dvojice trojúhelníků se láme
+ * i o 30°, plocha je ale jedna. Materiál je nad oběma ploškami a obě patří témuž rameni.
+ */
+function isSoffit(occ: Ring): boolean {
+  const ends = occ.flatMap((o, i) => {
+    const prev = occ[(i + N - 1) % N];
+    const next = occ[(i + 1) % N];
+    const out = !prev?.body ? prev : !next?.body ? next : undefined;
+    return o.body && out ? [{ body: o.body, n: sub(out.dir, o.dir) }] : [];
+  });
+  return (
+    ends.length === 2 &&
+    ends.every((e) => e.body.soffit && e.body.soffit === ends[0]?.body.soffit && isSlope(unit(e.n).z))
+  );
 }
 
 /** Hrana s lomem: materiál není ani všude, ani nikde, ani v jednom půlkruhu (s tolerancí lomu). */
-function isCrease(occ: readonly boolean[]): boolean {
+function isCrease(ring: Ring): boolean {
+  const occ = ring.map((o) => !!o.body);
   const k = occ.filter(Boolean).length;
   if (k === 0 || k === N) return false;
   const changes = occ.filter((o, i) => o !== occ[(i + 1) % N]).length;
   if (changes !== 2) return true;
   const deg = (k * 360) / N;
-  return Math.abs(deg - 180) > SMOOTH_DEG;
+  return Math.abs(deg - 180) > SMOOTH_DEG && !isSoffit(ring);
 }
 
 const perimeters = (s: EdgeSolid): number[] =>
@@ -167,7 +210,7 @@ export function solidEdges(group: readonly EdgeSolid[], cover: readonly EdgeSoli
           seen.add(id);
           const m = mul(add(p, q), 0.5);
           if (!isCrease(ring(ownAt, m, dir))) return;
-          if (cover.length && ring(allAt, m, dir).every(Boolean)) return;
+          if (cover.length && ring(allAt, m, dir).every((o) => o.body)) return;
           out.push(p.x, p.y, p.z, q.x, q.y, q.z);
         });
       });
