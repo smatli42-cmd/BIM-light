@@ -406,6 +406,8 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
     Tvary `window/handle-mesh.ts`; návrh `nahledy/tvary-profilu` má vlastní úchytky nábytku – po schválení sjednotit.
 57. Výpis oken a výpis dveří zvlášť, se schématem prvku, jako tabulka nebo karty, i na výkresech (pokyn uživatele
     2026-12-26): zjištěná praxe a rozhodnutí 1–9 k potvrzení jsou v `docs/vypis-oken-dveri.md`.
+58. Vrstva střech ve 3D vypnutá = střešní okna zůstanou (pokyn uživatele 2026-12-28, jako Revit). Rozhodl Code: přepis
+    vzhledu jedné střechy a filtr rekonstrukce ji skryjí i s okny; jedno okno jde ve 3D skrýt i izolovat samo.
 
 ## Další krok (čeká na uživatele)
 

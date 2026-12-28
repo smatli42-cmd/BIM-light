@@ -7,9 +7,10 @@ import type { Model } from '../model/types.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { GraphicView } from '../view/types.ts';
-import { hasFill, openingFill3d, roofFill3d, roofWindowsOf } from './fill-solids-3d.ts';
+import { hasFill, openingFill3d, roofFill3d } from './fill-solids-3d.ts';
 import { overlapping, withoutOverlap } from './overlaps.ts';
 import { keepSolids } from './item-mesh.ts';
+import { shownRoofWindows } from './roof-windows-shown.ts';
 import { builtInputs, NOT_BUILT, openingsOn, ROOM_PARTS, sameRefs, ViewLook } from './scene-inputs.ts';
 import { FIXED_KINDS, FREE_KINDS, type SolidKind } from './scene-kinds.ts';
 import { PartCache, slabKey, slabParts, wallKey, wallParts, type Stamp } from './scene-parts.ts';
@@ -136,14 +137,9 @@ export class SolidScene {
   }
 
   private roofWindows(p: Pass): Solids {
-    const roofs = FIXED_KINDS.filter((k) => k.kind === 'roof').flatMap((k) => k.shown(p.model, p.view));
-    return roofs
-      .filter(p.inScope)
-      .flatMap((r) =>
-        roofWindowsOf(p.model, r as Parameters<typeof roofWindowsOf>[1]).flatMap((o) =>
-          this.track(p, o, [p.look], (m) => roofFill3d(m, p.view, o)),
-        ),
-      );
+    return shownRoofWindows(p.model, p.view, p.inScope).flatMap((o) =>
+      this.track(p, o, [p.look], (m) => roofFill3d(m, p.view, o)),
+    );
   }
 
   /**
