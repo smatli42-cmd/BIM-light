@@ -4,7 +4,6 @@ import { add, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { putElements, putSlabOpenings } from '../../model/update.ts';
-import { pruneOutlineDimensions } from '../../dimension/outline-ref.ts';
 import { shiftOpenings } from '../slab-opening/edit.ts';
 import { SLAB_FUNCTIONS, type SlabFunction } from '../../slab/types.ts';
 import { S } from '../schema.ts';
@@ -66,7 +65,7 @@ export const slabSetOutline = defineCommand<{ slabId: Id; outline: Vec2[] }>({
   run(model, p) {
     const s = slabOf(model, p.slabId);
     const next = reshaped(model, s, validOutline(p.outline));
-    return { model: pruneOutlineDimensions(putElements(model, [next])) };
+    return { model: putElements(model, [next]) };
   },
 });
 
@@ -87,7 +86,7 @@ export const slabMoveVertex = defineCommand<{ slabId: Id; index: number; point: 
     if (p.index >= s.outline.length) fail('invalid', `Obrys má jen ${s.outline.length} bodů`);
     const outline = s.outline.map((q, i) => (i === p.index ? p.point : q));
     const next = reshaped(model, s, validOutline(outline));
-    return { model: pruneOutlineDimensions(putElements(model, [next])) };
+    return { model: putElements(model, [next]) };
   },
 });
 

@@ -5,8 +5,8 @@
 import { dist, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { putElements, removeDimensions } from '../model/update.ts';
-import { dimensionOutlineIds, pruneOutlineDimensions } from '../dimension/outline-ref.ts';
+import { putElements } from '../model/update.ts';
+import { followOutlineDims } from '../dimension/outline-follow.ts';
 import { roomFloorShape } from '../room/floor.ts';
 import { roomGeometry } from '../room/geometry.ts';
 import { findWall } from '../wall/queries.ts';
@@ -133,8 +133,14 @@ function lostContactNote(before: Model, after: Model, s: Slab, notes?: string[])
     );
 }
 
-/** Přepočítá obrysy vázaných desek po příkazu (jako otvor jde se stěnou, `followOpenings`). */
-export function followSlabs(before: Model, after: Model, notes?: string[]): Model {
+/**
+ * Přepočítá obrysy vázaných desek po příkazu (jako otvor jde se stěnou, `followOpenings`) a kóty k hranám
+ * desek, otvorů v deskách a 2D kresby převede na nová čísla hran (dimension/outline-follow.ts).
+ */
+export const followSlabs = (before: Model, after: Model, notes?: string[]): Model =>
+  followOutlineDims(before, followShapes(before, after, notes), notes);
+
+function followShapes(before: Model, after: Model, notes?: string[]): Model {
   const keys = ['elements', 'rooms', 'openings', 'wallTypes', 'compositions', 'storeys'] as const;
   if (keys.every((k) => before[k] === after[k])) return after;
   const slabs = allSlabs(after);
@@ -152,16 +158,5 @@ export function followSlabs(before: Model, after: Model, notes?: string[]): Mode
     next = touch.slab;
     return next === s ? [] : [next];
   });
-  if (!changed.length) return after;
-  // Jiný počet bodů = hrany se přečíslují: kóty k té desce by ukazovaly jinam, proto zaniknou.
-  const countOf = (id: string) => (after.elements[id] as Slab).outline.length;
-  const renum = new Set(changed.filter((s) => s.outline.length !== countOf(s.id)).map((s) => s.id));
-  const m = pruneOutlineDimensions(putElements(after, changed));
-  const lost = Object.values(m.dimensions).filter((d) => dimensionOutlineIds(d).some((id) => renum.has(id)));
-  return lost.length
-    ? removeDimensions(
-        m,
-        lost.map((d) => d.id),
-      )
-    : m;
+  return changed.length ? putElements(after, changed) : after;
 }

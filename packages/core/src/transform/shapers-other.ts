@@ -24,6 +24,7 @@ import { fail } from '../commands/types.ts';
 import { nextRoomNumber } from '../room/queries.ts';
 import { carriedLevel, drawnLevel } from '../level-dim/anchor.ts';
 import { planLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
+import { mirroredDim, mirrorOutlineDims } from '../dimension/outline-follow.ts';
 import type { Dimension } from '../dimension/types.ts';
 import type { ElectroElement } from '../electro/types.ts';
 import type { Opening } from '../opening/types.ts';
@@ -70,14 +71,14 @@ export const openingShaper: Shaper = {
 
 export const slabOpeningShaper: Shaper = {
   key: 'slabOpeningIds',
-  transform: (model, ids, t, _ctx, sel) =>
-    putSlabOpenings(
-      model,
-      ids
-        .map((id) => slabOpeningOf(model, id))
-        .filter((o) => !o.hostIds.every((h) => has(sel.slabIds, h)))
-        .map((o) => ({ ...o, outline: mapOutline(t, o.outline) })),
-    ),
+  transform(model, ids, t, _ctx, sel) {
+    const own = ids
+      .map((id) => slabOpeningOf(model, id))
+      .filter((o) => !o.hostIds.every((h) => has(sel.slabIds, h)))
+      .map((o) => ({ ...o, outline: mapOutline(t, o.outline) }));
+    const m = putSlabOpenings(model, own);
+    return t.mirrored ? mirrorOutlineDims(m, new Set(own.map((o) => o.id))) : m;
+  },
   copy(model, ids, ts, ctx, maps) {
     const copies = ts.flatMap((t, i) =>
       ids.map((id) => {
@@ -186,7 +187,8 @@ export const dimensionShaper: Shaper = {
       ids.flatMap((id) => {
         const c = mappedDim(dimensionOf(model, id), maps[i] as Map<Id, Id>, ctx.newId());
         if (c) maps[i]?.set(id, c.id);
-        return c ? [shapedDim(c, t)] : [];
+        // Kopie zrcadlené desky má obrys v opačném pořadí (revize 28-2).
+        return c ? [shapedDim(t.mirrored ? mirroredDim(model, c, () => true) : c, t)] : [];
       }),
     );
     return { model: putDimensions(model, copies), created: copies.map((d) => d.id) };

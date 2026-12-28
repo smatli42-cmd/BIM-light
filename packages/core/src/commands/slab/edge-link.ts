@@ -5,7 +5,6 @@ import { arcData, dot, leftNormal, mid, mul, norm, sub, type Vec2 } from '../../
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
-import { pruneOutlineDimensions } from '../../dimension/outline-ref.ts';
 import { segmentHits } from '../../slab/contact.ts';
 import { relinkByContact } from '../../slab/contact-edges.ts';
 import { shapeFromEdges } from '../../slab/edge-link.ts';
@@ -122,6 +121,6 @@ export const slabSetEdgeLink = defineCommand<SetEdgeLinkParams>({
       shapeFromEdges(model, s.outline, edges) ??
       fail('invalid', 'Hranu na tuto stěnu nejde navázat – obrys desky by nešel spočítat');
     const next: Slab = { ...s, outline: sh.outline, edges: sh.edges };
-    return { model: pruneOutlineDimensions(putElements(model, [next])) };
+    return { model: putElements(model, [next]) };
   },
 });

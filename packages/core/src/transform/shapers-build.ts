@@ -15,6 +15,7 @@ import { turnedRotation } from '../beam/geometry.ts';
 import { withMirroredFill, withTurnedTag } from '../opening/mirror.ts';
 import type { Opening } from '../opening/types.ts';
 import { mirrorDormers } from '../dormer/mirror.ts';
+import { mirrorOutlineDims } from '../dimension/outline-follow.ts';
 import { mirrorSlabEdges } from '../railing/edge-remap.ts';
 import { carryDrains, copyDrains, mappedDrainage } from '../flat-roof/carry.ts';
 import { withCarriedEdges } from '../slab/carry-edges.ts';
@@ -111,7 +112,10 @@ export const slabShaper: Shaper = {
       ids.map((id) => shapedSlab(m, slabOf(m, id), t, (w) => (walls.has(w) ? w : undefined))),
     );
     // Zrcadlení obrátí pořadí bodů obrysu – zábradlí po hranách desky zůstane na svých hranách (revize 25-1).
-    return liftSlabs(t.mirrored ? mirrorSlabEdges(shaped, set) : shaped, all, t.z);
+    // Stejně tak kóty k hranám a rohům desky i jejích otvorů (revize 28-2).
+    const turned = new Set([...ids, ...along.map((o) => o.id)]);
+    const kept = t.mirrored ? mirrorOutlineDims(mirrorSlabEdges(shaped, set), turned) : shaped;
+    return liftSlabs(kept, all, t.z);
   },
   copy(model, ids, ts, ctx, maps) {
     let m = model;

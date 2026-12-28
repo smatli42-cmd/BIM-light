@@ -3,7 +3,6 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
-import { pruneOutlineDimensions } from '../../dimension/outline-ref.ts';
 import { restoreEdges } from '../../slab/edge-restore.ts';
 import type { Slab } from '../../slab/types.ts';
 import { S } from '../schema.ts';
@@ -13,7 +12,7 @@ import { slabOnWalls, type EdgeLine } from './on-walls.ts';
 import { EDGE_LINE_SCHEMA, slabOf } from './shared.ts';
 
 const put = (model: Model, s: Slab): CommandResult => ({
-  model: pruneOutlineDimensions(putElements(model, [s])),
+  model: putElements(model, [s]),
 });
 
 export const slabLinkRoom = defineCommand<{ slabId: Id; roomId: Id }>({

@@ -3,7 +3,6 @@ import { add, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putSlabOpenings } from '../../model/update.ts';
-import { pruneOutlineDimensions } from '../../dimension/outline-ref.ts';
 import { copiedSlabOpening } from '../../slab-opening/copy.ts';
 import type { SlabOpening } from '../../slab-opening/types.ts';
 import { moveDormersByHoles } from '../dormer/move.ts';
@@ -25,7 +24,7 @@ export const slabOpeningSetOutline = defineCommand<{ openingId: Id; outline: Vec
   run(model, p) {
     const o = slabOpeningOf(model, p.openingId);
     return {
-      model: pruneOutlineDimensions(putSlabOpenings(model, [{ ...o, outline: validOutline(p.outline) }])),
+      model: putSlabOpenings(model, [{ ...o, outline: validOutline(p.outline) }]),
     };
   },
 });
@@ -45,7 +44,7 @@ export const slabOpeningMoveVertex = defineCommand<{ openingId: Id; index: numbe
     if (p.index >= o.outline.length) fail('invalid', `Obrys má jen ${o.outline.length} bodů`);
     const outline = o.outline.map((q, i) => (i === p.index ? p.point : q));
     return {
-      model: pruneOutlineDimensions(putSlabOpenings(model, [{ ...o, outline: validOutline(outline) }])),
+      model: putSlabOpenings(model, [{ ...o, outline: validOutline(outline) }]),
     };
   },
 });

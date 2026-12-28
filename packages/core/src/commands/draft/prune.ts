@@ -3,6 +3,7 @@
 // kóty a kóty v řezu na body kresby řezu, pomocné kóty razítka.
 import { pruneOutlineDimensions } from '../../dimension/outline-ref.ts';
 import { detachDims } from '../../drafting/dim2d-live.ts';
+import type { OutlineRef } from '../../dimension/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { LevelRef } from '../../level-dim/types.ts';
 import { draftPoint } from '../../level-dim/value.ts';
@@ -22,7 +23,9 @@ const keep = <T>(rec: Readonly<Record<string, T>>, ok: (x: T) => boolean) =>
   Object.fromEntries(Object.entries(rec).filter(([, x]) => ok(x)));
 
 export function pruneDraftDims(model: Model): Model {
-  const m = pruneBlockDims(pruneOutlineDimensions(model));
+  // Přečíslovanou hranu kresby, která dál existuje, najde navázaný přepočet (dimension/outline-follow.ts).
+  const alive = (r: OutlineRef) => r.outline === 'draft' && !!model.drafts[r.ownerId];
+  const m = pruneBlockDims(pruneOutlineDimensions(model, alive));
   return {
     ...m,
     levelDims: keep(m.levelDims, (d) => !lost(m, d.ref)),

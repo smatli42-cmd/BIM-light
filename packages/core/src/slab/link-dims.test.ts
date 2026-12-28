@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { measureDimension } from '../dimension/measure.ts';
 import { vec } from '../geometry/index.ts';
 import { parseProject, serializeProject } from '../persistence/project-file.ts';
 import { computeSchedule } from '../schedule/compute.ts';
@@ -46,14 +47,21 @@ describe('desky – vazba 5: kóty k hraně vázané desky', () => {
     expect(getSlab(f.model, s).edges?.filter((e) => e.link)).toHaveLength(2);
   });
 
-  it('desky – vazba 5: příčka změní počet bodů obrysu podlahy → kóta k zaniklé hraně se smaže', () => {
+  it('desky – vazba 5: příčka změní počet bodů obrysu podlahy → kóta drží svou hranu', () => {
     const f = fixture();
     rect(f);
     const s = floorIn(f, 1000, 500);
-    const a = linear(f, [edge(s, 0), edge(s, 2)]);
+    const o = getSlab(f.model, s).outline;
+    const ys = o.map((p) => p.y);
+    const at = (y: number) =>
+      o.findIndex((p, i) => Math.abs(p.y - y) < 1 && Math.abs(o[(i + 1) % o.length]!.y - y) < 1);
+    const height = linear(f, [edge(s, at(Math.min(...ys))), edge(s, at(Math.max(...ys)))]);
+    const value = () => measureDimension(f.model, f.model.dimensions[height]!);
+    const was = Math.max(...ys) - Math.min(...ys);
+    expect(value()).toBeCloseTo(was, 3);
     f.line(vec(0, 1500), vec(1500, 1500), { typeId: f.type('Příčka 100'), referenceLine: 'axis' });
     expect(getSlab(f.model, s).outline.length).toBeGreaterThan(4);
-    expect(f.model.dimensions[a]).toBeUndefined();
+    expect(value()).toBeCloseTo(was, 3);
   });
 });
 

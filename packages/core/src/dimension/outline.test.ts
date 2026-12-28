@@ -63,18 +63,21 @@ describe('desky D4 / základ 28: kóty k hranám a rohům desky', () => {
     expect(f.model.slabOpenings[hole]?.outline[0]?.y).toBeCloseTo(1000 - 300, 3);
   });
 
-  it('desky D4: smazání desky nebo změna počtu bodů obrysu smaže kótu k její hraně', () => {
+  it('desky D4: smazání desky nebo zánik hrany smaže kótu k ní; kóta k hraně, která zůstala, trvá', () => {
     const { f, slab, hole } = scene();
     const a = linear(f, [slabRef(slab, { edge: 0 }), slabRef(slab, { edge: 2 })]);
     const b = linear(f, [slabRef(slab, { edge: 3 }), slabRef(slab, { edge: 1 })]);
     const c = linear(f, [slabRef(slab, { edge: 0 }), { outline: 'slabOpening', ownerId: hole, vertex: 3 }]);
     f.run('slab.setOutline', { slabId: slab, outline: [vec(0, 0), vec(6000, 0), vec(6000, 4000)] });
+    // Horní hrana (2) zmizela, i když číslo 2 má teď přepona trojúhelníku (revize 28-2).
+    expect(f.model.dimensions[a]).toBeUndefined();
     expect(f.model.dimensions[b]).toBeUndefined();
-    expect(f.model.dimensions[a]).toBeDefined();
+    expect(f.model.dimensions[c]).toBeDefined();
     f.run('selection.delete', { slabOpeningIds: [hole] });
     expect(f.model.dimensions[c]).toBeUndefined();
+    const d = linear(f, [slabRef(slab, { edge: 0 }), slabRef(slab, { vertex: 2 })]);
     f.run('selection.delete', { slabIds: [slab] });
-    expect(f.model.dimensions[a]).toBeUndefined();
+    expect(f.model.dimensions[d]).toBeUndefined();
   });
 
   it('desky D4: řada kót z nástroje (dimension.createSet) přijme hrany desky', () => {
