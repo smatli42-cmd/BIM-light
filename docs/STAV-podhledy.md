@@ -153,18 +153,18 @@ rovným podhledem +2,600), příklady 4 až 8 na `?ukazka=podhledy-zarizeni` (ob
 3. **Dvě řady.** *Řad* 2: druhá řada je souměrně u protější stěny, tedy 800 od ní, mezi řadami 2 400, celkem 8 bodovek.
 4. **Výška z úrovně.** Bodovka v pásu +2,500 má spodní líc 2 500, v základní ploše 2 650. Závěsné svítidlo na 900 mm pod ostrůvkem
    +2,400 má spodek 1 500. Po smazání podhledu všechna zařízení zůstanou v místnosti pod stropem 2 800.
-5. **Otvor v desce.** Bodovka Ø 90 udělá otvor Ø 75, dvířka 400 × 400 a výústka 1 200 × 100 svůj; hlásič a závěsné svítidlo ne.
+5. **Otvor v desce.** Bodovka Ø 90 udělá otvor Ø 75, dvířka 400 × 400 a výustka 1 200 × 100 svůj; hlásič a závěsné svítidlo ne.
    Otvor je vidět v řezu i ve 3D. Plocha podhledu ve výpisu se jím nemění.
 6. **Kde je vidět.** Pohled na strop: skutečný obrys se značkou podle makety; půdorys: čárkovaně; řez, 3D a list s legendou
    a výpisem po kusech (bodovka 7 ks).
-7. **Elektro.** Bodovka z podhledu je na výkrese elektro na témže místě a v legendě elektro jednou; výústka a dvířka tam nejsou.
+7. **Elektro.** Bodovka z podhledu je na výkrese elektro na témže místě a v legendě elektro jednou; výustka a dvířka tam nejsou.
    Svítidlo vložené dřív v elektru se do podhledu převezme tlačítkem, nevznikne druhé.
 8. **Kontrola.** Bodovka v záclonovém kaslíku ohlásí „leží v kaslíku, ne v podhledu“. AI udělá příklady 1 až 3 příkazem.
 
 ## Zbývá
 
-P7 až P11 podle návrhu (kapitola 9), začnou po vydání pracovní verze: zařízení v podhledu (P7), výpis (P8), rastr od rohu (P9),
-AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
+P7 (zařízení v podhledu) je hotová za přepínačem `podhledy-zarizeni` a čeká na schválení. P8 až P11 podle návrhu
+(kapitola 9): výpis (P8), rastr od rohu (P9), AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
 ikonu půdorysu, seznam patří Organizátoru.
 
 ## Rozhodl Code
@@ -258,9 +258,31 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
 60. **P6, popisky oken a dveří** jsou v pohledu na výkrese vypnuté; v nastavení pohledu jdou zapnout.
 61. **P6, výpis** počítá úrovně v m², čela a kaslíky v bm s rozvinutou plochou. Rozpočet a IFC přijdou s P8.
 62. **P6, smazaný list** jde tlačítkem založit znovu, kóty v pohledu zůstanou.
-63. **P6, titulky a razítko** jsou podle vzhledu listů programu, ne podle předlohy. Bodovky, výústky a dvířka přijdou s P7.
+63. **P6, titulky a razítko** jsou podle vzhledu listů programu, ne podle předlohy. Bodovky, výustky a dvířka přijdou s P7.
 64. **P6, dva pohledy na strop** téhož podlaží mají kóty společné. Přibude-li větší podhled, řez i s kótami přejde na něj.
 65. **P6, kóta kaslíku u stěny** mění druh kaslíku; mají-li ho i jiné podhledy, program to napíše.
+
+66. **P7, jedna věc v elektru i v podhledu:** zařízení je prvek elektra s příznakem „v podhledu“. Svítidla a hlásič jsou na výkrese
+    elektro, výustka a dvířka ne. Starší stropní prvky elektra zůstaly beze změny, převezme je tlačítko.
+67. **P7, výška** se neukládá: bere se z úrovně nad bodem, bez podhledu ze stropu. V otevřeném kaslíku je u stropu a panel to napíše.
+68. **P7, otvor** plochu podhledu ani výpis nemění. IFC a rozpočet zařízení přijdou s P8.
+69. **P7, řada** je vždy souměrná a neukládá se: čísla se čtou z poloh bodovek. Posunutá bodovka z řady vypadne.
+70. **P7, první návrh řady:** rozteč nejblíž 1 200, od stěny k první polovina rozteče.
+71. **P7, poloha klikem** se zaokrouhlí na 50 mm nebo na osu úrovně, Alt ji nechá volnou.
+72. **P7, půdorys** kreslí zařízení čárkovaně; kde ukazuje značku elektra, obrys se nekreslí.
+73. **P7, Do podhledu** je na kartě Přidat hned pod Úrovněmi. Maketa ho má poslední, tam by se k němu muselo rolovat.
+74. **P7, závěsné svítidlo v řezu** je celé i s lankem, když rovina protne jen stínidlo.
+
+### P7: maketa × program
+
+| Maketa | Program | Proč se liší |
+| --- | --- | --- |
+| sedm dlaždic Do podhledu, pořadí, popisky, značky | stejné | |
+| Do podhledu jako poslední část karty | druhá, pod Úrovněmi | nejčastější úloha bez rolování (bod 73) |
+| řada: počet a okraj | obrázek s kótami a šest čísel | zadání P7: přesné míry u jednoho obrázku |
+| stránka kusu: poloha od stěn, rozměry | stejné, navíc Na osu úrovně, Celá řada a Označení | |
+| název „Štěrbinová výustka“, „Revizní dvířka 400 × 400“ | „Výustka“, „Revizní dvířka“ | rozměr jde změnit |
+| kóty bodovek na listu | nejsou | kreslí se ručně, řetěz by zaplnil výkres |
 
 ### P6: předloha `obr-vykres.png` × program
 
@@ -274,5 +296,5 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
 | okno v řezu vpravo | vlevo | řez kouká podle šipek A |
 | kroužky s číslem, podtitulky, kratší razítko | titulky a razítko programu | jednotný vzhled listů (bod 63) |
 | zjednodušené stěny a kuchyň | skutečné stěny, okna, dveře a nábytek modelu | |
-| bodovky, výústka, hlásič, dvířka, svítidla | nejsou | P7 |
+| bodovky, výustka, hlásič, dvířka, svítidla | nejsou | P7 |
 | poznámka dole na listu | pod výpisem | drží se výpisu, když se list změní |

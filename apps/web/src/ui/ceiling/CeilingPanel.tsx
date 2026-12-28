@@ -1,13 +1,15 @@
 // Panel podhledu místo info boxu (docs/navrh-podhledy.md 5): nástroj Podhled, jeden vybraný podhled, nebo víc podhledů
 // najednou. Stejné díly jako schválený levý panel nábytku.
-import { solvedCeiling, type Ceiling, type CeilingSolved } from '@bim-light/core';
+import { solvedCeiling, type Ceiling, type CeilingSolved, type Fixture } from '@bim-light/core';
 import { deleteCeilings } from '../../session/ceiling-state.ts';
 import { openEdgeOf } from '../../session/ceiling-edge.ts';
 import { openLevelPage } from '../../session/ceiling-level.ts';
+import { pickedFixtures } from '../../session/ceiling-fixture.ts';
 import type { Session } from '../../session/session.ts';
 import { isCreateTool, showsSelection } from '../infobox/InfoContent.tsx';
 import { Act } from '../cabinet-menu/parts.tsx';
 import { HeightFields, TypeTiles } from './fields.tsx';
+import { FixturePage } from './FixturePage.tsx';
 import { NewCeiling } from './NewCeiling.tsx';
 import { WholePic } from './pics.tsx';
 import { heightParams } from './Levels.tsx';
@@ -20,13 +22,16 @@ import '../../styles/cabinet-menu-pics.css';
 import '../../styles/cabinet-menu-new.css';
 import '../../styles/ceiling.css';
 import '../../styles/ceiling-edge.css';
+import '../../styles/ceiling-fixture.css';
 
-type Shown = 'new' | readonly Ceiling[];
+type Shown = 'new' | readonly Ceiling[] | { readonly fixtures: readonly Fixture[] };
 
 /** Co panel ukáže; null = info box patří něčemu jinému. */
 export function ceilingPanel(s: Session): Shown | null {
   if (s.tool.id === 'ceiling') return 'new';
   if (!showsSelection(s) || isCreateTool(s.tool.id)) return null;
+  const fixtures = pickedFixtures(s);
+  if (fixtures) return { fixtures };
   const list = s.selection.of('ceilingIds').flatMap((id) => s.model.ceilings[id] ?? []);
   return list.length && list.length === s.selection.ids().length ? list : null;
 }
@@ -71,6 +76,7 @@ function Several({ s, list }: { s: Session; list: readonly CeilingSolved[] }) {
 
 function Body({ s, shown }: { s: Session; shown: Shown }) {
   if (shown === 'new') return <NewCeiling s={s} />;
+  if ('fixtures' in shown) return <FixturePage s={s} list={shown.fixtures} />;
   const list = shown.flatMap((c) => solvedCeiling(s.model, c.id) ?? []);
   const [one] = list;
   if (!one) return null;
@@ -83,6 +89,8 @@ function Body({ s, shown }: { s: Session; shown: Shown }) {
 
 /** Která stránka je otevřená: nová začíná nahoře, ne v místě, kam byl odrolovaný seznam. */
 function pageKey(s: Session, shown: Shown): string {
+  if (shown !== 'new' && 'fixtures' in shown)
+    return shown.fixtures.length > 1 ? 'row' : (shown.fixtures[0]?.el.id ?? 'row');
   if (shown === 'new' || !shown[0]) return 'new';
   const edge = openEdgeOf(s, shown[0]);
   if (!edge) return openLevelPage(s)?.levelId ?? 'whole';

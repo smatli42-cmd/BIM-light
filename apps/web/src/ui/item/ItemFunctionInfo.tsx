@@ -7,7 +7,7 @@ import { Select } from '../cabinet-panel/fields.tsx';
 export function ItemFunctionFields({ s, type }: { s: Session; type: ItemType }) {
   const fn = typeFunction(type);
   const set = (p: Record<string, unknown>) => s.run('itemType.update', { typeId: type.id, ...p });
-  const electro = Object.values(s.model.electroTypes);
+  const electro = Object.values(s.model.electroTypes).filter((t) => t.family !== 'ceiling');
   return (
     <>
       <Select

@@ -29,6 +29,7 @@ import type { SlabGripView } from '../../hits.ts';
 import type { Mode } from '../../mode.ts';
 import { deltaFields, trackerMm } from '../../tracker-fields.ts';
 import type { KeyInfo, Overlay, PointerInfo, TrackerField } from '../../types.ts';
+import { fixtureUnder } from './electro-ops.ts';
 import { closeEdge, edgeAt, withOpenEdge } from './edge-ops.ts';
 import { ClickOrDrag, typedText } from './click-or-drag.ts';
 
@@ -138,6 +139,8 @@ export function levelPress(s: Session, p: PointerInfo, under: () => readonly Id[
   const id = inStrop(s, p.world, own) ?? own;
   const solved = id ? solvedCeiling(s.model, id) : undefined;
   if (!id || !solved) return null;
+  // Zařízení v podhledu leží nad plochou úrovně: klik patří jemu.
+  if (fixtureUnder(s, p)) return null;
   const levelId = levelAt(solved, p.world);
   const edge = edgeAt(s, solved, p.world);
   if (!levelId && !edge) return null;

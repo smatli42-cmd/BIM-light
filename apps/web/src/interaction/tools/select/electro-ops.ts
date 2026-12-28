@@ -23,6 +23,12 @@ export function electroUnder(s: Session, p: PointerInfo): Id | null {
   return electroAt(s.model, s.view, p.world, s.viewport.px(2))[0] ?? null;
 }
 
+/** Zařízení v podhledu pod kurzorem. */
+export function fixtureUnder(s: Session, p: PointerInfo): Id | null {
+  const id = electroUnder(s, p);
+  return id && s.model.electroElements[id]?.inCeiling ? id : null;
+}
+
 /** Mezerník u jednoho vybraného prvku na stěně: přehodit stranu stěny; false = nic. */
 export function flipElectro(s: Session): boolean {
   const ids = s.selection.of('electroIds');

@@ -6,6 +6,7 @@ import { ceilingTab, setCeilingTab, type CeilingTab } from '../../session/ceilin
 import type { Session } from '../../session/session.ts';
 import { Tabs } from '../cabinet-menu/parts.tsx';
 import { KindTiles } from './EdgePage.tsx';
+import { AddFixture } from './FixtureTiles.tsx';
 import { AddLevel } from './Levels.tsx';
 
 interface Q {
@@ -36,6 +37,8 @@ export function AddToWhole(q: Q) {
   return (
     <div class="cm-in" data-testid="ceiling-add">
       <AddLevel {...q} title="Úrovně" />
+      {/* Nad tvary hran: řada bodovek je častější a pod nimi by se k ní muselo rolovat. */}
+      <AddFixture s={q.s} c={q.c} />
       <KindTiles
         title="Hrana mezi výškami"
         kinds={CEILING_EDGE_KINDS}

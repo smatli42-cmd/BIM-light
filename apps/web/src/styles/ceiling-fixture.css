@@ -1,0 +1,42 @@
+/* Zařízení v podhledu: značky na dlaždicích (docs/navrh-podhledy/style.css, .zn) a obrázek řady s kótami. */
+.cl-zn * {
+  fill: var(--paper);
+  stroke: var(--dk);
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+}
+.cl-zn .pln {
+  fill: var(--dk);
+}
+.cl-zn text {
+  fill: var(--dk);
+  stroke: none;
+}
+[aria-pressed='true'] .cl-zn :is(circle, rect, path) {
+  stroke: var(--accent);
+}
+.cl-rez.cl-rada > svg {
+  height: auto;
+}
+.cl-rada .zed {
+  fill: var(--paper);
+  stroke: var(--dk);
+  stroke-width: 3;
+}
+.cl-rada .kraj {
+  fill: var(--paper);
+  stroke: var(--dk);
+  stroke-width: 1;
+  stroke-dasharray: 6 4;
+}
+.cl-rada .osa {
+  fill: none;
+  stroke: var(--ds);
+  stroke-width: 0.7;
+  stroke-dasharray: 8 3 2 3;
+}
+.cl-rada .kus {
+  fill: var(--paper);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}

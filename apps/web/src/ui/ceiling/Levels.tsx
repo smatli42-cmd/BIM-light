@@ -22,6 +22,7 @@ import { TabBar } from './AddTab.tsx';
 import { Measures } from './EdgeFields.tsx';
 import { KindTiles } from './EdgePage.tsx';
 import { HeadAct, HeightFields, m2, TypeTiles } from './fields.tsx';
+import { AddFixture } from './FixtureTiles.tsx';
 import { IslandForm } from './IslandForm.tsx';
 import { LedIslandPic, LevelPic } from './pics.tsx';
 
@@ -189,6 +190,7 @@ function Around({ s, c, sum, l }: L) {
 const AddToLevel = (p: L) => (
   <div class="cm-in" data-testid="ceiling-level-add">
     <Around {...p} />
+    <AddFixture s={p.s} c={p.c} />
     <AddLevel {...p} title="Další úroveň" />
   </div>
 );

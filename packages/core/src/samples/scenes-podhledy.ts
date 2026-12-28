@@ -20,13 +20,9 @@ export interface Flat {
   readonly hall: Id;
 }
 
-function ceilingSlab(c: SampleContext): void {
-  const outline = [
-    vec(-SIDE - 425, -300),
-    vec(W + 300, -300),
-    vec(W + 300, H + 300),
-    vec(-SIDE - 425, H + 300),
-  ];
+/** Strop se spodním lícem 2 800 nad obdélníkem od x0 po x1, hlubokým jako obývací pokoj. */
+export function ceilingSlab(c: SampleContext, x0 = -SIDE - 425, x1 = W + 300): void {
+  const outline = [vec(x0, -300), vec(x1, -300), vec(x1, H + 300), vec(x0, H + 300)];
   const typeId = Object.values(c.model.slabTypes).find((t) => t.loadBearing)?.id;
   const [slabId = ''] = c.run('slab.create', { storeyId: c.storeyId, typeId, outline });
   const { bottom, top } = slabLevels(c.model, c.model.elements[slabId] as Slab);

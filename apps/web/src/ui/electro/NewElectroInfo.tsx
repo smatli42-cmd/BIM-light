@@ -20,6 +20,7 @@ export const FAMILY_NAMES: Readonly<Record<ElectroFamily, string>> = {
   equipment: 'Zařízení',
   light: 'Svítidla',
   board: 'Rozvaděče',
+  ceiling: 'Zařízení v podhledu',
 };
 
 function TypePick({ s }: { s: Session }) {

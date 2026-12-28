@@ -17,7 +17,9 @@ const SIDES = [
 
 function TypeField({ s, el, update }: { s: Session; el: ElectroElement; update: Update }) {
   const mount = s.model.electroTypes[el.typeId]?.mount;
-  const types = Object.values(s.model.electroTypes).filter((t) => t.mount === mount);
+  const types = Object.values(s.model.electroTypes).filter(
+    (t) => t.mount === mount && (t.family !== 'ceiling' || t.id === el.typeId),
+  );
   return (
     <label>
       Typ

@@ -33,6 +33,29 @@ Ostrůvek visí přímo pod stropem. Má-li místnost podhled, zavěsí se na n�
 v části **Míry ostrůvku**, kdykoli na ostrůvek klikneš; klik na kótu v obrázku skočí do jejího pole. Hotový je v ukázce
 [ostrůvek s LED](ukazka:podhledy-ostruvek).
 
+## Řada bodovek na přesné míry
+
+Zatím je za přepínačem, zapne ho [odkaz s prázdným pokojem](https://smatli42-cmd.github.io/BIM-light/?flags=podhledy-zarizeni&ukazka=podhledy-bodovky).
+
+1. V paletě klikni na **Podhled** a do místnosti. Podhled, který už v ní je, se tím vybere.
+2. Na kartě **Přidat** v části **Do podhledu** klikni na *Řada bodovek*.
+3. Klikni do místnosti ke stěně, podél které má řada vést. Bodovky se rozdělí samy, náhled ukáže kolik jich bude.
+4. V panelu je obrázek řady s kótami a pod ním čísla: **Kusů**, **Od stěny**, **Rozteč** a **Počet** řad. Přepiš, co chceš jinak,
+   zbytek se dopočítá. Řada je vždy souměrná, oba kraje jsou stejné.
+
+## Svítidla, výustka, dvířka a hlásič
+
+Stejně se vkládá *Bodovka*, *Liniové* a *Závěsné svítidlo*, *Výustka*, *Revizní dvířka* a *Hlásič kouře*: obrázek a klik do
+podhledu. Poloha se chytá po 50 mm a na osu úrovně, **Alt** přichycení vypne.
+
+- **Výšku** si zařízení bere z úrovně, ve které leží. Změníš-li ji, jde s ní. Když podhled smažeš, zůstane pod stropem.
+- **Poloha od stěn** má v panelu čtyři čísla, *Na osu úrovně* ho vystředí, *Celá řada* vybere kusy v řadě.
+- **Otvor** v desce vznikne sám, je v řezu i ve 3D. Hlásič a závěsné svítidlo ho nemají. Plocha podhledu se nemění.
+- **Elektro:** svítidlo a hlásič jsou na výkrese elektro tatáž věc. Co jsi vložil dřív v elektru, převezmeš tlačítkem *Převzít
+  svítidla z elektra*, druhý kus nevznikne. Výustka a dvířka v elektru nejsou.
+- **Výkres na list** je má v půdorysu, v legendě i po kusech ve výpisu.
+- *Kontrola* ohlásí zařízení, které leží v kaslíku místo v podhledu.
+
 ## Další ukázky
 
 Hotový stav s řezem je v ukázce [rovné podhledy](ukazka:podhledy-rovne), víc výšek v ukázce [úrovně](ukazka:podhledy-urovne).

@@ -42,6 +42,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'pravy-panel',
     until: '2027-01-15',
   },
+  {
+    name: 'podhledy-zarizeni',
+    description:
+      'podhled › Přidat › Do podhledu (P7): bodovky v řadě na míry, svítidla, výustka, dvířka, hlásič',
+    owner: 'podhledy',
+    until: '2027-01-11',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';
