@@ -3,6 +3,7 @@
 import { difference, planePolygon, unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import { dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels, openingsOf } from '../opening/geometry.ts';
@@ -145,6 +146,8 @@ export interface OpeningsInSection {
   /** Díry ve vrstvě: světlost zmenšená o to, co vrstva v ostění zakrývá. */
   readonly holes: (layer: number) => Vec2[][];
   readonly wraps: (layer: number) => WrapInSection[];
+  /** Je v rovině otvor s vrstvami v ostění (kousky mohou být i tam, kde rovina vrstvu stěny neprotíná)? */
+  readonly wrapped: boolean;
 }
 
 const niche = (model: Model, wall: Wall, f: SectionFrame, o: ReturnType<typeof openingsOf>[number]) => {
@@ -186,16 +189,45 @@ export function openingsInSection(model: Model, wall: Wall, f: SectionFrame): Op
     if (!r) niches.push(...niche(model, wall, f, o));
     else if (lineIntervals(f, [openingFootprint(model, o, wall)]).length || r.shaped) reveals.push(r);
   }
-  const memo = new Map<string, Vec2[][]>();
-  const hole = (r: OpeningReveal, layer: number) => {
-    const own = r.stack.own[layer] ?? NO_INSET;
-    const key = `${r.place.opening.id}|${own.side}|${own.top}|${own.bottom}`;
-    let h = memo.get(key);
-    if (!h) memo.set(key, (h = holeInSection(r.place, r.profile(own), f)));
-    return h;
-  };
   return {
-    holes: (layer) => [...reveals.flatMap((r) => hole(r, layer)), ...niches],
-    wraps: (layer) => reveals.flatMap((r) => wrapsOf(r, layer, f)),
+    holes: (layer) => [...reveals.flatMap((r) => revealCuts(r, f).hole(layer)), ...niches],
+    wraps: (layer) => reveals.flatMap((r) => revealCuts(r, f).wraps(layer)),
+    wrapped: reveals.length > 0,
   };
+}
+
+/** Řezy jednoho ostění rovinou `f` po vrstvách. */
+interface RevealCuts {
+  readonly hole: (layer: number) => Vec2[][];
+  readonly wraps: (layer: number) => WrapInSection[];
+}
+const cuts = new WeakMap<OpeningReveal, WeakMap<SectionFrame, RevealCuts>>();
+
+/** Řez ostění se počítá jednou pro ostění a rovinu; nezměněné ostění je v dalším modelu týž objekt (build.ts). */
+function revealCuts(r: OpeningReveal, f: SectionFrame): RevealCuts {
+  const own = cuts.get(r) ?? new WeakMap<SectionFrame, RevealCuts>();
+  cuts.set(r, own);
+  const hit = own.get(f);
+  if (hit) return hit;
+  const inset = (layer: number) => r.stack.own[layer] ?? NO_INSET;
+  const once = <T>(keyOf: (layer: number) => string, build: (layer: number) => T) => {
+    const known = new Map<string, T>();
+    return (layer: number): T => {
+      const key = keyOf(layer);
+      if (!known.has(key)) {
+        countWork('sectionHole');
+        known.set(key, build(layer));
+      }
+      return known.get(key) as T;
+    };
+  };
+  const out: RevealCuts = {
+    hole: once(
+      (layer) => `${inset(layer).side}|${inset(layer).top}|${inset(layer).bottom}`,
+      (layer) => holeInSection(r.place, r.profile(inset(layer)), f),
+    ),
+    wraps: once(String, (layer) => wrapsOf(r, layer, f)),
+  };
+  own.set(f, out);
+  return out;
 }

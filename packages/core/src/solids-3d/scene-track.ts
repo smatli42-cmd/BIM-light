@@ -3,6 +3,7 @@
 // neměnný, stejný objekt = stejná data). Nová závislost v jádře se tak do vstupů dostane sama.
 import type { Id } from '../ids/global-id.ts';
 import { watchReads } from '../memo/model-parts.ts';
+import { noteValues } from '../memo/read-value.ts';
 import type { Category } from '../model/categories.ts';
 import type { Element, Model } from '../model/types.ts';
 import { ITEM_PARTS } from '../rules/items.ts';
@@ -12,6 +13,8 @@ import { sameData } from './same-data.ts';
 interface Read {
   readonly at: (m: Model) => unknown;
   readonly value: unknown;
+  /** Mezivýsledek (memo/read-value.ts): platí i jiný objekt se stejným obsahem. */
+  readonly byData?: true;
 }
 
 type Rows = Readonly<Record<Id, unknown>>;
@@ -87,6 +90,13 @@ export function trackModel(m: Model, seen: readonly Category[] | null = null): T
         return tables.get(part);
       },
     });
+  noteValues(model, (key, at) => {
+    const known = reads.get(key);
+    if (known) return known.value as ReturnType<typeof at>;
+    const value = at(m);
+    reads.set(key, { at, value, byData: true });
+    return value;
+  });
   return { model, reads };
 }
 
@@ -94,7 +104,10 @@ export function trackModel(m: Model, seen: readonly Category[] | null = null): T
 export function readsHold(reads: ReadonlyMap<string, Read>, m: Model): boolean {
   for (const [key, r] of reads) {
     const now = r.at(m);
-    if (now !== r.value && !(key === 'elements/*' && sameRows(now as Rows, r.value as Rows))) return false;
+    if (now === r.value) continue;
+    if (r.byData ? sameData(now, r.value) : key === 'elements/*' && sameRows(now as Rows, r.value as Rows))
+      continue;
+    return false;
   }
   return true;
 }

@@ -1,9 +1,6 @@
 // Schodiště a zábradlí v řezu a pohledu: viditelná (hlavní model, vrstva Schodiště a zábradlí – kategorie
 // stair / railing, funkce grafiky, skrytí v pohledu) jako řezané kusy a pohledové plochy pro section/draw.ts;
-// stejnou cestou skříně (nábytek N2, cabinet/section.ts) a předměty (item/section.ts).
-import { cabinetSectionCut, cabinetSectionProjection, sectionCabinets } from '../cabinet/section.ts';
-import { itemSectionCut, itemSectionProjection, sectionItems } from '../item/section.ts';
-import { sectionWorktops, worktopSectionCut, worktopSectionProjection } from '../worktop/section.ts';
+// stejnou cestou skříně, předměty a pracovní desky (furniture.ts).
 import type { Model } from '../model/types.ts';
 import { railingFacts } from '../railing/draw-view.ts';
 import { allRailings } from '../railing/geometry.ts';
@@ -20,6 +17,7 @@ import { categoryState } from '../view/effective.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { CutPiece } from './cut.ts';
 import type { SectionFrame } from './frame.ts';
+import { sectionFurniture } from './furniture.ts';
 import type { Projected } from './projection.ts';
 import type { Section } from './types.ts';
 
@@ -27,7 +25,7 @@ import type { Section } from './types.ts';
 interface Cut {
   elementId: string;
   g: ResolvedEffect;
-  pieces: CutPiece[];
+  pieces: readonly CutPiece[];
   look?: CutLook;
   cutLine?: Stroke;
   gx?: ElementGraphics;
@@ -59,22 +57,11 @@ function furnitureCutLine(g: ElementGraphics): Stroke {
   return g.item('cabinet.cutBold')?.stroke ?? thin;
 }
 
-function cabinets(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: Proj[]) {
-  const add = (elementId: string, g: ElementGraphics, pieces: () => CutPiece[]) => {
+function furniture(model: Model, s: Section, cut: Cut[], proj: Proj[]) {
+  for (const x of sectionFurniture(model, s)) {
     if (s.kind === 'section')
-      cut.push({ elementId, g: g.effect, cutLine: furnitureCutLine(g), pieces: pieces() });
-  };
-  for (const { c, g } of sectionCabinets(model, s)) {
-    add(c.id, g, () => cabinetSectionCut(model, c, f, s, g));
-    for (const p of cabinetSectionProjection(model, c, f, s, g)) proj.push({ ...p, g });
-  }
-  for (const { it, g } of sectionItems(model, s)) {
-    add(it.id, g, () => itemSectionCut(model, it, f, s));
-    for (const p of itemSectionProjection(model, it, f, s)) proj.push({ ...p, g });
-  }
-  for (const { w, g } of sectionWorktops(model, s)) {
-    add(w.id, g, () => worktopSectionCut(model, w, f, s));
-    for (const p of worktopSectionProjection(model, w, f, s)) proj.push({ ...p, g });
+      cut.push({ elementId: x.id, g: x.g.effect, cutLine: furnitureCutLine(x.g), pieces: x.cut });
+    for (const p of x.proj) proj.push({ ...p, g: x.g });
   }
 }
 
@@ -82,7 +69,7 @@ export function sectionStairs(model: Model, s: Section, f: SectionFrame) {
   const cut: Cut[] = [];
   const proj: Proj[] = [];
   railings(model, s, f, cut, proj);
-  cabinets(model, s, f, cut, proj);
+  furniture(model, s, cut, proj);
   if (!categoryState(model.display, s, 'stair').visible) return { cut, proj };
   for (const st of allStairs(model)) {
     if (st.variant.kind !== 'main' || !viewShows(model, s, st.id)) continue;

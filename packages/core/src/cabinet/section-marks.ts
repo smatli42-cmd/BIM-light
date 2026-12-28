@@ -1,5 +1,6 @@
 // Značky skříní v řezu a pohledu: úhlopříčky otevírání na čele dvířek (vrchol na straně závěsů, ČSN 01 3420 jako
 // u oken), dílce schované za dvířky čárkovaně, kolíky polic, sklo a niky. Pera z položek kresby (funkce grafiky).
+import { hostedItems } from './hosted-items.ts';
 import { hingeEdges, isFront } from './roles.ts';
 import { tiltFront } from './front-grid.ts';
 import { slideArrow } from './draw-sliding.ts';
@@ -26,10 +27,10 @@ import { flapSwing } from './flap.ts';
 import type { Board, Cabinet } from './types.ts';
 import { itemSolids } from '../item/solids.ts';
 import { nicheFrames } from './niche-marks.ts';
-import { slotOf } from '../item/mount-types.ts';
 import { EDITOR_SECTION_ID } from './editor-view.ts';
 import { cabinetFacing } from './section-rects.ts';
-import { perBoard, sectionCabinets } from './section.ts';
+import type { ElementGraphics } from '../style/graphics.ts';
+import { perBoard } from './section.ts';
 import { at, inFront, onSheet } from './section-place.ts';
 
 /**
@@ -195,7 +196,7 @@ function hiddenBoards(
  * čely skříně čárkovaně jako zakryté dílce (integrované čelo myčky, dvířka před troubou).
  */
 function hiddenAppliances(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
-  const hosted = Object.values(model.items ?? {}).filter((it) => slotOf(it)?.cabinetId === c.id);
+  const hosted = hostedItems(model, c.id);
   if (!hosted.length) return [];
   const u = (p: Vec3) => at(f, p).u;
   const fronts = drawnSolids(model, c, f)
@@ -248,28 +249,32 @@ function shelfPins(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): P
   });
 }
 
-/** Značky skříní v řezu a pohledu: otevírání dvířek, dílce za dvířky a kolíky nastavitelných polic. */
-export function drawCabinetSectionMarks(model: Model, s: Section, f: SectionFrame): Primitive[] {
-  return sectionCabinets(model, s).flatMap(({ c, g }) => {
-    const open = g.item('cabinet.viewOpening')?.stroke;
-    const hidden = g.item('cabinet.viewHidden')?.stroke;
-    const legs = cabinetLegs(model, c) ? g.item('cabinet.viewLegsHidden')?.stroke : undefined;
-    const pins = g.item('cabinet.viewPins')?.stroke;
-    const niche = g.item('cabinet.viewNiche')?.stroke;
-    const glass = {
-      glass: g.item('cabinet.viewGlass')?.stroke,
-      mirror: g.item('cabinet.viewMirror')?.stroke,
-    };
-    const under = hidden || legs ? hiddenBoards(model, c, f, hidden, legs, s) : [];
-    // Pohled shora: značky čela (otevírání, kolíky, sklo) se kreslí jen v čele a v řezu.
-    if (f.turn !== undefined) return [...under, ...(hidden ? hiddenAppliances(model, c, f, hidden) : [])];
-    return [
-      ...glassMarks(model, c, f, glass, at),
-      ...(pins ? shelfPins(model, c, f, pins) : []),
-      ...(open ? doorMarks(model, c, f, open) : []),
-      ...under,
-      ...(hidden ? hiddenAppliances(model, c, f, hidden) : []),
-      ...(niche ? nicheFrames(model, c, f, niche) : []),
-    ];
-  });
+/** Značky jedné skříně v řezu a pohledu: otevírání dvířek, dílce za dvířky a kolíky nastavitelných polic. */
+export function cabinetSectionMarks(
+  model: Model,
+  c: Cabinet,
+  f: SectionFrame,
+  s: Section,
+  g: ElementGraphics,
+): Primitive[] {
+  const open = g.item('cabinet.viewOpening')?.stroke;
+  const hidden = g.item('cabinet.viewHidden')?.stroke;
+  const legs = cabinetLegs(model, c) ? g.item('cabinet.viewLegsHidden')?.stroke : undefined;
+  const pins = g.item('cabinet.viewPins')?.stroke;
+  const niche = g.item('cabinet.viewNiche')?.stroke;
+  const glass = {
+    glass: g.item('cabinet.viewGlass')?.stroke,
+    mirror: g.item('cabinet.viewMirror')?.stroke,
+  };
+  const under = hidden || legs ? hiddenBoards(model, c, f, hidden, legs, s) : [];
+  // Pohled shora: značky čela (otevírání, kolíky, sklo) se kreslí jen v čele a v řezu.
+  if (f.turn !== undefined) return [...under, ...(hidden ? hiddenAppliances(model, c, f, hidden) : [])];
+  return [
+    ...glassMarks(model, c, f, glass, at),
+    ...(pins ? shelfPins(model, c, f, pins) : []),
+    ...(open ? doorMarks(model, c, f, open) : []),
+    ...under,
+    ...(hidden ? hiddenAppliances(model, c, f, hidden) : []),
+    ...(niche ? nicheFrames(model, c, f, niche) : []),
+  ];
 }

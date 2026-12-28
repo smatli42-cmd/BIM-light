@@ -3,6 +3,7 @@
 // (základ 16 – ruční úprava se zámkem, střecha ji nepřepisuje). Horní líc zaklopení leží na šikmině.
 import { dot, sub, type Vec2 } from '../geometry/index.ts';
 import { countWork } from '../memo/work-counts.ts';
+import { readValue } from '../memo/read-value.ts';
 import type { Model } from '../model/types.ts';
 import { roofPrisms } from '../wall-roof/prisms.ts';
 import { buildingUnderside, zAt, type RoofFace, type ZPlane } from '../wall-roof/underside.ts';
@@ -56,7 +57,9 @@ export function slopeFaces(model: Model, c: Cabinet, roof?: readonly RoofFace[])
     const plane = toWorld(f, manualPlane(k, s.manual));
     return [{ ...plane, roofId: '', polygon: boxOutline(f, big) }];
   }
-  return (roof ?? buildingUnderside(model, c.storeyId)).map((r) => lowered(r, s.offset));
+  const under =
+    roof ?? readValue(model, `buildingUnderside/${c.storeyId}`, (m) => buildingUnderside(m, c.storeyId));
+  return under.map((r) => lowered(r, s.offset));
 }
 
 const r1 = (v: number) => Math.round(v * 10) / 10;

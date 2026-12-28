@@ -84,6 +84,9 @@ export function occluder(
 }
 
 function nearEdge(p: Vec2, a: Vec2, b: Vec2): boolean {
+  // Většina hran je daleko: stačí obdélník hrany zvětšený o toleranci.
+  if (p.x < Math.min(a.x, b.x) - EDGE || p.x > Math.max(a.x, b.x) + EDGE) return false;
+  if (p.y < Math.min(a.y, b.y) - EDGE || p.y > Math.max(a.y, b.y) + EDGE) return false;
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const l2 = dx * dx + dy * dy;
@@ -127,6 +130,10 @@ const overlaps = (a: Vec2, b: Vec2, o: Occluder) =>
   Math.min(a.x, b.x) <= o.box.max.x &&
   Math.max(a.y, b.y) >= o.box.min.y &&
   Math.min(a.y, b.y) <= o.box.max.y;
+
+/** Plochy, které se kreslené plochy `e` mohou dotknout (obdélníky se překrývají) – jednou pro všechny její hrany. */
+export const nearby = (e: Occluder, occluders: readonly Occluder[]): Occluder[] =>
+  occluders.filter((o) => overlaps(e.box.min, e.box.max, o));
 
 /** Viditelné části úsečky kresleného prvku `e`. */
 export function visibleParts(a: Vec2, b: Vec2, e: Drawn, occluders: readonly Occluder[]): [Vec2, Vec2][] {

@@ -131,7 +131,10 @@ function bandCut(
   cropped: boolean,
 ): LayerPiece[] {
   const g = b.geometry;
+  // Většinu stěn rovina neprotíná: otvory, překlady a hranoly pod střechou se pro ně nepočítají.
+  const intervals = g.layers.map((layer) => lineIntervals(f, layer.polygons));
   const openings = openingsInSection(b.model, b.wall, f);
+  if (!openings.wrapped && intervals.every((x) => !x.length)) return [];
   const lintels = lintelRects(model, wall, f);
   const h = wallHeight(model, wall);
   return g.layers.flatMap((layer, i) => {
@@ -151,7 +154,7 @@ function bandCut(
       ...(h.bands.length === 1 ? {} : { bandIndex: b.band }),
     };
     const parts: LayerPiece[] = [];
-    const own = lineIntervals(f, layer.polygons).flatMap(([u0, u1]): LayerPiece[] => {
+    const own = (intervals[i] ?? []).flatMap(([u0, u1]): LayerPiece[] => {
       // Uložení stropu (junction/slab-wall.ts): deska vyřízne jádro a vrstvy na své straně ve své výšce.
       const slabs = wallLayerSlabCuts(model, wall.id, i, b.band).flatMap((c) =>
         lineIntervals(f, [c.footprint]).map(([a0, a1]) => rect(a0, c.bottom, a1, c.top)),

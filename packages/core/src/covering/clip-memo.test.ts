@@ -74,7 +74,7 @@ describe(`${P}: paměť ořezů`, () => {
       ],
     ];
     const once = clipped(pc.union, ring(1000));
-    for (let k = 1; k <= 110; k++) clipped(pc.union, ring(1000 + k));
+    for (let k = 1; k <= 270; k++) clipped(pc.union, ring(1000 + k));
     const before = workCounts();
     expect(clipped(pc.union, ring(1000))).toEqual(once);
     expect(workSince(before).polygonClip).toBe(1);

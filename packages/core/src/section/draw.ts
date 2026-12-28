@@ -6,7 +6,7 @@
 // Úrovně podlaží a výškové kóty. Barvy, pera, šrafy jen z funkce grafiky a materiálů.
 import { restyleSectionLines } from '../reveal/restyle.ts';
 import { revealLooks } from '../reveal/style.ts';
-import type { Drawing, Primitive, Stroke } from '../drawing/primitives.ts';
+import type { Drawing, Primitive, SkippedItem, Stroke } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
@@ -22,7 +22,8 @@ import type { CutLook } from '../layered/look.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
 import { drawMarks, type ProjItem } from './draw-fills.ts';
-import { drawFillCuts, fillCutOccluders } from './fill-cut.ts';
+import { drawFillCuts, fillCutOccluders, type FillCutItem } from './fill-cut.ts';
+import { sectionMemo } from './drawn-model.ts';
 import { sectionItems, type CutItem } from './items.ts';
 import { drawDrainAxes, visibleAxes } from '../item/drain-axis.ts';
 import { drawableModel } from '../draw-guard/drawable.ts';
@@ -34,7 +35,7 @@ import { drawSectionCoveringFills } from './covering-fills.ts';
 import { drawSectionCoveringJoints } from './covering-joints.ts';
 import { drawSectionAnnotations } from './annotations.ts';
 import { withSectionLabels, type LabeledSection } from '../section-label/section.ts';
-import { occluder, visibleParts, type Occluder } from './occlude.ts';
+import { nearby, occluder, visibleParts, type Occluder } from './occlude.ts';
 import { hideMarksBehind, markOccluders, nearestDepths } from './mark-occlusion.ts';
 import { coverRings, ringsOf, simplePieces } from './pieces.ts';
 import { edgesOf, facesByElement, withoutSmoothSeams } from './smooth-seams.ts';
@@ -42,14 +43,14 @@ import type { Section } from './types.ts';
 import { drawCutFixtures } from '../ceiling-fixture/section.ts';
 import { drawSuspendedDetails } from '../ceiling/section.ts';
 import { drawEarthCut } from '../footing/draw-marks.ts';
-import { sectionElements } from './visible.ts';
+import { sectionElements, type SectionElements } from './visible.ts';
 import { joinSectionCuts } from './joins.ts';
 import { mergedSeams, withoutSeams } from './merged-seams.ts';
 import { withoutWallSeams } from './wall-seams.ts';
 import { beamCutCrosses } from '../beam/section.ts';
 import { stairSteelFills } from '../stair/section.ts';
 import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.ts';
-import { drawCabinetSectionMarks } from '../cabinet/section-marks.ts';
+import { drawCabinetSectionMarks } from './furniture.ts';
 import { drawCabinetSectionDims } from '../cabinet/section-dims.ts';
 import { hiddenOnce } from './hidden-once.ts';
 import { hiddenByOwnCut } from './hidden-parts.ts';
@@ -172,6 +173,7 @@ export function drawProjection(
     ...seams.map((r) => occluder('řez:spára', -1, [r])),
     ...items.map((p) => occluder(p.elementId, p.depth, coverRings(p), p.front, p.at, p.solid)),
   ];
+  const boxed = (p: ProjItem) => nearby(occluder(p.elementId, p.depth, edgesOf(p)), occ);
   const out: Primitive[] = [];
   const pieces = facesByElement(items);
   for (const p of items) {
@@ -192,8 +194,9 @@ export function drawProjection(
       stroke: st,
       source: { elementId: p.elementId, role },
     });
+    const near = boxed(p);
     for (const [a, b] of edgesOf(p)) {
-      const seen = visibleParts(a, b, p, occ);
+      const seen = visibleParts(a, b, p, near);
       for (const x of withoutSmoothSeams(seen, own)) out.push(line(x, stroke, 'pohledová hrana'));
       if (!hidden) continue;
       const behind = own?.filter((x) => x.depth > 1);
@@ -227,7 +230,7 @@ const elementMarks = (
   ...group(log, 'cabinet', () => {
     const own = new Set(Object.keys(m.cabinets ?? {}));
     const occ = markOccluders(seen.cut, seen.proj, own);
-    return hideMarksBehind(drawCabinetSectionMarks(m, s, f), occ, nearestDepths(seen.proj));
+    return hideMarksBehind(drawCabinetSectionMarks(m, s), occ, nearestDepths(seen.proj));
   }),
   ...group(log, 'cabinet', () => drawCabinetSectionDims(m, s, f)),
 ];
@@ -270,9 +273,23 @@ const drawings = modelMemo(
   6,
 );
 
-function buildSection(input: Model, sectionId: Id) {
-  const s = input.sections[sectionId];
-  if (!s) throw new Error(`Řez ${sectionId} neexistuje`);
+/** Část kresby, na které kóty, popisky a 2D kresba nic nemění (`before` = pod anotacemi, `after` = nad nimi). */
+interface Body {
+  readonly els: SectionElements;
+  readonly frame: SectionFrame;
+  readonly cut: readonly CutItem[];
+  readonly proj: readonly ProjItem[];
+  readonly fills: readonly FillCutItem[];
+  readonly ext: ReturnType<typeof extent>;
+  readonly before: readonly Primitive[];
+  readonly after: readonly Primitive[];
+  readonly skipped: { readonly before: readonly SkippedItem[]; readonly after: readonly SkippedItem[] };
+}
+
+/** Stavba v řezu; po kótě nebo popisce se nepočítá znovu (drawn-model.ts, test draw-work.test.ts). */
+const sectionBody = sectionMemo(buildBody, 'sectionBody');
+
+function buildBody(input: Model, s: Section): Body {
   const log = new SkipLog();
   const model = drawableModel(input, log);
   const f = effectiveFrame(model.sectionPresets, s);
@@ -285,60 +302,80 @@ function buildSection(input: Model, sectionId: Id) {
     : drawingTerrain(model, s, f, { els, cut: cutItems, proj });
   // Kusy spojené (section/joins.ts); zakrývání bere plochu před spojením (bez zdvojené hrany trámu za rovinou).
   const joined = joinSectionCuts(m, cutItems);
-  const ext = extent(cutItems, proj, f.length);
-  const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension'));
-  const { primitives, ...labeling } = withSectionLabels(
-    model,
-    s,
-    { els, frame: f, proj, cut: cutItems, fills },
-    [
-      ...underlay(m, s, f, ground.proj, ground.covers, log),
-      // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
-      ...withoutSeams(
-        withoutWallSeams(
-          m,
-          f,
-          proj,
-          drawProjection(
-            ground.proj,
-            ground.cut,
-            ceilingSeamsOf(m, els.slabs, f),
-            [...fillCutOccluders(fills), ...ground.occluders],
-            stairHiddenIds(m, s),
-          ),
-        ),
-        mergedSeams(m, joined),
-      ),
-      ...restyleSectionLines(
+  const before = [
+    ...underlay(m, s, f, ground.proj, ground.covers, log),
+    // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
+    ...withoutSeams(
+      withoutWallSeams(
         m,
-        revealLooks(m, s),
         f,
-        cutItems.flatMap((x) => x.pieces),
-        drawCut(joined, detailOf(model.display, s), lookup(model, s)),
+        proj,
+        drawProjection(
+          ground.proj,
+          ground.cut,
+          ceilingSeamsOf(m, els.slabs, f),
+          [...fillCutOccluders(fills), ...ground.occluders],
+          stairHiddenIds(m, s),
+        ),
       ),
-      // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
-      ...drawFillCuts(fills),
-      ...group(log, 'item', () => visibleAxes(drawDrainAxes(m, s, f), cutItems, proj)),
-      ...beamCutCrosses(model, joined),
-      ...stairSteelFills(model, joined),
-      ...ground.primitives,
-      ...group(log, 'footing', () => els.footings.flatMap((x) => drawEarthCut(m, s, x.s, f))),
-      ...group(log, 'ceiling', () => drawSuspendedDetails(model, s, els.ceilings, f)),
-      ...group(log, 'electro', () => drawCutFixtures(model, s, f)),
-      ...(s.piece
-        ? drawPieceCuts(model, s).flatMap((x) => x.prims)
-        : drawLevels({ ...ext, range: s.range, scale: s.scale, g })),
-      ...drawSectionAnnotations(model, s, log),
-      ...elementMarks(m, s, f, log, { cut: cutItems, proj }),
-      ...group(log, 'beam', () =>
-        drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
-      ),
-    ],
-  );
+      mergedSeams(m, joined),
+    ),
+    ...restyleSectionLines(
+      m,
+      revealLooks(m, s),
+      f,
+      cutItems.flatMap((x) => x.pieces),
+      drawCut(joined, detailOf(model.display, s), lookup(model, s)),
+    ),
+    // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
+    ...drawFillCuts(fills),
+    ...group(log, 'item', () => visibleAxes(drawDrainAxes(m, s, f), cutItems, proj)),
+    ...beamCutCrosses(model, joined),
+    ...stairSteelFills(model, joined),
+    ...ground.primitives,
+    ...group(log, 'footing', () => els.footings.flatMap((x) => drawEarthCut(m, s, x.s, f))),
+    ...group(log, 'ceiling', () => drawSuspendedDetails(model, s, els.ceilings, f)),
+    ...group(log, 'electro', () => drawCutFixtures(model, s, f)),
+  ];
+  const late = new SkipLog();
+  const after = [
+    ...elementMarks(m, s, f, late, { cut: cutItems, proj }),
+    ...group(late, 'beam', () =>
+      drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
+    ),
+  ];
+  return {
+    ...{ els, frame: f, cut: cutItems, proj, fills, before, after },
+    ext: extent(cutItems, proj, f.length),
+    skipped: { before: log.items, after: late.items },
+  };
+}
+
+function buildSection(input: Model, sectionId: Id) {
+  const s = input.sections[sectionId];
+  if (!s) throw new Error(`Řez ${sectionId} neexistuje`);
+  const b = sectionBody(input, s);
+  const model = drawableModel(input, new SkipLog());
+  const log = new SkipLog();
+  b.skipped.before.forEach((x) => log.add(x.kind, x.id, x.reason));
+  const g = resolveGraphics(model.display, s, annotationFacts(s.id, 'dimension'));
+  const { els, frame, proj, cut, fills } = b;
+  const notes = [
+    ...(s.piece
+      ? drawPieceCuts(model, s).flatMap((x) => x.prims)
+      : drawLevels({ ...b.ext, range: s.range, scale: s.scale, g })),
+    ...drawSectionAnnotations(model, s, log),
+  ];
+  b.skipped.after.forEach((x) => log.add(x.kind, x.id, x.reason));
+  const { primitives, ...labeling } = withSectionLabels(model, s, { els, frame, proj, cut, fills }, [
+    ...b.before,
+    ...notes,
+    ...b.after,
+  ]);
   const font = viewDrawingFont(model.display, s);
   const drawing: Drawing = {
     scale: s.scale,
-    primitives: withDrawingFont(hiddenOnce(m, primitives, s.scale), font),
+    primitives: withDrawingFont(hiddenOnce(els.model, primitives, s.scale), font),
     skipped: log.items,
   };
   return { ...labeling, drawing };

@@ -6,7 +6,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CutRow } from '../section/content.ts';
 import type { Section } from '../section/types.ts';
-import { cachedSectionContent } from '../section-dim/value.ts';
+import { cachedCutRows } from '../section-dim/value.ts';
 import { AXIS_X, AXIS_Y, type LeaderAxis } from './leader.ts';
 import { roofCross } from './roof.ts';
 import type { OverhangRafter } from '../roof-overhang/zone.ts';
@@ -30,7 +30,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0.
 
 /** Řezaný prvek na výkrese (rozsah u, z); null = rovina řezu prvek neprotíná. */
 export function cutRowOf(model: Model, s: Section, elementId: string): CutRow | null {
-  return cachedSectionContent(model, s).cut.find((r) => r.elementId === elementId) ?? null;
+  return cachedCutRows(model, s).find((r) => r.elementId === elementId) ?? null;
 }
 
 /** Bod uchycení na výkrese (u, z) v obdélníku řezaného prvku. */

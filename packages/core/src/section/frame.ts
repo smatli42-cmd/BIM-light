@@ -142,8 +142,15 @@ export function sectionCutPlane3d(s: Section): CutPlane3d {
   return { origin: { x: p.x, y: p.y, z: 0 }, normal: { x: f.look.x + 0, y: f.look.y + 0, z: 0 } };
 }
 
-/** Souřadnice řezu s hloubkou podle stylu řezu (nebo vlastní). */
-export function effectiveFrame(presets: Readonly<Record<string, SectionPreset>>, s: Section): SectionFrame {
+type Presets = Readonly<Record<string, SectionPreset>>;
+const frames = new WeakMap<Section, { readonly presets: Presets; readonly frame: SectionFrame }>();
+
+/** Souřadnice řezu s hloubkou podle stylu řezu (nebo vlastní); týž řez a styly = týž objekt (klíč mezipamětí). */
+export function effectiveFrame(presets: Presets, s: Section): SectionFrame {
+  const hit = frames.get(s);
+  if (hit?.presets === presets) return hit.frame;
   const f = { ...sectionFrame({ ...s, depth: sectionLimits(presets, s).depth }), range: s.range };
-  return s.piece?.plane === undefined ? f : { ...f, turn: s.piece.plane };
+  const frame = s.piece?.plane === undefined ? f : { ...f, turn: s.piece.plane };
+  frames.set(s, { presets, frame });
+  return frame;
 }

@@ -17,9 +17,7 @@ import { sectionElements } from './visible.ts';
 import { joinSectionCuts } from './joins.ts';
 import { roofProjection } from '../roof/section.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
-import { cabinetSectionCut, cabinetSectionProjection, sectionCabinets } from '../cabinet/section.ts';
-import { sectionWorktops, worktopSectionCut, worktopSectionProjection } from '../worktop/section.ts';
-import { itemSectionCut, itemSectionProjection, sectionItems } from '../item/section.ts';
+import { sectionFurniture } from './furniture.ts';
 
 export interface CutRow {
   readonly elementId: Id;
@@ -131,78 +129,60 @@ function merged(category: string, elementId: Id, ps: readonly Projected[]): Seen
   return seenRow(category, { elementId, depth, shapes: ps.flatMap((p) => p.shapes) });
 }
 
-/** Skříň (nábytek N2a) a předmět (P2): kusy všech dílců / těles v jednom řádku. */
-const furnitureCuts = (
-  m: Model,
-  s: Section,
-  f: SectionFrame,
-  cabs: ReturnType<typeof sectionCabinets>,
-  items: ReturnType<typeof sectionItems>,
-) => [
-  ...cabs.map(({ c, g }) => ({
-    elementId: c.id,
-    cat: 'furniture',
-    pieces: cabinetSectionCut(m, c, f, s, g),
-  })),
-  ...items.map(({ it }) => ({ elementId: it.id, cat: 'furniture', pieces: itemSectionCut(m, it, f, s) })),
-  ...sectionWorktops(m, s).map(({ w }) => ({
-    elementId: w.id,
-    cat: 'furniture',
-    pieces: worktopSectionCut(m, w, f, s),
-  })),
-];
-
 export interface SectionContent {
   readonly cut: CutRow[];
   readonly seen: SeenRow[];
   readonly fills: FillRow[];
 }
 
-/** Obsah řezu bez zaokrouhlení (délkové kóty v řezu – součet dvou zaokrouhlených krajů by kolísal o 1 mm). */
-export function exactSectionContent(model: Model, s: Section): SectionContent {
+/** Řezané prvky bez zaokrouhlení (délkové kóty v řezu – součet dvou zaokrouhlených krajů by kolísal o 1 mm). */
+export function exactCutRows(model: Model, s: Section): CutRow[] {
+  if (s.kind !== 'section') return [];
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
   const m = els.model;
-  const cabs = sectionCabinets(m, s);
-  const items = sectionItems(m, s);
   // Řezané kusy spojené s trámy jako v kresbě (beam-joins.ts): kus konstrukce kolem trámu, trám oříznutý.
-  const cut =
-    s.kind === 'section'
-      ? joinSectionCuts(m, [
-          ...els.walls.map((x) => ({
-            elementId: x.wall.id,
-            cat: 'wall',
-            pieces: shownWallCut(m, x, f, s.range),
-          })),
-          ...els.slabs.map((x) => ({
-            elementId: x.slab.id,
-            cat: 'slab',
-            pieces: shownSlabCut(m, x, f, s.range),
-          })),
-          ...els.roofs.map((x) => ({
-            elementId: x.roof.id,
-            cat: 'roof',
-            pieces: shownRoofCut(m, x, f, s.range),
-          })),
-          ...els.beams.map(({ beam }) => ({
-            elementId: beam.id,
-            cat: 'beam',
-            pieces: beamCut(m, beam, f, s.range),
-          })),
-          ...els.footings.map((x) => ({
-            elementId: x.s.footing.id,
-            cat: 'footing',
-            pieces: footingCut(x.s, f, s.range),
-          })),
-          ...els.ceilings.map((x) => ({
-            elementId: x.s.ceiling.id,
-            cat: 'ceiling',
-            pieces: suspendedCut(m, x.s, f, s.range),
-          })),
-          ...furnitureCuts(m, s, f, cabs, items),
-        ]).flatMap((it) => cutRow(it.elementId, it.cat, it.pieces))
-      : [];
-  const seen = [
+  return joinSectionCuts(m, [
+    ...els.walls.map((x) => ({
+      elementId: x.wall.id,
+      cat: 'wall',
+      pieces: shownWallCut(m, x, f, s.range),
+    })),
+    ...els.slabs.map((x) => ({
+      elementId: x.slab.id,
+      cat: 'slab',
+      pieces: shownSlabCut(m, x, f, s.range),
+    })),
+    ...els.roofs.map((x) => ({
+      elementId: x.roof.id,
+      cat: 'roof',
+      pieces: shownRoofCut(m, x, f, s.range),
+    })),
+    ...els.beams.map(({ beam }) => ({
+      elementId: beam.id,
+      cat: 'beam',
+      pieces: beamCut(m, beam, f, s.range),
+    })),
+    ...els.footings.map((x) => ({
+      elementId: x.s.footing.id,
+      cat: 'footing',
+      pieces: footingCut(x.s, f, s.range),
+    })),
+    ...els.ceilings.map((x) => ({
+      elementId: x.s.ceiling.id,
+      cat: 'ceiling',
+      pieces: suspendedCut(m, x.s, f, s.range),
+    })),
+    ...sectionFurniture(m, s).map((x) => ({ elementId: x.id, cat: 'furniture', pieces: x.cut })),
+  ]).flatMap((it) => cutRow(it.elementId, it.cat, it.pieces));
+}
+
+/** Prvky vidět za rovinou řezu bez zaokrouhlení, od nejbližšího. */
+export function exactSeenRows(model: Model, s: Section): SeenRow[] {
+  const f = effectiveFrame(model.sectionPresets, s);
+  const els = sectionElements(model, s);
+  const m = els.model;
+  return [
     ...els.walls.flatMap(({ wall }) => seenRow('wall', wallProjection(m, wall, f, s.range))),
     ...els.slabs.flatMap(({ slab }) => seenRow('slab', slabProjection(m, slab, f, s.range))),
     ...els.roofs.flatMap(({ roof }) => merged('roof', roof.id, roofProjection(m, roof, f, s.range))),
@@ -210,14 +190,15 @@ export function exactSectionContent(model: Model, s: Section): SectionContent {
       merged('ceiling', x.s.ceiling.id, suspendedProjection(m, x.s, f, s.range)),
     ),
     ...els.beams.flatMap(({ beam }) => merged('beam', beam.id, beamProjection(m, beam, f, s.range))),
-    ...cabs.flatMap(({ c, g }) => merged('furniture', c.id, cabinetSectionProjection(m, c, f, s, g))),
-    ...items.flatMap(({ it }) => merged('furniture', it.id, itemSectionProjection(m, it, f, s))),
-    ...sectionWorktops(m, s).flatMap(({ w }) =>
-      merged('furniture', w.id, worktopSectionProjection(m, w, f, s)),
-    ),
+    ...sectionFurniture(m, s).flatMap((x) => merged('furniture', x.id, x.proj)),
   ].sort((a, b) => a.depth - b.depth);
-  const fills = s.kind === 'section' ? fillRows(m, new Set(els.walls.map((w) => w.wall.id)), f) : [];
-  return { cut, seen, fills };
+}
+
+function exactFillRows(model: Model, s: Section): FillRow[] {
+  if (s.kind !== 'section') return [];
+  const els = sectionElements(model, s);
+  const walls = new Set(els.walls.map((w) => w.wall.id));
+  return fillRows(els.model, walls, effectiveFrame(model.sectionPresets, s));
 }
 
 /** Souřadnice a hloubky řádku na celé milimetry. */
@@ -228,15 +209,12 @@ function rounded<T extends object>(row: T): T {
   ) as T;
 }
 
+export const roundedCutRows = (rows: readonly CutRow[]): CutRow[] =>
+  rows.map((x) => ({ ...rounded(x), pieces: x.pieces.map(rounded) }));
+
 /** Obsah řezu v celých milimetrech. */
-export function sectionContent(
-  model: Model,
-  s: Section,
-  exact = exactSectionContent(model, s),
-): SectionContent {
-  return {
-    cut: exact.cut.map((x) => ({ ...rounded(x), pieces: x.pieces.map(rounded) })),
-    seen: exact.seen.map(rounded),
-    fills: exact.fills.map(rounded),
-  };
-}
+export const sectionContent = (model: Model, s: Section): SectionContent => ({
+  cut: roundedCutRows(exactCutRows(model, s)),
+  seen: exactSeenRows(model, s).map(rounded),
+  fills: exactFillRows(model, s).map(rounded),
+});

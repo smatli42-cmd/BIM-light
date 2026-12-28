@@ -2,6 +2,7 @@
 // přihrádka se spotřebičem, který hlásí niku, dostane rámeček – obálku prostoru niky (šířka × výška ×
 // hloubka od líce korpusu) na výkrese. Pero, barva a čára z položky kresby `cabinet.viewNiche` (základ 11);
 // výchozí vypnutá, editor skříně ji zapíná.
+import { hostedItems } from './hosted-items.ts';
 import { hostPath, hostSlot, nicheProblem } from '../appliance/host.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
@@ -12,7 +13,7 @@ import type { Cabinet } from './types.ts';
 import { slotOf } from '../item/mount-types.ts';
 
 export function nicheFrames(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
-  const hosted = Object.values(model.items ?? {}).filter((it) => slotOf(it)?.cabinetId === c.id);
+  const hosted = hostedItems(model, c.id);
   const cf = cabinetFrame(model, c);
   return hosted.flatMap((it) => {
     const host = slotOf(it);

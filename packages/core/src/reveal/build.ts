@@ -11,6 +11,7 @@ import {
   revealWrapSetting,
 } from '../opening/insulation-overlap.ts';
 import type { Opening } from '../opening/types.ts';
+import { sameData } from '../solids-3d/same-data.ts';
 import { wallSection } from '../wall/queries.ts';
 import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
@@ -117,9 +118,24 @@ export function openingReveal(model: Model, o: Opening, wall: Wall): OpeningReve
   if (!own) known.set(model, (own = new WeakMap()));
   const hit = own.get(o);
   if (hit?.wall === wall) return hit.reveal;
-  const reveal = build(model, o, wall);
+  const reveal = kept(o, build(model, o, wall));
   own.set(o, { wall, reveal });
   return reveal;
+}
+
+const last = new WeakMap<Opening, OpeningReveal>();
+
+/**
+ * Ostění otvoru z předchozího modelu, když se jeho data neliší (posun jiné stěny): tvar i funkce počítají jen z nich,
+ * takže řez světlosti spočítaný pro původní objekt platí dál (section.ts).
+ */
+function kept(o: Opening, next: OpeningReveal | null): OpeningReveal | null {
+  if (!next) return null;
+  const old = last.get(o);
+  const data = (r: OpeningReveal) => [r.place, r.layers, r.stack];
+  if (old && sameData(data(old), data(next))) return old;
+  last.set(o, next);
+  return next;
 }
 
 function build(model: Model, o: Opening, wall: Wall): OpeningReveal | null {

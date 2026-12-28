@@ -4,6 +4,7 @@
 // pod bodem, jejíž nosný líc leží do 600 mm pod podlahou. Díly skladby s `auto` z toho berou nosnou úroveň
 // (hrubý první stupeň vyšší, poslední nižší). Jen čte model.
 import { add, mid, mul, sub, type Vec2 } from '../geometry/index.ts';
+import { readValue } from '../memo/read-value.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { slabLevels } from '../slab/geometry.ts';
@@ -43,7 +44,10 @@ const covers = (s: Slab, p: Vec2) =>
   pointInPolygon(p, s.outline) && !(s.holes ?? []).some((h) => pointInPolygon(p, h));
 
 /** Podlaha v bodě `p` s hotovou podlahou na úrovni `level` (mm nad ±0), nebo null bez nosné desky. */
-export function floorAt(m: Model, p: Vec2, level: number): StairFloorAt | null {
+export const floorAt = (m: Model, p: Vec2, level: number): StairFloorAt | null =>
+  readValue(m, `floorAt/${p.x},${p.y}/${level}`, (x) => findFloor(x, p, level));
+
+function findFloor(m: Model, p: Vec2, level: number): StairFloorAt | null {
   let best: { top: number; slabId: string } | null = null;
   for (const s of allSlabs(m)) {
     if (s.variant.kind !== 'main' || s.status === 'demolished' || !bearing(m, s) || !covers(s, p)) continue;

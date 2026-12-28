@@ -11,7 +11,7 @@ interface Entry {
 }
 
 /** Kolik čísel vstupů a výsledků drží jedna polovina paměti (8 B na číslo vstupu); drží se nejvýš dvě poloviny. */
-const LIMIT = 400_000;
+const LIMIT = 1_000_000;
 
 let young = new Map<number, Entry>();
 let old = new Map<number, Entry>();
