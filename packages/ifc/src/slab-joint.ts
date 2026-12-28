@@ -99,11 +99,16 @@ export function roofedParts(m: Model, w: Wall, h: WallHeight): Prism[] | null {
 /** Půdorys desky po výškách bez vrstev stěn, které jdou přes její čelo (a bez ostrovů). */
 export function slabLevelPlans(m: Model, s: Slab): WallPart[] {
   const whole = [{ outer: s.outline, holes: s.holes ?? [] }];
-  return slabCutLevels(m, s, (c) => !isExcluded(m, c.by)).map(({ z0, z1, footprints }) => {
+  const parts = slabCutLevels(m, s, (c) => !isExcluded(m, c.by)).map(({ z0, z1, footprints }) => {
     if (!footprints.length) return { z0, z1, polygons: whole };
-    const left = solid(difference(planePolygon(s.outline), [...(s.holes ?? []), ...footprints]));
-    return { z0, z1, polygons: left.length ? left : whole };
+    return {
+      z0,
+      z1,
+      polygons: solid(difference(planePolygon(s.outline), [...(s.holes ?? []), ...footprints])),
+    };
   });
+  // Deska celá pod stěnami: raději celý obrys než prvek bez těla.
+  return parts.some((p) => p.polygons.length) ? parts : parts.map((p) => ({ ...p, polygons: whole }));
 }
 
 /** Profil z obrysu s dírami; `point` zapíše bod půdorysu. */

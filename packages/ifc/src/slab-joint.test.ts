@@ -23,6 +23,7 @@ import { putElements, removeElements } from '../../core/src/model/update.ts';
 import { ceilingMeasures } from '../../core/src/slab-roof/solids.ts';
 import { slabArea } from '../../core/src/slab/geometry.ts';
 import { fixture } from '../../core/src/testing/fixture.ts';
+import { height3000, plinthType } from '../../core/src/testing/stacked-wall.ts';
 import { exportIfc } from './export.ts';
 import { ifcReader } from './testing.ts';
 
@@ -198,4 +199,14 @@ it('revize 12-24 RV-71: šachta přes dílky stropu nemá v IFC uvnitř plochy �
   const slabs = await volumes(m, WebIFC.IFCSLAB);
   expect(Math.abs(slabs(slab) - want) / want).toBeLessThan(0.005);
   expect(exportIfc(m).match(/=IFCTRIANGULATEDFACESET\(/gi)).toHaveLength(3);
+});
+
+it('fronta R1225-2: deska přes hranici soklu a hlavního pásu má v IFC stejný objem jako ve výkazu', async () => {
+  const f = fixture();
+  f.line(vec(0, 0), vec(6000, 0), { typeId: plinthType(f), height: height3000(f) });
+  const typeId = Object.values(f.model.slabTypes).find((t) => t.name === 'ŽB strop 250')!.id;
+  const rect = { a: vec(1000, -2000), b: vec(5000, 2000) };
+  const [slab = ''] = f.run('slab.create', { storeyId: f.storeyId, typeId, rect, topOffset: 400 });
+  // 4 m × (4 m × 260 mm − sokl 160 × 150 mm − hlavní pás 100 × 170 mm)
+  expect((await volumes(f.model, WebIFC.IFCSLAB))(slab)).toBeCloseTo(3.996, 4);
 });
