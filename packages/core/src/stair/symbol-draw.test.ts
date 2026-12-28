@@ -92,6 +92,24 @@ describe(`${P}: půdorysná značka schodiště podle ČSN 01 3420`, () => {
     expect(texts(prims(ed.model, '1.NP'), 'číslo stupně')).toEqual([]);
   });
 
+  it('fronta NZ5-1: čísla stupňů leží na opačné straně výstupní čáry než popis ramene, i u druhého ramene do U', () => {
+    const { ed } = scene();
+    const ps = prims(ed.model, '1.NP');
+    const at = (r: string) => role(ps, r).flatMap((p) => (p.kind === 'text' ? [p] : []));
+    const labels = at('popis schodiště');
+    expect(labels).toHaveLength(2);
+    const walk = role(ps, 'výstupní čára').flatMap((p) => (p.kind === 'line' ? [p.points] : []));
+    for (const l of labels) {
+      // Rameno popisu = nejbližší výstupní čára; „nahoru“ ve směru čtení popisu.
+      const up = { x: -Math.sin(l.angle ?? 0), y: Math.cos(l.angle ?? 0) };
+      const h = (q: { x: number; y: number }) => (q.x - l.at.x) * up.x + (q.y - l.at.y) * up.y;
+      const line = Math.max(...walk.map((pts) => h(pts[0]!)).filter((x) => x < 0));
+      const near = at('číslo stupně').filter((n) => Math.abs(h(n.at) - line) < 400);
+      expect(near).toHaveLength(2);
+      for (const n of near) expect(h(n.at)).toBeLessThan(line - 100);
+    }
+  });
+
   it(`${P} zlom: jedna tenká čára se zalomením; dvojitá šikmá jen jako volba stylu; typ může určit sám`, () => {
     const { ed, run } = scene();
     const breaks = () => role(prims(ed.model, '1.NP'), 'čára řezu');

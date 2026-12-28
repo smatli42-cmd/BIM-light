@@ -86,7 +86,7 @@ function endNumbers(treads: readonly StairTread[], run: number): number[] {
   return own.length ? [Math.min(...own), Math.max(...own)] : [];
 }
 
-/** Číslo stupně: přímý stupeň vpravo od výstupní čáry, kosý v těžišti nášlapu kolmo k přední hraně. */
+/** Číslo stupně: přímý stupeň na opačné straně výstupní čáry, než je popis ramene (NZ5-1), kosý v těžišti nášlapu kolmo k přední hraně. */
 function treadNumber(
   t: StairTread,
   run: StairRun | undefined,
@@ -109,10 +109,13 @@ function treadNumber(
   }
   const [a, b, c, d] = t.outline as [Vec2, Vec2, Vec2, Vec2];
   const center = mul(add(add(a, b), add(c, d)), 0.25);
+  const angle = readable(angleOf(run.dir));
+  // Popis je nad čarou ve směru čtení (plan-mark.ts labelPlace), číslo pod ní.
+  const down = { x: Math.sin(angle), y: -Math.cos(angle) };
   return {
     ...base,
-    at: add(center, mul(leftNormal(run.dir), -run.width / 4)),
-    angle: readable(angleOf(run.dir)),
+    at: add(center, mul(down, run.width / 4)),
+    angle,
     source: src('číslo stupně'),
   };
 }
