@@ -41,8 +41,9 @@ describe(N, () => {
   it(`${N}: klik na sklo i těsně vedle něj z obou stran vybere sprchu`, () => {
     const { s, of, hover, click, px } = scene();
     const shower = of('Sprcha se žlabem');
-    // Sklo je na pravé hraně sprchy 900 × 1 200 v levém horním rohu (vnitřní líce 3 300 a 2 000).
-    for (const y of [1900, 1300, 1100, 900])
+    // Sklo je na pravé hraně sprchy 900 × 1 200 v levém horním rohu (vnitřní líce 3 300 a 2 000);
+    // nad 1 800 se ho z druhé strany dotýká předstěna.
+    for (const y of [1700, 1300, 1100, 900])
       for (const x of [4200 - px(6), 4200 - px(2), 4196, 4200, 4200 + px(2)]) {
         s.selection.clear();
         expect([x, y, hover({ x, y })]).toEqual([x, y, [shower]]);
