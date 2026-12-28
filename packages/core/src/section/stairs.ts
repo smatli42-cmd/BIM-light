@@ -2,6 +2,7 @@
 // stair / railing, funkce grafiky, skrytí v pohledu) jako řezané kusy a pohledové plochy pro section/draw.ts;
 // stejnou cestou skříně, předměty a pracovní desky (furniture.ts).
 import type { Model } from '../model/types.ts';
+import type { CabinetPartItem } from '../cabinet/section-shapes.ts';
 import { railingFacts } from '../railing/draw-view.ts';
 import { allRailings } from '../railing/geometry.ts';
 import { railingCut, railingProjection } from '../railing/section.ts';
@@ -30,7 +31,7 @@ interface Cut {
   cutLine?: Stroke;
   gx?: ElementGraphics;
 }
-type Proj = Projected & { g: ElementGraphics; edge?: 'stair.view' | 'railing.view' };
+type Proj = Projected & { g: ElementGraphics; edge?: 'stair.view' | 'railing.view' | CabinetPartItem };
 
 function railings(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: Proj[]) {
   if (!categoryState(model.display, s, 'railing').visible) return;

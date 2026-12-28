@@ -2,7 +2,12 @@
 // i obsah řezu pro popisy skladby a kóty (content.ts). Po změně modelu se přepočítají jen kusy, jejichž vstupy se
 // liší – co kus z modelu přečetl, zapisuje výpočet sám (solids-3d/scene-track.ts, stejně jako tělesa ve 3D).
 import { cabinetFacts } from '../cabinet/draw-view.ts';
-import { cabinetSectionCut, cabinetSectionProjection, sectionCabinets } from '../cabinet/section.ts';
+import {
+  cabinetSectionCut,
+  cabinetSectionProjection,
+  sectionCabinets,
+  type CabinetProjected,
+} from '../cabinet/section.ts';
 import { cabinetSectionMarks } from '../cabinet/section-marks.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
@@ -18,13 +23,12 @@ import { worktopFacts } from '../worktop/draw-view.ts';
 import { sectionWorktops, worktopSectionCut, worktopSectionProjection } from '../worktop/section.ts';
 import type { CutPiece } from './cut.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
-import type { Projected } from './projection.ts';
 import type { Section } from './types.ts';
 
 interface Pieces {
   /** Řezané kusy; v pohledu (fasádě) prázdné. */
   readonly cut: readonly CutPiece[];
-  readonly proj: readonly Projected[];
+  readonly proj: readonly CabinetProjected[];
 }
 export interface FurnitureInSection extends Pieces {
   readonly id: Id;
@@ -37,7 +41,7 @@ interface Kind<T> {
   readonly seen: readonly Category[];
   readonly facts: (m: Model, el: T) => ElementFacts;
   readonly cut: (m: Model, el: T, f: SectionFrame, s: Section, g: ElementGraphics) => CutPiece[];
-  readonly proj: (m: Model, el: T, f: SectionFrame, s: Section, g: ElementGraphics) => Projected[];
+  readonly proj: (m: Model, el: T, f: SectionFrame, s: Section, g: ElementGraphics) => CabinetProjected[];
 }
 type El<K> = K extends Kind<infer T> ? T : never;
 

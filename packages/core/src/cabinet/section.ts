@@ -18,7 +18,7 @@ import { joinedProjection, partBodyKey, solidsCut, solidsProjection } from './cu
 import { cabinetCustomParts } from './custom-parts.ts';
 import { isOwnBox } from './upholstery-measure.ts';
 import { upholsteryIds } from './upholstery-section.ts';
-import { shapesShown, simplified } from './section-shapes.ts';
+import { partItem, shapesShown, simplified, type CabinetPartItem } from './section-shapes.ts';
 import type { CabinetSolid } from './solids.ts';
 import { drawnSolids } from './drawn-solids.ts';
 import { shownPart } from '../piece-drawing/scope.ts';
@@ -96,6 +96,9 @@ export function cabinetSectionCut(
   return [...rest, ...fields].flatMap((g) => solidsCut(c.id, g, f, s.range));
 }
 
+/** Pohledová plocha dílce a položka kresby, jejíž čárou se kreslí (chybí = pero pohledu skříně). */
+export type CabinetProjected = Projected & { readonly edge?: CabinetPartItem };
+
 /** Pohledové plochy dílců; kusy jednoho dílce (otvor, výřez) sjednocené do jedné plochy s dírou. */
 export function cabinetSectionProjection(
   model: Model,
@@ -103,21 +106,26 @@ export function cabinetSectionProjection(
   f: SectionFrame,
   s: Section,
   g?: ElementGraphics,
-): Projected[] {
+): CabinetProjected[] {
   const groups = perBoard(model, c, s, f, g).filter((g) => !g[0]?.inside);
-  if (!g || g.item('cabinet.viewUpholstery'))
-    return groups.flatMap((g) => solidsProjection(c.id, g, f, s.range));
+  const drawn = (xs: readonly CabinetSolid[], soft: ReadonlySet<string>): CabinetProjected[] => {
+    const item = partItem(xs[0], soft);
+    const edge = item && g?.item(item) ? { edge: item } : {};
+    return solidsProjection(c.id, xs, f, s.range).map((p) => ({ ...p, ...edge }));
+  };
+  if (!g || g.item('cabinet.viewUpholstery')) {
+    const soft = upholsteryIds(cabinetCustomParts(model, c));
+    return groups.flatMap((g) => drawn(g, soft));
+  }
   // Hrubá podrobnost: jen obrys pole, bez švů a knoflíků (STAV-calouneni 5); vlastní tvar ze všech dílů.
   const fields = cabinetCustomParts(model, c).filter((p) => p.mount === 'upholstery');
   const soft = upholsteryIds(fields);
-  const rest = groups
-    .filter((g) => !soft.has(g[0]?.boardId ?? ''))
-    .flatMap((g) => solidsProjection(c.id, g, f, s.range));
+  const rest = groups.filter((g) => !soft.has(g[0]?.boardId ?? '')).flatMap((g) => drawn(g, new Set()));
   const outlines = fields.flatMap((p) => {
     const own = groups.filter((g) => g[0]?.boardId === p.id);
-    const drawn = p.shape.boxes.some(isOwnBox) ? own : own.slice(0, 1);
+    const parts = p.shape.boxes.some(isOwnBox) ? own : own.slice(0, 1);
     return joinedProjection(
-      drawn.flatMap((g) => solidsProjection(c.id, g, f, s.range)),
+      parts.flatMap((g) => solidsProjection(c.id, g, f, s.range)),
       f,
     );
   });

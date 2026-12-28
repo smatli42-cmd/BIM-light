@@ -8,6 +8,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingFacts } from '../opening/draw.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
+import type { CabinetPartItem } from '../cabinet/section-shapes.ts';
 import type { GraphicEffect } from '../style/types.ts';
 import { fillPrefix, type FillPrefix } from '../window/fill-items.ts';
 import { fillElevation, fillViewOptions } from '../window/section-proj.ts';
@@ -16,17 +17,19 @@ import { visibleParts, type Occluder } from './occlude.ts';
 import type { Projected } from './projection.ts';
 import type { Section } from './types.ts';
 
+type ElementEdge =
+  | 'wall.view'
+  | 'slab.view'
+  | 'roof.view'
+  | 'beam.view'
+  | 'footing.view'
+  | 'ceiling.view'
+  | 'stair.view'
+  | 'railing.view';
+
 export interface ProjItem extends Projected {
-  /** Položka kresby hran (stěna, deska, střecha, trám); chybí = pero pohledu z efektu. */
-  readonly edge?:
-    | 'wall.view'
-    | 'slab.view'
-    | 'roof.view'
-    | 'beam.view'
-    | 'footing.view'
-    | 'ceiling.view'
-    | 'stair.view'
-    | 'railing.view';
+  /** Položka kresby hran (stěna, deska, střecha, trám, díl nábytku); chybí = pero pohledu z efektu. */
+  readonly edge?: ElementEdge | CabinetPartItem;
   /** Grafika prvku: efekt (pera, barvy) a položky kresby (zakrytá hrana, otevírání na odvrácené straně). */
   readonly g: ElementGraphics;
   /** Položky kresby okna nebo dveří (window.* / door.*); chybí = okno. */
@@ -66,7 +69,8 @@ export function drawMarks(p: ProjItem, occ: readonly Occluder[], stroke: Stroke)
     // Otevírání je položka kresby (k pozorovateli / od něj, obě drobně čárkovaně); vypnutá se nekreslí.
     const pre = p.prefix ?? 'window';
     const key = k.dashed ? (`${pre}.viewOpeningBack` as const) : (`${pre}.viewOpening` as const);
-    const st = k.role === 'otvírání' ? p.g.item(key)?.stroke : stroke;
+    const own = k.edge ? p.g.item(k.edge)?.stroke : stroke;
+    const st = k.role === 'otvírání' ? p.g.item(key)?.stroke : own;
     if (!st) continue;
     const pts = k.closed ? [...k.points, k.points[0] as (typeof k.points)[number]] : k.points;
     for (let i = 0; i + 1 < pts.length; i++)

@@ -20,6 +20,8 @@ export interface ViewMark {
   readonly closed: boolean;
   /** Čárkovaně (otvírání od pozorovatele). */
   readonly dashed: boolean;
+  /** Položka kresby čáry (grafika na dílci nábytku); chybí = čára prvku. */
+  readonly edge?: 'cabinet.viewGraphics';
 }
 
 export interface ViewMarkOptions {

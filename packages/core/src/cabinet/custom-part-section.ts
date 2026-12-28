@@ -84,26 +84,31 @@ function nearestAt(ps: readonly Projected[], fallback: number): PointDepth {
   };
 }
 
+type Edges = NonNullable<CabinetSolid['creases']>;
+
 /** Hrany tvaru obrácené k pozorovateli (profil vlysu) a obrysy grafiky na desce jako čáry pohledu; jen za rovinou řezu a v jeho výšce. */
 function creaseMarks(xs: readonly CabinetSolid[], f: SectionFrame, range: SectionRange | null): ViewMark[] {
   const part = f.parts[0];
   if (!part) return [];
-  const toward = xs
-    .flatMap((x) => [
-      ...(x.creases ?? []),
-      ...(x.decals ?? []).flatMap((d) =>
-        dot(f.look, d.out) < -0.5 ? decalOutlines(d).map((points) => ({ points, out: d.out })) : [],
-      ),
-    ])
-    .filter((e) => dot(f.look, e.out) < -0.5);
-  const lines = toward.flatMap((e) => {
-    const ps = e.points.map((p) => ({ ...toFrame(f, p), z: p.z }));
-    const seen = ps.every((p) => p.d >= part.d0 - 0.5 && p.d - part.d0 <= f.depth);
-    return seen ? [ps.map((p) => ({ x: p.u, y: p.z }))] : [];
-  });
-  return cropLines(lines, part, range).map((points) => ({
-    ...{ role: 'hrana tvaru' as const, points, closed: false, dashed: false },
-  }));
+  const toward = (es: Edges = []) => es.filter((e) => dot(f.look, e.out) < -0.5);
+  const creases = xs.flatMap((x) => toward(x.creases));
+  const decals = xs.flatMap((x) =>
+    (x.decals ?? []).flatMap((d) =>
+      dot(f.look, d.out) < -0.5 ? decalOutlines(d).map((points) => ({ points, out: d.out })) : [],
+    ),
+  );
+  const lines = (es: Edges) =>
+    es.flatMap((e) => {
+      const ps = e.points.map((p) => ({ ...toFrame(f, p), z: p.z }));
+      const seen = ps.every((p) => p.d >= part.d0 - 0.5 && p.d - part.d0 <= f.depth);
+      return seen ? [ps.map((p) => ({ x: p.u, y: p.z }))] : [];
+    });
+  const marks = (es: Edges, own?: Pick<ViewMark, 'edge'>) =>
+    cropLines(lines(es), part, range).map((points) => ({
+      ...{ role: 'hrana tvaru' as const, points, closed: false, dashed: false },
+      ...own,
+    }));
+  return [...marks(creases), ...marks(decals, { edge: 'cabinet.viewGraphics' })];
 }
 
 /** Plochy jednoho pole čalounění v hrubé podrobnosti: jeden obrys bez švů a hran dílů. */
