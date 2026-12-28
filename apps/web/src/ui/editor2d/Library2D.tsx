@@ -9,7 +9,7 @@ import { Icon } from '../icons/Icon.tsx';
 import { ProfileLibrary } from './ProfileLibrary.tsx';
 
 /** Pracovní kresby (profil, obrys dílce, dráha lišty, značka typu předmětu) se v knihovně nevypisují. */
-const WORK_PURPOSES = new Set(['profile', 'boardOutline', 'profilePath', 'itemSymbol']);
+export const WORK_PURPOSES = new Set(['profile', 'boardOutline', 'profilePath', 'itemSymbol']);
 
 function Symbols({ s }: { s: Session }) {
   const blocks = Object.values(s.model.blocks ?? {})

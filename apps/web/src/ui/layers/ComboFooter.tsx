@@ -8,7 +8,7 @@ import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
 import { ComboSelect, NameField, useCombo, type ComboViewOf } from '../LayerCombos.tsx';
 
-type Combo = ReturnType<typeof useCombo>;
+export type Combo = ReturnType<typeof useCombo>;
 
 interface Action {
   readonly id: 'rename' | 'overwrite' | 'delete';
@@ -18,7 +18,7 @@ interface Action {
   run(): void;
 }
 
-const actions = (c: Combo): Action[] => [
+export const comboActions = (c: Combo): Action[] => [
   { id: 'rename', label: 'Přejmenovat', title: `Přejmenuje kombinaci ${c.name}`, run: c.askRename },
   {
     id: 'overwrite',
@@ -36,7 +36,7 @@ const actions = (c: Combo): Action[] => [
 ];
 
 function ComboLinks({ c }: { c: Combo }) {
-  const more = c.id ? actions(c) : [];
+  const more = c.id ? comboActions(c) : [];
   return (
     <div class="lc-links">
       <button

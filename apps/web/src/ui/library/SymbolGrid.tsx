@@ -34,7 +34,7 @@ const mm = (n: number) => n.toLocaleString('cs-CZ');
 const DRAG_PX = 6;
 
 /** Klik, nebo tažení: po pohybu za práh se okno zavře a značka se vloží puštěním ve výkresu. */
-function startPick(s: Session, id: string, e: PointerEvent) {
+export function startSymbolPick(s: Session, id: string, e: PointerEvent) {
   // Bez preventDefault: potlačil by navazující mouseup, kterým plátno značku při tažení vloží.
   if (e.button !== 0) return;
   const x0 = e.clientX;
@@ -75,7 +75,7 @@ function SymbolTile({ s, it, ui }: { s: Session; it: SymbolLibraryItem; ui: Libr
       testid={`lib-tile-${it.id}`}
       preview={<SymbolPreview model={s.model} blockId={it.id} />}
       menu={<TileMenu s={s} it={it} />}
-      onPointerDown={(e) => startPick(s, it.id, e)}
+      onPointerDown={(e) => startSymbolPick(s, it.id, e)}
       onContextMenu={(e) => {
         e.preventDefault();
         (e.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('.lib-dots')?.click();

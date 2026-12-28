@@ -36,22 +36,10 @@ function ParamDims({ s, p }: { s: Session; p: ProfileDef }) {
   );
 }
 
-function Row({ s, p }: { s: Session; p: ProfileDef }) {
-  const z = profileSize(p);
-  const used = profileUsers(s.model, p.id).length;
-  // Dvojklik do pole označuje číslo, řádek neotevírá.
-  const openIt = (e: MouseEvent) => !(e.target as Element).closest('input') && editProfile(s, p.id);
-  const empty = p.shape.kind === 'drawn' && p.shape.contour.points.length < 2;
+/** Míry a akce profilu (řádek panelu a Knihovna pravého panelu R6). */
+export function ProfileActions({ s, p }: { s: Session; p: ProfileDef }) {
   return (
-    <li data-testid={`profile-item-${p.id}`} class="profile-row" onDblClick={openIt}>
-      <div class="profile-head">
-        <Icon name="cad-profile" size={18} />
-        <strong>{p.name}</strong>
-        <span class="muted">
-          {empty ? 'zatím bez tvaru' : `${profileShapeLabel(p)} · ${z.width} × ${z.height} mm`}
-          {used ? ` · tyče: ${used}` : ''}
-        </span>
-      </div>
+    <>
       <ParamDims s={s} p={p} />
       <div class="profile-actions">
         <button data-testid={`profile-edit-${p.id}`} onClick={() => editProfile(s, p.id)}>
@@ -65,6 +53,30 @@ function Row({ s, p }: { s: Session; p: ProfileDef }) {
           Smazat
         </button>
       </div>
+    </>
+  );
+}
+
+/** „obdélník · 60 × 40 mm · tyče: 2“. */
+export function profileNote(s: Session, p: ProfileDef): string {
+  const z = profileSize(p);
+  const used = profileUsers(s.model, p.id).length;
+  const empty = p.shape.kind === 'drawn' && p.shape.contour.points.length < 2;
+  const shape = empty ? 'zatím bez tvaru' : `${profileShapeLabel(p)} · ${z.width} × ${z.height} mm`;
+  return `${shape}${used ? ` · tyče: ${used}` : ''}`;
+}
+
+function Row({ s, p }: { s: Session; p: ProfileDef }) {
+  // Dvojklik do pole označuje číslo, řádek neotevírá.
+  const openIt = (e: MouseEvent) => !(e.target as Element).closest('input') && editProfile(s, p.id);
+  return (
+    <li data-testid={`profile-item-${p.id}`} class="profile-row" onDblClick={openIt}>
+      <div class="profile-head">
+        <Icon name="cad-profile" size={18} />
+        <strong>{p.name}</strong>
+        <span class="muted">{profileNote(s, p)}</span>
+      </div>
+      <ProfileActions s={s} p={p} />
     </li>
   );
 }

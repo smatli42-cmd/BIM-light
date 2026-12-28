@@ -5,10 +5,16 @@
 import { STACK_SPLIT } from '../session/screen.ts';
 import { finiteNumber, plainObject, readStored, writeStored, type StoredSpec } from '../platform/stored.ts';
 
-export type PanelName = 'infobox' | 'content' | 'cabinet';
+/** `side` = pravý panel po revizi R6 (?flags=rozhrani-sekce), `content` = dnešní. */
+export type PanelName = 'infobox' | 'content' | 'cabinet' | 'side';
 
 /** Info box 233 = 280 px při Střední velikosti (1 rem = 12 px), jako schválená maketa R5. */
-export const PANEL_DEFAULT: Record<PanelName, number> = { infobox: 233, content: 300, cabinet: 234 };
+export const PANEL_DEFAULT: Record<PanelName, number> = {
+  infobox: 233,
+  content: 300,
+  cabinet: 234,
+  side: 242,
+};
 
 export const PANEL_MIN = 200;
 export const PANEL_MAX = 600;
@@ -30,6 +36,7 @@ export const PANELS_STORED: StoredSpec<Record<PanelName, number>> = {
       infobox: clampPanel(finiteNumber(o['infobox']) ?? PANEL_DEFAULT.infobox),
       content: clampPanel(finiteNumber(o['content']) ?? PANEL_DEFAULT.content),
       cabinet: clampPanel(finiteNumber(o['cabinet']) ?? PANEL_DEFAULT.cabinet),
+      side: clampPanel(finiteNumber(o['side']) ?? PANEL_DEFAULT.side),
     };
   },
   migrate: { 0: (d) => d },
@@ -39,7 +46,7 @@ export function loadPanelSizes(): Record<PanelName, number> {
   return readStored(PANELS_STORED);
 }
 
-/** Nastaví šířku panelu (proměnná CSS --infobox-w / --content-w / --cabinet-w) a zapamatuje ji. */
+/** Nastaví šířku panelu (proměnná CSS --infobox-w / --content-w / --cabinet-w / --side-w) a zapamatuje ji. */
 export function setPanelWidth(name: PanelName, w: number) {
   const sizes = loadPanelSizes();
   sizes[name] = clampPanel(w);

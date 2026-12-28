@@ -53,7 +53,7 @@ export function OwnTemplates({ s, ui }: { s: Session; ui: FurnitureUi }) {
 }
 
 /** Pohled zepředu ve výchozích mírách; předmět s osazením i s kusem desky v řezu. */
-function Front({ s, t }: { s: Session; t: CustomTemplate }) {
+export function TemplateFront({ s, t }: { s: Session; t: CustomTemplate }) {
   const e = evaluateDraft(t, {}, s.model.profiles);
   const counter = tileCounter(s, t);
   // S deskou ukáže otvor sama deska, čárkovaný díl výřez by ho zdvojil.
@@ -86,7 +86,7 @@ function OwnTile({ s, t }: { s: Session; t: CustomTemplate }) {
       source={<span class="lib-src">{part ? PART_MOUNT_NAMES[part] : 'šablona'}</span>}
       selected={false}
       testid={`lib-furn-own-${t.id}`}
-      preview={<Front s={s} t={t} />}
+      preview={<TemplateFront s={s} t={t} />}
       menu={
         <Dropdown
           button="⋯"

@@ -13,8 +13,8 @@ export type Naming = { kind: 'new'; name: string } | { kind: 'rename'; name: str
 /** Pohled, pro který kombinace platí: aktivní půdorys, nebo 3D pohled (H1c). */
 export type ComboViewOf = GraphicView & { readonly id: Id };
 
-/** Výběr kombinace pro pohled; prázdná volba = výchozí kombinace stylu. */
-export function ComboSelect({ s, v }: { s: Session; v: ComboViewOf }) {
+/** Výběr kombinace pro pohled; prázdná volba = výchozí kombinace stylu (`first` = její text). */
+export function ComboSelect({ s, v, first }: { s: Session; v: ComboViewOf; first?: string }) {
   const d = s.model.display;
   const style = styleOfView(d, v);
   const combos = Object.values(d.layerCombinations).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
@@ -28,7 +28,7 @@ export function ComboSelect({ s, v }: { s: Session; v: ComboViewOf }) {
       onChange={(e) => pick(e.currentTarget.value)}
     >
       <option value="">
-        Výchozí stylu – {d.layerCombinations[style.layerCombinationId]?.name ?? style.name}
+        {first ?? `Výchozí stylu – ${d.layerCombinations[style.layerCombinationId]?.name ?? style.name}`}
       </option>
       {combos.map((c) => (
         <option key={c.id} value={c.id}>

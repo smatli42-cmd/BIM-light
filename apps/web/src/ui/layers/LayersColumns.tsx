@@ -60,7 +60,7 @@ export function LayersColumns(p: {
   /** Co panel řídí (data-target pro testy a AI). */
   target: string;
   head: ComponentChildren;
-  foot: ComponentChildren;
+  foot?: ComponentChildren;
 }) {
   const { s, d, t } = p;
   const list = useRef<HTMLDivElement>(null);

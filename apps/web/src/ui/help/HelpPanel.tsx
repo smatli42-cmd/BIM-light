@@ -6,8 +6,11 @@ import type { Session } from '../../session/session.ts';
 import { openSample } from '../samples/open.ts';
 import { useSession } from '../use-session.ts';
 import { HelpView } from './HelpView.tsx';
+import type { HelpLinks } from './Markdown.tsx';
+import type { ComponentChildren } from 'preact';
 
-export function HelpPanel({ s }: { s: Session }) {
+/** `home` = seznamy na úvodní stránce (Průvodní lekce a Kapitoly pravého panelu R6). */
+export function HelpPanel({ s, home }: { s: Session; home?: (links: HelpLinks) => ComponentChildren }) {
   useSession(s);
   const st = helpState(s);
   return (
@@ -15,6 +18,7 @@ export function HelpPanel({ s }: { s: Session }) {
       r={s.registry}
       page={st.page}
       anchor={st.anchor}
+      home={home}
       canBack={st.back.length > 0}
       onBack={() => helpBack(s)}
       onWindow={() => window.open(helpWindowUrl(window.location.href, st.page), '_blank', 'noopener')}

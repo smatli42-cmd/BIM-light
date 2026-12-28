@@ -4,8 +4,7 @@ import { LESSONS, PLANNED } from '../../lessons/catalog.ts';
 import { startLesson } from '../../lessons/runner.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
-
-const steps = (n: number) => `${n} ${n === 1 ? 'krok' : n < 5 ? 'kroky' : 'kroků'}`;
+import { stepsText } from './steps-text.ts';
 
 export function LessonsDialog({ s, onClose }: { s: Session; onClose: () => void }) {
   return (
@@ -43,7 +42,7 @@ export function LessonsDialog({ s, onClose }: { s: Session; onClose: () => void 
                 <strong>{l.title}</strong>
                 <span class="muted">{l.description}</span>
               </span>
-              <span class="muted">{steps(l.steps.length)}</span>
+              <span class="muted">{stepsText(l.steps.length)}</span>
             </button>
           ))}
           {PLANNED.map((l) => (
