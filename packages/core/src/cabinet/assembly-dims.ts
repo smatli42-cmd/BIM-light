@@ -56,6 +56,16 @@ interface Level {
   readonly loose: (axis: Axis, upper: boolean | null) => Stretch[];
 }
 
+/** Délka horní řady, když ji výkres ještě nemá (ZN2812-3). */
+function upperTotal(pieces: readonly AssemblyPiece[], l: Level, seen: Segment[]): Segment[] {
+  const list = pieces.filter((p) => p.upper);
+  const lead = list[0];
+  if (!lead || list.length < 2) return [];
+  const all = edges(list.flatMap((p) => span(p.box, 'š')));
+  const whole = { a: all[0] as number, b: all.at(-1) as number, text: null };
+  return fresh([{ ...whole, id: lead.id, key: `${l.view}:horní-š/0` }], seen, true);
+}
+
 /** Vodorovné řady: dole spodní skříně a celek, nahoře horní, když jejich míry dole nejsou. */
 function acrossRows(pieces: readonly AssemblyPiece[], l: Level): Pick<Rows, 'bottom' | 'top'> {
   const seen: Segment[] = [l.total];
@@ -71,7 +81,7 @@ function acrossRows(pieces: readonly AssemblyPiece[], l: Level): Pick<Rows, 'bot
     const thin = parts.map(({ row, segs }) => pairSides(fresh(segs, seen, true), row, `${l.view}:boky-š`));
     return filled([...thin, ...sizes]);
   };
-  return { bottom: [...group(false), [l.total]], top: group(true) };
+  return { bottom: [...group(false), [l.total]], top: filled([...group(true), upperTotal(pieces, l, seen)]) };
 }
 
 /** Svislé sloupce po stranách celku: první sloupec skříní a celek vlevo, ostatní blíž ke své skříni. */

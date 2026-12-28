@@ -1,5 +1,5 @@
 // Kóty a štítky velkého pohledu editoru sestavy podle schválené makety A5d (draw.js): v čele řetěz šířek dolní
-// řady pod podlahou a celková délka, vlevo řetěz výšek všech hran kusů a dílů a celková výška; v půdorysu řetěz
+// řady pod podlahou a celková délka (horní řada má svou nahoře, když se liší), vlevo řetěz výšek všech hran kusů a dílů a celková výška; v půdorysu řetěz
 // šířek a celek pod kresbou, vpravo hloubky řad. Nad kusy v čele štítky s označením (vybraný modře).
 import type { AssemblyPiece, AssemblyView } from '@bim-light/core';
 import { DimH, dimNum, DimV } from '../cabinet-panel/draw.tsx';
@@ -15,6 +15,17 @@ export function lowerRow(v: AssemblyView): AssemblyPiece[] {
   const members = v.pieces.filter((q) => !q.shared);
   const z = Math.min(...members.map((q) => q.z));
   return members.filter((q) => q.z < z + 1 && q.along).sort((a, b) => a.box.x0 - b.box.x0);
+}
+
+/** Konce horní řady, když se její délka liší od spodní (ZN2812-3); null = platí celek dole. */
+export function upperSpan(v: AssemblyView): readonly [number, number] | null {
+  const low = new Set(lowerRow(v).map((q) => q.id));
+  const top = Math.max(...lowerRow(v).map((q) => q.box.z1));
+  const up = v.pieces.filter((q) => !q.shared && q.along && !low.has(q.id) && q.box.z0 > top - 1);
+  if (up.length < 2) return null;
+  const [a, b] = [Math.min(...up.map((q) => r(q.box.x0))), Math.max(...up.map((q) => r(q.box.x1)))];
+  const all = widthPts(v);
+  return a === all[0] && b === all.at(-1) ? null : [a, b];
 }
 
 /** Svislá kóta s číslem otočeným podél čáry, jak ji kreslí maketa A5d (a výkresy). */
@@ -102,9 +113,19 @@ export function FrontDims({ v, at }: { v: AssemblyView; at: Place }) {
   const floor = Z(b.z0);
   const zs = [...new Set(v.pieces.flatMap((q) => [r(q.box.z0), r(q.box.z1)]))].sort((a, c) => a - c);
   const left = at.x + b.x0 * at.k;
+  const up = upperSpan(v);
   return (
     <>
       <Chain at={at} pts={widthPts(v)} y={floor + 20} from={floor + 2} total pre="f" />
+      {up && (
+        <DimH
+          a={at.x + up[0] * at.k}
+          b={at.x + up[1] * at.k}
+          at={Z(b.z1) - 40}
+          text={num(up[1] - up[0])}
+          c="d-dt"
+        />
+      )}
       {zs.slice(1).map((z, i) => {
         const a = zs[i] as number;
         return <DimVR key={`z${z}`} a={Z(z)} b={Z(a)} at={left - 22} from={left - 2} text={num(z - a)} />;

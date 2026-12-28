@@ -111,7 +111,9 @@ describe(`${T}: společné řady kót výkresu sestavy`, () => {
 
   it(`${T}: čelo má dole dílce, skříně a celek, nahoře horní skříňky; boky sousedů jsou jedno číslo`, () => {
     const all = rows(line('front'), false).map((r) => r.texts);
+    // Horní řada je kratší než spodní, má tedy i svou celkovou délku (fronta-nalezu ZN2812-3).
     expect(all).toEqual([
+      ['2450'],
       ['700', '700', '600', '450'],
       ['18', '664', '2×18', '664', '18', '600', '18', '414', '18'],
       ['18', '564', '2×18', '764', '2×18', '564', '2×18', '414', '2×18', '564', '18'],
