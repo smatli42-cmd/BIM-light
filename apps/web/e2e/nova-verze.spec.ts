@@ -128,6 +128,8 @@ for (const [what, parts, query] of [
   ['odečítání těles', /assets\/manifold-.*\.wasm/, '?ukazka=tvary3d'],
 ] as const)
   test(`${T}: ${what} ukáže tutéž lištu, bez připojení jen řekne, že chybí`, async ({ page, context }) => {
+    // Dvě celá načtení ukázky s 3D; na pomalém stroji CI se do výchozích 30 s nevejdou.
+    test.setTimeout(90_000);
     await released(context, parts);
     await start(page, query);
     if (what === '3D na výkrese') await openSheet(page);
