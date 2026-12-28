@@ -108,6 +108,10 @@ Z4:
     Zvláštní čára jen pro předstěnu by porušila jednotnou kresbu stěn.
 43. Obklad předstěny má ve výkresu barvu svého typu, tmavší plocha by v legendě vypadala jako jiný obklad. Polička je
     vodorovná a z čelního pohledu je vidět jen její hrana.
+44. Dveře, výklenek a okno s parapetem pod výškou předstěny jsou sousedé: předstěna vyplní mezeru vedle nich.
+45. Povrch zadaný stěně platí i na předstěně, dokud předstěna nemá svůj. Zrušení povrchu stěny vlastní povrch nechá.
+46. Zrcadlená předstěna vede čáru obráceně, předměty na ní drží svou míru. Přehodí-li se strana stěny za ní, zůstane
+    předstěna ve své místnosti. Zúžená vrátí předměty na stěnu, rozšířená je zase převezme.
 
 ## Maketa × program (Z1)
 

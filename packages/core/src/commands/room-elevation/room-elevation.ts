@@ -48,7 +48,7 @@ function faceOf(
   if (!p.wallId) return { face: null, mark: '' };
   if (!p.side) fail('invalid-params', 'U stěny chybí side (ref / opp / start / end)');
   const face = faceKey(p.wallId, p.side);
-  const panel = elevationPanels(m, roomOf(m, roomId), face, 1)[0];
+  const panel = elevationPanels(m, roomOf(m, roomId), face, 1).find((x) => !x.front);
   if (!panel) fail('invalid', `Stěna ${p.wallId} (${p.side}) neohraničuje místnost ${roomId}`);
   return { face, mark: panel.mark };
 }

@@ -2,8 +2,9 @@
 // na tom líci (protilehlý líc typu), první vrstva je tedy na straně místnosti a hloubka roste do ní.
 import { faceLine, type FaceLine } from '../fixture/face-line.ts';
 import { isMain } from '../fixture/main.ts';
-import { cross, dist, dot, norm, sub, type Path } from '../geometry/index.ts';
+import { dist, dot, type Path } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { wallFrame } from '../item/wall-face.ts';
 import type { Model } from '../model/types.ts';
 import { allWalls, findWall, wallSection } from '../wall/queries.ts';
 import type { Wall, WallFrontHost } from '../wall/types.ts';
@@ -48,30 +49,31 @@ export function spanOn(line: FaceLine, path: Path): FrontSpan {
   return { lo: Math.min(a, b), hi: Math.max(a, b) };
 }
 
-/** Referenční čára na líci: jde zleva doprava, tloušťka je vpravo od ní (do místnosti). */
-export const pathOn = (line: FaceLine, s: FrontSpan): Path => ({
-  kind: 'line',
-  start: line.at(s.lo).point,
-  end: line.at(s.hi).point,
-});
+/**
+ * Uložení předstěny na líci: referenční čára jde zleva doprava a tloušťka je vpravo od ní (do místnosti). Zrcadlená
+ * (`flipped`) jde zprava doleva s tloušťkou vlevo, předměty na ní tak drží svou míru.
+ */
+export const seat = (line: FaceLine, s: FrontSpan, flipped = false) => {
+  const [a, b] = flipped ? [s.hi, s.lo] : [s.lo, s.hi];
+  return {
+    path: { kind: 'line', start: line.at(a).point, end: line.at(b).point } satisfies Path,
+    referenceLine: 'opp-face' as const,
+    side: flipped ? ('right' as const) : ('left' as const),
+    front: { wallId: line.wall.id, face: line.face },
+  };
+};
 
-/** Uložení předstěny na líci. */
-export const seat = (line: FaceLine, s: FrontSpan) => ({
-  path: pathOn(line, s),
-  referenceLine: 'opp-face' as const,
-  side: 'left' as const,
-  front: { wallId: line.wall.id, face: line.face },
-});
+/** Vede čára předstěny na líci zprava doleva? */
+export const isFlipped = (line: FaceLine, path: Path): boolean => line.tOf(path.start) > line.tOf(path.end);
 
 /** Hloubka předstěny (mm). */
 export const frontDepth = (m: Model, w: Wall): number => wallSection(m, w).thickness;
 
-/** Vzdálenost záda předstěny od líce a odchylka od rovnoběžky. */
-export function offLine(line: FaceLine, path: Path): { depth: number; parallel: boolean } {
-  const [a, b] = [line.depthOf(path.start), line.depthOf(path.end)];
-  const d = norm(sub(path.end, path.start));
-  const right = line.at(0).right;
-  return { depth: (a + b) / 2, parallel: Math.abs(cross(d, right)) < 1e-3 && dot(d, right) > 0 };
+/** Vzdálenost zad předstěny od líce; `parallel` = stojí podél něj a dívá se do téže místnosti. */
+export function offLine(m: Model, line: FaceLine, w: Wall): { depth: number; parallel: boolean } {
+  const out = wallFrame(m, { wall: w.id, face: FRONT_FACE })?.ey;
+  const depth = (line.depthOf(w.path.start) + line.depthOf(w.path.end)) / 2;
+  return { depth, parallel: !!out && dot(out, line.at(0).out) > 0.999999 };
 }
 
 const overlap = (a: FrontSpan, b: FrontSpan) => Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo);
@@ -84,7 +86,7 @@ export function lineBehind(m: Model, w: Wall, reach: number): FaceLine | null {
     for (const face of ['ref', 'opp'] as const) {
       const line = faceLine(m, o.id, face);
       if (!line || line.arc) continue;
-      const { depth, parallel } = offLine(line, w.path);
+      const { depth, parallel } = offLine(m, line, w);
       const over = overlap(spanOn(line, w.path), { lo: line.ends[0], hi: line.ends[1] });
       const gap = Math.abs(depth);
       if (!parallel || gap > reach || over < dist(w.path.start, w.path.end) / 2) continue;

@@ -9,6 +9,7 @@ import type { Id } from '../ids/index.ts';
 import { faceOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
+import { openingLevels } from '../opening/geometry.ts';
 import type { FrontSpan } from './place.ts';
 import { withoutWalls } from './without.ts';
 
@@ -34,6 +35,17 @@ export interface FrontSize {
   readonly height: number | null;
 }
 
+/** Dveře, okna s nízkým parapetem a výklenky: předstěna by je zakryla. */
+const holes = (m: Model, line: FaceLine, band: { z0: number; z1: number }) =>
+  Object.values(m.openings).flatMap((o) => {
+    if (o.hostId !== line.wall.id) return [];
+    const { bottom, top } = openingLevels(m, o, line.wall);
+    const [a, b] = [line.toT(o.offset), line.toT(o.offset + o.width)];
+    return bottom < band.z1 - 1 && top > band.z0 + 1
+      ? [{ id: o.id, lo: Math.min(a, b), hi: Math.max(a, b) }]
+      : [];
+  });
+
 /** Volná místa úseku líce kolem `t`. */
 export function frontGaps(m: Model, line: FaceLine, t: number, size: FrontSize, own?: Id): FrontSpan[] {
   const z = m.storeys[line.wall.storeyId]?.elevation ?? 0;
@@ -44,9 +56,9 @@ export function frontGaps(m: Model, line: FaceLine, t: number, size: FrontSize, 
     const it = m.items?.[id];
     return !it || !axisFixture(m, it);
   };
-  const near = neighbours(m, line, band, new Set()).filter(
-    (n) => stay(n.id) && n.hi > run.left.t && n.lo < run.right.t,
-  );
+  const near = [...neighbours(m, line, band, new Set()).filter((n) => stay(n.id)), ...holes(m, line, band)]
+    .filter((n) => n.hi > run.left.t && n.lo < run.right.t)
+    .sort((a, b) => a.lo - b.lo);
   return freeGaps({ run, near }).filter((g) => g.hi - g.lo >= FRONT_MIN);
 }
 

@@ -8,6 +8,7 @@ import { roomSurfaces } from '../covering/surfaces.ts';
 import { roomTiling } from '../covering/tiles.ts';
 import { mockupBath } from '../fixture/test-bath.ts';
 import { roomInfo } from '../room/queries.ts';
+import { findWall } from '../wall/queries.ts';
 
 const T = 'navrh-zarizovaci-predmety 5';
 
@@ -67,6 +68,23 @@ describe(`${T}: stěna za předstěnou`, () => {
     expect(new Set(ys.map((q) => Math.round(q.z)))).toEqual(new Set([1200]));
     const tiled = roomTiling(c.ai.model(), c.room).filter((t) => t.surface.wallId === c.front);
     expect(Math.round(tiled.reduce((s, t) => s + polygonsArea(t.polygons), 0))).toBe(area(own));
+  });
+
+  it(`${T}: povrch zadaný stěně platí i na předstěně, dokud ta nemá svůj`, () => {
+    const c = bath();
+    const m0 = c.ai.model();
+    const id = c.front;
+    const f = must(must(findWall(m0, id)).front);
+    const key = (w: string, side: string) =>
+      c.ai.model().rooms[c.roomId]?.coverings?.wallOverrides?.[`${w}:${side}`]?.map((z) => z.typeId);
+    const set = (wallId: string, side: string, typeId: string) =>
+      c.ai.call('covering.setZones', { roomId: c.roomId, wallId, side, zones: [{ typeId, top: null }] });
+    set(f.wallId, f.face, 'cov-paint-white');
+    expect(key(id, 'ref')).toEqual(['cov-paint-white']);
+    set(id, 'ref', 'cov-tiling-300x600');
+    expect(key(f.wallId, f.face)).toEqual(['cov-paint-white']);
+    c.ai.call('covering.setZones', { roomId: c.roomId, wallId: f.wallId, side: f.face, zones: null });
+    expect(key(id, 'ref')).toEqual(['cov-tiling-300x600']);
   });
 
   it(`${T}: předstěna ke stropu poličku nemá`, () => {

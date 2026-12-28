@@ -5,8 +5,10 @@ import { must } from '../ai/scenario-helpers.ts';
 import { mockupBath } from '../fixture/test-bath.ts';
 import { roomInfo } from '../room/queries.ts';
 import { checkIntegrity } from '../integrity/check.ts';
+import { putElements } from '../model/update.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { findWall } from '../wall/queries.ts';
+import { followFronts } from './follow.ts';
 import { frontDepth, isWallFront, wallPredefinedType } from './place.ts';
 
 const T = 'navrh-zarizovaci-predmety 4';
@@ -141,6 +143,100 @@ describe(`${T}: předstěna jde se stěnou za ní`, () => {
     c.ai.call('selection.delete', { wallIds: [c.top] });
     expect(findWall(c.ai.model(), id)?.front).toBeUndefined();
     expect(checkIntegrity(c.ai.model())).toEqual([]);
+  });
+
+  it(`${T}: zrcadlená kopie místnosti má předstěnu i předměty na své stěně`, () => {
+    const c = bath();
+    const id = front(c);
+    const m0 = c.ai.model();
+    const [walls, items] = [Object.keys(m0.elements), Object.keys(m0.items)];
+    c.ai.call('selection.transform', {
+      ...{ wallIds: walls, itemIds: items, copy: true },
+      ...{ mirror: { a: { x: 5000, y: 0 }, b: { x: 5000, y: 1000 } } },
+    });
+    const m = c.ai.model();
+    const copy = must(Object.keys(m.elements).find((x) => !walls.includes(x) && isWallFront(findWall(m, x))));
+    expect(walls).not.toContain(wall(c, copy).front?.wallId);
+    expect(xs(c, copy)).toEqual([7600, 9100]);
+    const wc = must(
+      Object.keys(m.items).find((x) => !items.includes(x) && m.items[x]?.typeId === m.items[c.wc]?.typeId),
+    );
+    expect(host(c, wc)).toBe(copy);
+    expect(at(c, wc)).toEqual({ ...at(c, c.wc), x: 10000 - at(c, c.wc).x });
+    expect(xs(c, id)).toEqual([900, 2400]);
+  });
+
+  it(`${T}: zrcadlení místnosti na místě nechá předstěnu u její stěny a předměty na ní`, () => {
+    const c = bath();
+    const id = front(c);
+    const wc = at(c, c.wc);
+    const m = c.ai.model();
+    c.ai.call('selection.transform', {
+      ...{ wallIds: Object.keys(m.elements), itemIds: Object.keys(m.items) },
+      ...{ mirror: { a: { x: 1500, y: 0 }, b: { x: 1500, y: 1000 } } },
+    });
+    expect(xs(c, id)).toEqual([600, 2100]);
+    expect(host(c, c.wc)).toBe(id);
+    expect(at(c, c.wc)).toEqual({ ...wc, x: 3000 - wc.x });
+  });
+
+  it(`${T}: přehozená strana stěny za ní nechá předstěnu v místnosti`, () => {
+    const c = bath();
+    const id = front(c);
+    c.ai.call('wall.flipSide', { wallIds: [c.top] });
+    const w = wall(c, id);
+    expect(xs(c, id)).toEqual([900, 2400]);
+    expect(must(w.front).wallId).toBe(c.top);
+    const wc = at(c, c.wc);
+    expect(host(c, c.wc)).toBe(id);
+    expect(wc.y).toBeLessThan(w.path.start.y);
+  });
+
+  it(`${T}: okno pod výškou předstěny je soused, vyšší okno ne`, () => {
+    const withWindow = (sill: number) => {
+      const c = bath();
+      const { path } = wall(c, c.top);
+      const offset = Math.abs(1800 - path.start.x);
+      c.ai.call('opening.create', { wallId: c.top, offset, width: 600, height: 600, sill });
+      const [o] = Object.values(c.ai.model().openings).filter((x) => x.hostId === c.top);
+      const u = (t: number) => path.start.x + Math.sign(path.end.x - path.start.x) * t;
+      const { offset: d, width } = must(o);
+      return { span: xs(c, front(c)), hole: [u(d), u(d + width)].map(Math.round).sort((x, y) => x - y) };
+    };
+    expect(withWindow(1500).span).toEqual([900, 2400]);
+    const low = withWindow(900);
+    expect(low.span[1]! <= low.hole[0]! || low.span[0]! >= low.hole[1]!).toBe(true);
+    expect(low.span).not.toEqual([900, 2400]);
+  });
+
+  it(`${T}: zúžená předstěna vrátí předměty na stěnu, rozšířená je zase převezme`, () => {
+    const c = bath();
+    const id = front(c);
+    const basin = at(c, c.basin);
+    c.ai.call('wallFront.update', { wallId: id, to: 1600 });
+    expect([host(c, c.wc), host(c, c.basin)]).toEqual([id, c.top]);
+    expect(at(c, c.basin)).toEqual({ ...basin, y: 2000 });
+    c.ai.call('wallFront.update', { wallId: id, to: 2400 });
+    expect(host(c, c.basin)).toBe(id);
+    expect(at(c, c.basin)).toEqual(basin);
+  });
+
+  it(`${T}: změna stěny jinde v domě předstěnu nepřepočítává, změna vedle ní ano`, () => {
+    const c = bath();
+    const id = front(c);
+    const m = c.ai.model();
+    const w = wall(c, id);
+    // Předstěna schválně 3 mm od líce: přepočet by ji hned dorovnal.
+    const off = { ...w.path, start: { ...w.path.start, y: 1997 }, end: { ...w.path.end, y: 1997 } };
+    const before = putElements(m, [{ ...w, path: off }]);
+    const moved = (y: number) => {
+      const o = { ...wall(c, c.right), id: 'jina-stena' };
+      const path = { ...o.path, start: { x: 3000, y }, end: { x: 3000, y: y + 2000 } };
+      return putElements(before, [{ ...o, path }]);
+    };
+    const far = moved(20000);
+    expect(followFronts(before, far)).toBe(far);
+    expect(Math.round(must(findWall(followFronts(before, moved(3000)), id)).path.start.y)).toBe(2000);
   });
 
   it(`${T}: po rozdělení stěny patří předstěna k té části, která je za ní`, () => {

@@ -7,6 +7,7 @@ import { faceRun } from '../../fixture/run.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { facePose } from '../../item/face-frame.ts';
+import type { Item } from '../../item/types.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
 import type { HeightBinding } from '../../model/height.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
@@ -16,8 +17,8 @@ import { faceToRoom } from '../../wall-front/face.ts';
 import {
   FRONT_FACE,
   hostLine,
+  isFlipped,
   isWallFront,
-  pathOn,
   seat,
   spanOn,
   type FrontSpan,
@@ -69,16 +70,31 @@ function measured(m: Model, line: FaceLine, was: FrontSpan, p: Sizes): FrontSpan
   return span;
 }
 
+/** Uchytí předměty na líc ve stejném místě podél něj. */
+function seatItems(m: Model, items: readonly Item[], line: FaceLine): Model {
+  if (!items.length) return m;
+  const next = items.map((it) => {
+    const mount = wallMount(m, it, line, line.tOf(it.point));
+    return [it.id, { ...it, mount, ...facePose(m, it, mount) }] as const;
+  });
+  return { ...m, items: { ...m.items, ...Object.fromEntries(next) } };
+}
+
 /** Předměty z líce stěny na líc předstěny; osa i výška zůstanou. */
 function onFront(m: Model, line: FaceLine, front: Wall, span: FrontSpan): Model {
   const own = faceLine(m, front.id, FRONT_FACE);
-  const moved = own ? movedItems(m, line, span) : [];
-  if (!own || !moved.length) return m;
-  const items = moved.map((it) => {
-    const mount = wallMount(m, it, own, own.tOf(it.point));
-    return [it.id, { ...it, mount, ...facePose(m, it, mount) }] as const;
-  });
-  return { ...m, items: { ...m.items, ...Object.fromEntries(items) } };
+  return own ? seatItems(m, movedItems(m, line, span), own) : m;
+}
+
+/** Předměty, které zúžená předstěna přestala nést, zpátky na stěnu za ní. */
+function offFront(m: Model, w: FrontWall, line: FaceLine, span: FrontSpan): Model {
+  const own = faceLine(m, w.id, FRONT_FACE);
+  const was = own ? movedItems(m, own, { lo: -Infinity, hi: Infinity }) : [];
+  return seatItems(
+    m,
+    was.filter((it) => line.tOf(it.point) <= span.lo || line.tOf(it.point) >= span.hi),
+    line,
+  );
 }
 
 /** Povrchy zadané jen stěně za předstěnou platí i na předstěně. */
@@ -167,12 +183,16 @@ export const wallFrontUpdate = defineCommand<Sizes & { wallId: Id }>({
     const { model: m, typeId } =
       p.depth === undefined ? { model, typeId: w.typeId } : frontType(model, p.depth, ctx.newId);
     const moved = p.from !== undefined || p.to !== undefined;
+    const was = spanOn(line, w.path);
+    const span = moved ? measured(withoutWalls(m, [w.id]), line, was, p) : was;
     const next: FrontWall = {
       ...w,
       typeId,
       ...(p.height !== undefined && { height: binding(m, w.storeyId, p.height) }),
-      ...(moved && { path: pathOn(line, measured(withoutWalls(m, [w.id]), line, spanOn(line, w.path), p)) }),
+      ...(moved && { path: seat(line, span, isFlipped(line, w.path)).path }),
     };
-    return { model: putElements(m, [next]) };
+    const off = moved ? offFront(m, w, line, span) : m;
+    const put = putElements(off, [next]);
+    return { model: moved ? onFront(put, line, next, span) : put };
   },
 });
