@@ -1,4 +1,4 @@
-// AI scénář zařízení v podhledu (návrh podhledů P7): řada bodovek na přesné míry, závěsné svítidlo a výústka jen JSON
+// AI scénář zařízení v podhledu (návrh podhledů P7): řada bodovek na přesné míry, závěsné svítidlo a výustka jen JSON
 // voláními nástrojů, stejný výsledek jako v panelu.
 import { describe, expect, it } from 'vitest';
 import { must, start } from './scenario-helpers.ts';
@@ -12,7 +12,7 @@ interface FixtureRow {
 }
 
 describe('AI scénář: zařízení v podhledu', () => {
-  it('navrh-podhledy P7: řada bodovek na přesné míry, závěsné svítidlo, výústka a smazání', () => {
+  it('navrh-podhledy P7: řada bodovek na přesné míry, závěsné svítidlo, výustka a smazání', () => {
     const { ai, storeyId } = start();
     const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
     ai.call('wall.rectangle', { storeyId, typeId, a: { x: 0, y: 0 }, b: { x: 4600, y: 5600 } });

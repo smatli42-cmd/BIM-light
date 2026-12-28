@@ -1,4 +1,4 @@
-// Název zařízení s rozměrem do výpisu a panelu: „Bodovka Ø 90“, „Výústka 1 200 × 100“.
+// Název zařízení s rozměrem do výpisu a panelu: „Bodovka Ø 90“, „Výustka 1 200 × 100“.
 import type { Fixture } from './place.ts';
 
 const mm = (v: number) =>

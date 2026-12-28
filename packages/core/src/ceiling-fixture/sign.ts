@@ -1,5 +1,5 @@
 // Značka zařízení v podhledu (maketa podhledů, kresba.js): skutečný obrys a v něm kříž bodovky, střed závěsného svítidla,
-// štěrbiny výústky, úhlopříčky dvířek nebo písmeno hlásiče. Stejná je v pohledu na strop i v legendě.
+// štěrbiny výustky, úhlopříčky dvířek nebo písmeno hlásiče. Stejná je v pohledu na strop i v legendě.
 import type { Primitive, PrimitiveSource, Stroke } from '../drawing/primitives.ts';
 import type { FixtureBody } from '../electro/types.ts';
 import type { Vec2 } from '../geometry/index.ts';

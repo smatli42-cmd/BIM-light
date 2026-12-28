@@ -17,7 +17,7 @@ export const ceilingFixturesQuery = defineQuery<{ storeyId?: string; ceilingId?:
   name: 'ceiling.fixtures',
   label: 'Zařízení v podhledu',
   description:
-    'Bodovky, svítidla, výústky, dvířka a hlásiče v podhledu: kind (null = jiné svítidlo převzaté z elektra), name s ' +
+    'Bodovky, svítidla, výustky, dvířka a hlásiče v podhledu: kind (null = jiné svítidlo převzaté z elektra), name s ' +
     'rozměrem, point, angle, width, depth, hang (mm), ceilingId a levelId, on (board = deska podhledu, cove = otevřený ' +
     'kaslík, slab = strop bez podhledu), level = výška plochy, na které drží, nad podlahou, clear = nejnižší bod nad ' +
     'podlahou, gaps = odstupy osy od stěn a row = id celé řady, do které patří.',

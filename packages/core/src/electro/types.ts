@@ -17,7 +17,7 @@ export interface ElectroGroup {
 }
 
 /**
- * Druh v knihovně (Ardit: přístroje, zařízení, svítidla, rozvaděče). `ceiling` = výústka a dvířka v podhledu: umístění
+ * Druh v knihovně (Ardit: přístroje, zařízení, svítidla, rozvaděče). `ceiling` = výustka a dvířka v podhledu: umístění
  * mají stejné jako svítidlo, do výkresu, legendy ani palety elektra nepatří (podhledy P7).
  */
 export type ElectroFamily = 'device' | 'equipment' | 'light' | 'board' | 'ceiling';

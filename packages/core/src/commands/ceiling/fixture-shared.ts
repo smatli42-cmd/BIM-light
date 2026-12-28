@@ -10,7 +10,7 @@ import { fail, type CommandContext } from '../types.ts';
 
 export const KIND_SCHEMA = S.enumOf(
   FIXTURE_KINDS,
-  'druh: spot = bodovka, linear = liniové svítidlo, pendant = závěsné svítidlo, vent = výústka, access = revizní dvířka, smoke = hlásič kouře',
+  'druh: spot = bodovka, linear = liniové svítidlo, pendant = závěsné svítidlo, vent = výustka, access = revizní dvířka, smoke = hlásič kouře',
 );
 export const SIZE_SCHEMA = {
   width: S.number('průměr kulatého, nebo délka obdélníkového zařízení (mm)', { minimum: 20, maximum: 6000 }),

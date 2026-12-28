@@ -87,6 +87,14 @@ describe('navrh-podhledy P7: zařízení v podhledu', () => {
     const [s] = t.f.run('section.create', { points: [vec(-500, 1000), vec(7700, 1000)] });
     const cut = of(drawSection(m(), s as Id).primitives, spot);
     expect(cut.some((p) => p.kind === 'line')).toBe(true);
+    // Rovina vede stínidlem, lanko je těsně za ní a před ní: svítidlo je v řezu celé.
+    for (const y of [1100, 900]) {
+      const pendant = put(t, 'pendant', 5000, y);
+      const lines = of(drawSection(m(), s as Id).primitives, pendant).flatMap((p) =>
+        p.kind === 'line' ? p.points.map((q) => Math.round(q.y)) : [],
+      );
+      expect([Math.min(...lines), Math.max(...lines)]).toEqual([1700, 2600]);
+    }
     const solids = shownFixtureBodies(m(), view(t, 'ceiling')).flatMap(fixtureSolids3d);
     expect(solids.filter((x) => x.elementId === spot)).toHaveLength(2);
     expect(checkIntegrity(m())).toEqual([]);
@@ -101,13 +109,13 @@ describe('navrh-podhledy P7: zařízení v podhledu', () => {
     t.f.run('ceiling.createSheet', { viewId: view(t, 'ceiling').id });
     const m = t.f.model;
     const legend = ceilingLegend(m, view(t, 'ceiling')).filter((r) => r.fixture);
-    expect(legend.map((r) => r.label)).toEqual(['Bodovka', 'Výústka', expect.stringMatching(/kouř/i)]);
+    expect(legend.map((r) => r.label)).toEqual(['Bodovka', 'Výustka', expect.stringMatching(/kouř/i)]);
     const def = Object.values(m.schedules).find((d) => d.source === 'ceilings')!;
     const list = scheduleTable(m, def.id)!.rows.map((r) => Object.values(r.cells).join(' '));
     expect(list.some((r) => /Bodovka Ø 90.*3 ks/.test(r))).toBe(true);
     const electro = JSON.stringify(legendRows(m, legendDevices(m)));
     expect(electro).toContain('bodovka');
-    expect(electro).not.toContain('výústka');
+    expect(electro).not.toContain('výustka');
   });
 
   it('navrh-podhledy P7: svítidlo z elektra podhled převezme a nové nevznikne', () => {

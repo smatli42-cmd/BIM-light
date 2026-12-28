@@ -1,7 +1,7 @@
 // Kontrola zařízení v podhledu (návrh podhledů kap. 4, „Svítidlo v kaslíku nebo na hraně“): jen upozorní.
 import { profiledRuns } from '../ceiling/edge-bodies.ts';
 import { insidePolys, toSegment } from '../ceiling/segments.ts';
-import type { CeilingSolved } from '../ceiling/solve.ts';
+import { solvedCeiling, type CeilingSolved } from '../ceiling/solve.ts';
 import type { Model } from '../model/types.ts';
 import { fixtureOutline, fixturePlace, fixtures, type Fixture, type FixturePlace } from './place.ts';
 
@@ -42,4 +42,12 @@ export function fixtureTexts(m: Model, s: CeilingSolved): string[] {
     const [name = '', fault] = key.split('|') as [string, Fault];
     return `${name}${n > 1 ? ` (${n}×)` : ''} ${TEXT[fault]}`;
   });
+}
+
+/** Hláška u jednoho kusu (stránka kusu v panelu); null = leží správně. */
+export function fixtureProblem(m: Model, x: Fixture): string | null {
+  const place = fixturePlace(m, x);
+  const s = place.ceilingId && solvedCeiling(m, place.ceilingId);
+  const fault = s ? faultOf(m, s, x, place) : null;
+  return fault && `${x.type.name} ${TEXT[fault]}`;
 }

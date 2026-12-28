@@ -1,4 +1,4 @@
-// 3D tělesa zařízení v podhledu (podhledy P7): bodovka, svítidla, výústka, dvířka a hlásič ze společných těles
+// 3D tělesa zařízení v podhledu (podhledy P7): bodovka, svítidla, výustka, dvířka a hlásič ze společných těles
 // (ceiling-fixture/bodies.ts). Materiál projektu nemají, barvu dává jejich část.
 import { fixtureParts, type FixturePart } from '../ceiling-fixture/bodies.ts';
 import { shownFixtures } from '../ceiling-fixture/shown.ts';

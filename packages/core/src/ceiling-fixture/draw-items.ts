@@ -10,7 +10,7 @@ export const CEILING_FIXTURE_ITEMS = [
     key: 'ceiling.fixture',
     label: 'Podhled – zařízení v pohledu na strop',
     description:
-      'Pohled na strop: bodovky, svítidla, výústky, dvířka a hlásiče skutečným obrysem se značkou. Malé kulaté se ' +
+      'Pohled na strop: bodovky, svítidla, výustky, dvířka a hlásiče skutečným obrysem se značkou. Malé kulaté se ' +
       'nakreslí aspoň v zadané velikosti.',
     line: 'projection',
     defaults: sameIn({ visible: true, pen: 2, options: { size: 3 } }),
@@ -39,7 +39,7 @@ export const CEILING_FIXTURE_ITEMS = [
     views: ['section'],
     key: 'ceiling.fixtureCut',
     label: 'Podhled – zařízení v řezu',
-    description: 'Řez: svítidla, výústky, dvířka a hlásiče v podhledu proříznuté rovinou i za ní.',
+    description: 'Řez: svítidla, výustky, dvířka a hlásiče v podhledu proříznuté rovinou i za ní.',
     line: 'projection',
     defaults: sameIn({ visible: true, pen: 3 }),
   },

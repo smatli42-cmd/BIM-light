@@ -1,4 +1,4 @@
-// Zařízení v podhledu (návrh podhledů P7, maketa): bodovka, liniové a závěsné svítidlo, výústka, revizní dvířka a hlásič.
+// Zařízení v podhledu (návrh podhledů P7, maketa): bodovka, liniové a závěsné svítidlo, výustka, revizní dvířka a hlásič.
 // Je to elektro prvek s příznakem `inCeiling`, takže svítidlo je na výkrese elektro totéž a není v projektu dvakrát.
 // Typy, které knihovna elektra nemá, se do projektu doplní při prvním použití.
 import { ELECTRO_GROUP_IDS as G } from '../electro/groups.ts';
@@ -56,7 +56,7 @@ const plain = (
 
 const OWN: readonly ElectroLibraryItem[] = [
   SPOT,
-  plain('ceiling-vent', 'Výústka', 'Štěrbinová výústka v podhledu', 'IfcAirTerminal', 'DIFFUSER'),
+  plain('ceiling-vent', 'Výustka', 'Štěrbinová výustka v podhledu', 'IfcAirTerminal', 'DIFFUSER'),
   plain('ceiling-access', 'Revizní dvířka', 'Revizní dvířka v podhledu', 'IfcDoor', 'TRAPDOOR'),
 ];
 
@@ -127,5 +127,5 @@ export function ensureFixtureType(m: Model, kind: FixtureKind): { model: Model; 
   return { model: { ...m, electroTypes: { ...m.electroTypes, [type.id]: type } }, type };
 }
 
-/** Patří typ do výkresu, legendy a palety elektra? Výústka a dvířka ne. */
+/** Patří typ do výkresu, legendy a palety elektra? Výustka a dvířka ne. */
 export const isElectroType = (m: Model, typeId: Id): boolean => m.electroTypes[typeId]?.family !== 'ceiling';

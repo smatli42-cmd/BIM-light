@@ -12,7 +12,7 @@ import { fixtureOf, fixturePlace, fixtures, roomAt, surfaceOver, type Fixture } 
 /** Přibližná rozteč, podle které se počet v řadě navrhne sám (mm). */
 const PITCH = 1200;
 /** Krok polohy řady od stěny a dosah, ve kterém si řada sedne na osu úrovně (mm). */
-const [STEP, AXIS] = [50, 130] as const;
+export const [STEP, AXIS] = [50, 130] as const;
 /** Úzká úroveň (pás po obvodu) má řadu vždy na ose (mm). */
 const NARROW = 1000;
 const SAME = 2;

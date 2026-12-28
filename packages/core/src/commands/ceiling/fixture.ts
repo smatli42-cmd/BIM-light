@@ -40,7 +40,7 @@ export const ceilingAddFixture = defineCommand<AddParams>({
   name: 'ceiling.addFixture',
   label: 'Zařízení do podhledu',
   description:
-    'Vloží do podhledu bodovku, liniové nebo závěsné svítidlo, výústku, revizní dvířka nebo hlásič kouře do bodu point ' +
+    'Vloží do podhledu bodovku, liniové nebo závěsné svítidlo, výustku, revizní dvířka nebo hlásič kouře do bodu point ' +
     '(osa kusu, mm). Výšku si bere z úrovně podhledu nad bodem, bez podhledu ze stropu místnosti; po smazání podhledu ' +
     'zůstane v místnosti. Zapuštěné kusy udělají v desce otvor. angle = natočení délky (°), chybí = podél nejbližší ' +
     'stěny. Svítidlo a hlásič jsou zároveň elektro prvek (electro.list), na výkrese elektro jsou na témže místě. ' +

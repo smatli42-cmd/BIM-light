@@ -4,13 +4,13 @@ import { planePolygon, rect } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { cropToRange } from '../section/cut.ts';
-import { lineIntervals, type SectionFrame } from '../section/frame.ts';
+import { lineIntervals, toFrame, type SectionFrame } from '../section/frame.ts';
 import { frontDepth, zoneRings } from '../section/front.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section } from '../section/types.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import { MASK_COLOR } from '../symbol/types.ts';
-import { fixtureParts } from './bodies.ts';
+import { fixtureParts, type FixturePart } from './bodies.ts';
 import { FIXTURE_ROLE } from './draw-plan.ts';
 import { shownFixtures, type ShownFixture } from './shown.ts';
 
@@ -19,12 +19,20 @@ interface Cut {
   readonly shapes: Projected['shapes'];
 }
 
+const cutPart = (p: FixturePart, f: SectionFrame) =>
+  lineIntervals(f, [p.outline]).map(([u0, u1]) => ({ outer: rect(u0, p.z0, u1, p.z1), holes: [] }));
+
+/** Část mimo rovinu v celé šířce: lanko proříznutého svítidla patří do řezu, i když je těsně před rovinou nebo za ní. */
+function wholePart(p: FixturePart, f: SectionFrame) {
+  const us = p.outline.map((q) => toFrame(f, q).u);
+  return [{ outer: rect(Math.min(...us), p.z0, Math.max(...us), p.z1), holes: [] }];
+}
+
 function cutOf(s: ShownFixture, sec: Section, f: SectionFrame): Cut | null {
-  const shapes = fixtureParts(s.x, s.place).flatMap((p) =>
-    cropToRange(
-      lineIntervals(f, [p.outline]).map(([u0, u1]) => ({ outer: rect(u0, p.z0, u1, p.z1), holes: [] })),
-      sec.range,
-    ),
+  const parts = fixtureParts(s.x, s.place).map((p) => ({ p, cut: cutPart(p, f) }));
+  if (!parts.some((x) => x.cut.length)) return null;
+  const shapes = parts.flatMap(({ p, cut }) =>
+    cropToRange(cut.length || p.role === 'housing' ? cut : wholePart(p, f), sec.range),
   );
   return shapes.length ? { s, shapes } : null;
 }

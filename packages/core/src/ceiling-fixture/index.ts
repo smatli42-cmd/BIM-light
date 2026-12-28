@@ -2,6 +2,8 @@
 export { adoptable } from './adopt.ts';
 export { drawnFixture } from './draw-plan.ts';
 export { fixtureGaps } from './gaps.ts';
+export { fixtureProblem } from './check.ts';
+export { fixtureGhost, fixtureSpot } from './preview.ts';
 export { fixtureLabel } from './label.ts';
 export { fixtureKindOf, isElectroType, type FixtureKind } from './library.ts';
 export { fixtureClear, fixtureOf, fixturePlace, fixtures, type Fixture, type FixturePlace } from './place.ts';

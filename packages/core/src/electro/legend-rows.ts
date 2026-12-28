@@ -87,7 +87,7 @@ export const itemElectroTypeId = (m: Model, it: Item): Id | null =>
 /** Všechny přístroje modelu pro legendu (elektro prvky + předměty s elektro typem). */
 export function legendDevices(m: Model): LegendDevice[] {
   const els = Object.values(m.electroElements ?? {}).flatMap((el) =>
-    // Výústka a dvířka v podhledu elektro nejsou, vypisuje je výkaz podhledů (podhledy P7).
+    // Výustka a dvířka v podhledu elektro nejsou, vypisuje je výkaz podhledů (podhledy P7).
     (electroTypeOf(m, el)?.family ?? 'ceiling') === 'ceiling' ? [] : [electroDevice(m, el)],
   );
   const items = Object.values(m.items ?? {}).flatMap((it) => {
