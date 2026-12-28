@@ -34,7 +34,8 @@ Starší etapy SP3 a SP4: `STAV-zobrazeni.md`; návrh `navrh-sablony-pohledy.md`
 
 - **SB1** Kreslený profil v sobě nese svou kresbu, samostatně se nenabízí. Pracovní kresby (obrys desky, trasa,
   značka předmětu) se nepřenášejí, založí se znovu při úpravě.
-- **SB2** Loga mají výchozí režim *ponechat obě* (různá loga se jmenují „logo.svg“), ostatní knihovna *jen nové*.
+- **SB2** Loga mají výchozí režim *ponechat obě* (různá loga se jmenují „logo.svg“), ostatní knihovna *jen nové*. Společný
+  režim „všude přepsat / jen nové“ se log netýká: typ skříně by dostal cizí logo.
 - **SB3** Pořadí složek, kategorií a stylů patří cíli, nové položky jdou na konec.
 - **SB4** Vlastní pole se párují podle názvu; odkaz v textu razítka se přepíše na klíč v cíli. Pole, které
   razítko potřebuje, přijde s ním i bez výběru.

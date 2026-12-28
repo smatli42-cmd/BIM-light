@@ -26,6 +26,7 @@ const RECIPES: Readonly<Record<string, (p: Project) => unknown>> = {
     const [category] = p.run('symbolCategory.create', { name: 'Vlastní kategorie značky', kind: 'paper' });
     const [blockId] = p.run('block.create', { name: OWN, purpose: 'symbol', units: 'paper', category });
     const [draftId] = p.run('draft.create', { blockId, shape: line(20) });
+    p.run('draft.dimension', { blockId, dim: 'linear', points: [vec(20, 0), vec(0, 0)], at: vec(9, 8) });
     const b = { kind: 'draft', draftId, vertex: 1 };
     p.run('block.addDim', { blockId, orientation: 'horizontal', a: { kind: 'base' }, b, offset: 4 });
   },

@@ -16,6 +16,8 @@ export type Def = { readonly id: Id; readonly name?: unknown; readonly source?: 
 export interface SlotRule {
   /** V čem musí být název jedinečný (pohled: podlaží, vrstva: druh); výchozí celá část. */
   readonly scope?: (rec: Def) => string;
+  /** V čem se počítá pořadí nových položek (kategorie značek: oddíl); výchozí celá část. */
+  readonly orderIn?: (rec: Def) => string;
   /** Záznamy cíle, se kterými se páruje (pohledy: jen uložené). */
   readonly candidate?: (rec: Def) => boolean;
   /** Pole, která při přepsání zůstávají z cíle (pořadí stylu, vazby pohledu na prvky projektu). */
@@ -46,10 +48,11 @@ export const SLOT_RULES: Readonly<Record<string, SlotRule>> = {
   views3d: { keep: VIEW_KEEP },
   // Pracovní kresby (blok profilu, obrys dílce) nejsou značky, i když se jmenují stejně.
   blocks: { candidate: (r) => isLibraryBlock(r as unknown as Block2D) },
-  symbolCategories: { scope: (r) => String(r['kind']), keep: ['order'] },
+  symbolCategories: { scope: (r) => String(r['kind']), orderIn: (r) => String(r['kind']), keep: ['order'] },
   // Složky jsou jen struktura: pohledy v nich patří projektu.
   viewFolders: { keep: ['order', 'items'] },
-  sheetFolders: { keep: ['order'] },
+  // Složky výkresů smí mít stejný název, liší se předponou čísla (D.1, D.2).
+  sheetFolders: { scope: (r) => String(r['prefix']), keep: ['order'] },
 };
 
 const ruleOf = (slot: string): SlotRule => SLOT_RULES[slot] ?? {};

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { isLibraryBlock, type Block2D } from '../block/types.ts';
 import { recordsOf } from '../clipboard/definitions.ts';
 import { sameContent } from '../clipboard/remap.ts';
+import { checkIntegrity } from '../integrity/check.ts';
 import type { Model } from '../model/types.ts';
 import { parseProject, serializeProject } from '../persistence/project-file.ts';
 import { withDrawings } from './drawn.ts';
@@ -18,6 +19,9 @@ const P = 'navrh-sablony-pohledy / část 5';
 /** Části modelu, které převzetí smí změnit; všechno ostatní (prvky, podlaží, vztahy…) musí zůstat tentýž objekt. */
 const MAY_CHANGE = new Set(['display', 'project', 'joinPriorities', 'drafts', ...STANDARDS_SLOTS]);
 const PROJECT_MAY_CHANGE = new Set(['templateRef', 'roomArea', 'info', 'shelfSpans']);
+
+/** Kóty kresby bez své čáry (celistvost je hlásí jako varování); převzetí nesmí žádnou odpojit. */
+const looseDims = (m: Model) => checkIntegrity(m).filter((i) => i.part === 'drafts').length;
 
 interface Case {
   readonly target: Project;
@@ -69,6 +73,7 @@ function diff(old: Model, now: Model) {
 function checkApplied(c: Case, before: Model, pre: StandardsPreview): void {
   const after = c.target.model;
   expect(errors(after)).toEqual([]);
+  expect(looseDims(after)).toBeLessThanOrEqual(looseDims(before) + looseDims(c.sourceModel));
   for (const key of Object.keys(before) as (keyof Model)[])
     if (!MAY_CHANGE.has(key)) expect(after[key], `část ${key} se nesmí změnit`).toBe(before[key]);
   for (const key of Object.keys(before.project) as (keyof Model['project'])[])
@@ -125,7 +130,7 @@ describe(`${P}: vlastnosti převzetí nad náhodnými projekty`, () => {
       expect(c.target.model, why).toBe(after);
     }
     expect(applied).toBeGreaterThan(100);
-  }, 60_000); // 220 náhodných projektů trvá ~17 s, v rychlé kontrole pod zátěží víc (fronta SO-3).
+  }, 120_000); // 220 náhodných projektů i s kresbou značek trvá ~30 s, v rychlé kontrole pod zátěží víc (fronta SO-3).
 
   it(`${P}.2: uložení do šablony nezmění projekt, šablona zůstane celistvá a bez prvků`, () => {
     for (let seed = 1; seed <= 80; seed++) {

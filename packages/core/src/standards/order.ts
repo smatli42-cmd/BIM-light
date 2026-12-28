@@ -11,7 +11,7 @@ const orderOf = (r: Def) => (r['order'] as number | undefined) ?? -1;
 export function withNewLast(m: Model, before: Model, added: readonly Id[]): Model {
   let out = m;
   for (const slot of ORDERED) {
-    const scope = SLOT_RULES[slot]?.scope ?? (() => '');
+    const scope = SLOT_RULES[slot]?.orderIn ?? (() => '');
     const fresh = added.flatMap((id) => recordsOf(m, slot)[id] ?? []).sort((a, b) => orderOf(a) - orderOf(b));
     const next = new Map<string, number>();
     for (const r of Object.values(recordsOf(before, slot)))

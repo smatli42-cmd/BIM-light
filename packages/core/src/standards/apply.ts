@@ -7,7 +7,7 @@ import { sameContent } from '../clipboard/remap.ts';
 import type { IdGenerator } from '../ids/index.ts';
 import type { Model, TemplateRef } from '../model/types.ts';
 import { withoutClientInfo } from '../project-info/standard.ts';
-import type { Template } from '../template/types.ts';
+import { TEMPLATE_PROJECT_NAME, type Template } from '../template/types.ts';
 import { withDrawings } from './drawn.ts';
 import { fingerprint, fingerprintKey } from './fingerprint.ts';
 import { globalItem } from './globals.ts';
@@ -120,6 +120,8 @@ export function mergeIntoTemplate(
   const ref = project.project.templateRef;
   const next = linkedRef(ref, { ...template, version: template.version + 1 }, prints);
   const link = next && next !== ref ? next : null;
-  // Dřív uložená šablona mohla nést údaje klienta; její další verze už ne.
-  return { project: withoutClientInfo(t.model), report: reportOf(source, t), link };
+  // Dřív uložená šablona mohla nést údaje klienta a název zakázky; její další verze už ne.
+  const clean = withoutClientInfo(t.model);
+  const model = { ...clean, project: { ...clean.project, name: TEMPLATE_PROJECT_NAME } };
+  return { project: model, report: reportOf(source, t), link };
 }

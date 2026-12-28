@@ -62,6 +62,7 @@ describe(P, () => {
     const old = file({ ...templateModel(project(5).model), project: filled().model.project });
     const next = project(6).query<{ project: Model }>('template.merge', { template: old });
     expect(next.project.project.info?.values).toEqual(KEPT);
+    expect(next.project.project.name).toBe('Šablona');
   });
 });
 

@@ -41,7 +41,7 @@ u stylu podobně „⚠ změní 7 pohledů“. Proto jsou typy ve výchozím sta
 [Značka 2D](napoveda:editor-2d), vlastní razítko i kreslený profil přijdou **i s kresbou**; liší-li se jen
 kresba, má položka stav *liší se*. *Přepsat* vymění kresbu a vložené značky a výkresy ji hned ukážou (u razítka
 dialog napíše, kolika výkresů se změna týká). Různá nahraná loga se často jmenují stejně, proto je u nich
-výchozí *ponechat obě*.
+výchozí *ponechat obě*; společný režim dole se jich netýká, změníš ho jen přímo u části.
 
 ## Složky a informace o projektu
 

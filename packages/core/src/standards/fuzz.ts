@@ -1,5 +1,6 @@
 // Náhodné vymyšlené projekty a výběry pro testy vlastností převzetí nastavení (jen pro testy): semínko dává
 // vždy tentýž projekt, takže selhání jde zopakovat. Operace jsou běžné příkazy; která selže, ta se přeskočí.
+import { LOGO_SVG, pngData } from '../asset/testing.ts';
 import { vec } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { TITLE_BLOCK_CZ } from '../sheet/title-block-cells.ts';
@@ -141,6 +142,16 @@ const OPS: readonly Op[] = [
     const b = vec(10 + Math.floor(r() * 3) * 10, 5);
     return blockId ? ['draft.create', { blockId, shape: { kind: 'line', a: vec(0, 0), b } }] : null;
   },
+  (p, r) => {
+    const line = Object.values(p.model.drafts).find(
+      (d) => d.owner.kind === 'block' && d.shape.kind === 'line',
+    );
+    if (line?.owner.kind !== 'block' || line.shape.kind !== 'line') return null;
+    const points = [line.shape.b, line.shape.a];
+    const at = vec(3, 6 + Math.floor(r() * 3));
+    return ['draft.dimension', { blockId: line.owner.blockId, dim: 'linear', points, at }];
+  },
+  (_p, r) => ['asset.add', { name: 'logo.svg', data: pick(r, [LOGO_SVG, pngData(3, 2), pngData(2, 5)]) }],
   (_p, r) => ['titleBlock.duplicate', { sourceId: TITLE_BLOCK_CZ, name: pick(r, SYMBOLS) }],
   (_p, r) => ['profile.create', { template: pick(r, ['tube-25', 'tube-80x3']) }],
   (p, r) => ['profile.toDrawn', { profileId: pick(r, ids(p.model.profiles)) }],

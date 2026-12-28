@@ -2,6 +2,9 @@
 // projektu (SCHEMA_VERSION, stejné migrace). Soubor `.bimtpl` = JSON s hlavičkou šablony a modelem.
 import type { Model } from '../model/types.ts';
 
+/** Název projektu uvnitř šablony: název zakázky je údaj klienta stejně jako investor a stavba. */
+export const TEMPLATE_PROJECT_NAME = 'Šablona';
+
 export const TEMPLATE_FORMAT = 'bim-light-template';
 export const TEMPLATE_EXTENSION = '.bimtpl';
 /** Složka šablon v Platform (základ 13); prohlížeč ji drží v IndexedDB, most k AI na disku. */

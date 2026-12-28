@@ -4,6 +4,7 @@
 // mezi vyjmenované výjimky s důvodem.
 import type { CollisionMode } from '../clipboard/definitions.ts';
 import type { RecordPart } from '../integrity/names.ts';
+import type { StandardsOptions } from './types.ts';
 
 export type StandardsGroup = 'display' | 'library' | 'types' | 'views';
 
@@ -16,7 +17,13 @@ export interface StandardsPart {
   readonly group: StandardsGroup;
   /** Výchozí režim při stejném názvu: knihovny a typy „jen nové“ (přepsání mění prvky), jinak „přepsat“. */
   readonly defaultMode: CollisionMode;
+  /** Společný režim pro všechny části se jí netýká, mění se jen výslovně u ní. */
+  readonly ownMode?: boolean;
 }
+
+/** Režim části při stejném názvu: zvolený u ní, společný, nebo výchozí. */
+export const modeOfPart = (part: StandardsPart, o: Pick<StandardsOptions, 'mode' | 'modes'>): CollisionMode =>
+  o.modes?.[part.key] ?? (part.ownMode ? undefined : o.mode) ?? part.defaultMode;
 
 export const GLOBALS_PART = 'globals';
 
@@ -89,7 +96,7 @@ export const STANDARDS_PARTS: readonly StandardsPart[] = [
   lib('symbolCategories', 'Kategorie značek 2D'),
   lib('titleBlocks', 'Razítka'),
   // Dvě různá loga se často jmenují stejně („logo.svg“): zůstanou obě, typ skříně nesmí dostat cizí.
-  { ...lib('assets', 'Nahraná loga'), defaultMode: 'keep-both' },
+  { ...lib('assets', 'Nahraná loga'), defaultMode: 'keep-both', ownMode: true },
   lib('stairRules', 'Pravidla schodišť'),
   lib('railingRules', 'Pravidla zábradlí'),
   plain('sectionPresets', 'Styly řezu', 'library'),

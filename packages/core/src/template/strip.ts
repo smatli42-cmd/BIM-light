@@ -15,7 +15,7 @@ import { keepInFolders } from '../view-folder/edit.ts';
 import { viewRefKey, viewsInList } from '../view-folder/folders.ts';
 import type { View } from '../view/types.ts';
 import type { View3d } from '../view-3d/types.ts';
-import { DEFAULT_TEMPLATE_PARTS, type TemplateParts } from './types.ts';
+import { DEFAULT_TEMPLATE_PARTS, TEMPLATE_PROJECT_NAME, type TemplateParts } from './types.ts';
 
 /**
  * Definice, které přesto patří prvkům: napojení stěn, sestavy nábytku, rozvinuté pohledy místností, výkresy kusů
@@ -93,8 +93,7 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
   const { site: _site, ...rest } = model;
   const out: Record<string, unknown> = {
     ...rest,
-    // Název zakázky je údaj klienta stejně jako investor a stavba.
-    project: { ...project, name: 'Šablona', georef: EMPTY_GEOREF },
+    project: { ...project, name: TEMPLATE_PROJECT_NAME, georef: EMPTY_GEOREF },
     buildings: byId(Object.values(model.buildings).filter((b) => buildingIds.has(b.id))),
     storeys: byId(storeys),
     views: byId(parts.elements ? views : views.map(cleanView)),

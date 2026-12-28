@@ -5,7 +5,7 @@ import type { IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Template } from '../template/types.ts';
 import { applyStandards, mergeIntoTemplate } from './apply.ts';
-import { STANDARDS_PARTS, type StandardsGroup } from './parts.ts';
+import { modeOfPart, STANDARDS_PARTS, type StandardsGroup } from './parts.ts';
 import type {
   CollisionMode,
   StandardsAction,
@@ -70,7 +70,7 @@ function previewOf(
       key: part.key,
       label: part.label,
       group: part.group,
-      mode: o.modes?.[part.key] ?? o.mode ?? part.defaultMode,
+      mode: modeOfPart(part, o),
       items,
       unavailable: all.skipped.filter((s) => s.part === part.key),
     };

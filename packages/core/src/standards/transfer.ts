@@ -27,7 +27,7 @@ import {
 import { fieldPlan, fieldsUsed, fieldsWith, withFieldKeys } from './info-fields.ts';
 import { withNewLast } from './order.ts';
 import { packStandards } from './package.ts';
-import { GLOBALS_PART, partOf, partOfSlot, STANDARDS_SLOTS } from './parts.ts';
+import { GLOBALS_PART, modeOfPart, partOf, partOfSlot, STANDARDS_SLOTS } from './parts.ts';
 import type {
   CollisionMode,
   StandardsAction,
@@ -84,21 +84,21 @@ interface GlobalStep {
 /** Jedno obecné nastavení: převezme se celé (režimy shody názvů se ho netýkají). */
 function applyGlobal(m: Model, g: GlobalItem, value: unknown, base: string | undefined): GlobalStep {
   const current = g.get(m);
-  // Zdroj, který údaj vůbec nemá (kancelář, vlastní pole), projekt nemění – to je shoda, ne přepsání.
-  const kept = value === undefined && g.set(m, value) === m;
-  const same = kept || sameContent(value, current);
+  // Rozhoduje výsledek: zdroj bez údajů kanceláře projekt nemění, vlastní pole tu může mít jiný klíč.
+  const next = g.set(m, value);
+  const same = next === m || sameContent(g.get(next), current);
   const theirs = fingerprint(value);
   const item: StandardsItem = {
     part: GLOBALS_PART,
     id: g.key,
     name: g.label,
     action: same ? 'same' : 'overwrite',
-    state: kept ? 'same' : stateOf(theirs, fingerprint(current), base),
+    state: same ? 'same' : stateOf(theirs, fingerprint(current), base),
     as: g.label,
     targetId: g.key,
     dependency: false,
   };
-  return { model: same ? m : g.set(m, value), item, print: theirs };
+  return { model: same ? m : next, item, print: theirs };
 }
 
 /** Průběh převzetí obecných nastavení: co se stalo a mapa id úrovní priorit a podlaží zdroj → cíl. */
@@ -203,10 +203,7 @@ export function transferStandards(
   const pkg = packStandards(source, target, o.parts);
   for (const key of Object.keys(o.modes ?? {}))
     if (!partOf(key)) fail('invalid-params', `Neznámá část nastavení „${key}“`);
-  const modeOf = (slot: string): CollisionMode => {
-    const part = partOfSlot(slot);
-    return o.modes?.[part.key] ?? o.mode ?? part.defaultMode;
-  };
+  const modeOf = (slot: string): CollisionMode => modeOfPart(partOfSlot(slot), o);
   const run: GlobalRun = { source, o, newId, steps: [], seed: new Map<Id, Id>(pkg.storeys) };
   const globals = GLOBAL_ITEMS.filter((g) => pkg.globals.includes(g.key));
   const before = globals.reduce((m, g) => (EARLIER.has(g.key) ? earlyGlobal(m, g, run) : m), target);

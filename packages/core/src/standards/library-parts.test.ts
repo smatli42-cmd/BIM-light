@@ -2,10 +2,12 @@
 // 2026-12-28): položka přijde i s kresbou a závislostmi, tři režimy při stejném názvu, stav a jeden krok Zpět.
 import { describe, expect, it } from 'vitest';
 import { LOGO_SVG, pngData } from '../asset/testing.ts';
+import type { DraftItem } from '../drafting/types.ts';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { TITLE_BLOCK_CZ } from '../sheet/title-block-cells.ts';
+import { pack } from '../clipboard/testing.ts';
 import { errors, preview, previewItem, project, templateFile, type Project } from './testing.ts';
 
 const P = 'pokyn uživatele 2026-12-28 / převzetí knihovny';
@@ -47,6 +49,29 @@ describe(`${P}: značky 2D`, () => {
     expect(previewItem(again, 'blocks', 'Kotva').state).toBe('same');
     t.editor.undo();
     expect(t.model).toBe(before);
+  });
+
+  it(`${P}: 2D kóta v kresbě značky drží svou čáru i po převzetí, přepsání a schránkou`, () => {
+    const src = project(1);
+    const blockId = anchor(src, 35);
+    src.run('draft.dimension', { blockId, dim: 'linear', points: [vec(0, 0), vec(35, 0)], at: vec(10, 8) });
+    const linked = (t: Project, id: Id | undefined) => {
+      const mine = Object.values(t.model.drafts).filter((d) => (d.owner as { blockId?: Id }).blockId === id);
+      const dim = mine.find((d) => d.shape.kind === 'dim') as DraftItem;
+      const refs = (dim.shape as { refs?: readonly ({ draftId: Id } | null)[] }).refs ?? [];
+      return refs.map((r) => mine.find((d) => d.id === r?.draftId)?.shape.kind);
+    };
+    const want = linked(src, blockId);
+    expect(want).toContain('line');
+    const [fresh, over, pasted] = [project(2), project(3), project(4)];
+    take(fresh, src, 'blocks');
+    expect(linked(fresh, byName(fresh.model.blocks, 'Kotva')?.id)).toEqual(want);
+    const mine = anchor(over, 20);
+    take(over, src, 'blocks', 'overwrite');
+    expect(linked(over, mine)).toEqual(want);
+    const [symbol] = src.run('symbol.place', { storeyId: src.storeyId, blockId, at: vec(0, 0) });
+    pasted.run('clipboard.paste', { package: pack(src, { ids: [symbol as Id] }), storeyId: pasted.storeyId });
+    expect(linked(pasted, byName(pasted.model.blocks, 'Kotva')?.id)).toEqual(want);
   });
 
   it(`${P}: stejný název s jinou kresbou – jen nové nechá, přepsat vymění kresbu a id zůstane, obě přidá (2)`, () => {
@@ -148,6 +173,17 @@ describe(`${P}: profily, čela a loga`, () => {
     take(u, src, 'assets');
     expect(Object.values(u.model.assets).map((a) => a.kind)).toEqual(['png', 'shapes']);
   });
+
+  it(`${P}: společný režim „jen nové“ ani „přepsat“ nezamění logo jiným logem stejného názvu`, () => {
+    for (const mode of ['new-only', 'overwrite']) {
+      const [src, t] = [project(1), project(2)];
+      src.run('asset.add', { name: 'logo.svg', data: LOGO_SVG });
+      const [mine] = t.run('asset.add', { name: 'logo.svg', data: pngData(3, 2) });
+      t.run('project.applyStandards', { source: templateFile(src), mode });
+      expect(t.model.assets[mine as Id]?.kind, mode).toBe('png');
+      expect(Object.values(t.model.assets), mode).toHaveLength(2);
+    }
+  });
 });
 
 describe(`${P}: složky a údaje kanceláře`, () => {
@@ -162,6 +198,17 @@ describe(`${P}: složky a údaje kanceláře`, () => {
     expect(byName(t.model.sheetFolders, 'Statika')).toMatchObject({ prefix: 'D.1.2' });
     const again = preview(t, { source: templateFile(src), parts: { viewFolders: true } });
     expect(previewItem(again, 'viewFolders', 'Pro statika').state).toBe('same');
+  });
+
+  it(`${P}: dvě složky výkresů stejného názvu s jinou předponou zůstanou dvě`, () => {
+    const [src, t] = [project(1), project(2)];
+    for (const prefix of ['D.1', 'D.2']) src.run('sheetFolder.create', { name: 'Detaily', prefix });
+    take(t, src, 'sheetFolders');
+    const made = Object.values(t.model.sheetFolders).filter((f) => f.name === 'Detaily');
+    expect(made.map((f) => f.prefix)).toEqual(['D.1', 'D.2']);
+    expect(new Set(Object.values(t.model.sheetFolders).map((f) => f.order)).size).toBe(
+      Object.keys(t.model.sheetFolders).length,
+    );
   });
 
   it(`${P}: hodnoty klienta a stavby v projektu převzetí nezmění ani nepřinese`, () => {

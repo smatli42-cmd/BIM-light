@@ -77,13 +77,13 @@ export function unfolded(m: Model, target: Model, newId: IdGenerator, kept: Mode
     if (old && rec === (kept[part] as Recs)[rec.id]) return old;
     const { drawing = [], ...rest } = rec;
     const ids = drawing.map(() => newId());
+    const pairs = ids.map((id, i) => [mark(i), id] as const);
     const owner: DraftOwner =
       part === 'blocks' ? { kind: 'block', blockId: rec.id } : { kind: 'titleBlock', titleBlockId: rec.id };
-    drawing.forEach((d, i) => drawn.push([ids[i] as Id, { ...d, id: ids[i] as Id, owner }]));
-    const next = remap(
-      rest,
-      ids.map((id, i) => [mark(i), id] as const),
-    );
+    // Odkazy 2D kót na čáry téže kresby dostanou nová id stejně jako kóty bloku v záznamu.
+    const own = remap(drawing, pairs);
+    own.forEach((d, i) => drawn.push([ids[i] as Id, { ...d, id: ids[i] as Id, owner }]));
+    const next = remap(rest, pairs);
     // Změnila se jen kresba: záznam zůstane týž.
     return old && sameContent(old, next) ? old : next;
   };
