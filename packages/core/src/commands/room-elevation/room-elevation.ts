@@ -8,7 +8,12 @@ import { uniqueName } from '../../model/unique-name.ts';
 import { omitIds } from '../../model/update.ts';
 import { checkHidden } from '../../room-elevation/hidden.ts';
 import { elevationPanels } from '../../room-elevation/panels.ts';
-import { DEFAULT_ROOM_ELEVATION_SCALE, type RoomElevation } from '../../room-elevation/types.ts';
+import {
+  DEFAULT_ROOM_ELEVATION_SCALE,
+  ELEVATION_FIXTURES,
+  type ElevationFixtures,
+  type RoomElevation,
+} from '../../room-elevation/types.ts';
 import type { Detail } from '../../style/types.ts';
 import { styleOf } from '../lookup.ts';
 import { checkPhaseFilter } from '../view/phase.ts';
@@ -55,7 +60,22 @@ function freeName(m: Model, name: string): string {
   );
 }
 
-type CreateParams = { roomId: Id; wallId?: Id; side?: FaceSide; name?: string; scale?: number; styleId?: Id };
+type FixturesParam = ElevationFixtures | 'none';
+const FIXTURES = S.enumOf(
+  ['none', ...ELEVATION_FIXTURES],
+  'předměty na stěnách: none = bez nich (výchozí), items = zařizovací předměty a spotřebiče s kótami os a výšek, ' +
+    'outlets = navíc vývody vody a odpadu (výšky jsou míry předmětu supply, portGap, drain / waste)',
+);
+
+type CreateParams = {
+  roomId: Id;
+  wallId?: Id;
+  side?: FaceSide;
+  name?: string;
+  scale?: number;
+  styleId?: Id;
+  fixtures?: FixturesParam;
+};
 
 export const roomElevationCreate = defineCommand<CreateParams>({
   name: 'roomElevation.create',
@@ -65,7 +85,7 @@ export const roomElevationCreate = defineCommand<CreateParams>({
     'dál po směru hodin) se zónami, spárořezem, otvory, kótami a legendou, u celé místnosti i dlažba podlahy ' +
     'a obklad stropu (pohled nahoru zrcadlově), mají-li formát. wallId + side = jen jedna stěna. scale = ' +
     'měřítko (výchozí 25), styleId = styl zobrazení (výchozí styl prvního půdorysu, je-li hrubý, tak Projekt), name (výchozí „číslo název ' +
-    '– rozvinutý pohled“, je-li obsazený, tak s „(2)“; další výkres téže místnosti = nový samostatný výkres). Kresbu vrací dotaz roomElevation.list; počátek spárořezu posune covering.setOrigin.',
+    '– rozvinutý pohled“, je-li obsazený, tak s „(2)“; další výkres téže místnosti = nový samostatný výkres). fixtures = outlets je výkres koupelny: předměty, vývody a jejich kóty. Kresbu vrací dotaz roomElevation.list; počátek spárořezu posune covering.setOrigin.',
   group: GROUP,
   params: S.object(
     {
@@ -75,6 +95,7 @@ export const roomElevationCreate = defineCommand<CreateParams>({
       name: { type: 'string' },
       scale: { type: 'number', description: 'jmenovatel měřítka (25 = 1:25)' },
       styleId: S.id,
+      fixtures: FIXTURES,
     },
     ['roomId'],
   ),
@@ -95,6 +116,7 @@ export const roomElevationCreate = defineCommand<CreateParams>({
       local: {},
       elementOverrides: {},
       phaseFilterId: null,
+      ...(p.fixtures && p.fixtures !== 'none' && { fixtures: p.fixtures }),
     };
     return { model: put(model, e), created: [e.id] };
   },
@@ -123,6 +145,7 @@ type UpdateParams = {
   detail?: Detail;
   narrowCuts?: boolean;
   hidden?: string[];
+  fixtures?: FixturesParam;
 };
 
 export const roomElevationUpdate = defineCommand<UpdateParams>({
@@ -135,7 +158,7 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
     'stěna místnosti, wallId null = celá místnost; přesměrování výkresu, jehož stěna zmizela – faceMissing ' +
     'v roomElevation.list), narrowCuts = zvýraznit úzké řezy výplní (výchozí false), hidden = klíče výřezů ' +
     'odebraných z výkresu (celý seznam; [] = vše vidět; klíče z roomElevation.viewports, skryté v roomElevation.list › hidden; model se ' +
-    'nemění, rozpiska počítá jen viditelné pohledy, aspoň jeden pohled zůstane). Chybějící ' +
+    'nemění, rozpiska počítá jen viditelné pohledy, aspoň jeden pohled zůstane), fixtures = předměty na stěnách a vývody. Chybějící ' +
     'parametr zůstane.',
   group: GROUP,
   params: S.object(
@@ -150,6 +173,7 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
       detail: S.enumOf(DETAILS, 'podrobnost'),
       narrowCuts: { type: 'boolean', description: 'zvýraznit úzké řezy výplní (výchozí false)' },
       hidden: { type: 'array', items: { type: 'string' }, description: 'klíče skrytých výřezů' },
+      fixtures: FIXTURES,
     },
     ['roomElevationId'],
   ),
@@ -162,13 +186,15 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
     if (p.name !== undefined && !name) fail('invalid', 'Název nesmí být prázdný');
     const restyled = p.styleId !== undefined && p.styleId !== e.styleId;
     const face = p.wallId === undefined ? e.face : faceOf(model, e.roomId, wallOf(p)).face;
-    const { hidden: _old, ...rest } = e;
+    const { hidden: _old, fixtures: drawn, ...rest } = e;
+    const fixtures = p.fixtures ?? drawn ?? 'none';
     // Jiná stěna = jiné výřezy: dřívější skryté se zahodí, není-li nový seznam.
     const kept = face === e.face ? e.hidden : undefined;
     const hidden = p.hidden === undefined ? kept : hiddenOf(model, { ...e, face }, p.hidden);
     const next: RoomElevation = {
       ...rest,
       ...(hidden?.length && { hidden }),
+      ...(fixtures !== 'none' && { fixtures }),
       face,
       ...(name && { name }),
       ...(p.scale !== undefined && { scale: p.scale }),

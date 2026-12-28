@@ -4,7 +4,7 @@
 import { builtinItemTemplate } from '../../item-template/builtin.ts';
 import type { Formula, LoftHollow, PartDef } from '../../item-template/custom-types.ts';
 import type { ItemParams, SymbolShape } from '../types.ts';
-import { CERAMIC, circle, drainOf, METAL, mmOf, shapeAt, turned, yesNo } from './sanitary-parts.ts';
+import { CERAMIC, circle, drainOf, METAL, mmOf, shapeAt, supplyOf, turned, yesNo } from './sanitary-parts.ts';
 import { num, rect, seg, type ItemTemplate } from './spec.ts';
 
 const SEAT = { key: 'seat', label: 'sedátko a poklop', material: 'sanitary-acrylic' } as const;
@@ -108,6 +108,7 @@ export const WC: ItemTemplate = builtinItemTemplate(
       mmOf('seat', 'Výška sedátka', 420, 300, 550),
       mmOf('height', 'Výška nádržky', 800, 420, 1200),
       drainOf(180, 600),
+      supplyOf(200),
       LID,
     ],
     derived: [
@@ -245,6 +246,7 @@ export const WC_WALL: ItemTemplate = builtinItemTemplate(
       mmOf('depth', 'Vyložení', 530, 460, 720),
       mmOf('seat', 'Výška sedátka', 430, 380, 520),
       drainOf(230, 350),
+      mmOf('plate', 'Splachování', 1000, 700, 1400),
       LID,
       yesNo('flush', 'Tlačítko splachování'),
     ],
@@ -268,12 +270,12 @@ export const WC_WALL: ItemTemplate = builtinItemTemplate(
       ...seatParts(),
       {
         ...plate('deska', 'Tlačítko splachování', 'seat', 246, 164, 12, 8),
-        ...{ x: 'width / 2', y: 0, z: 1000 },
+        ...{ x: 'width / 2', y: 0, z: 'plate' },
         when: 'flush',
       },
       ...[-1, 1].map((k): PartDef => ({
         ...plate(`tlacitko${k}`, 'Tlačítko', 'metal', k < 0 ? 128 : 78, 132, 4, 5),
-        ...{ x: `width / 2 + ${k < 0 ? -45 : 65}`, y: 12, z: 1000 },
+        ...{ x: `width / 2 + ${k < 0 ? -45 : 65}`, y: 12, z: 'plate' },
         when: 'flush',
       })),
     ],

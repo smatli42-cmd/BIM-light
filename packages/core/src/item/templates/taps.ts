@@ -4,7 +4,7 @@ import { builtinItemTemplate } from '../../item-template/builtin.ts';
 import type { PartDef } from '../../item-template/custom-types.ts';
 import type { ParamDef } from '../../item-template/measures.ts';
 import type { ItemParams } from '../types.ts';
-import { circle, loop, METAL, mmOf, turned, yesNo } from './sanitary-parts.ts';
+import { circle, loop, METAL, mmOf, portGapOf, turned, yesNo } from './sanitary-parts.ts';
 import {
   concealedMixer,
   HEAD_D,
@@ -23,6 +23,7 @@ const withHead = (p: ItemParams) => num(p, 'shower') !== 0;
 const measures = (shower: 0 | 1): ParamDef[] => [
   mmOf('axis', 'Výška', 1100, 200, 1500),
   mmOf('head', 'Výška hlavice', 2050, 1900, 2400),
+  portGapOf(150),
   { ...yesNo('shower', 'Hlavová sprcha'), default: shower },
 ];
 const CHECK = {

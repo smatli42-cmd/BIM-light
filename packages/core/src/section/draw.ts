@@ -134,7 +134,7 @@ function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): P
  * hlášení uživatele 2026-11-27: rovnoběžná zbouraná stěna za rovinou jinak nemá vlastní čáru). Plocha se
  * zakryje řezanými a bližšími prvky; bez barvy povrchu (výchozí) se nic nevyplní.
  */
-function drawProjectionFills(items: readonly ProjItem[], cut: readonly CutItem[]): Primitive[] {
+export function drawProjectionFills(items: readonly ProjItem[], cut: readonly CutItem[]): Primitive[] {
   const cutRings = cut.flatMap((c) => c.pieces.flatMap((p) => ringsOf(p.shapes)));
   return [...items]
     .sort((a, b) => b.depth - a.depth)
@@ -158,7 +158,7 @@ function drawProjectionFills(items: readonly ProjItem[], cut: readonly CutItem[]
 const ceilingSeamsOf = (m: Model, slabs: readonly { slab: Slab }[], f: SectionFrame) =>
   slabs.flatMap(({ slab }) => (slab.roofJoin ? ceilingSeams(m, slab, f) : []));
 
-function drawProjection(
+export function drawProjection(
   items: readonly ProjItem[],
   cut: readonly CutItem[],
   seams: Vec2[][] = [],

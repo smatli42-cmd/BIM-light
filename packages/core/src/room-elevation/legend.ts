@@ -38,6 +38,9 @@ export const legendNotes = (joints: boolean, narrowCuts: boolean): string[] => {
   return [narrowCuts ? `${origin}, výplň = úzký řez (pod třetinu dlaždice).` : `${origin}.`];
 };
 
+/** Barvy vývodů (makety Výkres koupelny). */
+export const OUTLET_NOTE = 'Zelená odpad, červená teplá, modrá studená voda. Výšky od čisté podlahy.';
+
 interface Ctx {
   readonly c: PanelCtx;
   /** Levý horní roh rozpisky ve výkrese a měřítko (mm na papíře → výkres). */

@@ -104,7 +104,9 @@ function moveOutline(
       'invalid',
       ref.outline === 'cabinet'
         ? 'Vzdálenost dílců téže skříně se mění v editoru skříně (přihrádky, dílec)'
-        : 'Rozměr desky se mění body obrysu (posunout bod)',
+        : ref.outline === 'item'
+          ? 'Rozměr předmětu se mění v jeho panelu'
+          : 'Rozměr desky se mění body obrysu (posunout bod)',
     );
   if (ref.outline === 'draft' && model.drafts[ref.ownerId]?.locked)
     fail('lock-violation', '2D kresba je zamčená');

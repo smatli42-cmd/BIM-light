@@ -11,6 +11,7 @@ import type { Beam } from '../beam/types.ts';
 import { dropPlace } from '../beam/follow.ts';
 import { draftDimEdges, draftDimPoints } from '../drafting/dim-points.ts';
 import { translateShape } from '../drafting/transform.ts';
+import { itemDimEdge } from '../fixture/dim-edges.ts';
 import { footingDimEdge } from '../footing/dim-edges.ts';
 import { shiftFooting } from '../footing/shift.ts';
 import { stairDimEdge, stairDimEdges } from '../stair/dim-edges.ts';
@@ -25,6 +26,7 @@ export function outlineOf(model: Model, ref: OutlineRef): readonly Vec2[] | null
   if (ref.outline === 'cabinet') return boardDimPoints(model, ref.ownerId, ref.boardId);
   if (ref.outline === 'footing') return model.footings[ref.ownerId] ? [] : null;
   if (ref.outline === 'ceiling') return model.ceilings[ref.ownerId] ? [] : null;
+  if (ref.outline === 'item') return model.items?.[ref.ownerId] ? [] : null;
   if (ref.outline === 'slabOpening') return model.slabOpenings[ref.ownerId]?.outline ?? null;
   if (ref.outline === 'draft') {
     const d = model.drafts[ref.ownerId];
@@ -45,6 +47,7 @@ export function outlineRefValid(model: Model, ref: OutlineRef): boolean {
   const i = ref.edge ?? ref.vertex;
   if (!pts || i === undefined || !Number.isInteger(i) || i < 0) return false;
   if (ref.outline === 'footing') return ref.edge !== undefined && !!footingDimEdge(model, ref.ownerId, i);
+  if (ref.outline === 'item') return ref.edge !== undefined && !!itemDimEdge(model, ref.ownerId, i);
   if (ref.outline === 'ceiling')
     return ref.edge !== undefined && !!ceilingDimEdge(model, ref.ownerId, ref.boardId, i);
   if (ref.outline === 'stair') {
@@ -74,6 +77,7 @@ export function outlineStorey(model: Model, ref: OutlineRef): Id | null {
   if (ref.outline === 'footing') return model.footings[ref.ownerId]?.storeyId ?? null;
   if (ref.outline === 'ceiling') return model.ceilings[ref.ownerId]?.storeyId ?? null;
   if (ref.outline === 'cabinet') return model.cabinets?.[ref.ownerId]?.storeyId ?? null;
+  if (ref.outline === 'item') return model.items?.[ref.ownerId]?.storeyId ?? null;
   return model.elements[ref.ownerId]?.storeyId ?? null;
 }
 
@@ -92,6 +96,8 @@ export function outlineRefPath(model: Model, ref: OutlineRef): Path {
   }
   if (ref.edge !== undefined && ref.outline === 'footing')
     return { kind: 'line', ...(footingDimEdge(model, ref.ownerId, ref.edge) as { start: Vec2; end: Vec2 }) };
+  if (ref.edge !== undefined && ref.outline === 'item')
+    return { kind: 'line', ...(itemDimEdge(model, ref.ownerId, ref.edge) as { start: Vec2; end: Vec2 }) };
   if (ref.edge !== undefined && ref.outline === 'ceiling') {
     const e = ceilingDimEdge(model, ref.ownerId, ref.boardId, ref.edge) as { start: Vec2; end: Vec2 };
     return { kind: 'line', ...e };
@@ -176,6 +182,8 @@ export function translateOutlineOwner(model: Model, ref: OutlineRef, v: Vec2): M
     const position = add(cab.position, v);
     return { ...model, cabinets: { ...model.cabinets, [cab.id]: { ...cab, position } } };
   }
+  const item = ref.outline === 'item' ? model.items?.[ref.ownerId] : undefined;
+  if (item) return { ...model, items: { ...model.items, [item.id]: { ...item, point: add(item.point, v) } } };
   if (ref.outline === 'footing') return shiftFooting(model, ref.ownerId, v);
   const stair = ref.outline === 'stair' ? model.stairs[ref.ownerId] : undefined;
   if (stair) return { ...model, stairs: { ...model.stairs, [stair.id]: shiftStair(stair, v) } };

@@ -21,6 +21,8 @@ import type { OutlineRef } from './types.ts';
 import { allCabinets } from '../cabinet/draw-view.ts';
 import { boardDimEdge, boardDimPoints, CABINET_DIM_EDGES } from '../cabinet/dim-edges.ts';
 import { cabinetFootprint } from '../cabinet/pick.ts';
+import { itemDimEdges } from '../fixture/dim-edges.ts';
+import { itemOutline } from '../item/frame.ts';
 
 export interface OutlineHit {
   readonly ref: OutlineRef;
@@ -105,6 +107,18 @@ const footingOwners = (model: Model, view: View): Owner[] =>
       edges: footingDimEdges(model, s.footing.id),
     }));
 
+/** Předměty podlaží pohledu (vrstva Nábytek viditelná a nezamčená): boky, čelo, záda a osa. */
+function itemOwners(model: Model, view: View, p: Vec2, tol: number): Owner[] {
+  const st = subjectState(model.display, view, { kind: 'item', category: 'furniture' });
+  if (!st.visible || st.locked) return [];
+  return Object.values(model.items ?? {})
+    .filter(
+      (it) => it.storeyId === view.storeyId && it.variant.kind === 'main' && viewShows(model, view, it.id),
+    )
+    .filter((it) => near(itemOutline(model, it), p, tol))
+    .map((it) => ({ outline: 'item' as const, id: it.id, pts: [], edges: itemDimEdges(model, it.id) }));
+}
+
 function owners(model: Model, view: View, p: Vec2, tol: number): Owner[] {
   if (view.kind === 'foundation') return footingOwners(model, view);
   return [
@@ -130,6 +144,7 @@ function owners(model: Model, view: View, p: Vec2, tol: number): Owner[] {
       paths: draftDimEdges(d),
     })),
     ...cabinetOwners(model, view, p, tol),
+    ...itemOwners(model, view, p, tol),
   ];
 }
 

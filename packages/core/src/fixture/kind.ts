@@ -40,13 +40,21 @@ export const isFixture = (m: Model, it: Item): boolean => {
   return wallTemplate(t) || (!!t && !t.custom && has(TOP_FIXTURES, t.id));
 };
 
+/** Předmět v desce nábytku (mísa, dřez, stojánková baterie): u stěny stojí deska, ne on. */
+export const inWorktop = (m: Model, it: Item): boolean => {
+  const t = itemTemplateOf(m, it);
+  return !!t && !t.custom && has(TOP_FIXTURES, t.id);
+};
+
 const keyOf = (m: Model, it: Item) => builtinOf(m.itemTypes?.[it.typeId]?.source) ?? '';
 
 /** Sprchový kout: stojí v rohu a zabírá celou svou plochu. */
 export const isShower = (m: Model, it: Item): boolean => has(['shower', 'showerTray'], keyOf(m, it));
 /** Sklo sprchy u kraje kusu: samostatná zástěna, nebo kout, který ji má. */
 export const hasScreen = (m: Model, it: Item): boolean =>
-  keyOf(m, it) === 'showerScreen' || (isShower(m, it) && it.params['pane'] !== 'Bez');
+  isScreen(m, it) || (isShower(m, it) && it.params['pane'] !== 'Bez');
+/** Samostatná zástěna: sklo kolmo ke stěně. */
+export const isScreen = (m: Model, it: Item): boolean => keyOf(m, it) === 'showerScreen';
 /** Baterie na stěně: visí nad vanou, umyvadlem i ve sprše a místo u stěny nezabírá. */
 export const isWallTap = (m: Model, it: Item): boolean => has(['tapWall', 'tapConcealed'], keyOf(m, it));
 

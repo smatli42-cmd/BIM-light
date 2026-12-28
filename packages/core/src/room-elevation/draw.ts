@@ -14,8 +14,9 @@ import { viewDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { categoryState, detailOf } from '../view/effective.ts';
 import { drawPanelDims, panelBottom } from './draw-dims.ts';
 import { drawPanel, type PanelCtx } from './draw-panel.ts';
-import { drawLegend, legendNotes } from './legend.ts';
+import { drawLegend, legendNotes, OUTLET_NOTE } from './legend.ts';
 import { legendRows } from './legend-rows.ts';
+import { panelFixtures, spreadPanels } from './fixtures.ts';
 import { elevationLook } from './look.ts';
 import { drawKeyPlan, keyPlanGeometry, keyPlanSize } from './key-plan.ts';
 import { elevationPanels, PANEL_GAP_MM, type RoomElevationPanel } from './panels.ts';
@@ -54,13 +55,11 @@ function safeLegend(
 ) {
   try {
     const rows = c.coverings ? legendRows(c.model, panels) : [];
-    return drawLegend(
-      c,
-      rows,
-      rows.length ? legendNotes(c.joints, c.view.narrowCuts === true) : [],
-      0,
-      bottom,
-    );
+    const notes = [
+      ...(rows.length ? legendNotes(c.joints, c.view.narrowCuts === true) : []),
+      ...(c.view.fixtures === 'outlets' ? [OUTLET_NOTE] : []),
+    ];
+    return drawLegend(c, rows, notes, 0, bottom);
   } catch (e) {
     skipped.push({
       kind: 'room',
@@ -149,13 +148,14 @@ function compute(model: Model, id: Id): Placed {
   };
   const skipped: SkippedItem[] = [];
   const raw = safePanels(model, room, view, skipped);
-  const base = visiblePanels(view, raw);
+  const base = spreadPanels(model, room, view, visiblePanels(view, raw));
   const panels = shiftPanels(view, base);
   let bottom = 0;
   panels.forEach((p, i) => {
     try {
-      add1(p.key, 'panel', panelLabel(p), [...drawPanel(c, p), ...drawPanelDims(c, p, look)]);
-      bottom = Math.min(bottom, panelBottom(c, base[i] as RoomElevationPanel));
+      const fs = panelFixtures(model, room, view, p);
+      add1(p.key, 'panel', panelLabel(p), [...drawPanel(c, p, fs), ...drawPanelDims(c, p, look, fs)]);
+      bottom = Math.min(bottom, panelBottom(c, base[i] as RoomElevationPanel, fs));
     } catch (e) {
       skipped.push({
         kind: 'room',

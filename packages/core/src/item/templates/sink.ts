@@ -2,6 +2,7 @@
 // předměty přijdou po nábytku): lem na horním líci desky a vana pod ním. Díl výřez (navrh-jednotny-predmet J2)
 // je o lem menší než obrys a sahá od líce desky po dno vany; předmět ho udělá v ploše, na které leží.
 import type { ItemParams, ItemShape, SymbolShape } from '../types.ts';
+import { portGapOf, supplyOf, wasteOf } from './sanitary-parts.ts';
 import { underSink } from './sink-under.ts';
 import { box, num, rect, type ItemTemplate } from './spec.ts';
 
@@ -38,6 +39,7 @@ export const SINK: ItemTemplate = {
     { key: 'width', label: 'Šířka', default: 600, min: 300, max: 1200, unit: 'mm' },
     { key: 'depth', label: 'Hloubka', default: 500, min: 300, max: 650, unit: 'mm' },
     { key: 'bowl', label: 'Hloubka vany', default: 180, min: 80, max: 300, unit: 'mm' },
+    ...[supplyOf(580), portGapOf(100), wasteOf(450)],
   ],
   roles: [{ key: 'body', label: 'tělo' }],
   // Lem na desce (10 mm) až do roviny, nebo pod desku; „na desku“ by vana stála nad deskou.

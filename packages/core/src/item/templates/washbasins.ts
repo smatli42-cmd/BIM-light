@@ -10,8 +10,11 @@ import {
   METAL,
   mixer,
   mmOf,
+  portGapOf,
   shapeAt,
   waste,
+  supplyOf,
+  wasteOf,
   yesNo,
 } from './sanitary-parts.ts';
 import { num, type ItemTemplate } from './spec.ts';
@@ -40,6 +43,7 @@ export const WASHBASIN: ItemTemplate = builtinItemTemplate(
       mmOf('rim', 'Horní hrana nad podlahou', 850, 500, 1100),
       mmOf('bowl', 'Výška keramiky', 180, 80, 400),
       drainOf(550, 900),
+      ...[supplyOf(580), portGapOf(100)],
       yesNo('tap', 'Baterie'),
       yesNo('trap', 'Sifon'),
     ],
@@ -162,6 +166,7 @@ export const WASHBASIN_TOP: ItemTemplate = builtinItemTemplate(
       mmOf('depth', 'Hloubka', 380, 260, 600),
       mmOf('height', 'Výška', 140, 90, 220),
       mmOf('corner', 'Zaoblení rohů', 110, 20, 300),
+      ...[supplyOf(580), portGapOf(100), wasteOf(530)],
     ],
     derived: [
       { key: 'r', formula: 'min(corner, width / 2, depth / 2)' },

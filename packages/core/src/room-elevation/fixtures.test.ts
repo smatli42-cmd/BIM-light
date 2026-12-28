@@ -1,0 +1,146 @@
+// Výkres koupelny: předměty, vývody a jejich kóty v pohledu na stěnu (docs/navrh-zarizovaci-predmety.md kap. 3, 8 a 9,
+// etapa Z3; akceptační list STAV-zarizovaci-predmety Z3, body 4 až 7).
+import { describe, expect, it } from 'vitest';
+import { must } from '../ai/scenario-helpers.ts';
+import type { Primitive } from '../drawing/primitives.ts';
+import { mockupBath } from '../fixture/test-bath.ts';
+import { drawRoomElevation } from './draw.ts';
+import { panelFixtures } from './fixtures.ts';
+import { viewPanels } from './viewports.ts';
+
+const T = 'navrh-zarizovaci-predmety 8';
+
+type Bath = ReturnType<typeof mockupBath>;
+const create = (c: Bath, o: object = {}) =>
+  must(c.ai.call<string[]>('roomElevation.create', { roomId: c.roomId, ...o })[0]);
+
+const pointsOf = (p: Primitive) => (p.kind === 'text' ? [p.at] : p.kind === 'line' ? p.points : p.polygon);
+
+/** Panel stěny a kresba výkresu. */
+function drawn(c: Bath, id: string, wallId: string) {
+  const m = c.ai.model();
+  const e = must(m.roomElevations[id]);
+  const room = must(m.rooms[c.roomId]);
+  const panel = must(viewPanels(m, room, e).find((p) => p.wallId === wallId));
+  const all = drawRoomElevation(m, id);
+  const of = (itemId: string) =>
+    all.primitives.filter(
+      (p) =>
+        p.source?.elementId === itemId &&
+        pointsOf(p).every((q) => q.x > panel.dx - 1 && q.x < panel.dx + panel.box.u1 + 1),
+    );
+  const texts = all.primitives.flatMap((p) => (p.kind === 'text' ? [p] : []));
+  /** Čísla řady kót: svisle v x, nebo vodorovně v y (± 3 mm na papíře), seřazená. */
+  const chain = (kind: string) => {
+    const f = must(panelFixtures(m, room, e, panel) ?? undefined);
+    return kind === 'marks' ? f.marks.map(Math.round) : must(f.chains.find((x) => x.label === kind)).heights;
+  };
+  return { ...{ panel, all, of, texts, chain } };
+}
+const box = (ps: readonly Primitive[]) => {
+  const pts = ps.flatMap(pointsOf);
+  const [xs, ys] = [pts.map((p) => p.x), pts.map((p) => p.y)];
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round);
+};
+
+describe(`${T}: výkres koupelny`, () => {
+  it(`${T}: pohled ukáže předměty na svém místě a ve své výšce, sprchu i v pohledu na boční stěnu`, () => {
+    const c = mockupBath();
+    const id = create(c, { fixtures: 'items' });
+    const a = drawn(c, id, c.top);
+    expect(a.all.skipped).toEqual([]);
+    const [x0, y0, x1, y1] = box(a.of(c.basin));
+    expect([x0, x1].map((x) => Number(x) - a.panel.dx)).toEqual([1650, 2250]);
+    expect([Number(y0) > 300, Number(y1) >= 850 && Number(y1) < 1100]).toEqual([true, true]);
+    expect(a.of(c.wc).length).toBeGreaterThan(5);
+    const b = drawn(c, id, c.left);
+    // Při pohledu na levou stěnu je roh se sprchou vpravo.
+    const [s0, , s1, top] = box(b.of(c.shower));
+    expect([Number(s0) - b.panel.dx, Number(s1) - b.panel.dx]).toEqual([800, 2000]);
+    expect(Number(top)).toBeGreaterThan(2050);
+    expect(b.of(c.wc)).toEqual([]);
+  });
+
+  it(`${T}: řetězy – osy 900 | 1350 | 1950, výšky WC a umyvadla podle druhu, sprcha 1100 a 2050`, () => {
+    const c = mockupBath();
+    const id = create(c, { fixtures: 'outlets' });
+    const a = drawn(c, id, c.top);
+    expect(a.chain('marks')).toEqual([900, 1350, 1950]);
+    expect(a.chain('WC')).toEqual([230, 430, 1000]);
+    expect(a.chain('umyvadlo')).toEqual([550, 580, 850]);
+    const words = a.texts.map((t) => t.text);
+    for (const w of ['WC', 'umyvadlo', 'sprcha', '450', '600', '270', '3 000'])
+      expect(words.map((x) => x.replace(/\s/g, ' '))).toContain(w);
+    const b = drawn(c, id, c.left);
+    expect(b.chain('marks')).toEqual([1400]);
+    expect(b.chain('sprcha')).toEqual([1100, 2050]);
+  });
+
+  it(`${T}: vývody – teplá vlevo, studená vpravo, odpad v ose; volba items je nekreslí`, () => {
+    const c = mockupBath();
+    const id = create(c, { fixtures: 'outlets' });
+    const marks = (role: string) => {
+      const d = drawn(c, id, c.top);
+      return d
+        .of(c.basin)
+        .filter((p) => p.source?.role === role && (p.kind === 'fill' || (p.kind === 'line' && p.closed)));
+    };
+    const x = (p: Primitive) => {
+      const [x0, y0, x1, y1] = box([p]).map(Number) as [number, number, number, number];
+      return [(x0 + x1) / 2 - drawn(c, id, c.top).panel.dx, (y0 + y1) / 2].map(Math.round);
+    };
+    const water = marks('vývod vody').filter((p) => p.kind === 'fill');
+    expect(water.map(x)).toEqual([
+      [1900, 580],
+      [2000, 580],
+    ]);
+    const colors = water.map((p) => (p.kind === 'fill' ? p.color : ''));
+    expect(new Set(colors).size).toBe(2);
+    expect(marks('vývod odpadu').map(x)).toEqual([[1950, 550]]);
+    expect(drawn(c, id, c.top).texts.some((t) => t.text.startsWith('Zelená odpad'))).toBe(true);
+    c.ai.call('roomElevation.update', { roomElevationId: id, fixtures: 'items' });
+    expect([marks('vývod vody'), marks('vývod odpadu')]).toEqual([[], []]);
+    expect(drawn(c, id, c.top).of(c.basin).length).toBeGreaterThan(5);
+  });
+
+  it(`${T}: změna výšky a rozteče u kusu posune vývod i kótu, tvar kusu nezmění`, () => {
+    const c = mockupBath();
+    const id = create(c, { fixtures: 'outlets' });
+    const body = () =>
+      drawn(c, id, c.top)
+        .of(c.basin)
+        .filter((p) => !p.source?.role?.startsWith('vývod'));
+    const before = body();
+    c.ai.call('item.update', { itemId: c.basin, params: { supply: 600, portGap: 150 } });
+    expect(drawn(c, id, c.top).chain('umyvadlo')).toEqual([550, 600, 850]);
+    expect(body()).toEqual(before);
+  });
+
+  it(`${T}: dosavadní výkres obkladu je bez předmětů, dokud je někdo nezapne`, () => {
+    const c = mockupBath();
+    const id = create(c);
+    expect(c.ai.model().roomElevations[id]).not.toHaveProperty('fixtures');
+    const before = drawRoomElevation(c.ai.model(), id);
+    expect(before.primitives.some((p) => p.source?.elementId === c.wc)).toBe(false);
+    c.ai.call('roomElevation.update', { roomElevationId: id, fixtures: 'outlets' });
+    expect(drawn(c, id, c.top).of(c.wc).length).toBeGreaterThan(5);
+    c.ai.call('roomElevation.update', { roomElevationId: id, fixtures: 'none' });
+    expect(c.ai.model().roomElevations[id]).not.toHaveProperty('fixtures');
+    expect(drawRoomElevation(c.ai.model(), id)).toEqual(before);
+  });
+
+  it(`${T}: řetězy výšek se vejdou před další pohled a předmět zakryje spáry za sebou`, () => {
+    const c = mockupBath();
+    const id = create(c, { fixtures: 'items' });
+    const m = c.ai.model();
+    const e = must(m.roomElevations[id]);
+    const ps = viewPanels(m, must(m.rooms[c.roomId]), e).filter((p) => p.wallId);
+    const i = ps.findIndex((p) => p.wallId === c.top);
+    const [a, next] = [must(ps[i]), must(ps[i + 1])];
+    expect(next.dx - (a.dx + a.box.u1)).toBeGreaterThanOrEqual((32 + 11) * e.scale);
+    const face = drawn(c, id, c.top)
+      .of(c.wc)
+      .filter((p) => p.kind === 'fill');
+    expect(face.length).toBeGreaterThan(0);
+  });
+});

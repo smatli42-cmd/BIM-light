@@ -43,6 +43,6 @@ export function followCabinetAnnotations(before: Model, m: Model): Model {
     levelDims === m.levelDims && planLevelDims === m.planLevelDims && sectionDims === m.sectionDims
       ? m
       : { ...m, levelDims, planLevelDims, sectionDims };
-  // Kóty v půdorysu k dílci, který zmizel (stejně jako kóty na hranu smazané desky).
-  return pruneOutlineDimensions(next, (r) => r.outline !== 'cabinet');
+  // Kóty v půdorysu k dílci nebo předmětu, který zmizel (stejně jako kóty na hranu smazané desky).
+  return pruneOutlineDimensions(next, (r) => r.outline !== 'cabinet' && r.outline !== 'item');
 }

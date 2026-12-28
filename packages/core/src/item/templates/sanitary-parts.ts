@@ -14,6 +14,10 @@ export const mmOf = (key: string, label: string, def: number, min: number, max: 
   ...{ key, label, unit: 'mm', default: def, min, max },
 });
 export const yesNo = (key: string, label: string): ParamDef => ({ key, label, unit: 'ano/ne', default: 1 });
+/** Připojení ve zdi (Z3): výška ventilů, jejich rozteč a výška odpadu. Těleso nemění, kreslí je výkres koupelny. */
+export const supplyOf = (def: number) => mmOf('supply', 'Ventily nad podlahou', def, 50, 1500);
+export const portGapOf = (def: number) => mmOf('portGap', 'Rozteč ventilů', def, 0, 300);
+export const wasteOf = (def: number) => mmOf('waste', 'Odpad nad podlahou', def, 50, 900);
 /** Osa odpadu nad podlahou – kreslí ji řez a pohled (item/drain-axis.ts). */
 export const drainOf = (def: number, max: number) => mmOf('drain', 'Osa odpadu nad podlahou', def, 0, max);
 

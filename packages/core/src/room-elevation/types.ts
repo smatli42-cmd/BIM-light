@@ -6,6 +6,9 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { GraphicView } from '../view/types.ts';
 
+export const ELEVATION_FIXTURES = ['items', 'outlets'] as const;
+export type ElevationFixtures = (typeof ELEVATION_FIXTURES)[number];
+
 export interface RoomElevation extends GraphicView {
   readonly id: Id;
   readonly name: string;
@@ -21,6 +24,11 @@ export interface RoomElevation extends GraphicView {
    * vypadaly jako jiná dlažba). Počet úzkých řezů je ve výkazu dlaždic vždy.
    */
   readonly narrowCuts?: boolean;
+  /**
+   * Předměty na stěnách (navrh-zarizovaci-predmety, Z3): `items` = předměty s kótami os a výšek, `outlets` = navíc
+   * vývody vody a odpadu. Chybí = bez předmětů (dosavadní výkres obkladu).
+   */
+  readonly fixtures?: ElevationFixtures;
   /**
    * Ruční posun výřezů na výkrese (fronta PR1210-2, Revit / Archicad: výřez na listu jde přetáhnout):
    * klíč výřezu (klíč panelu `wallId:strana/úsek`, `floor`, `ceiling`, `legend`, `plan`) → posun (mm výkresu)

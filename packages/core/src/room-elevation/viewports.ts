@@ -7,6 +7,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import { add, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
+import { spreadPanels } from './fixtures.ts';
 import { elevationPanels, PANEL_GAP_MM, toDrawing, type RoomElevationPanel } from './panels.ts';
 import type { RoomElevation } from './types.ts';
 
@@ -68,7 +69,8 @@ export function visiblePanels(e: RoomElevation, panels: readonly RoomElevationPa
 
 /** Panely pohledu tak, jak leží ve výkrese (bez skrytých, s ručními posuny výřezů). */
 export function viewPanels(model: Model, room: Room, e: RoomElevation): RoomElevationPanel[] {
-  return shiftPanels(e, visiblePanels(e, elevationPanels(model, room, e.face, e.scale)));
+  const shown = visiblePanels(e, elevationPanels(model, room, e.face, e.scale));
+  return shiftPanels(e, spreadPanels(model, room, e, shown));
 }
 
 /** Rozsah primitiv (null = prázdné). */

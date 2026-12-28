@@ -12,6 +12,8 @@ import { stampLook } from '../room/stamp-look.ts';
 import { roomFacts } from '../room/draw.ts';
 import type { Room } from '../room/types.ts';
 import { annotationFacts } from '../section/facts.ts';
+import { itemFacts } from '../item/draw-view.ts';
+import type { Item } from '../item/types.ts';
 import { FINISH_ITEM_KEY } from '../hatch/draw-items.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import { finishJoint } from '../style/hatch-graphics.ts';
@@ -24,6 +26,11 @@ import { coveringTile } from '../covering/look.ts';
  * je 2D kresba pohledu (kategorie 2D kresba), ne řez stěnami – styl stěn (šrafa materiálu) na něj nepůsobí.
  */
 export const KEY_PLAN_FILL = '#d4d4d4';
+
+/** Vývody podle druhu vody (vlastní výchozí grafika, patro 1): teplá červeně, studená modře, odpad zeleně. */
+export const OUTLET_COLOR = { hot: '#c0392b', cold: '#1f6feb', drain: '#2e7d32' } as const;
+/** Předmět zakryje obklad za sebou: bílá pohledová plocha (vlastní výchozí grafika, patro 1). */
+export const FIXTURE_FACE = '#ffffff';
 
 /** Výchozí výplň úzkého řezu (vlastní výchozí grafika, patro 1): světle červená jako upozornění. */
 export const NARROW_CUT_FILL = '#f4b4a8';
@@ -59,6 +66,19 @@ export function elevationLook(model: Model, view: RoomElevation, room: Room) {
     stamp: stampLook(own),
     annotation: g(annotationFacts(view.id, 'dimension')),
     opening: (o: Opening) => g(openingFacts(model, o)),
+    /** Zařizovací předmět v pohledu na stěnu: hrany a pera jako v řezu, plocha neprůhledná. */
+    fixture: (it: Item) =>
+      resolveGraphics(model.display, view, {
+        ...itemFacts(model, it),
+        ownDefault: { surfaceColor: FIXTURE_FACE },
+        ownDefaultSource: 'předmět ve výkresu obkladu',
+      }),
+    outlet: (kind: keyof typeof OUTLET_COLOR) =>
+      g({
+        ...annotationFacts(view.id, 'drawing-2d'),
+        ownDefault: { lineColor: OUTLET_COLOR[kind], fillColor: OUTLET_COLOR[kind] },
+        ownDefaultSource: 'vývod vody a odpadu',
+      }),
     keyPlan: g({
       ...annotationFacts(view.id, 'drawing-2d'),
       ownDefault: { fillColor: KEY_PLAN_FILL },

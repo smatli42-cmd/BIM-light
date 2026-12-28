@@ -26,7 +26,9 @@ export interface OutlineRef {
   /** `cabinet` = dílec skříně (ownerId = skříň, boardId): hrany 0–3 obrys, 4–5 osy; body 0–3 rohy. */
   /** `footing` = základ: hrany 0 vlevo, 1 vpravo, 2–3 čela, 4 osa, 5–6 boky bednění (footing/dim-edges.ts); body ne. */
   /** `ceiling` = podhled v pohledu na strop: `boardId` = část (room, base, id úrovně), hrany 0–3 vlevo, vpravo, dole, nahoře. */
-  readonly outline: 'slab' | 'slabOpening' | 'beam' | 'draft' | 'stair' | 'cabinet' | 'footing' | 'ceiling';
+  /** `item` = předmět: hrany 0–1 boky, 2 záda, 3 čelo, 4 osa, 5 osa baterie na boku sprchy (fixture/dim-edges.ts). */
+  readonly outline:
+    'slab' | 'slabOpening' | 'beam' | 'draft' | 'stair' | 'cabinet' | 'footing' | 'ceiling' | 'item';
   readonly ownerId: Id;
   /** Dílec skříně (`outline: 'cabinet'`), nebo část podhledu (`ceiling`, ceiling/dim-edges.ts). */
   readonly boardId?: Id;

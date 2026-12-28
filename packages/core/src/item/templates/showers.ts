@@ -16,7 +16,7 @@ import {
   screenPlan,
   text,
 } from './shower-glass.ts';
-import { circle, METAL, mmOf, shapeAt, waste } from './sanitary-parts.ts';
+import { circle, METAL, mmOf, portGapOf, shapeAt, waste } from './sanitary-parts.ts';
 import { HEAD_TOP, tapPlan, wallMixer } from './shower-parts.ts';
 import { num, rect, seg, type ItemTemplate } from './spec.ts';
 
@@ -55,6 +55,7 @@ const mixers = (): PartDef[] => {
 const TAP_MEASURES = [
   mmOf('axis', 'Výška baterie', 1100, 800, 1400),
   mmOf('head', 'Výška hlavice', 2050, 1900, 2400),
+  portGapOf(150),
   choice('pane', 'Zástěna', PANES),
   choice('tap', 'Baterie na stěně', TAPS),
 ];

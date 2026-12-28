@@ -9,6 +9,8 @@ import { difference, planePolygon, rect, type PlanePolygon } from '../covering/p
 import type { SurfaceTiling } from '../covering/tiles.ts';
 import type { TilePiece } from '../covering/tiling.ts';
 import { zoneBands, zonesFor } from '../covering/zones.ts';
+import { drawPanelFixtures } from './draw-fixtures.ts';
+import type { PanelFixtures } from './fixtures.ts';
 import { partRings, regionLines } from './draw-regions.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
@@ -210,14 +212,19 @@ function tiling(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
   return out;
 }
 
-/** Celý panel: výplně dospod, pak spárořez, hranice zón, otvory a obrys navrch. */
-export function drawPanel(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
+/** Celý panel: výplně dospod, pak spárořez, hranice zón, otvory, předměty před nimi a obrys navrch. */
+export function drawPanel(
+  c: PanelCtx,
+  p: RoomElevationPanel,
+  fixtures: PanelFixtures | null = null,
+): Primitive[] {
   return [
     ...(c.coverings ? zoneFills(c, p) : []),
     ...(c.coverings && c.joints ? tiling(c, p) : []),
     ...(c.coverings ? zoneLines(c, p) : []),
     ...(c.coverings ? regionLines(c, p) : []),
     ...openings(c, p),
+    ...drawPanelFixtures(c, p, fixtures),
     ...outline(c, p),
   ];
 }

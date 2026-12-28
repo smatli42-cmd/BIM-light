@@ -15,5 +15,7 @@ export {
   type FixtureLimits,
   type FixtureState,
 } from './check.ts';
+export { OUTLET_PARAMS } from './outlets.ts';
+export { fixtureDimState, fixtureWalls } from './dim-plan.ts';
 export { axisGaps, axisGapsBehind } from './gaps.ts';
 export { fixturePreview, type FixturePreview } from './preview.ts';

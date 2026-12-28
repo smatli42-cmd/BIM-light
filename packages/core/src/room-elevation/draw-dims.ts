@@ -8,6 +8,7 @@ import { panelBoundaries } from './panel-parts.ts';
 import { drawSectionDim } from '../section-dim/draw.ts';
 import type { DimensionLook } from '../dimension/look.ts';
 import type { PanelCtx } from './draw-panel.ts';
+import { HEIGHT_ROW_MM, type PanelFixtures } from './fixtures.ts';
 import { toDrawing, type RoomElevationPanel } from './panels.ts';
 import { movePrimitives, panelLabel } from './viewports.ts';
 
@@ -67,8 +68,39 @@ function title(c: PanelCtx, p: RoomElevationPanel, y: number): Primitive {
   };
 }
 
+/** Hrany otvorů a dílů dělení mají vlastní řadu pod a vpravo od panelu. */
+const hasEdges = (c: PanelCtx, p: RoomElevationPanel): boolean =>
+  p.openings.length > 0 || panelBoundaries(c.room, p).length > 0;
+
+/** Řad kót pod panelem: předměty, otvory s díly a celková délka. */
+const rowsBelow = (c: PanelCtx, p: RoomElevationPanel, fs: PanelFixtures | null): number =>
+  p.place !== 'wall' ? 1 : (fs?.marks.length ? 1 : 0) + (hasEdges(c, p) ? 1 : 0) + 1;
+
+/** Výšky předmětů vpravo od panelu: řetěz na druh, pod ním jeho název. */
+function heightDims(c: PanelCtx, p: RoomElevationPanel, look: DimensionLook, fs: PanelFixtures): Primitive[] {
+  const k = c.scale;
+  const start = p.dx + p.box.u1 + (hasEdges(c, p) ? 2 : 1) * ROW_MM * k;
+  return fs.chains.flatMap((h, i) => {
+    const x = start + i * HEIGHT_ROW_MM * k;
+    const id = `${c.view.id}/${p.key}/výšky předmětů ${i}`;
+    return [
+      ...chain(c, look, id, true, x, [p.box.v0, ...h.heights]),
+      {
+        ...{ kind: 'text' as const, at: { x, y: p.box.v0 - 4 * k }, text: h.label, angle: 0 },
+        ...{ heightMm: c.paper.labelText * 0.8, color: c.look.annotation.lineColor },
+        source: { elementId: c.view.id, role: 'druh předmětu' },
+      },
+    ];
+  });
+}
+
 /** Kóty a nadpis panelu stěny. */
-function wallDims(c: PanelCtx, p: RoomElevationPanel, look: DimensionLook): Primitive[] {
+function wallDims(
+  c: PanelCtx,
+  p: RoomElevationPanel,
+  look: DimensionLook,
+  fs: PanelFixtures | null,
+): Primitive[] {
   const k = c.scale;
   const { u0, v0, u1, v1 } = p.box;
   const x0 = toDrawing(p, { x: u0, y: 0 }).x;
@@ -79,8 +111,15 @@ function wallDims(c: PanelCtx, p: RoomElevationPanel, look: DimensionLook): Prim
   // Hrany otvorů a dílů dělení (kout sprchy, čtverec na stěně) v řadě pod a vpravo od panelu: svislé
   // hranice dílů dole, vodorovné vpravo (i s konci hranic).
   const bs = panelBoundaries(c.room, p);
-  const has = p.openings.length > 0 || bs.length > 0;
-  if (has) {
+  let row = 0;
+  if (fs?.marks.length) {
+    row++;
+    const us = fs.marks.map((u) => u + p.dx);
+    out.push(...chain(c, look, `${id}/předměty`, false, v0 - ROW_MM * k, stops(x0, x1, us)));
+  }
+  if (fs) out.push(...heightDims(c, p, look, fs));
+  if (hasEdges(c, p)) {
+    row++;
     const vs = [
       ...p.openings.flatMap((o) => [o.v0, o.v1]),
       ...bs.flatMap((b) => (b.dir === 'h' ? [b.pos] : [b.p.y, b.q.y])),
@@ -90,9 +129,9 @@ function wallDims(c: PanelCtx, p: RoomElevationPanel, look: DimensionLook): Prim
       ...bs.flatMap((b) => (b.dir === 'v' ? [b.pos] : [b.p.x, b.q.x])),
     ].map((u) => u + p.dx);
     out.push(...chain(c, look, `${id}/výšky otvorů`, true, x1 + ROW_MM * k, stops(v0, v1, vs)));
-    out.push(...chain(c, look, `${id}/otvory`, false, v0 - ROW_MM * k, stops(x0, x1, us)));
+    out.push(...chain(c, look, `${id}/otvory`, false, v0 - row * ROW_MM * k, stops(x0, x1, us)));
   }
-  const rows = has ? 2 : 1;
+  const rows = row + 1;
   out.push(...chain(c, look, `${id}/délka`, false, v0 - rows * ROW_MM * k, [x0, x1]));
   out.push(title(c, p, v0 - (rows * ROW_MM + 9) * k));
   return out;
@@ -112,16 +151,22 @@ function flatDims(c: PanelCtx, p: RoomElevationPanel, look: DimensionLook): Prim
   ];
 }
 
-export function drawPanelDims(c: PanelCtx, p: RoomElevationPanel, look: DimensionLook): Primitive[] {
+export function drawPanelDims(
+  c: PanelCtx,
+  p: RoomElevationPanel,
+  look: DimensionLook,
+  fs: PanelFixtures | null = null,
+): Primitive[] {
   if (p.place !== 'wall') return flatDims(c, p, look);
   // Kóty stěny počítají výšky v rovině líce; svislý posun výřezu (PR1210-2) se přičte celé kresbě kót.
-  return p.dy ? movePrimitives(wallDims(c, { ...p, dy: 0 }, look), { x: 0, y: p.dy }) : wallDims(c, p, look);
+  return p.dy
+    ? movePrimitives(wallDims(c, { ...p, dy: 0 }, look, fs), { x: 0, y: p.dy })
+    : wallDims(c, p, look, fs);
 }
 
 /** Spodní okraj panelu i s kótami a nadpisem (výkres; legenda se kreslí pod nejnižší). */
-export function panelBottom(c: PanelCtx, p: RoomElevationPanel): number {
+export function panelBottom(c: PanelCtx, p: RoomElevationPanel, fs: PanelFixtures | null = null): number {
   const a = toDrawing(p, { x: p.box.u0, y: p.box.v0 }).y;
   const b = toDrawing(p, { x: p.box.u1, y: p.box.v1 }).y;
-  const rows = p.place === 'wall' && (p.openings.length || panelBoundaries(c.room, p).length) ? 2 : 1;
-  return Math.min(a, b) - (rows * ROW_MM + 9 + 4) * c.scale;
+  return Math.min(a, b) - (rowsBelow(c, p, fs) * ROW_MM + 9 + 4) * c.scale;
 }
