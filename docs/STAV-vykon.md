@@ -4,21 +4,33 @@ Zdroj: `docs/revize/99-souhrn.md` (TOP 5, bod 3 „Překreslování“). Bod 3 j
 2026-12-03: **3a** mezipaměť hotové kresby (nálezy 54-1, 61-2, 45-2) a **3b** zbytek překreslování (58-1, 64-1,
 51-1, 52-4, 53-2, 65-1, 65-2, 54-2 a 52-3). K vyzkoušení: `?ukazka=dum`.
 
-## Pomalé testy v CI: díl 3/4 (2026-12-28, zatím neřešeno)
+## Pomalé testy v CI (2026-12-28)
 
-„Testy jádra 3/4“ trvají v CI 9 až 15 minut (ostatní díly 6 až 13), proto má úloha limit 25 minut. Změřeno místně,
-4 procesy: 473 souborů, součet 789 s, z toho **434 s (55 %) tři soubory, které kreslí všechny ukázky**:
+**Hotovo:** tři soubory, které kreslí všechny ukázky (dohromady 55 % času jádra), jsou rozdělené po ukázkách do dílů:
+`tools/golden-drawings-<k>` (6), `samples/samples-draw-<k>` (4), `samples/roof-3d-sample-<k>` (2). Díl k bere každou
+n-tou ukázku (`testing/sample-part.ts`), úplnost hlídá `tools/sample-parts.test.mjs`. Vitest jeden soubor na víc
+procesů nedělí – proto dělení na soubory. Kdyby některý díl narostl, zvedni počet dílů a přidej soubor.
 
-- `tools/golden-drawings.test.mjs` 223 s (zlaté snímky), `packages/core/src/samples/samples-draw.test.ts` 153 s,
-  `packages/core/src/samples/roof-3d-sample.test.ts` 58 s; každý další soubor do 20 s.
-- Příčina: každý z nich staví a kreslí přes 300 případů znovu a Vitest jeden soubor na víc procesů nedělí. Dělení
-  na díly podle času nehledí, takže všechny tři vyšly do stejného dílu.
-- Námět: rozdělit ty tři soubory na části podle ukázek (stejné testy, jen víc souborů).
+**Testy v prohlížeči** se nedělily: s `fullyParallel` rozdává Playwright díly i procesy po jednotlivých testech, takže
+`ukazky-vsechna-okna.spec.ts` (255 s) se už rozděluje sám a víc souborů by nic nezměnilo.
 
-**Testy v prohlížeči** jsou rozdělené rovnoměrně: díly trvají obvykle 7 až 11 minut a nejdéle trvá pokaždé jiný.
-V dílu 3/4 (místně, 4 procesy: 396 testů, součet 935 s) zabírá nejvíc `ukazky-vsechna-okna.spec.ts` 255 s, protože
-otevírá okna všech ukázek; pak `rozhrani-sekce` 94 s a `rozhrani-lista` 53 s. Zrušený díl 3/4 (běh ef5bbbfc9) nezdržely testy, ale krok „Prohlížeč pro e2e“: instalace Chromia
-a systémových knihoven trvala 12 min 14 s místo obvyklých 9 s. Limit úlohy je proto 30 minut.
+**Krok „Prohlížeč pro e2e“ 12 min (běh ef5bbbfc9):** Chromium v mezipaměti je (`playwright-Linux-<verze>`, 293 MB, z
+`main`), obvykle krok trvá 9–28 s. Zdržela se nejspíš instalace systémových balíků (`--with-deps`, server balíků
+Ubuntu); záznam běhu jde číst jen po přihlášení, takže to není ověřené. Vypnout `--with-deps` by ubralo písma, na
+kterých může záviset kresba v testech; nechává se.
+
+### Návrh: méně opakovaných běhů při předbíhání větví (neprovedeno)
+
+**Příčina:** když se `main` posune, zelená větev `auto/…` se přestaví a testuje celá znovu. Navíc jeden běh má 11
+úloh a účet zdarma pouští nejvýš 20 najednou – při třech a více větvích úlohy čekají ve frontě (naměřeno až 7 min).
+
+1. **Doporučeno – společný vlak (nejbezpečnější).** Jedna úloha vezme všechny čekající větve `auto/…`, poskládá je
+   na `main` za sebe, pustí CI jednou a `main` posune na přesně otestovaný commit. Spadne-li, větve se pustí
+   jednotlivě jako dnes. Testuje se stejně jako teď, jen méně krát. Cena: nový workflow a jeho testy.
+2. **Hned a bez změny CI:** koordinátor spojí hotové drobnosti do jedné větve a pushne je najednou.
+3. **Nedoporučeno – nepřeskakovat testy po přestavění.** Ani „změnily se jen dokumenty“ není bezpečné: testy čtou
+   `docs/` (nápověda, rozhodnutí).
+4. Merge queue od GitHubu jde jen u repozitářů organizace, tady ne.
 
 ## Kolo 3a – mezipaměť hotové kresby půdorysu a řezu (2026-12-03)
 
