@@ -6,6 +6,7 @@ import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import { SECTION_KINDS, type Section, type SectionKind } from '../../section/types.ts';
 import { S } from '../schema.ts';
+import { rebaseAnnotations } from '../../section/rebase.ts';
 import { withMark } from '../../section/marks.ts';
 import { checkPhaseFilter } from '../view/phase.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -72,20 +73,29 @@ export const sectionUpdate = defineCommand<UpdateParams>({
       points: pointsFrom(p, s.points),
       ...(restyled ? { local: {} } : {}),
     };
-    return { model: putSection(model, checkSection(model, p.mark ? withMark(next, p.mark.trim()) : next)) };
+    const done = checkSection(model, p.mark ? withMark(next, p.mark.trim()) : next);
+    return { model: rebaseAnnotations(putSection(model, done), s, done) };
   },
 });
+
+/** Řez posunutý o vektor; jeho kresba, značky a kóty zůstanou u konstrukce (revize 33-1). */
+export function movedSection(model: Model, s: Section, v: Vec2): Model {
+  const next = checkSection(model, { ...s, points: s.points.map((q) => add(q, v)) });
+  return rebaseAnnotations(putSection(model, next), s, next);
+}
 
 export const sectionMove = defineCommand<{ sectionId: Id; delta: Vec2 }>({
   name: 'section.move',
   label: 'Posunout řez',
-  description: 'Posune celou čáru řezu o vektor delta (mm); směr, hloubka a ostatní zůstanou.',
+  description:
+    'Posune celou čáru řezu o vektor delta (mm); směr, hloubka a ostatní zůstanou. Kresba, značky a kóty řezu ' +
+    'zůstanou u konstrukce, i když se čára posune po své délce.',
   group: 'Řezy a pohledy',
   params: S.object({ sectionId: S.id, delta: S.point }, ['sectionId', 'delta']),
   run(model, p) {
     const s = sectionOf(model, p.sectionId);
     if (s.piece) fail('invalid', 'Čáru pohledu určuje kus – polohu řezu mění pieceDrawing.setCut');
-    return { model: putSection(model, { ...s, points: s.points.map((q) => add(q, p.delta)) }) };
+    return { model: movedSection(model, s, p.delta) };
   },
 });
 

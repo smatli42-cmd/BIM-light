@@ -7,6 +7,7 @@ import type { IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { elevationsAround, isCompassName, type ElevationSpec } from '../../section/elevations.ts';
 import type { Section } from '../../section/types.ts';
+import { rebaseAnnotations } from '../../section/rebase.ts';
 import { checkSection, newSection } from './shape.ts';
 
 const samePoints = (a: readonly Vec2[], b: readonly Vec2[]) =>
@@ -45,6 +46,14 @@ function follow(m: Model, s: Section, spec: ElevationSpec): Section {
   return checkSection(m, { ...s, name, points, direction: spec.direction });
 }
 
+const lengthOf = (s: Section) => dist(s.points[0] as Vec2, s.points[1] as Vec2);
+
+/** Přepočtený pohled; když se fasáda prodloužila (dům se jen neposunul), kresba a kóty zůstanou u ní (33-1). */
+function putFollowed(m: Model, was: Section, now: Section): Model {
+  const next = put(m, now);
+  return Math.abs(lengthOf(was) - lengthOf(now)) > 1 ? rebaseAnnotations(next, was, now) : next;
+}
+
 /**
  * Srovná automatické pohledy s obálkou: odemčené přepočítá, chybějící (ne smazané) vytvoří.
  * Vrátí model a id všech 4 pohledů (v pořadí 1–4). Prázdný model = beze změny.
@@ -58,7 +67,7 @@ export function syncElevations(model: Model, newId: IdGenerator): { model: Model
     const auto = all.find((x) => x.auto);
     if (auto) {
       const next = auto.auto?.locked ? auto : follow(m, auto, spec);
-      if (next !== auto) m = put(m, next);
+      if (next !== auto) m = putFollowed(m, auto, next);
       ids.push(auto.id);
     } else if (!all.length && !m.elevationsAround.removed.includes(spec.mark)) {
       const s = newSection(m, newId(), 'elevation', { ...spec, depth: null });

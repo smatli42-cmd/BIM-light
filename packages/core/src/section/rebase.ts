@@ -1,0 +1,56 @@
+// Anotace řezu po změně jeho čáry (revize 33-1): poloha po výkrese se měří od levého okraje řezu, takže posun nebo
+// prodloužení čáry podél ní by volnou kresbu, značky a kóty posunul proti konstrukci. Posunou se zpět o stejný kus.
+import { translateShape } from '../drafting/transform.ts';
+import { dist, dot, sub } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import type { LevelRef } from '../level-dim/types.ts';
+import type { Model } from '../model/types.ts';
+import { sectionFrame } from './frame.ts';
+import type { Section } from './types.ts';
+
+/** O kolik se po výkrese posunul obraz modelu (mm); otočený nebo obrácený řez = 0 (jiný výkres). */
+export function sectionShift(was: Section, now: Section): number {
+  const [a, b] = [sectionFrame(was), sectionFrame(now)];
+  if (dist(a.right, b.right) > 1e-6 || dist(a.look, b.look) > 1e-6) return 0;
+  const du = dot(sub(a.origin, b.origin), b.right);
+  return Math.abs(du) < 1e-6 ? 0 : du;
+}
+
+/** Poloha značky je posun od otvoru nebo rohu stěny, ne od okraje výkresu. */
+const relative = (r: LevelRef) => r.kind === 'opening' || r.kind === 'terrainMark';
+
+const mapOwn = <T>(rec: Readonly<Record<Id, T>>, own: (x: T) => boolean, f: (x: T) => T) =>
+  Object.values(rec).some(own)
+    ? Object.fromEntries(Object.entries(rec).map(([id, x]) => [id, own(x) ? f(x) : x]))
+    : rec;
+
+/** Model se změněným řezem `now`, jehož kresba, značky a kóty zůstaly na svém místě u konstrukce. */
+export function rebaseAnnotations(m: Model, was: Section, now: Section): Model {
+  const du = sectionShift(was, now);
+  if (!du) return m;
+  const mine = (o: { readonly kind: string; readonly sectionId?: Id }) =>
+    o.kind === 'section' && o.sectionId === now.id;
+  return {
+    ...m,
+    drafts: mapOwn(
+      m.drafts,
+      (d) => mine(d.owner),
+      (d) => ({ ...d, shape: translateShape(d.shape, { x: du, y: 0 }) }),
+    ),
+    symbols: mapOwn(
+      m.symbols,
+      (s) => mine(s.owner),
+      (s) => ({ ...s, at: { ...s.at, x: s.at.x + du } }),
+    ),
+    levelDims: mapOwn(
+      m.levelDims,
+      (d) => d.sectionId === now.id && !relative(d.ref),
+      (d) => ({ ...d, at: d.at + du }),
+    ),
+    sectionDims: mapOwn(
+      m.sectionDims,
+      (d) => d.sectionId === now.id && d.orientation === 'vertical',
+      (d) => ({ ...d, offset: d.offset + du }),
+    ),
+  };
+}

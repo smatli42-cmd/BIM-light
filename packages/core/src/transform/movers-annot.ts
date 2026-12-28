@@ -11,7 +11,7 @@ import { isOutlineRef, type DimRef, type Dimension } from '../dimension/types.ts
 import { dimensionOf } from '../commands/lookup.ts';
 import { carriedLevel, drawnLevel } from '../level-dim/anchor.ts';
 import { planLevelPoint, planLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
-import { putSection, sectionOf } from '../commands/section/section.ts';
+import { movedSection, putSection, sectionOf } from '../commands/section/section.ts';
 import { fail } from '../commands/types.ts';
 import { flat, type Mover, type SelectionIds, type Vec3 } from './types.ts';
 
@@ -134,9 +134,12 @@ export const planLevelDimMover: Mover = {
 export const sectionMover: Mover = {
   key: 'sectionIds',
   label: 'řezy',
-  move: (model, ids, v) =>
+  move: (model, ids, v, _ctx, sel) =>
     ids.reduce((m, id) => {
       const s = sectionOf(m, id);
+      // Samotný řez se posouvá po stojícím modelu; s vybranými prvky jde kresba řezu s nimi.
+      const alone = Object.entries(sel).every(([key, list]) => key === 'sectionIds' || !list.length);
+      if (alone && !s.piece) return movedSection(m, s, flat(v));
       return putSection(m, { ...s, points: s.points.map((q) => add(q, flat(v))) });
     }, model),
   copy: null,
