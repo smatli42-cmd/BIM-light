@@ -1,4 +1,4 @@
-# Návrh: zařizovací předměty (28. 12. 2026, čeká na schválení)
+# Návrh: zařizovací předměty (28. 12. 2026, schváleno 28. 12. 2026)
 
 Klikací maketa: https://claude.ai/artifact/Jcpt35U3a1rgKHmUvf9Zp2 (soukromá), totéž v repu `navrh-zarizovaci-predmety/index.html`.
 
