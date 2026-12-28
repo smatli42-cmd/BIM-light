@@ -1,21 +1,18 @@
 // Hlášení uživatele 2026-11-28: „ve 3D nejsou vidět střechy“ a „testovací objekty s krovy mají připojenou
 // stěnu ke střeše, a tím pádem je pozednice ve stěně“. Ukázky se střechou mají vrstvu Střechy ve 3D zapnutou
 // (kromě krov-skryti, která skrývání ukazuje záměrně) a žádná stěna neprorůstá pozednicí.
+// Vrstvu Střechy u všech ukázek hlídají díly roof-3d-sample-<k>.test.ts, tady zůstávají pozednice.
 import { describe, expect, it } from 'vitest';
 import { beamSolid, hull2 } from '../beam/geometry.ts';
 import { allBeams } from '../beam/queries.ts';
 import { clipRect, planePolygon, polygonsArea } from '../covering/polygon.ts';
 import { sequentialIds } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { allRoofs } from '../roof/queries.ts';
-import { layerState } from '../view/effective.ts';
 import { allWalls } from '../wall/queries.ts';
 import { wallFootprint, wallLayerPrisms } from '../wall-roof/attach.ts';
 import { zAt } from '../wall-roof/underside.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
-import { buildSample, findSample, SAMPLES } from './index.ts';
-
-const HIDDEN_ON_PURPOSE = new Set(['krov-skryti']);
+import { buildSample, findSample } from './index.ts';
 
 const build = (key: string): Model => {
   const s = findSample(key);
@@ -39,18 +36,6 @@ function wallTopUnder(m: Model, wallId: string, plate: readonly { x: number; y: 
 }
 
 describe('hlášení uživatele 2026-11-28: střechy ve 3D a pozednice na koruně zdi v ukázkách', () => {
-  it.each(SAMPLES.map((s) => s.key))(
-    '%s: se střechou má ve všech 3D pohledech zapnutou vrstvu Střechy (kromě krov-skryti)',
-    (key) => {
-      const m = build(key);
-      if (!allRoofs(m).length) return;
-      const layer = Object.values(m.display.layers).find((l) => l.name === 'Střechy');
-      if (!layer) throw new Error(`${key}: chybí vrstva Střechy`);
-      const visible = Object.values(m.views3d).every((v) => layerState(m.display, v, layer.id).visible);
-      expect(visible).toBe(!HIDDEN_ON_PURPOSE.has(key));
-    },
-  );
-
   it.each(['strechy-pozednice', 'krov', 'krov-generator', 'krov-spojit', 'dum'])(
     '%s: stěny připojené ke střeše končí pod pozednicí (žádná pozednice ve stěně)',
     (key) => {
