@@ -38,5 +38,6 @@ describe(N, () => {
     const m = buildSample(findSample('dum') as Sample, sequentialIds());
     const rows = roomDaylightQuery.run(m, {}) as Row[];
     expect(rows.some((x) => x.wallGlass > 0)).toBe(true);
-  });
+    // Staví celý dům: samotný ~10 s, při souběžných bězích přes 20 s (stejně jako samples-draw.test.ts).
+  }, 60_000);
 });
