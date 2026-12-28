@@ -13,6 +13,7 @@ import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { CrossSection, LayerSpan } from './layers.ts';
 import { modelAtCut } from './band-model.ts';
+import { builtModel } from './built-model.ts';
 import { allWalls, wallSection } from './queries.ts';
 import { slantedLine } from './taper.ts';
 import type { Wall, WallFace } from './types.ts';
@@ -66,11 +67,13 @@ const built = modelMemo(
  * `absent` = napojené stěny, které ve zkoumané výšce nejsou (geometry-bands.ts).
  */
 export function wallGeometry(
-  input: Model,
+  given: Model,
   wall: Wall,
   cutPlane?: number,
   absent?: ReadonlySet<Id>,
 ): WallGeometry {
+  // Kóta nebo nábytek tvar stěny nemění: platí výsledek předchozího modelu (built-model.ts, fronta 11-2).
+  const input = builtModel(given);
   // Pásy bez některých sousedů (`absent`) se nedrží – jsou vzácné a klíčem by byla celá množina.
   if (absent?.size) return buildGeometry(input, wall, cutPlane, absent);
   const ofModel = built(input);

@@ -20,6 +20,7 @@ import { allSlabs } from '../slab/queries.ts';
 import { isStructural, type Slab } from '../slab/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
+import { builtModel } from '../wall/built-model.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 
@@ -50,7 +51,9 @@ interface Ctx {
 
 const ctxs = new WeakMap<Model, Ctx>();
 
-function ctxOf(m: Model): Ctx {
+/** Podklady výpočtu; kóta ani nábytek je nemění, platí tedy i pro model po takovém příkazu (fronta 11-2). */
+function ctxOf(given: Model): Ctx {
+  const m = builtModel(given);
   const hit = ctxs.get(m);
   if (hit) return hit;
   const slabs = allSlabs(m)

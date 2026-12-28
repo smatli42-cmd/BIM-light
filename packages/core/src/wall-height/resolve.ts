@@ -2,7 +2,9 @@
 // a prodloužení vrstev nahoře a dole (omítka pod strop, sokl pod podlahu). Jen výpočet, nic se neukládá.
 import { resolveHeight, type ResolvedHeight } from '../model/height.ts';
 import { modelMemo } from '../memo/model-memo.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
+import { builtModel } from '../wall/built-model.ts';
 import type { Wall, WallLayer } from '../wall/types.ts';
 import { wallBase, wallTop } from './base-slab.ts';
 import { wallRoofTopRange } from '../wall-roof/attach.ts';
@@ -38,7 +40,8 @@ export interface WallHeight extends ResolvedHeight {
  * Spočítá výšku stěny, pásů a vrstev. Prodloužení dole platí pro vrstvy nejspodnějšího pásu,
  * nahoře pro vrstvy pásu, který končí vrškem stěny. Záporné prodloužení vrstvu zkrátí.
  */
-export function wallHeight(model: Model, wall: Wall): WallHeight {
+export function wallHeight(input: Model, wall: Wall): WallHeight {
+  const model = builtModel(input);
   const ofModel = heights(model);
   const hit = ofModel.get(wall);
   if (hit) return hit;
@@ -63,13 +66,14 @@ export function layerLevels(
   return { bottom: l.bottom, top: l.top, flatTop };
 }
 
-/** Výšky stěn posledních modelů (podle objektu stěny; jako geometrie stěny, fronta 01-7). */
+/** Výšky stěn posledních staveb (podle objektu stěny; jako geometrie stěny, fronta 01-7 a 11-2). */
 const heights = modelMemo(
   () => '',
   () => new WeakMap<Wall, WallHeight>(),
 );
 
 function computeHeight(model: Model, wall: Wall): WallHeight {
+  countWork('wallHeight');
   // Vršek ve skladbě podlahy nad nosnou deskou se zkrátí na její horní líc (base-slab.ts).
   const flatTop = wallTop(model, wall);
   const resolved = resolveHeight(model, wall.height);

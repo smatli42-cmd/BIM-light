@@ -24,6 +24,14 @@ export type WorkKind =
   | 'snapPair'
   /** Geometrie jedné stěny (líce, vrstvy, obrys) sestavená z modelu (fronta 01-7, 31-1). */
   | 'wallBuild'
+  /** Výška jedné stěny (vazba na podlaží, desku a střechu) spočítaná z modelu (fronta 11-2). */
+  | 'wallHeight'
+  /** Plochy a hrany prvků řezu pro výběr a přichytávání (fronta 32-2). */
+  | 'sectionShapes'
+  /** Prvky viditelné v řezu a model bez skrytých (fronta 32-1). */
+  | 'sectionElements'
+  /** Tvar všech základů (fronta ZK-1). */
+  | 'foundation'
   /** Sestavení rejstříku napojení stěn z celého seznamu vztahů (fronta 10-1). */
   | 'connectionIndex'
   /** Dvojice stěna × deska, u které se počítá překryv v půdorysu (fronta 12-1). */
@@ -47,6 +55,10 @@ const counts: Record<WorkKind, number> = {
   schedule: 0,
   snapPair: 0,
   wallBuild: 0,
+  wallHeight: 0,
+  sectionShapes: 0,
+  sectionElements: 0,
+  foundation: 0,
   connectionIndex: 0,
   slabWallPair: 0,
   roomEdgePair: 0,

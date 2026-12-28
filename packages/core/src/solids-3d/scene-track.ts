@@ -2,6 +2,7 @@
 // – záznamy prvků po jednom, tabulky typů a nastavení celé. Výsledek platí, dokud jsou přečtená data táž (model je
 // neměnný, stejný objekt = stejná data). Nová závislost v jádře se tak do vstupů dostane sama.
 import type { Id } from '../ids/global-id.ts';
+import { watchReads } from '../memo/model-parts.ts';
 import type { Category } from '../model/categories.ts';
 import type { Element, Model } from '../model/types.ts';
 import { ITEM_PARTS } from '../rules/items.ts';
@@ -70,7 +71,7 @@ export function trackModel(m: Model, seen: readonly Category[] | null = null): T
   const reads = new Map<string, Read>();
   const note = (key: string, r: Read) => void (reads.has(key) || reads.set(key, r));
   const tables = new Map<Key, unknown>();
-  const model = {} as Model;
+  const model = watchReads({} as Model);
   for (const part of Object.keys(m) as Key[])
     Object.defineProperty(model, part, {
       enumerable: true,
