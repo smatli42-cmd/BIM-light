@@ -114,12 +114,21 @@ export interface ItemType {
   readonly materials: Readonly<Record<string, Id | null>>;
   /** Údaje vestavného spotřebiče (druh `appliance`): zkratka, nika, čelo, výrobce, kód, přípojky. */
   readonly appliance?: ApplianceSpec;
+  /** Výrobek do výpisu (item/product.ts); chybí = nevyplněný. */
+  readonly product?: ItemProduct;
   /** Osazení do desky nábytku (item/seating); chybí = výchozí osazení šablony. */
   readonly seating?: Seating;
   /** Vlastní půdorysná značka podle podrobnosti (STAV-predmety P2 2, Rozhodl Code 8); chybí = generovaná. */
   readonly planSymbols?: Partial<Readonly<Record<SymbolDetail, CustomSymbol>>>;
   /** Pořadí v půdorysu všech kusů typu, které nemají vlastní; chybí = podle výšky (plan-cover). */
   readonly planOrder?: PlanOrder;
+}
+
+/** Výrobce, kód a popis typu do výpisu; u spotřebiče jen popis, výrobce a kód nese `appliance`. */
+export interface ItemProduct {
+  readonly maker?: string;
+  readonly code?: string;
+  readonly description?: string;
 }
 
 /** Upravená značka typu: tvary v soustavě předmětu a velikost, ve které byla nakreslená (natahuje se). */

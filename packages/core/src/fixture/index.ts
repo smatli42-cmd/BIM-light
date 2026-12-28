@@ -16,7 +16,10 @@ export {
   type FixtureLimits,
   type FixtureState,
 } from './check.ts';
-export { OUTLET_PARAMS } from './outlets.ts';
+export { OUTLET_PARAMS, outletsOf } from './outlets.ts';
 export { fixtureDims, fixtureDimState, fixtureDrawingName, fixtureWalls } from './dim-plan.ts';
+export { fixtureTags, fixtureTagState, isFixtureLink, roomFixtures } from './tags.ts';
+export { composedDescription } from './list-facts.ts';
+export { isListed } from './listed.ts';
 export { axisGaps, axisGapsBehind } from './gaps.ts';
 export { fixturePreview, type FixturePreview } from './preview.ts';

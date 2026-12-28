@@ -9,6 +9,7 @@ import { followCutouts } from '../cutout/follow.ts';
 import { followDims } from '../drafting/dim2d-follow.ts';
 import { followWorktops } from '../worktop/follow.ts';
 import { followAssemblies } from '../furniture-assembly/follow.ts';
+import { followFixtureTags } from '../fixture/tags.ts';
 import { followFootings } from '../footing/follow.ts';
 import { followDormers } from '../dormer/follow.ts';
 import { followElectro } from '../electro/follow.ts';
@@ -109,9 +110,15 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   // Stejné skříně mají stejné označení – až když jsou skříně i vložené spotřebiče hotové.
   // Výkresy kusů až po označení: čáry pohledů a názvy jdou za hotovým kusem.
   // Posuny popisek smazaných oken, dveří a stěn v řezech zmizí s nimi.
+  // Štítky smazaných zařizovacích předmětů taky.
   // Složky Pohledů nakonec: pohledy už jsou všechny založené, nebo smazané.
   // Výkres podhledů až po podhledech: kóty, detaily a místa na listu.
   const pieces = followPieces(b, followPanelMarks(b, followTypeMarks(b, done)), notes);
   const drawn = followCeilingSheets(b, pieces, id, notes);
-  return followViewFolders(b, pruneLabelOffsets(followLabels(cut, drawn)), id, ctx.unfiled);
+  return followViewFolders(
+    b,
+    pruneLabelOffsets(followLabels(cut, followFixtureTags(b, drawn))),
+    id,
+    ctx.unfiled,
+  );
 }

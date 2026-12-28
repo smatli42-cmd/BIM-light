@@ -8,6 +8,9 @@ import type { Model } from '../../model/types.ts';
 type Linked = DraftItem & { shape: Extract<DraftShape, { kind: 'label' }> };
 const linkOf = (d: DraftItem) => (d.shape.kind === 'label' ? d.shape.link : undefined);
 
+/** Popiska jednoho místa prvku (základ, štítek zařizovacího předmětu): typ má každá svůj. */
+export const isSpotLabel = (d: DraftItem): boolean => !!linkOf(d)?.spot;
+
 /** Vlastní typ popisky; null = podle výchozího typu projektu. */
 export function withLabelType(d: DraftItem, typeId: Id | null): DraftItem {
   const link = linkOf(d);

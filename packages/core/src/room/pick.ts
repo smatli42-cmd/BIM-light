@@ -8,16 +8,15 @@ import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { isSelectable } from '../view/draw-view.ts';
 import type { View } from '../view/types.ts';
-import { fittedStampLines, stampCenter, stampLayout } from './draw.ts';
 import { allRoomGeometry } from './queries.ts';
-import { stampLookIn } from './stamp-look.ts';
+import { stampBox, type StampBox } from './stamp-box.ts';
 
 /** Místnost pohledu připravená pro zásah myší: obrys s ostrovy a rámeček razítka (půlrozměry v mm). */
 interface RoomPick {
   readonly id: Id;
   readonly outline: readonly Vec2[];
   readonly holes: readonly (readonly Vec2[])[];
-  readonly stamp: { readonly at: Vec2; readonly halfW: number; readonly halfH: number } | null;
+  readonly stamp: StampBox | null;
 }
 
 /**
@@ -31,14 +30,11 @@ const roomPicks = viewMemo((model, view): readonly RoomPick[] => {
     .filter((r) => r.variant.kind === 'main' && isSelectable(model, view, r.id))
     .map((r) => {
       const g = geo.get(r.id);
-      const look = stampLookIn(model, view, r);
-      const b =
-        g && look.visible && stampLayout(fittedStampLines(model, r, g, look, view.scale), view.scale, look);
       return {
         id: r.id,
         outline: g?.outline ?? [],
         holes: g?.holes ?? [],
-        stamp: b ? { at: stampCenter(r), halfW: b.halfW, halfH: b.halfH } : null,
+        stamp: stampBox(model, view, r, g),
       };
     });
 });

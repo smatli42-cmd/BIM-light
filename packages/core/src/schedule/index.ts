@@ -15,3 +15,4 @@ export { FURNITURE_SOURCE, furnitureScheduleDef } from './source-furniture.ts';
 export { legendView } from './source-site-legend.ts';
 export { APPLIANCES_SOURCE } from './source-appliances.ts';
 export { ROOF_LINES_SCHEDULE, ROOF_PLANES_SCHEDULE } from './source-roofs.ts';
+export { FIXTURE_LIST, FIXTURE_LIST_FIELDS, isFixtureList } from './fixture-list.ts';

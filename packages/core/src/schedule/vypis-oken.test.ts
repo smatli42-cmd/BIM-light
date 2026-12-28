@@ -210,9 +210,9 @@ describe('vypis-oken 6: obrázek odpovídá skutečnosti', () => {
 });
 
 describe('vypis-oken 7: obrázek je vlastnost zdroje výkazu', () => {
-  it(`${T} 7: umí ho okna, dveře a střešní okna; ostatní zdroje ho odmítnou`, () => {
+  it(`${T} 7: umí ho okna, dveře, střešní okna a zařizovací předměty; ostatní zdroje ho odmítnou`, () => {
     const able = Object.entries(SCHEDULE_SOURCE_DEFS).flatMap(([k, d]) => (d.picture ? [k] : []));
-    expect(able).toEqual(['windows', 'doors', 'roof-windows']);
+    expect(able).toEqual(['windows', 'doors', 'roof-windows', 'sanitary']);
     const { editor } = fixture();
     const set = (scheduleId: string, picture: object) =>
       editor.execute('schedule.update', { scheduleId, picture });

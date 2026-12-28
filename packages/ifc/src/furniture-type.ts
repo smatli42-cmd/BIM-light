@@ -24,6 +24,8 @@ export interface TypeInfo {
   readonly kind: string;
   readonly maker?: string;
   readonly code?: string;
+  /** Popis výrobku do výpisu. */
+  readonly description?: string;
 }
 
 export interface PieceInfo {
@@ -134,7 +136,7 @@ export class FurnitureWriter {
         str(t.id ? modelGlobalId(t.id) : derivedGlobalId(t.key)),
         null,
         str(t.name),
-        null,
+        t.description ? str(t.description) : null,
         null,
         sets.length ? sets : null,
         maps,

@@ -1,5 +1,7 @@
 // Přepis označení z popisky (docs/navrh-editor-popisek.md 4 a P5): mění se označení prvku, ne text popisky, takže
 // nové označení ukážou všechny výkresy i výkazy. Kontrola duplicit je stejná jako u příkazů jednotlivých druhů.
+import { isListed } from '../../fixture/listed.ts';
+import { itemTypeUpdate } from '../item/types.ts';
 import type { Id } from '../../ids/index.ts';
 import { labeledElement } from '../../label/subject.ts';
 import { findWall } from '../../wall/queries.ts';
@@ -17,7 +19,7 @@ export const labelSetMark = defineCommand<{ labelId?: Id; elementId?: Id; mark: 
   description:
     'Přepíše označení prvku, který popiska labelId (nebo přímo elementId) popisuje: skříň a předmět (jako ' +
     'furniture.setMark), okno a dveře (opening.setTag), u stěny značku jejího typu – změní se u všech stěn toho ' +
-    'typu (wallType.setMark), stejně u základu (footingType.update). Text popisky se neukládá, nové označení ukážou všechny výkresy a výkazy. Obsazené ' +
+    'typu (wallType.setMark), stejně u základu (footingType.update) a zařizovacího předmětu (itemType.update). Text popisky se neukládá, nové označení ukážou všechny výkresy a výkazy. Obsazené ' +
     'označení se odmítne; prázdné mark = zase automaticky (stěna ho mít musí).',
   group: GROUP,
   params: S.object(
@@ -39,6 +41,10 @@ export const labelSetMark = defineCommand<{ labelId?: Id; elementId?: Id; mark: 
       const m = { ...model, footings: { ...model.footings, [id]: plain } };
       return footingTypeUpdate.run(m, { typeId: footing.typeId, mark }, ctx);
     }
+    // Zařizovací předmět má označení typu, stejné pro všechny jeho kusy.
+    const item = model.items[id];
+    if (item && isListed(model, item))
+      return itemTypeUpdate.run(model, { typeId: item.typeId, mark: p.mark }, ctx);
     return furnitureSetMark.run(model, { elementId: id, mark: p.mark }, ctx);
   },
 });

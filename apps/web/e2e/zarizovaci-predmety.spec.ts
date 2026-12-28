@@ -156,3 +156,31 @@ test('navrh-zarizovaci-predmety 5 / Z5: rohová vana dosedne do rohu, v panelu p
   await page.getByTestId('fixture-kind-bathtubFree').click();
   await expect.poll(() => placed(page, 'bathtubFree').then((v) => v?.on)).toBe('face');
 });
+
+test('navrh-zarizovaci-predmety 6 / Z6: štítky z panelu místnosti, výpis se značkou, legenda a výrobek', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await page.getByTestId('tool-fixture').waitFor();
+  const seed = await page.evaluate(() => {
+    const m = window.__bim!.model() as unknown as {
+      rooms: Record<
+        string,
+        { name: string; seed: { x: number; y: number }; stampAt?: { x: number; y: number } }
+      >;
+    };
+    const r = Object.values(m.rooms).find((x) => x.name === 'Koupelna 2')!;
+    return r.stampAt ?? r.seed;
+  });
+  await clickAt(page, seed.x, seed.y);
+  const tags = page.getByTestId('fixture-tags');
+  await tags.click();
+  await expect(tags).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByTestId('fixture-list').click();
+  const table = page.getByTestId('schedule-table');
+  await expect(page.getByTestId('schedule-picture-head')).toHaveText('Značka');
+  await expect(table.getByRole('row').filter({ hasText: 'U1' })).toContainText('S, T, K DN 40');
+  await expect(table.locator('td.pic canvas, td.pic svg, td.pic img').first()).toBeVisible();
+});

@@ -53,7 +53,7 @@ export const FLAGS: readonly FeatureFlag[] = [
   {
     name: 'zarizovaci-predmety',
     description:
-      'zařizovací předměty (Z1 až Z5): vlastní ikona a panel, míra na osu, předměty koupelny, baterie, kóty os a výkres koupelny, předstěna',
+      'zařizovací předměty (Z1 až Z6): vlastní ikona a panel, míra na osu, předměty koupelny, baterie, kóty os a výkres koupelny, předstěna, štítky, výpis a legenda',
     owner: 'zarizovaci-predmety',
     until: '2027-01-15',
   },

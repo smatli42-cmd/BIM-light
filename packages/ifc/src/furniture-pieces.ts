@@ -10,6 +10,7 @@ import {
   itemShape,
   itemSolids,
   materialOpacity,
+  productOf,
   SHARED_PART_NAMES,
   typeIfcClass,
   typeTemplate,
@@ -65,7 +66,7 @@ export function itemPiece(m: Model, it: Item, marks: ReadonlyMap<Id, string>): P
     type: {
       ...{ key: `${t.id}/item-type`, id: t.id, cls, predefined: predefinedOf(cls, tpl.ifcPredefined) },
       ...{ name: t.name, mark: t.mark, kind: tpl.name },
-      ...(t.appliance && { maker: t.appliance.maker, code: t.appliance.code }),
+      ...productOf(t),
     },
     piece: {
       ...{ id: it.id, name: t.name, mark: marks.get(it.id) ?? it.mark ?? t.mark, status: it.status },

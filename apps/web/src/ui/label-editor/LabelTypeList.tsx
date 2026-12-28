@@ -21,6 +21,7 @@ export const NEW_FOR: Readonly<Record<LabelTarget, string>> = {
   door: 'Dveře',
   wall: 'Stěnu',
   footing: 'Základ',
+  fixture: 'Zařizovací předmět',
 };
 
 export function duplicateLabel(s: Session, type: LabelType) {

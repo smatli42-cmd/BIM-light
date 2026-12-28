@@ -68,7 +68,7 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
   label: 'Předměty',
   description:
     'Typy předmětů (id, name, mark, template = klíč vestavěné šablony nebo id vlastní, params = výchozí ' +
-    'pro nové kusy, materials role → materiál, planOrder = pořadí kusů typu v půdorysu, seating = platné osazení do desky { kind, above } a allowed = ' +
+    'pro nové kusy, materials role → materiál, planOrder = pořadí kusů typu v půdorysu, product = výrobce, kód a popis do výpisu, u spotřebiče výrobce a kód v appliance, seating = platné osazení do desky { kind, above } a allowed = ' +
     'povolené volby) a ' +
     'kusy (id, typeId, storeyId, point = střed zadní hrany, rotation, mirrored, elevation, params kusu, ' +
     'size = šířka × hloubka × výška podle šablony, mount = uložení: { kind: "free" } volně, { kind: "slot", ' +
@@ -97,6 +97,7 @@ export const itemList = defineQuery<{ storeyId?: string; itemId?: string }, unkn
       params: t.params,
       ...typeSeatingFacts(m, t),
       ...(t.appliance && { appliance: t.appliance }),
+      ...(t.product && { product: t.product }),
       materials: Object.fromEntries(
         Object.entries(t.materials).map(([r, id]) => [r, { id, name: matName(m, id) }]),
       ),

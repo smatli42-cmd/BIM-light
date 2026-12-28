@@ -10,6 +10,7 @@ import {
   type Status,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { columnShown, listHidden } from '../../session/fixture-list.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Input } from '../kit/Input.tsx';
 import { useRange } from '../kit/use-range.tsx';
@@ -51,17 +52,19 @@ function Columns({ def, update }: { def: ScheduleDef; update: Update }) {
   return (
     <fieldset>
       <legend>Sloupce</legend>
-      {source.fields.map((f) => (
-        <label key={f.key} class="check">
-          <input
-            type="checkbox"
-            data-testid={`schedule-field-${f.key}`}
-            checked={def.fields.includes(f.key)}
-            onChange={(e) => toggle(f.key, e.currentTarget.checked)}
-          />
-          {f.label}
-        </label>
-      ))}
+      {source.fields
+        .filter((f) => columnShown(def.source, f.key, def.fields.includes(f.key)))
+        .map((f) => (
+          <label key={f.key} class="check">
+            <input
+              type="checkbox"
+              data-testid={`schedule-field-${f.key}`}
+              checked={def.fields.includes(f.key)}
+              onChange={(e) => toggle(f.key, e.currentTarget.checked)}
+            />
+            {f.label}
+          </label>
+        ))}
     </fieldset>
   );
 }
@@ -69,7 +72,7 @@ function Columns({ def, update }: { def: ScheduleDef; update: Update }) {
 /** Legenda: jen použité typy; okna a dveře nic (plochy nepočítají); ostatní zdroje: mez odečtu otvorů. */
 function SourceRule({ def, update }: { def: ScheduleDef; update: Update }) {
   const range = useRange(0, Infinity, 'm²');
-  if (SCHEDULE_SOURCE_DEFS[def.source].picture) return null;
+  if (SCHEDULE_SOURCE_DEFS[def.source].picture && !listHidden(def.source)) return null;
   if (def.source === 'wall-types')
     return (
       <label class="check">

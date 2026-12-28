@@ -4,6 +4,7 @@
 // obrys těla je lomená čára po společné mřížce oblouku (chyba do 0,5 mm).
 import {
   arcData,
+  isWallFront,
   leftNormal,
   norm,
   referenceDepth,
@@ -140,7 +141,8 @@ export function writeWall(
   );
   const name = m.wallTypes[w.typeId]?.name ?? 'Stěna';
   const props = wallProperties(m, w);
-  const kind = predefined(props);
+  // Předstěna nese instalace; ostatní stěny podle funkce typu.
+  const kind = isWallFront(w) ? { type: 'PLUMBINGWALL', userType: null } : predefined(props);
   const wall = c.w.add('IfcWall', [
     str(modelGlobalId(w.id)),
     null,

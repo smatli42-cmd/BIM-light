@@ -68,7 +68,7 @@ export function drawItemPlan(m: Model, it: Item, gx: ElementGraphics, view: View
  * Zkratka spotřebiče uprostřed obrysu (STAV-nabytek-spotrebice, Rozhodl Code 3): text z typu, barva a
  * viditelnost podle obrysu předmětu, výška písma popisek výkresu.
  */
-function applianceLabel(
+export function applianceLabel(
   m: Model,
   it: Item,
   gx: ElementGraphics,

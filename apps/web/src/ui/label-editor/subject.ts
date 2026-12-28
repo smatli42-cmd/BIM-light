@@ -3,6 +3,7 @@
 import {
   allFurnitureFacts,
   defaultSpotsOf,
+  fixtureLabelSubject,
   footingLabelSubject,
   type FootingSpot,
   homeSpot,
@@ -51,6 +52,7 @@ export const SAMPLE_TEXT: Readonly<Record<LabelTarget, string>> = {
   door: 'Vzorové dveře · 800 × 1970',
   wall: 'Vzorová stěna · Zdivo 300',
   footing: 'Vzorový pas · 600 × 500',
+  fixture: 'Vzorové WC · 360 × 530',
 };
 export const TARGET_ICON: Readonly<Record<LabelTarget, IconName>> = {
   furniture: 'cabinet',
@@ -58,6 +60,7 @@ export const TARGET_ICON: Readonly<Record<LabelTarget, IconName>> = {
   door: 'rect',
   wall: 'wall',
   footing: 'footing',
+  fixture: 'fixture',
 };
 /** Hodnota výběru „vzorový kus“ (pro každý druh zvlášť). */
 export const sampleKey = (t: LabelTarget): string => `sample:${t}`;
@@ -102,9 +105,19 @@ const footings = (m: Model): PreviewPiece[] =>
     return [{ id: f.id, text, mark, storeyId: f.storeyId, roomId: null, icon: TARGET_ICON.footing }];
   });
 
+const fixtures = (m: Model): PreviewPiece[] =>
+  Object.values(m.items).flatMap((it): PreviewPiece[] => {
+    const v = it.variant.kind === 'main' ? labelValues(m, 'fixture', it.id) : null;
+    if (!v) return [];
+    const mark = String(v['mark'] ?? '');
+    const text = `${mark} ${String(v['name'] ?? '')} · ${String(v['dims'] ?? '')}`;
+    return [{ id: it.id, text, mark, storeyId: it.storeyId, roomId: null, icon: TARGET_ICON.fixture }];
+  });
+
 const allPieces = (m: Model, t: LabelTarget) => {
   if (t === 'furniture') return furniture(m);
   if (t === 'footing') return footings(m);
+  if (t === 'fixture') return fixtures(m);
   return t === 'wall' ? walls(m) : openings(m, t);
 };
 
@@ -166,6 +179,10 @@ export function previewOn(s: Session, type: LabelType): PreviewOn {
     const subject = (piece && labelSubject(m, piece.id)) ?? SAMPLE_SUBJECT;
     const noun = piece?.icon === 'item' ? 'předmět' : 'skříň';
     return { ...base, subject, at: view && { model: m, view }, noun };
+  }
+  if (type.target === 'fixture') {
+    const subject = fixtureLabelSubject(m, piece?.id ?? null);
+    return { ...base, subject, at: view && { model: m, view }, noun: 'předmět' };
   }
   if (type.target === 'wall') {
     const wall = wallLabelSubject(m, piece?.id ?? null);

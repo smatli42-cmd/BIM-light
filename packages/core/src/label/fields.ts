@@ -6,6 +6,7 @@ import type { ScheduleField, ScheduleSourceDef } from '../schedule/fields.ts';
 import { ROOF_FIELDS } from '../schedule/source-roof-windows.ts';
 import { FOOTING_LABEL_SOURCE } from '../schedule/source-footing-label.ts';
 import { FURNITURE_SOURCE } from '../schedule/source-furniture.ts';
+import { SANITARY_SOURCE } from '../schedule/source-sanitary.ts';
 import { WALLS_SOURCE } from '../schedule/source-walls.ts';
 import { DOORS_SOURCE, WINDOWS_SOURCE } from '../schedule/source-windows.ts';
 import type { ScheduleRow } from '../schedule/types.ts';
@@ -128,6 +129,23 @@ export const LABEL_TARGET_DEFS: Readonly<Record<LabelTarget, TargetDef>> = {
       ['Stav', ['status', 'variant']],
     ],
     tableOnly: [],
+  },
+  fixture: {
+    group: 'Zařizovací předměty',
+    genitive: 'zařizovacího předmětu',
+    plural: 'zařizovacích předmětů',
+    source: () => SANITARY_SOURCE,
+    mark: 'mark',
+    thousands: true,
+    fieldGroups: [
+      ['Označení', ['mark', 'name', 'description']],
+      ['Rozměry', ['dims', 'size', 'top', 'drain']],
+      ['Připojení', ['connections']],
+      ['Výrobek', ['maker', 'code']],
+      ['Umístění', ['room', 'storey']],
+      ['Stav', ['status', 'variant']],
+    ],
+    tableOnly: ['count'],
   },
 };
 

@@ -60,6 +60,22 @@ export function labelSubject(m: Model, elementId: Id): LabelSubject | null {
   return values && piece && { elementId, values, piece };
 }
 
+/** Zařizovací předmět jako předloha náhledu štítku; bez předmětu vzorové WC. */
+export function fixtureLabelSubject(m: Model, elementId: Id | null): LabelSubject {
+  const values = elementId && labelValues(m, 'fixture', elementId);
+  const piece = elementId && pieceFootprint(m, elementId);
+  if (values && piece) return { elementId, values, piece };
+  const { outline, center } = SAMPLE_SUBJECT.piece;
+  return {
+    elementId: null,
+    values: {
+      ...{ mark: 'WC1', name: 'WC závěsné', description: 'WC závěsné', dims: '360 × 530', top: '430' },
+      ...{ connections: 'S, K DN 90', room: '101 Koupelna', storey: '1.NP', status: '', variant: '' },
+    },
+    piece: { center, outline: outline.map((p) => ({ x: p.x / 5, y: p.y })) },
+  };
+}
+
 export interface LabelSample {
   readonly lines: readonly LabelLine[];
   readonly layout: LabelLayout;

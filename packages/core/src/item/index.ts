@@ -55,3 +55,4 @@ export {
   type ItemFunction,
 } from './functions.ts';
 export * from './role-color.ts';
+export { productOf, type ProductText } from './product.ts';

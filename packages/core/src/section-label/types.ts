@@ -7,8 +7,8 @@ import type { LabelLayout } from '../label/layout.ts';
 import type { PieceOutline } from '../label/leader.ts';
 import type { FootingSpot, LabelSpot, LabelType } from '../label/types.ts';
 
-/** Místa popisek, které umí nakreslit řez a pohled; nábytek a základ ji mají vloženou (2D kresba). */
-export type SectionSpot = Exclude<LabelSpot, 'furniture' | FootingSpot>;
+/** Místa popisek, které umí nakreslit řez a pohled; nábytek, zařizovací předmět a základ ji mají vloženou (2D kresba). */
+export type SectionSpot = Exclude<LabelSpot, 'furniture' | 'fixture' | FootingSpot>;
 
 /** Položka kresby stylu, která popisku v řezu a pohledu zapíná (výchozí vypnuté). */
 export const SECTION_SPOT_ITEM = {

@@ -1,6 +1,5 @@
 // Příkazy typů popisek (docs/navrh-editor-popisek.md, kap. 6): jedna věta uživatele = jeden příkaz. Změna typu
 // se projeví u všech popisek, které ho používají, na všech výkresech; jedna změna = jeden krok Zpět.
-import { isFootingLabel } from '../../footing/label-place.ts';
 import { footingSpotOf } from '../../label/registry.ts';
 import type { Id } from '../../ids/index.ts';
 import { builtinLabelType, NEW_TYPE_BASE } from '../../label/builtin.ts';
@@ -19,7 +18,7 @@ import {
   spotOf,
   type PlaceParam,
 } from './opening-type.ts';
-import { setPieceType, setSpotType, withLabelType } from './piece-type.ts';
+import { isSpotLabel, setPieceType, setSpotType, withLabelType } from './piece-type.ts';
 import { TYPE_FIELDS, type TypeFields } from './schema.ts';
 import { freeLabelName, labelTypeOf, putLabelType, withTypes } from './store.ts';
 import { retypeWallTags, selectedWallTags, setWallTagType } from './wall-type.ts';
@@ -118,10 +117,10 @@ const duplicate = defineCommand<{
     const given = p.elementIds ?? [];
     const labels = p.labelIds ?? [];
     const tags = selectedWallTags(m, [...labels, ...given]);
-    // Základ má popisek víc, kopii dostane jen vybraná.
+    // Základ má popisek víc, kopii dostane jen vybraná; stejně štítek předmětu.
     const spots = labels.flatMap((id) => {
       const d = m.drafts[id];
-      return d && isFootingLabel(d) && t.target === 'footing' ? [d] : [];
+      return d && isSpotLabel(d) && labelTargetOf(d) === t.target ? [d] : [];
     });
     const onFooting = new Set(spots.map((d) => d.id));
     const pieces = labels

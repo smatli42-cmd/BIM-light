@@ -1,20 +1,25 @@
-// Koupelna v panelu místnosti (maketa, scéna Hotový půdorys): kóty os předmětů, výkres koupelny a věta z kontroly. Jen u
+// Koupelna v panelu místnosti (maketa, scéna Hotový půdorys): kóty os předmětů, štítky, výkres koupelny, výpis a věta z kontroly. Jen u
 // místnosti, kde nějaký předmět na stěně je; ostatní místnosti a program bez přepínače se nemění.
 import {
+  FIXTURE_LIST,
   fixtureDims,
   fixtureDimState,
   fixtureDrawingName,
   fixtureIssues,
+  fixtureTagState,
   fixtureWalls,
+  isFixtureList,
+  roomFixtures,
   roomFronts,
   roomInfo,
   roomLabel,
+  type Item,
   type Room,
 } from '@bim-light/core';
 import { useMemo } from 'preact/hooks';
 import { flag } from '../../flags.ts';
 import { fixtureLimits } from '../../session/fixture-limits.ts';
-import { openRoomElevation } from '../../session/section-windows.ts';
+import { openRoomElevation, openSchedule } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import '../../styles/fixtures.css';
 
@@ -53,6 +58,42 @@ function Dims({ s, r }: P) {
       <i aria-hidden="true">{sign}</i>
     </button>
   );
+}
+
+/** „WC1, U1, SP1…“ podle předmětů místnosti. */
+function marks(s: Session, items: readonly Item[]): string {
+  const all = [...new Set(items.map((it) => s.model.itemTypes[it.typeId]?.mark ?? ''))].filter(Boolean);
+  return `${all.slice(0, 3).join(', ')}${all.length > 3 ? '…' : ''}`;
+}
+
+function Tags({ s, r }: P) {
+  const items = useMemo(() => roomFixtures(s.model, r), [s.model, r]);
+  const state = useMemo(() => fixtureTagState(s.model, r), [s.model, r]);
+  if (!items.length) return null;
+  return (
+    <button
+      type="button"
+      class="fx-line"
+      data-testid="fixture-tags"
+      aria-pressed={state === 'all'}
+      title={state === 'all' ? 'Smaže štítky v půdorysu' : 'Dá předmětům v půdorysu štítek s označením'}
+      onClick={() => s.run('fixture.tag', { roomId: r.id, ...(state === 'all' && { remove: true }) })}
+    >
+      <span>
+        <b>Štítky</b>
+        <small>{state === 'some' ? 'doplnit štítky nových předmětů' : marks(s, items)}</small>
+      </span>
+      <i aria-hidden="true">{NOTE[state][1]}</i>
+    </button>
+  );
+}
+
+/** Otevře výpis zařizovacích předmětů projektu, nebo ho založí. */
+export function openFixtureList(s: Session) {
+  const have = Object.values(s.model.schedules).find(isFixtureList);
+  if (have) return openSchedule(s, have.id);
+  const res = s.run('schedule.create', { ...FIXTURE_LIST });
+  if (res.ok && res.created[0]) openSchedule(s, res.created[0]);
 }
 
 /** „5 předmětů a předstěna“. */
@@ -103,6 +144,15 @@ function Drawing({ s, r, ids }: P & { ids: ReadonlySet<string> }) {
       >
         {fixtureDrawingName(s.model, r)}
       </button>
+      <button
+        type="button"
+        class="btn"
+        data-testid="fixture-list"
+        title="Tabulka předmětů celého projektu se značkou, popisem a připojením; podoba Karty je legenda"
+        onClick={() => openFixtureList(s)}
+      >
+        {FIXTURE_LIST.name}
+      </button>
       <Check s={s} r={r} ids={ids} />
     </>
   );
@@ -123,6 +173,7 @@ function Shown({ s, r }: P) {
         <small>{`${area} m² · ${withFronts(ids.size, roomFronts(s.model, r).length)}`}</small>
       </header>
       <Dims s={s} r={r} />
+      <Tags s={s} r={r} />
       {ids.size > 0 && <Drawing s={s} r={r} ids={ids} />}
     </div>
   );

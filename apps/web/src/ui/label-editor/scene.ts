@@ -3,6 +3,7 @@
 import {
   drawingToSvg,
   drawView,
+  fixtureLabelSubject,
   footingLabelSubject,
   roomGeometry,
   openingLabelSample,
@@ -92,7 +93,9 @@ function thumbSample(m: Model, view: View, type: LabelType): { sample: LabelSamp
       ? on.values
       : target === 'footing'
         ? footingLabelSubject(m, null, 'footing').values
-        : openingLabelSubject(m, target, null).values;
+        : target === 'fixture'
+          ? fixtureLabelSubject(m, null).values
+          : openingLabelSubject(m, target, null).values;
   const offset = shelf ? { x: 11, y: 6 } : { x: 0, y: 0 };
   return { sample: sampleLabel(m, view, { type, subject: { ...on, values }, offset, scale: 1 }), scale: 1 };
 }

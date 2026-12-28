@@ -16,7 +16,7 @@ function Cells({ m, def, t, r }: { m: Model; def: ScheduleDef; t: Table; r: Sche
       {t.columns.map((c, i) => {
         const v = r.cells[c.key];
         const label = i === 0 && v === undefined ? (r.label ?? '') : formatCell(c, v);
-        const num = typeof v === 'number' ? 'num' : '';
+        const num = typeof v === 'number' || c.right ? 'num' : '';
         return (
           <Fragment key={c.key}>
             <td class={`${num} ${t.picture && c.wrapMm ? 'long' : ''}`.trim()}>{label}</td>
@@ -40,7 +40,7 @@ export function ScheduleTable({ m, def, t }: { m: Model; def: ScheduleDef; t: Ta
           <tr>
             {t.columns.map((c, i) => (
               <Fragment key={c.key}>
-                <th class={c.unit ? 'num' : ''}>
+                <th class={c.unit || c.right ? 'num' : ''}>
                   {c.label}
                   {c.unit && <span class="unit"> [{c.unit}]</span>}
                 </th>

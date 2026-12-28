@@ -265,4 +265,7 @@ export const DEV_STEPS: Migrations = {
   192: handShowerOff,
   // 193 → 194: dřez s odkapem, výlevka, pračka, sušička a otopný žebřík (Z5 B) – jen nové šablony; starší projekt je nemá.
   193: (data) => data,
+  // 194 → 195: výpis zařizovacích předmětů Z6 – typ předmětu smí mít výrobek `product`, popiska místo `fixture`, výkaz zdroje
+  // `sanitary` obrázek a nové sloupce; starší projekt nic z toho nemá a jeho výkaz zůstává beze změny.
+  194: (data) => data,
 };

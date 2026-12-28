@@ -109,6 +109,16 @@ předměty nebo vývody vypne, a stejně je zapne ve starším výkresu.
 
 **Výšku vývodu** změníš u předmětu v řádku **Vývody** (umyvadlo: voda 580, odpad 550). V půdorysu se vývody nekreslí.
 
+## Štítky, výpis a legenda
+
+- **Štítky** v panelu místnosti dají každému předmětu v půdorysu rámeček s označením (WC1, U1, SP1). Dalším klikem zmizí,
+  **+** znamená, že přibyl předmět bez štítku. Štítek jde s předmětem a posuneš ho myší jako každou popisku.
+- **Výpis zařizovacích předmětů** otevře tabulku celého projektu: označení, značka, popis, rozměry, výška, připojení,
+  místnost a počet. S = studená voda, T = teplá, K = kanalizace; DN jsou obvyklé hodnoty.
+- **Legenda** je tentýž výpis v podobě **Karty** (nastavení výpisu › Podoba). Sloupce Výrobce a Kód zapneš tamtéž.
+- **Výrobek a výpis** v panelu předmětu: označení, výrobce, kód a vlastní popis. Platí pro všechny kusy typu; **Samostatný
+  typ pro tento kus** dá vybranému vlastní označení.
+
 ## Starší volné předměty
 
 Otevřením projektu se nepohnou. Vyber předmět a klikni na **Uchytit ke stěně**: přisune se k líci za svými zády, srovná
@@ -128,6 +138,8 @@ prohlížeč.
 - Dotaz `item.wallSpots` vypíše volné úseky stěn a osy předmětů.
 - Kóty os udělá `fixture.dimension`, výkres `roomElevation.create` s `fixtures: "outlets"`; výšky a vývody místnosti vypíše
   dotaz `fixture.room`.
+- Štítky dá místnosti `fixture.tag`, výrobek zapíše `itemType.update` (`maker`, `code`, `description`), výpis založí
+  `schedule.create` se zdrojem `sanitary` a legendu z něj udělá `schedule.update` s `form: "cards"`.
 - Předstěnu postaví `wallFront.create` (bez měr vyplní mezeru) a změní `wallFront.update`; předmět k ní vloží `item.place`,
   stěna je `id` předstěny.
 - Starší kus uchytí `item.attachToWall`, druh změní `item.changeKind`.

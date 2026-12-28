@@ -13,7 +13,7 @@ Uživatel návrh schválil 28. 12. 2026 slovy „Ano, pak sprcha“ (po Z1 sprch
 | Z4 | předstěna | hotovo za týmž přepínačem, čeká na schválení |
 | Z5 A | zbylé předměty koupelny: bidety, dvojumyvadlo, zapuštěné umyvadlo, volná a rohová vana, ruční sprcha | hotovo za týmž přepínačem, čeká na schválení |
 | Z5 B | dřez s odkapem, výlevka, pračka a sušička, otopný žebřík | hotovo za týmž přepínačem, čeká na schválení |
-| Z6 | výpis, legenda a štítky | – |
+| Z6 | výpis a legenda, výrobek u typu, štítky, doplnění IFC | čeká na schválení |
 
 Ukázky `?flags=zarizovaci-predmety&ukazka=koupelna-osa`, `koupelna-druhy` (Z5 A) a `technicka-mistnost` (Z5 B), nápověda `docs/napoveda/prvky/zarizovaci-predmety.md`.
 
@@ -34,6 +34,37 @@ Ukázky `?flags=zarizovaci-predmety&ukazka=koupelna-osa`, `koupelna-druhy` (Z5 A
 8. AI: `item.place` s `along`, `item.wallSpots`, `item.attachToWall`, `item.changeKind`
    (`ai/scenario-zarizovaci-predmety.test.ts`).
 9. Formát dat beze změny: uchycení je `mount` na líc stěny, který formát už zná.
+
+## Z6 – akceptační list a testy
+
+1. Výpis má sloupce makety: označení, značka, popis, rozměry, výška, připojení, místnost, počet; výrobce a kód volitelně.
+   WC závěsné: 360 × 530, S, K DN 90. Pračka: 600 × 600 × 850, výška –, S, K DN 40, 230 V. Žebřík: 450 × 1 500, topení
+   (`core/schedule/fixture-list.test.ts`).
+2. Značka je půdorysná značka kusu zády nahoru, stejná v okně, na listu i v PDF; tabulka i karty (legenda) jsou jeden výkaz
+   (`fixture-list.test.ts`, zlatý snímek).
+3. Starý výkaz Zařizovací předměty se nezmění: stejné sloupce, řádky, bez obrázku (`fixture-list.test.ts`).
+4. Výrobce, kód a popis patří typu, starší soubor je má prázdné, formát 195 (`item/product.test.ts`, `persistence`).
+5. Panel vybraného předmětu má řádek Výrobek a výpis; platí pro všechny kusy typu, Samostatný typ oddělí jeden
+   (`ui/fixtures/fixture-list.test.tsx`).
+6. Štítky v panelu místnosti: rámeček s označením u každého předmětu, druhé kliknutí je smaže, jdou s předmětem
+   (`core/fixture/tags.test.ts`).
+7. IFC: výrobce, kód, popis, vývody `IfcDistributionPort`, předstěna `PLUMBINGWALL` (`ifc/fixture.test.ts`).
+8. AI: `itemType.update` s výrobkem, `fixture.tag`, `schedule.create` a `schedule.table` (`ai/scenario-vypis-predmetu.test.ts`).
+9. Bez přepínače se v nabídkách, výkazech, popiskách ani kresbě nic nezmění (`fixture-list.test.tsx`).
+
+## Maketa × program (Z6)
+
+| Maketa | Program | Shoda |
+| --- | --- | --- |
+| Výpis: Označení, Značka, Popis, Rozměry, Výška, Připojení, Místnost, Ks | stejné sloupce i pořadí, poslední se jmenuje Počet [ks] | ano, název bod 62 |
+| Řádky WC, U, PR, OT | stejné popisy, rozměry a připojení | ano, výška WC 430 (bod 12) |
+| Řádek S1 | SP1, popis navíc uvádí ruční sprchu | označení bod 24 |
+| Místnost „1.01“ | „1.01 Koupelna“ | bod 62 |
+| „Jeden výkaz: tabulka i legenda se značkou“ | tabulka má značku, podoba Karty je legenda | ano |
+| Panel místnosti: Kóty, Štítky „WC1, U1, S1…“, Výkres koupelny, Výpis zařizovacích předmětů | stejně | ano |
+| Řádek Volný prostor | není | bod 33 |
+| Štítek v rámečku před předmětem, u sprchy uvnitř | stejně, rohy rámečku ostré | bod 60 |
+| Vybrané umyvadlo: Výrobek a výpis „výrobce, kód, poznámka“ | stejně, vyplněný výrobek řádek ukáže | ano |
 
 ## Rozhodl Code (jde změnit)
 
@@ -136,6 +167,17 @@ Z5 A:
 57. Dřez s odkapem má jen osazení do desky s lemem 10; jednoduchý dřez zůstává jako druh i v Nábytku. Kóta a vývody jsou na
     ose vany. Vana je hluboká 350, aby prošla mezi horní lišty skříňky.
 58. Žebřík je druh vedle radiátoru, 450 × 1 500, spodek 500 nad podlahou, bez vývodů (přívod se v návrhu neřeší).
+59. Výpis je obyčejný výkaz zařizovacích předmětů, jeden na projekt; tlačítko z panelu místnosti ho otevře, nebo založí.
+    Dřívější výkaz bez popisu a připojení zůstává, jak byl. Tabulka na obrazovce zarovná vpravo tytéž sloupce jako na listu.
+60. Štítek je popiska jako u nábytku, jen menší (písmo 2 mm) a s ostrými rohy – zaoblené rohy Editor popisek neumí. Uhne
+    sousedům, dveřím a názvu místnosti; přes vanu smí. V místnosti bez místa stojí o řádek dál a jde posunout.
+61. Popis se skládá z druhu a měr, vlastní popis typu má přednost. DN jsou obvyklé hodnoty: WC závěsné 90, kombi a výlevka
+    110, umyvadlo, bidet a pračka 40, sprcha, vana a dřez 50. Stojánková baterie připojení nemá, to nese umyvadlo.
+62. Místnost ve výpisu je číslo i název jako v ostatních výkazech, stejně tak Počet. Stejné označení s jinou mírou je
+    samostatný řádek.
+63. Výrobce a kód pračky a sušičky jsou tytéž údaje jako u spotřebiče.
+64. IFC: vývody jsou porty předmětu (jen s přepínačem), předstěna `PLUMBINGWALL`; žlab je součást sprchy, ne samostatný
+    `IfcWasteTerminal`.
 
 ## Maketa × program (Z1)
 

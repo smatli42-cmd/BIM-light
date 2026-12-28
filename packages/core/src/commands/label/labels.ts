@@ -1,7 +1,6 @@
 // Příkazy popisek prvků (docs/navrh-editor-popisek.md, kap. 6): typ popisky a odkazová čára; přidání je v add.ts,
 // posun v move.ts, přepis označení v set-mark.ts. Popisky oken, dveří a značky stěn mají data jinde než nábytek.
 import type { Id } from '../../ids/index.ts';
-import { isFootingLabel } from '../../footing/label-place.ts';
 import { labelTypesOf } from '../../label/registry.ts';
 import { labelTargetOf } from '../../label/usage.ts';
 import type { Model } from '../../model/types.ts';
@@ -13,7 +12,7 @@ import { change, linkedLabels, targets } from './linked.ts';
 import { labelMove } from './move.ts';
 import { labeledOpenings, PLACE, setOpeningLeader, setOpeningType, type PlaceParam } from './opening-type.ts';
 import { ELEMENTS, GROUP, LABELS, TYPE } from './params.ts';
-import { setPieceType, setSpotType } from './piece-type.ts';
+import { isSpotLabel, setPieceType, setSpotType } from './piece-type.ts';
 import { labelSetMark } from './set-mark.ts';
 import { selectedWallTags, setWallTagType } from './wall-type.ts';
 
@@ -61,8 +60,8 @@ export const labelSetType = defineCommand<{
     if (type && all.some((d) => labelTargetOf(d) !== type.target))
       fail('invalid', `Typ popisky „${type.name}“ je pro jiný druh prvku`);
     // Základ má víc popisek s různým obsahem, typ proto dostane jen ta vybraná.
-    const own = setSpotType(m, all.filter(isFootingLabel), p.typeId);
-    const ids = all.filter((d) => !isFootingLabel(d)).map((d) => d.shape.link.elementId);
+    const own = setSpotType(m, all.filter(isSpotLabel), p.typeId);
+    const ids = all.filter((d) => !isSpotLabel(d)).map((d) => d.shape.link.elementId);
     return { model: ids.length ? setPieceType(own, ids, p.typeId) : own };
   },
 });

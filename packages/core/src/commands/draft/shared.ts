@@ -132,7 +132,10 @@ function linkedDefaults(m: Model, owner: DraftOwner, s: DraftShape & { kind: 'la
 export const LINK_SCHEMA: JsonSchema = S.object(
   {
     elementId: { ...S.id, description: 'skříň nebo předmět (furniture.list), nebo základ (se spot)' },
-    spot: S.enumOf(LABEL_SPOTS.footing, 'jen základ: popis, výšky, nebo zemnicí pásek; chybí = nábytek'),
+    spot: S.enumOf(
+      [...LABEL_SPOTS.footing, ...LABEL_SPOTS.fixture],
+      'základ: popis, výšky, nebo zemnicí pásek; fixture = štítek zařizovacího předmětu; chybí = nábytek',
+    ),
     along: S.number('jen pas: díl délky (0–1), kde začíná odkazová čára', { minimum: 0, maximum: 1 }),
     typeId: { ...S.id, description: 'typ popisky (labelType.list); chybí = výchozí typ projektu' },
   },

@@ -1,6 +1,7 @@
 // Prvek, ke kterému vložená popiska patří (info box popisky): nábytek, nebo základ v půdorysu základů.
 import {
   furnitureFactsOf,
+  isFixtureLink,
   isFootingLink,
   labelValues,
   type Id,
@@ -34,6 +35,11 @@ export function labelPiece(m: Model, link: LabelLink): LabelPiece | null {
           icon: 'footing',
         }
       : null;
+  }
+  if (isFixtureLink(link)) {
+    const v = labelValues(m, 'fixture', id);
+    const [mark, name, size] = ['mark', 'name', 'dims'].map((k) => String(v?.[k] ?? ''));
+    return v ? ({ id, key: 'itemIds', mark, name, size, icon: 'fixture' } as LabelPiece) : null;
   }
   const f = furnitureFactsOf(m, id);
   if (!f) return null;

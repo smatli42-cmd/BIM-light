@@ -9,15 +9,13 @@ import type { Model } from '../model/types.ts';
 import { slides, turnsSideways, type Operation } from '../panel-grid/types.ts';
 import { openingFacts } from '../opening/draw.ts';
 import { NO_DIMS, type SchedulePictureSource } from '../schedule/picture.ts';
+import { pictureView } from '../schedule/picture-view.ts';
 import type { SchedulePicture } from '../schedule/types.ts';
 import { drawSectionDim } from '../section-dim/draw.ts';
 import { sheetLook } from '../sheet/look.ts';
 import { slabOpeningFacts } from '../slab-opening/draw.ts';
 import type { ElementFacts } from '../style/conditions.ts';
-import { drawingStyleId } from '../style/drawing-style.ts';
 import { resolveGraphics } from '../style/graphics.ts';
-import { PHASE_ALL } from '../view/effective.ts';
-import type { GraphicView } from '../view/types.ts';
 import { fillPrefix } from './fill-items.ts';
 import { frameSize } from './describe.ts';
 import { viewedType, viewRings } from './outline.ts';
@@ -48,18 +46,6 @@ function pieceOf(m: Model, id: Id): Piece | null {
   const p = s?.roofPlace;
   return s && p ? { type, fill, width: p.width, height: p.height, facts: slabOpeningFacts(s) } : null;
 }
-
-/** Pohled, ve kterém obrázek vzniká: styl projektu bez místních úprav, všechny stavy stejně. */
-const pictureView = (m: Model): GraphicView => ({
-  name: 'výpis',
-  styleId: drawingStyleId(m),
-  local: {},
-  elementOverrides: {},
-  phaseFilterId: PHASE_ALL,
-  temporary: null,
-  hiddenElements: [],
-  layerCombinationId: null,
-});
 
 const line = (points: readonly Vec2[], closed: boolean, stroke: Stroke, role: string, id: Id): Primitive => ({
   kind: 'line',

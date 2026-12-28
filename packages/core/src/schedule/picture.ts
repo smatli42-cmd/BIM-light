@@ -36,8 +36,8 @@ export function pictureSettings(source: ScheduleSourceDef, def: ScheduleDef): Sc
   return def.picture ?? { ...source.picture.defaults, on: false };
 }
 
-/** Nadpis sloupce s obrázkem i se stranou pohledu („Schéma (zvenku)“). */
+/** Nadpis sloupce s obrázkem i se stranou pohledu („Schéma (zvenku)“); jediná strana se nepíše. */
 export function pictureLabel(source: SchedulePictureSource, p: SchedulePicture): string {
   const side = source.sides.find((s) => s.key === p.side)?.label;
-  return side ? `${source.label} (${side})` : source.label;
+  return side && source.sides.length > 1 ? `${source.label} (${side})` : source.label;
 }

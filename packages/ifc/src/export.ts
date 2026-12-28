@@ -19,6 +19,7 @@ import { createContext, type IfcContext } from './context.ts';
 import { derivedGlobalId } from './guid.ts';
 import { writeTypes } from './materials.ts';
 import { writeSpatial } from './spatial.ts';
+import { writePorts } from './ports.ts';
 import { StepWriter, str, type Raw } from './step.ts';
 import { writeWall } from './wall.ts';
 import { writeCoping } from './coping.ts';
@@ -49,6 +50,8 @@ export interface IfcExportOptions {
   readonly fileName?: string;
   /** Čas v hlavičce (ISO); pro stejný výstup při opakování ho jde zadat. */
   readonly timestamp?: string;
+  /** Vývody zařizovacích předmětů (IfcDistributionPort); výchozí ano. */
+  readonly ports?: boolean;
 }
 
 /** Jen prvky hlavního modelu (varianty se zatím neexportují) bez prvků vyloučených z instancí skupin. */
@@ -174,6 +177,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   const railings = writeRailings(c, m, exported(m, allRailings(m)), spatial.storeys);
   const stairs = writeStairs(c, m, exported(m, allStairs(m)), spatial.storeys);
   const furniture = writeFurniture(c, m, spatial.storeys);
+  if (opts.ports !== false) writePorts(c, m, furniture.byId, spatial.storeys);
   const graphics = writeGraphics(c, m, furniture.byId, spatial.storeys);
   const products = [walls, roofs, beams, railings, stairs, furniture];
   writeRelations(c, spatial, [

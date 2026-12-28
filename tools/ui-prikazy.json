@@ -280,6 +280,7 @@
   "element.trim",
   "elevation.create",
   "fixture.dimension",
+  "fixture.tag",
   "footing.addFoldedSection",
   "footing.addOpening",
   "footing.addStep",

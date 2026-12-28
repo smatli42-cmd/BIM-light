@@ -109,6 +109,17 @@ export const BUILTIN_LABEL_TYPES: readonly LabelType[] = [
       { parts: [{ text: 'v pasu' }, { field: 'earthOutlets', prefix: ', ' }] },
     ],
   },
+  {
+    // Štítek WC1 podle makety zařizovacích předmětů: rámeček před předmětem, čáru nepotřebuje.
+    ...BASE,
+    id: 'label-fixture-mark',
+    name: 'Štítek',
+    target: 'fixture',
+    shape: { ...BASE.shape, kind: 'rect' },
+    // Menší než kóty, aby se vešel i mezi předměty malé koupelny.
+    size: { mm: 3.2, ratio: 1.6 },
+    leader: { ...BASE.leader, show: 'off' },
+  },
 ];
 
 export const BUILTIN_DEFAULTS: Readonly<Record<LabelSpot, Id>> = {
@@ -120,6 +131,7 @@ export const BUILTIN_DEFAULTS: Readonly<Record<LabelSpot, Id>> = {
   footing: 'label-footing-text',
   'footing.level': 'label-footing-level',
   'footing.earth': 'label-footing-earth',
+  fixture: 'label-fixture-mark',
 };
 
 /** Předloha nového typu: kolečko téhož druhu prvku. */
@@ -129,6 +141,7 @@ export const NEW_TYPE_BASE = {
   door: 'label-door-circle',
   wall: 'label-wall-mark',
   footing: 'label-footing-text',
+  fixture: 'label-fixture-mark',
 } as const;
 
 export const builtinLabelType = (id: Id): LabelType | undefined =>

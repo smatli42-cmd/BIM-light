@@ -11,6 +11,7 @@ import {
   type ItemFunction,
 } from '../../item/functions.ts';
 import { dropSymbolBlocks } from '../../item/symbol-block.ts';
+import { withProduct } from '../../item/product.ts';
 import { followFaces } from '../../item/mount-follow.ts';
 import { sourceKey, sourceOf, templateFor, typeTemplate } from '../../item/template-for.ts';
 import { ITEM_IFC_CLASSES, type ItemIfcClass, type ItemParams, type ItemType } from '../../item/types.ts';
@@ -138,6 +139,9 @@ export const itemTypeUpdate = defineCommand<{
   electroTypeId?: Id | null;
   ifcClass?: ItemIfcClass | null;
   seating?: Seating | null;
+  maker?: string;
+  code?: string;
+  description?: string;
 }>({
   name: 'itemType.update',
   label: 'Upravit typ předmětu',
@@ -150,7 +154,9 @@ export const itemTypeUpdate = defineCommand<{
     '(upřesnění IFC třídy; null = podle funkce). Funkce bez elektro značky elektro typ zruší. ' +
     'seating = osazení do desky nábytku (umyvadlo, dřez, varná deska): { kind: "top" } na desku, ' +
     '{ kind: "recessed", above } zapuštěné, { kind: "under" } pod desku, null = výchozí šablony; přepočte otvory ' +
-    'a výšku všech kusů typu (jen jeden kus: item.update › seating) a v notes upozorní na náraz do dílců skříňky.',
+    'a výšku všech kusů typu (jen jeden kus: item.update › seating) a v notes upozorní na náraz do dílců skříňky. ' +
+    'maker, code a description = výrobek do výpisu zařizovacích předmětů a do IFC; prázdné description = popis ' +
+    'složený z druhu a měr.',
   group: GROUP,
   params: S.object(
     {
@@ -169,6 +175,9 @@ export const itemTypeUpdate = defineCommand<{
         description: 'upřesnění IFC',
       },
       seating: { oneOf: [SEATING_SCHEMA, { type: 'null' }], description: 'osazení; null = výchozí' },
+      maker: { type: 'string', description: 'výrobce; prázdné = nevyplněný' },
+      code: { type: 'string', description: 'kód výrobku; prázdné = nevyplněný' },
+      description: { type: 'string', description: 'popis do výpisu; prázdné = složí se sám' },
     },
     ['typeId'],
   ),
@@ -189,7 +198,11 @@ export const itemTypeUpdate = defineCommand<{
       ...(p.params && { params: checkedParams(typeTemplate(model, t), t.params, p.params) }),
       ...(p.materials && { materials: { ...t.materials, ...p.materials } }),
     };
-    const out = putItemType(model, withSeating(model, withFunction(model, next, p), p.seating));
+    const product = Object.fromEntries(
+      (['maker', 'code', 'description'] as const).flatMap((k) => (p[k] === undefined ? [] : [[k, p[k]]])),
+    );
+    const made = Object.keys(product).length ? withProduct(next, product) : next;
+    const out = putItemType(model, withSeating(model, withFunction(model, made, p), p.seating));
     // Podnož stolu bere pevné míry z typu – stůl se na ni srovná.
     const refit = p.params ? refitTables(out, [t.id]) : { model: out, notes: [] };
     if (p.seating === undefined)

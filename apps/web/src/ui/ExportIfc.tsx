@@ -1,5 +1,6 @@
 // Export IFC (plán stěn Z3): celý model do IFC4, zápis přes Platform (základ 13). Položka nabídky Soubor
 // (připomínka uživatele 2026-11-30: méně řádků a tlačítek nahoře; Revit / Archicad mají export v Souboru).
+import { flag } from '../flags.ts';
 import { pickIdsOf } from '@bim-light/core';
 import { exportIfcReport } from '@bim-light/ifc';
 import type { Session } from '../session/session.ts';
@@ -17,7 +18,7 @@ const fileName = (name: string) => `${name.replace(/[\\/:*?"<>|]+/g, '_').trim()
 export function exportIfcFile(s: Session) {
   const name = fileName(s.model.project.name);
   const timestamp = new Date().toISOString().slice(0, 19);
-  const r = exportIfcReport(s.model, { fileName: name, timestamp });
+  const r = exportIfcReport(s.model, { fileName: name, timestamp, ports: flag('zarizovaci-predmety') });
   const pick = uiPick(
     pickIdsOf(
       s.model,

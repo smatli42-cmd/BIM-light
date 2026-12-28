@@ -8,6 +8,7 @@ import {
   type ScheduleDef,
   type SchedulePicture,
 } from '@bim-light/core';
+import { listHidden } from '../../session/fixture-list.ts';
 import { ScaleSelect } from '../ScaleSelect.tsx';
 import { Tiles, type Tile } from '../type-editor/shell/inputs.tsx';
 
@@ -69,33 +70,38 @@ function PictureRows({ def, pic, update }: { def: ScheduleDef; pic: SchedulePict
         <span>Měřítko</span>
         <ScaleSelect testid="schedule-picture-scale" value={pic.scale} onPick={(scale) => set({ scale })} />
       </label>
-      <Seg
-        label="Kóty šířky a výšky"
-        testid="schedule-picture-dims"
-        value={pic.dims}
-        items={dims}
-        onPick={(key) => set({ dims: key })}
-      />
-      <label class="field-row">
-        <span>Pohled</span>
-        <select
-          data-testid="schedule-picture-side"
-          value={pic.side}
-          onChange={(e) => set({ side: e.currentTarget.value })}
-        >
-          {source.sides.map((o) => (
-            <option key={o.key} value={o.key}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      {source.dims.length > 0 && (
+        <Seg
+          label="Kóty šířky a výšky"
+          testid="schedule-picture-dims"
+          value={pic.dims}
+          items={dims}
+          onPick={(key) => set({ dims: key })}
+        />
+      )}
+      {source.sides.length > 1 && (
+        <label class="field-row">
+          <span>Pohled</span>
+          <select
+            data-testid="schedule-picture-side"
+            value={pic.side}
+            onChange={(e) => set({ side: e.currentTarget.value })}
+          >
+            {source.sides.map((o) => (
+              <option key={o.key} value={o.key}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
     </>
   );
 }
 
 export function LookSettings({ def, update }: { def: ScheduleDef; update: Update }) {
   const pic = pictureSettings(SCHEDULE_SOURCE_DEFS[def.source], def);
+  if (listHidden(def.source)) return null;
   // Bez obrázku nemají karty smysl; výkazy stěn, ploch a materiálů zůstávají tabulkou.
   if (!pic && def.form !== 'cards') return null;
   return (

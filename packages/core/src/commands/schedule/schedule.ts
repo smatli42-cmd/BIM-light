@@ -134,7 +134,9 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     'podhledů podle pohledu na strop filter.viewId) / site-legend (legenda situace podle viditelných ' +
     'podkladů, filtr viewId) / site-limits (ochrany a omezení v místě se zdroji a dnem), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
     'windows (výpis oken i se střešními okny a balkonovými dveřmi) a doors (výpis dveří) mají schéma prvku ' +
-    '(picture) a podobu tabulka / karty (form). Bez sloupců dostane výchozí sloupce zdroje.',
+    '(picture) a podobu tabulka / karty (form). sanitary (zařizovací předměty): výpis a legenda = fields mark, description, ' +
+    'dims, top, connections, room, count (volitelně maker, code), groupBy totéž bez count, itemize false, picture { on: true } ' +
+    '= značka. Bez sloupců dostane výchozí sloupce zdroje.',
   group: GROUP,
   params: S.object({ source: S.enumOf(SCHEDULE_SOURCES, 'zdroj řádků'), ...EDITABLE }, ['source', 'name']),
   run(model, p, ctx) {
@@ -157,7 +159,8 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
       ...(p.form && { form: p.form }),
     };
     // Zdroj s obrázky (okna, dveře) je má v novém výpisu rovnou zapnuté.
-    const picture = p.picture ?? (SCHEDULE_SOURCE_DEFS[p.source].picture ? { on: true } : undefined);
+    const picture =
+      p.picture ?? (SCHEDULE_SOURCE_DEFS[p.source].picture?.defaults.on ? { on: true } : undefined);
     return { model: checked(model, withPicture(def, picture)), created: [def.id] };
   },
 });
@@ -173,7 +176,7 @@ export const scheduleUpdate = defineCommand<Editable & { scheduleId: Id }>({
   description:
     'Změní definici výkazu (jen zadané): název, sloupce, seskupení, po prvcích / součty skupin, řazení, ' +
     'filtr (podlaží, stavy, varianty, jen použité typy), mez odečtu otvorů (m²), přičtení ostění, prořez dlaždic (%), ' +
-    'obrázek prvku (picture: jen zdroje windows, doors a roof-windows) a podobu tabulka / karty (form).',
+    'obrázek prvku (picture: jen zdroje windows, doors, roof-windows a sanitary) a podobu tabulka / karty (form).',
   group: GROUP,
   params: S.object({ scheduleId: S.id, ...EDITABLE }, ['scheduleId']),
   run(model, { scheduleId, filter, picture, ...rest }) {

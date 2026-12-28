@@ -1,5 +1,6 @@
 // Popisky v Editoru typů: dnešní obsah záložky (ui/label-editor, docs/maketa-editor-popisek.md) ve společné kostře
 // (docs/maketa-editor-typu-ostatni.md 2.10). Pole, náhled na skutečném kusu i příkazy jsou stejné, mění se jen okno.
+import { flag } from '../../../flags.ts';
 import {
   defaultLabelType,
   defaultSpotsOf,
@@ -66,8 +67,11 @@ function subOf(m: Model, t: LabelType): string {
 
 const thumb = (m: Model, t: LabelType) => `<span class="st-label">${labelThumb(m, t, SQUARE_THUMB)}</span>`;
 
+/** Štítky zařizovacích předmětů patří k nástroji za přepínačem. */
+const targets = () => LABEL_TARGETS.filter((t) => t !== 'fixture' || flag('zarizovaci-predmety'));
+
 const groups = (m: Model): TypeGroup[] =>
-  LABEL_TARGETS.map((target) => ({
+  targets().map((target) => ({
     id: target,
     title: LABEL_TARGET_DEFS[target].group,
     chip: '',
@@ -238,7 +242,7 @@ const Create = ({ s, close }: { s: Session; close: () => void }) => (
     <section>
       <h5>Nový typ popisky pro</h5>
       <div class="fp-tiles-grid" style={{ '--cols': 4 }}>
-        {LABEL_TARGETS.map((target) => (
+        {targets().map((target) => (
           <TileButton
             key={target}
             testid={`label-type-new-${target}`}

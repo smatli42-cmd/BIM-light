@@ -4,20 +4,29 @@
 import type { Id } from '../ids/index.ts';
 
 /** Druh prvku, kterému typ patří; po vytvoření se nemění. */
-export type LabelTarget = 'furniture' | 'window' | 'door' | 'wall' | 'footing';
-export const LABEL_TARGETS: readonly LabelTarget[] = ['furniture', 'window', 'door', 'wall', 'footing'];
+export type LabelTarget = 'furniture' | 'window' | 'door' | 'wall' | 'footing' | 'fixture';
+export const LABEL_TARGETS: readonly LabelTarget[] = [
+  'furniture',
+  'window',
+  'door',
+  'wall',
+  'footing',
+  'fixture',
+];
 
 /**
  * Místo popisky u prvku (návrh 3.1): nábytek volně na kusu i vedle něj, okno a dveře před lícem v ose
- * (`*.tag`), dveře navíc v ose otvoru přes stěnu (`door.label`), stěna u líce (`wall`, značka typu), základ v půdorysu
+ * (`*.tag`), dveře navíc v ose otvoru přes stěnu (`door.label`), stěna u líce (`wall`, značka typu), zařizovací předmět
+ * štítkem před sebou (`fixture`), základ v půdorysu
  * základů popisem (`footing`), rámečkem výšek (`footing.level`) a popisem zemnicího pásku (`footing.earth`). Každé
  * místo má svůj výchozí typ. Klíče míst oken a dveří jsou zároveň položky kresby, které popisku ve stylu
  * zapínají.
  */
 export type FootingSpot = 'footing' | 'footing.level' | 'footing.earth';
-export type LabelSpot = 'furniture' | 'window.tag' | 'door.label' | 'door.tag' | 'wall' | FootingSpot;
+export type LabelSpot =
+  'furniture' | 'window.tag' | 'door.label' | 'door.tag' | 'wall' | 'fixture' | FootingSpot;
 /** Místa popisek oken a dveří. */
-export type OpeningSpot = Exclude<LabelSpot, 'furniture' | 'wall' | FootingSpot>;
+export type OpeningSpot = Exclude<LabelSpot, 'furniture' | 'wall' | 'fixture' | FootingSpot>;
 /** Místa popisek druhu prvku; první je hlavní (platí, když ho nikdo neřekne). */
 export const LABEL_SPOTS: Readonly<Record<LabelTarget, readonly [LabelSpot, ...LabelSpot[]]>> = {
   furniture: ['furniture'],
@@ -25,6 +34,7 @@ export const LABEL_SPOTS: Readonly<Record<LabelTarget, readonly [LabelSpot, ...L
   door: ['door.label', 'door.tag'],
   wall: ['wall'],
   footing: ['footing', 'footing.level', 'footing.earth'],
+  fixture: ['fixture'],
 };
 const SPOT_TARGET = new Map(LABEL_TARGETS.flatMap((t) => LABEL_SPOTS[t].map((s) => [s, t] as const)));
 export const spotTarget = (s: LabelSpot): LabelTarget => SPOT_TARGET.get(s) as LabelTarget;

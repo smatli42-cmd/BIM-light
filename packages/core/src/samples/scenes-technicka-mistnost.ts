@@ -2,6 +2,7 @@
 // samostatná sušička, výlevka, dřez s odkapem v desce a otopný žebřík. Vymyšlené rozměry.
 import { wallNear } from '../cabinet/place.ts';
 import { vec } from '../geometry/index.ts';
+import { FIXTURE_LIST } from '../schedule/fixture-list.ts';
 import type { Sample, SampleContext } from './types.ts';
 
 const near = (c: SampleContext, x: number, y: number) => {
@@ -32,6 +33,7 @@ export const UTILITY_ROOM_SCENE: Sample = {
     'Technická místnost 3 600 × 2 400. Zkus (adresa s ?flags=zarizovaci-predmety): klikni na pračku v pravém rohu a vypni ' +
     'Na sobě se sušičkou, nebo ji v řádku Druh přepni na sušičku. Klikni na dřez a změň Odkap na Vlevo: vana, výřez v desce ' +
     'i vývody se přesunou. Klikni na popisek místnosti › Výkres předmětů: pračka má kohout 500 a sifon 550, výlevka odpad 180. ' +
+    'V témže panelu jsou Štítky a Výpis zařizovacích předmětů; podoba Karty ve výpisu je legenda. ' +
     'Ikona Zařizovací předměty › Žebřík a klik u stěny: visí 500 nad podlahou.',
   build(c) {
     const { storeyId } = c;
@@ -61,6 +63,8 @@ export const UTILITY_ROOM_SCENE: Sample = {
     });
     c.run('view.setMany', { viewIds: Object.keys(c.model.views), scale: 50 });
     c.run('fixture.dimension', { roomId });
+    c.run('fixture.tag', { roomId });
+    c.run('schedule.create', { ...FIXTURE_LIST });
     c.run('roomElevation.create', { roomId, fixtures: 'outlets' });
   },
 };

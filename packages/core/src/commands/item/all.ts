@@ -5,6 +5,7 @@ import { itemAttachToWall } from './along.ts';
 import { itemArray } from './array.ts';
 import { itemChangeKind } from './change-kind.ts';
 import { fixtureDimension } from './fixture-dims.ts';
+import { fixtureTag } from './fixture-tags.ts';
 import { itemFillFace, itemMirrorOnFace } from './face-tools.ts';
 import { itemDelete, itemPlace, itemUpdate } from './place.ts';
 import { itemRotate90 } from './rotate.ts';
@@ -37,6 +38,7 @@ export const ITEM_COMMANDS = [
   itemMirrorOnFace,
   itemRotate90,
   fixtureDimension,
+  fixtureTag,
   applianceSetType,
   applianceLibrary,
   appliancePlaceHood,
