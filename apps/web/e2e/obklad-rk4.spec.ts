@@ -104,6 +104,17 @@ test('standard-rucni-kresleni 2.16: Home ukáže celý výkres obkladu i po při
   await page.keyboard.press('Home');
   await expect.poll(scale).toBeCloseTo(whole, 6);
   await page.setViewportSize({ width: 1500, height: 800 });
+  // Plátno převezme novou velikost až po překreslení okna; Z předtím by výkres srovnalo na starou.
+  await expect
+    .poll(() =>
+      canvas.evaluate((c: HTMLCanvasElement) => {
+        const { width, height } = c.getBoundingClientRect();
+        const ratio = window.devicePixelRatio || 1;
+        const same = c.width === Math.round(width * ratio) && c.height === Math.round(height * ratio);
+        return same && window.innerWidth === 1500;
+      }),
+    )
+    .toBe(true);
   await page.keyboard.press('z');
   await expect.poll(scale).toBeLessThan(whole);
 });
