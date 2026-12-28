@@ -19,7 +19,7 @@ describe('fronta 31-1: kresba řezu', () => {
     expect(drawSection(next, h.sectionId)).not.toEqual(first);
     h.editor.undo();
     expect(drawSection(h.editor.model, h.sectionId)).toEqual(first);
-    expect(drawSection({ ...m }, h.sectionId)).toEqual(first);
+    expect(drawSection({ ...m, elements: { ...m.elements } }, h.sectionId)).toEqual(first);
   });
 
   it('fronta 31-1: neexistující řez hlásí chybu pokaždé', () => {

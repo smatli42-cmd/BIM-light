@@ -18,15 +18,19 @@ const sample = (key: string) => {
 };
 
 describe('fronta ZK-1: tvar základů podle stavby', () => {
-  it.each(['zaklady-zkosene', 'zaklady', 'zaklady-patky', 'zaklady-odskoky', 'zaklady-vykres'])(
-    'fronta ZK-1: výpočet nečte části modelu, jejichž změnu přeskočí (%s)',
-    (key) => {
-      const { model, reads } = trackModel(sample(key));
-      expect(foundation(model).length).toBeGreaterThan(0);
-      const read = new Set([...reads.keys()].map((k) => k.split('/')[0]));
-      expect([...NOT_BUILT, ...ROOM_PARTS].filter((p) => read.has(p))).toEqual([]);
-    },
-  );
+  it.each([
+    'zaklady-zkosene',
+    'zaklady',
+    'zaklady-patky',
+    'zaklady-odskoky',
+    'zaklady-vykres',
+    'zaklady-kontrola',
+  ])('fronta ZK-1: výpočet nečte části modelu, jejichž změnu přeskočí (%s)', (key) => {
+    const { model, reads } = trackModel(sample(key));
+    expect(foundation(model).length).toBeGreaterThan(0);
+    const read = new Set([...reads.keys()].map((k) => k.split('/')[0]));
+    expect([...NOT_BUILT, ...ROOM_PARTS].filter((p) => read.has(p))).toEqual([]);
+  });
 
   it('fronta ZK-1: po změně výkresu se nepočítá, po posunu stěny ano; Zpět a Znovu sedí', () => {
     const m = sample('zaklady');

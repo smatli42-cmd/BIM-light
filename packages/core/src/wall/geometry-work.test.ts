@@ -8,10 +8,11 @@ import { allWalls } from './queries.ts';
 import { workCounts, workSince } from '../memo/work-counts.ts';
 
 const grid = wallGrid(6, 5);
-const copy = (m: Model): Model => ({ ...m });
+/** Čerstvý model: vlastní tabulka prvků, takže ho nezná žádná mezipaměť (ani podle částí stavby, 11-2). */
+const copy = (m: Model): Model => ({ ...m, elements: { ...m.elements } });
 
 describe('fronta 01-7: náhled tažení', () => {
-  it('fronta 01-7: geometrie stěny se v jednom modelu sestaví jednou, v jiném modelu znovu', () => {
+  it('fronta 01-7: geometrie stěny se v jednom modelu sestaví jednou, po změně prvků znovu', () => {
     const m = copy(grid.editor.model);
     const w = allWalls(m)[3];
     if (!w) throw new Error('stěna');
@@ -19,6 +20,9 @@ describe('fronta 01-7: náhled tažení', () => {
     const g = wallGeometry(m, w);
     expect(wallGeometry(m, w)).toBe(g);
     expect(wallGeometry(m, w, Number.NEGATIVE_INFINITY)).toEqual(g);
+    expect(workSince(before).wallBuild).toBe(2);
+    // Nový model se stejnou stavbou (třeba po kótě) sdílí výsledek (fronta 11-2).
+    expect(wallGeometry({ ...m }, w)).toBe(g);
     expect(workSince(before).wallBuild).toBe(2);
     expect(wallGeometry(copy(m), w)).toEqual(g);
     expect(workSince(before).wallBuild).toBe(3);

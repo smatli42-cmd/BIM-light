@@ -9,7 +9,8 @@ import { allWalls } from './queries.ts';
 import { workCounts, workSince } from '../memo/work-counts.ts';
 
 const grid = wallGrid(6, 5);
-const copy = (m: Model): Model => ({ ...m });
+/** Čerstvý model: vlastní tabulka prvků, takže ho nezná žádná mezipaměť (ani podle částí stavby, 11-2). */
+const copy = (m: Model): Model => ({ ...m, elements: { ...m.elements } });
 
 describe('fronta 10-2: samočinné napojení', () => {
   it('fronta 10-2: hledání napojení počítá jen stěny u bodu a najde totéž co úplný průchod', () => {

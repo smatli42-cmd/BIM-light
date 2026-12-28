@@ -11,7 +11,9 @@ describe('fronta 26-2: roomInfo v cyklu', () => {
     const before = workCounts();
     const areas = allRooms(m).map((r) => roomInfo(m, r).area);
     expect(workSince(before).roomSet).toBe(1);
-    expect(areas).toEqual([...allRoomGeometry({ ...m }, g.storeyId).values()].map((x) => x.area));
+    expect(areas).toEqual(
+      [...allRoomGeometry({ ...m, elements: { ...m.elements } }, g.storeyId).values()].map((x) => x.area),
+    );
     const wall = g.walls().find((w) => w.path.start.x === FIELD && w.path.end.x === FIELD);
     g.run('selection.move', { wallIds: [wall?.id], vector: { x: 200, y: 0 } });
     const now = g.editor.model;
