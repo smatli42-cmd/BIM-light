@@ -7,6 +7,7 @@ import {
   type CeilingSummary,
   type CeilingType,
 } from '@bim-light/core';
+import { ceilingBudgetOn, openCeilingBudget } from '../../session/ceiling-budget.ts';
 import { openEdgeOf, pickedRuns } from '../../session/ceiling-edge.ts';
 import { openLevelOf } from '../../session/ceiling-level.ts';
 import { savePreset } from '../../session/ceiling-presets.ts';
@@ -93,7 +94,7 @@ function RoomTable({ s, c, sum, ...p }: Q) {
   );
 }
 
-const Amounts = ({ sum }: Q) => (
+const Amounts = ({ s, sum }: Q) => (
   <Section title="Výměry">
     <table class="vym">
       <tbody>
@@ -115,6 +116,13 @@ const Amounts = ({ sum }: Q) => (
         )}
       </tbody>
     </table>
+    {ceilingBudgetOn() && (
+      <div class="cm-tlac">
+        <Act testid="ceiling-open-budget" run={() => openCeilingBudget(s)}>
+          Otevřít výpis
+        </Act>
+      </div>
+    )}
   </Section>
 );
 

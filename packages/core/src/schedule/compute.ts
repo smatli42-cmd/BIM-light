@@ -209,7 +209,7 @@ export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
   }
   if (items.length && columns.some((c) => c.sum))
     rows.push({ kind: 'total', cells: aggregate(items, columns, false), label: 'Celkem' });
-  const notes = [...(source.notes?.(m) ?? []), ...missingNote(model, m)];
+  const notes = [...(source.notes?.(m, def) ?? []), ...missingNote(model, m)];
   return {
     id: def.id,
     name: def.name,

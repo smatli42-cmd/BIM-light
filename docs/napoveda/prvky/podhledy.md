@@ -103,6 +103,21 @@ teprve potom měřítko 1 : 100, a napíše to.
 
 Vyzkoušej to v ukázce [výkres na list](ukazka:podhledy-vykres).
 
+## Výpis pro rozpočet
+
+*(zatím za přepínačem `podhledy-vypis`)*
+
+1. Vyber podhled a na kartě **Nastavit** klikni dole u výměr na **Otevřít výpis**.
+2. Tabulka má plochy úrovní, čela a kaslíky v m² i v metrech, LED pásek, napojení na stěny a zařízení po kusech.
+3. **Exportovat CSV** ji uloží do souboru, který otevře Excel.
+
+- **Otvory** do 2 m² se od plochy neodečítají, větší ano. Mez změníš vpravo v poli *Neodečítat otvory do*.
+- **Seskupit podle** *Místnost* rozdělí výpis po místnostech.
+- **IFC** (*Soubor › Export IFC*) má podhled v místnosti. Úrovně, čela a kaslíky jsou jeho části, svítidla, výustky, dvířka
+  a hlásiče samostatné prvky.
+
+Vyzkoušej to v ukázce [zařízení v podhledu](ukazka:podhledy-zarizeni).
+
 ## Vlastní obrys
 
 Když podhled nemá být v celé místnosti, přepni **Kam** na **Vlastní obrys**: obdélník, natočený obdélník, obrys po bodech

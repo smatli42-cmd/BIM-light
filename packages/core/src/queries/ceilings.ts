@@ -22,6 +22,7 @@ import type { Model } from '../model/types.ts';
 import { roomGeometry } from '../room/geometry.ts';
 import { areaM2 } from '../room/queries.ts';
 import { ceilingFixturesQuery, ceilingFixtureRowQuery } from './ceiling-fixtures.ts';
+import { ceilingQuantitiesQuery } from './ceiling-quantities.ts';
 import { ceilingSheetQuery } from './ceiling-sheet.ts';
 import { defineQuery } from './types.ts';
 
@@ -239,6 +240,7 @@ export const CEILING_QUERIES = [
   types,
   edgeTypes,
   clear,
+  ceilingQuantitiesQuery,
   ceilingSheetQuery,
   ceilingFixturesQuery,
   ceilingFixtureRowQuery,

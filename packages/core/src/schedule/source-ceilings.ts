@@ -1,28 +1,22 @@
-// Výpis a legenda podhledů na výkrese (podhledy P6): úrovně s výškou a plochou, čela a kaslíky v metrech, LED pásek a
-// součet plochy. Úplný výpis pro rozpočet je P8.
-import { fixtureLabel } from '../ceiling-fixture/label.ts';
-import { fixturePlace, fixtures } from '../ceiling-fixture/place.ts';
-import { profiledRuns } from '../ceiling/edge-bodies.ts';
-import { chainLength } from '../ceiling/edge-chain.ts';
-import type { AnyEdgeKind, CeilingEdgeType } from '../ceiling/edge-types.ts';
+// Výpis a legenda podhledů: tytéž řádky (ceiling/quantities.ts) s množstvím v textu na výkres (podhledy P6) i s čísly
+// ve sloupcích Plocha, Délka a Počet do tabulky pro rozpočet (P8).
+import {
+  CEILING_OPENING_LIMIT,
+  ceilingQuantities,
+  keepsOpenings,
+  type CeilingQuantity,
+} from '../ceiling/quantities.ts';
 import { solvedCeilings, type CeilingSolved } from '../ceiling/solve.ts';
-import { ceilingSummary } from '../ceiling/summary.ts';
 import { ceilingLegend, ceilingLegendView } from '../ceiling-sheet/legend.ts';
 import type { Model } from '../model/types.ts';
 import { num, roundDecimals, text, type ScheduleSourceDef } from './fields.ts';
 import { TOTAL_CELL, type ScheduleDef, type ScheduleRow } from './types.ts';
-
-const MARKS: Readonly<Partial<Record<AnyEdgeKind, string>>> = {
-  ...{ straight: 'Č', led: 'KL', floating: 'PH', ledCorner: 'LH', sloped: 'ŠČ', round: 'OČ', step: 'SČ' },
-  ...{ custom: 'VP', gap: 'SP', curtain: 'KZ', curtainLed: 'KZL', ledWall: 'KS', moulding: 'L' },
-};
 
 const fixed = (v: number) =>
   roundDecimals(v, 2)
     .toFixed(2)
     .replace('.', ',')
     .replace(/\B(?=(\d{3})+,)/g, '\u00a0');
-const lower = (s: string) => s.charAt(0).toLocaleLowerCase('cs') + s.slice(1);
 const meters = (mm: number) => `${fixed(mm / 1000)} m`;
 const squares = (mm2: number) => `${fixed(mm2 / 1e6)} m²`;
 
@@ -37,103 +31,47 @@ function chosen(m: Model, def: ScheduleDef): CeilingSolved[] {
   );
 }
 
-type Row = Omit<ScheduleRow, 'order'>;
+/** Sloupce s čísly; výpis s nimi má navíc napojení na stěny a součty čel a kusů. */
+const NUMBERS = ['area', 'length', 'count'] as const;
+const FULL_ONLY: readonly CeilingQuantity['kind'][] = ['wall', 'faces', 'pieces'];
+const hasNumbers = (fields: readonly string[]) => NUMBERS.some((k) => fields.includes(k));
 
-interface Level {
-  readonly row: Row;
-  readonly area: number;
+/** Množství jedním textem na výkres: délka, plocha, nebo kusy. */
+function amount({ length, area, count }: CeilingQuantity): string {
+  if (length !== undefined) return meters(length);
+  return area === undefined ? `${count ?? 0} ks` : squares(area);
 }
 
-/** Úrovně; stejná skladba, název a výška ve víc místnostech je jeden řádek. */
-function levelRows(m: Model, list: readonly CeilingSolved[]): Row[] {
-  const out = new Map<string, Level>();
-  for (const l of list.flatMap((s) => ceilingSummary(m, s).levels)) {
-    if (l.area < 1) continue;
-    const key = [l.type.id, l.name, l.level].join('|');
-    const area = (out.get(key)?.area ?? 0) + l.area;
-    out.set(key, {
-      area,
-      row: { mark: l.type.mark, text: `${l.type.name}, ${lower(l.name)}`, size: l.level },
-    });
-  }
-  return [...out.values()].map(({ row, area }) => ({ ...row, amount: squares(area) }));
+function cells(q: CeilingQuantity): Omit<ScheduleRow, 'order'> {
+  const size = q.level ?? (q.length !== undefined && q.area !== undefined ? squares(q.area) : '');
+  return {
+    ...{ mark: q.mark, text: q.text, size, amount: amount(q), level: q.level ?? '' },
+    ...(q.area !== undefined && { area: q.area / 1e6 }),
+    ...(q.length !== undefined && { length: q.length / 1000 }),
+    ...(q.count !== undefined && { count: q.count }),
+    ...(['area', 'faces', 'pieces'].includes(q.kind) && { [TOTAL_CELL]: true }),
+  };
 }
 
-interface Edge {
-  readonly type: CeilingEdgeType;
-  readonly heights: readonly number[];
-  readonly length: number;
-  readonly area: number;
-}
+const roomName = ({ room }: CeilingSolved) =>
+  room ? `${room.number} ${room.name}`.trim() : 'Mimo místnosti';
 
-/** Čela, kaslíky a ukončení u stěn po tvarech; zatmelený kraj se nevypisuje. */
-function edgeRows(m: Model, list: readonly CeilingSolved[]): Row[] {
-  const out = new Map<string, Edge>();
-  for (const e of list.flatMap((s) => {
-    const { edges, wallEdges } = ceilingSummary(m, s);
-    return [...edges, ...wallEdges];
-  })) {
-    if (!MARKS[e.type.kind]) continue;
-    const was = out.get(e.type.id);
-    const h = Math.round(e.height);
-    out.set(e.type.id, {
-      type: e.type,
-      heights: [...new Set([...(was?.heights ?? []), ...(h ? [h] : [])])].sort((a, b) => a - b),
-      length: (was?.length ?? 0) + e.length,
-      area: (was?.area ?? 0) + e.area,
-    });
-  }
-  return [...out.values()].map(({ type, heights, length, area }) => ({
-    ...{ mark: MARKS[type.kind] ?? '', amount: meters(length) },
-    text: heights.length ? `${type.name}, výška ${heights.join(' / ')}` : type.name,
-    size: squares(area),
-  }));
-}
-
-function ledRows(m: Model, list: readonly CeilingSolved[]): Row[] {
-  const out = new Map<string, number>();
-  for (const { run } of list.flatMap((s) => profiledRuns(m, s))) {
-    const light = run.type.light;
-    if (!light) continue;
-    const color = light.color === 'tunable' ? 'měnitelná barva' : `${light.color} K`;
-    const size = `${color}, ${String(light.power).replace('.', ',')} W/m`;
-    out.set(size, (out.get(size) ?? 0) + chainLength(run.chain));
-  }
-  return [...out].map(([size, length]) => ({
-    mark: 'LED',
-    text: `LED pásek ${size}`,
-    size: '',
-    amount: meters(length),
-  }));
-}
-
-/** Zařízení pod vypisovanými podhledy po typech a rozměrech. */
-function fixtureRows(m: Model, list: readonly CeilingSolved[]): Row[] {
-  const ids = new Set(list.map((s) => s.ceiling.id));
-  const out = new Map<string, number>();
-  for (const x of fixtures(m)) {
-    if (x.el.variant.kind !== 'main' || !ids.has(fixturePlace(m, x).ceilingId ?? '')) continue;
-    const name = fixtureLabel(x);
-    out.set(name, (out.get(name) ?? 0) + 1);
-  }
-  return [...out].map(([name, n]) => ({ mark: '', text: name, size: '', amount: `${n} ks` }));
+/** Podhledy po místnostech, když je výpis podle místnosti dělí; jinak všechny dohromady. */
+function byRoom(def: ScheduleDef, list: readonly CeilingSolved[]): [string, CeilingSolved[]][] {
+  if (![...def.fields, ...def.groupBy].includes('room')) return [['', [...list]]];
+  const names = [...new Set(list.map(roomName))].sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
+  return names.map((n) => [n, list.filter((s) => roomName(s) === n)]);
 }
 
 function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
-  const list = chosen(m, def);
-  if (!list.length) return [];
-  const area = list.reduce((a, s) => a + ceilingSummary(m, s).area, 0);
-  const total = { mark: '', text: 'Podhled celkem', size: '', amount: squares(area), [TOTAL_CELL]: true };
-  return [
-    ...levelRows(m, list),
-    ...edgeRows(m, list),
-    ...ledRows(m, list),
-    ...fixtureRows(m, list),
-    total,
-  ].map((r, order) => ({
-    ...(r as ScheduleRow),
-    order,
-  }));
+  const full = hasNumbers(def.fields);
+  return byRoom(def, chosen(m, def))
+    .flatMap(([room, list]) =>
+      ceilingQuantities(m, list, def.minOpeningArea)
+        .filter((q) => full || !FULL_ONLY.includes(q.kind))
+        .map((q) => ({ ...cells(q), room })),
+    )
+    .map((r, order) => ({ ...(r as ScheduleRow), order }));
 }
 
 const ORDER = num('order', 'Pořadí', '', 0, false);
@@ -141,17 +79,40 @@ const ORDER = num('order', 'Pořadí', '', 0, false);
 export const CEILINGS_SOURCE: ScheduleSourceDef = {
   label: 'Podhledy',
   fields: [
+    text('room', 'Místnost'),
     text('mark', 'Ozn.'),
     text('text', 'Popis'),
     { ...text('size', 'Výška / plocha'), right: true },
     { ...text('amount', 'Množství'), right: true },
+    { ...text('level', 'Výška'), right: true },
+    // V součtu by se sešly různé položky, součty dávají vlastní řádky zdroje.
+    num('area', 'Plocha', 'm²', 2, false),
+    num('length', 'Délka', 'm', 2, false),
+    num('count', 'Počet', 'ks', 0, false),
     ORDER,
   ],
   defaultFields: ['mark', 'text', 'size', 'amount'],
   defaultSortBy: 'order',
+  defaultMinOpening: CEILING_OPENING_LIMIT,
   rows,
-  notes: () => ['Výšky podhledů jsou výšky spodního líce nad podlahou ±0,000.'],
+  notes: (m, def) => [
+    'Výšky podhledů jsou výšky spodního líce nad podlahou ±0,000.',
+    ...(keepsOpenings(m, chosen(m, def), def.minOpeningArea)
+      ? [`Otvory do ${String(def.minOpeningArea).replace('.', ',')} m² se od plochy neodečítají.`]
+      : []),
+  ],
 };
+
+/** Výpis podhledů pro rozpočet: čísla ve sloupcích, celý projekt; zakládá ho tlačítko Otevřít výpis. */
+export const CEILING_BUDGET = {
+  name: 'Výpis podhledů pro rozpočet',
+  source: 'ceilings',
+  fields: ['mark', 'text', 'level', 'area', 'length', 'count'],
+} as const;
+
+/** Už založený výpis pro rozpočet. */
+export const ceilingBudgetOf = (m: Model): ScheduleDef | undefined =>
+  Object.values(m.schedules).find((d) => d.source === 'ceilings' && !d.filter.viewId && hasNumbers(d.fields));
 
 export const CEILING_LEGEND_SOURCE: ScheduleSourceDef = {
   label: 'Legenda podhledů',

@@ -28,6 +28,8 @@ export interface ScheduleSourceDef {
   /** Sloupce a řazení nového výkazu; chybí = všechna pole, řazení podle prvního sloupce. */
   readonly defaultFields?: readonly string[];
   readonly defaultSortBy?: string;
+  /** Mez odečtu otvorů nového výkazu (m²); chybí = 0, odečtou se všechny. */
+  readonly defaultMinOpening?: number;
   /** Seskupení nového výkazu – stejné prvky na jednom řádku se součtem; chybí = každý prvek zvlášť. */
   readonly defaultGroupBy?: readonly string[];
   /** Řádky zdroje po použití filtru definice (hodnoty v jednotkách polí, nezaokrouhlené). */
@@ -35,7 +37,7 @@ export interface ScheduleSourceDef {
   /** Obrázek prvku ve výkazu; chybí = zdroj obrázky nemá. */
   readonly picture?: SchedulePictureSource;
   /** Texty, které jdou s tabulkou všude (okno, výkres, CSV) a nejdou smazat. */
-  notes?(model: Model): readonly string[];
+  notes?(model: Model, def: ScheduleDef): readonly string[];
   /** Hodnoty jednotlivých prvků podle id, bez filtru (popiska prvku); chybí = zdroj je po prvcích nedává. */
   values?(model: Model): Pick<ReadonlyMap<Id, ScheduleRow>, 'get'>;
 }

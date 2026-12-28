@@ -130,7 +130,7 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     'délka m; seskupit kind + element, itemize false) / electro-legend (legenda elektro: skupina, popis, výška, ' +
     'umístění stěna / nábytek, Ks – i přístroje v nábytku) / footings (základy: pasy po částech, deska a štěrk; délka, beton m³, ' +
     'ztracené bednění a bednění boků m², +3,5 % do výkopu zvlášť) / plots (pozemky: vztah ke stavbě, výměra a druh z katastru, ' +
-    'čím dotčené, okolí do 20 m; vlastník jen ručně) / ceilings (výpis podhledů: úrovně, čela, kaslíky a LED; filter.viewId = pohled na strop) / ceiling-legend (legenda ' +
+    'čím dotčené, okolí do 20 m; vlastník jen ručně) / ceilings (výpis podhledů: úrovně, čela, kaslíky, LED a zařízení; filter.viewId = pohled na strop; pro rozpočet fields mark, text, level, area, length, count, po místnostech groupBy room) / ceiling-legend (legenda ' +
     'podhledů podle pohledu na strop filter.viewId) / site-legend (legenda situace podle viditelných ' +
     'podkladů, filtr viewId) / site-limits (ochrany a omezení v místě se zdroji a dnem), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
     'windows (výpis oken i se střešními okny a balkonovými dveřmi) a doors (výpis dveří) mají schéma prvku ' +
@@ -150,7 +150,7 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
       itemize: p.itemize ?? !(grouped.length && !p.groupBy),
       sortBy: p.sortBy ?? SCHEDULE_SOURCE_DEFS[p.source].defaultSortBy ?? null,
       filter: { ...DEFAULT_FILTER, ...p.filter },
-      minOpeningArea: p.minOpeningArea ?? 0,
+      minOpeningArea: p.minOpeningArea ?? SCHEDULE_SOURCE_DEFS[p.source].defaultMinOpening ?? 0,
       ...(p.jambRule && { jambRule: p.jambRule }),
       ...(p.wastePercent !== undefined && { wastePercent: p.wastePercent }),
       ...(p.form && { form: p.form }),

@@ -263,4 +263,37 @@ describe('AI scénář: podhledy', () => {
     ai.call('dimension.setValue', { dimensionId: first.dimensionId, value: 600 });
     expect(row().dims.find((d) => d.dimensionId === first.dimensionId)?.value).toBe(600);
   });
+
+  it('navrh-podhledy P8: výměry a výpis pro rozpočet jen příkazy, malý otvor plochu nezmění a velký ano', () => {
+    const { ai, storeyId } = start();
+    const square = (x: number, y: number, w: number, d: number) => [
+      { x, y },
+      { x: x + w, y },
+      { x: x + w, y: y + d },
+      { x, y: y + d },
+    ];
+    const points = square(0, 0, 6000, 4000);
+    const [ceilingId] = ai.call<string[]>('ceiling.create', { storeyId, points, clearHeight: 2600 });
+    interface Row {
+      kind: string;
+      area?: number;
+      count?: number;
+    }
+    const rows = () => ai.call<Row[]>('ceiling.quantities', { ceilingId });
+    const area = () => rows().find((r) => r.kind === 'area')?.area;
+    ai.call('ceiling.setOutline', { ceilingId, points, holes: [square(1000, 1000, 1000, 500)] });
+    expect(area()).toBe(24);
+    ai.call('ceiling.setOutline', { ceilingId, points, holes: [square(1000, 1000, 1000, 2500)] });
+    expect(area()).toBe(21.5);
+    ai.call('ceiling.addFixture', { storeyId, kind: 'spot', point: { x: 5000, y: 1000 } });
+    expect(rows().find((r) => r.kind === 'pieces')?.count).toBe(1);
+    const fields = ['mark', 'text', 'level', 'area', 'length', 'count'];
+    const [scheduleId] = ai.call<string[]>('schedule.create', {
+      source: 'ceilings',
+      name: 'Rozpočet',
+      fields,
+    });
+    const csv = ai.call<string>('schedule.table', { scheduleId, format: 'csv' });
+    expect(csv).toContain(';Podhled celkem;;21,50;;');
+  });
 });

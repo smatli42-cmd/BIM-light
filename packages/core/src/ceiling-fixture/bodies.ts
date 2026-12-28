@@ -11,10 +11,21 @@ export interface FixturePart {
   readonly z1: number;
 }
 
+/** Barvy částí; svítící sklo má stejný tón jako LED pásek podhledu. */
+export const FIXTURE_COLORS: Readonly<Record<FixturePart['role'], string>> = {
+  body: '#f1f1ee',
+  light: '#ffe9bd',
+  housing: '#b9bdc1',
+  cord: '#4a4d52',
+};
+
 /** Lanko a krytka závěsného svítidla, spára kolem revizních dvířek (mm). */
 const [CORD, CANOPY, CANOPY_H, GAP] = [8, 100, 25, 2] as const;
 
-export function fixtureParts({ body: b, at, ex }: Fixture, { level: z }: FixturePlace): FixturePart[] {
+export function fixtureParts(
+  { body: b, at, ex }: Fixture,
+  { level: z }: Pick<FixturePlace, 'level'>,
+): FixturePart[] {
   const role = b.light ? 'light' : 'body';
   const own = (by = 0) => ring(b, at, ex, by);
   const part = (r: FixturePart['role'], outline: readonly Vec2[], z0: number, z1: number): FixturePart[] =>

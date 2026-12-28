@@ -161,21 +161,27 @@ function onWall(m: Model, c: Ceiling): (p: Vec2) => boolean {
   return (p) => edges.some((e) => toSegment(p, e) < ON_WALL);
 }
 
-function planOf(m: Model, c: Ceiling): { room: Room | null; plan: PlanePolygon[] } {
+/** Který otvor se z plochy vyřízne; výměra pro rozpočet malé otvory nechává zakryté. */
+export type KeepHole = (hole: readonly Vec2[]) => boolean;
+const every: KeepHole = () => true;
+
+function planOf(m: Model, c: Ceiling, keep: KeepHole): { room: Room | null; plan: PlanePolygon[] } {
   const o = c.outline;
   if (o.kind === 'room') {
     const room = m.rooms[o.roomId] ?? null;
     return { room, plan: room ? roomPolys(m, room) : [] };
   }
   const pts = o.radius ? ringPoints(o, onWall(m, c)) : ringPoints(o);
-  const plan = o.holes?.length ? difference(planePolygon(pts), o.holes) : planePolygon(pts);
+  const holes = o.holes?.filter(keep);
+  const plan = holes?.length ? difference(planePolygon(pts), holes) : planePolygon(pts);
   return { room: roomUnder(m, c, plan), plan };
 }
 
-function solve(m: Model, c: Ceiling): CeilingSolved | null {
+/** Výpočet podhledu; jen s vybranými otvory pro výměry (jinak solvedCeiling, ten je jednou pro model). */
+export function solve(m: Model, c: Ceiling, keep: KeepHole = every): CeilingSolved | null {
   const type = m.ceilingTypes[c.typeId];
   if (!type) return null;
-  const { room, plan } = planOf(m, c);
+  const { room, plan } = planOf(m, c, keep);
   const { floor, structure } = ceilingBase(m, c, room, plan);
   const at = (h: CeilingHeight) => (h.from === 'floor' ? floor + h.value : structure - h.value);
   const extra = c.levels ?? [];
@@ -191,7 +197,7 @@ function solve(m: Model, c: Ceiling): CeilingSolved | null {
   }));
   const regions = levels.flatMap((l): CeilingRegion[] => {
     if (!l.plan.length) return [];
-    const holes = room ? ceilingHoles(m, room, floor, l.bottom) : [];
+    const holes = room ? ceilingHoles(m, room, floor, l.bottom).filter(keep) : [];
     const cut = holes.length ? difference(l.plan, holes) : l.plan;
     const polygons = underRoof(m, c.storeyId, cut, l.bottom);
     if (!polygons.length) return [];

@@ -106,6 +106,8 @@ export function writeSpaces(
   c: IfcContext,
   m: Model,
   storeys: ReadonlyMap<Id, { entity: Raw; placement: Raw }>,
+  /** Zapsané místnosti s umístěním: podhledy a zařízení do nich patří. */
+  placed = new Map<Id, { entity: Raw; placement: Raw }>(),
 ): Map<Id, Raw> {
   const byId = new Map<Id, Raw>();
   let geo: ReturnType<typeof allRoomGeometry>;
@@ -128,13 +130,14 @@ export function writeSpaces(
       const { zones } = roomHeights(m, r);
       // ObjectType = kategorie (funkce) místnosti.
       const cat = m.roomCategories[r.categoryId ?? '']?.name;
+      const at = placement(c, st.placement, { x: 0, y: 0, z: 0 });
       const entity = c.w.add('IfcSpace', [
         str(modelGlobalId(r.id)),
         null,
         str(r.number),
         null,
         cat ? str(cat) : null,
-        placement(c, st.placement, { x: 0, y: 0, z: 0 }),
+        at,
         body(c, g, zones),
         str(r.name),
         en('ELEMENT'),
@@ -149,6 +152,7 @@ export function writeSpaces(
         zones.some((z) => z.ceilingId),
       );
       byId.set(r.id, entity);
+      placed.set(r.id, { entity, placement: at });
       byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), entity]);
     });
   }

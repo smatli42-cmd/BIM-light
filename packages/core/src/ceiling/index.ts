@@ -44,3 +44,5 @@ export { islandHost, keptInside } from './island-place.ts';
 export { insidePolys, toSegment } from './segments.ts';
 export { profiledRuns, type ProfiledRun } from './edge-bodies.ts';
 export type { EdgePart } from './edge-path.ts';
+export { CEILING_OPENING_LIMIT, ceilingQuantities, levelAreas, type CeilingQuantity } from './quantities.ts';
+export { chainLength } from './edge-chain.ts';
