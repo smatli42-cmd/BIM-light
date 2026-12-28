@@ -97,10 +97,11 @@ po krocích 1–2 neklesne pod ~25 min, hledat příčinu v datech, ne přidáva
 
 ## Trvalé pokyny uživatele
 
-- **Vývojová fáze (2026-12-09):** kompatibilita se staršími projekty se nehlídá – změna formátu projektu,
-  stylů nebo šablon bez migrace a bez nových vzorů, jen zvýšit `SCHEMA_VERSION`; starší migrace a vzory, které
-  překážejí, se smějí smazat. Platí, dokud uživatel neohlásí ostrou práci; pak se migrace vrací (základ 9).
-- **Zrychlený režim (2026-12-18, platí po celou vývojovou fázi):** uživatel v programu nepracuje, jen ho
+- **Pracovní verze (2026-12-27):** na `…/BIM-light/prace/` běží vydaná verze pro skutečné projekty, vývoj zůstává
+  v kořeni. Od vydání 1 platí základ 9 v plném znění: každá další verze otevře soubory všech vydání, změna formátu
+  má převod a zahození dat souhlas uživatele. Nutná oprava bez změny formátu jde rovnou do `prace` a hned zpět do
+  `main`, jinak se vydává nová verze (`docs/postup-ci-prepinace.md` 8). Formáty před vydáním 1 se nehlídají.
+- **Zrychlený režim (2026-12-18, platí pro vývojovou verzi):** uživatel v programu nepracuje, jen ho
   zkouší. Proto: (1) před předáním session sama zkontroluje obraz ukázky – snímek 3D, půdorysu a řezu
   porovná se zadáním; (2) místně jen dotčené testy, celé sady jen CI; (3) opravy připomínek effort medium,
   do ~100 řádků bez `kontrola-rozdilu`, test na chybu zůstává; (4) etapy jedné řady se staví na jedné

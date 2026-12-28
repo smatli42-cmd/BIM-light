@@ -13,7 +13,9 @@ export interface Release {
 
 /** Od nejstaršího vydání. */
 // prettier-ignore
-export const RELEASES: readonly Release[] = [];
+export const RELEASES: readonly Release[] = [
+  { number: 1, date: '2026-12-28', schema: 187, display: 18 },
+];
 
 /** Označení pracovní verze v programu: „Pracovní verze 1 · 30. 12. 2026“. */
 export function releaseLabel(releases: readonly Release[] = RELEASES): string {

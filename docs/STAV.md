@@ -2,7 +2,7 @@
 
 Jedna obrazovka. Aktualizuje **koordinátor jednou denně**; pracovní sessions sem nepíšou (historie je v `git log`
 a v popisech PR, rozhodnutí oblastí v `docs/STAV-<oblast>.md`). Stav do 2026-12-09 včetně Hotovo, Otevřené
-a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-27.
+a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-28.
 
 ## Teď
 
@@ -36,11 +36,16 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-27.
   A1 až A6 jsou tím hotové**), vlastní složky pro všechny pohledy (OB3, formát 183, `docs/STAV-obsah.md`); v Obsahu zbývá
   OB4 hromadné úpravy a OB5 Organizátor.
 - **Podhledy P4 až P6** (hrany a kaslíky, ostrůvek, pohled na strop, výkres na list) jsou schválené 27. 12. 2026 a hotové.
-- Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), CI ~5 min.
+- **V `main` od 28. 12. 2026:** linka – číslování za sebou, celková kóta horní řady, oprava výšky u myčky (ZN2812-2, 3, 5);
+  podhledy P6 natrvalo (formát 187) a řez podhledem bez překryvu (ZN2812-4); jedna lišta „Vyšla nová verze programu“
+  (ZN2812-1); ikona Uložit a zálohy na disku natrvalo (`docs/STAV-ukladani.md`).
+- **Vydání 1 pracovní verze (28. 12. 2026, formát 187, schválil uživatel):** větev `prace`, web `…/BIM-light/prace/`.
+  Od něj otevře každá další verze soubory všech vydání (`docs/postup-ci-prepinace.md` 8).
+- Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), pracovní verze …/BIM-light/prace/, CI ~15 min.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
-0. **Teď na řadě:** podhledy P7 až P11, začnou po vydání pracovní verze.
+0. **Teď na řadě:** podhledy P7 až P11.
    Odloženo, dokud uživatel neřekne: situace S5, terén T3, základy Z5, zárubně O2, pouzdra O3.
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické
    prodloužení stěny k nosné desce; vazba střechy na obrys budovy.
