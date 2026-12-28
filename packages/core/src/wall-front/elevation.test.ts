@@ -6,6 +6,7 @@ import { measureDimension } from '../dimension/measure.ts';
 import { mockupBath } from '../fixture/test-bath.ts';
 import {
   drawRoomElevation,
+  elevationOrigins,
   elevationZoneAt,
   roomElevationViewports,
   viewPanels,
@@ -126,6 +127,13 @@ describe(`${T}: předstěna ve výkresu`, () => {
     expect(keys(wall).length).toBeGreaterThan(0);
     expect(keys(front)).toHaveLength(1);
     expect(keys(wall)).toContain(keys(front)[0]);
+  });
+
+  it(`${T}: navázané spáry mají v pohledu jeden křížek`, () => {
+    const c = bath();
+    const mine = elevationOrigins(c.m, c.id).filter((o) => [c.top, c.front].includes(o.panel.wallId ?? ''));
+    expect(mine.length).toBeGreaterThan(0);
+    expect(new Set(mine.map((o) => o.key)).size).toBe(mine.length);
   });
 
   it(`${T}: rozpiska výkresu počítá předstěnu, boky i poličku stejně jako výkaz`, () => {

@@ -43,8 +43,8 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
   if (!e || !room) return [];
   const seen = new Set<string>();
   const panels = viewPanels(model, room, e);
-  return hitOrder(panels).flatMap((panel) =>
-    panel.tilings.flatMap((t) => {
+  const all = hitOrder(panels).flatMap((panel) =>
+    panel.tilings.flatMap((t): ElevationOrigin[] => {
       const key = t.originKey;
       if (!key || seen.has(`${panel.key}|${key}`)) return [];
       seen.add(`${panel.key}|${key}`);
@@ -69,6 +69,9 @@ export function elevationOrigins(model: Model, elevationId: Id): ElevationOrigin
       ];
     }),
   );
+  // Navázaná mřížka má křížek jen na stěně; na předstěně, jen když je ten na stěně schovaný za ní.
+  const onWall = new Set(all.flatMap((o) => (o.panel.front ? [] : [`${o.panel.key}|${o.key}`])));
+  return all.filter((o) => !o.panel.front || !onWall.has(`${o.panel.front}|${o.key}`));
 }
 
 /** Parametry covering.setOrigin po posunu křížku o `delta` (mm výkresu). */

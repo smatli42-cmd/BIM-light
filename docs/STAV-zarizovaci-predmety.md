@@ -100,7 +100,8 @@ Z4:
 37. Místo má aspoň 100 mm, hloubka je 50 až 600 mm. Kraje jdou zadat jen příkazem, v panelu je hloubka a výška.
 38. Vzduch a strop nad nízkou předstěnou k místnosti patří (objem, plocha stropu, malba nad ní). Podlahu zmenší jako každá stěna.
 39. Ve výkresu je předstěna přes svou stěnu bez vlastního písmene. Obrys pohledu vede kolem celé stěny, hrany
-    předstěny jsou tenčí. Řetěz výšek u předmětů na ní končí její horní hranou, řetěz os má i její kraje. Křížek počátku spár má jen viditelná plocha.
+    předstěny jsou tenčí. Řetěz výšek u předmětů na ní končí její horní hranou, řetěz os má i její kraje. Navázané spáry
+    mají jeden křížek, na stěně, a když je tam schovaný, na předstěně.
 40. Polička se ve výkazu povrchů počítá k obkladu stěny, ne do ostění.
 41. Formát 192: vazba stěny na líc za ní. Starší nízké stěny zůstanou stěnami, převod nic nedoplňuje.
 42. Půdorys předstěny kreslí tatáž pravidla jako u každé stěny: obrys je společný, hranice vrstev ukáže styl Projekt.
@@ -255,7 +256,7 @@ Testy: 1 a 2 `web/interaction/tools/front-place.test.ts`, `ui/fixtures/room-fixt
 | Pohled A | jeden pohled 3 000, předstěna přes obklad | totéž | ano |
 | Plocha předstěny v pohledu | tmavší | barva obkladu stejná, předstěnu ohraničuje čára | bod 43 |
 | Horní polička | druhá čára 25 nad předstěnou | jen skutečná hrana 1 200 | bod 43 |
-| Výšky vpravo | WC 220, 180, 600, 200; umyvadlo 530, 50, 270, 350 | totéž | ano |
+| Výšky vpravo | WC 220, 180, 600, 200; umyvadlo 530, 50, 270, 350 | WC 230, 200, 570, 200; umyvadlo 550, 30, 270, 350 | končí na 1 200 jako maketa; výšky vývodů jsou výchozí ze Z3 |
 | Pračka v mezeře 600 | je | není | Z5 |
 
 Kliknutí: Předstěna = 2 (dlaždice a stěna), jak chce návrh kap. 5.
