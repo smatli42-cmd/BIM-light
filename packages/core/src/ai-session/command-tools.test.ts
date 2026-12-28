@@ -5,6 +5,8 @@ import { createCoreRegistry } from '../commands/all.ts';
 import { validate } from '../commands/schema.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { createEmptyProject } from '../model/create.ts';
+import { ELEMENT_KINDS } from '../rules/index.ts';
+import { allWalls } from '../wall/queries.ts';
 import { COMMAND_TOOLS, findCommands, similarNames } from './command-tools.ts';
 import { LIVE_PAGE_TOOLS } from './live-tools.ts';
 import { AiSession, aiTools } from './session.ts';
@@ -153,5 +155,34 @@ describe(`${P}: command.run`, () => {
   it(`${P}: přímé volání mimo sadu se dál odmítne – obecná cesta je jen command.run`, () => {
     const { s } = session();
     expect(s.call('wall.list').error?.message).toMatch(/command_find/);
+  });
+});
+
+describe('fronta 42-2, MV1209-5: dotazy přes command.run', () => {
+  it('fronta MV1209-5: dotaz s dryRun: true se neprovede mlčky – chyba s radou', () => {
+    const { s } = session();
+    const r = s.call('command.run', { name: 'project.info', dryRun: true });
+    expect(r.ok).toBe(false);
+    expect(r.error?.message).toMatch(/project\.info je dotaz .*bez dryRun/);
+    expect(s.call('command.run', { name: 'project.info', dryRun: false }).ok).toBe(true);
+  });
+
+  it('fronta 42-2: project.info vrací počty všech druhů prvků, i nulové', () => {
+    const { s, storeyId, typeId } = session();
+    s.call('command.run', { name: 'wall.chain', args: wallArgs(storeyId, typeId) });
+    const { counts } = s.call('command.run', { name: 'project.info' }).data as {
+      counts: Record<string, number>;
+    };
+    expect(Object.keys(counts)).toHaveLength(ELEMENT_KINDS.length);
+    expect(counts).toMatchObject({
+      walls: allWalls(s.model).length,
+      slabs: 0,
+      roofs: 0,
+      openings: 0,
+      rooms: 0,
+      items: 0,
+      dimensions: 0,
+    });
+    expect(counts['walls']).toBeGreaterThan(0);
   });
 });

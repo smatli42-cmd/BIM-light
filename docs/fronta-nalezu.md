@@ -216,7 +216,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 42-1 | nízký | D | Dotazy `railingType.list` a dva další nemají v testech žádné volání (`queries/`). |
-| 42-2 | nízký | D | `project.info` vrací počty jen stěn a kót – AI se o ostatních druzích nedozví (`queries/project.ts`). |
 | 43-1 | nízký | D | Testovací klient AI předává kopii parametrů přes JSON – žádný test nespustí příkaz s živým objektem (`testing/ai-client.ts`, viz 01-3). |
 | 44-1 | nízký | D | Test úplnosti schémat kontroluje jen nejvyšší úroveň – vnořené „objekt“ bez vlastností projde (`ai/tools.test.ts`). |
 | 44-2 | nízký | B | Jádro exportuje všechno včetně pomocníků „jen pro příkazy“ (`putElements`…) (`index.ts`). |

@@ -6,7 +6,9 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from './bridge.ts';
 import { INSTRUCTIONS, REGISTRY_GUIDE } from './instructions.ts';
+import type { LivePages } from './live-pages.ts';
 import { isPng } from './png.ts';
+import { Router } from './router.ts';
 
 const P = 'STAV-ai / Rozhodl Code (command.run) – most';
 const dirs: string[] = [];
@@ -73,5 +75,44 @@ describe(`${P}`, () => {
     });
     const img = r.content.find((c) => c.type === 'image');
     expect(img && img.type === 'image' && isPng(Buffer.from(img.data, 'base64'))).toBe(true);
+  });
+
+  it('fronta MV1209-5: query_run jen čte (readOnlyHint), zápis a export souborů odmítne', () => {
+    const { b } = hall();
+    const tool = b.listTools().find((t) => t.name === 'query_run');
+    expect(tool?.annotations).toEqual({ readOnlyHint: true, openWorldHint: false });
+    expect(tool?.inputSchema['properties']).not.toHaveProperty('dryRun');
+    const args = { name: 'wall.list', fields: ['id'], limit: 2 };
+    expect(b.callTool('query_run', args)).toEqual(b.callTool('command_run', args));
+    for (const name of ['wall.move', 'sheet.exportPdf', 'neni.dotaz']) {
+      const r = b.callTool('query_run', { name });
+      expect(r.isError, name).toBe(true);
+      expect(json(r)['error'], name).toMatchObject({ code: 'not-a-query' });
+    }
+    expect(INSTRUCTIONS).toContain('query_run');
+  });
+
+  it('fronta MV1209-5: query_run jde přes Router do připojené stránky jako command.run', async () => {
+    const calls: unknown[] = [];
+    const page = {
+      appId: 'app-1',
+      projectName: 'Hala',
+      url: 'x',
+      busy: false,
+    };
+    const pages = {
+      list: () => [page],
+      port: () => 0,
+      stopCalling: () => {},
+      call: (_id: string, tool: string, args: unknown) => {
+        calls.push({ tool, args });
+        return Promise.resolve({ ok: true, data: [] });
+      },
+    } as unknown as LivePages;
+    const router = new Router(new Bridge(), pages);
+    await router.callTool('app_use');
+    await router.callTool('query_run', { name: 'wall_list' });
+    expect((await router.callTool('query_run', { name: 'wall.delete' })).isError).toBe(true);
+    expect(calls).toEqual([{ tool: 'command.run', args: { name: 'wall.list' } }]);
   });
 });

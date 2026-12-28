@@ -3,11 +3,14 @@
 import { orderedStyles } from '../style/sets.ts';
 import { S } from '../commands/schema.ts';
 import { bandAt, bandThickness, DEFAULT_CUT_HEIGHT } from '../wall/layers.ts';
-import { allWalls } from '../wall/queries.ts';
 import { storeysOf } from '../model/storeys.ts';
+import { CROSS_RULES, ELEMENT_KINDS, itemsOfKind, type ElementKind } from '../rules/index.ts';
 import { infoGroups } from '../project-info/info.ts';
 import { infoStandardFile } from '../project-info/standard.ts';
 import { defineQuery } from './types.ts';
+
+/** Klíč počtu: část modelu (openings, rooms…, jako project.summary); prvky společné části podle druhu (walls, slabs…). */
+const countKey = (k: ElementKind) => (CROSS_RULES[k].part === 'elements' ? `${k}s` : CROSS_RULES[k].part);
 
 export const projectInfo = defineQuery<Record<string, never>, unknown>({
   name: 'project.info',
@@ -15,8 +18,8 @@ export const projectInfo = defineQuery<Record<string, never>, unknown>({
   description:
     'Vrátí přehled projektu: název, podlaží odspodu (id, název, úroveň nad ±0 a konstrukční výška v mm), typy stěn ' +
     '(id, název, tloušťka v mm), pohledy (id, název, podlaží, styl, měřítko), styly zobrazení a počty ' +
-    'stěn a kót a informace o projektu (info: skupiny polí s klíčem, popiskem, druhem a hodnotou – zápis ' +
-    'project.setInfo). Začni tímto dotazem, abys znal id pro další příkazy.',
+    'prvků všech druhů (counts: walls, slabs, roofs, beams, openings, rooms, items…) a informace o projektu (info: ' +
+    'skupiny polí s klíčem, popiskem, druhem a hodnotou – zápis project.setInfo). Začni tímto dotazem, abys znal id pro další příkazy.',
   group: 'Projekt',
   params: S.object({}, []),
   run(m) {
@@ -45,7 +48,7 @@ export const projectInfo = defineQuery<Record<string, never>, unknown>({
         saved: v.saved,
       })),
       styles: orderedStyles(m.display).map((s) => ({ id: s.id, name: s.name, detail: s.detail })),
-      counts: { walls: allWalls(m).length, dimensions: Object.keys(m.dimensions).length },
+      counts: Object.fromEntries(ELEMENT_KINDS.map((k) => [countKey(k), itemsOfKind(m, k).length])),
       info: infoGroups(m).map((g) => ({
         key: g.key,
         label: g.label,

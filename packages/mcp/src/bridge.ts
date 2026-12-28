@@ -39,6 +39,7 @@ import { PDF_TOOL_NAMES, PDF_TOOLS, pdfTool } from './pdf/tools.ts';
 import { Sheets } from './pdf/sheets.ts';
 import { NO_3D_HINT, PROJECT_TOOLS } from './project-tools.ts';
 import { DXF_TOOLS } from './dxf-tools.ts';
+import { QUERY_TOOL, QUERY_TOOLS, queryProblem, RUN_TOOL } from './query-tool.ts';
 import { SURVEY_TOOLS } from './survey-tool.ts';
 import { LIMITS_TOOLS } from './limits-tool.ts';
 import { SITUACE_TOOLS } from './situace-tool.ts';
@@ -145,6 +146,7 @@ export class Bridge {
       ...SURVEY_TOOLS,
       ...SITUACE_TOOLS,
       ...LIMITS_TOOLS,
+      ...QUERY_TOOLS,
       ...LIVE_TOOLS,
       ...PDF_TOOLS,
     ];
@@ -188,7 +190,7 @@ export class Bridge {
    */
   normalArgs(mcpName: string, args: Record<string, unknown>): Record<string, unknown> {
     const t = this.byMcp.get(mcpName);
-    if (t?.name === 'command.run' && typeof args['name'] === 'string')
+    if ((t?.name === 'command.run' || t?.name === QUERY_TOOL) && typeof args['name'] === 'string')
       return { ...args, name: canonicalName(this.registry, args['name']) };
     return t && this.own.has(t.name) ? (coercePoints(t.inputSchema, args) as Record<string, unknown>) : args;
   }
@@ -216,10 +218,16 @@ export class Bridge {
     return { content: [text(withToolNames(data, this.known))] };
   }
 
+  /** query_run: jméno musí být dotaz jen pro čtení (Router i přímé volání). */
+  queryProblem(args: Record<string, unknown>): McpResult | null {
+    return queryProblem(this.registry, args);
+  }
+
   callTool(mcpName: string, args: Record<string, unknown> = {}): McpResult {
     const t = this.byMcp.get(mcpName);
     if (!t) return error('unknown-tool', `Nástroj ${mcpName} neexistuje (seznam nástrojů)`);
     if (t.name === GUIDE_TOOL) return guideReply(args['topic']);
+    if (t.name === QUERY_TOOL) return this.queryProblem(args) ?? this.callTool(RUN_TOOL, args);
     try {
       if (t.name === 'project.open') return this.open(args);
       if (t.name === 'project.save') return this.save(args);

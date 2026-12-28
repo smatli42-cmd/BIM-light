@@ -51,7 +51,7 @@ s falešnou stránkou a e2e `most-nazivo`. Větší vylepšení jen jako návrh:
   připojení); připojená stránka ho drží. Okna, která jen programují a testují, žádný port nedrží.
 - Porty 17321–17340 (20), pořadí nejdřív 17321–17325 (starší stránka je najde); protokol beze změny (verze 1).
   Stránka zkouší všechny najednou (`probeAll`): změřeno v Chromiu na Windows – most odpoví do ~20 ms, zavřený
-  port hlásí chybu až za 1–5 s, proto hledání končí 0,4 s po prvním volajícím mostu, nejpozději za 2 s.
+  port hlásí chybu až za 1–5 s, proto hledání končí 0,4 s po prvním volajícím mostu, nejpozději za 6 s (DS2-7).
 - Všechny porty obsazené: `app_list › bridgeError` („všech 20 portů drží jiná okna Claude Code; zavři nebo
   archivuj okno…“), ne tiché `bridge: null`. `BIM_LIGHT_LIVE_PORTS` dál pro testy.
 - Testy: `live-port.test.ts` (falešné hodiny), `stdio.test.ts` (skutečný port: zavřený do app_list),
@@ -347,7 +347,8 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
     nejdřív napíše v okně „připoj se k BIM-light“, pak klikne Připojit AI – samotné kliknutí bez AI okno nenajde.
 57. Nečinnost = 2 min (jako „volá vás“), po app_list i po odpojení; zavření portu ukončí i „volání“.
 58. Hledání ve stránce: konec 400 ms po prvním volajícím mostu („volá vás“; stihnou odpovědět i ostatní); když
-    odpověděl jen nevolající, do 2 s. Nevolající most hledání dřív nezkrátí (e2e pod zátěží chyběl volající).
+    odpověděl jen nevolající, čeká se na všechny porty, nejdéle 6 s (fronta DS2-7: volající, kterého prohlížeč
+    zdržel, by jinak přišel pozdě a stránka by se připojila jinam). Hledání bez volajícího je tím delší.
 59. MV1209-2 (stránka ve výběru se počítá za připojenou) jsem nevzal – mění zápis stránky ve všech testech mostu;
     zůstává ve frontě. MV1209-3 až -5 se portu netýkají. Scéna nová není (jako 55): zkouší se na `?ukazka=most-nazivo`.
 
@@ -361,10 +362,12 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
 
 43. Týž projekt = shoda GlobalId projektu (`project.id`), ne názvu – název „Nový projekt“ mají skoro všechny
     projekty. Stránka bez `projectId` (starší) se nenačítá, AI dostane radu Soubor › Otevřít.
-44. Načtení po uložení jde jen do první stránky s týmž projektem; režim mostu zůstane „soubor“ (AI si soubor
+44. Načtení po uložení jde do všech stránek s týmž projektem (fronta MV1209-4); stránka s jiným názvem souboru
+    (kopie z Uložit jako má stejné GlobalId) si nechá svůj. Režim mostu zůstane „soubor“ (AI si soubor
     zvolila), varování ji posílá do `app_use`.
 45. Dotaz na neuložené změny je `window.confirm` jako u ostatních odchodů z projektu; most čeká na odpověď až
-    5 minut. Rozpracovaná práce zůstane ve verzích v prohlížeči (průběžné uložení před načtením).
+    5 minut, ale OK po víc než 60 s od uložení (limit klienta MCP) už nic nenačte a poradí Soubor › Otevřít – AI
+    mohla soubor mezitím uložit znovu (fronta MV1209-3). Rozpracovaná práce zůstane ve verzích v prohlížeči (průběžné uložení před načtením).
 46. Po načtení se odkaz na soubor nepřenáší (most posílá jen jméno, ne cestu): první Ctrl+S = Uložit jako,
     nic cizího se nepřepíše. Bez kontroly „kopie projektu“ (Otevřít ji dělá) – jde o týž projekt, který AI
     uložila. Změní-li se program mezi dotazem a načtením (úprava, dávka), nenačte se (`changed`).
@@ -391,6 +394,12 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
     pro stěny); prvek mimo pohled = `not-in-view`. Ve 3D kamera na obálku těles prvků, `all` = jako při otevření.
 38. `app_selection` vybere i prvek jiného podlaží (jako výběr ve 3D), neznámé id vrátí v `missing`; nástroj
     zůstane (výběr přes API nemění nástroj – Archicad).
+
+## Rozhodl Code – dotazy mostu (fronta 42-2, MV1209-5; k potvrzení)
+
+69. Čtení má vlastní nástroj `query_run` (`readOnlyHint`), protože `command_run` umí i mazat a klient ho smí nechat
+    potvrdit pokaždé. Most ho převede na `command.run`, takže funguje i se starší stránkou; zápis a export PDF odmítne.
+70. Dotaz s `dryRun: true` je chyba s radou, ne tiché spuštění. `project.info › counts` má všechny druhy prvků, i nulové.
 
 ## Otevřené
 

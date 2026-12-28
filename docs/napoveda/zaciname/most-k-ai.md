@@ -14,8 +14,9 @@ dohodnutý způsob, jak AI volá nástroje cizího programu.
 Nejlépe umí **schodiště** (vlastní sada nástrojů, etapa K0): AI nepočítá souřadnice stupňů, jen zadá stopu
 (kde jsou ramena a podesty) a pravidla dělení – stupně spočítá program. Podrobnosti o schodišti:
 [Schodiště](napoveda:schodiste). **Všechno ostatní, co jde udělat myší** (stěny, desky, podlaží, místnosti,
-okna a dveře, střechy, kóty, pohledy, styly…), AI udělá přes dva obecné nástroje: `command_find` najde příkaz
-programu a jeho parametry, `command_run` ho spustí – se stejnou kontrolou, rozdílem a krokem Zpět. Např.
+okna a dveře, střechy, kóty, pohledy, styly…), AI udělá přes obecné nástroje: `command_find` najde příkaz
+programu a jeho parametry, `command_run` ho spustí – se stejnou kontrolou, rozdílem a krokem Zpět (čtení jde přes
+`query_run`, které nic nemění a nemusíš ho potvrzovat). Např.
 „zvětši budovu o metr doprava“: AI najde posun stěny, posune ji a desky, které stěnu sledují, jdou s ní.
 
 ## Jak na to
@@ -93,7 +94,7 @@ schodiště o stupeň a zkontroluj to snímkem“. Zkus to na ukázce [Most – 
 ## Co AI dostane
 
 Sadu nástrojů pro schodiště a soubor (asi 40) a k tomu obecný přístup k celému registru programu
-(`command_find`, `command_run` – asi 900 příkazů a dotazů, tytéž, které volá myš). Sada: soubor (`project_open`, `project_save`), přehled
+(`command_find`, `command_run`, `query_run` – asi 900 příkazů a dotazů, tytéž, které volá myš). Sada: soubor (`project_open`, `project_save`), přehled
 (`project_summary`), okolí schodiště (`stair_context` – výška k překonání, spodní líc stropu, líce stěn,
 dveře a okna, místnosti; u velkého projektu nejvýš 40 položek na skupinu), co jsi nakreslil 2D kresbou
 (`input_shapes` – „ukázat místo popsat“: tvar stupně nakreslíš, AI ho předá jako `shapeId`), návrh tvaru
@@ -207,7 +208,9 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
   při startu.
 - **AI změnila soubor, program ukazuje starý stav** – okno Claude Code otevřelo soubor (`project_open`)
   místo práce v programu. Most to AI teď hlásí (změny se v programu neukážou) a po uložení souboru se program
-  s týmž projektem načte sám – při neuložených změnách se zeptá (Zrušit = program zůstane, jak je). Jiný
+  s týmž projektem načte sám – při neuložených změnách se zeptá (Zrušit = program zůstane, jak je). Odpovíš-li
+  až po minutě, soubor se už nenačte (AI ho mohla změnit) a otevřeš ho *Soubor › Otevřít*; kopie projektu
+  otevřená pod jiným názvem souboru zůstane. Jiný
   projekt nebo starší stránka: Soubor › Otevřít a vyber uložený soubor. Chceš-li práci rovnou na plátně,
   řekni AI „pracuj v otevřeném programu“.
 - **AI hlásí, že uživatel právě upravuje skupinu nebo Editor 2D** – po dobu těchto úprav AI jen čte, aby Zrušit

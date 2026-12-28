@@ -64,7 +64,8 @@ describe(`${P}: seznam nástrojů`, () => {
     // 56: site_networkInfo (správce sítě v bodě, navrh-situace S3).
     // 57: terrain_importFile (zaměření geodeta ze souboru, navrh-teren kap. 7, T1c).
     // 58: site_fetchLimits (ochrany a omezení v místě, navrh-situace S4).
-    expect(tools.length).toBeLessThanOrEqual(58);
+    // 59: query_run (čtení registru bez potvrzování, fronta MV1209-5).
+    expect(tools.length).toBeLessThanOrEqual(59);
     for (const t of tools) {
       expect(t.name).toMatch(/^[a-zA-Z0-9_-]{1,64}$/);
       expect(t.inputSchema['type']).toBe('object');

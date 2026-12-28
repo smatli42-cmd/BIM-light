@@ -171,6 +171,9 @@ export class AiSession {
     const shape = resultShape(p);
     if (typeof shape === 'string') return fail('invalid-params', shape);
     if (this.registry.getQuery(name)) {
+      // Dotaz nemá co zkoušet nanečisto; mlčky spuštěný by vypadal jako výsledek zkoušky (MV1209-5).
+      if (dryRun === true)
+        return fail('invalid-params', `dryRun: ${name} je dotaz a model nemění – zavolej ho bez dryRun`);
       const r = this.query(name, args as Record<string, unknown>);
       return r.ok && shape ? shapeResult(r.data, shape) : r;
     }

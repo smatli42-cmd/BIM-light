@@ -7,6 +7,7 @@ import { DXF_TOOL, dxfRunArgs } from './dxf-tools.ts';
 import { SURVEY_TOOL, surveyRunArgs } from './survey-tool.ts';
 import { FileError } from './files.ts';
 import { GUIDE_TOOL } from './guides.ts';
+import { QUERY_TOOL, RUN_TOOL } from './query-tool.ts';
 import { noticeText, pageNotice, type UpdateNotice } from './freshness.ts';
 import type { LivePages, PageInfo } from './live-pages.ts';
 import { isPdfExport, RefQueryError } from '@bim-light/core';
@@ -136,6 +137,7 @@ export class Router {
   private async run(mcpName: string, args: Record<string, unknown>): Promise<McpResult> {
     const t = this.bridge.tool(mcpName);
     if (!t) return this.bridge.callTool(mcpName, args);
+    if (t.name === QUERY_TOOL) return this.bridge.queryProblem(args) ?? this.run(RUN_TOOL, args);
     if (t.name === 'pdf.compare' || t.name === 'pdf.overlay') return this.compare(t.name, args);
     // Výkres PDF čte most sám, ať je připojený program, nebo soubor (navrh-pdf-podklad 5).
     if (PDF_TOOL_NAMES.has(t.name)) return this.bridge.pdfTool(t.name, args);

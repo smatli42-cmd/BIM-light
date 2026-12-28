@@ -45,7 +45,10 @@ export const COMMAND_TOOLS: readonly ToolDescription[] = [
       properties: {
         name: { type: 'string', description: 'jméno příkazu nebo dotazu z command_find (např. wall.move)' },
         args: { type: 'object', description: 'parametry podle schématu příkazu (výchozí {})' },
-        dryRun: { type: 'boolean', description: 'nanečisto: vrátí rozdíl a nálezy, model nezmění' },
+        dryRun: {
+          type: 'boolean',
+          description: 'jen u příkazu, nanečisto: vrátí rozdíl a nálezy, model nezmění',
+        },
         fields: {
           type: 'array',
           items: { type: 'string' },
