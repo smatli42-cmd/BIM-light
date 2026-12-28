@@ -48,10 +48,12 @@ const GROUPS: readonly (readonly [string, readonly FixtureTile[]])[] = [
     'Koupelna',
     [
       {
-        ...{ id: 'umyvadlo', name: 'Umyvadlo', note: '2 druhy' },
+        ...{ id: 'umyvadlo', name: 'Umyvadlo', note: '4 druhy' },
         kinds: [
           { template: 'washbasin', name: 'Závěsné' },
           { template: 'washbasinTop', name: 'Na desku' },
+          { template: 'washbasinInset', name: 'Zapuštěné' },
+          { template: 'washbasinDouble', name: 'Dvoj\u00adumyvadlo' },
         ],
       },
       {
@@ -62,6 +64,13 @@ const GROUPS: readonly (readonly [string, readonly FixtureTile[]])[] = [
         ],
       },
       {
+        ...{ id: 'bidet', name: 'Bidet' },
+        kinds: [
+          { template: 'bidetWall', name: 'Závěsný' },
+          { template: 'bidet', name: 'Stojící' },
+        ],
+      },
+      {
         ...{ id: 'sprcha', name: 'Sprcha', note: 'žlab, vanička' },
         kinds: [
           { template: 'shower', name: 'Se žlabem' },
@@ -69,7 +78,14 @@ const GROUPS: readonly (readonly [string, readonly FixtureTile[]])[] = [
           { template: 'showerScreen', name: 'Zástěna' },
         ],
       },
-      one('bathtub', 'Vana'),
+      {
+        ...{ id: 'vana', name: 'Vana', note: '3 druhy' },
+        kinds: [
+          { template: 'bathtub', name: 'Vestavěná' },
+          { template: 'bathtubFree', name: 'Volná' },
+          { template: 'bathtubCorner', name: 'Rohová' },
+        ],
+      },
       {
         ...{ id: 'baterie', name: 'Baterie', note: 'na stěnu' },
         kinds: [
@@ -84,10 +100,11 @@ const GROUPS: readonly (readonly [string, readonly FixtureTile[]])[] = [
   ['Technika a kuchyň', [one('sink', 'Dřez', 'do desky')]],
 ];
 
-/** Sprcha a baterie se vkládají jen tady; nabídky Nábytek a nástroj Předmět zůstávají, jak byly. */
+/** Druhy, které měly nabídky Nábytek a nástroj Předmět už dřív; ostatní se vkládají jen tady. */
+const OLDER = ['washbasin', 'washbasinTop', 'wc', 'wcWall', 'bathtub', 'radiator', 'sink', FRONT_KIND];
 const ONLY_HERE: readonly string[] = GROUPS.flatMap(([, tiles]) => tiles)
-  .filter((t) => t.id === 'sprcha' || t.id === 'baterie')
-  .flatMap((t) => t.kinds.map((k) => k.template));
+  .flatMap((t) => t.kinds.map((k) => k.template))
+  .filter((t) => !OLDER.includes(t));
 export const onlyFixtureTool = (template: string): boolean => ONLY_HERE.includes(template);
 
 /** Míry, které při zvolené zástěně a baterii něco mění; ostatní v panelu nejsou. */
@@ -95,6 +112,7 @@ const NEEDS: Readonly<Record<string, (p: ItemParams) => boolean>> = {
   door: (p) => p['pane'] === undefined || p['pane'] === 'S dveřmi',
   height: (p) => p['pane'] !== 'Bez',
   axis: (p) => p['tap'] !== 'Bez',
+  hand: (p) => p['tap'] !== 'Bez',
   head: (p) => p['tap'] !== 'Bez' && p['shower'] !== 0,
 };
 export const shownParams = (

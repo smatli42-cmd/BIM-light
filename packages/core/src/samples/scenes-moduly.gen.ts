@@ -49,6 +49,7 @@ export * as scenes_kopie from './scenes-kopie.ts';
 export * as scenes_koty_oken from './scenes-koty-oken.ts';
 export * as scenes_koty_styly from './scenes-koty-styly.ts';
 export * as scenes_koty from './scenes-koty.ts';
+export * as scenes_koupelna_druhy from './scenes-koupelna-druhy.ts';
 export * as scenes_koupelna_osa from './scenes-koupelna-osa.ts';
 export * as scenes_koupelna from './scenes-koupelna.ts';
 export * as scenes_kresba_2d from './scenes-kresba-2d.ts';

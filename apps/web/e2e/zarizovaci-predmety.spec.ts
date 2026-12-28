@@ -1,4 +1,4 @@
-// Zařizovací předměty ke stěně (docs/navrh-zarizovaci-predmety.md kap. 5 a 6, etapy Z1 až Z4): WC závěsné na 450 od rohu
+// Zařizovací předměty ke stěně (docs/navrh-zarizovaci-predmety.md kap. 5 a 6, etapy Z1 až Z5): WC závěsné na 450 od rohu
 // = ikona, druh a jedna míra; pak přepsání osy v kótě a uchycení staršího volného kusu; sprcha
 // dvěma kliknutími do rohu; kóty a výkres koupelny z panelu místnosti; předstěna.
 import { expect, test, type Page } from './base.ts';
@@ -115,4 +115,21 @@ test('navrh-zarizovaci-predmety 5 / Z4: předstěna vyplní mezeru dvěma kliknu
   await depth.fill('160');
   await depth.press('Enter');
   await expect.poll(() => placed(page, 'wcWall')).toEqual({ x: 450, y: 1840, on: 'face' });
+});
+
+test('navrh-zarizovaci-predmety 5 / Z5: rohová vana dosedne do rohu, v panelu přepnutá na volnou', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await page.getByTestId('tool-fixture').click();
+  await page.getByTestId('fixture-vana').click();
+  await page.getByTestId('fixture-kind-bathtubCorner').click();
+  await clickAt(page, 700, 1900);
+  await expect.poll(() => placed(page, 'bathtubCorner')).toEqual({ x: 700, y: 2000, on: 'face' });
+  await page.keyboard.press('Escape');
+  await clickAt(page, 700, 1000);
+  await expect(page.getByTestId('cm-title')).toHaveText('Vana rohová');
+  await page.getByTestId('fixture-kind-bathtubFree').click();
+  await expect.poll(() => placed(page, 'bathtubFree').then((v) => v?.on)).toBe('face');
 });

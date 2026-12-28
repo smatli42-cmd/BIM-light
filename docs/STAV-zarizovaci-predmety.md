@@ -11,10 +11,11 @@ Uživatel návrh schválil 28. 12. 2026 slovy „Ano, pak sprcha“ (po Z1 sprch
 | Z2 | sprcha a baterie | hotovo za týmž přepínačem, čeká na schválení |
 | Z3 | kóty os a výkres koupelny | hotovo za týmž přepínačem, čeká na schválení |
 | Z4 | předstěna | hotovo za týmž přepínačem, čeká na schválení |
-| Z5 | zbylé předměty | – |
+| Z5 A | zbylé předměty koupelny: bidety, dvojumyvadlo, zapuštěné umyvadlo, volná a rohová vana, ruční sprcha | hotovo za týmž přepínačem, čeká na schválení |
+| Z5 B | dřez se tvarem, výlevka, pračka, žebřík | – |
 | Z6 | výpis, legenda a štítky | – |
 
-Ukázka `?flags=zarizovaci-predmety&ukazka=koupelna-osa`, nápověda `docs/napoveda/prvky/zarizovaci-predmety.md`.
+Ukázky `?flags=zarizovaci-predmety&ukazka=koupelna-osa` a `koupelna-druhy` (Z5), nápověda `docs/napoveda/prvky/zarizovaci-predmety.md`.
 
 ## Z1 – akceptační list a testy
 
@@ -112,6 +113,18 @@ Z4:
 45. Povrch zadaný stěně platí i na předstěně, dokud předstěna nemá svůj. Zrušení povrchu stěny vlastní povrch nechá.
 46. Zrcadlená předstěna vede čáru obráceně, předměty na ní drží svou míru. Přehodí-li se strana stěny za ní, zůstane
     předstěna ve své místnosti. Zúžená vrátí předměty na stěnu, rozšířená je zase převezme.
+
+Z5 A:
+
+47. Zapuštěné umyvadlo je vlastní druh, ne jen volba Na desku: ovál 520 × 380, okraj leží 20 nad deskou. Jde i pod desku.
+48. Dvojumyvadlo se vkládá mírou na svůj střed; kótují se obě osy, vývody má u obou a soused se měří od bližší osy.
+    Kontrola 450 od boční stěny měří jeho střed.
+49. Bidet má v kontrole stejné meze jako WC (450 od stěny, 500 vpředu). Baterie je jeho součást a jde vypnout.
+50. Rohová vana má jednu míru Strana (čtverec se zaobleným rohem) a v pravém rohu se zrcadlí jako sprcha.
+    Volná vana se u stěny také uchytí; dál od ní stojí volně (Alt).
+51. Ruční sprcha je u koutu zapnutá, u baterie na stěnu na přání a u podomítkové není. Sprchy ve starších souborech ji
+    po otevření mít nebudou (formát 193), aby se jejich kresba nezměnila.
+52. U vybraného kusu jde přepnout jen mezi druhy u stěny, jako u bodu 11.
 
 ## Maketa × program (Z1)
 
@@ -264,3 +277,27 @@ Testy: 1 a 2 `web/interaction/tools/front-place.test.ts`, `ui/fixtures/room-fixt
 | Pračka v mezeře 600 | je | není | Z5 |
 
 Kliknutí: Předstěna = 2 (dlaždice a stěna), jak chce návrh kap. 5.
+
+## Z5 A – akceptační list
+
+1. Dlaždice Bidet je za WC; Umyvadlo má 4 druhy, Vana 3, Bidet 2, v pořadí makety; Nábytek › Předměty beze změny
+   (`ui/fixtures/bathroom-more.test.tsx`, `ui/cabinet-menu/new/new-panel.test.tsx`).
+2. Bidet 360 × 530 vedle WC, ventily 215 s roztečí 120 a odpad 150 (`item/templates/bathroom-more.test.ts`,
+   `fixture/bathroom-more.test.ts`).
+3. Dvojumyvadlo 1 200 má dvě mísy, dvě osy v kótách a dvoje vývody (tamtéž).
+4. Rohová vana dvěma kliknutími od dlaždice dosedne na obě stěny, v pravém rohu zrcadlově (`bathroom-more.test.tsx`).
+5. Zapuštěné umyvadlo vyřízne do desky ovál, okraj zůstane 20 nad ní (`fixture/bathroom-more.test.ts`).
+6. Ruční sprcha u koutu i u baterie na stěnu; starší soubor se otevře bez ní a beze změny kresby
+   (`showers.test.ts`, `persistence/migrate-hand-shower.test.ts`).
+7. IFC: bidet BIDET, vany BATH, umyvadla WASHHANDBASIN (`packages/ifc/src/furniture.test.ts`).
+8. AI: všechny druhy přes `item.place`, druh mění `item.changeKind` (`ai/scenario-zarizovaci-predmety.test.ts`).
+
+## Maketa × program (Z5 A)
+
+| Maketa | Program | Shoda |
+| --- | --- | --- |
+| Pořadí dlaždic Umyvadlo, WC, Bidet, Sprcha, Vana, Baterie | stejně | ano |
+| „4 druhy“ u umyvadla, „3 druhy“ u vany, bidet bez počtu | stejně | ano |
+| Značka bidetu, dvojumyvadla, zapuštěného umyvadla, volné a rohové vany | půdorysné značky ze stejných tvarů | ano |
+| Ruční sprcha ve sprše | zaškrtnutí Ruční sprcha, držák a hadice ve výkresu | ano |
+| Dřez, výlevka, pračka, žebřík | část B | zatím ne |

@@ -62,7 +62,8 @@ function Menu({ s }: { s: Session }) {
 }
 
 const LIMIT_OF: Readonly<Record<string, keyof FixtureLimits>> = {
-  ...{ wc: 'wc', wcWall: 'wc', washbasin: 'basin', bathtub: 'bath' },
+  ...{ wc: 'wc', wcWall: 'wc', bidetWall: 'wc', bidet: 'wc', washbasin: 'basin', washbasinDouble: 'basin' },
+  ...{ bathtub: 'bath', bathtubFree: 'bath', bathtubCorner: 'bath' },
 };
 
 function Front({ s, template }: { s: Session; template: string }) {

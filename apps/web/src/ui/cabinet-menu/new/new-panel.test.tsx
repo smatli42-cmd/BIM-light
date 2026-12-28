@@ -259,6 +259,8 @@ describe(`${P} – staré → nové`, () => {
     // Čalouněný panel se přidává v editoru nábytku (pokyn uživatele 2026-12-26).
     // Sprcha a baterie mají jen vlastní nástroj Zařizovací předměty (navrh-zarizovaci-predmety, Z2).
     const own = ['shower', 'showerTray', 'showerScreen', 'tapWall', 'tapConcealed', 'tapDeck'];
+    // Stejně tak zbylé předměty koupelny (Z5).
+    own.push('washbasinDouble', 'washbasinInset', 'bidetWall', 'bidet', 'bathtubFree', 'bathtubCorner');
     expect(own.filter((t) => all.includes(`cm-new-item-${t}`))).toEqual([]);
     const old = ITEM_TEMPLATES.filter(
       (t) => !templateOf(t).front && !templateOf(t).panel && !own.includes(t),

@@ -5,16 +5,16 @@ oddil: Prvky stavby
 poradi: 45
 nastroje: [fixture]
 ---
-**Zařizovací předmět** je umyvadlo, WC, sprcha, vana, baterie, dřez nebo radiátor. Vkládá se vlastní ikonou v levé paletě: sám se natočí
+**Zařizovací předmět** je umyvadlo, WC, bidet, sprcha, vana, baterie, dřez nebo radiátor. Vkládá se vlastní ikonou v levé paletě: sám se natočí
 zády ke stěně a jeho osu umístíš jednou napsanou mírou. **Osa** je svislá rovina středem předmětu, od ní se na stavbě
 měří vývody.
 
 Zatím je za přepínačem: otevři program s adresou `?flags=zarizovaci-predmety`. Vyzkoušej ve scéně
-[Koupelna 3 × 2 m](ukazka:koupelna-osa).
+[Koupelna 3 × 2 m](ukazka:koupelna-osa), všechny druhy jsou ve scéně [Druhy předmětů](ukazka:koupelna-druhy).
 
 ## Jak vložit
 
-1. Klikni na ikonu **Zařizovací předměty** a na druh (umyvadlo, WC, sprcha, vana, baterie, radiátor, dřez).
+1. Klikni na ikonu **Zařizovací předměty** a na druh (umyvadlo, WC, bidet, sprcha, vana, baterie, radiátor, dřez).
 2. Najeď myší ke stěně. Předmět se natočí zády k jejímu líci na straně, kde je myš, i u šikmé a obloukové stěny.
 3. Napiš míru na osu a stiskni **Enter**. Klik vloží předmět tam, kde je, s osou v celých 10 mm.
 
@@ -27,9 +27,17 @@ WC osou 450 od rohu = klik na ikonu, klik na WC, najet ke stěně, `450`, Enter.
 - **Mezerník** předmět otočí o 90°, **Alt** ho vloží volně bez stěny. Dál než 1 000 mm od stěny stojí volně také.
 - Po vložení se vrátí nabídka druhů. Se **Shiftem** zůstane stejný předmět v ruce.
 - Čárkovaný obdélník před předmětem je volné místo, které má zůstat. Kreslí se jen při vkládání.
-- Umyvadlo na desku, stojánková baterie a dřez se vkládají na pracovní desku nebo stůl a vyříznou si v ní otvor, viz
+- Umyvadlo na desku a zapuštěné, stojánková baterie a dřez se vkládají na pracovní desku nebo stůl a vyříznou si v ní otvor, viz
   [Volný nábytek](napoveda:predmety#predmet-na-plose).
 - Dosavadní cesta přes Nábytek › Předměty zůstává.
+
+## Umyvadla, bidet a vany
+
+- **Umyvadlo**: Závěsné, Na desku, Zapuštěné (ovál, okraj leží na desce) a **Dvojumyvadlo**. Dvojumyvadlo se vkládá
+  mírou na svůj střed, kóty a vývody má u obou mís.
+- **Bidet** je Závěsný nebo Stojící, 360 × 530; ventily má ve výšce 215 a odpad 150.
+- **Vana**: Vestavěná, **Volná** (ovál) a **Rohová** s jednou mírou **Strana**. Rohová vana u rohu dosedne na obě stěny
+  a v pravém rohu se zrcadlí sama.
 
 ## Sprcha a zástěna
 
@@ -39,6 +47,7 @@ V pravém rohu se kout zrcadlí sám, i když ho tam přesuneš později.
 - **Druh**: Se žlabem (900 × 1 200), S vaničkou (900 × 900), nebo samostatná **Zástěna** (1 200 × 2 000) kolmo ke stěně.
 - **Zástěna** koutu je Pevná, S dveřmi (kout se zavře i zpředu, dveře se otvírají ven), nebo Bez.
 - **Baterie na stěně** je Boční, Zadní, nebo Bez. Zadní zvol, když sprcha nestojí v rohu.
+- **Ruční sprcha** je držák s hadicí vedle baterie. U baterie na stěnu ji zapneš také.
 - Vedle sprchy se měří **od zástěny**: WC 450 od ní má osu přesně 450 mm od skla.
 - Spád 2 % ke žlabu ukazují čárkované čáry, v jemné podrobnosti i šipka.
 
@@ -70,7 +79,7 @@ Předmět vložený ke stěně je na ni **uchycený**: jde s ní při posunu, ot
 ani neposune, zůstane stát volně.
 
 - **Osa od…** v panelu nebo klik na číslo dočasné kóty posune předmět po stěně, soused stojí.
-- **Druh** přepne závěsné a stojící WC, sprchu se žlabem a s vaničkou i baterii na stěnu a podomítkovou; stěna a osa zůstanou.
+- **Druh** přepne závěsné a stojící WC a bidet, umyvadlo a dvojumyvadlo, vany, sprchu se žlabem a s vaničkou i baterii na stěnu a podomítkovou; stěna a osa zůstanou.
 - **Stěna** ukáže uložení; **Uvolnit** předmět od stěny odpojí, zůstane na místě.
 - Zelený řádek říká, kolik místa je vpředu a že nezasahují dveře. Když něco nevyhovuje, je tam upozornění.
 

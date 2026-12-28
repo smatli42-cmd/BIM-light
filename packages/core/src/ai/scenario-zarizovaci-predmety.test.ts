@@ -35,7 +35,14 @@ function bath() {
   });
   const at = (id: string) =>
     must(c.ai.call<{ items: Row[] }>('item.list', {}).items.find((x) => x.id === id)).point;
-  return { ...c, left: must(walls[0]), top: must(walls[1]), roomId: must(roomId), at };
+  return {
+    ...c,
+    left: must(walls[0]),
+    top: must(walls[1]),
+    bottom: must(walls[3]),
+    roomId: must(roomId),
+    at,
+  };
 }
 
 describe(`AI scénář: ${T}`, () => {
@@ -150,6 +157,24 @@ describe(`AI scénář: ${T}`, () => {
     expect(place({ wall: c.top, from: 'x', axis: 450 })).toMatch(/vypíše item\.wallSpots/);
   });
 
+  it(`${T} / Z5: „rohovou vanu do pravého rohu, dvojumyvadlo 700 od ní, bidet 600 od WC“`, () => {
+    const c = bath();
+    const place = (template: string, wall: string, from: string, axis: number) =>
+      must(c.ai.call<string[]>('item.place', { template, along: { wall, from, axis } })[0]);
+    const tub = place('bathtubCorner', c.top, 'right', 700);
+    expect(c.ai.model().items[tub]).toMatchObject({ mirrored: true, params: { width: 1400 } });
+    const double = place('washbasinDouble', c.top, tub, 700);
+    expect(c.at(double).x).toBeCloseTo(900, 6);
+    const wc = place('wcWall', c.bottom, 'right', 450);
+    const bidet = place('bidetWall', c.bottom, wc, 600);
+    expect(Math.abs(c.at(bidet).x - c.at(wc).x)).toBeCloseTo(600, 6);
+    c.ai.call('item.changeKind', { itemId: bidet, template: 'bidet' });
+    c.ai.call('item.update', { itemId: double, params: { width: 1400 } });
+    const room = JSON.stringify(c.ai.call('fixture.room', { roomId: c.roomId }));
+    expect(room).toContain(bidet);
+    expect(c.ai.call('model.integrity', {})).toMatchObject({ ok: true });
+  });
+
   it(`${T}: mísa na desku a dřez se dál osazují do desky`, () => {
     const c = bath();
     const [cab] = c.ai.call<string[]>('cabinet.create', {
@@ -157,7 +182,7 @@ describe(`AI scénář: ${T}`, () => {
       ...{ width: 900, height: 690, depth: 600, plinth: 0, doors: 2 },
     });
     const [worktop] = c.ai.call<string[]>('worktop.create', { cabinetIds: [cab] });
-    for (const template of ['washbasinTop', 'sink']) {
+    for (const template of ['washbasinTop', 'washbasinInset', 'sink']) {
       const [id] = c.ai.call<string[]>('item.place', {
         ...{ template, storeyId: c.storeyId, point: { x: 1500, y: 1900 } },
         mount: { kind: 'face', host: { worktop } },
