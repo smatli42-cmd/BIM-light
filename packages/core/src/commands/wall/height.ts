@@ -1,7 +1,8 @@
 // Příkazy: výška stěny a horní profil (základ 12, plán stěn Z3).
 import type { Id } from '../../ids/index.ts';
 import { heightError, type HeightBinding } from '../../model/height.ts';
-import { putElements } from '../../model/update.ts';
+import { putElements, putOpenings } from '../../model/update.ts';
+import { openingsKeptInPlace } from '../../opening/keep-level.ts';
 import { topProfileError, type TopProfile } from '../../wall-height/top-profile.ts';
 import { withoutRoof } from '../../wall-roof/attach.ts';
 import { wallOf } from '../lookup.ts';
@@ -21,7 +22,8 @@ export const wallSetHeight = defineCommand<{ wallIds: Id[]; height: HeightInput;
     'Nastaví spodek a vršek stěn (základ 12): spodek = podlaží + odsazení; vršek = pevná výška ' +
     '(„nespojeno“) nebo podlaží + N + odsazení (N = 1 podlaží nad, 2 = přes dvě podlaží…). ' +
     'Spodní podlaží je vždy podlaží stěny; N k názvu podlaží dá dotaz wall.topChoices. detachRoof = ' +
-    'zároveň odpojit vršek od střechy (volba Vršek v info boxu: „Nepřipojeno“ / podlaží u stěny ke střeše).',
+    'zároveň odpojit vršek od střechy (volba Vršek v info boxu: „Nepřipojeno“ / podlaží u stěny ke střeše). Okna a dveře zůstanou ve své ' +
+    'výšce nad podlažím; co by ze stěny vyčnívalo, posune se jen o přesah.',
   group: 'Stěna',
   params: S.object(
     {
@@ -39,7 +41,8 @@ export const wallSetHeight = defineCommand<{ wallIds: Id[]; height: HeightInput;
       if (err) fail('invalid', err);
       return p.detachRoof ? withoutRoof({ ...w, height }) : { ...w, height };
     });
-    return { model: putElements(model, walls) };
+    const openings = walls.flatMap((w) => openingsKeptInPlace(model, wallOf(model, w.id), w));
+    return { model: putOpenings(putElements(model, walls), openings) };
   },
 });
 

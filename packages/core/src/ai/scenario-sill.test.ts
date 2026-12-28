@@ -57,4 +57,34 @@ describe('AI scénář: parapet od úrovně podlaží', () => {
     // Pod spodek stěny (500) parapet nejde.
     expect(() => c.ai.call('opening.update', { openingIds: [id], sill: 300 })).toThrow(/spodkem stěny/);
   });
+
+  it('STAV-okna-dvere Rozhodl Code 52 / nález 2026-12-28: změna spodku stěny okno ani dveře neposune', () => {
+    const c = start();
+    const wallId = must(room(c)[1]);
+    const height = (baseOffset: number, value: number) =>
+      c.ai.call('wall.setHeight', {
+        wallIds: [wallId],
+        height: { baseOffset, top: { kind: 'height', value } },
+      });
+    height(0, 3000);
+    const make = (offset: number, sill: number, h: number) =>
+      must(c.ai.call<string[]>('opening.create', { wallId, offset, width: 900, height: h, sill })[0]);
+    const [win, door] = [make(400, 900, 1200), make(2000, 0, 2000)];
+    const sills = () => [win, door].map((id) => c.ai.call<Row>('element.info', { elementId: id }).sill);
+    // Spodek o 100 níž, vršek stojí: okno i dveře zůstanou.
+    height(-100, 3100);
+    expect(sills()).toEqual([900, 0]);
+    // Zpátky a znovu: žádný posun se nesčítá.
+    height(0, 3000);
+    expect(sills()).toEqual([900, 0]);
+    // Spodek o 150 výš: okno stojí, dveře by vyčnívaly dolů, sednou si na spodek stěny.
+    height(150, 2850);
+    expect(sills()).toEqual([900, 150]);
+    // Tažení spodku v řezu je stejný příkaz.
+    c.ai.call('element.setEdgeLevel', { elementId: wallId, edge: 'bottom', z: -200 });
+    expect(sills()).toEqual([900, 150]);
+    // Vršek klesne na 1 900: okno vysoké 1 200 by vyčnívalo nahoru, sjede jen o přesah na 700.
+    height(-300, 2200);
+    expect(sills()[0]).toBe(700);
+  });
 });

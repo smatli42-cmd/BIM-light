@@ -392,6 +392,9 @@ Hotovo: `window/plan-symbol.ts` (značka), `window/plan-preview.ts` (náhled pro
 52. Parapet se navenek měří od úrovně podlaží (Sill Height v Revitu) – kóta, info box, karta, příkazy
     a dotazy. Uloží se dál od spodku stěny; převod `sillAboveStorey` / `storedSill`. Parapet vikýře zůstává
     od spodku čela.
+    Změna spodku stěny (info box, řez, `wall.setHeight`) okna a dveře neposune, jako v Revitu; otvor, který by ze
+    stěny vyčníval, se posune jen o přesah (2026-12-28, `opening/keep-level.ts`). Posun celé stěny na výšku je
+    bere s sebou. Uložené projekty se otevřením nezmění.
 53. Editor typů s velkým náhledem (2026-12-22, zapnuto natrvalo): rozhodnutí 1–15 k potvrzení a podklad
     pro 2. část jsou v `docs/editor-typu-okna.md`.
 54. Editor typů, 2. část (2026-12-23, zapnuto natrvalo): grafický editor okna (body 34 a části F3 níže o „Editoru
