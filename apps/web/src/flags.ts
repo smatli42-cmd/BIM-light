@@ -49,6 +49,13 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-11',
     defaultOn: true,
   },
+  {
+    name: 'kresleni-pudorys',
+    description:
+      'půdorys (RK7): modrá čísla u čáry, textu, značky a střechy, Rozmístit rovnoměrně (Pole ▾), text účařím',
+    owner: 'kresleni-pudorys',
+    until: '2027-01-11',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

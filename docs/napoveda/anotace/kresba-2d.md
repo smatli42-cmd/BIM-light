@@ -38,6 +38,19 @@ poloměr nebo průměr (volba v info boxu). Kóta je navázaná – posun čáry
 posune čáru (u délky uchopený konec, u oblouku poloměr). V **okně řezu** jde výšková kóta i kóta v řezu na
 body 2D kresby řezu (konce, vrcholy). Smazáním čáry zmizí i její kóty.
 
+## Přesná poloha, rozmístění a účaří
+
+Tato část je zatím za přepínačem: do adresy přidej `?flags=kresleni-pudorys`. Zkus
+[scénu kreslení v půdorysu](ukazka:kresleni-pudorys).
+
+- **Modrá čísla u vybrané kresby.** Klikni na čáru, šrafu, text, značku nebo střechu – ukáže se vzdálenost
+  k nejbližším sousedům. Klikni na číslo, napiš novou hodnotu a Enter: posune se vybraný prvek, sousedé stojí.
+  Čára se měří kolmo, text od vložného bodu.
+- **Rozmístit rovnoměrně** (nahoře **Pole ▾**). Vyber tři nebo víc prvků; krajní zůstanou, vnitřní se posunou
+  tak, aby mezi nimi byly stejné mezery. Platí pro kresbu, příčky, okna ve stěně, svítidla i nábytek.
+- **Text na účaří.** Při psaní i tažení se text chytí spodkem písmen k účaří jiného textu, i když je jinak
+  velký, k vodorovné čáře nebo hraně; o kousek výš se chytí nad čárou s odsazením.
+
 ## Vlastnosti
 
 **Pero** (tloušťku dá tabulka per podle měřítka), **typ čáry** (plná, čárkovaná, tečkovaná, čerchovaná)

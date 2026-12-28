@@ -97,7 +97,12 @@ export function snapAngle(
 const info = (kind: 'angle' | 'guide', label: string) => ({ kind, label, index: 0, count: 1 });
 
 /** Nejbližší řádek zarovnání textu do tolerance (null = žádný). */
-function nearestRow(y: number, rows: readonly SnapRow[], tol: number, than: number): SnapRow | null {
+export function nearestRow(
+  y: number,
+  rows: readonly SnapRow[],
+  tol: number,
+  than = Infinity,
+): SnapRow | null {
   let best: SnapRow | null = null;
   for (const r of rows)
     if (Math.abs(y - r.y) <= Math.min(tol, than) && (!best || Math.abs(y - r.y) < Math.abs(y - best.y)))
@@ -116,6 +121,8 @@ export function freePoint(
   tol: number,
   round: number = ROUND_STEP,
   rows: readonly SnapRow[] = [],
+  /** Řádek má přednost i před bližší pomocnou čárou od rohu (text v půdorysu). */
+  rowsFirst = false,
 ): SnapResult {
   let gx: Vec2 | null = null;
   let gy: Vec2 | null = null;
@@ -123,7 +130,7 @@ export function freePoint(
     if (Math.abs(raw.x - p.x) <= tol && (!gx || Math.abs(raw.x - p.x) < Math.abs(raw.x - gx.x))) gx = p;
     if (Math.abs(raw.y - p.y) <= tol && (!gy || Math.abs(raw.y - p.y) < Math.abs(raw.y - gy.y))) gy = p;
   }
-  const row = nearestRow(raw.y, rows, tol, gy ? Math.abs(raw.y - gy.y) - 1e-9 : Infinity);
+  const row = nearestRow(raw.y, rows, tol, gy && !rowsFirst ? Math.abs(raw.y - gy.y) - 1e-9 : Infinity);
   if (gx || gy || row) {
     const y = row ? row.y : gy ? gy.y : roundTo(raw.y, round);
     const point = { x: gx ? gx.x : roundTo(raw.x, round), y };

@@ -2,6 +2,7 @@
 // dělá DraftEngine (společný s oknem řezu), tady je jen přichytávání půdorysu (stěny, desky, 2D kresba
 // podlaží – základ 20; pomocné čáry z bodů, kroky 15°, rovnoběžně a kolmo k hranám jako u přesunu) a náhled z jádra (náhled příkazu draft.create, stejná grafika jako hotová kresba).
 import { furnitureAt } from '@bim-light/core';
+import { newTextHeight } from '../../../session/plan-text-snap.ts';
 import { snapLabel } from '../wall-chain.ts';
 import type { Session } from '../../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, ToolId, TrackerField } from '../../types.ts';
@@ -31,7 +32,9 @@ export class DraftTool implements Tool {
       },
       snap: (raw, from, prevDir, shift, alt, guidePoints) => {
         const edgeDirs = draftEdgeDirs(s);
-        const r = s.snap(raw, { from, prevDir, orthoOnly: shift, alt, guidePoints, angleStep: 15, edgeDirs });
+        const textHeight = id === 'draftText' ? newTextHeight(s) : undefined;
+        const o = { from, prevDir, orthoOnly: shift, alt, guidePoints, angleStep: 15, edgeDirs, textHeight };
+        const r = s.snap(raw, o);
         this.guides = r.guides;
         this.label = r.snap ? snapLabel(r) : null;
         return { point: r.point, label: this.label, guides: r.guides };

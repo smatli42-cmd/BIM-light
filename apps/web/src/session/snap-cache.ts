@@ -22,6 +22,7 @@ import {
   type View,
   ROUND_STEP,
 } from '@bim-light/core';
+import { planTextRows } from './plan-text-snap.ts';
 import { traceSnapId } from './screen.ts';
 import { objectSnapOn, osnapOption } from './osnap.ts';
 import { SNAP_PX, type Session } from './session.ts';
@@ -85,7 +86,11 @@ const snapsFootings = (s: Session): boolean =>
   s.tool.id === 'footingPad' ||
   s.tool.id === 'footingOpening';
 
-export type SnapRequest = Partial<SnapOptions> & { alt?: boolean };
+export type SnapRequest = Partial<SnapOptions> & {
+  alt?: boolean;
+  /** Výška vkládaného nebo taženého textu (mm papíru): bod se chytá i účařím (plan-text-snap.ts). */
+  textHeight?: number | undefined;
+};
 
 /** Přichytí bod podle voleb sezení (vyčleněno ze session.ts); `tolerance` je v mm modelu. */
 export function snapPoint(
@@ -101,6 +106,7 @@ export function snapPoint(
     furniture: cache.furniture(s.model, s.view, o.exclude),
     ...gridOptions(s, tolerance),
     ...o,
+    ...(o.textHeight !== undefined && planTextRows(s, c, raw, o.textHeight, tolerance, o.exclude)),
     // Ortho F8 obrací Shift (AutoCAD), polární úhly F10 (ED2).
     orthoOnly: (o.orthoOnly ?? false) !== s.screen.ortho,
     polar: s.screen.polar,

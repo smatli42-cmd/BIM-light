@@ -3,6 +3,7 @@ import type { Session } from '../../session/session.ts';
 import type { Tool, ToolId } from '../types.ts';
 import { AngleTool } from './angle-tool.ts';
 import { ArcWallTool } from './arc-wall-tool.ts';
+import { distributeSelected } from './distribute.ts';
 import { ArrayTool } from './commands/array-tool.ts';
 import { AlignTool, RectTool, SplitTool, TrimTool, ZoomWindowTool } from './commands/edit-tools.ts';
 import { ExtendTrimTool } from './commands/extend-trim-tool.ts';
@@ -102,6 +103,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   roof: (s) => (roofDefaults(s).method === 'building' ? new RoofBuildingTool(s) : new SlabTool(s, 'roof')),
   dormer: (s) => new DormerTool(s),
   roofWindow: (s) => new RoofWindowTool(s),
+  distribute: distributeSelected,
   drain: (s) => new DrainTool(s),
   drainageLine: (s) => new DrainageLineTool(s),
   scupper: (s) => new ScupperTool(s),
@@ -159,10 +161,18 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
 };
 
 /** Nástroje, které pracují s výběrem (otočení, zrcadlení, měřítko se stěnami; zrcadlení i s otvory). */
-export const NEEDS_SELECTION: readonly ToolId[] = ['move', 'copy', 'rotate', 'mirror', 'array', 'scale'];
+export const NEEDS_SELECTION: readonly ToolId[] = [
+  'move',
+  'copy',
+  'rotate',
+  'mirror',
+  'array',
+  'distribute',
+  'scale',
+];
 const OPENING_OK: readonly ToolId[] = ['mirror'];
 /** Přesun, kopie, pole, otočení a zrcadlení: všechny druhy prvků přes společnou službu jádra. */
-const ANY_OK: readonly ToolId[] = ['move', 'copy', 'array', 'rotate', 'mirror'];
+const ANY_OK: readonly ToolId[] = ['move', 'copy', 'array', 'distribute', 'rotate', 'mirror'];
 
 export function createTool(id: ToolId, s: Session): Tool {
   const openings = OPENING_OK.includes(id) && s.selection.openings.length > 0;

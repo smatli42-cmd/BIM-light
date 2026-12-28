@@ -5,7 +5,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { allWallGeometry, type WallGeometry } from '../wall/geometry.ts';
-import { freePoint, snapAngle } from './angle.ts';
+import { freePoint, nearestRow, snapAngle } from './angle.ts';
 import { candidate, outlineCorners, snapCandidates } from './candidates.ts';
 import { furnitureCandidates, furnitureNear } from './furniture-snap.ts';
 import { outlineCandidates, outlineEdges, outlinePoints, snapOutlines } from './outline-snap.ts';
@@ -87,6 +87,8 @@ function resolved(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): Sn
   const list = o.noObjects
     ? []
     : snapCandidates(geoms, raw, o.tolerance, from, ray, extraCandidates(geoms, raw, o), osnapKeep(o));
+  if (rowWins(raw, o, list))
+    return freePoint(raw, null, draftPoints(o.drafts ?? []), o.tolerance, o.roundStep, o.rows, true);
   if (list.length) {
     const i = (((o.cycle ?? 0) % list.length) + list.length) % list.length;
     const c = list[i];
@@ -126,6 +128,13 @@ function resolved(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): Sn
     if (a) return a;
   }
   return freePoint(raw, from, corners, o.tolerance, o.roundStep, o.rows);
+}
+
+/** Srovná se text účařím dřív než vložným bodem na čáru? Body (konec, roh, průsečík) mají přednost dál. */
+function rowWins(raw: Vec2, o: SnapOptions, list: readonly SnapCandidate[]): boolean {
+  if (!o.rowsFirst || o.orthoOnly || o.gridLock || !nearestRow(raw.y, o.rows ?? [], o.tolerance))
+    return false;
+  return list.every((c) => c.kind === 'face' || c.kind === 'perpendicular' || c.kind === 'tangent');
 }
 
 /** Uzel mřížky: s krokem rastru (`gridLock`) vždy, jinak jen v toleranci; bez mřížky null. */

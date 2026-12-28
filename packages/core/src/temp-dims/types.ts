@@ -53,7 +53,9 @@ export interface GapTarget {
     | 'dormer'
     | 'drain'
     | 'electro'
-    | 'railing';
+    | 'railing'
+    | 'draft'
+    | 'symbol';
   readonly id: Id;
 }
 
@@ -69,7 +71,7 @@ export interface Obstacle {
   readonly edges: readonly FacingEdge[];
   /** Výškový rozsah; null = platí v každé výšce (stěna, plocha, kus na téže ploše). */
   readonly z: readonly [number, number] | null;
-  /** Blíž než tolik (mm mezi osami) je přiložený trám (kleština u krokve) – přeskočí se. */
+  /** Blíž než tolik (mm mezi osami) je přiložený trám (kleština u krokve) – přeskočí se. U plochy 0 = hranu, které se dotýká, měření mine. */
   readonly near?: number;
 }
 

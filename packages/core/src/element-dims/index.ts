@@ -3,21 +3,26 @@
 import { findBeam } from '../beam/queries.ts';
 import type { CommandContext } from '../commands/types.ts';
 import { dormerElements, dormerHoles, dormerOf } from '../dormer/generate.ts';
+import type { DraftOwner } from '../drafting/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { gapShift } from '../temp-dims/gaps.ts';
 import type { PieceGap } from '../temp-dims/types.ts';
 import { moveSelection } from '../transform/registry.ts';
 import type { SelectionKey } from '../transform/types.ts';
+import { findRoof } from '../roof/queries.ts';
 import { beamGaps } from './beam.ts';
 import { drainGaps } from './drain.ts';
+import { draftGaps, isDimmedDraft, symbolGaps } from './draft.ts';
 import { beamMoveEffects } from './effects.ts';
 import { electroGaps } from './electro.ts';
 import { isFreeRailing, railingGaps } from './railing.ts';
 import { dormerGaps, roofWindowGaps, roofWindowShift } from './roof-plane.ts';
+import { roofGaps } from './roof.ts';
 import { stairGaps } from './stair.ts';
 
-export type DimElementKind = 'beam' | 'stair' | 'drain' | 'electro' | 'roofWindow' | 'dormer' | 'railing';
+export type DimElementKind =
+  'beam' | 'stair' | 'drain' | 'electro' | 'roofWindow' | 'dormer' | 'railing' | 'roof' | 'draft' | 'symbol';
 
 interface DimRule {
   /** Id prvku, který se měří a posouvá (u dílu vikýře vikýř); null = není to tento druh. */
@@ -33,6 +38,9 @@ interface DimRule {
 }
 
 const some = <T>(x: T | undefined | null, f: (x: T) => PieceGap[]): PieceGap[] => (x ? f(x) : []);
+
+/** Podlaží, na kterém kresba nebo značka leží; null = řez, výkres, razítko. */
+const ownerStorey = (o: DraftOwner | undefined): Id | null => (o?.kind === 'storey' ? o.storeyId : null);
 
 /** Vikýř podle svého id nebo podle dílu, který ještě řídí generátor (zamčený díl je samostatný prvek). */
 function dormerIdOf(m: Model, id: Id): Id | null {
@@ -104,6 +112,27 @@ const RULES: Readonly<Record<DimElementKind, DimRule>> = {
     gaps: (m, id, around) => some(m.railings[id], (r) => railingGaps(m, r, around)),
     zero: false,
     key: 'railingIds',
+  },
+  roof: {
+    owner: (m, id) => findRoof(m, id)?.id ?? null,
+    storey: (m, id) => findRoof(m, id)?.storeyId ?? null,
+    gaps: (m, id, around) => some(findRoof(m, id), (r) => roofGaps(r, around)),
+    zero: true,
+    key: 'roofIds',
+  },
+  draft: {
+    owner: (m, id) => (isDimmedDraft(m.drafts?.[id]) ? id : null),
+    storey: (m, id) => ownerStorey(m.drafts[id]?.owner),
+    gaps: (m, id, around) => some(m.drafts[id], (d) => draftGaps(d, around)),
+    zero: true,
+    key: 'draftIds',
+  },
+  symbol: {
+    owner: (m, id) => (ownerStorey(m.symbols?.[id]?.owner) ? id : null),
+    storey: (m, id) => ownerStorey(m.symbols[id]?.owner),
+    gaps: (m, id, around) => some(m.symbols[id], (s) => symbolGaps(m, s, around)),
+    zero: true,
+    key: 'symbolIds',
   },
 };
 

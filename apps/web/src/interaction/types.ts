@@ -30,6 +30,7 @@ export type ToolId =
   | 'rotate'
   | 'mirror'
   | 'array'
+  | 'distribute'
   | 'scale'
   | 'align'
   | 'trim'

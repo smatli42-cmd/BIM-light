@@ -33,6 +33,10 @@ export function labelLayout(s: Extract<DraftShape, { kind: 'label' }>, scale: nu
   return { shelf: [s.elbow, end] as [Vec2, Vec2], textAt };
 }
 
+/** Účaří textu (spodek písmen bez dolních tahů) v měřítku pohledu; vložný bod je uprostřed výšky. */
+export const textBaseline = (s: { readonly at: Vec2; readonly height: number }, scale: number): number =>
+  s.at.y - (s.height * scale) / 2;
+
 /** Posun levého okraje textu od vložného bodu (× šířka) podle zarovnání. */
 const ALIGN_SHIFT = { left: 0, center: 0.5, right: 1 } as const;
 

@@ -33,6 +33,23 @@ Screenshot z Arditu zatím nemáme – rozhraní drží uspořádání Archicadu
   `kresba-2d.spec.ts` (nástroje, výběr, úchyt, Prodloužit, kresba v řezu); nápověda
   `docs/napoveda/anotace/kresba-2d.md`.
 
+### RK7 Doplnění kreslení v půdorysu (2026-12-28) – za přepínačem `?flags=kresleni-pudorys`, scéna `?ukazka=kresleni-pudorys`
+
+Akceptační list (standard ručního kreslení 2.6, 2.8, 2.9):
+
+1. Čára 850 mm od stěny: klik na čáru, klik na číslo, 1000, Enter → čára se posune o 150, stěna stojí.
+2. Totéž text, obdélník, kružnice, šrafa, značka 2D a střecha; Zpět vrátí jedním krokem.
+3. Pět dlaždic 600 mm v pásu 6 000 mm, Rozmístit → mezery 4 × 750 mm, krajní stojí.
+4. Příčky napojené na obvod se rozmístí na stejné světlé mezery, dveře jdou se stěnou, skupina je jeden kus.
+5. Méně než tři prvky, nebo prvky, které se nevejdou → hláška, nic se nezmění.
+6. Text 2,5 mm tažený k textu 5 mm se srovná účařím; na čáru sedne spodkem písmen.
+7. Vše i příkazem: `element.setDistance`, `selection.distribute`, `draft.alignBaseline`.
+8. Bez přepínače se půdorys nemění.
+
+Kód: `element-dims/draft.ts`, `element-dims/roof.ts`, `distribute/`, `snap/text-rows.ts`,
+`session/plan-text-snap.ts`; testy `ai/scenario-kresleni-pudorys.test.ts`, `snap/text-baseline.test.ts`,
+`interaction/kresleni-pudorys.test.ts`, e2e `kresleni-pudorys.spec.ts`. Formát dat beze změny.
+
 ## Rozhodl Code (k potvrzení)
 
 1. **Kresba v řezu patří řezu** (Revit: Detail Lines jsou vázané na pohled; Archicad: kresba v okně řezu
@@ -76,6 +93,17 @@ Screenshot z Arditu zatím nemáme – rozhraní drží uspořádání Archicadu
     `{ kind: 'draft', draftId, vertex }`), vodorovná kóta v řezu na bod kresby (`side: 'draft'`). Bod
     kresby má při kliknutí přednost před hranou prvku v témže místě.
 14. Úhlová kóta mezi 2D čarami zatím ne (úhlová kóta je v programu jen mezi stěnami) – v Otevřené.
+
+15. **Dočasné kóty kresby (RK7):** čára se měří jen kolmo (jako trám), uzavřený tvar od obrysu, kružnice
+    a oblouk od obálky. Text, popiska a výkresová značka od vložného bodu – rámeček textu se mění s měřítkem.
+    Sousedé jsou stěny, desky, nábytek a kresba podlaží; čára na hraně šrafy měření nezastaví. Kóta 2D
+    a popiska navázaná na prvek čísla nemají. Měří se i k čáře, kterou má pohled skrytou.
+16. **Střecha (RK7)** se měří od referenční čáry ven; stěny, na kterých leží, se přeskočí.
+17. **Rozmístit rovnoměrně (RK7)** je v nabídce Pole ▾: řádek příkazů se nerozšíří a nic se neschová pod „⋯“.
+    Provede se hned, bez dalších kliků. Výchozí jsou stejné **mezery** (Archicad), stejné rozteče středů
+    dá příkaz (`by: centre`). Směr řady se pozná sám. Klávesu nemá.
+18. **Text na účaří (RK7):** řádky se nabízejí jen u vodorovných čar a hran; konec čáry a Shift mají přednost.
+    Tažený text se chytá vložným bodem, ne místem, za které se drží (standard 2.7).
 
 ## Otevřené
 

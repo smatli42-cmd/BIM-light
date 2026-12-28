@@ -7,6 +7,7 @@ import { FURNITURE_COMMANDS } from './furniture/marks.ts';
 import { LABEL_COMMANDS } from './label/labels.ts';
 import { LABEL_TYPE_COMMANDS } from './label/types.ts';
 import { FURNITURE_DISTANCE_COMMANDS } from './furniture/distance.ts';
+import { DISTRIBUTE_COMMANDS } from './edit/distribute.ts';
 import { ELEMENT_DISTANCE_COMMANDS } from './edit/element-distance.ts';
 import { ATYP_LIBRARY_COMMANDS } from './furniture/atyp-library.ts';
 import { ITEM_COMMANDS } from './item/all.ts';
@@ -201,6 +202,7 @@ export const CORE_COMMANDS = [
   ...LABEL_TYPE_COMMANDS,
   ...FURNITURE_DISTANCE_COMMANDS,
   ...ELEMENT_DISTANCE_COMMANDS,
+  ...DISTRIBUTE_COMMANDS,
   ...ATYP_LIBRARY_COMMANDS,
   ...WORKTOP_COMMANDS,
   ...FOOTING_COMMANDS,

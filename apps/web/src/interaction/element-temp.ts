@@ -3,6 +3,7 @@
 import {
   dimElement,
   dimElementStorey,
+  draftGrips,
   drainOutline,
   electroSymbolDisc,
   elementGaps,
@@ -14,6 +15,7 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
+import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { boxOf, gapViews, sideOf } from './gap-view.ts';
 import type { ScreenRect } from './screen.ts';
@@ -25,9 +27,19 @@ import { stairGripPoints } from './tools/select/stair-grips.ts';
 function gripPoints(m: Model, { kind, id }: DimElement): readonly Vec2[] {
   if (kind === 'stair') return stairGripPoints(m, id);
   if (kind === 'railing') return railingEnds(m, id);
+  if (kind === 'draft') return m.drafts[id] ? draftGrips(m.drafts[id]) : [];
   const b = findBeam(m, id);
   const g = m.dormers[id] && dormerGeo(m, m.dormers[id]);
   return b ? [b.start, b.end] : g ? dormerGripPoints(g) : [];
+}
+
+/** Druhy, které mají dočasné kóty zatím jen za přepínačem (RK7). */
+const NEW_KINDS: ReadonlySet<DimElement['kind']> = new Set(['draft', 'symbol', 'roof']);
+
+/** Prvek s dočasnými kótami; druhy RK7 jen se zapnutým přepínačem. */
+function shownElement(m: Model, id: Id): DimElement | null {
+  const e = dimElement(m, id);
+  return e && NEW_KINDS.has(e.kind) && !flag('kresleni-pudorys') ? null : e;
 }
 
 const square = (q: Vec2, half: number): ScreenRect => ({
@@ -57,7 +69,7 @@ const grips = (s: Session, m: Model, e: DimElement): ScreenRect[] => [
 export function elementTempViews(s: Session, model: Model): TempDimView[] | null {
   const ids = s.selection.ids();
   const picked = ids.length === 1 ? ids[0] : undefined;
-  const e = picked ? dimElement(model, picked) : null;
+  const e = picked ? shownElement(model, picked) : null;
   if (!picked || !e) return null;
   // Schodiště jde vybrat i z podlaží nad ním – tam jeho stěny a sousedé nejsou.
   if (dimElementStorey(model, e.id) !== s.storeyId || !isSelectable(s.model, s.view, picked)) return [];
@@ -93,7 +105,9 @@ export function newElementTempViews(s: Session, preview: Model | null): TempDimV
   for (const part of PARTS) {
     if (preview[part] === s.model[part]) continue;
     const old: Readonly<Record<Id, unknown>> = s.model[part];
-    const e = Object.keys(preview[part]).flatMap((x) => (old[x] ? [] : (dimElement(preview, x) ?? [])))[0];
+    const e = Object.keys(preview[part])
+      .flatMap((x) => (old[x] ? [] : (dimElement(preview, x) ?? [])))
+      .filter((x) => !NEW_KINDS.has(x.kind))[0];
     if (e) return gapViews(s, 'new', elementGaps(preview, e.id, s.model), grips(s, preview, e));
   }
   return [];

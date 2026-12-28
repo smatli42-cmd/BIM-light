@@ -114,6 +114,7 @@ export const EDITS: readonly (readonly ToolDef[])[] = [
     { tool: 'rotate', icon: 'rotate', command: 'wall.rotate' },
     { tool: 'mirror', icon: 'mirror', command: 'selection.transform', label: 'Zrcadlit (vše vybrané)' },
     { tool: 'array', icon: 'array', label: 'Pole' },
+    { tool: 'distribute', icon: 'distribute', command: 'selection.distribute' },
     { tool: 'scale', icon: 'scale', command: 'wall.scale' },
   ],
   [

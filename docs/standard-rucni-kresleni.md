@@ -286,8 +286,8 @@ Stav 2026-12-13 (čtení kódu `main`). **Služba** = jde přes `interaction` (C
 
 | Plocha (soubory) | Služba | 2.2 úhly | 2.3 body | 2.4 tracker | 2.5 vodítka | 2.6 dočasné kóty | 2.7 posun | 2.8 zarovnat | 2.9 účaří | 2.10 krok | 2.11 značka | 2.12 klávesy |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Půdorys: stěny, desky, střechy, trámy, místnosti, schodiště (`canvas/DrawingCanvas.tsx`, `interaction/tools`) | ✓ | ✓ | ✓ | ✓ | ✓ | ½ stěny, otvory, desky, nábytek, trámy a schodiště | ✓ | ½ Zarovnat, chybí Rozmístit | · | ✓ | ✓ | ✓ |
-| Půdorys: 2D kresba, kóty, tvar atypu schodiště (`tools/draft`, `dimension-tool.ts`) | ✓ | ✓ | ✓ | ✓ | ✓ | – u čar a textu | ✓ | – | – | ✓ | ✓ | ✓ |
+| Půdorys: stěny, desky, střechy, trámy, místnosti, schodiště (`canvas/DrawingCanvas.tsx`, `interaction/tools`) | ✓ | ✓ | ✓ | ✓ | ✓ | ½ stěny, otvory, desky, nábytek, trámy a schodiště; střechy za přepínačem `kresleni-pudorys` | ✓ | ½ Zarovnat; Rozmístit za přepínačem | · | ✓ | ✓ | ✓ |
+| Půdorys: 2D kresba, kóty, tvar atypu schodiště (`tools/draft`, `dimension-tool.ts`) | ✓ | ✓ | ✓ | ✓ | ✓ | čáry, texty a značky za přepínačem `kresleni-pudorys` | ✓ | Rozmístit za přepínačem | text za přepínačem | ✓ | ✓ | ✓ |
 | Okno řezu a pohledu (`ui/section/SectionCanvas.tsx`, `interaction/section/`) | ✓ (RK3, 2026-12-22) | ✓ | ✓ | ✓ | ½ | – | ✓ | – | – | – | ½ křížek u úchopů | ✓ |
 | Výkres – kresby na listu (`ui/sheet/sheet-input.ts`) | – (V3 převádí) | ½ Shift | ✓ hrany, osy kreseb | – posun o číslo | ✓ | – odstupy od rámečku | ½ tah, šipky; bez čísla a kopie | – | · | ½ šipky 1 mm | ½ | ½ |
 | Výkres – text a 2D kresba (`ui/sheet/sheet-drafts.ts`, `paper-draft.ts`) | ✓ DraftEngine | ✓ | ✓ | ✓ | ✓ | – | ½ | – | – | – | ✓ | ✓ |
@@ -330,7 +330,7 @@ a se zápisem sem.
 | **RK4** | Výkres obkladu – `ui/room-elevation/RoomElevationCanvas.tsx` | 1 den | **hotovo 2026-12-27:** tahy přes `interaction/plane-drag.ts`, čísla u Dělit a Plocha, dočasné kóty čáry a dílu, šipky; Shift u Dělit zůstal „přes celou plochu“ (schváleno v `navrh-deleni-ploch.md`); zbývá: kopie, Rozmístit |
 | **RK5** | Editor značky předmětu – dřív `ui/item/SymbolCanvas.tsx`, zrušen v Z3 | 0,5 dne | **hotovo:** značka se kreslí v okně Editoru 2D přes `DraftEngine` (Značky 2D Z3); schopnosti hlídá `session/item-symbol-draw.test.ts` (2026-12-27) |
 | **RK6** | Editor okna – tažení příček | – | **hotovo 2026-12-23:** členění v náhledu Editoru typů (`window-types/grid/`) jde přes službu `interaction` |
-| **RK7** | Doplnění v půdorysu (bez výjimky) | 1–2 dny | dočasné kóty u 2D kresby, textu, předmětů, schodiště, trámů a střech; Rozmístit rovnoměrně; přichycení textu účařím |
+| **RK7** | Doplnění v půdorysu (bez výjimky) | 1–2 dny | **za přepínačem `kresleni-pudorys` 2026-12-28:** dočasné kóty 2D kresby, textu, značek a střech (předměty, schodiště a trámy hotové dřív), Rozmístit rovnoměrně, text účařím (akceptační list `STAV-kresba-2d.md`) |
 
 RK1 a RK2 počkají na rozpracované session V3 a E4e (jejich soubory se teď nemění). Ostatní etapy jsou
 nezávislé a mohou běžet souběžně, každá v jiné oblasti.

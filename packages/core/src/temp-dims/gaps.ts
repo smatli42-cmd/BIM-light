@@ -79,6 +79,8 @@ function verdict(p: DimPiece, o: Obstacle, n: Near, depth: number): Verdict {
     return o.near === undefined && n.far > -TOUCH ? 'touch' : 'passed';
   }
   if (s > TOUCH) return 'free';
+  // Kresba a hrany bez hmoty (čára, deska) cestu nezastaví: šrafa má hned na hraně často čáru.
+  if (o.near !== undefined) return 'passed';
   const { kind } = o.target;
   const reach = kind === 'wall' ? depth : kind === 'host' || kind === 'roof' ? Infinity : OVERLAP;
   return s > -reach ? 'touch' : 'passed';

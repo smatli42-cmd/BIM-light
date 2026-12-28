@@ -1,4 +1,4 @@
-// Dotaz pro AI: dočasné kóty prvku (trám, schodiště, vpusť, elektro, střešní okno, vikýř, zábradlí) – totéž, co uživatel vidí po výběru (standard 2.6).
+// Dotaz pro AI: dočasné kóty prvku (trám, schodiště, vpusť, elektro, střešní okno, vikýř, zábradlí, střecha, 2D kresba, značka) – totéž, co uživatel vidí po výběru (standard 2.6).
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import { dimElement, elementGaps, elementMoveEffects } from '../element-dims/index.ts';
@@ -12,12 +12,14 @@ export const elementTempDimensions = defineQuery<{ elementId: string }, unknown>
   name: 'element.tempDimensions',
   label: 'Dočasné kóty prvku',
   description:
-    'Odstupy trámu, sloupku, schodiště, vpusti, elektro prvku, střešního okna, vikýře nebo volného zábradlí ' +
+    'Odstupy trámu, sloupku, schodiště, vpusti, elektro prvku, střešního okna, vikýře, volného zábradlí, střechy, 2D kresby ' +
+    '(i textu) nebo značky ' +
     'v půdorysu: dims = side (left, right, front, back), value (mm), ' +
-    'from, to a other = k čemu se měří (kind wall / opening / beam / stair / slab / roof…; id). Trám a sloupek od osy k ose ' +
+    'from, to a other = k čemu se měří (kind wall / opening / beam / stair / slab / roof / draft…; id). Trám a sloupek od osy k ose ' +
     'rovnoběžného trámu nebo k líci stěny, schodiště od obrysu, vpusť, elektro a zábradlí od osy (prvek na stěně ' +
     'jen po stěně), střešní okno a vikýř v rovině střechy (front k okapu a back ke hřebeni ve skutečné délce po ' +
-    'sklonu). Vikýř jde zadat i svým dílem; zábradlí na schodišti a hraně desky kóty nemá. Strana, kde není soused nebo se prvek dotýká, ' +
+    'sklonu). Vikýř jde zadat i svým dílem; zábradlí na schodišti a hraně desky kóty nemá. ' +
+    'Text, popiska a výkresová značka se měří od vložného bodu, čára kolmo. Strana, kde není soused nebo se prvek dotýká, ' +
     'chybí. effects = co se posunem změní kromě polohy (zrušená vazba, zámek krovu, navázané trámy). ' +
     'Změna: příkaz element.setDistance; nábytek má furniture.tempDimensions.',
   group: 'Úpravy',

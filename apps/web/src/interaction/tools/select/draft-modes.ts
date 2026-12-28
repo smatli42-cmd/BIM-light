@@ -1,8 +1,19 @@
 // 2D kresba nástrojem Výběr (pravidla-interakce: Výběr; základ 25): klik na čáru (do 5 px) nebo do šrafy
 // vybere, Shift přidá / ubere; tažení posune výběr (selection.move); čtvereček úchytu vybrané položky se
 // táhne nebo klikne a klikne (draft.setVertex, přichytávání ke kresbě i stěnám, Alt vypne). Jen příkazy.
-import { add, dist, draftGrips, draftsAt, roundTo, sub, type Id, type Vec2 } from '@bim-light/core';
+import {
+  add,
+  dist,
+  draftGrips,
+  draftsAt,
+  roundTo,
+  sub,
+  type Id,
+  type SnapResult,
+  type Vec2,
+} from '@bim-light/core';
 import { moveSelectionParams } from '../../../session/move-selection.ts';
+import { textHeightOf } from '../../../session/plan-text-snap.ts';
 import type { Session } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import { deltaFields, trackerMm } from '../../tracker-fields.ts';
@@ -56,7 +67,7 @@ export function pressDraft(s: Session, p: PointerInfo, inside = false): Mode | u
   if (!id) return undefined;
   if (p.shift) return (s.selection.toggle('draftIds', id), DONE);
   if (!s.selection.drafts.includes(id)) selectDraft(s, id);
-  return new DraftMoveMode(s, p);
+  return new DraftMoveMode(s, p, id);
 }
 
 /** Tažení vybrané kresby (a všeho dalšího vybraného) – jedno Undo. */
@@ -64,12 +75,21 @@ class DraftMoveMode implements Mode {
   active = true;
   private dragging = false;
   private vector: Vec2 = { x: 0, y: 0 };
+  /** Text se chytá vložným bodem a účařím (standard 2.7, 2.9), ne místem, za které se drží; null = jiná kresba. */
+  private readonly anchor: Vec2 | null;
+  private readonly textHeight: number | undefined;
+  private snapped: SnapResult | null = null;
   readonly hint = 'Táhni výběr; Del smaže.';
 
   constructor(
     private readonly s: Session,
     private readonly start: PointerInfo,
-  ) {}
+    id: Id,
+  ) {
+    this.textHeight = textHeightOf(s, id);
+    const shape = s.model.drafts[id]?.shape;
+    this.anchor = this.textHeight !== undefined && shape?.kind === 'text' ? shape.at : null;
+  }
 
   private params() {
     return { ...moveSelectionParams(this.s.selection), vector: this.vector };
@@ -79,13 +99,16 @@ class DraftMoveMode implements Mode {
     if (Math.hypot(p.screen.x - this.start.screen.x, p.screen.y - this.start.screen.y) > DRAG_PX)
       this.dragging = true;
     if (!this.dragging) return;
-    const r = this.s.snap(p.world, {
-      from: this.start.world,
+    const from = this.anchor ?? this.start.world;
+    const r = this.s.snap(add(from, sub(p.world, this.start.world)), {
+      from,
+      textHeight: this.textHeight,
       alt: p.alt,
       orthoOnly: p.shift,
       exclude: new Set(this.s.selection.drafts),
     });
-    const v = sub(r.point, this.start.world);
+    this.snapped = this.anchor ? r : null;
+    const v = sub(r.point, from);
     this.vector = p.alt || r.snap ? v : { x: roundTo(v.x), y: roundTo(v.y) };
   }
 
@@ -105,6 +128,10 @@ class DraftMoveMode implements Mode {
     return {
       previewModel: this.s.editor.preview('selection.move', this.params()),
       lines: [[this.start.world, add(this.start.world, this.vector)]],
+      ...(this.snapped?.snap && {
+        snap: { point: this.snapped.point, label: this.snapped.snap.label },
+        guides: this.snapped.guides,
+      }),
     };
   }
 
@@ -138,7 +165,8 @@ class DraftGripMode extends ClickOrDrag {
 
   protected update(p: PointerInfo) {
     this.last = p;
-    const r = this.s.snap(p.world, { alt: p.alt, exclude: new Set([this.id]) });
+    const textHeight = textHeightOf(this.s, this.id);
+    const r = this.s.snap(p.world, { alt: p.alt, exclude: new Set([this.id]), textHeight });
     this.point = this.byNumber(this.origin, r.point);
     this.label = r.snap?.label ?? null;
   }

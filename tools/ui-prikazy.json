@@ -534,6 +534,7 @@
   "selection.copy",
   "selection.copyArray",
   "selection.delete",
+  "selection.distribute",
   "selection.move",
   "selection.stretch",
   "selection.transform",

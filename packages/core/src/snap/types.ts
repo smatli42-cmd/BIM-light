@@ -79,6 +79,8 @@ export interface SnapOptions {
   readonly roundStep?: number;
   /** Vodorovné řádky zarovnání (účaří, střed a horní hrana textů – text-rows.ts). */
   readonly rows?: readonly SnapRow[];
+  /** Text v půdorysu: řádek má přednost před čárou pod vložným bodem a před úhlovým krokem (bez Shiftu). */
+  readonly rowsFirst?: boolean;
 }
 
 /** Řádek zarovnání: bod kurzoru se srovná na `y`; vodítko vede ve výšce `line` od bodu `from`. */

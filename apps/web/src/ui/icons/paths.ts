@@ -130,6 +130,8 @@ const OWN_ICONS = {
   'flip-arrows': ['M12 3v18', 'M8.5 6.5L12 3l3.5 3.5', 'M8.5 17.5L12 21l3.5-3.5'],
   // Úpravy (lišta příkazů B)
   array: ['M3 9h4v6H3z', 'M10 9h4v6h-4z', 'M17 9h4v6h-4z'],
+  // Rozmístit: dva krajní stojí u svislic, střední mezi nimi se stejnou mezerou.
+  distribute: ['M3 3v18', 'M21 3v18', 'M10 7h4v10h-4z', 'M4.5 12h4', 'M15.5 12h4'],
   align: ['M4 4v16', 'M8 7h12v4H8z', 'M8 14h8v4H8z'],
   trim: ['M4 20V6', 'M4 20h14', 'M8 16V3', 'M8 16h13'],
   // Prodloužit: čára se šipkou dotažená k hraně; Oříznout: přesah za hranou přeškrtnutý (vlastní kresba).

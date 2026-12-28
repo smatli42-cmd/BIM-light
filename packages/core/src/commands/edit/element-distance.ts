@@ -1,5 +1,5 @@
 // Příkaz: odstup prvku na jedné straně (klik na číslo dočasné kóty, standard ručního kreslení 2.6): trám, sloupek,
-// schodiště, vpusť, elektro, střešní okno, vikýř a volné zábradlí. Prvek se posune stejně jako tažením (základ 6), soused stojí (základ 25).
+// schodiště, vpusť, elektro, střešní okno, vikýř, volné zábradlí, střecha, 2D kresba, text a značka. Prvek se posune stejně jako tažením (základ 6), soused stojí (základ 25).
 import {
   dimElement,
   elementGaps,
@@ -24,8 +24,8 @@ export const elementSetDistance = defineCommand<{ elementId: Id; side: PieceSide
   name: 'element.setDistance',
   label: 'Odstup prvku',
   description:
-    'Posune v půdorysu trám, sloupek, schodiště, vpusť, elektro prvek, střešní okno, vikýř nebo volné zábradlí ' +
-    'tak, aby dočasná kóta na straně side měla ' +
+    'Posune v půdorysu trám, sloupek, schodiště, vpusť, elektro prvek, střešní okno, vikýř, volné zábradlí, ' +
+    'střechu, 2D kresbu (čára, křivka, šrafa, text, popiska) nebo značku tak, aby dočasná kóta na straně side měla ' +
     'hodnotu value (mm). Trám a sloupek se měří od osy k ose rovnoběžného trámu (sloupku) nebo k líci stěny, ' +
     'value > 0; schodiště od obrysu ke stěně nebo sousedovi, 0 = přirazit. Strany: trám left / right při ' +
     'pohledu od začátku ke konci osy, sloupek left / right / front / back podle průřezu, schodiště ve směru ' +
@@ -34,7 +34,9 @@ export const elementSetDistance = defineCommand<{ elementId: Id; side: PieceSide
     'vpusť a svítidlo (left / right / front / back na výkrese), prvek na stěně jen left / right po stěně při ' +
     'pohledu na ni a volné zábradlí left / right od nejdelšího úseku (posune se celá trasa). Střešní okno se ' +
     'měří v rovině střechy: left / right po okapu, front k okapu a back ke hřebeni ve skutečné délce po sklonu; ' +
-    'vikýř (id vikýře nebo jeho dílu) jen left / right podél okapu; 0 = přirazit. Soused stojí. Strany a hodnoty ' +
+    'vikýř (id vikýře nebo jeho dílu) jen left / right podél okapu; 0 = přirazit. Střecha se měří ' +
+    'od referenční čáry ven; čára jen kolmo, uzavřený tvar od obrysu, oblouk a kružnice od obálky, text, ' +
+    'popiska a výkresová značka od vložného bodu. Soused stojí. Strany a hodnoty ' +
     'vrací dotaz element.tempDimensions; nábytek má furniture.setDistance.',
   group: 'Úpravy',
   params: S.object(

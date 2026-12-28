@@ -145,6 +145,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   rotate: ['upravy', 'Lišta B – Otočit; 3D orbit'],
   mirror: ['upravy', 'Lišta B – Zrcadlit'],
   array: ['upravy', 'Lišta B – Pole'],
+  distribute: ['upravy', 'Lišta B – Pole › Rozmístit rovnoměrně'],
   scale: ['upravy', 'Lišta B – Měřítko'],
   align: ['upravy', 'Lišta B – Zarovnat'],
   trim: ['upravy', 'Lišta B – Do rohu'],

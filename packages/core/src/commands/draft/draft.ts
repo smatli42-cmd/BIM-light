@@ -24,6 +24,7 @@ import { spreadPieceType } from '../label/piece-type.ts';
 import { checkDimRefs } from './dim-schema.ts';
 import { pruneDraftDims } from './prune.ts';
 import { detachDims } from '../../drafting/dim2d-live.ts';
+import { draftAlignBaseline } from './baseline.ts';
 import { LEADER_COMMANDS } from './leaders.ts';
 import { draftOffset } from './ops-offset.ts';
 import { draftChamfer, draftFillet } from './ops-corner.ts';
@@ -262,6 +263,7 @@ export const DRAFT_COMMANDS = [
   draftUpdate,
   draftSetVertex,
   draftDelete,
+  draftAlignBaseline,
   ...LEADER_COMMANDS,
   // Úpravy 2D kresby (ED1, docs/STAV-editor-2d.md).
   draftOffset,
