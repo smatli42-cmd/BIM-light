@@ -7,6 +7,7 @@ import { pickAsset, pickRun } from './pages-pick.mjs';
 const T = 'postup-ci-prepinace / větve';
 const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
 const pages = readFileSync('.github/workflows/pages.yml', 'utf8');
+const train = readFileSync('.github/workflows/vlak.yml', 'utf8');
 /** Text jedné úlohy ci.yml (od `  jméno:` po další úlohu). */
 const job = (name) => ci.split(/\n {2}(?=[a-z0-9]+:\n)/).find((j) => j.startsWith(`${name}:`)) ?? '';
 
@@ -41,7 +42,7 @@ describe(`${T}: co CI udělá s větví`, () => {
 
 describe(`${T}: workflowy`, () => {
   it(`${T} 4 (pokyn uživatele 2026-12-18): testy v prohlížeči přeskakují jen náhledy (nahled, nahledy/), auto/ a main je mají vždy`, () => {
-    expect(ci).toContain("branches: [main, nahled, prace, 'auto/**', 'nahledy/**']");
+    expect(ci).toContain("branches: [main, nahled, prace, 'nahledy/**']");
     const e2e = job('e2e');
     expect(e2e).toContain(
       "(github.ref != 'refs/heads/nahled' && !startsWith(github.ref, 'refs/heads/nahledy/'))",
@@ -82,6 +83,28 @@ describe(`${T}: workflowy`, () => {
     expect(q).toContain("E2E_KARANTENA: '1'");
     expect(job('web')).not.toContain('quarantine');
     expect(job('merge')).not.toContain('quarantine');
+  });
+});
+
+describe('postup-ci-prepinace 9: společný vlak ve workflow', () => {
+  const R = 'postup-ci-prepinace 9';
+
+  it(`${R}: větve auto/ spouští jen vlak (ne push do CI), vlaky samotné ho nespouští`, () => {
+    expect(ci).not.toContain("'auto/**'");
+    expect(train).toContain("branches: ['auto/**', '!auto/vlak-*']");
+    expect(train).toContain('node tools/vlak.mjs "$CALLER"');
+  });
+
+  it(`${R}: běžící vlak se neruší, konec běhu i rozvrh pustí další, takže nic nevisí`, () => {
+    expect(train).toContain('cancel-in-progress: false');
+    expect(train).toContain('schedule:');
+    expect(job('next')).toContain('needs: [static, guard, unit, e2e, merge]');
+    expect(job('next')).toContain('always()');
+    expect(job('next')).toContain('gh workflow run vlak.yml --ref main -f skonceny=');
+  });
+
+  it(`${R}: vlak sám main neposouvá a nesahá na prace ani nahledy`, () => {
+    expect(train).not.toMatch(/git push|refs\/heads\/main|prace|nahled/);
   });
 });
 

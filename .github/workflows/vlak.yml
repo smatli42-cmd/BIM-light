@@ -1,0 +1,52 @@
+name: Společný vlak
+
+# Rozhoduje, kdy se pustí CI větví `auto/…` (docs/postup-ci-prepinace.md 9, logika tools/vlak.mjs). Spouští ho push
+# větve, konec jejího běhu CI a pro jistotu rozvrh, aby žádná větev nezůstala viset. Vypnutí: tools/vlak.json.
+on:
+  push:
+    branches: ['auto/**', '!auto/vlak-*']
+  workflow_dispatch:
+    inputs:
+      skonceny:
+        description: Číslo běhu CI, který právě končí
+        required: false
+  schedule:
+    - cron: '7,37 * * * *'
+
+permissions:
+  contents: write
+  actions: write
+
+# Vždy jen jeden; čekající běh může nahradit novější – každý se dívá na celý stav, takže nic neztratí.
+concurrency:
+  group: vlak
+  cancel-in-progress: false
+
+jobs:
+  vlak:
+    name: Vyslat vlak
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      # Bez logiky v main (první nasazení, návrat revertem) se pushnutá větev testuje rovnou.
+      - name: Vlak
+        env:
+          CALLER: ${{ inputs.skonceny }}
+        run: |
+          set -euo pipefail
+          if [ -f tools/vlak.mjs ]; then node tools/vlak.mjs "$CALLER"
+          elif [ "$GITHUB_EVENT_NAME" = push ]; then gh workflow run ci.yml --ref "$GITHUB_REF_NAME"
+          fi

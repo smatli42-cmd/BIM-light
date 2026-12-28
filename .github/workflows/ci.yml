@@ -2,7 +2,8 @@ name: CI
 
 # Souběžné úlohy (docs/navrh-rychlejsi-prace.md 2.3, 2.4; docs/postup-ci-prepinace.md). Větve:
 #  - `main`: vše; po zelených úlohách se sestavení uloží a na GitHub Pages ho složí „Nasazení webu“ (pages.yml);
-#  - `auto/<jméno>`: vše včetně e2e; po zelené CI úloha „Sloučení do main“ posune main na otestovaný commit
+#  - `auto/<jméno>`: vše včetně e2e; push CI nespouští přímo, ale přes „Společný vlak“ (vlak.yml), který čekající
+#    větve otestuje najednou. Po zelené CI úloha „Sloučení do main“ posune main na otestovaný commit
 #    (fast-forward), sestaví web a spustí nasazení – bez člověka;
 #  - `nahledy/<jméno>`: rychlá část bez testů v prohlížeči (pokyn uživatele 2026-12-18; celé: Run workflow),
 #    sestavení jde do náhledu …/BIM-light/nahled/<jméno>/; e2e proběhnou při sloučení přes `auto/<jméno>`;
@@ -10,7 +11,7 @@ name: CI
 #  - `nahled` (stará sběrná větev, do úklidu): rychlá část bez testů v prohlížeči (celé: Run workflow).
 on:
   push:
-    branches: [main, nahled, prace, 'auto/**', 'nahledy/**']
+    branches: [main, nahled, prace, 'nahledy/**']
   pull_request:
   workflow_dispatch:
 
@@ -340,3 +341,18 @@ jobs:
           git push --force-with-lease="refs/heads/$BRANCH:$GITHUB_SHA" origin "HEAD:refs/heads/$BRANCH"
           gh workflow run ci.yml --ref "$BRANCH"
           echo "::notice::main se mezitím posunul – větev $BRANCH přestavěna na $(git rev-parse --short HEAD), CI běží znovu."
+
+  # Konec běhu větve `auto/…` (i neúspěšný): vlak uklidí sloučené větve a pustí další čekající.
+  next:
+    name: Další vlak
+    needs: [static, guard, unit, e2e, merge]
+    if: always() && startsWith(github.ref, 'refs/heads/auto/') && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run vlak.yml --ref main -f skonceny="$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

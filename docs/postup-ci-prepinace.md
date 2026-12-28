@@ -9,7 +9,7 @@ Uživatel schválil zavedení bez dalšího potvrzování. Dokument popisuje mec
 | Větev | CI | Co se stane po zelené CI |
 | --- | --- | --- |
 | `main` | vše | nasazení na web (kořen) |
-| `auto/<jméno>` | vše včetně e2e | **samo do `main`** (fast-forward), nasazení, větev se smaže |
+| `auto/<jméno>` | vše včetně e2e, spolu s dalšími čekajícími (vlak, část 9) | **samo do `main`** (fast-forward), nasazení, větev se smaže |
 | `nahledy/<jméno>` | vše kromě e2e (od 2026-12-18; e2e při sloučení přes `auto/`) | náhled `…/BIM-light/nahled/<jméno>/`, do `main` jen po schválení |
 | `prace` | vše včetně e2e a formátu vydání | pracovní verze `…/BIM-light/prace/` (část 8); do `main` nejde |
 | `nahled` (stará) | bez e2e | náhled `…/BIM-light/nahled/` – funguje do úklidu |
@@ -23,8 +23,9 @@ git fetch origin && git rebase origin/main
 git push origin HEAD:auto/<jméno>
 ```
 
-Pak počkej na web: `…/BIM-light/verze.txt` ukáže commit (`<sha> main`). Když se `main` mezitím posune,
-úloha „Sloučení do main“ větev sama přestaví nad nový `main` a CI pustí znovu. Při konfliktu skončí červeně.
+Pak počkej na web: `…/BIM-light/verze.txt` ukáže commit (`<sha> main`). Po vlaku má commit jiné číslo než tvůj;
+najdeš ho v `git log origin/main` podle zprávy. Když se `main` mezitím posune, úloha „Sloučení do main“ větev
+sama přestaví nad nový `main` a CI pustí znovu. Při konfliktu skončí červeně.
 Pak přestav ručně (`git pull --rebase origin main`) a pushni znovu. Přímý push do `main` funguje dál.
 Je to rychlejší jen o jednu kontrolu, ale e2e pak běží až po pushi.
 
@@ -252,3 +253,27 @@ Most běží z `main`, takže může mít novější formát než stránka z `pr
 - **Práce v souboru ho poškodit mohla:** `project_save` by soubor pracovní verze převedl na novější formát a ona by ho
   už neotevřela. Opraveno: most takový soubor bez `overwrite: true` nepřepíše a řekne proč; s ním nechá původní vedle.
 - Pro častou práci AI v pracovní verzi je nejčistší most ze složky s větví `prace` (`git worktree add`).
+
+## 9. Společný vlak (zavedeno 2026-12-28)
+
+Dřív se skoro každá větev testovala dvakrát až čtyřikrát, protože se `main` mezitím posunul. Teď jede CI větví
+`auto/…` po jednom a co se mezitím sešlo, otestuje se najednou.
+
+- Push větve spustí jen „Společný vlak“ (`.github/workflows/vlak.yml`, logika `tools/vlak.mjs`). Ten CI pustí.
+- Když žádný běh `auto/` neběží, poskládá čekající větve za sebe na `main` (od nejstarší) do větve
+  `auto/vlak-<číslo>`. Poslední, prázdný commit „Vlak: N větví“ vyjmenuje, kdo jede. Jediná větev přímo nad `main`
+  jede rovnou, bez vlaku.
+- Zelený vlak sloučí stejná úloha a stejné kontroly jako jednotlivou větev: `main` se posune jen dopředu a jen na
+  otestovaný commit. Větve cestujících se pak smažou.
+- Červený vlak (spadlý test, hlídač, sloučení) se rozpojí a každá větev jede sama jako dřív.
+- Konflikt: větev se z vlaku vynechá, běh to nahlásí žlutou anotací. Konflikt s jinou větví = pojede příště;
+  konflikt s `main` = pustí se sama, skončí červeně a je potřeba ji přestavět ručně.
+- Sama jede i větev, která mění `.github/workflows` nebo neprošla hlídačem změn (hlídač posuzuje před nástupem
+  každou zvlášť). Formát dat smí ve vlaku měnit jen jedna.
+- Běžící běh se neruší. Nový commit do větve, která právě jede, pojede dalším vlakem.
+- Když se něco zasekne, rozvrh spustí vlak každých 30 minut. Ručně: Actions → Společný vlak → Run workflow.
+- `main`, `prace` a `nahledy/` beze změny.
+
+**Návrat k dřívějšímu chování:** v `tools/vlak.json` nastav `"zapnuto": false` – každá větev dostane hned vlastní
+běh. Úplné odstranění: revert commitu, který vlak zavedl.
+
