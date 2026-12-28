@@ -30,3 +30,7 @@ export const insideBoxed = (p: Vec2, b: Boxed): boolean =>
 
 /** Leží bod v některém z mnohoúhelníků? */
 export const insideAny = (p: Vec2, list: readonly Boxed[]): boolean => list.some((b) => insideBoxed(p, b));
+
+/** Překrývají se obálky? (levné vyřazení před průnikem ploch) */
+export const overlaps = (a: Boxed, b: Boxed): boolean =>
+  a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;

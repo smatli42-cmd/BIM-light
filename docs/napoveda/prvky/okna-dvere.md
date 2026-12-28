@@ -13,6 +13,8 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i [výpis oken a výp
 
 - **Ostění v oblouku** (info box otvoru): *radiálně* (kolmo k oblouku, výchozí) nebo *rovnoběžně s osou
   otvoru*. Okno samo je rovné – leží na tětivě mezi ostěními.
+- **Podlaha v otvoru k podlaze:** každá místnost má podlahu do osy stěny. U širokého otvoru, na který navazuje příčka,
+  dostane každá místnost jen svůj úsek.
 - **Tvar parapetu** (info box okna, jen v obloukové stěně) – vnitřní a vnější zvlášť:
   - *podle stěny* (výchozí): přední i zadní hrana sledují oblouk, přesah před líc je stejný po celé délce,
     boky míří do středu oblouku;

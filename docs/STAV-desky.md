@@ -138,3 +138,6 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
    podlahou místnosti povrchy neřeže (DP-2).
 3. Líc místnosti přes dvě stěny v jedné přímce se dělí na jejich styku – každý kus má svou výšku a otvory (DP-2).
 4. Podél otvoru v podlaze (schodiště, šachta) není sokl; jeho pás převezme úprava nad ním (DP-17).
+5. **Podlaha v širokém otvoru (nález z praxe 2026-12-28):** každá místnost dostane jen úsek otvoru, ke kterému
+   přiléhá; pod čelem příčky a pod zdí postavenou v otvoru podlaha není. Volby *celá jedné straně / žádná* platí
+   pro všechny úseky (`room/floor.ts`).
