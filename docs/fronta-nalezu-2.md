@@ -122,7 +122,7 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 |---|---|---|---|
 | DP-1 | vyřešeno | A | ~~Spáry dlaždic se přidávají k bodům přichycení panelu bez priority (`room-elevation/regions.ts` `jointSnaps`); při husté spáře vyhraje spára 2 mm od kurzoru před hranou otvoru 3 mm od něj. Dát spárám nižší prioritu (až po rozích, otvorech a hranách).~~ 2026-12-27: Spára jen tam, kde v dosahu není hrana. |
 | DP-2 | vyřešeno | A | ~~`panel-parts.ts` `piece` po spojení kusů určí směr hranice z geometrie: šikmá čára s \|dx\| < 0,5 mm se tváří jako svislá (kurzor, snapy). Směr brát z čáry (`seg.dir`), ne z bodů.~~ 2026-12-27: Směr jde s čárou. |
-| DP-3 | nízký | A | Rozdělení stěny v místě, kde obrys místnosti nemá vrchol (řez uvnitř jedné hrany obrysu), přenese dělení líce jen na jednu část (`split-regions.ts` – `roomRuns` po řezu); zjištěno testem šikmé čáry při řezu ve 600 mm severní stěny koupelny. |
+| DP-3 | vyřešeno | A | ~~Rozdělení stěny v místě, kde obrys místnosti nemá vrchol (řez uvnitř jedné hrany obrysu), přenese dělení líce jen na jednu část (`split-regions.ts` – `roomRuns` po řezu); zjištěno testem šikmé čáry při řezu ve 600 mm severní stěny koupelny.~~ 2026-12-28: Nepotvrzeno, viz R1207-14 (`76d31eeba`); test se svislým i šikmým dělením. |
 
 ## Atyp A1 (kontrola rozdílu 2026-12-15)
 

@@ -3,12 +3,14 @@
 // jejíž skladba už má na téže straně dokončovací vrstvu z omítky (jádrová omítka patří do skladby).
 // Dlažba: podlaha místnosti nemá ve skladbě nášlapnou vrstvu, nebo se její materiál liší od úpravy.
 import type { Id } from '../ids/index.ts';
+import { FINISH_CATEGORY } from '../material/types.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { surfacePoint } from './frame.ts';
+import { COVERING_LIBRARY_ID } from './library.ts';
 import { roomFloor } from './room-finish.ts';
 import type { CoveringSurface } from './surface-types.ts';
 import { roomSurfaces } from './surfaces.ts';
@@ -49,8 +51,18 @@ function outerLayers(m: Model, wall: Wall, side: FaceSide, zone: { v0: number; v
   });
 }
 
-const isPlasterLayer = (m: Model, l: WallLayer) =>
-  l.function === 'finish' && m.materials[l.materialId]?.category === 'Omítky';
+/**
+ * Omítka = kategorie Omítky, nebo omítka mezi materiály úprav (fronta R1208-2): stará „Omítka“ z knihovny úprav
+ * skončila v Povrchových úpravách a ve stěně zůstala. Pozná se podle původu, nebo podle typu úpravy z ní.
+ */
+function isPlaster(m: Model, materialId: Id): boolean {
+  const mat = m.materials[materialId];
+  if (mat?.category !== FINISH_CATEGORY) return mat?.category === 'Omítky';
+  if (mat.source?.libraryId === COVERING_LIBRARY_ID && mat.source.itemId === 'mat-cov-plaster') return true;
+  return Object.values(m.coveringTypes).some((t) => t.kind === 'plaster' && t.materialId === materialId);
+}
+
+const isPlasterLayer = (m: Model, l: WallLayer) => l.function === 'finish' && isPlaster(m, l.materialId);
 
 function plasterWarnings(m: Model, room: Room): FinishWarning[] {
   const seen = new Set<string>();

@@ -67,6 +67,17 @@ describe('STAV-povrchy / skladba × úprava 2: omítka zadaná dvakrát', () => 
     expect(codes(f, id)).toEqual([]);
   });
 
+  it.each([
+    ['Omítka štuková', 4],
+    ['Malba bílá', 0],
+  ])('fronta R1208-2: vrstva stěny „%s“ z materiálů úprav = upozornění %i×', (name, count) => {
+    const { f, id } = room('Zdivo 300');
+    const layer = { materialId: material(f, name), thickness: 10, function: 'finish' };
+    f.run('wallType.addLayer', { typeId: f.type('Zdivo 300'), layer, index: 0 });
+    f.run('covering.assign', { roomId: id, place: 'walls', typeId: 'cov-plaster' });
+    expect(codes(f, id)).toEqual(Array(count).fill('plaster-twice'));
+  });
+
   it('malba na omítnuté stěně, nebo omítka na stěně bez omítky ve skladbě = bez upozornění', () => {
     const a = room('Nosná zeď 330');
     a.f.run('covering.assign', { roomId: a.id, place: 'walls', typeId: 'cov-paint-white' });

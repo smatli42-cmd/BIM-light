@@ -332,4 +332,4 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
 84. **Nižší konstrukce** se hlásí při zadání výšky, v panelu a v `ceiling.check` (plocha, strana, nejnižší místo). Deska s více
     než 1 800 mm volného místa nad sebou je patro v místnosti, ne strop. Pod nižší deskou podhled
     končí a světlá výška jde k ní; dřív tam deskou procházel. V podkroví se hlásí i běžný doběh do šikminy.
-85. **Bouraná střecha** nový podhled neomezuje. Světlá výška a povrchy místnosti s ní zatím počítají (fronta nálezů R2812-1).
+85. **Bouraná střecha** nový podhled neomezuje. Od 28. 12. 2026 s ní nepočítá ani světlá výška, objem a povrchy nové místnosti (R2812-1).
