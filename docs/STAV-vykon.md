@@ -4,6 +4,22 @@ Zdroj: `docs/revize/99-souhrn.md` (TOP 5, bod 3 „Překreslování“). Bod 3 j
 2026-12-03: **3a** mezipaměť hotové kresby (nálezy 54-1, 61-2, 45-2) a **3b** zbytek překreslování (58-1, 64-1,
 51-1, 52-4, 53-2, 65-1, 65-2, 54-2 a 52-3). K vyzkoušení: `?ukazka=dum`.
 
+## Pomalé testy v CI: díl 3/4 (2026-12-28, zatím neřešeno)
+
+„Testy jádra 3/4“ trvají v CI 9 až 15 minut (ostatní díly 6 až 13), proto má úloha limit 25 minut. Změřeno místně,
+4 procesy: 473 souborů, součet 789 s, z toho **434 s (55 %) tři soubory, které kreslí všechny ukázky**:
+
+- `tools/golden-drawings.test.mjs` 223 s (zlaté snímky), `packages/core/src/samples/samples-draw.test.ts` 153 s,
+  `packages/core/src/samples/roof-3d-sample.test.ts` 58 s; každý další soubor do 20 s.
+- Příčina: každý z nich staví a kreslí přes 300 případů znovu a Vitest jeden soubor na víc procesů nedělí. Dělení
+  na díly podle času nehledí, takže všechny tři vyšly do stejného dílu.
+- Námět: rozdělit ty tři soubory na části podle ukázek (stejné testy, jen víc souborů).
+
+**Testy v prohlížeči** jsou rozdělené rovnoměrně: díly trvají obvykle 7 až 11 minut a nejdéle trvá pokaždé jiný.
+V dílu 3/4 (místně, 4 procesy: 396 testů, součet 935 s) zabírá nejvíc `ukazky-vsechna-okna.spec.ts` 255 s, protože
+otevírá okna všech ukázek; pak `rozhrani-sekce` 94 s a `rozhrani-lista` 53 s. Zrušený díl 3/4 (běh ef5bbbfc9) nezdržely testy, ale krok „Prohlížeč pro e2e“: instalace Chromia
+a systémových knihoven trvala 12 min 14 s místo obvyklých 9 s. Limit úlohy je proto 30 minut.
+
 ## Kolo 3a – mezipaměť hotové kresby půdorysu a řezu (2026-12-03)
 
 **Co bylo špatně:** každá změna sezení (pohyb myši, posun, zoom) překreslila všechna otevřená okna a každé
