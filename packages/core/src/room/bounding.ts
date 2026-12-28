@@ -15,6 +15,7 @@ import { openingLevels } from '../opening/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import { MAX_BUILDUP } from '../wall-height/base-slab.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { floorSolids, footLevel } from './hanging.ts';
 import { NICHE_MIN_DEPTH, NICHE_MIN_HEIGHT, ROOM_BOUNDARY_HEIGHT } from './types.ts';
 import { fracAt } from '../wall/taper.ts';
 import { wallSection } from '../wall/queries.ts';
@@ -97,7 +98,7 @@ export function nicheOutline(model: Model, w: Wall, o: Opening): Vec2[] {
 }
 
 export interface BoundingShapes {
-  /** Obrysy stěn (sjednocení vrstev po napojení, bez otvorů). */
+  /** Obrysy stěn (sjednocení vrstev po napojení, bez otvorů) tam, kde dosahují k podlaze (hanging.ts). */
   readonly solids: readonly (readonly Vec2[])[];
   /** Započítané výklenky (vyříznou se ze stěn). */
   readonly voids: readonly (readonly Vec2[])[];
@@ -108,14 +109,19 @@ export interface BoundingShapes {
 export const wallSolids = (model: Model, walls: readonly Wall[]): readonly (readonly Vec2[])[] =>
   walls.flatMap((w) => wallGeometry(model, w, Number.NEGATIVE_INFINITY).outlines);
 
-export function boundingShapes(model: Model, walls: readonly Wall[], storeyId: Id): BoundingShapes {
+export function boundingShapes(
+  model: Model,
+  walls: readonly Wall[],
+  storeyId: Id,
+  floorOffset = 0,
+): BoundingShapes {
   const ids = new Set(walls.map((w) => w.id));
   const niches = Object.values(model.openings).filter(
     (o) => ids.has(o.hostId) && nicheCounts(model, o, storeyId),
   );
   const byId = new Map(walls.map((w) => [w.id, w]));
   return {
-    solids: wallSolids(model, walls),
+    solids: floorSolids(model, walls, footLevel(model, storeyId, floorOffset)),
     voids: niches.map((o) => nicheOutline(model, byId.get(o.hostId) as Wall, o)),
     niches: niches.map((o) => o.id),
   };

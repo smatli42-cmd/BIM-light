@@ -6,7 +6,8 @@ import type { Model } from '../model/types.ts';
 import { boundingWalls } from '../room/bounding.ts';
 import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
-import { loopRuns, type FaceRun } from './faces.ts';
+import type { FaceRun } from './faces.ts';
+import { wallFaceRuns } from './room-runs.ts';
 import type { FaceSide } from './types.ts';
 
 export interface RoomFace {
@@ -23,7 +24,7 @@ export function roomRuns(model: Model, room: Room): FaceRun[] {
   const g = roomInfo(model, room);
   if (g.state !== 'ok') return [];
   const walls = boundingWalls(model, room.storeyId, room.status, room.variant);
-  return [g.outline, ...g.holes].flatMap((loop) => loopRuns(model, walls, loop));
+  return wallFaceRuns(model, room, g, walls);
 }
 
 /** Líce stěn po obvodu místnosti a kolem ostrovů. */

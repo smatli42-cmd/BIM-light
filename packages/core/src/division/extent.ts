@@ -2,7 +2,7 @@
 // – stejně jako plochy povrchů (`covering/wall-surfaces.ts`), aby příkazy a kresba viděly tytéž buňky.
 import { faceLevel } from '../covering/face-level.ts';
 import { faceShape } from '../covering/face-shape.ts';
-import { loopRuns } from '../covering/faces.ts';
+import { wallFaceRuns } from '../covering/room-runs.ts';
 import type { FaceSide } from '../covering/types.ts';
 import { faceOpenings } from '../covering/wall-surfaces.ts';
 import { zoneBands, zonesFor } from '../covering/zones.ts';
@@ -36,8 +36,7 @@ export function faceExtents(model: Model, room: Room, wallId: Id, side: FaceSide
   const wall = walls.find((w) => w.id === wallId);
   if (!wall) return [];
   const floorZ = (model.storeys[room.storeyId]?.elevation ?? 0) + (room.floorOffset ?? 0);
-  return [g.outline, ...g.holes]
-    .flatMap((loop) => loopRuns(model, walls, loop))
+  return wallFaceRuns(model, room, g, walls)
     .filter((r) => r.wallId === wallId && r.side === side)
     .map((r) => {
       const { vb, vt } = faceShape(model, room, wall, r, faceLevel(model, room, floorZ));

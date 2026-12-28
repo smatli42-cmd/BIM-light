@@ -10,7 +10,7 @@ import type { Room } from '../room/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { faceShape } from './face-shape.ts';
 import { faceLevel } from './face-level.ts';
-import { loopRuns } from './faces.ts';
+import { wallFaceRuns } from './room-runs.ts';
 import { horizontalPlane } from './frame.ts';
 import { jambSurfaces } from './jambs.ts';
 import { tileRing, type CellRect } from '../division/cells.ts';
@@ -90,7 +90,7 @@ function compute(model: Model, room: Room): CoveringSurface[] {
   const level = faceLevel(model, room, floorZ);
   const holes = floorHoles(model, room, floorZ);
   const skirting = (id: Id | null) => !!id && model.coveringTypes[id]?.kind === 'skirting';
-  const sides = [g.outline, ...g.holes].flatMap((loop) => loopRuns(model, walls, loop));
+  const sides = wallFaceRuns(model, room, g, walls);
   const wallSurfaces = sides.flatMap((run) => {
     const wall = byId.get(run.wallId) as Wall;
     const key = `${run.wallId}:${run.side}`;

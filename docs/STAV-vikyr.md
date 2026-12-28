@@ -239,6 +239,9 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     společné kopii přejde na kopii hlavní střechy.
 28. **Ruční úprava dílu** (zámek) = změna čehokoli kromě vzhledu (přepis grafiky, plochy, zobrazení v půdorysu).
     Smazání typu stěny s náhradou přepíše i typ vikýře; odkaz z typu vikýře se počítá jako použití typu.
+29. **Plocha místnosti pod vikýřem (nález z praxe 2026-12-28):** stěna se spodkem výš než 300 mm nad podlahou
+    místnost neohraničuje; se šikmým spodkem jen tam, kde k podlaze dosáhne (`room/hanging.ts`). Světlá výška
+    pro hranici 1,30 m a objem se pod vikýřem bere ke střeše vikýře, ne k vyříznuté hlavní střeše.
 
 ## Otevřené
 

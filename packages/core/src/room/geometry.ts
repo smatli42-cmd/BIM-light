@@ -9,6 +9,7 @@ import { polygonPerimeter, signedArea } from '../slab/geometry.ts';
 import { ATTIC_CHECK_HEIGHT, atticArea, atticLimit, type AtticArea } from './attic.ts';
 import { difference, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import { floorHoles } from './floor-openings.ts';
+import { hangingVolume } from './hanging-volume.ts';
 import { roomShape, type RoomShape } from './shape.ts';
 import type { Room } from './types.ts';
 
@@ -86,7 +87,8 @@ export function roomGeometry(model: Model, r: Room): RoomGeometry {
   const area = open.length ? polygonsArea(difference([{ outer: s.outline, holes: s.holes }], open)) : whole;
   const parts = zones.flatMap((z) => z.polygons.map((p) => partOf(model, r, p, z.height, floor, open)));
   const base = { ...s, perimeter, height, structureHeight, floorArea: area };
-  const volume = zones.length > 1 ? sum(parts, (p) => p.volume) : whole * height;
+  const taken = s.state === 'ok' ? hangingVolume(model, r, s, floor, zones) : 0;
+  const volume = (zones.length > 1 ? sum(parts, (p) => p.volume) : whole * height) - taken;
   if (!parts.some((p) => p.attic)) return { ...base, area, volume, attic: null };
   const counted = sum(parts, (p) => p.counted);
   const highShare = counted > 0 ? Math.min(1, sum(parts, (p) => p.high) / counted) : 0;
@@ -98,5 +100,5 @@ export function roomGeometry(model: Model, r: Room): RoomGeometry {
     minHeight: Math.min(...parts.map((p) => p.minHeight)),
     limitLines: parts.flatMap((p) => p.attic?.limitLines ?? []),
   };
-  return { ...base, area: counted, volume: sum(parts, (p) => p.volume), attic };
+  return { ...base, area: counted, volume: sum(parts, (p) => p.volume) - taken, attic };
 }

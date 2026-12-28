@@ -9,6 +9,7 @@ import type { Model, Status, VariantRef } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { freeSpaceLoops } from '../room/arrangement.ts';
 import { boundingWalls, wallSolids } from '../room/bounding.ts';
+import { wallFeet, footLevel } from '../room/hanging.ts';
 import { signedArea } from './geometry.ts';
 
 export interface WallLoop {
@@ -60,8 +61,17 @@ function withoutSpurs(model: Model, walls: readonly Wall[], loop: WallLoop, keep
 const storeyLoops = modelMemo(
   (storeyId: Id, status: Status, variant: VariantRef) => JSON.stringify([storeyId, status, variant]),
   (model, storeyId: Id, status: Status, variant: VariantRef) => {
-    const walls = boundingWalls(model, storeyId, status, variant);
-    return { walls, loops: loopsOf(model, walls), clean: new Map<string, WallLoop>() };
+    const all = boundingWalls(model, storeyId, status, variant);
+    // Stěna celá nad podlahou (bok vikýře) prostor nedělí; obvod má, jen když na ni uživatel klikne.
+    const level = footLevel(model, storeyId);
+    const walls = all.filter((w) => wallFeet(model, w, level).floor.length > 0);
+    const of = (ws: readonly Wall[]) => ({
+      walls: ws,
+      loops: loopsOf(model, ws),
+      clean: new Map<string, WallLoop>(),
+    });
+    const standing = of(walls);
+    return { standing, all: walls.length === all.length ? standing : of(all) };
   },
 );
 
@@ -78,7 +88,8 @@ export function wallLoop(
   point?: Vec2,
   spurs = true,
 ): WallLoop | null {
-  const { walls, loops, clean } = storeyLoops(model, storeyId, status, variant);
+  const { standing, all } = storeyLoops(model, storeyId, status, variant);
+  const { walls, loops, clean } = standing.walls.some((w) => w.id === wallId) ? standing : all;
   const found = loops.filter((l) => l.wallIds.includes(wallId));
   const near = (l: WallLoop) => (point ? distToLoop(point, l.outline) : signedArea(l.outline));
   const loop = found.sort((a, b) => near(a) - near(b))[0];

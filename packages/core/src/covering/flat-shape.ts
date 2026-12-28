@@ -7,6 +7,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { roomFloorShape } from '../room/floor.ts';
 import type { RoomGeometry } from '../room/geometry.ts';
+import { hangingAt } from '../room/hanging.ts';
 import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
 import { ceilingHoles, floorHoles } from '../room/floor-openings.ts';
@@ -72,6 +73,7 @@ function partShape(model: Model, room: Room, g: RoomGeometry, floorZ: number, pa
   const holes = [
     ...ceilingHoles(model, room, floorZ, z),
     ...slopedParts(model, room, g, floorZ).map((s) => s.ring),
+    ...hangingAt(model, room, g, z),
   ];
   const poly = polys[0] ?? { outer: [], holes: [] };
   return { poly, ...netShape(polys, holes.map(flipY), polygonsArea(polys)), perimeter: 0, z };

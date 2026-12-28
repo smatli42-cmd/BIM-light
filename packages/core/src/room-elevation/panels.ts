@@ -13,7 +13,8 @@ import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { faceShape } from '../covering/face-shape.ts';
-import { loopRuns, type FaceRun } from '../covering/faces.ts';
+import type { FaceRun } from '../covering/faces.ts';
+import { wallFaceRuns } from '../covering/room-runs.ts';
 import type { PlanePolygon } from '../covering/polygon.ts';
 import type { CoveringSurface } from '../covering/surface-types.ts';
 import { roomSurfaces } from '../covering/surfaces.ts';
@@ -86,16 +87,14 @@ function wallRuns(model: Model, room: Room): WallRun[] {
   const walls = boundingWalls(model, room.storeyId, room.status, room.variant);
   const byId = new Map(walls.map((w) => [w.id, w]));
   const count = new Map<string, number>();
-  return [g.outline, ...g.holes].flatMap((loop) =>
-    loopRuns(model, walls, loop).flatMap((run) => {
-      const wall = byId.get(run.wallId);
-      if (!wall) return [];
-      const key = `${run.wallId}:${run.side}`;
-      const index = count.get(key) ?? 0;
-      count.set(key, index + 1);
-      return [{ run, index, wall }];
-    }),
-  );
+  return wallFaceRuns(model, room, g, walls).flatMap((run) => {
+    const wall = byId.get(run.wallId);
+    if (!wall) return [];
+    const key = `${run.wallId}:${run.side}`;
+    const index = count.get(key) ?? 0;
+    count.set(key, index + 1);
+    return [{ run, index, wall }];
+  });
 }
 
 /** Kam se díváme na úsek (vodorovně): u otočené o +90° (u zleva doprava, normála k divákovi). */

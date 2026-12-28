@@ -2,13 +2,20 @@
 // podlahy ke spodnímu líci střechy (nejvýš k vršku místnosti). Část půdorysu se světlou výškou pod
 // hranicí (1,30 m, nastavitelné v projektu) se do plochy nezapočítá; kontrola, že nad aspoň polovinou
 // započítané plochy je světlá výška ≥ 2,30 m. Čára hranice v půdorysu = vrstevnice spodního líce.
-import { clipRect, difference, planePolygon, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
+import {
+  difference,
+  intersectPolys,
+  planePolygon,
+  polygonsArea,
+  type PlanePolygon,
+} from '../covering/polygon.ts';
 import { leftNormal, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { lineIntervals, type SectionFrame } from '../section/frame.ts';
 import { lowestPart } from '../wall-roof/lowest.ts';
 import { aboveLevel } from '../wall-roof/prisms.ts';
-import { buildingUnderside, flatPlane, zAt, type RoofFace, type ZPlane } from '../wall-roof/underside.ts';
+import { headroomFaces, type RoomFace } from '../wall-roof/room-faces.ts';
+import { flatPlane, zAt, type ZPlane } from '../wall-roof/underside.ts';
 import type { Room } from './types.ts';
 
 /** Hranice započitatelné světlé výšky (ČSN 73 4301) a kontrolní výška pro polovinu plochy. */
@@ -77,11 +84,10 @@ function contour(polys: readonly PlanePolygon[], p: ZPlane, level: number): [Vec
 }
 
 /** Části místnosti pod jednotlivými plochami střechy, které jsou pod vrškem místnosti. */
-function pieces(faces: readonly RoofFace[], base: PlanePolygon[], floor: number, top: number) {
+function pieces(faces: readonly RoomFace[], base: PlanePolygon[], floor: number, top: number) {
   const out: { region: PlanePolygon[]; plane: ZPlane }[] = [];
-  const plans = faces.map((f) => ({ ...f, region: [{ outer: f.polygon, holes: [] }] }));
   faces.forEach((f, i) => {
-    const region = lowestPart(base, plans, i);
+    const region = lowestPart(base, faces, i);
     if (!region.length) return;
     // Pod vrškem místnosti (jinak rovný strop) a nad podlahou (střecha pod podlahou se nepočítá).
     const above = aboveLevel(region, f, top);
@@ -92,9 +98,10 @@ function pieces(faces: readonly RoofFace[], base: PlanePolygon[], floor: number,
     if (under.length) out.push({ region: aboveLevel(under, f, floor), plane: f });
     if (above.length) out.push({ region: above, plane: flatPlane(top) });
   });
+  // Díra v jedné střeše leží vždy pod jinou (headroomFaces), takže stačí odečíst vnější obrysy.
   const rest = difference(
     base,
-    faces.map((f) => f.polygon),
+    faces.flatMap((f) => f.region.map((p) => p.outer)),
   );
   if (rest.length) out.push({ region: rest, plane: flatPlane(top) });
   return out;
@@ -116,8 +123,8 @@ export function atticArea(
   const top = floor + height;
   const base = difference(planePolygon(outline), holes);
   // Jen plochy nad místností, které jsou aspoň zčásti pod jejím vrškem.
-  const faces = buildingUnderside(model, room.storeyId).filter((f) => {
-    const r = clipRect(base, f.polygon);
+  const faces = headroomFaces(model, room.storeyId).filter((f) => {
+    const r = intersectPolys(base, f.region);
     if (!r.length || polygonsArea(aboveLevel(r, f, top)) >= polygonsArea(r) - 1) return false;
     // Střecha nižšího přístavku celá pod podlahou místnosti ji nezmenšuje.
     return polygonsArea(aboveLevel(r, f, floor)) > 1;

@@ -27,7 +27,9 @@ schodiště má plochu jen ve spodním podlaží. V podkroví končí malba a ob
 - **Vlastní funkce místností:** pod polem Kategorie klikni na **Upravit funkce**. Funkci přidáš, přejmenuješ, změníš
   jí barvu a druh plochy nebo ji smažeš; když ji nějaká místnost má, program předem řekne, kolika se to týká.
 - **Podkroví:** u místnosti pod šikminou je v info boxu hranice světlé výšky, od které se plocha počítá. Platí pro
-  celý projekt.
+  celý projekt. Pod vikýřem se výška bere ke střeše vikýře.
+- **Stěna nad podlahou** (bok vikýře, stěna zavěšená pod stropem) místnost nezmenší ani nerozdělí; její líce jsou
+  ve výkazu povrchů a její hmota ubírá z objemu. Mezera do 300 mm pod stěnou (kabina WC) místnost dál dělí.
 - **Vlastní barva** místnosti je v info boxu vidět jako *Vlastní vzhled* s tlačítkem **Vrátit podle stylu**.
 
 ## Odkazová čára popisky

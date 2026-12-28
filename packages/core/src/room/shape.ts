@@ -36,12 +36,13 @@ interface Spaces {
 const cache = new WeakMap<Model, Map<string, Spaces>>();
 
 function spaces(model: Model, r: Room): Spaces {
-  const key = `${r.storeyId}|${r.status}|${JSON.stringify(r.variant)}`;
+  const key = `${r.storeyId}|${r.floorOffset ?? 0}|${r.status}|${JSON.stringify(r.variant)}`;
   const m = cache.get(model) ?? new Map<string, Spaces>();
   cache.set(model, m);
   const hit = m.get(key);
   if (hit) return hit;
-  const shapes = boundingShapes(model, boundingWalls(model, r.storeyId, r.status, r.variant), r.storeyId);
+  const walls = boundingWalls(model, r.storeyId, r.status, r.variant);
+  const shapes = boundingShapes(model, walls, r.storeyId, r.floorOffset);
   const s = {
     voids: shapes.voids,
     niches: shapes.niches,
