@@ -75,10 +75,25 @@ class Planes {
     const o = this.over?.(p, b, d);
     if (o) return o;
     if (b.kind === 'eave') return this.eave(p);
-    if (b.kind === 'plane') return this.face(b.plane, d);
+    if (b.kind === 'plane') return b.overlap ? this.landing(p, b.plane, d) : this.face(b.plane, d);
     if (this.join && b.edge === this.join.edge) return dormerBound(this.join.pair, d);
     const { n, k } = gableAt(this.geo, b);
     return { n: { x: n.x, y: n.y, z: 0 }, k };
+  }
+
+  /**
+   * Konec přesahu štítu na sousední rovině j (fronta R1224-1): plocha v odsazení d dosedne na horní líc skladby
+   * té roviny, ne na svou vrstvu v ní – jinak se vrstvy v klínu prostupují. Plocha, která je pod horním lícem až
+   * k okapu roviny j, skončí v rovině jejího okapu (před ním už žádná krytina není).
+   */
+  landing(p: RoofPlane, j: number, d: number): Plane3 {
+    const top = this.face(j, this.topD);
+    const other = this.geo.planes.find((q) => q.edge === j);
+    const e = this.geo.edges[p.edge] as EdgeLine;
+    const x = solve(this.face(p.edge, d), top, { n: { x: e.d.x, y: e.d.y, z: 0 }, k: 0 });
+    if (!other || !x) return top;
+    const eave = this.eave(other);
+    return dot3(eave.n, x) < eave.k ? eave : top;
   }
 
   /**
@@ -115,7 +130,8 @@ class Planes {
       const x =
         (j !== null ? this.eaveCorner(p, j, d) : null) ??
         solve(own, this.bound(p, bin, d), this.bound(p, bout, d));
-      const lim = Math.max(2000, 20 * Math.abs(d));
+      const far = [bin, bout].some((b) => b.kind === 'plane' && b.overlap);
+      const lim = far ? Number.POSITIVE_INFINITY : Math.max(2000, 20 * Math.abs(d));
       if (x && Math.hypot(x.x - v.x, x.y - v.y) < lim) return x;
       return { x: v.x, y: v.y, z: v.z + d / p.normal.z };
     });

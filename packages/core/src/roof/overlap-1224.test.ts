@@ -1,0 +1,81 @@
+// Dům s odskokem: přesah štítu mírnější roviny dosedne na krytinu strmější a neprostupuje do ní (fronta R1224-1).
+// Prostup se měří svislými paprsky v rastru: délka, kde jsou vrstvy obou rovin najednou, × plocha pole.
+import { describe, expect, it } from 'vitest';
+import type { Vec3 } from '../covering/frame.ts';
+import { vec } from '../geometry/index.ts';
+import { signedArea } from '../slab/geometry.ts';
+import { fixture } from '../testing/fixture.ts';
+import { roofSolids, solidTriangles, type RoofSolid } from './solids.ts';
+import type { Roof } from './types.ts';
+
+const K = 'fronta R1224-1';
+
+/** Úseky výšky, ve kterých je svislice v bodě (x, y) uvnitř tělesa. */
+function inside(s: RoofSolid, x: number, y: number): [number, number][] {
+  const zs = solidTriangles(s).flatMap(([a, b, c]) => {
+    const den = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+    if (Math.abs(den) < 1e-9) return [];
+    const u = ((b.y - c.y) * (x - c.x) + (c.x - b.x) * (y - c.y)) / den;
+    const v = ((c.y - a.y) * (x - c.x) + (a.x - c.x) * (y - c.y)) / den;
+    return u < 0 || v < 0 || u + v > 1 ? [] : [u * a.z + v * b.z + (1 - u - v) * c.z];
+  });
+  zs.sort((p, q) => p - q);
+  return zs.flatMap((z, i) => (i % 2 ? [[zs[i - 1]!, z] as [number, number]] : []));
+}
+
+function house(a: number, b: number, overhang = 500, eaveCut?: Roof['eaveCut']) {
+  const f = fixture();
+  const s = (slope: number) => ({ kind: 'slope', slope, overhang });
+  const g = { kind: 'gable', slope: 45, overhang };
+  const [id] = f.run('roof.create', {
+    storeyId: f.storeyId,
+    typeId: 'roof-type-tiles-240',
+    outline: [vec(0, 0), vec(6000, 0), vec(6000, 500), vec(12000, 500), vec(12000, 8000), vec(0, 8000)],
+    edges: [s(a), g, s(b), g, s(45), g],
+    ...(eaveCut && { eaveCut }),
+  });
+  return roofSolids(f.model, f.model.elements[id!] as Roof);
+}
+
+const STEP = 50;
+/** Objem prostupu mírnější roviny 0 a strmější 2 (litry) a objem přesahu roviny 0 za štítkem x = 6000. */
+function measure(solids: readonly RoofSolid[]) {
+  const [up, low] = [0, 2].map((i) => solids.filter((s) => s.plane === i)) as [RoofSolid[], RoofSolid[]];
+  let [both, over] = [0, 0];
+  for (let x = 5425; x < 6600; x += STEP)
+    for (let y = -975; y < 2500; y += STEP) {
+      const a = up.flatMap((s) => inside(s, x + 0.3, y + 0.7));
+      const b = low.flatMap((s) => inside(s, x + 0.3, y + 0.7));
+      for (const [z0, z1] of a) {
+        if (x > 6000) over += z1 - z0;
+        for (const [w0, w1] of b) both += Math.max(0, Math.min(z1, w1) - Math.max(z0, w0));
+      }
+    }
+  const k = (STEP * STEP) / 1e6;
+  return { both: both * k, over: over * k };
+}
+
+const sound = (ps: readonly Vec3[]) =>
+  ps.every((p) => [p.x, p.y, p.z].every(Number.isFinite)) && signedArea(ps) > 0;
+
+describe(`${K}: přesah štítu dosedne na krytinu sousední roviny`, () => {
+  // Před opravou 63 až 242 litrů prostupu (30° a 45°, přesah 500: 102 l).
+  for (const [a, b] of [
+    [20, 45],
+    [30, 45],
+    [40, 45],
+  ] as const)
+    for (const overhang of [500, 1000])
+      it(`${K}: sklony ${a}° a ${b}°, přesah ${overhang} – vrstvy se neprostupují, přesah nad nižší střechou zůstane`, () => {
+        const solids = house(a, b, overhang);
+        const m = measure(solids);
+        expect(m.both).toBeLessThan(0.01);
+        expect(m.over).toBeGreaterThan(200);
+        for (const s of solids) expect([sound(s.top), sound(s.bottom)]).toEqual([true, true]);
+      });
+
+  it(`${K}: stejně při okapu kolmo k rovině i vodorovně`, () => {
+    for (const cut of ['perpendicular', 'horizontal'] as const)
+      expect(measure(house(30, 45, 500, cut)).both, cut).toBeLessThan(0.01);
+  });
+});
