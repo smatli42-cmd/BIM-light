@@ -163,7 +163,7 @@ rovným podhledem +2,600), příklady 4 až 8 na `?ukazka=podhledy-zarizeni` (ob
 
 ## P8, výpisy a IFC: akceptační list (příklady s mírami)
 
-Za přepínačem `?flags=podhledy-vypisy`, formát beze změny (188). Příklady jsou na `?ukazka=podhledy-zarizeni` (obývací pokoj 7 200 × 5 000).
+Schváleno uživatelem 28. 12. 2026, v programu natrvalo bez přepínače. Formát beze změny. Příklady jsou na `?ukazka=podhledy-zarizeni` (obývací pokoj 7 200 × 5 000).
 
 1. **Otevřít výpis** (Nastavit › Výměry) založí tabulku *Výpis podhledů pro rozpočet*, druhý klik otevře tutéž. Čísla jsou ve
    sloupcích Plocha (m²), Délka (m) a Počet (ks) a **Exportovat CSV** je dá do Excelu.

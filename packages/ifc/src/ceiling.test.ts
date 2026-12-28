@@ -23,7 +23,7 @@ describe(`${P}: podhled v IFC`, () => {
     expect(rows(text, 'IFCCOVERINGTYPE').filter((l) => l.includes('.CEILING.'))).toHaveLength(1);
   });
 
-  it('navrh-podhledy P3: úrovně a čela jsou v tělese téhož podhledu', () => {
+  it('navrh-podhledy P3: úrovně a čela jsou části téhož podhledu', () => {
     const { f, add } = flat();
     const ceilingId = add({ clearHeight: 2650 });
     const solids = () => rows(exportIfcReport(f.model).text, 'IFCEXTRUDEDAREASOLID').length;
@@ -36,7 +36,9 @@ describe(`${P}: podhled v IFC`, () => {
     expect(solids()).toBe(before + 3);
     const { text, skipped } = exportIfcReport(f.model);
     expect(skipped).toEqual([]);
-    expect(rows(text, 'IFCCOVERING').filter((l) => l.includes('.CEILING.'))).toHaveLength(1);
+    // Celek a jeho dvě úrovně.
+    expect(rows(text, 'IFCCOVERING').filter((l) => l.includes('.CEILING.'))).toHaveLength(3);
+    expect(rows(text, 'IFCCOVERING').filter((l) => l.includes('.MOLDING.'))).toHaveLength(1);
   });
 
   it('navrh-podhledy P4: LED kaslík, krček a šikmé čelo jsou v tělese podhledu, oblé tvary jako síť', () => {

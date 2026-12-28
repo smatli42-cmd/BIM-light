@@ -7,7 +7,7 @@ import {
   type CeilingSummary,
   type CeilingType,
 } from '@bim-light/core';
-import { ceilingBudgetOn, openCeilingBudget } from '../../session/ceiling-budget.ts';
+import { openCeilingBudget } from '../../session/ceiling-budget.ts';
 import { openEdgeOf, pickedRuns } from '../../session/ceiling-edge.ts';
 import { openLevelOf } from '../../session/ceiling-level.ts';
 import { savePreset } from '../../session/ceiling-presets.ts';
@@ -116,13 +116,11 @@ const Amounts = ({ s, sum }: Q) => (
         )}
       </tbody>
     </table>
-    {ceilingBudgetOn() && (
-      <div class="cm-tlac">
-        <Act testid="ceiling-open-budget" run={() => openCeilingBudget(s)}>
-          Otevřít výpis
-        </Act>
-      </div>
-    )}
+    <div class="cm-tlac">
+      <Act testid="ceiling-open-budget" run={() => openCeilingBudget(s)}>
+        Otevřít výpis
+      </Act>
+    </div>
   </Section>
 );
 

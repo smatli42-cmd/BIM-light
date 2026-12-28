@@ -5,7 +5,7 @@ import { px } from './helpers.ts';
 
 test('navrh-podhledy P8: Otevřít výpis, změna meze otvorů, CSV a export IFC', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?ukazka=podhledy-zarizeni&flags=podhledy-vypisy');
+  await page.goto('./?ukazka=podhledy-zarizeni');
   await page.waitForFunction(() => !!window.__bim);
   await page.getByTestId('project-menu').click();
   const [ifc] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-ifc').click()]);

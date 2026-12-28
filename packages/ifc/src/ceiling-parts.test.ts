@@ -20,8 +20,8 @@ beforeAll(async () => {
 });
 
 /** Otevře export a vrátí strom: co je v čem podle vztahů v souboru. */
-function open(m: Model, ceilingParts = true) {
-  const { text, skipped } = exportIfcReport(m, { ceilingParts });
+function open(m: Model) {
+  const { text, skipped } = exportIfcReport(m);
   expect(skipped).toEqual([]);
   expect(stepProblems(text)).toEqual([]);
   const file = read(text);
@@ -163,13 +163,6 @@ describe(`${P}: IFC čtené knihovnou web-ifc`, () => {
     const f = open(out.f.model);
     const storey = f.lines(WebIFC.IFCBUILDINGSTOREY)[0]!;
     expect(f.inside(storey.expressID).map(kind)).toContain('CEILING');
-    f.close();
-  });
-
-  it(`${P}: vypnuté = podhled zůstane jedním prvkem v podlaží a bez zařízení`, () => {
-    const f = open(buildSample(CEILING_FIXTURES, sequentialIds()), false);
-    expect(f.lines(WebIFC.IFCCOVERING).filter((l) => kind(l) === 'CEILING')).toHaveLength(1);
-    expect(f.lines(WebIFC.IFCLIGHTFIXTURE)).toEqual([]);
     f.close();
   });
 

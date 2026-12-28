@@ -57,13 +57,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-11',
     defaultOn: true,
   },
-  {
-    name: 'podhledy-vypisy',
-    description:
-      'podhled › Nastavit › Otevřít výpis (P8): výměry do rozpočtu a IFC s podhledem v místnosti po částech',
-    owner: 'podhledy',
-    until: '2027-01-11',
-  },
 ];
 
 export const FLAGS_PARAM = 'flags';

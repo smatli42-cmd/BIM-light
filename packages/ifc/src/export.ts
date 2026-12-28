@@ -35,7 +35,6 @@ import { writeRailings } from './railing.ts';
 import { writeStairs } from './stair.ts';
 import { writeGroups } from './group.ts';
 import { writeFurniture } from './furniture.ts';
-import { writeCeilings } from './ceiling.ts';
 import { writeCeilingFixtures } from './ceiling-fixtures.ts';
 import { writeCeilingParts, type Rooms } from './ceiling-parts.ts';
 import { writeGraphics } from './graphics.ts';
@@ -50,8 +49,6 @@ export interface IfcExportOptions {
   readonly fileName?: string;
   /** Čas v hlavičce (ISO); pro stejný výstup při opakování ho jde zadat. */
   readonly timestamp?: string;
-  /** Podhled v místnosti po částech (úrovně a čela) a se zařízením (podhledy P8); chybí = jeden prvek v podlaží. */
-  readonly ceilingParts?: boolean;
 }
 
 /** Jen prvky hlavního modelu (varianty se zatím neexportují) bez prvků vyloučených z instancí skupin. */
@@ -95,7 +92,6 @@ function writeWalls(c: IfcContext, m: Model, spatial: Spatial) {
   return { byStorey, byType, byId, openings };
 }
 
-type ById = { byId: Map<Id, Raw> };
 type Groups = { byStorey: Map<Id, Raw[]>; byType: Map<string, { type: Raw; els: Raw[] }> };
 
 /** Vztahy: prvky v podlaží (IfcRelContainedInSpatialStructure) a prvky k typu (IfcRelDefinesByType). */
@@ -120,12 +116,8 @@ function writeRelations(c: IfcContext, spatial: Spatial, groups: readonly Groups
       c.w.add('IfcRelDefinesByType', [str(derivedGlobalId(`${key}/defines`)), null, null, null, els, type]);
 }
 
-/** Podhledy a jejich zařízení; `rooms` null = podhled jako jeden prvek v podlaží a bez zařízení. */
-function writeCeilingContent(c: IfcContext, m: Model, storeys: Spatial['storeys'], rooms: Rooms | null) {
-  if (!rooms) {
-    const devices = { byStorey: new Map(), byType: new Map(), byId: new Map<Id, Raw>() } as Groups & ById;
-    return { ceilings: writeCeilings(c, m, storeys), devices };
-  }
+/** Podhledy a jejich zařízení. */
+function writeCeilingContent(c: IfcContext, m: Model, storeys: Spatial['storeys'], rooms: Rooms) {
   const ceilings = writeCeilingParts(c, m, storeys, rooms);
   const devices = writeCeilingFixtures(c, m, storeys, rooms, ceilings.byId);
   for (const [id, { entity }] of rooms) {
@@ -169,9 +161,9 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   const walls = writeWalls(c, m, spatial);
   const footings = writeFootings(c, m, spatial.storeys);
   const rooms = new Map<Id, { entity: Raw; placement: Raw }>();
-  // Podhledy po částech patří do místností, ty proto musí být zapsané dřív.
-  const early = opts.ceilingParts ? writeSpaces(c, m, spatial.storeys, rooms) : null;
-  const { ceilings, devices } = writeCeilingContent(c, m, spatial.storeys, early && rooms);
+  // Podhledy patří do místností, ty proto musí být zapsané dřív.
+  const spaces = writeSpaces(c, m, spatial.storeys, rooms);
+  const { ceilings, devices } = writeCeilingContent(c, m, spatial.storeys, rooms);
   const slabs = writeSlabs(c, m, exported(m, allSlabs(m)), spatial.storeys);
   writeSlabOpenings(c, m, slabs.byId);
   const roofs = writeRoofs(c, m, exported(m, allRoofs(m)), spatial.storeys);
@@ -196,7 +188,6 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   ]);
   writeSiteContent(c, m, spatial.site);
   connectRailings(c, m, stairs.byId, railings.byId);
-  const spaces = early ?? writeSpaces(c, m, spatial.storeys);
   writeGroups(
     c,
     m,

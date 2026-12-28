@@ -1,10 +1,7 @@
-// Podhled v IFC (návrh podhledů, kap. 3): IfcCovering CEILING s typem IfcCoveringType (skladba = IfcMaterialLayerSet
-// zdola nahoru). Tělo = plochy všech úrovní vytažené o tloušťku desek a čela s kaslíky, LED pásky a lištami; rošt a závěsy se nemodelují.
-// Po částech (úrovně a čela zvlášť, v místnosti) ho za přepínačem zapisuje ceiling-parts.ts.
+// Společné pro podhled v IFC (návrh podhledů, kap. 3): typy IfcCoveringType se skladbou IfcMaterialLayerSet zdola nahoru a
+// desky úrovní jako hranoly; rošt a závěsy se nemodelují. Podhled samotný zapisuje ceiling-parts.ts.
 import {
-  ceilingArea,
   ceilingBoards,
-  ceilingFaces,
   noShapeReason,
   solvedCeilings,
   type CeilingSolved,
@@ -12,11 +9,10 @@ import {
   type Id,
   type Model,
 } from '@bim-light/core';
-import { ceilingShape, type Prism } from './ceiling-body.ts';
-import { placement, type IfcContext } from './context.ts';
+import type { Prism } from './ceiling-body.ts';
+import type { IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { material } from './materials.ts';
-import { quantity, statusProp, textProp, writeProps, writeQuantities } from './props.ts';
 import { bool, en, str, type Raw } from './step.ts';
 
 export type Storeys = ReadonlyMap<Id, { placement: Raw; elevation: number }>;
@@ -84,46 +80,6 @@ export class CeilingTypes {
   define(key: string, type: Raw, entity: Raw): void {
     this.byType.set(key, { type, els: [...(this.byType.get(key)?.els ?? []), entity] });
   }
-}
-
-function writeCeiling(
-  c: IfcContext,
-  m: Model,
-  s: CeilingSolved,
-  storey: { placement: Raw; elevation: number },
-): Raw {
-  const { ceiling: x, type: t } = s;
-  const entity = c.w.add('IfcCovering', [
-    ...[str(modelGlobalId(x.id)), null, str(t.name), null, str(t.name)],
-    placement(c, storey.placement, { x: 0, y: 0, z: s.bottom - storey.elevation }),
-    ceilingShape(c, s.bottom, boardPrisms(m, s), ceilingFaces(m, s)),
-    str(t.mark),
-    en('CEILING'),
-  ]);
-  writeProps(c, `${x.id}/pset`, entity, 'Pset_CoveringCommon', [
-    ...textProp(c, 'Reference', t.name, 'IFCIDENTIFIER'),
-    statusProp(c, x.status),
-  ]);
-  writeQuantities(c, `${x.id}/qto`, entity, 'Qto_CoveringBaseQuantities', [
-    quantity(c, 'Length', 'Width', s.regions[0] ? s.regions[0].top - s.regions[0].bottom : 0),
-    quantity(c, 'Area', 'NetArea', Math.round(ceilingArea(s) / 1e4) / 100),
-  ]);
-  return entity;
-}
-
-/** Zapíše podhledy hlavního modelu, každý jako jeden prvek; vrací entity po podlažích a po typech (pro vztahy). */
-export function writeCeilings(c: IfcContext, m: Model, storeys: Storeys) {
-  const types = new CeilingTypes(c, m);
-  const byStorey = new Map<Id, Raw[]>();
-  const byId = new Map<Id, Raw>();
-  eachCeiling(c, m, storeys, (s, storey) => {
-    const x = s.ceiling;
-    const entity = writeCeiling(c, m, s, storey);
-    types.use(s.type, x.id, entity);
-    byStorey.set(x.storeyId, [...(byStorey.get(x.storeyId) ?? []), entity]);
-    byId.set(x.id, entity);
-  });
-  return { byStorey, byType: types.byType, byId };
 }
 
 /** Podhledy hlavního modelu s plochou; ostatní ohlásí zpráva o exportu. */

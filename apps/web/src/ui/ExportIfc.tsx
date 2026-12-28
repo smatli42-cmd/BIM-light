@@ -2,7 +2,6 @@
 // (připomínka uživatele 2026-11-30: méně řádků a tlačítek nahoře; Revit / Archicad mají export v Souboru).
 import { pickIdsOf } from '@bim-light/core';
 import { exportIfcReport } from '@bim-light/ifc';
-import { ceilingBudgetOn } from '../session/ceiling-budget.ts';
 import type { Session } from '../session/session.ts';
 import { browserPlatform } from '../platform/browser.ts';
 import { uiPick } from '../session/selection.ts';
@@ -18,7 +17,7 @@ const fileName = (name: string) => `${name.replace(/[\\/:*?"<>|]+/g, '_').trim()
 export function exportIfcFile(s: Session) {
   const name = fileName(s.model.project.name);
   const timestamp = new Date().toISOString().slice(0, 19);
-  const r = exportIfcReport(s.model, { fileName: name, timestamp, ceilingParts: ceilingBudgetOn() });
+  const r = exportIfcReport(s.model, { fileName: name, timestamp });
   const pick = uiPick(
     pickIdsOf(
       s.model,
