@@ -16,9 +16,34 @@ export interface ElectroGroup {
   readonly order: number;
 }
 
-/** Druh v knihovně (Ardit: přístroje, zařízení, svítidla, rozvaděče). */
-export type ElectroFamily = 'device' | 'equipment' | 'light' | 'board';
+/**
+ * Druh v knihovně (Ardit: přístroje, zařízení, svítidla, rozvaděče). `ceiling` = výústka a dvířka v podhledu: umístění
+ * mají stejné jako svítidlo, do výkresu, legendy ani palety elektra nepatří (podhledy P7).
+ */
+export type ElectroFamily = 'device' | 'equipment' | 'light' | 'board' | 'ceiling';
 export const ELECTRO_FAMILIES: readonly ElectroFamily[] = ['device', 'equipment', 'light', 'board'];
+
+/** Značka uvnitř obrysu v pohledu na strop: kříž, plný střed, štěrbiny, úhlopříčky nebo písmeno H. */
+export type FixtureSign = 'cross' | 'dot' | 'slots' | 'panel' | 'letter';
+
+/** Skutečný tvar zařízení v podhledu (podhledy P7), mm. */
+export interface FixtureBody {
+  readonly round?: true;
+  /** Průměr, nebo délka a šířka obdélníku. */
+  readonly width: number;
+  readonly depth: number;
+  /** Výška viditelné části pod podhledem; u závěsného výška stínidla. */
+  readonly height: number;
+  /** Otvor v desce je na každé straně o tolik menší než obrys; chybí = přisazené, deska zůstane celá. */
+  readonly rim?: number;
+  /** Výška části nad spodním lícem desky (zapuštěné zařízení). */
+  readonly recess?: number;
+  /** Závěsné: spodek pod podhledem. */
+  readonly hang?: number;
+  readonly sign?: FixtureSign;
+  readonly light?: true;
+}
+export type FixtureSizes = Partial<Pick<FixtureBody, 'width' | 'depth' | 'hang'>>;
 
 /** Výchozí osazení: na líc stěny (otočené kolmo), nebo na strop / do místnosti (bod). */
 export type ElectroMount = 'wall' | 'ceiling';
@@ -87,6 +112,8 @@ export interface ElectroType {
   readonly board?: BoardSize;
   /** Liniové svítidlo: výchozí délka (mm). */
   readonly length?: number;
+  /** Zařízení v podhledu: skutečný tvar; chybí = podle knihovny (ceiling-fixture/library.ts). */
+  readonly body?: FixtureBody;
   readonly source?: LibraryRef;
 }
 
@@ -125,6 +152,10 @@ export interface ElectroElement {
   readonly board?: Partial<BoardSize>;
   /** Liniové svítidlo: délka odlišná od typu. */
   readonly length?: number;
+  /** Drží se podhledu: výšku bere z úrovně nad sebou, bez podhledu ze stropu (podhledy P7). Jen volný prvek. */
+  readonly inCeiling?: true;
+  /** Zařízení v podhledu: rozměry odlišné od typu. */
+  readonly body?: FixtureSizes;
   readonly graphicOverride?: GraphicEffect;
 }
 

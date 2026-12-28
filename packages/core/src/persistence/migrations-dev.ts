@@ -241,4 +241,7 @@ export const DEV_STEPS: Migrations = {
   // 186 → 187: výkres podhledů – pohled na strop smí mít `ceilingSheet`, řez `ceilingDetail`, kóty odkaz na podhled
   // (`ceiling`, `ceilingDetail`, strany `edge` a `back`), výkazy zdroje `ceiling-legend` a `ceilings`.
   186: (data) => data,
+  // 187 → 188: zařízení v podhledu – elektro prvek smí mít `inCeiling` a `body`, typ `body` a druh `ceiling`; starší
+  // projekt je nemá a zůstává beze změny.
+  187: (data) => data,
 };
