@@ -108,7 +108,7 @@ export function convexProjection<S extends ConvexSolid>(
       const depth = Math.max(0, Math.min(...pts.map(d)));
       const face = piece && {
         ...piece(solid),
-        at: frontFace(f, part, solid.faces),
+        at: frontFace(f, part, solid.faces, range),
         inner: innerEdges(f, solid.faces, [...limits, ...drawnLimits(f, part, range)]),
       };
       const at = convexDepth(f, part, solid.faces, depth);

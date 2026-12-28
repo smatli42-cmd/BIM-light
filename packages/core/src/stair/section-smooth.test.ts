@@ -78,4 +78,21 @@ describe(`${K}: pohled na schodiště bez hran dělení`, () => {
     const inner = up.filter(([a, b]) => Math.min(a.y, b.y) > 1 && Math.max(a.y, b.y) < treads.at(-1)! - 1);
     for (const [a, b] of inner) expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(rise + 1);
   });
+
+  it.each(['schodiste-rovne', 'schodiste-u', 'schodiste-rez-tocite'])(
+    `${K}: %s – řez s výškovým rozsahem uzavře schodiště čarou na hraně ořezu`,
+    (key) => {
+      const m = sample(key);
+      const cut = 1300;
+      for (const s of Object.values(m.sections))
+        for (const range of [
+          { bottom: -100, top: cut },
+          { bottom: cut, top: 6000 },
+        ]) {
+          const cropped = { ...m, sections: { ...m.sections, [s.id]: { ...s, range } } };
+          const onCut = edges(cropped, s.id).filter((e) => flat(e) && Math.abs(e[0].y - cut) < 0.01);
+          expect(onCut.length, `${s.name} ${range.bottom}`).toBeGreaterThan(0);
+        }
+    },
+  );
 });

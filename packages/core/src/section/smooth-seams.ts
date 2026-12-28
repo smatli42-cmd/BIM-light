@@ -12,6 +12,7 @@ import { atFrame, toFrame, type SectionFrame, type SectionPart } from './frame.t
 import { crossings } from './occlude.ts';
 import { ringsOf } from './pieces.ts';
 import type { Projected } from './projection.ts';
+import type { SectionRange } from './types.ts';
 import { facePlanes } from './surface-depth.ts';
 
 export type Seg = [Vec2, Vec2];
@@ -56,7 +57,12 @@ function within(ring: readonly Vec2[], p: Vec2): boolean {
  * Přední ploška kusu v úseku řezu. Hledá se přímo mezi ploškami (ne průnikem poloprostorů): podhled šroubové
  * výseče ze dvou trojúhelníků může být mírně vydutý.
  */
-export function frontFace(f: SectionFrame, part: SectionPart, faces: readonly (readonly Vec3[])[]): FaceAt {
+export function frontFace(
+  f: SectionFrame,
+  part: SectionPart,
+  faces: readonly (readonly Vec3[])[],
+  range: SectionRange | null,
+): FaceAt {
   const dir: Vec3 = { x: f.look.x, y: f.look.y, z: 0 };
   const from = (p: Vec2): Vec3 => ({ ...atFrame(f, p.x, part.d0), z: p.y });
   const seen = facePlanes(faces).flatMap(({ n, a, face }) => {
@@ -67,6 +73,8 @@ export function frontFace(f: SectionFrame, part: SectionPart, faces: readonly (r
   });
   return (p) => {
     if (p.x < part.u0 || p.x > part.u1) return null;
+    // Za ořezem výškou se nekreslí nic: hrana ořezu je kraj, ne spára.
+    if (range && (p.y < range.bottom || p.y > range.top)) return null;
     let best: SeenFace | null = null;
     let near = f.depth;
     for (const { ring, face } of seen) {
