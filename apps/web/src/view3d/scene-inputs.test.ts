@@ -30,6 +30,9 @@ const models: [string, () => Model][] = [
     'atika',
     'plocha-strecha',
     'strop-strecha',
+    'vikyr',
+    'presah-strechy',
+    'stresni-okna',
     'zaklady-patky',
   ].map((key): [string, () => Model] => [
     key,

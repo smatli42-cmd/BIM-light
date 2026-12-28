@@ -5,6 +5,7 @@
 // Odsazení vršku stěny je přídavek. Platí pro řez, pohled, 3D, výkaz i IFC.
 import { dist, dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { readValue } from '../memo/read-value.ts';
 import type { Model } from '../model/types.ts';
 import type { EdgeLine } from '../roof/edge-lines.ts';
 import { roofGeometry } from '../roof/planes.ts';
@@ -48,8 +49,19 @@ function edgeInner(e: EdgeLine, wall: Wall, pts: readonly Vec2[]): number | null
 
 const cache = new WeakMap<Model, Map<Id, RoofWallJunction | null>>();
 
-/** Stěny připojené ke střeše vrškem pod hranami obrysu; null = žádné (jednovrstvá skladba, nic pod hranou). */
+/**
+ * Stěny připojené ke střeše vrškem pod hranami obrysu; null = žádné (jednovrstvá skladba, nic pod hranou). Střecha
+ * závisí jen na lících těchto stěn, ne na všech stěnách domu – proto se čte jako mezivýsledek (memo/read-value.ts).
+ */
 export function roofWallJunction(model: Model, roof: Roof): RoofWallJunction | null {
+  const j = readValue(model, `roofWallJunction/${roof.id}`, (m) => {
+    const own = known(m, roof);
+    return own && { first: own.first, inner: [...own.inner], walls: [...own.walls] };
+  });
+  return j && { first: j.first, inner: new Map(j.inner), walls: new Set(j.walls) };
+}
+
+function known(model: Model, roof: Roof): RoofWallJunction | null {
   let byRoof = cache.get(model);
   if (!byRoof) cache.set(model, (byRoof = new Map()));
   if (!byRoof.has(roof.id)) byRoof.set(roof.id, junction(model, roof));

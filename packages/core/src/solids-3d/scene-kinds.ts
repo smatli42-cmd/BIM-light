@@ -39,7 +39,7 @@ export interface SolidKind {
   readonly kind: ElementKind;
   /** Kusy, které pohled ukáže. */
   readonly shown: (m: Model, view: GraphicView) => readonly Placed[];
-  /** Kategorie prvků, které výpočet hledá výčtem; null = všechny. Hlídá scene-kinds.test.ts. */
+  /** Kategorie prvků, které výpočet hledá výčtem; null = všechny. Hlídá view3d/scene-inputs.test.ts. */
   readonly seen: readonly Category[] | null;
   /** Vstupy mimo model a záznam prvku: vzhled pohledu, otevřené skříně. */
   readonly key: (look: unknown, open: boolean) => readonly unknown[];
@@ -62,7 +62,7 @@ const shownIn = <T extends Roof | Beam>(all: readonly T[], m: Model, view: Graph
 export const FIXED_KINDS: readonly SolidKind[] = [
   kind<Roof>({
     kind: 'roof',
-    seen: null,
+    seen: ['roof'],
     shown: (m, v) => shownIn(allRoofs(m), m, v),
     key: (look) => [look],
     build: (m, v, r) => withLook(roofSolids3d(m, r), surfaceOf(m, v, r)),

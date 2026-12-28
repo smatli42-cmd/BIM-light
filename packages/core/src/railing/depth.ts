@@ -4,6 +4,7 @@
 // podlaží. Výška: do depthLow snížená, do depthHigh základní, nad ní zvýšená (data sady pravidel).
 import type { Vec3 } from '../covering/frame.ts';
 import { leftNormal, mul, norm, add, sub, type Vec2 } from '../geometry/index.ts';
+import { readValue } from '../memo/read-value.ts';
 import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
@@ -67,8 +68,13 @@ function samples(a: Vec3, b: Vec3): Vec3[] {
 const ground = (m: Model, z: number): number =>
   z > 0 ? 0 : Math.min(0, ...Object.values(m.storeys).map((s) => s.elevation));
 
-/** Největší volná hloubka pod trasou (mm). */
+/** Největší volná hloubka pod trasou (mm). Zábradlí nezávisí na deskách samých, jen na téhle hloubce. */
 export function freeDepth(m: Model, pieces: readonly RailPiece[]): number {
+  const route = pieces.map((p) => ({ points: p.points, freeSide: p.freeSide }));
+  return readValue(m, `freeDepth/${JSON.stringify(route)}`, (x) => depthUnder(x, route));
+}
+
+function depthUnder(m: Model, pieces: readonly Pick<RailPiece, 'points' | 'freeSide'>[]): number {
   let depth = 0;
   const floors = floorsOf(m);
   for (const pc of pieces) {

@@ -6,6 +6,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import { intersectPolys, planePolygon, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
+import { readValue } from '../memo/read-value.ts';
 import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
@@ -23,11 +24,12 @@ export interface CeilingSolid extends LayerPart {
 }
 
 /** Stropy napojené na střechu (s platným napojením). */
-export function joinedCeilings(model: Model, roofId: Id): Slab[] {
-  return Object.values(model.elements).filter(
-    (e): e is Slab => e.category === 'slab' && e.roofJoin?.roofId === roofId,
+export const joinedCeilings = (model: Model, roofId: Id): readonly Slab[] =>
+  readValue(model, `joinedCeilings/${roofId}`, (m) =>
+    Object.values(m.elements).filter(
+      (e): e is Slab => e.category === 'slab' && e.roofJoin?.roofId === roofId,
+    ),
   );
-}
 
 /** Vrstva napojeného stropu: obrys spodního a horního líce a tělesa, ze kterých se skládá. */
 export interface CeilingLayer {
