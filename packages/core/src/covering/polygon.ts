@@ -3,7 +3,8 @@
 import pc, { type MultiPolygon, type Ring } from 'polygon-clipping';
 import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
-import { robust, welded, type ClipOp } from './robust-clip.ts';
+import { clipped } from './clip-memo.ts';
+import { welded, type ClipOp } from './robust-clip.ts';
 
 export interface PlanePolygon {
   /** Vnější obrys proti směru hodin (u, v v mm). */
@@ -33,7 +34,7 @@ function fromMulti(m: MultiPolygon): PlanePolygon[] {
 }
 
 export const planePolygon = (outer: readonly Vec2[]): PlanePolygon[] =>
-  fromMulti(robust(pc.union, toMulti([{ outer, holes: [] }])));
+  fromMulti(clipped(pc.union, toMulti([{ outer, holes: [] }])));
 
 /** Víc otvorů než MANY se odečítá po dávkách – paměť knihovny roste s druhou mocninou počtu překrytých otvorů. */
 const MANY = 300;
@@ -49,7 +50,7 @@ function inBatches(a: readonly PlanePolygon[], cut: readonly (readonly Vec2[])[]
 export function difference(a: readonly PlanePolygon[], cut: readonly (readonly Vec2[])[]): PlanePolygon[] {
   if (!cut.length || !a.length) return [...a];
   if (cut.length > MANY) return inBatches(a, cut);
-  return fromMulti(robust(pc.difference, toMulti(a), ...cut.map((c) => [[ring(c)]] as MultiPolygon)));
+  return fromMulti(clipped(pc.difference, toMulti(a), ...cut.map((c) => [[ring(c)]] as MultiPolygon)));
 }
 
 /** Jako `difference`, ale pro obrysy, které se kryjí až na chybu výpočtu (vrstvy střechy) – knihovna by se zacyklila. */
@@ -59,19 +60,19 @@ export function differenceNear(
 ): PlanePolygon[] {
   if (!cut.length || !a.length) return [...a];
   const [first, ...rest] = welded([toMulti(a), ...cut.map((c) => [[ring(c)]] as MultiPolygon)]);
-  return fromMulti(robust(pc.difference, first as MultiPolygon, ...rest));
+  return fromMulti(clipped(pc.difference, first as MultiPolygon, ...rest));
 }
 
 /** Průnik s obdélníkem (výšková zóna). */
 export function clipRect(a: readonly PlanePolygon[], r: readonly Vec2[]): PlanePolygon[] {
   if (!a.length) return [];
-  return fromMulti(robust(pc.intersection, toMulti(a), [[ring(r)]]));
+  return fromMulti(clipped(pc.intersection, toMulti(a), [[ring(r)]]));
 }
 
 /** Průnik dvou sad ploch (i s dírami). */
 export function intersectPolys(a: readonly PlanePolygon[], b: readonly PlanePolygon[]): PlanePolygon[] {
   if (!a.length || !b.length) return [];
-  return fromMulti(robust(pc.intersection, toMulti(a), toMulti(b)));
+  return fromMulti(clipped(pc.intersection, toMulti(a), toMulti(b)));
 }
 
 /** Plocha (mm²) = obrysy minus díry. */
@@ -92,13 +93,13 @@ const closedRings = (m: MultiPolygon): MultiPolygon =>
 function joined(multis: readonly MultiPolygon[], op: ClipOp = pc.union): MultiPolygon {
   const [first = [], ...rest] = multis;
   try {
-    return robust(op, first, ...rest);
+    return clipped(op, first, ...rest);
   } catch {
     let acc = closedRings(first);
     const alone: MultiPolygon = [];
     for (const m of rest)
       try {
-        acc = robust(op, acc, m);
+        acc = clipped(op, acc, m);
       } catch {
         alone.push(...closedRings(m));
       }

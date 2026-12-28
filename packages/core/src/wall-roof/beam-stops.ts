@@ -13,6 +13,8 @@ import type { Beam } from '../beam/types.ts';
 import { clipRect, planePolygon, polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { wallSection } from '../wall/queries.ts';
@@ -103,18 +105,63 @@ interface FlatBeam {
   readonly z: number;
   readonly axis: readonly [Vec2, Vec2];
   readonly width: number;
+  readonly box: Box;
 }
+
+/** Obálka: x od–do, y od–do. */
+type Box = readonly [number, number, number, number];
+
+function boxOf(pts: readonly Vec2[]): Box {
+  const [xs, ys] = [pts.map((p) => p.x), pts.map((p) => p.y)];
+  return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+}
+
+const apart = (a: Box, b: Box) => a[1] < b[0] || b[1] < a[0] || a[3] < b[2] || b[3] < a[2];
 
 /** Vodorovný trám → půdorys a spodní líc; šikmý nebo svislý (krokev, sloupek) → null. */
 function flatBeam(model: Model, b: Beam): FlatBeam | null {
+  countWork('beamStop');
   const s = beamSolid(model, b);
   if (Math.abs(s.axis.a.z - s.axis.b.z) > 1) return null;
   const pts = s.faces.flat();
   const polygon = hull2(pts);
   const width = beamSection(model, b).width;
   const z = Math.min(...pts.map((p) => p.z));
-  return polygon.length >= 3 ? { polygon, z, axis: [s.axis.a, s.axis.b], width } : null;
+  return polygon.length >= 3 ? { polygon, z, axis: [s.axis.a, s.axis.b], width, box: boxOf(polygon) } : null;
 }
+
+interface KnownBeam {
+  readonly type: unknown;
+  readonly storey: unknown;
+  readonly flat: FlatBeam | null;
+}
+
+const known = new WeakMap<Beam, KnownBeam>();
+const square = (c: Beam['startCut']) => !c || c.kind === 'square';
+
+/**
+ * Tvar trámu podle objektu trámu (fronta VJ-1): trám s rovnými konci závisí jen na sobě, svém typu a podlaží.
+ * Konec seříznutý k jinému prvku závisí i na něm, ten se počítá pro každý model znovu.
+ */
+function flatBeamOf(model: Model, b: Beam): FlatBeam | null {
+  if (!square(b.startCut) || !square(b.endCut)) return flatBeam(model, b);
+  const [type, storey] = [model.beamTypes[b.typeId], model.storeys[b.storeyId]];
+  const hit = known.get(b);
+  if (hit && hit.type === type && hit.storey === storey) return hit.flat;
+  const flat = flatBeam(model, b);
+  known.set(b, { type, storey, flat });
+  return flat;
+}
+
+/** Vodorovné trámy hlavního modelu jednou pro model – všechny stěny pod střechou je zkouší tytéž. */
+const flatBeams = modelMemo(
+  () => '',
+  (model: Model): readonly { b: Beam; stop: FlatBeam }[] =>
+    allBeams(model).flatMap((b) => {
+      const stop = b.variant.kind === 'main' ? flatBeamOf(model, b) : null;
+      return stop ? [{ b, stop }] : [];
+    }),
+);
 
 const centroid = (pts: readonly Vec2[]): Vec2 => ({
   x: pts.reduce((s, p) => s + p.x, 0) / pts.length,
@@ -137,10 +184,10 @@ export function beamStops(
 ): TopStop[] {
   const wall = planePolygon(footprint);
   const out: TopStop[] = [];
-  for (const b of allBeams(model)) {
-    if (b.variant.kind !== 'main') continue;
-    const stop = flatBeam(model, b);
-    if (!stop || stop.z <= range.bottom + 1) continue;
+  const box = boxOf(footprint);
+  for (const { b, stop } of flatBeams(model)) {
+    // Obálky bez společné plochy: průnik by byl prázdný.
+    if (stop.z <= range.bottom + 1 || apart(box, stop.box)) continue;
     const overlap = clipRect(wall, stop.polygon);
     if (polygonsArea(overlap) < MIN_AREA) continue;
     const c = centroid(overlap[0]?.outer ?? stop.polygon);

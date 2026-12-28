@@ -265,9 +265,8 @@ Zkosené základy (`zaklady-zkosene`) po změně mimo stavbu: 22 → 0 ms; po zm
 - **Opraveno:** 11-2, 32-1, 32-2, ZK-1. „Kóta“ zastupuje každou změnu mimo stavbu: popisku, 2D kresbu, měřítko
   pohledu; výšky stěn a základy platí i po změně nábytku a místnosti.
 - **Změřeno, nemá smysl:** 12-2, 13-3, 14-1, 15-2, 21-2, 31-2, 35-3, R1204-8, R1208-3, V3-2 (čísla ve frontě).
-- **Neopraveno:** V3-1 (závislosti zná jen `covering/surfaces.ts`).
-- **Posun stěny, posun prvku ve 3D ani kresbu řezu žádný z nálezů nezdržoval.** Co je zdržuje: VJ-1 (ve frontě),
-  VJ-2 a VJ-3 (opravené, další část).
+- **Posun stěny, posun prvku ve 3D ani kresbu řezu žádný z nálezů nezdržoval.** Co je zdržuje: VJ-1,
+  VJ-2, VJ-3 a V3-1 (opravené, další části).
 
 ### Posun stěny: desky u stěn (VJ-2, VJ-3; 2026-12-28)
 
@@ -281,3 +280,22 @@ Zkosené základy (`zaklady-zkosene`) po změně mimo stavbu: 22 → 0 ms; po zm
 - **VJ-3:** deska podle místnosti bere jen obrys (`roomShape`, `roomFloorOutline`), ne výšky, podkroví a objem. Jediný
   rozdíl: místnost s vadnou výškou, třeba nečíslem (jen poškozený soubor), desku dál vede, dřív deska zůstala stát.
 - Mezipaměť žádná nepřibyla. Kresba půdorysu a 3D po posunu stěny beze změny (281 → 298 a 261 → 258 ms, šum).
+
+### Posun stěny: ořezy a zarážky trámů (VJ-1, V3-1; 2026-12-28)
+
+| Medián ms                   | Dům před | Dům po | Velký model před | Velký model po |
+| --------------------------- | -------- | ------ | ---------------- | -------------- |
+| Náhled posunu stěny         | 26       | 15     | 242              | 70             |
+| Půdorys po posunu stěny     | 40       | 31     | 276              | 104            |
+| Řez po posunu stěny | 606 | 252 | 2 597 | 1 491 |
+| 3D po posunu stěny (tělesa) | 254      | 156    | 1 329            | 945            |
+
+- **VJ-1:** tvar trámu, o který se stěna zarazí, se drží podle objektu trámu (`wall-roof/beam-stops.ts`): závisí jen na
+  trámu, jeho typu a podlaží. Trám s koncem seříznutým k jinému prvku se počítá pro každý model znovu. Trámy mimo
+  obálku stěny se neořezávají.
+- **V3-1:** místnosti se dál přepočítávají všechny, ale ořezy mnohoúhelníků se berou z paměti podle souřadnic
+  (`covering/clip-memo.ts`), takže nezměněná místnost skoro nic nestojí. Výsledek závisí jen na vstupu operace, ne na
+  modelu, proto nemůže zastarat. Paměť je společná všem ořezům přes `covering/polygon.ts` (stěny, střechy, řez) a drží
+  nejvýš 2 × 400 000 čísel; nejdéle nepoužité vypadne. Vynechávat celé místnosti by chtělo znát jejich závislosti.
+- Testy porovnávají výsledek po každé změně, Zpět a Znovu s výpočtem od začátku (`clip-memo.test.ts`,
+  `beam-stop-memo.test.ts`). Otisk všech ukázek před a po: 25 694 položek, 0 rozdílů.

@@ -87,7 +87,6 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 |---|---|---|---|
 | 11-1 | ~~nízký~~ | A | **Opraveno 2026-12-22** (`wall-type/usage.ts`, `wallType.delete` přepíše i typ vikýře): „Použití typu stěny“ nezná typy vikýře – `wallType.purgeUnused` smaže typ, na který vikýř odkazuje (`commands/wall-type/edit.ts`). |
 | 12-2 | odloženo | C | Tři mezipaměti napojení jsou globální proměnné modulu společné všem editorům a drží staré stěny (`junction/wall.ts`, `solve.ts`, `absent.ts`). 2026-12-28: Změřeno: 200 náhledů posunu přidá 1 MB paměti (záznam stěny se přepisuje, strop 20 000); nemá smysl. |
-| VJ-1 | střední | C | Zarážky trámů na stěně pod střechou (`wall-roof/beam-stops.ts` přes `stopCache` v `attach.ts`) se počítají znovu pro každý model: 42 % náhledu posunu stěny (365 z 861 ms, 468 prvků) a 16 % kresby řezu. Námět: držet je podle `builtModel` (`wall/built-model.ts`) a tvar trámu podle objektu trámu. *(kolo jádra 2026-12-28)* |
 
 ## Materiály a skladby
 

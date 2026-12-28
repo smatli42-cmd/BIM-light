@@ -46,6 +46,10 @@ export type WorkKind =
   | 'roomGeometry'
   /** Sestavení kresby řezu (fronta 31-1). */
   | 'sectionDrawing'
+  /** Množinová operace mnohoúhelníků spočítaná knihovnou, ne vzatá z paměti (fronta VJ-1, V3-1). */
+  | 'polygonClip'
+  /** Vodorovný trám jako zarážka stěny: půdorys a spodní líc z tělesa trámu (fronta VJ-1). */
+  | 'beamStop'
   /** Přepočet krovu jedné střechy (generátor trámů). */
   | 'roofFrame';
 
@@ -70,6 +74,8 @@ const counts: Record<WorkKind, number> = {
   roomSet: 0,
   roomGeometry: 0,
   sectionDrawing: 0,
+  polygonClip: 0,
+  beamStop: 0,
   roofFrame: 0,
   roofSlope: 0,
 };
