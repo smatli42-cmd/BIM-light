@@ -1,7 +1,7 @@
 // Obrys každé vrstvy jedné stěny po napojení: pás vrstvy ∩ poloroviny obou konců − mezery (stěna jako
 // hostitel v T, kříž, dvojice v uzlu, otvory v rovině řezu – Z4) + kousky navíc (zahnutá omítka).
 // Kousky jedné vrstvy se slijí. Pás vrstvy (přímka, oblouk, lichoběžník) je v band.ts.
-import { mul, pathLength, type Path, type PathEnd, type Vec2 } from '../geometry/index.ts';
+import { arcData, mul, pathLength, type Path, type PathEnd, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { stationAt } from '../opening/along.ts';
 import type { Model } from '../model/types.ts';
@@ -14,6 +14,7 @@ import { allWalls, wallSection } from '../wall/queries.ts';
 import { bandPolygon } from './band.ts';
 import { cutByOutlines, outlineShape, outlineWallsNear } from './outline.ts';
 import type { Wall } from '../wall/types.ts';
+import { clipReach } from './arc-far.ts';
 import { unionLoops } from './chain.ts';
 import { neighbours, subEdges } from './edges.ts';
 import { clipAll, halfPlane, MIN_AREA, signedArea, type Cut } from './half-plane.ts';
@@ -54,6 +55,13 @@ function halves(path: Path): [Cut[], Cut[]] {
   return [[halfPlane(st.point, st.normal, back)], [halfPlane(st.point, st.normal, st.tangent)]];
 }
 
+/** Menší poloměr pásu vrstvy na oblouku (offset doleva od směru kreslení). */
+function innerRadius(path: Path, span: { from: number; to: number }): number {
+  if (!isArc(path)) return 0;
+  const { radius, sweep } = arcData(path);
+  return Math.min(...[span.from, span.to].map((o) => radius - Math.sign(sweep) * o));
+}
+
 /** Poloroviny „za začátkem“ a „před koncem“ referenční čáry (tělo stěny bez prodloužení). */
 function bodyCuts(path: Path): [Cut, Cut] {
   const s = stationAt(path, 0);
@@ -66,22 +74,27 @@ function bodyCuts(path: Path): [Cut, Cut] {
  * může prodloužený pás protnout podruhé daleko za uzlem, Z5).
  */
 function cutBand(band: Vec2[], cuts: readonly Cut[], body: readonly Cut[]): Vec2[][] {
-  const parts = clipAll(band, cuts);
+  return inBody(clipAll(band, cuts), body);
+}
+
+function inBody(parts: Vec2[][], body: readonly Cut[]): Vec2[][] {
   return parts.length <= 1 ? parts : parts.filter((p) => clipAll(p, body).some(big));
 }
 
 function layerPieces(
   band: Vec2[],
-  geo: { half: [Cut[], Cut[]]; body: [Cut, Cut] },
+  geo: { path: Path; rMin: number; half: [Cut[], Cut[]]; body: [Cut, Cut] },
   s: LayerEnd,
   e: LayerEnd,
   gaps: readonly Gap[],
 ): Vec2[][] {
   let pieces: Vec2[][] = [];
-  const { half, body } = geo;
-  if (half[0].length) {
-    for (const vs of s.variants) pieces.push(...cutBand(band, [...half[0], ...vs], [body[0]]));
-    for (const ve of e.variants) pieces.push(...cutBand(band, [...half[1], ...ve], [body[1]]));
+  const { path, rMin, half, body } = geo;
+  if (isArc(path)) {
+    const reach = (i: 0 | 1, cuts: readonly Cut[]) =>
+      clipReach(clipAll(band, half[i]), cuts, { path, end: i ? 'end' : 'start', rMin });
+    for (const vs of s.variants) pieces.push(...inBody(reach(0, vs), [body[0]]));
+    for (const ve of e.variants) pieces.push(...inBody(reach(1, ve), [body[1]]));
   } else
     for (const vs of s.variants)
       for (const ve of e.variants) pieces.push(...cutBand(band, [...vs, ...ve], body));
@@ -118,7 +131,7 @@ function build(
     ...openingGaps(model, wall, openings, level),
   ];
   const empty: LayerEnd = { variants: [[]], extend: 0, extras: [] };
-  const geo = { half: halves(wall.path), body: bodyCuts(wall.path) };
+  const geo = { path: wall.path, half: halves(wall.path), body: bodyCuts(wall.path) };
   const layers = section.layers.map((span, i) => {
     const s = src.start.layers[i] ?? empty;
     const e = src.end.layers[i] ?? empty;
@@ -132,7 +145,7 @@ function build(
     );
     return layerPieces(
       band,
-      geo,
+      { ...geo, rMin: innerRadius(wall.path, span) },
       s,
       e,
       gaps.filter((g) => g.layer === i),

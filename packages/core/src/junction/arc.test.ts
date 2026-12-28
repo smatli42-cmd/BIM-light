@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { vec, type Vec2 } from '../geometry/index.ts';
+import { arcData, pathLength, vec, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { pointInPolygon } from '../selection/pick.ts';
@@ -7,6 +7,7 @@ import { layersArea, outlineArea, ownerAt, wallAt } from '../testing/junction.ts
 import { drawView } from '../view/draw-view.ts';
 import { allWallGeometry, wallGeometry } from '../wall/geometry.ts';
 
+const rad = (deg: number) => (deg * Math.PI) / 180;
 const arc = (start: Vec2, end: Vec2, sweepDeg: number) => ({
   kind: 'arc',
   start,
@@ -167,6 +168,45 @@ describe('plan-steny / Z5: napojení oblouků', () => {
     // ŽB (vyšší priorita) projede příčkou celou.
     expect(ownerAt(f, vec(0, 5000 - 100))).toContain('beton');
   });
+
+  // Půlkruh s rovnou stěnou: pokos je přímka pod 45° a kružnici protne podruhé přesně ve vrcholu.
+  for (const type of ['Zdivo 300', 'Obvodová zateplená 465'])
+    for (const [name, sweep, back] of [
+      ['půlkruh', 180, vec(0, 0)],
+      ['oblouk 240°', 240, vec(0, 0)],
+    ] as const)
+      it(`fronta DS2-3: ${name} uzavřený rovnou stěnou (${type}) nemá zub na opačné straně kružnice`, () => {
+        const f = fixture();
+        const t = f.type(type);
+        const a = f.line(back, vec(4000, 0), { typeId: t, side: 'right' });
+        const b = arcWall(f, vec(4000, 0), back, sweep, {
+          typeId: t,
+          side: 'right',
+          connections: [
+            { end: 'start', wallId: a, at: 'ATEND' },
+            { end: 'end', wallId: a, at: 'ATSTART' },
+          ],
+        });
+        const g = wallGeometry(f.model, f.wall(b));
+        expect([g.cuts.start.join, g.cuts.end.join]).toEqual(['corner', 'corner']);
+        noOverlap(f, vec(0, 0));
+        noOverlap(f, vec(4000, 0));
+        areasMatch(f);
+        // Uprostřed každé vrstvy po celé délce oblouku mimo rohy stěna je.
+        const { center, radius } = arcData(f.wall(b).path as Extract<Path, { kind: 'arc' }>);
+        const from = Math.atan2(-center.y, 4000 - center.x);
+        const holes = g.section.layers.flatMap((l) => {
+          const r = radius - (l.from + l.to) / 2;
+          return Array.from({ length: 200 }, (_, i) => from + (rad(sweep) * (i + 0.5)) / 200)
+            .slice(30, 170)
+            .filter((u) => !wallAt(f, vec(center.x + r * Math.cos(u), center.y + r * Math.sin(u))))
+            .map((u) => `${l.layer.materialId} ${Math.round((u * 180) / Math.PI)}°`);
+        });
+        expect(holes).toEqual([]);
+        // I líce drží celou délku oblouku (z nich jsou kóty a přichytávání).
+        for (const face of [g.faces.ref, g.faces.opp, g.faces.axis])
+          expect(pathLength(face)).toBeGreaterThan(0.85 * pathLength(g.path));
+      });
 
   it('volný konec oblouku: obrys uzavřený, omítky zahnou přes čelo', () => {
     const f = fixture();

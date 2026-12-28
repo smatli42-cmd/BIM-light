@@ -12,6 +12,7 @@ import {
   type Path,
   type PathEnd,
 } from '../geometry/index.ts';
+import { beyondCut } from './arc-far.ts';
 import { isCircle, lineDir, side, type Cut } from './half-plane.ts';
 import type { LayerEnd } from './types.ts';
 
@@ -47,9 +48,15 @@ function keptInterval(p: Path, vs: readonly Cut[], ve: readonly Cut[], t0: numbe
   for (let i = 0; i + 1 < ts.length; i++) {
     const [a, b] = [ts[i] as number, ts[i + 1] as number];
     if (b - a < 1e-12) continue;
-    const m = at(p, (a + b) / 2);
-    const active = !arc ? cuts : (a + b) / 2 < 0.5 ? vs : ve;
-    const ok = active.every((h) => side(h, m) >= -1e-6);
+    const m1 = (a + b) / 2;
+    const m = at(p, m1);
+    const active = !arc ? cuts : m1 < 0.5 ? vs : ve;
+    const end = m1 < 0.5 ? 'start' : 'end';
+    const inReach = (h: Cut) => {
+      const far = isArc(p) ? beyondCut(p, end, h, arcData(p).radius) : null;
+      return !far || side(far, m) < 0;
+    };
+    const ok = active.every((h) => side(h, m) >= -1e-6 || !inReach(h));
     if (ok) cur = cur ? [cur[0], b] : [a, b];
     else cur = null;
     if (cur && (!best || cur[1] - cur[0] > best[1] - best[0])) best = [cur[0], cur[1]];
