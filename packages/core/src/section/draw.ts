@@ -37,6 +37,7 @@ import { withSectionLabels, type LabeledSection } from '../section-label/section
 import { occluder, visibleParts, type Occluder } from './occlude.ts';
 import { hideMarksBehind, markOccluders, nearestDepths } from './mark-occlusion.ts';
 import { coverRings, ringsOf, simplePieces } from './pieces.ts';
+import { edgesOf, facesByElement, withoutSmoothSeams } from './smooth-seams.ts';
 import type { Section } from './types.ts';
 import { drawCutFixtures } from '../ceiling-fixture/section.ts';
 import { drawSuspendedDetails } from '../ceiling/section.ts';
@@ -172,6 +173,7 @@ function drawProjection(
     ...items.map((p) => occluder(p.elementId, p.depth, coverRings(p), p.front, p.at, p.solid)),
   ];
   const out: Primitive[] = [];
+  const pieces = facesByElement(items);
   for (const p of items) {
     const g = p.g.effect;
     // Vypnuté hrany (wall.view…): prvek se nekreslí, ale dál zakrývá, co je za ním.
@@ -179,6 +181,7 @@ function drawProjection(
       ? p.g.item(p.edge)?.stroke
       : { pen: g.projectionPen, color: g.lineColor, lineType: g.lineType };
     if (!stroke) continue;
+    const own = p.face && pieces.get(p.elementId);
     // Zakryté hrany jen u těles celých za rovinou (průřezu se netýkají – vnitřní hrany řezaného ramene ne).
     const hidden =
       hiddenOf.has(p.elementId) && p.depth > 1 ? (p.g.item('section.hiddenEdge')?.stroke ?? null) : null;
@@ -189,14 +192,14 @@ function drawProjection(
       stroke: st,
       source: { elementId: p.elementId, role },
     });
-    for (const ring of ringsOf(p.shapes))
-      ring.forEach((a, i) => {
-        const b = ring[(i + 1) % ring.length] as typeof a;
-        const seen = visibleParts(a, b, p, occ);
-        for (const x of seen) out.push(line(x, stroke, 'pohledová hrana'));
-        if (hidden)
-          for (const x of hiddenByOwnCut(a, b, p, occ, seen)) out.push(line(x, hidden, 'zakrytá hrana'));
-      });
+    for (const [a, b] of edgesOf(p)) {
+      const seen = visibleParts(a, b, p, occ);
+      for (const x of withoutSmoothSeams(seen, own)) out.push(line(x, stroke, 'pohledová hrana'));
+      if (!hidden) continue;
+      const behind = own?.filter((x) => x.depth > 1);
+      for (const x of withoutSmoothSeams(hiddenByOwnCut(a, b, p, occ, seen), behind))
+        out.push(line(x, hidden, 'zakrytá hrana'));
+    }
     out.push(...drawMarks(p, occ, stroke));
   }
   return out;

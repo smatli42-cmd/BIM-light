@@ -135,7 +135,8 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | S5a-1 | nízký | B | Stupně konzolového schodiště ve 3D nezasahují do stěny (vetknutí); řez by potřeboval odečíst schodiště od stěny a IFC otvor pro vetknutí – s detaily otvorů (`stair/solids-assembled.ts`, STAV-schodiste 61). |
 | K3-1 | nízký | D | Ukázkový dům: schodiště má nástup i výstup u líce nosné zdi (přístup jen z boku) – po přestavbě mezi příčku a nosnou zeď (rozhodl Code 114) ověřit dispozici s uživatelem, případně posunout příčku (`samples/house-stair.ts`). |
 | K4-2 | nízký | D | Točité schodiště není v ukázkovém domě (`samples/house.ts`) – jen ve scénách `schodiste-tocite`, `schodiste-oblouk-rameno`; dům má schodiště na místě podle K3-1 (čeká na uživatele). *(K4a)* |
-| R1222-9 | nízký | D | Řez a pohled kreslí v pohledu na podhled monolitu hrany dělení na plošky (oblouk po 3°, trojúhelníky kosých stupňů) – 3D je skrývá (lom pod 20°, `stair/solid-edges.ts`), řez ne (`stair/section.ts`). *(oprava K2-1)* |
+| R1222-9 | vyřešeno | D | ~~Řez a pohled kreslí v pohledu na podhled monolitu hrany dělení na plošky (oblouk po 3°, trojúhelníky kosých stupňů) – 3D je skrývá (lom pod 20°, `stair/solid-edges.ts`), řez ne (`stair/section.ts`). *(oprava K2-1)*~~ 2026-12-28: Řez a pohled kreslí jen hrany, kde se povrch schodiště láme nebo končí (mez 20° jako ve 3D, podhled jednoho ramene je jedna plocha – `section/smooth-seams.ts`); zmizely i svislé spáry mezi stupni rovného ramene a přibyly skutečné hrany uvnitř obrysu (okraj podhledu, svislé konce podstupnic). |
+| R2812-3 | nízký | D | Šroubový podhled točitého ramene a podhled kosých stupňů kreslí 3D dál po ploškách: dvojice trojúhelníků se láme asi o 30°, mez ve `stair/solid-edges.ts` je 20° (ukázka `schodiste-rez-tocite`: 112 šikmých a desítky vodorovných hran podhledu). Řez je od R1222-9 nekreslí. Zábradlí po oblouku má v řezu hrany dělení také. *(oprava R1222-9)* |
 
 ## Místnosti a povrchy
 

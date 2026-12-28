@@ -41,6 +41,29 @@ function normal(face: readonly Vec3[]): Vec3 {
   return { x, y, z };
 }
 
+interface FacePlane {
+  readonly face: readonly Vec3[];
+  /** Jednotková normála ven a bod roviny. */
+  readonly n: Vec3;
+  readonly a: Vec3;
+}
+
+/** Roviny stěn konvexního tělesa. */
+export function facePlanes(faces: readonly (readonly Vec3[])[]): FacePlane[] {
+  const pts = faces.flat();
+  const c = pts.reduce((s, p) => ({ x: s.x + p.x, y: s.y + p.y, z: s.z + p.z }), { x: 0, y: 0, z: 0 });
+  const mid = { x: c.x / pts.length, y: c.y / pts.length, z: c.z / pts.length };
+  return faces.flatMap((face) => {
+    const a = face[0];
+    if (!a || face.length < 3) return [];
+    const n = normal(face);
+    const len = Math.hypot(n.x, n.y, n.z);
+    if (len < 1e-9) return [];
+    const out = dot3(n, sub3(mid, a)) > 0 ? -1 / len : 1 / len;
+    return [{ face, n: { x: n.x * out, y: n.y * out, z: n.z * out }, a }];
+  });
+}
+
 /** Tolerance (mm): paprsek po hraně tělesa ho ještě zasáhne. */
 const TOL = 1;
 
@@ -54,18 +77,7 @@ export function convexDepth(
   faces: readonly (readonly Vec3[])[],
   fallback: number,
 ): PointDepth {
-  const pts = faces.flat();
-  const c = pts.reduce((s, p) => ({ x: s.x + p.x, y: s.y + p.y, z: s.z + p.z }), { x: 0, y: 0, z: 0 });
-  const mid = { x: c.x / pts.length, y: c.y / pts.length, z: c.z / pts.length };
-  const planes = faces.flatMap((face) => {
-    const a = face[0];
-    if (!a || face.length < 3) return [];
-    const n = normal(face);
-    const len = Math.hypot(n.x, n.y, n.z);
-    if (len < 1e-9) return [];
-    const out = dot3(n, sub3(mid, a)) > 0 ? -1 / len : 1 / len;
-    return [{ n: { x: n.x * out, y: n.y * out, z: n.z * out }, a }];
-  });
+  const planes = facePlanes(faces);
   const dir: Vec3 = { x: f.look.x, y: f.look.y, z: 0 };
   return (p) => {
     const o2 = atFrame(f, p.x, part.d0);

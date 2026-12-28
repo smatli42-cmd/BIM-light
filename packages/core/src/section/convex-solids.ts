@@ -9,6 +9,7 @@ import { clipPoly } from '../beam/vec3.ts';
 import { cropToRange, type CutPiece } from './cut.ts';
 import { toFrame, type SectionFrame, type SectionPart } from './frame.ts';
 import type { Projected } from './projection.ts';
+import { frontFace, innerEdges, type PieceFace } from './smooth-seams.ts';
 import { convexDepth } from './surface-depth.ts';
 import type { SectionRange } from './types.ts';
 
@@ -77,12 +78,23 @@ export function convexCut(
   });
 }
 
-/** Tělesa za rovinou řezu do hloubky pohledu promítnutá na výkres (plocha na těleso a úsek). */
-export function convexProjection(
+/** Meze úseku řezu a výškového rozsahu jako lineární funkce bodu (uvnitř ≥ 0). */
+const drawnLimits = (f: SectionFrame, part: SectionPart, range: SectionRange | null) => [
+  (p: Vec3) => toFrame(f, p).u - part.u0,
+  (p: Vec3) => part.u1 - toFrame(f, p).u,
+  ...(range ? [(p: Vec3) => p.z - range.bottom, (p: Vec3) => range.top - p.z] : []),
+];
+
+/**
+ * Tělesa za rovinou řezu do hloubky pohledu promítnutá na výkres (plocha na těleso a úsek). `piece` = kusy
+ * tvoří jedno těleso: plynulé hrany mezi kusy téhož materiálu se nekreslí (smooth-seams.ts).
+ */
+export function convexProjection<S extends ConvexSolid>(
   elementId: string,
-  solids: readonly ConvexSolid[],
+  solids: readonly S[],
   f: SectionFrame,
   range: SectionRange | null,
+  piece?: (solid: S) => Omit<PieceFace, 'at' | 'inner'>,
 ): Projected[] {
   return solids.flatMap((solid) =>
     f.parts.flatMap((part) => {
@@ -94,7 +106,13 @@ export function convexProjection(
       const shapes = cropToRange(clipRect(planePolygon(poly), rect(part.u0, -BIG, part.u1, BIG)), range);
       if (!shapes.length) return [];
       const depth = Math.max(0, Math.min(...pts.map(d)));
-      return [{ elementId, depth, shapes, at: convexDepth(f, part, solid.faces, depth) }];
+      const face = piece && {
+        ...piece(solid),
+        at: frontFace(f, part, solid.faces),
+        inner: innerEdges(f, solid.faces, [...limits, ...drawnLimits(f, part, range)]),
+      };
+      const at = convexDepth(f, part, solid.faces, depth);
+      return [{ elementId, depth, shapes, at, ...(face && { face }) }];
     }),
   );
 }

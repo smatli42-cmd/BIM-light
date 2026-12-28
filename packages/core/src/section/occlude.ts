@@ -105,10 +105,10 @@ export function inside(o: Occluder, p: Vec2, edge = false): boolean {
 }
 
 /** Parametry t (0–1) průsečíků úsečky a–b s hranami plochy. */
-function crossings(a: Vec2, b: Vec2, o: Occluder): number[] {
+export function crossings(a: Vec2, b: Vec2, rings: readonly (readonly Vec2[])[]): number[] {
   const out: number[] = [];
   const d = { x: b.x - a.x, y: b.y - a.y };
-  for (const r of o.rings)
+  for (const r of rings)
     for (let i = 0; i < r.length; i++) {
       const p = r[i] as Vec2;
       const q = r[(i + 1) % r.length] as Vec2;
@@ -138,7 +138,7 @@ export function visibleParts(a: Vec2, b: Vec2, e: Drawn, occluders: readonly Occ
       overlaps(a, b, o),
   );
   if (!near.length) return [[a, b]];
-  const ts = [0, 1, ...near.flatMap((o) => [...crossings(a, b, o), ...pierces(a, b, e, o)])].sort(
+  const ts = [0, 1, ...near.flatMap((o) => [...crossings(a, b, o.rings), ...pierces(a, b, e, o)])].sort(
     (x, y) => x - y,
   );
   const at = (t: number): Vec2 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });

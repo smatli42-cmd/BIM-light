@@ -23,6 +23,7 @@ import { cropToRange, slabPlan } from './cut.ts';
 import { ceilingProjection } from '../slab-roof/section.ts';
 import type { SectionFrame } from './frame.ts';
 import { frontDepth, zonePlan, zoneRings, type FrontDepth } from './front.ts';
+import type { PieceFace } from './smooth-seams.ts';
 import type { PointDepth } from './surface-depth.ts';
 import type { SectionRange } from './types.ts';
 import { slopedSlabSilhouette } from '../flat-roof/section.ts';
@@ -45,6 +46,8 @@ export interface Projected {
   readonly cover?: readonly PlanePolygon[];
   /** Značky okna (otevírání, kování) a hrana okapu střechy – čáry se zakrytím jako hrany. */
   readonly marks?: readonly ViewMark[];
+  /** Kus složeného tělesa (schodiště): přední ploška v bodě – plynulé hrany se nekreslí (smooth-seams.ts). */
+  readonly face?: PieceFace;
   /** Těleso ze sítě (item/section.ts) – zakrývání hran na obrysu, section/occlude.ts. */
   readonly solid?: boolean;
   /** Rovina střechy (index okapové hrany) – povrchová šrafa krytiny (navrh-povrchove-srafy 6). */

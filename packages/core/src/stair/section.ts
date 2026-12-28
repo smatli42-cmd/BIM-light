@@ -46,7 +46,11 @@ export function stairProjection(
   f: SectionFrame,
   range: SectionRange | null,
 ): Projected[] {
-  return convexProjection(s.id, solidsOf(model, s), f, range);
+  const base = model.stairTypes?.[s.typeId]?.materialId ?? '';
+  return convexProjection(s.id, solidsOf(model, s), f, range, (x) => {
+    const run = /^run:\d+/.exec(x.key)?.[0];
+    return { material: x.materialId ?? base, ...(run && { soffit: run }) };
+  });
 }
 
 /**
