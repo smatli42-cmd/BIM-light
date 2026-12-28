@@ -1,9 +1,12 @@
 // Výkaz základů (docs/navrh-zaklady.md 3.11, maketa V1): beton v průniku jednou, přirážka do výkopu zvlášť.
 import { describe, expect, it } from 'vitest';
 import { sequentialIds } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
 import { buildSample, findSample, type Sample } from '../samples/index.ts';
 import { computeSchedule } from '../schedule/compute.ts';
 import { aiClient } from '../testing/ai-client.ts';
+import { foundationBill } from './bill.ts';
+import type { Footing } from './types.ts';
 
 const N = 'navrh-zaklady Z1/8 výkaz';
 type Cells = Record<string, string | number>;
@@ -19,6 +22,12 @@ function house() {
   const row = (element: string) => rows().find((r) => r['element'] === element);
   return { ai, id, table, rows, row, typeId: Object.keys(ai.model().footingTypes)[0]! };
 }
+
+/** Beton jednoho základu ve výkazu bez filtru (m³). */
+const volumes = (m: Model) => (id: string) =>
+  foundationBill(m, () => true)
+    .filter((r) => r.id === id)
+    .reduce((s, r) => s + (r.concrete ?? 0), 0);
 
 describe(N, () => {
   it(`${N}: ukázkový dům dá řádky podle makety V1`, () => {
@@ -87,6 +96,37 @@ describe(N, () => {
       ['bourání', 1],
       ['nový', 3],
     ]);
+  });
+
+  it('fronta ZAK-1: pas na místě bouraného nebo variantního má celý objem, ať je v seznamu dřív kterýkoli', () => {
+    const h = house();
+    const storeyId = Object.keys(h.ai.model().storeys)[0];
+    const [id = ''] = h.ai.call<string[]>('footing.create', {
+      ...{ storeyId, typeId: h.typeId },
+      path: { kind: 'line', start: { x: 0, y: -8000 }, end: { x: 5000, y: -8000 } },
+    });
+    const m = h.ai.model();
+    const strip = m.footings[id]!;
+    const variant = (variantId: string) => ({ kind: 'variant' as const, setId: 'S', variantId });
+    /** Beton obou pasů, když `first` je v seznamu před `second`. */
+    const pair = (first: Partial<Footing>, second: Partial<Footing>) => {
+      const list = [
+        { ...strip, id: 'a', ...first },
+        { ...strip, id: 'b', ...second },
+      ];
+      const of = volumes({ ...m, footings: Object.fromEntries(list.map((x) => [x.id, x])) });
+      return [of('a'), of('b')].map((v) => Math.round(v * 100) / 100);
+    };
+    const alone = Math.round(volumes(m)(id) * 100) / 100;
+    expect(alone).toBeGreaterThan(1);
+    const old = { status: 'demolished' as const };
+    expect.soft(pair(old, {}), 'bouraný, nový').toEqual([alone, alone]);
+    expect.soft(pair({}, old), 'nový, bouraný').toEqual([alone, alone]);
+    expect.soft(pair({ variant: variant('A') }, {}), 'varianta, hlavní').toEqual([0, alone]);
+    expect.soft(pair({}, { variant: variant('A') }), 'hlavní, varianta').toEqual([alone, 0]);
+    expect
+      .soft(pair({ variant: variant('A') }, { variant: variant('B') }), 'dvě varianty')
+      .toEqual([alone, alone]);
   });
 
   it(`${N}: štěrkový podsyp jako část pasu není beton`, () => {

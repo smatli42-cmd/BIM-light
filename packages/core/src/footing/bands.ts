@@ -3,7 +3,8 @@
 import { difference, polygonsArea, unionRings, type PlanePolygon } from '../covering/polygon.ts';
 import { arcData, gridCount, withGridCount, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import type { Model, Status } from '../model/types.ts';
+import { MAIN_MODEL, type Model } from '../model/types.ts';
+import { variantKey } from '../style/conditions.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
 import { taperOf, type PartLevel } from './levels.ts';
 import { joinedLoft, loftAt, loftGroups, loftOf, lofts, type Loft } from './loft.ts';
@@ -15,7 +16,7 @@ import { cleanRing, snapRing } from './rings.ts';
 import type { StackCell } from './stack.ts';
 import type { GroundPad } from './stair-pads.ts';
 import { stripShapes, WHOLE, type StripAt, type StripPiece, type StripShape } from './strips.ts';
-import type { FootingWidth } from './types.ts';
+import type { Footing, FootingWidth } from './types.ts';
 
 /** Horní polovina stupňovité části (užší stupeň); oříznutý díl drží stupeň celé části. */
 const inStep = (p: PartLevel, z: number) => p.part.profile === 'step' && z > stepOf(p);
@@ -53,17 +54,24 @@ const same = (a: readonly PlanePolygon[], b: readonly PlanePolygon[]) =>
   JSON.stringify(a) === JSON.stringify(b);
 
 type Rings = readonly (readonly Vec2[])[];
+type Owner = Pick<Footing, 'status' | 'variant'>;
 
 /**
  * Díly jednoho pásu bez překryvu: co už patří dřívějšímu základu, další nemá (styk bez napojení). Bouraný základ
- * novému beton nebere a naopak – nikdy nestojí vedle sebe (stejně jako bouraná a nová stěna).
+ * novému beton nebere a naopak – nikdy nestojí vedle sebe (stejně jako bouraná a nová stěna). Základ z varianty
+ * nebere hlavnímu modelu ani jiné variantě, hlavní model bere variantě vždy (fronta ZAK-1).
  */
-function disjoint(rings: readonly Rings[], status: readonly Status[]): PlanePolygon[][] {
+function disjoint(rings: readonly Rings[], owner: readonly Owner[]): PlanePolygon[][] {
   const own = rings.map((r) => r.map((outer) => ({ outer, holes: [] })));
   const total = polygonsArea(unionRings(rings.flat()));
   if (Math.abs(own.reduce((s, o) => s + polygonsArea(o), 0) - total) < 100) return own;
-  const together = (i: number) => (_r: Rings, j: number) =>
-    j < i && canJoinStatus(status[i] ?? 'new', status[j] ?? 'new');
+  const takes = (j: number, i: number): boolean => {
+    const [a, b] = [owner[j], owner[i]];
+    if (!a || !b || i === j || !canJoinStatus(a.status, b.status)) return false;
+    if (a.variant.kind === 'main' && b.variant.kind === 'variant') return true;
+    return j < i && variantKey(a.variant) === variantKey(b.variant);
+  };
+  const together = (i: number) => (_r: Rings, j: number) => takes(j, i);
   return own.map((o, i) => difference(o, rings.filter(together(i)).flat()));
 }
 
@@ -168,8 +176,10 @@ function flatBand(
   const first = taken.filter((p) => p.bottom < mid && p.top > mid);
   const rings = [...first.map((p) => [p.outline]), ...raw.map((r) => r.rings)];
   const clean = rings.map((r) => r.map((x) => cleanRing(snapRing(x))));
-  const status = [...first.map((p) => p.status), ...raw.map((r) => list[r.index]?.footing.status ?? 'new')];
-  const polys = disjoint(clean, status).slice(first.length);
+  // Patky schodiště jsou jen z hlavního modelu (stair-pads.ts).
+  const pads = first.map((p): Owner => ({ status: p.status, variant: MAIN_MODEL }));
+  const owner = [...pads, ...raw.map((r) => (list[r.index] as Prepared).footing)];
+  const polys = disjoint(clean, owner).slice(first.length);
   const items = raw.map(({ rings: _r, ...r }, i): Item => ({ ...r, shape: polys[i] ?? [] }));
   return { z0, z1, shapes, items };
 }
