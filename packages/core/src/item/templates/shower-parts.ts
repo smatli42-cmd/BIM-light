@@ -3,7 +3,7 @@
 // boční stěnu vlevo (osa po y), proto se body píší jako „po stěně“ a „od stěny“.
 import type { Formula, PartDef } from '../../item-template/custom-types.ts';
 import type { ItemShape, SymbolLineRole } from '../types.ts';
-import { circle, loop, turned } from './sanitary-parts.ts';
+import { circle, shapeAt, turned } from './sanitary-parts.ts';
 import { seg } from './spec.ts';
 
 /** Stěna, na které baterie je: zadní, nebo boční vlevo (zrcadlený kus ji má vpravo). */
@@ -152,25 +152,20 @@ export function concealedMixer(spot: TapSpot, withHead: Formula): PartDef[] {
 
 /** Značka baterie v půdorysu podle makety: těleso, výtok nebo rameno a čárkovaně hlavice nad hlavou. */
 export function tapPlan(w: TapWall, along: number, withHead: boolean): ItemShape['plan'] {
-  const half = BODY_W / 2;
-  const line = (a0: number, o0: number, a1: number, o1: number, role?: SymbolLineRole) => {
-    const [p, q] = [at(w, a0, o0), at(w, a1, o1)] as { x: number; y: number }[];
-    return seg(p!.x, p!.y, q!.x, q!.y, role);
-  };
   const point = (a: number, o: number) => at(w, a, o) as { x: number; y: number };
-  const body = loop([
-    point(along - half, 0),
-    point(along + half, 0),
-    point(along + half, 60),
-    point(along - half, 60),
-  ]);
+  const line = (a0: number, o0: number, a1: number, o1: number) => {
+    const [p, q] = [point(a0, o0), point(a1, o1)];
+    return seg(p.x, p.y, q.x, q.y);
+  };
+  const size = w === 'back' ? [BODY_W, 60, 25] : [60, BODY_W, 25];
+  const body = shapeAt('roundRect', size, point(along, 30).x, point(along, 30).y, 'outline');
   const ring = (a: number, o: number, r: number, role?: SymbolLineRole) =>
     circle(point(a, o).x, point(a, o).y, r, role);
   const out = line(along, 60, along, withHead ? HEAD_OUT - HEAD_D / 2 : SPOUT);
   const over = withHead ? [ring(along, HEAD_OUT, HEAD_D / 2, 'hidden')] : [];
   return {
-    coarse: [body],
-    medium: [body, out, ...over],
-    fine: [body, out, ring(along - 60, 30, 18), ring(along + 60, 30, 18), ...over],
+    coarse: body,
+    medium: [...body, out, ...over],
+    fine: [...body, out, ring(along - 60, 30, 18), ring(along + 60, 30, 18), ...over],
   };
 }

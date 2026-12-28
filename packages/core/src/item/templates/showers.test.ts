@@ -51,7 +51,7 @@ describe(`${T}: sprcha a baterie`, () => {
     expect(part('shower', 'Sklo zástěny', p).dz + 6).toBe(2100);
     expect(names('shower', p)).not.toContain('Vzpěra zástěny');
     expect(names('shower')).toContain('Vzpěra zástěny');
-    expect(names('shower', { pane: 'Bez' }).some((n) => /zástěn|Profil/.test(n))).toBe(false);
+    expect(names('shower', { pane: 'Bez' }).some((n) => /zástěn|Profil/.test(n ?? ''))).toBe(false);
     expect(TEMPLATES.shower.check(params('shower', { pane: 'S dveřmi', door: 1000 }))).toMatch(/širší/);
   });
 

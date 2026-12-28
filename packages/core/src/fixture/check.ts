@@ -137,10 +137,11 @@ function nameOf(m: Model, id: Id): string {
   return it?.mark || t?.mark || t?.name || '';
 }
 
-function doorIssue(b: Body, d: DoorZone): FixtureIssue[] {
+function doorIssue(m: Model, b: Body, d: DoorZone): FixtureIssue[] {
+  const solids = [...b.solids, ...showerZone(m, b.it)];
   const name = d.label ? `dveří ${d.label}` : 'dveří';
   const touch = (ring: readonly Vec2[]) =>
-    b.solids
+    solids
       .filter((s) => levels(s, d) > TOL)
       .flatMap((s) => meet(b, s.ring, ring) ?? [])
       .sort((x, y) => y.depth - x.depth)[0];
@@ -219,7 +220,7 @@ export function fixtureState(m: Model, it: Item, limits: FixtureLimits = FIXTURE
   if (!b) return { issues: [], front: null };
   const around = solidsAround(m, it.storeyId, new Set([it.id]));
   const kind = limitKind(m, it);
-  const issues = [...clashes(m, b, around), ...doorZones(m, it.storeyId).flatMap((d) => doorIssue(b, d))];
+  const issues = [...clashes(m, b, around), ...doorZones(m, it.storeyId).flatMap((d) => doorIssue(m, b, d))];
   if (!kind) return { issues, front: null };
   const side = kind === 'bath' || !(limits.axis > 0) ? null : sideWall(b, around, limits.axis);
   if (side && side.value < limits.axis - 0.5)

@@ -91,6 +91,59 @@ describe(`${T}: sprcha a baterie`, () => {
     expect(c.item(id)).toMatchObject({ mirrored: true, mount: { host: { wall: c.top } } });
   });
 
+  it(`${T}: kopie sprchy v druhém rohu je zrcadlově, zrcadlená kopie se neotočí podruhé`, () => {
+    const c = bath();
+    const id = c.along('shower', { axis: 450 });
+    const [copy] = c.ai.call<string[]>('selection.copy', { itemIds: [id], vector: { x: 2100, y: 0 } });
+    expect(c.item(must(copy))).toMatchObject({ mirrored: true, mount: { host: { wall: c.top } } });
+    expect(c.item(id).mirrored).toBe(false);
+    const d = bath();
+    const own = d.along('shower', { axis: 450 });
+    const before = new Set(Object.keys(d.ai.model().items));
+    const axis = { a: p(1500, 0), b: p(1500, 1000) };
+    d.ai.call('selection.transform', { itemIds: [own], mirror: axis, copy: true });
+    const twin = must(Object.values(d.ai.model().items).find((i) => !before.has(i.id)));
+    expect(twin).toMatchObject({ mirrored: true, mount: { host: { wall: d.top } } });
+  });
+
+  it(`${T}: ruční zrcadlení zůstane po změně míry, volby, druhu i délky stěny`, () => {
+    const c = bath();
+    const id = c.along('shower', { axis: 450 });
+    c.ai.call('item.update', { itemId: id, mirrored: true });
+    c.ai.call('item.update', { itemId: id, params: { head: 2100 } });
+    c.ai.call('item.update', { itemId: id, params: { tap: 'Bez' } });
+    expect(c.item(id).mirrored).toBe(true);
+    c.ai.call('selection.move', { wallIds: [c.left], vector: { x: -200, y: 0 } });
+    c.ai.call('item.changeKind', { itemId: id, template: 'showerTray' });
+    expect(c.item(id).mirrored).toBe(true);
+  });
+
+  it(`${T}: sprcha uchycená v rohu pootočením má baterii na stěně také`, () => {
+    const c = bath();
+    const d = must(draftItem(c.ai.model(), c.storeyId, 'showerTray') ?? undefined);
+    const sides = new Set<string>();
+    for (const x of [1, 2999])
+      for (let y = 1000; y < 2000; y += 10)
+        for (const turn of [90, 270] as const) {
+          const h = must(nearestWall(d.model, c.storeyId, p(x, y)) ?? undefined);
+          const it = fixtureAt(d.model, d.item, { line: h.line, t: h.t, turn });
+          if (it.mount?.kind !== 'face' || !('wall' in it.mount.host) || it.mount.host.wall !== c.top)
+            continue;
+          const m = { ...d.model, items: { ...d.model.items, [DRAFT_ID]: it } };
+          const tap = partAt(m, it, 'Baterie').x;
+          expect(Math.min(tap, 3000 - tap)).toBeLessThan(60);
+          sides.add(x === 1 ? 'levý' : 'pravý');
+        }
+    expect([...sides]).toEqual(['levý', 'pravý']);
+  });
+
+  it(`${T}: sprcha bez skla a baterie v průchodu dveří se hlásí`, () => {
+    const c = bath();
+    c.ai.call('opening.create', { wallId: c.top, center: p(1500, 2000), width: 800, height: 1970, sill: 0 });
+    c.along('shower', { axis: 1500 }, { params: { pane: 'Bez', tap: 'Bez' } });
+    expect(c.issues().some((i) => i.kind === 'fixtureDoor')).toBe(true);
+  });
+
   it(`${T}: WC vedle sprchy se měří od zástěny, 450 je přesně 450,0`, () => {
     const c = bath();
     const shower = c.along('shower', { axis: 450 });

@@ -60,7 +60,7 @@ Ukázka `?flags=zarizovaci-predmety&ukazka=koupelna-osa`, nápověda `docs/napov
 Z2:
 
 16. Kout má baterii na boční stěně a v rohu se zrcadlí sám, i po přesunu do druhého rohu; ruční zrcadlení na místě
-    zůstane. Mimo roh by boční baterie neměla stěnu, tam se zvolí Zadní nebo Bez.
+    zůstane, dokud sprcha stojí ve svém rohu; kopie se řídí rohem, do kterého padne. Mimo roh by boční baterie neměla stěnu, tam se zvolí Zadní nebo Bez.
 17. S dveřmi se kout zavře i zpředu: boční sklo je na celou délku, vpředu pevný díl a dveře, které se otvírají ven.
     U samostatné zástěny je pevný díl u stěny a dveře za ním. Dráha dveří zástěny se nekontroluje.
 18. Spád 2 % není míra, kterou by šlo změnit: ukazují ho čárkované čáry a šipka. Číslo ke spádu patří do výkresu
@@ -132,8 +132,8 @@ Testy: `fixture/shower.test.ts`, `item/templates/showers.test.ts`, `ui/fixtures/
 | Dlaždice Baterie | za Vanou, „na stěnu“ | totéž | ano |
 | Druhy sprchy a baterie | nejsou nakreslené | dlaždice Druh jako u WC | podle vzoru WC |
 | Značka sprchy se žlabem | žlab, čáry spádu, čtverec vpusti, šipka, sklo | totéž | ano |
-| Značka vaničky | obrys, úhlopříčky, výpust, vnitřní obrys | totéž, navíc sklo a baterie | ano |
-| Značka baterie | těleso 180 × 60, výtok, dva kohouty | totéž | ano |
+| Značka vaničky | obrys, úhlopříčky, plná výpust, vnitřní obrys | totéž, výpust jen obrysem, navíc sklo a baterie | ano, značky předmětů jsou jen z čar |
+| Značka baterie | těleso 180 × 60 se zaoblením 25, výtok, dva kohouty | totéž | ano |
 | Sprcha v půdorysu | roh, baterie na boční stěně 600 od rohu, hlavice čárkovaně | totéž | ano |
 | Osa vedle sprchy | „Osa od zástěny: 450“ | totéž | ano |
 | Pohled B: baterie 1 100, tyč, hlavice 2 050 | v pohledu na stěnu | tělesa ve stejných výškách; ruční sprcha chybí | ruční sprcha není v zadání |

@@ -11,7 +11,9 @@ const placed = (page: Page, template: string) =>
   page.evaluate((key) => {
     const m = window.__bim!.model() as unknown as Doc;
     // Poslední vložený: hotová koupelna vpravo má tytéž předměty.
-    const it = Object.values(m.items).findLast((i) => m.itemTypes[i.typeId]?.source.template === key);
+    const it = Object.values(m.items)
+      .filter((i) => m.itemTypes[i.typeId]?.source.template === key)
+      .at(-1);
     return it && { x: it.point.x, y: it.point.y, on: it.mount?.kind ?? 'free' };
   }, template);
 

@@ -145,7 +145,8 @@ function followFace(before: Model, m: Model, it: Item, mount: FaceMount): Item |
   if (!next || !pose) return null;
   const changed = JSON.stringify(next) !== JSON.stringify(mount);
   const put = !changed && samePose(it, pose) ? it : { ...own, ...pose, mount: next };
-  return cornerAfterMove(before.items?.[it.id], m, put, next, moved || changed);
+  const shifted = hostKey(next.host) !== hostKey(mount.host) || Math.abs(next.u - mount.u) > 1;
+  return cornerAfterMove(before, m, put, next, shifted);
 }
 
 function freeNote(before: Model, m: Model, it: Item, mount: FaceMount): string {

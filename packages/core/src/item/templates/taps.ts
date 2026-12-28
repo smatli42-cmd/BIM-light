@@ -21,7 +21,7 @@ const IFC = { ifcPredefined: 'FAUCET', ifcClass: 'IfcValve', function: 'fixture'
 const withHead = (p: ItemParams) => num(p, 'shower') !== 0;
 
 const measures = (shower: 0 | 1): ParamDef[] => [
-  mmOf('axis', 'Výška', 1100, 100, 1500),
+  mmOf('axis', 'Výška', 1100, 200, 1500),
   mmOf('head', 'Výška hlavice', 2050, 1900, 2400),
   { ...yesNo('shower', 'Hlavová sprcha'), default: shower },
 ];

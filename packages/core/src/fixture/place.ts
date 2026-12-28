@@ -21,13 +21,19 @@ export function wallMount(m: Model, it: Item, line: FaceLine, t: number): FaceMo
 /** Tak blízko rohu ještě sprcha stojí v něm (mm). */
 const IN_CORNER = 50;
 
-/** Sprcha v rohu má baterii na jeho boční stěně a sklo do místnosti: v pravém rohu je zrcadlená, v levém ne. */
-export function cornered(m: Model, it: Item, line: FaceLine, t: number): Item {
-  if (!isShower(m, it)) return it;
+/** Roh, ve kterém kus na líci stojí; null = mimo roh nebo ve výklenku s oběma. */
+export function cornerOf(m: Model, it: Item, line: FaceLine, t: number): 'left' | 'right' | null {
   const { left, right } = faceRun(m, line, t);
   const half = spanOf(m, it).along / 2;
   const at = (e: typeof left) => e.kind === 'corner' && Math.abs(e.t - t) <= half + IN_CORNER;
-  const mirrored = at(left) ? false : at(right) || it.mirrored;
+  if (at(left) === at(right)) return null;
+  return at(left) ? 'left' : 'right';
+}
+
+/** Sprcha v rohu má baterii na jeho boční stěně a sklo do místnosti: v pravém rohu je zrcadlená, v levém ne. */
+export function cornered(m: Model, it: Item, line: FaceLine, t: number): Item {
+  const corner = isShower(m, it) ? cornerOf(m, it, line, t) : null;
+  const mirrored = corner ? corner === 'right' : it.mirrored;
   return mirrored === it.mirrored ? it : { ...it, mirrored };
 }
 
@@ -45,5 +51,7 @@ export function fixtureAt(m: Model, item: Item, s: Pick<FixtureSpot, 'line' | 't
     TOUCH,
     (h) => Math.abs(h.line.at(h.t).facing - it.rotation) < 0.01,
   );
-  return back ? { ...it, mount: wallMount(m, it, back.line, back.line.tOf(it.point)) } : it;
+  if (!back) return it;
+  const t = back.line.tOf(it.point);
+  return { ...cornered(m, it, back.line, t), mount: wallMount(m, it, back.line, t) };
 }

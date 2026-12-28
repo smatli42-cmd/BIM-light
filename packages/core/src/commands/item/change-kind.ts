@@ -1,6 +1,6 @@
 // Jiný druh téhož předmětu (Závěsné ↔ Stojící v panelu vybraného WC): kus si nechá id, stěnu i osu, míry dostane ze
 // své nové šablony.
-import { isWallFixture } from '../../fixture/kind.ts';
+import { isShower, isWallFixture } from '../../fixture/kind.ts';
 import { fixtureAt } from '../../fixture/place.ts';
 import { spotOfItem } from '../../fixture/spot.ts';
 import type { Id } from '../../ids/index.ts';
@@ -43,6 +43,9 @@ export const itemChangeKind = defineCommand<{ itemId: Id; template: string }>({
         'template: druh jde změnit jen mezi zařizovacími předměty, které stojí nebo visí u stěny',
       );
     const spot = spotOfItem(given, it);
-    return { model: putItem(model, spot ? fixtureAt(model, next, spot) : next) };
+    const put = spot ? fixtureAt(model, next, spot) : next;
+    // Sprcha zůstává ve svém rohu, tedy i s ručním zrcadlením.
+    const kept = isShower(given, it) ? { ...put, mirrored: it.mirrored } : put;
+    return { model: putItem(model, kept) };
   },
 });

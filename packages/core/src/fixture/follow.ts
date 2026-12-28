@@ -2,13 +2,13 @@
 // rukou a jak se změní výška středu, když se změní výška kusu (spodek stojí na podlaze dál).
 import type { Id } from '../ids/index.ts';
 import { itemShape } from '../item/frame.ts';
-import type { FaceMount, WallSideFace } from '../item/mount-types.ts';
+import { faceOf, type FaceMount, type WallSideFace } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { faceLine } from './face-line.ts';
 import { isShower, isWallFixture } from './kind.ts';
-import { cornered, wallMount } from './place.ts';
+import { cornerOf, wallMount } from './place.ts';
 import { ATTACH_REACH, nearestWall, type WallHit } from './spot.ts';
 
 /** Leží místo `u` na líci stěny? V rohu smí být líc delší než referenční čára. */
@@ -46,20 +46,22 @@ export function newWall(m: Model, it: Item, turned: boolean): FaceMount | null {
   return h && wallMount(m, it, h.line, h.line.tOf(it.point));
 }
 
-/** Sprcha přesunutá do druhého rohu se zrcadlí, aby baterie zůstala na stěně. */
-export function cornerAfterMove(
-  was: Item | undefined,
-  m: Model,
-  it: Item,
-  mount: FaceMount,
-  moved: boolean,
-): Item {
-  // Ruční zrcadlení a kus, se kterým nikdo nehnul, zůstanou.
-  if (!was || was.mirrored !== it.mirrored || !isShower(m, it)) return it;
-  if (!moved && JSON.stringify(was.mount) === JSON.stringify(mount)) return it;
-  const { host } = mount;
+const cornerIn = (m: Model, it: Item, { host }: FaceMount) => {
   const line = 'wall' in host ? faceLine(m, host.wall, host.face) : null;
-  return line ? cornered(m, it, line, line.tOf(it.point)) : it;
+  return line && cornerOf(m, it, line, line.tOf(it.point));
+};
+
+/**
+ * Sprcha přesunutá nebo zkopírovaná do druhého rohu se zrcadlí, aby baterie zůstala na stěně. Zůstala-li ve svém
+ * rohu, platí její (i ruční) zrcadlení. Nový kus s hotovým uložením (`shifted` = false) je vložený, ne kopie.
+ */
+export function cornerAfterMove(before: Model, m: Model, it: Item, mount: FaceMount, shifted: boolean): Item {
+  const was = before.items?.[it.id];
+  if (!isShower(m, it) || (was ? was.mirrored !== it.mirrored : !shifted)) return it;
+  const corner = cornerIn(m, it, mount);
+  const old = was && faceOf(was);
+  if (!corner || (old && cornerIn(before, was, old) === corner)) return it;
+  return it.mirrored === (corner === 'right') ? it : { ...it, mirrored: corner === 'right' };
 }
 
 /** O kolik výš je střed kusu, když změna míry nemá hnout spodkem. */
