@@ -1,5 +1,6 @@
-// Zařizovací předměty ke stěně (docs/navrh-zarizovaci-predmety.md kap. 5 a 6, etapa Z1): WC závěsné na 450 od rohu
-// = ikona, druh a jedna míra; pak přepsání osy v kótě a uchycení staršího volného kusu.
+// Zařizovací předměty ke stěně (docs/navrh-zarizovaci-predmety.md kap. 5 a 6, etapy Z1 a Z2): WC závěsné na 450 od rohu
+// = ikona, druh a jedna míra; pak přepsání osy v kótě a uchycení staršího volného kusu; sprcha
+// dvěma kliknutími do rohu.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, moveTo } from './helpers.ts';
 
@@ -9,7 +10,8 @@ type Doc = { items: Record<string, Item>; itemTypes: Record<string, { source: { 
 const placed = (page: Page, template: string) =>
   page.evaluate((key) => {
     const m = window.__bim!.model() as unknown as Doc;
-    const it = Object.values(m.items).find((i) => m.itemTypes[i.typeId]?.source.template === key);
+    // Poslední vložený: hotová koupelna vpravo má tytéž předměty.
+    const it = Object.values(m.items).findLast((i) => m.itemTypes[i.typeId]?.source.template === key);
     return it && { x: it.point.x, y: it.point.y, on: it.mount?.kind ?? 'free' };
   }, template);
 
@@ -44,4 +46,23 @@ test('navrh-zarizovaci-predmety 5 / Z1: WC osou 450 od rohu, umyvadlo 600 od ně
   await clickAt(page, 300, 640);
   await page.getByTestId('fixture-attach').click();
   await expect.poll(() => placed(page, 'wc')).toEqual({ x: 0, y: 500, on: 'face' });
+});
+
+test('navrh-zarizovaci-predmety 5 / Z2: sprcha do rohu = 2 kliknutí, v pravém rohu zrcadlově, dveře v panelu', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await page.getByTestId('tool-fixture').click();
+  await page.getByTestId('fixture-sprcha').click();
+  await clickAt(page, 2800, 1900);
+  await expect.poll(() => placed(page, 'shower')).toEqual({ x: 2550, y: 2000, on: 'face' });
+
+  await page.keyboard.press('Escape');
+  await clickAt(page, 2550, 1300);
+  await expect(page.getByTestId('cm-title')).toHaveText('Sprcha se žlabem');
+  await page.getByTestId('cm-item-param-pane-S dveřmi').click();
+  await expect(page.getByTestId('cm-item-param-door')).toHaveValue('600');
+  await page.getByTestId('fixture-kind-showerTray').click();
+  await expect.poll(() => placed(page, 'showerTray')).toEqual({ x: 2550, y: 2000, on: 'face' });
 });

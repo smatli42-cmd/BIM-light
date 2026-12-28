@@ -58,3 +58,13 @@
 .fx-pic .hidden {
   stroke-dasharray: 3 2;
 }
+
+/* Volba s více možnostmi: jméno nad přepínačem jako u číselných polí. */
+.fx-choice {
+  display: grid;
+  gap: 0.25rem;
+}
+.fx-choice > span {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}

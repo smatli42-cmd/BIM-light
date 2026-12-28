@@ -5,7 +5,7 @@ oddil: Prvky stavby
 poradi: 45
 nastroje: [fixture]
 ---
-**Zařizovací předmět** je umyvadlo, WC, vana, dřez nebo radiátor. Vkládá se vlastní ikonou v levé paletě: sám se natočí
+**Zařizovací předmět** je umyvadlo, WC, sprcha, vana, baterie, dřez nebo radiátor. Vkládá se vlastní ikonou v levé paletě: sám se natočí
 zády ke stěně a jeho osu umístíš jednou napsanou mírou. **Osa** je svislá rovina středem předmětu, od ní se na stavbě
 měří vývody.
 
@@ -14,7 +14,7 @@ Zatím je za přepínačem: otevři program s adresou `?flags=zarizovaci-predmet
 
 ## Jak vložit
 
-1. Klikni na ikonu **Zařizovací předměty** a na druh (umyvadlo, WC, vana, radiátor, dřez).
+1. Klikni na ikonu **Zařizovací předměty** a na druh (umyvadlo, WC, sprcha, vana, baterie, radiátor, dřez).
 2. Najeď myší ke stěně. Předmět se natočí zády k jejímu líci na straně, kde je myš, i u šikmé a obloukové stěny.
 3. Napiš míru na osu a stiskni **Enter**. Klik vloží předmět tam, kde je, s osou v celých 10 mm.
 
@@ -27,9 +27,28 @@ WC osou 450 od rohu = klik na ikonu, klik na WC, najet ke stěně, `450`, Enter.
 - **Mezerník** předmět otočí o 90°, **Alt** ho vloží volně bez stěny. Dál než 1 000 mm od stěny stojí volně také.
 - Po vložení se vrátí nabídka druhů. Se **Shiftem** zůstane stejný předmět v ruce.
 - Čárkovaný obdélník před předmětem je volné místo, které má zůstat. Kreslí se jen při vkládání.
-- Umyvadlo na desku a dřez se vkládají na pracovní desku nebo stůl a vyříznou si v ní otvor, viz
+- Umyvadlo na desku, stojánková baterie a dřez se vkládají na pracovní desku nebo stůl a vyříznou si v ní otvor, viz
   [Volný nábytek](napoveda:predmety#predmet-na-plose).
 - Dosavadní cesta přes Nábytek › Předměty zůstává.
+
+## Sprcha a zástěna
+
+Klik na **Sprcha** a klik u rohu: sprcha dosedne na obě stěny, baterie je na boční stěně a sklo na straně do místnosti.
+V pravém rohu se kout zrcadlí sám, i když ho tam přesuneš později.
+
+- **Druh**: Se žlabem (900 × 1 200), S vaničkou (900 × 900), nebo samostatná **Zástěna** (1 200 × 2 000) kolmo ke stěně.
+- **Zástěna** koutu je Pevná, S dveřmi (kout se zavře i zpředu, dveře se otvírají ven), nebo Bez.
+- **Baterie na stěně** je Boční, Zadní, nebo Bez. Zadní zvol, když sprcha nestojí v rohu.
+- Vedle sprchy se měří **od zástěny**: WC 450 od ní má osu přesně 450 mm od skla.
+- Spád 2 % ke žlabu ukazují čárkované čáry, v jemné podrobnosti i šipka.
+
+## Baterie
+
+- **Na stěnu** a **Pod omítku** se vkládají jako ostatní předměty, míra na osu se píše stejně. **Výška** je osa baterie
+  nad podlahou (u sprchy 1 100, nad vanou obvykle kolem 750).
+- **Hlavová sprcha** přidá hlavici ve výšce 2 050; bez ní má baterie výtok.
+- Baterie místo u stěny nezabírá: jde nad vanu i umyvadlo a měří se od osy umyvadla.
+- **Stojánková** se vkládá na pracovní desku a vyřízne si v ní otvor.
 
 ## Vybraný předmět
 
@@ -37,7 +56,7 @@ Předmět vložený ke stěně je na ni **uchycený**: jde s ní při posunu, ot
 ani neposune, zůstane stát volně.
 
 - **Osa od…** v panelu nebo klik na číslo dočasné kóty posune předmět po stěně, soused stojí.
-- **Druh** přepne závěsné a stojící WC; stěna a osa zůstanou.
+- **Druh** přepne závěsné a stojící WC, sprchu se žlabem a s vaničkou i baterii na stěnu a podomítkovou; stěna a osa zůstanou.
 - **Stěna** ukáže uložení; **Uvolnit** předmět od stěny odpojí, zůstane na místě.
 - Zelený řádek říká, kolik místa je vpředu a že nezasahují dveře. Když něco nevyhovuje, je tam upozornění.
 
@@ -49,12 +68,13 @@ se s ním a dál jde se stěnou. Je-li stěna dál než 300 mm, panel řekne pro
 ## Kontrola
 
 **Zkontrolovat podlaží** (nástroj Výběr bez výběru, skupina Kontrola) upozorní na předmět ve stěně, ve dveřích nebo v jejich
-otevření, v jiném předmětu, na osu WC a umyvadla blíž než 450 mm od boční stěny a na málo místa vpředu (WC 500, umyvadlo
+otevření, v jiném předmětu nebo ve sprchovém koutu, na osu WC a umyvadla blíž než 450 mm od boční stěny a na málo místa vpředu (WC 500, umyvadlo
 a vana 650 mm). Jen upozorní, vložení nikdy nebrání. Meze změníš pod **Meze zařizovacích předmětů**; platí pro tento
 prohlížeč.
 
 ## S AI
 
-- Vložení s mírou na osu je příkaz `item.place` s údajem `along`, například „WC osou 450 od rohu, umyvadlo 600 od něj“.
+- Vložení s mírou na osu je příkaz `item.place` s údajem `along`, například „WC osou 450 od rohu, umyvadlo 600 od něj“,
+  „sprcha do pravého rohu s dveřmi 700, WC 450 od zástěny“.
 - Dotaz `item.wallSpots` vypíše volné úseky stěn a osy předmětů.
 - Starší kus uchytí `item.attachToWall`, druh změní `item.changeKind`.

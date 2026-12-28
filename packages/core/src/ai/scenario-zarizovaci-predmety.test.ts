@@ -1,5 +1,5 @@
-// AI scénář zařizovacích předmětů (docs/navrh-zarizovaci-predmety.md kap. 6, etapa Z1): „WC osou 450 od rohu, umyvadlo
-// 600 od něj“. Klient zná jen nástroje a JSON; místo u stěny si najde dotazem.
+// AI scénář zařizovacích předmětů (docs/navrh-zarizovaci-predmety.md kap. 6, etapy Z1 a Z2): „WC osou 450 od rohu, umyvadlo
+// 600 od něj“, „sprcha do rohu, WC 450 od zástěny, baterie nad vanu“. Klient zná jen nástroje a JSON; místo u stěny si najde dotazem.
 import { describe, expect, it } from 'vitest';
 import { must, start } from './scenario-helpers.ts';
 
@@ -35,7 +35,7 @@ function bath() {
   });
   const at = (id: string) =>
     must(c.ai.call<{ items: Row[] }>('item.list', {}).items.find((x) => x.id === id)).point;
-  return { ...c, top: must(walls[1]), roomId: must(roomId), at };
+  return { ...c, left: must(walls[0]), top: must(walls[1]), roomId: must(roomId), at };
 }
 
 describe(`AI scénář: ${T}`, () => {
@@ -62,6 +62,32 @@ describe(`AI scénář: ${T}`, () => {
       [basin, 1050],
     ]);
     expect(after.free.at(-1)).toEqual({ from: 1350, to: 3000, width: 1650 });
+    expect(c.ai.call('model.check', {})).toEqual([]);
+  });
+
+  it(`${T}: sprcha do pravého rohu s dveřmi, WC 450 od zástěny, baterie nad vanu`, () => {
+    const c = bath();
+    const place = (o: object) => must(c.ai.call<string[]>('item.place', o)[0]);
+    const room = { point: { x: 1500, y: 1000 } };
+    const shower = place({
+      ...{ template: 'shower', ...room, along: { wall: c.top, from: 'right', axis: 450 } },
+      params: { pane: 'S dveřmi', door: 700 },
+    });
+    // Zrcadlení podle rohu udělá příkaz sám.
+    expect(c.ai.model().items[shower]).toMatchObject({ mirrored: true, params: { door: 700, axis: 1100 } });
+    const wc = place({ template: 'wcWall', along: { wall: c.top, from: shower, axis: 450 } });
+    expect(c.at(wc).x).toBeCloseTo(1650, 6);
+    const spots = c.ai.call<Spot[]>('item.wallSpots', { roomId: c.roomId });
+    expect(must(spots.find((s) => s.wall === c.top)).free[0]).toMatchObject({ from: 0, to: 1470 });
+    place({ template: 'bathtub', ...room, along: { wall: c.left, from: 'left', axis: 850 } });
+    const tap = place({
+      ...{ template: 'tapWall', ...room, along: { wall: c.left, from: 'left', axis: 850 } },
+      params: { axis: 750 },
+    });
+    c.ai.call('item.changeKind', { itemId: tap, template: 'tapConcealed' });
+    c.ai.call('item.update', { itemId: tap, params: { axis: 750, shower: 0 } });
+    expect(c.at(tap).x).toBeCloseTo(0, 6);
+    expect(c.at(tap).y).toBeCloseTo(850, 6);
     expect(c.ai.call('model.check', {})).toEqual([]);
   });
 

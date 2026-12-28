@@ -104,6 +104,7 @@ function Placing({ s, template }: { s: Session; template: string }) {
         values={values}
         of={template}
         id="fixture-param"
+        named
         label={FIXTURE_LABEL}
         after={!top && <AxisBox s={s} />}
         on={(v) => setFixtureParams(s, v)}

@@ -1,20 +1,42 @@
-// Testovací scéna „koupelna 3 × 2 m“ (docs/navrh-zarizovaci-predmety.md kap. 5, etapa Z1): předměty ke stěně s mírou
-// na osu. Horní stěna je volná k vyzkoušení, vlevo stojí starší volný kus. Vymyšlené rozměry.
+// Testovací scéna „koupelna 3 × 2 m“ (docs/navrh-zarizovaci-predmety.md kap. 5, etapy Z1 a Z2): předměty ke stěně s mírou
+// na osu. V levé místnosti je horní stěna volná k vyzkoušení a stojí tu starší volný kus; pravá je hotová koupelna se
+// sprchou, WC, umyvadlem a vanou s baterií. Vymyšlené rozměry.
 import { wallNear } from '../cabinet/place.ts';
 import { vec } from '../geometry/index.ts';
-import type { Sample } from './types.ts';
+import type { Sample, SampleContext } from './types.ts';
+
+/** Hotová koupelna 3 000 × 2 000 vpravo: sprcha v rohu, WC 450 od zástěny, umyvadlo 600 od WC, vana s baterií. */
+function showerRoom(c: SampleContext, doorType: string) {
+  const { storeyId } = c;
+  const [bottom, right, top] = c.run('wall.chain', {
+    ...{ storeyId, typeId: c.type('Zdivo 300') },
+    points: [vec(3300, -300), vec(6600, -300), vec(6600, 2300), vec(3300, 2300)],
+  });
+  c.run('window.place', { wallId: bottom, typeId: doorType, center: vec(4700, 0) });
+  const point = vec(4800, 1000);
+  const place = (template: string, along: object, params?: object) =>
+    c.run('item.place', { template, point, along, ...(params && { params }) })[0];
+  const shower = place('shower', { wall: top, from: 'left', axis: 450 });
+  const wc = place('wcWall', { wall: top, from: shower, axis: 450 });
+  place('washbasin', { wall: top, from: wc, axis: 600 });
+  place('bathtub', { wall: right, from: 'right', axis: 850 });
+  place('tapWall', { wall: right, from: 'right', axis: 850 }, { axis: 750 });
+  c.run('room.create', { storeyId, point, name: 'Koupelna 2' });
+}
 
 export const BATHROOM_AXIS_SCENE: Sample = {
   key: 'koupelna-osa',
-  title: 'Koupelna 3 × 2 m – zařizovací předměty ke stěně s mírou na osu',
+  title: 'Koupelna 3 × 2 m – zařizovací předměty, sprcha a baterie ke stěně s mírou na osu',
   kind: 'scena',
   date: '2026-12-28',
   description:
-    'Místnost 3 000 × 2 000 s dveřmi 700, radiátorem na pravé stěně a starším volným WC vlevo. Zkus (adresa s ' +
+    'Levá místnost 3 000 × 2 000 s dveřmi 700, radiátorem na pravé stěně a starším volným WC vlevo. Zkus (adresa s ' +
     '?flags=zarizovaci-predmety): ikona Zařizovací předměty › WC, najeď k horní stěně, napiš 450 a Enter; pak ' +
     'Umyvadlo vedle něj, 600 a Enter (měří se od osy WC). Tab měří z druhé strany, Mezerník otočí, Alt vloží volně, ' +
     'Shift nechá předmět v ruce. Klikni na vložený kus: míru na osu přepíšeš v kótě i v panelu, posuň stěnu a jde ' +
-    's ní. Klikni na WC vlevo › Uchytit ke stěně.',
+    's ní. Klikni na WC vlevo › Uchytit ke stěně. Sprcha › klik u pravého horního rohu: dosedne na obě stěny, baterie je ' +
+    'na boční. Pravá místnost je hotová: klikni na sprchu a změň zástěnu na S dveřmi, na WC a uvidíš míru od ' +
+    'zástěny. Baterie › nad vanu na její osu.',
   build(c) {
     const { storeyId } = c;
     // Vnitřní líce stěn (Zdivo 300) jsou v 0 a 3 000 × 2 000.
@@ -29,10 +51,11 @@ export const BATHROOM_AXIS_SCENE: Sample = {
     if (!right) throw new Error('Scéna koupelna-osa: chybí pravá stěna');
     c.run('item.place', {
       ...{ template: 'radiator', params: { width: 600 } },
-      ...{ point: vec(3000, 1000), along: { wall: right.id, from: 'left', axis: 1000 } },
+      ...{ point: vec(3000, 500), along: { wall: right.id, from: 'left', axis: 1500 } },
     });
     // Starší kus: 100 mm od levé stěny, volně jako před etapou Z1.
     c.run('item.place', { template: 'wc', storeyId, point: vec(100, 500), rotation: 90 });
     c.run('room.create', { storeyId, point: vec(1500, 1000), name: 'Koupelna' });
+    showerRoom(c, typeId);
   },
 };

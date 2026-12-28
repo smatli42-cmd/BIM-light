@@ -146,7 +146,7 @@ export function concealedMixer(spot: TapSpot, withHead: Formula): PartDef[] {
     plate,
     knob,
     ...when(withHead, head('back', spot, 0)),
-    ...when(`not (${withHead})`, [spout('back', spot, 0, 130)]),
+    ...when(`not (${withHead})`, [spout('back', spot, 0, 105)]),
   ];
 }
 

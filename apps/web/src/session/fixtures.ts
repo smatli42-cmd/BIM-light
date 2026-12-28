@@ -68,7 +68,7 @@ const GROUPS: readonly (readonly [string, readonly FixtureTile[]])[] = [
         ...{ id: 'baterie', name: 'Baterie', note: 'na stěnu' },
         kinds: [
           { template: 'tapWall', name: 'Na stěnu' },
-          { template: 'tapConcealed', name: 'Podomítková' },
+          { template: 'tapConcealed', name: 'Pod omítku' },
           { template: 'tapDeck', name: 'Stojánková' },
         ],
       },

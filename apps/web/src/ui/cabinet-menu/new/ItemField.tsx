@@ -12,14 +12,22 @@ const OPTIONS: Readonly<Record<string, string>> = {
 };
 type Value = number | string | boolean;
 
-function ItemField(p: { spec: ParamSpec; value: unknown; of: string; id: string; on: (v: Value) => void }) {
+function ItemField(p: {
+  spec: ParamSpec;
+  value: unknown;
+  of: string;
+  id: string;
+  /** Jméno volby nad jejím přepínačem. */
+  named?: boolean;
+  on: (v: Value) => void;
+}) {
   const { spec, value, on } = p;
   const testid = `${p.id}-${spec.key}`;
   const flag = spec.unit === 'ano/ne';
   if (typeof spec.default === 'boolean' || flag)
     return <Check label={spec.label} testid={testid} on={!!value} set={(v) => on(flag ? (v ? 1 : 0) : v)} />;
-  if (spec.options)
-    return (
+  if (spec.options) {
+    const tabs = (
       <Tabs
         testid={testid}
         label={spec.label}
@@ -28,6 +36,15 @@ function ItemField(p: { spec: ParamSpec; value: unknown; of: string; id: string;
         on={on}
       />
     );
+    return p.named ? (
+      <div class="fx-choice">
+        <span>{spec.label}</span>
+        {tabs}
+      </div>
+    ) : (
+      tabs
+    );
+  }
   return (
     <Num
       label={spec.label}
@@ -53,6 +70,8 @@ export function ItemFields(p: {
   children?: ComponentChildren;
   /** Mezi čísly a volbami (míra na osu). */
   after?: ComponentChildren;
+  /** Volby mají nad sebou jméno (sprcha: Zástěna, Baterie na stěně). */
+  named?: boolean;
   /** Zkrácení popisků. */
   label?: (label: string) => string;
 }) {
@@ -63,6 +82,7 @@ export function ItemFields(p: {
       of={p.of}
       id={p.id}
       value={p.values[spec.key]}
+      {...(p.named && { named: true })}
       on={(v) => p.on({ [spec.key]: v })}
     />
   );

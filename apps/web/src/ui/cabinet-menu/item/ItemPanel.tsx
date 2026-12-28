@@ -92,7 +92,7 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
           values={values}
           of={it.id}
           id="cm-item-param"
-          {...(fixture && { label: FIXTURE_LABEL })}
+          {...(fixture && { label: FIXTURE_LABEL, named: true })}
           on={(params) => update({ params })}
         />
       </Section>

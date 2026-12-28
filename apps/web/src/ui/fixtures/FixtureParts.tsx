@@ -78,7 +78,7 @@ function AxisFields({ s, it, spot }: P & { spot: FixtureSpot }) {
         label={`Osa od ${stopName(s.model, stop)}`}
         testid={`fixture-axis-${side}`}
         of={`${it.id}/${stop.id}`}
-        value={axisValue(stop, spot.t)}
+        value={Math.round(axisValue(stop, spot.t) * 100) / 100}
         on={(value) => s.run('element.setDistance', { elementId: it.id, side, value })}
       />
     );
