@@ -162,7 +162,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | 30-2 | nízký | D | Pod názvem „výšková kóta“ (`levelDimIds`) se skrývají čtyři různé záznamy (`commands/level-dim/level-dim.ts`). |
 | K7-5 ([stav](STAV-schranka-koty.md)) | nízký | A | „Okótovat celou stěnu“ nejde na stěnu spojenou v přímce s další (konec není kolmý líc). |
 | K7-6 ([stav](STAV-schranka-koty.md)) | nízký | A | Úhlová kóta ke stěně může po sloučení ukázat vedlejší úhel (potvrzeno 2026-12-28, 116,6° → 63,4°). Program na to upozorní hláškou; aby kóta stranu držela, potřebuje nový údaj v souboru (kvadrant). |
-| NJ-2 | nízký | A | Sloučení dvou stěn kreslených proti sobě přehodí u podhledu stranu ukončení ref ↔ opp (`ceiling/wall-refs.ts`, `FLIP`), líc přitom zůstává na téže straně (ověřeno u povrchů, NJ-1). *(podezření z čtení kódu 28. 12. 2026, u podhledu netestováno)* |
+| NJ-2 | vyřešeno | A | ~~Sloučení dvou stěn kreslených proti sobě přehodí u podhledu stranu ukončení ref ↔ opp (`ceiling/wall-refs.ts`).~~ 2026-12-28: Ukončení zůstane na svém líci; projevilo se jen u příčky vybíhající do místnosti, kterou podhled vidí z obou stran. Drží i volba, kterou má druhá stěna na opačném líci. |
 
 ## Řezy a okno řezu
 

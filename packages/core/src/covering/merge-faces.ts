@@ -33,7 +33,7 @@ export interface MergedPair {
  * Strana protisměrné stěny na výsledné: čela se prohodí, líce ne – ref / opp je pořadí vrstev a to mají
  * slučované stěny na stejném místě (`mergeBlock`).
  */
-const TURNED = { ref: 'ref', opp: 'opp', start: 'end', end: 'start' } as const;
+export const TURNED = { ref: 'ref', opp: 'opp', start: 'end', end: 'start' } as const;
 const runsOn = (runs: readonly FaceRun[], wallId: Id, side: FaceSide) =>
   runs.filter((r) => r.wallId === wallId && r.side === side);
 

@@ -1,4 +1,5 @@
 // Ukončení podhledu u stěny drží, i když se stěna rozdělí nebo sloučí (základ 4): volba přejde na novou stěnu.
+import { TURNED } from '../covering/merge-faces.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Ceiling, CeilingWallUse } from './types.ts';
@@ -23,15 +24,15 @@ export const splitWallUses = (m: Model, wallId: Id, partId: Id): Model =>
       : uses,
   );
 
-const FLIP = { ref: 'opp', opp: 'ref', start: 'end', end: 'start' } as const;
-
-/** Sloučená stěna: volba zaniklé stěny přejde na zbylou, pokud ta vlastní nemá. */
+/** Sloučená stěna: volba zaniklé stěny přejde na zbylou, pokud ta na témže líci vlastní nemá; líc zůstane na místě. */
 export const mergeWallUses = (m: Model, lostId: Id, keptId: Id, sameDirection: boolean): Model =>
   mapUses(m, (uses) => {
     if (!uses.some((u) => u.wallId === lostId)) return uses;
-    if (uses.some((u) => u.wallId === keptId)) return uses.filter((u) => u.wallId !== lostId);
-    return uses.map((u) => {
-      if (u.wallId !== lostId) return u;
-      return { ...u, wallId: keptId, ...(u.side && !sameDirection && { side: FLIP[u.side] }) };
+    const kept = uses.filter((u) => u.wallId === keptId);
+    return uses.flatMap((u) => {
+      if (u.wallId !== lostId) return [u];
+      const side = u.side && !sameDirection ? TURNED[u.side] : u.side;
+      if (kept.some((k) => !k.side || !side || k.side === side)) return [];
+      return [{ ...u, wallId: keptId, ...(side && { side }) }];
     });
   });
