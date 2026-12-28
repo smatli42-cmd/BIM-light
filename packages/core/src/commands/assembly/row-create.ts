@@ -2,6 +2,8 @@
 // jedna sestava, linka s pracovní deskou a horními skříňkami. Skříňky jsou obyčejné šablony, dál se mění jako každé jiné.
 import { againstWall } from '../../cabinet/place.ts';
 import { toPlan, type CabinetFrame } from '../../cabinet/frame.ts';
+import { withMemberMarks } from '../../furniture-assembly/follow.ts';
+import { nextFurnitureMark } from '../../furniture/marks.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model, Status } from '../../model/types.ts';
@@ -77,6 +79,14 @@ function addLine(m: Model, f: ReturnType<typeof rowFrame>, l: Line, p: RowIn, ct
   return { model, ids };
 }
 
+/** Sestava s nejmenším číslem volným před vložením řady: dočasná čísla jejích skříněk ho neposunou (ZN2812-2). */
+function numberedRow(before: Model, m: Model, id: Id): Model {
+  const a = m.furnitureAssemblies[id];
+  if (!a) return m;
+  const own = { ...a, mark: nextFurnitureMark(before, 'cabinet') };
+  return withMemberMarks({ ...m, furnitureAssemblies: { ...m.furnitureAssemblies, [id]: own } });
+}
+
 export const assemblyCreateRow = defineCommand<RowIn>({
   name: 'assembly.createRow',
   label: 'Kuchyňská linka nebo šatní stěna',
@@ -126,11 +136,12 @@ export const assemblyCreateRow = defineCommand<RowIn>({
         : { model: low.model, ids: [] };
     const members = [...low.ids, ...up.ids];
     const a = assemblyCreate.run(up.model, { memberIds: members, name: p.name?.trim() || d.name }, ctx);
+    const row = numberedRow(model, a.model, a.created?.[0] as Id);
     const top = kitchen
-      ? worktopCreate.run(a.model, { cabinetIds: low.ids, overhang: { front: KITCHEN_OVERHANG } }, ctx)
+      ? worktopCreate.run(row, { cabinetIds: low.ids, overhang: { front: KITCHEN_OVERHANG } }, ctx)
       : null;
     return {
-      model: top?.model ?? a.model,
+      model: top?.model ?? row,
       created: [...(a.created ?? []), ...members, ...(top?.created ?? [])],
     };
   },

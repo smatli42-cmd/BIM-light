@@ -287,3 +287,19 @@ describe(`${P}: Přečíslovat, sestavy a knihovna`, () => {
     expect(by.map((x) => x.mark)).toEqual(['A01', 'A02', 'A01', 'A02']);
   });
 });
+
+it('fronta-nalezu ZN2812-2: linka dostane další volné číslo, její skříňky ho nespotřebují; stojící kusy se nemění', () => {
+  const f = fixture();
+  const cabinet = (x: number, width: number) =>
+    f.run('cabinet.create', {
+      ...{ storeyId: f.storeyId, point: { x, y: 5000 }, width, height: 2000, depth: 600 },
+    })[0]!;
+  const mark = (id: string) => (f.model.cabinets[id] ?? f.model.furnitureAssemblies[id])!.mark;
+  const row = (y: number, width: number) =>
+    f.run('assembly.createRow', { kind: 'kitchen', storeyId: f.storeyId, point: { x: 0, y }, width });
+  const first = cabinet(0, 700);
+  const [line, member] = row(0, 2400);
+  const next = cabinet(2000, 800);
+  const [other] = row(9000, 3000);
+  expect([first, line!, member!, next, other!].map(mark)).toEqual(['A01', 'A02', 'A02.1', 'A03', 'A04']);
+});

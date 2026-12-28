@@ -35,7 +35,7 @@ export const SESTAVA: Readonly<Record<string, AsmPlace | readonly AsmPlace[]>> =
     { sestava: 'nic', page: 'zPudorysu', ids: ['asm-join-pick'] },
   ],
   'Seznam kusů, pořadí, vyjmout, upravit vnitřek': [
-    { sestava: 'nic', page: 'kusy', ids: ['asm-row-A09.3', 'asm-row-A09.3-x'] },
+    { sestava: 'nic', page: 'kusy', ids: ['asm-row-A01.3', 'asm-row-A01.3-x'] },
     asmSet('kus', null, 'asm-move-left', 'asm-move-right', 'asm-piece-leave', 'asm-open-piece'),
   ],
   'Krycí deska, sokl, bok, záda, lišta, sedák, opěrák, vlastní deska': asm(
