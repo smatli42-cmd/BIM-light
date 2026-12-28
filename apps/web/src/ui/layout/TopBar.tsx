@@ -236,7 +236,7 @@ export function TopBar({ s }: { s: Session }) {
       <ReleaseMark />
       <ProjectMenu s={s} />
       <SaveButton s={s} />
-      <span class="project" data-testid="project-title" title={projectHint(s)}>
+      <span class="project" data-testid="project-title" title={`${projectTitle(s)}\n${projectHint(s)}`}>
         {projectTitle(s)}
         {isDirty(s) && <span title="Neuložené změny">&nbsp;*</span>}
       </span>

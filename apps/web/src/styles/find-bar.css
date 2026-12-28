@@ -101,6 +101,8 @@
 .bar-menu {
   position: relative;
   display: inline-flex;
+  /* V úzkém okně se popisek zkrátí třemi tečkami a › zůstane vidět (R8). */
+  max-width: 100%;
 }
 .bottombar .bar-btn,
 .bar-btn {
@@ -116,6 +118,17 @@
   font-weight: 400;
   cursor: pointer;
   white-space: nowrap;
+}
+.bar-menu > .bar-btn {
+  min-width: 0;
+}
+.bar-menu > .bar-btn > .icon {
+  flex: none;
+}
+.bar-menu > .bar-btn > span:not(.muted) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .bar-btn:hover {
   background: var(--hover);

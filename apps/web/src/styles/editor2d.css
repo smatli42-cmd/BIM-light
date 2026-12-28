@@ -255,9 +255,9 @@
 }
 .ed2-ly-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Názvy začínají stejně („Kóty a popisky – …“), proto se zalomí, a nezkrátí (R8). */
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 .ed2-ly-w {
   font-size: var(--fs-xs);

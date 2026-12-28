@@ -24,7 +24,7 @@ function NameCell(p: { s: Session; l: Layer }) {
   const [edit, setEdit] = useState(false);
   if (!edit)
     return (
-      <span class="ed2-ly-name" title="Dvojklik přejmenuje" onDblClick={() => setEdit(true)}>
+      <span class="ed2-ly-name" title={`${p.l.name}\nDvojklik přejmenuje`} onDblClick={() => setEdit(true)}>
         {p.l.name}
       </span>
     );
@@ -87,8 +87,11 @@ function Row(p: { s: Session; l: Layer; cur: boolean; sel: boolean; pick: () => 
         style={l.line?.color ? { background: l.line.color } : undefined}
       />
       <NameCell s={s} l={l} />
-      <span class="muted ed2-ly-w">{l.line?.pen !== undefined ? mm(widthOf(s, l.line.pen)) : STYLE}</span>
-      <span class="ed2-ly-t" title={l.line?.lineType ? lineTypeShortName(l.line.lineType) : STYLE}>
+      <span class="muted ed2-ly-w">{l.line?.pen !== undefined && mm(widthOf(s, l.line.pen))}</span>
+      <span
+        class="ed2-ly-t"
+        title={`Tloušťka: ${l.line?.pen !== undefined ? mm(widthOf(s, l.line.pen)) : STYLE}\nTyp čáry: ${l.line?.lineType ? lineTypeShortName(l.line.lineType) : STYLE}`}
+      >
         <LineTypeSwatch lineType={l.line?.lineType ?? 'solid'} width={40} />
       </span>
     </li>

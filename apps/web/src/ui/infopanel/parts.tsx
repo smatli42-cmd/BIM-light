@@ -77,7 +77,9 @@ export function InfoHead(p: {
         </span>
         <div>
           <h4 data-testid="infobox-title">{p.title}</h4>
-          <small data-testid="infobox-sub">{p.sub}</small>
+          <small data-testid="infobox-sub" title={p.sub}>
+            {p.sub}
+          </small>
         </div>
         {p.more}
       </div>
@@ -110,7 +112,9 @@ export function Group(p: {
         </span>
         <span class="ib5-gt">
           <b>{p.title}</b>
-          <small data-testid={`ib-group-${p.k}-sum`}>{p.sum}</small>
+          <small data-testid={`ib-group-${p.k}-sum`} title={p.sum}>
+            {p.sum}
+          </small>
         </span>
         <svg class="ib5-chev" viewBox="0 0 10 10" aria-hidden="true">
           <path d="M3 1l4 4-4 4" />

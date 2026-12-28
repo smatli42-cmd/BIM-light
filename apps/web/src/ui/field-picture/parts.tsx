@@ -184,7 +184,9 @@ export function Fold(p: {
         <Icon name={p.icon} size={22} />
         <span>
           <b>{p.title}</b>
-          <small data-testid={`fp-sec-${p.id}-sum`}>{p.sum}</small>
+          <small data-testid={`fp-sec-${p.id}-sum`} title={p.sum}>
+            {p.sum}
+          </small>
         </span>
         <Icon name={p.open ? 'chevron-down' : 'chevron-right'} size={14} />
       </button>

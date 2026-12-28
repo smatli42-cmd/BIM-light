@@ -42,7 +42,9 @@ export function EditorHead(p: EditorHeadProps) {
       <span class="edh-title">
         {p.lead}
         {p.icon && <Icon name={p.icon} size={16} />}
-        <strong data-testid={p.titleTestid}>{p.title}</strong>
+        <strong data-testid={p.titleTestid} title={typeof p.title === 'string' ? p.title : undefined}>
+          {p.title}
+        </strong>
         {p.note && <span class="edh-note">{p.note}</span>}
       </span>
       <span class="edh-actions">

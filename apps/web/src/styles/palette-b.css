@@ -3,7 +3,8 @@
 
 /* Paleta: dva sloupce ikon s nadpisy skupin; výšku drží paletteLevels, nikdy se neposouvá. */
 .cpal {
-  width: 7.7rem;
+  /* Šířka drží nejdelší nadpis skupiny celý („Dokumentovat“, R8); hlídá e2e/uriznute-texty.spec.ts. */
+  width: 8.4rem;
   flex: none;
   padding: 0.42rem 0 0.25rem 0.33rem;
   background: var(--surface);

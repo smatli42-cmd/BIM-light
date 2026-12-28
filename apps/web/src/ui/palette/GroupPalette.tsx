@@ -32,7 +32,7 @@ export type PalEntries = ReadonlyMap<string, PalEntry>;
 const SIZE = 23 / 1.2;
 
 const tip = (label: string, e: PalEntry) =>
-  `${label}${e.key ? ` – ${e.key}` : ''}${e.hint ? `\n${e.hint}` : ''}`;
+  `${label}${e.key ? ` – ${e.key}` : ''}${e.hint && e.hint !== label ? `\n${e.hint}` : ''}`;
 
 function Single({ tools, tool }: { tools: PalEntries; tool: PalTool }) {
   const e = tools.get(tool.id);

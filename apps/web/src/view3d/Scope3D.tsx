@@ -59,7 +59,7 @@ export function Scope3DMenu({ s }: { s: Session }) {
     <BarMenu
       icon="cube"
       label={scopeLabel(s)}
-      title="3D pohled, fáze a podlaží"
+      title={`3D pohled, fáze a podlaží\n${scopeLabel(s)}`}
       testid="view3d-scope"
       sections={[...viewSections(s), phaseSection(s), ...storeySections(s)]}
     />
