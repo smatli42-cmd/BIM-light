@@ -10,6 +10,7 @@ import {
 } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { openStorey } from '../../session/sets.ts';
+import { viewPicked } from '../../session/side-panel.ts';
 import {
   deleteView,
   duplicateRoomElevation,
@@ -40,7 +41,10 @@ export function restoreElevations(s: Session) {
   if (s.run('elevation.create', {}).ok) s.toast('Pohledy 1–4 obnoveny podle obrysu budovy.');
 }
 
-export const openRow = (s: Session, x: ListItem) => OPEN[x.kind](s, x.id);
+export function openRow(s: Session, x: ListItem) {
+  OPEN[x.kind](s, x.id);
+  if (x.kind !== 'groupType') viewPicked(s);
+}
 
 /** Zdroj kresby pro Pohledy a výkres; skupina prvků pohled není. */
 export const sourceOf = (x: ListItem): PlaceSource | null =>

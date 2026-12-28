@@ -68,7 +68,7 @@ export function useAutoClose(s: Session, over: boolean): () => void {
     document.addEventListener('pointerdown', down, true);
     return () => document.removeEventListener('pointerdown', down, true);
   }, [s, over]);
-  const key = viewKey(s);
+  const key = `${viewKey(s)}|${sidePanel(s).opened}`;
   const last = useRef(key);
   useEffect(() => {
     if (last.current === key) return;

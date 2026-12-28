@@ -64,6 +64,39 @@ test(`${T} 3: otevření pohledu z Obsahu vysunutý panel zavře`, async ({ page
   await expect(page.getByTestId('panel')).toHaveCount(0);
 });
 
+// Maketa R6 („go“): klik na řádek pohledu vysunutý panel schová vždy, i když je pohled už v okně.
+for (const [what, tab, row] of [
+  ['výkaz', 'ct-project', 'open-schedule-Výkaz stěn'],
+  ['půdorys', 'ct-project', 'open-storey-1.NP'],
+] as const)
+  test(`${T} 3: ${what} z Obsahu vysunutý panel zavře, i když už je otevřený`, async ({ page }) => {
+    await start(page, `ukazka=dum`);
+    const panel = page.getByTestId('panel');
+    for (let i = 0; i < 2; i++) {
+      await page.getByTestId('tab-contents').click();
+      await page.getByTestId(tab).click();
+      await page.getByTestId(row).click();
+      await expect(panel).toHaveCount(0);
+    }
+    // Dvojklik na otevřený pohled dál přejmenovává: panel počká na dopsání názvu.
+    await page.getByTestId('tab-contents').click();
+    await page.getByTestId(row).dblclick();
+    await expect(page.getByTestId('cl-rename-input')).toBeFocused();
+    await page.waitForTimeout(700);
+    await expect(panel).toBeVisible();
+  });
+
+test(`${T} 3: výkres z Obsahu vysunutý panel zavře, i když už je otevřený`, async ({ page }) => {
+  await start(page, `ukazka=dum`);
+  await page.evaluate(() => window.__bim!.run('sheet.create', { folderId: null }));
+  for (let i = 0; i < 2; i++) {
+    await page.getByTestId('tab-contents').click();
+    await page.getByTestId('ct-sheets').click();
+    await page.getByTestId('panel').locator('[data-testid^="sheet-row-"]').first().click();
+    await expect(page.getByTestId('panel')).toHaveCount(0);
+  }
+});
+
 test(`${T} 4, 5: vedle výkresu se výkres zúží, klik do něj panel nezavře a volba přežije načtení`, async ({
   page,
 }) => {

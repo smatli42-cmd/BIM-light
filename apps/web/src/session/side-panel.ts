@@ -18,6 +18,8 @@ export interface SidePanelState {
   readonly mode: PanelMode;
   /** Z panelu se vzal kus na kurzor: vysunutý panel se zavře, jakmile myš odejde do výkresu. */
   readonly taken: boolean;
+  /** Kolikrát se z panelu otevřel pohled: vysunutý panel se zavře, i když ho okno už ukazuje (maketa R6). */
+  readonly opened: number;
 }
 
 export const MODE_STORED: StoredSpec<PanelMode> = {
@@ -38,6 +40,7 @@ const initial = (): SidePanelState => ({
   query: '',
   mode: readStored(MODE_STORED),
   taken: false,
+  opened: 0,
 });
 
 export function sidePanel(s: Session): SidePanelState {
@@ -65,6 +68,9 @@ export function openSide(s: Session, open: SideSection, kind?: LibraryKind) {
 }
 
 export const closeSide = (s: Session) => setSidePanel(s, { open: null, taken: false });
+
+/** V panelu se kliklo na pohled, výkaz nebo výkres. */
+export const viewPicked = (s: Session) => setSidePanel(s, { opened: sidePanel(s).opened + 1 });
 
 /** Klik na sekci v liště: otevřená se zavře, jiná se otevře. */
 export const toggleSide = (s: Session, section: SideSection) =>

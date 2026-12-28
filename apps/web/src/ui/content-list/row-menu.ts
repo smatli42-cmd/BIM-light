@@ -10,6 +10,7 @@ import {
 } from '@bim-light/core';
 import { openPieceDrawing } from '../../session/piece-drawing.ts';
 import { openSheet, windowSheet } from '../../session/section-windows.ts';
+import { viewPicked } from '../../session/side-panel.ts';
 import type { Session } from '../../session/session.ts';
 import { placeGroupType } from './group-types.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
@@ -91,7 +92,7 @@ function sheetsOf({ s, opened }: MenuCtx, x: ListItem): MenuEntry[] {
   return (x.view?.sheets ?? []).map((sh) => ({
     label: `Ukázat výkres ${sh.label}`,
     testid: `cl-show-${sh.label}`,
-    run: () => (openSheet(s, sh.id), opened?.()),
+    run: () => (openSheet(s, sh.id), viewPicked(s), opened?.()),
   }));
 }
 
