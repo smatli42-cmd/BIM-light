@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { createGlobalId, globalIdFromBytes, isGlobalId } from '../ids/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { resolveHeight } from './height.ts';
-import { SCHEMA_VERSION } from './types.ts';
+import { createEmptyProject, type ProjectWithoutLibraries } from './create.ts';
+import { SCHEMA_VERSION, type Model } from './types.ts';
 import { joinRank } from '../join-priority/rank.ts';
 
 describe('rozhodnutí / základy 1–3, 9, 12, 17: model ve tvaru IFC', () => {
@@ -69,6 +70,17 @@ describe('rozhodnutí / základy 1–3, 9, 12, 17: model ve tvaru IFC', () => {
       elevationBpv: 245.3,
     });
     expect(f.model.project.georef.elevationBpv).toBe(245.3);
+  });
+
+  it('fronta 01-13: na nové povinné pole modelu nový projekt nezapomene – chybět smí jen knihovny střech a trámů', () => {
+    // Kontrola typu (npm run typecheck): seznam doplňovaných částí se nesmí rozrůst.
+    expectTypeOf<Exclude<keyof Model, keyof ProjectWithoutLibraries>>().toEqualTypeOf<
+      'roofTypes' | 'beamTypes'
+    >();
+    const m = createEmptyProject(createGlobalId);
+    expect(Object.keys(m.roofTypes).length).toBeGreaterThan(0);
+    expect(Object.keys(m.beamTypes).length).toBeGreaterThan(0);
+    expect(Object.values(m).every((v) => v !== undefined)).toBe(true);
   });
 
   it('základ 9: model nese verzi schématu', () => {

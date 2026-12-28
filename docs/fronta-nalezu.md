@@ -36,7 +36,7 @@ Založeno 2026-12-04: z 235 nálezů revize je 66 opravených v kolech 1–8 (vy
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
 | 01-11 | střední | B | Uloženým vztahem je jen napojení stěn; otvor–hostitel, vršek na desce, trám–stěna a další jsou jen pole s id (`relation/types.ts`). |
-| 01-13 | nízký | D | Nový projekt se skládá přes ruční `Omit` a `as unknown as Model` – nové pole modelu se může zapomenout bez chyby překladu (`model/create.ts`). |
+| 01-13 | vyřešeno | D | ~~Nový projekt se skládá přes ruční `Omit` a `as unknown as Model` – nové pole modelu se může zapomenout bez chyby překladu (`model/create.ts`).~~ 2026-12-29: Nový projekt má všechna povinná pole od začátku, doplňují se jen knihovny střech a trámů; zapomenuté pole ohlásí překladač. Obsah nového projektu beze změny. |
 | 06-6 | nízký | D | Kopie podlaží jde oklikou o 10 km stranou a zpět – sčítání 1e7 mění souřadnice o zaokrouhlení (`commands/project/storey-duplicate.ts`). |
 | K4-1 ([stav](STAV-zpet-znovu.md)) | vyřešeno | A | ~~Ostatní dialogy (Editor typů, Nastavení podlaží, krovu…) nemají hranici Zpět – Ctrl+Z v nich jde do celé historie.~~ 2026-12-28: Pera, Kóty, Zobrazení a Podlaží hotové natrvalo (R8); Knihovna a okno Obsahu zbývají (soubory R6). |
 | R1204-8 | odloženo | C | Pojistka proti nečíslu (`nonFiniteChange`) běží i v náhledu při pohybu myši a projde všechny záznamy změněných částí podle identity – u velkého modelu O(počet prvků) na náhled (`commands/editor.ts`, `model/non-finite.ts`). *(kontrola kola 9)* 2026-12-28: Změřeno: 0,2 ms na náhled u domu i u 468 prvků; nemá smysl. |

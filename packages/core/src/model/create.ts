@@ -1,9 +1,6 @@
 // Nový prázdný projekt: budova, podlaží 1.NP, knihovní materiály, výchozí typy stěn,
 // nastavení zobrazení (Studie, Projekt) s kopiemi použitých šraf a pohled. Ukázková data jsou vymyšlená.
 import { defaultSymbolCategories } from '../symbol/types.ts';
-import { withCabinets } from '../cabinet/project.ts';
-import { withItems } from '../item/project.ts';
-import { withWorktops } from '../worktop/project.ts';
 import { defaultRoomCategories } from '../room/category.ts';
 import { coveringLibraryFor } from '../covering/library.ts';
 import { newView3d } from '../view-3d/types.ts';
@@ -22,6 +19,7 @@ import { withJointLayers } from '../style/presets/joint-layers.ts';
 import { withLayerTree } from '../style/presets/layer-tree.ts';
 import { withSetHalftone } from '../style/presets/set-halftone.ts';
 import { withStyleSets } from '../style/sets.ts';
+import type { Style } from '../style/types.ts';
 import type { View } from '../view/types.ts';
 import type { WallType } from '../wall/types.ts';
 import { WALL_TYPE_LIBRARY, wallTypeFromLibrary } from '../wall-type/library.ts';
@@ -34,11 +32,6 @@ import { withRoofLibrary } from '../roof/project.ts';
 import { withCeilingType } from '../slab-roof/library.ts';
 import { withBeamLibrary } from '../beam/project.ts';
 import { withSteelLibrary } from '../beam/migrate-v50.ts';
-import { withRoofFrames } from '../roof-frame/project.ts';
-import { withGroups } from '../group/project.ts';
-import { withDormers } from '../dormer/project.ts';
-import { withStairs } from '../stair/project.ts';
-import { withRailings } from '../railing/project.ts';
 
 const byId = <T extends { id: Id }>(items: T[]): Record<Id, T> =>
   Object.fromEntries(items.map((i) => [i.id, i]));
@@ -60,138 +53,32 @@ function wallTypes(mats: Material[], newId: IdGenerator): WallType[] {
   }));
 }
 
-/** Model bez 3D pohledu a dat řezů (ta se doplní na konci, aby se id ostatních položek neposunula). */
-type BaseModel = Omit<
-  Model,
-  | 'views3d'
-  | 'windowTypes'
-  | 'roofTypes'
-  | 'beamTypes'
-  | 'roofFrames'
-  | 'dormers'
-  | 'dormerTypes'
-  | 'stairs'
-  | 'stairTypes'
-  | 'stairRules'
-  | 'railings'
-  | 'railingTypes'
-  | 'railingRules'
-  | 'cabinets'
-  | 'cabinetTypes'
-  | 'items'
-  | 'itemTypes'
-  | 'itemTemplates'
-  | 'worktops'
-  | 'footings'
-  | 'footingTypes'
-  | 'ceilings'
-  | 'ceilingTypes'
-  | 'ceilingEdgeTypes'
-  | 'ceilingPresets'
-  | 'atypLibrary'
-  | 'atypCategories'
-  | 'furnitureAssemblies'
-  | 'drainTypes'
-  | 'groups'
-  | 'groupTypes'
-  | 'drafts'
-  | 'sheets'
-  | 'sheetFolders'
-  | 'viewFolders'
-  | 'pieceDrawings'
-  | 'titleBlocks'
-  | 'blocks'
-  | 'symbols'
-  | 'symbolCategories'
-  | 'profiles'
-  | 'frontStyles'
-  | 'assets'
-  | keyof ReturnType<typeof emptySectionData>
-  | keyof ReturnType<typeof emptyElectroData>
->;
+/**
+ * Projekt před doplněním knihoven střech a trámů (ty se doplní, jen když v projektu ještě nejsou). Všechno ostatní
+ * musí mít nový projekt od začátku: zapomenuté pole modelu ohlásí překladač (fronta 01-13).
+ */
+export type ProjectWithoutLibraries = Omit<Model, 'roofTypes' | 'beamTypes'>;
 
 export function createEmptyProject(newId: IdGenerator, name = 'Nový projekt'): Model {
   const m = emptyProject(newId, name);
-  const full = withWorktops(
-    withItems(
-      withCabinets(
-        withRailings(
-          withStairs(
-            withDormers(
-              withGroups(
-                withRoofFrames(
-                  withSteelLibrary(
-                    withBeamLibrary(
-                      withCeilingType(
-                        // Bez výchozího podbití: kreslí se jen vrstvy skladby (fronta-pripominek PR1209-2).
-                        withRoofLibrary({
-                          ...m,
-                          display: withFurnitureDisplay(withStyleSets(withElectroDisplay(m.display))),
-                        }),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
+  // Bez výchozího podbití: kreslí se jen vrstvy skladby (fronta-pripominek PR1209-2).
+  const roofs = withCeilingType(
+    withRoofLibrary({
+      ...m,
+      display: withFurnitureDisplay(withStyleSets(withElectroDisplay(m.display))),
+    }),
   );
+  const full = withSteelLibrary(withBeamLibrary(roofs)) as ProjectWithoutLibraries &
+    Pick<Model, 'roofTypes' | 'beamTypes'>;
   // Strom vrstev až nakonec: podkategorie potřebují všechny kořeny (i Krov z knihovny trámů).
-  const m2 = full as unknown as Model;
   // Šedá sad Elektro a Nábytek až po stromu (Anotace, Značky řezů – H1b).
   return ensureCompositions({
-    ...m2,
-    itemTemplates: {},
-    furnitureAssemblies: {},
-    footings: {},
-    footingTypes: {},
-    ceilings: {},
-    ceilingTypes: {},
-    ceilingEdgeTypes: {},
-    ceilingPresets: {},
-    atypLibrary: {},
-    atypCategories: {},
-    display: withSetHalftone(withJointLayers(withFinishLayer(withLayerTree(m2.display)))),
+    ...full,
+    display: withSetHalftone(withJointLayers(withFinishLayer(withLayerTree(full.display)))),
   });
 }
 
-/** Projekt bez knihoven střech a trámů (doplní se na konci, id ostatních položek se neposunou). */
-type CoreProject = Omit<
-  Model,
-  | 'roofTypes'
-  | 'beamTypes'
-  | 'roofFrames'
-  | 'dormers'
-  | 'dormerTypes'
-  | 'groups'
-  | 'groupTypes'
-  | 'stairs'
-  | 'stairTypes'
-  | 'stairRules'
-  | 'railings'
-  | 'railingTypes'
-  | 'railingRules'
-  | 'cabinets'
-  | 'cabinetTypes'
-  | 'items'
-  | 'itemTypes'
-  | 'itemTemplates'
-  | 'worktops'
-  | 'footings'
-  | 'footingTypes'
-  | 'ceilings'
-  | 'ceilingTypes'
-  | 'ceilingEdgeTypes'
-  | 'ceilingPresets'
-  | 'atypLibrary'
-  | 'atypCategories'
-  | 'furnitureAssemblies'
->;
-
-function emptyProject(newId: IdGenerator, name: string): CoreProject {
+function emptyProject(newId: IdGenerator, name: string): ProjectWithoutLibraries {
   const buildingId = newId();
   const storeyId = newId();
   const mats = materials(newId);
@@ -200,21 +87,8 @@ function emptyProject(newId: IdGenerator, name: string): CoreProject {
   const slabs = slabLibraryForProject(mats, newId);
   const study = Object.values(display.styles)[0];
   if (!study) throw new Error('Chybí výchozí styl');
-  const view: View = {
-    id: newId(),
-    name: `1.NP – ${study.name}`,
-    storeyId,
-    crop: null,
-    scale: study.defaultScale,
-    styleId: study.id,
-    local: {},
-    activeAnnotationLayerId: null,
-    cutPlane: DEFAULT_CUT_HEIGHT,
-    elementOverrides: {},
-    saved: false,
-    phaseFilterId: null,
-  };
-  const model: BaseModel = {
+  const view = firstView(newId(), storeyId, study);
+  return {
     schemaVersion: SCHEMA_VERSION,
     project: { id: newId(), name, georef: { sjtskY: 0, sjtskX: 0, rotationDeg: 0, elevationBpv: 0 } },
     buildings: { [buildingId]: { id: buildingId, name: 'Budova' } },
@@ -238,15 +112,63 @@ function emptyProject(newId: IdGenerator, name: string): CoreProject {
     views: { [view.id]: view },
     schedules: defaultSchedules(),
     wallTags: {},
+    ...emptyParts(),
+    // Id 3D pohledu se bere až na konci, ostatní id se neposunou.
+    views3d: defaultViews3d(newId(), study.id),
   };
-  // Výchozí 3D pohled (jako {3D} v Revitu); id se bere až na konci, ostatní id se neposunou.
-  const view3d = newView3d(newId(), '3D', study.id);
-  return { ...model, ...emptyParts(), views3d: { [view3d.id]: view3d } };
 }
 
-/** Prázdné části nového projektu (řezy, elektro, typy oken a dveří, typy vpustí). */
+/** Půdorys 1.NP ve výchozím stylu. */
+const firstView = (id: Id, storeyId: Id, study: Style): View => ({
+  id,
+  name: `1.NP – ${study.name}`,
+  storeyId,
+  crop: null,
+  scale: study.defaultScale,
+  styleId: study.id,
+  local: {},
+  activeAnnotationLayerId: null,
+  cutPlane: DEFAULT_CUT_HEIGHT,
+  elementOverrides: {},
+  saved: false,
+  phaseFilterId: null,
+});
+
+/** Výchozí 3D pohled (jako {3D} v Revitu). */
+function defaultViews3d(id: Id, styleId: Id): Model['views3d'] {
+  const view3d = newView3d(id, '3D', styleId);
+  return { [view3d.id]: view3d };
+}
+
+/** Prázdné části nového projektu (řezy, elektro, seznamy prvků a typů). */
 const emptyParts = () => ({
   windowTypes: {},
+  roofFrames: {},
+  dormers: {},
+  dormerTypes: {},
+  groups: {},
+  groupTypes: {},
+  stairs: {},
+  stairTypes: {},
+  stairRules: {},
+  railings: {},
+  railingTypes: {},
+  railingRules: {},
+  cabinets: {},
+  cabinetTypes: {},
+  furnitureAssemblies: {},
+  items: {},
+  itemTypes: {},
+  itemTemplates: {},
+  worktops: {},
+  footings: {},
+  footingTypes: {},
+  ceilings: {},
+  ceilingTypes: {},
+  ceilingEdgeTypes: {},
+  ceilingPresets: {},
+  atypLibrary: {},
+  atypCategories: {},
   drainTypes: {},
   drafts: {},
   sheets: {},
