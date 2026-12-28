@@ -242,6 +242,10 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
 29. **Plocha místnosti pod vikýřem (nález z praxe 2026-12-28):** stěna se spodkem výš než 300 mm nad podlahou
     místnost neohraničuje; se šikmým spodkem jen tam, kde k podlaze dosáhne (`room/hanging.ts`). Světlá výška
     pro hranici 1,30 m a objem se pod vikýřem bere ke střeše vikýře, ne k vyříznuté hlavní střeše.
+30. **Výkazy kolem vikýře (nález z praxe 2026-12-28):** výkaz střech počítá rovinu bez svislých otvorů (vikýř,
+    komín, prostup); střešní okna plochu dál nezmenšují. Přerušený okap nemá okapnici, žlab, prkno ani podbití,
+    stejně ve 3D, řezu a IFC. Povrchy: v otvoru vyplněném jinou stěnou se počítá líc té stěny (čelo vikýře),
+    bok vikýře jen vnitřním lícem. Ruční výpočet je v `samples/vykazy-vikyr.test.ts`.
 
 ## Otevřené
 

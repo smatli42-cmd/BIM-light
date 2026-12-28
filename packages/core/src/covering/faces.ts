@@ -22,6 +22,7 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
+import { fillerAt } from './filled.ts';
 import { verticalPlane, v3, type SurfaceFrame } from './frame.ts';
 import type { FaceSide } from './types.ts';
 
@@ -34,6 +35,8 @@ export interface FaceRun {
   readonly length: number;
   /** Rámec s v = 0 v úrovni ±0,000 (výšku podlahy přičte volající). */
   readonly frame: SurfaceFrame;
+  /** Líc stěny nad podlahou uvnitř místnosti (bok vikýře, stěna pod stropem). */
+  readonly hanging?: true;
   /** u půdorysného bodu na líci. */
   uOf(p: Vec2): number;
   /** Půdorysný bod líce v délce u a směr růstu u v něm. */
@@ -50,6 +53,8 @@ interface Hit {
   readonly side: FaceSide;
   /** Jak daleko je hrana od líce (menší = lepší shoda). */
   readonly score: number;
+  /** Líc stěny v otvoru jiné stěny je o tolik hlouběji (filled.ts). */
+  readonly recess?: number;
 }
 
 /** Stěna a strana, na kterou míří hrana a→b (místnost vlevo). */
@@ -73,7 +78,17 @@ function classify(model: Model, walls: readonly Wall[], a: Vec2, b: Vec2): Hit |
       : { wallId: w.id, side: s < pathLength(w.path) / 2 ? 'start' : 'end', score: 1e6 };
     if (!best || hit.score < best.score) best = hit;
   }
-  return best;
+  const edge = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const holed = best && best.score < 1e6 ? walls.find((w) => w.id === best?.wallId) : undefined;
+  const filler = holed ? fillerAt(model, walls, holed, edge, n) : null;
+  return filler ? { ...filler, score: 0 } : best;
+}
+
+/** Body líce posunuté o `recess` mm od místnosti (místnost vlevo). */
+function moved(points: readonly Vec2[], recess = 0): readonly Vec2[] {
+  if (recess < 0.5) return points;
+  const n = leftNormal(norm(sub(points[points.length - 1] as Vec2, points[0] as Vec2)));
+  return points.map((p) => ({ x: p.x - n.x * recess, y: p.y - n.y * recess }));
 }
 
 function straightRun(wallId: Id, side: FaceSide, points: readonly Vec2[]): FaceRun {
@@ -193,6 +208,8 @@ export function loopRuns(model: Model, walls: readonly Wall[], ring: readonly Ve
   return runs.map(({ hit, points }) => {
     const w = byId.get(hit.wallId) as Wall;
     const curved = isArc(w.path) && (hit.side === 'ref' || hit.side === 'opp') && points.length > 2;
-    return curved ? arcRun(w, hit.side, points) : straightRun(hit.wallId, hit.side, points);
+    return curved
+      ? arcRun(w, hit.side, points)
+      : straightRun(hit.wallId, hit.side, moved(points, hit.recess));
   });
 }

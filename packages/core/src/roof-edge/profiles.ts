@@ -12,6 +12,7 @@ import type { RoofSolid } from '../roof/solids.ts';
 import { triangulate } from '../roof/triangulate.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { Fascia, Gutter, Roof } from '../roof/types.ts';
+import { openRoofLines } from './open-lines.ts';
 
 /** Těleso profilu: `bottom` = průřez na začátku hrany, `top` = na konci (stejné pořadí vrcholů). */
 export interface EdgeProfileSolid extends RoofSolid {
@@ -137,7 +138,7 @@ export function roofEdgeSolids(model: Model, roof: Roof, geometry?: RoofGeometry
   const { fascia, gutter } = t?.edgeProfiles ?? { fascia: null, gutter: null };
   if (!fascia && !gutter) return [];
   const geo = geometry ?? roofGeometry(model, roof);
-  const runs = edgeRuns(roof, geo);
+  const runs = edgeRuns(roof, { ...geo, lines: openRoofLines(model, roof, geo.lines) });
   const out: EdgeProfileSolid[] = [];
   const soffit = (r: Run) =>
     (r.line.kind === 'eave' ? t?.overhang?.eave : t?.overhang?.gable)?.thickness ?? 0;

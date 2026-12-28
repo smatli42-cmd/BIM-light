@@ -4,6 +4,8 @@
 import { add, dist, mul, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { lineIntervals, atFrame, type SectionFrame } from '../section/frame.ts';
+import { hangingPrisms } from '../room/hanging.ts';
+import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import type { Prism } from '../wall-roof/prisms.ts';
@@ -116,6 +118,14 @@ const top = (polys: readonly PlanePolygon[]) => Math.max(...polys.flatMap((p) =>
 const overCeilings = (run: FaceRun, low: NonNullable<FaceLevel['low']>, vt: number) =>
   chords(run, -BESIDE).flatMap(({ wall }) => aboveCeilings(low, wall.frame, wall.u0, vt));
 
+/** Kde k líci přiléhá stěna nad podlahou (bok vikýře k čelu, stěna pod stropem k obvodu), líc vidět není. */
+function behindHanging(model: Model, room: Room, run: FaceRun, floorZ: number): Vec2[][] {
+  const prisms = hangingPrisms(model, room, roomInfo(model, room));
+  if (!prisms.length) return [];
+  const front = chords(run, -BESIDE).map((c) => c.wall);
+  return wallRings(front, prisms, floorZ);
+}
+
 /** Líc rovné stěny bez střechy pod podhledy různých výšek; pod jedním podhledem je to zase obdélník. */
 function underCeilings(
   run: FaceRun,
@@ -163,12 +173,14 @@ export function faceShape(model: Model, room: Room, wall: Wall, run: FaceRun, le
   }
   const cut = [
     ...aboveRoof(
-      cs.map((c) => c.face),
+      // Vnější líc boku vikýře leží na okraji otvoru: o střeše rozhoduje bod před lícem, ne na něm.
+      run.hanging ? chords(run, -BESIDE).map((c) => c.wall) : cs.map((c) => c.face),
       faces,
       floorZ,
       vt,
     ),
     ...(low ? overCeilings(run, low, vt) : []),
+    ...behindHanging(model, room, run, floorZ),
   ];
   polygons = cut.length ? difference(polygons, cut) : polygons;
   if (!polygons.length) return { vb, vt: vb, polygons, sloped: true };

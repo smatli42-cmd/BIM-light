@@ -5,6 +5,7 @@
 import type { Vec3 } from '../covering/frame.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { cutRoofSolids, roofHoles } from '../roof/holes.ts';
 import { roofGeometry, type RoofGeometry, type RoofPlane } from '../roof/planes.ts';
 import { roofPlaneSurfaces, type RoofSolid } from '../roof/solids.ts';
 import type { Roof, Soffit } from '../roof/types.ts';
@@ -61,7 +62,7 @@ export function roofSoffits(
   const o = model.roofTypes[roof.typeId]?.overhang;
   if (!o || roof.joinRoof || (!o.eave && !o.gable)) return [];
   const offset = overhangOffset(model, roof);
-  return geo.planes.flatMap((p) => {
+  const all = geo.planes.flatMap((p) => {
     const { eave, gable } = overhangEdges(geo, p.edge);
     const own = geo.edges[eave[0] ?? -1];
     if (!own) return [];
@@ -80,4 +81,6 @@ export function roofSoffits(
       }
     return out;
   });
+  // Vikýř v líci fasády přesah přeruší, podbití v něm není.
+  return cutRoofSolids(all, roofHoles(model, roof.id));
 }

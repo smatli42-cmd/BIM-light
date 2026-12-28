@@ -51,6 +51,8 @@ jako okno (typ + instance). První vikýř v projektu přinese výchozí typ **V
 
 ## Úpravy
 
+- **Výkazy:** plocha hlavní střechy je bez otvoru pod vikýřem, okap se počítá jen tam, kde není přerušený, a výkaz
+  povrchů má vnitřní líc čela a boků.
 - Klikni na stěnu nebo střechu vikýře → info box **Vikýř**: všechna pole, poloha středu čela od začátku okapu
   a spočítané výšky. Změna přepočítá všechny díly; okna v čele se rozloží poměrně se šířkou.
 - **Úchyty v půdorysu:** kolečko uprostřed čela posune vikýř, kolečka na koncích čela mění šířku (pohne se

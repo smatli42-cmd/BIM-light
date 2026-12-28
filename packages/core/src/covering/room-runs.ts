@@ -19,6 +19,9 @@ export function wallFaceRuns(
   walls: readonly Wall[],
 ): FaceRun[] {
   const open = (r: FaceRun) => {
+    // Zadní konec boku vikýře sedí ve skladbě střechy, natírá se jen líc.
+    if ((r.side === 'start' || r.side === 'end') && walls.find((w) => w.id === r.wallId)?.roofBase)
+      return false;
     const { point, dir } = r.at(r.length / 2);
     const front: Vec2 = { x: point.x + dir.y * BEFORE, y: point.y - dir.x * BEFORE };
     return pointInPolygon(front, g.outline);
@@ -27,6 +30,7 @@ export function wallFaceRuns(
     ...[g.outline, ...g.holes].flatMap((loop) => loopRuns(model, walls, loop)),
     ...hangingLoops(model, room, g, walls)
       .flatMap((loop) => loopRuns(model, walls, loop))
-      .filter(open),
+      .filter(open)
+      .map((r): FaceRun => ({ ...r, hanging: true })),
   ];
 }

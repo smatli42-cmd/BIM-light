@@ -2,21 +2,24 @@
 // rozdělená na část nad stavbou a přesah (hranice přesahu typu, roof-overhang/edges.ts), podbití okapu
 // a štítu a délky hran s klempířským prvkem podle druhu (hřebenáč, nároží, úžlabí, okap, štít).
 import type { Vec3 } from '../covering/frame.ts';
+import { difference, planePolygon, polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { insideEdge, overhangEdges, overhangOffset } from '../roof-overhang/edges.ts';
 import { overhangStrips, slideStrips, stripCuts } from '../roof-overhang/strips.ts';
 import { roofSoffits } from '../roof-overhang/soffit.ts';
+import { roofHoles } from '../roof/holes.ts';
 import type { RoofLineKind } from '../roof/lines.ts';
 import { roofGeometry, type RoofGeometry } from '../roof/planes.ts';
 import type { Gutter, Roof } from '../roof/types.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { HalfSpace } from '../slab-roof/joint.ts';
+import { openRoofLines } from './open-lines.ts';
 
 export interface RoofPlaneArea {
   readonly plane: number;
   readonly slope: number;
-  /** Plochy v m² ve skutečném sklonu: celá rovina, nad stavbou, přesah. */
+  /** Plochy v m² ve skutečném sklonu bez svislých otvorů (vikýř, komín): celá rovina, nad stavbou, přesah. */
   readonly area: number;
   readonly main: number;
   readonly overhang: number;
@@ -80,6 +83,13 @@ export function area3(pts: readonly Vec3[]): number {
   return Math.hypot(x, y, z) / 2 / 1e6;
 }
 
+/** Půdorysná plocha mnohoúhelníku uvnitř otvorů (mm²); překryté otvory se počítají jednou. */
+function holeArea(poly: readonly Vec2[], holes: readonly (readonly Vec2[])[]): number {
+  if (!holes.length || poly.length < 3) return 0;
+  const whole = planePolygon(poly);
+  return Math.max(0, polygonsArea(whole) - polygonsArea(difference(whole, holes)));
+}
+
 /** Plochy rovin střechy po zónách a podbití. */
 export function roofPlaneAreas(
   model: Model,
@@ -88,8 +98,10 @@ export function roofPlaneAreas(
 ): RoofPlaneArea[] {
   const offset = overhangOffset(model, roof);
   const soffits = roofSoffits(model, roof, geo);
+  const holes = roofHoles(model, roof.id);
   return geo.planes.map((p) => {
-    const area = p.area / 1e6;
+    const sloped = (plan: number) => plan / p.normal.z / 1e6;
+    const area = p.area / 1e6 - sloped(holeArea(p.polygon, holes));
     const { eave, gable } = overhangEdges(geo, p.edge);
     const keep = roof.joinRoof
       ? []
@@ -100,7 +112,8 @@ export function roofPlaneAreas(
       stripCuts(geo, strips, (_, e) => insideEdge(e, offset).k),
     );
     const inner = keep.reduce<Vec2[]>((poly, h) => clipHalf(poly, h), body);
-    const main = inner.length < 3 ? 0 : Math.min(area, Math.abs(signedArea(inner)) / p.normal.z / 1e6);
+    const main =
+      inner.length < 3 ? 0 : Math.min(area, sloped(Math.abs(signedArea(inner)) - holeArea(inner, holes)));
     const soffit = (kind: 'eave' | 'gable') =>
       soffits
         .filter((s) => s.plane === p.edge && s.soffit === kind)
@@ -126,7 +139,12 @@ export function roofLineLengths(
   const gutter = model.roofTypes[roof.typeId]?.edgeProfiles?.gutter;
   const joined = roof.joinRoof?.edge;
   // Nižší rovina u mezištítu lištu nemá, nad ní přesahuje vyšší; dosednutí přesahu není úžlabí.
-  const lines = geo.lines.filter((l) => !l.abut && !l.overlap);
+  // Okap přerušený vikýřem v líci fasády se počítá jen tam, kde je.
+  const lines = openRoofLines(
+    model,
+    roof,
+    geo.lines.filter((l) => !l.abut && !l.overlap),
+  );
   return lines.map((l) => ({
     kind: l.kind,
     length: Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y, l.b.z - l.a.z) / 1000,
