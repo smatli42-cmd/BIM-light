@@ -30,12 +30,13 @@ const angleGap = (a: number, b: number) => {
   return Math.min(d, 360 - d);
 };
 
-/** Otočil příkaz kus sám (stěna stojí)? Pak už k ní zády není. */
-export const turnedAway = (m: Model, it: Item, mount: FaceMount): boolean =>
-  'wall' in mount.host &&
-  isWallFixture(m, it) &&
-  angleGap(faceLine(m, mount.host.wall, mount.host.face)?.at(0).facing ?? it.rotation, it.rotation) > 1 &&
-  !faceLine(m, mount.host.wall, mount.host.face)?.arc;
+/** Otočil příkaz kus sám (stěna stojí)? Pak už k ní zády není. Po oblouku se natočení mění i pouhým posunem. */
+export function turnedAway(was: Item | undefined, m: Model, it: Item, mount: FaceMount): boolean {
+  if (!('wall' in mount.host) || !isWallFixture(m, it)) return false;
+  const line = faceLine(m, mount.host.wall, mount.host.face);
+  if (!line || (line.arc && was && angleGap(was.rotation, it.rotation) <= 1)) return false;
+  return angleGap(line.at(line.tOf(it.point)).facing, it.rotation) > 1;
+}
 
 /** Stěna, na kterou posunutý nebo otočený předmět přejde: ta za jeho zády, po posunu i jiná v dosahu. */
 export function newWall(m: Model, it: Item, turned: boolean): FaceMount | null {

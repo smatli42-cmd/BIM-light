@@ -201,6 +201,23 @@ describe(`${T}: míra na osu`, () => {
   });
 });
 
+describe(`${T}: bouraná stěna`, () => {
+  it(`${T}: míra na osu se od bourané příčky neměří a předmět na ni nejde postavit`, () => {
+    const c = bath();
+    const [cut] = c.ai.call<string[]>('wall.create', {
+      ...{ storeyId: c.storeyId, typeId: c.typeId, status: 'demolished' },
+      path: { kind: 'line', start: p(1500, 0), end: p(1500, 2000) },
+    });
+    expect(c.ai.model().elements[must(cut)]).toMatchObject({ status: 'demolished' });
+    const h = must(hover(c, 'wcWall', p(2000, 1700)) ?? undefined);
+    expect(h.spot.run.right.t - h.spot.run.left.t).toBeCloseTo(3000, 6);
+    const spots = c.ai.call<{ wall: string }[]>('item.wallSpots', {});
+    expect(spots.some((x) => x.wall === cut)).toBe(false);
+    const item = { template: 'wcWall', along: { wall: cut, face: 'ref', from: 'left', axis: 450 } };
+    expect(() => c.place(item)).toThrow(/bourá/);
+  });
+});
+
 describe(`${T}: předmět jde se stěnou`, () => {
   it(`${T}: posun, otočení i tloušťka stěny vezmou předmět s sebou`, () => {
     const c = bath();
@@ -261,6 +278,28 @@ describe(`${T}: předmět jde se stěnou`, () => {
     expect(c.item(id).rotation).toBeCloseTo(270, 6);
     c.ai.call('item.rotate90', { itemIds: [id] });
     expect(c.item(id).mount).toBeUndefined();
+  });
+
+  it(`${T}: na obloukové stěně otočený předmět zůstane otočený a uvolní se, posunutý jde po oblouku`, () => {
+    const c = bath();
+    const [arc] = c.ai.call<string[]>('wall.create', {
+      ...{ storeyId: c.storeyId, typeId: c.typeId },
+      path: { kind: 'arc', start: p(10000, 0), end: p(16000, 0), bulge: 0.8 },
+    });
+    for (const template of ['wcWall', 'washbasin', 'bathtub']) {
+      const id = c.place({ template, along: { wall: must(arc), face: 'ref', from: 'left', axis: 2500 } });
+      const was = c.item(id);
+      expect(was.mount).toBeDefined();
+      c.ai.call('selection.move', { itemIds: [id], vector: { x: 60, y: 0 } });
+      const moved = c.item(id);
+      expect(moved.mount).toMatchObject({ host: { wall: arc } });
+      expect(moved.rotation).not.toBeCloseTo(was.rotation, 1);
+      c.ai.call('item.rotate90', { itemIds: [id] });
+      expect(c.item(id).mount).toBeUndefined();
+      const turn = (c.item(id).rotation - moved.rotation + 720) % 360;
+      expect(Math.min(Math.abs(turn - 90), Math.abs(turn - 270))).toBeLessThan(1e-6);
+      c.ai.call('selection.delete', { itemIds: [id] });
+    }
   });
 
   it(`${T}: přepnutý druh nechá stěnu i osu, míry má z nové šablony`, () => {

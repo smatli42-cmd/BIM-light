@@ -135,7 +135,7 @@ function followFace(before: Model, m: Model, it: Item, mount: FaceMount): Item |
   const moved = movedItself(before, it, mount);
   const again = moved || newBase(before, m, mount.host);
   const at = again ? faceMountAt(m, it, mount.host, mount.side) : onWall(before, m, it, mount);
-  const turned = moved && sameWall(before, m, mount) && turnedAway(m, it, mount);
+  const turned = moved && sameWall(before, m, mount) && turnedAway(before.items?.[it.id], m, it, mount);
   const here = again && at && (turned || away(m, it, at)) ? null : at;
   const next = here ?? (moved ? rehosted(m, it, mount.side, turned) : null);
   const params = next && hostKey(next.host) !== hostKey(mount.host) ? shrunkParams(m, it, next) : it.params;

@@ -7,7 +7,9 @@ import type { WallSideFace } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { allRoomGeometry } from '../room/queries.ts';
+import { findWall } from '../wall/queries.ts';
 import { faceLine, type FaceLine } from './face-line.ts';
+import { isMain } from './main.ts';
 import { faceRun, faceRuns, type FaceRun } from './run.ts';
 import { freeGaps, laneAt, spanOf, spotAt, type FixtureSpot, type Lane, type Turn } from './spot.ts';
 import { stopOf, type AxisSide } from './stops.ts';
@@ -39,6 +41,9 @@ export function roomBefore(m: Model, line: FaceLine, run: FaceRun): Id | null {
 
 /** Líc: zadaný, jinak na straně bodu nebo souseda, jinak ten s rohem u zadané stěny, jinak jediný v místnosti. */
 function lineOf(m: Model, p: AlongParam, at?: Vec2): FaceLine | string {
+  const wall = findWall(m, p.wall);
+  if (wall && !isMain(wall))
+    return 'along.wall: stěna se bourá nebo patří jiné variantě, předmět na ni nejde';
   if (p.face) return faceLine(m, p.wall, p.face) ?? NO_WALL;
   const both = (['ref', 'opp'] as const).flatMap((f) => faceLine(m, p.wall, f) ?? []);
   if (!both.length) return NO_WALL;

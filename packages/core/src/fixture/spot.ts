@@ -8,6 +8,7 @@ import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 import { allWalls, findWall } from '../wall/queries.ts';
 import { faceLine, hollowGap, type FaceLine } from './face-line.ts';
+import { isMain } from './main.ts';
 import { neighbours, type Band, type Neighbour } from './neighbours.ts';
 import { faceRun, type FaceRun } from './run.ts';
 import { axisStops, type AxisStops } from './stops.ts';
@@ -54,7 +55,7 @@ export function nearestWall(
 ): WallHit | null {
   let best: WallHit | null = null;
   for (const w of allWalls(m)) {
-    if (w.storeyId !== storeyId || w.outline || w.status === 'demolished') continue;
+    if (w.storeyId !== storeyId || w.outline || !isMain(w)) continue;
     for (const face of ['ref', 'opp'] as const) {
       const h = hitOf(m, w.id, face, p);
       if (h && h.gap <= reach && (!best || h.gap < best.gap - 1e-6) && fits(h)) best = h;

@@ -7,8 +7,9 @@ import { wallFrame } from '../item/wall-face.ts';
 import type { Model } from '../model/types.ts';
 import type { FacingEdge } from '../temp-dims/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
-import { allWalls } from '../wall/queries.ts';
+import { allWalls, findWall } from '../wall/queries.ts';
 import type { FaceLine } from './face-line.ts';
+import { isMain } from './main.ts';
 
 /** Konec úseku: roh s jinou stěnou, nebo volný konec zdi. */
 export interface RunEnd {
@@ -39,7 +40,7 @@ function coplanar(m: Model, line: FaceLine): Span[] {
   const base = line.at(0);
   const flat = (p: Vec2) => Math.abs(line.depthOf(p)) < JOIN;
   return allWalls(m).flatMap((w) => {
-    if (w.storeyId !== line.wall.storeyId || w.outline || w.path.kind !== 'line') return [];
+    if (w.storeyId !== line.wall.storeyId || w.outline || w.path.kind !== 'line' || !isMain(w)) return [];
     return (['ref', 'opp'] as const).flatMap((face): Span[] => {
       if (w.id === line.wall.id && face !== line.face) return [];
       const f = wallGeometry(m, w).faces[face];
@@ -95,6 +96,11 @@ function hitArc(line: FaceLine, e: FacingEdge): number[] {
   return [s - h, s + h].filter((x) => x >= -1 && x <= l + 1).map((x) => line.tOf(add(e.a, mul(d, x))));
 }
 
+const stays = (m: Model, wallId: Id): boolean => {
+  const w = findWall(m, wallId);
+  return !!w && isMain(w);
+};
+
 interface Corner extends RunEnd {
   /** Roh uzavírá úsek zleva (líc jiné stěny se dívá doprava). */
   readonly opens: boolean;
@@ -103,7 +109,7 @@ interface Corner extends RunEnd {
 function cornersOf(m: Model, line: FaceLine, s: ReturnType<typeof support>): Corner[] {
   const hit = line.arc ? hitArc : hitLine;
   return wallOutlines(m, line.wall.storeyId)
-    .filter((o) => !s.ids.has(o.target.id))
+    .filter((o) => !s.ids.has(o.target.id) && stays(m, o.target.id))
     .flatMap((o) =>
       o.edges.flatMap((e) =>
         hit(line, e).map((t): Corner => {

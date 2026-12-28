@@ -10,6 +10,7 @@ import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { boxOfPts, hull, wallPlan, type Box2 } from '../stair/clash-geom.ts';
 import { allWalls } from '../wall/queries.ts';
+import { isMain } from './main.ts';
 
 export interface Solid {
   readonly id: Id;
@@ -19,9 +20,6 @@ export interface Solid {
   readonly z0: number;
   readonly z1: number;
 }
-
-type Main = { readonly storeyId: Id; readonly status: string; readonly variant: { readonly kind: string } };
-export const isMain = (x: Main) => x.status !== 'demolished' && x.variant.kind === 'main';
 
 const solid = (id: Id, ring: readonly Vec2[], z0: number, z1: number, wall = false): Solid => ({
   ...{ id, wall, ring, box: boxOfPts(ring), z0, z1 },

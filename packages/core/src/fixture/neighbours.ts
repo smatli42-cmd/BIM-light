@@ -7,10 +7,12 @@ import type { Id } from '../ids/index.ts';
 import { itemFrame, itemShape } from '../item/frame.ts';
 import { faceOf, isUpright, slotOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import type { PiecePart } from '../temp-dims/types.ts';
 import type { FaceLine } from './face-line.ts';
 import { axisFixture } from './kind.ts';
+import { isMain } from './main.ts';
 
 export interface Neighbour {
   readonly id: Id;
@@ -53,25 +55,35 @@ function axisOf(m: Model, line: FaceLine, it: Item): number | null {
   return dot(itemFrame(m, it, s.width).ey, line.at(t).out) > 0.999 ? t : null;
 }
 
-const here =
-  (b: Band, own: ReadonlySet<Id>) =>
-  (x: { id: Id; storeyId: Id; status: string; variant: { kind: string } }) =>
-    x.storeyId === b.storeyId && x.variant.kind === 'main' && x.status !== 'demolished' && !own.has(x.id);
-
 /** Kus leží na desce nebo v přihrádce – místo u zdi zabírá skříň, ne on. */
 const carried = (it: Item) => !!slotOf(it) || (!!faceOf(it) && !isUpright(faceOf(it)?.side ?? 'top'));
 
+interface Standing {
+  readonly id: Id;
+  readonly part: PiecePart;
+  readonly item?: Item;
+}
+
+/** Kusy podlaží s obrysem a výškou; jednou pro model, při pohybu myši se nepočítají znovu. */
+const standing = modelMemo(
+  (storeyId: Id) => storeyId,
+  (m, storeyId: Id): Standing[] => [
+    ...Object.values(m.items ?? {})
+      .filter((it) => it.storeyId === storeyId && isMain(it) && !carried(it))
+      .map((item) => ({ id: item.id, part: itemPart(m, item), item })),
+    ...Object.values(m.cabinets ?? {})
+      .filter((c) => c.storeyId === storeyId && isMain(c) && c.boards.length > 0)
+      .map((c) => ({ id: c.id, part: cabinetPart(m, c) })),
+  ],
+);
+
 export function neighbours(m: Model, line: FaceLine, b: Band, own: ReadonlySet<Id>): Neighbour[] {
-  const ok = here(b, own);
-  const items = Object.values(m.items ?? {}).flatMap((it): Neighbour[] => {
-    if (!ok(it) || carried(it)) return [];
-    const axis = axisOf(m, line, it);
-    const r = rangeIn(line, itemPart(m, it), axis === null ? b : { ...b, z0: -FAR, z1: FAR });
-    return r ? [{ id: it.id, ...r, ...(axis !== null && { axis }) }] : [];
-  });
-  const cabinets = Object.values(m.cabinets ?? {}).flatMap((c): Neighbour[] => {
-    const r = ok(c) && c.boards.length ? rangeIn(line, cabinetPart(m, c), b) : null;
-    return r ? [{ id: c.id, ...r }] : [];
-  });
-  return [...items, ...cabinets].sort((x, y) => x.lo - y.lo);
+  return standing(m, b.storeyId)
+    .flatMap(({ id, part, item }): Neighbour[] => {
+      if (own.has(id)) return [];
+      const axis = item ? axisOf(m, line, item) : null;
+      const r = rangeIn(line, part, axis === null ? b : { ...b, z0: -FAR, z1: FAR });
+      return r ? [{ id, ...r, ...(axis !== null && { axis }) }] : [];
+    })
+    .sort((x, y) => x.lo - y.lo);
 }

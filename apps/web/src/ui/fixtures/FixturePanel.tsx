@@ -2,11 +2,9 @@
 // skupiny druhů, pak druh, míry a míra na osu, kterou nástroj právě píše.
 import { fullParams, sourceOf, templateFor, type FixtureLimits } from '@bim-light/core';
 import { fixtureLimits, setFixtureLimits } from '../../session/fixture-limits.ts';
-import { axisText } from '../../session/fixture-texts.ts';
 import {
   chooseFixture,
   fixtureGroups,
-  fixtureTool,
   fixtureUi,
   goesInTop,
   openFixtures,
@@ -20,7 +18,7 @@ import { ItemFields } from '../cabinet-menu/new/ItemField.tsx';
 import { Glyph, Grid, Note, Section, Tile } from '../cabinet-menu/parts.tsx';
 import { Num } from '../cabinet-panel/fields.tsx';
 import { NewSeating } from '../item/NewItemInfo.tsx';
-import { useCursor } from '../use-session.ts';
+import { AxisBox } from './AxisBox.tsx';
 import { FIXTURE_LABEL } from './FixtureParts.tsx';
 import { KindTiles } from './KindTiles.tsx';
 import { SymbolPic } from './SymbolPic.tsx';
@@ -56,18 +54,6 @@ function Menu({ s }: { s: Session }) {
       {groups.some(([name]) => name === 'Vlastní') && (
         <Note>Vlastní tvary z AI jsou ve skupině Vlastní.</Note>
       )}
-    </div>
-  );
-}
-
-/** Míra na osu, kterou nástroj píše; mění se s kurzorem. */
-function AxisBox({ s }: { s: Session }) {
-  useCursor(s);
-  const text = axisText(s.model, fixtureTool(s)?.now() ?? null, s.typed.len);
-  return (
-    <div class="fx-box" role="status" data-testid="fixture-axis">
-      <b>{text ?? 'Osa od rohu'}</b>
-      <span>{text ? 'Tab měří z druhé strany, Mezerník otočí.' : 'Ukáže se u stěny. Alt vloží volně.'}</span>
     </div>
   );
 }

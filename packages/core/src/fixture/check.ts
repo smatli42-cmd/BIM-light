@@ -8,7 +8,8 @@ import type { Model } from '../model/types.ts';
 import { boxesMeet, boxOfPts, clipConvex, hull } from '../stair/clash-geom.ts';
 import { doorZones, type DoorZone } from './doors.ts';
 import { isWallFixture, limitKind } from './kind.ts';
-import { isMain, itemBodies, solidsAround, type Solid } from './solids.ts';
+import { isMain } from './main.ts';
+import { itemBodies, solidsAround, type Solid } from './solids.ts';
 
 export type FixtureCheckKind =
   'fixtureWall' | 'fixtureDoor' | 'fixtureClash' | 'fixtureAxis' | 'fixtureFront';

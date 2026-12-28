@@ -4,6 +4,7 @@ import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
 import { roomBefore } from '../fixture/along.ts';
 import { faceLine, type FaceLine } from '../fixture/face-line.ts';
+import { isMain } from '../fixture/main.ts';
 import { neighbours } from '../fixture/neighbours.ts';
 import { faceRuns, type FaceRun } from '../fixture/run.ts';
 import { freeGaps } from '../fixture/spot.ts';
@@ -73,7 +74,9 @@ export const itemWallSpots = defineQuery<Params, unknown>({
   run(m, p) {
     if (p.wallId && !findWall(m, p.wallId)) fail('not-found', `Stěna ${p.wallId} neexistuje`);
     return allWalls(m)
-      .filter((w) => (!p.storeyId || w.storeyId === p.storeyId) && (!p.wallId || w.id === p.wallId))
+      .filter(
+        (w) => isMain(w) && (!p.storeyId || w.storeyId === p.storeyId) && (!p.wallId || w.id === p.wallId),
+      )
       .flatMap((w) => (['ref', 'opp'] as const).flatMap((f) => faceLine(m, w.id, f) ?? []))
       .flatMap((line) => faceRuns(m, line).map((run) => runFacts(m, line, run, p)))
       .filter((x) => !p.roomId || x.roomId === p.roomId);

@@ -142,6 +142,8 @@ describe('revize 58-1: komponenty překreslované při pohybu kurzoru', () => {
       'ui/bottom/groups.tsx',
       // Přiblížení a stavový řádek editoru skříně (R7 A) – jen tyto dvě části jeho lišty.
       'ui/cabinet-editor/EditorBar.tsx',
+      // Míra na osu zařizovacího předmětu (jen její řádek, ne celý panel).
+      'ui/fixtures/AxisBox.tsx',
       'ui/layout/BottomBar.tsx',
     ]);
   });

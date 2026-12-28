@@ -55,3 +55,4 @@ Ukázka `?flags=zarizovaci-predmety&ukazka=koupelna-osa`, nápověda `docs/napov
 13. Umyvadla a WC v ukázkách `koupelna`, `zarizovaci-predmety` a v domu s podkrovím mají osu posunutou na 450 od boční
     stěny, protože je nová kontrola oprávněně hlásila.
 14. Ukázka se jmenuje `koupelna-osa`: klíč `koupelna` už má ukázka 3D tvarů, na které stojí testy.
+15. Od stěn ke zbourání a od stěn jiné varianty se neměří a předmět na ně nejde uchytit, ani přes AI.
