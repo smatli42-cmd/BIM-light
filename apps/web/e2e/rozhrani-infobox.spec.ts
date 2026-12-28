@@ -4,6 +4,7 @@
 import { expect, test, type Page } from './base.ts';
 import { clickAt, wall } from './helpers.ts';
 import { openSection } from './panel-helpers.ts';
+import { openFirstCabinet } from './nabytek-helpers.ts';
 
 const T = 'navrh-revize-rozhrani R5';
 
@@ -117,8 +118,7 @@ test(`${T}: v editoru skříně info box pohledu není (editory mají vlastní p
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto('./?ukazka=editor-skrine');
   await page.waitForFunction(() => !!window.__bim);
-  await page.mouse.click(1110, 500);
-  await page.getByTestId('cabinet-open-editor').click();
+  await openFirstCabinet(page);
   await expect(page.getByTestId('cab-editor-more')).toBeVisible();
   await expect(page.getByTestId('ib-view-scale')).toHaveCount(0);
   await expect(page.locator('.infobox.ib5')).toHaveCount(0);

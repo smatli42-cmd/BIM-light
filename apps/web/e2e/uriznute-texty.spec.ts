@@ -2,6 +2,7 @@
 // skříně na šířkách 1117, 1366 a 1920. Text se nesmí uříznout; smí se zkrátit třemi tečkami, když ho řekne bublina.
 import { expect, test, type Page } from './base.ts';
 import { clippedTexts } from './clipped.ts';
+import { newSymbol2D, openSection } from './panel-helpers.ts';
 import { openGroup, uiSize } from './rozhrani-helpers.ts';
 
 const T = 'navrh-revize-rozhrani R8';
@@ -63,6 +64,7 @@ test(`${T}: 3D vedle půdorysu – žádný uříznutý text`, async ({ page }) 
 
 test(`${T}: výkres a razítko – žádný uříznutý text`, async ({ page }) => {
   await start(page, 'paleta-c');
+  await openSection(page, 'contents');
   await page.getByTestId('ct-sheets').click();
   await page.getByTestId('sheet-row-S.01').dblclick();
   await expect(page.getByTestId('pal-group-sheet')).toBeVisible();
@@ -75,8 +77,7 @@ test(`${T}: výkres a razítko – žádný uříznutý text`, async ({ page }) 
 
 test(`${T}: Editor 2D – žádný uříznutý text, názvy hladin celé`, async ({ page }) => {
   await start(page, 'paleta-c');
-  await page.getByTestId('tab-library2d').click();
-  await page.getByTestId('library2d-new').click();
+  await newSymbol2D(page);
   await expect(page.getByTestId('editor2d-layers')).toBeVisible();
   await check(page);
 });

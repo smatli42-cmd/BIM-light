@@ -1,7 +1,7 @@
 // Kontrola připomínek editoru (WebGL): prohlížeč drží jen ~16 kontextů WebGL a při překročení zahodí
 // nejstarší (3D zčerná). Prohazování malého a velkého 3D okna editoru nesmí kontexty hromadit.
 import { expect, test } from './base.ts';
-import { openFlag } from './nabytek-helpers.ts';
+import { openFirstCabinet, openFlag } from './nabytek-helpers.ts';
 
 test('kontrola editor 6: 20× prohodit 3D mezi malým a velkým oknem – živých kontextů WebGL nepřibývá', async ({
   page,
@@ -27,8 +27,7 @@ test('kontrola editor 6: 20× prohodit 3D mezi malým a velkým oknem – živý
   });
   await page.setViewportSize({ width: 1700, height: 1000 });
   await openFlag(page, '&ukazka=editor-skrine');
-  await page.mouse.click(1110, 500);
-  await page.getByTestId('cabinet-open-editor').click();
+  await openFirstCabinet(page);
   await expect(page.getByTestId('cab-editor-small-3d')).toBeVisible();
   const live = () => page.evaluate(() => (window as unknown as { __gl: number }).__gl);
   const start = await live();
@@ -46,8 +45,7 @@ test('připomínka uživatele (skříně 2026-12-11) 11: 3D editoru skříně m�
 }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await openFlag(page, '&ukazka=editor-skrine');
-  await page.mouse.click(1110, 500);
-  await page.getByTestId('cabinet-open-editor').click();
+  await openFirstCabinet(page);
   await page.getByTestId('cab-editor-small-3d').click();
   await expect(page.getByTestId('cab-editor-main-3d')).toBeVisible();
   const mode = page.locator('.cab-editor-open').getByTestId('view3d-mode');

@@ -2,6 +2,7 @@
 // tolik místa, že se do lišty nic jiného nevešlo).
 import { expect, test, type Page } from './base.ts';
 import { settingsPick, uiSize } from './rozhrani-helpers.ts';
+import { openFirstCabinet } from './nabytek-helpers.ts';
 
 const T = 'pokyn uživatele 2026-12-22 / přichytávání jedním tlačítkem';
 
@@ -88,8 +89,7 @@ test(`${T}: pravý klik na tlačítko otevře nabídku; editor skříně má tot
   await expect(page.getByTestId('snap-menu-menu')).toBeVisible();
   await page.goto('./?ukazka=editor-skrine');
   await page.waitForFunction(() => !!window.__bim);
-  await page.mouse.click(1110, 500);
-  await page.getByTestId('cabinet-open-editor').click();
+  await openFirstCabinet(page);
   const bar = page.getByTestId('bottombar');
   await expect(bar.getByTestId('snap-menu')).toBeVisible();
   await expect(bar.getByTestId('bar-F8')).toHaveCount(0);

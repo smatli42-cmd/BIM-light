@@ -1,11 +1,23 @@
 // Společné kroky prohlížečových testů nábytku (přepínač nabytek zapnut natrvalo 2026-12-12; query = „&…“).
+import { cabinetFootprint } from '@bim-light/core';
 import { expect, type Page } from './base.ts';
+import { model, px } from './helpers.ts';
 import { palTool } from './rozhrani-helpers.ts';
 
 export async function openFlag(page: Page, query = '') {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await page.goto(query ? `./?${query.slice(1)}` : './');
   await page.waitForFunction(() => !!window.__bim);
+}
+
+/** Klikne v půdorysu do první skříně projektu, ať je výkres jakkoli široký, a otevře její editor. */
+export async function openFirstCabinet(page: Page) {
+  const m = await model(page);
+  // Čtvrtina úhlopříčky, ne střed: středem skříně v ukázce vede hřeben střechy a klik by vybral ji.
+  const [a, , c] = cabinetFootprint(m, Object.values(m.cabinets)[0]!);
+  const at = await px(page, a!.x + (c!.x - a!.x) / 4, a!.y + (c!.y - a!.y) / 4);
+  await page.mouse.click(at.x, at.y);
+  await page.getByTestId('cabinet-open-editor').click();
 }
 
 /** Přehled Nový kus nábytku (paleta Nábytek); z editoru skříně se nejdřív přepne na záložku podlaží. */

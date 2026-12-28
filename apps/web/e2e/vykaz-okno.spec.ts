@@ -4,7 +4,8 @@ import { expect, test, type Page } from './base.ts';
 import { px } from './helpers.ts';
 
 const N = 'nález 2026-12-28 / okno výkazu';
-const LONG = 'Výpis podhledů a zařízení v podhledech pro rozpočet a pro výrobce';
+const LONG =
+  'Výpis podhledů a zařízení v podhledech pro rozpočet, pro výrobce a pro stavbu včetně napojení na stěny';
 
 async function start(page: Page, query: string, width: number) {
   await page.setViewportSize({ width, height: 768 });
@@ -12,9 +13,15 @@ async function start(page: Page, query: string, width: number) {
   await page.waitForFunction(() => !!window.__bim, undefined, { timeout: 30_000 });
 }
 
-/** Podhledy › Otevřít výpis je za přepínačem; ostatní výkazy jsou v Obsahu › Projekt. */
+/** Obsah › Projekt; na malém okně je panel po startu zavřený a otevřením pohledu se zase zavře. */
+async function openContents(page: Page) {
+  const project = page.getByTestId('ct-project');
+  if (!(await project.isVisible())) await page.getByTestId('tab-contents').click();
+  await project.click();
+}
+
 async function openList(page: Page, name: string) {
-  await page.getByTestId('ct-project').click();
+  await openContents(page);
   await page.getByTestId(`open-schedule-${name}`).click();
   await expect(page.getByTestId('schedule-dialog')).toBeVisible();
 }
@@ -93,11 +100,12 @@ test(`${N}: výpis podhledů – na 1366 × 768 nastavení nezakrývá sloupce`,
 
 test(`${N}: nově založený výkaz má nastavení otevřené, po návratu k jinému se zavře`, async ({ page }) => {
   await start(page, 'ukazka=vypis-oken', 1366);
-  await page.getByTestId('ct-project').click();
+  await openContents(page);
   await page.getByTestId('schedule-new').click();
   await page.getByTestId('cl-schedule-wall-types').click();
   await expect(page.getByTestId('schedule-title')).toHaveText('Nový výkaz');
   await expect(page.getByTestId('schedule-settings')).toBeVisible();
+  await openContents(page);
   await page.getByTestId('open-schedule-Výpis oken').click();
   await expect(page.getByTestId('schedule-title')).toHaveText('Výpis oken');
   await expect(page.getByTestId('schedule-settings')).toHaveCount(0);

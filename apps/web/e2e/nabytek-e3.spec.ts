@@ -2,7 +2,7 @@
 // a materiály z levého panelu editoru.
 import { expect, test } from './base.ts';
 import { clickAt, run } from './helpers.ts';
-import { addGroup, frontPoint, more, openFlag, placeFn } from './nabytek-helpers.ts';
+import { addGroup, frontPoint, more, openFirstCabinet, openFlag, placeFn } from './nabytek-helpers.ts';
 
 test('navrh-editor-skrine E3: šatní tyč a dekor z panelu – čela ořech, celá skříň antracit, Zpět', async ({
   page,
@@ -131,8 +131,7 @@ test('navrh-editor-skrine 5 / E3: tlačítko 3D otevřená otevře 3D okno, mode
   await openFlag(page, '&ukazka=editor-skrine');
   const id = await page.evaluate(() => Object.keys(window.__bim!.model().cabinets)[0]!);
   const before = await page.evaluate((cid) => JSON.stringify(window.__bim!.model().cabinets[cid]), id);
-  await page.mouse.click(1110, 500);
-  await page.getByTestId('cabinet-open-editor').click();
+  await openFirstCabinet(page);
   await more(page, 'cab-editor-3d-open');
   await expect(page.locator('[data-testid^="view3d"]').first()).toBeVisible();
   expect(await page.evaluate((cid) => JSON.stringify(window.__bim!.model().cabinets[cid]), id)).toBe(before);
@@ -142,8 +141,7 @@ test('navrh-nabytek-na-miru 3a / E3: Legenda dílců z editoru – výkaz po sku
   page,
 }) => {
   await openFlag(page, '&ukazka=editor-skrine');
-  await page.mouse.click(1110, 500);
-  await page.getByTestId('cabinet-open-editor').click();
+  await openFirstCabinet(page);
   await more(page, 'cab-editor-legend');
   const legends = () =>
     page.evaluate(

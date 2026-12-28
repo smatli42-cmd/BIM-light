@@ -1,15 +1,14 @@
 // Připomínka uživatele 2026-12-11 (editor 1): „v editoru nefunguje tlačítko zpět, editor při jeho zmáčknutí
 // spadne“ – po Zpět zůstal výběr přihrádky, která už neexistuje. Zpět (tlačítko i Ctrl+Z) po každém druhu úpravy.
 import { expect, test } from './base.ts';
-import { addGroup, openFlag, placeFn } from './nabytek-helpers.ts';
+import { addGroup, openFirstCabinet, openFlag, placeFn } from './nabytek-helpers.ts';
 
 test('připomínka editor 1: Zpět tlačítkem i Ctrl+Z po dělení, dvířkách, zásuvkách, šabloně a barvě – editor nespadne', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await openFlag(page, '&ukazka=editor-skrine');
-  await page.mouse.click(1110, 500);
-  await page.getByTestId('cabinet-open-editor').click();
+  await openFirstCabinet(page);
   const main = page.getByTestId('cab-editor-main');
   const box = (await main.boundingBox())!;
   const pick = () => page.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.5);
@@ -70,8 +69,7 @@ test('připomínky editor 6 a 7: malé 3D jde zvětšit do velkého okna (malé 
 }) => {
   await page.setViewportSize({ width: 1700, height: 1000 });
   await openFlag(page, '&ukazka=editor-skrine');
-  await page.mouse.click(1110, 500);
-  await page.getByTestId('cabinet-open-editor').click();
+  await openFirstCabinet(page);
   // 7: posun prostředním tlačítkem – kresba se posune (obrys skříně ve velké kresbě).
   const main = page.getByTestId('cab-editor-main');
   const box = (await main.boundingBox())!;
