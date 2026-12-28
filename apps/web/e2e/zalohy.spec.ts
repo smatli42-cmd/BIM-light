@@ -32,11 +32,29 @@ async function start(page: Page, flags = '?flags=zalohy') {
 const walls = async (page: Page) => Object.keys((await model(page)).elements).length;
 const dot = (page: Page) => page.getByTestId('save-dot');
 
-/** Uloží ikonou a počká, až zmizí tečka neuložených změn. */
+/** Uloží ikonou a počká na dokončení (i beze změny, kdy tečka není): přibude ruční verze v prohlížeči. */
 async function save(page: Page) {
+  const before = await manualVersions(page);
   await page.getByTestId('save').click();
+  await expect.poll(() => manualVersions(page)).toBeGreaterThan(before);
   await expect(dot(page)).toHaveCount(0);
 }
+
+const manualVersions = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const open = indexedDB.open('bim-light-projekty');
+        open.onerror = () => reject(open.error ?? new Error('databáze'));
+        open.onsuccess = () => {
+          const all = open.result.transaction('verze').objectStore('verze').getAll();
+          all.onsuccess = () => {
+            open.result.close();
+            resolve((all.result as { kind: string }[]).filter((v) => v.kind === 'manual').length);
+          };
+        };
+      }),
+  );
 
 const change = (page: Page) =>
   page.evaluate(() => {
