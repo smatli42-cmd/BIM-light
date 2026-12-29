@@ -1,6 +1,6 @@
 # Zkušební stavby 2026-12-29
 
-Tři vymyšlené stavby postavené v programu jen myší a klávesnicí (vývojová verze z `main`, okno 1600 × 900 a
+Čtyři vymyšlené stavby postavené v programu jen myší a klávesnicí (vývojová verze z `main`, okno 1600 × 900 a
 1366 × 768). Čísla nálezů „stavba-pořadí“ jsou i v názvech testů.
 
 ## Stavba 1: rodinný dům 10 × 8 m
@@ -206,6 +206,72 @@ První ruční výpočet hranice 1,30 m nepočítal s podhledem pod krokvemi (vy
 
 Asi 190 kliků a 300 kláves včetně opakovaných zkoušek. Nejvíc: výběr vikýře pod krokvemi (3-11), hledání místa pro
 široký vikýř ve valbě (3-1, 3-9) a zadání popisu skladby, které se ukončuje jen Enterem nebo dvojklikem.
+
+## Stavba 4: přístavba ke stávajícímu domu s bouráním
+
+Stávající dům 8 000 × 6 000 (zdivo 300), přístavba 4 000 × 6 000 (obvodová zateplená 465), dvě podlaží po 3 000.
+Ve společné zdi 1.NP vybouráno 3 000 mm, nad otvorem IPE 200 na dvou sloupcích Jekl 100/100/5. Strop ŽB 250, balkon
+3 000 × 1 200, venkovní podesta 1 200 × 1 500 a tři stupně. Výkres A2: dva půdorysy, řez, pohled a tři tabulky.
+
+### Porovnání na konci
+
+| Co | Ručně | Program |
+| --- | --- | --- |
+| Místnosti 2.NP | 7 400 × 5 400 = 39,96; 3 535 × 5 070 = 17,92 m² | stejné |
+| Propojené 1.NP | 39,96 + 17,92 + 0,3 × 3,0 = 58,78 m² | 58,78 v půdorysu, výpisu i PDF |
+| 1.NP po posunu východní zdi o 500 | 61,32 m² | 61,32 |
+| Světlá výška 1.NP | 3 000 − 150 − 260 (strop i s omítkou 10) = 2 590 | 2 590 |
+| Kóty jižní a východní zdi | 8 000 + 4 000; 6 000 | součty řetězů sedí |
+| Zateplené stěny, délka | 2 × (3 767,5 + 5 535 + 3 767,5) = 26,14 m | 26,16: výkaz sčítá zaokrouhlené řádky (dřívější rozhodnutí) |
+| Zdivo 300 bez bourané části | 50,60 m | **53,60**, nález 4-12 |
+| Sloupky | 2 × 2 550 (od nosné desky na −150) = 5,10 m | 5,10 |
+| Průvlak | 3,30 m | 3,30 |
+
+### Opravené chyby
+
+| Č. | Co bylo špatně | Kde je oprava |
+| --- | --- | --- |
+| 4-1 | Bourat část: délku nešlo napsat | `b6b776003`, v `main` |
+| 4-2 | Panel stěny říkal opačnou stranu tloušťky | `b6b776003`, v `main` |
+| 4-3 | Deska podle stěn nešla po vnějším líci přes zdi různé tloušťky a zbytky vybourané zdi | `8eb0db65b`, v `main` |
+| 4-4 | Rámeček výběru začatý v místnosti posunul desku pod ní | `b23b677ba`, v `main` |
+| 4-5 | Konec schodišťového ramene se nechytal na hranu desky | `2529649b4`, v `main` |
+| 4-7 | Okno vložené myší mělo polohu na zlomky milimetru (kóty 2 097,2) | `da38ff6b2`, v `main` |
+| 4-8 | Ve výkresu bourání visely kóty nových zdí ve vzduchu | `00215d5ff`, v `main` |
+| 4-9 | Na výkresu nefungovalo Home ani Z, spodní lišta přibližovala skrytý půdorys a po změně formátu list přetekl | `4769ede06`, v `main` |
+| 4-10 | Výkres s půdorysy a tabulkou se jmenoval „Výkaz stěn“ | `282b3f092`, v `main` |
+| 4-11 | Nová kresba nebo tabulka se položila přes titulek kresby nad ní | `auto/pruchod-stavbou` |
+
+### Otevřené
+
+- **4-12, střední, předáno kontrole výstupů:** výchozí Výkaz stěn přičte bourané stěny a neukáže to.
+  Zopakování: část stěny označit jako bouranou a dát Výkaz stěn na výkres.
+- **4-6, nízká, k rozhodnutí (vzhled):** čelo stropu na nezateplené zdi je ve 3D vidět jako šedý pás, v pohledu chybí.
+- **4-13, nízká:** v 1 : 100 se kryje popis ramene schodů s popisem dveří a písmeno řezu s kótou. Příklad: venkovní
+  dveře s podestou, řez skrz ně a kóta východní zdi.
+- **Neověřeno na webu:** při exportu PDF místní vývojový server nepodal soubor `manifold.wasm` (odečítání těles) a
+  konzole hlásila chybu. PDF vzniklo správně; stavba odečítané díly nemá. Na sestavené aplikaci jsem to nezkoušel.
+
+### Návrhy (neprogramováno)
+
+- Nový řez by mohl převzít fázi z půdorysu, ze kterého vznikl. Řez zůstal na „Vše“ a kreslil vybouranou zeď jako
+  stojící; všiml jsem si toho až v PDF.
+- Příkaz na sloučení rozdělené stěny; při bourání části ukázat už u prvního kliku vzdálenost od konce stěny.
+- Home v půdorysu bere jen stěny, venkovní schody a podesta zůstanou mimo okno (dnes záměr, pokyn 2026-12-28).
+- Volbu Stav stěny dát v panelu výš.
+
+### Co prošlo
+
+- Změna typu 465 → 330, posun zdi s dveřmi, smazání zdi s okny, přerušený nástroj; všude Zpět a Znovu.
+- Přepsání kóty 1 739 na 1 740 posunulo jen okno O01, Zpět a Znovu sedí.
+- Fáze Bourací, Plánovaný, Srovnávací a Vše v půdorysu, Plánovaný v řezu; Studie i Projekt; čtyři pohledy a 3D.
+- Tmavý vzhled půdorysu, řezu a výkresu; výkres i v okně 1366 × 768. Tmavé 3D a pohledy jsem u této stavby neprošel.
+- PDF A2 s tabulkami; po otevření uloženého souboru se model lišil jen úpravami provedenými po kontrolním výpisu.
+
+### Kde to zdržovalo
+
+Asi 315 kliků a 310 kláves i s opakováním. Nejvíc: nástup venkovních schodů kolmo na dveře (bez pomocné čáry snadno
+o 10 mm šikmo), klikání mimo plátno do panelu Obsah a fáze, která se nastavuje v každém pohledu zvlášť.
 
 ## Nálezy předané z jiných kontrol (2026-12-29)
 
