@@ -94,16 +94,19 @@ function linkedSlabs(m: Model): Model {
 /** Proč text nejde přečíst: prázdný, useknutý projekt (nedokončené stažení, plný disk), nebo něco cizího. */
 function unreadable(text: string): string {
   if (!text.trim()) return 'Soubor je prázdný';
-  if (text.slice(0, 200).includes(`"${PROJECT_FORMAT}"`))
+  // Samé nuly nechá na disku výpadek proudu uprostřed zápisu.
+  if (text.slice(0, 200).includes(`"${PROJECT_FORMAT}"`) || !/[^\0]/.test(text))
     return 'Soubor je neúplný nebo poškozený. Otevři jeho zálohu nebo starší verzi projektu';
   return 'Soubor není projekt BIM-light';
 }
 
+/** Značka pořadí bajtů, kterou přidá Poznámkový blok, k obsahu nepatří. */
+const readJson = (text: string): unknown => JSON.parse(text.replace(/^\ufeff/, ''));
+
 export function parseProject(text: string, migrations: Migrations = PROJECT_MIGRATIONS): LoadResult {
   let raw: unknown;
   try {
-    // Značka pořadí bajtů, kterou přidá Poznámkový blok, k obsahu nepatří.
-    raw = JSON.parse(text.replace(/^\ufeff/, ''));
+    raw = readJson(text);
   } catch {
     return { ok: false, error: unreadable(text) };
   }
@@ -137,7 +140,7 @@ export function parseProject(text: string, migrations: Migrations = PROJECT_MIGR
 /** Formát dat uloženého projektu; undefined = text není projekt BIM-light. */
 export function projectSchema(text: string): number | undefined {
   try {
-    const raw: unknown = JSON.parse(text);
+    const raw = readJson(text);
     if (!isRecord(raw) || raw['format'] !== PROJECT_FORMAT) return undefined;
     const v = raw['schemaVersion'];
     return typeof v === 'number' ? v : undefined;
