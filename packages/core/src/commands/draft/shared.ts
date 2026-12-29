@@ -49,7 +49,8 @@ function checkShape(s: DraftShape) {
   if (s.kind === 'polyline') {
     checkPath(s.path, 2, 'Řetězová čára');
     const [a, ...rest] = s.path.points;
-    if (rest.every((p) => a && Math.hypot(p.x - a.x, p.y - a.y) < 0.5))
+    // Jen shodné body: z výkresu DXF přijde i platná kresba menší než půl milimetru.
+    if (rest.every((p) => a && Math.hypot(p.x - a.x, p.y - a.y) < 1e-6))
       fail('invalid', 'Čára má nulovou délku');
   }
   if ((s.kind === 'text' || s.kind === 'label') && !s.text.trim()) fail('invalid', 'Text je prázdný');
