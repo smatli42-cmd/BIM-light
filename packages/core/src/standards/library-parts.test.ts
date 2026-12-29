@@ -148,6 +148,7 @@ describe(`${P}: razítka`, () => {
       mode: 'overwrite',
     });
     expect(previewItem(pre, 'titleBlocks', 'Kancelář')).toMatchObject({ action: 'overwrite', sheets: 1 });
+    expect(pre.sheetsChanged).toBe(1);
   });
 });
 
