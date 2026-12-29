@@ -3,6 +3,8 @@ import { northAngle, planFrame, planOf, viewBackdrops, type View } from '@bim-li
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { siteUi } from '../../session/site-ui.ts';
+import { is3DFocused } from '../../view3d/state.ts';
+import { Toasts } from '../Overlays.tsx';
 import type { SectionTrackerState } from '../section/SectionCanvas.tsx';
 import { TrackerBox } from '../section/SectionWindowView.tsx';
 import { SkippedNotice } from '../SkippedNotice.tsx';
@@ -53,6 +55,7 @@ export function SiteWindowView(p: { s: Session; index: number; v: View; cls: str
         <NetworkPopover s={s} v={v} />
         <NetworkWarning s={s} v={v} />
         {table && <PlotTable s={s} v={v} />}
+        {!suffix && !is3DFocused(s) && <Toasts s={s} />}
       </main>
     </section>
   );

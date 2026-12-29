@@ -5,7 +5,7 @@ import { cabinetFittings } from '../cabinet/handles.ts';
 import { cabinetParts } from '../cabinet/parts.ts';
 import type { BoardRole, Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
-import { num, text, type ScheduleSourceDef } from './fields.ts';
+import { long, num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import { worktopRows } from './source-worktops.ts';
 import type { ScheduleDef, ScheduleRow } from './types.ts';
@@ -95,9 +95,9 @@ export const CABINET_PARTS_SOURCE: ScheduleSourceDef = {
     text('storey', 'Podlaží'),
     num('position', 'Poz.', '', 0, false),
     text('group', 'Skupina'),
-    text('name', 'Dílec'),
+    long('name', 'Dílec', 70),
     text('material', 'Materiál'),
-    text('legend', 'Materiál / kování'),
+    long('legend', 'Materiál / kování', 70),
     num('thickness', 'Tl.', 'mm', 0, false),
     text('decor', 'Dekor'),
     text('edge', 'Hrana'),

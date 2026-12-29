@@ -13,7 +13,9 @@ import type { Session } from '../../session/session.ts';
 import { openSheet } from '../../session/section-windows.ts';
 import { settingsShown, showSettings } from '../../session/schedule-settings.ts';
 import { activate } from '../../session/windows.ts';
+import { Toasts } from '../Overlays.tsx';
 import { Icon, IconButton } from '../icons/Icon.tsx';
+import { is3DFocused } from '../../view3d/state.ts';
 import { useHistoryKeys } from '../kit/use-history-keys.ts';
 import { ScheduleSettings } from './ScheduleSettings.tsx';
 import { ScheduleCards } from './ScheduleCards.tsx';
@@ -121,6 +123,7 @@ export function ScheduleWindowView(p: { s: Session; index: number; scheduleId: s
           <Content s={s} def={def} t={table} />
           {settings && <ScheduleSettings s={s} def={def} />}
         </div>
+        {active && !is3DFocused(s) && <Toasts s={s} />}
       </main>
     </section>
   );
