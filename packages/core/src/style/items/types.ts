@@ -107,6 +107,8 @@ export interface DrawItem {
   readonly options?: Readonly<Record<string, ItemOption>>;
   /** Další skupiny okna, ve kterých se položka ukazuje také (povrchová šrafa stěny i ve skupině Šrafy). */
   readonly alsoIn?: readonly string[];
+  /** Odkud je barva čáry, dokud ji nikdo nenastaví („barva povrchu“); chybí = barva čáry prvku. */
+  readonly colorFrom?: string;
   /** Položka jen s volbami, skrýt nejde (písmo a výška textů výkresu). */
   readonly always?: boolean;
   /** Rychlá volba v panelu Vrstvy (dřívější „podprvky kresby“). */
@@ -122,6 +124,11 @@ export interface ItemLine {
    * bere barvu z povrchu). `stroke.color` už je prolnutá.
    */
   readonly blend?: number;
+  /**
+   * Pero / barvu položce výslovně nastavil styl, pravidlo, pohled nebo přepis: má přednost před hodnotou, kterou
+   * si generátor bere odjinud (povrchová šrafa z povrchu; Revit: přepis v V/G přebije materiál).
+   */
+  readonly set?: { readonly pen: boolean; readonly color: boolean };
 }
 
 /** Stejná tovární hodnota ve všech podrobnostech. */

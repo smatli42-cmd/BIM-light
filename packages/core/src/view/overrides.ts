@@ -108,8 +108,14 @@ function moveOne(
     const combo = d.layerCombinations[style.layerCombinationId];
     const st = l.layerStates?.[key];
     if (!combo || !st) return [d, style, KEEP];
+    // Pohled s vlastní kombinací vrstev kombinaci stylu nečte → úprava zůstane i v pohledu (jako u pravidel).
+    const own = !!view.layerCombinationId && view.layerCombinationId !== combo.id;
     const next = { ...combo, states: { ...combo.states, [key]: st } };
-    return [{ ...d, layerCombinations: { ...d.layerCombinations, [combo.id]: next } }, style];
+    return [
+      { ...d, layerCombinations: { ...d.layerCombinations, [combo.id]: next } },
+      style,
+      own ? KEEP : undefined,
+    ];
   }
   if (part === 'rule') {
     const combo = d.overrideCombinations[style.overrideCombinationId];

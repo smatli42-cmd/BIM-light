@@ -89,6 +89,7 @@ function remapStyle(current: DisplaySettings, s: Style, named: Style, id: (x: Id
     layerCombinationId: id(s.layerCombinationId),
     overrideCombinationId: id(s.overrideCombinationId),
     defaultAnnotationLayerId: id(s.defaultAnnotationLayerId),
+    ...(s.sectionAnnotationLayerId && { sectionAnnotationLayerId: id(s.sectionAnnotationLayerId) }),
     ...(s.phaseFilterId && { phaseFilterId: id(s.phaseFilterId) }),
   };
 }

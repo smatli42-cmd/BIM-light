@@ -2,6 +2,9 @@
 // Zpět. Nové pravidlo grafiky pro pravidla pohledu (rule.create; editor pravidel je NZ8).
 import type { Id } from '../../ids/index.ts';
 import { putView, setDisplay } from '../../model/update.ts';
+import { withHatchOfEffect } from '../../hatch/project.ts';
+import { CATEGORIES } from '../../model/categories.ts';
+import { EFFECT_SCHEMA } from '../../style/package-schema.ts';
 import { RULE_PROPERTIES } from '../../style/conditions.ts';
 import type { GraphicEffect, Predicate, Rule } from '../../style/types.ts';
 import { viewDiff } from '../../view/diff.ts';
@@ -92,6 +95,18 @@ const PREDICATE: JsonSchema = {
   required: ['property', 'op', 'value'],
 };
 
+/** Kategorie a barvy pravidla: neznámou by dovoz nastavení pravidlo vypnul a kreslení neumělo. */
+function checkRule(p: { conditions: Predicate[]; effect: GraphicEffect }): void {
+  for (const c of p.conditions.filter((x) => x.property === 'category'))
+    for (const v of [c.value].flat())
+      if (!(CATEGORIES as readonly unknown[]).includes(v))
+        fail('invalid', `Kategorie „${String(v)}“ neexistuje`);
+  for (const key of ['lineColor', 'fillColor', 'surfaceColor'] as const) {
+    const color = p.effect[key];
+    if (color && !/^#[0-9a-fA-F]{6}$/.test(color)) fail('invalid', `${key}: barva musí být #rrggbb`);
+  }
+}
+
 export const ruleCreate = defineCommand<{ name: string; conditions: Predicate[]; effect: GraphicEffect }>({
   name: 'rule.create',
   label: 'Nové pravidlo grafiky',
@@ -103,7 +118,7 @@ export const ruleCreate = defineCommand<{ name: string; conditions: Predicate[];
     {
       name: { type: 'string' },
       conditions: { type: 'array', items: PREDICATE, minItems: 1 },
-      effect: { type: 'object', description: 'efekt grafiky, např. { "lineColor": "#c62828" }' },
+      effect: { ...EFFECT_SCHEMA, description: 'efekt grafiky, např. { "lineColor": "#c62828" }' },
     },
     ['name', 'conditions', 'effect'],
   ),
@@ -116,8 +131,10 @@ export const ruleCreate = defineCommand<{ name: string; conditions: Predicate[];
   ],
   run(model, p, ctx) {
     if (!p.name.trim()) fail('invalid', 'Pravidlo musí mít název');
+    checkRule(p);
+    const d = withHatchOfEffect(model.display, p.effect);
+    if (!d) return fail('not-found', 'Šrafa v pravidle neexistuje (viz hatch.list)');
     const rule: Rule = { id: ctx.newId(), name: p.name.trim(), conditions: p.conditions, effect: p.effect };
-    const d = model.display;
     return { model: setDisplay(model, { ...d, rules: { ...d.rules, [rule.id]: rule } }), created: [rule.id] };
   },
 });

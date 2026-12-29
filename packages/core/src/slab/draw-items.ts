@@ -32,9 +32,10 @@ export const SLAB_ITEMS = [
     label: 'Povrchová šrafa horního líce',
     description:
       'Půdorys: povrchová šrafa materiálu horní vrstvy desky bez místnosti (terasa, chodník) ve skutečných mm ' +
-      '(navrh-povrchove-srafy). Pero a barvu dává materiál, typ čáry položka.',
+      '(navrh-povrchove-srafy). Pero a barvu dává povrch, dokud je nenastaví položka.',
     views: ['plan'],
     line: 'layer',
+    colorFrom: 'barva povrchu',
     defaults: ALWAYS,
     alsoIn: ['Šrafy'],
   },

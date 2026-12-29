@@ -120,6 +120,12 @@ export const viewSetLock = defineCommand<{ viewId: Id; locked: boolean; onConfli
         `Pohled má ${n} úprav oproti stylu – vraťte je (reset), nebo uložte do stylu (toStyle)`,
       );
     const m = n && p.onConflict === 'toStyle' ? toStyle(model, v) : model;
+    if (p.onConflict === 'toStyle' && viewDiff(m.display, viewOf(m, v.id)).some((e) => e.part === 'layer'))
+      fail(
+        'invalid',
+        'Pohled má vlastní kombinaci vrstev a úpravy vrstev do ní – nejdřív je uložte do ní (Přepsat kombinaci ' +
+          'vrstev), nebo je vraťte',
+      );
     // Zamčený pohled sleduje styl přesně: i úpravy shodné se stylem (dnes bez účinku) se zahodí.
     return { model: putView(m, { ...viewOf(m, v.id), local: {}, phaseFilterId: null, locked: true }) };
   },

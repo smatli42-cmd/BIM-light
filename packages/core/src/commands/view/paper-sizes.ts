@@ -6,6 +6,9 @@ import { PAPER_SIZE_KEYS, type PaperSizes } from '../../style/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
+/** Největší velikost textu nebo značky na papíře (mm); víc je překlep. */
+const MAX_PAPER_MM = 100;
+
 export const displaySetPaperSizes = defineCommand<{ paperSizes: Partial<Record<keyof PaperSizes, number>> }>({
   name: 'display.setPaperSizes',
   label: 'Velikosti na papíře',
@@ -21,7 +24,10 @@ export const displaySetPaperSizes = defineCommand<{ paperSizes: Partial<Record<k
         type: 'object',
         additionalProperties: false,
         properties: Object.fromEntries(
-          PAPER_SIZE_KEYS.map((k) => [k, S.number('mm na papíře', { exclusiveMinimum: 0 })]),
+          PAPER_SIZE_KEYS.map((k) => [
+            k,
+            S.number('mm na papíře', { exclusiveMinimum: 0, maximum: MAX_PAPER_MM }),
+          ]),
         ),
       },
     },

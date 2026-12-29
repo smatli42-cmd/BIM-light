@@ -35,6 +35,7 @@ export const ROOF_ITEMS = [
       'střechy; v půdorysu jen pod rovinou řezu.',
     views: ['plan', 'section', 'elevation'],
     line: 'layer',
+    colorFrom: 'barva povrchu',
     defaults: ALWAYS,
     alsoIn: ['Šrafy'],
   },

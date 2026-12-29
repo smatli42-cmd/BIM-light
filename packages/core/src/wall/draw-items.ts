@@ -56,9 +56,10 @@ export const WALL_ITEMS = [
     label: 'Povrchová šrafa líce',
     description:
       'Pohled a řez za rovinou: povrchová šrafa materiálu krajní vrstvy na líci natočeném k divákovi (prkna, ' +
-      'cihelný obklad) ve skutečných mm (navrh-povrchove-srafy). Pero a barvu dává materiál, typ čáry položka.',
+      'cihelný obklad) ve skutečných mm (navrh-povrchove-srafy). Pero a barvu dává povrch, dokud je nenastaví položka.',
     views: ['section', 'elevation'],
     line: 'layer',
+    colorFrom: 'barva povrchu',
     defaults: ALWAYS,
     alsoIn: ['Šrafy'],
   },

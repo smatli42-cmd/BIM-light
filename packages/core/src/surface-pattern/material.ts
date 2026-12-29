@@ -1,6 +1,6 @@
 // Povrchová šrafa povrchu pro kresbu (navrh-povrchove-srafy 4.2, 4.3): modelová šrafa, natočení a čára.
 // Viditelnost a typ čáry dává položka kresby z funkce grafiky (základ 11), pero a barvu povrch (přepsaná
-// barva čar, jinak odvozená z barvy povrchu jako u šrafy řezu).
+// barva čar, jinak odvozená z barvy povrchu jako u šrafy řezu), dokud je nenastaví položka.
 import type { Stroke } from '../drawing/primitives.ts';
 import type { Hatch } from '../hatch/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -31,7 +31,8 @@ const blended = (color: string, blend: number | undefined): string =>
 
 /**
  * Povrchová šrafa povrchu (navrh-povrchove-srafy 4.2), nebo null (povrch bez šrafy, kreslicí šrafa, skrytá
- * položka, vzor v měřítku příliš hustý). Pero a barvu čar dává povrch, jinak položka kresby a tmavší barva.
+ * položka, vzor v měřítku příliš hustý). Pero a barvu čar dává položka kresby, když ji
+ * někdo nastavil, jinak povrch (jeho barva čar, bez ní tmavší barva povrchu).
  */
 export function surfacePatternOf(
   model: Model,
@@ -47,8 +48,11 @@ export function surfacePatternOf(
     hatch,
     angle: a.angle,
     stroke: {
-      pen: a.pen ?? item.stroke.pen,
-      color: blended(a.lineColor ?? mixColor(a.color, 0, LINES_TO_BLACK), item.blend),
+      pen: item.set?.pen ? item.stroke.pen : (a.pen ?? item.stroke.pen),
+      // Barva nastavená položkou už je případnou šedou prolnutá (funkce grafiky).
+      color: item.set?.color
+        ? item.stroke.color
+        : blended(a.lineColor ?? mixColor(a.color, 0, LINES_TO_BLACK), item.blend),
       lineType: item.stroke.lineType,
     },
   };

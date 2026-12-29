@@ -53,6 +53,16 @@ export const LAYER_SCHEMA = S.object(
       type: 'object',
       description: 'co do podkategorie patří (kinds, sectionKind, purposes, shapes, labels)',
     },
+    line: {
+      type: 'object',
+      description: 'vlastnosti čáry skupiny anotací („Dle hladiny“); chybějící pole = podle stylu',
+      additionalProperties: false,
+      properties: {
+        pen: { type: 'integer', minimum: 1 },
+        color: str,
+        lineType: S.enumOf(LINE_TYPES, 'typ čáry'),
+      },
+    },
   },
   ['id', 'name', 'kind', 'categories'],
 );

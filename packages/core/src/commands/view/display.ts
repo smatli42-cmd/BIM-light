@@ -12,6 +12,7 @@ import { styleOf, viewOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { HATCH_SCALE_MAX, HATCH_SCALE_MIN } from '../../hatch/scale.ts';
+import { nextOrder } from './style-manage.ts';
 import { styleName } from './style-name.ts';
 
 export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
@@ -26,16 +27,16 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
     const d = model.display;
     const view = viewOf(model, p.viewId);
     const style = styleOf(model, view.styleId);
-    styleName(d, p.name);
+    const name = styleName(d, p.name);
     const states = Object.fromEntries(Object.keys(d.layers).map((id) => [id, layerState(d, view, id)]));
-    const combo = { id: ctx.newId(), name: p.name, states };
+    const combo = { id: ctx.newId(), name, states };
     // Pravidla pohledu jdou do vlastní kombinace přepisů nového stylu (před pravidla stylu).
     const baseCombo = view.local.overrideCombinationId ?? style.overrideCombinationId;
     const viewRules = view.local.ruleIds ?? [];
     const rules = viewRules.length
       ? {
           id: ctx.newId(),
-          name: p.name,
+          name,
           ruleIds: [
             ...viewRules,
             ...(d.overrideCombinations[baseCombo]?.ruleIds ?? []).filter((r) => !viewRules.includes(r)),
@@ -44,10 +45,14 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
       : null;
     const phase =
       view.phaseFilterId === PHASE_ALL ? null : (view.phaseFilterId ?? style.phaseFilterId ?? null);
+    const { source: _s, ...base } = withItems(style, view.local.items ?? {});
     const next: Style = {
-      ...withItems(style, view.local.items ?? {}),
+      ...base,
       id: ctx.newId(),
-      name: p.name,
+      name,
+      // Nový styl je v přepínači sad poslední a vidět, i když vznikl ze stylu jen pro výkresy (jako style.create).
+      order: nextOrder(d),
+      hidden: false,
       layerCombinationId: combo.id,
       detail: detailOf(d, view),
       overrideCombinationId: rules?.id ?? baseCombo,
@@ -89,6 +94,9 @@ export const displayImport = defineCommand<{ json: string; mode: ImportMode }>({
   },
 });
 
+/** Nejtlustší pero (mm na papíře): víc už není čára, ale překlep (35 místo 0,35). */
+const MAX_PEN_MM = 10;
+
 export const displaySetPenWidth = defineCommand<{ pen: number; scale: number; mm: number }>({
   name: 'display.setPenWidth',
   label: 'Tloušťka pera',
@@ -98,7 +106,7 @@ export const displaySetPenWidth = defineCommand<{ pen: number; scale: number; mm
     {
       pen: { type: 'integer', minimum: 1 },
       scale: S.number('měřítko', { exclusiveMinimum: 0 }),
-      mm: S.number('mm', { exclusiveMinimum: 0 }),
+      mm: S.number('mm', { exclusiveMinimum: 0, maximum: MAX_PEN_MM }),
     },
     ['pen', 'scale', 'mm'],
   ),

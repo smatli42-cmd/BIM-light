@@ -43,6 +43,10 @@ export interface ItemSpec {
   /** null = barva čáry prvku. */
   readonly color: ItemPart<string | null>;
   readonly options: Readonly<Record<string, ItemPart<OptionValue>>>;
+  /** Pero / barva nastavené výslovně nad továrními hodnotami (`ItemLine.set`). */
+  readonly set: { readonly pen: boolean; readonly color: boolean };
+  /** Barvu dává něco jiného než prvek (`DrawItem.colorFrom`). */
+  readonly colorFrom?: string;
 }
 
 /** Hodnoty položky u konkrétního prvku v pohledu a důvod každé vlastnosti. */
@@ -56,6 +60,7 @@ export interface ItemState {
   readonly options: Readonly<Record<string, OptionValue>>;
   /** Šedá šraf (H1c): % prolnutí s bílou pro barvu, kterou generátor bere odjinud (povrch). */
   readonly blend?: number;
+  readonly set: ItemSpec['set'];
   readonly why: {
     readonly visible: Reason;
     readonly pen: Reason;
@@ -141,6 +146,7 @@ export function itemSpec(
   const line = pick(def, all, 'line') as ItemPart<LineMeaningKey>;
   const m = meaning(line.value);
   const pen = pick(def, all, 'pen');
+  const color = pick(def, all, 'color');
   return {
     key: def.key,
     visible: pick(def, all, 'visible') as ItemPart<boolean>,
@@ -148,15 +154,17 @@ export function itemSpec(
     pen: pen ?? m.pen,
     ...(!pen && lineMeaningDef(line.value).ownPen ? { ownPen: true as const } : {}),
     lineType: pick(def, all, 'lineType') ?? m.lineType,
-    color: pick(def, all, 'color') ?? { value: null, why: elementColor(factory) },
+    color: color ?? { value: null, why: elementColor(factory, def.colorFrom) },
     options: optionParts(def, [factory, ...paperLayer(def, paper), ...layers]),
+    set: { pen: (pen?.why.level ?? 1) > 1, color: (color?.why.level ?? 1) > 1 },
+    ...(def.colorFrom ? { colorFrom: def.colorFrom } : {}),
   };
 }
 
-const elementColor = (layer: ItemLayer): Reason => ({
+const elementColor = (layer: ItemLayer, from = 'barva čáry prvku'): Reason => ({
   level: layer.level,
   levelName: layer.levelName,
-  source: 'barva čáry prvku',
+  source: from,
 });
 
 type EffectWhy = Readonly<Record<EffectKey, Reason>>;
@@ -177,11 +185,15 @@ export function itemState(spec: ItemSpec, effect: ResolvedEffect, why: EffectWhy
     lineType: lt === 'element' ? effect.lineType : lt,
     color: spec.color.value ?? effect.lineColor,
     options: Object.fromEntries(Object.entries(spec.options).map(([k, p]) => [k, p.value])),
+    set: spec.set,
     why: {
       visible: effect.visible ? spec.visible.why : via(why.visible, 'prvek je skrytý'),
       pen: penKey ? via(why[penKey], penRefName(pen as PenRef)) : spec.pen.why,
       lineType: lt === 'element' ? via(why.lineType, 'typ čáry prvku') : spec.lineType.why,
-      color: spec.color.value === null ? via(why.lineColor, 'barva čáry prvku') : spec.color.why,
+      color:
+        spec.color.value === null && !spec.colorFrom
+          ? via(why.lineColor, 'barva čáry prvku')
+          : spec.color.why,
       options: Object.fromEntries(Object.entries(spec.options).map(([k, p]) => [k, p.why])),
     },
   };
@@ -194,5 +206,6 @@ export const itemLine = (s: ItemState): ItemLine | null =>
         stroke: { pen: s.pen, color: s.color, lineType: s.lineType },
         options: s.options,
         ...(s.blend !== undefined ? { blend: s.blend } : {}),
+        ...(s.set.pen || s.set.color ? { set: s.set } : {}),
       }
     : null;
