@@ -128,6 +128,8 @@ export function boundingShapes(
   walls: readonly Wall[],
   storeyId: Id,
   floorOffset = 0,
+  /** Model, ze kterého se bere geometrie stěny (fáze místnosti, phase-model.ts). */
+  modelOf?: (wallId: Id) => Model,
 ): BoundingShapes {
   const ids = new Set(walls.map((w) => w.id));
   const niches = Object.values(model.openings).filter(
@@ -135,7 +137,7 @@ export function boundingShapes(
   );
   const byId = new Map(walls.map((w) => [w.id, w]));
   return {
-    solids: floorSolids(model, walls, footLevel(model, storeyId, floorOffset)),
+    solids: floorSolids(model, walls, footLevel(model, storeyId, floorOffset), modelOf),
     voids: niches.map((o) => nicheOutline(model, byId.get(o.hostId) as Wall, o)),
     niches: niches.map((o) => o.id),
   };

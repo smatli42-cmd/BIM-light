@@ -8,6 +8,7 @@ import { signedArea } from '../slab/geometry.ts';
 import { freeSpaceLoops } from './arrangement.ts';
 import { boxed, insideAny, insideBoxed, type Boxed } from './boxed.ts';
 import { boundingShapes, boundingWalls } from './bounding.ts';
+import { phaseModel } from './phase-model.ts';
 import type { Room, RoomState } from './types.ts';
 
 export interface RoomShape {
@@ -42,7 +43,7 @@ function spaces(model: Model, r: Room): Spaces {
   const hit = m.get(key);
   if (hit) return hit;
   const walls = boundingWalls(model, r.storeyId, r.status, r.variant);
-  const shapes = boundingShapes(model, walls, r.storeyId, r.floorOffset);
+  const shapes = boundingShapes(model, walls, r.storeyId, r.floorOffset, phaseModel(model, r.status));
   const s = {
     voids: shapes.voids,
     niches: shapes.niches,

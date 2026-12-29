@@ -33,20 +33,23 @@ const cache = new WeakMap<Model, Map<string, WallFeet>>();
 export const footLevel = (model: Model, storeyId: Id, floorOffset = 0): number =>
   (model.storeys[storeyId]?.elevation ?? 0) + Math.max(0, floorOffset);
 
-/** Půdorys stěny rozdělený na část u podlahy (`floorZ` mm nad ±0) a část nad ní. */
-export function wallFeet(model: Model, w: Wall, floorZ: number): WallFeet {
-  const known = cache.get(model) ?? new Map<string, WallFeet>();
-  cache.set(model, known);
+/**
+ * Půdorys stěny rozdělený na část u podlahy (`floorZ` mm nad ±0) a část nad ní. `shape` = model, ze kterého se bere
+ * obrys (fáze místnosti, phase-model.ts); výška je vždy z celého modelu, jinak by se kvůli ní počítala celá stavba znovu.
+ */
+export function wallFeet(model: Model, w: Wall, floorZ: number, shape = model): WallFeet {
+  const known = cache.get(shape) ?? new Map<string, WallFeet>();
+  cache.set(shape, known);
   const key = `${w.id}|${floorZ}`;
   const hit = known.get(key);
   if (hit) return hit;
-  const feet = splitFeet(model, w, floorZ);
+  const feet = splitFeet(model, w, floorZ, shape);
   known.set(key, feet);
   return feet;
 }
 
-function splitFeet(model: Model, w: Wall, floorZ: number): WallFeet {
-  const outlines = wallGeometry(model, w, Number.NEGATIVE_INFINITY).outlines;
+function splitFeet(model: Model, w: Wall, floorZ: number, shape: Model): WallFeet {
+  const outlines = wallGeometry(shape, w, Number.NEGATIVE_INFINITY).outlines;
   const limit = floorZ + FLOOR_GAP;
   let h: ReturnType<typeof wallHeight>;
   try {
@@ -71,8 +74,12 @@ function splitFeet(model: Model, w: Wall, floorZ: number): WallFeet {
 }
 
 /** Půdorysy stěn jen tam, kde dosahují k podlaze. */
-export const floorSolids = (model: Model, walls: readonly Wall[], floorZ: number) =>
-  walls.flatMap((w) => wallFeet(model, w, floorZ).floor);
+export const floorSolids = (
+  model: Model,
+  walls: readonly Wall[],
+  floorZ: number,
+  shapeOf: (wallId: Id) => Model = () => model,
+) => walls.flatMap((w) => wallFeet(model, w, floorZ, shapeOf(w.id)).floor);
 
 export interface HangingWall {
   readonly wallId: Id;
