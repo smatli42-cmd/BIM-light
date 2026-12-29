@@ -67,6 +67,42 @@ describe('katalog-kresleni / část 7 a základ 25: pohne se vybraná, napojené
     expect(f.wall(left).path.start).toEqual({ x: 0, y: 0 });
   });
 
+  it.each([
+    [0, 500],
+    [0, -500],
+    [1000, 0],
+    [-6000, 0],
+    [700, 500],
+  ])('základ 25: posun dvou protilehlých stěn o %i, %i drží oba rohy a nezávisí na pořadí výběru', (x, y) => {
+    const moved = (pick: readonly number[]) => {
+      const f = fixture();
+      const ids = room(f);
+      f.run('wall.move', { wallIds: pick.map((i) => ids[i]), vector: { x, y } });
+      return ids.map((id) => f.wall(id).path);
+    };
+    const paths = moved([1, 3]);
+    paths.forEach((p, i) => expect(p.end).toEqual(paths[(i + 1) % 4]?.start));
+    // Vybrané se posunou jen napříč, podél sebe je drží stojící stěny; ty se natáhnou na obě strany.
+    expect(paths[1]).toMatchObject({ start: { x: 0, y: 3000 + y }, end: { x: 4000, y: 3000 + y } });
+    expect(paths[3]).toMatchObject({ start: { x: 4000, y }, end: { x: 0, y } });
+    expect(moved([3, 1])).toEqual(paths);
+  });
+
+  it('základ 25: stěna mezi dvěma posunutými v jedné přímce jede s nimi, neotočí se', () => {
+    const f = fixture();
+    const a = f.line({ x: 0, y: 0 }, { x: 4000, y: 0 });
+    const c = f.line({ x: 8000, y: 0 }, { x: 12000, y: 0 });
+    const at = (end: string, wallId: string, to: string) => ({ end, wallId, at: to });
+    const b = f.line(
+      { x: 4000, y: 0 },
+      { x: 8000, y: 0 },
+      { connections: [at('start', a, 'ATEND'), at('end', c, 'ATSTART')] },
+    );
+    f.run('wall.move', { wallIds: [a, c], vector: { x: 0, y: 500 } });
+    expect(f.wall(b).path).toMatchObject({ start: { x: 4000, y: 500 }, end: { x: 8000, y: 500 } });
+    expect(f.wall(c).path).toMatchObject({ start: { x: 8000, y: 500 }, end: { x: 12000, y: 500 } });
+  });
+
   it('katalog-kresleni / část 5: tažení uzlu – stěna napojená v rohu jde s ním', () => {
     const f = fixture();
     const [left, top] = room(f);

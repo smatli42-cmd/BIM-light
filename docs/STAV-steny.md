@@ -351,3 +351,10 @@ Stěny Z1:
 5. Koruna zdi je rovná jen přímo pod pozednicí, vrstvy vedle ní jdou k šikmině (uživatel 2026-12-22 „Ano,
    dotáhnout“, DP-16). Rozhodl Code: totéž platí pro každý vodorovný trám podél zdi (kleštiny ve štítu); v rohu pod
    štítem, o který pozednice končí, zůstává koruna rovná v celé tloušťce.
+6. Kontrola modelu nehlásí jako nenapojený konec stěny, který napojit nejde nebo se nemá (revize 2026-12-29): stěny
+   vedle sebe (dilatace), zakázané napojení, nová stěna u bourané, náhrada bouraného úseku, stěna vikýře nad zdí a
+   čelo s bočnicí téhož vikýře.
+7. Posun, otočení a zrcadlení více stěn najednou (oprava 2026-12-29): nepohnutá stěna mezi dvěma vybranými se natáhne na
+   obou koncích, rohy a napojení T drží u libovolného výběru a pořadí výběru nerozhoduje. Vybraná stěna mezi dvěma
+   stojícími se podél své osy neposune. Stýká-li se v rohu víc vybraných stěn a stojící by je roztáhla každou
+   jinam, zůstane roh tam, kam ho posun dal, a dotáhne se k němu stojící stěna.
