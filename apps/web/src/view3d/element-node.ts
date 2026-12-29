@@ -3,6 +3,8 @@
 // závisí i na tělesech jiných prvků, která se prvku dotýkají (uvnitř nich se hrany skrývají).
 import { BufferGeometry, Float32BufferAttribute, Group, LineSegments, type Material, Mesh } from 'three';
 import { boxed, elementEdges, maskSegments, type Boxed } from './element-edges.ts';
+import type { Segments } from './edges.ts';
+import { geometryMemo } from './geometry-memo.ts';
 import { sameData, sameList, sameMesh, sameSolid, type Slab, type Solid } from '@bim-light/core/solids-3d';
 import { meshGeometry, MM, slabGeometry, type Materials } from './mesh.ts';
 import { contourGeometry, type Contour } from './silhouette-lines.ts';
@@ -10,11 +12,18 @@ import { sketchSegments } from './sketch.ts';
 
 /** Z čeho je síť: pás vrstvy, nebo trojúhelníky obecného tělesa. */
 type Source = Slab | readonly number[];
+type EdgeMask = NonNullable<Solid['edgeMask']>;
 
 interface Part {
   readonly source: Source;
   readonly mesh: Mesh<BufferGeometry, Material>;
 }
+
+const shapes = geometryMemo();
+const contours = geometryMemo();
+
+/** Hrany prvku podle prvního tělesa – po novém otevření 3D okna se nepočítají znovu. */
+const edgeSegments = new WeakMap<Solid, { readonly key: readonly unknown[]; readonly segs: Segments }>();
 
 const boxes = new WeakMap<Slab, Boxed>();
 
@@ -115,7 +124,10 @@ export class ElementNode {
         hit.mesh.userData = { elementId: this.id, solid };
         return hit;
       }
-      const geo = isMesh(source) ? meshGeometry(source, solid.image?.uv) : slabGeometry(source);
+      const uv = solid.image?.uv;
+      const geo = shapes(source, [uv], () =>
+        isMesh(source) ? meshGeometry(source, uv) : slabGeometry(source),
+      );
       const mesh = new Mesh<BufferGeometry, Material>(geo, faceOf(solid, mats));
       mesh.userData = { elementId: this.id, solid };
       return { source, mesh };
@@ -161,8 +173,7 @@ export class ElementNode {
       return;
     }
     this.edgeKey = key;
-    const slabs = this.slabs.map((b) => b.slab);
-    const segs = [...maskSegments(elementEdges(slabs, near), masks), ...own.flat()];
+    const segs = this.segments(near, own, masks);
     // Soused se změnil, ale hrany vyšly stejně: na kartě zůstanou.
     if (this.lines && sameList(this.edgeData, segs) && this.edgeSketch === sketch) {
       this.lines.material = material;
@@ -179,6 +190,17 @@ export class ElementNode {
     this.group.add(this.lines);
   }
 
+  private segments(near: readonly Boxed[], own: readonly (readonly number[])[], masks: readonly EdgeMask[]) {
+    const first = this.solids[0];
+    const key = [this.slabs, own, masks, near];
+    const kept = first && edgeSegments.get(first);
+    if (kept && sameList(kept.key, key)) return kept.segs;
+    const slabs = this.slabs.map((b) => b.slab);
+    const segs = [...maskSegments(elementEdges(slabs, near), masks), ...own.flat()];
+    if (first) edgeSegments.set(first, { key, segs });
+    return segs;
+  }
+
   /** Silueta oblých těles; stejná síť si nechá geometrii a jen přepne materiál. */
   private setContour(mats: Materials) {
     const round = this.solids.flatMap((s) =>
@@ -187,7 +209,11 @@ export class ElementNode {
     if (!sameList(this.round, round)) {
       this.contour?.geometry.dispose();
       this.contour?.removeFromParent();
-      this.contour = round.length ? new LineSegments(contourGeometry(round, MM)) : null;
+      const inputs = round.flatMap((c) => [c.mesh, c.buried, c.rounded]);
+      const [first] = round;
+      this.contour = first
+        ? new LineSegments(contours(first.mesh, inputs, () => contourGeometry(round, MM)))
+        : null;
       // Klik vybírá plochou; neviditelné hrany by paprsek jen zdržely.
       if (this.contour) this.group.add(Object.assign(this.contour, { raycast: () => {} }));
     }

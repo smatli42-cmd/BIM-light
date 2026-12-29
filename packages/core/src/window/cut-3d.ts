@@ -4,7 +4,7 @@
 // vytažené po hloubce vrstvy. Líc výplně je tak přesná křivka, ne schody po pásech. Půdorys a řez
 // zůstávají na pásech (cut.ts). Počítá se z modelu (základ 4), aplikace jen vykreslí.
 import type { Vec2 } from '../geometry/index.ts';
-import { placeOf } from '../reveal/place-of.ts';
+import { aroundOpening, placeOf } from '../reveal/place-of.ts';
 import { arcStep } from '../opening/jamb-map.ts';
 import { bandCutters, bandLevels, type FillCutter, type Profile } from './cut.ts';
 import { planPoint, type FillPlace } from './place.ts';
@@ -219,7 +219,9 @@ interface Corner {
  * na křivce kterékoli z vrstev v téže hloubce zůstane.
  */
 function maskOf(p: FillPlace, corners: readonly Corner[]): EdgeMask {
+  const around = aroundOpening(p);
   return (q) => {
+    if (!around(q[0], q[1])) return false;
     const at = placeOf(p, { x: q[0], y: q[1] });
     const z = { x: at.x, y: q[2] - p.bottom };
     const outs = corners.flatMap(({ range, pr, upper, lower }): number[] => {

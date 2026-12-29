@@ -29,3 +29,20 @@ export function placeOf(p: FillPlace, q: Vec2): Vec2 {
   const along = curved && jambModeOf(p.opening) === 'parallel' ? parallelStation(p, q) : s;
   return { x: p.xAlongS ? along - p.s0 : p.s1 - along, y: (off - p.vExt) * p.inward };
 }
+
+/** Rezerva kolem otvoru (mm): omítka, zateplení a přesah pásů stěny. */
+const AROUND = 500;
+
+/**
+ * Rychlé vyřazení bodů, které k otvoru nepatří (hrany dlouhé stěny se zkouší po centimetru proti každému otvoru).
+ * V obloukové stěně se kruh nepočítá – pustí vše dál k přesné zkoušce.
+ */
+export function aroundOpening(p: FillPlace): (x: number, y: number) => boolean {
+  const { path } = p.wall;
+  if (path.kind === 'arc') return () => true;
+  const { point, normal } = stationAt(path, (p.s0 + p.s1) / 2);
+  const depth = p.vExt + (p.inward * p.thickness) / 2;
+  const [x0, y0] = [point.x + normal.x * depth, point.y + normal.y * depth];
+  const r2 = (Math.hypot(p.width, p.thickness) / 2 + p.overExt + p.overInt + AROUND) ** 2;
+  return (x, y) => (x - x0) ** 2 + (y - y0) ** 2 <= r2;
+}
