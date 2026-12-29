@@ -162,6 +162,21 @@ describe('STAV-strechy P3: čelní prkno a žlab', () => {
     }
   });
 
+  it('STAV-strechy P3 / 6: i u zkoseného rohu (135°) běží prkno a žlab rovnoběžně s okapem', () => {
+    const f = fixture();
+    f.run('roofType.setEdgeProfiles', { typeId: TYPE, fascia: {}, gutter: { size: 150 } });
+    const outline = [vec(0, 0), vec(10000, 0), vec(10000, 4000), vec(8000, 6000), vec(0, 6000)];
+    const edges = outline.map(() => ({ kind: 'slope', slope: 30, overhang: 500 }));
+    const solids = roofEdgeSolids(f.model, roof(f, { outline, edges }));
+    expect(solids).toHaveLength(10);
+    for (const s of solids)
+      s.bottom.forEach((p, i) => {
+        const q = s.top[i]!;
+        const angle = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
+        expect(Math.abs(angle / 45 - Math.round(angle / 45))).toBeLessThan(1e-6);
+      });
+  });
+
   it('STAV-strechy P3 / 7: null profil odebere, neplatná velikost žlabu se odmítne', () => {
     const f = fixture();
     f.run('roofType.setEdgeProfiles', { typeId: TYPE, fascia: {}, gutter: {} });
