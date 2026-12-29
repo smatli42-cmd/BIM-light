@@ -3,12 +3,23 @@ import { describe, expect, it } from 'vitest';
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import { defaultPenTable } from '../style/pens.ts';
 import { palette } from './colors.ts';
-import { Content } from './content.ts';
+import { num, Content } from './content.ts';
 import { paintDrawing, type PaintTarget } from './paint.ts';
 
 const res = { layer: (n: string) => n, alpha: () => 'A' };
 
 describe('export PDF: obsah stránky', () => {
+  it('základ 29: čísla v PDF na tisíciny mm – rychlý zápis je stejný jako toFixed, i na půlce tisíciny', () => {
+    const exact = (v: number) =>
+      v
+        .toFixed(3)
+        .replace(/\.?0+$/, '')
+        .replace(/^-0$/, '0');
+    const values = Array.from({ length: 4000 }, (_, i) => (i - 2000) / 2000 + (i % 7) * 113.37 * (i % 3));
+    for (const v of [...values, 0, -0, 0.0005, 1.0005, -0.0004, 1e-7, 1200, 1e13, 1e13 + 0.5])
+      expect(num(v), String(v)).toBe(exact(v));
+  });
+
   it('export PDF 2: posun vzoru čárkování není nikdy záporný a vzor nezmění', () => {
     const c = new Content(res, false);
     c.stroke('#000000', 0.1, [2, 1], 0, -4);
