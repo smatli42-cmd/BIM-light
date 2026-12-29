@@ -48,6 +48,12 @@ function notHere(s: Session, on: Surface, id: ToolId): boolean {
   return true;
 }
 
+/** Vybráno je ve výkresu: řádek Obsahu pustí klávesy, jinak by si Delete nechal pro sebe. */
+function leaveList() {
+  const el = globalThis.document?.activeElement as HTMLElement | null | undefined;
+  if (el?.closest?.('.cl')) el.blur();
+}
+
 function ctrlKey(s: Session, key: string, on: Surface = planSurface(s)): boolean {
   switch (key) {
     case 'z':
@@ -57,6 +63,7 @@ function ctrlKey(s: Session, key: string, on: Surface = planSurface(s)): boolean
       s.redo();
       return true;
     case 'a':
+      leaveList();
       on.selectAll();
       return true;
     case 'c':

@@ -208,3 +208,17 @@ test(`${T} / OB3: vybrané pohledy táhnu do složky najednou`, async ({ page })
   await undo(page);
   expect(await folders(page)).toContain('Elektro 4');
 });
+
+test('zkušební stavby / Obsah: Ctrl+A na řádku seznamu vybere výkres a Delete výběr smaže', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByTestId('open-storey-1.NP').click();
+  const walls = () => page.evaluate(() => Object.keys(window.__bim!.model().elements).length);
+  const before = await walls();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Delete');
+  await expect.poll(walls).toBeLessThan(before);
+  await page.keyboard.press('Control+z');
+  await expect.poll(walls).toBe(before);
+});
