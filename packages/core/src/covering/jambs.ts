@@ -12,7 +12,7 @@ import type { FaceRun } from './faces.ts';
 import { verticalPlane, v3, type PlaneFrame } from './frame.ts';
 import { clipRect, planePolygon, polygonsArea, rect, type PlanePolygon } from './polygon.ts';
 import type { OpeningFace } from '../reveal/face.ts';
-import { clipHeight, heightsOf, shapedJambs } from './shaped-jambs.ts';
+import { clipHeight, frontSill, heightsOf, shapedJambs } from './shaped-jambs.ts';
 import type { CoveringSurface, JambPart } from './surface-types.ts';
 import type { FaceOpening } from './wall-surfaces.ts';
 import { zoneBandAt, zoneBands, zonesFor, type ZoneBand } from './zones.ts';
@@ -93,8 +93,12 @@ function facetSurfaces(
   bottom: number,
   bands: readonly ZoneBand[],
   level: { floorZ: number; vb: number; vt: number },
+  front?: number,
 ): CoveringSurface[] {
-  return shapedJambs(face, bottom).flatMap((facet, i) => {
+  // Za předstěnou ostění není: začíná od její horní hrany vlastní spodní plochou (Z4-1).
+  const vb = Math.max(level.vb, front ?? level.vb);
+  const sill = front === undefined ? [] : frontSill(face, bottom, front + level.floorZ - bottom);
+  return [...shapedJambs(face, bottom), ...sill].flatMap((facet, i) => {
     const { part, frame } = facet;
     const [low, high] = heightsOf(facet).map((z) => z - level.floorZ) as [number, number];
     const surface = (b: ZoneBand, polygons: readonly PlanePolygon[]): CoveringSurface => {
@@ -105,10 +109,10 @@ function facetSurfaces(
     if (high - low < 1) {
       // Vodorovná ploška patří zóně, do které míří; nad stropem a v podlaze (spodek dveří) do povrchů nepatří.
       const b = zoneBandAt(bands, part === 'sill' ? low + 1 : low - 1);
-      return b && low > level.vb + 1 && low < level.vt - 1 ? [surface(b, facet.polygons)] : [];
+      return b && (facet.front || low > vb + 1) && low < level.vt - 1 ? [surface(b, facet.polygons)] : [];
     }
     return bands.flatMap((b) => {
-      const [lo, hi] = [Math.max(b.v0, level.vb), Math.min(b.v1, level.vt)];
+      const [lo, hi] = [Math.max(b.v0, vb), Math.min(b.v1, level.vt)];
       if (Math.min(hi, high) - Math.max(lo, low) < 0.01) return [];
       const polygons = clipHeight(facet, lo + level.floorZ, hi + level.floorZ);
       return polygons.length ? [surface(b, polygons)] : [];
@@ -147,7 +151,7 @@ export function jambSurfaces(
         openings: [],
       };
       if (fo.face?.shaped)
-        return facetSurfaces(fo.face, base, openingLevels(model, o, wall).bottom, bands, level);
+        return facetSurfaces(fo.face, base, openingLevels(model, o, wall).bottom, bands, level, fo.front);
       const jambAt = { u0: fo.u0, u1: fo.u1, v0: fo.v0, v1: fo.v1, depth };
       return parts(fo, run, depth, level.vb, level.vt, level.floorZ).flatMap((p) => {
         const whole = planePolygon(rect(...p.box));

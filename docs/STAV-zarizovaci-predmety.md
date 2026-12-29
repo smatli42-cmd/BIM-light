@@ -143,7 +143,7 @@ Z4:
 43. Obklad předstěny má ve výkresu barvu svého typu, tmavší plocha by v legendě vypadala jako jiný obklad. Nad
     předstěnou je druhá čára poličky, 25 mm nad hranou; předstěna ke stropu ji nemá.
 44. Dveře, výklenek a okno s parapetem pod výškou předstěny jsou sousedé: předstěna vyplní mezeru vedle nich.
-    Zadané kraje nebo výšku přes ně příkaz odmítne. Okno vložené za předstěnu později zůstane, ostění má jen nad ní.
+    Zadané kraje nebo výšku přes ně příkaz odmítne. Okno vložené za předstěnu později zůstane, ostění má jen nad ní (i s obloukem nebo šikminou).
 45. Povrch zadaný stěně platí i na předstěně, dokud předstěna nemá svůj. Zrušení povrchu stěny vlastní povrch nechá.
 46. Zrcadlená předstěna vede čáru obráceně, předměty na ní drží svou míru. Přehodí-li se strana stěny za ní, zůstane
     předstěna ve své místnosti. Zúžená vrátí předměty na stěnu, rozšířená je zase převezme. Vlastní stranu

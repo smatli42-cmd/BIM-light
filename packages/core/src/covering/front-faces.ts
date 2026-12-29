@@ -107,7 +107,7 @@ export const seenOpenings = (fos: readonly FaceOpening[], cut: readonly (readonl
       return over ? [Math.max(...vs)] : [];
     });
     const v0 = Math.max(fo.v0, ...tops);
-    return v0 < fo.v1 - 1 ? [v0 > fo.v0 ? { ...fo, v0 } : fo] : [];
+    return v0 < fo.v1 - 1 ? [v0 > fo.v0 ? { ...fo, v0, front: v0 } : fo] : [];
   });
 
 /** Horní polička předstěny: obkládá se jako spodní plocha ostění, spáry jdou z jejího líce. */

@@ -12,6 +12,8 @@ export interface JambFacet {
   readonly polygons: PlanePolygon[];
   /** Výška středu nad ±0,000 (podle ní se vybere zóna stěny). */
   readonly z: number;
+  /** Spodní plocha ostění nad předstěnou (`frontSill`). */
+  readonly front?: true;
 }
 
 const minus = (a: Vec3, b: Vec3): Vec3 => v3(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -85,6 +87,37 @@ function shoulder(face: OpeningFace, from: RevealStep, to: RevealStep, at: (q: V
   return polygons.length
     ? [{ part: 'head' as const, frame: plane, polygons, z: at({ x: x0, y: top }, v).z }]
     : [];
+}
+
+/** Krajní body obrysu ve výšce `y` nad spodkem otvoru; null = obrys tam není. */
+function spanAt(ring: readonly Vec2[], y: number): readonly [Vec2, Vec2] | null {
+  const xs = ring.flatMap((a, i) => {
+    const b = ring[(i + 1) % ring.length] as Vec2;
+    if (Math.min(a.y, b.y) > y || Math.max(a.y, b.y) < y) return [];
+    return a.y === b.y ? [a.x, b.x] : [a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y)];
+  });
+  return xs.length
+    ? [
+        { x: Math.min(...xs), y },
+        { x: Math.max(...xs), y },
+      ]
+    : null;
+}
+
+/** Spodní plocha ostění ve výšce `y` nad spodkem otvoru, kde ostění začíná až nad předstěnou (Z4-1). */
+export function frontSill(face: OpeningFace, bottom: number, y: number): JambFacet[] {
+  const at = (q: Vec2, v: number): Vec3 => {
+    const p = face.point(q.x, v);
+    return v3(p.x, p.y, bottom + q.y);
+  };
+  return face.steps.flatMap((s): JambFacet[] => {
+    const [near, far] = [spanAt(s.near, y), spanAt(s.far, y)];
+    if (!near || !far) return [];
+    const [a, b, c, d] = [at(near[0], s.vNear), at(near[1], s.vNear), at(far[1], s.vFar), at(far[0], s.vFar)];
+    const frame = frameOf(a, b, d, v3(a.x, a.y, a.z + 1));
+    const polygons = planePolygon([a, b, c, d].map((q) => flat(frame, q)));
+    return polygons.length ? [{ part: 'sill', frame, polygons, z: a.z, front: true }] : [];
+  });
 }
 
 /** Plošky ostění od líce k rámu; `bottom` = výška spodku otvoru nad ±0,000. */

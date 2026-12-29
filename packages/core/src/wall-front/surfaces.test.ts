@@ -115,6 +115,37 @@ describe(`${T}: okno za předstěnou (Z4-1)`, () => {
     expect(Math.round(surfacePoint(sill.frame, { x: 0, y: 0 }).z)).toBe(1200);
     expect(jambs(500)).toEqual([]);
   });
+
+  it.each([
+    ['obloukem', 'okno-oblouk', {}, 0],
+    ['šikminou', 'okno-1k', { reveals: { interior: { kind: 'splay', width: 100 } } }, 100],
+  ])(`${T}: okno s %s vložené za předstěnu má ostění taky jen nad ní`, (_, template, shape, splay) => {
+    const c = bath();
+    const { path } = must(findWall(c.ai.model(), c.top));
+    const jambs = (sill: number) => {
+      const [id = ''] = c.ai.call<string[]>('window.place', {
+        ...{ wallId: c.top, template, offset: Math.abs(1500 - path.start.x), sill },
+      });
+      const typeId = c.ai.model().openings[id]?.fill?.typeId;
+      c.ai.call('windowType.update', { typeId, width: 600, height: 900, ...shape });
+      const list = surfaces(c, c.top).filter((s) => s.place === 'jamb' && s.openingId === id);
+      c.ai.call('selection.delete', { openingIds: [id] });
+      return list;
+    };
+    const [free, low, hidden] = [jambs(1200), jambs(900), jambs(250)];
+    const part = (l: typeof low, p: string) => area(l.filter((s) => s.jambPart === p));
+    const zs = (l: typeof low) =>
+      l.flatMap((s) => s.polygons.flatMap((p) => p.outer.map((q) => Math.round(surfacePoint(s.frame, q).z))));
+    expect(Math.min(...zs(low))).toBe(1200);
+    // Boky jsou o 300 mm kratší, spodní plocha ve výšce poličky je stejná jako u okna s parapetem na ní.
+    // Ostění je hluboké 125 mm, šikmé se o 100 mm rozevírá.
+    expect(Math.abs(part(free, 'left') - part(low, 'left') - 300 * Math.hypot(125, splay))).toBeLessThan(1);
+    expect(part(low, 'right')).toBe(part(low, 'left'));
+    expect(part(low, 'head')).toBe(part(free, 'head'));
+    expect(new Set(zs(low.filter((s) => s.jambPart === 'sill')))).toEqual(new Set([1200]));
+    expect(part(low, 'sill')).toBe(part(free, 'sill'));
+    expect(hidden).toEqual([]);
+  });
 });
 
 describe(`${T}: spáry`, () => {

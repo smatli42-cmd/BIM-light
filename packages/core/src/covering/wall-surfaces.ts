@@ -54,6 +54,8 @@ export interface FaceOpening {
   readonly outline: readonly Vec2[];
   /** Světlost v líci a hloubka k rámu; nika = null. */
   readonly face: OpeningFace | null;
+  /** Horní hrana předstěny, která zakrývá spodek otvoru (Z4-1): ostění začíná až na ní. */
+  readonly front?: number;
 }
 
 /** Otvory stěny, které líc úseku protínají (průchozí; nika jen ze stejné strany). */
