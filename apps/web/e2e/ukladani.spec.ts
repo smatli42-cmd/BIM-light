@@ -135,7 +135,7 @@ test(`${T}: neplatný soubor = srozumitelná hláška, rozdělaný model zůstan
   await (
     await chooser
   ).setFiles({ name: 'rozbity.bim', mimeType: 'application/json', buffer: Buffer.from('nesmysl') });
-  await expect(page.getByTestId('toast').last()).toContainText('rozbity.bim: Soubor není platný JSON');
+  await expect(page.getByTestId('toast').last()).toContainText('rozbity.bim: Soubor není projekt BIM-light');
   expect(await elementCount(page)).toBe(4);
 });
 

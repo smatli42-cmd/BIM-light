@@ -64,7 +64,7 @@ describe('rozhodnutí / základy 9, 13 a sekce 17: ukládání přes platformu, 
   });
 
   it('základ 9: neplatný nebo novější soubor se odmítne se srozumitelnou chybou', () => {
-    expect(parseProject('nesmysl')).toEqual({ ok: false, error: 'Soubor není platný JSON' });
+    expect(parseProject('nesmysl')).toEqual({ ok: false, error: 'Soubor není projekt BIM-light' });
     expect(parseProject('{"format":"bim-light-project","schemaVersion":99}').ok).toBe(false);
     expect(parseProject('{"a":1}').ok).toBe(false);
   });

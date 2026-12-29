@@ -91,12 +91,21 @@ function linkedSlabs(m: Model): Model {
   }
 }
 
+/** Proč text nejde přečíst: prázdný, useknutý projekt (nedokončené stažení, plný disk), nebo něco cizího. */
+function unreadable(text: string): string {
+  if (!text.trim()) return 'Soubor je prázdný';
+  if (text.slice(0, 200).includes(`"${PROJECT_FORMAT}"`))
+    return 'Soubor je neúplný nebo poškozený. Otevři jeho zálohu nebo starší verzi projektu';
+  return 'Soubor není projekt BIM-light';
+}
+
 export function parseProject(text: string, migrations: Migrations = PROJECT_MIGRATIONS): LoadResult {
   let raw: unknown;
   try {
-    raw = JSON.parse(text);
+    // Značka pořadí bajtů, kterou přidá Poznámkový blok, k obsahu nepatří.
+    raw = JSON.parse(text.replace(/^\ufeff/, ''));
   } catch {
-    return { ok: false, error: 'Soubor není platný JSON' };
+    return { ok: false, error: unreadable(text) };
   }
   if (
     typeof raw !== 'object' ||

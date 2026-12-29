@@ -17,7 +17,8 @@ async function check(pick) {
   register();
   const src = (p) => import(new URL(`../packages/${p}`, import.meta.url).href);
   await (await src('core/src/testing/solid-kernel.ts')).loadTestKernel();
-  const { SAMPLES, buildSample, sequentialIds } = await src('core/src/index.ts');
+  const { SAMPLES, buildSample, sequentialIds, parseProject, serializeProject } =
+    await src('core/src/index.ts');
   const { exportIfcReport } = await src('ifc/src/index.ts');
   const { ifcReader, stepProblems } = await src('ifc/src/testing.ts');
   const { parseStep, readSchema, SchemaCheck } = await src('ifc/src/outputs/schema.ts');
@@ -29,6 +30,8 @@ async function check(pick) {
   for (const s of SAMPLES.filter((x, i) => pick(x.key, i))) {
     const m = buildSample(s, sequentialIds());
     const { text, skipped } = exportIfcReport(m);
+    const saved = serializeProject(m);
+    const opened = parseProject(saved);
     const body = (t) => t.slice(t.indexOf('DATA;'));
     const say = (kind, list) => {
       if (list.length) console.log(`${s.key} | ${kind} | ${list.length} | ${list.slice(0, 3).join(' ;; ')}`);
@@ -36,6 +39,10 @@ async function check(pick) {
     say(
       'vynecháno',
       skipped.map((x) => `${x.kind} ${x.id}: ${x.reason}`),
+    );
+    say(
+      'soubor projektu',
+      opened.ok && serializeProject(opened.model) === saved ? [] : ['po otevření a uložení se liší'],
     );
     say('zápis', stepProblems(text));
     say('schéma', schema.problems(parseStep(text)));
