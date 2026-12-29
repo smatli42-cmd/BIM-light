@@ -79,10 +79,14 @@ test('pravidla-interakce / výběr v řezu: rámeček, Del smaže, výběr je sp
 }) => {
   const { wall } = await targets(page);
   // Rámeček zprava doleva přes stěnu (protnuté prvky).
-  const a = await at(page, wall.u1 + 50, 700);
+  // Začátek v prázdném místě: vedle stěny leží výškové kóty okna, značka terénu a popis P5 (stisk by je vybral).
+  const a = await at(page, wall.u1 + 700, 1500);
   const b = await at(page, wall.u0 - 50, 300);
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
+  // Stisk sám nic nevybral (ani popis nebo kótu), vybírá až rámeček.
+  const pressed = await page.evaluate(() => window.__bim!.selection());
+  expect([pressed.walls, pressed.kinds]).toEqual([[], {}]);
   await page.mouse.move(b.x, b.y, { steps: 6 });
   await page.mouse.up();
   await expect
