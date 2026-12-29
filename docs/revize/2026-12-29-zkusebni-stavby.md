@@ -54,9 +54,9 @@ oken, dveří, stěn, desek a střech, výkres A3 s půdorysem a řezem na 4 kli
 | 1-7 | Schodiště čárou: zbylý jediný stupeň nešlo dokreslit, klik do podesty mlčel | `af8b02b48`, v `main` |
 | 1-9 | Po změně tloušťky stěn se řada kót rozpadla do schodů | `628995c62`, v `main` |
 | 1-11 | Na tmavém podkladu zůstaly šipky řezů (a jiné plné značky) černé, skoro neviditelné | `347aad937`, v `main` |
-| 1-12 | Hláška „nevejde se“ u okna neříkala, co překáží a o kolik | opraveno 2026-12-30 |
-| 1-13 | Delete na řádku podlaží v Obsahu nic neudělal a mlčel (Ctrl+A a Delete opraveno dřív, `1e7061865`) | opraveno 2026-12-30 |
-| 1-14 | Po otevření souboru byly řetězce kót za okrajem; Home dál přibližuje na stěny | opraveno 2026-12-30 |
+| 1-12 | Hláška „nevejde se“ u okna neříkala, co překáží a o kolik | `4b0770f7d`, v `main` |
+| 1-13 | Delete na řádku podlaží v Obsahu nic neudělal a mlčel (Ctrl+A a Delete opraveno dřív, `1e7061865`) | `c1d994f10`, v `main` |
+| 1-14 | Po otevření souboru byly řetězce kót za okrajem; Home dál přibližuje na stěny | `ace84711a`, v `main` |
 | 1-8 | Krátké kóty v řadě se v 1 : 100 kryly, celková kóta byla jen 4,5 mm za řetězem | **čeká na schválení**, `nahledy/kresba-stavby` |
 | 1-10 | Fasáda přes dvě podlaží měla čáru v úrovni podlahy | **čeká na schválení**, `nahledy/kresba-stavby` |
 
@@ -405,6 +405,113 @@ dokud se nenakreslí znovu.
 
 234 kliků a 301 kláves i s opakováním. Nejvíc: čára obrysu ploché střechy (nabízí vnitřní i vnější líc) a hledání, proč
 situace neukazuje odstupy.
+
+## Stavba 7: elektro a koupelny v domě o dvou podlažích
+
+Vnější líc 9 000 × 7 000, stěny 300, dvě podlaží (druhé vzniklo příkazem Duplikovat). Přístroje v rámečcích, spínání ze dvou míst,
+svítidla, rozvaděč hlavní a podružný, zařizovací předměty, předstěny. Dva výkresy A3 s legendou a PDF.
+
+### Porovnání na konci
+
+| Co | Ručně | Program |
+| --- | --- | --- |
+| Elektro 1.NP + 2.NP | 31 + 24 = 55 ks | 55, stejné v legendě |
+| Zásuvky, dvojzásuvky, zásuvka + data | 16 + 4 + 1 | stejné, osy 300 a 1 050 |
+| Zásuvky linky, vývod 3f | 2 (osa 1 150) + 1 | stejné |
+| Spínače č. 1, 5, 6 | 4 + 2 + 4 | stejné, osa 1 050 |
+| Svítidla | 6 přisazených, 2 závěsná, 2 liniová, 2 nástěnná, 1 venkovní | stejné |
+| Rozvaděče, ventilátory, hlásiče, termostat, videotelefon | 2 + 2 + 2 + 1 + 1 | stejné |
+| Zařizovací předměty | 12 | 12 |
+| Listy PDF | 2 × 420 × 297 mm | stejné |
+
+### Opravené chyby
+
+| Č. | Co bylo špatně | Kde je oprava |
+| --- | --- | --- |
+| 7-1 | Přístroj výš než horní hrana nízké předstěny se osadil na předstěnu, visel tedy ve vzduchu před zdí | `b8ac5de51`, v `main` |
+| 7-3 | Nápověda dole na výkrese a ve výkazu patřila půdorysu; text nad výkazem neříkal, kde je nastavení | `19be130e3`, `842ee468b`, v `main` |
+| 7-4 | V Organizátoru zůstal po umístění výběr, další tažení neslo i pohledy, které už na listu jsou | `19be130e3`, v `main` |
+| 7-7 | Po odchodu z výkresu ukazovala lišta přiblížení výkresu, dokud se nepohnula myš | `7b7601e36`, v `main` |
+
+### Otevřené
+
+- **Nízká, předáno Kontrole výstupů (7-2, 7-5):** nový výkaz se jmenuje „Nový výkaz“ a nejde myší omezit na podlaží, i když to
+  panel slibuje; volba „Neodečítat otvory“ je i u elektra.
+- **Nízká, vzhled (7-6):** svítidlo přichycené na střed místnosti leží na jejím popisku, v malé chodbě i na popiskách dveří.
+
+### Návrhy (neprogramováno)
+
+- Křížový přepínač č. 7 v knihovně chybí, takže spínání ze tří míst nejde nakreslit.
+- Okruhy, vazba vypínač – svítidlo, vlastní sestava rámečku a značky v legendě (neschválené E2b až E2e).
+
+### Co prošlo
+
+- 12× Zpět a Znovu dá totožný model. Obnova po znovunačtení stránky zachovala všechny prvky i předměty.
+- Schodiště jsem tu nemodeloval (prošlo ve stavbě 1) a uložený soubor znovu neotevíral.
+
+### Kde to zdržovalo
+
+Asi 260 kliků a 120 kláves. Nejvíc: osazování přístrojů po jednom.
+
+## Stavba 8: pozdní změny v hotovém domě
+
+Dům ze stavby 1 s výkresem, kótami, výkazy, schodištěm, krovem (59 trámů), komodou a 9 prvky elektra. Po každé změně
+jsem porovnal všechny místnosti, řady kót, výkazy, počty prvků a kontrolu s ručním výpočtem.
+
+### Porovnání na konci
+
+| Změna | Ručně | Program |
+| --- | --- | --- |
+| 1.NP 3 000 → 3 150 | 2.NP na +3,150; výška místností 2 590 → 2 740 | stejné |
+| Nosná zeď o 400 v obou podlažích | 1.01 5 600 × 7 400 = 41,44; 1.02 až 1.04 9,45; 9,01; 6,56 m² | stejné |
+| Obvod 300 → 465 | 1.01 5 435 × 7 070 = 38,43; 8,45; 8,59; 5,70 m² | stejné |
+| Strop, kterým projde zateplení 150 | 19,347 − 5,31 × 0,26 = 17,967 m³ | 17,967 |
+| Šest oken 1 500 → 1 800 | otvory + 2,70 m²; kóty 465, 885, 1 800, 650, 300, 1 000, 1 800, 400, 1 800, 435, 465 | stejné v obou podlažích |
+| Zrušená příčka hala – koupelna | 3 335 × 4 410 = 14,71 m²; 335 + 900 + 1 450 za sebou v řadě kót | stejné |
+| Nové podlaží mezi 1.NP a 2.NP | 2.NP +3,150, dřívější 2.NP je 3.NP na +6,300, hřeben o 3 150 výš (+13,062) | stejné |
+| Otočení o 15° | délky, plochy, kóty a výkazy beze změny | beze změny |
+| Přečíslování 2.01 až 2.04 na 3.01 až 3.04 | jen čísla | jen čísla |
+
+### Opravené chyby
+
+| Č. | Co bylo špatně | Kde je oprava |
+| --- | --- | --- |
+| 8-1 | Přepnutá sada neplatila pro podlaží, které zrovna nebylo otevřené | opraveno 2026-12-30 |
+| 8-2 | Kontrola neviděla nábytek ve zdi, když zeď měla okna: brala jen nejdelší kus zdi mezi otvory. Totéž u schodiště | opraveno 2026-12-30 |
+| 8-3 | „Zkontrolovat celý model“ psalo „Model je v pořádku“, i když na podlaží varování byla | opraveno 2026-12-30 |
+| 8-4 | Po zrušení příčky se podlaha spojené místnosti počítala ve výkazu dvakrát (77,78 místo 62,54 m²) a prostor měl barvu nadbytečné místnosti | opraveno 2026-12-30 |
+
+Text „stupně 1–NaN“ v kolizi schodiště se stěnou opravila Revize novinek.
+
+### Otevřené
+
+- **Střední, k rozhodnutí (8-5):** značky řezů patří všem podlažím. Kdo otáčí nebo posouvá dům po podlažích přes Ctrl+A,
+  otočí řezy tolikrát, kolik je podlaží (30° místo 15°), a řez jde stěnami šikmo. Obejde se to vyjmutím značek z výběru
+  přes Shift. Chování jsem neměnil.
+- **Nízká (8-6):** Ctrl+A bere jen to, co je v sadě vidět. Stropní svítidlo skryté v sadě Studie zůstalo při otočení na místě.
+- **Nízká:** řez na výkrese po vložení podlaží přerostl horní okraj listu a program na to neupozorní.
+- **Nízká:** po smazání nadbytečné místnosti zůstane její podlaha ležet na druhé a výkaz ji zase počítá. Program při zrušení
+  příčky řekne, ať se smaže i podlaha; kontrola dvě podlahy na sobě nehledá.
+
+### Návrhy (neprogramováno)
+
+- Příkaz Otočit nebo Posunout celý dům, tedy všechna podlaží i řezy jedním krokem.
+- Přečíslování místností najednou; dnes se číslo přepisuje u každé zvlášť.
+- Tlačítko opravy u skříně ve zdi: posun umí program spočítat, v panelu Kontrola ale chybí.
+
+### Co prošlo
+
+- Kóty, popisky, řezy, elektro na stěnách i komoda šly s domem, nic neosiřelo, kontrola modelu je prázdná.
+- Zeď se dveřmi, které by po posunu vyčnívaly, program neposunul a řekl o kolik (50 mm). Se zrušenou příčkou ohlásil
+  i zaniklý vypínač.
+- Schodiště po zesílení zdi zůstalo na místě a jeho kontrola hlásí zásah 165 mm.
+- Devět kroků Zpět vrátí stav před nimi, devět Znovu dá totožný model a uložený soubor se s ním shoduje. Dřívější změny
+  (výška, zeď, typ, okna) jsem přes Zpět neprošel: stránka se mezitím načetla znovu a historie tím skončila.
+- Z výkresů jsem prošel list 01 a řez A; řez B, pohledy a nový export do PDF po změnách ne.
+
+### Kde to zdržovalo
+
+Asi 205 kliků a 200 kláves i s opakováním. Nejvíc: výběr stěn a místností pod krovem, kde klik trefí krokev nebo střechu.
 
 ## Nálezy předané z jiných kontrol (2026-12-29)
 
