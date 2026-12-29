@@ -346,6 +346,8 @@ Stěny Z1:
 1. Příčka patra, která stojí ve skladbě podlahy, se v ní napojí na zeď nižšího podlaží pod obvodem (Revit spojuje
    stěny podle skutečné výšky) – fasádou neprojde (DP-6).
 2. Spára mezi zdmi **stejného typu** v jedné přímce se v řezu ani v pohledu nekreslí; různé typy ji mají (DP-16).
+   Od 2026-12-29 (náhled `kresba-stavby`, čeká na schválení) platí v pohledu i pro zdi nad sebou: fasáda přes dvě
+   podlaží nemá čáru v úrovni podlahy (zkušební stavby 1-10).
 3. Štít nad stropem napojeným na střechu jde až ke krytině: nad stropem platí spodní líc zbylých vrstev střechy (DP-4).
 4. Kontrola překryvu bere i výšku: zdi jednoho podlaží nad sebou nejsou překryv (DP-11).
 5. Koruna zdi je rovná jen přímo pod pozednicí, vrstvy vedle ní jdou k šikmině (uživatel 2026-12-22 „Ano,
