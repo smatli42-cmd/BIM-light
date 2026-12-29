@@ -63,7 +63,8 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
       .filter((c) => c.id !== conn.id)
       .map((c) => {
         const which = c.relating.wallId === b.id ? 'relating' : 'related';
-        const at = c[which].at === endToType(other(bEnd)) ? endToType(p.end) : c[which].at;
+        // Druhý konec b je nový konec sloučené stěny; co drželo v uzlu, drží teď uprostřed ní.
+        const at = c[which].at === endToType(other(bEnd)) ? endToType(p.end) : 'ATPATH';
         return { ...c, [which]: { wallId: a.id, at } };
       });
     const rehosted = openingsOf(model, b.id).map((o) => ({

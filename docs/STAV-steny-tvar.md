@@ -96,6 +96,10 @@ drží Archicad (`docs/koncepce-rozhrani.md` – metoda v info boxu nástroje St
 18. Příznak **Proměnná vrstva** jde nastavit v editoru typů (rozbalení vrstvy) i příkazem
     `wallType.updateLayer` › `variable`; v pásu je jen jedna, ostatním se zruší.
 
+19. **Oblouk stěny nejvýš 1 km** (revize testů 2026-12-29): delší oblouk (překlep v mírách, násobené měřítko)
+    se odmítne s hláškou. Rozpadl by se na tolik bodů, že kreslení spojů zastaví program. Starší soubor
+    s delším obloukem se otevře beze změny.
+
 ## Otevřené
 
 - **Otvor ve stěně z obrysu** (zatím odmítnut; ostění kolmo na hranu obrysu).

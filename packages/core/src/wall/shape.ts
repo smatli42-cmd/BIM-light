@@ -13,11 +13,16 @@ import type { Wall } from './types.ts';
 const MIN_RADIUS = 10;
 const MAX_SWEEP = (350 * Math.PI) / 180;
 
-/** Oblouk skoro přes celou kružnici (obří poloměr by rozpad na body neunesl). */
-export const arcProblem = (p: Path): string | null =>
-  p.kind === 'arc' && Math.abs(p.bulge) > 1e-9 && Math.abs(arcData(p).sweep) > MAX_SWEEP
-    ? 'Oblouk stěny smí mít nejvýš 350° (kruh nakreslete ze dvou stěn)'
-    : null;
+/** Nejdelší oblouk stěny (1 km): delší se rozpadne na tolik bodů, že kreslení spojů zastaví program. */
+const MAX_ARC = 1_000_000;
+
+/** Oblouk skoro přes celou kružnici nebo přes kilometr (rozpad na body by ho neunesl). */
+export function arcProblem(p: Path): string | null {
+  if (p.kind !== 'arc' || Math.abs(p.bulge) <= 1e-9) return null;
+  if (Math.abs(arcData(p).sweep) > MAX_SWEEP)
+    return 'Oblouk stěny smí mít nejvýš 350° (kruh nakreslete ze dvou stěn)';
+  return pathLength(p) > MAX_ARC ? 'Oblouk stěny smí být dlouhý nejvýš 1 km' : null;
+}
 
 /** Proč tvar stěny nejde, nebo null. */
 export function wallShapeProblem(model: Model, w: Wall): string | null {
