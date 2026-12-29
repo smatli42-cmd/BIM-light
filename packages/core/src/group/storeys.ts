@@ -10,6 +10,7 @@ import type { Id } from '../ids/index.ts';
 import { resolveHeight, type HeightBinding } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { putElements } from '../model/update.ts';
+import { levelsWithRoom } from '../transform/movers-ceiling.ts';
 import { moveSelection, selectionSize } from '../transform/registry.ts';
 import { fitTops, spansOf } from '../transform/storey-copy.ts';
 import { copyGroupContent, translation } from './copy.ts';
@@ -41,7 +42,7 @@ export function returnFromFar(m: Model, ids: readonly Id[], ctx: CommandContext)
     const free = b?.category === 'beam' && b.place && !placeHosts(b.place).every((h) => copies.has(h));
     return free ? [dropPlace(b)] : [];
   });
-  return moveSelection(putElements(m, beams), sel, BACK, ctx);
+  return levelsWithRoom(moveSelection(putElements(m, beams), sel, BACK, ctx), sel.ceilingIds ?? [], BACK);
 }
 
 /** Vazba výšky na cílovém podlaží: vršek k desce mimo kopie se převede na pevnou výšku. */

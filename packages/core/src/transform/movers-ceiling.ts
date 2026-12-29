@@ -73,6 +73,15 @@ const withLevels = (c: Ceiling, map: PointMap): Ceiling => ({
 const mapped = (c: Ceiling, map: PointMap): Ceiling =>
   c.outline.kind === 'own' ? { ...withLevels(c, map), outline: mappedOutline(c.outline, map) } : c;
 
+/** Kopie podhledů vázaných na místnost se vrací s ní z odkladiště: jejich úrovně a výjimky hran jdou o `v`. */
+export function levelsWithRoom(m: Model, ids: readonly Id[], v: Vec3): Model {
+  const bound = ids.flatMap((id) => {
+    const c = m.ceilings[id];
+    return c?.outline.kind === 'room' ? [withLevels(c, shift(v))] : [];
+  });
+  return bound.length ? put(m, bound) : m;
+}
+
 /** Ukončení u stěn kopie: stěny, které se zkopírovaly také, a volba pro všechny stěny. */
 function copiedWalls(c: Ceiling, ours: ReadonlyMap<Id, Id>): Ceiling {
   const { wallEdges, ...rest } = c;
