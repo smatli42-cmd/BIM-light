@@ -8,7 +8,7 @@ import { RECORD_PARTS } from '../integrity/names.ts';
 import type { Model, Storey } from '../model/types.ts';
 import { withoutClientInfo } from '../project-info/standard.ts';
 import { DEFINITION_PARTS } from '../rules/parts.ts';
-import { filterFor } from '../schedule/filter-scope.ts';
+import { filterFor, withoutView } from '../schedule/filter-scope.ts';
 import { sheetName } from '../sheet/fields.ts';
 import type { Sheet } from '../sheet/types.ts';
 import { keepInFolders } from '../view-folder/edit.ts';
@@ -84,9 +84,10 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
     const ids = v.storeyIds?.filter((id) => storeyIds.has(id)) ?? null;
     return { ...v, storeyIds: ids && ids.length ? ids : null };
   });
+  const viewIds = new Set(views.map((v) => v.id));
   const schedules = Object.values(model.schedules).map((s) => ({
     ...s,
-    filter: filterFor(s.filter, (id) => storeyIds.has(id)),
+    filter: parts.elements ? withoutView(s.filter, viewIds) : filterFor(s.filter, (id) => storeyIds.has(id)),
   }));
   const { templateRef: _ref, ...project } = withoutClientInfo(model).project;
   // Terén patří k poloze stavby (S-JTSK), a tu šablona nemá – do šablony nejde nikdy.
@@ -98,7 +99,7 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
     storeys: byId(storeys),
     views: byId(parts.elements ? views : views.map(cleanView)),
     views3d: byId(parts.elements ? views3d : views3d.map(cleanView)),
-    schedules: parts.elements ? model.schedules : byId(schedules),
+    schedules: parts.elements && parts.views ? model.schedules : byId(schedules),
   };
   if (!parts.elements) {
     for (const p of TEMPLATE_ELEMENT_PARTS) out[p] = {};

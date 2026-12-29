@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { checkIntegrity } from '../integrity/check.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { createEmptyProject } from '../model/create.ts';
+import type { Model } from '../model/types.ts';
 import { buildSample } from '../samples/build.ts';
 import { HOUSE } from '../samples/house.ts';
+import { findSample } from '../samples/index.ts';
 import { packStandards } from '../standards/package.ts';
 import { builtinTemplate, builtinTemplates, BUILTIN_BASIC, BUILTIN_HOUSE } from './builtin.ts';
 import { parseTemplate, serializeTemplate } from './file.ts';
@@ -147,6 +149,15 @@ describe('revize 2026-12-24 RD-54: výkaz s výběrem podlaží, místností neb
   it('RD-54: šablona s prvky výběr nechá beze změny', () => {
     const kept = templateModel(source, { storeys: true, views: true, elements: true });
     expect(kept.schedules).toBe(source.schedules);
+  });
+
+  it('zkouška vydání 2: šablona s prvky bez uložených pohledů – výkaz neukazuje na pohled, který v ní není', () => {
+    const site = buildSample(findSample('situace-omezeni')!, sequentialIds());
+    const of = (m: Model) => Object.values(m.schedules).filter((s) => s.filter.viewId);
+    expect(of(site).length).toBeGreaterThan(0);
+    const parts = { storeys: true, views: false, elements: true };
+    expect(checkIntegrity(templateModel(site, parts))).toEqual(checkIntegrity(site));
+    expect(of(templateModel(site, { ...parts, views: true }))).toEqual(of(site));
   });
 
   it('RD-54: převzetí nastavení do jiného projektu nepřenese výběr cizích podlaží, místností a skříní', () => {

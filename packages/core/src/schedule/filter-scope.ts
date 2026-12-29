@@ -7,3 +7,10 @@ export function filterFor(f: ScheduleFilter, hasStorey: (id: Id) => boolean): Sc
   const { cabinetIds: _c, roomIds: _r, viewId: _v, ...rest } = f;
   return { ...rest, storeyIds: f.storeyIds.filter(hasStorey) };
 }
+
+/** Filtr bez pohledu, který v modelu není (šablona s prvky, ale bez uložených pohledů). */
+export function withoutView(f: ScheduleFilter, views: ReadonlySet<Id>): ScheduleFilter {
+  if (!f.viewId || views.has(f.viewId)) return f;
+  const { viewId: _v, ...rest } = f;
+  return rest;
+}
