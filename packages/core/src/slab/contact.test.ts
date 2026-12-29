@@ -143,3 +143,44 @@ describe('navrh-deska-sleduje-steny / 3.1: oblouková stěna (základ 23)', () =
     expect(getSlab(f.model, s!).edges!.filter((e) => e.detached)).toHaveLength(n - 1);
   });
 });
+
+describe('zkušební stavby 6-8: podlaha ve druhém podlaží nad stejnými stěnami', () => {
+  const twoStoreys = (typeName: string, topOffset: number) => {
+    const f = fixture();
+    const walls = (storeyId: string) => {
+      const type = f.type('Zdivo 300');
+      const from = Object.keys(f.model.elements).length;
+      f.run('wall.rectangle', { storeyId, typeId: type, a: vec(0, 0), b: vec(9000, 7000) });
+      return Object.values(f.model.elements)
+        .slice(from)
+        .map((w) => w.id);
+    };
+    const lower = walls(f.storeyId);
+    const upperId = f.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 })[0]!;
+    const upper = walls(upperId);
+    const id = f.run('slab.create', {
+      storeyId: upperId,
+      typeId: typeNamed(f, typeName),
+      rect: { a: vec(0, 0), b: vec(9000, 7000) },
+      topOffset,
+    })[0]!;
+    return { f, id, lower, upper };
+  };
+  it('podlaha se naváže na stěny svého podlaží a jde s nimi', () => {
+    const { f, id, upper } = twoStoreys('Podlaha anhydrit 150', 0);
+    expect(
+      links(f, id)
+        .flatMap((l) => l.wallIds)
+        .sort(),
+    ).toEqual([...upper].sort());
+  });
+
+  it('nosná deska leží na stěnách pod sebou, vazba zůstává na nich', () => {
+    const { f, id, lower } = twoStoreys('ŽB strop 250', -150);
+    expect(
+      links(f, id)
+        .flatMap((l) => l.wallIds)
+        .sort(),
+    ).toEqual([...lower].sort());
+  });
+});

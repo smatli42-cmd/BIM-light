@@ -158,3 +158,6 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
    se tahem posune, za hranu jde táhnout hned.
 4. **Schod mezi zdmi různé tloušťky** (4-3) v obrysu desky podle stěn zmizí, když zdi mají na zvolené čáře společný
    líc, a zase vznikne, když se rozejdou.
+5. **Podlaha se dotykem naváže na stěny svého podlaží** (6-8). „Přednost má stěna pod deskou“ platí pro nosné desky a
+   střechu, které na ní leží; podlaha je v místnosti mezi stěnami. Dřív podlaha 1.NP kreslená obdélníkem šla se
+   stěnami 1.PP.

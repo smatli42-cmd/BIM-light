@@ -46,7 +46,8 @@ export interface Hit {
   /** Délka úsečky, která leží podél stěny (mm). */
   readonly overlap: number;
   readonly arc: boolean;
-  /** Stěna začíná pod spodním lícem desky (deska na ní leží). */
+  /** Deska na stěně leží (stěna začíná pod jejím spodním lícem). Podlaha neleží nikdy: je v místnosti mezi stěnami
+   *  svého podlaží, stěna o patro níž ji nenese (zkušební stavby 6-8). */
   readonly below: boolean;
   readonly sameStorey: boolean;
 }
@@ -152,7 +153,7 @@ export function segmentHits(
           exact: h.exact,
           overlap,
           arc: isArcWall(wall),
-          below,
+          below: below && s.slabFunction !== 'floor',
           sameStorey: wall.storeyId === s.storeyId,
         },
       ];
