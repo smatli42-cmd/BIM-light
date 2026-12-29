@@ -94,6 +94,6 @@ Ukázka [terasa a zelená střecha](ukazka:plocha-strecha-p4).
 
 ## Zatím ne
 
-Chrlič se ve 3D zatím nekreslí, jen otvor. Otvory v desce se spádem se ve 3D zatím nevyřezávají.
+Chrlič se ve 3D zatím nekreslí, jen otvor.
 
 <!-- generuje: prikazy Plochá střecha -->

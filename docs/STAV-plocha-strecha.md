@@ -74,6 +74,8 @@ Akceptační list (návrh, bod 7 P2):
 
 - Oplechování atiky je v IFC4 `USERDEFINED` s názvem `COPING` (výčet IFC4 ho nemá). Střešní okno se ve výkazu
   odečítá z plochy roviny šikmé střechy stejně jako vikýř a komín.
+- Otvory a ostrovy v desce se spádem se ve 3D vyřezávají svisle celou skladbou (dřív bod 5 v P1 „zatím ne“); výkaz
+  a IFC je odečítaly už předtím.
 
 ### Rozhodl Code P2 (k potvrzení, vše nastavitelné)
 

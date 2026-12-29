@@ -28,7 +28,7 @@ export function slabSolids(
 ): Solid[] {
   const joined = slab.roofJoin ? joinedSolids(model, slab, [...holes, ...(slab.holes ?? [])]) : [];
   if (joined.length) return joined;
-  const sloped = slopedSolids(model, slab);
+  const sloped = slopedSolids(model, slab, [...holes, ...(slab.holes ?? [])]);
   if (sloped) return sloped;
   const type = model.slabTypes[slab.typeId];
   const comp = type ? model.compositions[type.compositionId] : undefined;
@@ -73,8 +73,8 @@ export function slabSolids(
 }
 
 /** Deska ploché střechy se spádem (plocha-strecha P1): vrstvy jako obecná tělesa z jádra. */
-function slopedSolids(model: Model, slab: SlabElement): Solid[] | null {
-  const meshes = slopedSlabMeshes(model, slab);
+function slopedSolids(model: Model, slab: SlabElement, holes: readonly (readonly Vec2[])[]): Solid[] | null {
+  const meshes = slopedSlabMeshes(model, slab, holes);
   return (
     meshes?.map((l) => {
       const mat = l.materialId ? model.materials[l.materialId] : undefined;

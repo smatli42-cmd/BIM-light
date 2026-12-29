@@ -231,9 +231,13 @@ export function capPrisms(prisms: readonly Prism[], z1: number): { flat: Vec2[][
   for (const p of prisms) {
     const poly = planePolygon(p.polygon);
     const up = aboveLevel(poly, p.top, z1);
-    // Šikmý spodek (vikýř): nad stropem pásu zůstane hranol se šikmým spodkem a rovným vrškem.
-    if (p.base) for (const polygon of outer(up)) sloped.push({ ...p, polygon, top: flatPlane(z1) });
-    else flat.push(...outer(up).map((o) => [...o]));
+    // Šikmý spodek (vikýř): nad stropem pásu zůstane hranol se šikmým spodkem a rovným vrškem. Kde je už spodek nad
+    // stropem pásu, patří místo pásu nad ním (jinak by těleso zabralo prostor dvakrát).
+    if (p.base) {
+      const top = flatPlane(z1);
+      for (const polygon of outer(aboveLevel(up, minus(top, p.base), EPS)))
+        sloped.push({ ...p, polygon, top });
+    } else flat.push(...outer(up).map((o) => [...o]));
     const rest = difference(
       poly,
       up.map((u) => u.outer),
