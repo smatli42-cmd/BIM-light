@@ -10,6 +10,7 @@ import { GroupPalette, type PalEntry } from '../palette/GroupPalette.tsx';
 import { DRAW_FAMILIES } from '../palette/main-sets.ts';
 import type { PalGroup, PalTool } from '../palette/pal-model.ts';
 import type { BlockInput } from './block-input.ts';
+import { describeTool } from '../layout/tool-defs.ts';
 import { active, TOOLS, type ToolDef } from './title-block-tools.ts';
 
 const byTool = (tool: ToolId) => TOOLS.find((x) => x.tool === tool);
@@ -51,7 +52,7 @@ export function StampPalette(p: { s: Session; input: BlockInput | null; pick: (t
     const def = DRAFT_EDIT_TOOLS.find((x) => x.tool === tool);
     tools.set(`edit-tool-${tool}`, {
       icon: d.icon,
-      hint: def && s.registry.get(def.command)?.description,
+      hint: def && describeTool(s, def).description,
       pressed: input?.mode === 'draft' && s.tool.id === tool,
       run: () => pick({ key: tool, icon: d.icon ?? 'select', label: '', tool, mode: 'draft' }),
     });

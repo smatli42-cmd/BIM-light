@@ -34,7 +34,7 @@ export function MainPalette({ s }: { s: Session }) {
       run: () => openNewFurniture(s),
     },
     'foundation-walls': {
-      hint: s.registry.get('foundation.createUnderWalls')?.description,
+      hint: 'Pasy pod všechny nosné stěny nejnižšího podlaží najednou',
       disabled: is3DFocused(s),
       run: () => openUnderWalls(s),
     },

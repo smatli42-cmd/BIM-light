@@ -1,11 +1,12 @@
-// Nástroje palety (C) a úpravy lišty příkazů (B): ikona, popisek a zkratka. Popis a zkratku bere
-// z registru příkazů jádra (základ 15), klávesu z tabulky kláves (keys/key-table.ts); nástroje bez
-// vlastního příkazu mají popisek tady.
+// Nástroje palety (C) a úpravy lišty příkazů (B): ikona, popisek a zkratka. Bublina má větu z tool-hints.ts,
+// jinak popis z registru příkazů jádra (základ 15), odkud je i zkratka; klávesa je z tabulky kláves
+// (keys/key-table.ts). Nástroje bez vlastního příkazu mají popisek tady.
 import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import type { IconName } from '../icons/paths.ts';
 import { keyLabel, toolShortcut } from '../../keys/key-table.ts';
 import { DRAFT_EDIT_TOOLS } from '../../interaction/tools/draft-edit/toolset.ts';
+import { TOOL_HINTS } from './tool-hints.ts';
 import { DRAFT_GROUPS } from '../draft-edit/DraftEditButtons.tsx';
 
 /**
@@ -137,7 +138,7 @@ export function describeTool(s: Session, d: ToolDef) {
   return {
     label: d.label ?? def?.label ?? d.tool,
     key: keyLabel(toolShortcut(d.tool) ?? def?.shortcut ?? ''),
-    description: def?.description ?? '',
+    description: TOOL_HINTS[d.tool] ?? def?.description ?? '',
   };
 }
 

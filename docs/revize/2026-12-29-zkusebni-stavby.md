@@ -100,6 +100,7 @@ příčka C 100 stojí na y = 2 450–2 550, v koupelně je přizdívka 150 u v�
 | 2-5 | Hotové místnosti nešel změnit stav; místnost zaniklá přestavbou se v novém stavu kreslila přes novou. Po označení „bourání“ se celá vybarvila žlutě jako bouraná hmota | `auto/pruchod-stavbou` (volba Stav v info boxu, bez žluté výplně prostoru) |
 | 2-8 | Příčka, která v dané fázi nestojí, nechávala výřez 10 mm v omítce sousední stěny: obvod místnosti 15,82 místo 15,80 m | `nahledy/kresba-stavby` ke schválení (mění otisky 6 ukázek o výřez 15 mm) |
 | 2-9 | Dočasná kóta nové příčky měřila k bourané příčce, kterou pohled Nový stav nekreslí | `auto/pruchod-stavbou` |
+| 2-11 | Bubliny asi 40 nástrojů ukazovaly návod pro AI s názvy parametrů, u desky přes 1 000 znaků | `auto/pruchod-stavbou` (jedna věta pro člověka, délku a slova hlídá test) |
 
 ### Otevřené
 
@@ -114,3 +115,47 @@ příčka C 100 stojí na y = 2 450–2 550, v koupelně je přizdívka 150 u v�
   místnosti ne.
 - **2-10, nízká, k rozhodnutí:** místnost se stavem „stávající“ ukazuje i v pohledu Nový stav plochu před přestavbou.
   Když se její velikost mění, musí být stará „bourání“ a nová zvlášť (popsáno v nápovědě). Revit to řeší stejně.
+- **2-12, střední, chybějící funkce:** legenda bouraných a nových konstrukcí (žlutá čárkovaně, červená) v programu
+  není. Na výkres bourání se musí nakreslit ručně.
+- **2-13, nízká, k rozhodnutí:** Výpis místností bez filtru sečte starý i nový stav (71,02 místo 47,81 m²). Se
+  zaškrtnutým stavem *stávající* a *nový* je součet správný, ale nic na to neupozorní.
+
+### Porovnání na konci
+
+| Co | Ručně | Program |
+| --- | --- | --- |
+| Stávající místnosti | 24,71 / 11,90 / 11,31 | stejné v půdorysu, panelu i výpisu |
+| Nový stav | 24,71 / 7,50 / 15,60, celkem 47,81 | stejné v půdorysu, výpisu i PDF |
+| Obvod kuchyně | 15,80 m | 15,82 m, příčina a oprava 2-8 |
+| Po posunu příčky C o 100 mm | 7,88 / 15,21 | 7,88 / 15,21 |
+
+### Co prošlo
+
+- Všech šest fází v půdorysu, 3D ve fázi Vše a Nový stav, zazdívka bouraných dveří se kreslí sama.
+- Posun příčky vzal s sebou umyvadlo a vanu; Zpět a Znovu vrátí totéž, i po změně typu 100 → 150.
+- Smazání příčky se třemi dveřmi a vypínačem ohlásí zaniklý elektro prvek, Zpět vrátí vše.
+- Přerušená stěna (Esc, přepnutí nástroje) po sobě nic nenechá.
+- Výkres A3 s bouráním, novým stavem, legendou skladeb a výpisem, PDF, tmavý vzhled a okno 1366 × 768.
+- Uložený soubor se po otevření liší jen číslem kopie projektu; řez kuchyní a koupelnou ve fázi Nový stav.
+- Obnovení po znovunačtení stránky beze ztráty, převod formátu 195 → 196 zachoval všechna data.
+
+### Kde to zdržovalo
+
+Asi 105 kliků. Nejvíc: přepínání stavu nových prvků zvlášť od fáze pohledu, po každé skříňce návrat z jejího editoru
+do půdorysu, hledání filtru výpisu (panel vlevo odkazuje na okno výkazu, otevírá ho ozubené kolo).
+
+## Stavba 3: podkroví s valbovou střechou a vikýřem
+
+### Ručně spočítané míry (před stavbou)
+
+Vnější líc 12 000 × 9 000, stěny 300, podkroví na +3,000, nadezdívka 1 000. Valbová střecha 40°, referenční čára ve
+vnějším líci zdi na výšce 1 000 nad podlahou, přesah 500 vodorovně. Vikýř pultový šířky 4 000 na jižní straně.
+
+| Co | Výpočet | Výsledek |
+| --- | --- | --- |
+| Hřeben nad referenční čarou | 4 500 × tg 40° | 3 775,9 mm |
+| Délka hřebene | 12 000 − 9 000 | 3 000 mm |
+| Plocha střechy bez přesahu / s přesahem | 108 / cos 40°; 130 / cos 40° | 140,98 / 169,70 m² |
+| Podlaha podkroví | 11 400 × 8 400 | 95,76 m² |
+| Výška 1,30 m pod krokvemi | 300 / tg 40° od vnějšího líce | 357,5 mm, tj. 57,5 mm od vnitřního |
+| Plocha s výškou aspoň 1,30 m bez vikýře | 11 284,9 × 8 284,9 | 93,49 m² |
