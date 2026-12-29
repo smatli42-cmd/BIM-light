@@ -6,7 +6,7 @@ import { textWidth } from '../drawing/text-width.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { frameRect, sheetFrame, type Rect } from './formats.ts';
-import { TITLE_GAP } from './layout.ts';
+import { drawingRect, TITLE_GAP } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
 import { scaleLabel, sourceInfo } from './source.ts';
 import { anchorAboveLine, fitHeight, TEXT_DESCENT, TEXT_PAD } from './text-place.ts';
@@ -112,6 +112,21 @@ export function titleLayout(look: SheetLook, r: Rect, pos: TitlePos, text: strin
     ],
     rect: { x: x0, y: lineY, w, h: titleRise(h) },
   };
+}
+
+/** Titulek kresby `d` (pořadí `index`) na papíře; vypnutý = null. */
+export function placedTitle(m: Model, sheet: Sheet, look: SheetLook, d: SheetDrawing, index: number) {
+  if (d.showTitle === false) return null;
+  const rect = drawingRect(m, d);
+  const text = titleText(m, d, index, titleTemplate(m, sheet, d));
+  return titleLayout(look, rect, drawingTitlePos(look, d, rect), text, titleRoom(sheet));
+}
+
+/** Místo, které na papíře zabírají titulky kreseb. */
+export function titleRects(m: Model, sheet: Sheet): Rect[] {
+  const look = sheetLook(m.display);
+  const numbers = drawingNumbers(m, sheet);
+  return sheet.drawings.flatMap((d, i) => placedTitle(m, sheet, look, d, numbers[i] ?? 0)?.rect ?? []);
 }
 
 /** Poloha titulku nad kresbou (čára nad horním okrajem o mezeru). */

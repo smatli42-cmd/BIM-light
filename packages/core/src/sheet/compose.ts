@@ -22,15 +22,7 @@ import {
   titleBlockImages,
   type PaperImage,
 } from './title-block.ts';
-import {
-  drawingNumbers,
-  drawingTitlePos,
-  titleLayout,
-  titleRoom,
-  titleTemplate,
-  titleText,
-  type TitleLayout,
-} from './title.ts';
+import { drawingNumbers, placedTitle, type TitleLayout } from './title.ts';
 import { turnedDrawing } from './turn.ts';
 import type { Sheet, SheetDrawing } from './types.ts';
 
@@ -150,11 +142,6 @@ function placeDrawing(
   index: number,
 ): PlacedDrawing {
   const rect = drawingRect(m, d);
-  const label = titleText(m, d, index, titleTemplate(m, sheet, d));
-  const title =
-    d.showTitle === false
-      ? null
-      : titleLayout(look, rect, drawingTitlePos(look, d, rect), label, titleRoom(sheet));
   const content = sourceDrawing(m, d.source);
   return {
     drawing: d,
@@ -164,7 +151,7 @@ function placeDrawing(
     scale: sourceInfo(m, d.source)?.scale ?? 1,
     rect,
     index,
-    title,
+    title: placedTitle(m, sheet, look, d, index),
   };
 }
 

@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import { composeSheet } from './compose.ts';
 import { sheetFieldValue, sheetName } from './fields.ts';
 import { SHEET_FOLDER_PRESETS, sheetNumber, sheetOfCount } from './folders.ts';
-import { frameRect, paperSize } from './formats.ts';
+import { frameRect, paperSize, type Rect } from './formats.ts';
 import { drawingRect } from './layout.ts';
 import { snapDrawing } from './snap.ts';
 import { TITLE_BLOCK_CZ_FIELDS } from './title-block.ts';
@@ -57,6 +57,26 @@ describe('výkresy V2 – složky, číslování, umístění', () => {
     s.ids('sheet.place', { sheetId, source: { kind: 'storey', id: s.storeyOf(s.viewId) } });
     const plan = sheet(s.m(), sheetId as string).drawings.find((d) => d.source.kind === 'view')!;
     expect(name()).toBe(s.m().views[plan.source.id]?.name);
+  });
+
+  it('zkušební stavby 4-11: nová kresba ani nadpis tabulky nepřekryjí titulek kresby, která už na výkrese je', () => {
+    const s = setup();
+    const [sheetId] = s.ids('sheet.create', { folderId: s.folderId });
+    s.ids('sheet.update', { sheetId, format: { key: 'A2', landscape: true } });
+    s.ids('sheet.place', { sheetId, source: { kind: 'storey', id: s.storeyOf(s.viewId) } });
+    for (const x of Object.values(s.m().schedules).slice(0, 6))
+      s.ids('sheet.place', { sheetId, source: { kind: 'schedule', id: x.id } });
+    const c = composeSheet(s.m(), sheetId as string)!;
+    const free = (a: Rect, b: Rect) =>
+      a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h;
+    const covered = c.drawings.flatMap((a) =>
+      c.drawings.flatMap((b) =>
+        a !== b && a.title && !(free(a.title.rect, b.rect) && (!b.title || free(a.title.rect, b.title.rect)))
+          ? [`${a.title.text} × ${b.title?.text ?? ''}`]
+          : [],
+      ),
+    );
+    expect(covered).toEqual([]);
   });
 
   it(`${T} / 3.4: pořadí ve složce číslo přepočítá, ruční číslo zůstane, titulní list se nečísluje`, () => {
