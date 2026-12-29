@@ -23,6 +23,8 @@ export const boxOf = (pts: readonly Vec2[]): LevelBox => ({
   y1: Math.max(...pts.map((p) => p.y)),
 });
 
+export const levelBoxCenter = (b: LevelBox): Vec2 => ({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 });
+
 export const boxPoints = (b: LevelBox): Vec2[] => [
   { x: b.x0, y: b.y0 },
   { x: b.x1, y: b.y0 },

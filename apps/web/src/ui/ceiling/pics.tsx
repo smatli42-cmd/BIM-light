@@ -33,6 +33,14 @@ export const LedBandPic = () => (
   </Pic>
 );
 
+/** Popsat slovy: tvar navrhne AI. */
+export const WordsPic = () => (
+  <Pic>
+    <path class="t-u tn" d="M8 10H92L78 54H22Z" />
+    <path class="r-latka" d="M14 24q18 -12 36 0t38 0M17 33q16 -10 33 0t33 0M20 42q15 -9 30 0t30 0" />
+  </Pic>
+);
+
 /** Předloha Ostrůvek s LED v řezu: strop, krček, těleso a světlo nad ním. */
 export const LedIslandPic = () => (
   <Pic>

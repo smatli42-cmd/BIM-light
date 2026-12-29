@@ -3,7 +3,8 @@
 // má, ho jen vybere.
 import { allRoomGeometry, ceilingsOver, roomsAt, workingViewOf, type Id } from '@bim-light/core';
 import { ceilingDefaults, ceilingParams, showCeiling } from '../../session/ceiling-state.ts';
-import { islandChosen, presetParams } from '../../session/ceiling-presets.ts';
+import { islandChosen, presetParams, wordsChosen } from '../../session/ceiling-presets.ts';
+import { openWords } from '../../session/ceiling-words.ts';
 import { setCeilingTab } from '../../session/ceiling-tab.ts';
 import { openCeilingView, showTwoWindows } from '../../session/ceiling-view.ts';
 import { oneStep } from '../../session/history.ts';
@@ -27,6 +28,10 @@ function createShown(s: Session, at: Record<string, unknown>, own: boolean) {
     openCeilingView(s);
     showTwoWindows(s);
     setCeilingTab(s, 'add');
+    if (wordsChosen(s)) {
+      openWords(s, id);
+      return s.toast('Podhled je založený. Popište, co má umět.');
+    }
     s.toast(
       own
         ? 'Podhled s vlastním obrysem je hotový. Teď můžete přidat úrovně.'

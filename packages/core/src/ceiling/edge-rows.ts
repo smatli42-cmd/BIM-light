@@ -1,13 +1,16 @@
 // Řádky hran a ukončení u stěn v souhrnu podhledu (P4): délka, výška a plocha po dvojicích úrovní a po stěnách. Totéž
 // čte panel, dotaz ceiling.get i výměry.
 import type { FaceSide } from '../covering/types.ts';
-import type { Vec2 } from '../geometry/index.ts';
+import { dist, dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { openingFootprint } from '../opening/footprint.ts';
+import type { Opening } from '../opening/types.ts';
 import { profiledRuns } from './edge-bodies.ts';
 import { chainLength } from './edge-chain.ts';
 import type { CeilingEdgeType } from './edge-types.ts';
 import { upperKey } from './edge-use.ts';
+import { levelBoxCenter as center, boxOf } from './level-box.ts';
 import { runMiddle } from './pick.ts';
 import type { CeilingSolved } from './solve.ts';
 import { BASE_LEVEL_NAME } from './types.ts';
@@ -55,15 +58,26 @@ const FACING = [
 ] as const;
 
 /** Kterou stranu místnosti stěna uzavírá; místnost je od jejího líce vlevo. */
-function facingOf({ a, b }: CeilingWallSide): string {
+export function facingOf({ a, b }: CeilingWallSide): string {
   const angle = Math.atan2(a.x - b.x, b.y - a.y);
   return FACING[(Math.round(angle / (Math.PI / 4)) + 8) % 8] ?? '';
 }
 
-const hasWindow = (m: Model, wallId: Id): boolean =>
-  Object.values(m.openings).some(
-    (o) => o.hostId === wallId && !!o.fill && m.windowTypes[o.fill.typeId]?.kind === 'window',
-  );
+/** Otvory stěny na tomhle kusu líce; stěna může pokračovat i podél vedlejší místnosti. */
+export function openingsAt(m: Model, { wallId, a, b }: CeilingWallSide): { o: Opening; at: Vec2 }[] {
+  const wall = m.elements[wallId];
+  if (wall?.category !== 'wall') return [];
+  const [d, length] = [sub(b, a), dist(a, b)];
+  return Object.values(m.openings).flatMap((o) => {
+    if (o.hostId !== wallId) return [];
+    const at = center(boxOf(openingFootprint(m, o, wall)));
+    const along = dot(sub(at, a), d) / length;
+    return along > 0 && along < length ? [{ o, at }] : [];
+  });
+}
+
+const hasWindow = (m: Model, w: CeilingWallSide): boolean =>
+  openingsAt(m, w).some(({ o }) => !!o.fill && m.windowTypes[o.fill.typeId]?.kind === 'window');
 
 /** Čela podle dvojic úrovní a tvaru v pořadí, v jakém v podhledu jsou. */
 export function edgeRows(m: Model, s: CeilingSolved): EdgeSummary[] {
@@ -106,7 +120,7 @@ export function wallRows(m: Model, s: CeilingSolved): WallEdgeSummary[] {
     rows.set(key, {
       ...{ wallId, side, type: run.type },
       facing: facingOf(run.wall),
-      windows: hasWindow(m, wallId),
+      windows: !!was?.windows || hasWindow(m, run.wall),
       height: Math.max(was?.height ?? 0, run.place === 'edge' ? run.top - run.bottom : 0),
       length: (was?.length ?? 0) + length,
       area: (was?.area ?? 0) + length * profile.spread,

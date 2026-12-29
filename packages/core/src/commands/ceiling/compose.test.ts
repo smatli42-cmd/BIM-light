@@ -1,0 +1,81 @@
+// Příkaz ceiling.compose (podhledy P11): nový podhled místnosti, ukončení u stěn, zařízení a co se s čím vylučuje.
+import { describe, expect, it } from 'vitest';
+import { sequentialIds } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
+import { buildSample } from '../../samples/build.ts';
+import { CEILING_BARE } from '../../samples/scenes-podhledy.ts';
+import { createCoreRegistry } from '../all.ts';
+import { Editor } from '../editor.ts';
+
+const T = 'navrh-podhledy P11';
+interface Out {
+  ceilingId: string;
+  design: { name: string; note: string; value: string }[];
+}
+
+function start() {
+  const editor = new Editor(buildSample(CEILING_BARE, sequentialIds()), {
+    registry: createCoreRegistry(),
+    newId: sequentialIds(100000),
+  });
+  const compose = (p: Record<string, unknown>) => {
+    const r = editor.execute('ceiling.compose', p);
+    if (!r.ok) throw new Error(r.error.message);
+    return { ...(r.output as unknown as Out), notes: r.notes ?? [] };
+  };
+  const room = (name: string) =>
+    Object.values((editor.model as Model).rooms).find((r) => r.name.startsWith(name))?.id ?? '';
+  return { editor, compose, room };
+}
+
+describe('ceiling.compose', () => {
+  it(`${T}: nový podhled koupelny s deskou do vlhka, stínovou spárou, bodovkami a hlásičem je jeden krok`, () => {
+    const { editor, compose, room } = start();
+    const was = editor.model;
+    const { design } = compose({
+      ...{ roomId: room('Koupelna'), clearHeight: 2500, typeId: 'po2', walls: 'gap' },
+      rows: [{ point: { x: -1400, y: 1000 }, count: 3 }],
+      fixtures: [{ kind: 'smoke', point: { x: -1400, y: 400 } }],
+    });
+    expect(design.map((d) => [d.name, d.note, d.value])).toEqual([
+      ['Základní výška', '', '2 500 mm'],
+      ['Stínová spára', 'u všech stěn', '15 mm'],
+      ['Hlásič kouře', '', '1 ks'],
+      ['Bodovka', '', '3 ks'],
+    ]);
+    editor.undo();
+    expect(editor.model).toBe(was);
+  });
+
+  it(`${T}: místnost bez oken řekne, že se kaslík u oken nepoužil`, () => {
+    const { compose, room } = start();
+    const { notes, design } = compose({ roomId: room('Koupelna'), clearHeight: 2500, windows: 'curtain' });
+    expect(notes.join()).toMatch(/žádná stěna s oknem/);
+    expect(design).toHaveLength(1);
+  });
+
+  it(`${T}: jedna stěna má jiné ukončení než ostatní a zvýšený střed má LED kolem dokola`, () => {
+    const { editor, compose, room } = start();
+    const roomId = room('Obývací');
+    const c = editor.query('ceiling.context', { roomId });
+    const walls = (c.ok ? c.data : null) as { walls: { wallId: string; facing: string }[] } | null;
+    const wallId = walls?.walls.find((w) => w.facing === 'severní')?.wallId;
+    const raise = { kind: 'raise', center: { x: 3600, y: 2500 }, width: 5000, depth: 3000 };
+    const { design } = compose({
+      ...{ roomId, clearHeight: 2500, walls: 'gap', wallEdges: [{ wallId, edge: 'ledWall' }] },
+      levels: [{ ...raise, clearHeight: 2680, edge: 'led' }],
+    });
+    expect(design[1]).toEqual({ name: 'Zvýšený střed', note: '5 000 × 3 000, LED kaslík', value: '2 680 mm' });
+    expect(design.find((d) => d.name === 'LED u stěny')?.note).toBe('stěna severní');
+  });
+
+  it(`${T}: místnost i podhled najednou nejde a místnost s podhledem druhý nedostane`, () => {
+    const { editor, compose, room } = start();
+    const roomId = room('Obývací');
+    const { ceilingId } = compose({ roomId });
+    expect(() => compose({ roomId, ceilingId })).toThrow(/roomId, nebo ceilingId/);
+    const was = editor.model;
+    expect(() => compose({ roomId })).toThrow(/už podhled má/);
+    expect(editor.model).toBe(was);
+  });
+});

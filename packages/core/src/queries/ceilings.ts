@@ -22,6 +22,7 @@ import { polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Model } from '../model/types.ts';
 import { roomGeometry } from '../room/geometry.ts';
 import { areaM2 } from '../room/queries.ts';
+import { ceilingContextQuery } from './ceiling-context.ts';
 import { ceilingFixturesQuery, ceilingFixtureRowQuery } from './ceiling-fixtures.ts';
 import { ceilingQuantitiesQuery } from './ceiling-quantities.ts';
 import { ceilingSheetQuery } from './ceiling-sheet.ts';
@@ -252,6 +253,7 @@ export const CEILING_QUERIES = [
   presetList,
   list,
   get,
+  ceilingContextQuery,
   check,
   types,
   edgeTypes,

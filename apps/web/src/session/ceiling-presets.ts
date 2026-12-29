@@ -21,8 +21,8 @@ const STORED: StoredSpec<readonly CeilingPreset[]> = {
   parse: (data) => (Array.isArray(data) ? data.filter(isCeilingPreset) : undefined),
 };
 
-/** Vybraná předloha: klíč vestavěné (ostrůvek s LED zakládá vlastní příkaz), nebo řádek vlastní (`PresetRow.key`). */
-export type PresetChoice = { readonly key: CeilingPresetKey | 'ledIsland' } | { readonly own: string };
+/** Vybraná předloha: klíč vestavěné (ostrůvek s LED zakládá vlastní příkaz, words = rovný a popis slovy), nebo řádek vlastní (`PresetRow.key`). */
+export type PresetChoice = { readonly key: CeilingPresetKey | 'ledIsland' | 'words' } | { readonly own: string };
 
 const chosen = new WeakMap<Session, PresetChoice>();
 
@@ -49,6 +49,12 @@ export function islandChosen(s: Session): boolean {
   return 'key' in c && c.key === 'ledIsland';
 }
 
+/** Po založení se podhled popíše slovy? */
+export function wordsChosen(s: Session): boolean {
+  const c = presetChoice(s);
+  return 'key' in c && c.key === 'words';
+}
+
 export function choosePreset(s: Session, c: PresetChoice) {
   chosen.set(s, c);
   s.changed();
@@ -58,7 +64,7 @@ export function choosePreset(s: Session, c: PresetChoice) {
 export function presetParams(s: Session): Record<string, unknown> {
   const c = presetChoice(s);
   if ('own' in c) return { recipe: chosenOwn(s)?.preset };
-  return c.key === 'flat' || c.key === 'ledIsland' ? {} : { preset: c.key };
+  return c.key === 'flat' || c.key === 'ledIsland' || c.key === 'words' ? {} : { preset: c.key };
 }
 
 export function savePreset(s: Session, solved: CeilingSolved) {

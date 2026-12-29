@@ -43,6 +43,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-11',
     defaultOn: true,
   },
+  {
+    name: 'podhledy-slovy',
+    description: 'podhled › Popsat slovy (P11): AI navrhne úrovně, hrany a kaslíky z jedné věty',
+    owner: 'podhledy',
+    until: '2027-01-15',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

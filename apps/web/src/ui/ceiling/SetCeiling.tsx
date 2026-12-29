@@ -12,6 +12,7 @@ import { openEdgeOf, pickedRuns } from '../../session/ceiling-edge.ts';
 import { openLevelOf } from '../../session/ceiling-level.ts';
 import { savePreset } from '../../session/ceiling-presets.ts';
 import { ceilingTab } from '../../session/ceiling-tab.ts';
+import { wordsOf } from '../../session/ceiling-words.ts';
 import type { Session } from '../../session/session.ts';
 import { Act, Section } from '../cabinet-menu/parts.tsx';
 import { AddToWhole, TabBar } from './AddTab.tsx';
@@ -23,6 +24,7 @@ import { IslandForm } from './IslandForm.tsx';
 import { LevelPage, LevelRows } from './Levels.tsx';
 import { WholePic } from './pics.tsx';
 import { TileGrid } from './TileGrid.tsx';
+import { WordsPage } from './WordsPage.tsx';
 
 interface P {
   readonly s: Session;
@@ -190,5 +192,7 @@ export function SetCeiling(p: P) {
   if (pick && pickedRuns(p.s, p.solved, pick).length)
     return <EdgePage s={p.s} solved={p.solved} sum={q.sum} pick={pick} />;
   const levelId = openLevelOf(p.s, p.c);
-  return levelId ? <LevelPage {...q} levelId={levelId} /> : <Whole {...q} />;
+  if (levelId) return <LevelPage {...q} levelId={levelId} />;
+  const words = wordsOf(p.s, p.c);
+  return words ? <WordsPage s={p.s} p={words} solved={p.solved} sum={q.sum} /> : <Whole {...q} />;
 }

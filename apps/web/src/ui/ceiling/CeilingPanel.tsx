@@ -4,6 +4,7 @@ import { solvedCeiling, type Ceiling, type CeilingSolved, type Fixture } from '@
 import { deleteCeilings } from '../../session/ceiling-state.ts';
 import { openEdgeOf } from '../../session/ceiling-edge.ts';
 import { openLevelPage } from '../../session/ceiling-level.ts';
+import { wordsOf } from '../../session/ceiling-words.ts';
 import { pickedFixtures } from '../../session/ceiling-fixture.ts';
 import type { Session } from '../../session/session.ts';
 import { isCreateTool, showsSelection } from '../infobox/InfoContent.tsx';
@@ -23,6 +24,7 @@ import '../../styles/cabinet-menu-new.css';
 import '../../styles/ceiling.css';
 import '../../styles/ceiling-edge.css';
 import '../../styles/ceiling-fixture.css';
+import '../../styles/ceiling-words.css';
 
 type Shown = 'new' | readonly Ceiling[] | { readonly fixtures: readonly Fixture[] };
 
@@ -93,7 +95,7 @@ function pageKey(s: Session, shown: Shown): string {
     return shown.fixtures.length > 1 ? 'row' : (shown.fixtures[0]?.el.id ?? 'row');
   if (shown === 'new' || !shown[0]) return 'new';
   const edge = openEdgeOf(s, shown[0]);
-  if (!edge) return openLevelPage(s)?.levelId ?? 'whole';
+  if (!edge) return openLevelPage(s)?.levelId ?? (wordsOf(s, shown[0]) ? 'words' : 'whole');
   return edge.kind === 'wall' ? edge.wallId : `${edge.a}|${edge.b}`;
 }
 
