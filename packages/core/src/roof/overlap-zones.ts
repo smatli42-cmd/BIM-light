@@ -77,7 +77,10 @@ export function endedAreas<T extends Vec3>(
   return pairs.flatMap((o) => {
     if (o.plane !== plane || !o.end) return [];
     const gone = { n: { x: -o.end.n.x, y: -o.end.n.y }, c: -o.end.c };
-    const out = [...zone(o), gone].reduce<Vec3[]>((p, k) => clipSolid(p, p, k).top, [...poly]);
+    const out = [...(o.strip ? [o.strip.limit] : []), ...zone(o), gone].reduce<Vec3[]>(
+      (p, k) => clipSolid(p, p, k).top,
+      [...poly],
+    );
     return out.length >= 3 ? [out] : [];
   });
 }

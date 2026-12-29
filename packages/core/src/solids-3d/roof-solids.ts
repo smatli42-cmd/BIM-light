@@ -41,16 +41,24 @@ function holeEdges(model: Model, roof: Roof): number[] {
 const ringEdges = (pts: readonly Vec3[]) =>
   pts.flatMap((p, k) => flat([p, pts[(k + 1) % pts.length] as Vec3]));
 
+const isConvex = (ps: readonly Vec3[]) =>
+  ps.every((b, i) => {
+    const [a, c] = [ps.at(i - 1), ps[(i + 1) % ps.length]] as [Vec3, Vec3];
+    return (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x) > -1;
+  });
+
 /** Hrany roviny z oříznutých kusů: jen kde se jejich povrch láme, dělení na kusy se nekreslí. */
 const cutEdges = (list: readonly RoofSolid[]) =>
   solidEdges(
     list.flatMap((s) => {
       if (s.bottom.length !== s.top.length) return [{ faces: solidTriangles(s) }];
-      return triangulate(s.top).flatMap((t) => {
+      // Celý konvexní kus: jeho boky jsou rovinné. U trojúhelníků by se úhlopříčka mezi pokosem a svislou hranou zkroutila.
+      const parts = isConvex(s.top) && isConvex(s.bottom) ? [s.top.map((_, i) => i)] : triangulate(s.top);
+      return parts.flatMap((t) => {
         const [b, u] = [t.map((k) => s.bottom[k] as Vec3), t.map((k) => s.top[k] as Vec3)];
         // Tři body na jedné přímce (dělení v líci štítu) těleso netvoří.
         if (Math.abs(signedArea(u)) < 1) return [];
-        const sides = b.map((p, i) => [p, b[(i + 1) % 3], u[(i + 1) % 3], u[i]] as Vec3[]);
+        const sides = b.map((p, i) => [p, b[(i + 1) % t.length], u[(i + 1) % t.length], u[i]] as Vec3[]);
         return [{ faces: [[...b].reverse(), u, ...sides] }];
       });
     }),

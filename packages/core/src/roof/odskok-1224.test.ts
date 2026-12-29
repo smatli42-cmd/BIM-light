@@ -66,11 +66,14 @@ describe('k rozhodnutí 12-24 / bod 11 (RV-73): stupňovitý dům s přesahem 50
     ]);
   });
 
+  /** Přesah u hřebene nižšího křídla skončí tam, kde by se krytina 30 mm prostupovala s jeho krytinou (V2-1), m. */
+  const ended = 0.03 / (2 * Math.sin((35 * Math.PI) / 180));
+
   it('k rozhodnutí 12-24 / bod 11: plochy – přední 44,5, nižší 19,25, zadní 27 m² půdorysu; přesah zvlášť', () => {
     const { areas, r, f } = house();
     const at = (i: number) => areas.find((a) => a.plane === i)!;
     // Přední: 11 × 3,5 + 6 × 1; nižší zadní: 5,5 × 3,5; vyšší zadní: 6 × 4,5.
-    expect(at(0).area).toBeCloseTo(44.5 / cos(35), 2);
+    expect(at(0).area).toBeCloseTo((44.5 - 0.5 * ended) / cos(35), 3);
     expect(at(2).area).toBeCloseTo(19.25 / cos(35), 2);
     expect(at(4).area).toBeCloseTo(27 / cos(35), 2);
     // Nad stavbou: přední 10 × 3 + 5 × 1, nižší 5 × 3, vyšší 5 × 4.
@@ -90,7 +93,7 @@ describe('k rozhodnutí 12-24 / bod 11 (RV-73): stupňovitý dům s přesahem 50
     const { f, r } = house();
     const gable = roofLineLengths(f.model, r).filter((l) => l.kind === 'gable');
     // Vpravo 3,5 + 3,5, vlevo 4,5 + 4,5, u mezištítu 1 + 4,5 m půdorysu.
-    expect(gable.reduce((a, l) => a + l.length, 0)).toBeCloseTo(21.5 / cos(35), 2);
+    expect(gable.reduce((a, l) => a + l.length, 0)).toBeCloseTo((21.5 - ended) / cos(35), 3);
   });
 });
 

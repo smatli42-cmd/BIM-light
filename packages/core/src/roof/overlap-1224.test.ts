@@ -147,11 +147,13 @@ describe(`${L}: přesah nízko nad sousední střechou se ořízne zdola o její
   });
 
   it(`${L}: přesah, který do krytiny nezasahuje, se nedělí`, () => {
+    // Zadní rovina 4 je společná a u hřebene nižší střechy se ořízne vždy (V2-1, overlap-ridge.test.ts).
+    const front = (list: readonly RoofSolid[]) => list.filter((s) => s.plane !== 4);
     for (const [a, b] of [
       [45, 45],
       [30, 45],
     ] as const)
-      expect(house(a, b, 500, undefined, cut)).toEqual(house(a, b, 500));
+      expect(front(house(a, b, 500, undefined, cut))).toEqual(front(house(a, b, 500)));
   });
 });
 
