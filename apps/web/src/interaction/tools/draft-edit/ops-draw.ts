@@ -93,7 +93,7 @@ export const POLYGON: EditOp = {
     point('Mnohoúhelník: poloměr a natočení kurzorem; klik, nebo Tab poloměr + Enter (O = opsaný)'),
   ],
   fields: () => ['Stran', 'Poloměr'],
-  rules: [3, 'positive'],
+  rules: [{ min: 3, max: 1024 }, 'positive'],
   defaults: [6, null],
   remember: true,
   live: (v, next) => [

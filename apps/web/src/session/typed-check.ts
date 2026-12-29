@@ -3,8 +3,9 @@
 import { parseNumber } from '@bim-light/core';
 import type { Session } from './session.ts';
 
-/** Co smí být v poli: kladné číslo, cokoli kromě nuly, jakékoli číslo, nebo nejmenší dovolená hodnota. */
-export type NumberRule = 'positive' | 'nonzero' | 'any' | number;
+/** Co smí být v poli: kladné číslo, cokoli kromě nuly, jakékoli číslo, nebo nejmenší dovolená hodnota (i s největší). */
+export type NumberRule =
+  'positive' | 'nonzero' | 'any' | number | { readonly min: number; readonly max: number };
 
 export interface TypedField {
   /** Popisek pole, jak ho vidí uživatel u kurzoru (Délka, Poloměr, Počet). */
@@ -15,6 +16,7 @@ export interface TypedField {
 /** Co s číslem je; null = platí. */
 function wrong(v: number, rule: NumberRule): string | null {
   if (!Number.isFinite(v)) return 'opravte číslo';
+  if (typeof rule === 'object') return v > rule.max ? `napište nejvýš ${rule.max}` : wrong(v, rule.min);
   if (typeof rule === 'number')
     return v >= rule ? null : rule ? `napište nejméně ${rule}` : 'napište nulu nebo kladné číslo';
   if (rule === 'positive') return v > 0 ? null : 'napište číslo větší než nula';

@@ -120,7 +120,7 @@ export class SlabTool implements Tool {
   }
 
   down(p: PointerInfo) {
-    if (p.button === 2) return this.finishPolygon();
+    if (p.button === 2) return this.finishPolygon(true);
     if (p.button !== 0) return;
     const dim = this.dimAt(p.screen);
     if (dim) return this.editDim(dim);
@@ -142,9 +142,11 @@ export class SlabTool implements Tool {
     clearTyped(this.s.typed);
   }
 
-  private finishPolygon() {
+  /** Uzavře obrys; `cancel` (pravé tlačítko) nehotový zruší, jinak zůstane rozkreslený. */
+  private finishPolygon(cancel = false) {
     if (this.method === 'polygon' && this.pts.length >= 3) this.create(this.pts);
-    else this.reset();
+    else if (cancel) this.reset();
+    else if (this.pts.length) this.s.toast('Obrys potřebuje aspoň 3 body.', 'bad');
   }
 
   private create(outline: readonly Vec2[]) {

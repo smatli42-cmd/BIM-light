@@ -239,9 +239,11 @@ export class PaperDraft {
       this.press = this.grip = this.snapRes = null;
       return true;
     }
-    if (!t) return this.edit.key(k);
+    // Uprostřed nástroje Backspace ubírá body; výběr maže až nástroj Výběr (stejně jako v půdorysu a řezu).
+    const own = k.key === 'Backspace' && this.s.tool.id !== 'select';
+    if (!t) return this.edit.key(k) || own;
     if (k.key === 'Escape') return t.escape();
-    const done = t.key(k);
+    const done = t.key(k) || own;
     if (done) this.s.changed();
     return done;
   }

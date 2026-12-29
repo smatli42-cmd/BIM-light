@@ -169,6 +169,9 @@ export class DraftEditEngine {
     const step = this.step;
     if (!step || (step.kind === 'pick' && !n.id) || this.refused()) return;
     if (!this.isLast) {
+      // Dvojí klik na stejné místo není další bod (elipsa s nulovou poloosou, úhel bez směru).
+      const from = step.kind === 'point' ? this.lastPoint() : null;
+      if (from && Math.hypot(n.point.x - from.x, n.point.y - from.y) < 1e-6) return;
       // Napsané číslo platí pro celou úpravu (zkratka předem); další krok je živý náhled.
       this.inputs.push(n);
       if (this.step) return;
@@ -190,6 +193,8 @@ export class DraftEditEngine {
     }
     this.inputs = this.inputs.slice(0, this.op.keep ?? 0);
     this.cache = null;
+    // Položka pod kurzorem mohla zmizet (Oříznout): další Enter platí pro to, co tam je teď.
+    this.hover = this.last && this.host.pick(this.last.p);
     clearTyped(this.s.typed);
     this.s.changed();
   }

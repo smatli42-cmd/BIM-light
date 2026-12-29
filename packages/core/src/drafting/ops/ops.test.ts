@@ -73,6 +73,12 @@ describe('úpravy 2D kresby (ED1)', () => {
     expect(explodeShape(line(0, 0, 1, 0))).toBeNull();
   });
 
+  it('navrh-editor-2d-2 4.2: Rozložit křivku s bodem zadaným dvakrát nedá čáru nulové délky', () => {
+    const points = [0, 100, 100].map((x) => ({ x, y: 0 }));
+    const twice: DraftShape = { kind: 'polyline', path: { points, bulges: [0, 0], closed: false } };
+    expect(explodeShape(twice)).toEqual([line(0, 0, 100, 0)]);
+  });
+
   it('navrh-editor-2d-2 / 4.2: Zaoblit čáru a oblouk – oblouk se zkrátí k bodu dotyku', () => {
     const arc: DraftShape = { kind: 'arc', center: { x: 0, y: 0 }, radius: 100, start: 0, end: Math.PI };
     const r = filletPair(

@@ -28,3 +28,15 @@ export const DRAFT_TOOL_LABEL: Readonly<Record<DraftToolKind, string>> = {
   text: 'Text',
   label: 'Popiska',
 };
+
+/** Hláška po nakreslení. */
+export const DRAFT_DONE: Readonly<Record<DraftToolKind, string>> = {
+  line: 'Čára nakreslena.',
+  polyline: 'Řetězová čára nakreslena.',
+  arc: 'Oblouk nakreslen.',
+  circle: 'Kružnice nakreslena.',
+  rect: 'Obdélník nakreslen.',
+  hatch: 'Šrafa nakreslena.',
+  text: 'Text vložen.',
+  label: 'Popiska vložena.',
+};

@@ -20,7 +20,7 @@ import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import { LENGTH_ANGLE, refuseFields, WIDTH_DEPTH } from '../../../session/typed-check.ts';
 import type { KeyInfo, TrackerField } from '../../types.ts';
 import { endDirection, nextSegment, segmentPath, type Segment } from '../wall-segment.ts';
-import { DRAFT_TOOL_LABEL, type DraftToolKind } from './draft-kinds.ts';
+import { DRAFT_DONE, type DraftToolKind } from './draft-kinds.ts';
 import { hatchShape, partialShape, pointsNeeded, shapeFromPoints } from './draft-shapes.ts';
 import { boxFields, boxMethod, boxPoint, boxStep } from './draft-box.ts';
 import { draftHint, draftTracker } from './draft-hint.ts';
@@ -52,8 +52,9 @@ export interface DraftHost {
   labelText?(tip: Vec2): string | null;
   /** Popiska nábytku (I1c): hrot v kusu nábytku → vazba na kus (text živě z jeho údajů). */
   labelLink?(tip: Vec2): LabelLink | null;
-  /** Místo draft.create (stěna z obrysu, STAV-steny-tvar): hotový tvar převezme hostitel. */
-  commit?(shape: DraftShape): void;
+  /** Místo draft.create (stěna z obrysu, STAV-steny-tvar): hotový tvar převezme hostitel;
+   *  false = tvar nejde použít, rozkreslené zůstane. */
+  commit?(shape: DraftShape): unknown;
   /** Délka v trackeru na desetiny mm (papír razítka a výkresu); chybí = celé mm. */
   readonly fine?: boolean;
 }
@@ -145,7 +146,7 @@ export class DraftEngine {
   }
 
   down(world: Vec2, button: number, shift: boolean, alt: boolean) {
-    if (button === 2) return void this.finish();
+    if (button === 2) return void this.end();
     if (button !== 0 || this.refused()) return;
     this.move(world, shift, alt);
     const q = this.cur;
@@ -163,14 +164,33 @@ export class DraftEngine {
   }
 
   private addFixed(q: Vec2) {
+    // Dvojí klik na stejné místo rozkreslené nezahodí (stejně jako řetěz a stěna).
+    const last = this.points[this.points.length - 1];
+    if (last && this.kind !== 'label' && dist(last, q) < 1) return this.tooShort();
     this.points.push(q);
     if (this.kind === 'label' && this.points.length === 1) this.link = this.host.labelLink?.(q) ?? null;
     clearTyped(this.s.typed);
     if (this.points.length < pointsNeeded(this.kind, this.d)) return;
     const shape = shapeFromPoints(this.kind, this.d, this.points);
+    if (!shape && this.kind !== 'label') return this.degenerate();
     this.points = [];
     if (shape?.kind === 'text' || shape?.kind === 'label') return this.askText(this.linked(shape), shape);
     if (shape) this.create(shape);
+  }
+
+  /** Napsaná délka pod 1 mm se neztratí mlčky (na papíře se píšou i desetiny); dvojí klik nic nehlásí. */
+  private tooShort() {
+    if (this.s.typed.len !== '') this.s.toast('Délka musí být aspoň 1 mm.', 'bad');
+  }
+
+  /** Poslední bod tvar nedává (nulová šířka, tři body v přímce): řekne proč a čeká na jiný. */
+  private degenerate() {
+    this.points.pop();
+    const box = this.kind === 'rect' || this.kind === 'hatch';
+    this.s.toast(
+      box ? 'Obdélník je moc malý – klikni protější roh dál.' : 'Body leží v přímce – klikni bod mimo ni.',
+      'bad',
+    );
   }
 
   /** Popiska s hrotem v kusu nábytku = kolečko: klik uvnitř kusu na jeho střed, mimo kus tam, kam se kliklo. */
@@ -210,26 +230,40 @@ export class DraftEngine {
 
   private addSegment(q: Vec2, closing: boolean) {
     const path = this.chainSeg(q);
-    if (dist(path.start, path.end) < 1) return;
+    if (dist(path.start, path.end) < 1) return this.tooShort();
     this.bulges.push(path.kind === 'arc' ? path.bulge : 0);
     this.dirs.push(endDirection(path));
     this.through = null;
     clearTyped(this.s.typed);
-    if (closing) return this.finish(true);
+    if (closing) return this.end(true);
     this.points.push(q);
   }
 
-  /** Dokončí řetěz (Enter, dvojklik, pravé tlačítko); šrafa se vždy uzavře. */
-  finish(close = false) {
-    if (!this.chain || !this.points.length) return this.reset();
+  /** Tvar řetězu; null = na čáru nebo plochu zatím nestačí body. Šrafa se vždy uzavře. */
+  private chainShape(close: boolean): DraftShape | null {
     const hatch = this.kind === 'hatch';
     const closed = close || hatch;
     const n = this.points.length;
-    if (closed && !close) this.bulges.push(0);
-    const path: DraftPath = { points: this.points, bulges: this.bulges.slice(0, closed ? n : n - 1), closed };
-    const ok = closed ? n >= 3 || (n >= 2 && this.bulges.some((b) => b !== 0)) : n >= 2;
-    if (ok) this.create(hatch ? hatchShape(path, this.d) : { kind: 'polyline', path });
+    const bulges = closed && !close ? [...this.bulges, 0] : this.bulges;
+    const path: DraftPath = { points: this.points, bulges: bulges.slice(0, closed ? n : n - 1), closed };
+    const ok = closed ? n >= 3 || (n >= 2 && bulges.some((b) => b !== 0)) : n >= 2;
+    if (!ok) return null;
+    return hatch ? hatchShape(path, this.d) : { kind: 'polyline', path };
+  }
+
+  /** Ukončí řetěz (klik na první bod, pravé tlačítko): co jde, vytvoří, zbytek zruší. */
+  private end(close = false) {
+    const shape = this.chain && this.points.length ? this.chainShape(close) : null;
+    if (shape) this.create(shape);
     this.reset();
+  }
+
+  /** Dokončí řetěz (Enter, dvojklik); když na tvar body nestačí, řekne to a rozkreslené nechá. */
+  finish() {
+    if (!this.chain || !this.points.length) return this.reset();
+    const shape = this.chainShape(false);
+    if (shape && this.create(shape)) return this.reset();
+    if (!shape) this.s.toast(`${this.kind === 'hatch' ? 'Obrys' : 'Čára'} ještě nemá dost bodů.`, 'bad');
   }
 
   private reset() {
@@ -248,10 +282,12 @@ export class DraftEngine {
     return { ...this.host.owner(), shape, pen: d.pen, lineType: d.lineType, color: d.color, ...layer };
   }
 
-  private create(shape: DraftShape) {
-    if (this.host.commit) return this.host.commit(shape);
+  /** false = nevzniklo nic (důvod řekla hláška). */
+  private create(shape: DraftShape): boolean {
+    if (this.host.commit) return this.host.commit(shape) !== false;
     const r = this.s.run('draft.create', this.params(shape));
-    if (r.ok) this.s.toast(`${DRAFT_TOOL_LABEL[this.kind]} nakreslena.`);
+    if (r.ok) this.s.toast(DRAFT_DONE[this.kind]);
+    return r.ok;
   }
 
   /** Tvar náhledu: hotové body + bod pod kurzorem. */

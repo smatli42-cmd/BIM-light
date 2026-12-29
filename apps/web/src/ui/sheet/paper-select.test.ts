@@ -100,3 +100,16 @@ describe('výběr a tah kresby na papíře', () => {
     expect(shape(line)).toMatchObject({ a: { x: 40, y: 0 } });
   });
 });
+
+it('standard-rucni-kresleni 2.12: Backspace uprostřed nástroje na papíře nesmaže vybranou kresbu', () => {
+  const { s, line, key } = setup();
+  s.selection.only('draftIds', [line]);
+  s.setTool('draftRotate');
+  key('Backspace');
+  s.setTool('draftLine');
+  key('Backspace');
+  expect(s.model.drafts[line]).toBeDefined();
+  s.setTool('select');
+  key('Backspace');
+  expect(s.model.drafts[line]).toBeUndefined();
+});

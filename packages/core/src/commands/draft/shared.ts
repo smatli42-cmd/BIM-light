@@ -46,7 +46,12 @@ function checkShape(s: DraftShape) {
     fail('invalid', 'Čára má nulovou délku');
   if ((s.kind === 'arc' || s.kind === 'circle') && !(s.radius > 0.5))
     fail('invalid', 'Poloměr musí být kladný');
-  if (s.kind === 'polyline') checkPath(s.path, 2, 'Řetězová čára');
+  if (s.kind === 'polyline') {
+    checkPath(s.path, 2, 'Řetězová čára');
+    const [a, ...rest] = s.path.points;
+    if (rest.every((p) => a && Math.hypot(p.x - a.x, p.y - a.y) < 0.5))
+      fail('invalid', 'Čára má nulovou délku');
+  }
   if ((s.kind === 'text' || s.kind === 'label') && !s.text.trim()) fail('invalid', 'Text je prázdný');
   if ((s.kind === 'text' || s.kind === 'label') && !(s.height >= 1 && s.height <= 20))
     fail('invalid', 'Výška písma 1–20 mm na papíře');

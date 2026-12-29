@@ -9,6 +9,9 @@ export const ARC_TOLERANCE = 0.5;
 /** Nejdelší krok mřížky (kvůli vzhledu malých oblouků). */
 const MAX_STEP = (3 * Math.PI) / 180;
 
+/** Nejvíc dílků kružnice (poloměr přes 250 km, překlep v čísle): víc bodů by vyčerpalo paměť i zásobník. */
+const MAX_COUNT = 50_000;
+
 let fixed: number | null = null;
 
 /**
@@ -31,7 +34,7 @@ export function gridCount(r: number): number {
   const rr = Math.round(r * 100) / 100;
   if (rr <= ARC_TOLERANCE) return 120;
   const step = Math.min(MAX_STEP, 2 * Math.acos(1 - ARC_TOLERANCE / rr));
-  return Math.max(120, Math.ceil((2 * Math.PI) / step));
+  return Math.min(MAX_COUNT, Math.max(120, Math.ceil((2 * Math.PI) / step)));
 }
 
 export const gridPoint = (c: Vec2, r: number, n: number, k: number): Vec2 => {

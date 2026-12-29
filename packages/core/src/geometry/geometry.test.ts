@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { gridCount } from './arc-grid.ts';
 import { intersect } from './carrier.ts';
 import { arcData, offsetPath, pathLength, tangentAt, tessellate, withEnd, type Path } from './path.ts';
 import { paramOf, splitPath } from './split.ts';
@@ -65,4 +66,9 @@ describe('rozhodnutí / základ 23: tvar stěny přímá nebo oblouk', () => {
     expect(pathLength(l1)).toBeCloseTo(4);
     expect(pathLength(l2)).toBeCloseTo(6);
   });
+});
+
+it('standard-rucni-kresleni 2.4: obří poloměr (překlep v čísle) dá konečný počet bodů kružnice', () => {
+  expect(gridCount(1000)).toBe(120);
+  expect(gridCount(1e12)).toBe(50_000);
 });

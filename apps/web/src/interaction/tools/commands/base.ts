@@ -156,6 +156,12 @@ export abstract class PointCommand implements Tool {
       this.click(this.cur, this.last);
       return true;
     }
+    // Backspace mimo psaní ubere poslední bod (standard-rucni-kresleni 2.12).
+    if (k.key === 'Backspace' && this.points.length && this.s.typed[this.s.typed.field] === '') {
+      this.points.pop();
+      if (this.last) this.move(this.last);
+      return true;
+    }
     const tab = this.id === 'rect' || (this.polar && this.typedLabel() === 'Vzdálenost');
     if (this.typedLabel() !== null && editTyped(this.s.typed, k.key, tab)) {
       if (this.last) this.move(this.last);

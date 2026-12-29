@@ -144,6 +144,8 @@ export class WallTool implements Tool {
     c.prevDir = endDirection(path);
     c.pt = path.end;
     c.count++;
+    // Další Enter bez pohybu myši nesmí tutéž stěnu poslat podruhé.
+    this.path = null;
     c.lastWallId = id;
     c.firstWallId ??= id;
     this.through = null;

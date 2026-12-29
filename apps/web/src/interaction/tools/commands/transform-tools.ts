@@ -107,6 +107,8 @@ export class MirrorTool extends PointCommand {
   protected click(p: Vec2, info: PointerInfo) {
     const a = this.points[0];
     if (!a) return this.next(p);
+    // Druhý klik na stejné místo osu nedá: příkaz čeká na jiný bod.
+    if (Math.hypot(p.x - a.x, p.y - a.y) < 0.5) return;
     if (this.onlyOpenings)
       this.s.run('opening.mirror', { openingIds: this.openingIds, a, b: p, copy: !info.shift });
     else this.s.run('selection.transform', params(this.s, this.sel, { mirror: { a, b: p } }, !info.shift));

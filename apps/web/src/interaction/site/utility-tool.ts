@@ -44,9 +44,9 @@ export class UtilityTool implements Tool {
     return this;
   }
 
-  private commit(shape: DraftShape) {
+  private commit(shape: DraftShape): boolean {
     const v = this.view();
-    if (shape.kind !== 'polyline' || !v) return;
+    if (shape.kind !== 'polyline' || !v) return false;
     const { points, closed } = shape.path;
     const route = closed ? [...points, points[0] as Vec2] : points;
     const r = this.s.run('site.addUtility', {
@@ -54,9 +54,10 @@ export class UtilityTool implements Tool {
       points: route.map((p) => toHouse(this.s, v, p)),
       viewId: v.id,
     });
-    if (!r.ok || !r.created[0]) return;
+    if (!r.ok || !r.created[0]) return false;
     drawUtility(this.s, null);
     pickUtility(this.s, r.created[0]);
+    return true;
   }
 
   hint = () => {

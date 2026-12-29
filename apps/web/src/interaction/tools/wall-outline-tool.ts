@@ -48,12 +48,16 @@ export class OutlineWallTool implements Tool {
       },
       commit: (shape) => {
         const path = closed(shape);
-        if (!path) return;
+        if (!path) {
+          s.toast('Obrys potřebuje aspoň 3 body.', 'bad');
+          return false;
+        }
         const r = s.run('wall.fromOutline', {
           ...base(s),
           outline: { points: path.points, bulges: path.bulges },
         });
         if (r.ok) s.toast('Stěna z obrysu vytvořena.');
+        return r.ok;
       },
     };
     this.engine = new DraftEngine(host, 'polyline');

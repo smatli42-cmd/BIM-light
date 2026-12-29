@@ -107,7 +107,11 @@ export function joinShapes(shapes: readonly DraftShape[]): JoinGroup[] {
 
 /** Tvary po rozložení; null = tvar se rozložit nedá. */
 export function explodeShape(s: DraftShape): DraftShape[] | null {
-  if (s.kind === 'polyline') return pathSegments(s.path).map(shapeOfSegment);
+  if (s.kind === 'polyline') {
+    // Bod zadaný dvakrát za sebou nedá čáru.
+    const segs = pathSegments(s.path).filter((p) => dist(p.start, p.end) > 1e-6);
+    return segs.map(shapeOfSegment);
+  }
   if (s.kind === 'hatch')
     return [s.boundary, ...s.holes].map((path) => ({ kind: 'polyline', path: { ...path, closed: true } }));
   return null;

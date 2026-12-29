@@ -152,7 +152,9 @@ export class RectTool extends PointCommand {
       status: this.s.options.newStatus,
       ...newWallParams(this.s),
     });
-    if (r.ok) this.s.selection.only('wallIds', pickIdsOf(this.s.model, r.created).wallIds ?? []);
+    // Moc malý obdélník: první roh zůstane, stačí kliknout dál.
+    if (!r.ok) return;
+    this.s.selection.only('wallIds', pickIdsOf(this.s.model, r.created).wallIds ?? []);
     this.points = [];
   }
 

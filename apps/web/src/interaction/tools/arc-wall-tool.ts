@@ -127,6 +127,8 @@ export class ArcWallTool implements Tool {
     if (!this.bending) {
       if (dist(q, this.st.start) < 1) return;
       this.st.end = q;
+      // Oblouk vznikne až z dalšího bodu; Enter hned po konci by jinak vytvořil rovnou stěnu.
+      this.path = null;
       clearTyped(this.s.typed);
       return;
     }
@@ -160,7 +162,15 @@ export class ArcWallTool implements Tool {
     });
     if (!r.ok) return;
     this.st = { start: path.end, end: null, tangent: back, lastWallId: r.created[0] as Id };
+    this.path = null;
     clearTyped(s.typed);
+  }
+
+  /** Backspace mimo psaní ubere poslední bod (standard-rucni-kresleni 2.12). */
+  private back() {
+    if (this.st?.end) this.st.end = null;
+    else this.endChain();
+    if (this.last) this.move(this.last);
   }
 
   up() {}
@@ -194,6 +204,10 @@ export class ArcWallTool implements Tool {
     if (!this.st) return false;
     if (k.key === 'Enter') {
       this.confirm();
+      return true;
+    }
+    if (k.key === 'Backspace' && s.typed[s.typed.field] === '') {
+      this.back();
       return true;
     }
     if (editTyped(s.typed, k.key, true)) {

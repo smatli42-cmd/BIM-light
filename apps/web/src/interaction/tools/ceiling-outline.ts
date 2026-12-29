@@ -89,7 +89,9 @@ export class CeilingOutline {
         },
         commit: (shape) => {
           const ring = outlineRing(shape);
-          if (ring) done(ring);
+          if (ring) return done(ring);
+          s.toast('Obrys potřebuje aspoň 3 body.', 'bad');
+          return false;
         },
       },
       this.shape,
