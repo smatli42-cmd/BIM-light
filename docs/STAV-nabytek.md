@@ -71,7 +71,6 @@ Akceptační list:
 
 - Dočasné kóty vybrané skříně se počítají při každém vykreslení (jako u stěn); při mnoha skříních hlídat výkon.
 - Dílec, kterého se rovina střechy dotkne jen hranou, nedostane víko řezu (těleso je stejně celé pod střechou).
-- `cabinet.setRole` s tloušťkou nemění polohy sousedních dílců (zámek a napojení dílců až N3).
 
 ## N1c – připomínky uživatele 2026-12-11 (hotovo, ke schválení)
 

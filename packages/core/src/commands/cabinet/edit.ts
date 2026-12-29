@@ -118,6 +118,12 @@ export const cabinetSetCorpus = defineCommand<SetCorpus>({
   run(model, { cabinetId, thickness, back, ...p }) {
     const was = corpusOf(model, cabinetId);
     const c = withBack(withThickness(was, thickness), back);
+    // Police, obklad nebo deska na podpěrách: z hotového kusu by se tiše stala výchozí skříň.
+    if (!c.corpus && c.boards.length && !(p.width && p.height && p.depth))
+      fail(
+        'invalid',
+        `${c.name} není skříň s korpusem – rozměry mění cabinet.setKit. Skříň z něj udělá jen zadání width, height i depth.`,
+      );
     const box = c.corpus ?? {
       width: 600,
       height: 2000,
@@ -175,8 +181,7 @@ export const cabinetSetRole = defineCommand<RoleParams>({
     'Nastaví roli dílců skříně (korpus, záda, dvířka, sokl, dolištování, police pevná / nastavitelná, ' +
     'zaklopení šikminy): ' +
     'materiál materialId (material.list; null = bez materiálu), dekor, hranu a tloušťku. Nová tloušťka ' +
-    'změní tloušťku všech dílců role (polohy ostatních dílců se neposunou; celé přepočítání = cabinet.setCorpus; ' +
-    'skříň s posuvnými dveřmi se přepočítá hned).',
+    'změní tloušťku všech dílců role a skříň s korpusem se hned přepočítá (délky a polohy sousedních dílců).',
   group: GROUP,
   params: S.object(
     {
@@ -207,8 +212,9 @@ export const cabinetSetRole = defineCommand<RoleParams>({
       if (why) fail('invalid', why);
       return { model: putCabinet(model, rebuildTable(model, next, next.table)) };
     }
-    // Kolejnice, křídla i ústup vnitřku vycházejí z tloušťky čel a korpusu: dveře se zkontrolují a skříň přestaví.
-    if (p.thickness && next.sliding && next.corpus && next.spaces) {
+    // Délky dílců, čela, kolejnice i ústup vnitřku vycházejí z tlouštěk: skříň se zkontroluje a přestaví.
+    if (p.thickness && next.corpus && next.spaces) {
+      checkCorpus(next.corpus, next.roles);
       const why =
         spacesProblem(next.corpus, next.spaces, next.roles) ??
         (next.fronts ? facesProblem(next, next.fronts) : null) ??

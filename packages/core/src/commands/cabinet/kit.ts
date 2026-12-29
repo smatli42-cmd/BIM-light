@@ -12,6 +12,7 @@ import {
 } from '../../cabinet/kit.ts';
 import { seatFoam } from '../../cabinet/kit-state.ts';
 import { againstWall } from '../../cabinet/place.ts';
+import { facesProblem } from './front-grid.ts';
 import { depthFromWall } from './keep-back.ts';
 import { spacesOf } from '../../cabinet/spaces.ts';
 import { stretchFits, stretchPiece } from '../../cabinet/stretch-parts.ts';
@@ -149,8 +150,17 @@ function resizeCounter(model: Model, c: Cabinet, p: KitIn): Model {
   return putCabinet(model, builtKit(c, { ...corpus, width, depth, height: work - top }, spacesOf(c), spec));
 }
 
-/** Kus s novými mírami podle svého druhu (lavice, pult, z dílců, běžný korpus). */
+/** Kus s novými mírami; nezávislá čela, která by se nevešla, příkaz odmítne stejně jako cabinet.setCorpus. */
 export function resized(model: Model, id: Id, p: KitIn, ctx: CommandContext): Model {
+  const next = sized(model, id, p, ctx);
+  const c = cabinetOf(next, id);
+  const why = c.corpus && c.fronts ? facesProblem(c, c.fronts) : null;
+  if (why) fail('invalid', why);
+  return next;
+}
+
+/** Míry podle druhu kusu (lavice, pult, z dílců, běžný korpus). */
+function sized(model: Model, id: Id, p: KitIn, ctx: CommandContext): Model {
   const c = cabinetOf(model, id);
   if (c.kind === 'table') fail('invalid', `${c.name} je stůl – rozměry mění cabinet.setTable`);
   const kind = kitOf(c)?.kind ?? null;
