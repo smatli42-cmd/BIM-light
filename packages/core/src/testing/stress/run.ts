@@ -58,7 +58,7 @@ export interface RunResult {
 }
 
 /** Id nových prvků kroku `n`: stejná při každém přehrání, i když se jiné kroky vynechají. */
-function stepIds(n: number): IdGenerator {
+export function stepIds(n: number): IdGenerator {
   let k = 0;
   return () => {
     k++;
@@ -139,7 +139,7 @@ function refused(before: Model, after: Model, preview: Model | null, params: unk
 /** Míří krok na prvek, který v modelu není? (příkaz by se jen odmítl) */
 const blind = (params: unknown) => JSON.stringify(params)?.includes('"neexistuje"') ?? false;
 
-function nextStep(m: Model, r: Rng, o: RunOptions, n: number): Step {
+export function nextStep(m: Model, r: Rng, o: RunOptions, n: number): Step {
   const { only = () => true } = o;
   const names = [...o.corpus.keys()].filter(only);
   const commands = o.only ? COMMANDS.filter((c) => only(c.name)) : COMMANDS;
