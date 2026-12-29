@@ -102,12 +102,18 @@ export function fitTops(model: Model, spans: ReadonlyMap<Id, number>, maps: Copy
   });
 }
 
+/** Číslo kopie místnosti na cílovém podlaží; její dosavadní číslo se mezi obsazená nepočítá. */
+function ownNumber(m: Model, roomId: Id, storeyId: Id): string {
+  const { [roomId]: _own, ...others } = m.rooms;
+  return nextRoomNumber({ ...m, rooms: others }, storeyId);
+}
+
 /** Po návratu na místo: místnost dostane číslo cílového podlaží, výšková kóta čte úroveň pod sebou. */
 function settle(model: Model, created: readonly Id[], maps: CopyMaps, storeyId: Id): Model {
   let m = model;
   for (const id of created) {
     const room = m.rooms[id];
-    if (room) m = { ...m, rooms: { ...m.rooms, [id]: { ...room, number: nextRoomNumber(m, storeyId) } } };
+    if (room) m = { ...m, rooms: { ...m.rooms, [id]: { ...room, number: ownNumber(m, id, storeyId) } } };
     const dim = m.planLevelDims[id];
     if (!dim) continue;
     const next = { ...dim, ref: planLevelRef(m, storeyId, dim.point) };

@@ -79,9 +79,12 @@ export const areaM2 = (mm2: number, decimals = 2): number => {
 export const areaText = (mm2: number, decimals = 2): string =>
   `${areaM2(mm2, decimals).toFixed(decimals).replace('.', ',')} m²`;
 
-/** Další volné číslo místnosti: „1.01“ v 1.NP (úroveň ±0), „2.01“ ve 2.NP, „0.01“ v 1.PP. */
+/** Další volné číslo místnosti: „1.01“ v 1.NP (úroveň ±0), „2.01“ ve 2.NP, „0.01“ v 1.PP. Pořadí podlaží se
+ *  počítá v jeho budově (podlaží jiné budovy ho neposouvají). */
 export function nextRoomNumber(model: Model, storeyId: Id): string {
-  const storeys = Object.values(model.storeys).sort((a, b) => a.elevation - b.elevation);
+  const buildingId = model.storeys[storeyId]?.buildingId;
+  const own = Object.values(model.storeys).filter((s) => s.buildingId === buildingId);
+  const storeys = own.sort((a, b) => a.elevation - b.elevation);
   const ground = Math.max(
     0,
     storeys.findIndex((s) => s.elevation >= -1),

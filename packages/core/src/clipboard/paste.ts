@@ -62,6 +62,9 @@ function withTemporary(m: Model, pkg: Model, defMap: ReadonlyMap<Id, Id>, ctx: C
     out = { ...out, [part]: { ...(out[part] as Recs), ...recs } };
   }
   const temp = new Set(fresh.values());
+  // Čísla místností balíčku nesmí blokovat volná čísla v projektu (kopie se čísluje podle cílového podlaží).
+  const rooms = Object.entries(out.rooms).map(([id, r]) => [id, temp.has(id) ? { ...r, number: '' } : r]);
+  out = { ...out, rooms: Object.fromEntries(rooms) as Model['rooms'] };
   return { model: withKnownOpeningTypes(withKnownLabelTypes(out, temp), temp), map, fresh, temp };
 }
 

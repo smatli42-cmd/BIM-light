@@ -101,6 +101,21 @@ describe('kopie mezi projekty', () => {
     expect(errors(t.model)).toEqual([]);
   });
 
+  it('zkušební stavby 1-6: místnost vložená z balíčku se čísluje podle cílového podlaží, od prvního volného čísla', () => {
+    const p = project(1);
+    roomWalls(p);
+    const [room] = p.run('room.create', { storeyId: p.storeyId, point: vec(2000, 1500) });
+    const pkg = pack(p, { roomIds: [room as Id] });
+    const t = project(2);
+    const [upper] = t.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const numberOn = (storeyId: Id) => {
+      const made = t.run('clipboard.paste', { package: pkg, storeyId });
+      return made.map((id) => t.model.rooms[id]?.number).filter(Boolean);
+    };
+    expect(numberOn(upper as Id)).toEqual(['2.01']);
+    expect(numberOn(t.storeyId)).toEqual(['1.01']);
+  });
+
   it('kopie mezi projekty 3: okno bez stěny se odmítne srozumitelnou hláškou', () => {
     const p = project(1);
     const walls = roomWalls(p);
