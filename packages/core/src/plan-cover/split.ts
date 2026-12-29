@@ -6,6 +6,8 @@ import { boxOf, boxesMeet, type Box2, type CoverPart, type CoverPiece } from './
 
 /** Odstup bodů po stranách čáry (mm): čára na hraně dílu není zakrytá, spára mezi díly ano. */
 const SIDE = 2;
+/** Díl blíž než tohle rozhoduje o bodech vedle čáry, i když se jí nedotýká (jinak by výsledek závisel na zaokrouhlení). */
+export const NEAR = SIDE + 0.1;
 /** O kolik musí být díl výš, aby zakrýval (mm) – stejně vysoké kusy se nezakrývají. */
 const HIGHER = 0.5;
 /** Kratší viditelný zbytek mezi dvěma zakrytými úseky se nekreslí (mm). */
@@ -35,15 +37,15 @@ function cutsWith(a: Vec2, b: Vec2, len: number, parts: readonly CoverPart[], ou
   const [ux, uy] = [(b.x - a.x) / len, (b.y - a.y) / len];
   const seg = boxOf([a, b]);
   for (const part of parts) {
-    if (!boxesMeet(part.box, seg)) continue;
+    if (!boxesMeet(part.box, seg, NEAR)) continue;
     for (const r of part.rings) {
       let [px, py] = [NaN, NaN];
       for (let i = 0; i <= r.length; i++) {
         const v = r[i % r.length] as Vec2;
         // Vrchol v soustavě úsečky: vzdálenost po ní a kolmo.
         const [x, y] = [(v.x - a.x) * ux + (v.y - a.y) * uy, (v.y - a.y) * ux - (v.x - a.x) * uy];
-        if (Math.abs(y) < 0.1) out.push(x / len);
-        else if (py * y < 0) out.push((px + ((x - px) * py) / (py - y)) / len);
+        if (Math.abs(y) < NEAR) out.push(x / len);
+        if (py * y < 0) out.push((px + ((x - px) * py) / (py - y)) / len);
         [px, py] = [x, y];
       }
     }
