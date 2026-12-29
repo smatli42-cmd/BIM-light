@@ -19,11 +19,22 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
-import { BottomField, dec, Info, mm, MmField, TopFields, TypeField, type Update } from './fields.tsx';
+import {
+  BottomField,
+  dec,
+  Info,
+  mixedTop,
+  mm,
+  MmField,
+  TopFields,
+  TypeField,
+  type Update,
+} from './fields.tsx';
 import { DrawingSection } from './DrawingSection.tsx';
 import { OpeningsSection } from './OpeningsSection.tsx';
 import { AddStep, StepsSection } from './StepsSection.tsx';
 import { PadLevels, PadResult, PostSection } from './PadSections.tsx';
+import { common, Tick } from '../kit/mixed.tsx';
 
 const same = <T,>(xs: readonly T[]): boolean => xs.every((x) => JSON.stringify(x) === JSON.stringify(xs[0]));
 
@@ -61,7 +72,6 @@ function EndsField({ f, update }: { f: FootingSolved; update: Update }) {
 function HostSection({ s, list, update }: { s: Session; list: readonly FootingSolved[]; update: Update }) {
   const first = list[0] as FootingSolved;
   const c = first.wall && footingCandidate(s.model, first.wall);
-  const under = first.footing.place.on === 'host';
   return (
     <Section
       title="Vazba na stěnu"
@@ -75,11 +85,10 @@ function HostSection({ s, list, update }: { s: Session; list: readonly FootingSo
         />
       )}
       <label class="check">
-        <input
-          type="checkbox"
-          data-testid="footing-follow"
-          checked={under}
-          onChange={(e) => update({ followWall: e.currentTarget.checked })}
+        <Tick
+          testid="footing-follow"
+          checked={common(list, (f) => f.footing.place.on === 'host')}
+          on={(followWall) => update({ followWall })}
         />
         Jde se stěnou
       </label>
@@ -109,6 +118,7 @@ function LevelSection({ s, list, update }: { s: Session; list: readonly FootingS
     >
       <TopFields
         value={values.top}
+        mixed={mixedTop(list)}
         floor={floor}
         current={range.top}
         testid="footing"
@@ -116,6 +126,7 @@ function LevelSection({ s, list, update }: { s: Session; list: readonly FootingS
       />
       <BottomField
         bottom={values.bottom ?? range.bottom - floor}
+        mixed={common(list, (f) => f.floor + (f.values.bottom ?? f.range.bottom - f.floor)) === undefined}
         floor={floor}
         testid="footing"
         {...(stepped && { label: 'Spára na začátku od ±0,000 (mm)' })}

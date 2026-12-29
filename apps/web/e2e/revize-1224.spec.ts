@@ -257,7 +257,7 @@ test('prirucka-vzhledu 6: Esc v zadané mezi základů vrátí číslo a odchod 
   expect(await page.evaluate(() => JSON.stringify(window.__bim!.model()))).toBe(before);
 });
 
-test('prirucka-vzhledu 6: Enter v tloušťce první z vybraných stěn sjednotí i ostatní (dodatek k RR-16)', async ({
+test('koncepce-rozhrani D: různé tloušťky stěn ukážou „různé“, Enter nic nezapíše a napsané číslo je sjednotí (RR-16)', async ({
   page,
 }) => {
   await open(page);
@@ -272,7 +272,13 @@ test('prirucka-vzhledu 6: Enter v tloušťce první z vybraných stěn sjednotí
   await page.keyboard.press('Escape');
   await clickAt(page, 700, 0);
   await clickAt(page, 700, 2000, 'Shift');
-  await page.getByTestId('sel-thickness').press('Enter');
+  const field = page.getByTestId('sel-thickness');
+  await expect(field).toHaveValue('');
+  await expect(field).toHaveAttribute('placeholder', 'různé');
+  await field.press('Enter');
+  expect(new Set(await types()).size).toBe(2);
+  await field.fill('365');
+  await field.press('Enter');
   await expect.poll(async () => new Set(await types()).size).toBe(1);
 });
 

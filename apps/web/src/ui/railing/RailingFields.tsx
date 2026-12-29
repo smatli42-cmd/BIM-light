@@ -139,6 +139,8 @@ export function RailingTypeSections({ s, t }: { s: Session; t: RailingType | und
 export function RailingTypeHeader(props: {
   s: Session;
   t: RailingType | undefined;
+  /** Vybraná zábradlí mají různé typy (sekce typu patří prvnímu). */
+  mixed?: boolean;
   pick: (id: string) => void;
 }) {
   const { s, t } = props;
@@ -149,7 +151,7 @@ export function RailingTypeHeader(props: {
       <Pick
         label="Typ"
         testid="railing-type"
-        value={t.id}
+        value={props.mixed ? undefined : t.id}
         items={types.map((x) => [x.id, `${x.mark} ${x.name}`] as const)}
         on={props.pick}
       />

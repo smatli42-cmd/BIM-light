@@ -5,6 +5,7 @@ import { NO_HATCH, elementFacts, resolveGraphics, styleOfView, type Wall } from 
 import type { Session } from '../../session/session.ts';
 import { STATUS_LABELS } from './NewStatus.tsx';
 import { Section } from './Section.tsx';
+import { common, Tick } from '../kit/mixed.tsx';
 
 /** Vlastnosti grafiky, u kterých panel ukáže důvod. */
 const WHY: [string, string][] = [
@@ -49,28 +50,26 @@ function Why({ s, wall }: { s: Session; wall: Wall }) {
 }
 
 /** Kresba stěn ve stylu pohledu: konce stěn a značka osy (zaškrtnutí = výsledek funkce grafiky). */
-function StyleChecks({ s, wall }: { s: Session; wall: Wall }) {
+function StyleChecks({ s, walls }: { s: Session; walls: Wall[] }) {
   const style = styleOfView(s.model.display, s.view);
-  const g = resolveGraphics(s.model.display, s.view, elementFacts(s.model, wall)).effect;
+  const drawn = walls.map((w) => resolveGraphics(s.model.display, s.view, elementFacts(s.model, w)).effect);
   const setStyle = (k: 'endLines' | 'refLine', v: boolean) =>
     s.run('style.setWallDrawing', { styleId: style.id, [k]: v });
   return (
     <>
       <label class="check">
-        <input
-          type="checkbox"
-          data-testid="style-endlines"
-          checked={g.endLines}
-          onChange={(e) => setStyle('endLines', e.currentTarget.checked)}
+        <Tick
+          testid="style-endlines"
+          checked={common(drawn, (g) => g.endLines)}
+          on={(v) => setStyle('endLines', v)}
         />
         Čelní čára volného konce (styl {style.name})
       </label>
       <label class="check">
-        <input
-          type="checkbox"
-          data-testid="style-refline"
-          checked={g.refLine}
-          onChange={(e) => setStyle('refLine', e.currentTarget.checked)}
+        <Tick
+          testid="style-refline"
+          checked={common(drawn, (g) => g.refLine)}
+          on={(v) => setStyle('refLine', v)}
         />
         Značka referenční čáry (styl {style.name})
       </label>
@@ -99,7 +98,7 @@ export function WallDisplay({ s, walls }: { s: Session; walls: Wall[] }) {
           ))}
         </select>
       </label>
-      <StyleChecks s={s} wall={first} />
+      <StyleChecks s={s} walls={walls} />
       <label class="check">
         <input
           type="checkbox"

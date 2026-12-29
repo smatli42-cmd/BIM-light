@@ -4,17 +4,21 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { shownNumber, typedNumber } from './kit/typed-number.ts';
 import { usePending } from './kit/use-pending.ts';
+import { MIXED } from './kit/mixed.tsx';
+
+const shownOf = (v: number | undefined) => (v === undefined ? '' : shownNumber(v));
 
 export function NumberInput(props: {
   testid: string;
-  value: number;
+  /** undefined = vybrané kusy se liší: prázdné pole s nápisem „různé“. */
+  value: number | undefined;
   onSet: (v: number) => void;
   /** Komu hodnota patří: odmítnuté číslo nezůstane v poli, když panel ukáže jiný prvek. */
   of?: string | undefined;
 }) {
   const pending = usePending(props);
   const ref = useRef<HTMLInputElement>(null);
-  const text = shownNumber(props.value);
+  const text = shownOf(props.value);
   /** Odeslané, ale odmítnuté číslo nahradí platné. */
   const settle = () => {
     const el = ref.current;
@@ -30,7 +34,8 @@ export function NumberInput(props: {
   const commit = (el: HTMLInputElement) => {
     // Nedotčené pole ukazuje zaokrouhlenou míru: Enter zapíše skutečnou.
     const own = pending.owner().value;
-    const v = el.value === shownNumber(own) ? own : typedNumber(el.value);
+    if (own === undefined && !el.value.trim()) return back(el);
+    const v = own !== undefined && el.value === shownNumber(own) ? own : typedNumber(el.value);
     if (!Number.isFinite(v)) return back(el);
     el.dataset['sent'] = el.value;
     const { onSet } = pending.owner();
@@ -45,6 +50,7 @@ export function NumberInput(props: {
       data-testid={props.testid}
       key={props.value}
       defaultValue={text}
+      placeholder={props.value === undefined ? MIXED : undefined}
       onInput={pending.typed}
       onKeyDown={(e) => {
         const el = e.currentTarget;
@@ -56,7 +62,7 @@ export function NumberInput(props: {
       }}
       onBlur={(e) => {
         const el = e.currentTarget;
-        const same = el.value === el.dataset['sent'] || el.value === shownNumber(pending.owner().value);
+        const same = el.value === el.dataset['sent'] || el.value === shownOf(pending.owner().value);
         if (same) return pending.done();
         commit(el);
       }}

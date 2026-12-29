@@ -5,6 +5,7 @@ import type { Session } from '../../session/session.ts';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { WindowTagFields } from './WindowTagFields.tsx';
 import { Input } from '../kit/Input.tsx';
+import { common, MIXED, MixedOption } from '../kit/mixed.tsx';
 
 const STATUS = [
   ['new', 'nový'],
@@ -14,9 +15,9 @@ const STATUS = [
 
 function TypeSelect({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) {
   // Typ okna dostanou jen okna, typ dveří jen dveře (výběr může být smíšený).
-  const ids = ops
-    .filter((o) => o.fill && s.model.windowTypes[o.fill.typeId]?.kind === t.kind)
-    .map((o) => o.id);
+  const alike = ops.filter((o) => o.fill && s.model.windowTypes[o.fill.typeId]?.kind === t.kind);
+  const ids = alike.map((o) => o.id);
+  const typeId = common(alike, (o) => o.fill?.typeId);
   // Okno ve stěně nabízí jen typy do stěny – střešní okno jde jen do střechy (Rozhodl Code 48).
   const types = Object.values(s.model.windowTypes).filter((x) => x.kind === t.kind && !x.roof);
   return (
@@ -24,9 +25,10 @@ function TypeSelect({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }
       Typ
       <select
         data-testid="window-type-select"
-        value={t.id}
+        value={typeId ?? MIXED}
         onChange={(e) => s.run('opening.setFill', { openingIds: ids, typeId: e.currentTarget.value })}
       >
+        <MixedOption on={typeId === undefined} />
         {types.map((x) => (
           <option key={x.id} value={x.id}>
             {x.mark} – {x.name}
@@ -54,19 +56,24 @@ function Flips({ s, ids }: { s: Session; ids: string[] }) {
 function Instance({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) {
   const first = ops[0] as Opening;
   const ids = ops.map((o) => o.id);
+  const sill = common(ops, (o) => Math.round(openingSillHeight(s.model, o) * 10) / 10);
+  const size = common(ops, (o) => `${o.width} × ${o.height}`);
+  const status = common(ops, (o) => o.status);
   const update = (k: string, v: unknown) => s.run('opening.update', { openingIds: ids, [k]: v });
   return (
     <div data-testid="window-instance">
       <TypeSelect s={s} ops={ops} t={t} />
       <p>
-        Otvor {first.width} × {first.height} mm (z typu) · {first.fill ? handOf(t, first.fill) || '–' : ''}
+        {size ? `Otvor ${size} mm (z typu)` : 'Otvory různých rozměrů (z typu)'}
+        {ops.length === 1 && first.fill ? ` · ${handOf(t, first.fill) || '–'}` : ''}
       </p>
       <label>
         Parapet
         <Input
           type="number"
           data-testid="window-sill"
-          value={Math.round(openingSillHeight(s.model, first) * 10) / 10}
+          value={sill ?? ''}
+          mixed={sill === undefined}
           onChange={(e) => update('sill', Number(e.currentTarget.value))}
         />
       </label>
@@ -74,7 +81,8 @@ function Instance({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) 
       <Flips s={s} ids={ids} />
       <label>
         Stav
-        <select value={first.status} onChange={(e) => update('status', e.currentTarget.value)}>
+        <select value={status ?? MIXED} onChange={(e) => update('status', e.currentTarget.value)}>
+          <MixedOption on={status === undefined} />
           {STATUS.map(([v, l]) => (
             <option key={v} value={v}>
               {l}

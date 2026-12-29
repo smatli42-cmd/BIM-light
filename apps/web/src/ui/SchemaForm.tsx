@@ -3,6 +3,7 @@
 import { HEX_COLOR, type JsonSchema } from '@bim-light/core';
 import type { ComponentChild } from 'preact';
 import { Input } from './kit/Input.tsx';
+import { MIXED, MixedOption } from './kit/mixed.tsx';
 
 export interface FieldOption {
   readonly value: string;
@@ -12,6 +13,7 @@ export interface FieldOption {
 interface Props {
   readonly fields: Readonly<Record<string, JsonSchema>>;
   readonly labels: Readonly<Record<string, string>>;
+  /** Hodnoty polí; undefined = vybrané kusy se liší. */
   readonly value: Readonly<Record<string, unknown>>;
   /** Pole s vlastním seznamem možností (např. šrafa z knihovny). */
   readonly options?: Readonly<Record<string, readonly FieldOption[]>>;
@@ -48,11 +50,17 @@ function ColorField({ k, s, p }: { k: string; s: JsonSchema; p: Props }) {
 
 function Field({ k, s, p }: { k: string; s: JsonSchema; p: Props }) {
   const v = p.value[k];
+  const mixed = k in p.value && v === undefined;
   const set = (x: unknown) => p.onChange(k, x);
   const opts = p.options?.[k] ?? s.enum?.map((e) => ({ value: String(e), label: String(e) }));
   if (opts)
     return (
-      <select data-testid={`field-${k}`} value={String(v ?? '')} onChange={(e) => set(e.currentTarget.value)}>
+      <select
+        data-testid={`field-${k}`}
+        value={String(v ?? (mixed ? MIXED : ''))}
+        onChange={(e) => set(e.currentTarget.value)}
+      >
+        <MixedOption on={mixed} />
         {opts.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -94,6 +102,7 @@ function Field({ k, s, p }: { k: string; s: JsonSchema; p: Props }) {
         min={s.minimum}
         max={s.maximum}
         value={Number(v ?? 0)}
+        mixed={mixed}
         onChange={(e) => set(Number(e.currentTarget.value))}
       />
     );

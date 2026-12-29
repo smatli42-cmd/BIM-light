@@ -443,3 +443,10 @@ Kód `ui/kit/EditorHead.tsx` (`EditorHead`, `EditorFoot`), `ui/cabinet-panel/`, 
   s nabídkou (Knihovna nábytku, kóty 2D – maketa je v plné výšce nenabízí); Knihovna nábytku jako seznam vedle
   palety do R6; Umístit pohled / výkaz otevře Organizér; Kóta na výkrese = zarovnaná 2D; Editor 2D a razítko
   mají skupinu Upravit do R7, razítko navíc Razítko (Pole, Logo).
+
+### Kontrola editorů (2026-12-29, větev auto/kontrola-editoru)
+
+- Rozhodl Code (k potvrzení): výběr více kusů ukáže u každého pole, kde se liší, „různé“ (číslo, výběr ze seznamu,
+  zaškrtnutí i vzhled čáry) – jako stěny a nábytek; Enter v nedotčeném poli nic nezapíše, nová hodnota je sjednotí.
+- Rozhodl Code (k potvrzení): typ schodiště v záložce Instance platí všem vybraným schodištím; lomy a stěna pro
+  vetknutí patří dál jen prvnímu a panel to říká.

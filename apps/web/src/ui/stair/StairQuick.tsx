@@ -5,10 +5,11 @@ import { cantileverWall, STAIR_STRUCTURE_NAMES, stairGeometry, type Stair } from
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Pick } from './StairFields.tsx';
+import { common, MIXED } from '../kit/mixed.tsx';
 
-export function StairTypeQuick({ s, st }: { s: Session; st: Stair }) {
-  const t = s.model.stairTypes[st.typeId];
-  const types = Object.values(s.model.stairTypes).map((x) => [x.id, `${x.mark} ${x.name}`] as const);
+/** Stěna, do které jsou stupně konzolového schodiště vetknuté; jiná konstrukce ji nemá. */
+export function StairWallPick({ s, st }: { s: Session; st: Stair }) {
+  if (s.model.stairTypes[st.typeId]?.structure !== 'cantilever') return null;
   const walls = Object.values(s.model.elements)
     .filter((e) => e.category === 'wall' && e.storeyId === st.storeyId)
     .map((e, i) => [e.id, `Stěna ${i + 1}`] as const);
@@ -18,31 +19,35 @@ export function StairTypeQuick({ s, st }: { s: Session; st: Stair }) {
     if (w) s.run('stair.update', { stairId: st.id, wallId: w.wallId });
   };
   return (
-    <Section title="Typ a konstrukce" testid="stair-quick">
+    <>
       <Pick
-        label="Typ"
-        testid="stair-quick-type"
-        value={st.typeId}
-        items={types}
-        on={(typeId) => s.run('stair.update', { stairId: st.id, typeId })}
+        label="Stěna pro vetknutí stupňů"
+        testid="stair-quick-wall"
+        value={st.wallId ?? ''}
+        items={[['', 'žádná'] as const, ...walls]}
+        on={(v) => s.run('stair.update', { stairId: st.id, wallId: v || null })}
       />
+      <button data-testid="stair-quick-wall-find" onClick={find}>
+        Najít stěnu u okraje
+      </button>
+    </>
+  );
+}
+
+/** Typ platí všem vybraným schodištím. */
+export function StairTypeQuick(p: { s: Session; stairs: readonly Stair[]; pick: (typeId: string) => void }) {
+  const { s, stairs } = p;
+  const typeId = common(stairs, (x) => x.typeId);
+  const t = typeId === undefined ? undefined : s.model.stairTypes[typeId];
+  const types = Object.values(s.model.stairTypes).map((x) => [x.id, `${x.mark} ${x.name}`] as const);
+  const one = stairs.length === 1 ? stairs[0] : undefined;
+  return (
+    <Section title="Typ a konstrukce" testid="stair-quick">
+      <Pick label="Typ" testid="stair-quick-type" value={typeId} items={types} on={p.pick} />
       <p class="muted" data-testid="stair-quick-structure">
-        Konstrukce: {t ? STAIR_STRUCTURE_NAMES[t.structure] : '–'}
+        Konstrukce: {t ? STAIR_STRUCTURE_NAMES[t.structure] : MIXED}
       </p>
-      {t?.structure === 'cantilever' && (
-        <>
-          <Pick
-            label="Stěna pro vetknutí stupňů"
-            testid="stair-quick-wall"
-            value={st.wallId ?? ''}
-            items={[['', 'žádná'] as const, ...walls]}
-            on={(v) => s.run('stair.update', { stairId: st.id, wallId: v || null })}
-          />
-          <button data-testid="stair-quick-wall-find" onClick={find}>
-            Najít stěnu u okraje
-          </button>
-        </>
-      )}
+      {one && <StairWallPick s={s} st={one} />}
     </Section>
   );
 }

@@ -97,7 +97,11 @@ export function FontPicker(p: FontPickerProps) {
           onClick={() => open || reopen()}
           onInput={(e) => setQuery(e.currentTarget.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') set(query.trim() || p.value);
+            // Prázdné pole nic nevybralo: jen zavře (u různých písem by jinak zapsalo výchozí všem).
+            if (e.key === 'Enter') {
+              if (query.trim()) set(query.trim());
+              else setOpen(false);
+            }
             if (e.key !== 'Escape') return;
             e.stopPropagation();
             setOpen(false);

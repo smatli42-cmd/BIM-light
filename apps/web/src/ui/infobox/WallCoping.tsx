@@ -5,6 +5,7 @@ import { wallCopingReport, type Wall, type WallCoping } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from './Section.tsx';
+import { common, MIXED, MixedOption, Tick } from '../kit/mixed.tsx';
 
 const INFO =
   'Plech na koruně atiky nebo zídky: přesah za líce, spád koruny do střechy (vnitřní hrana níž), okapní ' +
@@ -32,8 +33,13 @@ function Parapet({ s, wall }: { s: Session; wall: Wall }) {
 }
 
 /** Materiál, přesahy a spád zapnutého oplechování. */
-function CopingFields(p: { s: Session; coping: WallCoping; set: (c: Record<string, unknown>) => void }) {
-  const { coping: c, set } = p;
+function CopingFields(p: {
+  s: Session;
+  copings: readonly WallCoping[];
+  set: (c: Record<string, unknown>) => void;
+}) {
+  const { copings: cs, set } = p;
+  const materialId = common(cs, (c) => c.materialId);
   const metals = Object.values(p.s.model.materials).filter((m) => m.category === 'Kov');
   return (
     <>
@@ -41,9 +47,10 @@ function CopingFields(p: { s: Session; coping: WallCoping; set: (c: Record<strin
         Materiál
         <select
           data-testid="coping-material"
-          value={c.materialId}
+          value={materialId ?? MIXED}
           onChange={(e) => set({ materialId: e.currentTarget.value })}
         >
+          <MixedOption on={materialId === undefined} />
           {metals.map((m) => (
             <option key={m.id} value={m.id}>
               {m.name}
@@ -53,15 +60,27 @@ function CopingFields(p: { s: Session; coping: WallCoping; set: (c: Record<strin
       </label>
       <label>
         Přesah vně (mm)
-        <NumberInput testid="coping-outside" value={c.outside} onSet={(v) => set({ outside: v })} />
+        <NumberInput
+          testid="coping-outside"
+          value={common(cs, (c) => c.outside)}
+          onSet={(v) => set({ outside: v })}
+        />
       </label>
       <label>
         Přesah dovnitř (mm)
-        <NumberInput testid="coping-inside" value={c.inside} onSet={(v) => set({ inside: v })} />
+        <NumberInput
+          testid="coping-inside"
+          value={common(cs, (c) => c.inside)}
+          onSet={(v) => set({ inside: v })}
+        />
       </label>
       <label>
         Spád do střechy (°)
-        <NumberInput testid="coping-slope" value={c.slope} onSet={(v) => set({ slope: v })} />
+        <NumberInput
+          testid="coping-slope"
+          value={common(cs, (c) => c.slope)}
+          onSet={(v) => set({ slope: v })}
+        />
       </label>
     </>
   );
@@ -72,22 +91,17 @@ export function WallCopingSection({ s, walls }: { s: Session; walls: Wall[] }) {
   if (!w) return null;
   const ids = walls.map((x) => x.id);
   const set = (coping: Record<string, unknown> | null) => s.run('wall.setCoping', { wallIds: ids, coping });
-  const c = w.coping;
+  const copings = walls.flatMap((x) => x.coping ?? []);
   // Přesah, spád a materiál jen stěnám s oplechováním; ostatním ho dá až zaškrtnutí.
   const change = (coping: Record<string, unknown>) =>
     s.run('wall.setCoping', { wallIds: walls.filter((x) => x.coping).map((x) => x.id), coping });
   return (
     <Section title="Oplechování koruny" info={INFO} testid="wall-coping">
       <label class="check">
-        <input
-          type="checkbox"
-          data-testid="coping-on"
-          checked={!!c}
-          onChange={(e) => set(e.currentTarget.checked ? {} : null)}
-        />
+        <Tick testid="coping-on" checked={common(walls, (x) => !!x.coping)} on={(v) => set(v ? {} : null)} />
         Oplechování
       </label>
-      {c && <CopingFields s={s} coping={c} set={change} />}
+      {copings.length > 0 && <CopingFields s={s} copings={copings} set={change} />}
       {walls.length === 1 && <Parapet s={s} wall={w} />}
     </Section>
   );

@@ -9,6 +9,7 @@ import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
 import { Num, OptNum, Seg } from '../stair/StairFields.tsx';
 import { RailingChecks, RailingTypeHeader, RailingTypeSections } from './RailingFields.tsx';
+import { common } from '../kit/mixed.tsx';
 
 const METHODS = [
   ['free', 'Volně'],
@@ -60,8 +61,11 @@ export function NewRailingInfo({ s }: { s: Session }) {
 
 const HOSTS: Record<string, string> = { stair: 'schodiště', 'slab-edge': 'hrana desky', free: 'volně' };
 
+/** Hodnota společná vybraným zábradlím; undefined = liší se. */
+type Shared = <T>(of: (r: Railing) => T) => T | undefined;
+
 /** Přesah madla na začátku / konci (prázdné = z typu) a prodloužení konců trasy (úchopy, číslo). */
-function RailingEndsSection({ r, set }: { r: Railing; set: (k: string, v: unknown) => void }) {
+function RailingEndsSection({ of, set }: { of: Shared; set: (k: string, v: unknown) => void }) {
   return (
     <Section
       title="Madlo a konce"
@@ -70,27 +74,27 @@ function RailingEndsSection({ r, set }: { r: Railing; set: (k: string, v: unknow
       <OptNum
         label="Přesah madla na začátku"
         testid="railing-sel-ext-start"
-        value={r.extensionStart}
+        value={of((r) => r.extensionStart)}
         placeholder="z typu"
         on={(v) => set('extensionStart', v)}
       />
       <OptNum
         label="Přesah madla na konci"
         testid="railing-sel-ext-end"
-        value={r.extensionEnd}
+        value={of((r) => r.extensionEnd)}
         placeholder="z typu"
         on={(v) => set('extensionEnd', v)}
       />
       <Num
         label="Prodloužení začátku"
         testid="railing-sel-extend-start"
-        value={r.extendStart}
+        value={of((r) => r.extendStart)}
         on={(v) => set('extendStart', v)}
       />
       <Num
         label="Prodloužení konce"
         testid="railing-sel-extend-end"
-        value={r.extendEnd}
+        value={of((r) => r.extendEnd)}
         on={(v) => set('extendEnd', v)}
       />
     </Section>
@@ -104,8 +108,9 @@ const setterOf = (s: Session, railings: readonly Railing[]) => (k: string, v: un
   });
 
 /** Instance: výška madla (prázdné = podle normy), odsazení osy, spodek volné trasy, Smazat. */
-function RailingInstance(props: { s: Session; railings: readonly Railing[]; r: Railing; required: string }) {
-  const { s, r } = props;
+function RailingInstance(props: { s: Session; railings: readonly Railing[]; required: string }) {
+  const { s } = props;
+  const of: Shared = (f) => common(props.railings, f);
   const set = setterOf(s, props.railings);
   return (
     <>
@@ -113,24 +118,24 @@ function RailingInstance(props: { s: Session; railings: readonly Railing[]; r: R
         <OptNum
           label="Výška madla (prázdné = podle ČSN 74 3305)"
           testid="railing-sel-height"
-          value={r.height}
+          value={of((r) => r.height)}
           placeholder={props.required}
           on={(v) => set('height', v)}
         />
         <Num
           label="Odsazení osy od okraje"
           testid="railing-sel-offset"
-          value={r.offset}
+          value={of((r) => r.offset)}
           on={(v) => set('offset', v)}
         />
         <Num
           label="Spodek volné trasy"
           testid="railing-sel-base"
-          value={r.baseOffset}
+          value={of((r) => r.baseOffset)}
           on={(v) => set('baseOffset', v)}
         />
       </Section>
-      <RailingEndsSection r={r} set={set} />
+      <RailingEndsSection of={of} set={set} />
       <button
         data-testid="railing-delete"
         onClick={() => s.run('railing.delete', { railingIds: props.railings.map((x) => x.id) })}
@@ -163,11 +168,16 @@ export function SelectedRailingInfo({ s, railings }: { s: Session; railings: rea
       <InstanceTypeTabs value={tab} onPick={setTab} />
       <RailingChecks checks={ok ? railingChecks(g) : null} extra={info} />
       {tab === 'instance' ? (
-        <RailingInstance s={s} railings={railings} r={r} required={ok ? String(g.requiredHeight) : ''} />
+        <RailingInstance s={s} railings={railings} required={ok ? String(g.requiredHeight) : ''} />
       ) : (
         <>
           <Section title="Typ zábradlí (IfcRailingType)">
-            <RailingTypeHeader s={s} t={t} pick={(id) => setterOf(s, railings)('typeId', id)} />
+            <RailingTypeHeader
+              s={s}
+              t={t}
+              mixed={common(railings, (x) => x.typeId) === undefined}
+              pick={(id) => setterOf(s, railings)('typeId', id)}
+            />
           </Section>
           <RailingTypeSections s={s} t={t} />
         </>

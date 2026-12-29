@@ -3,6 +3,7 @@
 import {
   footingTypeOptions,
   type FootingAxis,
+  type FootingSolved,
   type FootingShape,
   type FootingTop,
   type FootingTopAt,
@@ -13,6 +14,13 @@ import type { IconName } from '../icons/paths.ts';
 import { Input } from '../kit/Input.tsx';
 import '../../styles/footing.css';
 import { shownNumber, typedNumber } from '../kit/typed-number.ts';
+import { common, MIXED, MixedOption } from '../kit/mixed.tsx';
+
+/** Čím se liší horní líc vybraných základů. */
+export const mixedTop = (list: readonly FootingSolved[]) => ({
+  at: common(list, (f) => f.values.top.at) === undefined,
+  level: common(list, (f) => f.floor + f.values.top.offset) === undefined,
+});
 
 /** 1 000, −1 300 (mm) – mezera po tisících a typografické minus. */
 export const mm = (v: number): string => Math.round(v).toLocaleString('cs-CZ').replace('-', '−');
@@ -52,6 +60,7 @@ export function MmField(p: {
         data-testid={p.testid}
         title={p.title}
         value={text}
+        mixed={p.value === ''}
         onChange={(e) => commit(e.currentTarget.value.trim())}
       />
     </label>
@@ -139,7 +148,9 @@ const TOPS: readonly [FootingTopAt, string][] = [
  * u hostitele, `beside` = výška vedle volby (patka, maketa N4).
  */
 export function TopFields(p: {
+  /** Kde horní líc je a jeho výška; `mixed` = vybrané základy se liší. */
   value: FootingTop;
+  mixed?: { readonly at: boolean; readonly level: boolean } | undefined;
   floor: number;
   current: number;
   testid: string;
@@ -154,12 +165,13 @@ export function TopFields(p: {
         Horní líc
         <select
           data-testid={`${p.testid}-top`}
-          value={at}
+          value={p.mixed?.at ? MIXED : at}
           onChange={(e) => {
             const next = e.currentTarget.value as FootingTopAt;
             p.onSet({ at: next, offset: next === 'level' ? Math.round(p.current - p.floor) : 0 });
           }}
         >
+          <MixedOption on={!!p.mixed?.at} />
           {TOPS.map(([v, label]) => (
             <option key={v} value={v}>
               {v === 'host' && p.host ? p.host : label}
@@ -167,11 +179,11 @@ export function TopFields(p: {
           ))}
         </select>
       </label>
-      {at === 'level' && (
+      {at === 'level' && !p.mixed?.at && (
         <MmField
           label={p.beside ? 'Od ±0,000' : 'Horní líc od ±0,000 (mm)'}
           testid={`${p.testid}-top-level`}
-          value={p.floor + offset}
+          value={p.mixed?.level ? '' : p.floor + offset}
           onSet={(v) => v !== null && p.onSet({ at, offset: v - p.floor })}
         />
       )}
@@ -183,6 +195,8 @@ export function TopFields(p: {
 /** Základová spára; `bottom` je od podlahy podlaží, pole ukazuje výšku od ±0,000. */
 export function BottomField(p: {
   bottom: number;
+  /** Vybrané základy mají různou spáru. */
+  mixed?: boolean;
   floor: number;
   testid: string;
   label?: string;
@@ -192,7 +206,7 @@ export function BottomField(p: {
     <MmField
       label={p.label ?? 'Základová spára od ±0,000 (mm)'}
       testid={`${p.testid}-bottom`}
-      value={p.floor + p.bottom}
+      value={p.mixed ? '' : p.floor + p.bottom}
       onSet={(v) => v !== null && p.onSet(v - p.floor)}
     />
   );

@@ -4,6 +4,7 @@
 import { type DraftItem, type LabelMarker, type TextAlign } from '@bim-light/core';
 import { FontPicker } from '../dimension-settings/FontPicker.tsx';
 import { Input } from '../kit/Input.tsx';
+import { common, MIXED, MixedOption, Tick } from '../kit/mixed.tsx';
 
 type TextShape = Extract<DraftItem['shape'], { kind: 'text' | 'label' }>;
 
@@ -26,13 +27,13 @@ export function TextFields(p: { items: readonly DraftItem[]; on: On; show?: (tex
   return (
     <>
       {texts.length === 1 && <TextInput v={first} on={p.on} show={p.show} />}
-      <FontRows v={first} on={p.on} />
+      <FontRows texts={texts.map((d) => d.shape)} on={p.on} />
       {allText && first.kind === 'text' && (
         <Choice
           testid="draft-align"
           label="Zarovnání"
           names={ALIGN_NAMES}
-          value={first.align ?? 'left'}
+          value={common(texts, ({ shape: x }) => (x.kind === 'text' ? (x.align ?? 'left') : undefined))}
           on={(align) => p.on({ align })}
         />
       )}
@@ -57,15 +58,10 @@ function TextInput({ v, on, show }: { v: TextShape; on: On; show?: ((text: strin
   );
 }
 
-function Check(p: { testid: string; label: string; value: boolean; on: (v: boolean) => void }) {
+function Check(p: { testid: string; label: string; value: boolean | undefined; on: (v: boolean) => void }) {
   return (
     <label class="check">
-      <input
-        type="checkbox"
-        data-testid={p.testid}
-        checked={p.value}
-        onChange={(e) => p.on(e.currentTarget.checked)}
-      />
+      <Tick testid={p.testid} checked={p.value} on={p.on} />
       {p.label}
     </label>
   );
@@ -75,13 +71,14 @@ function Choice(p: {
   testid: string;
   label: string;
   names: Record<string, string>;
-  value: string;
+  value: string | undefined;
   on: (v: string) => void;
 }) {
   return (
     <label>
       {p.label}
-      <select data-testid={p.testid} value={p.value} onChange={(e) => p.on(e.currentTarget.value)}>
+      <select data-testid={p.testid} value={p.value ?? MIXED} onChange={(e) => p.on(e.currentTarget.value)}>
+        <MixedOption on={p.value === undefined} />
         {Object.entries(p.names).map(([k, n]) => (
           <option key={k} value={k}>
             {n}
@@ -93,14 +90,16 @@ function Choice(p: {
 }
 
 /** Písmo, výška, tučně, kurzíva (text i popiska). */
-function FontRows({ v, on }: { v: TextShape; on: On }) {
+function FontRows({ texts, on }: { texts: readonly TextShape[]; on: On }) {
+  const font = common(texts, (x) => x.font ?? null);
+  const height = common(texts, (x) => x.height);
   return (
     <>
       <FontPicker
         testid="draft-font"
         label="Písmo"
-        value={v.font ?? null}
-        nullLabel="písmo stylu"
+        value={font ?? null}
+        nullLabel={font === undefined ? MIXED : 'písmo stylu'}
         onSet={(font) => on({ font })}
       />
       <label>
@@ -111,18 +110,24 @@ function FontRows({ v, on }: { v: TextShape; on: On }) {
           max={20}
           step={0.5}
           data-testid="draft-height"
-          value={v.height}
+          value={height ?? ''}
+          mixed={height === undefined}
           onChange={(e) => {
             const h = Number(e.currentTarget.value);
             if (h >= 1 && h <= 20) on({ height: h });
           }}
         />
       </label>
-      <Check testid="draft-bold" label="Tučně" value={v.bold === true} on={(bold) => on({ bold })} />
+      <Check
+        testid="draft-bold"
+        label="Tučně"
+        value={common(texts, (x) => x.bold === true)}
+        on={(bold) => on({ bold })}
+      />
       <Check
         testid="draft-italic"
         label="Kurzíva"
-        value={v.italic === true}
+        value={common(texts, (x) => x.italic === true)}
         on={(italic) => on({ italic })}
       />
     </>
@@ -131,22 +136,21 @@ function FontRows({ v, on }: { v: TextShape; on: On }) {
 
 /** Barva textu popisky (zvlášť od čáry), zakončení na hrotu. */
 function LabelRows({ labels, on }: { labels: readonly LabelShape[]; on: On }) {
-  const v = labels[0] as LabelShape;
+  const color = common(labels, (x) => x.textColor);
   return (
     <>
       <label class="check">
-        <input
-          type="checkbox"
-          data-testid="draft-text-color-own"
-          checked={!!v.textColor}
-          onChange={(e) => on({ textColor: e.currentTarget.checked ? '#000000' : null })}
+        <Tick
+          testid="draft-text-color-own"
+          checked={common(labels, (x) => !!x.textColor)}
+          on={(own) => on({ textColor: own ? '#000000' : null })}
         />
         Barva textu jiná než čáry
-        {v.textColor && (
+        {color && (
           <input
             type="color"
             data-testid="draft-text-color"
-            value={v.textColor}
+            value={color}
             onChange={(e) => on({ textColor: e.currentTarget.value })}
           />
         )}
@@ -157,7 +161,7 @@ function LabelRows({ labels, on }: { labels: readonly LabelShape[]; on: On }) {
           testid="draft-marker"
           label="Zakončení"
           names={MARKER_NAMES}
-          value={v.marker ?? 'dot'}
+          value={common(labels, (x) => x.marker ?? 'dot')}
           on={(marker) => on({ marker })}
         />
       )}

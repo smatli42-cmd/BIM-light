@@ -13,10 +13,15 @@ export interface LinePatch {
 
 export function LinePropRows(p: {
   s: Session;
-  v: { pen: number | null; lineType: LineType | null; color: string | null };
+  /** undefined = vybraná kresba má různé hodnoty. */
+  v: {
+    pen: number | null | undefined;
+    lineType: LineType | null | undefined;
+    color: string | null | undefined;
+  };
   prefix: string;
   /** Hladina: hodnota a změna; `empty` = popisek bez hladiny (nová kresba: aktuální hladina pohledu). */
-  layer?: { value: string | null; empty?: string; on: (id: string | null) => void };
+  layer?: { value: string | null | undefined; empty?: string; on: (id: string | null) => void };
   on: (patch: LinePatch) => void;
 }) {
   return (

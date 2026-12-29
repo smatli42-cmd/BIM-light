@@ -23,7 +23,9 @@ import { DraftToWall } from './DraftToWall.tsx';
 import { TextFields } from './TextFields.tsx';
 import { DraftNudge } from './DraftNudge.tsx';
 import { isLinkedLabel, LabelSections } from '../infopanel/LabelInfo.tsx';
+import type { LinePatch } from '../line-pick/LineProps.tsx';
 import { RoleField } from './LineLook.tsx';
+import { common, Tick } from '../kit/mixed.tsx';
 
 /** Zapamatuje tloušťku a barvu pro další kreslení (jen pole, která patch mění). */
 function rememberLook(s: Session, patch: Record<string, unknown>) {
@@ -125,6 +127,13 @@ export function NewDraftInfo({ s }: { s: Session }) {
   );
 }
 
+type Hatch = Extract<DraftItem['shape'], { kind: 'hatch' }>;
+const sharedHatch = (hs: readonly Hatch[]) => ({
+  hatchId: common(hs, (x) => x.hatchId),
+  fillColor: common(hs, (x) => x.fillColor),
+  outline: common(hs, (x) => x.outline),
+});
+
 const isTextKind = (d: DraftItem) => d.shape.kind === 'text' || d.shape.kind === 'label';
 
 /** Vybraná 2D kresba (jedna nebo víc): společné vlastnosti, míry, zámek. */
@@ -137,11 +146,12 @@ export function DraftSelection({ s }: { s: Session }) {
   const ids = items.map((x) => x.id);
   const upd = (patch: Record<string, unknown>) => s.run('draft.update', { draftIds: ids, ...patch });
   // ED2: tloušťka a barva vybrané kresby se zapamatují pro další kreslení (Archicad: naposledy použité).
-  const look = (patch: Record<string, unknown>) => {
-    rememberLook(s, patch);
-    upd(patch);
+  const look = (patch: LinePatch) => {
+    rememberLook(s, { ...patch });
+    upd({ ...patch });
   };
   const h = first.shape.kind === 'hatch' ? first.shape : null;
+  const hatches = items.flatMap((x) => (x.shape.kind === 'hatch' ? [x.shape] : []));
   const title = items.length === 1 ? DRAFT_KIND_NAMES[first.shape.kind] : `2D kresba (${items.length})`;
   return (
     <Section
@@ -160,24 +170,32 @@ export function DraftSelection({ s }: { s: Session }) {
       <DraftNudge s={s} items={items} />
       <LineFields
         s={s}
-        v={first}
+        v={{
+          pen: common(items, (x) => x.pen),
+          lineType: common(items, (x) => x.lineType),
+          color: common(items, (x) => x.color),
+        }}
         prefix="draft"
-        layer={{ value: first.annotationLayerId, on: (id) => id && upd({ annotationLayerId: id }) }}
+        layer={{
+          value: common(items, (x) => x.annotationLayerId),
+          on: (id) => id && upd({ annotationLayerId: id }),
+        }}
         on={look}
       />
-      {first.owner.kind === 'block' && <RoleField role={first.role} on={(role) => upd({ role })} />}
-      {h && items.every((x) => x.shape.kind === 'hatch') && <HatchFields v={h} prefix="draft" on={upd} />}
+      {first.owner.kind === 'block' && (
+        <RoleField role={common(items, (x) => x.role ?? null)} on={(role) => upd({ role })} />
+      )}
+      {hatches.length === items.length && <HatchFields v={sharedHatch(hatches)} prefix="draft" on={upd} />}
       {items.length === 1 && !isTextKind(first) && (
         <p class="muted" data-testid="draft-measure">
           {h ? `Plocha ${areaText(hatchArea(h))}` : `Délka ${Math.round(shapeLength(first.shape))} mm`}
         </p>
       )}
       <label class="check">
-        <input
-          type="checkbox"
-          data-testid="draft-locked"
-          checked={first.locked}
-          onChange={(e) => upd({ locked: e.currentTarget.checked })}
+        <Tick
+          testid="draft-locked"
+          checked={common(items, (x) => x.locked)}
+          on={(locked) => upd({ locked })}
         />
         <span title="Zamčenou kresbu kóta ani tah neposune (Shift+Z v editoru razítka a na výkrese)">
           {first.locked ? '🔒' : '🔓'} Zamčeno

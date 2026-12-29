@@ -7,22 +7,24 @@ import { NumberInput } from '../NumberInput.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { Input } from '../kit/Input.tsx';
 import { typedNumber } from '../kit/typed-number.ts';
+import { MIXED, MixedOption } from '../kit/mixed.tsx';
 
+/** undefined = vybraná schodiště se liší. */
 export interface InstanceValues {
-  lineAt: string;
-  corner: string;
-  winderMethod: string;
-  width: number;
-  baseOffset: number;
-  height: number | null;
-  railings: string;
+  lineAt: string | undefined;
+  corner: string | undefined;
+  winderMethod: string | undefined;
+  width: number | undefined;
+  baseOffset: number | undefined;
+  height: number | null | undefined;
+  railings: string | undefined;
 }
 
 export type SetValue = (key: keyof InstanceValues, v: unknown) => void;
 
 export function Seg(props: {
   testid: string;
-  value: string;
+  value: string | undefined;
   items: readonly (readonly [string, string])[];
   on: (v: string) => void;
 }) {
@@ -45,7 +47,7 @@ export function Seg(props: {
 export function Pick(props: {
   label: string;
   testid: string;
-  value: string;
+  value: string | undefined;
   items: readonly (readonly [string, string])[];
   on: (v: string) => void;
 }) {
@@ -54,9 +56,10 @@ export function Pick(props: {
       {props.label}
       <select
         data-testid={props.testid}
-        value={props.value}
+        value={props.value ?? MIXED}
         onChange={(e) => props.on(e.currentTarget.value)}
       >
+        <MixedOption on={props.value === undefined} />
         {props.items.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
@@ -70,7 +73,7 @@ export function Pick(props: {
 export function Num(props: {
   label: string;
   testid: string;
-  value: number;
+  value: number | undefined;
   on: (v: number) => void;
   of?: string;
 }) {
@@ -86,7 +89,8 @@ export function Num(props: {
 export function OptNum(props: {
   label: string;
   testid: string;
-  value: number | null;
+  /** null = výchozí, undefined = vybrané kusy se liší. */
+  value: number | null | undefined;
   placeholder: string;
   on: (v: number | null) => void;
 }) {
@@ -96,6 +100,7 @@ export function OptNum(props: {
       <Input
         data-testid={props.testid}
         value={props.value ?? ''}
+        mixed={props.value === undefined}
         placeholder={props.placeholder}
         onChange={(e) => {
           const t = e.currentTarget.value.trim();
@@ -130,6 +135,8 @@ interface InstanceProps {
   tid: string;
   /** Zalomení na každém lomu zvlášť (vybrané schodiště s více lomy). */
   corners?: ComponentChildren;
+  /** Některé vybrané schodiště má zabíhavé stupně. */
+  winding?: boolean;
   /** Stopa zadaná po zónách: čára, zalomení a šířka neplatí – tvar určují okraje zón. */
   zones?: boolean;
   /** Stopa po zónách má zabíhavé rameno (okraje s lomy): nabídne vyrovnání stupňů. */
@@ -141,7 +148,7 @@ interface InstanceProps {
 }
 
 /** Poloha čáry v šířce ramene a zalomení (jen stopa z čáry). */
-function LineSection({ v, set, tid, corners, straight }: InstanceProps) {
+function LineSection({ v, set, tid, corners, straight, winding }: InstanceProps) {
   return (
     <Section
       title="Výstupní čára"
@@ -159,7 +166,7 @@ function LineSection({ v, set, tid, corners, straight }: InstanceProps) {
         />
       )}
       {corners}
-      {(v.corner === 'winders' || corners) && <WinderPick v={v} set={set} tid={tid} />}
+      {(v.corner === 'winders' || corners || winding) && <WinderPick v={v} set={set} tid={tid} />}
     </Section>
   );
 }
