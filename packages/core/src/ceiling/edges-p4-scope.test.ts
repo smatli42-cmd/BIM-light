@@ -85,7 +85,10 @@ describe(`${P}: kontroly`, () => {
     expect(texts()).toContain('Mezera nad kaslíkem je 60 mm. Pod 100 mm bude světlo jen úzký pruh.');
     const led = Object.values(t.f.model.ceilingEdgeTypes).find((x) => x.kind === 'led');
     t.f.run('ceilingEdgeType.update', { edgeTypeId: led?.id, width: 500 });
-    expect(t.sum().issues.map((i) => i.kind)).toContain('narrow');
+    const narrow = t.sum().issues.find((i) => i.kind === 'narrow')?.message ?? '';
+    const names = t.s().levels.map((l) => l.name);
+    expect(narrow).toMatch(/: kaslík je hlubší, než je úroveň široká\. Zmenšete jeho šířku\.$/);
+    expect(names).toContain(narrow.split(': kaslík')[0]);
   });
 });
 

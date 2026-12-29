@@ -77,6 +77,17 @@ describe(`${T}: kontrola`, () => {
     const clash = c.issues().filter((i) => i.kind === 'fixtureClash');
     expect(clash.length).toBe(1);
     expect(clash[0]?.wallIds).toContain(wc);
+    // Hláška jmenuje oba kusy a ukazuje do jejich překryvu (osy 1000 a 1200 od levé stěny, u horní stěny).
+    const m = c.ai.model();
+    for (const id of must(clash[0]).wallIds) {
+      const t = must(m.itemTypes[must(m.items[id]).typeId]);
+      expect(clash[0]?.message).toContain(must(m.items[id]).mark || t.mark || t.name);
+    }
+    const at = must(clash[0]).at;
+    expect(at.x).toBeGreaterThan(900);
+    expect(at.x).toBeLessThan(1300);
+    expect(at.y).toBeGreaterThan(1300);
+    expect(at.y).toBeLessThan(2000);
   });
 
   it(`${T}: před vanou stačí volné místo na vstup, kus u jejího konce nevadí`, () => {

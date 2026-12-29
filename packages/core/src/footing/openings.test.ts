@@ -70,6 +70,23 @@ describe(`${N}/1: objem prostupu`, () => {
   });
 });
 
+describe(`${N}/2: prostup v odskočeném pasu`, () => {
+  it(`${N}/2: v hlubší části pasu se výška nad spárou měří od její spáry, ne od mělčí`, () => {
+    const t = house();
+    t.h.run('footing.addStep', { footingId: t.id, at: 4000, drop: 500 });
+    const [shallow, deep] = t.middle().segments;
+    expect(shallow!.bottom - deep!.bottom).toBe(500);
+    // Dno 250 nad hlubší spárou, tedy pod mělčí; daleko od rohu i odskoku je v pořádku.
+    const at = (deep!.from + deep!.to) / 2;
+    t.add({ at, width: 250, height: 200, bottom: -1550 });
+    expect(t.issues()).toEqual([]);
+    t.add({ at: 1500, width: 250, height: 200, bottom: -1250 });
+    expect(t.issues().map((i) => i.message)).toEqual([
+      expect.stringContaining('jen 50 mm nad základovou spárou'),
+    ]);
+  });
+});
+
 describe(`${N}/2: prostup jde s pasem`, () => {
   it(`${N}/2: posunutá stěna ho vezme s sebou a vzdálenost od začátku pasu zůstane`, () => {
     const t = house();

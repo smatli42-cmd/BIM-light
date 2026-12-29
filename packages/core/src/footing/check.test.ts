@@ -55,6 +55,22 @@ describe(`${N}: nosná stěna bez základu`, () => {
   });
 });
 
+describe(`${N}: návrh základu podle většiny`, () => {
+  it(`${N}: jeden hlubší pas spáru nové stěny nezmění, rozhoduje většina pasů`, () => {
+    const h = house();
+    const all = h.list().footings;
+    const usual = foundation(h.ai.model()).find((s) => s.footing.id === h.strip('severní').id)!.range.bottom;
+    // První pas v seznamu je hlubší: návrh se nesmí řídit jím, ale ostatními.
+    h.ai.call('footing.update', { footingIds: [all[0]!.id], bottom: -1800 });
+    const gone = h.list().footings.find((f) => f.id !== all[0]!.id && f.wallId)!;
+    h.ai.call('footing.delete', { footingIds: [gone.id] });
+    const { walls } = h.ai.call<{ walls: { wallId: string; suggest: { bottom: number } }[] }>(
+      'foundation.unsupported',
+    );
+    expect(walls).toMatchObject([{ wallId: gone.wallId, suggest: { bottom: usual } }]);
+  });
+});
+
 describe('navrh-zaklady 3.12: mělká spára a pas mimo stěnu', () => {
   it('navrh-zaklady 3.12: spára 700 pod terénem se hlásí u obvodu, uvnitř domu stačí 500', () => {
     const h = house();
