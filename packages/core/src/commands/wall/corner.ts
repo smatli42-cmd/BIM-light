@@ -19,7 +19,7 @@ import { facePath } from '../../dimension/measure.ts';
 import type { FaceRef } from '../../dimension/types.ts';
 import { connectionsOf, endToType, sidesFor } from '../../wall/queries.ts';
 import { withoutStale } from '../../wall/stale-relations.ts';
-import type { Wall, WallSide } from '../../wall/types.ts';
+import { REFERENCE_LINES, type ReferenceLine, type Wall, type WallSide } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -121,6 +121,8 @@ export interface RectangleParams {
   a: Vec2;
   b: Vec2;
   side?: WallSide;
+  /** Která čára stěn leží na obdélníku; výchozí vnitřní líc, opp-face = zadané míry jsou vnější. */
+  referenceLine?: ReferenceLine;
   /** Stav nových stěn (fáze); výchozí nový. */
   status?: Status;
   height?: HeightBinding;
@@ -132,7 +134,7 @@ export const wallRectangle = defineCommand<RectangleParams>({
   label: 'Obdélník',
   description:
     'Nakreslí čtyři stěny po obvodu obdélníku daného protilehlými rohy (po směru hodin po vnitřním líci, ' +
-    'tloušťka jde ven). Rohy jsou napojené.',
+    'tloušťka jde ven; referenceLine opp-face = zadané míry jsou vnější). Rohy jsou napojené.',
   group: 'Stěna',
   shortcut: 'B',
   params: S.object(
@@ -142,6 +144,10 @@ export const wallRectangle = defineCommand<RectangleParams>({
       a: S.point,
       b: S.point,
       side: S.enumOf(['left', 'right'], 'strana'),
+      referenceLine: S.enumOf(
+        REFERENCE_LINES,
+        'referenční čára (face = líc u první vrstvy, opp-face = protilehlý líc)',
+      ),
       status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový'),
       height: HEIGHT_SCHEMA,
       attachTop: ATTACH_TOP_SCHEMA,
@@ -164,7 +170,7 @@ export const wallRectangle = defineCommand<RectangleParams>({
       typeId: p.typeId,
       path: { kind: 'line' as const, start: s, end: pts[(i + 1) % 4] as Vec2 },
       side: p.side ?? ('left' as const),
-      referenceLine: 'face' as const,
+      referenceLine: p.referenceLine ?? ('face' as const),
       ...(p.status ? { status: p.status } : {}),
       ...(p.height ? { height: p.height } : {}),
     }));

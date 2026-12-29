@@ -148,6 +148,7 @@ export class RectTool extends PointCommand {
       a,
       b,
       side: this.s.wallSide,
+      referenceLine: this.s.wallRefLine,
       status: this.s.options.newStatus,
       ...newWallParams(this.s),
     });
