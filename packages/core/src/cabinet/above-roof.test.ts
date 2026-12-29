@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
 import { packSelection } from '../clipboard/pack.ts';
 import { Editor } from '../commands/editor.ts';
+import { cabinetSolids } from './solids.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { buildSample } from '../samples/build.ts';
@@ -96,5 +97,19 @@ describe(N, () => {
       expect(r.notes?.join()).toContain('celá nad střechou');
       expect(checkIntegrity(ed.model, { errorsOnly: true })).toEqual([]);
     }
+  });
+});
+
+describe('připomínka 2026-12-11 / šikmina, kontrola editorů', () => {
+  it('připomínka 2026-12-11 / šikmina: skříň mimo půdorys střechy zaklopení nemá, stejná jako bez střechy', () => {
+    const { ed, at } = loft();
+    const parts = (point: { x: number; y: number }) => {
+      const r = ed.execute('cabinet.create', { ...at, ...BOX, point });
+      if (!r.ok) throw new Error(r.error.message);
+      const c = ed.model.cabinets[r.created[0]!]!;
+      return cabinetSolids(ed.model, c).map((x) => x.boardId);
+    };
+    expect(parts({ x: -50000, y: 0 })).not.toContain('cover');
+    expect(parts({ x: 50000, y: 50000 })).not.toContain('cover');
   });
 });

@@ -84,7 +84,8 @@ export function coverPieces(
   const k = cabinetBox(c, body);
   const [z0, z1] = [f.z0 + k.z, f.z0 + k.z + k.dz];
   const out: CoverPiece[] = [];
-  for (const p of roofPrisms(faces, [boxOutline(f, k)], z0, z1, 0))
+  // Rovný vršek `z0` = mimo půdorys střechy (terasa, zahrada) hranol nevznikne: zaklopení tam není.
+  for (const p of roofPrisms(faces, [boxOutline(f, k)], z0, z0, 0))
     for (const q of convexParts(p.polygon)) {
       const bottom = lowered(p.top, t);
       const under = clipHalf(q, (x) => z1 - EPS - zAt(bottom, x));
