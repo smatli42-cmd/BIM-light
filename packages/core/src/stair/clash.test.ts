@@ -3,6 +3,9 @@
 // líc stěny. Hala 2 600 × 5 200 mezi líci zdiva 300, dveře v dolní stěně u pravého rohu.
 import { describe, expect, it } from 'vitest';
 import { must } from '../ai/scenario-helpers.ts';
+import { stairClashes } from './clash.ts';
+import { stairGeometry, type StairGeometry } from './geometry.ts';
+import { stairAllSolidsOf } from './solids-all.ts';
 import { testEditor } from './test-editor.ts';
 
 const N = 'navrh-schodiste-ai-2 K3 kolize';
@@ -107,6 +110,35 @@ describe(`${N}: dveře`, () => {
     h.ai.call(fix.command, fix.args);
     const after = h.findings(id);
     expect(after.some((f) => f.key === 'door' || f.key === 'clash')).toBe(false);
+  });
+
+  it(`${N}: dveře nad schodištěm – výška schodu pod prahem se hlásí, dveře výš než výstup ne`, () => {
+    const h = hall();
+    const id = h.create(flight(1600, 2600, 300, 3500));
+    const g = stairGeometry(h.ai.model(), must(h.ai.model().stairs[id])) as StairGeometry;
+    const [storeyId] = h.ai.call<string[]>('storey.create', { name: '2.NP', elevation: g.top, height: 3000 });
+    const typeId = must(Object.values(h.ai.model().wallTypes)[0]).id;
+    const [wallId] = h.ai.call<string[]>('wall.create', {
+      storeyId,
+      typeId,
+      path: { kind: 'line', start: { x: 0, y: 3500 }, end: { x: 2600, y: 3500 } },
+    });
+    h.ai.call('opening.create', { wallId, offset: 1500, width: 900, height: 2000, sill: 0 });
+    const at = (elevation: number) => {
+      const m = h.ai.model();
+      const up = must(m.storeys[must(storeyId)]);
+      const moved = { ...m, storeys: { ...m.storeys, [up.id]: { ...up, elevation } } };
+      const stair = must(moved.stairs[id]);
+      const geometry = stairGeometry(moved, stair) as StairGeometry;
+      return stairClashes(moved, stair, geometry, stairAllSolidsOf(moved, stair, geometry))
+        .doors.filter((d) => d.zone.bottom > 1000)
+        .map((d) => [d.kind, Math.round(d.height)]);
+    };
+    // Poslední stupeň leží o jednu výšku stupně pod podlahou patra.
+    const riser = Math.round((g.top - g.bottom) / 19);
+    expect(at(g.top)).toEqual([['below', riser]]);
+    expect(at(g.top + 90)).toEqual([['below', riser + 90]]);
+    expect(at(g.top + 150)).toEqual([]);
   });
 
   it(`${N}: hloubka prostoru dveří je nastavitelná v sadě pravidel (doorClearance)`, () => {

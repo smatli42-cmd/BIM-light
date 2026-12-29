@@ -120,7 +120,7 @@ describe('navrh-deska-sleduje-steny / 6: úprava tvaru ani posun vazbu nezamyká
     const s = fromWalls(f, walls);
     expect(linked(f, s)).toBe(4);
     const r = f.editor.execute('slab.move', { slabIds: [s], vector: vec(1000, 0) });
-    expect(r.ok && r.notes?.join()).toMatch(/přestaly dotýkat/);
+    expect(r.ok && r.notes?.join()).toMatch(/: 2 hrany se přestaly dotýkat stěny/);
     // Horní a spodní hrana leží dál na lících, levá a pravá ne.
     expect(linked(f, s)).toBe(2);
     f.run('slab.move', { slabIds: [s], vector: vec(-1000, 0) });
@@ -133,7 +133,9 @@ describe('navrh-deska-sleduje-steny / 6: úprava tvaru ani posun vazbu nezamyká
     const f = fixture();
     const walls = rect(f);
     const s = fromWalls(f, walls);
-    f.run('slab.unlink', { slabIds: [s] });
+    // Uživatel vazbu zrušil sám, upozornění „přestala se dotýkat“ by bylo plané.
+    const r = f.editor.execute('slab.unlink', { slabIds: [s] });
+    expect(r.ok && (r.notes ?? []).join()).not.toMatch(/dotýkat/);
     expect(linked(f, s)).toBe(0);
     f.run('wall.move', { wallIds: [right(f, walls)], vector: vec(500, 0) });
     expect(maxX(f, s)).toBe(4000);
