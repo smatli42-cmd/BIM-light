@@ -8,8 +8,8 @@ skupiny: []
 ---
 **Kreslení a kóty 2D** doplňují [2D kresbu](napoveda:kresba-2d) a [úpravy](napoveda:upravy-2d) o tvary
 a kóty známé z CAD programů. Fungují stejně v **půdorysu**, v **okně řezu**, na **výkrese**, v **editoru
-razítka** a v **okně Editoru 2D**. Nástroje jsou v paletě vlevo: klikni
-na **trojúhelníček** v rohu Čáry, Oblouku, Obdélníku, Šrafy nebo Kóty a vyber z nabídky. Zkratky v závorkách (jako
+razítka** a v **okně Editoru 2D**. Nástroje jsou v paletě vlevo; kde jsou
+sloučené (půdorys, řez), klikni na **trojúhelníček** v rohu Čáry, Oblouku, Obdélníku, Šrafy nebo Kóty a vyber z nabídky. Zkratky v závorkách (jako
 v AutoCADu) platí v okně Editoru 2D, kde se píšou do příkazového řádku pod plátnem. Zkus [scénu kreslení a kót](ukazka:ed34) – každé stanoviště má popis, co na něm udělat.
 
 ## Kreslení

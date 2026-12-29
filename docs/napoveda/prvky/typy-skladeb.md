@@ -9,6 +9,8 @@ projeví na všech jeho kusech v modelu.
 
 ## Editor typů s velkým náhledem
 
+Otevřeš ho v panelu vpravo: **Knihovna › Typy › Otevřít Editor typů** (dole).
+
 *Editor typů ▸ Stěny / Desky / Střechy* má vlevo **seznam typů** s obrázkem a počtem kusů, uprostřed **velký
 náhled** a vpravo sekce; zavřené ukazují souhrn. Vyzkoušej na [ukázce typů](ukazka:editor-typu-skladby).
 

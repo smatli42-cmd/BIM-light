@@ -58,6 +58,8 @@ Volby jsou v panelu vybraného okna nebo dveří ve skupině **Podlaha a tvar ot
 
 ## Editor typů s velkým náhledem
 
+Otevřeš ho v panelu vpravo: **Knihovna › Typy › Otevřít Editor typů** (dole).
+
 *Editor typů ▸ Okna a dveře* (nebo *Upravit typ…* u vybraného okna) má vlevo **seznam typů s obrázkem** a
 počtem kusů, uprostřed **velký náhled** (*Pohled · Půdorys · Řez · 3D*, *Zevnitř / Zvenku*) a vpravo sekce. Otevřená
 je vždy jedna, zavřené ukazují souhrn.

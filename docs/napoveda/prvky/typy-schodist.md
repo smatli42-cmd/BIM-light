@@ -10,6 +10,8 @@ projeví na všech jeho kusech v modelu. Vyzkoušej si to na
 
 ## Editor typů s velkým náhledem
 
+Otevřeš ho v panelu vpravo: **Knihovna › Typy › Otevřít Editor typů** (dole).
+
 *Editor typů ▸ Schodiště / Vikýře* má vlevo seznam typů s počtem kusů, uprostřed **velký náhled** a vpravo sekce;
 zavřené ukazují souhrn.
 

@@ -10,6 +10,8 @@ stejné okno jako stěny nebo okna.
 
 ## Editor typů s velkým náhledem
 
+Otevřeš ho v panelu vpravo: **Knihovna › Typy › Otevřít Editor typů** (dole).
+
 Vlevo je seznam s počtem použití, uprostřed **velký náhled**, vpravo sekce; zavřené ukazují souhrn. Vyzkoušej na
 [ukázce penzionu](ukazka:editor-typu-povrchy).
 

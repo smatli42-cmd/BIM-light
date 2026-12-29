@@ -14,7 +14,7 @@ a [ukázku řezu a pohledu](ukazka:popisky-rezy).
 
 ## Editor popisek
 
-**Editor typů › Popisky.** Vlevo jsou typy, uprostřed náhled na skutečném kusu, vpravo sekce. Vše platí hned
+**Editor typů › Popisky** (*Knihovna › Typy › Otevřít Editor typů*). Vlevo jsou typy, uprostřed náhled na skutečném kusu, vpravo sekce. Vše platí hned
 a jde vrátit přes Zpět. Společné ovládání okna: [Editor typů – povrchy a popisky](napoveda:typy-povrchu).
 
 - **Náhled na:** vyber kus z projektu. Popisku jde v náhledu odtáhnout, ať vidíš odkazovou čáru; výkres se tím
