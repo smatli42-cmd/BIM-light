@@ -1,5 +1,6 @@
 // Podhled v podkroví (návrh podhledů P10): kde je střecha níž než vodorovná část, vede podhled po krokvích. Viditelný líc
 // šikminy je rovnoběžný se spodním lícem střechy, níž o rošt s deskou. Nic z toho se neukládá, změna střechy ho přepočítá.
+import { cleanRing } from '../covering/clean-ring.ts';
 import { difference, intersectPolys, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -65,6 +66,13 @@ export const windowsOf = (m: Model, roofId: Id) =>
     .filter((o) => o.roofPlace && o.hostIds.includes(roofId))
     .map((o) => o.outline);
 
+/** Obrysy bez ostnů: u natočeného domu se hrana na hřebeni vracela po sobě a zlom se počítal dvakrát. */
+const cleaned = (polys: readonly PlanePolygon[]): PlanePolygon[] =>
+  polys.flatMap((p) => {
+    const outer = cleanRing(p.outer);
+    return outer ? [{ outer, holes: p.holes.map(cleanRing).filter((h) => h !== null) }] : [];
+  });
+
 /** Šikminy jedné úrovně: části pod vodorovnou výškou a nad podlahou. */
 export function slopesUnder(
   m: Model,
@@ -78,9 +86,8 @@ export function slopesUnder(
     const under = lowestPart(l.plan, faces, i);
     const flat = aboveLevel(under, face, l.bottom);
     const cut = [...flat.map((p) => p.outer), ...windowsOf(m, face.id).filter(keep)];
-    const polygons = aboveLevel(cut.length ? difference(under, cut) : under, face, floor).filter(
-      (p) => polygonsArea([p]) > LEAST,
-    );
+    const whole = aboveLevel(cut.length ? difference(under, cut) : under, face, floor);
+    const polygons = cleaned(whole).filter((p) => polygonsArea([p]) > LEAST);
     const { a, b, c } = face;
     return polygons.length
       ? [{ levelId: l.levelId, roofId: face.id, plane: { a, b, c }, polygons, type: l.type }]

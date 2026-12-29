@@ -122,7 +122,7 @@ export const ATTIC_FIELDS = {
     maximum: FRONT_DEPTH.max,
   }),
   gap: {
-    anyOf: [S.number('mm', { minimum: 0, maximum: MAX_GAP }), { type: 'null' as const }],
+    oneOf: [S.number('mm', { minimum: 0, maximum: MAX_GAP }), { type: 'null' as const }],
     description:
       'kolmo od spodního líce střechy k viditelnému líci šikminy (mm); null = rošt a desky skladby',
   },
