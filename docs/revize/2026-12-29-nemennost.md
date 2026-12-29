@@ -61,3 +61,7 @@ modelu, i uvnitř klíčů; u části běhů se znovu spočítaly všechny výkr
   118,99 × 107,46 m², běžný vikýř 1–2 %). Návrh: ve výkazu vedle plochy roviny i sloupec „plocha krytiny“.
 - **Popiska smazaného nábytku:** štítky zařizovacích předmětů a základů se mažou s prvkem, popiska skříně zůstane. Návrh:
   mazat ji také (jako Archicad), rozhodnutí I1c by se tím změnilo.
+- **Výpis místností při přestavbě:** bez filtru stavu sečte starý i nový stav (zkušební stavba 2: 71,02 místo 47,81 m²). Filtr
+  „stávající“ + „nový“ dá správný součet, nic na to ale neupozorní. Prázdný filtr = všechny stavy platí u všech výkazů,
+  proto beze změny. Návrh: upozornění u součtu, když výkaz míchá bourané a nové.
+- **Legenda bouraných a nových konstrukcí** v programu není, na výkres se kreslí ručně (nová funkce, zkušební stavby 2-12).
