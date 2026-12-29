@@ -7,7 +7,7 @@ import type { Model, Storey } from '../../model/types.ts';
 import { omitIds, putView } from '../../model/update.ts';
 import { renameStorey, renumberStoreys } from '../../model/storey-names.ts';
 import { removeStorey } from '../../model/storey-stack.ts';
-import { storeyUse, withoutStoreyRefs } from '../../model/storey-use.ts';
+import { reachingItems, storeyUse, withoutStoreyRefs } from '../../model/storey-use.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -79,6 +79,28 @@ export const storeyUpdate = defineCommand<{
   },
 });
 
+/**
+ * Proč podlaží nejde smazat, nebo null. Prvky, které k němu jen sahají vrškem z nižšího podlaží, na jeho
+ * půdorysu nejsou – hláška je proto říká zvlášť a radí, co s nimi (zkušební stavby 1-4).
+ */
+function deleteProblem(model: Model, s: Storey): string | null {
+  const dep = storeyUse(model, s.id);
+  const below = reachingItems(model, s.id);
+  const own = dep.elements - below;
+  const parts = [
+    ...(own + dep.dimensions > 0
+      ? [`Na podlaží ${s.name} je ${own} prvků a ${dep.dimensions} kót; nejdřív je smažte nebo přesuňte`]
+      : []),
+    ...(below > 0
+      ? [
+          `K podlaží ${s.name} sahá vršek ${below} prvků z nižšího podlaží (stěny, schodiště); vyberte je tam ` +
+            'a změňte jim vršek na „Nepřipojeno (pevná výška)“',
+        ]
+      : []),
+  ];
+  return parts.length ? `${parts.join('. ')}.` : null;
+}
+
 export const storeyDelete = defineCommand<{ storeyId: Id }>({
   name: 'storey.delete',
   label: 'Smazat podlaží',
@@ -93,13 +115,8 @@ export const storeyDelete = defineCommand<{ storeyId: Id }>({
   run(model, p) {
     const s = storeyOf(model, p.storeyId);
     if (Object.keys(model.storeys).length <= 1) fail('invalid', 'Projekt musí mít aspoň jedno podlaží');
-    const dep = storeyUse(model, s.id);
-    if (dep.elements + dep.dimensions > 0) {
-      fail(
-        'invalid',
-        `Na podlaží ${s.name} je ${dep.elements} prvků a ${dep.dimensions} kót; nejdřív je smažte nebo přesuňte`,
-      );
-    }
+    const problem = deleteProblem(model, s);
+    if (problem) fail('invalid', problem);
     const views = Object.values(model.views)
       .filter((v) => v.storeyId === s.id && v.kind !== 'site')
       .map((v) => v.id);

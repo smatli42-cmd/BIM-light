@@ -28,7 +28,7 @@ function reaches(model: Model, h: HeightBinding, storeyId: Id): boolean {
 }
 
 /** Prvky s vazbou výšky (stěna, schodiště), které na podlaží neleží, ale sahají k němu zespodu. */
-function reachingItems(model: Model, storeyId: Id): number {
+export function reachingItems(model: Model, storeyId: Id): number {
   return ELEMENT_KINDS.filter((k) => rulesFor(k).heightBound)
     .flatMap((k) => itemsOfKind(model, k) as ModelItem[])
     .filter((it) => {

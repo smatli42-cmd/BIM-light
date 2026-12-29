@@ -75,4 +75,15 @@ describe('revize 06-1: smazání podlaží nenechá sirotky', () => {
     expect(f.model.levelDims[level as Id]).toBeUndefined();
     expect(checkIntegrity(f.model)).toEqual([]);
   });
+
+  it('zkušební stavby 1-4: na prázdném podlaží hláška netvrdí, že na něm něco leží, ale řekne, co k němu sahá', () => {
+    const f = fixture();
+    const { s2 } = storeys(f);
+    f.line(vec(0, 0), vec(5000, 0), {
+      height: { baseStoreyId: f.storeyId, baseOffset: 0, top: { kind: 'storey', storeys: 1, offset: 0 } },
+    });
+    refused(f, s2, /^K podlaží 2\.NP sahá vršek 1 prvků z nižšího podlaží .*Nepřipojeno/);
+    f.line(vec(0, 0), vec(5000, 0), { storeyId: s2 });
+    refused(f, s2, /^Na podlaží 2\.NP je 1 prvků a 0 kót; .*\. K podlaží 2\.NP sahá vršek 1 prvků/);
+  });
 });
