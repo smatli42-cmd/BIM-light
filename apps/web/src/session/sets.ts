@@ -35,7 +35,7 @@ export function openStorey(s: Session, storeyId: Id): void {
 
 /**
  * Přepne sadu: pracovní okno aktuálního podlaží se otevře a všechna okna, která ukazují pracovní okno
- * podlaží (i ve druhém okně vedle), dostanou styl sady; uložené pohledy se nemění. Obsah sadu filtruje.
+ * podlaží (i ve druhém okně vedle nebo zrovna zavřená), dostanou styl sady; uložené pohledy se nemění. Obsah sadu filtruje.
  */
 export function switchSet(s: Session, styleId: Id): void {
   s.setStyleId = styleId;
@@ -51,7 +51,9 @@ function applySet(s: Session, styleId: Id) {
   const sec = windowSection(s, s.active);
   if (sec && sec.styleId !== styleId) s.run('section.update', { sectionId: sec.id, styleId }, quiet(s));
   if (kind === 'plan') openStorey(s, s.storeyId);
-  const ids = new Set(s.windows.map((w) => w.viewId));
+  // I podlaží, které zrovna není vidět: jinak se později otevře ve staré sadě a lišta ukazuje novou.
+  const working = Object.keys(s.model.storeys).flatMap((id) => workingViewOf(s.model, id)?.id ?? []);
+  const ids = new Set([...s.windows.map((w) => w.viewId), ...working]);
   for (const id of ids) {
     const v = s.model.views[id];
     if (v && !v.saved && v.styleId !== styleId) s.run('view.setStyle', { viewId: id, styleId }, quiet(s));
