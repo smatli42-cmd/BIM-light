@@ -140,12 +140,16 @@ for (const width of [1600, 1024]) {
     expect([end.sheets, end.drawings]).toEqual([after.sheets + 1, after.drawings + 2]);
     await expect(org.locator('[data-drop]')).toHaveCount(0);
     // Zkušební stavby 5-13: prázdná plocha pod seznamem tažení nepřijala, ač ji slibuje nápověda v hlavičce.
+    // Na 1024 seznam sloupec přeteče a prázdné místo pod ním není (bod u spodní hrany by trefil řádek).
+    if (width < 1600) return;
     const column = org.getByTestId('org-col-sheets');
-    const box = await column.boundingBox();
+    const box = (await column.boundingBox())!;
+    const last = (await org.locator('[data-testid^="sheet-row-"]').last().boundingBox())!;
+    expect(last.y + last.height, 'pod seznamem je prázdné místo').toBeLessThan(box.y + box.height - 30);
     await rows
       .nth(1)
       .locator('.cl-open')
-      .dragTo(column, { targetPosition: { x: 100, y: (box?.height ?? 0) - 12 } });
+      .dragTo(column, { targetPosition: { x: 100, y: box.height - 12 } });
     expect((await counts(page)).sheets).toBe(end.sheets + 1);
   });
 }
