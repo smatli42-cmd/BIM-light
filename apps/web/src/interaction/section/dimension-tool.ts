@@ -111,6 +111,11 @@ export class SectionDimensionTool implements SectionTool {
     if (p.button !== 0) return;
     const hit = this.targetAt(p.world);
     if (hit) return void this.chain.push(hit);
+    this.place(p.world);
+  }
+
+  /** Usadí řetěz s čárou u bodu `at`; bez dvou cílů nic. */
+  private place(at: Vec2) {
     const [a, b, ...rest] = this.chain;
     if (!a || !b) return;
     const r = this.sp.s.run('sectionDim.create', {
@@ -118,7 +123,7 @@ export class SectionDimensionTool implements SectionTool {
       a: a.ref,
       b: b.ref,
       ...(rest.length && { chain: rest.map((t) => t.ref) }),
-      offset: this.lineAt(p.world).offset,
+      offset: this.lineAt(at).offset,
     });
     if (r.ok) [this.chain, this.line] = [[], null];
   }
@@ -136,8 +141,13 @@ export class SectionDimensionTool implements SectionTool {
   }
 
   up() {}
-  /** Backspace ubere poslední cíl (standard ručního kreslení 2.12). */
-  key = (k: KeyInfo) => k.key === 'Backspace' && this.escape();
+  /** Backspace ubere poslední cíl, Enter řetěz usadí u kurzoru (standard ručního kreslení 2.12). */
+  key = (k: KeyInfo) => {
+    if (k.key !== 'Enter' || this.chain.length < 2 || !this.mouse)
+      return k.key === 'Backspace' && this.escape();
+    this.place(this.mouse);
+    return true;
+  };
   tracker = () => null;
 
   escape(): boolean {

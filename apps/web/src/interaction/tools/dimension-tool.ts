@@ -69,6 +69,8 @@ export class DimensionTool implements Tool {
   private radial: DraftItem | null = null;
   private readonly whole: WholeWallPick;
   private hover: Hit | null = null;
+  /** Stavy řady před každým přidaným lícem (Backspace vrací po jednom). */
+  private back: object[] = [];
 
   constructor(private readonly s: Session) {
     this.whole = new WholeWallPick(s);
@@ -121,21 +123,24 @@ export class DimensionTool implements Tool {
       else if (this.radial && this.placed) {
         commitDrafts(this.s, [this.radial], this.placed);
         this.reset();
-      } else this.reset();
+      } else if (this.prev && p.button === 0) this.s.toast('Klikni na druhý líc; Esc kótu zruší.', 'bad');
+      else this.reset();
       return;
     }
     const ref = refOf(f);
     if (this.used.some((u) => same(u, ref)))
       return this.s.toast('Tento líc už v řadě je; každý líc jen jednou.', 'bad');
     if (!this.prev) {
+      this.remember();
       this.prev = ref;
       this.used = [ref];
       this.radial = radialOf(this.s, ref);
       return;
     }
     if (p.shift && this.items.length) {
+      this.remember();
       this.prev = ref;
-      this.used.push(ref);
+      this.used = [...this.used, ref];
       return;
     }
     this.add(ref, p);
@@ -151,10 +156,11 @@ export class DimensionTool implements Tool {
       );
       return;
     }
+    this.remember();
     this.radial = null;
-    this.items.push({ kind: 'linear', ownerRef: 1, ...pair });
+    this.items = [...this.items, { kind: 'linear', ownerRef: 1, ...pair }];
     this.prev = ref;
-    this.used.push(ref);
+    this.used = [...this.used, ref];
     const drafts = this.items.map((it, i) => draftOf(it, i, this.s.storeyId));
     this.placed = placeDrafts(this.s, drafts, p.world, true);
   }
@@ -165,7 +171,13 @@ export class DimensionTool implements Tool {
     this.reset();
   }
 
+  private remember() {
+    const { prev, used, items, placed, radial } = this;
+    this.back.push({ prev, used, items, placed, radial });
+  }
+
   private reset() {
+    this.back = [];
     this.radial = null;
     this.prev = null;
     this.used = [];
@@ -175,8 +187,13 @@ export class DimensionTool implements Tool {
 
   up() {}
 
-  key(_k: KeyInfo): boolean {
-    return false;
+  /** Backspace ubere poslední líc, Enter řadu usadí u kurzoru (standard ručního kreslení 2.12). */
+  key(k: KeyInfo): boolean {
+    if (this.wallMode) return false;
+    if (k.key === 'Enter' && this.items.length) return (this.finish(null), true);
+    const before = k.key === 'Backspace' ? this.back.pop() : undefined;
+    if (before) Object.assign(this, before);
+    return !!before;
   }
 
   escape(): boolean {

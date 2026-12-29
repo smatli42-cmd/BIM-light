@@ -1,11 +1,11 @@
 // Stisk na délkové kótě v okně řezu: tažení posune kótovací čáru (zarovná se na kótu poblíž), klik u čísla
 // otevře pole hodnoty – nové číslo posune trám (sectionDim.setValue, připomínka uživatele 2026-11-29; vybraný
 // trám se hýbe, jinak druhý odkaz).
-import { formatLength, parseNumber, sectionDimPoints, sectionDimValue, type Vec2 } from '@bim-light/core';
+import { formatLength, sectionDimPoints, sectionDimValue, type Vec2 } from '@bim-light/core';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { PointerInfo } from '../../types.ts';
 import { alignDimLine, atDimNumber, type SectionDimHit } from '../dims.ts';
-import { changedOnly } from '../../value-edit.ts';
+import { changedOnly, dimNumber } from '../../value-edit.ts';
 import { lineOf, type SectionOverlay } from '../prims.ts';
 import type { SectionSpace } from '../space.ts';
 
@@ -83,8 +83,9 @@ export class SectionDimMode implements Mode {
       at: screen,
       value: formatLength(value),
       commit: changedOnly(formatLength(value), (text) => {
-        const v = parseNumber(text);
-        if (v > 0) s.run('sectionDim.setValue', { dimId: dim.id, value: v, ...(moveRef && { moveRef }) });
+        const v = dimNumber(s, text);
+        if (v !== null)
+          s.run('sectionDim.setValue', { dimId: dim.id, value: v, ...(moveRef && { moveRef }) });
       }),
     };
   }

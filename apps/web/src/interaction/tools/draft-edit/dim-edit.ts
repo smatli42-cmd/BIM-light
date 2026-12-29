@@ -2,8 +2,9 @@
 // s číslem a Enter změní ROZMĚR (Hodnota kóty DV, draft.setDimValue – posune kótované; kóta bez vazby posune bod
 // pod svým koncem). Když není co posunout, nabídne „Přepsat text…“ – přepsání textu je vědomá volba s pravidly
 // jádra (<> = skutečná hodnota, jinak bez číslic; draft.setDimText). Jedno pro každou plochu.
-import { dimLayout, dimValue, liveDimShape, parseNumber, type Id, type Vec2 } from '@bim-light/core';
+import { dimLayout, dimValue, liveDimShape, type Id, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
+import { dimNumber } from '../../value-edit.ts';
 import type { MenuItem } from '../../../session/ui-state.ts';
 
 /** Kóta 2D k úpravě: místo textu (souřadnice vlastníka), hodnota, text a změna rozměru (true = provedeno). */
@@ -72,7 +73,8 @@ export function openDimValueEdit(
     at,
     value: num(e.value),
     commit: (text) => {
-      if (e.apply(parseNumber(text))) return;
+      const v = dimNumber(s, text);
+      if (v === null || e.apply(v)) return;
       s.menu = {
         ...(surface && { surface }),
         title: 'Kóta není navázaná – rozměr nelze změnit',

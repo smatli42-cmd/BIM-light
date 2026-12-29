@@ -22,6 +22,59 @@ function valueOf(b: ReturnType<typeof toolBench>, d: Dimension): number {
   return Math.abs((q?.path.start.x ?? NaN) - (p?.path.start.x ?? NaN));
 }
 
+describe('standard-rucni-kresleni 2.12: klávesy v nástroji Kóta', () => {
+  it('standard-rucni-kresleni 2.12: Backspace ubere poslední líc, další klik v řadě pokračuje', () => {
+    const b = bench();
+    b.click(0, 1000);
+    b.click(3000, 1000);
+    b.key('Backspace');
+    b.click(5000, 1000);
+    b.click(4000, 5000);
+    expect(b.values()).toEqual([5000]);
+    b.click(0, 1000);
+    b.click(3000, 1000);
+    b.key('Backspace');
+    b.key('Backspace');
+    expect(b.s.tool.overlay().draftDims).toEqual([]);
+    expect(b.s.tool.escape()).toBe(false);
+  });
+
+  it('standard-rucni-kresleni 2.12: Enter řadu usadí u kurzoru', () => {
+    const b = bench();
+    b.click(0, 1000);
+    b.key('Enter');
+    expect(b.values()).toEqual([]);
+    b.click(3000, 1000);
+    b.move(1500, 5000);
+    b.key('Enter');
+    expect(b.values()).toEqual([3000]);
+    expect(b.s.tool.overlay().draftDims).toEqual([]);
+  });
+
+  it('standard-rucni-kresleni 2.12: klik vedle po prvním líci řekne, co chybí, a líc nechá', () => {
+    const b = bench();
+    b.click(0, 1000);
+    b.click(1500, 5000);
+    expect(b.bad()).toEqual(['Klikni na druhý líc; Esc kótu zruší.']);
+    b.click(3000, 1000);
+    b.click(1500, 5000);
+    expect(b.values()).toEqual([3000]);
+  });
+
+  it('standard-rucni-kresleni 2.12: Úhel – Backspace vrátí první stěnu, rovnoběžná druhá první nezruší', () => {
+    const b = bench();
+    b.wall({ x: 0, y: 4500 }, { x: 8000, y: 5500 });
+    b.s.setTool('angle');
+    b.click(0, 1000);
+    b.key('Backspace');
+    b.click(5000, 1000);
+    b.click(3000, 1000);
+    expect(b.bad()).toEqual(['Stěny jsou rovnoběžné, úhel nemají.']);
+    b.click(7000, 5375);
+    expect(b.dims().map((d) => d.kind)).toEqual(['angular']);
+  });
+});
+
 describe(`${T} 7: řada kót`, () => {
   it(`${T} 2, 7: líce se klikají po jednom, řada se nese na myši a vznikne až klikem do prázdna`, () => {
     const b = bench();

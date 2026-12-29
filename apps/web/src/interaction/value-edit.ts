@@ -23,6 +23,14 @@ export const changedOnly =
     if (text.trim() !== shown) commit(text);
   };
 
+/** Číslo napsané do pole kóty; null = nejde použít (prázdné = beze změny, jinak hláška proč). */
+export function dimNumber(s: Pick<Session, 'toast'>, text: string, zero = false): number | null {
+  const v = parseNumber(text);
+  if (v > 0 || (zero && v === 0)) return v;
+  if (text.trim() !== '') s.toast('Hodnota kóty musí být číslo větší než 0.', 'bad');
+  return null;
+}
+
 function centre(r: { x: number; y: number; w: number; h: number }) {
   return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
 }
@@ -33,8 +41,8 @@ export function editOutline(s: Session, t: TempDimView, apply: (value: number) =
     at: centre(t.textRect),
     value: formatLength(t.temp.value),
     commit: changedOnly(formatLength(t.temp.value), (text) => {
-      const v = parseNumber(text);
-      if ((v > 0 || (t.zero && v === 0)) && Math.abs(v - t.temp.value) > 1e-6) apply(v);
+      const v = dimNumber(s, text, t.zero);
+      if (v !== null && Math.abs(v - t.temp.value) > 1e-6) apply(v);
     }),
   };
   s.changed();
@@ -54,8 +62,8 @@ export function editTemp(s: Session, t: TempDimView) {
     at: centre(t.textRect),
     value: formatLength(temp.value),
     commit: changedOnly(formatLength(temp.value), (text) => {
-      const v = parseNumber(text);
-      if (!(v > 0)) return;
+      const v = dimNumber(s, text);
+      if (v === null) return;
       if (temp.own.openingId && temp.kind === 'cross') {
         // Otvor (Z4): delší odstup od začátku = posun ke konci stěny, od konce = k začátku.
         const sign = temp.own.face === 'start' ? 1 : -1;
@@ -108,8 +116,8 @@ export function editPerm(
     at: centre(view.textRect),
     value: shown,
     commit: changedOnly(shown, (text) => {
-      const v = parseNumber(text);
-      if (!(v > 0)) return;
+      const v = dimNumber(s, text);
+      if (v === null) return;
       const moveRef = moverOf(d, selected);
       const owner = d.kind === 'length' ? ('wallId' in d.ref ? d.ref.wallId : d.ref.ownerId) : null;
       const end = owner && selected.includes(owner) ? s.lenEnd : undefined;

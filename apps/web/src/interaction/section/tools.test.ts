@@ -144,6 +144,19 @@ describe(K, () => {
     expect(s.tool.id).toBe('select');
   });
 
+  it('standard-rucni-kresleni 2.12: Kóta v řezu – Enter usadí řetěz u kurzoru, s jedním cílem nic', () => {
+    const { s, d } = room();
+    s.setTool('dimension');
+    d.click(5850, 0);
+    d.key('Enter');
+    expect(d.runs).toEqual([]);
+    d.click(5850, 2740);
+    d.move(7000, 1500);
+    d.key('Enter');
+    expect(d.runs).toMatchObject([{ name: 'sectionDim.create' }]);
+    expect(d.runs[0]?.params['offset']).toBeCloseTo(7000, 3);
+  });
+
   it(`${K}: Popis skladby – uchycení, dva body, Enter; Esc ubírá body, klik vedle dá hlášku`, () => {
     const { s, d, slab } = room();
     s.setTool('compositionTag');

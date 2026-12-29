@@ -38,10 +38,7 @@ export class AngleTool implements Tool {
     }
     if (id === this.first) return this.s.toast('Vyber dvě různé stěny.', 'bad');
     const g = angleGeometry(this.s.model, [this.first, id]);
-    if (!g) {
-      this.first = null;
-      return this.s.toast('Stěny jsou rovnoběžné, úhel nemají.', 'bad');
-    }
+    if (!g) return this.s.toast('Stěny jsou rovnoběžné, úhel nemají.', 'bad');
     const radius = Math.max(300, Math.round(dist(g.vertex, p.world) / 10) * 10);
     this.s.run('dimension.create', {
       kind: 'angular',
@@ -55,8 +52,9 @@ export class AngleTool implements Tool {
 
   up() {}
 
-  key(_k: KeyInfo): boolean {
-    return false;
+  /** Backspace vrátí první stěnu (standard ručního kreslení 2.12). */
+  key(k: KeyInfo): boolean {
+    return k.key === 'Backspace' && this.escape();
   }
 
   escape(): boolean {
