@@ -26,9 +26,9 @@ export const SECTION_WINDOWS_SCENE: Sample = {
     'Dům 8 × 6 m ve stylu Projekt. Řez A jde dvoukřídlým oknem a balkonovými dveřmi, Řez B oknem s nadsvětlíkem ' +
     'a francouzským oknem se zábradlím, Řez C vnitřními dveřmi v příčce. V řezu je rám a příčky perem řezu, ' +
     'křídlo a sklo tence, parapety s okapničkou, nad otvorem překlad se šrafou betonu a za rovinou líc ostění ' +
-    'a vzdálený bok rámu. Zkus: přepni podrobnost (hrubá = jen obdélník rámu s osou skla, jemná = zasklení jako ' +
+    'a vzdálený bok rámu. Zkus: přepni podrobnost stylu (hrubá = jen obdélník rámu s osou skla, jemná = zasklení jako ' +
     'balík), vyber okno a v info boxu Typ › Překlad (řez) změň výšku, materiál nebo překlad vypni; vypni ' +
-    'Parapety v Zobrazení ⋯ › Podprvky kresby.',
+    'Parapety v Nastavení zobrazení › Okna › Parapety.',
   build(c) {
     c.run('view.setStyle', { viewId: c.viewId, styleId: style(c, 'Projekt') });
     const ids = rect(c, 'Obvodová zateplená 465', 8000, 6000);

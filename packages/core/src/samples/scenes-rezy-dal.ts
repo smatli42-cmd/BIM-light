@@ -51,8 +51,8 @@ export const SECTION_TERRAIN_SCENE: Sample = {
   date: '2026-12-07',
   description:
     'Dům 10 × 7 m, u nároží kóty terénu RT / UT (kroužek). Otevři Řez A (Obsah ▸ Řezy): u rohů jsou praporky ' +
-    'terénu – UT nad čarou, RT pod ní, plné (ČSN 01 3420), parapety a nadpraží oken. Zkus: v záhlaví okna řezu ' +
-    'Plné praporky (všechny praporky stylu plné jako Ardit, znovu = podle ČSN), změň RT / UT kóty v půdorysu ' +
+    'terénu – UT nad čarou, RT pod ní, plné (ČSN 01 3420), parapety a nadpraží oken. Zkus: v Nastavení ' +
+    'stylu › Výškové kóty volbu Vždy plný trojúhelník (všechny praporky plné jako Ardit), změň RT / UT kóty v půdorysu ' +
     '(info box kóty) – řez se přepočítá; smaž kótu terénu – praporky v řezu zmizí s ní (Ctrl+Z vrátí); otevři ' +
     'Řez B a stiskni Kóty terénu a Kóty otvorů; v Nastavení stylu (popisky terénu) přejmenuj UT.',
   build(c) {

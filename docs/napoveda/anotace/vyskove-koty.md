@@ -59,12 +59,12 @@ viditelných oken a dveří.
 ## Plné praporky
 
 Podle ČSN 01 3420 je relativní kóta (k ±0,000) **prázdný** trojúhelník, absolutní kóta (m n. m.) a terén
-**plný**. Tlačítko **Plné praporky** v záhlaví okna řezu přepne styl řezu tak, že jsou plné všechny praporky
-(jako v Arditu) – platí pro všechny řezy a pohledy se stejným stylem, znovu stisknuté vrátí ČSN. Ctrl+Z vrátí.
+**plný**. Volba stylu **Značka výškové kóty › Vždy plný trojúhelník** vyplní všechny praporky (jako v Arditu).
+Platí pro všechny řezy a pohledy se stejným stylem; Ctrl+Z vrátí.
 
 ## Zápis výšky a vzhled ve stylu
 
-Ozubené kolečko **Nastavení stylu** ▸ skupina **Výškové kóty**. Platí pro styl, nebo jen pro *Tento pohled*:
+**Sada ▾ › Nastavení stylu…** ▸ skupina **Výškové kóty**. Platí pro styl, nebo jen pro *Tento pohled*:
 
 - **Hodnota výškové kóty** – velikost, písmo, desetinná místa, znaménko plus a zápis nuly.
 - **Značka výškové kóty** – velikost, čára a *Vždy plný trojúhelník*.

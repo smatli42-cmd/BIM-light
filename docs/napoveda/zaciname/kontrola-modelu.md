@@ -77,8 +77,8 @@ prvek se nemusí kreslit a nemusí být ve výkazech.
 - **Stejné označení dvou oken nebo dveří** – použij Přečíslovat okna / dveře (`opening.renumberTags`), nebo
   jedno označení přepiš v info boxu.
 - **Prvek na neexistujícím podlaží** – smaž ho; na výkrese žádného podlaží není.
-- Když si nejsi jistý, **ulož si kopii souboru** (Uložit jako) a vrať se ke starší verzi: Soubor ›
-  Verze v prohlížeči.
+- Když si nejsi jistý, **ulož si kopii souboru** (Uložit jako) a vrať se ke starší verzi: *Soubor ›
+  Zálohy…*
 
 **Varování** (menší puntík v seznamu) jsou neškodné zbytky, například pohled, který si pamatuje skrytí
 už smazaného prvku. Práci nevadí.

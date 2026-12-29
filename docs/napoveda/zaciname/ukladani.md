@@ -87,14 +87,14 @@ prázdné). Každé odmítnutí je chyba programu – dej vědět, po kterém kr
 
 ## Nastavení zobrazení z jiného projektu
 
-Styly, vrstvy, pravidla, pera a velikosti na papíře jdou přenést jako **balíček zobrazení** (soubor JSON),
-zatím příkazem `display.import`. Model prvků se tím nemění. Při shodě názvů:
+Styly, vrstvy, pravidla, pera a velikosti na papíře jdou přenést jako **balíček zobrazení** (soubor JSON):
+dole v okně Nastavení zobrazení **Uložit balíček…** a **Načíst balíček zobrazení…**. Model prvků se tím nemění. Při shodě názvů:
 
 - **Nahradit** – položky se stejným názvem se přepíšou, jejich id zůstane (pohledy dál fungují). Pera,
   výchozí grafika, grafika kategorií a velikosti na papíře se přepíšou jen tam, kde je balíček má. Balíček
   ze starší verze programu (bez výškových kót, elektra nebo střech) tak tyto části projektu nesmaže – jako
   Přenést standardy projektu v Revitu.
-- **Ponechat obě** – dovezená položka dostane nové id a název „Projekt (2)“; při dalším importu téhož
+- **Ponechat obojí** – dovezená položka dostane nové id a název „Projekt (2)“; při dalším importu téhož
   balíčku „Projekt (3)“ a tak dál, nikdy dva stejné názvy.
 
 ## Související

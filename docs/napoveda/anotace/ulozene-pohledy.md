@@ -13,16 +13,15 @@ nahoře (Studie / Projekt / Elektro…). Uložené pohledy se sadou nemění.
 ## Krok za krokem
 
 1. **Nový pohled:** nastav okno, jak chceš (sada, měřítko), a v **Obsah ▸ Pohledy** klikni na **+** a *Nový
-   pohled z okna* (nebo ikonu nového pohledu v hlavičce okna). Pohled vznikne jako kopie toho, co vidíš, hned se
+   pohled z okna* (nebo ikonu **Nový pohled z okna** vpravo v pruhu záložek). Pohled vznikne jako kopie toho, co vidíš, hned se
    **otevře** a jeho název je připravený k přepsání – napiš ho a dej Enter. Je-li v okně otevřený řez, pohled
    (fasáda) nebo výkres místnosti, vznikne jeho kopie („Jižní (2)“) se stejným nastavením, ne půdorys. Kopie
    řezu, pohledu a výkresu místnosti se ukáže také v **Obsah ▸ Pohledy**.
-2. **Uprav zobrazení:** pod hlavičkou okna je pruh *„Uložený pohled … · úpravy zobrazení se ukládají do tohoto
-   pohledu“*. Skryj vrstvu v panelu Vrstvy, změň měřítko, podrobnost nebo sloupec *Tento pohled* v Nastavení
+2. **Uprav zobrazení:** info box má nahoře *uložený pohled „…“*. Skryj vrstvu v panelu Vrstvy, změň měřítko, podrobnost nebo sloupec *Tento pohled* v Nastavení
    zobrazení – vše se ukládá **rovnou do pohledu**, nic dalšího se neukládá. V seznamu má otevřený pohled modrý podklad,
    štítek **otevřený** a značku **● N** (počet úprav oproti stylu).
-3. **Zpět ke kreslení:** v pruhu klikni na **← Pracovní okno 1.NP**, nebo na podlaží v Obsah ▸ Projekt, nebo na
-   sadu nahoře (vždy otevře pracovní okno). Záložka pracovního okna má text **· pracovní**.
+3. **Zpět ke kreslení:** v info boxu klikni na **← Pracovní okno 1.NP**, nebo na podlaží v Obsah ▸ Projekt, nebo na
+   sadu nahoře (vždy otevře pracovní okno). Záložka pracovního okna má jen název podlaží.
 4. **Otevřít pohled znovu:** v Obsah ▸ Pohledy na něj **jednou klikni**.
 5. **Duplikovat, přejmenovat, smazat:** **⋯** na konci řádku, nebo pravé tlačítko na pohledu (stejně u všech
    řádků v Obsahu › Projekt): *Otevřít*, *Duplikovat* (kopie „Název (2)“, hned otevřená), *Přejmenovat* (F2), *Smazat* (Delete). Smazání se zeptá jen

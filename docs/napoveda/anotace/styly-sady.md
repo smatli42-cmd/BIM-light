@@ -13,7 +13,7 @@ k nim si založíš vlastní (např. *Pro statika*, *Bourací práce*).
 
 ## Kde se styl upravuje
 
-Okno **Nastavení zobrazení** otevřeš ozubeným kolečkem **Nastavení stylu** vedle přepínače sad nahoře (nebo
+Okno **Nastavení zobrazení** otevřeš v horní liště přes **Sada ▾ › Nastavení stylu…** (nebo
 Zobrazení ⋯ ▸ Nastavení zobrazení…). V něm klikni na **název stylu ▾** v hlavičce
 sloupce. Nabídka stylu má:
 
@@ -24,7 +24,7 @@ sloupce. Nabídka stylu má:
 - **Kombinace přepisů** – grafická pravidla stylu (např. fáze, barva podle profese). Šedou stavbu v Elektru
   a Nábytku dělá stav vrstev **Šedá** v kombinaci vrstev ([Vrstvy](napoveda:vrstvy)).
 - **Filtr rekonstrukce** – výchozí fáze pohledů stylu (např. *bourací práce*). Pohled ji smí přepsat
-  v liště **Fáze**; volba *Vše* platí i proti stylu.
+  přes *Zobrazení ⋯ › Fáze (rekonstrukce)* nebo polem **Fáze** v info boxu; volba *Vše* platí i proti stylu.
 - **Výchozí měřítko**, **Šrafy ×** (měřítko šraf) a **Kóty do** (skupina pro nové kóty).
   Měřítko jde vybrat z obvyklých (1:1 … 1:500, i 1:25) nebo zadat **Vlastní…** jako 1 : N (celé číslo,
   třeba 15 nebo 75) – totéž platí pro měřítko v ovládání pohledu, řezu i rozvinu.

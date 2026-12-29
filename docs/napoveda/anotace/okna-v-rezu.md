@@ -12,7 +12,7 @@ nekreslí ručně.
 
 ## Co se kreslí v jaké podrobnosti
 
-Podrobnost řezu přepneš v záhlaví okna řezu (nebo ji určí styl).
+Podrobnost řezu určuje styl: *Nastavení zobrazení* › název stylu ▾ › *Předloha podrobnosti*.
 
 - *hrubá* – jen obdélník hloubky rámu přes výšku otvoru a osa skla (jako značka).
 - *střední* – průřez rámu dole i nahoře perem řezu, křídlo a parapety perem pohledu, sklo jednou čarou,
@@ -22,7 +22,7 @@ Podrobnost řezu přepneš v záhlaví okna řezu (nebo ji určí styl).
 Dveře mají místo křídla okna **dveřní křídlo** perem řezu a práh; francouzské okno i zábradlí. Řez vedený
 podél stěny (rovnoběžně s oknem) okno neřeže – vidíš ho pohledem.
 
-Parapety vypneš v *Zobrazení ⋯ › Podprvky kresby › Parapety*; pera a barvy řídí grafika otvorů jako
+Parapety vypneš v *Nastavení zobrazení › Okna › Parapety*; pera a barvy řídí grafika otvorů jako
 v půdorysu.
 
 ## Překlad
@@ -43,7 +43,7 @@ Pro AI: `windowType.update` s `lintel: { on, height, bearing, materialId }`, co 
 ## Typický postup
 
 1. Osaď okna, vytvoř řez napříč (nástroj Řez, dva body přes okno).
-2. Otevři řez a přepni podrobnost; u oken s nadsvětlíkem zvyš překlad v typu.
+2. Otevři řez a zvol sadu s potřebnou podrobností; u oken s nadsvětlíkem zvyš překlad v typu.
 3. Vyzkoušej na ukázce [Okna a dveře v řezu](ukazka:rez-okno-dvere) nebo v Řezu A [ukázkového domu](ukazka:dum).
 
 Související: [Okna a dveře](napoveda:okna-dvere), [Rovina řezu](napoveda:rovina-rezu).

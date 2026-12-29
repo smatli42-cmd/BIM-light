@@ -10,7 +10,7 @@ vpravo obsah projektu a další panely, dole zobrazení.
 
 | Část | Kde | K čemu |
 |---|---|---|
-| Horní lišta | nahoře | Soubor (Nový, Otevřít, Uložit, Exportovat IFC), název projektu, Sada (Studie / Projekt…), Zpět / Znovu, Nábytek, Nastavení |
+| Horní lišta | nahoře | Soubor (Nový, Otevřít, Uložit, Exportovat IFC), název projektu, Sada (Studie / Projekt…), Zpět / Znovu, Nastavení |
 | Řádek příkazů | pod ní | ikona s popiskem: přesunout, kopírovat, otočit, zrcadlit, pole, zarovnat, prodloužit, oříznout…; lupa = Najít a vybrat |
 | Záložky | pod řádkem příkazů | jeden pruh všech otevřených pohledů přes celé okno; vpravo seznam, Nový pohled z okna a měřítko |
 | Paleta nástrojů | vlevo | Výběr, Stěna, Okno, Dveře, Otvor, Deska, Střecha, Trám, Místnost, Řez, kóty a popisy |
@@ -71,7 +71,7 @@ klávesová zkratka a › u podnabídky. Tmavý motiv (měsíc v horní liště)
 
 Horní lišta
 má vlevo Soubor, název projektu a **Sada** (Studie / Projekt / Elektro…, hvězdička = okno má úpravy proti
-sadě; v nabídce i Vrátit na sadu, Nastavení stylu a Nová sada). Vpravo Zpět / Znovu a jedno
+sadě; v nabídce i *Vrátit pohled ke stylu*, *Nastavení stylu…* a *Nová sada…*). Vpravo Zpět / Znovu a jedno
 tlačítko **Nastavení** pro projekt (podlaží, kóty, zobrazení, priority) i program (motiv, papír, velikost
 rozhraní). Pod ní **řádek příkazů s popisky**: ikona nad krátkým názvem, příbuzné příkazy pod ▾; bez výběru
 jsou úpravy vybraného (Přesunout … Velikost) šedé, ve 3D šedne, co tam nejde; co se nevejde, je pod ⋯.

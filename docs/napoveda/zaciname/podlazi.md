@@ -15,7 +15,7 @@ naskládaná na sobě jako v Archicadu: změna výšky jednoho posune všechna n
 
 Okno **Nastavení podlaží** (vzor Archicad *Nastavení podlaží*, Revit *Levels*) otevřeš třemi cestami:
 
-- **Nastavení ▸ Nastavení podlaží…** v horní liště,
+- **Nastavení ▾ › Podlaží…** v horní liště,
 - ikona ⚙ u nadpisu **Podlaží** v panelu Obsah ▸ Projekt,
 - **⋯** u podlaží v Obsahu ▸ *Nastavení podlaží…* (okno se otevře s tímto podlažím vybraným).
 

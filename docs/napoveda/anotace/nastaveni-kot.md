@@ -23,7 +23,7 @@ položky *Kótovací čára*, *Odkazové čáry kóty*, *Zakončení kóty* a *�
   *Vrátit skutečnou hodnotu*, *Rozdělit rovnoměrně* a *Vyjmout ze skupiny zarovnání*. Vidíš jen ty, které na
   kótu jdou. Celou stěnu okótuješ v info boxu stěny, sekce **Kóty** (*Okótovat celou stěnu*, i *se všemi stěnami*;
   u obloukové stěny také *Kóta poloměru*, *Kóta tětivy* a *Vyrovnat stěnu*).
-- Jinak **Nastavení ▸ Nastavení kót…** nebo **Nastavení kót…** v nabídce vedle výběru kombinace v panelu **Vrstvy** – upravují styl
+- Jinak **Nastavení ▾ › Kóty…** v horní liště nebo **Nastavení kót…** v nabídce vedle výběru kombinace v panelu **Vrstvy** – upravují styl
   aktivního pohledu půdorysu.
 - Každá změna se hned projeví na výkrese a **Ctrl+Z** ji vrátí. Číslo potvrdíš klávesou Enter nebo
   přechodem do dalšího pole.

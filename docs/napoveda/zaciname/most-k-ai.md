@@ -178,8 +178,8 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
   okno AI), most ho nepřepíše a zeptá se. Neumí spouštět kód.
 - **Naživo – jen localhost:** most poslouchá jen na tomto počítači (adresa 127.0.0.1, porty 17321–17340) a přijme
   spojení jen od stránky BIM-light (místní vývojová verze nebo web na GitHub Pages); cizí web ani jiný počítač se
-  nepřipojí. Spojení otevíráš jen ty (*Soubor › Připojit AI*), nikdy samo, a pruh nahoře ukazuje, že je AI
-  připojená. Stránka přijme jen nástroje sady a příkazy registru programu (žádný kód, žádné soubory).
+  nepřipojí. Poprvé spojení otevřeš jen ty (*Soubor › Připojit AI*); pak se k oknu AI se stejnou složkou obnovuje samo,
+  dokud nedáš *Odpojit* nebo *Soubor › Nepřipojovat AI samo*. Pruh nahoře vždy ukazuje, že je AI připojená. Stránka přijme jen nástroje sady a příkazy registru programu (žádný kód, žádné soubory).
 - Žádné klíče ani hesla: AI je tvoje Claude Code, most běží u tebe na počítači.
 
 ## Časté potíže

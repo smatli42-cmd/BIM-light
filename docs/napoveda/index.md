@@ -23,8 +23,6 @@ Hotový zařízený projekt je [rodinný dům s podkrovím](ukazka:dum-podkrovi)
 
 ## Připravuje se
 
-- **Prvky stavby** – stěny, desky, střechy, krov a trámy, okna a dveře, místnosti a povrchy, skupiny.
-- **Anotace, pohledy a úpravy** – kóty, řezy, 3D okno, výkazy, přesun / kopie, prodloužit / oříznout.
 - **Interaktivně** – „Ukaž mi to“ a „Zkus si to“ u stěn, oken a dveří a kót.
 
 Do té doby pomůžou **Průvodní lekce** (nahoře na této stránce v panelu Nápověda) a [ukázky](napoveda:prostredi#ukazky).

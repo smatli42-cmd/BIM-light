@@ -17,6 +17,8 @@ Info* v Archicadu ([ukázka](ukazka:informace-o-projektu)).
 - Hodnota se zapíše, když pole opustíš (Tab nebo klik jinam). Každé pole je jeden krok **Zpět**.
 - **Stupeň dokumentace** vybereš ze seznamu (studie, DUR, DSP, DPZ, DPS, DSPS); **vlastní…** dovolí napsat
   jiný. **Datum** má kalendář. Adresy, parcelní čísla a údaje projektanta mají víc řádků.
+- **Logo** kanceláře (skupina Zpracovatel) je obrázek PNG, JPEG nebo SVG do 300 kB; ukáže se v razítku. *Odebrat*
+  ho smaže.
 - **+ Přidat pole** na konci skupiny přidá vlastní pole: přepiš jeho název, šipkami ho posuneš mezi vlastními
   poli skupiny, **✕** ho smaže. Pole má trvalý klíč, takže přejmenování nic nerozbije.
 
@@ -33,7 +35,3 @@ Info* v Archicadu ([ukázka](ukazka:informace-o-projektu)).
 Klíče polí a hodnoty vrací dotaz `project.info` (část *info*); zapisuje `project.setInfo` (jedno i víc polí
 najednou), vlastní pole `project.addInfoField`, `project.updateInfoField`, `project.moveInfoField`,
 `project.deleteInfoField`; standard `project.infoStandard` a `project.applyInfoStandard`.
-
-## Zatím ne
-
-Logo kanceláře (obrázek) – program zatím nemá úložiště obrázků; přibude s razítkem.
