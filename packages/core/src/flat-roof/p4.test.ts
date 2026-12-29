@@ -123,6 +123,25 @@ describe(`${N}: vyrovnávací vrstva (terče)`, () => {
   });
 });
 
+describe('základy 8: souhrn spádu počítá jen skutečnou desku', () => {
+  it('základy 8: objem spádové a vyrovnávací vrstvy a plocha vegetace jsou bez otvoru v desce', () => {
+    const f = fixture();
+    const id = roofFrom(f, 'flat-terrace-pedestals', false);
+    f.run('slab.setDrainage', { slabIds: [id], mode: 'plane', direction: 0, slope: 2 });
+    f.run('slab.setEdgeStrip', { slabId: id, width: 500 });
+    type Report = { volume: number; minThickness: number; level: { volume: number }; edgeStrip: { strip: number; inner: number } }; // prettier-ignore
+    const report = () => q<Report>(f, 'slab.drainage', { slabId: id });
+    const full = report();
+    f.run('slabOpening.create', { storeyId: f.storeyId, rect: { a: vec(8000, 3000), b: vec(10000, 4000) } });
+    const cut = report();
+    // Uprostřed otvoru 2 × 1 m je přírůstek spádu 2 % ze 3 m = 60 mm; terče tam mají 150 − 60 mm.
+    expect(full.volume - cut.volume).toBeCloseTo(2 * (full.minThickness / 1000 + 0.06), 3);
+    expect(full.level.volume - cut.level.volume).toBeCloseTo(2 * 0.09, 3);
+    expect(full.edgeStrip.inner - cut.edgeStrip.inner).toBeCloseTo(2, 3);
+    expect(cut.edgeStrip.strip).toBeCloseTo(full.edgeStrip.strip, 3);
+  });
+});
+
 describe(`${N}: kačírkový pás`, () => {
   it(`${N} 7: pás 500 mm po obvodu, plochy pásu a vegetace; 0 zruší, Zpět vrátí`, () => {
     const f = fixture();

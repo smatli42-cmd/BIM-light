@@ -1,6 +1,5 @@
 // Vyrovnávací vrstva v souhrnu spádu (plocha-strecha P4, akceptační list 3, 5, 6): tloušťky, objem, kolik
 // v nejvyšším místě chybí, a proč vrstva nepůsobí (leží pod spádovou vrstvou).
-import { area } from './convex.ts';
 import type { Model } from '../model/types.ts';
 import type { Slab } from '../slab/types.ts';
 import { layerFaces, slabLayerStack } from './slab.ts';
@@ -24,12 +23,13 @@ export function levelReport(
   slab: Slab,
   s: DrainSurface | null,
   maxExtra: number,
+  /** Plocha desky bez otvorů (mm²). */
+  plan: number,
   capped: CappedVolume,
 ) {
   const { layers, level } = slabLayerStack(model, slab);
   const t = layers[level]?.thickness;
   if (t === undefined) return { level: null, levelProblem: levelProblem(model, slab) };
-  const plan = Math.abs(area(slab.outline));
   const used = s ? capped(layerFaces(model, slab, s), t) : 0;
   return {
     level: {

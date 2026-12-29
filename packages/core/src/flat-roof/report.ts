@@ -1,8 +1,9 @@
 // Souhrn spádu desky pro dotaz AI a info box (plocha-strecha P1): hřbety, úžlabí, šipky, nejvyšší a nejnižší
 // bod horního líce a objem spádové vrstvy; P3 typy vpustí, dělicí čáry, přepady a spád úžlabí (Rozhodl Code 4 návrhu: výkaz dá objem a tloušťky, ne kladečský plán).
-import { clipRect, type PlanePolygon } from '../covering/polygon.ts';
+import { clipRect, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { slabPlan } from '../slab/plan.ts';
 import { pointInSlab } from '../slab/pick.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
@@ -22,24 +23,6 @@ import { edgeStripAreas } from './edge-strip.ts';
 import { levelReport } from './level-report.ts';
 import type { SurfaceFace } from './surface.ts';
 
-/**
- * Integrál přírůstku přes plochy (mm³): vějíř trojúhelníků, v každém průměr hodnot ve vrcholech. S `cap`
- * integrál min(přírůstek, cap) – plochy musí být rozdělené v čáře přírůstek = cap (`layerFaces`).
- */
-function extraVolume(faces: readonly SurfaceFace[], cap = Infinity): number {
-  return faces.reduce((sum, f) => {
-    const at = (p: Vec2) => Math.min(cap, evalLin(f.lin, p));
-    const [o, ...rest] = f.poly as Vec2[];
-    if (!o) return sum;
-    for (let i = 0; i + 1 < rest.length; i++) {
-      const [b, c] = [rest[i] as Vec2, rest[i + 1] as Vec2];
-      const a = Math.abs(area([o, b, c]));
-      sum += (a * (at(o) + at(b) + at(c))) / 3;
-    }
-    return sum;
-  }, 0);
-}
-
 /** Integrál lineární výšky přes jednoduchý mnohoúhelník (mm³) se znaménkem plochy: plocha × hodnota v těžišti. */
 function linearVolume(ring: readonly Vec2[], at: (p: Vec2) => number): number {
   const [o, ...rest] = ring;
@@ -51,6 +34,20 @@ function linearVolume(ring: readonly Vec2[], at: (p: Vec2) => number): number {
   }
   return sum;
 }
+
+/** Integrál výšky `at` (na ploše lineární) přes část plochy v půdorysu desky `plan` bez otvorů (mm³). */
+function volumeOver(plan: readonly PlanePolygon[], face: SurfaceFace, at: (p: Vec2) => number): number {
+  const rings = (p: PlanePolygon) =>
+    Math.abs(linearVolume(p.outer, at)) - p.holes.reduce((a, h) => a + Math.abs(linearVolume(h, at)), 0);
+  return clipRect(plan, face.poly).reduce((a, p) => a + rings(p), 0);
+}
+
+/**
+ * Integrál přírůstku přes desku bez otvorů (mm³). S `cap` integrál min(přírůstek, cap) – plochy musí být rozdělené
+ * v čáře přírůstek = cap (`layerFaces`).
+ */
+const extraVolume = (plan: readonly PlanePolygon[], faces: readonly SurfaceFace[], cap = Infinity): number =>
+  faces.reduce((sum, f) => sum + volumeOver(plan, f, (p) => Math.min(cap, evalLin(f.lin, p))), 0);
 
 /**
  * Objem spádového klínu nad nejmenší tloušťkou desky (mm³) v půdorysu `plan` (deska bez otvorů): přírůstek
@@ -67,10 +64,7 @@ export function slabWedgeVolume(model: Model, slab: Slab, plan: readonly PlanePo
       y: 0,
     });
     if (raiseOf(evalLin(f.lin, mid), level) <= 0) return sum;
-    const at = (p: Vec2) => evalLin(f.lin, p) - (level ?? 0);
-    const rings = (p: PlanePolygon) =>
-      Math.abs(linearVolume(p.outer, at)) - p.holes.reduce((a, h) => a + Math.abs(linearVolume(h, at)), 0);
-    return clipRect(plan, f.poly).reduce((a, p) => a + rings(p), sum);
+    return sum + volumeOver(plan, f, (p) => evalLin(f.lin, p) - (level ?? 0));
   }, 0);
 }
 
@@ -98,7 +92,7 @@ export function drainageReport(model: Model, slab: Slab) {
   const min = drainageMinThickness(model, slab);
   const extras = s ? s.faces.flatMap((f) => f.poly.map((p) => evalLin(f.lin, p))) : [0];
   const maxExtra = Math.max(0, ...extras);
-  const plan = Math.abs(area(slab.outline));
+  const plan = slabPlan(model, slab);
   return {
     slabId: slab.id,
     drainage: slab.drainage ?? null,
@@ -124,11 +118,13 @@ export function drainageReport(model: Model, slab: Slab) {
     /** Tloušťka spádové vrstvy: nejmenší a největší (mm); objem v m³. */
     minThickness: min,
     maxThickness: min === null ? null : r1(min + maxExtra),
-    volume: min === null ? 0 : m3(plan * min + (s ? extraVolume(s.faces) : 0)),
+    volume: min === null ? 0 : m3(polygonsArea(plan) * min + (s ? extraVolume(plan, s.faces) : 0)),
     /** Vyrovnávací vrstva (P4): tloušťky, objem, kolik chybí; proč nepůsobí. */
-    ...levelReport(model, slab, s, maxExtra, (faces, cap) => extraVolume(faces, cap)),
+    ...levelReport(model, slab, s, maxExtra, polygonsArea(plan), (faces, cap) =>
+      extraVolume(plan, faces, cap),
+    ),
     /** Kačírkový pás (P4): šířka, materiál, plocha pásu a vegetace (m²). */
-    edgeStrip: edgeStripAreas(slab),
+    edgeStrip: edgeStripAreas(slab, plan),
     ridges: s
       ? creases(s, slab.outline)
           .filter((c) => c.kind === 'ridge')

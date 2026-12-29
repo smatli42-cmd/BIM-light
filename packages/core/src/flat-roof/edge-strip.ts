@@ -58,11 +58,12 @@ export function edgeStripZones(slab: Slab): EdgeStripZones | null {
   };
 }
 
-/** Plochy pásu a vegetace (m², na 3 desetinná místa); null = deska pás nemá. */
-export function edgeStripAreas(slab: Slab) {
+/** Plochy pásu a vegetace (m², na 3 desetinná místa) v půdorysu desky `plan` bez otvorů; null = deska pás nemá. */
+export function edgeStripAreas(slab: Slab, plan: readonly PlanePolygon[]) {
   const z = edgeStripZones(slab);
   if (!z) return null;
-  const m2 = (polys: readonly PlanePolygon[]) => Math.round(polygonsArea(polys) / 1e3) / 1e3;
+  const m2 = (polys: readonly PlanePolygon[]) =>
+    Math.round(polygonsArea(intersectPolys(polys, plan)) / 1e3) / 1e3;
   return {
     width: slab.edgeStrip?.width ?? 0,
     materialId: slab.edgeStrip?.materialId ?? null,
