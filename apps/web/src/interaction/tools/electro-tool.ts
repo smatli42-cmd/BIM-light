@@ -72,16 +72,17 @@ export class ElectroTool implements Tool {
   }
 
   /** Místo a náhled pro poslední polohu myši; spočítá se jednou na pohyb (overlay i tracker ho sdílí). */
-  private memo: { at: PointerInfo; flip: boolean; model: Model; type: string | null } | null = null;
+  private memo: readonly unknown[] = [];
   private memoValue: { pl: ElectroPlacement; model: Model | null } | null = null;
 
   private preview(): { pl: ElectroPlacement; model: Model | null } | null {
     const at = this.at;
     if (!at) return null;
-    const key = { at, flip: this.flip, model: this.s.model, type: electroTypeFor(this.s) };
-    const m = this.memo;
-    if (m && m.at === key.at && m.flip === key.flip && m.model === key.model && m.type === key.type)
-      return this.memoValue;
+    // I hodnoty z panelu: výška napsaná při stojící myši se v náhledu ukáže hned.
+    const d = electroDefaults(this.s);
+    const own = [electroTypeFor(this.s), d.height, d.mark, this.s.options.newStatus];
+    const key = [at, this.flip, this.s.model, ...own];
+    if (key.length === this.memo.length && key.every((x, i) => x === this.memo[i])) return this.memoValue;
     const pl = this.place(at);
     this.memo = key;
     this.memoValue = pl && {

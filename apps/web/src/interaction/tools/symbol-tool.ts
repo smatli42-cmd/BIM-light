@@ -142,7 +142,7 @@ export class SymbolTool implements Tool {
       angleDeg,
       mirrorH: false,
       mirrorV: false,
-      scale: 1,
+      scale: libraryUi(this.s).symScale,
       annotationLayerId: '',
     };
     const box = symbolBounds(this.s.model, probe, this.s.model.views[this.s.viewId]?.scale ?? 100);

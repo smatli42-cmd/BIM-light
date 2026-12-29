@@ -46,6 +46,17 @@ describe('návrh elektro K2 3.3: nástroj Elektro (E2a)', () => {
     expect(s.tool.id).toBe('electro');
   });
 
+  it('návrh elektro K2 3.3 / kontrola editorů: výška z panelu se v náhledu ukáže hned, i když myš stojí', () => {
+    const { s, plan, px } = setup();
+    s.setTool('electro');
+    electroDefaults(s).typeId = 'et-socket';
+    plan.controller.move(px({ x: 3000, y: 4850 }));
+    const height = () => Object.values(s.tool.overlay().previewModel?.electroElements ?? {}).at(-1)?.height;
+    expect(height()).not.toBe(1250);
+    electroDefaults(s).height = 1250;
+    expect(height()).toBe(1250);
+  });
+
   it('návrh elektro K2 3.3 / 2: typ na stěnu mimo stěnu nevloží nic a ukáže hlášku', () => {
     const { s, click, els } = setup();
     s.setTool('electro');
