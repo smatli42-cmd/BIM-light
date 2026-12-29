@@ -64,33 +64,56 @@ const orNone = (e: unknown) => {
   throw e;
 };
 
-export function browserDir(h: DirHandle): BackupDir {
-  const clear = <T>(p: Promise<T>) =>
-    p.catch((e: unknown) => {
+/** Na kontrolu složky a na jednu práci s ní (ms): disk v síti, který neodpovídá, nesmí zdržet uložení projektu. */
+const CHECK_MS = 5000;
+const WORK_MS = 20_000;
+
+/** Připojení ke složce: jakmile jednou neodpoví, další pokusy téhož uložení už nečekají. */
+interface Link {
+  dead?: boolean;
+}
+
+function inTime<T>(work: () => Promise<T>, ms: number, link: Link, folder: string): Promise<T> {
+  const late = () => new Error(`složka ${folder} neodpovídá (odpojený nebo pomalý disk v síti)`);
+  if (link.dead) return Promise.reject(late());
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      link.dead = true;
+      reject(late());
+    }, ms);
+    void work()
+      .then(resolve, reject)
+      .finally(() => clearTimeout(timer));
+  });
+}
+
+export function browserDir(h: DirHandle, link: Link = {}, ms = WORK_MS): BackupDir {
+  const clear = <T>(work: () => Promise<T>) =>
+    inTime(work, ms, link, h.name).catch((e: unknown) => {
       throw explain(e, h.name);
     });
+  const sub = (d: DirHandle) => browserDir(d, link);
   return {
     name: h.name,
     list: () =>
-      clear(
-        (async () => {
-          const files: string[] = [];
-          const dirs: string[] = [];
-          for await (const e of h.values()) (e.kind === 'file' ? files : dirs).push(e.name);
-          return { files, dirs };
-        })(),
-      ),
+      clear(async () => {
+        const files: string[] = [];
+        const dirs: string[] = [];
+        for await (const e of h.values()) (e.kind === 'file' ? files : dirs).push(e.name);
+        return { files, dirs };
+      }),
     read: (file) =>
-      clear(
+      clear(() =>
         h
           .getFileHandle(file)
           .then(async (f) => (await f.getFile()).text())
           .catch(orNone),
       ),
-    write: (file, text) => clear(h.getFileHandle(file, { create: true }).then((f) => writeHandle(f, text))),
-    remove: (file) => clear(h.removeEntry(file)),
-    dir: (name) => clear(h.getDirectoryHandle(name).then(browserDir).catch(orNone)),
-    makeDir: (name) => clear(h.getDirectoryHandle(name, { create: true }).then(browserDir)),
+    write: (file, text) =>
+      clear(() => h.getFileHandle(file, { create: true }).then((f) => writeHandle(f, text))),
+    remove: (file) => clear(() => h.removeEntry(file)),
+    dir: (name) => clear(() => h.getDirectoryHandle(name).then(sub).catch(orNone)),
+    makeDir: (name) => clear(() => h.getDirectoryHandle(name, { create: true }).then(sub)),
   };
 }
 
@@ -121,10 +144,10 @@ export const browserBackups: BackupPlace = {
     const { handle } = await load();
     if (!handle) return undefined;
     await allow(handle);
-    const dir = browserDir(handle);
+    const link: Link = {};
     // Složka mohla od minula zmizet (odpojený disk): pozná se hned, ne až uprostřed zálohy.
-    await dir.list();
-    return dir;
+    await browserDir(handle, link, CHECK_MS).list();
+    return browserDir(handle, link);
   },
 };
 
