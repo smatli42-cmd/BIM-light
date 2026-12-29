@@ -106,17 +106,14 @@ function meets(o: readonly Vec2[], b: Boxed): boolean {
   return a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
 }
 
+/** Výřezy dvojice, která se výškou překrývá. */
 function pairCuts(
   m: Model,
   w: Wall,
   slab: ReturnType<typeof slabFacts>,
   out: { wall: Map<number, PlanCut[]>; slab: PlanCut[] },
 ) {
-  const { s } = slab;
-  if (!canJoinStatus(w.status, s.status)) return;
-  const h = wallHeight(m, w);
   const lv = slab.levels();
-  if (lv.bottom >= h.top || lv.top <= h.bottom) return;
   // Výškové pásy skladby (wall/band-model.ts): každý pás ve výšce desky má svoje výřezy a desku ořízne ve své
   // výšce (fronta R1225-2); nad korunou a pod patou stěny platí krajní pás.
   if (!isStackedWall(m, w)) {
@@ -196,7 +193,12 @@ function computeCuts(m: Model): SlabWallCuts {
     .map((s) => slabFacts(m, s));
   for (const w of allWalls(m)) {
     if (w.variant.kind !== 'main') continue;
+    // Deska jiného podlaží stěnu výškou nepotká – vyřadí se dřív, než se zakládají výřezy.
+    const h = slabs.some(({ s }) => canJoinStatus(w.status, s.status)) ? wallHeight(m, w) : null;
     for (const s of slabs) {
+      if (!h || !canJoinStatus(w.status, s.s.status)) continue;
+      const lv = s.levels();
+      if (lv.bottom >= h.top || lv.top <= h.bottom) continue;
       const out = { wall: wall.get(w.id) ?? new Map<number, PlanCut[]>(), slab: slab.get(s.s.id) ?? [] };
       pairCuts(m, w, s, out);
       if (out.wall.size) wall.set(w.id, out.wall);

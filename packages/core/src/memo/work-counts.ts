@@ -36,8 +36,12 @@ export type WorkKind =
   | 'connectionIndex'
   /** Dvojice stěna × deska, u které se počítá překryv v půdorysu (fronta 12-1). */
   | 'slabWallPair'
+  /** Zkouška, jestli bod stěny leží v obrysu nosné desky (spodek a vršek stěny). */
+  | 'slabUnderWall'
   /** Úsečka obrysu desky zkoušená proti jedné stěně při hledání dotyku (fronta VJ-2). */
   | 'slabEdgeWall'
+  /** Hledání stěn kolem místností jednoho podlaží průchodem celého domu. */
+  | 'boundingWalls'
   /** Dvojice hran obrysů stěn zkoušená při hledání místností (fronta 26-1). */
   | 'roomEdgePair'
   /** Geometrie všech místností podlaží (fronta 26-2). */
@@ -51,6 +55,8 @@ export type WorkKind =
   | 'sectionContent'
   | 'sectionCut'
   | 'sectionFurniture'
+  /** Obálka obrysu prvku, který v řezu zakrývá malbu nebo obklad. */
+  | 'sectionRingBox'
   /** Světlost nebo zalomené vrstvy jednoho otvoru proříznuté rovinou řezu. */
   | 'sectionHole'
   /** Množinová operace mnohoúhelníků spočítaná knihovnou, ne vzatá z paměti (fronta VJ-1, V3-1). */
@@ -76,7 +82,9 @@ const counts: Record<WorkKind, number> = {
   foundation: 0,
   connectionIndex: 0,
   slabWallPair: 0,
+  slabUnderWall: 0,
   slabEdgeWall: 0,
+  boundingWalls: 0,
   roomEdgePair: 0,
   roomSet: 0,
   roomGeometry: 0,
@@ -85,6 +93,7 @@ const counts: Record<WorkKind, number> = {
   sectionContent: 0,
   sectionCut: 0,
   sectionFurniture: 0,
+  sectionRingBox: 0,
   sectionHole: 0,
   polygonClip: 0,
   beamStop: 0,

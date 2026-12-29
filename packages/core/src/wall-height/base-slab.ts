@@ -12,6 +12,7 @@
 import { usableModel } from '../draw-guard/drawable.ts';
 import { offsetPath, pointAt, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { countWork } from '../memo/work-counts.ts';
 import { resolveHeight, type ResolvedHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
@@ -109,15 +110,23 @@ const sidePoints = (c: Ctx, w: Wall) =>
     return SAMPLES.map((t): [Vec2, Vec2] => [pointAt(left, t), pointAt(right, t)]);
   });
 
-/** Nosné desky pod stěnou (stejná budova a varianta). */
-const slabsUnder = (c: Ctx, w: Wall) => {
+/**
+ * Nosné desky pod stěnou (stejná budova a varianta) s horním lícem od `from` do `to`; desky jiných podlaží se
+ * vyřadí předem, zkouška bodů v obrysu je drahá.
+ */
+const slabsUnder = (c: Ctx, w: Wall, from: number, to: number) => {
   const near = c.slabs.filter(
-    ({ slab }) =>
+    ({ slab, top }) =>
+      top >= from - SIDE &&
+      top <= to + SIDE &&
       slab.variant.kind === w.variant.kind &&
       canJoinStatus(slab.status, w.status) &&
       building(c.m, slab.storeyId) === building(c.m, w.storeyId),
   );
-  const inside = (p: Vec2, s: (typeof near)[number]) => pointInPolygon(p, s.slab.outline);
+  const inside = (p: Vec2, s: (typeof near)[number]) => {
+    countWork('slabUnderWall');
+    return pointInPolygon(p, s.slab.outline);
+  };
   return near.filter((s) => {
     const level = near.filter((o) => Math.abs(o.top - s.top) < EPS);
     const covered = (p: Vec2) => level.some((o) => inside(p, o));
@@ -135,7 +144,7 @@ export function wallTop(m: Model, w: Wall): number {
   const c = ctxOf(m);
   return memo(c.top, w.id, () => {
     const h = height(c, w);
-    const tops = slabsUnder(c, w)
+    const tops = slabsUnder(c, w, h.top - MAX_BUILDUP, h.top)
       .filter((s) => s.top < h.top - EPS && s.top >= h.top - MAX_BUILDUP && s.bottom > h.bottom + EPS)
       .map((s) => s.top);
     if (!tops.length) return h.top;
@@ -153,7 +162,7 @@ export function wallBase(m: Model, w: Wall): number {
   const c = ctxOf(m);
   return memo(c.base, w.id, () => {
     const bottom = height(c, w).bottom;
-    const tops = slabsUnder(c, w)
+    const tops = slabsUnder(c, w, bottom - MAX_BUILDUP, bottom)
       .map((s) => s.top)
       .filter((top) => top < bottom - EPS && top >= bottom - MAX_BUILDUP);
     if (!tops.length) return bottom;

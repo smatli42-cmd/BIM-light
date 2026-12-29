@@ -6,6 +6,8 @@
 import { usableModel } from '../draw-guard/drawable.ts';
 import { offsetPath, pathLength, pointAt, tessellate, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { recentModels } from '../memo/model-memo.ts';
+import { countWork } from '../memo/work-counts.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model, Status, VariantRef } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
@@ -38,7 +40,19 @@ function mayReach(model: Model, w: Wall, at: number): boolean {
   return !!w.roofAttach || !!w.roofBase || h.top > at;
 }
 
+/** Stěny kolem místností podlaží: každá místnost se na ně ptá několikrát a prochází se kvůli nim celý dům. */
+const known = recentModels<readonly Wall[]>();
+
 export function boundingWalls(model: Model, storeyId: Id, status: Status, variant: VariantRef): Wall[] {
+  const all = known(model);
+  const key = `${storeyId}|${status}|${JSON.stringify(variant)}`;
+  const walls = all.get(key) ?? findWalls(model, storeyId, status, variant);
+  all.set(key, walls);
+  return [...walls];
+}
+
+function findWalls(model: Model, storeyId: Id, status: Status, variant: VariantRef): readonly Wall[] {
+  countWork('boundingWalls');
   const storey = model.storeys[storeyId];
   if (!storey) return [];
   const at = storey.elevation + ROOM_BOUNDARY_HEIGHT;

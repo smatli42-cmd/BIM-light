@@ -6,11 +6,27 @@ import type { Model } from '../model/types.ts';
 import type { Wall } from '../wall/types.ts';
 import type { Opening } from './types.ts';
 
+/** Rejstřík stěna → otvory podle tabulky otvorů (neměnná, změna otvoru = nová). */
+const byHost = new WeakMap<Model['openings'], ReadonlyMap<Id, readonly Opening[]>>();
+
+function hostIndex(openings: Model['openings']): ReadonlyMap<Id, readonly Opening[]> {
+  const hit = byHost.get(openings);
+  if (hit) return hit;
+  const out = new Map<Id, Opening[]>();
+  for (const o of Object.values(openings)) {
+    const list = out.get(o.hostId);
+    if (list) list.push(o);
+    else out.set(o.hostId, [o]);
+  }
+  for (const list of out.values()) list.sort((a, b) => a.offset - b.offset || a.id.localeCompare(b.id));
+  byHost.set(openings, out);
+  return out;
+}
+
 /** Otvory hostitelské stěny seřazené po délce stěny. */
-export const openingsOf = (model: Model, wallId: Id): Opening[] =>
-  Object.values(model.openings)
-    .filter((o) => o.hostId === wallId)
-    .sort((a, b) => a.offset - b.offset || a.id.localeCompare(b.id));
+export const openingsOf = (model: Model, wallId: Id): Opening[] => [
+  ...(hostIndex(model.openings).get(wallId) ?? []),
+];
 
 /** Úsek otvoru po referenční čáře: od `s0` do `s1` (mm od začátku). */
 export const openingSpan = (o: Opening): { s0: number; s1: number } => ({

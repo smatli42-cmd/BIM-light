@@ -20,7 +20,7 @@ import { resolveHeight } from '../model/height.ts';
 import { countWork } from '../memo/work-counts.ts';
 import { MAX_BUILDUP } from '../wall-height/base-slab.ts';
 import type { Model } from '../model/types.ts';
-import { allWalls } from '../wall/queries.ts';
+import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { overlapOnWall } from './contact-overlap.ts';
 import { leftDistance, wallEdgePath } from './edge-path.ts';
@@ -114,6 +114,19 @@ function hitOnSide(model: Model, wall: Wall, side: 1 | -1, p: Vec2, q: Vec2) {
   return { link: { reference: 'axis' as const, offset, side }, exact: false };
 }
 
+/**
+ * Rovná stěna, které se úsečka P→Q určitě nedotýká: není s ní rovnoběžná, nebo leží dál, než je nejvzdálenější líc.
+ * Čáry líců, jádra i osy jsou s referenční čárou rovnoběžné, takže stačí ona; ostatní stěny se zkoušejí celé.
+ */
+function apart(model: Model, wall: Wall, p: Vec2, q: Vec2): boolean {
+  if (wall.taper || wall.path.kind === 'arc') return false;
+  const u = norm(sub(wall.path.end, wall.path.start));
+  if (Math.abs(cross(norm(sub(q, p)), u)) > PARALLEL * 1.01) return true;
+  const { ref, opp, axis } = wallSection(model, wall).faces;
+  const reach = Math.max(Math.abs(ref), Math.abs(opp), Math.abs(axis)) + 2 * CONTACT_TOL;
+  return Math.abs(leftDistance(wall.path, p)) > reach || Math.abs(leftDistance(wall.path, q)) > reach;
+}
+
 /** Dotyky úsečky P→Q se stěnami, které se desky dotýkají svisle (bez podmínky překryvu). */
 export function segmentHits(
   model: Model,
@@ -124,6 +137,7 @@ export function segmentHits(
 ): Hit[] {
   if (dist(p, q) < CONTACT_TOL) return [];
   return walls.flatMap(({ wall, below }): Hit[] => {
+    if (apart(model, wall, p, q)) return [];
     countWork('slabEdgeWall');
     for (const side of [1, -1] as const) {
       const h = hitOnSide(model, wall, side, p, q);

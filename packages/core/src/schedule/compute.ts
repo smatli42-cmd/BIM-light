@@ -147,7 +147,12 @@ const groupKey = (r: ScheduleRow, by: readonly string[]) => JSON.stringify(by.ma
 
 function groupsOf(rows: readonly ScheduleRow[], by: readonly string[]): ScheduleRow[][] {
   const map = new Map<string, ScheduleRow[]>();
-  for (const r of rows) map.set(groupKey(r, by), [...(map.get(groupKey(r, by)) ?? []), r]);
+  for (const r of rows) {
+    const key = groupKey(r, by);
+    const group = map.get(key);
+    if (group) group.push(r);
+    else map.set(key, [r]);
+  }
   return [...map.values()];
 }
 

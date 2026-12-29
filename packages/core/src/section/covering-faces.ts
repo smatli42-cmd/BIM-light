@@ -4,6 +4,7 @@
 import type { SurfaceFrame, Vec3 } from '../covering/frame.ts';
 import { difference, intersectPolys, type PlanePolygon } from '../covering/polygon.ts';
 import { dot, type Vec2 } from '../geometry/index.ts';
+import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import type { ProjItem } from './draw-fills.ts';
@@ -55,6 +56,15 @@ const snap = (r: readonly Vec2[]): Vec2[] =>
   r.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
+interface RingBox {
+  readonly ring: readonly Vec2[];
+  readonly box: Box;
+}
+function ringBox(ring: readonly Vec2[]): RingBox {
+  countWork('sectionRingBox');
+  return { ring, box: boxOf(ring) };
+}
+
 /** Stěny v pohledu řezu a jejich viditelné části; null = řez žádnou stěnu neukazuje. */
 export function sectionWallFaces(
   model: Model,
@@ -80,14 +90,21 @@ export function sectionWallFaces(
   const rooms = Object.values(model.rooms).filter(
     (r) => r.variant.kind === 'main' && storeys.has(r.storeyId),
   );
+  // Obálky obrysů prvků se počítají jednou na výkres, ne pro každou malovanou plochu znovu.
+  const cutBoxes = cutRings.map(ringBox);
+  const covers = new Map<ProjItem, readonly RingBox[]>();
+  const coversOf = (q: ProjItem) => {
+    const hit = covers.get(q) ?? coverRings(q).map(ringBox);
+    covers.set(q, hit);
+    return hit;
+  };
   const clip = (wallId: string, polys: readonly PlanePolygon[]) => {
     const box = boxOf(polys.flatMap((g) => g.outer));
-    const hits = (r: readonly Vec2[]) => overlaps(box, boxOf(r));
     return (walls.get(wallId) ?? []).flatMap((p) => {
       const onWall = intersectPolys(polys, p.shapes);
       if (onWall.length === 0) return [];
-      const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap(coverRings);
-      const cuts = [...cutRings, ...nearer].filter(hits).map(snap);
+      const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap(coversOf);
+      const cuts = [...cutBoxes, ...nearer].filter((r) => overlaps(box, r.box)).map((r) => snap(r.ring));
       return difference(
         onWall.map((q) => ({ outer: snap(q.outer), holes: q.holes.map(snap) })),
         cuts,

@@ -3,18 +3,29 @@
 import type { Id } from '../ids/index.ts';
 import type { Model, Storey } from './types.ts';
 
-/** Podlaží jedné budovy odspodu nahoru. */
-export function storeysOf(model: Model, buildingId: Id): Storey[] {
-  return Object.values(model.storeys)
+/** Seřazená podlaží po budovách podle tabulky podlaží (neměnná, změna podlaží = nová); ptá se na ně každá výška. */
+const stacks = new WeakMap<Model['storeys'], Map<Id, readonly Storey[]>>();
+
+function sorted(model: Model, buildingId: Id): readonly Storey[] {
+  const known = stacks.get(model.storeys) ?? new Map<Id, readonly Storey[]>();
+  stacks.set(model.storeys, known);
+  const hit = known.get(buildingId);
+  if (hit) return hit;
+  const stack = Object.values(model.storeys)
     .filter((s) => s.buildingId === buildingId)
     .sort((a, b) => a.elevation - b.elevation || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  known.set(buildingId, stack);
+  return stack;
 }
 
+/** Podlaží jedné budovy odspodu nahoru. */
+export const storeysOf = (model: Model, buildingId: Id): Storey[] => [...sorted(model, buildingId)];
+
 /** Podlaží budovy seřazená a pořadí zadaného podlaží v nich. */
-export function storeyStack(model: Model, storeyId: Id): { stack: Storey[]; index: number } {
+export function storeyStack(model: Model, storeyId: Id): { stack: readonly Storey[]; index: number } {
   const s = model.storeys[storeyId];
   if (!s) throw new Error(`Neznámé podlaží ${storeyId}`);
-  const stack = storeysOf(model, s.buildingId);
+  const stack = sorted(model, s.buildingId);
   return { stack, index: stack.findIndex((x) => x.id === storeyId) };
 }
 
