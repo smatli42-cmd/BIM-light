@@ -12,10 +12,55 @@ const GONE = 'neexistuje';
 /** Ukázky, ve kterých jsou dohromady všechny druhy odkazů. */
 const SCENES = [
   ...['dum', 'dum-podkrovi', 'pult-knihovna', 'zarizovaci-predmety', 'police', 'ed34', 'i1c'],
-  ...['popiska-nabytku', 'editor-typu-povrchy', 'schodiste-atyp'],
+  ...['popiska-nabytku', 'editor-typu-povrchy', 'schodiste-atyp', 'calouneni', 'zaklady-vykres', 'ed5'],
+  ...['tvary-profilu', 'interier', 'docasne-koty-prvky', 'vyklopy-nohy', 'calouneny-panel', 'spolecne-dily'],
+  ...[
+    'deleni-ploch',
+    'atyp-grafika',
+    'a3b',
+    'strechy-p3',
+    'podhledy-kazety',
+    'knihovna-materialu',
+    'vlastni-dily',
+  ],
+  ...[
+    'schranka-podlazi',
+    'menu-desky',
+    'podhledy-zarizeni',
+    'editor-typu-schodiste',
+    'sparorez-3d',
+    'menu-cela',
+  ],
+  ...[
+    'technicka-mistnost',
+    'situace-omezeni',
+    'odvodneni',
+    'deleni-podlahy',
+    'vykresy',
+    'menu-skupiny',
+    'ed2',
+  ],
+  ...[
+    'popisky-okna',
+    '3d-na-vykrese',
+    'vyskova-sipka',
+    'sablony',
+    'plocha-strecha-p4',
+    'krov-stolice',
+    'atyp',
+  ],
+  ...['koty-oken', 'koty-styly', 'kreslo-usak', 'zabradli', 'styly-vlastni', 'znacky', 'skupiny', 'atyp-a2'],
+  ...['koupelna-osa', 'popisky-steny', 'vikyr-siroky', 'z10-probourani', 'desky-d4', 'pohled-steny-edit'],
+  'popisky-rezy',
 ];
-/** Záměrně nehlídané: odkaz na položku knihovny programu a výkresy skříně (smazaný pohled příkaz založí znovu). */
-const FREE = [/\.source\.itemId$/];
+/**
+ * Záměrně nehlídané: odkaz na položku knihovny programu a na výkres podhledů (smazaný list nebo řez příkaz založí
+ * znovu, commands/ceiling/sheet.ts).
+ */
+const FREE = [/\.source\.itemId$/, /\.ceilingSheet\.(sheetId|sectionId)$/];
+
+/** Druh záznamu v poli: kóta ke stěně a kóta k desce jsou dvě různé kontroly, i když se pole jmenuje stejně. */
+const MARKS = ['kind', 'outline', 'side', 'on', 'at', 'host'];
 
 type Path = readonly (string | number)[];
 type Rec = Record<string, unknown>;
@@ -26,6 +71,11 @@ function idsOf(m: Model): Set<Id> {
   const own = parts.flatMap((p) => Object.entries(p).filter(([k, v]) => isRec(v) && v['id'] === k));
   return new Set([...own.map(([k]) => k), ...m.joinPriorities.levels.map((l) => l.id)]);
 }
+
+const markOf = (v: Rec, ids: ReadonlySet<Id>) => {
+  const own = MARKS.map((k) => v[k]).filter((x): x is string => typeof x === 'string' && !ids.has(x));
+  return own.length ? `<${own.join()}>` : '';
+};
 
 /** Všechny odkazy v hodnotě: cesta, obecný název pole a jestli je odkazem klíč. */
 function* refsIn(
@@ -40,7 +90,7 @@ function* refsIn(
   else if (isRec(v))
     for (const [k, x] of Object.entries(v)) {
       const key = ids.has(k);
-      const next = `${name}.${key ? '{id}' : k}`;
+      const next = `${name}${markOf(v, ids)}.${key ? '{id}' : k}`;
       if (key) yield [[...path, k], next, true];
       yield* refsIn(x, ids, [...path, k], next);
     }
@@ -83,5 +133,5 @@ it('základy 1–3 / celistvost: každý odkaz v modelu kontrola hlídá', () =>
     }
   }
   expect([...missed]).toEqual([]);
-  expect(seen.size).toBeGreaterThan(150);
-}, 60_000);
+  expect(seen.size).toBeGreaterThan(400);
+}, 120_000);
