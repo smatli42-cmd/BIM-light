@@ -32,6 +32,10 @@ export function lowFronts(m: Model, r: Room): Id[] {
 
 export interface FrontBody {
   readonly ring: readonly Vec2[];
+  /** Bod uvnitř půdorysu (která výška místnosti nad ní platí). */
+  readonly mid: Vec2;
+  /** Výška předstěny nad podlahou `floor` (mm). */
+  readonly high: number;
   /** Objem předstěny nad podlahou `floor` (mm³). */
   readonly volume: number;
 }
@@ -45,6 +49,6 @@ export const frontBodies = (m: Model, r: Room, floor: number, inside: (p: Vec2) 
     return wallGeometry(m, w, Number.NEGATIVE_INFINITY).outlines.flatMap((ring): FrontBody[] => {
       const n = ring.length;
       const mid = ring.reduce((s, p) => ({ x: s.x + p.x / n, y: s.y + p.y / n }), { x: 0, y: 0 });
-      return inside(mid) ? [{ ring, volume: Math.abs(signedArea(ring)) * high }] : [];
+      return inside(mid) ? [{ ring, mid, high, volume: Math.abs(signedArea(ring)) * high }] : [];
     });
   });

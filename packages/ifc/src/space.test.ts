@@ -75,6 +75,21 @@ describe('prvky stavby 9: místnost v IFC jako IfcSpace (ověřeno knihovnou web
     ifc.close();
   });
 
+  it('Rozhodl Code 38: vzduch nad nízkou předstěnou je i v těle místnosti v IFC, pod předstěnou ne', async () => {
+    const f = fixture();
+    const [wallId] = room(f);
+    const [id = ''] = f.run('room.create', { storeyId: f.storeyId, point: vec(2000, 1500) });
+    const empty = roomGeometry(f.model, f.model.rooms[id]!).volume;
+    f.run('wallFront.create', { wallId, at: vec(2000, 1500), from: 900, to: 2400, height: 1200 });
+    const volume = roomGeometry(f.model, f.model.rooms[id]!).volume;
+    expect(volume).toBeLessThan(empty);
+    const ifc = (await ifcReader())(exportIfc(f.model));
+    const body = ifc.body(ifc.lines(WebIFC.IFCSPACE)[0]!.expressID);
+    expect(body.open).toBe(0);
+    expect(body.volume / 1e9).toBeCloseTo(volume / 1e9, 3);
+    ifc.close();
+  });
+
   it('kontrola výstupů 2026-12-29 (V-7): zvýšená podlaha zvedne i tělo místnosti', async () => {
     const f = fixture();
     room(f);

@@ -6,6 +6,9 @@ import {
   allRoomGeometry,
   areaM2,
   atticPieces,
+  difference,
+  frontBodies,
+  insidePolys,
   roomGeometry,
   roomHeights,
   simplePieces,
@@ -43,37 +46,60 @@ const profile = (c: IfcContext, p: PlanePolygon): Raw =>
 
 interface Part {
   readonly p: PlanePolygon;
+  /** Spodek nad podlahou místnosti (vzduch nad nízkou předstěnou začíná na jejím vršku). */
+  readonly from: number;
   readonly height: number;
 }
 
 /** Hranoly části pod šikminou (vršek podle spodního líce střechy); null = nad částí je rovný strop. */
-function atticSolids(c: IfcContext, m: Model, r: Room, { p, height }: Part): Raw[] | null {
+function atticSolids(c: IfcContext, m: Model, r: Room, { p, from, height }: Part): Raw[] | null {
   const level = m.storeys[r.storeyId]?.elevation ?? 0;
   const lift = r.floorOffset ?? 0;
   const pieces = atticPieces(m, r, { outline: p.outer, holes: p.holes }, level + lift, height);
   if (!pieces) return null;
   const prisms = pieces.flatMap(({ region, plane }) =>
     region.flatMap(simplePieces).map((ring) => ({
-      bottom: ring.map((q) => ({ x: q.x, y: q.y, z: lift })),
-      top: ring.map((q) => ({ x: q.x, y: q.y, z: Math.max(lift, zAt(plane, q) - level) })),
+      bottom: ring.map((q) => ({ x: q.x, y: q.y, z: lift + from })),
+      top: ring.map((q) => ({ x: q.x, y: q.y, z: Math.max(lift + from, zAt(plane, q) - level) })),
     })),
   );
   return facetedBreps(c, prisms);
 }
 
+/** Části místnosti se stejnou výškou; nad nízkou předstěnou jen vzduch od jejího vršku (jako ve výměře). */
+function partsOf(m: Model, r: Room, g: RoomGeometry, zones: readonly RoomZone[]): Part[] {
+  const floor = (m.storeys[r.storeyId]?.elevation ?? 0) + (r.floorOffset ?? 0);
+  const zoneAt = (p: Vec2) => zones.find((z) => insidePolys(p, z.polygons));
+  const fronts = g.state === 'ok' ? frontBodies(m, r, floor, (p) => !!zoneAt(p)) : [];
+  const rings = fronts.map((f) => f.ring);
+  const whole: Part[] =
+    zones.length > 1
+      ? zones.flatMap((z) =>
+          (rings.length ? difference(z.polygons, rings) : z.polygons).map((p) => ({
+            p,
+            from: 0,
+            height: z.height,
+          })),
+        )
+      : [{ p: { outer: g.outline, holes: g.holes }, from: 0, height: g.height }];
+  const above = fronts.flatMap(({ ring, mid, high }): Part[] => {
+    const height = zoneAt(mid)?.height ?? g.height;
+    return height - high > 1 ? [{ p: { outer: ring, holes: [] }, from: high, height }] : [];
+  });
+  return [...whole, ...above];
+}
+
 /** Těleso místnosti od podlahy po podhled nebo šikminu; podhledy v různých výškách = těleso na každou část. */
 function body(c: IfcContext, m: Model, r: Room, g: RoomGeometry, zones: readonly RoomZone[]): Raw | null {
   if (!g.outline.length || !(g.height > 0)) return null;
-  const parts: Part[] =
-    zones.length > 1
-      ? zones.flatMap((z) => z.polygons.map((p) => ({ p, height: z.height })))
-      : [{ p: { outer: g.outline, holes: g.holes }, height: g.height }];
   const lift = r.floorOffset ?? 0;
-  const [at, up] = [lift ? placement3(c, lift) : c.origin, c.w.add('IfcDirection', [[0, 0, 1]])];
+  const parts = partsOf(m, r, g, zones);
+  const at = (from: number) => (lift + from ? placement3(c, lift + from) : c.origin);
+  const up = c.w.add('IfcDirection', [[0, 0, 1]]);
   const sloped = parts.map((x) => atticSolids(c, m, r, x));
   const flat = parts
     .filter((_, i) => !sloped[i])
-    .map((x) => c.w.add('IfcExtrudedAreaSolid', [profile(c, x.p), at, up, x.height]));
+    .map((x) => c.w.add('IfcExtrudedAreaSolid', [profile(c, x.p), at(x.from), up, x.height - x.from]));
   const breps = sloped.flatMap((x) => x ?? []);
   const kind = !breps.length ? 'SweptSolid' : flat.length ? 'SolidModel' : 'Brep';
   const items = [...flat, ...breps];
