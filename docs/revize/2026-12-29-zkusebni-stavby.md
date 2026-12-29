@@ -177,13 +177,13 @@ První ruční výpočet hranice 1,30 m nepočítal s podhledem pod krokvemi (vy
 
 | Č. | Co bylo špatně | Kde je oprava |
 | --- | --- | --- |
-| 3-1 | Hláška poradila největší šířku vikýře, která pak neprošla | `auto/pruchod-stavbou` |
-| 3-2 | **Vysoká:** vikýř se stropem nad výškou místnosti ubral svůj otvor z plochy (7,74 m²) a objemu podkroví (asi 23 m³) | `auto/pruchod-stavbou` |
-| 3-4 | Po změně sklonu zůstalo střešní okno přes hřeben a vikýř mimo rovinu bez upozornění | `auto/pruchod-stavbou` (hláška a nález v Kontrole) |
-| 3-5 | „4 rovin“, „1 vaznic“ v průvodci krovem a na kartě | `auto/pruchod-stavbou` |
-| 3-6 | Krov vytvořený až po vikýři neměl krokve vikýře (61 místo 69) | `auto/pruchod-stavbou` |
-| 3-7 | V pohledu chyběla svislá hrana střechy vikýře, když pod ní stála příčka | `auto/pruchod-stavbou` |
-| 3-8 | **Vysoká:** tah za střechu vikýře posunul jen ji; čelo, okna i otvor zůstaly stát a program nic neřekl | `auto/pruchod-stavbou` (posune se celý vikýř, `STAV-vikyr.md` 31) |
+| 3-1 | Hláška poradila největší šířku vikýře, která pak neprošla | `dd601ce52`, v `main` |
+| 3-2 | **Vysoká:** vikýř se stropem nad výškou místnosti ubral svůj otvor z plochy (7,74 m²) a objemu podkroví (asi 23 m³) | `4ad858901`, v `main` |
+| 3-4 | Po změně sklonu zůstalo střešní okno přes hřeben a vikýř mimo rovinu bez upozornění | `6f07c6e90`, v `main` (hláška a nález v Kontrole) |
+| 3-5 | „4 rovin“, „1 vaznic“ v průvodci krovem a na kartě | `a8318adb2`, v `main` |
+| 3-6 | Krov vytvořený až po vikýři neměl krokve vikýře (61 místo 69) | `9ca24b0ab`, v `main` |
+| 3-7 | V pohledu chyběla svislá hrana střechy vikýře, když pod ní stála příčka | `fec3c9793`, v `main` |
+| 3-8 | **Vysoká:** tah za střechu vikýře posunul jen ji; čelo, okna i otvor zůstaly stát a program nic neřekl | `8f1205c42`, v `main` (posune se celý vikýř, `STAV-vikyr.md` 31) |
 
 ### Otevřené
 
