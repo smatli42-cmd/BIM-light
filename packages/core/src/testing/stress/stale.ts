@@ -1,5 +1,6 @@
 // Zátěžová zkouška mezipamětí: po každé úpravě se půdorys, řez, výkaz i 3D spočítají tak, jak je počítá program
 // (s pamětí z předchozích modelů), a porovnají se s výpočtem od začátku nad kopií modelu, kterou žádná paměť nezná.
+import { ModelLru } from '../../memo/model-memo.ts';
 import type { Model } from '../../model/types.ts';
 import { scheduleTable } from '../../schedule/table.ts';
 import { drawSection } from '../../section/draw.ts';
@@ -63,7 +64,8 @@ function resultsOf(m: Model, scene: SolidScene): Results {
 
 export class StaleCheck {
   private readonly scene = new SolidScene();
-  private readonly exact = new WeakMap<Model, Results>();
+  /** Jen poslední modely: historie Zpět drží všechny a výsledky by zaplnily paměť (spadl proces zkoušky). */
+  private readonly exact = new ModelLru<Results>(3);
 
   /** Výstupy jako v programu, bez porovnání (náhled příkazu, kroky před tím sledovaným). */
   warm(m: Model): Results {
@@ -73,11 +75,9 @@ export class StaleCheck {
   /** Liší se výstup s pamětí od výpočtu od začátku? */
   check(m: Model): Problem | null {
     const now = this.warm(m);
-    let want = this.exact.get(m);
-    if (!want) {
-      want = resultsOf(JSON.parse(JSON.stringify(m)) as Model, new SolidScene());
-      this.exact.set(m, want);
-    }
+    const want = this.exact.take(m, '', () =>
+      resultsOf(JSON.parse(JSON.stringify(m)) as Model, new SolidScene()),
+    );
     for (const [what, value] of now) {
       const d = difference(value, want.get(what));
       if (d)
