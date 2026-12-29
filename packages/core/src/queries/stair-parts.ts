@@ -1,33 +1,19 @@
 // Dotazy na skladbu schodiště (K2): knihovna skladeb a spočítané díly schodiště – parametry dílu, počet těles,
 // objem, délka pásů po sklonu, počet stupnic a podstupnic. AI vidí totéž co info box (základ 15).
 import { S } from '../commands/schema.ts';
-import type { Vec3 } from '../covering/frame.ts';
 import type { Model } from '../model/types.ts';
 import { stairGeometry, type StairGeometry } from '../stair/geometry.ts';
 import { stairTypeUsage } from '../stair/library.ts';
 import { stringerLats } from '../stair/parts/frame.ts';
 import { STAIR_ASSEMBLY_LIBRARY } from '../stair/parts/library.ts';
 import { onFlight, STAIR_PART_KIND_NAMES, type StairPart } from '../stair/parts/types.ts';
+import { unionVolume } from '../schedule/union-volume.ts';
 import { edgeStation } from '../stair/run-steps.ts';
 import { stairSolids, type StairSolid } from '../stair/solids.ts';
 import { stairOf } from '../commands/stair/shared.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
-
-/** Objem konvexního tělesa (mm³) z trojúhelníků stěn. */
-export function solidVolume(s: StairSolid): number {
-  let v = 0;
-  for (const f of s.faces) {
-    const a = f[0] as Vec3;
-    for (let i = 1; i + 1 < f.length; i++) {
-      const b = f[i] as Vec3;
-      const c = f[i + 1] as Vec3;
-      v += a.x * (b.y * c.z - b.z * c.y) - a.y * (b.x * c.z - b.z * c.x) + a.z * (b.x * c.y - b.y * c.x);
-    }
-  }
-  return Math.abs(v) / 6;
-}
 
 /** Délka jednoho pásu schodnice po sklonu přes ramena, na kterých je (mm). */
 function stringerLength(g: StairGeometry, p: StairPart): number {
@@ -53,7 +39,7 @@ function partInfo(g: StairGeometry, p: StairPart, solids: readonly StairSolid[])
     ...p,
     kindName: STAIR_PART_KIND_NAMES[p.kind],
     pieces: own.length,
-    volume: Math.round(own.reduce((a, s) => a + solidVolume(s), 0) / 1e6) / 1000,
+    volume: Math.round(unionVolume(own.map((s) => s.faces)) / 1e6) / 1000,
     ...extra,
   };
 }

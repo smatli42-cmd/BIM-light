@@ -3,7 +3,6 @@
 // popis n × h × b; výpis dílů – díly skladby každého schodiště (druh, materiál, počet těles, objem, délka
 // pásu schodnice po sklonu). Obsah se počítá z modelu jako ostatní výkazy (filtr, seskupení, součty).
 import { isExcluded } from '../group/excluded.ts';
-import { convexVolume } from '../beam/vec3.ts';
 import type { Model } from '../model/types.ts';
 import { stairGeometryOf, allStairs } from '../stair/geometry.ts';
 import { STAIR_PART_KIND_NAMES } from '../stair/parts/types.ts';
@@ -13,6 +12,7 @@ import type { Stair } from '../stair/types.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import type { ScheduleDef, ScheduleRow } from './types.ts';
+import { unionVolume } from './union-volume.ts';
 
 function filteredStairs(m: Model, def: ScheduleDef): Stair[] {
   const f = def.filter;
@@ -107,7 +107,7 @@ export const STAIR_PARTS_SOURCE: ScheduleSourceDef = {
           kind: STAIR_PART_KIND_NAMES[p.kind],
           material: m.materials[p.materialId ?? type?.materialId ?? '']?.name ?? '',
           pieces: own.length,
-          volume: own.reduce((a, x) => a + convexVolume(x.faces), 0) / 1e9,
+          volume: unionVolume(own.map((x) => x.faces)) / 1e9,
         };
       });
     }),
