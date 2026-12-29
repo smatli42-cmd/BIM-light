@@ -111,7 +111,7 @@ describe('katalog-schodiste 15: podchodná výška', () => {
     s.call('slab.create', { storeyId: s.upper, typeId: must(type(s)).id, outline: slab(-3000, 1500) });
     const lv = slabLevels(s.model(), must(allSlabs(s.model())[0]));
     const head = (m: Model) => {
-      const h = stairHeadroom(m, s.geo().layout);
+      const h = stairHeadroom(m, s.geo().layout, 'new');
       return [h.at, Math.round(h.min ?? 0)];
     };
     expect(head({ ...s.model(), slabOpenings: {} })).toEqual([6, Math.round(lv.bottom - 1000)]);
@@ -133,7 +133,7 @@ describe('katalog-schodiste 15: podchodná výška', () => {
       typeId: must(type(s)).id,
       outline: slab(-3000, 9000, 600, 3000),
     });
-    expect(stairHeadroom(s.model(), s.geo().layout)).toEqual({ min: null, at: null });
+    expect(stairHeadroom(s.model(), s.geo().layout, 'new')).toEqual({ min: null, at: null });
   });
 });
 

@@ -7,6 +7,10 @@ import type { Roof } from './types.ts';
 export const allRoofs = (model: Model): Roof[] =>
   Object.values(model.elements).filter((e): e is Roof => e.category === 'roof');
 
+/** Střechy v pořadí, v jakém se hledá hostitel: bouraná až za těmi, které zůstanou (výměna střechy, rozhodnutí 6). */
+export const stayingFirst = (roofs: readonly Roof[]): Roof[] =>
+  [...roofs].sort((a, b) => Number(a.status === 'demolished') - Number(b.status === 'demolished'));
+
 export function findRoof(model: Model, id: Id | null | undefined): Roof | undefined {
   const el = id ? model.elements[id] : undefined;
   return el?.category === 'roof' ? el : undefined;

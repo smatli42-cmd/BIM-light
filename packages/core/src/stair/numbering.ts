@@ -4,6 +4,7 @@
 // překrývají. Číslo stupně horního = počet výšek všech navazujících pod ním + vlastní číslo.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { canJoinStatus } from '../wall/auto-connect.ts';
 import { allStairs, stairGeometry, type StairGeometry } from './geometry.ts';
 import type { Stair } from './types.ts';
 
@@ -47,6 +48,7 @@ export function stairBelow(model: Model, s: Stair, g: StairGeometry): { s: Stair
     (e) =>
       e.s.id !== s.id &&
       buildingOf(model, e.s) === b &&
+      canJoinStatus(e.s.status, s.status) &&
       Math.abs(e.g.top - g.bottom) <= 1 &&
       overlap(box, e.box),
   );

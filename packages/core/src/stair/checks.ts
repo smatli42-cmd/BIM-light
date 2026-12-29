@@ -28,7 +28,7 @@ function extra(model: Model, g: StairGeometry, s: Stair, r: StairRules, src: str
       source: src,
     });
   const need = Math.max(r.headroomMin, requiredHeadroom(g.steps.slope));
-  const slab = stairHeadroom(model, g.layout);
+  const slab = stairHeadroom(model, g.layout, s.status);
   const self = selfHeadroom(g);
   const hr = self && (slab.min === null || self.min < slab.min) ? self : slab;
   out.push({

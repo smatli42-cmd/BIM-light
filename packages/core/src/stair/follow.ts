@@ -41,13 +41,15 @@ const isTwin = (o: SlabOpening, h: StairHole): boolean =>
 export function generateStairHoles(m: Model, s: Stair, newId: IdGenerator): Model {
   const old = stairHoles(m, s.id);
   const g = stairGeometry(m, s);
-  const want = typeof g === 'string' ? [] : matchHoles(old, stairHoleOutlines(m, g));
+  const want = typeof g === 'string' ? [] : matchHoles(old, stairHoleOutlines(m, g, s.status));
   const used = new Set(want.map((w) => w.prev));
   const loose = Object.values(m.slabOpenings).filter((o) => !o.generator);
   const put: SlabOpening[] = [];
   for (const { prev, hole: h } of want) {
     if (prev?.generator?.locked) continue;
-    if (prev && same(prev.outline, h.outline) && prev.hostIds.join() === h.hostIds.join()) continue;
+    // Otvor má stav schodiště i po jeho změně (stávající místnost pak s otvorem počítá).
+    const kept = prev && prev.status === s.status && prev.hostIds.join() === h.hostIds.join();
+    if (kept && same(prev.outline, h.outline)) continue;
     // Týž otvor už v desce je (strop vložený bez schodiště, nebo dřív než ono): schodiště si ho převezme.
     const twin = prev ? undefined : loose.find((o) => isTwin(o, h));
     put.push({

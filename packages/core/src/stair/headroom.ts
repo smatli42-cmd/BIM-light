@@ -1,12 +1,13 @@
 // Podchodná výška (ČSN 73 4130, katalog-schodiste 15): svisle nad přední hranou každého stupně ke spodnímu
 // líci desky nad ním. Otvor v desce (i ostrov desky) místo uvolní. Střecha a trámy krovu až s otvorem v S2.
 import { add, mul, type Vec2 } from '../geometry/index.ts';
-import type { Model } from '../model/types.ts';
+import type { Model, Status } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { pointInSlab } from '../slab/pick.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { slabOpeningsOf } from '../slab-opening/geometry.ts';
 import { pointInPolygon } from '../selection/pick.ts';
+import { canJoinStatus } from '../wall/auto-connect.ts';
 import type { StairLayout } from './layout.ts';
 
 export interface StairHeadroom {
@@ -29,11 +30,11 @@ function frontPoints(outline: readonly Vec2[]): Vec2[] {
   return [inward(a), inward(mul(add(a, d), 0.5)), inward(d)];
 }
 
-/** Spodní líc nejnižší desky nad úrovní z v bodě p, nebo null. */
-function ceilingAt(model: Model, p: Vec2, z: number): number | null {
+/** Spodní líc nejnižší desky nad úrovní z v bodě p, nebo null (bouraná deska nové schodiště neomezí a naopak). */
+function ceilingAt(model: Model, p: Vec2, z: number, status: Status): number | null {
   let best: number | null = null;
   for (const s of allSlabs(model)) {
-    if (s.variant.kind !== 'main' || !pointInSlab(s, p)) continue;
+    if (s.variant.kind !== 'main' || !canJoinStatus(s.status, status) || !pointInSlab(s, p)) continue;
     const lv = slabLevels(model, s);
     // Deska, jejíž horní líc je nad nášlapem, překáží (i když nášlap leží v její tloušťce → výška 0).
     if (lv.top <= z + 1) continue;
@@ -44,12 +45,12 @@ function ceilingAt(model: Model, p: Vec2, z: number): number | null {
   return best;
 }
 
-export function stairHeadroom(model: Model, layout: StairLayout): StairHeadroom {
+export function stairHeadroom(model: Model, layout: StairLayout, status: Status): StairHeadroom {
   let min: number | null = null;
   let at: number | null = null;
   for (const t of layout.treads) {
     for (const p of frontPoints(t.outline)) {
-      const c = ceilingAt(model, p, t.z);
+      const c = ceilingAt(model, p, t.z, status);
       if (c !== null && (min === null || c - t.z < min)) {
         min = c - t.z;
         at = t.number;

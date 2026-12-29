@@ -3,6 +3,7 @@
 // Varují, nebrání (jako model.check u stěn).
 import { mid, nearestOnPath, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { isMain } from '../fixture/main.ts';
 import type { Model } from '../model/types.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { railingPath, railingPieces } from '../railing/path.ts';
@@ -66,7 +67,7 @@ function edgeIssues(model: Model, e: ParapetEdge, rails: Vec2[][]): ParapetIssue
 
 export function checkParapets(model: Model, storeyId?: Id): ParapetIssue[] {
   return allSlabs(model)
-    .filter((s) => s.slabFunction === 'roof' && s.variant.kind === 'main')
+    .filter((s) => s.slabFunction === 'roof' && isMain(s))
     .filter((s) => !storeyId || s.storeyId === storeyId)
     .flatMap((s) => {
       const rails = slabWalkable(model, s) ? guards(model, s.storeyId) : [];

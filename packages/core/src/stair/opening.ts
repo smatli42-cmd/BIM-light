@@ -4,12 +4,13 @@
 // Element) s vazbou na generátor (jako otvor vikýře); ruční úprava ho zamkne (základ 16).
 import { add, cross, dist, dot, leftNormal, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import type { Model } from '../model/types.ts';
+import type { Model, Status } from '../model/types.ts';
 import { unionNear } from '../covering/polygon.ts';
 import { cutsSlab, polygonsOverlap } from '../slab-opening/geometry.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
+import { canJoinStatus } from '../wall/auto-connect.ts';
 import { requiredHeadroom } from './calc.ts';
 import type { StairGeometry } from './geometry.ts';
 import type { StairRun } from './layout.ts';
@@ -87,8 +88,8 @@ function wells(hit: readonly Piece[]): Vec2[][] {
   );
 }
 
-/** Obrysy otvorů ve stropě, které schodiště potřebuje (po podlažích desek). */
-export function stairHoleOutlines(model: Model, g: StairGeometry): StairHole[] {
+/** Obrysy otvorů ve stropě, které schodiště daného stavu potřebuje (po podlažích desek); nové × bourané se míjí. */
+export function stairHoleOutlines(model: Model, g: StairGeometry, status: Status): StairHole[] {
   const need = neededHeadroom(g);
   const pieces: Piece[] = [
     ...g.layout.treads.map((t) => ({ outline: t.outline, z: t.z, run: g.layout.runs[t.run] as StairRun })),
@@ -97,7 +98,7 @@ export function stairHoleOutlines(model: Model, g: StairGeometry): StairHole[] {
   ];
   const byStorey = new Map<Id, { rects: Vec2[][]; slabs: Set<Id> }>();
   for (const s of allSlabs(model)) {
-    if (s.variant.kind !== 'main') continue;
+    if (s.variant.kind !== 'main' || !canJoinStatus(s.status, status)) continue;
     const lv = slabLevels(model, s);
     const hit = pieces.filter((p) => lv.top > p.z + 1 && lv.bottom - p.z < need && cutsSlab(s, p.outline));
     if (!hit.length) continue;

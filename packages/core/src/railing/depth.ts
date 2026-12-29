@@ -5,9 +5,10 @@
 import type { Vec3 } from '../covering/frame.ts';
 import { leftNormal, mul, norm, add, sub, type Vec2 } from '../geometry/index.ts';
 import { readValue } from '../memo/read-value.ts';
-import type { Model } from '../model/types.ts';
+import type { Model, Status } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
+import { canJoinStatus } from '../wall/auto-connect.ts';
 import type { RailPiece } from './path.ts';
 import type { RailingRules } from './types.ts';
 
@@ -31,10 +32,11 @@ interface Floor {
   readonly top: number;
 }
 
-function floorsOf(m: Model): Floor[] {
+/** Desky, které stojí spolu se zábradlím daného stavu (nové × bourané ne). */
+function floorsOf(m: Model, status: Status): Floor[] {
   const cuts = Object.values(m.slabOpenings ?? {});
   return Object.values(m.elements).flatMap((e): Floor[] => {
-    if (e.category !== 'slab' || e.variant.kind !== 'main') return [];
+    if (e.category !== 'slab' || e.variant.kind !== 'main' || !canJoinStatus(e.status, status)) return [];
     const s = e as Slab;
     const holes = [...(s.holes ?? []), ...cuts.flatMap((o) => (o.hostIds.includes(s.id) ? [o.outline] : []))];
     return [{ outline: s.outline, holes, top: slabLevels(m, s).top }];
@@ -69,14 +71,18 @@ const ground = (m: Model, z: number): number =>
   z > 0 ? 0 : Math.min(0, ...Object.values(m.storeys).map((s) => s.elevation));
 
 /** Největší volná hloubka pod trasou (mm). Zábradlí nezávisí na deskách samých, jen na téhle hloubce. */
-export function freeDepth(m: Model, pieces: readonly RailPiece[]): number {
+export function freeDepth(m: Model, pieces: readonly RailPiece[], status: Status): number {
   const route = pieces.map((p) => ({ points: p.points, freeSide: p.freeSide }));
-  return readValue(m, `freeDepth/${JSON.stringify(route)}`, (x) => depthUnder(x, route));
+  return readValue(m, `freeDepth/${status}/${JSON.stringify(route)}`, (x) => depthUnder(x, route, status));
 }
 
-function depthUnder(m: Model, pieces: readonly Pick<RailPiece, 'points' | 'freeSide'>[]): number {
+function depthUnder(
+  m: Model,
+  pieces: readonly Pick<RailPiece, 'points' | 'freeSide'>[],
+  status: Status,
+): number {
   let depth = 0;
-  const floors = floorsOf(m);
+  const floors = floorsOf(m, status);
   for (const pc of pieces) {
     const sides = pc.freeSide === 'both' ? [1, -1] : pc.freeSide === 'left' ? [1] : [-1];
     const pts = pc.points;

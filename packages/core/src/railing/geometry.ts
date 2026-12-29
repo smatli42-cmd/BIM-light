@@ -106,7 +106,7 @@ export function railingGeometry(model: Model, r: Railing): RailingGeometry | str
   const base = railingPath(pieces);
   if (base.length < 2) return 'Trasa zábradlí potřebuje aspoň 2 body';
   const path = adjustEnds(base, r.extendStart, r.extendEnd);
-  const depth = freeDepth(model, pieces);
+  const depth = freeDepth(model, pieces, r.status);
   const req = requiredHeight(rules, depth);
   const height = r.height ?? req;
   const ends: [boolean, boolean] = [sloped(pieces[0], 'start'), sloped(pieces[pieces.length - 1], 'end')];

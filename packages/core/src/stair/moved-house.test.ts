@@ -106,7 +106,7 @@ function facts(m: Model, back: Way['back']): Facts {
         run.zEnd,
         run.narrowest,
       ];
-    const head = stairHeadroom(m, g.layout);
+    const head = stairHeadroom(m, g.layout, s.status);
     out[`${s.id} podchodná výška`] = [head.min, head.at];
     out[`${s.id} poznámky`] = g.skeleton.notes.map((n) => n.text);
     const parts: Record<string, number> = {};

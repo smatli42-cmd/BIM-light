@@ -9,7 +9,9 @@ import { openingCorners, roofWindowFrame } from '../roof-window/frame.ts';
 import { allSlabOpenings } from '../slab-opening/geometry.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import { fillPrisms, type FillBody } from '../window/prisms.ts';
+import { boundingStatuses } from './bounding.ts';
 import { allRoomGeometry } from './queries.ts';
+import type { Room } from './types.ts';
 
 /** Nejmenší podíl zasklení na podlahové ploše. */
 export const DAYLIGHT_MIN = 0.1;
@@ -33,9 +35,11 @@ export const glassArea = (b: FillBody): number =>
 const nearOutline = (p: Vec2, ring: readonly Vec2[]) =>
   ring.some((a, i) => distToSegment(p, a, ring[(i + 1) % ring.length] as Vec2) <= NEAR);
 
-function wallGlass(m: Model, storeyId: string, ring: readonly Vec2[]): number {
+function wallGlass(m: Model, room: Room, ring: readonly Vec2[]): number {
+  const statuses = boundingStatuses(room.status);
   return Object.values(m.openings)
-    .filter((o) => o.storeyId === storeyId && o.fill && o.variant.kind === 'main')
+    .filter((o) => o.storeyId === room.storeyId && o.fill && o.variant.kind === 'main')
+    .filter((o) => statuses.includes(o.status))
     .reduce((s, o) => {
       const wall = m.elements[o.hostId];
       const t = m.windowTypes[o.fill?.typeId ?? ''];
@@ -57,9 +61,11 @@ function innerCenter(m: Model, o: SlabOpening): Vec2 | null {
   return { x: pts.reduce((a, q) => a + q.x, 0) / 4, y: pts.reduce((a, q) => a + q.y, 0) / 4 };
 }
 
-function roofGlass(m: Model, storeyId: string, ring: readonly Vec2[]): number {
+function roofGlass(m: Model, room: Room, ring: readonly Vec2[]): number {
+  const statuses = boundingStatuses(room.status);
   return allSlabOpenings(m)
-    .filter((o) => o.storeyId === storeyId && o.roofPlace && o.fill && o.variant.kind === 'main')
+    .filter((o) => statuses.includes(o.status))
+    .filter((o) => o.storeyId === room.storeyId && o.roofPlace && o.fill && o.variant.kind === 'main')
     .reduce((s, o) => {
       const t = m.windowTypes[o.fill?.typeId ?? ''];
       const p = o.roofPlace;
@@ -91,8 +97,8 @@ export function roomDaylight(m: Model, storeyId?: string): RoomDaylight[] {
     .flatMap((r) => {
       const g = geo.get(r.id);
       if (!g || g.state !== 'ok' || g.floorArea <= 0) return [];
-      const w = wallGlass(m, r.storeyId, g.outline);
-      const k = roofGlass(m, r.storeyId, g.outline);
+      const w = wallGlass(m, r, g.outline);
+      const k = roofGlass(m, r, g.outline);
       return [
         { roomId: r.id, floorArea: g.floorArea, wallGlass: w, roofGlass: k, ratio: (w + k) / g.floorArea },
       ];

@@ -6,10 +6,11 @@ import type { Id } from '../ids/index.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { putElements } from '../model/update.ts';
-import { allRoofs } from '../roof/queries.ts';
+import { allRoofs, stayingFirst } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { builtModel } from '../wall/built-model.ts';
+import { canJoinStatus } from '../wall/auto-connect.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallTop } from '../wall-height/base-slab.ts';
@@ -118,14 +119,17 @@ const SAMPLES = [0.5, 0.25, 0.75, 0.05, 0.95];
 
 /**
  * Střecha nad stěnou: spodní líc nad některým bodem osy stěny leží nad spodkem stěny; z více střech ta,
- * která kryje nejvíc bodů osy (pak nejnižší). Jen stejná budova a varianta hlavního modelu.
+ * která kryje nejvíc bodů osy (pak nejnižší). Jen stejná budova a varianta hlavního modelu. Bouraná střecha jen
+ * tam, kde jiná není; nová stěna se s bouranou (a bouraná s novou) nepotká.
  */
 export function roofAboveWall(model: Model, wall: Wall): Roof | null {
   const bottom = resolveHeight(model, wall.height).bottom;
   const pts = SAMPLES.map((t) => pointAt(wall.path, t));
   const building = model.storeys[wall.storeyId]?.buildingId;
   let best: { roof: Roof; hits: number; z: number } | null = null;
-  for (const roof of allRoofs(model)) {
+  for (const roof of stayingFirst(allRoofs(model))) {
+    if (best && roof.status === 'demolished' && best.roof.status !== 'demolished') break;
+    if (!canJoinStatus(roof.status, wall.status)) continue;
     if (model.storeys[roof.storeyId]?.buildingId !== building) continue;
     const faces = roofUnderside(model, roof);
     const zs = pts.flatMap((p) => {

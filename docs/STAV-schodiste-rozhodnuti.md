@@ -327,3 +327,13 @@ Rozhodl Code 1–67 (stará řada S1–S5, 2026-12-01 až 2026-12-04) jsou v `do
 
 1. **Konec ramene se chytá i na hranu desky** téhož podlaží (4-5): venkovní schody končí na hraně podesty, na kterou
    se klikne, ne na nejbližším celém stupni (126 mm před ní). Stejně jako líc stěny a hrana otvoru (doplněk E2).
+
+## Rozhodl Code (testy prvků 2026-12-29, k potvrzení)
+
+1. **Nové a bourané se nepotká** (Revit: fáze). Nové schodiště neproráží strop, který se bourá, a neomezuje ho
+   podchodná výška; bourané neudělá díru v novém stropu. Číslování stupňů na bourané schodiště nenavazuje a zábradlí
+   měří volnou hloubku jen k deskám, které stojí spolu s ním. Stávající se potká s obojím.
+2. **Otvor ve stropě má stav svého schodiště** i po jeho změně. Zamčený otvor si nechá svůj.
+3. **Bouraná střecha je až druhá na řadě:** střešní okno, vikýř i vršek stěny se chytí té, která zůstane; bouraná platí
+   jen tam, kde jiná není. Osvětlení místnosti počítá okna své fáze. Na bourané ploché střeše se odvodnění ani atika
+   nekontrolují.

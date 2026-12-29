@@ -3,6 +3,7 @@
 // vytažením hydroizolace. Hranice jsou v projektu (`project.drainageRules`). Varují, nebrání.
 import { nearestOnPath, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { isMain } from '../fixture/main.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
 import { parapetEdges, slabUpturn, type ParapetEdge } from '../parapet/find.ts';
@@ -198,6 +199,6 @@ export function slabDrainageIssues(model: Model, slab: Slab): DrainageIssue[] {
 
 export function checkDrainage(model: Model, storeyId?: Id): DrainageIssue[] {
   return allSlabs(model)
-    .filter((s) => s.variant.kind === 'main' && (!storeyId || s.storeyId === storeyId))
+    .filter((s) => isMain(s) && (!storeyId || s.storeyId === storeyId))
     .flatMap((s) => slabDrainageIssues(model, s));
 }

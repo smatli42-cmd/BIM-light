@@ -3,6 +3,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
+import { checkDrainage } from '../flat-roof/check.ts';
 import { parapetRoof } from './recipe.ts';
 
 const N = 'STAV-plocha-strecha P2';
@@ -34,6 +35,18 @@ describe(`${N} 5–6: kontrola atik`, () => {
     expect(check(f).filter((i) => i.kind !== 'short')).toEqual([]);
     f.run('slabType.update', { typeId: r.typeId, upturn: 600 });
     expect(check(f).filter((i) => i.kind === 'parapet')).toHaveLength(4);
+  });
+
+  it('rozhodnutí 6 (stavy prvků), revize 12-29: bouraná střecha se na atiku ani odvodnění nekontroluje', () => {
+    const f = fixture();
+    const r = parapetRoof(f, 600);
+    const roofs = () => [
+      ...check(f).filter((i) => i.kind === 'parapet'),
+      ...checkDrainage({ ...f.model, drains: {} }),
+    ];
+    expect(roofs().map((i) => i.kind)).toEqual(expect.arrayContaining(['parapet', 'drainCount']));
+    f.run('slab.update', { slabIds: [r.slabId], status: 'demolished' });
+    expect(roofs()).toEqual([]);
   });
 
   it(`${N} 6: pochozí střecha s atikou 500 nad povrchem → fallGuard; zábradlí 1000 po hraně ho odstraní`, () => {
