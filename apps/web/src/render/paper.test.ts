@@ -22,4 +22,15 @@ describe('koncepce-rozhrani / 5: barvy výkresu na tmavém podkladu (jen zobraze
     expect(forPaper(mask, 'dark')).toMatchObject({ color: PAPER_BG.dark });
     expect(forPaper(mask, 'light')).toBe(mask);
   });
+  it('zkušební stavby 1-11: plná šipka řezu je na tmavém podkladu světlá jako její čára; plocha materiálu ne', () => {
+    const source = { role: 'šipka řezu' };
+    const head: Primitive = { kind: 'fill', polygon: [], color: '#000000', transparency: 0, source };
+    expect(forPaper(head, 'dark')).toMatchObject({ color: inkColor('#000000', 'dark') });
+    expect(forPaper({ ...head, color: '#d9d9d9' }, 'dark')).toMatchObject({
+      color: fillColor('#d9d9d9', 'dark'),
+    });
+    expect(forPaper({ ...head, transparency: 60 }, 'dark')).toMatchObject({
+      color: fillColor('#000000', 'dark'),
+    });
+  });
 });

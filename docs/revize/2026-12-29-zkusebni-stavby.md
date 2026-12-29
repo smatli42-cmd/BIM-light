@@ -53,6 +53,7 @@ oken, dveří, stěn, desek a střech, výkres A3 s půdorysem a řezem na 4 kli
 | 1-6 | Místnosti vložené do 2.NP dostaly číslo 3.01 | `auto/pruchod-stavbou` |
 | 1-7 | Schodiště čárou: zbylý jediný stupeň nešlo dokreslit, klik do podesty mlčel | `auto/pruchod-stavbou` |
 | 1-9 | Po změně tloušťky stěn se řada kót rozpadla do schodů | `auto/pruchod-stavbou` |
+| 1-11 | Na tmavém podkladu zůstaly šipky řezů (a jiné plné značky) černé, skoro neviditelné | `auto/pruchod-stavbou` |
 | 1-8 | Krátké kóty v řadě se v 1 : 100 kryly, celková kóta byla jen 4,5 mm za řetězem | **čeká na schválení**, `nahledy/kresba-stavby` |
 | 1-10 | Fasáda přes dvě podlaží měla čáru v úrovni podlahy | **čeká na schválení**, `nahledy/kresba-stavby` |
 

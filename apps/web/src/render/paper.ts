@@ -45,6 +45,12 @@ export function fillColor(c: string, paper: Paper): string {
   return rgb ? hex(rgb.map((v, i) => v * 0.45 + (bg[i] as number) * 0.55) as Rgb) : c;
 }
 
+/** Plná černá výplň je značka kreslená inkoustem (šipka řezu, tečka, severka), ne plocha materiálu. */
+const isInk = (c: string, transparency: number): boolean => {
+  const rgb = transparency === 0 ? parse(c) : null;
+  return !!rgb && luma(rgb) < 0.05;
+};
+
 /** Primitivum s barvami pro daný podklad (na papíře beze změny). */
 export function forPaper(p: Primitive, paper: Paper): Primitive {
   if (paper === 'light') return p;
@@ -52,7 +58,8 @@ export function forPaper(p: Primitive, paper: Paper): Primitive {
   if (p.kind === 'text') return { ...p, color: inkColor(p.color, paper) };
   // Maska je plocha papíru: na tmavém má jeho barvu, ne ztlumenou bílou.
   if (p.kind === 'fill' && p.source.role === SYMBOL_MASK_ROLE) return { ...p, color: PAPER_BG[paper] };
-  if (p.kind === 'fill') return { ...p, color: fillColor(p.color, paper) };
+  if (p.kind === 'fill')
+    return { ...p, color: (isInk(p.color, p.transparency) ? inkColor : fillColor)(p.color, paper) };
   if (p.kind === 'image') return p;
   return {
     ...p,
