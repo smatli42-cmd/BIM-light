@@ -159,6 +159,7 @@
   "ceiling.delete",
   "ceiling.deleteLevel",
   "ceiling.moveLevel",
+  "ceiling.setAttic",
   "ceiling.setEdge",
   "ceiling.setFixtureRow",
   "ceiling.setOutline",
