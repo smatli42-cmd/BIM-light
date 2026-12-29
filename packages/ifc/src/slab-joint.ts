@@ -64,7 +64,8 @@ function partsOf(m: Model, w: Wall, g: WallGeometry, band: number, bottom: numbe
   );
   const inner = cuts.flat().flatMap((c) => [c.bottom, c.top]);
   const zs = [bottom, ...inner.filter((z) => z > bottom + 0.01 && z < top - 0.01), top];
-  const levels = [...new Set(zs)].sort((a, b) => a - b);
+  // Dvě stejné výšky, které se liší jen zaokrouhlením, nejsou dvě části (část nulové výšky IFC nezná).
+  const levels = zs.sort((a, b) => a - b).filter((z, i) => !i || z - (zs[i - 1] as number) > 0.01);
   return levels.slice(1).flatMap((z1, k): WallPart[] => {
     const z0 = levels[k] as number;
     const at = cuts.map((cs) => cs.filter((c) => c.bottom <= z0 + 0.01 && c.top >= z1 - 0.01));

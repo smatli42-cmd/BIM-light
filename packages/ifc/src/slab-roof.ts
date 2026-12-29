@@ -13,7 +13,7 @@ import {
   type Slab,
 } from '@bim-light/core';
 import { ceilingLayerMesh } from '@bim-light/core/solids-3d';
-import { facetedBrep, meshFaceSet, type BrepPoint } from './brep.ts';
+import { facetedBreps, meshFaceSet, type BrepPoint } from './brep.ts';
 import type { IfcContext } from './context.ts';
 import { str, type Raw } from './step.ts';
 
@@ -48,7 +48,10 @@ export function joinedSlabBody(c: IfcContext, m: Model, s: Slab, z0: number): Ra
     );
   return shape(
     c,
-    solids.map((x) => facetedBrep(c, { bottom: x.bottom.map(f), top: x.top.map(f) })),
+    facetedBreps(
+      c,
+      solids.map((x) => ({ bottom: x.bottom.map(f), top: x.top.map(f) })),
+    ),
   );
 }
 
@@ -84,6 +87,9 @@ export function clippedPlaneBody(
   const f = shift(dz);
   return shape(
     c,
-    own.map((x) => facetedBrep(c, { bottom: x.bottom.map(f), top: x.top.map(f) })),
+    facetedBreps(
+      c,
+      own.map((x) => ({ bottom: x.bottom.map(f), top: x.top.map(f) })),
+    ),
   );
 }

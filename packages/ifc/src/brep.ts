@@ -50,30 +50,21 @@ function twisted(q: readonly BrepPoint[]): boolean {
   return l > 0 && Math.max(...ds) - Math.min(...ds) > 0.01;
 }
 
-/** Uzavřené těleso hranolu (normály ven); stěny bez plochy se vynechají, zkroucená plocha jsou trojúhelníky (jako ve 3D). `diagonal` = vede úhlopříčka od začátku dolní hrany? */
-export function facetedBrep(
-  c: IfcContext,
-  s: BrepPrism,
-  diagonal: (a: BrepPoint, b: BrepPoint) => boolean = () => true,
-): Raw {
+type Diagonal = (a: BrepPoint, b: BrepPoint) => boolean;
+
+/** Bod zaokrouhlený na 0,001 mm: body, které splynou (hranol seříznutý do břitu), jsou v souboru jednou. */
+const pointKey = (p: BrepPoint) =>
+  [p.x, p.y, p.z].map((v) => (Math.round(v * 1e3) / 1e3 + 0).toFixed(3)).join();
+
+/** Stěny hranolu (normály ven); stěny bez plochy se vynechají, zkroucená plocha jsou trojúhelníky (jako ve 3D). */
+function prismFaces(s: BrepPrism, diagonal: Diagonal): BrepPoint[][] {
   const n = s.bottom.length;
-  // Body, které splynou (hranol seříznutý do břitu), jsou v souboru jednou.
-  const known = new Map<string, Raw>();
-  const key = (p: BrepPoint) => [p.x, p.y, p.z].map((v) => (Math.round(v * 1e3) / 1e3 + 0).toFixed(3)).join();
-  const pt = (p: BrepPoint) => {
-    const k = key(p);
-    const hit = known.get(k) ?? point3(c.w, p.x, p.y, p.z);
-    known.set(k, hit);
-    return hit;
-  };
-  const faces: Raw[] = [];
+  const faces: BrepPoint[][] = [];
   const add = (loop: readonly BrepPoint[]) => {
-    const pts = loop.filter((p, i) => key(p) !== key(loop[(i + 1) % loop.length] as BrepPoint));
-    if (pts.length >= 3 && len3(normal(pts.map((p) => sub3(p, pts[0] as BrepPoint)))) > 1e-3)
-      faces.push(face(c, pts.map(pt)));
+    const pts = loop.filter((p, i) => pointKey(p) !== pointKey(loop[(i + 1) % loop.length] as BrepPoint));
+    if (pts.length >= 3 && len3(normal(pts.map((p) => sub3(p, pts[0] as BrepPoint)))) > 1e-3) faces.push(pts);
   };
-  const flat = !twisted(s.top) && !twisted(s.bottom);
-  if (flat) {
+  if (!twisted(s.top) && !twisted(s.bottom)) {
     add(s.top);
     add([...s.bottom].reverse());
   } else
@@ -94,9 +85,31 @@ export function facetedBrep(
       add([b, d, e] as BrepPoint[]);
     }
   }
-  const shell = c.w.add('IfcClosedShell', [faces]);
-  return c.w.add('IfcFacetedBrep', [shell]);
+  return faces;
 }
+
+function brepOf(c: IfcContext, faces: readonly (readonly BrepPoint[])[]): Raw {
+  const known = new Map<string, Raw>();
+  const pt = (p: BrepPoint) => {
+    const k = pointKey(p);
+    const hit = known.get(k) ?? point3(c.w, p.x, p.y, p.z);
+    known.set(k, hit);
+    return hit;
+  };
+  const list = faces.map((f) => face(c, f.map(pt)));
+  return c.w.add('IfcFacetedBrep', [c.w.add('IfcClosedShell', [list])]);
+}
+
+/** Uzavřené těleso hranolu. `diagonal` = vede úhlopříčka zkroucené stěny od začátku dolní hrany? */
+export const facetedBrep = (c: IfcContext, s: BrepPrism, diagonal: Diagonal = () => true): Raw =>
+  brepOf(c, prismFaces(s, diagonal));
+
+/** Tělesa kusů jednoho prvku; kus bez objemu (po řezech zbyla čára nebo plocha) v souboru není. */
+export const facetedBreps = (c: IfcContext, list: readonly BrepPrism[]): Raw[] =>
+  list
+    .map((s) => prismFaces(s, () => true))
+    .filter((faces) => faces.length >= 4)
+    .map((faces) => brepOf(c, faces));
 
 /** Uzavřené konvexní těleso ze stěn (trám se zakončením konců); stěny se otočí normálou ven. */
 export function convexBrep(c: IfcContext, faces: readonly (readonly BrepPoint[])[]): Raw {

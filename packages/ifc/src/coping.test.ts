@@ -23,7 +23,9 @@ describe(`${N}: oplechování v IFC (ověřeno knihovnou web-ifc)`, () => {
       const v = api.GetLineIDsWithType(id, type);
       return Array.from({ length: v.size() }, (_, i) => api.GetLine(id, v.get(i)));
     };
-    const covs = lines(WebIFC.IFCCOVERING).filter((c) => c.PredefinedType.value === 'COPING');
+    const covs = lines(WebIFC.IFCCOVERING).filter((c) => c.ObjectType?.value === 'COPING');
+    // COPING je ve výčtu až v IFC4.3; soubor je IFC4 (kontrola výstupů 2026-12-29).
+    expect(covs.map((c) => c.PredefinedType.value)).toEqual(['USERDEFINED', 'USERDEFINED']);
     expect(covs).toHaveLength(2);
     const rels = lines(WebIFC.IFCRELCOVERSBLDGELEMENTS);
     const walls = new Map(lines(WebIFC.IFCWALL).map((w) => [w.expressID, w.GlobalId.value]));

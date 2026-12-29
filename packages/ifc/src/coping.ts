@@ -1,5 +1,6 @@
-// Oplechování koruny stěny v IFC (STAV-plocha-strecha P2, akceptační list 7): IfcCovering COPING, tělo =
-// deska plechu a okapní nosy jako IfcFacetedBrep, materiál plechu, IfcRelCoversBldgElements ke stěně.
+// Oplechování koruny stěny v IFC (STAV-plocha-strecha P2, akceptační list 7): IfcCovering druhu COPING (výčet ho má
+// až v IFC4.3, v IFC4 je to USERDEFINED s ObjectType „COPING“), tělo = deska plechu a okapní nosy jako
+// IfcFacetedBrep, materiál plechu, IfcRelCoversBldgElements ke stěně.
 import { copingShape, type Id, type Model, type Wall } from '@bim-light/core';
 import { facetedBrep } from './brep.ts';
 import { placement, type IfcContext } from './context.ts';
@@ -34,11 +35,11 @@ export function writeCoping(
     null,
     str('Oplechování koruny'),
     null,
-    null,
+    str('COPING'),
     placement(c, storey.placement, { x: 0, y: 0, z: 0 }),
     shape,
     null,
-    en('COPING'),
+    en('USERDEFINED'),
   ]);
   c.w.add('IfcRelAssociatesMaterial', [
     str(derivedGlobalId(`${key}/material`)),
