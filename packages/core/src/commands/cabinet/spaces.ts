@@ -17,6 +17,7 @@ import {
   type HandleParam,
 } from './handle-type.ts';
 import { mergedWhole } from '../../cabinet/inside-merge.ts';
+import { withFrontLooks } from '../../cabinet/front-names.ts';
 import { barThickness, equalParts, withSplit } from '../../cabinet/inside-split.ts';
 import { copies, withRail } from '../../cabinet/space-copies.ts';
 import { laidSpaces, rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
@@ -145,16 +146,23 @@ export const cabinetMergeSpace = defineCommand<{ cabinetId: Id; path: GridPath }
     const at = nodeAt(root, path).kind === 'split' ? path : path.slice(0, -1);
     const first = [...at];
     for (let n = nodeAt(root, at); n.kind === 'split'; n = n.children[0] as SpaceNode) first.push(0);
-    return change(
+    const laid = laidSpaces(cabinetOf(model, cabinetId)).spaces;
+    const one = mergedWhole(nodeAt(root, at) as SpaceNode, at, laid);
+    const r = change(
       model,
       cabinetId,
-      (r) => {
-        const laid = laidSpaces(cabinetOf(model, cabinetId)).spaces;
-        const one = mergedWhole(nodeAt(r, at) as SpaceNode, at, laid);
-        return one ? replaceAt(r, at, () => one) : mergeAt(r, path);
-      },
-      (r) => removedAfterMerge(r, at, first),
+      (n) => (one ? replaceAt<CabinetSpace>(n, at, () => one) : mergeAt(n, path)),
+      (gone) => removedAfterMerge(gone, at, first),
     );
+    // Pár dvířek ze sloučených sloupců: levá po prvním sloupci, pravá po posledním.
+    const cols = nodeAt(root, at) as GridSplit<CabinetSpace>;
+    const pair = cols.dir === 'cols' && !!one;
+    const last = [...at, cols.children.length - 1];
+    const from = (i: number) => (pair ? { path: i ? last : first, i: 0 } : { path: first, i });
+    const next = withFrontLooks(cabinetOf(model, cabinetId), cabinetOf(r.model, cabinetId), [
+      { to: at, from },
+    ]);
+    return { ...r, model: putCabinet(r.model, next) };
   },
 });
 

@@ -6,6 +6,7 @@ import { withoutGoneBoards } from './board-gone.ts';
 import { withLedBays } from './led-bay.ts';
 import { uncutBoard } from './plinth-cut.ts';
 import { FILLER_TOP, fillerBoards } from './fillers.ts';
+import { keptName } from './front-names.ts';
 import { followCorpus } from './follow.ts';
 import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars, twin } from './bars.ts';
@@ -118,7 +119,7 @@ export function spaceFronts(base: Ctx, spaces: SpaceNode) {
 function kept(was: Board | undefined, g: Gen): Partial<Board> {
   if (!was || was.role !== g.role) return {};
   return {
-    name: was.name,
+    name: keptName(was.name, g.name),
     ...(was.materialId !== undefined && { materialId: was.materialId }),
     ...(was.cutouts?.length && { cutouts: was.cutouts }),
   };

@@ -5,6 +5,7 @@ import { replaceAt } from '../panel-grid/edit.ts';
 import { handShelves, placedByPart, putShelves } from './inside-shelves.ts';
 import { BELOW_TOP, type SpaceRail } from './rails.ts';
 import { removedAfterSplit } from './removed.ts';
+import { withFrontLooks } from './front-names.ts';
 import { roleThickness } from './roles.ts';
 import { copies } from './space-copies.ts';
 import { laidSpaces, MIN_SPACE, rebuildCabinet, spacesOf, spacesProblem } from './spaces.ts';
@@ -107,7 +108,14 @@ export function withSplit(
     replaceAt<CabinetSpace>(spacesOf(c), path, () => ({ ...node, children: kids })),
     removedAfterSplit(c.removed, path, node.children.length, pair),
   );
-  return typeof next === 'string' || !placed || face ? next : putShelves(next, placed);
+  if (typeof next === 'string') return next;
+  const n = node.children.length;
+  const looks = withFrontLooks(
+    c,
+    next,
+    places.map((p, k) => ({ to: p.path, from: (i) => ({ path, i: pair ? (k < n / 2 ? 0 : 1) : i }) })),
+  );
+  return !placed || face ? looks : putShelves(looks, placed);
 }
 
 /** Rozdělí přihrádku na díly `children`; smazané dílce zůstanou smazané i v dílech, police v ručních výškách stojí. */
