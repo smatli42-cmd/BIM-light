@@ -18,6 +18,7 @@ import {
 import type { Session } from '../../../session/session.ts';
 import { Txt } from '../../cabinet/fields.tsx';
 import { More, Num } from '../../cabinet-panel/fields.tsx';
+import { NewStatusField } from '../../infobox/NewStatus.tsx';
 import { NewItemInfo, NewSeating } from '../../item/NewItemInfo.tsx';
 import { FurniturePreview } from '../../library/furniture/FurniturePreview.tsx';
 import { Act, Note, Section } from '../parts.tsx';
@@ -76,6 +77,12 @@ function Sizes({ s, x }: { s: Session; x: Piece & { source: PieceSource } }) {
   );
 }
 
+const NewStatus = ({ s }: { s: Session }) => (
+  <div class="cm-dnes">
+    <NewStatusField s={s} />
+  </div>
+);
+
 function DropType({ s, id }: { s: Session; id: string }) {
   const drop = () => {
     if (s.run('cabinetType.delete', { typeId: id }).ok) backToKinds(s);
@@ -100,6 +107,7 @@ export function PieceDetail({ s, x }: { s: Session; x: Piece & { source: PieceSo
       </Section>
       {source.by === 'empty' && <EmptyFields s={s} />}
       <Repeat s={s} />
+      <NewStatus s={s} />
       <Note>{LATER}</Note>
       {!type && source.by !== 'row' && (
         <More label="Označení" testid="cm-new-more">
@@ -138,6 +146,7 @@ export function ItemDetail({ s }: { s: Session }) {
         />
       </Section>
       <NewSeating s={s} />
+      <NewStatus s={s} />
       <Note>Míry jde změnit hned i potom. Klik vloží kus zadní hranou k bodu.</Note>
       <More label="Typ, natočení a šablona" testid="cm-new-item-more">
         <NewItemInfo s={s} />
@@ -173,6 +182,7 @@ export function AtypDetail({ s }: { s: Session }) {
           />
         </div>
       </Section>
+      <NewStatus s={s} />
       <Note>Kus se vloží v uložených mírách. Změníte je potom v jeho editoru.</Note>
       <Recent s={s} />
     </>

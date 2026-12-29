@@ -35,6 +35,8 @@ AI vkládá stejně: dotaz `electro.placeAt` vrátí místo jako klik myší, p�
 - **Tažením** posuneš prvek po stěně (zůstane na líci), stropní prvek volně. **Mezerník** přehodí stranu stěny.
 - V info boxu: typ (jen typy na stejné místo – stěna / strop), označení, poloha podél stěny, strana, výška
   a velikost značky. **Delete** smaže, Ctrl+Z vrátí.
+- **Stav (fáze)** *stávající*, *bourání* nebo *nový* změníš u jednoho i víc vybraných prvků; stav nových nastavíš
+  předem v panelu nástroje.
 - **Vlastní typ značky:** pod výběrem typu klikni na **Upravit typ**. Typ z knihovny se nemění – udělej si kopii
   a u ní změň název, popis do legendy a výchozí výšku. Změna platí pro všechny značky typu. Smazat jde jen typ,
   který nic nepoužívá. Tvar značky kopie přebírá, kreslit ho zatím nejde.

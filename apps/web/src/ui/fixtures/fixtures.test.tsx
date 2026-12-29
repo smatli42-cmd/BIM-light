@@ -84,6 +84,23 @@ describe(`${T} 6: nabídka a vkládání`, () => {
     expect(p.all()).toContain('Baterie k umyvadlu na desku');
   });
 
+  it('zkušební stavby 2-6: stav je vidět už při vkládání a u vložené vany jde změnit na bourání', () => {
+    const s = session();
+    s.options.newStatus = 'existing';
+    openFixtures(s);
+    const p = panel(() => <FixturePanel s={s} />);
+    p.click('fixture-vana');
+    expect(p.el('new-status').value).toBe('existing');
+    p.pick('new-status', 'new');
+    expect(s.options.newStatus).toBe('new');
+    const { s: t, id } = withWc();
+    const shown = itemPanel(t, id);
+    shown.pick('furniture-status', 'demolished');
+    expect(t.model.items[id]?.status).toBe('demolished');
+    t.undo();
+    expect(t.model.items[id]?.status).toBe('new');
+  });
+
   it(`${T} 3: závěsné WC má v panelu Horní hranu 400 (hrana mísy), uloží se sedátko o 40 výš`, () => {
     const s = session();
     openFixtures(s);

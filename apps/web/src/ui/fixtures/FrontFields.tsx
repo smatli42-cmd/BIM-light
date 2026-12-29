@@ -6,6 +6,7 @@ import { fixtureUi, setFixtureUi } from '../../session/fixtures.ts';
 import type { Session } from '../../session/session.ts';
 import { Note, Tabs } from '../cabinet-menu/parts.tsx';
 import { Num } from '../cabinet-panel/fields.tsx';
+import { NewStatusField } from '../infobox/NewStatus.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { NumberInput } from '../NumberInput.tsx';
 
@@ -67,6 +68,9 @@ export function FrontPlace({ s }: { s: Session }) {
           s.changed();
         }}
       />
+      <div class="cm-dnes">
+        <NewStatusField s={s} />
+      </div>
       <Note>Umyvadlo, WC a radiátor, které na stěně už visí, přejdou na předstěnu a jejich osa zůstane.</Note>
     </div>
   );

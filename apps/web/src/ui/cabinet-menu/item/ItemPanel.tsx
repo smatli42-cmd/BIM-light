@@ -14,6 +14,7 @@ import { shownParams } from '../../../session/fixtures.ts';
 import type { Session } from '../../../session/session.ts';
 import { Txt } from '../../cabinet/fields.tsx';
 import { Check, Num } from '../../cabinet-panel/fields.tsx';
+import { ItemStatus } from '../../furniture/FurnitureStatus.tsx';
 import { PlanOrder } from '../../furniture/PlanOrder.tsx';
 import {
   FIXTURE_LABEL,
@@ -110,6 +111,7 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
       <OutletsRow s={s} it={it} open={() => open('vyvody')} />
       <ProductRow s={s} it={it} type={type} open={() => open('vyrobek')} />
       <Materials s={s} it={it} type={type} />
+      <ItemStatus s={s} id={it.id} />
       <PlanOrder s={s} ids={[it.id]} />
       <div class="cm-sez">
         <Row

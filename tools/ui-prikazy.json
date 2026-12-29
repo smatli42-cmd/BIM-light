@@ -315,6 +315,7 @@
   "furniture.setDistance",
   "furniture.setMark",
   "furniture.setPlanOrder",
+  "furniture.setStatus",
   "group.copy",
   "group.copyToStoreys",
   "group.create",

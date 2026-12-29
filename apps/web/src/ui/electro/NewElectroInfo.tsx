@@ -5,6 +5,7 @@ import { ELECTRO_FAMILIES, parseNumber, type ElectroFamily } from '@bim-light/co
 import { electroDefaults, electroTypeFor } from '../../session/electro-defaults.ts';
 import { currentSet, switchSet } from '../../session/sets.ts';
 import type { Session } from '../../session/session.ts';
+import { NewStatusField } from '../infobox/NewStatus.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { TextField } from '../infobox/RoomFields.tsx';
 import { ElectroTypeCard } from './ElectroTypeCard.tsx';
@@ -66,6 +67,10 @@ function SetNotice({ s }: { s: Session }) {
   );
 }
 
+const MarkField = ({ value, on }: { value: string; on: (mark: string) => void }) => (
+  <TextField label="Označení" testid="electro-new-mark" value={value} onSet={(v) => on(v.trim())} />
+);
+
 export function NewElectroInfo({ s }: { s: Session }) {
   const d = electroDefaults(s);
   const id = electroTypeFor(s);
@@ -106,12 +111,8 @@ export function NewElectroInfo({ s }: { s: Session }) {
             onSet={(v) => setHeight(v, (height) => set({ height }))}
           />
         )}
-        <TextField
-          label="Označení"
-          testid="electro-new-mark"
-          value={d.mark}
-          onSet={(v) => set({ mark: v.trim() })}
-        />
+        <MarkField value={d.mark} on={(mark) => set({ mark })} />
+        <NewStatusField s={s} />
       </Section>
     </div>
   );

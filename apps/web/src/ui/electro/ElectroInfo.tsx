@@ -5,6 +5,7 @@ import { electroHeight, electroSymbolSize, lengthOf, type ElectroElement } from 
 import { oneStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
+import { StatusSelect } from '../infobox/StatusSelect.tsx';
 import { Num, Seg } from '../stair/StairFields.tsx';
 import { TextField } from '../infobox/RoomFields.tsx';
 import { ElectroTypeCard } from './ElectroTypeCard.tsx';
@@ -69,6 +70,17 @@ function Placement({ s, el, update }: { s: Session; el: ElectroElement; update: 
   );
 }
 
+/** Stav (fáze) jednoho i víc prvků jedním krokem Zpět. */
+function StatusField({ s, elements }: { s: Session; elements: readonly ElectroElement[] }) {
+  const first = elements[0]?.status;
+  const pick = (status: string) =>
+    oneStep(s, 'Stav elektro prvků', () => {
+      for (const el of elements) s.run('electro.update', { elementId: el.id, status });
+    });
+  const same = elements.every((el) => el.status === first);
+  return <StatusSelect testid="electro-status" value={same ? first : undefined} onPick={pick} />;
+}
+
 function OneElectro({ s, el }: { s: Session; el: ElectroElement }) {
   const update: Update = (p) => s.run('electro.update', { elementId: el.id, ...p });
   const t = s.model.electroTypes[el.typeId];
@@ -94,6 +106,7 @@ function OneElectro({ s, el }: { s: Session; el: ElectroElement }) {
           value={el.mark}
           onSet={(v) => update({ mark: v.trim() })}
         />
+        <StatusField s={s} elements={[el]} />
       </Section>
       <Placement s={s} el={el} update={update} />
       <Section title="Značka v půdorysu" info="Velikost značky na papíře (mm); měřítko ji nemění.">
@@ -122,6 +135,7 @@ export function SelectedElectroInfo({ s, elements }: { s: Session; elements: rea
   return (
     <div data-testid="electro-info">
       <Section title={`Elektro prvky: ${elements.length}`} info="Hodnoty uprav u jednotlivého prvku.">
+        <StatusField s={s} elements={elements} />
         <p class="hint">Vyber jeden prvek, ať vidíš jeho osazení a značku.</p>
       </Section>
     </div>

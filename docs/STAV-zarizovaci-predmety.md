@@ -197,6 +197,9 @@ Z5 A:
 69. Písmeno pohledu je pořadí stěny ve výkresu a stejné má i orientační půdorys, proto je v ukázce sprcha „Pohled D“, ne B.
     Výchozí odpad závěsného WC je 220 a umyvadla 530 (maketa a návrh kap. 3). WC kombi má ve výpisu dál sedátko 420,
     maketa pro něj výšku neuvádí.
+70. Stav (stávající, bourání, nový) se mění u kusu i u víc kusů a celé sestavy naráz (`furniture.setStatus`). Deska nad
+    vybranými skříňkami a předměty v nich jdou s nimi, jen když měly stejný stav; nový dřez ve staré lince zůstane nový.
+71. Kde se překrývá bouraná a jiná místnost, patří předmět, nábytek a elektro do té, která se nebourá.
 
 ## Maketa × program (Z1)
 

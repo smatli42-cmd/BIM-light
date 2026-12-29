@@ -19,6 +19,7 @@ import type { Session } from '../../session/session.ts';
 import { ItemFields } from '../cabinet-menu/new/ItemField.tsx';
 import { Glyph, Grid, Note, Section, Tile } from '../cabinet-menu/parts.tsx';
 import { Num } from '../cabinet-panel/fields.tsx';
+import { NewStatusField } from '../infobox/NewStatus.tsx';
 import { NewSeating } from '../item/NewItemInfo.tsx';
 import { AxisBox } from './AxisBox.tsx';
 import { FIXTURE_LABEL, rimFields } from './FixtureParts.tsx';
@@ -121,6 +122,9 @@ function PlacingItem({ s, template }: { s: Session; template: string }) {
         <Front s={s} template={template} />
       </ItemFields>
       {top && <NewSeating s={s} d={item} />}
+      <div class="cm-dnes">
+        <NewStatusField s={s} />
+      </div>
       <Note>{`Po vložení se vrátí nabídka druhů. Se Shiftem zůstane ${short} v ruce.`}</Note>
     </div>
   );

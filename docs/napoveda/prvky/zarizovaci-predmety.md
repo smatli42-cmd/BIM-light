@@ -30,6 +30,9 @@ WC osou 450 od rohu = klik na ikonu, klik na WC, najet ke stěně, `450`, Enter.
 - Čárkovaný obdélník před předmětem je volné místo, které má zůstat. Kreslí se jen při vkládání.
 - Umyvadlo na desku a zapuštěné, stojánková baterie a dřez se vkládají na pracovní desku nebo stůl a vyříznou si v ní otvor, viz
   [Volný nábytek](napoveda:predmety#predmet-na-plose).
+- **Stav nových prvků (fáze)** je dole v panelu: *stávající*, *bourání*, nebo *nový*. Drží se z minula i od stěn a
+  místností, při přestavbě ho proto zkontroluj. U vloženého předmětu ho změníš v poli **Stav (fáze)**, i u víc
+  vybraných kusů, nábytku a celé sestavy najednou. Deska a dřez jdou s linkou, pokud měly stejný stav.
 - Dosavadní cesta přes Nábytek › Předměty zůstává.
 
 ## Umyvadla, bidet a vany

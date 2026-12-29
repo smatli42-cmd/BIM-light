@@ -79,4 +79,15 @@ describe(`AI scénář: ${S}`, () => {
     c.ai.call('symbol.update', { ids: [symbol], planOrder: 'top' });
     expect(c.ai.raw('furniture.planCover', { viewId: c.viewId, elementId: symbol }).ok).toBe(false);
   });
+
+  it('zkušební stavby 2-6 / „starý stůl a židli vybourat“: stav kusů jedním příkazem, výkaz to ví', () => {
+    const c = start();
+    const put = (template: string, x: number) =>
+      must(c.ai.call<string[]>('item.place', { template, storeyId: c.storeyId, point: { x, y: 0 } })[0]);
+    const elementIds = [put('table', 0), put('chair', 2000)];
+    c.ai.call('furniture.setStatus', { elementIds, status: 'demolished' });
+    const states = Object.values(c.ai.model().items).map((x) => x.status);
+    expect(states).toEqual(['demolished', 'demolished']);
+    expect(c.ai.raw('furniture.setStatus', { elementIds, status: 'zbourat' }).ok).toBe(false);
+  });
 });
