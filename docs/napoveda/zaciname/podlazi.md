@@ -9,7 +9,8 @@ skupiny: [Projekt]
 ±0,000) a **konstrukční výšku** – výšku do dalšího podlaží. Každý prvek patří jednomu podlaží a jeho výšky
 se počítají od úrovně podlaží: když podlaží posuneš, prvky jdou s ním. Stěna může mít vršek vázaný na
 podlaží nad sebou („k 2.NP“), pak se po změně výšky podlaží sama prodlouží nebo zkrátí. Podlaží jsou
-naskládaná na sobě jako v Archicadu: změna výšky jednoho posune všechna nad ním.
+naskládaná na sobě jako v Archicadu: změna výšky jednoho posune všechna nad ním. U podzemního podlaží zůstane
+±0,000 na místě a posune se jeho podlaha i podlaží pod ním.
 
 ## Nastavení podlaží
 

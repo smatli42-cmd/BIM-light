@@ -31,6 +31,23 @@ function restack(model: Model, s: Storey, elevation: number, height: number): St
   return out;
 }
 
+/**
+ * Podzemní podlaží drží strop: ±0,000 a vše nad ním stojí, mění se podlaha a podlaží pod ním se posunou s ní (budova
+ * roste od ±0,000 dolů jako při vložení, vzor Archicad; zkušební stavby 6-1). null = nadzemní, platí `restack`.
+ */
+function restackBelow(model: Model, s: Storey, p: { elevation?: number; height?: number }): Storey[] | null {
+  const top = s.elevation + s.height;
+  if (top > EPS || (p.elevation !== undefined && p.height !== undefined)) return null;
+  const elevation = p.elevation ?? top - (p.height ?? s.height);
+  if (elevation >= top) return null;
+  const { stack, index } = storeyStack(model, s.id);
+  const shift = elevation - s.elevation;
+  return [
+    { ...s, elevation, height: top - elevation },
+    ...stack.slice(0, index).map((x) => ({ ...x, elevation: x.elevation + shift })),
+  ];
+}
+
 export const storeyUpdate = defineCommand<{
   storeyId: Id;
   name?: string;
@@ -42,7 +59,8 @@ export const storeyUpdate = defineCommand<{
   label: 'Upravit podlaží',
   description:
     'Změní název (přejmenuje i pracovní okna podlaží; ručně daný název se pak už nepřečísluje), úroveň (mm ' +
-    'nad ±0,000) nebo konstrukční výšku podlaží. Podlaží nad ním se posunou (jako Archicad); výšky stěn ' +
+    'nad ±0,000) nebo konstrukční výšku podlaží. Podlaží nad ním se posunou (jako Archicad); ' +
+    'u podzemního podlaží ±0,000 stojí a posune se podlaha a podlaží pod ním; výšky stěn ' +
     'vázaných na podlaží se přepočítají samy. keepElements s elevation = oprava špatně založené úrovně ' +
     '(krov na podlaží ve výšce 0): ostatní podlaží stojí a stěny, desky, střechy, krov, vikýře i schodiště ' +
     'zůstanou ve skutečné výšce, jen se přepočte jejich výška nad podlažím; podlaží s místnostmi nebo ' +
@@ -71,7 +89,9 @@ export const storeyUpdate = defineCommand<{
       const kept = relevelStorey(m, m.storeys[s.id] ?? s, p.elevation, p.height, ctx.newId);
       return { model: renumberStoreys(kept, s.buildingId) };
     }
-    const changed = restack(m, m.storeys[s.id] ?? s, p.elevation ?? s.elevation, p.height ?? s.height);
+    const changed =
+      restackBelow(m, m.storeys[s.id] ?? s, p) ??
+      restack(m, m.storeys[s.id] ?? s, p.elevation ?? s.elevation, p.height ?? s.height);
     const storeys = { ...m.storeys };
     for (const st of changed) storeys[st.id] = st;
     // Podlaží může přejít přes ±0,000 (z 1.NP na 1.PP): automatické názvy se přečíslují.
