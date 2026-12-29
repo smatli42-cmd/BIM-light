@@ -357,7 +357,8 @@ P9, kazety, lamely a akustika (29. 12. 2026):
 86. **Od rohu** začíná vlevo nahoře. Rastr leží podle nejdelší strany podhledu, v natočené místnosti se natočí s ní.
 87. **Počty:** výřez pro svítidlo nedělá kazetu řezanou, zbytek pod 1 cm² se nepočítá. Lamely ve výpisu po kusech nejsou.
 88. **Svítidlo přes víc kazet** sedne na celé kazety: přes sudý počet na spáru, přes lichý na střed, vždy
-    na nejbližší místo, kam se vejde. Do obsazené kazety příkaz s `tile` druhý kus nedá. Řada bodovek drží přesné míry
+    na nejbližší místo, kam se vejde. Do obsazené kazety klik ani `tile` druhý kus nedá a řekne
+    proč, s Alt jde položit volně. Dva kusy na sobě ohlásí kontrola. Řada bodovek drží přesné míry
     z P7, na středy ji dá tlačítko *Na střed kazety* nebo `tile`.
 89. **Řez kazetami:** pásnice T24 je 2 mm pod lícem kazet, profil v každé skutečné spáře. Výška podhledu je líc kazety.
 90. **Lamela** začíná u stěny, mezera je na spáře. Krajní lamela má nejmíň polovinu šířky modulu, u stěny se přiřízne.

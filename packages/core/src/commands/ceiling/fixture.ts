@@ -4,9 +4,9 @@ import type { LevelSide } from '../../ceiling/level-box.ts';
 import { adoptable } from '../../ceiling-fixture/adopt.ts';
 import { fixtureGaps, movedTo, onAxis } from '../../ceiling-fixture/gaps.ts';
 import { ensureFixtureType, type FixtureKind } from '../../ceiling-fixture/library.ts';
-import { fixtures, type Fixture } from '../../ceiling-fixture/place.ts';
+import type { Fixture } from '../../ceiling-fixture/place.ts';
 import { frameAt } from '../../ceiling-fixture/row.ts';
-import { fixtureTile } from '../../ceiling-fixture/tile-spot.ts';
+import { fixtureTile, takenText, tileTaken } from '../../ceiling-fixture/tile-spot.ts';
 import type { ElectroElement, FixtureSizes } from '../../electro/types.ts';
 import { dist, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
@@ -78,11 +78,13 @@ function onTiles(m: Model, list: readonly Fixture[]): ElectroElement[] {
   const at = list.map(
     (x) => fixtureTile(m, x) ?? fail('invalid', 'Zařízení neleží v kazetách, střed kazety tu není'),
   );
+  if (at.some((p, i) => at.some((q, j) => j < i && dist(p, q) < 1)))
+    fail('invalid', 'Dvě zařízení jsou ve stejné kazetě. Posuňte jedno do vedlejší.');
   const moved = new Set(list.map((x) => x.el.id));
-  const others = fixtures(m).filter((x) => !moved.has(x.el.id) && x.el.storeyId === list[0]?.el.storeyId);
-  const taken = (p: Vec2, i: number) =>
-    at.some((q, j) => j < i && dist(p, q) < 1) || others.some((x) => dist(p, x.at) < 1);
-  if (at.some(taken)) fail('invalid', 'Dvě zařízení jsou ve stejné kazetě. Posuňte jedno do vedlejší.');
+  for (const [i, { el }] of list.entries()) {
+    const taken = tileTaken(m, el, at[i] as Vec2, moved);
+    if (taken) fail('invalid', takenText(taken));
+  }
   return list.map(({ el }, i) =>
     el.host.kind === 'free' ? { ...el, host: { ...el.host, point: at[i] as Vec2 } } : el,
   );

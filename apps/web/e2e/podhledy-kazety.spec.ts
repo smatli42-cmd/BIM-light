@@ -34,8 +34,12 @@ test('navrh-podhledy P9: rastr od rohu jedním klikem, bodovka na střed kazety,
   await page.getByTestId('ceiling-add-spot').click();
   await click(page, 2800, 2600);
   await expect.poll(() => spots(page)).toContainEqual([2700, 2500]);
+  // Obsazená kazeta: klik řekne proč a nic nepoloží, kurzor zůstane nabitý.
   await tiles(page, 'add');
   await page.getByTestId('ceiling-add-spot').click();
+  await click(page, 2650, 2450);
+  await expect(page.getByText('V téhle kazetě už je bodovka')).toBeVisible();
+  expect(await spots(page)).toHaveLength(5);
   await page.keyboard.down('Alt');
   await click(page, 4600, 2600);
   await page.keyboard.up('Alt');

@@ -3,8 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureOf } from '../ceiling-fixture/place.ts';
 import { fixtureSpot } from '../ceiling-fixture/preview.ts';
+import { tileTaken } from '../ceiling-fixture/tile-spot.ts';
 import { polygonsArea } from '../covering/polygon.ts';
 import { vec } from '../geometry/index.ts';
+import { ceilingIssues } from './check.ts';
 import { ceilingBoards } from './edge-bodies.ts';
 import { gridJoints, panelCounts, panelGrid, slats, teeStrips, tileSpot } from './panel-grid.ts';
 import { ceilingQuantities, sheetQuantities } from './quantities.ts';
@@ -185,6 +187,29 @@ describe(`${P}: svítidlo v kazetě`, () => {
     plain.add({ clearHeight: 2600 });
     const where = { storeyId: plain.f.storeyId, kind: 'spot', point: vec(1000, 1000), tile: true };
     expect(() => plain.f.run('ceiling.addFixture', where)).toThrow('kazetách');
+  });
+
+  it(`${P} / 3: dvě zařízení na sobě v jedné kazetě kontrola ohlásí, vedle sebe v jiných ne`, () => {
+    const t = tiled();
+    const add = (x: number, y: number, kind = 'spot') =>
+      t.f.run('ceiling.addFixture', { storeyId: t.f.storeyId, kind, point: vec(x, y) });
+    const texts = () =>
+      ceilingIssues(t.f.model, t.s())
+        .filter((i) => i.kind === 'fixture')
+        .map((i) => i.message);
+    add(900, 1300);
+    add(1500, 1300);
+    expect(texts()).toEqual([]);
+    add(900, 1300, 'smoke');
+    expect(texts()).toEqual([
+      'Bodovka leží v kazetě přes jiné zařízení. Posuňte jedno do vedlejší kazety.',
+      'Hlásič kouře leží v kazetě přes jiné zařízení. Posuňte jedno do vedlejší kazety.',
+    ]);
+    // Výustka přes dvě kazety zabírá i jejich středy.
+    add(3600, 1300, 'vent');
+    const of = { storeyId: t.f.storeyId, status: 'new', variant: { kind: 'main' } } as const;
+    expect(tileTaken(t.f.model, of, vec(3300, 1300))?.type.name).toContain('ýustka');
+    expect(tileTaken(t.f.model, of, vec(4500, 1300))).toBeNull();
   });
 
   it(`${P} / 3: výřez pro svítidlo z celé kazety řezanou nedělá`, () => {

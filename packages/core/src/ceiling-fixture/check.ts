@@ -3,9 +3,10 @@ import { profiledRuns } from '../ceiling/edge-bodies.ts';
 import { insidePolys, toSegment } from '../ceiling/segments.ts';
 import { solvedCeiling, type CeilingSolved } from '../ceiling/solve.ts';
 import type { Model } from '../model/types.ts';
+import { tileTaken } from './tile-spot.ts';
 import { fixtureOutline, fixturePlace, fixtures, type Fixture, type FixturePlace } from './place.ts';
 
-type Fault = 'cove' | 'edge';
+type Fault = 'cove' | 'edge' | 'taken';
 
 function faultOf(m: Model, s: CeilingSolved, x: Fixture, place: FixturePlace): Fault | null {
   if (place.on === 'cove') return 'cove';
@@ -19,12 +20,14 @@ function faultOf(m: Model, s: CeilingSolved, x: Fixture, place: FixturePlace): F
   );
   if (inNeck) return 'cove';
   const level = s.regions.filter((r) => r.levelId === place.levelId).flatMap((r) => r.polygons);
-  return fixtureOutline(x, 1).every((p) => insidePolys(p, level)) ? null : 'edge';
+  if (!fixtureOutline(x, 1).every((p) => insidePolys(p, level))) return 'edge';
+  return tileTaken(m, x.el, x.at, new Set([x.el.id])) ? 'taken' : null;
 }
 
 const TEXT: Readonly<Record<Fault, string>> = {
   cove: 'leží v kaslíku, ne v podhledu. Posuňte zařízení do plochy.',
   edge: 'leží přes hranu úrovně nebo přes stěnu. Posuňte zařízení dál.',
+  taken: 'leží v kazetě přes jiné zařízení. Posuňte jedno do vedlejší kazety.',
 };
 
 /** Hlášky u podhledu, stejná vada u víc kusů jednoho typu je jedna. */

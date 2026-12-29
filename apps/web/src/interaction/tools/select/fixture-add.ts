@@ -1,6 +1,13 @@
 // Vložení zařízení do podhledu (návrh podhledů P7, maketa): dlaždice nabije kurzor, klik do podhledu položí kus nebo celou
 // řadu bodovek, která se rozdělí sama. Hned potom je vybraná a její míry jsou v panelu.
-import { fixtureGhost, fixtureSpot, type FixtureKind, type Vec2 } from '@bim-light/core';
+import {
+  fixtureGhost,
+  fixtureSpot,
+  takenText,
+  tileTaken,
+  type FixtureKind,
+  type Vec2,
+} from '@bim-light/core';
 import { flag } from '../../../flags.ts';
 import { drawingInFront } from '../../../session/ceiling-view.ts';
 import type { Session } from '../../../session/session.ts';
@@ -17,6 +24,7 @@ export class FixturePlaceMode implements Mode {
   active = true;
   readonly hint: string;
   private at: Vec2 | null = null;
+  private free = false;
 
   constructor(
     private readonly s: Session,
@@ -32,6 +40,7 @@ export class FixturePlaceMode implements Mode {
     const { s, tile } = this;
     const row = tile === 'row';
     const kind = row || !flag('podhledy-kazety') ? undefined : tile;
+    this.free = p.alt || !kind;
     this.at = fixtureSpot(s.model, s.view.storeyId, p.world, p.alt || row, kind);
   }
 
@@ -47,6 +56,9 @@ export class FixturePlaceMode implements Mode {
   private place() {
     const { s, at, tile } = this;
     if (!at) return s.toast('Klikněte do plochy podhledu.', 'bad');
+    const of = { storeyId: s.view.storeyId, status: 'new', variant: { kind: 'main' } } as const;
+    const taken = this.free ? null : tileTaken(s.model, of, at);
+    if (taken) return s.toast(`${takenText(taken)} S Alt ho položíte volně.`, 'bad');
     const where = { storeyId: s.view.storeyId, point: at };
     const r =
       tile === 'row'
