@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import { putRooms } from '../model/update.ts';
 import { allWalls, findWall } from '../wall/queries.ts';
 
-const other = <F extends 'ref' | 'opp'>(f: F) => (f === 'ref' ? 'opp' : 'ref');
+const other = (f: 'ref' | 'opp'): 'ref' | 'opp' => (f === 'ref' ? 'opp' : 'ref');
 
 function turnedWalls(before: Model, m: Model): ReadonlySet<Id> {
   if (before.elements === m.elements) return new Set();
