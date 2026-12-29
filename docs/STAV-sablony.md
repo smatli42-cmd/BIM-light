@@ -63,3 +63,10 @@ Starší etapy SP3 a SP4: `STAV-zobrazeni.md`; návrh `navrh-sablony-pohledy.md`
   projektu, údaje klienta a georeference se z balíčku vynechávají.
 - **SB12** Bez přepínače: klikání v Knihovně zůstalo, přibyl popisek místa a tlačítko.
 - **SB13** Zrušen strop 12 předloh podhledů; nejstarší se při něm potichu ztratila.
+
+## Revize přenosu 2026-12-30
+
+- **SB14** Položka, která jde do projektu jen jako závislost (kombinace vrstev stylu), nepřepíše to, co si projekt od
+  posledního převzetí změnil sám. Výslovně vybraná se přepíše jako dřív.
+- **SB15** `project.templateStatus` vrací k výběru `update` i `modes`: bez nich zůstala změna materiálu a typu v šabloně
+  nepřevzatá (výchozí *jen nové*). Výchozí režim v okně se nemění, čeká na rozhodnutí uživatele.

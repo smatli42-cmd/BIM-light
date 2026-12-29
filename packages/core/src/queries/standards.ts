@@ -13,6 +13,7 @@ import {
 import { S } from '../commands/schema.ts';
 import { createGlobalId } from '../ids/index.ts';
 import { isLinked, mergeIntoTemplate } from '../standards/apply.ts';
+import { partOf } from '../standards/parts.ts';
 import { previewMerge, previewStandards } from '../standards/preview.ts';
 import { readStandardsSource, readTemplateParam, sourceOfTemplate } from '../standards/source.ts';
 import { summarizeTemplate } from '../template/summary.ts';
@@ -70,7 +71,9 @@ export const projectTemplateStatus = defineQuery<{ template?: unknown }, unknown
     'S parametrem template (obsah souboru .bimtpl) porovná projekt se šablonou: linked = je to šablona projektu, ' +
     'newer = šablona má vyšší verzi, changes = položky, které se liší (state jako u project.standardsPreview), ' +
     'update = výběr parts pro project.applyStandards, který převezme jen novinky a změny šablony (změny ' +
-    'projektu a položky změněné na obou stranách nechává být). Automaticky se nic neaktualizuje. Model nemění.',
+    'projektu a položky změněné na obou stranách nechává být); modes = režim, který k update patří: knihovny a typy ' +
+    'jsou jinak „jen nové“ a jejich změna v šabloně by zůstala stát (přepsaný typ změní své prvky). ' +
+    'Automaticky se nic neaktualizuje. Model nemění.',
   group: 'Projekt',
   params: S.object({ template: TEMPLATE }, []),
   examples: [{}, { template: { format: 'bim-light-template' } }],
@@ -85,8 +88,12 @@ export const projectTemplateStatus = defineQuery<{ template?: unknown }, unknown
       .filter((i) => i.state !== 'same')
       .map(({ part, id, name, state }) => ({ part, id, name, state }));
     const update: Record<string, string[]> = {};
-    for (const c of changes)
-      if (c.state === 'new' || c.state === 'template-changed') (update[c.part] ??= []).push(c.id);
+    const modes: Record<string, 'overwrite'> = {};
+    for (const c of changes) {
+      if (c.state !== 'new' && c.state !== 'template-changed') continue;
+      (update[c.part] ??= []).push(c.id);
+      if (c.state === 'template-changed' && partOf(c.part)?.slot) modes[c.part] = 'overwrite';
+    }
     return {
       templateRef,
       template: { id: t.id, name: t.name, version: t.version },
@@ -94,6 +101,7 @@ export const projectTemplateStatus = defineQuery<{ template?: unknown }, unknown
       newer: !!ref && ref.id === t.id && t.version > ref.version,
       changes,
       update,
+      modes,
     };
   },
 });

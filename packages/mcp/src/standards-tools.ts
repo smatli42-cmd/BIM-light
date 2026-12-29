@@ -82,7 +82,8 @@ export const STANDARDS_TOOLS: readonly ToolDescription[] = [
       'Šablona otevřeného projektu a co se v ní od vzniku projektu (nebo posledního převzetí) změnilo: newer = ' +
       'šablona má vyšší verzi, changes = položky se stavem (template-changed = změna v šabloně, project-changed = ' +
       'v projektu, both-changed = na obou stranách, new, removed), update = výběr parts pro ' +
-      'project_applyStandards, který převezme jen novinky a změny šablony. Bez templateId vezme šablonu projektu. ' +
+      'project_applyStandards, který převezme jen novinky a změny šablony; modes = režim, který k němu patří (bez něj ' +
+      'typy a knihovna zůstanou, jak jsou). Bez templateId vezme šablonu projektu. ' +
       'Nic se neaktualizuje samo.',
     inputSchema: {
       type: 'object',

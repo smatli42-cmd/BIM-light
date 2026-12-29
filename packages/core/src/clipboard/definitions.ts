@@ -51,6 +51,8 @@ export interface ImportOptions {
   readonly strictNames?: boolean;
   /** Otisk obsahu (porovnání se stavem při posledním převzetí); výsledek je v `uses` jako theirs / ours. */
   readonly fingerprint?: (content: unknown) => string;
+  /** Záznam cíle (otisk `ours`) se nepřepíše ani v režimu „přepsat“ – vlastní změna, kterou si nikdo nevybral. */
+  readonly keepOwn?: (slot: string, sourceId: Id, ours: string) => boolean;
 }
 
 export interface DefinitionImport {
@@ -157,6 +159,8 @@ export function importDefinitions(
       claimed,
     });
     if ('hit' in d) use(d.kind, d.hit, d.theirs, d.hit);
+    else if ('write' in d && o.keepOwn?.(slot, raw.id, fp(slot, d.ours) ?? ''))
+      use('skip', d.ours, d.write, d.ours);
     else if ('write' in d) {
       m = putDef(m, slot, d.write);
       overwritten.push(d.write.id);

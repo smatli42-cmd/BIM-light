@@ -209,6 +209,11 @@ export function transferStandards(
   const before = globals.reduce((m, g) => (EARLIER.has(g.key) ? earlyGlobal(m, g, run) : m), target);
   const plan = fieldPlan(before, source);
   const packed = withDrawings(before);
+  // Položka, která jde jen s vybranou, nepřepíše to, co si projekt od posledního převzetí změnil sám.
+  const keepOwn = (slot: string, id: Id, ours: string) => {
+    const base = o.base?.[fingerprintKey(slot, id)];
+    return base !== undefined && ours !== base && !pkg.picked.has(`${slot}/${id}`);
+  };
   const imported = importDefinitions(packed, packedDrawings(withFieldKeys(pkg.model, plan)), newId, {
     slots: STANDARDS_SLOTS,
     mode: modeOf,
@@ -217,6 +222,7 @@ export function transferStandards(
     strictNames: true,
     linked: o.linked,
     fingerprint,
+    keepOwn,
   });
   const r = withoutIdleAssets(imported, pkg.picked);
   const drawn = withoutDrawings(withNewLast(r.model, target, r.added), before, packed, newId);
