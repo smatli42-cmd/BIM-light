@@ -5,6 +5,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { clipped } from './clip-memo.ts';
 import { welded, type ClipOp } from './robust-clip.ts';
+import { stitched } from './stitch.ts';
 
 export interface PlanePolygon {
   /** Vnější obrys proti směru hodin (u, v v mm). */
@@ -115,11 +116,13 @@ export function union(a: readonly PlanePolygon[], add: readonly (readonly Vec2[]
 }
 
 /**
- * Sjednocení obrysů, které na sebe navazují jen na chybu výpočtu (výseče točitých stupňů, RD-76): bez svaření
- * blízkých vrcholů by mezi nimi zůstala neviditelná mezera a plocha by se rozpadla.
+ * Sjednocení obrysů, které na sebe navazují jen na chybu výpočtu (výseče točitých stupňů, RD-76; cokoli pod obecným
+ * úhlem): bez svaření blízkých vrcholů a hran by mezi nimi zůstala neviditelná mezera a plocha by se rozpadla.
  */
-export const unionNear = (rings: readonly (readonly Vec2[])[]): PlanePolygon[] =>
-  rings.length ? fromMulti(joined(welded(rings.map((c) => [[ring(c)]] as MultiPolygon)))) : [];
+export function unionNear(rings: readonly (readonly Vec2[])[]): PlanePolygon[] {
+  const solid = stitched(rings).filter((r) => r.length >= 3 && Math.abs(signedArea(r)) > 1);
+  return solid.length ? fromMulti(joined(welded(solid.map((c) => [[ring(c)]] as MultiPolygon)))) : [];
+}
 
 /** Sjednocení dvou sad ploch (i s dírami). */
 export function unionAll(a: readonly PlanePolygon[], b: readonly PlanePolygon[]): PlanePolygon[] {

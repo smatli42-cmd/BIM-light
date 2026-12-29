@@ -1,5 +1,5 @@
 // Těleso části základu a sloučený obrys těles.
-import { unionAll, unionRings, type PlanePolygon } from '../covering/polygon.ts';
+import { unionAll, unionNear, type PlanePolygon } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
 import { loftAt, lofts, type Loft } from './loft.ts';
 import { cleanRing, isSlit } from './rings.ts';
@@ -35,7 +35,7 @@ export function mergedLofts(bodies: readonly FootingBody[], z0: number, z1: numb
 /** Sloučený obrys těles (jedna plocha z dílů, i s dírami). */
 export function mergedOutline(bodies: readonly Pick<FootingBody, 'shape'>[]): PlanePolygon[] {
   const all = bodies.flatMap((b) => b.shape);
-  const plain = unionRings(all.filter((p) => !p.holes.length).map((p) => p.outer));
+  const plain = unionNear(all.filter((p) => !p.holes.length).map((p) => p.outer));
   const merged = all.filter((p) => p.holes.length).reduce((acc, p) => unionAll(acc, [p]), plain);
   return merged.map((p) => ({ outer: cleanRing(p.outer), holes: p.holes.map((h) => cleanRing(h)) }));
 }
