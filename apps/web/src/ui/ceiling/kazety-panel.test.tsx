@@ -9,16 +9,11 @@ import {
 } from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { showCeiling } from '../../session/ceiling-state.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
 
-const on = vi.hoisted(() => ({ tiles: true }));
-vi.mock('../../flags.ts', async (load) => ({
-  ...(await load<object>()),
-  flag: (name: string) => name !== 'podhledy-kazety' || on.tiles,
-}));
 installDom();
 const { CeilingPanel, ceilingPanel } = await import('./CeilingPanel.tsx');
 const P = 'navrh-podhledy P9';
@@ -59,16 +54,10 @@ describe(`${P}: rastr kazet v panelu`, () => {
     expect(p.tiles()?.start).toBe('center');
   });
 
-  it(`${P} / 2: lamely rastr nemají a bez přepínače ho nemají ani kazety`, () => {
+  it(`${P} / 2: lamely rastr nemají`, () => {
     const slats = open('PO7');
     slats.click('ceiling-tab-set');
     expect(slats.ids()).not.toContain('ceiling-grid-center');
-    on.tiles = false;
-    const p = open('PO5');
-    p.click('ceiling-tab-set');
-    expect(p.ids()).toContain('ceiling-type-PO5');
-    expect(p.ids()).not.toContain('ceiling-grid-center');
-    on.tiles = true;
   });
 
   it(`${P} / 3: tlačítko Na střed kazety posune volně položenou bodovku`, () => {

@@ -8,7 +8,6 @@ import {
   type FixtureKind,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../../../flags.ts';
 import { drawingInFront } from '../../../session/ceiling-view.ts';
 import type { Session } from '../../../session/session.ts';
 import type { Mode } from '../../mode.ts';
@@ -39,8 +38,8 @@ export class FixturePlaceMode implements Mode {
   move(p: PointerInfo) {
     const { s, tile } = this;
     const row = tile === 'row';
-    const kind = row || !flag('podhledy-kazety') ? undefined : tile;
-    this.free = p.alt || !kind;
+    const kind = row ? undefined : tile;
+    this.free = p.alt || row;
     this.at = fixtureSpot(s.model, s.view.storeyId, p.world, p.alt || row, kind);
   }
 

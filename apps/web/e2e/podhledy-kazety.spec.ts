@@ -28,7 +28,7 @@ test('navrh-podhledy P9: rastr od rohu jedním klikem, bodovka na střed kazety,
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=podhledy-kazety&ukazka=podhledy-kazety');
+  await page.goto('./?ukazka=podhledy-kazety');
   await page.waitForFunction(() => !!window.__bim);
   await tiles(page, 'add');
   await page.getByTestId('ceiling-add-spot').click();

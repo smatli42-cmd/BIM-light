@@ -181,7 +181,7 @@ IFC čte v testech zpátky knihovna web-ifc (`packages/ifc/src/ceiling-parts.tes
 
 ## P9, kazety, lamely, akustika: akceptační list (příklady s mírami)
 
-Přepínač `podhledy-kazety`, ukázka `?flags=podhledy-kazety&ukazka=podhledy-kazety`. Místnost 7 200 × 5 000, podhled +2,600.
+Schváleno 29. 12. 2026, bez přepínače. Ukázka `?ukazka=podhledy-kazety`. Místnost 7 200 × 5 000, podhled +2,600.
 
 1. **Od středu** (výchozí): kazety 600 × 600 mají 12 sloupců a 9 řad, horní a spodní řada je 400 mm. Celých 84, řezaných 24.
    Místnost 7 300 × 5 000: kraje 350 mm, nikdy pod 300.
@@ -200,7 +200,7 @@ Přepínač `podhledy-kazety`, ukázka `?flags=podhledy-kazety&ukazka=podhledy-k
 
 P7 (zařízení v podhledu) schválil uživatel 28. 12. 2026 a je zapnutá natrvalo. P8 (výpis pro
 rozpočet a IFC po částech) schválil týž den a je také natrvalo. P9 (kazety, lamely, akustika)
-je hotová za přepínačem `podhledy-kazety` a čeká na schválení. Potom podle návrhu (kapitola 9) podkroví (P10) a AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
+schválil 29. 12. 2026 a je natrvalo. Potom podle návrhu (kapitola 9) podkroví (P10) a AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
 ikonu půdorysu, seznam patří Organizátoru.
 
 ## Rozhodl Code
@@ -352,7 +352,7 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
     končí a světlá výška jde k ní; dřív tam deskou procházel. V podkroví se hlásí i běžný doběh do šikminy.
 85. **Bouraná střecha** nový podhled neomezuje. Od 28. 12. 2026 s ní nepočítá ani světlá výška, objem a povrchy nové místnosti (R2812-1).
 
-P9, kazety, lamely a akustika (29. 12. 2026):
+P9, kazety, lamely a akustika (body 86–95 schválil uživatel 29. 12. 2026):
 
 86. **Od rohu** začíná vlevo nahoře. Rastr leží podle nejdelší strany podhledu, v natočené místnosti se natočí s ní.
 87. **Počty:** výřez pro svítidlo nedělá kazetu řezanou, zbytek pod 1 cm² se nepočítá. Lamely ve výpisu po kusech nejsou.

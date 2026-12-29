@@ -19,7 +19,6 @@ import { TextField } from '../infobox/RoomFields.tsx';
 import { HeadAct, mm } from './fields.tsx';
 import { FixturePic } from './FixtureTiles.tsx';
 import { RowForm } from './RowForm.tsx';
-import { tilesOn } from './TileGrid.tsx';
 
 interface Q {
   readonly s: Session;
@@ -93,7 +92,7 @@ function Sizes({ s, list }: Q) {
 
 /** Kusy v kazetách jedním klikem na středy svých kazet. */
 const ToTile = ({ s, list }: Q) =>
-  tilesOn() && list.every((x) => fixtureTile(s.model, x)) ? (
+  list.every((x) => fixtureTile(s.model, x)) ? (
     <Act testid="ceiling-fixture-tile" run={() => update(s, list, { tile: true })}>
       Na střed kazety
     </Act>
