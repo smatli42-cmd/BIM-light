@@ -1,14 +1,15 @@
 // Model bez některých stěn: líc za předstěnou a strop nad ní se počítají, jako by tu předstěna nebyla.
 import type { Id } from '../ids/index.ts';
+import { recentModels } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 
-const made = new WeakMap<Model, Map<string, Model>>();
+/** Jen poslední modely: historie Zpět drží všechny a s každým by v paměti zůstala i geometrie bez předstěny. */
+const made = recentModels<Model>();
 
 /** Stejné stěny téhož modelu dají stejný objekt, výpočty nad ním se tedy nezopakují. */
 export function withoutWalls(m: Model, ids: readonly Id[]): Model {
   if (!ids.length) return m;
-  const own = made.get(m) ?? new Map<string, Model>();
-  made.set(m, own);
+  const own = made(m);
   const key = [...ids].sort().join('|');
   const hit = own.get(key);
   if (hit) return hit;

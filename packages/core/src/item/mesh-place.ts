@@ -21,18 +21,39 @@ export function itemPlacement(f: ItemFrame): MeshPlacement {
   };
 }
 
-const PLACED = new WeakMap<TriMesh, Map<string, TriMesh>>();
+type Placed = WeakMap<TriMesh, Map<string, TriMesh>>;
+
+/**
+ * Kolik bodů sítí drží jedna polovina paměti; drží se nejvýš dvě (zařízená ukázka má v jednom modelu do 32 000 bodů).
+ * Tělesa typu žijí s typem, kdežto polohy s každým posunem stěny přibývají a s nimi i jejich průměty (výkres koupelny
+ * asi 1,5 MB na krok).
+ */
+const LIMIT = 100_000;
+
+let young: Placed = new WeakMap();
+let old: Placed = new WeakMap();
+let held = 0;
+
+/** Uloží síť; plná mladší polovina se stane starší a dosavadní starší vypadne (nejdéle nepoužité polohy). */
+function keep(local: TriMesh, key: string, m: TriMesh): TriMesh {
+  if (held > LIMIT) {
+    old = young;
+    young = new WeakMap();
+    held = 0;
+  }
+  const byPlace = young.get(local) ?? new Map<string, TriMesh>();
+  young.set(local, byPlace);
+  byPlace.set(key, m);
+  held += m.points.length;
+  return m;
+}
 
 /** Síť v modelu; stejné místo = stejný objekt (řez, pohled a přichytávání ji nepočítají znovu). */
 export function placedMesh(local: TriMesh, place: MeshPlacement): TriMesh {
-  const byPlace = PLACED.get(local) ?? new Map<string, TriMesh>();
-  PLACED.set(local, byPlace);
-  const old = byPlace.get(place.key);
-  if (old) return old;
-  const m = mapMesh(local, place.point, place.mirror);
-  if (byPlace.size >= 200) byPlace.clear();
-  byPlace.set(place.key, m);
-  return m;
+  const hit = young.get(local)?.get(place.key);
+  if (hit) return hit;
+  const before = old.get(local)?.get(place.key);
+  return keep(local, place.key, before ?? mapMesh(local, place.point, place.mirror));
 }
 
 interface Trimmed {

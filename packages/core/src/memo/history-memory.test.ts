@@ -5,10 +5,13 @@ import { cabinetSolids } from '../cabinet/solids.ts';
 import { roomSurfaces } from '../covering/surfaces.ts';
 import { roomTiling } from '../covering/tiles.ts';
 import { sequentialIds } from '../ids/index.ts';
+import { placedMesh } from '../item/mesh-place.ts';
+import type { MeshPlacement, TriMesh } from '../mesh/index.ts';
 import type { Model } from '../model/types.ts';
 import { buildSample, findSample, type Sample } from '../samples/index.ts';
 import { sectionFurniture } from '../section/furniture.ts';
 import { visibleWalls } from '../view/visible-walls.ts';
+import { withoutWalls } from '../wall-front/without.ts';
 
 const base = buildSample(findSample('koupelna') as Sample, sequentialIds());
 const first = <T>(all: Readonly<Record<string, T>> | undefined): T => Object.values(all ?? {})[0]!;
@@ -18,6 +21,7 @@ const CASES: readonly (readonly [string, (m: Model) => unknown])[] = [
   ['tělesa skříně', (m) => cabinetSolids(m, first(base.cabinets))],
   ['plochy místnosti', (m) => roomSurfaces(m, first(base.rooms))],
   ['spárořez místnosti', (m) => roomTiling(m, first(base.rooms))],
+  ['stavba bez předstěny', (m) => withoutWalls(m, [first(base.elements).id])],
   ['viditelné stěny', (m) => visibleWalls(m, first(base.views))],
 ];
 
@@ -35,5 +39,19 @@ describe('základy 35: výsledky starých kroků nezůstávají v paměti', () =
     const made = history.map((s) => sectionFurniture(base, s));
     expect(sectionFurniture(base, history[19]!)).toBe(made[19]);
     expect(sectionFurniture(base, history[0]!)).not.toBe(made[0]);
+  });
+
+  it('základy 35: tělesa předmětů – po posunech stěny se drží jen poslední polohy', () => {
+    const points = Array.from({ length: 2000 }, (_, i) => ({ x: i, y: 0, z: 0 }));
+    const local: TriMesh = { points, triangles: [], edges: [] };
+    const at = (n: number): MeshPlacement => ({
+      key: `posun ${n}`,
+      point: (q) => ({ ...q, y: q.y + n }),
+      dir: (v) => v,
+      mirror: false,
+    });
+    const made = Array.from({ length: 150 }, (_, n) => placedMesh(local, at(n)));
+    expect(placedMesh(local, at(149))).toBe(made[149]);
+    expect(placedMesh(local, at(0))).not.toBe(made[0]);
   });
 });
