@@ -11,7 +11,14 @@ import type { Room } from '../room/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { finishModel } from './finish-model.ts';
 import { faceLevel } from './face-level.ts';
-import { frontRings, frontsBefore, frontShelf, seenShape } from './front-faces.ts';
+import {
+  behindFronts,
+  frontRings,
+  frontsBefore,
+  frontShelf,
+  seenOpenings,
+  seenShape,
+} from './front-faces.ts';
 import { wallFaceRuns } from './room-runs.ts';
 import { horizontalPlane } from './frame.ts';
 import { jambSurfaces } from './jambs.ts';
@@ -100,6 +107,7 @@ function compute(model: Model, room: Room): CoveringSurface[] {
     count.set(key, index + 1);
     const fos = faceOpenings(model, room, wall, run, floorZ);
     const fronts = frontsBefore(model, run, walls);
+    const seen = fronts.length ? seenOpenings(fos, behindFronts(model, run, fronts, floorZ)) : fos;
     const shape = seenShape(model, room, wall, run, level, walls);
     const gone = fronts.length ? [...holes, ...fronts.flatMap((w) => frontRings(model, w))] : holes;
     const { vb, vt } = shape;
@@ -108,7 +116,7 @@ function compute(model: Model, room: Room): CoveringSurface[] {
         spans: noFloorSpans(run, gone),
         skirting,
       }),
-      ...jambSurfaces(model, room, wall, run, { floorZ, vb, vt, runIndex: index }, fos),
+      ...jambSurfaces(model, room, wall, run, { floorZ, vb, vt, runIndex: index }, seen),
       ...frontShelf(model, room, wall, run, { floorZ, roomH: level.roomH, runIndex: index }, shape),
     ];
   });

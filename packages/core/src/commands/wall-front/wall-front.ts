@@ -12,7 +12,7 @@ import { IFC_CLASS } from '../../model/categories.ts';
 import type { HeightBinding } from '../../model/height.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { putElements, putRooms } from '../../model/update.ts';
-import { FRONT, FRONT_MIN, gapAt, movedItems, type FrontSize } from '../../wall-front/gap.ts';
+import { coveredHoles, FRONT, FRONT_MIN, gapAt, movedItems, type FrontSize } from '../../wall-front/gap.ts';
 import { faceToRoom } from '../../wall-front/face.ts';
 import {
   FRONT_FACE,
@@ -26,6 +26,7 @@ import {
 } from '../../wall-front/place.ts';
 import { FRONT_DEPTH, frontType } from '../../wall-front/type.ts';
 import { withoutWalls } from '../../wall-front/without.ts';
+import { wallHeight } from '../../wall-height/resolve.ts';
 import { FLAT_TOP } from '../../wall-height/top-profile.ts';
 import type { Wall } from '../../wall/types.ts';
 import { wallOf } from '../lookup.ts';
@@ -68,6 +69,15 @@ function measured(m: Model, line: FaceLine, was: FrontSpan, p: Sizes): FrontSpan
   if (span.hi > right.t + 1)
     fail('invalid', `Předstěna přesahuje stěnu, úsek má ${Math.round(right.t - left.t)} mm`);
   return span;
+}
+
+/** Předstěna nezakryje dveře, okno ani výklenek, stejně jako při vložení myší; `was` = co zakrývá už teď. */
+function keepOpen(m: Model, line: FaceLine, s: FrontSpan, height: number | null, was: readonly Id[] = []) {
+  const hole = coveredHoles(m, line, s, height).find((o) => !was.includes(o.id));
+  if (!hole) return;
+  const { left } = faceRun(m, line, (s.lo + s.hi) / 2);
+  const [a, b] = [hole.lo, hole.hi].map((t) => Math.round(t - left.t));
+  fail('invalid', `Předstěna by zakryla otvor ve stěně (${a} až ${b} mm od levého rohu); zkrať ji nebo sniž`);
 }
 
 /** Uchytí předměty na líc ve stejném místě podél něj. */
@@ -154,6 +164,7 @@ export const wallFrontCreate = defineCommand<CreateParams>({
     if (typeof line === 'string') return fail('invalid-params', line);
     const size = { depth: p.depth ?? FRONT.depth, height: p.height === undefined ? FRONT.height : p.height };
     const span = spanFor(model, line, p, size);
+    keepOpen(model, line, span, size.height);
     const { model: m, typeId } = frontType(model, size.depth, ctx.newId);
     const front: Wall = {
       ...{ id: ctx.newId(), ifcClass: IFC_CLASS.wall, category: 'wall', discipline: wall.discipline },
@@ -185,6 +196,12 @@ export const wallFrontUpdate = defineCommand<Sizes & { wallId: Id }>({
     const moved = p.from !== undefined || p.to !== undefined;
     const was = spanOn(line, w.path);
     const span = moved ? measured(withoutWalls(m, [w.id]), line, was, p) : was;
+    if (moved || p.height !== undefined) {
+      const { top } = wallHeight(m, w);
+      const now = top - (m.storeys[w.storeyId]?.elevation ?? 0);
+      const had = coveredHoles(m, line, was, now).map((o) => o.id);
+      keepOpen(withoutWalls(m, [w.id]), line, span, p.height === undefined ? now : p.height, had);
+    }
     const next: FrontWall = {
       ...w,
       typeId,

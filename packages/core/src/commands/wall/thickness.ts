@@ -14,7 +14,7 @@ import { freeTypeName, putValidType } from '../wall-type/shared.ts';
 import { wallOf, wallTypeOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { idList, WALL_IDS } from './shared.ts';
+import { idList, turnable, WALL_IDS } from './shared.ts';
 
 /** Existující typ se stejnou skladbou, nebo nový (katalog kreslení 6; mění se jádro). */
 function typeForThickness(model: Model, type: WallType, thickness: number, newId: () => Id) {
@@ -94,7 +94,8 @@ export const wallSetReferenceLine = defineCommand<{
     ['referenceLine'],
   ),
   run(model, p) {
-    const walls = idList(p.wallIds, p.wallId, 'wallIds (stěny)').map((id) => {
+    const { ids, notes } = turnable(model, idList(p.wallIds, p.wallId, 'wallIds (stěny)'));
+    const walls = ids.map((id) => {
       const w = wallOf(model, id);
       if (p.referenceLine === 'core-face' && !typeHasCore(wallTypeOf(model, w.typeId)))
         fail('invalid', 'Typ stěny nemá jádro, „líc jádra“ nejde zvolit');
@@ -106,6 +107,6 @@ export const wallSetReferenceLine = defineCommand<{
       const path = w.taper ? slantedLine(w.path, shift(0), shift(1)) : offsetPath(w.path, shift(0));
       return { ...next, path };
     });
-    return { model: putElements(model, walls) };
+    return { model: putElements(model, walls), notes };
   },
 });

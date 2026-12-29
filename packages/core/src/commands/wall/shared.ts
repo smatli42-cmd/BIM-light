@@ -8,6 +8,7 @@ import { putElements } from '../../model/update.ts';
 import { propagateConnections, type WallMotion } from '../../wall/propagate.ts';
 import { arcProblem } from '../../wall/shape.ts';
 import type { Wall } from '../../wall/types.ts';
+import { isWallFront } from '../../wall-front/place.ts';
 import { detachedTop } from '../../wall-height/attach.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
@@ -22,6 +23,20 @@ export const WALL_IDS = { type: 'array', items: S.id, minItems: 1 } as JsonSchem
 export function idList(many: readonly Id[] | undefined, one: Id | undefined, what: string): Id[] {
   const ids = [...new Set([...(many ?? []), ...(one ? [one] : [])])];
   return ids.length ? ids : fail('invalid', `Chybí ${what}`);
+}
+
+/**
+ * Stěny, kterým jde změnit strana nebo referenční čára. Předstěna stojí vždy zády na líci své stěny (Z4-2): sama se
+ * odmítne s důvodem, ve výběru s jinými stěnami zůstane a příkaz to řekne.
+ */
+export function turnable(m: Model, ids: readonly Id[]): { ids: Id[]; notes: string[] } {
+  const free = ids.filter((id) => !isWallFront(findWall(m, id)));
+  if (!free.length && ids.length)
+    fail(
+      'invalid',
+      'Předstěna stojí zády ke své stěně, její strana ani referenční čára se nemění. Na druhou stranu stěny vlož novou.',
+    );
+  return { ids: free, notes: free.length < ids.length ? ['Předstěna zůstala zády ke své stěně.'] : [] };
 }
 
 export const HEIGHT_SCHEMA: JsonSchema = S.object(

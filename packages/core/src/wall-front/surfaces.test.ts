@@ -93,6 +93,30 @@ describe(`${T}: stěna za předstěnou`, () => {
   });
 });
 
+describe(`${T}: okno za předstěnou (Z4-1)`, () => {
+  it(`${T}: okno 600 × 600 s parapetem 900, vložené za předstěnu 1 200, má ostění jen nad ní`, () => {
+    const c = bath();
+    const { path } = must(findWall(c.ai.model(), c.top));
+    const jambs = (sill: number) => {
+      const [id] = c.ai.call<string[]>('opening.create', {
+        ...{ wallId: c.top, offset: Math.abs(1500 - path.start.x), width: 600, height: 600, sill },
+      });
+      const list = surfaces(c, c.top).filter((s) => s.place === 'jamb' && s.openingId === id);
+      c.ai.call('selection.delete', { openingIds: [id] });
+      return list;
+    };
+    const [free, low] = [jambs(1300), jambs(900)];
+    const part = (l: typeof low, p: string) => area(l.filter((s) => s.jambPart === p));
+    expect(part(free, 'left')).toBeGreaterThan(0);
+    expect(part(low, 'left') / part(free, 'left')).toBeCloseTo(0.5, 3);
+    expect(part(low, 'right') / part(free, 'right')).toBeCloseTo(0.5, 3);
+    // Spodní plocha ostění navazuje na poličku ve výšce 1 200.
+    const sill = must(low.find((s) => s.jambPart === 'sill'));
+    expect(Math.round(surfacePoint(sill.frame, { x: 0, y: 0 }).z)).toBe(1200);
+    expect(jambs(500)).toEqual([]);
+  });
+});
+
 describe(`${T}: spáry`, () => {
   /** Svislé spáry v půdorysném x a vodorovné ve výšce, na lícech stěny `id`. */
   const phase = (c: Bath, id: string) => {

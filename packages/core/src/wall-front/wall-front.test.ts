@@ -250,6 +250,63 @@ describe(`${T}: předstěna jde se stěnou za ní`, () => {
   });
 });
 
+describe(`${T}: předstěna a okno (Z4-1)`, () => {
+  /** Okno 600 × 600 v x 1 500–2 100 horní stěny. */
+  const withWindow = (sill: number) => {
+    const c = bath();
+    const { path } = wall(c, c.top);
+    const near = path.start.x < path.end.x ? 1500 : 2100;
+    const offset = Math.abs(near - path.start.x);
+    c.ai.call('opening.create', { wallId: c.top, offset, width: 600, height: 600, sill });
+    return c;
+  };
+
+  it(`${T}: kraje přes okno s nízkým parapetem příkaz odmítne a řekne, kde okno je`, () => {
+    const c = withWindow(900);
+    expect(() => front(c, { from: 900, to: 2400 })).toThrow(/zakryla otvor ve stěně \(1500 až 2100 mm/);
+    expect(xs(c, front(c, { from: 900, to: 1500 }))).toEqual([900, 1500]);
+    const high = withWindow(1500);
+    expect(xs(high, front(high, { from: 900, to: 2400 }))).toEqual([900, 2400]);
+  });
+
+  it(`${T}: předstěna se přes okno neroztáhne ani nezvýší, okno vložené za ni úpravě nebrání`, () => {
+    const c = withWindow(900);
+    const id = front(c, { from: 900, to: 1500 });
+    expect(() => c.ai.call('wallFront.update', { wallId: id, to: 2400 })).toThrow(/zakryla otvor/);
+    const high = withWindow(1500);
+    const under = front(high, { from: 900, to: 2400 });
+    expect(() => high.ai.call('wallFront.update', { wallId: under, height: null })).toThrow(/zakryla otvor/);
+    high.ai.call('wallFront.update', { wallId: under, height: 1400, depth: 150 });
+    const [o] = Object.values(high.ai.model().openings).filter((x) => x.hostId === high.top);
+    high.ai.call('opening.update', { openingIds: [must(o).id], sill: 900 });
+    high.ai.call('wallFront.update', { wallId: under, from: 1000 });
+    expect(xs(high, under)).toEqual([1000, 2400]);
+  });
+});
+
+describe(`${T}: strana předstěny (Z4-2)`, () => {
+  it(`${T}: Přehodit stranu ani referenční čáru předstěna nemění a řekne proč`, () => {
+    const c = bath();
+    const id = front(c);
+    const m = c.ai.model();
+    expect(() => c.ai.call('wall.flipSide', { wallIds: [id] })).toThrow(/zády ke své stěně/);
+    expect(() => c.ai.call('wall.setReferenceLine', { wallIds: [id], referenceLine: 'axis' })).toThrow(
+      /zády ke své stěně/,
+    );
+    expect(() => c.ai.call('wall.curve', { wallId: id, through: { x: 1600, y: 1800 } })).toThrow(/rovná/);
+    expect(c.ai.model()).toBe(m);
+  });
+
+  it(`${T}: ve výběru s jinou stěnou se přehodí jen ta druhá`, () => {
+    const c = bath();
+    const id = front(c);
+    const [side, own] = [wall(c, c.right).side, wall(c, id)];
+    c.ai.call('wall.flipSide', { wallIds: [id, c.right] });
+    expect(wall(c, c.right).side).not.toBe(side);
+    expect(wall(c, id).side).toBe(own.side);
+  });
+});
+
 it('navrh-zarizovaci-predmety 7: projekt bez předstěny její typ nemá', () => {
   const m = bath().ai.model();
   expect(Object.values(m.wallTypes).some((t) => t.name.startsWith('Předstěna'))).toBe(false);

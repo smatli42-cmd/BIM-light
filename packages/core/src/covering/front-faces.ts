@@ -16,6 +16,7 @@ import { loopRuns, type FaceRun } from './faces.ts';
 import { v3 } from './frame.ts';
 import { planePolygon, polygonsArea, rect } from './polygon.ts';
 import type { CoveringSurface } from './surface-types.ts';
+import type { FaceOpening } from './wall-surfaces.ts';
 import { zoneBandAt, zoneBands, zonesFor } from './zones.ts';
 
 type Loops = Pick<RoomShape, 'outline' | 'holes'>;
@@ -93,6 +94,21 @@ export function seenShape(
   const cut = behindFronts(m, run, frontsBefore(m, run, walls), level.floorZ);
   return coveredShape(faceShape(m, room, wall, run, level), cut);
 }
+
+/**
+ * Otvory, jejichž ostění je za předstěnami `cut` vidět (Z4-1): okno za ní má ostění až od její horní hrany, kde je i
+ * jeho spodní plocha. Otvor zakrytý celý ostění nemá.
+ */
+export const seenOpenings = (fos: readonly FaceOpening[], cut: readonly (readonly Vec2[])[]): FaceOpening[] =>
+  fos.flatMap((fo) => {
+    const tops = cut.flatMap((r) => {
+      const [us, vs] = [r.map((p) => p.x), r.map((p) => p.y)];
+      const over = Math.min(...us) < fo.u0 + 1 && Math.max(...us) > fo.u1 - 1 && Math.min(...vs) < fo.v0 + 1;
+      return over ? [Math.max(...vs)] : [];
+    });
+    const v0 = Math.max(fo.v0, ...tops);
+    return v0 < fo.v1 - 1 ? [v0 > fo.v0 ? { ...fo, v0 } : fo] : [];
+  });
 
 /** Horní polička předstěny: obkládá se jako spodní plocha ostění, spáry jdou z jejího líce. */
 export function frontShelf(

@@ -70,6 +70,8 @@ u stěny: vyplní volnou mezeru mezi rohy a sousedy (sprcha, vana, skříň).
   zůstanou na stěně a předměty jdou s lícem.
 - Umyvadlo, WC a radiátor, které na stěně už visí, přejdou na předstěnu a jejich osa zůstane. Když předstěnu smažeš,
   vrátí se na stěnu.
+- Dveře, výklenek ani okno s nízkým parapetem předstěna nezakryje. Stojí vždy zády ke své stěně, **Přehodit stranu** na ní
+  nejde; na druhou stranu stěny vlož novou.
 - Další předměty k ní vkládáš jako ke každé stěně, míra se píše od jejího kraje.
 - Předstěna jde se stěnou, za kterou stojí. Místnost je pod ní menší, strop a objem nad nízkou předstěnou se počítají dál.
 - Obklad přechází ze stěny na předstěnu se stejnými spárami, obkládá se i její horní polička a boky. Ve výkresu koupelny

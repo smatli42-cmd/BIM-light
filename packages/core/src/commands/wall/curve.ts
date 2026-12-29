@@ -7,6 +7,7 @@ import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import type { Wall } from '../../wall/types.ts';
 import { isOutlineRef } from '../../dimension/types.ts';
+import { isWallFront } from '../../wall-front/place.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -56,6 +57,7 @@ export const wallCurve = defineCommand<CurveParams>({
   ]),
   run(model, p) {
     const w = wallOf(model, p.wallId);
+    if (isWallFront(w)) fail('invalid', 'Předstěna je rovná jako líc stěny za ní, do oblouku nejde');
     if (!p.through && p.radius === undefined) fail('invalid', 'Zadejte bod oblouku nebo poloměr');
     const shape = (x: Wall): Path =>
       p.through

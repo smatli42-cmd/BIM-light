@@ -116,6 +116,7 @@ const sameSeat = (w: FrontWall, s: ReturnType<typeof seat>) =>
   w.front.face === s.front.face &&
   w.referenceLine === s.referenceLine &&
   w.side === s.side &&
+  w.path.kind === 'line' &&
   dist(w.path.start, s.path.start) < SAME &&
   dist(w.path.end, s.path.end) < SAME;
 

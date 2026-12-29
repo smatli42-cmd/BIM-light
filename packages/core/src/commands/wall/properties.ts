@@ -6,7 +6,7 @@ import type { Wall } from '../../wall/types.ts';
 import { wallOf, wallTypeOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand } from '../types.ts';
-import { WALL_IDS } from './shared.ts';
+import { turnable, WALL_IDS } from './shared.ts';
 import { normalizeRefLines } from '../wall-type/shared.ts';
 import { INSTANCE_PROPERTIES_SCHEMA } from '../../wall-props/params.ts';
 import { applyOverrides } from '../../wall-props/resolve.ts';
@@ -24,13 +24,18 @@ const update = (ids: Id[], model: Parameters<typeof wallOf>[0], fn: (w: Wall) =>
 export const wallFlipSide = defineCommand<{ wallIds: Id[] }>({
   name: 'wall.flipSide',
   label: 'Přehodit stranu',
-  description: 'Přehodí stranu tloušťky (mezerník). Referenční čára zůstane na místě.',
+  description:
+    'Přehodí stranu tloušťky (mezerník). Referenční čára zůstane na místě. Předstěna stranu nemění.',
   group: 'Stěna',
   shortcut: 'Space',
   params: S.object({ wallIds: WALL_IDS }, ['wallIds']),
-  run: (model, p) => ({
-    model: update(p.wallIds, model, (w) => ({ ...w, side: w.side === 'left' ? 'right' : 'left' })),
-  }),
+  run(model, p) {
+    const { ids, notes } = turnable(model, p.wallIds);
+    return {
+      model: update(ids, model, (w) => ({ ...w, side: w.side === 'left' ? 'right' : 'left' })),
+      notes,
+    };
+  },
 });
 
 export const wallSetType = defineCommand<{ wallIds: Id[]; typeId: Id }>({

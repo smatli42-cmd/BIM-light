@@ -35,6 +35,13 @@ export interface FrontSize {
   readonly height: number | null;
 }
 
+/** Výškový pás předstěny (mm od ±0,000). */
+function bandOf(m: Model, line: FaceLine, height: number | null) {
+  const s = m.storeys[line.wall.storeyId];
+  const z0 = s?.elevation ?? 0;
+  return { z0, z1: z0 + (height ?? s?.height ?? 3000) };
+}
+
 /** Dveře, okna s nízkým parapetem a výklenky: předstěna by je zakryla. */
 const holes = (m: Model, line: FaceLine, band: { z0: number; z1: number }) =>
   Object.values(m.openings).flatMap((o) => {
@@ -46,12 +53,14 @@ const holes = (m: Model, line: FaceLine, band: { z0: number; z1: number }) =>
       : [];
   });
 
+/** Otvory, které by předstěna v úseku `s` a do výšky `height` zakryla . */
+export const coveredHoles = (m: Model, line: FaceLine, s: FrontSpan, height: number | null) =>
+  holes(m, line, bandOf(m, line, height)).filter((o) => o.hi > s.lo + 1 && o.lo < s.hi - 1);
+
 /** Volná místa úseku líce kolem `t`. */
 export function frontGaps(m: Model, line: FaceLine, t: number, size: FrontSize, own?: Id): FrontSpan[] {
-  const z = m.storeys[line.wall.storeyId]?.elevation ?? 0;
   const run = faceRun(own ? withoutWalls(m, [own]) : m, line, t);
-  const top = size.height ?? m.storeys[line.wall.storeyId]?.height ?? 3000;
-  const band = { storeyId: line.wall.storeyId, depth: size.depth, z0: z, z1: z + top };
+  const band = { storeyId: line.wall.storeyId, depth: size.depth, ...bandOf(m, line, size.height) };
   const stay = (id: Id) => {
     const it = m.items?.[id];
     return !it || !axisFixture(m, it);
