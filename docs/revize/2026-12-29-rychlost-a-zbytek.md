@@ -37,10 +37,48 @@ Otisk všech ukázek před a po (model, půdorysy, řezy, výkazy, 3D, IFC; znov
 
 ### Zůstává
 
-- **Tah stěny v bytovém domě trvá asi 0,5 s na krok (střední):** po každé změně se přepočítají podlahy všech podlaží, i když se
-  týká jen jednoho. Roste úměrně modelu. Zrychlení by chtělo zjistit, na čem podlaha kterého podlaží závisí.
-- **První otevření 3D asi 2,7 s (nízká):** většinu bere hledání hran nábytku, u každé stejné skříňky zvlášť.
-- **PDF asi 1,2 s na výkres (nízká):** třetinu bere komprese souboru, zbytek kresba.
+- **PDF asi 0,8 s na výkres (nízká):** polovinu bere komprese. Jiná komprese by změnila bajty souboru, takže zůstala.
+- **První otevření 3D bytového domu asi 3,3 s výpočtu (nízká):** rozložené do mnoha malých kroků (tělesa stěn, sítě, stíny, hrany),
+  žádný už nevyčnívá.
+- **Tah konce stěny asi 0,1 s na krok (nízká):** při něm se kreslí skutečný náhled spojů, ne jen obrys jako při tahu celé stěny.
+
+### Druhé kolo: tah stěny, 3D a prohlížeč
+
+Tabulka výše je stav po prvním kole. Druhé kolo na stejném bytovém domě, ms (Node; tah a 3D jedním měřením před a po):
+
+| Operace | Dřív → teď |
+|---|---|
+| Krok tahu stěny: přepočet modelu + půdorys | 525 + 374 → asi 40 + 45 (při zátěži počítače 60 + 70) |
+| 3D poprvé: tělesa | 1 960 → asi 1 000 |
+| 3D poprvé: hrany a sítě v okně | celé okno 5 200 → 3 300 |
+| PDF 8 výkresů | 6 900 → 6 450 |
+
+- **Tah:** výška stěny, místnosti a podlahy se počítají jen tam, kde se změnil jejich skutečný vstup (stěna, její spoj, strop nad
+  ní, typ), ne při každé změně modelu. Náhodný tah stěn, otvorů a desek se po každém kroku i po Zpět porovnává s výpočtem od začátku
+  (`testing/stress/drag.ts`): vazby na strop, střecha s vikýřem, schodiště, kopie skupin. V CI krátký běh, místně přes všechny ukázky.
+- **3D:** hrany stejných skříněk se hledají jednou; hrana dlouhé stěny se nezkouší proti otvorům na jejím druhém konci. Hrany
+  a tělesa všech ukázek vyšly do bitu stejně.
+- **Starší chyba, opraveno:** po změně priorit materiálů zůstaly spoje stěn ve starém tvaru, dokud se některou stěnou nepohnulo
+  nebo se soubor neotevřel znovu. Data v souboru byla v pořádku, špatná byla jen kresba a výměry do té doby.
+
+**Skutečný prohlížeč** (Chromium bez okna a bez grafické karty, sestavená aplikace, bytový dům; čas do dalšího snímku, takže
+nejméně 17–33 ms):
+
+| Co uživatel dělá | ms |
+|---|---|
+| Pohyb myši, posun pohledu | 33 |
+| Přiblížení kolečkem | 50 (nejvíc 82) |
+| Podlaží poprvé / znovu | 155 / 50 |
+| Klik na stěnu (panel vlastností) | 80–105 |
+| Tah stěny, tah okna – krok | 33 |
+| Puštění stěny | 230 |
+| Tah konce stěny – krok | 120–135 |
+| Psaní do pole / potvrzení hodnoty | 17 / 150 |
+| 3D poprvé | 5 500 → 4 100–4 400 |
+| 3D zavřené a znovu otevřené | 5 600 → 1 000–1 700, z toho výpočet 0,2 s |
+
+Znovu otevřené 3D dřív počítalo všechno od začátku, protože paměť scény zanikla s oknem. Teď patří sezení. Cena: tělesa 3D zůstanou
+v paměti i po zavření okna. Zbytek času 3D je tu kreslení bez grafické karty, na běžném počítači bude kratší (neměřeno).
 
 ## 2. Terén, základy, plochá střecha, elektro, situace
 
