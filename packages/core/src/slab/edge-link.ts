@@ -33,13 +33,25 @@ interface Solved {
   readonly carrier: Carrier;
 }
 
+/** Konec hrany a a začátek hrany b v jejich rohu; liší se, jen když je mezi nimi schod. */
+interface Corner {
+  readonly end: Vec2;
+  readonly start: Vec2;
+}
+
 /** Roh mezi hranami a → b; `old` = dosavadní roh. */
-function corner(a: Solved, b: Solved, old: Vec2): Vec2 {
-  if (!a.path && !b.path) return old;
+function corner(a: Solved, b: Solved, old: Vec2): Corner {
+  const one = (p: Vec2): Corner => ({ end: p, start: p });
+  if (!a.path && !b.path) return one(old);
   const x = intersectNearest(a.carrier, b.carrier, old);
-  if (x) return x;
-  // Rovnoběžné (dvě hrany na jedné přímce, volná rovnoběžná s navázanou): bod se jen přisune na čáru.
-  return projectOnCarrier(old, (b.path ? b : a).carrier);
+  if (x) return one(x);
+  // Rovnoběžné: zdi za sebou v jedné přímce. Leží-li jejich čáry jinde (jiná tloušťka), je mezi hranami schod.
+  if (a.path && b.path) {
+    const step = { end: projectOnCarrier(old, a.carrier), start: projectOnCarrier(old, b.carrier) };
+    return dist(step.end, step.start) < MIN_EDGE ? one(step.start) : step;
+  }
+  // Volná rovnoběžná s navázanou: bod se jen přisune na čáru.
+  return one(projectOnCarrier(old, (b.path ? b : a).carrier));
 }
 
 /** Body jedné hrany od rohu `start` k rohu `end` (bez koncového bodu). */
@@ -70,13 +82,21 @@ export function shapeFromEdges(
   const out: Vec2[] = [];
   const next: SlabEdge[] = [];
   for (let i = 0; i < m; i++) {
-    const start = corners[i] as Vec2;
-    const end = corners[(i + 1) % m] as Vec2;
-    if (dist(start, end) < MIN_EDGE) return null;
+    const { start } = corners[i] as Corner;
+    const { end, start: after } = corners[(i + 1) % m] as Corner;
+    if (dist(start, end) < MIN_EDGE) {
+      // Schod mezi zdmi různé tloušťky na společném líci zmizel; navázaná hrana zmizet nesmí.
+      if (solved[i]?.path || edges[i]?.detached) return null;
+      continue;
+    }
     const pts = edgePoints(solved[i] as Solved, start, end);
     out.push(...pts);
     const { segments: _s, ...e } = edges[i] as SlabEdge;
     next.push(pts.length > 1 ? { ...e, segments: pts.length } : e);
+    if (after !== end) {
+      out.push(end);
+      next.push({});
+    }
   }
   if (outlineError(out) || signedArea(out) <= 0) return null;
   return { outline: out, edges: next };

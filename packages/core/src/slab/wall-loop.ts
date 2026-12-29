@@ -6,6 +6,8 @@ import { nearestOnPath, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { loopRuns } from '../covering/faces.ts';
 import type { Model, Status, VariantRef } from '../model/types.ts';
+import { removeElements, removeRelations } from '../model/update.ts';
+import { connectionsOf, sidesFor } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { freeSpaceLoops } from '../room/arrangement.ts';
 import { boundingWalls, wallSolids } from '../room/bounding.ts';
@@ -37,22 +39,39 @@ function loopsOf(model: Model, walls: readonly Wall[]): WallLoop[] {
     }));
 }
 
+/** Má stěna konec, na který žádná ze stěn `others` nenavazuje? */
+function hasFreeEnd(model: Model, id: Id, others: readonly Wall[]): boolean {
+  const near = new Set(others.map((w) => w.id));
+  const taken = connectionsOf(model, id)
+    .map((c) => sidesFor(c, id))
+    .filter((s) => near.has(s.other.wallId))
+    .map((s) => s.own.at);
+  return !(['ATSTART', 'ATEND'] as const).every((at) => taken.includes(at));
+}
+
+const withoutWall = (model: Model, id: Id): Model =>
+  removeRelations(
+    removeElements(model, new Set([id])),
+    connectionsOf(model, id).map((c) => c.id),
+  );
+
 /**
  * Obvod bez výběžků (konec příčky, pilíř u stěny): stěna je navíc, když prostor bez ní zůstane uzavřený jen
  * zbylými stěnami obvodu a nezmenší se. `keep` = stěna, na kterou uživatel klikl.
  */
 function withoutSpurs(model: Model, walls: readonly Wall[], loop: WallLoop, keep: Id): WallLoop {
-  let rest = walls;
-  let best = loop;
+  let [m, rest, best] = [model, walls, loop];
   for (const id of loop.wallIds) {
     if (id === keep) continue;
     const without = rest.filter((w) => w.id !== id);
-    const smaller = loopsOf(model, without).find(
+    // Zbytek zdi v nároží (zeď vybouraná za rohem): sousedé jsou k němu zkosení, bez něj by zůstal klín.
+    const x = hasFreeEnd(m, id, without) ? withoutWall(m, id) : m;
+    const smaller = loopsOf(x, without).find(
       (l) =>
         signedArea(l.outline) >= signedArea(best.outline) - 1 &&
         l.wallIds.every((w) => best.wallIds.includes(w)),
     );
-    if (smaller) [rest, best] = [without, smaller];
+    if (smaller) [m, rest, best] = [x, without, smaller];
   }
   return best;
 }
