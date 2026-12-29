@@ -1,10 +1,12 @@
-// Náhled vkládaného zařízení: kam ho klik položí (celé padesátky od stěny, osa úrovně) a jak se rozdělí řada. Příkaz potom
+// Náhled vkládaného zařízení: kam ho klik položí (střed kazety, celé padesátky od stěny, osa úrovně) a jak se rozdělí řada. Příkaz potom
 // dostane bod, který náhled ukázal.
 import { dot, sub, type Vec2 } from '../geometry/index.ts';
+import type { FixtureBody } from '../electro/types.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { ensureFixtureType, kindLength, typeBody, type FixtureKind } from './library.ts';
 import { ring, ceilingOver, roomAt } from './place.ts';
+import { tileCenter } from './tile-spot.ts';
 import { areaOver, autoRow, AXIS, frameAt, reach, rowPoints, STEP, type RowSpec } from './row.ts';
 
 const spotOf = (storeyId: Id) => ({
@@ -21,11 +23,19 @@ function snapped(m: Model, storeyId: Id, p: Vec2, back: Vec2, ahead: Vec2): numb
   return Math.round(wall / STEP) * STEP - wall;
 }
 
-/** Bod, do kterého klik zařízení položí; null = mimo podhled i místnost. */
-export function fixtureSpot(m: Model, storeyId: Id, p: Vec2, free = false): Vec2 | null {
+/** Tvar nového kusu. */
+function kindBody(m: Model, kind: FixtureKind): FixtureBody {
+  const { type } = ensureFixtureType(m, kind);
+  return { ...typeBody(type), ...(kindLength(kind) && { width: kindLength(kind) as number }) };
+}
+
+/** Bod, do kterého klik zařízení položí; null = mimo podhled i místnost. S `kind` sedne v kazetách na střed kazety. */
+export function fixtureSpot(m: Model, storeyId: Id, p: Vec2, free = false, kind?: FixtureKind): Vec2 | null {
   const of = spotOf(storeyId);
   if (!ceilingOver(m, of, p) && !roomAt(m, of, p)) return null;
   if (free) return p;
+  const tile = kind && tileCenter(m, of, p, kindBody(m, kind), frameAt(m, of, p)?.u ?? { x: 1, y: 0 });
+  if (tile) return tile;
   const [l, r, t, b] = [
     { x: -1, y: 0 },
     { x: 1, y: 0 },
@@ -43,8 +53,7 @@ export function fixtureGhost(
   at: Vec2,
   asRow = false,
 ): { rings: Vec2[][]; row: RowSpec | null } {
-  const { type } = ensureFixtureType(m, kind);
-  const body = { ...typeBody(type), ...(kindLength(kind) && { width: kindLength(kind) as number }) };
+  const body = kindBody(m, kind);
   const f = frameAt(m, spotOf(storeyId), at);
   const u = f?.u ?? { x: 1, y: 0 };
   const row = asRow && f ? autoRow(f, dot(sub(at, f.origin), f.v)) : null;

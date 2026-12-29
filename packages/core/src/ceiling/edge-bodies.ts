@@ -16,6 +16,7 @@ import { ceilingRuns, SAME, type EdgeRun } from './edges.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { ceilingThickness } from './library.ts';
 import { minus } from './minus.ts';
+import { panelGrid, slats } from './panel-grid.ts';
 import { boardCutouts } from '../ceiling-fixture/place.ts';
 import { solvedCeiling, solvedCeilings, type CeilingRegion, type CeilingSolved } from './solve.ts';
 import type { CeilingType } from './types.ts';
@@ -37,9 +38,11 @@ export interface CeilingFace {
 const regionOf = (s: CeilingSolved | null, levelId: Id): CeilingRegion | undefined =>
   s?.regions.find((r) => r.levelId === levelId);
 
+/** Celistvá deska, ze které jde čelo udělat. */
+const joined = (t: CeilingType) => !t.panel || t.panel.kind === 'perforated';
 /** Deska čela je ze sádrokartonu nižší strany; kazety a lamely ho berou z vyšší, když to jde. */
 const faceType = (low: CeilingType, high: CeilingType | undefined): CeilingType =>
-  low.panel && high && !high.panel ? high : low;
+  !joined(low) && high && joined(high) ? high : low;
 
 /** Úsek s průřezem a skladbou čela. */
 export interface ProfiledRun {
@@ -148,8 +151,15 @@ export function ceilingFaces(m: Model, s: CeilingSolved): CeilingFace[] {
   return out;
 }
 
-/** Desky podhledu ve skutečné velikosti: vyšší deska sahá nad kaslík, u šikmého čela začíná až za ním; bez otvorů pro zařízení. */
-export function ceilingBoards(m: Model, s: CeilingSolved): CeilingRegion[] {
+/** Desky podhledu: lamely po jedné s mezerami, jinak celá plocha úrovně. */
+export const ceilingBoards = (m: Model, s: CeilingSolved): CeilingRegion[] =>
+  boardAreas(m, s).map((r) => {
+    const grid = r.type.panel?.kind === 'slat' ? panelGrid(s, r.levelId) : null;
+    return grid ? { ...r, polygons: slats(grid, r.polygons) } : r;
+  });
+
+/** Plochy desek ve skutečné velikosti: vyšší deska sahá nad kaslík, u šikmého čela začíná až za ním; bez otvorů pro zařízení. */
+export function boardAreas(m: Model, s: CeilingSolved): CeilingRegion[] {
   const all = solvedCeilings(m)
     .filter((x) => x.ceiling.storeyId === s.ceiling.storeyId)
     .flatMap((x) => profiledRuns(m, x === s || x.ceiling.id !== s.ceiling.id ? x : s));

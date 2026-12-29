@@ -11,6 +11,7 @@ import { ringBox } from './edge-carry.ts';
 import { chainLength } from './edge-chain.ts';
 import { levelGaps, type LevelGaps } from './level-box.ts';
 import { islandOf, islandSizes, type IslandSizes } from './island.ts';
+import { panelGrid, panelCounts, type TileCounts } from './panel-grid.ts';
 import { hasArcs, maxRadius } from './ring.ts';
 import { ceilingArea, roomPolys, type CeilingSolved, type SolvedLevel } from './solve.ts';
 import {
@@ -40,6 +41,8 @@ export interface LevelSummary {
   readonly arcs?: boolean;
   /** Opsaný obdélník vlastního tvaru a jeho odstupy od okrajů podhledu, u základní úrovně od stěn místnosti (mm). */
   readonly box?: { readonly width: number; readonly depth: number; readonly gaps: LevelGaps | null };
+  /** Rastr kazet: počátek, sloupce a řady, celé a řezané kusy. */
+  readonly tiles?: TileCounts;
   /** Ostrůvek s LED: jeho šest mír na jednom místě. */
   readonly island?: IslandSizes;
 }
@@ -72,6 +75,8 @@ function levelRow(m: Model, s: CeilingSolved, l: SolvedLevel): LevelSummary {
   const { outline } = s.ceiling;
   const shape = l.level?.shape ?? (outline.kind === 'own' ? outline : undefined);
   const b = shape?.kind === 'own' ? ringBox(shape) : null;
+  const grid = panelGrid(s, l.id);
+  const tiles = grid && panelCounts(grid);
   const around = l.level ? s.plan : s.room ? roomPolys(m, s.room) : [];
   return {
     id: l.id,
@@ -88,6 +93,7 @@ function levelRow(m: Model, s: CeilingSolved, l: SolvedLevel): LevelSummary {
       radiusMax: maxRadius(shape),
       arcs: hasArcs(shape),
     }),
+    ...(tiles && { tiles }),
     ...(island && { island: islandSizes(island) }),
     ...(b && {
       box: { width: b.x1 - b.x0, depth: b.y1 - b.y0, gaps: around.length ? levelGaps(around, b) : null },

@@ -13,8 +13,10 @@ import { center, moved, nearestTable, tablesUnder } from '../../ceiling/level-sn
 import type { CeilingSolved } from '../../ceiling/solve.ts';
 import {
   BASE_LEVEL,
+  CEILING_GRID_STARTS,
   MIN_LEVEL_SIZE,
   type Ceiling,
+  type CeilingGridStart,
   type CeilingLevel,
   type CeilingRing,
 } from '../../ceiling/types.ts';
@@ -33,7 +35,9 @@ import {
   LEVEL_REF,
   levelOf,
   levelTyped,
+  needGrid,
   solvedOf,
+  startedAt,
   withLevel,
 } from './level-shared.ts';
 import { needRoom, ownBase, withBaseShape } from './base-level.ts';
@@ -60,6 +64,7 @@ interface UpdateParams extends Ref, HeightInput, Gaps, RingInput {
   width?: number;
   depth?: number;
   typeId?: string;
+  gridStart?: CeilingGridStart;
 }
 
 /** Nová šířka a hloubka: levý horní roh stojí, a když se úroveň nevejde, posune se zpátky do podhledu. */
@@ -125,7 +130,7 @@ export const ceilingUpdateLevel = defineCommand<UpdateParams>({
   description:
     'Změní úroveň podhledu: výšku (clearHeight, nebo drop), width (u pásu jeho šířka) a depth, odstup od stěny left, ' +
     'right, top (nahoře v půdorysu) nebo bottom, celý tvar points, poloměr rohů radius, name a skladbu typeId (stejná jako podhled = bez ' +
-    'výjimky). levelId base = základní úroveň: výška a skladba, s vlastním obrysem podhledu i jeho rozměry a odstupy. Co není zadané, zůstane.',
+    'výjimky). gridStart = počátek rastru kazet nebo lamel: center (kraje nejméně půl kazety), nebo corner (vlevo nahoře celá). levelId base = základní úroveň: výška a skladba, s vlastním obrysem podhledu i jeho rozměry a odstupy. Co není zadané, zůstane.',
   group: GROUP,
   examples: [{ ceilingId: 'CEILING_ID', levelId: 'LEVEL_ID', width: 3600, depth: 1500, left: 0, top: 0 }],
   params: S.object(
@@ -142,6 +147,7 @@ export const ceilingUpdateLevel = defineCommand<UpdateParams>({
       points: OUTLINE_SCHEMA,
       ...RING_SCHEMA,
       typeId: TYPE_SCHEMA,
+      gridStart: S.enumOf(CEILING_GRID_STARTS, 'počátek rastru'),
     },
     ['ceilingId', 'levelId'],
   ),
@@ -149,8 +155,10 @@ export const ceilingUpdateLevel = defineCommand<UpdateParams>({
     const s = solvedOf(model, p.ceilingId);
     const height = heightOf(p);
     const t = p.typeId === undefined ? null : ensureCeilingType(model, p.typeId, ctx.newId);
-    const next = p.levelId === BASE_LEVEL ? base(s.ceiling, p) : withLevel(s.ceiling, edited(s, p));
+    const shapedTo = p.levelId === BASE_LEVEL ? base(s.ceiling, p) : withLevel(s.ceiling, edited(s, p));
+    const next = p.gridStart ? startedAt(shapedTo, p.levelId, p.gridStart) : shapedTo;
     const m = putCeilings(t?.model ?? model, [next]);
+    if (p.gridStart) needGrid(m, p.ceilingId, p.levelId);
     if (height) checkHeight(m, next, height);
     const out = keptIsland(model, m, p.ceilingId, p.levelId, ctx);
     return { model: out, ...(height && { notes: lowerNotes(out, [p.ceilingId]) }) };

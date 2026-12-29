@@ -9,7 +9,7 @@ import { boxOf, levelGaps, type LevelBox } from './level-box.ts';
 import { center, tablesUnder } from './level-snap.ts';
 import { ringBox } from './edge-carry.ts';
 import type { CeilingSolved } from './solve.ts';
-import { BASE_LEVEL, FREE_EDGE, type CeilingLevelKind } from './types.ts';
+import { BASE_LEVEL, FREE_EDGE, type CeilingGridStart, type CeilingLevelKind } from './types.ts';
 
 /** Odstupy od stěn (mm); nulový odstup drží úroveň u stěny, dva nulové ji roztáhnou přes celou místnost. */
 export type PresetGaps = Readonly<Record<'left' | 'right' | 'top' | 'bottom', number>>;
@@ -32,6 +32,8 @@ export interface PresetLevel {
   readonly radius?: number;
   /** Skladba, když se liší od podhledu; v projektu, který ji nemá, platí skladba podhledu. */
   readonly typeId?: Id;
+  /** Počátek rastru kazet; chybí = od středu. */
+  readonly gridStart?: CeilingGridStart;
 }
 
 /** Míry a světlo tvaru; chybí = druh, jaký má projekt. */
@@ -49,6 +51,7 @@ export interface CeilingPreset {
   readonly name: string;
   /** O kolik je základní úroveň níž než zadaná výška (zvýšený střed: zadaná výška patří středu). */
   readonly lower: number;
+  readonly gridStart?: CeilingGridStart;
   readonly levels: readonly PresetLevel[];
   readonly edges: readonly PresetEdge[];
   /** Ukončení u všech stěn a zvlášť u stěn s okny. */
@@ -193,6 +196,7 @@ export function presetOf(m: Model, s: CeilingSolved, name: string): CeilingPrese
       name: l.name,
       lower: Math.round(s.bottom - bottom),
       ...(l.typeId && { typeId: l.typeId }),
+      ...(l.gridStart && { gridStart: l.gridStart }),
     };
     if (l.shape.kind === 'band') return { ...head, band: l.shape.width };
     const b = ringBox(l.shape);
@@ -205,7 +209,11 @@ export function presetOf(m: Model, s: CeilingSolved, name: string): CeilingPrese
       ...(radius && { radius }),
     };
   });
-  return { name, lower: 0, levels, edges: presetEdges(m, s, at, mine), ...presetWalls(m, s) };
+  const { gridStart } = s.ceiling;
+  return {
+    ...{ name, lower: 0, ...(gridStart && { gridStart }) },
+    ...{ levels, edges: presetEdges(m, s, at, mine), ...presetWalls(m, s) },
+  };
 }
 
 /** Id strany hrany v podhledu, který z předlohy vznikl (`ids` = úrovně v pořadí předlohy). */

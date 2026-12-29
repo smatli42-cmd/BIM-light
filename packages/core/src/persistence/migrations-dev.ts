@@ -5,6 +5,7 @@ import { withFootings } from '../footing/project.ts';
 import { defaultSymbolCategories } from '../symbol/types.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import { handShowerOff } from './migrate-hand-shower.ts';
+import { perforatedCeilings } from './migrate-perforated.ts';
 import type { Migrations } from './migrate.ts';
 import { displayV16toV17 } from '../style/migrate-v157.ts';
 import { displayV17toV18 } from '../style/migrate-v170.ts';
@@ -268,4 +269,7 @@ export const DEV_STEPS: Migrations = {
   // 194 → 195: výpis zařizovacích předmětů Z6 – typ předmětu smí mít výrobek `product`, popiska místo `fixture`, výkaz zdroje
   // `sanitary` obrázek a nové sloupce; starší projekt nic z toho nemá a jeho výkaz zůstává beze změny.
   194: (data) => data,
+  // 195 → 196: kazety, lamely a akustika podhledů P9 – úroveň a předloha smí mít `gridStart` (chybí = od středu), skladba
+  // dělení `perforated`; děrovaná deska PO6 z knihovny ho dostane, jinak se nic nemění.
+  195: perforatedCeilings,
 };

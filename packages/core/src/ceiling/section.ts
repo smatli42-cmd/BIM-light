@@ -18,6 +18,8 @@ import { cutEdges, drawEdgeParts } from './edge-section.ts';
 import { bodiesInView } from './edge-view.ts';
 import { hangLevel } from './hang.ts';
 import { boxOf, type LevelBox } from './level-box.ts';
+import { panelGrid } from './panel-grid.ts';
+import { drawFelt, jointStations } from './panel-section.ts';
 import { ringsOf } from './segments.ts';
 import type { ShownCeiling } from './shown.ts';
 import { drawSheetParts } from './sheet-parts.ts';
@@ -65,7 +67,7 @@ export const suspendedProjection = (
     suspendedCut(m, s, f, range).flatMap((p) => p.shapes),
   );
 
-/** Obrysy profilu roštu kolem osy `u` nad deskami ve výšce `z` (mm); poslední je nejvýš. */
+/** Obrysy profilu roštu kolem osy `u` nad deskami ve výšce `z` (mm), T profil od spodního líce kazet; poslední je nejvýš. */
 function profile(kind: CeilingGridKind, u: number, z: number): Vec2[][] {
   const box = (w: number, h: number, at = z) => rect(u - w / 2, at, u + w / 2, at + h);
   switch (kind) {
@@ -95,6 +97,26 @@ const inRange = (z0: number, z1: number, r: SectionRange | null): [number, numbe
   return b > a ? [a, b] : null;
 };
 
+/** Profily roštu protnuté řezem: u kazet T profil v každé spáře a závěs po jejich rozteči, jinak jen znázorněné. */
+function gridPlaces(x: ShownCeiling, f: SectionFrame) {
+  const spread = (r: CeilingRegion) =>
+    spans(r, f)
+      .flatMap(([u0, u1]) => stations(u0, u1, r.type.grid.hangerSpacing))
+      .map((u) => ({ u, hung: true }));
+  const [tiled, plain] = [true, false].map((on) =>
+    x.s.regions.filter((r) => on === (r.type.grid.kind === 'tee' && r.type.panel?.kind === 'tile')),
+  ) as [CeilingRegion[], CeilingRegion[]];
+  return [
+    ...mergedRegions(plain).map((r) => ({ r, at: spread(r) })),
+    ...tiled.map((r) => {
+      const grid = panelGrid(x.s, r.levelId);
+      const { panel, grid: tee } = r.type;
+      const every = Math.max(1, Math.round(tee.hangerSpacing / (panel?.kind === 'tile' ? panel.width : 1)));
+      return { r, at: (grid ? jointStations(grid, f) : []).map((u, i) => ({ u, hung: i % every === 0 })) };
+    }),
+  ];
+}
+
 function drawGrid(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Primitive[] {
   const [grid, hanger] = [x.g.item('ceiling.grid')?.stroke, x.g.item('ceiling.hanger')?.stroke];
   if (!grid && !hanger) return [];
@@ -107,33 +129,31 @@ function drawGrid(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Primi
     source: { elementId: id, role },
   });
   const d0 = (u: number) => f.parts.find((p) => u >= p.u0 && u <= p.u1)?.d0 ?? 0;
-  return mergedRegions(x.s.regions).flatMap((r) =>
-    spans(r, f).flatMap(([u0, u1]) =>
-      stations(u0, u1, r.type.grid.hangerSpacing).flatMap((u) => {
-        const top = hangLevel(m, x.s, atFrame(f, u, d0(u)));
-        const boxes = profile(r.type.grid.kind, u, r.top);
-        const height = Math.max(...boxes.flat().map((p) => p.y));
-        if (height > top) return [];
-        const shown = s.range ? boxes.flatMap((b) => clipToRange(b, s.range as SectionRange)) : boxes;
-        const rod = r.type.grid.kind === 'span' ? null : inRange(height, top, s.range);
-        return [
-          ...(grid ? shown.map((b) => line(b, true, grid, 'profil roštu podhledu')) : []),
-          ...(hanger && rod
-            ? [
-                line(
-                  [
-                    { x: u, y: rod[0] },
-                    { x: u, y: rod[1] },
-                  ],
-                  false,
-                  hanger,
-                  'závěs podhledu',
-                ),
-              ]
-            : []),
-        ];
-      }),
-    ),
+  return gridPlaces(x, f).flatMap(({ r, at }) =>
+    at.flatMap(({ u, hung }) => {
+      const top = hangLevel(m, x.s, atFrame(f, u, d0(u)));
+      const boxes = profile(r.type.grid.kind, u, r.type.grid.kind === 'tee' ? r.bottom : r.top);
+      const height = Math.max(...boxes.flat().map((p) => p.y));
+      if (height > top) return [];
+      const shown = s.range ? boxes.flatMap((b) => clipToRange(b, s.range as SectionRange)) : boxes;
+      const rod = r.type.grid.kind === 'span' || !hung ? null : inRange(height, top, s.range);
+      return [
+        ...(grid ? shown.map((b) => line(b, true, grid, 'profil roštu podhledu')) : []),
+        ...(hanger && rod
+          ? [
+              line(
+                [
+                  { x: u, y: rod[0] },
+                  { x: u, y: rod[1] },
+                ],
+                false,
+                hanger,
+                'závěs podhledu',
+              ),
+            ]
+          : []),
+      ];
+    }),
   );
 }
 
@@ -211,6 +231,7 @@ export const drawSuspendedDetails = (
   if (s.kind !== 'section') return [];
   return list.flatMap((x) => [
     ...(sheet ? drawSheetParts(m, s, x, f) : []),
+    ...drawFelt(s, x, f),
     ...drawGrid(m, s, x, f),
     ...drawEdgeParts(m, s, x, f),
     // Detail má míry v kótách, výšky úrovní patří řezu.

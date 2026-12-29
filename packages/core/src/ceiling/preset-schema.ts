@@ -4,7 +4,7 @@ import { EDGE_FIELDS_SCHEMA } from '../commands/ceiling/edge-shared.ts';
 import { S, validate, type JsonSchema } from '../commands/schema.ts';
 import { CEILING_EDGE_KINDS, CEILING_WALL_KINDS } from './edge-types.ts';
 import type { CeilingPreset } from './presets.ts';
-import { CEILING_LEVEL_KINDS } from './types.ts';
+import { CEILING_GRID_STARTS, CEILING_LEVEL_KINDS } from './types.ts';
 
 const text: JsonSchema = { type: 'string' };
 const number: JsonSchema = { type: 'number' };
@@ -13,6 +13,7 @@ const numbers = (keys: readonly string[], of: JsonSchema) =>
   S.object(Object.fromEntries(keys.map((k) => [k, of])), [...keys]);
 
 const SHAPE = S.object({ ...EDGE_FIELDS_SCHEMA, name: text }, []);
+const START = S.enumOf(CEILING_GRID_STARTS, 'počátek rastru kazet');
 const LEVEL = S.object(
   {
     kind: S.enumOf(CEILING_LEVEL_KINDS, 'druh úrovně'),
@@ -29,6 +30,7 @@ const LEVEL = S.object(
     ),
     radius: { type: 'number', minimum: 0 },
     typeId: text,
+    gridStart: START,
   },
   ['kind', 'lower'],
 );
@@ -40,7 +42,7 @@ const wall = S.enumOf(CEILING_WALL_KINDS, 'ukončení u stěny');
 
 const PRESET = S.object(
   {
-    ...{ name: text, lower: number, walls: wall, wallShape: SHAPE, windows: wall },
+    ...{ name: text, lower: number, gridStart: START, walls: wall, wallShape: SHAPE, windows: wall },
     levels: { type: 'array', items: LEVEL },
     edges: { type: 'array', items: EDGE },
   },

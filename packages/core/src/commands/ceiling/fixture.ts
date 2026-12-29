@@ -6,8 +6,9 @@ import { fixtureGaps, movedTo, onAxis } from '../../ceiling-fixture/gaps.ts';
 import { ensureFixtureType, type FixtureKind } from '../../ceiling-fixture/library.ts';
 import type { Fixture } from '../../ceiling-fixture/place.ts';
 import { frameAt } from '../../ceiling-fixture/row.ts';
-import type { FixtureSizes } from '../../electro/types.ts';
-import type { Vec2 } from '../../geometry/index.ts';
+import { fixtureTile } from '../../ceiling-fixture/tile-spot.ts';
+import type { ElectroElement, FixtureSizes } from '../../electro/types.ts';
+import { dist, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { putElectro } from '../electro/shared.ts';
@@ -33,6 +34,7 @@ interface AddParams extends FixtureSizes {
   kind: FixtureKind;
   point: Vec2;
   angle?: number;
+  tile?: boolean;
   status?: Status;
 }
 
@@ -44,7 +46,7 @@ export const ceilingAddFixture = defineCommand<AddParams>({
     '(osa kusu, mm). Výšku si bere z úrovně podhledu nad bodem, bez podhledu ze stropu místnosti; po smazání podhledu ' +
     'zůstane v místnosti. Zapuštěné kusy udělají v desce otvor. angle = natočení délky (°), chybí = podél nejbližší ' +
     'stěny. Svítidlo a hlásič jsou zároveň elektro prvek (electro.list), na výkrese elektro jsou na témže místě. ' +
-    'Řadu na přesné míry vloží ceiling.arrayFixtures.',
+    'V kazetách ho tile posune na střed kazety pod bodem. Řadu na přesné míry vloží ceiling.arrayFixtures.',
   group: GROUP,
   icon: 'ceiling',
   examples: [
@@ -55,6 +57,7 @@ export const ceilingAddFixture = defineCommand<AddParams>({
     {
       ...{ storeyId: S.id, kind: KIND_SCHEMA, point: S.point, angle: S.number('natočení délky (°)') },
       ...SIZE_SCHEMA,
+      tile: { type: 'boolean', description: 'na střed kazety pod bodem point' },
       status: S.enumOf(STATUSES, 'stav; chybí = nový'),
     },
     ['storeyId', 'kind', 'point'],
@@ -65,9 +68,22 @@ export const ceilingAddFixture = defineCommand<AddParams>({
     checkSpot(model, of, p.point);
     const angle = p.angle ?? angleOf(frameAt(model, of, p.point)?.u ?? { x: 1, y: 0 });
     const el = sized(newFixture(type, { ...of, point: p.point, angle, kind: p.kind }, ctx), type, p);
-    return { model: putElectro(model, [el]), created: [el.id] };
+    const m2 = putElectro(model, [el]);
+    return { model: p.tile ? putElectro(m2, onTiles(m2, [fixtureOr(m2, el.id)])) : m2, created: [el.id] };
   },
 });
+
+/** Kusy na středech svých kazet; dva do jedné kazety nesednou. */
+function onTiles(m: Model, list: readonly Fixture[]): ElectroElement[] {
+  const at = list.map(
+    (x) => fixtureTile(m, x) ?? fail('invalid', 'Zařízení neleží v kazetách, střed kazety tu není'),
+  );
+  if (at.some((p, i) => at.some((q, j) => j < i && dist(p, q) < 1)))
+    fail('invalid', 'Dvě zařízení jsou ve stejné kazetě. Posuňte jedno do vedlejší.');
+  return list.map(({ el }, i) =>
+    el.host.kind === 'free' ? { ...el, host: { ...el.host, point: at[i] as Vec2 } } : el,
+  );
+}
 
 const GAPS: readonly LevelSide[] = ['left', 'right', 'top', 'bottom'];
 
@@ -77,6 +93,7 @@ interface UpdateParams extends FixtureSizes, Partial<Record<LevelSide, number>> 
   angle?: number;
   mark?: string;
   axis?: boolean;
+  tile?: boolean;
 }
 
 /** Každý směr jen jednou, jinak by poslední hodnota tiše přepsala předchozí. */
@@ -84,9 +101,14 @@ function checkMove(p: UpdateParams) {
   const given = (a: LevelSide, b: LevelSide) => p[a] !== undefined && p[b] !== undefined;
   if (given('left', 'right') || given('top', 'bottom'))
     fail('invalid-params', 'Zadej left, nebo right a top, nebo bottom; druhý odstup se dopočítá');
-  const ways = [p.point, p.axis || undefined, GAPS.some((g) => p[g] !== undefined) || undefined];
+  const ways = [
+    p.point,
+    p.axis || undefined,
+    p.tile || undefined,
+    GAPS.some((g) => p[g] !== undefined) || undefined,
+  ];
   if (ways.filter((w) => w !== undefined).length > 1)
-    fail('invalid-params', 'Polohu zadej jen jednou: point, axis, nebo odstupy od stěn');
+    fail('invalid-params', 'Polohu zadej jen jednou: point, axis, tile, nebo odstupy od stěn');
 }
 
 /** Nový bod kusu: zadaný, na odstup od stěny, nebo na osu úrovně. */
@@ -105,7 +127,7 @@ export const ceilingUpdateFixture = defineCommand<UpdateParams>({
   label: 'Upravit zařízení v podhledu',
   description:
     'Změní zařízení v podhledu: rozměry (width, depth, hang), natočení angle, označení mark. Polohu jen u jednoho ' +
-    'kusu: point, odstup osy od stěny (left nebo right a top nebo bottom, mm), nebo axis = na osu úrovně. Co není zadané, zůstane.',
+    'kusu: point, odstup osy od stěny (left nebo right a top nebo bottom, mm), nebo axis = na osu úrovně. tile = každý z kusů na střed kazety, ve které je. Co není zadané, zůstane.',
   group: GROUP,
   examples: [{ fixtureIds: ['FIXTURE_ID'], left: 1200, top: 900 }],
   params: S.object(
@@ -113,6 +135,7 @@ export const ceilingUpdateFixture = defineCommand<UpdateParams>({
       ...{ fixtureIds: FIXTURES_SCHEMA, point: S.point, angle: S.number('natočení délky (°)') },
       ...Object.fromEntries(GAPS.map((g) => [g, S.number('odstup osy od stěny (mm)', { minimum: 0 })])),
       axis: { type: 'boolean', description: 'na osu úrovně' },
+      tile: { type: 'boolean', description: 'na střed kazety' },
       mark: { type: 'string', description: 'označení' },
       ...SIZE_SCHEMA,
     },
@@ -131,7 +154,17 @@ export const ceilingUpdateFixture = defineCommand<UpdateParams>({
       const placed = { ...x.el, host: { ...host, point, angle: p.angle ?? host.angle } };
       return sized({ ...placed, mark: p.mark ?? x.el.mark }, x.type, p);
     });
-    return { model: putElectro(m, next) };
+    const out = putElectro(m, next);
+    if (!p.tile) return { model: out };
+    return {
+      model: putElectro(
+        out,
+        onTiles(
+          out,
+          next.map((el) => fixtureOr(out, el.id)),
+        ),
+      ),
+    };
   },
 });
 

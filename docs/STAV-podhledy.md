@@ -187,8 +187,8 @@ Přepínač `podhledy-kazety`, ukázka `?flags=podhledy-kazety&ukazka=podhledy-k
    Místnost 7 300 × 5 000: kraje 350 mm, nikdy pod 300.
 2. **Od rohu**: počátek je vlevo nahoře, 12 sloupců a 9 řad, spodní řada 200 mm. Celých 96, řezaných 12. Volba je dvěma obrázky
    v panelu pod Skladbou, jen u úrovně s kazetami; jedno Zpět ji vrátí.
-3. **Svítidlo**: klik do bodu 1 000 / 1 000 položí bodovku na střed kazety (900 / 1 000), s Alt zůstane v bodě kliknutí.
-   Kus širší než kazeta (liniové svítidlo 1 200) sedne na dvě celé kazety. Tlačítko *Na střed kazety* to udělá i později.
+3. **Svítidlo**: klik do bodu 1 000 / 1 100 položí bodovku na střed kazety (900 / 1 300), s Alt zůstane v bodě kliknutí.
+   Kus delší než kazeta (výustka 1 200) sedne na dvě celé kazety. Tlačítko *Na střed kazety* to udělá i později.
 4. **Výpis** na listu i pro rozpočet: pod řádkem úrovně jsou řádky *celé* 84 ks a *řezané* 24 ks; totéž vrací `ceiling.quantities`.
 5. **Lamely 90 + 20**: v pohledu čáry po 110, v řezu napříč samostatné lamely 90 × 20 s mezerou 20, ve 3D a v IFC také, nad nimi
    černá textilie. **Akustická deska**: kroužky po 160 v pohledu a ve 3D, nad deskou v řezu textilie. Oboje má vzorek v legendě.

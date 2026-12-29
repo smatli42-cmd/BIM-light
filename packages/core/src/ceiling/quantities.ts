@@ -22,7 +22,7 @@ const MARKS: Readonly<Partial<Record<AnyEdgeKind, string>>> = {
 };
 
 export interface CeilingQuantity {
-  readonly kind: 'level' | 'edge' | 'led' | 'wall' | 'fixture' | 'area' | 'faces' | 'pieces';
+  readonly kind: 'level' | 'tile' | 'edge' | 'led' | 'wall' | 'fixture' | 'area' | 'faces' | 'pieces';
   readonly mark: string;
   readonly text: string;
   /** Výška spodního líce úrovně („+2,650“). */
@@ -108,6 +108,22 @@ function levels(m: Model, list: readonly CeilingSolved[], areasOf: LevelAreas): 
   return [...out.values()];
 }
 
+/** Celé a řezané kazety po skladbách; každá řezaná je jeden kus na objednávce. */
+function tiles(m: Model, list: readonly CeilingSolved[]): CeilingQuantity[] {
+  const out = new Map<string, CeilingQuantity>();
+  for (const l of list.flatMap((s) => ceilingSummary(m, s).levels)) {
+    const { panel, mark, layers } = l.type;
+    if (!l.tiles || panel?.kind !== 'tile') continue;
+    const name = `${layers[0]?.name ?? 'Kazeta'} ${panel.width} × ${panel.length}`;
+    for (const [text, count] of [
+      [`${name}, celé`, l.tiles.whole],
+      [`${name}, řezané`, l.tiles.cut],
+    ] as const)
+      if (count) merge(out, `${l.type.id}|${text}`, { kind: 'tile', mark, text, count });
+  }
+  return [...out.values()];
+}
+
 interface Edge {
   readonly type: CeilingEdgeType;
   readonly heights: ReadonlySet<number>;
@@ -184,6 +200,7 @@ function block(
   const line = (on: boolean, q: CeilingQuantity) => (on ? [q] : []);
   return [
     ...plan,
+    ...tiles(m, list),
     ...rows,
     ...leds(m, list),
     ...line(joints > 0.5, { kind: 'wall', mark: '', text: 'Napojení na stěny', length: joints }),

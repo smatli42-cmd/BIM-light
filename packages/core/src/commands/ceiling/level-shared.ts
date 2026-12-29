@@ -8,6 +8,7 @@ import {
   BASE_LEVEL,
   MIN_LEVEL_SIZE,
   type Ceiling,
+  type CeilingGridStart,
   type CeilingLevel,
   type CeilingLevelShape,
   type CeilingRing,
@@ -45,6 +46,25 @@ export const withLevel = (c: Ceiling, next: CeilingLevel): Ceiling =>
       levelsOf(c).map((l) => (l.id === next.id ? next : l)),
     ),
   );
+
+/** Počátek rastru úrovně; od středu je výchozí a neukládá se. */
+export function startedAt(c: Ceiling, levelId: Id, start: CeilingGridStart): Ceiling {
+  const put = <T extends { readonly gridStart?: CeilingGridStart }>(x: T): T => {
+    const { gridStart: _old, ...rest } = x;
+    return (start === 'center' ? rest : { ...rest, gridStart: start }) as T;
+  };
+  if (levelId === BASE_LEVEL) return put(c);
+  return withLevels(
+    c,
+    levelsOf(c).map((l) => (l.id === levelId ? put(l) : l)),
+  );
+}
+
+export function needGrid(m: Model, ceilingId: Id, levelId: Id): void {
+  const kind = solvedOf(m, ceilingId).levels.find((l) => l.id === levelId)?.type.panel?.kind;
+  if (kind !== 'tile' && kind !== 'slat')
+    fail('invalid', 'Úroveň nemá kazety ani lamely, rastr nejde nastavit');
+}
 
 /** Skladba úrovně; stejná jako podhled se neukládá, aby šla dál s ním. */
 export function levelTyped(c: Ceiling, l: CeilingLevel, typeId: Id): CeilingLevel {

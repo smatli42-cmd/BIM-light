@@ -79,6 +79,14 @@ const FIELDS = {
         },
         ['kind', 'width', 'gap'],
       ),
+      S.object(
+        {
+          kind: S.enumOf(['perforated'], 'děrovaná akustická deska'),
+          hole: S.number('průměr díry (mm)', { minimum: 1, maximum: 100 }),
+          pitch: S.number('rozteč děr (mm)', { minimum: 2, maximum: 500 }),
+        },
+        ['kind', 'hole', 'pitch'],
+      ),
       S.object({ kind: S.enumOf(['none'], 'bez dělení') }, ['kind']),
     ],
     description: 'viditelné dělení plochy',

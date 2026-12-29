@@ -81,6 +81,9 @@ const levelRow = (l: LevelSummary) => ({
   area: areaM2(l.area),
   ...(l.band !== undefined && { band: r1(l.band) }),
   ...(l.radius !== undefined && { radius: r1(l.radius), radiusMax: Math.floor(l.radiusMax ?? 0) }),
+  ...(l.tiles && {
+    tiles: { ...l.tiles, sides: l.tiles.sides.map(r1), ends: l.tiles.ends.map(r1) },
+  }),
   ...(l.island && {
     island: Object.fromEntries(ISLAND_KEYS.map((k) => [k, r1(l.island?.[k] ?? 0)])),
   }),
@@ -98,7 +101,7 @@ const get = defineQuery<{ ceilingId: string }, unknown>({
   label: 'Podhled podrobně',
   description:
     'Jeden podhled: údaje jako ceiling.list a navíc levelList (úrovně od základní base v pořadí překrytí: id, kind, ' +
-    'clearHeight, drop, mark skladby, area m², band = šířka pásu, width, depth a gaps = odstupy od stěn v mm, island = míry ostrůvku s LED pro ceiling.updateIsland), edges ' +
+    'clearHeight, drop, mark skladby, area m², band = šířka pásu, width, depth a gaps = odstupy od stěn v mm, tiles = rastr kazet: start, columns, rows, whole a cut kusů, sides = krajní sloupce vlevo a vpravo a ends = krajní řady nahoře a dole v mm, island = míry ostrůvku s LED pro ceiling.updateIsland), edges ' +
     '(čela mezi výškami: lower a upper = úrovně, upper null = volný okraj ke stropu, type = tvar, pair = a, b pro ceiling.setEdge, length a height v mm, ' +
     'area rozvinutá m², runs = úseky mezi rohy s bodem at pro ceiling.setEdge), wallEdges (ukončení u stěn: wallId, side, ' +
     'type, facing = světová strana, windows, length), faceArea (m²), ledLength (mm), radius = poloměr rohů úrovně, tables = stoly pod podhledem, regions (plochy: levelId, bottom, area, outline a holes v mm) a ' +

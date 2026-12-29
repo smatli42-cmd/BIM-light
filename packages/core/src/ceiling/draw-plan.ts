@@ -15,7 +15,9 @@ import { MASK_COLOR } from '../symbol/types.ts';
 import type { View } from '../view/types.ts';
 import { planLines, profiledRuns } from './edge-bodies.ts';
 import { offsetChain } from './edge-chain.ts';
-import { curtainLines, panelJoints } from './plan-parts.ts';
+import { gridJoints, panelGrid } from './panel-grid.ts';
+import { panelHatch } from './panel-hatch.ts';
+import { curtainLines } from './plan-parts.ts';
 import { tagPlace } from './plan-tags.ts';
 import type { ItemKey } from '../style/items/catalog.ts';
 import { hatchRole } from './hatch-role.ts';
@@ -36,17 +38,26 @@ function toneOf(heights: readonly number[], bottom: number): number {
   return TONES[Math.min(TONES.length - 1, Math.max(0, i))] as number;
 }
 
-/** Šrafa skladby na výkrese (legenda ji vysvětluje); v pohledu bez výkresu není. */
 /** Sádrokarton má v řezu šrafu s trojúhelníčky; v ploše by vypadala jako beton, proto jsou na výkrese jen tečky. */
 const PLAIN: Readonly<Record<Id, Id>> = { 'hatch.sadrokarton': 'hatch.anhydrit' };
 
+/**
+ * Šrafa skladby na výkrese (legenda ji vysvětluje); v pohledu bez výkresu není. Děrovaná deska má kroužky vždy, kazety
+ * a lamely poznají podle spár, šrafu nemají.
+ */
 function drawHatches(m: Model, view: View, x: ShownCeiling): Primitive[] {
-  const item = view.ceilingSheet && x.g.item('ceiling.hatch')?.stroke;
-  if (!item) return [];
+  const [plain, panel] = [
+    view.ceilingSheet && x.g.item('ceiling.hatch')?.stroke,
+    x.g.item('ceiling.tiles')?.stroke,
+  ];
   return x.s.levels.flatMap((l) => {
     const material = m.materials[l.type.layers[0]?.materialId ?? ''];
-    const hatch = material && drawLookup(m, view).hatch(PLAIN[material.hatchId] ?? material.hatchId);
-    if (!hatch) return [];
+    const own = l.type.panel;
+    const item = own ? panel : plain;
+    const hatch = own
+      ? panelHatch(own)
+      : material && drawLookup(m, view).hatch(PLAIN[material.hatchId] ?? material.hatchId);
+    if (!hatch || !item) return [];
     const source = { elementId: x.s.ceiling.id, role: hatchRole(l.type.mark) };
     return polygonsOf(x, l).map((p): Primitive => {
       const { pen, color: lineColor } = item;
@@ -70,14 +81,11 @@ function drawAreas(x: ShownCeiling, heights: readonly number[]): Primitive[] {
   const tiles = x.g.item('ceiling.tiles')?.stroke;
   return x.s.levels.flatMap((l): Primitive[] => {
     const polygons = polygonsOf(x, l);
+    const grid = tiles && panelGrid(x.s, l.id);
     const color = area && mixColor(area, 255, 1 - toneOf(heights, l.bottom));
     return [
       ...(color ? polygons.flatMap((p) => fills(p, color, source)) : []),
-      ...(tiles && l.type.panel
-        ? panelJoints(polygons, l.type.panel).map((q) =>
-            line(q, tiles, { ...source, role: 'rastr podhledu' }),
-          )
-        : []),
+      ...(grid ? gridJoints(grid).map((q) => line(q, tiles, { ...source, role: 'rastr podhledu' })) : []),
     ];
   });
 }

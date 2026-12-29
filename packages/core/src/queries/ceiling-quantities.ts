@@ -12,7 +12,7 @@ export const ceilingQuantitiesQuery = defineQuery<
   name: 'ceiling.quantities',
   label: 'Výměry podhledů',
   description:
-    'Výměry podhledů hlavního modelu pro rozpočet, stejné jako ve výkazu ceilings: kind (level = úroveň, edge = čelo nebo kaslík s ' +
+    'Výměry podhledů hlavního modelu pro rozpočet, stejné jako ve výkazu ceilings: kind (level = úroveň, tile = celé a řezané kazety, edge = čelo nebo kaslík s ' +
     'rozvinutou plochou a délkou, led = LED pásek, wall = napojení na stěny, fixture = zařízení, area, faces a pieces = ' +
     'součty), mark, text, level (výška), area (m²), length (m) a count (ks). Otvory do minOpeningArea (m², výchozí 2) se ' +
     'od plochy neodečítají.',

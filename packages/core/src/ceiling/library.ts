@@ -79,6 +79,7 @@ export const CEILING_LIBRARY: readonly LibraryCeilingType[] = [
     layers: [board('Děrovaná SDK deska', 12.5)],
     grid: { ...GRID, spacing: 320 },
     finish: 'Q3',
+    panel: { kind: 'perforated', hole: 8, pitch: 18 },
     minDrop: 45,
   },
   {

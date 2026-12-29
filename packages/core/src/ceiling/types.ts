@@ -37,6 +37,10 @@ export type CeilingLevelShape =
   /** Vlastní obrys; mimo podhled se ořízne. Strana na líci stěny jde se stěnou (level-follow.ts). */
   | ({ readonly kind: 'own' } & CeilingRing);
 
+export const CEILING_GRID_STARTS = ['center', 'corner'] as const;
+/** Odkud se klade rastr úrovně: od středu s krajem nejméně půl kazety, nebo od levého horního rohu. */
+export type CeilingGridStart = (typeof CEILING_GRID_STARTS)[number];
+
 /** Úroveň podhledu v jiné výšce než základní. Později přidaná překrývá dřívější. */
 export interface CeilingLevel {
   readonly id: Id;
@@ -46,6 +50,8 @@ export interface CeilingLevel {
   readonly height: CeilingHeight;
   /** Vlastní skladba; chybí = stejná jako podhled. */
   readonly typeId?: Id;
+  /** Počátek rastru kazet nebo lamel; chybí = od středu. */
+  readonly gridStart?: CeilingGridStart;
 }
 
 /** Úroveň pod všemi ostatními (výška a typ samotného podhledu). */
@@ -81,6 +87,8 @@ export interface Ceiling extends ElementBase {
   readonly category: 'ceiling';
   readonly outline: CeilingOutline;
   readonly height: CeilingHeight;
+  /** Počátek rastru základní úrovně; chybí = od středu. */
+  readonly gridStart?: CeilingGridStart;
   /** Další úrovně zdola v pořadí překrytí; chybí = podhled v jedné výšce. */
   readonly levels?: readonly CeilingLevel[];
   readonly edges?: readonly CeilingEdgeUse[];
@@ -116,10 +124,11 @@ export interface CeilingTypeLayer {
   readonly thickness: number;
 }
 
-/** Viditelné dělení plochy: kazety v rastru, nebo lamely s mezerou (mm). */
+/** Viditelné dělení plochy: kazety v rastru, lamely s mezerou, nebo děrovaná deska (průměr a rozteč děr, mm). */
 export type CeilingPanel =
   | { readonly kind: 'tile'; readonly width: number; readonly length: number }
-  | { readonly kind: 'slat'; readonly width: number; readonly gap: number };
+  | { readonly kind: 'slat'; readonly width: number; readonly gap: number }
+  | { readonly kind: 'perforated'; readonly hole: number; readonly pitch: number };
 
 /** Typ podhledu (skladba PO1…). */
 export interface CeilingType {

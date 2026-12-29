@@ -54,3 +54,4 @@ export { profiledRuns, type ProfiledRun } from './edge-bodies.ts';
 export type { EdgePart } from './edge-path.ts';
 export { CEILING_OPENING_LIMIT, ceilingQuantities, levelAreas, type CeilingQuantity } from './quantities.ts';
 export { chainLength } from './edge-chain.ts';
+export { panelGrid, panelCounts, tileSpot, type PanelGrid, type TileCounts } from './panel-grid.ts';

@@ -4,7 +4,8 @@ import { FIXTURE_KINDS, fixtureKindOf } from '../ceiling-fixture/library.ts';
 import { shownFixtures } from '../ceiling-fixture/shown.ts';
 import { drawCeilingPlan } from '../ceiling/draw-plan.ts';
 import { hatchRole } from '../ceiling/hatch-role.ts';
-import type { CeilingGridKind, CeilingHanger, CeilingType } from '../ceiling/types.ts';
+import { panelSwatch } from '../ceiling/panel-hatch.ts';
+import type { CeilingGridKind, CeilingHanger, CeilingPanel, CeilingType } from '../ceiling/types.ts';
 import type { FixtureBody } from '../electro/types.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
@@ -52,11 +53,20 @@ const PROFILES: Readonly<Record<CeilingGridKind, string>> = {
   tee: 'rošt T24',
 };
 
+type Panel<K> = Extract<CeilingPanel, { kind: K }>;
+/** Dělení plochy slovy a co k němu patří. */
+const PANELS: { readonly [K in CeilingPanel['kind']]: (p: Panel<K>) => string[] } = {
+  tile: (p) => [`${p.width} × ${p.length} mm`],
+  slat: (p) => [`šířka ${p.width} mm`, `mezera ${p.gap} mm`, 'černá textilie'],
+  perforated: (p) => [`díry ${p.hole} mm po ${p.pitch} mm`, 'akustická textilie'],
+};
+
 /** Skladba slovy: desky, rošt s roztečí a závěsy. */
 function typeLabel(t: CeilingType): string {
   const boards = t.layers.map((l) => `${l.name} ${String(l.thickness).replace('.', ',')} mm`);
   const { kind, spacing, hanger } = t.grid;
-  return `${t.mark}  ${[...boards, `${PROFILES[kind]} po ${spacing} mm`, HANGERS[hanger]].join(', ')}`;
+  const parts = [...boards, ...(t.panel ? PANELS[t.panel.kind](t.panel as never) : [])];
+  return `${t.mark}  ${[...parts, `${PROFILES[kind]} po ${spacing} mm`, HANGERS[hanger]].join(', ')}`;
 }
 
 /** Rámeček s výškou: vzorem je první, který v pohledu je. */
@@ -82,6 +92,15 @@ function fixtureRows(m: Model, view: View): CeilingLegendRow[] {
   return [...out.values()].sort((a, b) => a.order - b.order).map(({ order: _, ...r }) => r);
 }
 
+type HatchPart = Extract<Primitive, { kind: 'hatch' }>;
+/** Vzorek kazet, lamel a děrování v měřítku papíru, čarou jako v pohledu. */
+function swatchOf(p: CeilingPanel, drawn?: HatchPart, line?: Stroke): HatchPart | undefined {
+  const [pen, lineColor] = [drawn?.pen ?? line?.pen, drawn?.lineColor ?? line?.color];
+  if (pen === undefined || lineColor === undefined) return undefined;
+  const base = { polygon: [], fillColor: null, origin: { x: 0, y: 0 }, source: { role: 'vzorek' } };
+  return { kind: 'hatch', ...base, hatch: panelSwatch(p), pen, lineColor };
+}
+
 export function ceilingLegend(m: Model, view: View): CeilingLegendRow[] {
   const { under, over } = drawCeilingPlan(m, view);
   const all = [...under, ...over];
@@ -96,7 +115,8 @@ export function ceilingLegend(m: Model, view: View): CeilingLegendRow[] {
     ...[...types.values()]
       .sort((a, b) => a.mark.localeCompare(b.mark, 'cs', { numeric: true }))
       .map((t): CeilingLegendRow => {
-        const hatch = hatches.get(hatchRole(t.mark));
+        const own = hatches.get(hatchRole(t.mark));
+        const hatch = t.panel ? swatchOf(t.panel, own, strokes.get('rastr podhledu')) : own;
         return { label: typeLabel(t), ...(hatch && { hatch }) };
       }),
     ...tagRow(all),

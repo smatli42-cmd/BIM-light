@@ -14,7 +14,7 @@ import {
 import { presetBody } from '../../ceiling/own-presets.ts';
 import { isCeilingPreset, presetErrors } from '../../ceiling/preset-schema.ts';
 import { solvedCeiling, type CeilingSolved } from '../../ceiling/solve.ts';
-import type { CeilingHeight } from '../../ceiling/types.ts';
+import { BASE_LEVEL, type CeilingGridStart, type CeilingHeight } from '../../ceiling/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
@@ -22,7 +22,9 @@ import { fail, type CommandContext } from '../types.ts';
 import { ceilingSetEdge, ceilingSetWallEdge } from './edge.ts';
 import { edgeRef } from './edge-ref.ts';
 import { ceilingAddLevel } from './level.ts';
+import { startedAt } from './level-shared.ts';
 import { ownPresetOf } from './own-preset.ts';
+import { ceilingOf, putCeilings } from './shared.ts';
 
 export interface PresetInput {
   preset?: CeilingPresetKey;
@@ -98,6 +100,10 @@ export function withPreset(
   let model = m;
   const now = () => solvedCeiling(model, ceilingId) ?? fail('not-found', 'Podhled nevznikl');
   const ids: Id[] = [];
+  const start = (levelId: Id, at?: CeilingGridStart) => {
+    if (at) model = putCeilings(model, [startedAt(ceilingOf(model, ceilingId), levelId, at)]);
+  };
+  start(BASE_LEVEL, preset.gridStart);
   // Pás se vkládá pod ostatní sám, pořadí ostatních drží předloha.
   for (const l of preset.levels) {
     const ring = presetRing(model, now(), l);
@@ -116,6 +122,7 @@ export function withPreset(
     );
     model = r.model;
     ids.push(...(r.created ?? []));
+    start(ids.at(-1) ?? '', l.gridStart);
   }
   for (const e of preset.edges) {
     const [a, b] = [presetSide(e.a, ids), presetSide(e.b, ids)];
