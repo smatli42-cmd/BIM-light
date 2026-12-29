@@ -32,12 +32,15 @@ export function pickedSources(s: Session): PlaceSource[] {
   return [...ids].flatMap((id) => sourceById(s.model, id) ?? []);
 }
 
-/** Na výkres, do složky (nový výkres v ní) nebo do prázdna (nový výkres); výkres se vybere pro další umisťování. */
+/**
+ * Na výkres, do složky (nový výkres v ní) nebo do prázdna (nový výkres); výkres se vybere pro další umisťování.
+ * Výběr řádků po umístění skončí (jako u hromadných akcí v Obsahu), jinak by šly na další výkres znovu.
+ */
 export function placeMany(
   s: Session,
   sources: readonly PlaceSource[],
   target: { sheetId?: Id; folderId?: Id | null },
 ) {
   const sheetId = placeSources(s, sources, target);
-  if (sheetId) pick(s, { sheetId });
+  if (sheetId) pick(s, { sheetId, picked: { project: NONE, views: NONE } });
 }
