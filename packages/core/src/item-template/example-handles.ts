@@ -8,7 +8,7 @@ const HANDLE_ROLES = [{ key: 'metal', label: 'Kov' }];
 /** Oblé třmenové madlo: dvě kulaté nožky a kulatá rukojeť, rozteč = osová vzdálenost nožek. */
 export const ROUND_STIRRUP: CustomTemplateDef = {
   name: 'Třmen oblý',
-  markPrefix: 'U',
+  markPrefix: 'UCH',
   function: 'hardware',
   mounts: ['front'],
   params: [
@@ -41,7 +41,7 @@ export const ROUND_STIRRUP: CustomTemplateDef = {
 /** Plochý profil: plochá lišta na dvou nožkách. */
 export const FLAT_PROFILE: CustomTemplateDef = {
   name: 'Profil plochý',
-  markPrefix: 'U',
+  markPrefix: 'UCH',
   function: 'hardware',
   mounts: ['front'],
   params: [
@@ -74,7 +74,7 @@ export const FLAT_PROFILE: CustomTemplateDef = {
 /** Válcový knopek: krček a hlava. */
 export const ROUND_KNOB: CustomTemplateDef = {
   name: 'Knopek válcový',
-  markPrefix: 'U',
+  markPrefix: 'UCH',
   function: 'hardware',
   mounts: ['front'],
   params: [

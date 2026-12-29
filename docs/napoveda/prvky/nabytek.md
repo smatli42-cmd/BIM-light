@@ -149,7 +149,7 @@ Vkládá se **po jedné**: jeden klik je jedna deska, police nebo tyč. Smaže j
 40 mm od hrany na straně úchytky – u spodní skříňky nahoře, u horní dole, u vysoké ve výšce 1050 mm; na
 zásuvce vodorovně uprostřed. Úchytky jsou v pohledu i ve 3D a v seznamu dílců jako řádky kování (K1, K2…).
 
-Každá úchytka je **typ předmětu** (značka U1, U2…, šablony *Madlo*, *Knoflík*, *Úchytková lišta*): stejné
+Každá úchytka je **typ předmětu** (značka UCH1, UCH2…, šablony *Madlo*, *Knoflík*, *Úchytková lišta*): stejné
 madlo na více skříních je jeden typ, jiná rozteč nebo kopie typu („Madlo nerez“) je jiný typ a v kování má
 vlastní řádek. Změníš-li v seznamu typů předmětů rozteč typu, změní se madla na všech čelech, která ho
 používají. Typ úchytky nejde smazat, dokud ho má nějaké čelo, a samostatně se do půdorysu nevkládá.

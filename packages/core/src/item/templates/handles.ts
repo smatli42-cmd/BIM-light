@@ -27,7 +27,7 @@ function oneBox(w: number, d: number, h: number, role: string): ItemShape {
 export const HANDLE_BAR: ItemTemplate = {
   id: 'handleBar',
   name: 'Madlo',
-  markPrefix: 'U',
+  markPrefix: 'UCH',
   ifcPredefined: 'USERDEFINED',
   function: 'hardware',
   front: true,
@@ -41,7 +41,7 @@ export const HANDLE_BAR: ItemTemplate = {
 export const HANDLE_KNOB: ItemTemplate = {
   id: 'handleKnob',
   name: 'Knoflík',
-  markPrefix: 'U',
+  markPrefix: 'UCH',
   ifcPredefined: 'USERDEFINED',
   function: 'hardware',
   front: true,
@@ -57,7 +57,7 @@ export const HANDLE_KNOB: ItemTemplate = {
 export const HANDLE_EDGE: ItemTemplate = {
   id: 'handleEdge',
   name: 'Úchytková lišta',
-  markPrefix: 'U',
+  markPrefix: 'UCH',
   ifcPredefined: 'USERDEFINED',
   function: 'hardware',
   front: true,

@@ -97,7 +97,7 @@ describe(`${N}: příkazy`, () => {
     const typeId = f.model.items[id]!.typeId;
     expect(f.editor.execute('itemType.delete', { typeId }).ok).toBe(false);
     const [copy] = f.run('itemType.duplicate', { typeId });
-    expect(f.model.itemTypes[copy!]!.mark).toBe('S2');
+    expect(f.model.itemTypes[copy!]!.mark).toBe('ST2');
     f.run('item.delete', { itemIds: [id] });
     f.run('itemType.delete', { typeId });
     expect(f.model.itemTypes[typeId]).toBeUndefined();
