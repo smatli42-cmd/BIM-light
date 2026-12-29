@@ -20,6 +20,9 @@ describe('základy 8: objem dílu schodiště', () => {
     expect(unionVolume([box(0, 10), box(5, 15)])).toBeCloseTo(1500, 6);
     expect(unionVolume([box(0, 10), box(5, 15), box(0, 15, 5)])).toBeCloseTo(1500, 6);
     expect(unionVolume([box(0, 10), box(2, 4, 3, 3)])).toBeCloseTo(1000, 6);
+    // Kus nulové tloušťky (podesta otočeného schodiště) ostatní nesmí smazat, ať je první, nebo poslední.
+    expect(unionVolume([box(5, 5), box(0, 10)])).toBeCloseTo(1000, 6);
+    expect(unionVolume([box(0, 10), box(5, 5)])).toBeCloseTo(1000, 6);
   });
 
   it('základy 8: beton desky schodiště = těleso spojené knihovnou manifold (V-17)', async () => {

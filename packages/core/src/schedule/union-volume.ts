@@ -60,7 +60,8 @@ export function unionVolume(solids: readonly Faces[]): number {
   const before: ReturnType<typeof planes>[] = [];
   let sum = 0;
   for (const s of solids) {
-    if (!s.length) continue;
+    // Plochý kus (podesta nulové hloubky) nic neváží a jako těleso k odečtení nemá vnitřek.
+    if (convexVolume(s) <= 1) continue;
     let left: Faces[] = [s];
     for (const b of before) left = left.flatMap((x) => minus(x, b));
     sum += left.reduce((v, x) => v + convexVolume(x), 0);
