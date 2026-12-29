@@ -139,6 +139,14 @@ for (const width of [1600, 1024]) {
     const end = await counts(page);
     expect([end.sheets, end.drawings]).toEqual([after.sheets + 1, after.drawings + 2]);
     await expect(org.locator('[data-drop]')).toHaveCount(0);
+    // Zkušební stavby 5-13: prázdná plocha pod seznamem tažení nepřijala, ač ji slibuje nápověda v hlavičce.
+    const column = org.getByTestId('org-col-sheets');
+    const box = await column.boundingBox();
+    await rows
+      .nth(1)
+      .locator('.cl-open')
+      .dragTo(column, { targetPosition: { x: 100, y: (box?.height ?? 0) - 12 } });
+    expect((await counts(page)).sheets).toBe(end.sheets + 1);
   });
 }
 

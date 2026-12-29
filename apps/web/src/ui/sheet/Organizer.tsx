@@ -118,7 +118,7 @@ export function Organizer({ s }: { s: Session }) {
     >
       <div class="org-cols">
         <Lists s={s} />
-        <section class="org-col">
+        <section class="org-col org-sheets" data-testid="org-col-sheets">
           <h4>
             Výkresy <span class="muted">kreseb</span>
           </h4>
