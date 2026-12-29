@@ -3,6 +3,7 @@
 // k vpustem). Nástroj zůstane aktivní pro další vpusti, Esc ukončí.
 import { allSlabs, pointInSlab, type Slab, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { modelPoint } from '../../session/snap-cache.ts';
 import { newElementTempViews } from '../element-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
@@ -31,11 +32,11 @@ export class DrainTool implements Tool {
       this.s.toast('Klikni do ploché střechy (deska s funkcí Střecha)', 'bad');
       return;
     }
-    this.s.run('drain.place', { slabId: slab.id, points: [p.world] });
+    this.s.run('drain.place', { slabId: slab.id, points: [modelPoint(this.s, p)] });
   }
 
   move(p: PointerInfo) {
-    this.at = p.world;
+    this.at = modelPoint(this.s, p);
   }
 
   up() {}

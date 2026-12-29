@@ -4,6 +4,7 @@
 import { roofPlaneAt, type Model, type Vec2 } from '@bim-light/core';
 import { roofWindowPlaceParams } from '../../session/roof-window-defaults.ts';
 import type { Session } from '../../session/session.ts';
+import { modelPoint } from '../../session/snap-cache.ts';
 import { newElementTempViews } from '../element-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
@@ -36,8 +37,8 @@ export class RoofWindowTool implements Tool {
 
   down(p: PointerInfo) {
     if (p.button !== 0) return;
-    this.at = p.world;
-    const params = this.params(p.world);
+    this.at = modelPoint(this.s, p);
+    const params = this.params(this.at);
     if (!params) {
       this.s.toast('Klikni do šikmé roviny střechy', 'bad');
       return;
@@ -46,7 +47,7 @@ export class RoofWindowTool implements Tool {
   }
 
   move(p: PointerInfo) {
-    this.at = p.world;
+    this.at = modelPoint(this.s, p);
   }
 
   up() {}

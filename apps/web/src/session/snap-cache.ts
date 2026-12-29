@@ -21,6 +21,7 @@ import {
   type SnapFurniture,
   type View,
   ROUND_STEP,
+  roundTo,
 } from '@bim-light/core';
 import { planTextRows } from './plan-text-snap.ts';
 import { traceSnapId } from './screen.ts';
@@ -136,3 +137,10 @@ export function gridOptions(s: Session, tolerance: number): Partial<SnapOptions>
 
 /** Krok polohy myši na modelu (mm) v přiblížení půdorysu: 10 mm, při velkém zvětšení jemnější. */
 export const modelStep = (s: Session): number => cursorStep(ROUND_STEP, 1 / s.viewport.px(1));
+
+/** Bod vkládaného kusu bez přichycení (vpusť, přepad, střešní okno, vikýř) na krok myši; Alt = přesně pod kurzorem. */
+export function modelPoint(s: Session, p: { readonly world: Vec2; readonly alt: boolean }): Vec2 {
+  if (p.alt) return p.world;
+  const step = modelStep(s);
+  return { x: roundTo(p.world.x, step), y: roundTo(p.world.y, step) };
+}
