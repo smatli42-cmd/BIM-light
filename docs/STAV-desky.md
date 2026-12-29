@@ -153,3 +153,8 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
    na strop je dál nosná deska, i v IFC). Ručně zvolená funkce a plochá střecha zůstanou. Vzor: v Revitu je funkce
    vlastností typu.
 2. **Podlaha podle místnosti zkopírovaná i s místností** (kopie podlaží) sleduje kopii místnosti, ne jen stěny.
+3. **Tah z plochy nevybrané desky nebo střechy táhne rámeček výběru** (4-4, pravidla-interakce: tažení z prázdného
+   místa = rámeček; Revit i Archicad). Dřív rámeček začatý v místnosti posunul desku pod ní. Klik ji vybere, vybraná
+   se tahem posune, za hranu jde táhnout hned.
+4. **Schod mezi zdmi různé tloušťky** (4-3) v obrysu desky podle stěn zmizí, když zdi mají na zvolené čáře společný
+   líc, a zase vznikne, když se rozejdou.

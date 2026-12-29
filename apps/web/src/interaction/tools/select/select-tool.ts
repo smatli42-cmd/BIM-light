@@ -24,7 +24,14 @@ import { PressOpeningMode } from './opening-modes.ts';
 import { NodeMode } from './node-mode.ts';
 import { edgePet, nodePet } from './pet.ts';
 import { OffsetMode } from './wall-modes.ts';
-import { outlineUnder, pickOutline, PressOutlineMode, pressRoofLine, roofUnder } from './slab-modes.ts';
+import {
+  isOpenArea,
+  outlineUnder,
+  pickOutline,
+  PressOutlineMode,
+  pressRoofLine,
+  roofUnder,
+} from './slab-modes.ts';
 import { outlineGripMode, roomLeaderMenu } from './roof-modes.ts';
 import { beamUnder, pressBeam } from './beam-modes.ts';
 import { HoldSelectedMode, holdSelected } from './hold-selected.ts';
@@ -140,7 +147,7 @@ export class SelectTool implements Tool {
       this.mode = new PressWallMode(this.s, id, p);
       return;
     }
-    if (this.pressSlab(p)) return;
+    if (this.pressSlab(p, hold)) return;
     this.mode = pressDraft(this.s, p, true) ?? new BoxMode(this.s, p.screen, boxOpOf(p.shift, p.ctrl));
   }
 
@@ -173,7 +180,7 @@ export class SelectTool implements Tool {
   }
 
   /** Popisek místnosti, deska, otvor, nábytek (až po stěnách): Shift přidá, klik vybere, tažení posune. */
-  private pressSlab(p: PointerInfo): boolean {
+  private pressSlab(p: PointerInfo, hold: boolean): boolean {
     const hit = outlineUnder(this.s, p);
     // Místnost jen za popisku; líc stěny ve vybrané místnosti, když pod kurzorem není jiný prvek.
     const room = stampUnder(this.s, p) ?? (hit ? null : roomFaceUnder(this.s, p));
@@ -181,6 +188,12 @@ export class SelectTool implements Tool {
     // Díl podlahy vybrané místnosti (D3b) má přednost jen před deskou pod podlahou (nábytek, schodiště ne).
     if ((!hit || hit.kind === 'slab') && pressFloorPart(this.s, p)) return true;
     if (!hit) return false;
+    // Plocha nevybrané desky nebo střechy je pro tah prázdné místo (pravidla-interakce, Výběr): táhne rámeček.
+    if (hold && isOpenArea(this.s, hit, p)) {
+      const box = new BoxMode(this.s, p.screen, boxOpOf(p.shift, p.ctrl));
+      this.mode = new HoldSelectedMode(p, box, (up) => this.clickAt(p, up));
+      return true;
+    }
     pickOutline(this.s, hit.kind, hit.id, p.shift);
     if (!p.shift) this.mode = new PressOutlineMode(this.s, hit.kind, hit.id, p);
     return true;
