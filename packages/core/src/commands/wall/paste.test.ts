@@ -36,6 +36,18 @@ describe('revize 09-1: vložení stěn ze schránky', () => {
     expect(checkIntegrity(f.model)).toEqual([]);
   });
 
+  it('zkouška vydání 2: oblouk skoro přes celou kružnici vložení i kreslení odmítne, nespadne', () => {
+    const f = fixture();
+    const id = f.line(vec(0, 0), vec(4000, 0));
+    for (const bulge of [100, -1_000_000]) {
+      const path = { kind: 'arc', start: vec(12_000, -1000), end: vec(1000, 7500), bulge };
+      const drawn = { storeyId: f.storeyId, typeId: f.wall(id).typeId, path };
+      for (const r of [paste(f, { ...clip(f, id), path }), f.editor.execute('wall.create', drawn)])
+        expect(r.ok ? 'prošlo' : r.error.message).toMatch(/nejvýš 350°/);
+    }
+    expect(allWalls(f.model)).toHaveLength(1);
+  });
+
   it('revize 09-1: neznámý stav se odmítne a do modelu se nezapíše', () => {
     const f = fixture();
     const id = f.line(vec(0, 0), vec(4000, 0));

@@ -6,6 +6,7 @@ import { heightError, type HeightBinding } from '../../model/height.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import { propagateConnections, type WallMotion } from '../../wall/propagate.ts';
+import { arcProblem } from '../../wall/shape.ts';
 import type { Wall } from '../../wall/types.ts';
 import { detachedTop } from '../../wall-height/attach.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -70,6 +71,8 @@ export const CONNECTION_SCHEMA: JsonSchema = S.object(
 
 export function assertPath(path: Path) {
   if (!(pathLength(path) > 0.1)) fail('invalid', 'Stěna musí mít nenulovou délku');
+  const arc = arcProblem(path);
+  if (arc) fail('invalid', arc);
 }
 
 export const both = (m: 'none' | 'free' | 'pinned'): WallMotion => ({ start: m, end: m });

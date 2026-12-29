@@ -15,7 +15,7 @@ import { fillTypeError, OPENING_SCHEMA, withoutGenerators } from './paste-openin
 import { OUTLINE_ARC_ERROR, tooRoundOutline } from '../../wall/outline.ts';
 import { dropFarRoofs } from './carried.ts';
 import { CARRIED_PROPS } from './paste-carried.ts';
-import { HEIGHT_SCHEMA } from './shared.ts';
+import { assertPath, HEIGHT_SCHEMA } from './shared.ts';
 
 const mm = (what: string) => S.number(what, { exclusiveMinimum: 0 });
 
@@ -99,6 +99,7 @@ export const wallPaste = defineCommand<PasteParams>({
   ),
   run(model, p, ctx) {
     for (const s of p.walls) {
+      assertPath(s.path);
       const err = specError(s) ?? fillTypeError(model, s);
       if (err) fail('invalid', err);
     }

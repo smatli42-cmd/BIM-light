@@ -2,7 +2,7 @@
 // tloušťka na vnitřní straně) a oblouk nejvýš 350° (kruh se skládá aspoň ze dvou stěn). Editor změnu,
 // která by to porušila, odmítne s vysvětlením.
 import { selfCrossAt } from '../profile/contour.ts';
-import { arcData, dist, pathLength } from '../geometry/index.ts';
+import { arcData, dist, pathLength, type Path } from '../geometry/index.ts';
 import { signedArea } from '../junction/half-plane.ts';
 import { outlinePolygon } from './outline.ts';
 import type { Model } from '../model/types.ts';
@@ -12,6 +12,12 @@ import type { Wall } from './types.ts';
 /** Nejmenší poloměr líce (mm). */
 const MIN_RADIUS = 10;
 const MAX_SWEEP = (350 * Math.PI) / 180;
+
+/** Oblouk skoro přes celou kružnici (obří poloměr by rozpad na body neunesl). */
+export const arcProblem = (p: Path): string | null =>
+  p.kind === 'arc' && Math.abs(p.bulge) > 1e-9 && Math.abs(arcData(p).sweep) > MAX_SWEEP
+    ? 'Oblouk stěny smí mít nejvýš 350° (kruh nakreslete ze dvou stěn)'
+    : null;
 
 /** Proč tvar stěny nejde, nebo null. */
 export function wallShapeProblem(model: Model, w: Wall): string | null {
@@ -24,7 +30,8 @@ export function wallShapeProblem(model: Model, w: Wall): string | null {
   if (w.taper)
     return 'Lichoběžníková stěna může být jen přímá (nejdřív ji vyrovnejte, nebo zrušte lichoběžník)';
   const a = arcData(p);
-  if (Math.abs(a.sweep) > MAX_SWEEP) return 'Oblouk stěny smí mít nejvýš 350° (kruh nakreslete ze dvou stěn)';
+  const arc = arcProblem(p);
+  if (arc) return arc;
   const s = wallSection(model, w);
   const offsets = s.layers.flatMap((l) => [l.from, l.to]);
   const sign = a.sweep > 0 ? 1 : -1;
