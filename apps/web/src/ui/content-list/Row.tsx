@@ -5,7 +5,15 @@ import type { Session } from '../../session/session.ts';
 import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
 import { noteOf, type PlaceSource } from '../sheet/organizer-actions.ts';
 import { Icon } from '../icons/Icon.tsx';
-import { canRemove, openRow, removeFromViews, removeRow, renameRow, sourceOf } from './item-actions.ts';
+import {
+  canRemove,
+  keptReason,
+  openRow,
+  removeFromViews,
+  removeRow,
+  renameRow,
+  sourceOf,
+} from './item-actions.ts';
 import { canPick, type ListCtx } from './list-ctx.ts';
 import type { Near } from './folder-menu.ts';
 import { rowMenu } from './row-menu.ts';
@@ -112,6 +120,7 @@ function keysOf(c: ListCtx, x: ListItem, at: string) {
     e.preventDefault();
     e.stopPropagation();
     if (canRemove(x)) removeRow(c.s, x, c.tab === 'views');
+    else c.s.toast(keptReason(x));
   };
 }
 

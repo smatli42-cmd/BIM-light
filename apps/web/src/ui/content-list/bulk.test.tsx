@@ -153,3 +153,15 @@ describe(`${T}: záložka Pohledy`, () => {
     undoes();
   });
 });
+
+it('zkušební stavby 1 / Obsah: Delete na řádku podlaží nic nesmaže a řekne, kde se maže', () => {
+  const { s, p } = setup();
+  const before = s.model;
+  p.fire('open-storey-1.NP', 'keydown', {
+    key: 'Delete',
+    preventDefault: () => {},
+    stopPropagation: () => {},
+  });
+  expect(s.model).toBe(before);
+  expect(s.toasts.at(-1)?.text).toBe('Podlaží smažeš v Nastavení podlaží.');
+});

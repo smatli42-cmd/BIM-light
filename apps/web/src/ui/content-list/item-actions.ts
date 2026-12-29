@@ -85,6 +85,10 @@ const DELETE: Partial<Record<ItemKind, (s: Session, id: Id) => unknown>> = {
 };
 export const canRemove = (x: ListItem): boolean => x.kind in DELETE;
 
+/** Proč Delete na řádku nic nesmaže. */
+export const keptReason = (x: ListItem): string =>
+  x.kind === 'storey' ? 'Podlaží smažeš v Nastavení podlaží.' : `${x.full} odsud smazat nejde.`;
+
 /** V Pohledech řez, výkres místnosti a 3D jen odebere (v Projektu i na výkresech zůstane), jinak smaže. */
 export function removeRow(s: Session, x: ListItem, fromViews: boolean) {
   if (fromViews && x.kind !== 'view') removeFromViews(s, sourceOf(x));
