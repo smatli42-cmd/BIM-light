@@ -3,6 +3,8 @@
 // tak v souboru jen jednou. Prvek vyloučený z instance skupiny v souboru není, proto ani nic nevyřízne (jako
 // ve výkazech).
 import {
+  aboveLevel,
+  basePlane,
   capPrisms,
   difference,
   flatPlane,
@@ -11,8 +13,6 @@ import {
   simplePieces,
   slabCutLevels,
   unionAll,
-  hasBandParts,
-  wallGeometry,
   wallGeometryBands,
   wallLayerPrisms,
   wallLayerSlabCuts,
@@ -46,10 +46,11 @@ const area = (r: readonly Vec2[]) =>
   ) / 2;
 const solid = (ps: readonly PlanePolygon[]) => ps.filter((p) => area(p.outer) > CRUMB);
 
-/** Tělo stěny po výškách a výškových pásech; bez uloženého stropu a s jednou skladbou jediná část. */
+/**
+ * Tělo stěny po výškách, výškových pásech skladby a korunách napojených stěn (nad nižší sousední stěnou jde stěna
+ * celou délkou, stejně jako ve 3D); bez uloženého stropu a se stejně vysokými sousedy jediná část.
+ */
 export function wallParts(m: Model, w: Wall, h: WallHeight): WallPart[] {
-  if (!hasBandParts(m, w))
-    return partsOf(m, w, wallGeometry(m, w, Number.NEGATIVE_INFINITY), 0, h.bottom, h.top);
   return wallGeometryBands(m, w).flatMap((b) =>
     partsOf(m, w, b.geometry, b.band, Math.max(h.bottom, b.bottom), Math.min(h.top, b.top)),
   );
@@ -79,6 +80,14 @@ function partsOf(m: Model, w: Wall, g: WallGeometry, band: number, bottom: numbe
   });
 }
 
+/** Hranol se šikmým spodkem (stěna vikýře) jen tam, kde je jeho vršek nad spodkem – jinak by zabral i pás nad sebou. */
+function aboveBase(p: Prism): Prism[] {
+  if (!p.base) return [p];
+  const [t, b] = [p.top, basePlane(p)];
+  const height = { a: t.a - b.a, b: t.b - b.b, c: t.c - b.c };
+  return aboveLevel(planePolygon(p.polygon), height, 1).map((q) => ({ ...p, polygon: q.outer }));
+}
+
 /** Tělesa stěny pod střechou po výškách; null = stěna připojená není. */
 export function roofedParts(m: Model, w: Wall, h: WallHeight): Prism[] | null {
   const parts = wallParts(m, w, h);
@@ -91,7 +100,7 @@ export function roofedParts(m: Model, w: Wall, h: WallHeight): Prism[] | null {
     if (!cut) return prisms;
     const cap = capPrisms(prisms, z1);
     const top = flatPlane(z1);
-    out.push(...cap.flat.map((polygon) => ({ polygon, bottom: z0, top })), ...cap.sloped);
+    out.push(...cap.flat.map((polygon) => ({ polygon, bottom: z0, top })), ...cap.sloped.flatMap(aboveBase));
   }
   return out;
 }

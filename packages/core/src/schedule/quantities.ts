@@ -11,7 +11,7 @@ import { openingLevels } from '../opening/geometry.ts';
 import { openingAreaMm2 } from '../opening/outline.ts';
 import type { Opening } from '../opening/types.ts';
 import { wallGeometry, type WallGeometry } from '../wall/geometry.ts';
-import { hasBandParts, wallGeometryBands, type WallBandGeometry } from '../wall/geometry-bands.ts';
+import { wallGeometryBands, type WallBandGeometry } from '../wall/geometry-bands.ts';
 import type { LayerSpan } from '../wall/layers.ts';
 import type { Wall } from '../wall/types.ts';
 import { layerLevels, wallHeight, type WallHeight } from '../wall-height/resolve.ts';
@@ -174,10 +174,12 @@ function layerIn(m: Model, w: Wall, p: Part, f: WallFacts, i: number) {
   };
 }
 
-/** Vrstvy stěny; u typu s více výškovými pásy řádek pro každou vrstvu každého pásu (zdola nahoru). */
-function wallLayers(m: Model, w: Wall, f: WallFacts, geometry: WallGeometry): LayerQuantity[] {
-  const whole: Part = { model: m, wall: w, geometry, band: 0, bottom: -Infinity, top: Infinity };
-  const parts: readonly Part[] = hasBandParts(m, w) ? wallGeometryBands(m, w) : [whole];
+/**
+ * Vrstvy stěny; u typu s více výškovými pásy řádek pro každou vrstvu každého pásu (zdola nahoru). Úseky jsou
+ * stejné jako ve 3D: nad korunou nižší napojené stěny jde stěna celou délkou, její kus nahoře se nesmí ztratit.
+ */
+function wallLayers(m: Model, w: Wall, f: WallFacts): LayerQuantity[] {
+  const parts: readonly Part[] = wallGeometryBands(m, w);
   const bands = [...new Set(parts.map((p) => p.band))];
   return bands.flatMap((band) => {
     const own = parts.filter((p) => p.band === band);
@@ -205,7 +207,7 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
   const holeMm2 = (o: Opening) => openingAreaMm2(m, o) * (shares.get(o.id) ?? 1);
   const lengthMm = pathLength(geom.faces.axis);
   const deductMm2 = deducted.reduce((s, o) => s + holeMm2(o), 0) * widthAt(w, geom.section.faces.axis);
-  const layers = wallLayers(m, w, { h: wh, openings, deducted, holeMm2 }, geom);
+  const layers = wallLayers(m, w, { h: wh, openings, deducted, holeMm2 });
   const outlinePlan = geom.outlines.reduce((s, p) => s + Math.abs(signedArea(p)), 0);
   // Stěna pod střechou (střechy S3): objem z hranolů pod rovinami střechy, plocha boku = objem / tloušťka.
   const roofVolume = roofedVolume(m, w, geom.outlines, wh.bottom, wh.flatTop);

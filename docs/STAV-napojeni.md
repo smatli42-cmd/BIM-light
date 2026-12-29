@@ -49,7 +49,8 @@ Aktualizuje Claude Code. Souhrn je v `docs/STAV.md`; pravidlo v `docs/katalog-kr
 4. **Klik na značku** přepíná jen průběžnou stěnu (z Automaticky / Pokos / Bez napojení na Průběžně, pak
    Průběžně ↔ Na tupo); ostatní volby v info boxu.
 5. **Půdorys kreslí napojení spodního pásu** (tam se stěny potkávají), výškové pásy jen v řezu a 3D. Pohled
-   (projekce) bere obrys spodního pásu (rozdíl jen uvnitř rohu). Výkaz objemů zatím po spodním pásu.
+   (projekce) bere obrys spodního pásu (rozdíl jen uvnitř rohu). Výkaz objemů a IFC jdou od 2026-12-29 po výškových
+   pásech stejně jako 3D.
 6. **Výška napojené stěny** pro pásy = nejvyšší bod jejího vršku; u štítu, o který končí pozednice, spodní líc
    pozednice (`crownAtGable`). Stěna pod pozednicí proto končí v celém rohu na spodním líci pozednice, i když
    vedle pozednice jde až k šikmině (DP-16).
@@ -76,5 +77,4 @@ Aktualizuje Claude Code. Souhrn je v `docs/STAV.md`; pravidlo v `docs/katalog-kr
 ## Otevřené
 
 - Styl u stěn v přímce a v T (Ardit nabízí i tam) – jen když o to uživatel požádá.
-- Výkaz objemů stěn a IFC po výškových pásech (dnes spodní pás).
 - Přesah pozednice v info boxu trámu (dnes okno krovu a příkaz).
