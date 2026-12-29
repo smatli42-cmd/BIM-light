@@ -37,6 +37,26 @@ export const hasFileAccess = () =>
 
 export const cancelled = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
 
+const named = (e: unknown, ...names: string[]) => e instanceof DOMException && names.includes(e.name);
+
+/** Chyba prohlížeče nad souborem srozumitelně; zrušení dialogu a vlastní hlášky nechá být. */
+export function fileProblem(e: unknown, name: string): unknown {
+  const say = (text: string) => new Error(text, { cause: e });
+  if (named(e, 'NotFoundError'))
+    return say(`soubor ${name} na disku není (přesunutý, smazaný nebo odpojený disk). Zkus Uložit jako`);
+  if (named(e, 'QuotaExceededError')) return say('na disku není dost místa');
+  if (named(e, 'NotAllowedError', 'NoModificationAllowedError'))
+    return say(`do souboru ${name} nejde zapisovat (jen pro čtení, nebo ho drží jiný program)`);
+  if (named(e, 'NotReadableError', 'InvalidStateError'))
+    return say(`soubor ${name} teď nejde přečíst (drží ho jiný program, nebo se teprve stahuje)`);
+  return e;
+}
+
+const clear = <T>(p: Promise<T>, name: string) =>
+  p.catch((e: unknown) => {
+    throw fileProblem(e, name);
+  });
+
 export function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
@@ -106,19 +126,24 @@ async function contentOf(ref?: FileRef) {
 const modified = async (h: Handle) => new Date((await h.getFile()).lastModified);
 
 /**
- * Dá `keep` obsah souboru vybraného v Uložit jako. Chrome ho při výběru vyprázdní: u souboru otevřeného projektu se
- * vezme obsah přečtený předem, a když `keep` přepsání zastaví, vrátí se zpátky.
+ * Přepíše soubor vybraný v Uložit jako; jeho dosavadní obsah dostane nejdřív `keep`. Chrome ho při výběru vyprázdní:
+ * u souboru otevřeného projektu se vezme obsah přečtený předem, a když se přepsání nepovede, vrátí se zpátky.
  */
-async function keepOld(h: Handle, before: Awaited<ReturnType<typeof contentOf>>, keep: KeepOld) {
+async function replace(
+  h: Handle,
+  text: string,
+  before: Awaited<ReturnType<typeof contentOf>>,
+  keep: KeepOld,
+) {
   const now = await readHandle(h);
   const emptied = !now && before && (await h.isSameEntry?.(before.handle)) ? before.text : undefined;
   const old = now || emptied;
-  if (!old) return;
   try {
-    await keep(h.name, old, now ? await modified(h) : before?.at);
+    if (old) await keep(h.name, old, now ? await modified(h) : before?.at);
+    await writeHandle(h, text);
   } catch (e) {
-    if (emptied) await writeHandle(h, emptied);
-    throw e;
+    if (emptied) await writeHandle(h, emptied).catch(() => undefined);
+    throw fileProblem(e, h.name);
   }
 }
 
@@ -129,7 +154,8 @@ export const browserFiles: ProjectFiles = {
         const [h] = (await pickers().showOpenFilePicker?.({ types: TYPES })) ?? [];
         if (!h) return null;
         const ref: BrowserFileRef = { name: h.name, writable: true, handle: h };
-        return { ref, text: await (await h.getFile()).text() };
+        const text = h.getFile().then((f) => f.text());
+        return { ref, text: await clear(text, h.name) };
       } catch (e) {
         if (cancelled(e)) return null;
         throw e;
@@ -140,7 +166,7 @@ export const browserFiles: ProjectFiles = {
   },
   async read(ref) {
     const h = (ref as BrowserFileRef).handle;
-    return h && readHandle(h);
+    return h && clear(readHandle(h), h.name);
   },
   async peek(ref) {
     try {
@@ -157,7 +183,7 @@ export const browserFiles: ProjectFiles = {
   },
   async save(ref, text) {
     const h = (ref as BrowserFileRef).handle;
-    if (h) await writeHandle(h, text);
+    if (h) await clear(writeHandle(h, text), h.name);
     else download(ref.name, text);
     return ref;
   },
@@ -173,8 +199,7 @@ export const browserFiles: ProjectFiles = {
       const before = await contentOf(current);
       const h = await pickers().showSaveFilePicker?.({ suggestedName, types: TYPES });
       if (!h) return null;
-      await keepOld(h, before, keep);
-      await writeHandle(h, text);
+      await replace(h, text, before, keep);
       const ref: BrowserFileRef = { name: h.name, writable: true, handle: h };
       return ref;
     } catch (e) {

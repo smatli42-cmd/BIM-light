@@ -53,6 +53,8 @@ function explain(e: unknown, folder: string): Error {
   if (named(e, 'QuotaExceededError')) return say('na disku není dost místa');
   if (named(e, 'NotAllowedError') || named(e, 'NoModificationAllowedError'))
     return say(`do složky ${folder} nejde zapisovat`);
+  if (named(e, 'NotReadableError') || named(e, 'InvalidStateError'))
+    return say(`záloha ve složce ${folder} teď nejde přečíst (drží ji jiný program, nebo se teprve stahuje)`);
   return e instanceof Error ? e : new Error(String(e));
 }
 
