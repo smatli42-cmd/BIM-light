@@ -145,7 +145,7 @@ export const drainUpdate = defineCommand<{ drainIds: Id[]; diameter?: number; ty
     {
       drainIds: IDS,
       diameter: S.number('DN (mm)', { exclusiveMinimum: 0 }),
-      typeId: { anyOf: [S.id, { type: 'null' }] } as JsonSchema,
+      typeId: { oneOf: [S.id, { type: 'null' }] } satisfies JsonSchema,
     },
     ['drainIds'],
   ),

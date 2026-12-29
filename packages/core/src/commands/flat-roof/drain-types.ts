@@ -12,7 +12,7 @@ export const drainTypeOf = (m: Model, id: Id): DrainType =>
 const putType = (m: Model, t: DrainType): Model => ({ ...m, drainTypes: { ...m.drainTypes, [t.id]: t } });
 
 const PROPS = {
-  name: { type: 'string', minLength: 1 } as const,
+  name: { type: 'string', description: 'název typu (značka)', minLength: 1 } as const,
   kind: S.enumOf(
     DRAIN_KINDS,
     'single = jednoúrovňová, double = dvouúrovňová, heated = vyhřívaná, siphonic = podtlaková',

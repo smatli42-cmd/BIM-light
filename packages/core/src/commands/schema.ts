@@ -14,6 +14,8 @@ export interface JsonSchema {
   readonly maxItems?: number;
   /** Prvky pole se nesmí opakovat (jen jednoduché hodnoty). */
   readonly uniqueItems?: boolean;
+  /** Nejkratší text (znaků bez mezer na krajích); 1 = nesmí být prázdný. */
+  readonly minLength?: number;
   /** Nejdelší text (znaků). */
   readonly maxLength?: number;
   readonly enum?: readonly (string | number | boolean | null)[];
@@ -99,6 +101,8 @@ export function validate(s: JsonSchema, v: unknown, at = 'params', out: string[]
     out.push(`${at}: neplatný tvar (${s.description ?? s.pattern})`);
   if (t === 'string' && s.maxLength !== undefined && (v as string).length > s.maxLength)
     out.push(`${at}: nejvýš ${s.maxLength} znaků`);
+  if (t === 'string' && s.minLength !== undefined && (v as string).trim().length < s.minLength)
+    out.push(`${at}: ${s.minLength === 1 ? 'nesmí být prázdné' : `nejméně ${s.minLength} znaků`}`);
   if (t === 'object') checkObject(s, v as Record<string, unknown>, at, out);
   if (t === 'array') checkArray(s, v as unknown[], at, out);
   return out;
