@@ -7,6 +7,7 @@ import { shownView } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import type { ScreenOptions } from '../../session/screen.ts';
 import { saveTrace } from '../../session/screen-stored.ts';
+import { activeSheet } from '../sheet/sheet-surface.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useCursor } from '../use-session.ts';
 import { BarMenu } from './BarMenu.tsx';
@@ -24,14 +25,14 @@ export function setScreen(s: Session, patch: Partial<ScreenOptions>) {
   s.changed();
 }
 
-/** Plocha s vlastním výřezem v aktivním okně: situace nebo řez; null = půdorys. */
-const ownSurface = (s: Session) => activeSite(s) ?? activeSection(s);
+/** Plocha s vlastním výřezem v aktivním okně: výkres, situace nebo řez; null = půdorys. */
+const ownSurface = (s: Session) => activeSheet(s) ?? activeSite(s) ?? activeSection(s);
 
 /** Výřez, který spodní lišta přibližuje: patří aktivnímu oknu (R1222-2). */
 const viewportOf = (s: Session) => ownSurface(s)?.viewport ?? s.viewport;
 
-/** Měřítko aktivního okna. */
-const scaleOf = (s: Session) => (activeSection(s)?.space.sec ?? shownView(s)).scale;
+/** Měřítko aktivního okna; výkres je papír 1 : 1. */
+const scaleOf = (s: Session) => (activeSheet(s) ? 1 : (activeSection(s)?.space.sec ?? shownView(s)).scale);
 
 function zoomAll(s: Session, onlySelection: boolean) {
   const own = ownSurface(s);

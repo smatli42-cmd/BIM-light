@@ -10,6 +10,7 @@ import { is3DFocused } from '../../view3d/state.ts';
 import { SheetDrafts } from './sheet-drafts.ts';
 import { SheetInput } from './sheet-input.ts';
 import { onImageLoaded } from '../../render/image-cache.ts';
+import { attachSheet, sheetSurface, sheetZoomKey, type SheetSurface } from './sheet-surface.ts';
 import { titleRect } from './sheet-title.ts';
 import { offerPick, selectedDrawing } from './sheet-ui.ts';
 
@@ -39,13 +40,16 @@ function painter(
   drafts: SheetDrafts | null,
 ) {
   const ctx = canvas.getContext('2d');
-  let fitted = false;
+  // Jiný formát = jiný papír: list se do okna vejde znovu.
+  let fitted = '';
   return () => {
     const c = input.composed();
     if (!ctx || !c) return;
-    if (!fitted && v.width > 0) {
+    const size = `${c.size.width}×${c.size.height}`;
+    if (fitted !== size && v.width > 0) {
       v.zoomToBox(0, 0, c.size.width, c.size.height);
-      fitted = true;
+      fitted = size;
+      s.changed('cursor');
     }
     canvas.dataset['view'] = JSON.stringify({ s: v.s, ox: v.ox, oy: v.oy });
     canvas.dataset['drawings'] = String(c.drawings.length);
@@ -117,10 +121,11 @@ interface Parts {
   /** 2D kresba výkresu (přepínač v3); má přednost před ovládáním kreseb. */
   readonly drafts: SheetDrafts | null;
   readonly schedule: () => void;
+  readonly surface: SheetSurface;
 }
 
 /** Myš a klávesy okna výkresu: nejdřív 2D kresba výkresu, pak kresby pohledů (SheetInput). */
-function handlers({ canvas, s, index, v, input, drafts, schedule }: Parts) {
+function handlers({ canvas, s, index, v, input, drafts, schedule, surface }: Parts) {
   const at = (e: MouseEvent) => pointIn(canvas, e);
   const onDown = (e: MouseEvent) => {
     canvas.focus();
@@ -137,8 +142,9 @@ function handlers({ canvas, s, index, v, input, drafts, schedule }: Parts) {
   };
   const onUp = () => (drafts?.up(), input.up(), schedule());
   const onDbl = (e: MouseEvent) => (drafts?.dbl() ? schedule() : input.open(at(e)));
+  const keys = (e: KeyboardEvent) => drafts?.key(e) || input.key(e) || sheetZoomKey(surface, e);
   const onKey = (e: KeyboardEvent) => {
-    if (s.active !== index || is3DFocused(s) || fieldKeepsKey(e) || !(drafts?.key(e) || input.key(e))) return;
+    if (s.active !== index || is3DFocused(s) || fieldKeepsKey(e) || !keys(e)) return;
     e.preventDefault();
     e.stopPropagation();
     schedule();
@@ -146,7 +152,7 @@ function handlers({ canvas, s, index, v, input, drafts, schedule }: Parts) {
   return listen(
     canvas,
     {
-      wheel: wheelZoom(v, at, schedule),
+      wheel: wheelZoom(v, at, () => (schedule(), s.changed('cursor'))),
       mousedown: onDown,
       dblclick: onDbl,
       mouseleave: () => (drafts?.draft.edit.leave(), schedule()),
@@ -166,6 +172,7 @@ function attach(
   const input = inputFor(s, sheetId, v, cb);
   input.selected = selectedDrawing(s, sheetId);
   const drafts = new SheetDrafts(s, sheetId, v, (p) => input.onDrawing(p));
+  const surface = sheetSurface(v, input);
   const paint = painter(canvas, s, v, input, drafts);
   let frame = 0;
   const schedule = () => {
@@ -179,7 +186,8 @@ function attach(
     s.subscribe(() => schedule()),
     onDrawingFontLoaded(schedule),
     onImageLoaded(schedule),
-    handlers({ canvas, s, index, v, input, drafts, schedule }),
+    attachSheet(s, index, surface),
+    handlers({ canvas, s, index, v, input, drafts, schedule, surface }),
     offerPick(s, sheetId, (id) => (input.select(id), schedule())),
   ];
   return () => {
