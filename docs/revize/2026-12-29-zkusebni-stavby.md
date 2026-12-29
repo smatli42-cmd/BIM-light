@@ -54,6 +54,9 @@ oken, dveří, stěn, desek a střech, výkres A3 s půdorysem a řezem na 4 kli
 | 1-7 | Schodiště čárou: zbylý jediný stupeň nešlo dokreslit, klik do podesty mlčel | `af8b02b48`, v `main` |
 | 1-9 | Po změně tloušťky stěn se řada kót rozpadla do schodů | `628995c62`, v `main` |
 | 1-11 | Na tmavém podkladu zůstaly šipky řezů (a jiné plné značky) černé, skoro neviditelné | `347aad937`, v `main` |
+| 1-12 | Hláška „nevejde se“ u okna neříkala, co překáží a o kolik | opraveno 2026-12-30 |
+| 1-13 | Delete na řádku podlaží v Obsahu nic neudělal a mlčel (Ctrl+A a Delete opraveno dřív, `1e7061865`) | opraveno 2026-12-30 |
+| 1-14 | Po otevření souboru byly řetězce kót za okrajem; Home dál přibližuje na stěny | opraveno 2026-12-30 |
 | 1-8 | Krátké kóty v řadě se v 1 : 100 kryly, celková kóta byla jen 4,5 mm za řetězem | **čeká na schválení**, `nahledy/kresba-stavby` |
 | 1-10 | Fasáda přes dvě podlaží měla čáru v úrovni podlahy | **čeká na schválení**, `nahledy/kresba-stavby` |
 
@@ -63,10 +66,7 @@ omylem krátce v `auto/`; stažen dřív, než ho vlak vzal, v `main` nebyl.
 ### Otevřené
 
 - **Nízká:** podlaží, k němuž zespodu sahají vršky stěn, nejde smazat (rozhodnutí uživatele, `STAV-podlazi.md`).
-- **Nízká:** hláška „nevejde se“ u okna neříká, o kolik ani co překáží.
-- **Nízká:** v Obsahu s kurzorem v seznamu vybere Ctrl+A výkres, ale Delete nic nesmaže a nic neřekne.
 - **Nízká:** značky řezů A a B padnou na řetězce kót, uživatel je musí odsunout.
-- **Nízká:** po otevření souboru se pohled přizpůsobí stěnám, řetězce kót jsou za okrajem.
 - **K posouzení (`kontrola-vystupu`, předáno):** výkaz stěn odečítá strop z objemu, ale ne z čisté plochy.
 - Po zesílení zdí schodiště zůstane na místě a zasahuje do zdi (stejně jako v Revitu).
 
@@ -305,12 +305,12 @@ Obklad se ve dvou výkazech liší záměrně: výkaz povrchů otvory do 4 m² n
 | 5-9 | Zrcadlo na desce zůstalo po změně hloubky ve vzduchu | `d08fcc56f`, v `main` |
 | 5-10 | První umyvadlo mělo U2, protože U1 vzala úchytka; stejně sprcha a pračka | `c3df85576`, v `main` |
 | 5-11, 5-12 | Digestoř stála v líci skříněk a chyběla ve výkresu linky | `f9e8cc506`, v `main` |
-| 5-13 | Tažení do prázdna v seznamu výkresů nic neudělalo | `auto/pruchod-stavbou` |
-| 5-14 | Řez linkou do L kótoval i odříznuté rameno desky | `auto/pruchod-stavbou` |
-| 5-15 | Výkres koupelny se založil na A3 a přetekl | `auto/pruchod-stavbou` |
-| 5-16 | Výkres kusu založený ze sady Elektro měl nábytek šedě | `auto/pruchod-stavbou` |
-| 5-17 | „Umístit na výkresy“ u kusovníku selhalo beze slova: dlouhý popis čalounění roztáhl tabulku přes A0 a okna Výkaz a Situace neukazovala hlášky | `auto/pruchod-stavbou` |
-| 5-18 | Řez vedený částí místnosti kreslil čárkovaně i linku za koncem čáry řezu | `auto/pruchod-stavbou` |
+| 5-13 | Tažení do prázdna v seznamu výkresů nic neudělalo | `c6f9c1ff9`, v `main` |
+| 5-14 | Řez linkou do L kótoval i odříznuté rameno desky | `b76a34767`, v `main` |
+| 5-15 | Výkres koupelny se založil na A3 a přetekl | `b76a34767`, v `main` |
+| 5-16 | Výkres kusu založený ze sady Elektro měl nábytek šedě | `b76a34767`, v `main` |
+| 5-17 | „Umístit na výkresy“ u kusovníku selhalo beze slova: dlouhý popis čalounění roztáhl tabulku přes A0 a okna Výkaz a Situace neukazovala hlášky | `2895a281f`, v `main` |
+| 5-18 | Řez vedený částí místnosti kreslil čárkovaně i linku za koncem čáry řezu | `8c125a9ec`, v `main` |
 
 ### Otevřené
 
@@ -336,6 +336,75 @@ Obklad se ve dvou výkazech liší záměrně: výkaz povrchů otvory do 4 m² n
 
 326 kliků a 356 kláves i s opakováním. Nejvíc: linka do L (dvě linky, dvě desky, spoj), hledání zrcadla a listy, které
 nešly založit přetažením.
+
+## Stavba 6: dům ve svahu
+
+Vnější líc 9 000 × 7 000, zdivo 300. 1.PP −2,800, 1.NP ±0,000, plochá střecha s atikou 700, spád 2 % ke vpusti uprostřed.
+Terén z bodů ve sklonu 30 %, základové pasy 600 s odskokem 250, venkovní schody 13 stupňů s podestou. Situace C.3
+s odstupy a vodovodní přípojkou. Pět listů, PDF, IFC. Parcely jsou z veřejné mapy, čísla sem schválně nepíšu.
+
+### Porovnání na konci
+
+| Co | Ručně | Program |
+| --- | --- | --- |
+| Místnosti 1.01 a 0.01 | 8 400 × 6 400 = 53,76 m² | stejné, i v IFC |
+| 1.01 po posunu zdi o 500 | 56,96 m² | 56,96 |
+| 1.01 se stěnami 465 | 8 070 × 6 070 = 48,98 m² | 48,98 |
+| Pasy | 30,80 m; beton 9,24 + 2 × 0,09 = 9,42 m³ | stejné, i v IFC |
+| Štěrk, podkladní deska | 8,06; 9,45 m³ | stejné |
+| Strop, střecha se spádem | 16,38; 20,751 + klín 2,695 = 23,446 m³ | stejné |
+| Stěny | 57,332 m³ | stejné |
+| Povrch střechy u atiky v řezu | +3,250 (3 200 × 2 %) | +3,250 |
+| Terén u domu | −2,800 a −0,700 | stejné v řezu, pohledech i 3D |
+| Venkovní schody | 13 × 161,5 = 2 100 | stejné |
+| Objem místností v IFC | 150,528; 128,486 m³ | stejné |
+
+### Opravené chyby
+
+| Č. | Co bylo špatně | Kde je oprava |
+| --- | --- | --- |
+| 6-1 | Změna výšky suterénu posunula ±0,000 místo podlahy suterénu | `5864e2a94`, v `main` |
+| 6-2 | Info box při vkládání ze schránky ukazoval anglické „paste“ | `bfd51e74b`, v `main` |
+| 6-3 | Vpusť, přepad, střešní okno a vikýř vložené myší měly polohu na zlomky milimetru | `bfd51e74b`, v `main` |
+| 6-4 | Nastavení nástroje Schodiště hlásilo střet, než se schodiště někam položilo | `1d8e3b59d`, v `main` |
+| 6-5 | V pohledech a za rovinou řezu chybělo oplechování atiky, nejvyšší bod byl o 19 mm níž | `006b45ff0`, v `main` |
+| 6-6 | Odstup v situaci se měřil od vzdálenějšího rohu (34,07 místo 27,57 m); kótu měla i strana, kterou dům překračuje | `44169d412`, v `main` |
+| 6-7 | Domeček v řezu a pohledu ořízl značky podlaží na krajích okna | `db3ff9fe5`, v `main` |
+| 6-8 | Podlaha 1.NP kreslená obdélníkem se navázala na stěny 1.PP a po posunu zdi 1.NP zůstala na místě | `67dc07580`, v `main` |
+
+Oprava 6-8 platí pro nově nakreslené podlahy. Dřívější podlaha, která se zdí nejde, zůstane navázaná na zdi pod sebou,
+dokud se nenakreslí znovu.
+
+### Otevřené
+
+- **Střední:** export IFC vynechá střešní vpusti a neřekne to. Zopakování: střecha s vpustí, Soubor ▸ Exportovat IFC.
+- **Střední, patří k neschváleným základům Z5:** základy neberou vložený terén. Hloubku měří dál od −0,300, rozvinutý pas
+  kreslí upravený terén rovně a píše „Až bude v projektu terén…“, i když v něm je.
+- **Nízká:** odstupy se neukážou, když dům neleží na řešeném pozemku, a program neřekne proč.
+- **Nízká:** nová situace bez podkladů se otevře přiblížená přímo na dům, takže barva vyplní celé okno; venkovní schody
+  v situaci chybí.
+- **Nízká:** výškovou kótu nejvyššího bodu odsunou venkovní schody v jižním pohledu daleko od domu.
+- **Nízká:** výpis vpustí ukazuje „bez typu“; sítě z technické mapy jsou v tmavém vzhledu slabě vidět.
+
+### Návrhy (neprogramováno)
+
+- Export do DXF: program DXF jen načítá, takže tuhle část zadání nešlo vyzkoušet.
+- Průvodce terénem: napsat přesné souřadnice počátku domu, dnes jde jen přetáhnout.
+- Oplechování atiky ve výkazu klempířských prvků (dnes je prázdný).
+- Vlastní pozemek bez stažení z katastru (patří k neschválené situaci S5).
+
+### Co prošlo
+
+- Odskok pasů, terén v řezu a čtyřech pohledech, vrstevnice, délka přípojky 37,5 m a pozemky, přes které vede.
+- Posun zdi s okny a změna typu všech čtyř zdí, Zpět a Znovu; uložený a znovu otevřený soubor je shodný.
+- Listy C.3 (A2) a 01 až 04 (A3) v PDF. V IFC sedí podlaží, stěny, otvory, schody, terén i poloha v S-JTSK.
+  Soubor jsem četl jako text, v jiném programu jsem ho neotevřel.
+- Tmavý vzhled řezu, pohledu, 3D, situace a výkresu v okně 1366 × 768, bez chyb v konzoli.
+
+### Kde to zdržovalo
+
+234 kliků a 301 kláves i s opakováním. Nejvíc: čára obrysu ploché střechy (nabízí vnitřní i vnější líc) a hledání, proč
+situace neukazuje odstupy.
 
 ## Nálezy předané z jiných kontrol (2026-12-29)
 
