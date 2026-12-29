@@ -51,6 +51,18 @@ describe(`${N}: obrys a výška ze skříněk`, () => {
     expect(geo(f, id).joints[0]?.a.x).toBeCloseTo(5700, 6);
   });
 
+  it(`${N} 5 / kontrola editorů: spoj za koncem desky se neodmítne, ale řekne se, že desku nerozdělí`, () => {
+    const { f, cabs } = kitchen();
+    const id = create(f, cabs);
+    const set = (joints: number[]) => f.editor.execute('worktop.update', { worktopId: id, joints });
+    expect(set([600, 99999])).toMatchObject({
+      ok: true,
+      notes: ['Spoj 99999 mm leží za koncem desky (dlouhá je 1800 mm), desku nerozdělí'],
+    });
+    const fine = set([600]);
+    expect(fine.ok && (fine.notes ?? [])).toEqual([]);
+  });
+
   it(`${N} 1: deska přes tři skříňky v řadě = obálka + přesah 20 vpředu, 38 mm na horním líci skříněk`, () => {
     const { f, cabs } = kitchen();
     const id = create(f, cabs);

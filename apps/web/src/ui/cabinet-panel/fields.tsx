@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { usePending } from '../kit/use-pending.ts';
 import { useValueReset } from '../kit/use-value-reset.ts';
-import { shownNumber, typedNumber } from '../kit/typed-number.ts';
+import { shownNumber, typedNumber, type NumberRule } from '../kit/typed-number.ts';
 
 export interface TileItem<V extends string> {
   readonly v: V;
@@ -55,6 +55,8 @@ export function Num(p: {
   dim?: DimKey;
   line?: boolean;
   unit?: string;
+  /** Meze hodnoty; co je mimo, pole nevezme a řekne proč. */
+  rule?: NumberRule;
   /** Pole patří víc kusům s různou hodnotou: ukáže „různé“ a zapíše každé napsané číslo. */
   mixed?: boolean;
   /** Komu hodnota patří: odmítnuté číslo nezůstane v poli, když panel ukáže jiný prvek. */
@@ -77,7 +79,7 @@ export function Num(p: {
     // Nedotčené pole se nezapisuje: ukazuje míru zaokrouhlenou na setiny.
     if (!own.mixed && text === shownNumber(own.value)) return pending.done();
     if (own.mixed && !text) return reset();
-    const v = typedNumber(text);
+    const v = typedNumber(text, own.rule);
     if (!Number.isFinite(v)) return reset();
     // Odmítnutá hodnota zůstane v poli a podruhé se stejná neposílá.
     if ((v === own.value && !own.mixed) || tried.current === text) return;

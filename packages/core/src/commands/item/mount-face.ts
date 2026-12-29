@@ -16,6 +16,7 @@ import {
   type FaceMount,
   type MountSide,
 } from '../../item/mount-types.ts';
+import { hostName } from '../../item/mount-follow.ts';
 import { hangsUnder } from '../../item/place-default.ts';
 import { outerSide, uprightSides } from '../../item/side-face.ts';
 import type { Item, ItemParams } from '../../item/types.ts';
@@ -47,7 +48,7 @@ function hostError(m: Model, host: FaceHost, side: MountSide): string {
   }
   if ('behind' in host) return `mount.host.behind: kus nábytku ${host.behind} neexistuje`;
   const what = isUpright(side) ? 'svislý dílec skříně ani stěna' : 'pracovní deska ani vodorovný dílec';
-  return `mount.host: ${JSON.stringify(host)} není ${what}`;
+  return `mount.host: ${hostName(m, host)} není ${what}`;
 }
 
 const outside = (m: Model, it: Item, side: MountSide) =>

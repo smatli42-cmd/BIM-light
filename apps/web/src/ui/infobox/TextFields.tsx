@@ -5,7 +5,7 @@ import { type DraftItem, type LabelMarker, type TextAlign } from '@bim-light/cor
 import { FontPicker } from '../dimension-settings/FontPicker.tsx';
 import { Input } from '../kit/Input.tsx';
 import { common, MIXED, MixedOption, Tick } from '../kit/mixed.tsx';
-import { typedNumber } from '../kit/typed-number.ts';
+import { refuseNumber, typedNumber } from '../kit/typed-number.ts';
 
 type TextShape = Extract<DraftItem['shape'], { kind: 'text' | 'label' }>;
 
@@ -53,7 +53,11 @@ function TextInput({ v, on, show }: { v: TextShape; on: On; show?: ((text: strin
       <Input
         data-testid="draft-text"
         value={show ? show(v.text) : v.text}
-        onChange={(e) => e.currentTarget.value.trim() && on({ text: e.currentTarget.value })}
+        onChange={(e) => {
+          const text = e.currentTarget.value;
+          if (text.trim()) on({ text });
+          else refuseNumber('Text nejde nechat prázdný.');
+        }}
       />
     </label>
   );

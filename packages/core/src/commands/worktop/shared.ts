@@ -2,6 +2,7 @@
 import { assemblyOfMember } from '../../furniture-assembly/members.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
+import { worktopJointRange } from '../../worktop/geometry.ts';
 import {
   OVERHANG_MAX,
   WORKTOP_THICKNESS_MAX,
@@ -100,6 +101,16 @@ export function checkedJoints(js: readonly number[]): number[] {
   if (js.some((j) => !(j > 0)))
     fail('invalid-params', 'joints: spoj musí být kladná vzdálenost od levého konce');
   return [...new Set(js.map((j) => Math.round(j)))].sort((a, b) => a - b);
+}
+
+/** Spoj za koncem desky ji nedělí (STAV-nabytek E4e 5): neodmítne se, ale řekne se to. */
+export function jointNotes(m: Model, w: Worktop): readonly string[] {
+  const at = w.joints.length ? worktopJointRange(m, w) : null;
+  if (!at) return [];
+  const len = Math.round(at.hi - at.lo);
+  return w.joints
+    .filter((j) => j >= len)
+    .map((j) => `Spoj ${j} mm leží za koncem desky (dlouhá je ${len} mm), desku nerozdělí`);
 }
 
 export function nextWorktopMark(m: Model): string {

@@ -8,6 +8,9 @@ import {
 } from '../../cabinet/catalog.ts';
 import { withOwnPlinth } from '../../furniture-assembly/shared-follow.ts';
 import { nextFurnitureMark } from '../../furniture/marks.ts';
+import { itemsOnCabinet } from '../../cabinet/item-fittings.ts';
+import { itemLabel } from '../../item/between-follow.ts';
+import { slotOf } from '../../item/mount-types.ts';
 import { cabinetBox } from '../../cabinet/frame.ts';
 import { againstWall } from '../../cabinet/place.ts';
 import type { Cabinet, CabinetBody, CabinetType } from '../../cabinet/types.ts';
@@ -37,6 +40,17 @@ function bodyOf(c: Cabinet): CabinetBody {
   const { id: _i, ifcClass: _c, category: _k, discipline: _d, status: _s, variant: _v, ...rest } = own;
   const { storeyId: _st, position: _p, angle: _a, ...body } = rest;
   return body;
+}
+
+/** Typ nese jen skříň: co na ní nebo v ní leží, se neuloží, a uživatel to má vědět. */
+function leftOut(m: Model, c: Cabinet): string[] {
+  const names = Object.values(m.items)
+    .filter((it) => slotOf(it)?.cabinetId === c.id || itemsOnCabinet(m, c.id).includes(it))
+    .map((it) => m.itemTypes[it.typeId]?.name ?? itemLabel(m, it));
+  if (!names.length) return [];
+  return [
+    `Do knihovny skříní se neuložilo, co je na skříni nebo v ní: ${names.join(', ')}. I s tím ji uloží Moje atypy.`,
+  ];
 }
 
 export const cabinetTypeSave = defineCommand<{ cabinetId: Id; name: string; category?: string }>({
@@ -72,6 +86,7 @@ export const cabinetTypeSave = defineCommand<{ cabinetId: Id; name: string; cate
     return {
       model: { ...model, cabinetTypes: { ...model.cabinetTypes, [t.id]: t } },
       created: same ? [] : [t.id],
+      notes: leftOut(model, c),
     };
   },
 });

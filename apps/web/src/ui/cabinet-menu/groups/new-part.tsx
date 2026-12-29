@@ -160,7 +160,8 @@ function Brief({ x }: { x: MenuCtx }) {
       label={label}
       testid={`cm-ai-${key}`}
       value={b[key]}
-      on={(v) => v > 0 && setPartBrief(s, { [key]: v })}
+      rule="positive"
+      on={(v) => setPartBrief(s, { [key]: v })}
     />
   );
   const pick = (use: PartUse) => {

@@ -188,7 +188,7 @@ export const cabinetSetRole = defineCommand<RoleParams>({
       cabinetId: S.id,
       role: ROLE_ENUM,
       materialId: { oneOf: [S.id, { type: 'null' }], description: 'materiál role; null = bez materiálu' },
-      thickness: S.number('tloušťka desek role (mm)', { minimum: 1 }),
+      thickness: S.number('tloušťka desek (mm; všechny desky role)', { minimum: 1 }),
       decor: { type: 'string', description: 'barva nebo dekor (bílá, dub)' },
       edge: { type: 'string', description: 'hrana (ABS 2 mm dub)' },
     },

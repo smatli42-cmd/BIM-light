@@ -54,7 +54,6 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 function TargetSize({ s, ui, prev }: { s: Session; ui: DxfImportUi; prev: DxfPreview }) {
   if (!prev.ok) return null;
   const set = (side: 'width' | 'height', v: number) => {
-    if (!(v > 0)) return;
     const other = side === 'width' ? 'height' : 'width';
     setDxfImport(s, { factor: 1, [side]: v, [other]: ui.keepRatio ? null : r1(prev[other]) });
   };
@@ -62,11 +61,21 @@ function TargetSize({ s, ui, prev }: { s: Session; ui: DxfImportUi; prev: DxfPre
     <>
       <label>
         Šířka [mm]
-        <NumberInput testid="dxf-width" value={r1(prev.width)} onSet={(v) => set('width', v)} />
+        <NumberInput
+          testid="dxf-width"
+          value={r1(prev.width)}
+          rule="positive"
+          onSet={(v) => set('width', v)}
+        />
       </label>
       <label>
         Výška [mm]
-        <NumberInput testid="dxf-height" value={r1(prev.height)} onSet={(v) => set('height', v)} />
+        <NumberInput
+          testid="dxf-height"
+          value={r1(prev.height)}
+          rule="positive"
+          onSet={(v) => set('height', v)}
+        />
       </label>
       <label class="dxf-check">
         <input
@@ -96,7 +105,8 @@ function Size({ s, ui, prev }: { s: Session; ui: DxfImportUi; prev: DxfPreview }
         <NumberInput
           testid="dxf-factor"
           value={ui.factor}
-          onSet={(v) => v > 0 && setDxfImport(s, { factor: v, width: null, height: null })}
+          rule="positive"
+          onSet={(v) => setDxfImport(s, { factor: v, width: null, height: null })}
         />
       </label>
       {single ? (

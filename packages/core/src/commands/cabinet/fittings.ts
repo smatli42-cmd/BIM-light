@@ -25,7 +25,7 @@ import {
   UPHOLSTERY_SCHEMA,
 } from './upholstery-fields.ts';
 import type { UpholsteryInput } from './upholstery-fields.ts';
-import { checkHost } from './fitting-hosts.ts';
+import { checkHost, checkRow } from './fitting-hosts.ts';
 
 type Fields = Partial<
   Omit<CabinetFitting, 'id' | 'kind' | 'typeId' | keyof UpholsteryInput | keyof LedInput>
@@ -65,8 +65,8 @@ const FIELDS: Record<string, JsonSchema> = {
         'v přihrádce, ve které má vést, null = po celé desce',
     ),
   ),
-  spacing: orNull(S.number('háčky: rozteč os (mm, výchozí 150)', { minimum: 20, maximum: 2000 })),
-  length: orNull(S.number('věšáková lišta: délka (mm, výchozí 600)', { minimum: 50, maximum: 5000 })),
+  spacing: orNull(S.number('rozteč háčků (mm, osa – osa, výchozí 150)', { minimum: 20, maximum: 2000 })),
+  length: orNull(S.number('délka věšákové lišty (mm, výchozí 600)', { minimum: 50, maximum: 5000 })),
   height: orNull(
     S.number('kolečka, nožky: výška pod dnem (mm, výchozí kolečko 75, nožka 100)', {
       minimum: 10,
@@ -156,6 +156,7 @@ export const cabinetAddFitting = defineCommand<Fields & { cabinetId: Id; kind: F
     checkLedKeys(kind, p);
     const f = onFreeSide(c, merged(c, { id: nextFittingId(c.fittings), kind, host: p.host }, p));
     checkFace(c, f);
+    checkRow(c, f, p);
     const got = withPart(model, ctx, f, part);
     checkPart(got.model, c, got.fitting, p.params);
     return { model: putCabinet(got.model, { ...c, fittings: [...(c.fittings ?? []), got.fitting] }) };
@@ -190,6 +191,7 @@ export const cabinetUpdateFitting = defineCommand<Fields & { cabinetId: Id; fitt
       c.boards.find((b) => b.id === f.host),
     );
     if (p.side || p.host) checkFace(c, next);
+    checkRow(c, next, p);
     const got = withPart(model, ctx, next, part);
     if (part || p.host || f.kind !== 'bracket') checkPart(got.model, c, got.fitting, p.params);
     const fittings = (c.fittings ?? []).map((x) => (x.id === fittingId ? got.fitting : x));

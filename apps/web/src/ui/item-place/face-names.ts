@@ -104,7 +104,7 @@ export function boardOptions(m: Model, c: Cabinet, piece: string): Option[] {
 
 export function sideOptions(m: Model, face: Face): Option[] {
   const x = boardOf(m, face.host);
-  return x ? boardSides(x.b).map((side) => [side, sideName(x.c, x.b, side)]) : [['front', 'Líc']];
+  return x ? boardSides(x.b).map((side) => [side, sideName(x.c, x.b, side)]) : [[face.side, 'Líc']];
 }
 
 /** Plocha desky: strana, která se nabídne první (vnější, u vodorovné horní). */

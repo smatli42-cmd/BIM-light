@@ -44,7 +44,10 @@ function allowedMount(m: Model, it: Item, p: MountParam): void {
       'mount: mezi skříně jde jen čalouněný panel – šablona cushionPanel, nebo vlastní šablona s uložením upholstery (itemTemplate.setInfo › mounts)',
     );
   }
-  if (!t.mounts || t.panel || byHand(p)) return;
+  // Kus, který už na ploše leží, se po ní posouvá a otáčí dál (plochu mu dal člověk).
+  const stays =
+    p.kind === 'face' && !p.host && it.mount?.kind === 'face' && (!p.side || p.side === it.mount.side);
+  if (!t.mounts || t.panel || byHand(p) || stays) return;
   const kind = mountKind(m, it, p);
   if (!t.mounts.includes(kind))
     fail(

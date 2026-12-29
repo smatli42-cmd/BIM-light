@@ -181,4 +181,27 @@ describe(P, () => {
     expect(t.c().fittings!.at(-1)).toMatchObject({ kind: 'bracket', side: 'left' });
     expect(t.box().x).toBe(800);
   });
+
+  it(`${P} / kontrola editorů: míra, která by háčky nebo lištu poslala mimo desku, se odmítne`, () => {
+    const t = cab();
+    const back = t.add('hook', t.gen('back').id, { count: 3 });
+    const side = t.add('hook', t.gen('side-r').id, { side: 'right', count: 3 });
+    const rail = t.add('hangerRail', t.gen('back').id);
+    const set = (fittingId: string, more: object) =>
+      t.f.editor.execute('cabinet.updateFitting', { cabinetId: t.cid, fittingId, ...more });
+    for (const [id, more] of [
+      [back.id, { x: -50 }],
+      [back.id, { x: 99999 }],
+      [back.id, { z: 99999 }],
+      [back.id, { z: -5 }],
+      [back.id, { count: 50 }],
+      [side.id, { x: 900 }],
+      [rail.id, { x: 700 }],
+    ] as const) {
+      const r = set(id, more);
+      expect(r.ok ? '' : r.error.message, JSON.stringify(more)).toMatch(/by vyšel mimo dílec/);
+    }
+    expect(set(back.id, { x: 100, z: 1500 }).ok).toBe(true);
+    expect(set(back.id, { x: null }).ok).toBe(true);
+  });
 });

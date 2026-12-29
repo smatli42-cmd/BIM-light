@@ -53,6 +53,11 @@ const preset = (shape: StairDefaults['shape']): Case => ({
   },
 });
 
+const write2D: Step = (b) => {
+  b.click(1000, 1000);
+  b.s.valueEdit?.commit('Zkouška');
+};
+
 const CASES: Readonly<Record<string, Case>> = {
   stěna: { tool: 'wall', make: line },
   'stěna s pevnou výškou': {
@@ -78,6 +83,40 @@ const CASES: Readonly<Record<string, Case>> = {
   'prostup základem': { tool: 'footingOpening', before: footingLine, make: (b) => b.click(2000, 0) },
   otvor: { tool: 'opening', before: house, make: (b) => b.click(4000, -100) },
   elektro: { tool: 'electro', before: house, make: (b) => b.click(4000, 50) },
+  'značka 2D': {
+    tool: 'symbol',
+    before: (b) => {
+      const made = b.s.run('block.create', { name: 'Šipka', purpose: 'symbol', units: 'paper' });
+      const blockId = made.ok ? made.created[0] : '';
+      b.s.run('draft.create', { blockId, shape: { kind: 'line', a: { x: 0, y: 0 }, b: { x: 10, y: 10 } } });
+    },
+    make: (b) => {
+      b.click(1000, 1000);
+      b.key('Enter');
+    },
+  },
+  '2D čára': { tool: 'draftLine', make: rect },
+  '2D šrafa': {
+    tool: 'draftHatch',
+    make: (b) => {
+      for (const [x, y] of [
+        [0, 0],
+        [4000, 0],
+        [4000, 3000],
+      ] as const)
+        b.click(x, y);
+      b.key('Enter');
+    },
+  },
+  text: { tool: 'draftText', make: write2D },
+  popiska: {
+    tool: 'draftLabel',
+    make: (b) => {
+      b.click(1000, 1000);
+      b.click(2000, 2000);
+      b.s.valueEdit?.commit('Zkouška');
+    },
+  },
   řez: {
     tool: 'section',
     make: (b) => {

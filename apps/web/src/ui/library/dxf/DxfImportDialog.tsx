@@ -32,7 +32,8 @@ function SourceRow({ s, ui, src }: { s: Session; ui: DxfImportUi; src: DxfSource
   const on = ui.blocks.includes(src.block);
   const toggle = () => {
     const blocks = on ? ui.blocks.filter((b) => b !== src.block) : [...ui.blocks, src.block];
-    setDxfImport(s, { blocks, active: src.block });
+    // Zbude-li jediná zaškrtnutá, okno ukáže ji: její míra jde zadat.
+    setDxfImport(s, { blocks, active: (blocks.length === 1 ? blocks[0] : undefined) ?? src.block });
   };
   return (
     <div class={`dxf-src${ui.active === src.block ? ' sel' : ''}`} data-testid={`dxf-src-${src.block}`}>

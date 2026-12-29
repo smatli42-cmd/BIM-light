@@ -19,6 +19,7 @@ import { defineCommand, fail, type CommandContext } from '../types.ts';
 import {
   checkedCabinets,
   checkedJoints,
+  jointNotes,
   checkedThickness,
   FIELDS,
   GROUP,
@@ -103,7 +104,7 @@ export const worktopCreate = defineCommand<Fields & { cabinetIds: Id[]; assembly
       joints: checkedJoints(p.joints ?? []),
       materialId: mat ? mat.id : (p.materialId ?? null),
     };
-    return { model: putWorktop(m, w), created: [w.id, ...created] };
+    return { model: putWorktop(m, w), created: [w.id, ...created], notes: jointNotes(m, w) };
   },
 });
 
@@ -130,7 +131,7 @@ export const worktopUpdate = defineCommand<Fields & { worktopId: Id; cabinetIds?
     };
     if (p.cabinetIds && model.cabinets[next.cabinetIds[0] as Id]?.storeyId !== w.storeyId)
       fail('invalid-params', 'cabinetIds: skříňky musí být na podlaží desky');
-    return { model: putWorktop(model, next) };
+    return { model: putWorktop(model, next), ...(p.joints && { notes: jointNotes(model, next) }) };
   },
 });
 

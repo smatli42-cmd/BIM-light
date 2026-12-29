@@ -79,13 +79,7 @@ function Place({ x: { s }, w, c }: P) {
             {t}
           </button>
         ))}
-        <Num
-          line
-          label="po"
-          testid={`cutout-step-${c.id}`}
-          value={step}
-          on={(v) => void (v > 0 && setStep(v))}
-        />
+        <Num line label="po" testid={`cutout-step-${c.id}`} value={step} rule="positive" on={setStep} />
       </div>
     </>
   );

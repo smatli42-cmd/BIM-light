@@ -22,7 +22,8 @@ function Fields(p: { size: Size; of: string; on: (v: Partial<Size>) => void }) {
           testid="front-depth"
           of={p.of}
           value={depth}
-          on={(v) => p.on({ depth: Math.min(FRONT_DEPTH.max, Math.max(FRONT_DEPTH.min, v)) })}
+          rule={FRONT_DEPTH}
+          on={(v) => p.on({ depth: v })}
         />
         {height !== null && (
           <Num
@@ -30,7 +31,8 @@ function Fields(p: { size: Size; of: string; on: (v: Partial<Size>) => void }) {
             testid="front-height"
             of={p.of}
             value={height}
-            on={(v) => v > 0 && p.on({ height: v })}
+            rule="positive"
+            on={(v) => p.on({ height: v })}
           />
         )}
       </div>

@@ -63,7 +63,7 @@ const FIELDS: Record<string, JsonSchema> = {
       maximum: 5000,
     },
   ),
-  seatHeight: S.number('lavice: výška sedu i s pěnou (mm), výchozí 450', { minimum: 250, maximum: 900 }),
+  seatHeight: S.number('výška sedu lavice i s pěnou (mm), výchozí 450', { minimum: 250, maximum: 900 }),
   backrest: { type: 'boolean', description: 'lavice: opěrák ano / ne, výchozí ano' },
   storage: S.enumOf(BENCH_STORAGES, 'lavice: skříňka open = otevřená, drawers = zásuvky, doors = dvířka'),
   pattern: {
@@ -71,12 +71,12 @@ const FIELDS: Record<string, JsonSchema> = {
     description:
       'lavice: vzor nového čalounění, klíč z cabinet.partTemplates (výchozí upholstery-channels-v)',
   },
-  workHeight: S.number('pult: pracovní výška (mm), výchozí 750', { minimum: 500, maximum: 1200 }),
-  ledgeHeight: S.number('pult: výška zvýšené návštěvnické desky (mm), výchozí 1100', {
+  workHeight: S.number('pracovní výška pultu (mm), výchozí 750', { minimum: 500, maximum: 1200 }),
+  ledgeHeight: S.number('výška zvýšené návštěvnické desky pultu (mm), výchozí 1100', {
     minimum: 600,
     maximum: 1600,
   }),
-  ledgeDepth: S.number('pult: hloubka zvýšené desky (mm), výchozí 300', { minimum: 150, maximum: 800 }),
+  ledgeDepth: S.number('hloubka zvýšené desky pultu (mm), výchozí 300', { minimum: 150, maximum: 800 }),
 };
 const BENCH_KEYS = ['seatHeight', 'backrest', 'storage', 'pattern'] as const;
 const COUNTER_KEYS = ['workHeight', 'ledgeHeight', 'ledgeDepth'] as const;

@@ -19,7 +19,7 @@ function labelAt(root: JsonSchema, path: string): string | null {
   let label: string | null = null;
   for (const step of path.match(/[^.[\]]+/g) ?? []) {
     const next = at.flatMap((s) => (/^\d+$/.test(step) ? s.items : s.properties?.[step]) ?? []);
-    label = next.map(labelOf).find(Boolean) ?? label;
+    label = next.flatMap(alternatives).map(labelOf).find(Boolean) ?? label;
     at = next.flatMap(alternatives);
   }
   return label;
@@ -47,8 +47,21 @@ function translate(problem: string, params: JsonSchema): string | null {
   return `${labelAt(params, m[1] ?? '') ?? 'Hodnota'}: ${text}`;
 }
 
+/** Rada pro AI na konci hlášky („– další přidá itemTemplate.setInfo › mounts“) člověku v panelu nic neřekne. */
+export const readableNote = (note: string): string =>
+  note.replace(/ – [^–]*(?:\w+\.\w+ › \w+|\bmount \{[^}]*\})[^–]*$/, '.');
+
+const PATH = /(^|; )(?!params\.)\w+(?:\.\w+|\[\d+\])+: (\S)/g;
+
 /** Hláška pro uživatele. */
 export function readableError(message: string, params: JsonSchema | undefined): string {
+  return readableNote(translated(message, params)).replace(
+    PATH,
+    (_, sep: string, first: string) => sep + first.toLocaleUpperCase('cs'),
+  );
+}
+
+function translated(message: string, params: JsonSchema | undefined): string {
   if (!params) return message;
   // Příkaz sám začíná hlášku jménem parametru („name: typ potřebuje název“): jméno je pro AI.
   const own = /^(\w+): (\S.*)$/s.exec(message);

@@ -102,7 +102,12 @@ function Count({ x, it, mount }: P) {
           testid="cm-item-pitch"
           of={it.id}
           value={col.pitch}
-          on={(v) => col.count > 1 && v > 0 && setColumn(s, it, mount, col.count, v)}
+          rule="positive"
+          on={(v) =>
+            col.count > 1
+              ? setColumn(s, it, mount, col.count, v)
+              : s.toast('Rozteč platí od dvou kusů pod sebou.', 'bad')
+          }
         />
         <Twin x={x} it={it} label={door ? 'Druhé dveře' : 'Podle osy'} />
       </div>

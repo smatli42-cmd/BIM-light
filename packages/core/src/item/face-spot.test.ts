@@ -153,6 +153,21 @@ describe(`${M} 6: díl z AI na kterékoli desce`, () => {
     expect(() => f.run('item.place', { template: 'handleKnob', ...at })).toThrow(/čelům skříně/);
   });
 
+  it(`${M} 6 / kontrola editorů: díl položený rukou jde po desce dál posouvat a otáčet, na jinou stranu ne`, () => {
+    const { f, id } = setup();
+    const host = { board: [id, board(f, id, 'strop').id] };
+    const place = { template: 'bent-bracket', mount: { kind: 'face', host, side: 'top', u: 300, v: 200 } };
+    const [it = ''] = f.run('item.place', place);
+    const tid = Object.keys(f.model.itemTemplates)[0]!;
+    expect(f.model.itemTemplates[tid]?.mounts).not.toContain('faceTop');
+    f.run('item.update', { itemId: it, mount: { kind: 'face', u: 320, v: 210 } });
+    f.run('item.update', { itemId: it, mount: { kind: 'face', angle: 15 } });
+    expect(f.model.items[it]!.mount).toMatchObject({ side: 'top', u: 320, v: 210, angle: 15 });
+    expect(() => f.run('item.update', { itemId: it, mount: { kind: 'face', side: 'bottom' } })).toThrow(
+      /dovoluje jen uložení/,
+    );
+  });
+
   it(`${M} 6: úchytka na stropě leží zády na desce`, () => {
     const { f, id } = setup();
     const host = { board: [id, board(f, id, 'strop').id] };

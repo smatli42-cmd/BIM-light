@@ -88,6 +88,7 @@ export function HoodField(p: { s: Session; a: FurnitureAssembly; it: Item; tops:
           testid={`asm-hood-lift-${it.id}`}
           of={it.id}
           value={Math.round(it.elevation - top)}
+          rule={{ min: 0 }}
           on={(v) => s.run('item.update', { itemId: it.id, elevation: top + v })}
         />
       </div>
