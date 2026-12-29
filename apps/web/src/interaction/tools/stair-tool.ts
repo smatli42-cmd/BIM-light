@@ -4,7 +4,15 @@
 // dalšího kliku; jakmile jsou nakreslené všechny stupně, schodiště se vytvoří samo (Enter / dvojklik dřív).
 // Konec ramene se chytá na celé stupně, líce stěn a hranu otvoru ve stropě; zbylé stupně jsou šedě (E1).
 // Ukládá stopu ze zón (stair.create › footprint). Metoda Předvolba: klik nástup, druhý klik směr výstupu.
-import { dist, STAIR_LINE_AT, trackerPoint, type Model, type SnapResult, type Vec2 } from '@bim-light/core';
+import {
+  dist,
+  formatLength,
+  STAIR_LINE_AT,
+  trackerPoint,
+  type Model,
+  type SnapResult,
+  type Vec2,
+} from '@bim-light/core';
 import { stairDefaults, stairPresetParams } from '../../session/stair-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { LENGTH_ANGLE } from '../../session/typed-check.ts';
@@ -80,6 +88,12 @@ export class StairTool implements Tool {
       if (dist(this.origin, e) < 10) return;
       this.run('stair.createPreset', stairPresetParams(this.s, this.origin, deg(this.origin, e)));
       return;
+    }
+    if (this.draw.flights.length && !this.draw.cur) {
+      const depth = formatLength(this.draw.settings().landingDepth);
+      return this.s.toast(
+        `Tady další rameno nezačne: za koncem ramene je podesta hloubky ${depth} mm. Klikni až za ni, nebo do strany. Enter schodiště dokončí, Backspace ubere rameno.`,
+      );
     }
     // Archicad: když jsou nakreslené všechny stupně, schodiště je hotové.
     if (this.draw.place(e)) this.finish(false);

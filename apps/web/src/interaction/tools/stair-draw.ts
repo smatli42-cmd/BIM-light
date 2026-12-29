@@ -51,6 +51,12 @@ export function newStairSteps(s: Session): ToolSteps | null {
 const treadsOf = (f: DrawnFlight, b: number) =>
   Math.max(1, Math.round(Math.hypot(f.end[0].x - f.start[0].x, f.end[0].y - f.start[0].y) / b));
 
+/** Délka ramene na celé stupně, nejvýš `rest` stupnic. Jeden zbylý stupeň nejde nakreslit jako další rameno
+ *  (to má aspoň dva), proto ho poslední rameno vezme s sebou. */
+function wholeSteps(length: number, rest: number, tread: number): number {
+  return Math.round(length / tread) >= rest - 1 ? rest * tread : length;
+}
+
 export class StairDrawing {
   first: Vec2 | null = null;
   flights: DrawnFlight[] = [];
@@ -101,7 +107,7 @@ export class StairDrawing {
       const tol = this.s.viewport.px(SNAP_PX);
       const r = snapFlightLength(raw, steps.tread, this.stops(probe.start, probe.dir), tol);
       const rest = steps.risers - this.done(steps.tread) - 1;
-      length = r.label || rest < 1 ? r.length : Math.min(r.length, rest * steps.tread);
+      length = r.label || rest < 1 ? r.length : wholeSteps(r.length, rest, steps.tread);
       this.stop = r.label;
     }
     this.cur = nextFlight(prev, this.first, e, set, length);

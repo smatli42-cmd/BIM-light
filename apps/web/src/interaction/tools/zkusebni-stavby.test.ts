@@ -1,8 +1,9 @@
 // Nálezy ze zkušebních staveb 2026-12-29 (docs/revize/2026-12-29-zkusebni-stavby.md): nástroje půdorysu.
 import { wallGeometry } from '@bim-light/core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ends, toolBench } from '../../testing/tool-bench.ts';
 import { openStorey } from '../../session/sets.ts';
+import { newStairSteps } from './stair-draw.ts';
 
 describe('zkušební stavby 1-1: obdélník stěn drží zvolenou referenční čáru', () => {
   it('„Ref. čára vně“: napsaných 10 000 × 8 000 jsou vnější míry domu', () => {
@@ -37,5 +38,33 @@ describe('zkušební stavby 1-5: Vložit na jiné podlaží', () => {
     const copy = b.walls().find((w) => w.id !== id);
     expect(copy?.storeyId).toBe(r.created[0]);
     expect(ends(copy)).toEqual([0, 0, 4000, 0]);
+  });
+});
+
+describe('zkušební stavby 1-7: schodiště výstupní čárou', () => {
+  const start = () => {
+    const b = toolBench();
+    b.s.run('storey.insert', { storeyId: b.s.storeyId, where: 'above' });
+    b.s.setTool('stair');
+    b.click(0, 0);
+    b.click(2100, 0);
+    const n = newStairSteps(b.s);
+    if (!n) throw new Error('stupně nového schodiště');
+    return { b, n, first: Math.round(2100 / n.tread) + 1 };
+  };
+  const stairs = (b: ReturnType<typeof toolBench>) => Object.values(b.s.model.stairs);
+
+  it('konec ramene o jeden stupeň dřív vezme i poslední stupeň – jeden stupeň nejde nakreslit jako rameno', () => {
+    const { b, n, first } = start();
+    b.click(2100 - (n.risers - first - 2) * n.tread, 1200);
+    expect(stairs(b)).toHaveLength(1);
+  });
+
+  it('klik do budoucí podesty za ramenem řekne, proč se nic nestalo', () => {
+    const { b } = start();
+    const toast = vi.spyOn(b.s, 'toast');
+    b.click(2400, 0);
+    expect(toast.mock.calls[0]?.[0]).toContain('je podesta hloubky');
+    expect(stairs(b)).toHaveLength(0);
   });
 });
