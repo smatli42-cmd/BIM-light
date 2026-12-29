@@ -1,5 +1,5 @@
 // Home v půdorysu základů: celý obsah pohledu i s patkami a pasy mimo dům, týž výřez dá AI (app_view zoomTo all).
-import { allWallGeometry, solvedFooting, type Id, type Vec2 } from '@bim-light/core';
+import { allWallGeometry, solvedFooting, viewDimensionLayouts, type Id, type Vec2 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { runLiveCall } from '../ai/live/live-runner.ts';
 import { drawingPoints } from '../render/drawing-points.ts';
@@ -8,6 +8,7 @@ import { openInActive } from '../session/windows.ts';
 import { sampleSession } from '../testing/section-driver.ts';
 import { must } from '../testing/tiny-dom.ts';
 import { handleKey } from './keyboard.ts';
+import { zoomOpened } from './surface.ts';
 
 const P = 'pokyn 2026-12-28 / Home v základech';
 const SCENES = ['zaklady-patky', 'zaklady-vykres', 'zaklady-zkosene', 'zaklady-kontrola', 'teren-vykresy'];
@@ -56,4 +57,13 @@ describe(P, () => {
     s.viewport.zoomToBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
     expect(look(s)).toEqual(byKey);
   });
+});
+
+it('zkušební stavby 1 / po otevření projektu: v okně jsou i celé řetězce kót', () => {
+  const s = sampleSession('kota-cela-stena');
+  s.viewport.resize(700, 700);
+  zoomOpened(s);
+  const lines = viewDimensionLayouts(s.model, s.view).flatMap((d) => d.layout.line);
+  expect(lines.length).toBeGreaterThan(0);
+  expect(outside(s, [...lines, ...walls(s)])).toEqual([]);
 });

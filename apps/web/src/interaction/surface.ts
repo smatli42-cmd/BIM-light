@@ -1,7 +1,7 @@
 // Plocha, nad kterou běží služba interakce (základ 20; standard ručního kreslení, část 5): půdorys nebo okno
 // řezu. Plocha dodá výřez (převod souřadnic), vlastní kurzor, aktivní nástroj a to, co klávesy znamenají v její
 // rovině (Home, Ctrl+A, šipky). Rozvod myši (controller.ts) a kláves (keyboard.ts) je pro všechny plochy jeden.
-import { allWallGeometry, boundsOf, pushAll, type Vec2 } from '@bim-light/core';
+import { allWallGeometry, boundsOf, pushAll, viewDimensionLayouts, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../canvas/viewport.ts';
 import { drawingPoints, foundationPoints } from '../render/drawing-points.ts';
 import type { ChangeKind } from '../session/notify.ts';
@@ -54,6 +54,18 @@ function planPoints(s: Session, onlySelection: boolean): Vec2[] {
 /** Přiblíží půdorys na celý obsah (Home; základy i s patkami mimo dům), nebo na vybrané prvky (Z); `covered` = pás px vpravo, který zakrývá okno. */
 export function zoomPlan(s: Session, onlySelection: boolean, covered = 0) {
   const pts = (!onlySelection && foundationPoints(s)) || planPoints(s, onlySelection);
+  zoomPoints(s, pts, covered);
+}
+
+/** Po otevření projektu: jako Home, ale vejdou se i řetězce kót kolem domu (zkušební stavby 1). */
+export function zoomOpened(s: Session) {
+  const view = s.model.views[s.viewId];
+  const dims = view ? viewDimensionLayouts(s.model, view).flatMap(({ layout }) => layout.line) : [];
+  const pts = foundationPoints(s) ?? planPoints(s, false);
+  zoomPoints(s, [...pts, ...dims], 0);
+}
+
+function zoomPoints(s: Session, pts: readonly Vec2[], covered: number) {
   if (!pts.length) return;
   const b = boundsOf(pts);
   const free = Math.max(0.3, 1 - covered / s.viewport.width);

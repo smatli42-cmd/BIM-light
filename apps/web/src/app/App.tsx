@@ -5,6 +5,7 @@ import { downloadProject } from '../ui/safe/rescue.ts';
 import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { zoomTo } from '../interaction/keyboard.ts';
+import { zoomOpened } from '../interaction/surface.ts';
 import type { Controller } from '../interaction/controller.ts';
 import type { Session } from '../session/session.ts';
 import { viewKept } from '../session/keep-view.ts';
@@ -144,7 +145,8 @@ function Shell({ boot }: { boot: Boot }) {
   useEffect(() => {
     if (!fit || viewKept(session)) return;
     requestAnimationFrame(() => {
-      zoomTo(session, false);
+      if (fit === 'drawing') zoomOpened(session);
+      else zoomTo(session, false);
       session.changed();
     });
   }, []);

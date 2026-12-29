@@ -20,12 +20,14 @@ import { applyTheme } from '../ui/theme.ts';
 import { installTestHook } from './test-hook.ts';
 import { setLiveSession, watchLive } from '../ai/live/live-link.ts';
 
+type Fit = 'house' | 'drawing' | null;
+
 export interface Boot {
   readonly id: number;
   readonly session: Session;
   readonly controller: Controller;
-  /** Přiblížit na celý výkres po startu (ukázka, otevřený projekt). */
-  readonly fit: boolean;
+  /** Přiblížit po startu na dům (ukázka), nebo i s řetězci kót kolem něj (otevřený projekt). */
+  readonly fit: Fit;
   readonly skipped: string[];
 }
 
@@ -50,7 +52,7 @@ function prepareSolidKernel() {
   );
 }
 
-function boot(model: Model | undefined, init: ProjectInit, fit: boolean, skipped: string[] = []): Boot {
+function boot(model: Model | undefined, init: ProjectInit, fit: Fit, skipped: string[] = []): Boot {
   const s = new Session(model);
   current = s;
   setCurrentSession(s);
@@ -76,7 +78,11 @@ export function startApp(): Boot {
   const opened = safe ? {} : sampleFromUrl(window.location.search);
   const key = new URLSearchParams(window.location.search).get(SAMPLE_PARAM);
   watchLive();
-  const b = boot(opened.model, opened.model && opened.key ? { sample: opened.key } : {}, !!opened.model);
+  const b = boot(
+    opened.model,
+    opened.model && opened.key ? { sample: opened.key } : {},
+    opened.model ? 'house' : null,
+  );
   if (opened.problem) b.session.toast(opened.problem, 'bad');
   return safe && key ? { ...b, skipped: [`ukázka „${key}“`] } : b;
 }
@@ -95,7 +101,7 @@ export function openSession(model: Model, init: ProjectInit): Session {
     url.searchParams.delete(SAMPLE_PARAM);
     window.history.replaceState(null, '', url.toString());
   }
-  const b = boot(model, init, true);
+  const b = boot(model, init, init.sample ? 'house' : 'drawing');
   swap?.(b);
   return b.session;
 }
