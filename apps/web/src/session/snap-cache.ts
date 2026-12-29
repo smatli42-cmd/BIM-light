@@ -133,3 +133,6 @@ export function gridOptions(s: Session, tolerance: number): Partial<SnapOptions>
   if (!s.screen.gridSnap) return { grid: null, roundStep };
   return { grid: s.options.grid || s.screen.step || GRID_SNAP_DEFAULT, gridLock: true, roundStep };
 }
+
+/** Krok polohy myši na modelu (mm) v přiblížení půdorysu: 10 mm, při velkém zvětšení jemnější. */
+export const modelStep = (s: Session): number => cursorStep(ROUND_STEP, 1 / s.viewport.px(1));

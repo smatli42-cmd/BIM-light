@@ -19,6 +19,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { SNAP_PX } from '../../session/session.ts';
+import { modelStep } from '../../session/snap-cache.ts';
 import { choiceSize, placedChoice, windowUi } from '../../session/window-state.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
@@ -66,7 +67,7 @@ export class WindowTool implements Tool {
     const w = choiceSize(s, this.kind).width;
     const snap = p.alt
       ? { offset: hit.s - w / 2, label: null }
-      : snapOpening(s.model, hit.wall.id, hit.s, w, s.viewport.px(SNAP_PX));
+      : snapOpening(s.model, hit.wall.id, hit.s, w, s.viewport.px(SNAP_PX), undefined, modelStep(s));
     // Strana kurzoru: líc s offsetem na téže straně osy stěny jako kurzor.
     const st = stationAt(hit.wall.path, hit.s);
     const off = (p.world.x - st.point.x) * st.normal.x + (p.world.y - st.point.y) * st.normal.y;

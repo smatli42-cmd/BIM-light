@@ -4,6 +4,8 @@ import { endPoint, nearestOnPath, pathLength, type Vec2 } from '../geometry/inde
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
+import { roundTo } from '../snap/angle.ts';
+import { ROUND_STEP } from '../snap/types.ts';
 import { isSelectable } from '../view/draw-view.ts';
 import type { View } from '../view/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
@@ -40,6 +42,7 @@ export interface OpeningSnap {
 /**
  * Přichycení otvoru šířky `width` se středem v `s` (mm po stěně): ke středu stěny, hranou k líci, který
  * stěnu ohraničuje (roh, T), hranou k sousednímu otvoru a osou k ose jiného otvoru podlaží.
+ * Bez přichycení se poloha počátku zaokrouhlí na `step` (standard ručního kreslení 2.10: model 10 mm).
  */
 export function snapOpening(
   model: Model,
@@ -48,6 +51,7 @@ export function snapOpening(
   width: number,
   tol: number,
   exclude?: Id,
+  step = ROUND_STEP,
 ): OpeningSnap {
   const wall = getWall(model, wallId);
   const g = wallGeometry(model, wall);
@@ -68,7 +72,7 @@ export function snapOpening(
     const c = centerOf(model, o);
     cands.push({ offset: lengthAt(wall.path, c) - width / 2, label: 'osa otvoru' });
   }
-  let best: OpeningSnap = { offset: free, label: null };
+  let best: OpeningSnap = { offset: roundTo(free, step), label: null };
   let d = tol;
   for (const c of cands)
     if (Math.abs(c.offset - free) <= d) {

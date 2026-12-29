@@ -12,6 +12,7 @@ import {
   type Model,
   type Opening,
 } from '@bim-light/core';
+import { modelStep } from '../../session/snap-cache.ts';
 import type { Session } from '../../session/session.ts';
 import { SNAP_PX } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
@@ -45,7 +46,7 @@ export class OpeningTool implements Tool {
     const w = s.openingDefaults.width;
     const snap = p.alt
       ? { offset: hit.s - w / 2, label: null }
-      : snapOpening(s.model, hit.wall.id, hit.s, w, s.viewport.px(SNAP_PX));
+      : snapOpening(s.model, hit.wall.id, hit.s, w, s.viewport.px(SNAP_PX), undefined, modelStep(s));
     return { wallId: hit.wall.id, offset: snap.offset, label: snap.label };
   }
 

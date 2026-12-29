@@ -11,6 +11,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import { dragSelection } from '../../../session/move-selection.ts';
+import { modelStep } from '../../../session/snap-cache.ts';
 import type { Session } from '../../../session/session.ts';
 import { SNAP_PX } from '../../../session/session.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
@@ -39,7 +40,7 @@ export class PressOpeningMode implements Mode {
     if (!hit) return sub(target, from);
     const snap = p.alt
       ? { offset: hit.s - o.width / 2, label: null }
-      : snapOpening(s.model, hit.wall.id, hit.s, o.width, s.viewport.px(SNAP_PX), o.id);
+      : snapOpening(s.model, hit.wall.id, hit.s, o.width, s.viewport.px(SNAP_PX), o.id, modelStep(s));
     this.label = snap.label;
     return sub(stationAt(hit.wall.path, snap.offset + o.width / 2).point, from);
   }
