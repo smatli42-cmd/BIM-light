@@ -58,3 +58,21 @@ test('hlášení 2026-12-10: editor typů si pamatuje posun vlastností', async 
   await expect(page.getByTestId('type-kind-roofs')).toHaveAttribute('aria-selected', 'true');
   await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(top);
 });
+
+test('hlášení 2026-12-10: posun se zapamatuje, i když se okno zavře hned po posunutí', async ({ page }) => {
+  await page.setViewportSize({ width: 1700, height: 520 });
+  await openTypeEditor(page);
+  await page.getByTestId('type-kind-roofs').click();
+  const list = page.getByTestId('type-editor-dialog').locator('.ts-sections');
+  // Zavření ve stejném kroku: událost posunu přijde až s dalším snímkem, to už okno není.
+  const top = await list.evaluate((el) => {
+    el.scrollTop = 200;
+    const was = el.scrollTop;
+    el.closest('.dialog-back')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    return was;
+  });
+  expect(top).toBeGreaterThan(0);
+  await expect(page.getByTestId('type-editor-dialog')).toBeHidden();
+  await openTypeEditor(page);
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(top);
+});

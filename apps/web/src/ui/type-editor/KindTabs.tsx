@@ -5,17 +5,18 @@ import { Icon } from '../icons/Icon.tsx';
 import { Popover } from '../kit/Popover.tsx';
 import { KINDS, type Kind } from './type-kinds.ts';
 
-/** Kolik druhů se vejde do šířky `room`, když „Další ▾“ zabere `more`; `widths` = šířky tlačítek s mezerou. */
-export function fitting(widths: readonly number[], room: number, more: number): number {
-  const total = widths.reduce((a, b) => a + b, 0);
-  if (total <= room) return widths.length;
-  let used = more;
-  let n = 0;
-  for (const w of widths) {
-    if ((used += w) > room) break;
-    n++;
+/**
+ * Kolik druhů se vejde do šířky `room`, když „Další ▾“ zabere `more`; `widths` = šířky tlačítek s mezerou. Otevřený
+ * druh `chosen` je vidět vždy a může být širší než ten, který nahradí.
+ */
+export function fitting(widths: readonly number[], room: number, more: number, chosen = 0): number {
+  const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0);
+  if (sum(widths) <= room) return widths.length;
+  for (let n = widths.length - 1; n > 1; n--) {
+    const head = chosen < n ? widths.slice(0, n) : [...widths.slice(0, n - 1), widths[chosen] ?? 0];
+    if (sum(head) + more <= room) return n;
   }
-  return Math.max(1, n);
+  return 1;
 }
 
 /** Vidět je prvních `n` druhů; otevřený z nabídky Další nahradí poslední z nich. */
@@ -25,24 +26,27 @@ export function visibleKinds(n: number, kind: Kind): readonly Kind[] {
   return head.includes(kind) ? head : [...head.slice(0, -1), kind];
 }
 
+/** Místo pro „Další ▾“ v násobku písma, s rezervou na tučný název otevřeného druhu a jinou šířku písma. */
+const MORE_EM = 7;
+
 /** Místo pro druhy a kolik se jich vejde. */
-function useFit() {
+function useFit(kind: Kind) {
   const box = useRef<HTMLSpanElement>(null);
-  const widths = useRef<number[] | null>(null);
-  const [n, setN] = useState(KINDS.length);
+  const [size, setSize] = useState<{ widths: number[]; room: number; more: number } | null>(null);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
     // Šířky se změří jednou, dokud jsou vidět všechny druhy.
-    widths.current ??= [...el.querySelectorAll<HTMLElement>('[role=tab]')].map((b) => b.offsetWidth + 2);
-    const em = parseFloat(getComputedStyle(el).fontSize) || 14;
-    const read = () => setN(fitting(widths.current ?? [], el.clientWidth, em * 6));
+    const widths = [...el.querySelectorAll<HTMLElement>('[role=tab]')].map((b) => b.offsetWidth + 2);
+    const more = (parseFloat(getComputedStyle(el).fontSize) || 14) * MORE_EM;
+    const read = () => setSize({ widths, room: el.clientWidth, more });
     read();
     const watch = new ResizeObserver(read);
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
-  return { box, n };
+  const at = KINDS.findIndex(([id]) => id === kind);
+  return { box, n: size ? fitting(size.widths, size.room, size.more, at) : KINDS.length };
 }
 
 /** „Další ▾“: druhy, které se nevešly. */
@@ -78,7 +82,7 @@ function More({ list, onPick }: { list: typeof KINDS; onPick: (id: Kind) => void
 }
 
 export function KindTabs({ kind, onPick }: { kind: Kind; onPick: (id: Kind) => void }) {
-  const { box, n } = useFit();
+  const { box, n } = useFit(kind);
   const shown = visibleKinds(n, kind);
   const rest = KINDS.filter(([id]) => !shown.includes(id as Kind));
   return (

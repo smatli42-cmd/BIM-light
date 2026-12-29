@@ -67,6 +67,9 @@ describe(`${M}: okno Okna a dveře`, () => {
   it(`${M} / 1: druhy typů, které se nevejdou, jdou pod Další; otevřený zůstává vidět`, () => {
     expect(fitting([50, 50, 50], 150, 40)).toBe(3);
     expect(fitting([50, 50, 50], 149, 40)).toBe(2);
+    // Otevřený druh z nabídky je širší než ten, který nahradí: ustoupí ještě jeden, Další zůstane vidět.
+    expect(fitting([50, 50, 50, 90], 200, 40)).toBe(3);
+    expect(fitting([50, 50, 50, 90], 200, 40, 3)).toBe(2);
     const shown = visibleKinds(3, 'materials');
     expect(shown).toHaveLength(3);
     expect(shown.at(-1)).toBe('materials');

@@ -46,6 +46,9 @@ export function useTypeEditorMemory(s: Session) {
   const open = s.typeEditor !== null;
   // Jiný typ než naposledy (z info boxu, nový, kopie) může ležet pod okrajem seznamu.
   const moved = s.typeEditor !== null && memories.get(s)?.id !== s.typeEditor;
+  // V okně je při vykreslení ještě dosavadní obsah. Událost posunu chodí až s dalším snímkem, takže posun těsně před
+  // zavřením nebo přepnutím záložky by se jinak ztratil.
+  noteScroll(s, root.current);
   if (s.typeEditor !== null) noteTypeEditor(s, s.typeEditor);
   useLayoutEffect(() => {
     const m = memories.get(s);
