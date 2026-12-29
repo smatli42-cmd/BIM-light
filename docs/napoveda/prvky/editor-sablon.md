@@ -10,8 +10,8 @@ Vyzkoušej ho ve scéně [Editor vlastních šablon](ukazka:editor-sablon).
 
 ## Jak otevřít
 
-- **Upravit šablonu** v info boxu vybraného kusu z vlastní šablony.
-- **Nová šablona** v info boxu nástroje **Předmět**; začíná se třemi mírami a bez dílů.
+- **Upravit šablonu** u vybraného kusu z vlastní šablony, v řádku **Typ a šablona**.
+- **Nová šablona** u nástroje **Předmět**, v řádku **Typ, natočení a šablona**; začíná se třemi mírami a bez dílů.
 - **Knihovna › Nábytek › Vlastní šablony**: ⋯ na dlaždici nabídne Upravit šablonu, vlevo je + Nová šablona;
   klik na dlaždici vloží kus do výkresu.
 

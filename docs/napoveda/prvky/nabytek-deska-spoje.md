@@ -19,8 +19,8 @@ spára se spočítá znovu.
 - **Bez spoje** – roh je jeden kus (jako dosud); rovné spoje „mm od levého konce“ dělí jen řadu, po které
   se měří.
 
-Jak na to: klikni na hranu desky; v info boxu je u každého konce řady, který naráží na jinou řadu, volba
-*Roh – … konec řady u K5* (nebo *T – …*). Jeden roh má jeden spoj – nová volba ten starý nahradí. Smažeš-li
+Jak na to: v editoru sestavy klikni na desku; v **Nastavit** je u každého konce řady, který naráží na jinou řadu,
+oddíl *Spoj v rohu, řada od K5* (nebo *Spoj v T, …*) s volbami *Bez spoje*, *Na pokos* a *Na tupo*. Jeden roh má jeden spoj – nová volba ten starý nahradí. Smažeš-li
 skříňku, jejíž konec spoj nesl, spoj zanikne a roh je jeden kus. Kopie skupiny přenese spoj na kopie skříněk.
 
 ## Deska ve skupině
@@ -33,6 +33,6 @@ desku, posun, kopie a smazání skupiny ji vezmou s sebou.
 Výřez ve vodorovném dílci skříně (strop, dno, police) se v půdorysu kreslí jako otvor v dílci – obrys výřezu
 perem dílce. Výřez u hrany je zářez v obrysu dílce. Platí v projektu i v editoru skříně.
 
-Menu desky se sekcemi a značky spojů ve výkresu (zkušebně): [Úprava skupiny a menu desky](napoveda:menu-skupiny).
+Nastavení desky a značky spojů v půdorysu editoru: [Úprava skupiny a menu desky](napoveda:menu-skupiny).
 
 AI: `worktop.setJunction`, dotaz `worktop.list` (`junctions`, `junctionEnds`), `group.create`.

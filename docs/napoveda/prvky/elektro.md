@@ -54,7 +54,7 @@ Typicky: vypínač 150 mm od zárubně – klikni na něj, na číslo ke dveří
 
 Blok zásuvek v desce stolu nebo zásuvka ve skříňce je **předmět**, ne elektro prvek – jde s nábytkem. Jeho typ
 má **Funkci** (nábytek, spotřebič, el. přístroj, zařizovací předmět, kování, doplněk) a u el. přístroje
-**Elektro typ** (blok zásuvek dostane El. zásuvku sám). Obojí nastavíš v info boxu předmětu v části Typ.
+**Elektro typ** (blok zásuvek dostane El. zásuvku sám). Obojí nastavíš u vybraného předmětu v řádku **Typ a šablona**, v oddílu Typ.
 
 - Ve stylu **Elektro** má takový předmět ČSN značku svého elektro typu v barvě skupiny a výšku horního líce
   (+750 u stolu). Ve Studii a Projektu zůstane jen obrys předmětu.

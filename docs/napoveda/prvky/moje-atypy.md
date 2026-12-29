@@ -22,14 +22,14 @@ soubor i šablona, takže ji máš i na jiném počítači). Ukázka [Moje atypy
 
 ## Jak uložit
 
-- Vyber atyp a v info boxu **Uložit atyp…** – uloží se i se spotřebiči v přihrádkách (bez pracovní desky).
-- Vyber sestavu a **Uložit sestavu…** – uloží se všechny kusy, společné díly (sokl, krycí deska, bok),
+- Vyber atyp a v info boxu **Uložit do knihovny…** – uloží se i se spotřebiči v přihrádkách (bez pracovní desky).
+- U vybrané sestavy uloží **Uložit do knihovny…** všechny kusy, společné díly (sokl, krycí deska, bok),
   pracovní deska a spotřebiče.
 - Uložení pod stejným názvem (po potvrzení) vytvoří **novou verzi** téže položky.
 
 ## Jak vložit
 
-V nabídce **Nábytek** dole **Moje atypy** se záložkami **Skříně / Stoly / Sestavy**. Klik na položku: obrys
+V panelu **Nový kus nábytku** klikni v kterékoli záložce na dlaždici **Moje atypy**. Klik na položku: obrys
 visí pod kurzorem, **mezerník** otočí o 90°, klik vloží vcelku (jeden krok Zpět). Atyp se u zdi postaví
 zády ke stěně (Alt vypne), sestava stojí volně středem pod kurzorem. Vložené kusy dostanou nová označení
 a stav pro nové prvky.
@@ -37,13 +37,13 @@ a stav pro nové prvky.
 ## Okno Knihovna › Nábytek
 
 Moje atypy se otevírají v okně **Knihovna** na kartě **Nábytek**
-(panel vpravo › Knihovna › Nábytek › **Knihovna nábytku…**, nebo Nábytek › Knihovna…). Vložit kus jde i rovnou
+(panel vpravo › Knihovna › Nábytek › **Knihovna nábytku…**, nebo na stránce Moje atypy tlačítko **Otevřít okno Knihovna…**). Vložit kus jde i rovnou
 z řádku v panelu: klik ho dá na kurzor, tažení vloží puštěním. V okně najdeš:
 
 - vlevo hledání, **Naposledy použité**, kategorie **Skříně / Stoly / Sestavy / Kuchyň spodní / Kuchyň
   horní** a vlastní přes **+ Nová kategorie**; sbalitelná skupina **Šablony programu**;
 - dlaždice ve dvou velikostech, náhled **3D / Pohled**, štítek **ve výkresu N×**;
-- klik na dlaždici nebo přetažení do výkresu = vkládání: info box **Nábytek** ukáže vkládaný kus,
+- klik na dlaždici nebo přetažení do výkresu = vkládání: panel **Nový kus nábytku** ukáže vkládaný kus,
   Naposledy použité, **Natočení** a **Nad podlahou**; mezerník otočí o 90°, Esc končí;
 - **⋯** na dlaždici: Vložit, Přejmenovat a údaje…, Přesunout do kategorie, Duplikovat, Exportovat
   do souboru…, Smazat z knihovny…; dole Importovat… / Exportovat…;
@@ -77,8 +77,8 @@ výkresech ji poznají), **Ponechat obě** (vedle jako „… (2)“) nebo **Př
 
 ## Správa
 
-**Spravovat Moje atypy…**: přejmenovat, smazat, **uložit knihovnu do souboru** (záloha, jiný počítač)
-a **nahrát ze souboru**. Poškozený soubor se ukáže s důvodem a jde jen smazat.
+Správa je v okně **Knihovna › Nábytek**: **⋯** na dlaždici (přejmenovat, smazat) a dole **Exportovat…** (záloha,
+jiný počítač) a **Importovat…**. Poškozenou položku import přeskočí a řekne proč.
 
 Pro AI: dotazy `atypLibrary.pack`, `atypLibrary.list`, příkazy `atypLibrary.save`, `atypLibrary.place`,
 `atypLibrary.update` (i více kopií `ids`), `atypLibrary.unlink`, `atypLibrary.add`, `atypLibrary.edit` (položky projektu), dotazy `atypLibrary.linkState`,

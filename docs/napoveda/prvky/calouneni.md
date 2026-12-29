@@ -10,17 +10,17 @@ Přizpůsobí se desce a drží si svou tloušťku. Vyzkoušej ve scéně [Čalo
 ## Jak na to
 
 1. Dvojklik na nábytek otevře editor; klikni na desku.
-2. V panelu **Přidat kování / doplněk ▾ › Čalounění**. Vodorovná deska ho dostane nahoru, deska po čele dopředu.
+2. V levém panelu v záložce **Přidat** otevři skupinu **Čalounění**. Vodorovná deska ho dostane nahoru, deska po čele dopředu.
 3. Klikni na čalounění a vyber **vzor z obrázků**: hladké, hladké s lemem, svislé nebo vodorovné kanály, prošité
    čtverce, kosočtverce s knoflíky. Za nimi jsou vlastní vzory projektu.
 
 V panelu dál nastavíš:
 
-- **Strana desky** a **Tloušťka pěny**,
+- **Strana desky** a **Pěna** (tloušťka),
 - **Odsazení od hran** – při pohledu na plochu zvenku,
 - **Pole** – počet vedle sebe a nad sebou a spáru mezi nimi (dlouhý sedák z více kusů),
 - **Potah, Pěna** a **Podklad** – materiál,
-- **Míry vzoru** – šířka kanálu, rozteč knoflíků, hloubka prošití, zaoblení, podklad.
+- **Rozteč vzoru** a **Další míry vzoru** – šířka kanálu, rozteč knoflíků, hloubka prošití, zaoblení, podklad.
 
 U vlastního tvaru se materiály jmenují podle skupin v jeho šabloně.
 
@@ -45,7 +45,7 @@ na vzor. **Hladká pěna** je výchozí.
 400 × 400 × 60). Patří nábytku, na kterém drží – posouvá se, kopíruje, maže a ukládá do knihovny spolu s ním. Vyzkoušej
 ve scéně [Čalouněný panel](ukazka:calouneny-panel).
 
-**Kde ho přidat** (s [novým levým panelem](napoveda:nabytek-panel)), stejně jako pracovní desku jen v editoru:
+**Kde ho přidat** ([levý panel editoru](napoveda:nabytek-panel)), stejně jako pracovní desku jen v editoru:
 
 1. **Na skříň nebo stůl:** dvojklik otevře editor, skupina **Čalounění › Panel**, klik na desku.
 2. **Mezi skříně:** v editoru sestavy skupina **Čalounění › Sedák mezi skříně** nebo **Opěrák mezi skříně**, klik do
@@ -64,15 +64,14 @@ V editoru sestavy ho vybereš klikem v kterémkoli pohledu, ve 3D nebo v seznamu
   po smazání obou skříní zmizí s nimi. V mezeře je jeden sedák a jeden opěrák, ten se postaví na výšku sedu. Podpěry jsou ve výpisu.
 - **Řada a mřížka:** jeden kus s počtem polí vedle sebe a nad sebou a s mezerou. Přidané pole nehne levým horním
   rohem, na menší desce panel pole ubere. Sedák z víc polí má pod nimi jednu desku.
-- **Vyplnit desku a souměrně podle osy** ([nový levý panel](napoveda:nabytek-panel), příkaz nebo AI): deska se zaplní poli a dřívější panely na ní
+- **Vyplnit desku a souměrně podle osy** (v editoru, příkaz nebo AI): deska se zaplní poli a dřívější panely na ní
   nahradí; druhý panel se přidá zrcadlově, u dvoukřídlé skříně na druhá dvířka.
 
 Pole vybraného panelu: míry, vzdálenosti od hran, otočení v ploše, řada a mřížka, vzor a potah, u sedáku výška sedu.
 Vzdálenosti platí při pohledu na plochu. Stejné panely mají stejné označení
 a ve výpisu jsou na jednom řádku; plochu potahu, pěnu a desku přidáš sloupci **Čalounění** a **Plocha potahu**.
 
-Bez nového levého panelu se panel vkládá nástrojem **Předmět › Čalouněný panel** a pole má v info boxu. Panel na stěnu
-bez nábytku umí založit AI.
+Panel na stěnu bez nábytku umí založit AI.
 
 ## Vlastní tvar, který vzory neumí
 

@@ -208,7 +208,7 @@ Vyzkoušej ve scéně [Čela, úchytky, sokl](ukazka:menu-cela).
 ## Tyč, tvary, sokl a lišty
 
 - **Šatní tyč:** klikni na ni v kresbě. *Nastavit* ukáže řezy profilů, druh (pevná, výsuvná) a výšku od dna i od podlahy.
-  *Vlastní profil* otevře Editor 2D.
+  *Vlastní* otevře Editor 2D.
 - **Ohýbaná deska** jde podle obrysu vodorovné desky: vyber hrany v obrázku a napiš, kde na první a poslední hraně začíná
   a končí. **Latě a lamely** mají rozteč nebo počet, **Profil po dráze** nakreslíš v Editoru 2D.
 - **Sokl a nohy:** bez soklu, ustoupený, lícující, nožky s lištou, viditelné nožky nebo kolečka. Pod obrázky je výška,
