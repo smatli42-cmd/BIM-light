@@ -1,7 +1,8 @@
-// Co do výkresu kusu patří: kus sám, u sestavy členové a společné díly, desky ležící jen na nich a předměty v nich
-// a na nich uložené. Ostatní prvky pohled výkresu kusu neukáže ani jimi nic nezakryje (view/hidden.ts).
+// Co do výkresu kusu patří: kus sám, u sestavy členové a společné díly, desky ležící jen na nich, předměty v nich
+// a na nich uložené a digestoř nad deskou. Ostatní prvky pohled výkresu kusu neukáže ani jimi nic nezakryje (view/hidden.ts).
 import type { Cabinet } from '../cabinet/types.ts';
 import type { CabinetSolid } from '../cabinet/solids.ts';
+import { hoodsOver } from '../furniture-assembly/deck-items.ts';
 import { assemblyPickIds } from '../furniture-assembly/members.ts';
 import type { Id } from '../ids/index.ts';
 import { isHostedBy } from '../item/host-id.ts';
@@ -33,6 +34,9 @@ export function scopeOf(m: Model, d: PieceDrawing): Set<Id> {
   const out = new Set(d.parts ? d.parts.map((p) => p.id) : own);
   for (const w of Object.values(m.worktops ?? {}))
     if (!d.parts && w.cabinetIds.length && w.cabinetIds.every((id) => out.has(id))) out.add(w.id);
+  // Digestoř stojí sama, ale k lince patří (zkušební stavby 5-12).
+  for (const w of Object.values(m.worktops ?? {}))
+    if (!d.parts && out.has(w.id)) for (const it of hoodsOver(m, w)) out.add(it.id);
   // Předmět na předmětu nebo na desce: opakovaně, dokud něco přibývá.
   for (let n = -1; n !== out.size;) {
     n = out.size;
