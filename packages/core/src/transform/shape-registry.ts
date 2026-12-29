@@ -37,6 +37,7 @@ import { draftShaper } from './movers-draft.ts';
 import { symbolShaper } from './movers-symbol.ts';
 import { relinkCopies } from './relink-copies.ts';
 import { turnDivisions, type TurnedRoom } from './turn-divisions.ts';
+import { turnOrigins } from './turn-origins.ts';
 import { withManualBeams } from './with-frames.ts';
 import { has, type CopyMaps, type SelectionIds, type SelectionKey } from './types.ts';
 
@@ -85,9 +86,13 @@ export function transformSelection(
   }, start);
   const wallOf = (id: Id) => (has(sel.wallIds, id) ? id : null);
   const rooms = idsOf(sel, 'roomIds').map((id) => ({ from: id, to: id, wallOf }));
-  const turned = turnLevels(model, turnDivisions(model, out, t, rooms), t, sel);
+  const turned = turnLevels(model, turnedSurfaces(model, out, t, rooms), t, sel);
   return mirrorAssemblies(model, turned, t, idsOf(sel, 'cabinetIds'));
 }
+
+/** Dělení ploch a počátky spárořezu zobrazených místností. */
+const turnedSurfaces = (before: Model, after: Model, t: Similarity, rooms: readonly TurnedRoom[]): Model =>
+  turnOrigins(before, turnDivisions(before, after, t, rooms), t, rooms);
 
 /** Zkopírované místnosti a jejich stěny (kopie → originál). */
 function copiedRooms(sel: SelectionIds, map: ReadonlyMap<Id, Id> = new Map()): TurnedRoom[] {
@@ -125,7 +130,7 @@ export function copySelectionBy(
     maps,
     ts.map((t) => t.mirrored),
   );
-  const turned = ts.reduce((x, t, i) => turnDivisions(model, x, t, copiedRooms(sel, maps[i])), linked);
+  const turned = ts.reduce((x, t, i) => turnedSurfaces(model, x, t, copiedRooms(sel, maps[i])), linked);
   // Označení kopie stejně jako u posunuté kopie (registry.ts).
   return { model: copyAssemblies(renumberCopies(turned, created), maps, ctx, ts), created, maps };
 }
