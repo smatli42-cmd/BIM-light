@@ -84,6 +84,17 @@ describe(T, () => {
     expect(await saveProjectFile(p, archive, r.model, { ref: again })).toMatchObject({ ok: true });
   });
 
+  it(`${T}: soubor ze starší verze programu nechá mezi verzemi i svůj původní text před převodem`, async () => {
+    const { p, archive, ref, own, write, key } = await saved();
+    const version = Number(/"schemaVersion":\s*(\d+)/.exec(own)?.[1]);
+    write(foreign(own).replace(/"schemaVersion":\s*\d+/, `"schemaVersion":${version - 1}`), 5000);
+    const r = await readChangedFile(p.files, ref, key);
+    if (!r.ok) throw new Error(r.error);
+    expect(await adoptFile(p, archive, r)).toBe(true);
+    const [first] = await archive.versions(key);
+    expect(first).toMatchObject({ kind: 'original', schemaVersion: version - 1 });
+  });
+
   it(`${T}: nejde-li nová verze zapsat do prohlížeče, zůstane starý otisk a Uložit se zase zeptá`, async () => {
     const { p, archive, ref, own, write, key } = await saved();
     write(foreign(own), 5000);
