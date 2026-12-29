@@ -126,14 +126,18 @@ export function atticPieces(
   if (outline.length < 3) return null;
   const top = floor + height;
   const base = difference(planePolygon(outline), holes);
-  // Jen plochy nad místností, které jsou aspoň zčásti pod jejím vrškem.
+  // Plochy nad místností. Střecha nižšího přístavku celá pod podlahou místnosti ji nezmenšuje.
   const faces = headroomFaces(model, room.storeyId, room.status).filter((f) => {
     const r = intersectPolys(base, f.region);
-    if (!r.length || polygonsArea(aboveLevel(r, f, top)) >= polygonsArea(r) - 1) return false;
-    // Střecha nižšího přístavku celá pod podlahou místnosti ji nezmenšuje.
-    return polygonsArea(aboveLevel(r, f, floor)) > 1;
+    return r.length > 0 && polygonsArea(aboveLevel(r, f, floor)) > 1;
   });
-  return faces.length ? pieces(faces, base, floor, top) : null;
+  // Pod vršek místnosti musí zasahovat aspoň jedna; strop vikýře nad ním zůstává mezi plochami, protože vyplňuje
+  // otvor v hlavní střeše (zkušební stavby 3-2).
+  const lowers = faces.some((f) => {
+    const r = intersectPolys(base, f.region);
+    return polygonsArea(aboveLevel(r, f, top)) < polygonsArea(r) - 1;
+  });
+  return lowers ? pieces(faces, base, floor, top) : null;
 }
 
 /**
