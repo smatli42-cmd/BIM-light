@@ -18,9 +18,9 @@ function twoRooms() {
   const glass = (id: Id) => roomDaylight(f.model).find((r) => r.roomId === id)?.wallGlass;
   return { f, wall, left, right, glass };
 }
-/** Okno šířky 1200 ve spodní stěně, střed v `x`; vrací plochu jeho skla. */
-function windowAt(f: Fixture, wallId: Id, offset: number): number {
-  const [id = ''] = f.run('window.place', { wallId, template: 'okno-1k', offset });
+/** Okno (nebo dveře) dané předlohy ve stěně; vrací plochu jeho skla. */
+function windowAt(f: Fixture, wallId: Id, offset: number, template = 'okno-1k'): number {
+  const [id = ''] = f.run('window.place', { wallId, template, offset });
   const o = f.model.openings[id];
   const type = f.model.windowTypes[o?.fill?.typeId ?? ''];
   if (!o?.fill || !type) throw new Error('okno se nevložilo');
@@ -42,9 +42,9 @@ describe(`${N}: okna ve stěnách`, () => {
     expect(glass(left)).toBeCloseTo(2 * one, 0);
   });
 
-  it(`${N}: dveře a prázdný otvor osvětlení nepřidají`, () => {
+  it(`${N}: dveře, ani prosklené, a prázdný otvor osvětlení nepřidají`, () => {
     const { f, wall, left, glass } = twoRooms();
-    f.run('window.place', { wallId: wall, template: 'dvere-1k', offset: 1000 });
+    expect(windowAt(f, wall, 1000, 'dvere-sklo')).toBeGreaterThan(0.3e6);
     f.run('opening.create', { wallId: wall, offset: 2500, width: 600, height: 600, sill: 900 });
     expect(glass(left)).toBe(0);
   });
@@ -64,7 +64,14 @@ describe('ČSN 73 4301: podkroví zčásti pod rovným stropem', () => {
     room(f, 10000, 6000);
     // Pult jen nad levou polovinou, spodní líc všude mezi 1,30 a 2,30 m.
     f.run('roof.create', {
-      ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'gable', slope: 5, refOffset: 2000 },
+      ...{
+        storeyId: f.storeyId,
+        typeId: 'roof-type-tiles-240',
+        shape: 'gable',
+        slope: 5,
+        refOffset: 2000,
+        overhang: 500,
+      },
       rect: { a: { x: -300, y: -300 }, b: { x: 5000, y: 6300 } },
     });
     const [id = ''] = f.run('room.create', { storeyId: f.storeyId, point: vec(7000, 3000) });
@@ -74,9 +81,48 @@ describe('ČSN 73 4301: podkroví zčásti pod rovným stropem', () => {
     expect(g.attic).not.toBeNull();
     expect(g.attic?.lowArea).toBe(0);
     expect(g.area).toBeCloseTo(60e6, -3);
-    // Vpravo od střechy je plná výška (5 z 10 m délky), vlevo nikde 2,30 m.
-    expect(g.attic?.highShare).toBeCloseTo(0.5, 1);
+    // Vpravo od střechy s přesahem je plná výška (4,5 z 10 m délky), vlevo nikde 2,30 m.
+    expect(g.attic?.highShare).toBeCloseTo(0.45, 6);
     expect(g.attic?.minHeight).toBeGreaterThan(1300);
     expect(g.attic?.minHeight).toBeLessThan(2300);
   });
+
+  it.each([
+    ['2 600', 2600, 0.45],
+    ['2 100', 2100, 0.05],
+  ])(
+    'ČSN 73 4301: podhled %s mm vedle šikminy – jeho plocha je vysoká, jen když má 2,30 m',
+    (_n, clear, share) => {
+      const f = fixture();
+      room(f, 10000, 6000);
+      f.run('roof.create', {
+        ...{
+          storeyId: f.storeyId,
+          typeId: 'roof-type-tiles-240',
+          shape: 'gable',
+          slope: 5,
+          refOffset: 2000,
+          overhang: 500,
+        },
+        rect: { a: { x: -300, y: -300 }, b: { x: 5000, y: 6300 } },
+      });
+      const [id = ''] = f.run('room.create', { storeyId: f.storeyId, point: vec(7000, 3000) });
+      const geometry = () => {
+        const r = f.model.rooms[id];
+        if (!r) throw new Error('místnost nevznikla');
+        return roomGeometry(f.model, r);
+      };
+      const sloped = geometry().attic?.minHeight;
+      // Střecha s přesahem končí na x = 5 500, podhled začíná na 6 000: část pod ním nemá nad sebou šikminu.
+      // Holý strop mezi nimi je půl metru z deseti (0,05), podhled čtyři metry (0,40).
+      const points = [vec(6000, 0), vec(10000, 0), vec(10000, 6000), vec(6000, 6000)];
+      f.run('ceiling.create', { storeyId: f.storeyId, points, clearHeight: clear });
+      const g = geometry();
+      expect(g.area).toBeCloseTo(60e6, -3);
+      expect(g.attic?.highShare).toBeCloseTo(share, 6);
+      // Nejmenší výška místnosti je pod šikminou, ne pod podhledem.
+      expect(sloped).toBeLessThan(clear);
+      expect(g.attic?.minHeight).toBeCloseTo(sloped ?? 0, 3);
+    },
+  );
 });
