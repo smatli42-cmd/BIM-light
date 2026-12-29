@@ -12,13 +12,17 @@ const ID = /[0-9A-Za-z_$]{22}/g;
 
 /**
  * Odkazy, které po smazání zůstávají schválně: kresba na listu ukáže „chybí pohled“ (navrh-vykresove-listy 3.5),
- * popiska kusu nábytku drží poslední text (I1c), vikýř si pamatuje odebrané díly, filtr výkazu je jen varování.
+ * popiska kusu nábytku drží poslední text (I1c), vikýř si pamatuje odebrané díly, filtr výkazu je jen varování;
+ * výkres obkladu smazanou stěnu ohlásí a dělicí čára od smazaného otvoru zmizí (navrh-deleni-ploch).
  */
 const KEPT = [
   /^sheets\.\*\.drawings\.\*\.source\.id$/,
   /^drafts\.\*\.shape\.link\.elementId$/,
   /^dormers\.\*\.removed\.\*$/,
   /^schedules\.\*\.filter\./,
+  /^roomElevations\.\*\.(face|hidden)/,
+  /\.divisions\..*\.from$/,
+  /^stairs\.\*\.steps\..*\.shapeId$/,
 ];
 
 const recordIds = (m: Model): Set<string> =>

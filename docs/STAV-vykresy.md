@@ -295,3 +295,6 @@ Rozhodl Code (schváleno s funkcí):
 Od obrazovky se PDF liší jen: tenké čáry mají skutečnou tloušťku i při přiblížení, chybí pomůcky editoru (žlutá
 prázdná pole, podtržení přepsaných kót, štítek *počítá se*) a krátké čárky mají skutečnou délku v mm (obrazovka je
 při oddálení natahuje na nejméně 8 pixelů).
+
+Rozhodl Code (revize 2026-12-29, k potvrzení): titulek kresby delší než místo do okraje papíru se zmenší jako hodnoty
+razítka (neláme se a nezkracuje). Krátké titulky mají dál výšku z nastavení.
