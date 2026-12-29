@@ -8,7 +8,7 @@ Vymyšlený bytový dům z příkazů (`packages/core/src/testing/block-house.ts
 místností, 144 předmětů, 144 kuchyňských skříněk, 504 kót, 8 výkresů, sedlová střecha. Druhá velikost má 2 podlaží,
 takže jde vidět, jak čas roste, když je model třikrát větší.
 
-Medián ze dvou střídavých běhů původního a nového programu, ms (Node, počítač sdílený s dalšími třemi sessions, rozptyl asi ±10 %):
+Průměr dvou střídavých běhů původního a nového programu (v každém nejrychlejší pokus), ms (Node, počítač sdílený s dalšími třemi sessions, rozptyl asi ±10 %):
 
 | Operace | Dům | Bytový dům dřív → teď | Růst při 3× větším modelu |
 |---|---|---|---|
