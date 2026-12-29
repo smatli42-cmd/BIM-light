@@ -48,7 +48,7 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   `assembly.addSharedPart`, `assembly.updateSharedPart`, `assembly.removeSharedPart`, `assembly.dissolve`; dotaz `assembly.list`.
 - **Pracovní deska v editoru**: v editoru nábytku vyber skříňky
   (Ctrl / Shift + klik přidá nebo ubere, tah myší oknem – zleva celé kusy, zprava i protnuté; Ctrl+A vše, Esc
-  zruší; **Delete** vybrané skříňky, díl nebo desku smaže) a dej **+ Pracovní deska** – bez výběru vznikne nad spodní řadou. Vynecháš-li skříňku uprostřed řady,
+  zruší; **Delete** vybrané skříňky, díl nebo desku smaže) a dej skupinu **Pracovní deska** › dlaždice **Pracovní deska** – bez výběru vznikne nad spodní řadou. Vynecháš-li skříňku uprostřed řady,
   deska nevznikne a hláška řekne, kterou doplnit. Klik na
   desku ukáže menu desky a Smazat desku, značky spojů v půdorysu nabídnou druh spoje. V projektu deska ukáže
   souhrn a **Upravit v editoru**.

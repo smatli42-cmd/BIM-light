@@ -65,7 +65,7 @@ Všechna okna mají stejnou kostru: nahoře název a × (zavřít, stejně jako 
 obsah, dole patička – vedlejší akce vlevo, **Zrušit** a hlavní tlačítko (modré) vpravo. Červené tlačítko
 maže nebo ruší něco, co se nedá vzít zpět bez Zpět; podtržený text vede jinam (do jiného okna nebo nastavení).
 Řádky nabídek (Soubor, Nastavení, Nábytek, Zobrazení ⋯, nabídka vrstvy) vypadají stejně: ikona, text, vpravo
-klávesová zkratka a › u podnabídky. Tmavý motiv (měsíc v horní liště) platí pro všechna okna.
+klávesová zkratka a › u podnabídky. Tmavý motiv (**Nastavení › Tmavý motiv**) platí pro všechna okna.
 
 ## Horní lišta, řádek příkazů a záložky
 

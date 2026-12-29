@@ -26,8 +26,8 @@ Upozornění **Nožka před soklem** (nožka by vyčnívala před lištu) a **v�
 
 ## Celá linka
 
-V editoru sestavy (skupina *Společné díly*) nastaví **Sokl všech kusů** druh a výšku soklu celé lince jedním
-krokem. **+ Společný díl › Sokl** nahradí lišty skříněk jednou lištou přes celou řadu:
+V editoru sestavy (skupina *Sokl a nohy*) nastaví **Sokl všech kusů** druh a výšku soklu celé lince jedním
+krokem. Dlaždice **Společný sokl** (v info boxu **+ Společný díl › Sokl**) nahradí lišty skříněk jednou lištou přes celou řadu:
 
 - u myčky (skříňka bez soklu s vestavným spotřebičem) se lišta přeruší,
 - v rohu s kolmou linkou jiné sestavy se obě lišty sejdou **na pokos**,

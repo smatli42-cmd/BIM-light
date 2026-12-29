@@ -388,11 +388,12 @@ Ukázka [pult recepce o dvou výškách](ukazka:pult-2v).
 
 ## Pult knihovny: volná deska, konzoly, kolečka
 
-Ukázka [pult knihovny](ukazka:pult-knihovna). Zatím přes AI:
+Ukázka [pult knihovny](ukazka:pult-knihovna). Volná deska jde zatím založit jen přes AI, ostatní i myší v editoru:
 
 - **Volná deska** – pracovní deska s vlastním obrysem bez skříní pod ní; konzoly a nohy se přidají jako dílce.
-- **Konzola** – dílec s tvarem trojúhelník; materiál ocel lakovaná, nerez nebo dub černý z palety.
-- **Nestejné zásuvky** – výšky čel v poměru (např. 2 : 1 : 1) jedním příkazem; kolečka a nožky pod dnem.
+- **Konzola** (*Desky a tvary › Trojúhelníková podpěra*) – dílec s tvarem trojúhelník; materiál ocel lakovaná, nerez nebo dub černý z palety.
+- **Nestejné zásuvky** (*Čela › Zásuvky různé*) – výšky čel zvlášť, přes AI i v poměru (např. 2 : 1 : 1).
+- **Kolečka a nožky** pod dnem – *Sokl a nohy*.
 - **Ohýbaná deska po části hrany** – začátek a konec v poměru nebo v mm od začátku hrany.
 - **Řezy výkresu** – poloha řezu a další řezy přes zúžení nebo konzolu ([Výkres kusu](napoveda:vykres-kusu)).
 - AI: `cabinet.createTop`, `cabinet.addBoard › triangle`, `cabinet.setSpace › drawerHeights`,
