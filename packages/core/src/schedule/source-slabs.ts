@@ -9,6 +9,7 @@ import type { Model } from '../model/types.ts';
 import { footingVolumeInSlab } from '../footing/slab-cuts.ts';
 import { roomInfo } from '../room/queries.ts';
 import { groupNameOf } from './source-groups.ts';
+import { pointInPolygon } from '../selection/pick.ts';
 import { slabOwnThickness, slabPerimeter } from '../slab/geometry.ts';
 import { slabScheduleArea, slabWallShapes } from '../slab/floor-area.ts';
 import { slabPlan } from '../slab/plan.ts';
@@ -34,7 +35,16 @@ const FUNCTION_LABELS: Readonly<Record<Slab['slabFunction'], string>> = {
 /** Podlaha nadbytečné místnosti leží na podlaze té platné – počítá se jen jednou, jako plocha ve výpisu místností. */
 const doubledFloor = (m: Model, s: Slab): boolean => {
   const room = s.link?.kind === 'room' ? m.rooms[s.link.roomId] : undefined;
-  return !!room && roomInfo(m, room).state === 'redundant';
+  if (!room || roomInfo(m, room).state !== 'redundant') return false;
+  return allSlabs(m).some((o) => {
+    const twin = o.id !== s.id && o.link?.kind === 'room' ? m.rooms[o.link.roomId] : undefined;
+    return (
+      !!twin &&
+      o.storeyId === s.storeyId &&
+      roomInfo(m, twin).state === 'ok' &&
+      pointInPolygon(room.seed, o.outline)
+    );
+  });
 };
 
 /** Desky, které projdou filtrem definice (stejný filtr jako u stěn). */

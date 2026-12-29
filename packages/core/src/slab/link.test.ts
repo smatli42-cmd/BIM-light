@@ -199,8 +199,8 @@ describe('zkušební stavby 8-4: smazaná příčka spojí dvě místnosti s pod
       referenceLine: 'axis',
     });
     const rooms = [roomAt(f, 1000, 1500), roomAt(f, 3000, 1500)] as const;
-    rooms.forEach((r) => floorIn(f, r));
-    return { f, rooms, r: f.editor.execute('wall.delete', { wallIds: [wall] }) };
+    const floors = rooms.map((r) => floorIn(f, r));
+    return { f, rooms, floors, r: f.editor.execute('wall.delete', { wallIds: [wall] }) };
   };
 
   it('podlaha nadbytečné místnosti se ve výkazu nepočítá podruhé a program na ni upozorní', () => {
@@ -210,6 +210,13 @@ describe('zkušební stavby 8-4: smazaná příčka spojí dvě místnosti s pod
     const rows = SLABS_SOURCE.rows(f.model, { filter, minOpeningArea: 0 } as never);
     expect(rows).toHaveLength(1);
     expect(r.ok && r.notes?.join(' ')).toContain('je po spojení nadbytečná');
+  });
+
+  it('když podlahu platné místnosti smažu, zbylá se počítá', () => {
+    const { f, floors } = scene();
+    f.run('selection.delete', { slabIds: [floors[0]] });
+    const filter = { storeyIds: [], statuses: [], variants: 'main' };
+    expect(SLABS_SOURCE.rows(f.model, { filter, minOpeningArea: 0 } as never)).toHaveLength(1);
   });
 
   it('prostor má barvu platné místnosti, nadbytečná ho nepřekreslí', () => {
