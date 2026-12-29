@@ -17,6 +17,7 @@ import {
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { useSession } from '../use-session.ts';
+import { plural } from '../content-list/types.ts';
 import { FrameFields, type SetField } from './FrameFields.tsx';
 import { FrameSchematic, type SchematicRoof } from './FrameSchematic.tsx';
 import { BeamPicture } from '../beam-schema/BeamPicture.tsx';
@@ -61,14 +62,18 @@ interface Preview {
   roles: Record<string, number>;
 }
 
-const ROLE_WORDS: [string, string][] = [
-  ['rafter', 'krokví'],
-  ['collar', 'kleštin'],
-  ['purlin', 'vaznic'],
-  ['wallplate', 'pozednic'],
-  ['hip', 'nárožních'],
-  ['valley', 'úžlabních'],
+const ROLE_WORDS: [string, string, string, string][] = [
+  ['rafter', 'krokev', 'krokve', 'krokví'],
+  ['collar', 'kleština', 'kleštiny', 'kleštin'],
+  ['purlin', 'vaznice', 'vaznice', 'vaznic'],
+  ['wallplate', 'pozednice', 'pozednice', 'pozednic'],
+  ['hip', 'nárožní krokev', 'nárožní krokve', 'nárožních krokví'],
+  ['valley', 'úžlabní krokev', 'úžlabní krokve', 'úžlabních krokví'],
 ];
+
+/** „61 krokví, 1 vaznice, 4 pozednice“ – co průvodce vytvoří. */
+export const frameCounts = (roles: Readonly<Record<string, number>>): string[] =>
+  ROLE_WORDS.flatMap(([r, one, few, many]) => (roles[r] ? [plural(roles[r], one, few, many)] : []));
 
 function schematicOf(model: Model, roof: Roof, s: RoofFrameSettings): SchematicRoof {
   const g = roofGeometry(model, roof);
@@ -129,7 +134,7 @@ function Foot({ s, roof, tab, draft, set, ok }: FootProps) {
   const roles = pv.ok ? (pv.data as Preview).roles : {};
   const key = MAIN_TYPE[tab];
   const mat = key && s.model.materials[s.model.beamTypes[String(draft[key])]?.materialId ?? ''];
-  const counts = ROLE_WORDS.filter(([r]) => roles[r]).map(([r, w]) => `${roles[r]} ${w}`);
+  const counts = frameCounts(roles);
   return (
     <div class="frame-foot">
       <span class="muted">Vrstva: Krov</span>

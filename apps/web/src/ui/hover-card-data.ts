@@ -2,6 +2,7 @@
 // pro každý druh prvku. Jen formátuje data z jádra (`elementInfo`), nic nepočítá.
 import { areaText } from '@bim-light/core';
 import type { ElementInfo, SlabFunction } from '@bim-light/core';
+import { plural } from './content-list/types.ts';
 import type { IconName } from './icons/paths.ts';
 
 const mm = (v: number) => `${Math.round(v)} mm`;
@@ -49,7 +50,7 @@ function roofCard(i: Extract<ElementInfo, { kind: 'roof' }>): Card {
     icon: 'slab',
     title: 'Střecha',
     sub: `Střecha · ${i.storeyName}`,
-    head: `${m2(i.area)} · ${i.planes} rovin`,
+    head: `${m2(i.area)} · ${plural(i.planes, 'rovina', 'roviny', 'rovin')}`,
     note: 'plocha · roviny',
     rows: [
       ['Typ', `${i.mark} ${i.typeName}`],
