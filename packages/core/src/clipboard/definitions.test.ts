@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { SCHEMA_VERSION } from '../model/types.ts';
+import { isNumberedCopy } from './def-rules.ts';
 import { readClipPackage } from './read.ts';
 import { errors, pack, project, roomWalls } from './testing.ts';
 import type { ClipPackage, DefinitionUse } from './types.ts';
@@ -41,6 +42,12 @@ describe('kopie mezi projekty – definice', () => {
     expect(wallTypeOf(t.model, again[0] as Id)).toBe('Zdivo 300 (2)');
     expect(Object.values(t.model.wallTypes).filter((x) => x.name.startsWith('Zdivo 300'))).toHaveLength(2);
     expect(errors(t.model)).toEqual([]);
+  });
+
+  it('kopie mezi projekty 3: za kopii „(2)“ se bere jen stejný název s číslem, ne jiný stejně dlouhý', () => {
+    expect(isNumberedCopy('Zdivo 300 (2)', 'Zdivo 300')).toBe(true);
+    for (const other of ['Zdivo 400 (2)', 'Zdivo 300 (nové)', 'Zdivo 300', 'Zdivo 300 (2) A'])
+      expect(isNumberedCopy(other, 'Zdivo 300')).toBe(false);
   });
 
   it('kopie mezi projekty 2: balíček starší verze (77) projde migrací a vloží se', () => {

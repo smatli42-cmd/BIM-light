@@ -97,6 +97,16 @@ describe(`${P}: značky 2D`, () => {
     expect(drawing(c.t.model, 'blockId', byName(c.t.model.blocks, 'Kotva (2)')?.id)).toEqual([line(35)]);
     for (const x of [a, c]) expect(errors(x.t.model)).toEqual([]);
   });
+
+  it(`${P}: přepsání převezme i bod vložení značky, i když se kresba nezměnila`, () => {
+    const [src, t] = [project(1), project(2)];
+    const from = anchor(src, 20);
+    src.run('block.setBase', { blockId: from, point: vec(5, 2) });
+    const mine = anchor(t, 20);
+    take(t, src, 'blocks', 'overwrite');
+    expect(t.model.blocks[mine]?.base).toEqual({ x: 5, y: 2 });
+    expect(drawing(t.model, 'blockId', mine)).toEqual([line(20)]);
+  });
 });
 
 describe(`${P}: razítka`, () => {
