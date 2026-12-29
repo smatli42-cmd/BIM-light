@@ -1,5 +1,6 @@
 // Kóta na otvoru, který si schodiště samo vyřízlo ve stropě (docs/revize/2026-12-24-data-ai.md).
 import { describe, expect, it } from 'vitest';
+import { houseEditor } from '../draw-cache/house.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { house, vec } from './test-house.ts';
 import { stairHoles } from './opening.ts';
@@ -101,5 +102,19 @@ describe('revize 2026-12-24 RD-96: díl schodiště mimo strop', () => {
     const holes = Object.values(e.model().slabOpenings);
     expect(holes.length).toBeGreaterThan(0);
     expect(holes.filter((o) => !o.hostIds.length)).toEqual([]);
+  });
+});
+
+describe('revize novinek 2026-12-29: kóta otvoru, který schodiště změnilo', () => {
+  it('zrcadlení schodiště zpod části stropu smaže kótu zaniklé hrany a řekne to', () => {
+    const { editor } = houseEditor();
+    const before = Object.keys(editor.model.dimensions).length;
+    const r = editor.execute('selection.transform', {
+      stairIds: Object.keys(editor.model.stairs),
+      mirror: { a: vec(3000, 0), b: vec(3000, 1000) },
+    });
+    expect(r.ok).toBe(true);
+    expect(Object.keys(editor.model.dimensions)).toHaveLength(before - 1);
+    expect(JSON.stringify(r)).toContain('Kóta zanikla s hranou');
   });
 });

@@ -148,7 +148,7 @@ export function followStairs(before: Model, after: Model, newId: IdGenerator, no
   const stairs = Object.values(m.stairs ?? {});
   for (const s of stairs) m = generateStairHoles(m, s, newId);
   // Kóty na otvory, které přepočet smazal nebo jim ubral hranu (užší otvor), zaniknou (RD-77).
-  return followStairAnnotations(before, followOutlineDims(after, m), notes);
+  return followStairAnnotations(before, followOutlineDims(after, m, notes), notes);
 }
 
 /**
