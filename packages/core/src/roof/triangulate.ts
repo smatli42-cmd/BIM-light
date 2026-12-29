@@ -11,26 +11,45 @@ function inside(p: Vec2, a: Vec2, b: Vec2, c: Vec2): boolean {
   );
 }
 
+const same = (p: Vec2, q: Vec2) => Math.abs(p.x - q.x) < 1e-9 && Math.abs(p.y - q.y) < 1e-9;
+
+/** Leží bod uvnitř úhlopříčky c–a, kterou uříznutí ucha vznikne? (vnitřní roh přesně na ní by zmizel) */
+function onDiagonal(p: Vec2, a: Vec2, c: Vec2): boolean {
+  if (same(p, a) || same(p, c)) return false;
+  const d = sub(a, c);
+  const t = (sub(p, c).x * d.x + sub(p, c).y * d.y) / (d.x * d.x + d.y * d.y);
+  return t > 0 && t < 1 && Math.abs(cross(d, sub(p, c))) <= 1e-9 * (d.x * d.x + d.y * d.y);
+}
+
+/** První ucho obrysu; `strict` = na úhlopříčce nesmí ležet jiný roh. */
+function earOf(pts: readonly Vec2[], idx: readonly number[], strict: boolean): number {
+  const n = idx.length;
+  return idx.findIndex((ib, k) => {
+    const [ia, ic] = [idx[(k + n - 1) % n], idx[(k + 1) % n]] as [number, number];
+    const [a, b, c] = [pts[ia], pts[ib], pts[ic]] as [Vec2, Vec2, Vec2];
+    if (cross(sub(b, a), sub(c, b)) <= 1e-9) return false;
+    return !idx.some((j) => {
+      if (j === ia || j === ib || j === ic) return false;
+      const p = pts[j] as Vec2;
+      return inside(p, a, b, c) || (strict && onDiagonal(p, a, c));
+    });
+  });
+}
+
 export function triangulate(pts: readonly Vec2[]): [number, number, number][] {
   const idx = pts.map((_, i) => i);
   if (signedArea(pts) < 0) idx.reverse();
   const out: [number, number, number][] = [];
   while (idx.length > 3) {
     const n = idx.length;
-    let cut = -1;
-    for (let k = 0; k < n && cut < 0; k++) {
-      const [ia, ib, ic] = [idx[(k + n - 1) % n], idx[k], idx[(k + 1) % n]] as [number, number, number];
-      const [a, b, c] = [pts[ia], pts[ib], pts[ic]] as [Vec2, Vec2, Vec2];
-      if (cross(sub(b, a), sub(c, b)) <= 1e-9) continue;
-      if (idx.some((j) => j !== ia && j !== ib && j !== ic && inside(pts[j] as Vec2, a, b, c))) continue;
-      out.push([ia, ib, ic]);
-      cut = k;
-    }
+    const exact = earOf(pts, idx, true);
+    const cut = exact < 0 ? earOf(pts, idx, false) : exact;
     // Zdegenerovaný obrys (body v řadě): zbytek vějířem.
     if (cut < 0) {
       for (let k = 1; k + 1 < n; k++) out.push([idx[0], idx[k], idx[k + 1]] as [number, number, number]);
       return out;
     }
+    out.push([idx[(cut + n - 1) % n], idx[cut], idx[(cut + 1) % n]] as [number, number, number]);
     idx.splice(cut, 1);
   }
   if (idx.length === 3) out.push(idx as [number, number, number]);
