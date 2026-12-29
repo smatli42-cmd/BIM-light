@@ -28,6 +28,7 @@ const HOSTED: readonly RecordPart[] = [
   'ceilings',
   'roofFrames',
   'dormers',
+  'worktops',
 ];
 
 type Rec = { readonly id: Id };

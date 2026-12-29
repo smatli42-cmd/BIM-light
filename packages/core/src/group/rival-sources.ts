@@ -2,10 +2,14 @@
 // ostatních by se tiše ztratily – tady se to pozná, o postupné provedení se stará in-turn.ts.
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { touchedByCommand } from './content.ts';
+import { recordOf, touchedByCommand } from './content.ts';
 import { changeOf } from './follow.ts';
-import { nestedGroups } from './members.ts';
+import { leafMembers, nestedGroups } from './members.ts';
 import type { Group } from './types.ts';
+
+/** Instance, kterou příkaz smazal i s celým obsahem: zanikne a typ se tím nemění, ostatním nemá co předat. */
+const emptied = (raw: Model, id: Id) =>
+  !raw.groups[id] || !leafMembers(raw, id).some((x) => recordOf(raw, x));
 
 /**
  * Instance jednoho typu, jejichž obsah příkaz změnil (aspoň dvě), v pořadí vzniku; jinak null. `now` = model po
@@ -15,7 +19,7 @@ export function rivalSources(before: Model, raw: Model, now: Model): Group[] | n
   const byType = new Map<Id, Group[]>();
   for (const g of Object.values(now.groups)) {
     const was = before.groups[g.id];
-    if (!was || !raw.groups[g.id] || was.placement !== g.placement || was.typeId !== g.typeId) continue;
+    if (!was || emptied(raw, g.id) || was.placement !== g.placement || was.typeId !== g.typeId) continue;
     byType.set(g.typeId, [...(byType.get(g.typeId) ?? []), g]);
   }
   let found: Group[] | null = null;

@@ -17,7 +17,7 @@ import { goneWithHost } from './furniture-part.ts';
 import { shrunkParams } from './face-fields.ts';
 import { faceFrame, faceMountAt, facePose, faceUnder, itemCentre } from './face-frame.ts';
 import { freeItem, itemTemplateOf } from './frame.ts';
-import { mapMount, mountHostIds } from './host-id.ts';
+import { mapMount } from './host-id.ts';
 import { faceHostIds, faceOf, hostKey, isUpright, type FaceHost, type FaceMount } from './mount-types.ts';
 import { hangsUnder } from './place-default.ts';
 import { sideFrame } from './side-face.ts';
@@ -206,10 +206,15 @@ export function followMounts(before: Model, after: Model, notes?: string[]): Mod
 
 /** Předměty uložené na kusech, které přenos mezi instancemi skupiny nahradil novými (RD-17). */
 export function relinkMounts(m: Model, map: ReadonlyMap<Id, Id>): Model {
-  const next = Object.values(m.items ?? {}).flatMap((it) =>
-    it.mount && mountHostIds(it.mount).some((id) => map.has(id))
-      ? [[it.id, { ...it, mount: mapMount(it.mount, (id) => map.get(id) ?? id) }] as const]
-      : [],
-  );
+  const next = Object.values(m.items ?? {}).flatMap((it) => {
+    if (!it.mount) return [];
+    // I věc na pracovní desce se drží své skříňky: desku přenos nemění, skříňku pod ní ano.
+    let hit = false;
+    const mount = mapMount(it.mount, (id) => {
+      hit ||= map.has(id);
+      return map.get(id) ?? id;
+    });
+    return hit ? [[it.id, { ...it, mount }] as const] : [];
+  });
   return next.length ? { ...m, items: { ...m.items, ...Object.fromEntries(next) } } : m;
 }
