@@ -77,8 +77,6 @@ export function relinkCopies(model: Model, maps: CopyMaps, mirrored: readonly bo
     );
     m = withRoomLinks(m, map);
   });
-  return dropFarRoofs(
-    m,
-    maps.flatMap((map) => [...map.values()]),
-  );
+  const made = maps.flatMap((map) => [...map.values()]);
+  return dropFarRoofs(m, made, new Set(made));
 }

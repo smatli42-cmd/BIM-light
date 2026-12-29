@@ -1,11 +1,11 @@
 // Co kopie stěny nese navíc k tvaru (RD-30): přepisy vlastností a grafiky, přetření ploch, oplechování koruny
 // a vazba vršku a spodku na střechu. Kopie, zrcadlení, schránka, kopie podlaží i přenos do propojených skupin
 // jdou jednou cestou (instantiate.ts); chybějící pole = ztráta práce uživatele.
-import { pointAt } from '../../geometry/index.ts';
+import { pointAt, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
-import { insidePoly } from '../../roof-frame/spec.ts';
+import { distToSegment, insidePoly } from '../../roof-frame/spec.ts';
 import { findRoof } from '../../roof/queries.ts';
 import { cleanSurfaces } from '../../surface-pattern/override.ts';
 import type { Wall, WallRoofAttach } from '../../wall/types.ts';
@@ -50,14 +50,23 @@ export function carriedInto(model: Model, s: CarriedFields): CarriedFields {
 
 const SAMPLES = [0.5, 0.25, 0.75, 0.05, 0.95];
 
-/** Vazba stěny na střechu, pod kterou stěna v půdorysu neleží, se zruší (kopie odnesená jinam). */
-export function dropFarRoofs(model: Model, ids: readonly Id[]): Model {
+/** Leží bod v obrysu střechy? Okraj platí – obvodová zeď má referenční čáru přesně na hraně střechy. */
+const underRoof = (p: Vec2, outline: readonly Vec2[]): boolean =>
+  insidePoly(p, outline) ||
+  outline.some((a, i) => distToSegment(p, a, outline[(i + 1) % outline.length] as Vec2) < 1);
+
+/**
+ * Vazba stěny na střechu, pod kterou stěna v půdorysu neleží, se zruší (kopie odnesená jinam). Střecha
+ * zkopírovaná se stěnou (`together`) zůstane – drží stejnou polohu jako u originálu.
+ */
+export function dropFarRoofs(model: Model, ids: readonly Id[], together: ReadonlySet<Id> = new Set()): Model {
   const walls = ids.flatMap((id) => {
     const w = model.elements[id];
     if (w?.category !== 'wall' || (!w.roofAttach && !w.roofBase)) return [];
     const far = (a: WallRoofAttach | undefined) => {
-      const roof = findRoof(model, a?.roofId);
-      return !!a && !SAMPLES.some((t) => roof && insidePoly(pointAt(w.path, t), roof.outline));
+      if (!a || together.has(a.roofId)) return false;
+      const roof = findRoof(model, a.roofId);
+      return !SAMPLES.some((t) => roof && underRoof(pointAt(w.path, t), roof.outline));
     };
     const { roofAttach, roofBase, ...rest } = w;
     if (!far(roofAttach) && !far(roofBase)) return [];
