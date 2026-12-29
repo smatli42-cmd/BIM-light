@@ -2,6 +2,7 @@
 // Drobné shluky značek (šipka pohledu „02“, kroužek s číslem) patří k nejbližší oblasti; největší osamělý
 // text listu je titul listu, ne oblast; samotný nadpis pohledu dál od kresby patří nejbližšímu pohledu. Druh z titulku podle slovníku (region-words.ts); oblast bez titulku,
 // ve které leží značky jiných pohledů, je půdorys. Rozbor jen navrhuje – oblast, druh i měřítko volí AI.
+import { pushAll } from '../geometry/long-list.ts';
 import { inRect, itemBox, rectCenter, rectGap } from './bbox.ts';
 import { layerRole } from './layers.ts';
 import { groupItems, groupRect, type Group } from './region-groups.ts';
@@ -109,10 +110,10 @@ function placeMarks(drafts: Draft[], marks: readonly Draft[], sheet: RefSheet, g
 }
 
 function absorb(into: Draft, d: Draft) {
-  into.members.push(...d.members);
-  into.its.push(...d.its);
-  into.texts.push(...d.texts);
-  into.marks.push(...d.marks);
+  pushAll(into.members, d.members);
+  pushAll(into.its, d.its);
+  pushAll(into.texts, d.texts);
+  pushAll(into.marks, d.marks);
   into.rect = grow(into.rect, d.rect);
 }
 

@@ -1,5 +1,6 @@
 // Komu čára patří: na styku dvou prvků mají tutéž hranu oba. Dostane ji ten, jehož plocha je vedle čáry blíž kameře;
 // prvek schovaný za druhým ji nedostane nikdy. Hranu, kterou má jen jeden (skříň na podlaze), drží on.
+import { maxOf } from '../geometry/long-list.ts';
 import type { Candidate } from './candidates.ts';
 import type { Soup } from './soup.ts';
 import { depthAt } from './spans.ts';
@@ -31,7 +32,7 @@ const middles = new WeakMap<Soup, Float64Array>();
 function middlesOf(s: Soup): Float64Array {
   const old = middles.get(s);
   if (old) return old;
-  const sum = new Float64Array(s.count ? Math.max(...new Set(s.body.subarray(0, s.count))) + 1 : 0);
+  const sum = new Float64Array(s.count ? maxOf(s.body.subarray(0, s.count)) + 1 : 0);
   const n = new Float64Array(sum.length);
   for (let t = 0; t < s.count; t++) {
     const mid = (k: number) =>

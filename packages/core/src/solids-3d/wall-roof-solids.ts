@@ -1,6 +1,7 @@
 // 3D stěny připojené ke střeše (střechy S3): pásy vrstvy s otvory (slice.ts) se rozdělí podle rovin
 // spodního líce střechy z jádra (wallLayerPrisms, capPrisms) – rovné části zůstanou pásy, šikmé části
 // (štít, nadezdívka) jsou obecná tělesa z trojúhelníků.
+import { maxOf, minOf } from '../geometry/long-list.ts';
 import { cleanRing } from '../covering/clean-ring.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/vec.ts';
@@ -76,10 +77,10 @@ function seamMask(prisms: readonly Prism[]): (q: Point) => boolean {
     const [xs, ys] = [p.polygon.map((q) => q.x), p.polygon.map((q) => q.y)];
     return {
       p,
-      x0: Math.min(...xs) - 1,
-      x1: Math.max(...xs) + 1,
-      y0: Math.min(...ys) - 1,
-      y1: Math.max(...ys) + 1,
+      x0: minOf(xs) - 1,
+      x1: maxOf(xs) + 1,
+      y0: minOf(ys) - 1,
+      y1: maxOf(ys) + 1,
     };
   });
   return ([x, y, z]) =>

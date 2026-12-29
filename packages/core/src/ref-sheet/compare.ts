@@ -3,6 +3,7 @@
 // odchylka hran a rozdíl obalu (u nesedícího páru i hrana a move = posun středu dílu na výkres), chybějící obrysy výkresu a přebývající díly modelu (at = střed v souřadnicích modelu), nejhorší pár slovy.
 // Srovnání podle největších dílů (fronta-nalezu-2 PM5-11), viditelné kusy dílu zvlášť (PM5-12), chybějící
 // obrysy jen v ploše prvku a nejvýš limit (PK-4).
+import { maxOf, minOf } from '../geometry/long-list.ts';
 import { cmpShape, maxDeviation, moveShape, type CmpShape, type CmpShapeIn } from './compare-shape.ts';
 import { verdictOf } from './compare-verdict.ts';
 import type { RefRect } from './types.ts';
@@ -126,7 +127,7 @@ function alignShift(model: readonly CmpShape[], drawing: readonly CmpShape[]): S
   const all = candidates(model, drawing).map((s) => ({ s, ...scored(model, drawing, s) }));
   const best = all.sort((a, b) => b.score - a.score)[0];
   if (!best?.pairs.length) return best?.s ?? [0, 0];
-  const big = Math.max(...best.pairs.map((p) => area(model[p.m] as CmpShape)));
+  const big = maxOf(best.pairs.map((p) => area(model[p.m] as CmpShape)));
   const used = best.pairs.filter((p) => area(model[p.m] as CmpShape) >= big / 4);
   const at = (p: Pair) => centreShift((model[p.m] as CmpShape).box, (drawing[p.d] as CmpShape).box);
   return [median(used.map((p) => at(p)[0])), median(used.map((p) => at(p)[1]))];
@@ -162,10 +163,10 @@ function visibleParts(parts: readonly CmpModelPart[]): CmpModelPart[] {
 /** Obal modelu s okrajem (10 %, aspoň 100 mm): obrys výkresu mimo něj nepatří k prvku (PK-4). */
 function areaOf(model: readonly CmpShape[]): (b: RefRect) => boolean {
   if (!model.length) return () => true;
-  const x0 = Math.min(...model.map((s) => s.box.x0));
-  const y0 = Math.min(...model.map((s) => s.box.y0));
-  const x1 = Math.max(...model.map((s) => s.box.x1));
-  const y1 = Math.max(...model.map((s) => s.box.y1));
+  const x0 = minOf(model.map((s) => s.box.x0));
+  const y0 = minOf(model.map((s) => s.box.y0));
+  const x1 = maxOf(model.map((s) => s.box.x1));
+  const y1 = maxOf(model.map((s) => s.box.y1));
   const e = Math.max(100, 0.1 * Math.max(x1 - x0, y1 - y0));
   return (b) => cx(b) >= x0 - e && cx(b) <= x1 + e && cy(b) >= y0 - e && cy(b) <= y1 + e;
 }

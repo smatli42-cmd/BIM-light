@@ -3,6 +3,7 @@
 // (`surfaceLook`, kategorie covering). Plocha bez úpravy se nekreslí (zůstane materiál stěny / desky).
 // Rovinná plocha se rozloží na trojúhelníky přímo, válcová (líc oblouku) po pruzích mřížky úhlů jádra.
 // Plochy se kreslí s polygon offsetem dopředu, aby na dálku vyhrály nad lícem (1 mm na to nestačí). Jen čtení jádra, mm.
+import { maxOf, minOf } from '../geometry/long-list.ts';
 import { triangulateShape } from '../geometry/triangulate-rings.ts';
 import { surfaceLook } from '../covering/color.ts';
 import { type CylinderFrame, surfaceNormal, surfacePoint } from '../covering/frame.ts';
@@ -57,7 +58,7 @@ function strips(s: CoveringSurface): PlanePolygon[] {
   if (s.frame.kind === 'plane') return [...s.polygons];
   const us = s.polygons.flatMap((p) => p.outer.map((q) => q.x));
   const vs = s.polygons.flatMap((p) => p.outer.map((q) => q.y));
-  const [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs) - 1, Math.max(...vs) + 1];
+  const [u0, u1, v0, v1] = [minOf(us), maxOf(us), minOf(vs) - 1, maxOf(vs) + 1];
   const cuts = stripCuts(s.frame, u0, u1);
   const out: PlanePolygon[] = [];
   for (let i = 0; i + 1 < cuts.length; i++) {

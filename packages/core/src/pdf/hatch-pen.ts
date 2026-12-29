@@ -1,5 +1,6 @@
 // Pero šrafy pro PDF: tvary šrafy jsou ze společného kreslení (hatch/paint.ts), tady se zapíšou jen části, které
 // zasahují do plochy vrstvy. Úsečky se zkrátí na plochu, takže soubor nemá tisíce čar schovaných za ořezem.
+import { maxOf, minOf } from '../geometry/long-list.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { HatchPen } from '../hatch/pen.ts';
 import type { Content } from './content.ts';
@@ -16,10 +17,10 @@ interface Box {
 }
 
 const boxOf = (pts: readonly Vec2[]): Box => ({
-  x0: Math.min(...pts.map((p) => p.x)),
-  y0: Math.min(...pts.map((p) => p.y)),
-  x1: Math.max(...pts.map((p) => p.x)),
-  y1: Math.max(...pts.map((p) => p.y)),
+  x0: minOf(pts.map((p) => p.x)),
+  y0: minOf(pts.map((p) => p.y)),
+  x1: maxOf(pts.map((p) => p.x)),
+  y1: maxOf(pts.map((p) => p.y)),
 });
 
 /** Kružnice jako dvanáctiúhelník: značka má do 2 mm, odchylka je v setinách milimetru. */

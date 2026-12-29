@@ -215,7 +215,7 @@ function outlineJunction(model: Model, wall: Wall, cutPlane: number, absent: Rea
     ...near,
     ...near.map((w) => model.wallTypes[w.typeId]),
   ];
-  deps.push(...near.filter((w) => !w.outline && !absent.has(w.id)).map((w) => layersOf(w)));
+  for (const w of near) if (!w.outline && !absent.has(w.id)) deps.push(layersOf(w));
   const key = `${wall.id}|${cutPlane}|${[...absent].sort().join(',')}${bandKey(wall, ...near)}`;
   const hit = cache.get(key);
   if (hit && hit.deps.length === deps.length && hit.deps.every((d, i) => d === deps[i])) return hit.result;

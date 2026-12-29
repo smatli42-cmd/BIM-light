@@ -1,5 +1,6 @@
 // Kresba z jádra na stránku PDF: stejná primitiva a stejné pořadí jako na obrazovce (drawing/paint-order.ts), ale
 // v mm papíru a se skutečnou tloušťkou čar podle tabulky per (základy 29, 32).
+import { maxOf, minOf } from '../geometry/long-list.ts';
 import { imageFrame, imageKey, type ImageFrame } from '../drawing/image-frame.ts';
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import { paintOrder } from '../drawing/paint-order.ts';
@@ -91,10 +92,10 @@ function hatch(t: PaintTarget, p: Of<'hatch'>): void {
   const pen = new PdfHatchPen(t.out, pts, color, penWidthMm(t.pens, p.pen, t.scale));
   const [xs, ys] = [pts.map((q) => q.x), pts.map((q) => q.y)];
   paintHatch(pen, p.hatch, {
-    x0: Math.min(...xs),
-    y0: Math.min(...ys),
-    x1: Math.max(...xs),
-    y1: Math.max(...ys),
+    x0: minOf(xs),
+    y0: minOf(ys),
+    x1: maxOf(xs),
+    y1: maxOf(ys),
     origin: t.at(p.origin),
     pxPerMm: 1,
     bands: false,
