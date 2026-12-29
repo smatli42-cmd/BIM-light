@@ -6,9 +6,11 @@ import { readClipPackage } from '../clipboard/read.ts';
 import { CLIP_PACKAGE_SCHEMA } from '../commands/edit/clipboard.ts';
 import { pickSelection, SELECTION_HELP, SELECTION_PROPS } from '../commands/edit/move-copy.ts';
 import { S } from '../commands/schema.ts';
+import { withAssemblyDecks } from '../furniture-assembly/deck-items.ts';
 import type { Id } from '../ids/index.ts';
 import { allItems, kindName, selectionByKind } from '../rules/items.ts';
 import type { SelectionIds } from '../transform/types.ts';
+import { withOwnWorktops } from '../worktop/transform.ts';
 import { defineQuery } from './types.ts';
 
 export const clipboardPack = defineQuery<SelectionIds & { ids?: Id[] }, unknown>({
@@ -28,7 +30,8 @@ export const clipboardPack = defineQuery<SelectionIds & { ids?: Id[] }, unknown>
     const byKind = selectionByKind(m, p.ids ?? []);
     const sel: Record<string, Id[]> = { ...own } as Record<string, Id[]>;
     for (const [k, v] of Object.entries(byKind)) sel[k] = [...new Set([...(sel[k] ?? []), ...(v ?? [])])];
-    return packSelection(m, sel);
+    // Celá linka jde i s deskou, věcmi na ní, spotřebiči a digestoří – stejně jako kopie v projektu.
+    return packSelection(m, withAssemblyDecks(m, withOwnWorktops(m, sel)));
   },
 });
 

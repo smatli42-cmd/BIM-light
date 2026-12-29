@@ -5,6 +5,7 @@ import type { Cabinet } from '../cabinet/types.ts';
 import { packSelection } from '../clipboard/pack.ts';
 import type { ClipPackage } from '../clipboard/types.ts';
 import { fail } from '../commands/types.ts';
+import { hoodsOver } from '../furniture-assembly/deck-items.ts';
 import { withOwnPlinth } from '../furniture-assembly/shared-follow.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -83,7 +84,12 @@ function plainAssembly(a: FurnitureAssembly): FurnitureAssembly {
   return { ...rest, mark: '' };
 }
 
-/** Balíček sestavy: členové, společné díly, pracovní desky na nich a spotřebiče v přihrádkách. */
+/** Digestoře nad deskami `tops` (stojí samy, hostitele nemají). */
+export const hoodsAt = (m: Model, tops: readonly Id[]): Id[] => [
+  ...new Set(tops.flatMap((id) => (m.worktops[id] ? hoodsOver(m, m.worktops[id]).map((it) => it.id) : []))),
+];
+
+/** Balíček sestavy: členové, společné díly, pracovní desky na nich, spotřebiče v přihrádkách a digestoř. */
 export function assemblyPackage(model: Model, assemblyId: Id): ClipPackage {
   const a = model.furnitureAssemblies[assemblyId] ?? fail('not-found', `Sestava ${assemblyId} neexistuje`);
   const ids = assemblyPieces(model, a);
@@ -97,7 +103,7 @@ export function assemblyPackage(model: Model, assemblyId: Id): ClipPackage {
   const source = { ...model, cabinets, items: unmarkedItems(model) };
   const pkg = packSelection(source, {
     cabinetIds: ids,
-    itemIds: hostedIn(model, set),
+    itemIds: [...hostedIn(model, set), ...hoodsAt(model, worktopIds)],
     worktopIds,
   });
   const furnitureAssemblies = { [a.id]: plainAssembly(a) };

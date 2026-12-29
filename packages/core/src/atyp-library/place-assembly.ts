@@ -20,7 +20,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model, Status } from '../model/types.ts';
 import { transformSelection } from '../transform/shape-registry.ts';
 import { isHostedBy } from '../item/host-id.ts';
-import { assemblyPieces, entryAssembly } from './pack.ts';
+import { assemblyPieces, entryAssembly, hoodsAt } from './pack.ts';
 import { pairPieces } from './pair.ts';
 import { libraryLink } from './place-atyp.ts';
 import type { AtypEntryMeta } from './types.ts';
@@ -166,8 +166,11 @@ export function placeAssembly(
   return { model: attach(rotated, pkg, p, o, meta), created: [id, ...p.created] };
 }
 
-/** Odebere kusy sestavy: členy, společné díly, desky jen na nich (jiným deskám je ubere), spotřebiče v nich. */
-function removeAssembly(m: Model, a: FurnitureAssembly): Model {
+/**
+ * Odebere kusy sestavy: členy, společné díly, desky jen na nich (jiným deskám je ubere), spotřebiče v nich. `hoods` =
+ * i digestoř nad deskou (nová verze nese svoji; položka uložená dřív ji nemá a digestoř projektu zůstane).
+ */
+function removeAssembly(m: Model, a: FurnitureAssembly, hoods: boolean): Model {
   const pieces = new Set([
     ...a.memberIds,
     ...Object.values(m.cabinets)
@@ -179,6 +182,7 @@ function removeAssembly(m: Model, a: FurnitureAssembly): Model {
       .filter((w) => w.cabinetIds.length > 0 && w.cabinetIds.every((id) => pieces.has(id)))
       .map((w) => w.id),
   );
+  const above = new Set(hoods ? hoodsAt(m, [...tops]) : []);
   const keep = <T extends { id: Id }>(rec: Record<Id, T>, gone: (x: T) => boolean) =>
     Object.fromEntries(Object.entries(rec).filter(([, x]) => !gone(x)));
   const { [a.id]: _a, ...furnitureAssemblies } = m.furnitureAssemblies;
@@ -186,7 +190,7 @@ function removeAssembly(m: Model, a: FurnitureAssembly): Model {
     ...m,
     cabinets: keep(m.cabinets, (c) => pieces.has(c.id)),
     items: keep(m.items, (it) => {
-      return isHostedBy(it, pieces) || isHostedBy(it, tops);
+      return isHostedBy(it, pieces) || isHostedBy(it, tops) || above.has(it.id);
     }),
     worktops: Object.fromEntries(
       Object.values(m.worktops)
@@ -222,7 +226,8 @@ export function updateAssembly(
     y: to.position.y - from.position.y,
     z: to.elevation - from.elevation,
   };
-  const p = pasteFlat(removeAssembly(model, old), pkg, old.storeyId, v, ctx);
+  const hoods = hoodsAt(pkg.model, Object.keys(pkg.model.worktops)).length > 0;
+  const p = pasteFlat(removeAssembly(model, old, hoods), pkg, old.storeyId, v, ctx);
   const rotated = turned(p, rotationAbout(to.position, to.angle - from.angle), ctx);
   // Popisky a kóty přidané v projektu přejdou na protějšky starých kusů (co knihovna neví, aktualizace nemaže).
   const map = replacedPieces(model, old, pkg, p);
