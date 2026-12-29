@@ -1,6 +1,7 @@
 // Rozložení kóty v půdorysu: kótovací čára, odkazové čáry, místo pro číslo.
 // Velikosti značek a mezer jsou na papíře (základ 29): do mm modelu se násobí měřítkem.
 import {
+  minOf,
   add,
   arcData,
   carrierOf,
@@ -138,7 +139,10 @@ function rowReach(model: Model, d: LinearDimension, own: number): number {
   );
   // Vadná kóta řady (revize 28-1) se do společného rozvrhu nepočítá – vypadne jen ona.
   const ok = row.filter((x) => !dimensionProblem(model, x));
-  return Math.min(own, ...ok.map((x) => anchors(model, x).reach));
+  return minOf(
+    ok.map((x) => anchors(model, x).reach),
+    own,
+  );
 }
 
 function linearLayout(model: Model, d: LinearDimension, ext: Ext, k: number, paper: DimensionSettings) {

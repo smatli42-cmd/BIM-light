@@ -1,6 +1,7 @@
 // Nejmenší formát (návrh výkresových listů 3.7, V3 bod 11): nejmenší formát z tabulky (A4 → A0, pak A4×n),
 // do kterého se vejdou kresby s titulky, 2D kresba výkresu a razítko. Obsah drží polohu vůči pravému
 // dolnímu rohu rámečku (tam je razítko), takže se při změně formátu posune jen vodorovně o rozdíl šířek.
+import { maxOf } from '../geometry/index.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { textWidth } from '../drawing/text-width.ts';
 import type { Id } from '../ids/index.ts';
@@ -51,8 +52,14 @@ export function contentReach(m: Model, sheetId: Id): ContentReach | null {
   const right = c.frame.x + c.frame.w;
   const bottom = c.frame.y;
   return {
-    left: Math.max(0, ...pts.map((p) => right - p.x)),
-    up: Math.max(0, ...pts.map((p) => p.y - bottom)),
+    left: maxOf(
+      pts.map((p) => right - p.x),
+      0,
+    ),
+    up: maxOf(
+      pts.map((p) => p.y - bottom),
+      0,
+    ),
   };
 }
 

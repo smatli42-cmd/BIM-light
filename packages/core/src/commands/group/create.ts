@@ -1,4 +1,5 @@
 // Příkazy: Seskupit (Ctrl+G) a Zrušit skupinu (Ctrl+Shift+G) – pravidla-interakce: Skupiny prvků 2.
+import { maxOf, minOf } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { anchors } from '../../group/follow.ts';
@@ -70,8 +71,8 @@ function center(m: Model, ids: readonly Id[]) {
   const r = (v: number) => Math.round(v);
   return {
     ...ORIGIN_PLACEMENT,
-    x: r((Math.min(...xs) + Math.max(...xs)) / 2),
-    y: r((Math.min(...ys) + Math.max(...ys)) / 2),
+    x: r((minOf(xs) + maxOf(xs)) / 2),
+    y: r((minOf(ys) + maxOf(ys)) / 2),
   };
 }
 

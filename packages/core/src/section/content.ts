@@ -1,6 +1,7 @@
 // Obsah řezu jako data (pro AI a budoucí panel): které prvky rovina řezu protíná (rozsah na výkrese u, z
 // a materiály vrstev) a které jsou vidět za ní do hloubky pohledu (nejbližší hloubka). Stejný výpočet jako
 // kresba (cut.ts, projection.ts) – AI vidí totéž co výkres.
+import { maxOf, minOf } from '../geometry/index.ts';
 import { suspendedCut, suspendedProjection } from '../ceiling/section.ts';
 import { footingCut } from '../footing/section.ts';
 import type { Id } from '../ids/index.ts';
@@ -53,10 +54,10 @@ function bounds(rings: readonly (readonly { x: number; y: number }[])[]) {
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
   return {
-    u0: Math.min(...xs),
-    u1: Math.max(...xs),
-    bottom: Math.min(...ys),
-    top: Math.max(...ys),
+    u0: minOf(xs),
+    u1: maxOf(xs),
+    bottom: minOf(ys),
+    top: maxOf(ys),
   };
 }
 

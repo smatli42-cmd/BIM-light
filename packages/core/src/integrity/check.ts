@@ -1,6 +1,7 @@
 // Kontrola celistvosti modelu (revize 41-1; vzor Revit Audit): čistá funkce, která projde celý model a vrátí
 // seznam porušení – odkazy na neexistující podlaží, typ, hostitele, materiál nebo člena skupiny, vztahy
 // mířící do prázdna, zdvojená id a díly generátorů, nečísla. Nic neopravuje a model nemění.
+import { pushAll } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { checkAnnotations } from './check-annotations.ts';
 import { checkElements } from './check-elements.ts';
@@ -36,7 +37,7 @@ function section(r: Report, name: string, run: () => void): void {
 export function checkIntegrity(input: Model, options: IntegrityOptions = {}): IntegrityIssue[] {
   const parts = withAllParts(input);
   const r = createReport(parts.model);
-  r.issues.push(...parts.issues);
+  pushAll(r.issues, parts.issues);
   section(r, 'id', () => checkIds(r));
   section(r, 'prvky', () => checkElements(r));
   section(r, 'místnosti, schodiště, skupiny', () => checkHosted(r));

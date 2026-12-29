@@ -1,5 +1,6 @@
 // Výpočet tabulky výkazu (základ 8): stejný postup pro všechny zdroje – filtr, zaokrouhlení, řazení,
 // seskupení, součty. Hodnoty se zaokrouhlí už na řádku, takže součet sedí s ručním přepočtem řádků.
+import { pushAll } from '../geometry/index.ts';
 import { usableModel } from '../draw-guard/drawable.ts';
 import { withoutExcludedParts } from '../group/excluded.ts';
 import type { Id } from '../ids/index.ts';
@@ -208,8 +209,9 @@ export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
       const label = def.groupBy.map((k) => groupTitle(known.get(k), g[0]?.[k])).join(' · ');
       rows.push({ kind: 'group', cells: {}, label });
     }
-    rows.push(
-      ...g.map((r) => ({
+    pushAll(
+      rows,
+      g.map((r) => ({
         kind: r[TOTAL_CELL] ? ('total' as const) : ('item' as const),
         cells: only(r, columns),
         ...pictureOf(r, on),

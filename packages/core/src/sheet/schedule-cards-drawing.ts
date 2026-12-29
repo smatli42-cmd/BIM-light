@@ -1,6 +1,7 @@
 // Karty výkazu v mm papíru (podoba „karty“, jak bývá ve výpisech oken a dveří): jeden řádek výkazu = jedna karta –
 // nahoře označení a počet, pod nimi obrázek v měřítku výkazu, pod ním údaje. Karty jsou stejně široké a v jedné
 // řadě mají stejné údaje ve stejné výšce, takže se dají porovnat.
+import { maxOf } from '../geometry/index.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import type { ScheduleTable, ScheduleTableRow } from '../schedule/compute.ts';
@@ -107,7 +108,10 @@ export function layoutCards(
   const pictures = items.map((r) => schedulePicture(m, def, r.pictureOf));
   const labelW = Math.ceil(Math.max(0, ...fields.map((c) => wideWidth(head(c), h))) + 2 * PAD * h);
   const width = Math.ceil(
-    Math.max(CARD_MIN, labelW + 40, ...pictures.map((p) => (p?.w ?? 0) + 2 * PICTURE_PAD)),
+    maxOf(
+      pictures.map((p) => (p?.w ?? 0) + 2 * PICTURE_PAD),
+      Math.max(CARD_MIN, labelW + 40),
+    ),
   );
   const cards = items.map((r, i): Card => ({
     ...cardHead(t, r),

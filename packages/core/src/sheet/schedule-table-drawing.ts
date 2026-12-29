@@ -1,6 +1,7 @@
 // Tabulka výkazu v mm papíru: stejné sloupce a řádky jako okno výkazu, s obrázkem ve druhém sloupci (řádek je
 // tak vysoký a sloupec tak široký, jak obrázek potřebuje). Dlouhá tabulka se láme do pásů vedle sebe, každý
 // má vlastní záhlaví. Šířka sloupce podle nejdelšího textu.
+import { maxOf } from '../geometry/index.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import type { ScheduleTable, ScheduleTableRow } from '../schedule/compute.ts';
@@ -90,14 +91,17 @@ export function layoutTable(
 ): TableLayout {
   const h = look.g.valueHeight;
   const rows = t.rows.map((r) => makeRow(r.kind, rowCells(t, r, h), h, schedulePicture(m, def, r.pictureOf)));
-  const picW = Math.max(12, ...rows.map((r) => r.picture?.w ?? 0));
+  const picW = maxOf(
+    rows.map((r) => r.picture?.w ?? 0),
+    12,
+  );
   const heads = slots(t).map((c) => (c ? [head(c)] : wrapWide(t.picture ?? '', h, Math.max(picW, 24))));
   const columns = slots(t).map((c, i): Column => {
     const texts = [
       ...(heads[i] ?? []),
       ...rows.flatMap((r) => (r.kind === 'group' ? [] : (r.cells[i] ?? []))),
     ];
-    const text = Math.max(...texts.map((s) => wideWidth(s, h))) + 2 * PAD * h;
+    const text = maxOf(texts.map((s) => wideWidth(s, h))) + 2 * PAD * h;
     return { ...(c && { field: c }), width: Math.ceil(c ? text : Math.max(text, picW + 2 * PICTURE_PAD)) };
   });
   const top = makeRow('head', heads, h);

@@ -60,7 +60,7 @@ import { viewDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
 import { ceilingSeams } from '../slab-roof/section.ts';
 import type { Slab } from '../slab/types.ts';
-import type { Vec2 } from '../geometry/index.ts';
+import { maxOf, minOf, type Vec2 } from '../geometry/index.ts';
 
 function lookup(model: Model, s: Section): DrawLookup {
   const k = styleOfView(model.display, s).hatchScale ?? 1;
@@ -216,7 +216,7 @@ function extent(cut: readonly CutItem[], proj: readonly ProjItem[], length: numb
   ].flat();
   if (!pts.length) return { u0: 0, u1: length, top: null };
   const xs = pts.map((p) => p.x);
-  return { u0: Math.min(...xs), u1: Math.max(...xs), top: Math.max(...pts.map((p) => p.y)) };
+  return { u0: minOf(xs), u1: maxOf(xs), top: maxOf(pts.map((p) => p.y)) };
 }
 
 /** Popisky schodiště a značky skříní (otevírání dvířek, skryté hrany) – značky za stavbou oříznuté. */
