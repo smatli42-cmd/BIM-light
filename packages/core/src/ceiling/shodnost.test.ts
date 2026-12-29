@@ -87,4 +87,15 @@ describe(T, () => {
       ),
     ).toEqual(was);
   });
+
+  it.each(SAMPLES)(`${T}: duplikace podlaží nechá podhledům %s tvary úrovní`, (key) => {
+    const { editor, run } = start(key);
+    const ids = Object.keys(editor.model.ceilings);
+    const first = editor.model.ceilings[ids[0] ?? ''];
+    run('storey.duplicate', { storeyId: first?.storeyId });
+    const copies = Object.values(editor.model.ceilings).filter((c) => !ids.includes(c.id));
+    expect(copies.map((c) => c.levels?.map((l) => l.shape))).toEqual(
+      ids.map((id) => editor.model.ceilings[id]?.levels?.map((l) => l.shape)),
+    );
+  });
 });
