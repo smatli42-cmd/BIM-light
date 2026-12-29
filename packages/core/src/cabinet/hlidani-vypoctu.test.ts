@@ -78,6 +78,40 @@ describe('STAV-nabytek A1: údaje seznamu dílců', () => {
   });
 });
 
+describe('STAV-nabytek 83: sokl skříně', () => {
+  /** Skříň se dvěma přihrádkami nad sebou (0 = horní), každá se svými dvířky. */
+  function twoDoors(lower: 'full' | 'inset', upper: 'full' | 'inset') {
+    const { f, c, by } = drawers('full');
+    const cabinetId = c().id;
+    f.run('cabinet.setSpace', { cabinetId, path: [], front: 'none' });
+    f.run('cabinet.splitSpace', { cabinetId, path: [], dir: 'rows', count: 2 });
+    const at = (path: number) => ({ cabinetId, path: [path], front: 'door' });
+    f.run('cabinet.setSpace', { ...at(1), overlay: lower });
+    f.run('cabinet.setSpace', { ...at(0), overlay: upper });
+    f.run('cabinet.setCorpus', { cabinetId, plinthStyle: 'flush' });
+    expect(by((b) => b.role === 'door')).toHaveLength(2);
+    const [plinth] = by((b) => b.role === 'plinth');
+    const low = by((b) => b.role === 'door').sort((a, b) => a.z - b.z)[0];
+    const side = by((b) => b.role === 'carcass' && b.orientation === 'side')[0];
+    if (!plinth || !low || !side) throw new Error('chybí sokl, dvířka nebo bok');
+    return { plinth, low, side };
+  }
+
+  it('STAV-nabytek 83: předsazený sokl lícuje jen s čelem nad soklem, naložené čelo výš ho neposune', () => {
+    const inset = twoDoors('inset', 'full');
+    expect(inset.plinth.y).toBeCloseTo(inset.side.y, 6);
+    const full = twoDoors('full', 'inset');
+    expect(full.plinth.y).toBeCloseTo(full.low.y, 6);
+    expect(full.plinth.y).toBeLessThan(full.side.y - 10);
+  });
+
+  it('navrh-linka-spotrebice 7: poznámku o výřezu podle návodu myčky má jen sokl myčky', () => {
+    const { f, c } = drawers('full');
+    const plinth = cabinetParts(f.model, c()).filter((r) => r.role === 'plinth');
+    expect(plinth.map((r) => r.note)).toEqual(['']);
+  });
+});
+
 describe('STAV-nabytek A4: doporučené rozpětí police podle materiálu', () => {
   it.each([
     ['LTD bílá', 'dtd', 800],
@@ -96,6 +130,8 @@ describe('STAV-nabytek A4: doporučené rozpětí police podle materiálu', () =
     const m = { ...f.model, materials: { ...f.model.materials, [materialId]: { ...own, name } } };
     const span = shelfSpans(m, c).find((x) => x.boardId === shelf.id);
     expect([span?.material, span?.limit]).toEqual([material, limit]);
+    // Dno, strop ani boky korpusu se jako police nehodnotí.
+    expect(shelfSpans(m, c).map((x) => x.boardId)).toEqual([shelf.id]);
     // Police mezi boky 1 000 mm je širší než každý z limitů.
     expect(span?.ok).toBe(false);
   });
