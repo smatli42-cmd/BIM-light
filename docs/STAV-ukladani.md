@@ -138,6 +138,11 @@ Zadání uživatele: jednoduché ukládání ikonou a automatické zálohy něko
 39. **Nabídka obnovy po startu** (pád vlaku 1866, 29. 12.): projekt, který při startu drží jiná karta, se hlídá ještě 15 s,
     protože po obnovení stránky může zámek držet stará stránka. Jakmile se uvolní, práce se nabídne. Dřív se program
     podíval jen dvakrát během jedné vteřiny a nabídka se pak neukázala vůbec; práce zůstala v Posledních projektech.
+40. **Průběžné ukládání selhalo** (zpráva `revize/2026-12-29-ukladani.md`): vedle krátké hlášky zůstane nahoře lišta
+    s důvodem, Uložit a Zálohy…, dokud se práce neuloží do prohlížeče nebo do souboru. Zavřít nejde, práce je v tu chvíli jen
+    v paměti karty. Po úklidu starých verzí se ukládání zkusí hned znovu.
+41. **Ztracený obrázek** (letecký snímek, mapa, grafika) v prohlížeči projekt otevřít nezabrání, ale ohlásí ho pruh Kontrola
+    modelu a pošle uživatele k souboru. Uložení by jinak zapsalo projekt bez obrázku i tam.
 
 ## Otevřené
 
