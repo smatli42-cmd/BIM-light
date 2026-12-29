@@ -40,7 +40,7 @@ prkna 20 mm rovnoběžně s krokvemi).
 
 1. Editor typů › Střechy › vyber typ (např. R1).
 2. U vrstvy zvol *V přesahu* (nebo nech *auto*); u *jen krokve* případně materiál *Krokve v přesahu*.
-3. Dole v sekci přesahu: *Hranice přesahu od líce zdi*, *Šířka krajní krokve u štítu*, *Podbití okapu*
+3. Dole v sekci přesahu: *Hranice od líce zdi*, *Krajní krokev u štítu*, *Podbití okapu*
    (zapnout, materiál, tloušťka, poloha), *Podbití štítu*.
 4. Změna platí pro všechny střechy typu (skladba je sdílená – i pro typy se stejnou skladbou).
 
@@ -56,8 +56,8 @@ Zkus si to ve scéně [přesah střechy](ukazka:presah-strechy).
   typu střechy, platí pro všechny jeho střechy. Prkno (výchozí dřevo 24 × 200) jde na okapy, volitelně i na štíty;
   žlab (půlkruhový nebo hranatý 100 / 125 / 150) na okapy, před prknem. V rozích valby se profily potkají na pokos.
   Kreslí se v řezu, pohledu, půdorysu (obrys, nad rovinou řezu čárkovaně), 3D a jdou do IFC (žlab
-  `IfcPipeSegment`, prkno `IfcCovering`). Zatím se zapínají příkazem *Čelní prkno a žlab typu střechy* nebo přes AI
-  („dej střeše R1 hranatý žlab 150 a čelní prkno i na štíty“); pole v editoru typů přibudou.
+  `IfcPipeSegment`, prkno `IfcCovering`). Zapínají se v Editoru typů › Střechy v sekci *Čelní prkno a žlab*, nebo přes AI
+  („dej střeše R1 hranatý žlab 150 a čelní prkno i na štíty“).
 
 Zkus si to ve scéně [výkaz střech a žlab](ukazka:strechy-p3).
 

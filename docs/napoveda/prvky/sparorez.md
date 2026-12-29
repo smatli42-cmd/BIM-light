@@ -82,7 +82,7 @@ aby u okna, v koutě nebo na hraně obkladu nevyšly úzké řezy.
   střed nebo na osu. Kam ho přitáhneš, tam se potkají spáry.
 - **Ve výkresu obkladu:** počátek každé plochy je bílý kroužek s křížkem (vidět v každé podrobnosti); po
   najetí myší napíše stavový řádek dole, co s ním jde dělat. Táhni ho, nebo klikni na **Posunout počátek**
-  v liště výkresu a pak jedním klikem na bod stěny – myš se přichytí ke **rohu stěny**, podlaze a stropu,
+  v pravém panelu výkresu (nebo vlevo na nástroj Počátek spárořezu, klávesa O) a pak jedním klikem na bod stěny – myš se přichytí ke **rohu stěny**, podlaze a stropu,
   **ose a hranám okna či dveří** (i parapetu a nadpraží), **hraně zóny**, **hraně plochy** (dělicí čáry)
   a **středu stěny**; vodorovně a svisle
   zvlášť (např. osa okna × hrana obkladu). Během tažení ukáže čárkovaná vodítka a popisek, ke kterému bodu se

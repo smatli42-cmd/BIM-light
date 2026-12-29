@@ -31,7 +31,7 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   společného dílu ho smaže. **+ Přidat kus** a klik na volné atypy je přidá (Esc ukončí). Vybraný atyp mimo
   sestavu má **Přidat do sestavy ▾** (nejbližší sestava první). Dvojklik na kus sestavy otevře jeho editor.
 - **Editor nábytku** (ukázka `?ukazka=editor-sestavy`) – info box
-  sestavy › **Upravit sestavu** (nebo dvojklik na sestavu) otevře záložku se všemi dílci kusů i společných dílů: **čelo**, **řez**
+  sestavy › **Upravit v editoru** (nebo dvojklik na sestavu) otevře záložku se všemi dílci kusů i společných dílů: **čelo**, **řez**
   vybraným kusem, **půdorys** a **3D** (malé náhledy vpravo prohodíš klikem; ve 3D režim zobrazení a **otevřít
   dvířka**). Klik na kus nebo díl (i ve 3D) ho vybere v panelu, **dvojklik** otevře editor kusu (Zpět do sestavy se vrátí). V půdorysu vybraného dílu **táhni
   úchop konce** (nebo na něj klikni, pusť a veď myší): přichytí se k hranám kusů, číslo + Enter zadá
@@ -65,9 +65,9 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   skupiny** je sestava jeden řádek – klik ji vybere, dvojklik otevře editor nábytku. Propojená kopie skupiny
   má vlastní sestavu s vlastním označením; změna kusu v jedné kopii se přenese do ostatních. Skupina do
   sestavy nejde.
-- **Sloučit sestavy a přidat skříň** – jen v editoru nábytku: **Sloučit s jinou sestavou ▾** (sestavy na
+- **Sloučit sestavy a přidat skříň** – jen v editoru nábytku, skupina **Kusy**: **Připojit sestavu** (sestavy na
   stejném podlaží a ve stejné skupině, nejbližší první) – zůstane označení otevřené sestavy, kusy se
-  přečíslují a společné díly druhé sestavy přejdou s ní; **Přidat skříň do sestavy ▾** přidá volnou skříň.
+  přečíslují a společné díly druhé sestavy přejdou s ní; **Skříň z půdorysu** přidá volnou skříň.
   AI: `assembly.create` s víc sestavami, `assembly.addMember`; dotaz `assembly.list` vrátí kandidáty
   (`joinAssemblyIds`, `joinCabinetIds`).
 - **Pracovní deska patří sestavě** – desku zakládáš jen v editoru nábytku; v projektu vybrané volné skříňky

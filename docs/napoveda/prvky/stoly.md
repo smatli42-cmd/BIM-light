@@ -21,7 +21,7 @@ průchodkou, blokem zásuvek a zásuvkou pod deskou a kulatý stůl ø 1 200 s c
   přisunou, aby nečněly ven. Stoly T1–T3 ve scéně [Lavice a pult](ukazka:lavice-pult).
 - **Vlastní podnož** – za vestavěnými druhy jsou dlaždice vzorů knihovny (*Rám X*, *Rám lichoběžník*) a podnoží, které
   sis vymodeloval jako [předmět](napoveda:predmety) (*Slouží jako: podnož stolu*). Podnož převezme šířku, hloubku a výšku
-  stolu a změní se s ním; *Počet podnoží* ji dá jednou pod celou desku, nebo dvakrát na konce. Má-li podnož pevnou
+  stolu a změní se s ním; *Podnoží* ji dá jednou pod celou desku, nebo dvakrát na konce. Má-li podnož pevnou
   výšku, srovná se podle ní stůl. Vyzkoušej ve scéně [Vlastní díly nábytku](ukazka:vlastni-dily).
 - **Tah hrany desky** mění velikost stolu, podnož jde s ní (nohy 50 mm od hrany). Jednotlivě
   upravená nebo přidaná noha zůstane, smazaná se znovu nevytvoří. Jak nohy vybrat, posunout a přidat:

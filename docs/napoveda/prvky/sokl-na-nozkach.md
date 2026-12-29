@@ -10,7 +10,7 @@ je jen **lišta na klipech**, zapuštěná 50 mm za líc dvířek. Vyzkoušej ve
 
 ## Jak na to
 
-Dvojklik na skříň otevře editor; ve skupině **Sokl** zvol *Na nožkách*. Skříň má zadanou celkovou výšku,
+Dvojklik na skříň otevře editor; ve skupině **Sokl a nohy** zvol *Nožky s krycí lištou*. Skříň má zadanou celkovou výšku,
 boky a dno začínají nad soklem. Nožky se vytvoří samy:
 
 - **Počet** podle šířky – do 600 mm 4, do 1000 mm 5 (pátá vpředu uprostřed), nad 1000 mm 6; vysoká skříň 4, nad
@@ -42,11 +42,12 @@ Vyzkoušej ve scéně [Sokl po řadách](ukazka:nozky-2).
 - **Volný konec** (není tam stěna ani další kus) – sokl na nožkách a předsazený sokl se **zalomí kolem boku** se
   stejným odsazením jako vpředu; zapuštěný sokl končí v líci boku. Postavíš-li ke konci stěnu, zalomení zmizí.
 - **Ostrůvek** – dvě řady zády k sobě nebo řada, za kterou se v místnosti dá projít, mají sokl **ze všech čtyř
-  stran**. Bez stěn kolem to program nepozná; zvol v poli *Vratky* možnost *Dokola*.
+  stran**. Bez stěn kolem to program nepozná; v editoru sestavy zvol *Konce soklu › Dokola*.
 - **Nožky** u strany, kolem které lišta jde, samy uhnou: kraj nožky je 20 mm za lícem lišty.
 
 V editoru sestavy klikni na sokl: úchopy leží na začátku první a na konci poslední řady, u linky do L se konec
-táhne po kolmém rameni. Pole *Vratky*: U volného konce (samo) / Žádné / Vlevo / Vpravo / Obě strany / Dokola.
+táhne po kolmém rameni. *Konce soklu*: Samy / Ručně (u konce vlevo
+a vpravo Rovný, nebo Vratka) / Dokola. V info boxu v projektu je totéž jako pole *Vratky*.
 
 Ručně upravená lišta je **zamčená** a sama se nepřepočte. Když přestane sedět (nový kout, myčka), panel to
 hlásí a *Opravit* zámek zruší.

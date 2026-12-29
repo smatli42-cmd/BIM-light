@@ -51,7 +51,7 @@ export const FOUNDATION_TYPES: Sample = {
   key: 'zaklady-typy',
   title: 'Základy: typy pasů a výkaz',
   description:
-    'Založený dům se třemi typy pasů. V paletě zvol Správa typů › Základy: části pasu, osa, výšky a betonáž, ' +
+    'Založený dům se třemi typy pasů. Otevři Editor typů › Základy: části pasu, osa, výšky a betonáž, ' +
     'kótu v náhledu jde přepsat. Změna typu Z1 se projeví na všech pěti pasech. Obsah › Projekt › Výkaz základů ' +
     'ukazuje beton v m³ a bednění v m².',
   kind: 'scena',

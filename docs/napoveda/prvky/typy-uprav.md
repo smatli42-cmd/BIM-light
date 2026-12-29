@@ -48,8 +48,8 @@ Seznam, náhled a sekce popisuje [Editor typů – povrchy a úpravy](napoveda:t
 - **Šířka × výška dlaždice** a **spára** v mm; barva spáry kreslí spárořez. Jiný formát = jiný povrch
   (vyberte ho v poli Povrch, nebo upravte vlastní kopii). Nový obklad, dlažba a sokl dostanou výchozí
   povrch druhu z knihovny.
-- **Zarovnání:** od rohu (celá dlaždice v levém dolním rohu plochy), na střed (dlaždice uprostřed),
-  na osu spáry (spára uprostřed). Počátek se dál posouvá tažením (viz [spárořez](napoveda:sparorez)).
+- **Zarovnání:** od rohu (celá dlaždice v levém dolním rohu plochy), dílec na střed (dlaždice uprostřed),
+  spára na střed (spára uprostřed). Počátek se dál posouvá tažením (viz [spárořez](napoveda:sparorez)).
 - **Vazba:** na střih (spáry průběžné), na půl (každá druhá řada posunutá o půl dlaždice – cihlová vazba),
   na třetinu (posun o třetinu, u velkých obdélníkových formátů).
 - **Natočení:** úhel mřížky ve stupních kolem počátku spárořezu; 45° = dlažba „úhlopříčně“ (do kosočtverce),

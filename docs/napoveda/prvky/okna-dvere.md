@@ -88,7 +88,8 @@ Vyzkoušej na [ukázce členění](ukazka:editor-typu-okna-2).
   přichycení). Napiš číslo a **Enter** = přesná velikost dílu vlevo (nahoře). Jeden tah = jeden krok Zpět.
 - **Kótu dílu přepiš** v obrázku nebo v poli vpravo; prázdné pole = zbytek.
 - **Zvenku** je obrázek zrcadlově a všechno v něm platí tak, jak to vidíš.
-- **Delete** zruší vybraný díl, místo dostane soused; na konci sekce je *Zrušit členění* a *Převzít členění z jiného typu*.
+- **Delete** zruší vybraný díl, místo dostane soused; na konci sekce je *Zrušit dělení pole*, *Zrušit celé členění*
+  a *Převzít členění z typu…*.
 - **3D** otočíš tahem, kolečko přibližuje, dvojklik vrátí výchozí pohled.
 
 **Info panel** vybraného okna, dveří i střešního okna:
@@ -159,16 +160,16 @@ oken neskryje kování dveří. Položky s volbami:
 
 - **Otevírání dveří v půdorysu:** *Čára otevírání* oblouk / přímka (tětiva) / bez (jen křídlo) a *Úhel
   otevření* 15–180° (výchozí oblouk 90°).
-- **Rám dveří v půdorysu:** *Tvar* obrys (jedna tenká čára kolem hloubky rámu, Studie) nebo profily (ostění
+- **Zárubeň a sloupky dveří v půdorysu:** *Tvar* obrys (jedna tenká čára kolem hloubky rámu, Studie) nebo profily (ostění
   a sloupky čarou řezu, Projekt).
-- **Rám a Sklo okna v půdorysu:** každé zvlášť – skrýt, jiné pero nebo barva.
+- **Rám a sloupky okna** a **Zasklení okna v půdorysu:** každé zvlášť – skrýt, jiné pero nebo barva.
 - **Okno / dveře v řezu:** *Tvar* obrys / profily a *Sklo* osa / tabule (jemná podrobnost).
 
 Výchozí hodnoty dává podrobnost stylu:
 
 | Položka | Kde | Studie | Projekt |
 |---|---|---|---|
-| Křídlo a oblouk otvírání dveří | půdorys | ano | ano |
+| Křídlo a otevírání dveří | půdorys | ano | ano |
 | Kování (klika, madlo) | půdorys | ne | ano |
 | Směr otevírání | pohled, fasáda, řez | ano | ano |
 | Kování | pohled, fasáda, řez | ne | ano |

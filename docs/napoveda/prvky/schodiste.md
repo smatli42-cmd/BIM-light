@@ -13,7 +13,7 @@ ramena, podesty a stupně. Výška se bere z podlaží – schodiště vede z po
 ## Jak na to
 
 1. Nástroj **Schodiště** v paletě vlevo (ikona stupňů, *Shift+S*).
-2. V info boxu nahoře je **Kontrola ČSN 73 4130** pro výšku podlaží; nastav *Výstupní čáru* (vlevo / osa /
+2. V info boxu dole je **Kontrola ČSN 73 4130** pro výšku podlaží; nastav *Výstupní čáru* (vlevo / osa /
    vpravo), *V zalomení*, šířku ramene, výšku (prázdné = do podlaží nad) a typ.
 3. Metoda **Výstupní čárou**: kreslíš čáru se šířkou ramene, která leží na **levém okraji, v ose nebo na pravém
    okraji** (*Mezerník* přepíná, jako strana stěny). Klik = nástup, každý další klik = **konec ramene** – hrana
@@ -56,8 +56,7 @@ Prázdné pole znamená *dopočítat*. Špendlík platí vždy; norma jen upozor
 (bez kontrol)* – kontrola pak nehlásí nic – a každému stupni můžeš dát vlastní zaměřenou výšku (příkaz *Výjimka
 stupně*, zatím přes AI nebo konzoli; ukázka `?ukazka=schodiste-stavajici`).
 
-Okraje zón a obrys podesty jdou zatím měnit jen příkazem *Stopa schodiště* (AI, konzole); nástroj a úchopy pro
-úpravu hranic myší přijdou v další etapě. Schodiště nakreslené čárou se dál upravuje čárou, šířkou a úchopy bodů.
+Okraje zón a obrys podesty táhneš za úchopy (viz Výběr a úpravy), nebo je změní příkaz *Stopa schodiště*. Schodiště nakreslené čárou se dál upravuje čárou, šířkou a úchopy bodů.
 
 ## Konstrukce (typy)
 
@@ -73,7 +72,7 @@ změna se hned projeví ve 3D, řezu i půdorysu:
 
 U typu nastavíš **nášlapy** (otevřené, tloušťka, přesah, materiál – třeba dřevo na oceli), **schodnice**
 (počet, tvar, tloušťka a výška plechu, materiál) a **podestu** (deska / rám s pochozí vrstvou). Další typ
-přidáš v *Editoru typů › Schodiště › Nový typ z knihovny*. Do IFC jde schodiště jako **IfcStair** s rameny
+přidáš v *Editoru typů › Schodiště › Nový ▾*. Do IFC jde schodiště jako **IfcStair** s rameny
 (IfcStairFlight), podestami (IfcSlab LANDING) a schodnicemi (IfcMember STRINGER). Ukázka:
 [konstrukce schodiště](ukazka:schodiste-konstrukce).
 

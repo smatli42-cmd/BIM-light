@@ -274,9 +274,9 @@ Vyzkoušej ve scéně [Sdílení šablon předmětů](ukazka:sablony-sdileni).
 **Díl nábytku:** šablona nemusí být samostatný kus. V editoru šablon v sekci *Předmět* volba **Slouží jako** určí,
 kde ji program nabídne:
 
-- **úchytka na čelo** – ve skříni, Vzhled čel › Úchytka;
+- **úchytka na čelo** – ve skříni, skupina *Úchytky*;
 - **podnož stolu** – ve stole, Podnož. Vršek dosedne pod desku;
-- **podpěra police** – u police, Kování › Konzole. Vršek dosedne pod polici, zadní strana na stěnu nebo záda.
+- **podpěra police** – vyber konzolu pod policí, *Tvar konzole*. Vršek dosedne pod polici, zadní strana na stěnu nebo záda.
 
 U podnože a podpěry pod tím zvolíš, která míra šablony **převezme** šířku, hloubku a výšku stolu nebo hloubku
 police; *pevná* se nemění. Rám, který stojí na obou koncích stolu, kresli úzký v šířce a dej *Pod stůl patří: Dvě*.
@@ -286,7 +286,7 @@ Vyzkoušej ve scéně [Vlastní díly nábytku](ukazka:vlastni-dily): rámy X, l
 
 **Vlastní madlo:** šablona, která **slouží jako úchytka na čelo**, se dá použít jako úchytka dvířek a zásuvek – jako vestavěné
 madlo, knoflík nebo lišta. Osy šablony: šířka = napříč madlem, délka = podél čela, výška = odstup od čela.
-V panelu skříně (Vzhled čel › Úchytka) a v editoru skříně se vlastní madla projektu objeví jako další
+V editoru skříně ve skupině *Úchytky* se vlastní madla projektu objeví jako další
 dlaždice s kresbou zepředu; poloha (svisle / vodorovně, nahoře / uprostřed / dole, strana, odsazení) se
 nastavuje stejně jako u vestavěného madla. Změna šablony (např. rozteče) se projeví na všech čelech. Madlo
 větší než čelo program nezkrátí, jen ohlásí. Výpis kování počítá madla po typech. AI udělá madlo z popisu

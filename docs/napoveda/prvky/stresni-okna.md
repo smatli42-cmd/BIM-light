@@ -23,14 +23,14 @@ v tloušťce krytiny a tepelné izolace má tvar rámu okna, pod ním je **ostě
 Střešní okno jde **jen do střechy**, nikdy do stěny – rozhoduje o tom typ. V nástroji **Okno** jsou
 střešní typy ve skupině *Střešní okna*; jejich volba přepne rovnou na nástroj Střešní okno.
 
-**Ukotvení:** *Výška spodní hrany* drží SH i při změně sklonu nebo skladby střechy (okno se v rovině posune);
-*Poloha v půdorysu* drží vzdálenost od okapu. V půdorysu je rám okna průmětem nad řezem (čárkovaně
+**Při změně střechy:** *drží výšku spodní hrany* zachová SH i při změně sklonu nebo skladby (okno se v rovině posune);
+*drží polohu ve střeše* zachová vzdálenost od okapu. V půdorysu je rám okna průmětem nad řezem (čárkovaně
 s dvěma tečkami) s úhlopříčkami a popisem: značka, rozměr, SH. Popis přesuneš tažením myší,
 zpět ho vrátí tlačítko **Popiska na výchozí místo** v info panelu (sekce *Označení*).
 
 ## Úpravy
 
-- Klikni na okno → info box **Střešní okno**: typ, SH, ukotvení, *Do pole mezi krokve*. Varování, když je SH
+- Klikni na okno → v info panelu *Tento kus* je SH (*Spodní hrana nad podlahou*), *Při změně střechy* a *Do pole mezi krokve*. Varování, když je SH
   pod 850 mm nebo sklon střechy mimo rozsah typu.
 - **Upravit typ…** (sekce *Typ* v info panelu) otevře typ v Editoru typů; náhled (půdorys i 3D) ukazuje okno ve výseku šikmé
   střechy 35° se skladbou – kolmo k rovině, s ostěním.

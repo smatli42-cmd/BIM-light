@@ -136,7 +136,7 @@ rohu, odskoku nebo spáry; posoudí ho statik.
 ## Typ pasu
 
 Typ říká, z čeho pas je a jak je široký. Změna typu se projeví na **všech** pasech, které ho mají. Otevřeš ho v info boxu
-pasu tlačítkem **Upravit v editoru typů…**, nebo přes *Správa typů › Základy*. Vyzkoušej na scéně
+pasu tlačítkem **Upravit v editoru typů…**, nebo přes *Editor typů › Základy*. Vyzkoušej na scéně
 [typy pasů a výkaz](ukazka:zaklady-typy).
 
 - **Části a tvar** – části shora dolů, každá s materiálem, výškou a šířkou. Šířka je buď *stěna + přesah* (mění se
