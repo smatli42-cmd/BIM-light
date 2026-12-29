@@ -61,6 +61,12 @@ export function distanceToCarrier(p: Vec2, c: Carrier): number {
   return Math.abs(dist(p, c.c) - c.r);
 }
 
+/** Leží obě nosné křivky na sobě (do `tol` mm; přímky se zkouší v bodech `at`)? */
+export function sameCarrier(a: Carrier, b: Carrier, at: readonly Vec2[], tol: number): boolean {
+  if (a.kind === 'circle' && b.kind === 'circle') return dist(a.c, b.c) < tol && Math.abs(a.r - b.r) < tol;
+  return a.kind === b.kind && at.every((p) => distanceToCarrier(p, b) < tol);
+}
+
 /** Kolmý průmět bodu na nosnou křivku. */
 export function projectOnCarrier(p: Vec2, c: Carrier): Vec2 {
   if (c.kind === 'line') return add(c.p, mul(c.d, dot(sub(p, c.p), c.d)));

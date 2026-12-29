@@ -357,4 +357,5 @@ Stěny Z1:
 7. Posun, otočení a zrcadlení více stěn najednou (oprava 2026-12-29): nepohnutá stěna mezi dvěma vybranými se natáhne na
    obou koncích, rohy a napojení T drží u libovolného výběru a pořadí výběru nerozhoduje. Vybraná stěna mezi dvěma
    stojícími se podél své osy neposune. Stýká-li se v rohu víc vybraných stěn a stojící by je roztáhla každou
-   jinam, zůstane roh tam, kam ho posun dal, a dotáhne se k němu stojící stěna.
+   jinam, zůstane roh tam, kam ho posun dal, a dotáhne se k němu stojící stěna. Příčka končící na líci zdi,
+   která se jen prodlouží po vlastní čáře, zůstane na líci (neskočí na její referenční čáru).

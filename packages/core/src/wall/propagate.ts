@@ -6,6 +6,7 @@ import {
   distanceToCarrier,
   endPoint,
   intersectNearest,
+  sameCarrier,
   withEnd,
   type Carrier,
   type PathEnd,
@@ -88,6 +89,14 @@ function slide(d: Draft, id: Id, end: PathEnd, target: Carrier): boolean {
   return true;
 }
 
+/** Leží napojená stěna po natažení na stejné čáře jako dřív? Vybraná (řidič) ne – v modelu už je posunutá. */
+function stayedOnLine(d: Draft, id: Id): boolean {
+  if (d.drivers.has(id)) return false;
+  const { path } = d.wall(id);
+  const before = carrierOf(getWall(d.model, id).path);
+  return sameCarrier(carrierOf(path), before, [path.start, path.end], TOL);
+}
+
 /** Konce vybraných stěn, které se stýkají v jednom rohu s koncem `end` stěny `id` (i s ním). */
 function cornerOf(d: Draft, id: Id, end: PathEnd): [Id, PathEnd][] {
   const out: [Id, PathEnd][] = [[id, end]];
@@ -129,7 +138,9 @@ function follow(d: Draft, id: Id, motion: WallMotion, l: Link): [Id, PathEnd] | 
   const { end, otherId, otherEnd } = l;
   if (d.drivers.has(otherId) || (otherEnd && d.placed.has(keyOf(otherId, otherEnd)))) return null;
   if (end === null) {
-    // Já jsem hostitel (T): konec druhé stěny se natáhne k mé nové poloze.
+    // Já jsem hostitel (T): konec druhé stěny se natáhne k mé nové poloze. Když jsem se jen prodloužil po vlastní
+    // čáře, zůstane, kde je – příčka končící na líci by jinak skočila na mou referenční čáru.
+    if (stayedOnLine(d, id)) return null;
     return otherEnd && slide(d, otherId, otherEnd, carrierOf(d.wall(id).path)) ? [otherId, otherEnd] : null;
   }
   if (motion[end] === 'none') return null;

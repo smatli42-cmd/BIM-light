@@ -20,6 +20,28 @@ describe('katalog-kresleni / část 7 a základ 25: pohne se vybraná, napojené
     expect(f.wall(bottom).path).toEqual(before.bottom);
   });
 
+  it('základ 25: příčka končící na líci zdi zůstane na líci, když se zeď jen prodlouží', () => {
+    const f = fixture();
+    const [left, top] = room(f);
+    const middle = f.line({ x: 0, y: 1500 }, { x: 4000, y: 1500 });
+    f.run('wall.connect', { wallId: middle, end: 'start', toWallId: left, at: 'ATPATH' });
+    const stem = f.line(
+      { x: 2000, y: 1800 },
+      { x: 2000, y: 3000 },
+      {
+        connections: [
+          { end: 'start', wallId: middle, at: 'ATPATH' },
+          { end: 'end', wallId: top, at: 'ATPATH' },
+        ],
+      },
+    );
+    f.run('wall.move', { wallIds: [left], vector: { x: -200, y: 0 } });
+    expect(f.wall(middle).path.start).toEqual({ x: -200, y: 1500 });
+    expect(f.wall(stem).path.start).toEqual({ x: 2000, y: 1800 });
+    f.run('wall.move', { wallIds: [middle], vector: { x: 0, y: 100 } });
+    expect(f.wall(stem).path.start).toEqual({ x: 2000, y: 1600 });
+  });
+
   it('část 7: odsazení hostitele natáhne stěnu napojenou T uprostřed', () => {
     const f = fixture();
     const host = f.line({ x: 0, y: 0 }, { x: 6000, y: 0 });
