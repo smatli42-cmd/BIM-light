@@ -60,6 +60,22 @@ podhledu. Poloha se chytá po 50 mm a na osu úrovně, **Alt** přichycení vypn
 - **Výkres na list** je má v půdorysu, v legendě i po kusech ve výpisu.
 - *Kontrola* ohlásí zařízení, které leží v kaslíku místo v podhledu.
 
+## Kazety, lamely a akustická deska
+
+Vyzkoušej je v [kanceláři s kazetami](ukazka:podhledy-kazety).
+
+1. V paletě klikni na **Podhled** a do místnosti. V části **Skladba** vyber *Kazety*.
+2. Hned pod skladbou je **Rastr kazet**. *Od středu* dá na obou stranách stejný kraj, nikdy užší než půl kazety. *Od rohu*
+   začne celou kazetou vlevo nahoře a zbytek nechá na druhé straně. Pod obrázky je počet kazet, kolik jich je celých a kolik
+   řezaných a jak široké jsou kraje.
+3. Podhled s více výškami má rastr na stránce každé úrovně zvlášť.
+
+- **Svítidlo** a další zařízení sedne na střed kazety, dlouhé na celé kazety, **Alt** ho nechá volně. Hotové kusy
+  posune tlačítko *Na střed kazety*. Řada bodovek drží svoje přesné míry, na kazety ji dá totéž tlačítko.
+- **Výpis** na listu i pro rozpočet má celé a řezané kazety po kusech. Výřez pro svítidlo se za řez nepočítá.
+- **Dřevěné lamely** jsou v řezu, ve 3D a v IFC po jedné s mezerou, nad nimi je černá textilie.
+- **Akustický děrovaný** má v pohledu a ve 3D kroužky. Jsou to značky, skutečné díry jsou menší a hustší.
+
 ## Další ukázky
 
 Hotový stav s řezem je v ukázce [rovné podhledy](ukazka:podhledy-rovne), víc výšek v ukázce [úrovně](ukazka:podhledy-urovne).
@@ -90,7 +106,7 @@ podhledem žádný řez nevede, založí se. Dělítko mezi okny jde táhnout.
 
 S prvním podhledem na podlaží vznikne pohled **Podhledy** a název podlaží (v *Obsahu* mezi pohledy). Strop ukazuje ve stejné
 orientaci jako půdorys. Tmavší plocha je níž, v rámečku je výška a při víc skladbách i jejich značka. Kreslí se čela, krčky
-kaslíků, LED pásky, záclony a rastr kazet; nábytek v něm není. Do úzké úrovně se rámeček nevejde a vynechá se.
+kaslíků, LED pásky, záclony, spáry kazet a lamel a kroužky děrované desky; nábytek v něm není. Do úzké úrovně se rámeček nevejde a vynechá se.
 
 V něm jeden klik do plochy otevře úroveň a klik na čáru hranu.
 
