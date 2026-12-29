@@ -53,6 +53,6 @@ Testy `cabinet/board-cutout-plan.test.ts`, `worktop/junctions.test.ts`, `worktop
    v praxi vzácná; rovné spoje i rohy jdou upravit v info boxu).
 10. **Vyjmutí skříňky z linky (revize 29. 12. 2026):** deska se rozdělí. Nad zbylými kusy zůstane dosavadní, vyjmuté kusy
     dostanou vlastní se stejným nastavením a číslem dalším v řadě, dřez a varná deska jdou se svou skříňkou. Dřív deska
-    ležela přes kus mimo sestavu a z výkresu kusu zmizela.
+    ležela přes kus mimo sestavu a z výkresu kusu zmizela. Přes skříňku vyjmutou zprostřed řady vede deska vcelku.
 11. **Rovné spoje drží místo v půdorysu**, když krajní skříňka zmizí. Spoj na hraně skříňky jde při změně její šířky
     s hranou; vedle nově vložené skříňky zůstane.

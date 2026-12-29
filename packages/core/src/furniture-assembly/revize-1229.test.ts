@@ -77,6 +77,17 @@ describe('navrh-atyp-nabytek-2 3.11 / vyjmutí kusu z linky', () => {
     k.p.editor.undo();
     expect(k.tops()).toHaveLength(1);
   });
+
+  it('navrh-atyp-nabytek-2 3.11: přes skříňku vyjmutou zprostřed vede jedna deska dál, dřez na ní zůstane', () => {
+    const k = kitchen(project(0), true);
+    k.p.run('assembly.removeMember', { assemblyId: k.asm, memberIds: [k.cab(1)] });
+    expect(errors(k.p.model)).toEqual([]);
+    expect(k.tops()).toHaveLength(1);
+    expect(k.seams()).toEqual([2400]);
+    expect(faceOf(k.p.model.items[k.sink]!)!.host).toMatchObject({ worktop: k.top });
+    // Výřezy dřezu i varné desky v desce zůstaly.
+    expect(k.tops()[0]!.cutouts).toHaveLength(2);
+  });
 });
 
 describe('kopie mezi projekty / kuchyňská linka celá', () => {
