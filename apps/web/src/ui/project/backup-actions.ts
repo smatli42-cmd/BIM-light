@@ -1,5 +1,12 @@
 // Zálohy po uložení, výběr složky a obnovení zálohy (docs/STAV-ukladani.md 26–35).
-import { listBackups, parseProject, readBackup, type DiskBackup, type MadeBackups } from '@bim-light/core';
+import {
+  listBackups,
+  parseProject,
+  readBackup,
+  textStamp,
+  type DiskBackup,
+  type MadeBackups,
+} from '@bim-light/core';
 import { openSession } from '../../app/boot.ts';
 import {
   allowBackupFolder,
@@ -14,7 +21,7 @@ import {
 import { closeBackupWindow, openBackupWindow, VERSIONS_MENU } from '../../session/backup-ui.ts';
 import { projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
-import { leaveProject } from './leave.ts';
+import { leaveForOlder } from './leave.ts';
 
 const why = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -77,7 +84,7 @@ export async function diskBackups(key: string): Promise<{ list: DiskBackup[]; pr
 
 /**
  * Otevře zálohu jako týž projekt (stejný klíč i soubor, ať se jmenuje jakkoli). Soubor se změní až dalším Uložit
- * a jeho dosavadní obsah se tím také zálohuje, takže obnovení jde vrátit. Rozdělaná práce zůstane v prohlížeči.
+ * a jeho dosavadní obsah se tím také zálohuje, takže obnovení jde vrátit. Rozdělaná práce zůstane v prohlížeči natrvalo.
  */
 export async function restoreBackup(s: Session, b: DiskBackup, when: string) {
   let text: string;
@@ -90,11 +97,14 @@ export async function restoreBackup(s: Session, b: DiskBackup, when: string) {
   }
   const r = parseProject(text);
   if (!r.ok) return s.toast(`${b.file}: ${r.error}`, 'bad');
-  if (!(await leaveProject(s))) return;
+  if (!(await leaveForOlder(s))) return;
   const { key, ref, fileName, sample, copyOf } = projectState(s);
   const model = { ...r.model, project: { ...r.model.project, id: key } };
   const n = openSession(model, { ref, fileName, sample, copyOf, clean: false, issues: r.issues });
+  projectState(n).restored = n.model;
   const saved = await archive.save({ model: n.model, kind: 'auto', dirty: true, sample, fileName });
   n.toast(`Otevřena záloha z ${when}. Soubor se změní, až dáš Uložit.`);
+  if (textStamp(text) !== b.stamp)
+    n.toast(`Soubor zálohy ${b.file} od té doby někdo změnil, nemusí to být původní stav.`, 'bad');
   if (!saved.ok) n.toast(saved.error, 'bad');
 }

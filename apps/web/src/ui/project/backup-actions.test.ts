@@ -115,6 +115,42 @@ describe('STAV-ukladani 32 / obnovení zálohy', () => {
     expect(texts.map((v) => count(v?.text))).toContain(4);
   });
 
+  it(`${T}: ani dlouhé kreslení po obnovení nevytlačí práci, která před ním nebyla v souboru`, async () => {
+    const s = await savedThrice();
+    addWall(s);
+    const key = s.model.project.id;
+    const archive = held.archive as ProjectArchive;
+    const { list } = await diskBackups(key);
+    await restoreBackup(s, list[0]!, 'dřív');
+    const count = (t?: string) => Object.keys((JSON.parse(t ?? '') as { elements: object }).elements).length;
+    const four = async () => {
+      const all = await archive.versions(key);
+      const texts = await Promise.all(all.map((v) => platform.archive.getVersion(v.id)));
+      return texts.filter((v) => count(v?.text) === 4).map((v) => v?.label);
+    };
+    const n = opened();
+    expect(n.model).toBe(projectState(n).restored);
+    for (let i = 0; i < 25; i++) await archive.save({ model: n.model, kind: 'auto', dirty: true });
+    expect(await four()).toEqual(['neuložená práce před otevřením souboru']);
+    // Jen obnovená, nezměněná verze natrvalo nezůstává: další Obnovit nic nepřidá.
+    const kept = async () => (await archive.versions(key)).filter((v) => v.kind === 'manual').length;
+    const before = await kept();
+    await restoreBackup(n, list[1]!, 'dřív');
+    expect(await kept()).toBe(before);
+  });
+
+  it(`${T}: zálohu, kterou mezitím někdo přepsal, otevře, ale řekne to`, async () => {
+    const s = await savedThrice();
+    const { list } = await diskBackups(s.model.project.id);
+    const files = backups.root?.dirs.get('Dům – zálohy')?.files;
+    files?.set(list[1]!.file, files.get(list[0]!.file) ?? '');
+    const said = () => opened().toasts.some((t) => t.text.includes('od té doby někdo změnil'));
+    await restoreBackup(s, list[0]!, 'dřív');
+    expect(said()).toBe(false);
+    await restoreBackup(opened(), list[1]!, 'dřív');
+    expect(said()).toBe(true);
+  });
+
   it(`${T}: smazaná nebo poškozená záloha otevřený projekt nezmění`, async () => {
     const s = await savedThrice();
     const { list } = await diskBackups(s.model.project.id);

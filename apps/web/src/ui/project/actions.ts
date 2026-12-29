@@ -14,7 +14,7 @@ import { askChoice } from '../../session/choice.ts';
 import { VERSIONS_MENU } from '../../session/backup-ui.ts';
 import { projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
-import { leaveProject } from './leave.ts';
+import { leaveForOlder, leaveProject } from './leave.ts';
 
 const platform = browserProjectPlatform;
 const archive = browserArchive;
@@ -117,7 +117,7 @@ export async function openRecent(s: Session, key: string) {
 /** Návrat k předchozí verzi: otevře ji a hned uloží jako nejnovější (starší verze zůstanou). */
 export async function restoreVersion(s: Session, versionId: string) {
   // Odpověď Zrušit na dotaz „Zahodit neuložené změny?“ návrat k verzi zastaví (revize 05-3).
-  if (!(await leaveProject(s))) return;
+  if (!(await leaveForOlder(s))) return;
   const r = await archive.load(versionId);
   if (!r.ok) return s.toast(r.error, 'bad');
   if (!(await claimProject(r.version.key))) {
@@ -126,6 +126,7 @@ export async function restoreVersion(s: Session, versionId: string) {
   }
   const n = await openLoaded(r, { key: r.version.key, clean: false });
   const st = projectState(n);
+  st.restored = n.model;
   const { sample, fileName } = st;
   const saved = await archive.save({ model: n.model, kind: 'auto', dirty: true, sample, fileName });
   n.toast(`Otevřena verze z ${time(r.version.createdAt)}.`);

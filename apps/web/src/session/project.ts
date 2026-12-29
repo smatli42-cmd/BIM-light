@@ -32,6 +32,8 @@ export interface ProjectState {
   saved: Model | null;
   /** Model poslední verze v prohlížeči (na začátku výchozí – nový nezměněný projekt se neukládá). */
   autosaved: Model;
+  /** Model obnovený ze starší verze nebo zálohy; dokud se nezmění, není v něm nová práce. */
+  restored?: Model | undefined;
   /** Čas poslední verze v prohlížeči. */
   storedAt?: Date | undefined;
   /** Poslední průběžné uložení selhalo (hláška, Nový / Otevřít se pak zeptá). */
