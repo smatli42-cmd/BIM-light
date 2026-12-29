@@ -3,16 +3,13 @@
 import {
   add,
   arcData,
-  carrierOf,
   dist,
   endPoint,
   leftNormal,
   mul,
-  nearestOnPath,
   norm,
   offsetPath,
   pointAt,
-  projectOnCarrier,
   rotate,
   sub,
   tangentAt,
@@ -20,12 +17,12 @@ import {
   type Path,
   type Vec2,
 } from '../geometry/index.ts';
-import { arcRay, radialPoints } from './radial.ts';
+import { arcRay } from './radial.ts';
+import { anchors, rowReach, withRowSpread } from './row.ts';
 import { withTextShift } from './text-shift.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
-import { lineAnchor } from './align.ts';
 import { arcLine, measuredFace } from './arc-dim.ts';
 import { readableAngle, textOffset, textPlace } from './layout-text.ts';
 import { angleGeometry, dimensionProblem, facePath, isArcPath } from './measure.ts';
@@ -48,6 +45,8 @@ export interface DimensionLayout {
   readonly textAngle: number;
   /** Místo prvního řádku pod kótovací čarou (výška kóty otvoru, ČSN 01 3420); jen u kóty s čarou. */
   readonly belowAt?: Vec2;
+  /** Číslo řetězu ustoupilo sousednímu (row.ts): posun podél čáry a čárka od úseku k číslu mimo něj. */
+  readonly moved?: { readonly along: Vec2; readonly leader: readonly [Vec2, Vec2] | null };
 }
 
 export { readableAngle } from './layout-text.ts';
@@ -110,35 +109,6 @@ function arcLayout(model: Model, d: LinearDimension, ext: Ext, k: number, paper:
     belowAt: sub(mid, mul(radial, textOffset(paper) * k)),
     textAngle: readableAngle(tangent),
   };
-}
-
-/** Body na kótovací čáře (base, pB) a body líců nejblíž čáře (sA, sB) – odkud vedou odkazové čáry. */
-function anchors(model: Model, d: LinearDimension) {
-  const fa = facePath(model, d.refs[0]);
-  const fb = facePath(model, d.refs[1]);
-  const radial = radialPoints(fa, fb, d.offset);
-  const base = radial?.base ?? add(lineAnchor(fa, d), mul(tangentAt(fa, 'start'), d.offset));
-  const pB = radial?.pB ?? projectOnCarrier(base, carrierOf(fb));
-  // Odkazová čára začíná v bodě líce nejblíž kótovací čáře (u konce líce), ne uprostřed líce – jinak by
-  // kóta k líci kolmé stěny (kóta celé stěny) táhla čáru přes celý dům (oprava 2026-11-26).
-  const [sA, sB] = [nearestOnPath(fa, base).point, nearestOnPath(fb, pB).point];
-  return { base, pB, sA, sB, reach: Math.min(dist(sA, base), dist(sB, pB)) };
-}
-
-/**
- * Jak daleko od kótovací čáry začínají odkazové čáry celé řady (skupina zarovnání): u nejbližšího
- * kótovaného místa řady. Řada kót celé stěny s příčkami pak má všechny odkazové čáry stejně dlouhé –
- * končí u líce kótované stěny, ne za ní (hlášení uživatele 2026-11-26). 0 = řada kótovanou věc protíná.
- */
-function rowReach(model: Model, d: LinearDimension, own: number): number {
-  if (!d.alignGroupId) return own;
-  const row = Object.values(model.dimensions).filter(
-    (x): x is LinearDimension =>
-      x.kind === 'linear' && !x.arc && x.alignGroupId === d.alignGroupId && x.id !== d.id,
-  );
-  // Vadná kóta řady (revize 28-1) se do společného rozvrhu nepočítá – vypadne jen ona.
-  const ok = row.filter((x) => !dimensionProblem(model, x));
-  return Math.min(own, ...ok.map((x) => anchors(model, x).reach));
 }
 
 function linearLayout(model: Model, d: LinearDimension, ext: Ext, k: number, paper: DimensionSettings) {
@@ -247,5 +217,5 @@ export function layoutDimension(
       : d.kind === 'length'
         ? lengthLayout(model, d, ext, scale, paper)
         : angularLayout(model, d, scale, paper);
-  return lay && withTextShift(model, d, lay, scale, paper);
+  return lay && withTextShift(model, d, withRowSpread(model, d, lay, scale, paper), scale, paper);
 }

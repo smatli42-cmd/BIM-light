@@ -5,7 +5,9 @@ import type { Id } from '../../ids/index.ts';
 import { withLineThrough } from '../../dimension/align.ts';
 import { measureDimension } from '../../dimension/measure.ts';
 import type { ArcMeasure, Dimension, FaceRef } from '../../dimension/types.ts';
-import { wholeWallRows } from '../../dimension/whole-wall.ts';
+import { viewDimensionSettings } from '../../dimension/look.ts';
+import { rowIsFree } from '../../dimension/row-free.ts';
+import { faceRowPoint, wholeWallRows } from '../../dimension/whole-wall.ts';
 import type { Model } from '../../model/types.ts';
 import { putDimensions } from '../../model/update.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -42,6 +44,26 @@ export function arcMeasure(model: Model, wallId: Id, side: 'ref' | 'opp'): ArcMe
   return w.path.kind === 'arc' && Math.abs(w.path.bulge) > 1e-9 ? { wallId: w.id, face: side } : undefined;
 }
 
+/** Nejmenší rozteč řad kót na papíře (mm): ČSN 01 3130 aspoň 7; o 1 víc, ať se pod řetěz vejde výška otvorů. */
+const ROW_STEP = 8;
+
+/**
+ * Celková délka `near` posunutá v měřítku pohledu aspoň ROW_STEP za řetěz (`at` = bod čáry v kroku od řetězu) –
+ * ale jen když je tam volno: kolem hotových kót zůstane dosavadní vzdálenost.
+ */
+function spaced(
+  model: Model,
+  near: Dimension,
+  step: number,
+  at: (step: number) => Vec2,
+  viewId?: Id,
+): Dimension {
+  const view = viewId ? model.views[viewId] : undefined;
+  if (!view || step >= ROW_STEP * view.scale) return near;
+  const wide = withLineThrough(putDimensions(model, [near]), near, at(ROW_STEP * view.scale));
+  return rowIsFree(model, wide, view.scale, viewDimensionSettings(model.display, view)) ? wide : near;
+}
+
 export interface WholeWallParams {
   wallId: Id;
   side?: 'ref' | 'opp';
@@ -75,14 +97,15 @@ export const dimensionWholeWall = defineCommand<WholeWallParams>({
     const layer = annotationLayerFor(model, p);
     const side = p.side ?? 'opp';
     const distance = p.distance ?? rowClearOfTags(model, p.wallId, side, 800, p.viewId);
+    const step = distance / 2;
     const rows =
-      wholeWallRows(model, p.wallId, side, distance, distance / 2, { walls: p.walls ?? false }) ??
+      wholeWallRows(model, p.wallId, side, distance, step, { walls: p.walls ?? false }) ??
       fail('invalid', 'Konce stěny nejsou kolmé na stěnu; okótujte je ručně');
     const arc = arcMeasure(model, p.wallId, side);
-    const dims = [
-      ...row(model, rows.chain, rows.chainPoint, layer, ctx, arc),
-      ...(rows.total ? row(model, [rows.total], rows.totalPoint, layer, ctx, arc) : []),
-    ];
+    const at = (by: number) => faceRowPoint(model, p.wallId, side, distance + by);
+    const chain = row(model, rows.chain, rows.chainPoint, layer, ctx, arc);
+    const total = rows.total ? row(model, [rows.total], rows.totalPoint, layer, ctx, arc) : [];
+    const dims = [...chain, ...total.map((d) => spaced(model, d, step, at, p.viewId))];
     const m = putDimensions(model, dims);
     for (const d of dims) if (!Number.isFinite(measureDimension(m, d))) fail('invalid', 'Kótu nelze změřit');
     return { model: m, created: dims.map((d) => d.id) };

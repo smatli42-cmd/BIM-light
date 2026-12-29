@@ -95,3 +95,13 @@ papíře – vzhled se nezmění.
 
 1. **Řada kót zůstane řadou i po změně stěn:** co leželo v jedné čáře, v ní leží i po změně tloušťky; vede ji kóta
    kotvená nejblíž čáře (u kótovaného líce).
+
+## Náhled `kresba-stavby` (zkušební stavby 2026-12-29, čeká na schválení)
+
+1. **Čísla řady kót se nekryjí ani v půdorysu:** číslo krátké kóty (příčka 125 v 1 : 100) se zvedne nad sousední,
+   případně jde pod čáru nebo vedle s čárkou – stejná funkce jako v řezu (`section-dim/spread.ts`), ČSN 01 3130.
+   Počítá se při kreslení, neukládá se; číslo posunuté rukou zůstane, kde je. Samostatná kóta beze změny.
+   Číslo, které ustoupí, nejde na číslo žádné jiné kóty podlaží; hotový výkres se tím nesmí zhoršit (test
+   `dimension/number-clashes.test.ts` přes všechny ukázky a měřítka).
+2. **Okótovat celou stěnu:** nová celková délka je aspoň 8 mm papíru za řetězem (ČSN 7 mm, o 1 víc kvůli výšce otvorů
+   pod čarou), jen když je tam volno; jinak dosavadní polovina vzdálenosti kliknutí. Uložené kóty se neposouvají.

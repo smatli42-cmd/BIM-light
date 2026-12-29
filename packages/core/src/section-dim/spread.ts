@@ -26,6 +26,8 @@ interface Box {
   readonly s: number;
   readonly t: number;
   readonly half: number;
+  /** Polovina rozměru napříč. */
+  readonly tall: number;
 }
 
 interface Spot {
@@ -35,48 +37,102 @@ interface Spot {
 }
 
 /** Posuny podél čáry, při kterých číslo v dané výšce nic nekryje: střed a místa těsně vedle překážek. */
-function freeShifts(own: Box, t: number, taken: readonly Box[], high: number): number[] {
-  const near = taken.filter((b) => Math.abs(b.t - t) < high - 1e-6);
+function freeShifts(own: Box, t: number, taken: readonly Box[]): number[] {
+  const near = taken.filter((b) => Math.abs(b.t - t) < b.tall + own.tall - 1e-6);
   const free = (s: number) => near.every((b) => Math.abs(b.s - s) >= b.half + own.half - 1e-6);
   return [own.s, ...near.flatMap((b) => [b.s - b.half - own.half, b.s + b.half + own.half])]
     .filter(free)
     .map((s) => s - own.s);
 }
 
-/** Odsunuté kóty jednoho směru; nejdelší úseky drží číslo uprostřed. */
-function spreadOne(
-  list: readonly ChainDimLine[],
+/** Číslo v řadě: poloha středu podél čáry a napříč (mm modelu), text a délka kótovaného úseku. */
+export interface RowNumber {
+  readonly id: string;
+  readonly s: number;
+  readonly t: number;
+  readonly text: string;
+  readonly length: number;
+}
+
+/** Obsazené místo v řadě (číslo posunuté rukou, výška otvoru pod čarou): střed a text. */
+export type RowText = Omit<RowNumber, 'id' | 'length'> & {
+  /** Natočení textu proti řadě v radiánech (kóta jiného směru); chybí = souběžný. */
+  readonly turn?: number;
+};
+
+/** Posun čísla podél čáry a od ní (mm modelu). */
+export interface NumberMove {
+  readonly shift: number;
+  readonly lift: number;
+}
+
+/** Čísla řady, která musí ze středu, s posunem (klíč = id kóty); nejdelší úseky drží číslo uprostřed. */
+export function spreadRow(
+  list: readonly RowNumber[],
   set: DimensionSettings,
   scale: number,
-  tight: boolean,
-): Map<string, DimLike> {
+  opts: {
+    readonly tight?: boolean;
+    readonly fixed?: readonly RowText[];
+    /** Čísla sousedních řad: kvůli nim číslo ze středu neuhýbá, ale když už ustoupí, nesmí na ně. */
+    readonly beside?: readonly RowText[];
+  } = {},
+): Map<string, NumberMove> {
   const high = (set.textHeight + CLEAR) * scale;
-  const step = high;
   const under = -(2 * set.textGap + set.textHeight) * scale;
-  const length = ({ pts: [a, b] }: ChainDimLine) => Math.hypot(b.x - a.x, b.y - a.y);
-  const taken: Box[] = [];
-  const out = new Map<string, DimLike>();
-  for (const x of [...list].sort((a, b) => length(b) - length(a))) {
-    const { at, text } = sectionDimNumber(x.d, x.pts, set, scale);
-    const half = ((textWidth(text, set.textHeight) + BESIDE) * scale) / 2;
-    const own = x.d.orientation === 'vertical' ? { s: at.y, t: -at.x, half } : { s: at.x, t: at.y, half };
-    const narrow = tight && length(x) < 2 * half;
+  const box = (x: RowText): Box => {
+    const [w, h] = [((textWidth(x.text, set.textHeight) + BESIDE) * scale) / 2, high / 2];
+    const [cos, sin] = [Math.abs(Math.cos(x.turn ?? 0)), Math.abs(Math.sin(x.turn ?? 0))];
+    return { s: x.s, t: x.t, half: cos * w + sin * h, tall: sin * w + cos * h };
+  };
+  const taken: Box[] = (opts.fixed ?? []).map(box);
+  const beside = (opts.beside ?? []).map(box);
+  const out = new Map<string, NumberMove>();
+  for (const x of [...list].sort((a, b) => b.length - a.length)) {
+    const own = box(x);
+    const narrow = opts.tight && x.length < 2 * own.half;
+    if (!narrow && freeShifts(own, own.t, taken)[0] === 0) {
+      taken.push(own);
+      continue;
+    }
     const spots = [
       { lift: 0, cost: narrow ? TIGHT : 0 },
-      { lift: step, cost: RAISED },
+      { lift: high, cost: RAISED },
       { lift: under, cost: UNDER },
     ].flatMap(({ lift, cost }) =>
-      freeShifts(own, own.t + lift, taken, high).map((shift): Spot => ({
+      freeShifts(own, own.t + lift, [...taken, ...beside]).map((shift): Spot => ({
         shift,
         lift,
         cost: cost + (SHIFT_COST * Math.abs(shift)) / scale,
       })),
     );
     const best = spots.reduce((p, q) => (q.cost < p.cost ? q : p));
-    taken.push({ s: own.s + best.shift, t: own.t + best.lift, half });
-    if (best.cost > 0) out.set(x.d.id, { ...x.d, textShift: best.shift, textLift: best.lift });
+    taken.push({ s: own.s + best.shift, t: own.t + best.lift, half: own.half, tall: own.tall });
+    if (best.cost > 0) out.set(x.id, { shift: best.shift, lift: best.lift });
   }
   return out;
+}
+
+/** Odsunuté kóty jednoho směru. */
+function spreadOne(
+  list: readonly ChainDimLine[],
+  set: DimensionSettings,
+  scale: number,
+  tight: boolean,
+): Map<string, DimLike> {
+  const row = list.map((x): RowNumber => {
+    const { at, text } = sectionDimNumber(x.d, x.pts, set, scale);
+    const [a, b] = x.pts;
+    const place = x.d.orientation === 'vertical' ? { s: at.y, t: -at.x } : { s: at.x, t: at.y };
+    return { id: x.d.id, ...place, text, length: Math.hypot(b.x - a.x, b.y - a.y) };
+  });
+  const moves = spreadRow(row, set, scale, { tight });
+  return new Map(
+    list.flatMap(({ d }) => {
+      const v = moves.get(d.id);
+      return v ? [[d.id, { ...d, textShift: v.shift, textLift: v.lift }] as const] : [];
+    }),
+  );
 }
 
 /** Kóty, jejichž číslo musí ze středu, s novým místem čísla (klíč = id kóty); svislé a vodorovné řady se nepotkají. */
