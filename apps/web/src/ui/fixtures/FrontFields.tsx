@@ -1,7 +1,6 @@
 // Předstěna v panelu (docs/navrh-zarizovaci-predmety.md kap. 4 a 6, Z4): hloubka a výška před vložením i u vybrané
 // předstěny. Vše jde příkazy wallFront.create a wallFront.update.
 import { FRONT, FRONT_DEPTH, frontDepth, isWallFront, type Wall } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import { frontHeight } from '../../session/fixture-texts.ts';
 import { fixtureUi, setFixtureUi } from '../../session/fixtures.ts';
 import type { Session } from '../../session/session.ts';
@@ -75,7 +74,7 @@ export function FrontPlace({ s }: { s: Session }) {
 
 /** Vybraná předstěna: záda zůstanou na stěně, předměty jdou s lícem. */
 export function FrontSection({ s, wall }: { s: Session; wall: Wall }) {
-  if (!flag('zarizovaci-predmety') || !isWallFront(wall)) return null;
+  if (!isWallFront(wall)) return null;
   const height = frontHeight(wall);
   const set = (v: Partial<Size>) => s.run('wallFront.update', { wallId: wall.id, ...v });
   return (

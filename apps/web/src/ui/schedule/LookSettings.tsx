@@ -8,7 +8,6 @@ import {
   type ScheduleDef,
   type SchedulePicture,
 } from '@bim-light/core';
-import { listHidden } from '../../session/fixture-list.ts';
 import { ScaleSelect } from '../ScaleSelect.tsx';
 import { Tiles, type Tile } from '../type-editor/shell/inputs.tsx';
 
@@ -101,7 +100,6 @@ function PictureRows({ def, pic, update }: { def: ScheduleDef; pic: SchedulePict
 
 export function LookSettings({ def, update }: { def: ScheduleDef; update: Update }) {
   const pic = pictureSettings(SCHEDULE_SOURCE_DEFS[def.source], def);
-  if (listHidden(def.source)) return null;
   // Bez obrázku nemají karty smysl; výkazy stěn, ploch a materiálů zůstávají tabulkou.
   if (!pic && def.form !== 'cards') return null;
   return (

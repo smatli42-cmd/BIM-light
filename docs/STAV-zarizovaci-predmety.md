@@ -2,20 +2,21 @@
 
 Návrh a maketa: `docs/navrh-zarizovaci-predmety.md` (kap. 5, 6, 8, 9), `docs/navrh-zarizovaci-predmety/index.html`.
 Uživatel návrh schválil 28. 12. 2026 slovy „Ano, pak sprcha“ (po Z1 sprcha a baterie, potom výkres koupelny).
+Zapnutí natrvalo schválil 29. 12. 2026 („Zapnout a vydat“).
 
 ## Etapy
 
 | Etapa | Obsah | Stav |
 |---|---|---|
-| Z1 | umístění ke stěně: ikona, natočení, uchycení, míra na osu, kontrola | hotovo za přepínačem `zarizovaci-predmety`, čeká na schválení |
-| Z2 | sprcha a baterie | hotovo za týmž přepínačem, čeká na schválení |
-| Z3 | kóty os a výkres koupelny | hotovo za týmž přepínačem, čeká na schválení |
-| Z4 | předstěna | hotovo za týmž přepínačem, čeká na schválení |
-| Z5 A | zbylé předměty koupelny: bidety, dvojumyvadlo, zapuštěné umyvadlo, volná a rohová vana, ruční sprcha | hotovo za týmž přepínačem, čeká na schválení |
-| Z5 B | dřez s odkapem, výlevka, pračka a sušička, otopný žebřík | hotovo za týmž přepínačem, čeká na schválení |
-| Z6 | výpis a legenda, výrobek u typu, štítky, doplnění IFC | čeká na schválení |
+| Z1 | umístění ke stěně: ikona, natočení, uchycení, míra na osu, kontrola | hotovo, zapnuto natrvalo 2026-12-29 |
+| Z2 | sprcha a baterie | hotovo, zapnuto natrvalo 2026-12-29 |
+| Z3 | kóty os a výkres koupelny | hotovo, zapnuto natrvalo 2026-12-29 |
+| Z4 | předstěna | hotovo, zapnuto natrvalo 2026-12-29 |
+| Z5 A | zbylé předměty koupelny: bidety, dvojumyvadlo, zapuštěné umyvadlo, volná a rohová vana, ruční sprcha | hotovo, zapnuto natrvalo 2026-12-29 |
+| Z5 B | dřez s odkapem, výlevka, pračka a sušička, otopný žebřík | hotovo, zapnuto natrvalo 2026-12-29 |
+| Z6 | výpis a legenda, výrobek u typu, štítky, doplnění IFC | hotovo, zapnuto natrvalo 2026-12-29 |
 
-Ukázky `?flags=zarizovaci-predmety&ukazka=koupelna-osa`, `koupelna-druhy` (Z5 A) a `technicka-mistnost` (Z5 B), nápověda `docs/napoveda/prvky/zarizovaci-predmety.md`.
+Ukázky `?ukazka=koupelna-osa`, `koupelna-druhy` (Z5 A) a `technicka-mistnost` (Z5 B), nápověda `docs/napoveda/prvky/zarizovaci-predmety.md`.
 
 ## Z1 – akceptační list a testy
 
@@ -50,7 +51,6 @@ Ukázky `?flags=zarizovaci-predmety&ukazka=koupelna-osa`, `koupelna-druhy` (Z5 A
    (`core/fixture/tags.test.ts`).
 7. IFC: výrobce, kód, popis, vývody `IfcDistributionPort`, předstěna `PLUMBINGWALL` (`ifc/fixture.test.ts`).
 8. AI: `itemType.update` s výrobkem, `fixture.tag`, `schedule.create` a `schedule.table` (`ai/scenario-vypis-predmetu.test.ts`).
-9. Bez přepínače se v nabídkách, výkazech, popiskách ani kresbě nic nezmění (`fixture-list.test.tsx`).
 
 ## Maketa × program (Z6)
 
@@ -101,7 +101,7 @@ Z2:
 20. Samostatná baterie na stěnu má výchozí výtok (značka z makety), pod omítku hlavici; obojí přepne Hlavová sprcha.
 21. Baterie na stěně nezabírá místo předmětům pod sebou a od nich se k ní neměří; baterie sama se měří k ose umyvadla.
 22. V kontrole patří sprše celá její plocha. Pro volno vpředu před WC je kout bez skla volná podlaha.
-23. Sprcha a baterie se vkládají jen novým nástrojem, aby se nabídky Nábytek a Předmět bez přepínače nezměnily.
+23. Sprcha a baterie se vkládají jen novým nástrojem, aby se nabídky Nábytek a Předmět nezměnily.
 24. Zástěna je v IFC `IfcSanitaryTerminal` bez druhu (IFC4 ho nemá). Sprcha má označení S jako maketa; je-li S1 stůl,
     dostane další volné číslo. Zástěna je ZA, baterie BA. Dřív vložené typy SP se nepřejmenují.
 25. Formát 190 nepřidává pole, jen druhy šablon a třídu `IfcValve`; test vydání 1 nevypsal žádnou změnu, proto v
@@ -182,7 +182,7 @@ Z5 A:
 62. Výpis má podle makety Ks a místnost jen číslem. Ostatní výkazy se nemění. Stejné
     označení s jinou mírou je samostatný řádek.
 63. Výrobce a kód pračky a sušičky jsou tytéž údaje jako u spotřebiče.
-64. IFC: vývody jsou porty předmětu (jen s přepínačem), předstěna `PLUMBINGWALL`; žlab je součást sprchy, ne samostatný
+64. IFC: vývody jsou porty předmětu, předstěna `PLUMBINGWALL`; žlab je součást sprchy, ne samostatný
     `IfcWasteTerminal`.
 65. Míra začíná jen od kusu, který stojí u téže stěny (do 100 mm od líce). Kus na kolmé stěně, který do pásu jen zasahuje,
     místo zabírá, ale měří se od rohu.
@@ -225,7 +225,7 @@ Kliknutí: WC závěsné na 450 od rohu = 2 kliknutí a jedna míra s Enterem; u
 ## Z2 – akceptační list
 
 1. V nabídce jsou nové dlaždice Sprcha (Žlab, Vanička, Zástěna) a Baterie (Na stěnu, Pod omítku, Stojánková) na místech
-   podle makety. Nábytek › Předměty ani program bez přepínače se nezmění.
+   podle makety. Nábytek › Předměty se nezmění.
 2. Sprcha se žlabem 900 × 1 200, žlab 750, zástěna 1 200 × 2 000 se sklem 8 a baterie s hlavicí na boční stěně se vloží do
    rohu dvěma kliknutími (dlaždice, roh) a dosedne na obě stěny. V pravém rohu je zrcadlově: baterie vždy na stěně,
    zástěna vždy k místnosti.
@@ -266,7 +266,7 @@ Kliknutí: sprcha do rohu = 2 kliknutí; WC 450 od zástěny = 1 kliknutí a jed
 ## Z3 – akceptační list
 
 1. Klik na popisek místnosti s předměty: panel nahoře ukáže řádek Kóty (osy předmětů a baterií), tlačítko Výkres koupelny a větu
-   z kontroly. Klik na Kóty je zapne a vypne. Místnost bez předmětů a program bez přepínače se nezmění.
+   z kontroly. Klik na Kóty je zapne a vypne. Místnost bez předmětů se nezmění.
 2. Kóty v půdorysu: u každé stěny s předměty řetěz od rohu k rohu přes osy (WC, umyvadlo, baterie) a hrany (vana, zástěna)
    a celková kóta za ním. Koupelna 3 000: 900 + 450 + 600 + … = 3 000. Jsou to běžné kóty: jdou s předmětem i se stěnou.
 3. Kóta jde na předmět i ručně: nástroj Kóta chytá osu předmětu a jeho kraje. Smazaný předmět vezme svou kótu s sebou.

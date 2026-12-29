@@ -1,7 +1,6 @@
 // Řádek Výrobek a výpis v panelu zařizovacího předmětu a jeho stránka (maketa, scéna Vybrané umyvadlo): označení, výrobce,
 // kód a popis do výpisu. Údaje patří typu; Samostatný typ oddělí vybraný kus.
 import { composedDescription, isListed, productOf, type Item, type ItemType } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Txt } from '../cabinet/fields.tsx';
 import { Note, Row } from '../cabinet-menu/parts.tsx';
@@ -11,7 +10,7 @@ type P = { s: Session; it: Item; type: ItemType };
 export const PRODUCT_PAGE = 'Výrobek a výpis';
 
 export function ProductRow({ s, it, type, open }: P & { open: () => void }) {
-  if (!flag('zarizovaci-predmety') || !isListed(s.model, it)) return null;
+  if (!isListed(s.model, it)) return null;
   const { maker, code } = productOf(type);
   return (
     <div class="cm-sez">

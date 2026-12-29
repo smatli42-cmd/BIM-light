@@ -32,7 +32,7 @@ export const BATHROOM_KINDS_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-28',
   description:
-    'Koupelna 5 600 × 3 600 se všemi druhy předmětů koupelny. Zkus (adresa s ?flags=zarizovaci-predmety): klikni na rohovou ' +
+    'Koupelna 5 600 × 3 600 se všemi druhy předmětů koupelny. Zkus: klikni na rohovou ' +
     'vanu a v panelu ji přepni na Volnou nebo Vestavěnou, zůstane na místě. Klikni na popisek místnosti › Výkres koupelny: ' +
     'dvojumyvadlo má dvě osy a dvoje vývody, bidet ventily 215 a odpad 150, sprcha ruční sprchu. Ikona Zařizovací předměty › ' +
     'Vana › Rohová a klik u rohu: dosedne na obě stěny. Umyvadlo › Zapuštěné a klik na desku skříňky: vyřízne si ovál a ' +

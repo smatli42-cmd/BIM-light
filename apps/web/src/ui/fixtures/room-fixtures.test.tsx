@@ -1,5 +1,5 @@
 // Koupelna v panelu místnosti a řádek Vývody (docs/navrh-zarizovaci-predmety.md, etapa Z3): kóty zapnout a vypnout, výkres
-// jedním kliknutím, výšky vývodů u předmětu; bez přepínače zůstávají panely jako dřív.
+// jedním kliknutím, výšky vývodů u předmětu.
 import {
   allWalls,
   buildSample,
@@ -8,21 +8,14 @@ import {
   fixtureDimState,
   isWallFront,
   sequentialIds,
-  typeTemplate,
   type Room,
 } from '@bim-light/core';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
-import { installPanelDom, make, panel } from '../../testing/panel.tsx';
+import { installPanelDom, panel } from '../../testing/panel.tsx';
 
-const on = vi.hoisted(() => ({ value: true }));
-vi.mock('../../flags.ts', async (original) => {
-  const real = await original<typeof import('../../flags.ts')>();
-  return { ...real, flag: (n: string) => (n === 'zarizovaci-predmety' ? on.value : real.flag(n)) };
-});
 installPanelDom();
 const { RoomFixtures } = await import('./RoomFixtures.tsx');
-const { partParams } = await import('../../session/fixture-outlets.ts');
 const { DrawingFixtures } = await import('./DrawingFixtures.tsx');
 const { SelectedWallsInfo } = await import('../infobox/WallInfo.tsx');
 const { ItemPanel } = await import('../cabinet-menu/item/ItemPanel.tsx');
@@ -46,9 +39,7 @@ const itemPanel = (s: Session, template: string) => {
   return { id: it.id, p: panel(() => <ItemPanel s={s} it={present(s.model.items[it.id])} />) };
 };
 
-afterEach(() => {
-  on.value = true;
-});
+afterEach(() => {});
 
 describe(`${T}: koupelna v panelu místnosti`, () => {
   it(`${T}: číslo a název, plocha, počet předmětů a věta z kontroly`, () => {
@@ -77,8 +68,6 @@ describe(`${T}: koupelna v panelu místnosti`, () => {
     (p.el('front-ceiling') as unknown as { checked: boolean }).checked = false;
     p.fire('front-ceiling', 'change');
     expect(p.el('front-height').value).toBe('1200');
-    on.value = false;
-    expect(panel(() => <SelectedWallsInfo s={s} walls={walls()} />).show()).not.toContain('front-depth');
   });
 
   it(`${T}: řádek Kóty osy smaže a znovu okótuje, každé je jeden krok Zpět`, () => {
@@ -149,7 +138,7 @@ describe(`${T}: koupelna v panelu místnosti`, () => {
     expect(roomPanel(s).show()).toEqual([]);
   });
 
-  it(`${T}: volba Na stěnách vývody vypne, předměty zůstanou; bez přepínače není`, () => {
+  it(`${T}: volba Na stěnách vývody vypne, předměty zůstanou`, () => {
     const s = session();
     const drawing = () => present(Object.values(s.model.roomElevations)[0]);
     const p = panel(() => <DrawingFixtures s={s} e={drawing()} />);
@@ -157,30 +146,6 @@ describe(`${T}: koupelna v panelu místnosti`, () => {
     expect(drawing().fixtures).toBe('items');
     p.pick('elevation-fixtures', 'none');
     expect(drawing().fixtures).toBeUndefined();
-    on.value = false;
-    expect(p.show()).toEqual([]);
-  });
-
-  it(`${T}: bez přepínače v panelu místnosti nic nepřibude`, () => {
-    on.value = false;
-    expect(roomPanel(session()).show()).toEqual([]);
-  });
-});
-
-describe(`${T}: míry dílu v sestavě`, () => {
-  it(`${T}: dřez na desce sestavy nemá bez přepínače nové míry vývodů`, () => {
-    const keys = () => {
-      const s = session();
-      const id = make(s, 'item.place', {
-        ...{ template: 'sink', storeyId: s.storeyId, point: { x: 1500, y: 1000 } },
-        mount: { kind: 'free' },
-      });
-      const type = present(s.model.itemTypes[present(s.model.items[id]).typeId]);
-      return partParams('sink', typeTemplate(s.model, type).params, {}).map((x) => x.key);
-    };
-    expect(keys()).toContain('supply');
-    on.value = false;
-    expect(keys().filter((k) => ['supply', 'portGap', 'waste'].includes(k))).toEqual([]);
   });
 });
 
@@ -193,11 +158,5 @@ describe(`${T}: řádek Vývody u předmětu`, () => {
     p.click('fixture-outlets');
     p.type('cm-item-param-supply', '600');
     expect(s.model.items[id]?.params).toMatchObject({ supply: 600 });
-  });
-
-  it(`${T}: bez přepínače řádek ani nové míry nejsou`, () => {
-    on.value = false;
-    const { p } = itemPanel(session(), 'washbasin');
-    expect(p.show().filter((x) => /outlets|supply|portGap|waste/.test(x))).toEqual([]);
   });
 });

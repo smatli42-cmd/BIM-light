@@ -1,5 +1,5 @@
 // Koupelna v panelu místnosti (maketa, scéna Hotový půdorys): kóty os předmětů, štítky, výkres koupelny, výpis a věta z kontroly. Jen u
-// místnosti, kde nějaký předmět na stěně je; ostatní místnosti a program bez přepínače se nemění.
+// místnosti, kde nějaký předmět na stěně je; ostatní místnosti se nemění.
 import {
   FIXTURE_LIST,
   fixtureDims,
@@ -21,7 +21,6 @@ import {
   type Room,
 } from '@bim-light/core';
 import { useMemo } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import { fixtureLimits } from '../../session/fixture-limits.ts';
 import { openRoomElevation, openSchedule } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
@@ -186,7 +185,7 @@ function Drawing({ s, r, ids }: P & { ids: ReadonlySet<string> }) {
   );
 }
 
-function Shown({ s, r }: P) {
+export function RoomFixtures({ s, r }: P) {
   const ids = useMemo(
     () => new Set(fixtureWalls(s.model, r).flatMap((w) => w.items.map((x) => x.it.id))),
     [s.model, r],
@@ -211,5 +210,3 @@ function Shown({ s, r }: P) {
     </div>
   );
 }
-
-export const RoomFixtures = (p: P) => (flag('zarizovaci-predmety') ? <Shown {...p} /> : null);

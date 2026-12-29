@@ -15,7 +15,6 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from '../session/session.ts';
 import { boxOf, gapViews, sideOf } from './gap-view.ts';
 import type { ScreenRect } from './screen.ts';
@@ -35,17 +34,6 @@ function gripPoints(m: Model, { kind, id }: DimElement): readonly Vec2[] {
 
 /** Druhy, které mají dočasné kóty jen u vybraného kusu, ne při vkládání (RK7, zařizovací předměty Z1). */
 const SELECTED_ONLY: readonly DimElement['kind'][] = ['draft', 'symbol', 'roof', 'fixture'];
-
-/** Druhy, které mají dočasné kóty zatím jen za přepínačem. */
-const NEW_KINDS: ReadonlyMap<DimElement['kind'], () => boolean> = new Map([
-  ['fixture', () => flag('zarizovaci-predmety')],
-]);
-
-/** Prvek s dočasnými kótami; druhy za přepínačem jen se zapnutým. */
-function shownElement(m: Model, id: Id): DimElement | null {
-  const e = dimElement(m, id);
-  return e && NEW_KINDS.get(e.kind)?.() === false ? null : e;
-}
 
 const square = (q: Vec2, half: number): ScreenRect => ({
   x: q.x - half,
@@ -74,7 +62,7 @@ const grips = (s: Session, m: Model, e: DimElement): ScreenRect[] => [
 export function elementTempViews(s: Session, model: Model): TempDimView[] | null {
   const ids = s.selection.ids();
   const picked = ids.length === 1 ? ids[0] : undefined;
-  const e = picked ? shownElement(model, picked) : null;
+  const e = picked ? dimElement(model, picked) : null;
   if (!picked || !e) return null;
   // Schodiště jde vybrat i z podlaží nad ním – tam jeho stěny a sousedé nejsou.
   if (dimElementStorey(model, e.id) !== s.storeyId || !isSelectable(s.model, s.view, picked)) return [];

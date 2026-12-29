@@ -21,7 +21,7 @@ test('navrh-zarizovaci-predmety 5 / Z1: WC osou 450 od rohu, umyvadlo 600 od ně
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await page.goto('./?ukazka=koupelna-osa');
   await page.getByTestId('tool-fixture').click();
   await page.getByTestId('fixture-zachod').click();
   await moveTo(page, 1100, 1500);
@@ -54,7 +54,7 @@ test('navrh-zarizovaci-predmety 5 / Z2: sprcha do rohu = 2 kliknutí, v pravém 
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await page.goto('./?ukazka=koupelna-osa');
   await page.getByTestId('tool-fixture').click();
   await page.getByTestId('fixture-sprcha').click();
   await clickAt(page, 2800, 1900);
@@ -73,7 +73,7 @@ test('navrh-zarizovaci-predmety 8 / Z3: klik na popisek koupelny, kóty vypnout 
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await page.goto('./?ukazka=koupelna-osa');
   await clickAt(page, 4800, 980);
   const dims = page.getByTestId('fixture-dims');
   await expect(dims).toHaveAttribute('aria-pressed', 'true');
@@ -89,17 +89,18 @@ test('navrh-zarizovaci-predmety 8 / Z3: po otevření výkresu koupelny není ni
   page,
 }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
-  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await page.goto('./?ukazka=koupelna-osa');
   await clickAt(page, 4800, 980);
   await page.getByTestId('fixture-drawing').click();
   const canvas = page.getByTestId('elevation-canvas');
   await expect(canvas).toHaveAttribute('data-primitives', /[1-9]/);
-  // Barvy plátna v pruhu pod lištou a v celé šířce: pod lištou je jen papír.
+  // Barvy plátna v pruhu pod lištou a v celé šířce: pod lištou je jen papír. Poslední řádek plátna je
+  // při zlomkové výšce okna vykreslený jen zčásti, do barev nepatří.
   const colors = await canvas.evaluate((c: HTMLCanvasElement) => {
     const k = c.width / c.getBoundingClientRect().width;
     const bar = c.parentElement!.querySelector('.elev-tools')!.getBoundingClientRect();
     const count = (width: number) => {
-      const px = new Uint32Array(c.getContext('2d')!.getImageData(0, 0, width, c.height).data.buffer);
+      const px = new Uint32Array(c.getContext('2d')!.getImageData(0, 0, width, c.height - 1).data.buffer);
       return new Set(px).size;
     };
     return [count(Math.round((bar.right - c.getBoundingClientRect().left) * k)), count(c.width)];
@@ -119,7 +120,7 @@ test('navrh-zarizovaci-predmety 5 / Z4: předstěna vyplní mezeru dvěma kliknu
       return w.map((x) => [x.path.start.x, x.path.end.x].map(Math.round).sort((a, b) => a - b));
     });
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await page.goto('./?ukazka=koupelna-osa');
   await page.getByTestId('tool-fixture').click();
   await page.getByTestId('fixture-wallFront').click();
   await clickAt(page, 1100, 1700);
@@ -144,7 +145,7 @@ test('navrh-zarizovaci-predmety 5 / Z5: rohová vana dosedne do rohu, v panelu p
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await page.goto('./?ukazka=koupelna-osa');
   await page.getByTestId('tool-fixture').click();
   await page.getByTestId('fixture-vana').click();
   await page.getByTestId('fixture-kind-bathtubCorner').click();
@@ -161,7 +162,7 @@ test('navrh-zarizovaci-predmety 6 / Z6: štítky z panelu místnosti, výpis se 
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=zarizovaci-predmety&ukazka=koupelna-osa');
+  await page.goto('./?ukazka=koupelna-osa');
   await page.getByTestId('tool-fixture').waitFor();
   const seed = await page.evaluate(() => {
     const m = window.__bim!.model() as unknown as {

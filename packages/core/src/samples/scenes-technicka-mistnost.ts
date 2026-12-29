@@ -30,7 +30,7 @@ export const UTILITY_ROOM_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-28',
   description:
-    'Technická místnost 3 600 × 2 400. Zkus (adresa s ?flags=zarizovaci-predmety): klikni na pračku v pravém rohu a vypni ' +
+    'Technická místnost 3 600 × 2 400. Zkus: klikni na pračku v pravém rohu a vypni ' +
     'Na sobě se sušičkou, nebo ji v řádku Druh přepni na sušičku. Klikni na dřez a změň Odkap na Vlevo: vana, výřez v desce ' +
     'i vývody se přesunou. Klikni na popisek místnosti › Výkres předmětů: pračka má kohout 500 a sifon 550, výlevka odpad 180. ' +
     'V témže panelu jsou Štítky a Výpis zařizovacích předmětů; podoba Karty ve výpisu je legenda. ' +

@@ -16,11 +16,12 @@ describe('paleta C', () => {
     // Výška palety v rem (1 rem = 12 px) pod lištami: 1366 × 768 ≈ 48, 1366 × 650 ≈ 38, 1920 × 1000 ≈ 67 (lišty 189 px).
     // Základy a terén (makety N1 a PR1) přidaly do Modelovat dva řádky: v 1366 × 768 se sloučí i příbuzné v Modelovat,
     // v 1366 × 650 se Kreslit 2D sbalí do jednoho tlačítka a v 1920 × 1000 má příbuzné pod jednou ikonou. Prostup základem (Z3) je v rodině čtvrtý, řádek navíc má jen plně rozvinutá paleta.
+    // Zařizovací předměty (2026-12-29) přidaly řádek: Modelovat se rozvine od 58 a vše od 78 rem (dřív 55 a 75); tři okna výše beze změny.
     expect(paletteLevels(MODEL_SET.groups, 48)).toEqual([1, 1, 1]);
-    expect(paletteLevels(MODEL_SET.groups, 55)).toEqual([0, 1, 1]);
+    expect(paletteLevels(MODEL_SET.groups, 58)).toEqual([0, 1, 1]);
     expect(paletteLevels(MODEL_SET.groups, 38)).toEqual([1, 1, 2]);
     expect(paletteLevels(MODEL_SET.groups, 67)).toEqual([0, 0, 1]);
-    expect(paletteLevels(MODEL_SET.groups, 75)).toEqual([0, 0, 0]);
+    expect(paletteLevels(MODEL_SET.groups, 78)).toEqual([0, 0, 0]);
   });
 
   it(`${P}: hlavní paleta má všechny nástroje dosavadní palety včetně rodin kreslení 2D`, () => {

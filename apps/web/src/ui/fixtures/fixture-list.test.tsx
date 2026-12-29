@@ -1,14 +1,9 @@
 // Štítky, výpis a výrobek (docs/navrh-zarizovaci-predmety.md, etapa Z6; akceptační list v STAV-zarizovaci-predmety).
 import { buildSample, findSample, FIXTURE_LIST, sequentialIds, type Room } from '@bim-light/core';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { installPanelDom, make, panel } from '../../testing/panel.tsx';
 
-const on = vi.hoisted(() => ({ value: true }));
-vi.mock('../../flags.ts', async (original) => {
-  const real = await original<typeof import('../../flags.ts')>();
-  return { ...real, flag: (n: string) => (n === 'zarizovaci-predmety' ? on.value : real.flag(n)) };
-});
 installPanelDom();
 const { RoomFixtures } = await import('./RoomFixtures.tsx');
 const { ItemPanel } = await import('../cabinet-menu/item/ItemPanel.tsx');
@@ -39,9 +34,7 @@ const itemPanel = (s: Session, template: string) => {
 const lists = (s: Session) => Object.values(s.model.schedules).filter((d) => d.source === 'sanitary');
 const settings = (s: Session) => panel(() => <ScheduleSettings s={s} def={present(lists(s)[0])} />);
 
-afterEach(() => {
-  on.value = true;
-});
+afterEach(() => {});
 
 describe(`${T}: štítky a výpis v panelu místnosti`, () => {
   it(`${T}: Štítky jedním klikem přidá a dalším smaže, řádek ukazuje označení`, () => {
@@ -109,24 +102,8 @@ describe(`${T}: nastavení výkazu`, () => {
     expect(
       ['schedule-picture-dims-', 'schedule-picture-side', 'schedule-min-opening'].map((k) => has(p, k)),
     ).toEqual([...[false, false, false]]);
+    expect(panel(() => <ScheduleInfo s={s} d={present(lists(s)[0])} />).all()).toContain('Vzhled');
     p.click('schedule-form-cards');
     expect(lists(s)[0]?.form).toBe('cards');
-  });
-
-  it(`${T}: bez přepínače zůstává výkaz i panely jako dřív`, () => {
-    on.value = false;
-    const s = session();
-    newSchedule(s, 'sanitary');
-    const def = present(lists(s)[0]);
-    expect([def.name, def.fields.includes('dims'), !!def.picture?.on]).toEqual(['Nový výkaz', false, false]);
-    const p = settings(s);
-    expect(
-      ['schedule-look', 'schedule-field-maker', 'schedule-field-size', 'schedule-min-opening'].map((k) =>
-        has(p, k),
-      ),
-    ).toEqual([false, false, true, true]);
-    expect(p.text('schedule-group')).not.toMatch(/Popis|Připojení|Výrobce/);
-    expect(panel(() => <ScheduleInfo s={s} d={def} />).all()).not.toContain('Vzhled');
-    expect(has(itemPanel(s, 'washbasin').p, 'fixture-product')).toBe(false);
   });
 });

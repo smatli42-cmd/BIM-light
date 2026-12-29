@@ -1,7 +1,6 @@
 // Zařizovací předměty a vývody ve výkresu místnosti (docs/navrh-zarizovaci-predmety.md, Z3): volba nahoře v pravém panelu
-// výkresu, za přepínačem. Dosavadní výkres obkladu je bez předmětů, dokud je tu někdo nezapne.
+// výkresu. Dosavadní výkres obkladu je bez předmětů, dokud je tu někdo nezapne.
 import type { RoomElevation } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import '../../styles/fixtures.css';
 
@@ -12,7 +11,6 @@ const FIXTURES = [
 ] as const;
 
 export function DrawingFixtures({ s, e }: { s: Session; e: RoomElevation }) {
-  if (!flag('zarizovaci-predmety')) return null;
   return (
     <label class="fx-drawing">
       Na stěnách

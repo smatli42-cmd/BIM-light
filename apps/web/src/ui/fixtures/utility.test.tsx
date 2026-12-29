@@ -1,17 +1,13 @@
 // Technika a teplo v panelu (docs/navrh-zarizovaci-predmety, maketa scény Nabídka; etapa Z5 B): pračka, dřez s odkapem,
-// výlevka a otopný žebřík – druhy, vložení klikem, vývody; bez přepínače v nabídkách nejsou.
+// výlevka a otopný žebřík – druhy, vložení klikem, vývody.
 import { buildSample, findSample, sequentialIds, type Id } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { onlyFixtureTool, openFixtures } from '../../session/fixtures.ts';
 import { selectIds } from '../../session/groups.ts';
 import { Session } from '../../session/session.ts';
 import { at, attachPlan } from '../../testing/house-session.ts';
 import { installPanelDom, panel } from '../../testing/panel.tsx';
 
-vi.mock('../../flags.ts', async (original) => {
-  const real = await original<typeof import('../../flags.ts')>();
-  return { ...real, flag: (n: string) => n === 'zarizovaci-predmety' || real.flag(n) };
-});
 installPanelDom();
 const { FixturePanel } = await import('./FixturePanel.tsx');
 const { ItemPanel, panelItem } = await import('../cabinet-menu/item/ItemPanel.tsx');
@@ -94,7 +90,7 @@ describe(`${T}: technika a teplo`, () => {
     expect(show(byTemplate(s, 'slopSink').id).text('fixture-outlets')).toContain('odpad 180');
   });
 
-  it(`${T}: nové druhy jsou jen v nástroji za přepínačem, starý dřez a radiátor i v Nábytku`, () => {
+  it(`${T}: nové druhy jsou jen v nástroji Zařizovací předměty, starý dřez a radiátor i v Nábytku`, () => {
     const now = ['kitchenSink', 'slopSink', 'washer', 'dryer', 'towelRadiator', 'sink', 'radiator'];
     expect(now.filter(onlyFixtureTool)).toEqual(now.slice(0, 5));
   });

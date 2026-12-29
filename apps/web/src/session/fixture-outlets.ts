@@ -1,10 +1,7 @@
 // Vývody u zařizovacího předmětu (docs/navrh-zarizovaci-predmety.md, Z3): které míry šablony patří do řádku Vývody a kdy se
-// ukážou. Bez přepínače vypadají panely jako před etapou Z3.
+// ukážou.
 import { type ItemParams, type ParamSpec } from '@bim-light/core';
-import { flag } from '../flags.ts';
 
-/** Míry přidané etapou Z3; míra `drain` (osa odpadu) je starší. */
-const NEW_KEYS = ['supply', 'portGap', 'waste', 'plate'];
 const OUTLET_KEYS = ['supply', 'portGap', 'waste', 'drain'];
 /** Šablony s vývody ve výkresu koupelny. */
 const WITH_OUTLETS = [
@@ -22,9 +19,7 @@ export const outletParams = (
   params: readonly ParamSpec[],
   values: ItemParams,
 ): readonly ParamSpec[] =>
-  flag('zarizovaci-predmety') && has(WITH_OUTLETS, template) && values['tap'] !== 'Bez'
-    ? params.filter((x) => has(OUTLET_KEYS, x.key))
-    : [];
+  has(WITH_OUTLETS, template) && values['tap'] !== 'Bez' ? params.filter((x) => has(OUTLET_KEYS, x.key)) : [];
 
 /** Ostatní míry: bez vývodů, výška tlačítka jen u WC s tlačítkem. */
 export function bodyParams(
@@ -33,18 +28,9 @@ export function bodyParams(
   values: ItemParams,
 ): readonly ParamSpec[] {
   if (!has(WITH_OUTLETS, template)) return params;
-  const on = flag('zarizovaci-predmety');
-  const hidden = (k: string) =>
-    on ? has(OUTLET_KEYS, k) || (k === 'plate' && values['flush'] === 0) : has(NEW_KEYS, k);
+  const hidden = (k: string) => has(OUTLET_KEYS, k) || (k === 'plate' && values['flush'] === 0);
   return params.filter((x) => !hidden(x.key));
 }
-
-/** Míry dílu v sestavě (řádek Vývody tam není): bez přepínače jen ty z doby před Z3. */
-export const partParams = (
-  template: string,
-  params: readonly ParamSpec[],
-  values: ItemParams,
-): readonly ParamSpec[] => (flag('zarizovaci-predmety') ? params : bodyParams(template, params, values));
 
 const WORD: Readonly<Record<string, string>> = {
   ...{ supply: 'voda', portGap: 'rozteč', waste: 'odpad', drain: 'odpad' },

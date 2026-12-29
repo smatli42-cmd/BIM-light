@@ -2,7 +2,6 @@
 // Sloupce a Filtr se souhrnem. Sloupce a filtr se nastavují dál v okně výkazu (u tabulky, kde je výsledek
 // vidět); info box říká, co výkaz ukazuje (Rozhodl Code R5).
 import { NO_DIMS, pictureSettings, SCHEDULE_SOURCE_DEFS, type ScheduleDef } from '@bim-light/core';
-import { listHidden } from '../../session/fixture-list.ts';
 import type { Session } from '../../session/session.ts';
 import { Group, Groups, InfoHead } from './parts.tsx';
 
@@ -33,7 +32,7 @@ export function ScheduleInfo({ s, d }: { s: Session; d: ScheduleDef }) {
     <>
       <InfoHead icon="table" title={d.name} sub="výkaz" />
       <Groups>
-        {SCHEDULE_SOURCE_DEFS[d.source].picture && !listHidden(d.source) && (
+        {SCHEDULE_SOURCE_DEFS[d.source].picture && (
           <Group s={s} k="vz" icon="table" title="Vzhled" sum={lookSummary(d)}>
             <p class="ib5-cap">
               Tabulka nebo karty, obrázek prvku, jeho měřítko a kóty – nastavuje se v okně výkazu.

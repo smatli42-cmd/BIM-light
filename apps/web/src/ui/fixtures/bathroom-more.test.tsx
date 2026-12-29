@@ -1,17 +1,13 @@
 // Zbylé předměty koupelny v panelu (docs/navrh-zarizovaci-predmety, maketa scény Nabídka a Vybrané umyvadlo; etapa Z5):
-// druhy umyvadla, vany a bidetu, vývody, ruční sprcha, bez přepínače nic nového.
+// druhy umyvadla, vany a bidetu, vývody, ruční sprcha.
 import { buildSample, findSample, sequentialIds, type Id } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { fixtureUi, openFixtures } from '../../session/fixtures.ts';
 import { selectIds } from '../../session/groups.ts';
 import { Session } from '../../session/session.ts';
 import { at, attachPlan } from '../../testing/house-session.ts';
 import { installPanelDom, make, panel } from '../../testing/panel.tsx';
 
-vi.mock('../../flags.ts', async (original) => {
-  const real = await original<typeof import('../../flags.ts')>();
-  return { ...real, flag: (n: string) => n === 'zarizovaci-predmety' || real.flag(n) };
-});
 installPanelDom();
 const { FixturePanel } = await import('./FixturePanel.tsx');
 const { ItemPanel } = await import('../cabinet-menu/item/ItemPanel.tsx');

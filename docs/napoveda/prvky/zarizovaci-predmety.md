@@ -9,7 +9,7 @@ nastroje: [fixture]
 zády ke stěně a jeho osu umístíš jednou napsanou mírou. **Osa** je svislá rovina středem předmětu, od ní se na stavbě
 měří vývody.
 
-Zatím je za přepínačem: otevři program s adresou `?flags=zarizovaci-predmety`. Vyzkoušej ve scéně
+Vyzkoušej ve scéně
 [Koupelna 3 × 2 m](ukazka:koupelna-osa), všechny druhy koupelny jsou ve scéně [Druhy předmětů](ukazka:koupelna-druhy), pračka, dřez,
 výlevka a žebřík ve scéně [Technická místnost](ukazka:technicka-mistnost).
 

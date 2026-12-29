@@ -1,7 +1,6 @@
 // Sady palety C podle schválené makety (revize rozhraní R3, varianta B, app1.js PAL): půdorys a řez (model),
 // výkres (sheet), Editor 2D (d2) a razítko. Názvy, ikony a pořadí jsou z makety; klíč tlačítka `tool-<nástroj>`
 // je stejný jako v layout/tool-defs.ts (testy a nápověda). Akci dodá MainPalette / paleta okna podle `tool`.
-import { flag } from '../../flags.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { IconName } from '../icons/paths.ts';
 import type { PalGroup, PalSet, PalTool } from './pal-model.ts';
@@ -114,7 +113,7 @@ const MODEL_GROUP: PalGroup = {
       ]),
       quiet: true,
     },
-    ...(flag('zarizovaci-predmety') ? [t('fixture', 'Zařizovací předměty', 'fixture')] : []),
+    t('fixture', 'Zařizovací předměty', 'fixture'),
     TERRAIN,
   ],
 };

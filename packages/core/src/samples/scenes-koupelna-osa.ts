@@ -31,8 +31,8 @@ export const BATHROOM_AXIS_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-28',
   description:
-    'Levá místnost 3 000 × 2 000 s dveřmi 700, radiátorem na pravé stěně a starším volným WC vlevo. Zkus (adresa s ' +
-    '?flags=zarizovaci-predmety): ikona Zařizovací předměty › WC, najeď k horní stěně, napiš 450 a Enter; pak ' +
+    'Levá místnost 3 000 × 2 000 s dveřmi 700, radiátorem na pravé stěně a starším volným WC vlevo. Zkus: ' +
+    'ikona Zařizovací předměty › WC, najeď k horní stěně, napiš 450 a Enter; pak ' +
     'Umyvadlo vedle něj, 600 a Enter (měří se od osy WC). Tab měří z druhé strany, Mezerník otočí, Alt vloží volně, ' +
     'Shift nechá předmět v ruce. Klikni na vložený kus: míru na osu přepíšeš v kótě i v panelu, posuň stěnu a jde ' +
     's ní. Klikni na WC vlevo › Uchytit ke stěně. Sprcha › klik u pravého horního rohu: dosedne na obě stěny, baterie je ' +

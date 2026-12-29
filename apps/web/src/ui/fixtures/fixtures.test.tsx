@@ -1,7 +1,7 @@
 // Panel zařizovacích předmětů (docs/navrh-zarizovaci-predmety.md kap. 6, etapa Z1): nabídka podle makety, vkládání,
-// vybraný kus (druh, míra na osu, stěna, uchycení) a meze kontroly; bez přepínače zůstává dosavadní podoba.
+// vybraný kus (druh, míra na osu, stěna, uchycení) a meze kontroly.
 import { buildSample, FIXTURE_LIMITS, findSample, sequentialIds, type Id } from '@bim-light/core';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { elementTempViews } from '../../interaction/element-temp.ts';
 import { storeyIssues } from '../../session/check-issues.ts';
 import { fixtureLimits, setFixtureLimits } from '../../session/fixture-limits.ts';
@@ -12,11 +12,6 @@ import { Session } from '../../session/session.ts';
 import { at, attachPlan } from '../../testing/house-session.ts';
 import { installPanelDom, make, panel } from '../../testing/panel.tsx';
 
-const on = vi.hoisted(() => ({ value: true }));
-vi.mock('../../flags.ts', async (original) => {
-  const real = await original<typeof import('../../flags.ts')>();
-  return { ...real, flag: (n: string) => (n === 'zarizovaci-predmety' ? on.value : real.flag(n)) };
-});
 installPanelDom();
 const { FixturePanel } = await import('./FixturePanel.tsx');
 const { CheckGroup } = await import('../infopanel/check-group.tsx');
@@ -42,7 +37,6 @@ function withWc() {
 const itemPanel = (s: Session, id: Id) => panel(() => <ItemPanel s={s} it={present(s.model.items[id])} />);
 
 afterEach(() => {
-  on.value = true;
   setFixtureLimits(FIXTURE_LIMITS);
 });
 
@@ -250,7 +244,7 @@ describe(`${T} 6: vybraný předmět`, () => {
   });
 });
 
-describe(`${T} 6: kontrola, meze a přepínač`, () => {
+describe(`${T} 6: kontrola a meze`, () => {
   const near = () => {
     const s = session();
     const id = make(s, 'item.place', {
@@ -274,21 +268,5 @@ describe(`${T} 6: kontrola, meze a přepínač`, () => {
     expect(fixtureLimits()).toEqual(FIXTURE_LIMITS);
     selectIds(s, [id]);
     expect(itemPanel(s, id).text('fixture-issues')).toContain('stačí 450');
-  });
-
-  it(`${T} 6: bez přepínače se nové nálezy, údaje ani kóty neukazují`, () => {
-    const { s, id } = near();
-    on.value = false;
-    toggleGroup(s, 'kontr');
-    expect(panel(() => <CheckGroup s={s} />).show()).not.toContain('fixture-limits');
-    expect(storeyIssues(s).filter((i) => i.kind.startsWith('fixture'))).toEqual([]);
-    selectIds(s, [id]);
-    s.run('item.attachToWall', { itemId: id });
-    expect(elementTempViews(s, s.model)).toBeNull();
-    expect(
-      itemPanel(s, id)
-        .show()
-        .filter((x) => x.startsWith('fixture-')),
-    ).toEqual([]);
   });
 });
