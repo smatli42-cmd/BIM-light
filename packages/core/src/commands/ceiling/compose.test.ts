@@ -7,6 +7,10 @@ import { CEILING_BARE } from '../../samples/scenes-podhledy.ts';
 import { createCoreRegistry } from '../all.ts';
 import { Editor } from '../editor.ts';
 
+const must = <V>(v: V | undefined): V => {
+  if (v === undefined) throw new Error('chybí');
+  return v;
+};
 const T = 'navrh-podhledy P11';
 interface Out {
   ceilingId: string;
@@ -71,6 +75,42 @@ describe('ceiling.compose', () => {
       value: '2 680 mm',
     });
     expect(design.find((d) => d.name === 'LED u stěny')?.note).toBe('stěna severní');
+  });
+
+  it(`${T}: hotová úroveň si nechá id, rastr od rohu i jednu jinou stranu, změní se jen výška a poloha`, () => {
+    const { editor, compose, room } = start();
+    const ok = (name: string, p: Record<string, unknown>) =>
+      expect(editor.execute(name, p)).toMatchObject({ ok: true });
+    const drop = { kind: 'drop', center: { x: 1500, y: 1500 }, width: 1800, depth: 1200, clearHeight: 2400 };
+    const { ceilingId } = compose({
+      ...{ roomId: room('Obývací'), clearHeight: 2600, typeId: 'po5' },
+      levels: [drop, { ...drop, kind: 'island', center: { x: 5000, y: 3000 } }],
+    });
+    const now = () => must(editor.model.ceilings[ceilingId]);
+    const levelId = now().levels?.[0]?.id ?? '';
+    ok('ceiling.updateLevel', { ceilingId, levelId, gridStart: 'corner' });
+    ok('ceiling.setEdge', { ceilingId, a: levelId, b: 'base', edge: 'led', at: { x: 1500, y: 2100 } });
+    const was = now();
+    const read = () => {
+      const r = editor.query('ceiling.context', { ceilingId });
+      return (r.ok ? r.data : null) as { ceiling: { levels: Record<string, unknown>[] } };
+    };
+    const [first, second] = read().ceiling.levels;
+    expect(first).not.toHaveProperty('edge');
+    compose({ ceilingId, levels: [first, second] });
+    expect(now()).toEqual(was);
+    compose({ ceilingId, levels: [{ ...first, clearHeight: 2350 }] });
+    expect(now().levels).toEqual([{ ...was.levels?.[0], height: { from: 'floor', value: 2350 } }]);
+    compose({ ceilingId, levels: [{ id: levelId, kind: 'drop', center: { x: 1700, y: 1500 } }] });
+    const l = now().levels?.[0];
+    expect(l).toMatchObject({ id: levelId, gridStart: 'corner' });
+    expect(l?.shape.kind === 'own' && Math.min(...l.shape.points.map((p) => p.x))).toBeCloseTo(800);
+  });
+
+  it(`${T}: zařízení vedle podhledu popis odmítne, do jiné místnosti ho nedá`, () => {
+    const { compose, room } = start();
+    const lamp = { kind: 'pendant', point: { x: -1400, y: 1000 } };
+    expect(() => compose({ roomId: room('Obývací'), fixtures: [lamp] })).toThrow(/Zařízení 1: bod leží mimo/);
   });
 
   it(`${T}: místnost i podhled najednou nejde a místnost s podhledem druhý nedostane`, () => {

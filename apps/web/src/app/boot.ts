@@ -2,6 +2,7 @@
 // průběžné ukládání. Otevření projektu (Nový, Otevřít, Poslední, obnova) založí nové sezení – historie Zpět
 // začíná čistě a žádný stav nástrojů nezůstane z předchozího projektu (sekce 17).
 import type { Model } from '@bim-light/core';
+import { aiState } from '../ai/ai-state.ts';
 import { Controller } from '../interaction/controller.ts';
 import { isStoredSafeMode } from '../platform/stored.ts';
 import { watchSolidKernel } from '../platform/solid-kernel.ts';
@@ -53,6 +54,8 @@ function prepareSolidKernel() {
 }
 
 function boot(model: Model | undefined, init: ProjectInit, fit: Fit, skipped: string[] = []): Boot {
+  // AI, která ještě píše do předchozího projektu, končí s ním: návrh by se jinak uložil přes jeho novější stav.
+  if (current) aiState(current).abort?.abort();
   const s = new Session(model);
   current = s;
   setCurrentSession(s);

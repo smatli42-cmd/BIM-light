@@ -393,6 +393,13 @@ P11, popsat slovy (čeká na uživatele, P10 má body 96–107):
 113. **Stěna s oknem** je jen ta, která má okno v téhle místnosti. Dřív dostala záclonový kaslík i koupelna, když okno bylo
      v téže stěně vedle v obýváku.
 
+114. **Hotová úroveň má v popisu id** a AI mění jen to, co je jinak. Rastr kazet, výjimky hran, kóty i pořadí tak zůstanou.
+     Úroveň, která v popisu chybí, se smaže.
+115. **Změna podhledu během běhu AI** má přednost: návrh se nepoužije a program to řekne. Otevření jiného projektu běh ukončí.
+
+Kontrola rozdílu (29. 12. 2026): tři chyby, tři rizika a tři drobnosti, všechny opravené s testy
+(`compose.test.ts`, `scenario-podhledy-slovy.test.ts`, `slovy-panel.test.tsx`).
+
 ### P11: maketa × program
 
 | Maketa (stav Popsat slovy) | Program | Proč se liší |

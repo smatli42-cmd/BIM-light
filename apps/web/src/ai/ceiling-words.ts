@@ -8,9 +8,10 @@ import {
   replayWrites,
   solvedCeiling,
   type Id,
+  type Model,
 } from '@bim-light/core';
 import type { BetaTool } from '@anthropic-ai/sdk/resources/beta/messages/messages';
-import { isWordsOpen, keepWords, type CeilingWords } from '../session/ceiling-words.ts';
+import { isWordsOpen, keepWords, movedOn, type CeilingWords } from '../session/ceiling-words.ts';
 import { showTwoWindows } from '../session/ceiling-view.ts';
 import { blockedByLock } from '../session/edit-lock.ts';
 import { oneStep } from '../session/history.ts';
@@ -52,18 +53,24 @@ function busy(s: Session): string | null {
   return null;
 }
 
+/** Konec běhu; když uživatel stránku mezitím zavřel, dozví se výsledek z hlášky. */
 function end(s: Session, p: CeilingWords, reply: string, bad: boolean) {
   Object.assign(p, { running: false, reply, bad });
+  const done = p.after ? 'Návrh podhledu je hotový. Zpět ho vrátí.' : '';
+  if (!isWordsOpen(s, p)) s.toast([done, reply].filter(Boolean).join(' '), bad ? 'bad' : undefined);
   s.changed();
 }
 
 /** Zapíše návrh a ukáže pohled na strop s řezem; vrátí chybu, nebo null. */
-function apply(s: Session, p: CeilingWords, ai: AiSession): string | null {
+function apply(s: Session, p: CeilingWords, ai: AiSession, was: Model): string | null {
+  if (!s.model.ceilings[p.ceilingId]) return 'Podhled mezitím zmizel, návrh se nepoužil.';
+  if (movedOn(s, p, was)) return 'Podhled jste mezitím upravili, návrh se proto nepoužil. Zkuste to znovu.';
   if (ai.writes.some((w) => w.params['ceilingId'] !== p.ceilingId))
     return 'AI chtěla měnit i jiný podhled, návrh se proto nepoužil. Zkuste to znovu.';
   if (liveBatch(s)) return 'Projekt mezitím upravuje připojená AI. Zkuste to znovu, až skončí.';
   if (userEditing(s)) return 'Nejdřív dokončete rozdělané úpravy (Hotovo, nebo Zrušit) a zkuste to znovu.';
   const open = isWordsOpen(s, p);
+  const before = s.editor.model;
   let problem: string | null = null;
   oneStep(s, 'Podhled popsaný slovy', () => {
     const r = replayWrites(s.editor, ai.writes, 'Podhled popsaný slovy');
@@ -71,9 +78,9 @@ function apply(s: Session, p: CeilingWords, ai: AiSession): string | null {
     else if (open) showTwoWindows(s);
   });
   if (problem) return problem;
+  if (s.editor.model === before) return 'Podhled už popisu odpovídá, nic se nezměnilo.';
   p.after = s.editor.model;
   keepWords(s, p, open);
-  if (!open) s.toast('Návrh podhledu je hotový. Zpět ho vrátí.');
   return null;
 }
 
@@ -85,7 +92,8 @@ export async function designCeiling(s: Session, p: CeilingWords, deps: { send?: 
   const no = busy(s);
   if (no || (!st.key && !deps.send)) return end(s, p, no ?? '', !!no);
   if (blockedByLock(s)) return;
-  const ai = new AiSession(s.editor.model, {
+  const was = s.editor.model;
+  const ai = new AiSession(was, {
     ...{ registry: s.registry, toolset: CEILING_TOOLSET, sessionTools: [], variant: s.editor.variant },
   });
   const abort = new AbortController();
@@ -124,6 +132,12 @@ export async function designCeiling(s: Session, p: CeilingWords, deps: { send?: 
     ...{ cache_read_input_tokens: st.usage.cacheRead, cache_creation_input_tokens: st.usage.cacheWrite },
   });
   Object.assign(st, { status: 'idle', abort: null });
-  if (!problem && ai.writes.length) problem = apply(s, p, ai);
+  // Otevření jiného projektu běh přerušilo (app/boot.ts): do starého sezení se už nic nezapíše.
+  if (!problem && abort.signal.aborted) problem = STOPPED.aborted;
+  try {
+    if (!problem && ai.writes.length) problem = apply(s, p, ai, was);
+  } catch (e) {
+    problem = `Návrh nejde zapsat, chyba programu (${e instanceof Error ? e.message : String(e)}).`;
+  }
   end(s, p, problem ?? (/^hotovo[.!]?$/i.test(said) ? '' : said), !!problem);
 }

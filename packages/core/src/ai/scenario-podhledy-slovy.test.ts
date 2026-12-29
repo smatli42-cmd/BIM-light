@@ -112,8 +112,10 @@ describe('AI scénář: podhled popsaný slovy', () => {
     };
     const was = design();
     const levels = context().ceiling?.levels ?? [];
+    const data = ai.model.ceilings[ceilingId];
     call('ceiling.compose', { ceilingId, levels });
     expect(design()).toEqual(was);
+    expect(ai.model.ceilings[ceilingId]).toEqual(data);
     const more = {
       kind: 'island',
       name: 'Nad sedačkou',

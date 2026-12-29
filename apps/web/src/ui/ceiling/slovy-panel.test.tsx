@@ -63,10 +63,13 @@ function open() {
   const compose: FakeTurn = {
     tools: [{ name: 'ceiling_compose', input: { ceilingId: one().id, levels: LEVELS, windows: 'curtain' } }],
   };
-  const design = async (script: readonly FakeTurn[]) => {
+  /** `during` = co uživatel stihne, než AI odpoví. */
+  const design = async (script: readonly FakeTurn[], during = () => {}) => {
     page().text = CEILING_SENTENCE;
     const send = fakeSend(script);
-    await designCeiling(s, page(), { send });
+    const run = designCeiling(s, page(), { send });
+    during();
+    await run;
     show();
     return send;
   };
@@ -136,6 +139,29 @@ describe(`${P}: Popsat slovy`, () => {
     await p.design([{ tools: [{ name: 'ceiling_compose', input: { roomId: room } }] }]);
     expect(p.text('ceiling-words-reply')).toMatch(/jiný podhled/);
     expect(p.s.model).toBe(was);
+  });
+
+  it(`${P}: podhled upravený nebo smazaný během běhu AI se nepřepíše a uživatel se to dozví`, async () => {
+    const p = open();
+    const toast = vi.spyOn(p.s, 'toast');
+    const id = p.one().id;
+    await p.design([p.compose], () => p.s.run('ceiling.addLevel', { ceilingId: id, kind: 'band' }));
+    expect(p.text('ceiling-words-reply')).toMatch(/mezitím upravili/);
+    expect(p.one().levels).toHaveLength(1);
+    const page = p.page();
+    await designCeiling(p.s, Object.assign(page, { text: CEILING_SENTENCE }), {
+      send: async (...a) => (p.s.run('ceiling.delete', { ceilingIds: [id] }), fakeSend([p.compose])(...a)),
+    });
+    expect(page.reply).toMatch(/zmizel/);
+    expect(toast).toHaveBeenLastCalledWith(expect.stringMatching(/zmizel/), 'bad');
+  });
+
+  it(`${P}: otevření jiného projektu běh ukončí a do starého se nic nezapíše`, async () => {
+    const p = open();
+    const was = p.s.model;
+    await p.design([p.compose], () => aiState(p.s).abort?.abort());
+    expect(p.s.model).toBe(was);
+    expect(p.text('ceiling-words-reply')).toMatch(/Přerušeno/);
   });
 
   it(`${P}: bez klíče nabídne zadat klíč, nebo zkopírovat zadání pro připojenou AI`, () => {

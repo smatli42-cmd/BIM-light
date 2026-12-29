@@ -12,13 +12,13 @@ import { openingLevels } from '../opening/geometry.ts';
 import type { Room } from '../room/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { ceilingIssues } from './check.ts';
-import { ceilingDesign, levelEdge } from './describe.ts';
-import { edgeRows, facingOf, openingsAt } from './edge-rows.ts';
+import { composeLevels } from './compose-form.ts';
+import { ceilingDesign } from './describe.ts';
+import { facingOf, openingsAt } from './edge-rows.ts';
 import { levelBoxCenter as center, boxOf, type LevelBox } from './level-box.ts';
 import { tablesIn } from './level-snap.ts';
 import { insidePolys } from './segments.ts';
 import { roomFloorLevel, roomPolys, roomStructureLevel, type CeilingSolved } from './solve.ts';
-import type { CeilingLevel } from './types.ts';
 import { wallSides, type CeilingWallSide } from './walls.ts';
 
 const r = Math.round;
@@ -91,28 +91,6 @@ function furniture(m: Model, storeyId: Id, plan: readonly PlanePolygon[]) {
     .filter((t) => insidePolys(center(t.box), plan))
     .slice(0, FURNITURE_LIMIT)
     .map(({ box, top, ...t }) => ({ ...t, ...boxRow(box), ...(top !== undefined && { top: r(top) }) }));
-}
-
-const heightOf = ({ height: h }: CeilingLevel) =>
-  h.from === 'slab' ? { drop: h.value } : { clearHeight: h.value };
-
-function shapeOf({ shape }: CeilingLevel) {
-  if (shape.kind === 'band') return { width: shape.width };
-  const { points, bulges, radius } = shape;
-  return { points, ...(bulges && { bulges }), ...(radius && { radius }) };
-}
-
-/** Úrovně hotového podhledu jako parametr levels příkazu ceiling.compose. */
-function composeLevels(m: Model, s: CeilingSolved) {
-  const rows = edgeRows(m, s);
-  return (s.ceiling.levels ?? []).map((l) => {
-    const type = levelEdge(rows, l.id);
-    return {
-      ...{ kind: l.kind, name: l.name, ...shapeOf(l), ...heightOf(l) },
-      ...(l.typeId && { typeId: l.typeId }),
-      ...(type && { edge: m.ceilingEdgeTypes[type.id] ? type.id : type.kind }),
-    };
-  });
 }
 
 /** Okolí místnosti `room`, nebo podhledu `s` (i mimo místnost). */

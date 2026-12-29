@@ -19,6 +19,10 @@ export interface CeilingWords {
   after: Model | null;
 }
 
+/** Změnil se podhled během běhu AI, nebo zmizel? */
+export const movedOn = (s: Session, p: CeilingWords, was: Model): boolean =>
+  JSON.stringify(s.model.ceilings[p.ceilingId]) !== JSON.stringify(was.ceilings[p.ceilingId]);
+
 const pages = new WeakMap<Session, CeilingWords>();
 
 /** Funkce P11 za přepínačem `?flags=podhledy-slovy`. */

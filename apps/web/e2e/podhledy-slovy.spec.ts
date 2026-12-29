@@ -70,11 +70,11 @@ test(`${T}: věta z makety navrhne podhled, Vrátit ho odebere a Nechat nechá j
   await page.getByTestId('ceiling-words-go').click();
   const table = page.getByTestId('ceiling-words-design');
   await expect(table.locator('tr')).toHaveText([
-    /Základní výška2.650 mm/,
-    /Pás po obvodu 500 mm, LED kaslík2.500 mm/,
-    /Sníženina nad linkou 3.600 × 1.5002.400 mm/,
-    /Ostrůvek nad stolem 1.800 × 9002.400 mm/,
-    /Záclonový kaslík u oken200 mm/,
+    /Základní výška2.650\smm/,
+    /Pás po obvodu 500\smm, LED kaslík2.500\smm/,
+    /Sníženina nad linkou 3.600\s×\s1.5002.400\smm/,
+    /Ostrůvek nad stolem 1.800\s×\s9002.400\smm/,
+    /Záclonový kaslík u oken200\smm/,
   ]);
   await expect(page.locator('.windows.stacked')).toBeVisible();
   expect(JSON.stringify(seen.bodies[0]?.messages)).toContain('Obývák s kuchyní');
@@ -107,6 +107,25 @@ test(`${T}: dlaždice u nového podhledu založí rovný podhled a otevře strá
   await page.getByTestId('ceiling-add-words').click();
   await page.getByTestId('ceiling-words-back').click();
   await expect(page.getByTestId('ceiling-add')).toBeVisible();
+});
+
+test(`${T}: otevření jiného projektu běžící AI ukončí`, async ({ page }) => {
+  let stopped = false;
+  page.on('requestfailed', (r) => (stopped ||= r.method() === 'POST'));
+  await mockApi(page, () => new Promise(() => undefined));
+  await open(page, 'podhledy-slovy');
+  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('ceiling-preset-words').click();
+  await click(page, 6000, 1500);
+  await page.getByTestId('ceiling-words-text').fill(SENTENCE);
+  await key(page);
+  await page.getByTestId('ceiling-words-go').click();
+  await expect(page.getByTestId('ceiling-words-stop')).toBeVisible();
+  await page.getByTestId('project-menu').click();
+  await page.getByTestId('project-new').click();
+  await page.getByTestId('new-project-create').click();
+  await expect.poll(() => page.evaluate(() => Object.keys(window.__bim!.model().ceilings).length)).toBe(0);
+  await expect.poll(() => stopped).toBe(true);
 });
 
 test(`${T}: bez přepínače dlaždice Popsat slovy není`, async ({ page }) => {

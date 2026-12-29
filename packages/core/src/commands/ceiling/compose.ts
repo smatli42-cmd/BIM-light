@@ -1,24 +1,25 @@
 // Příkaz ceiling.compose (podhledy P11): celý podhled jedním popisem, tedy výška, úrovně s tvarem hrany, ukončení u
 // stěn a zařízení. Skládá ho stejnými příkazy, jaké používá myš, takže výsledek jde dál upravovat jako kreslený rukou.
 import { ceilingIssues } from '../../ceiling/check.ts';
-import { ceilingDesign, ownEdges } from '../../ceiling/describe.ts';
-import { edgeRows, wallRows } from '../../ceiling/edge-rows.ts';
+import { ceilingDesign } from '../../ceiling/describe.ts';
+import { wallRows } from '../../ceiling/edge-rows.ts';
+import { insidePolys } from '../../ceiling/segments.ts';
 import type { FaceSide } from '../../covering/types.ts';
+import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
-import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
-import { CommandFailure, defineCommand, fail, type CommandContext, type CommandResult } from '../types.ts';
+import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { ceilingCreate } from './create.ts';
 import { ceilingUpdate } from './edit.ts';
 import { EDGE_SCHEMA, WALL_EDGE_SCHEMA } from './edge-shared.ts';
-import { ceilingSetEdge, ceilingSetWallEdge } from './edge.ts';
+import { ceilingSetWallEdge } from './edge.ts';
 import { ceilingArrayFixtures } from './fixture-row.ts';
 import { ceilingAddFixture } from './fixture.ts';
-import { ceilingAddLevel, ceilingDeleteLevel } from './level.ts';
+import { composeInto, dropLevels, step, type LevelInput, type Work } from './compose-levels.ts';
+import { ceilingAddLevel } from './level.ts';
 import { levelsOf, solvedOf } from './level-shared.ts';
 import { ceilingOf, GROUP, HEIGHT_SCHEMA, lowerNotes, TYPE_SCHEMA, type HeightInput } from './shared.ts';
 
-type LevelInput = Omit<Parameters<typeof ceilingAddLevel.run>[1], 'ceilingId'> & { edge?: string };
 type FixtureInput = Omit<Parameters<typeof ceilingAddFixture.run>[1], 'storeyId' | 'status'>;
 type RowInput = Omit<Parameters<typeof ceilingArrayFixtures.run>[1], 'storeyId'>;
 
@@ -34,26 +35,6 @@ interface Params extends HeightInput {
   rows?: RowInput[];
 }
 
-/** Rozdělaný podhled: každý krok je jeden příkaz nad výsledkem předchozího. */
-interface Work {
-  model: Model;
-  readonly created: Id[];
-  readonly notes: string[];
-}
-
-/** Provede krok; chyba řekne, které části popisu se týká. */
-function step(w: Work, what: string, run: (m: Model) => CommandResult): readonly Id[] {
-  try {
-    const r = run(w.model);
-    w.model = r.model;
-    w.created.push(...(r.created ?? []));
-    return r.created ?? [];
-  } catch (e) {
-    if (e instanceof CommandFailure) fail(e.code, `${what}: ${e.message}`);
-    throw e;
-  }
-}
-
 /** Základní úroveň: nový podhled místnosti, nebo nová výška a skladba hotového. */
 function base(w: Work, p: Params, ctx: CommandContext): Id {
   const height = {
@@ -66,28 +47,15 @@ function base(w: Work, p: Params, ctx: CommandContext): Id {
     return step(w, 'Podhled', (m) => ceilingCreate.run(m, { roomId, ...height }, ctx))[0] ?? '';
   }
   const id = ceilingOf(w.model, p.ceilingId ?? '').id;
-  if (p.levels)
-    for (const l of levelsOf(ceilingOf(w.model, id)))
-      step(w, l.name, (m) => ceilingDeleteLevel.run(m, { ceilingId: id, levelId: l.id }, ctx));
+  if (p.levels) dropLevels(w, id, p.levels, ctx);
   if (Object.keys(height).length)
     step(w, 'Podhled', (m) => ceilingUpdate.run(m, { ceilingIds: [id], ...height }, ctx));
   return id;
 }
 
-/** Úrovně a potom tvary jejich hran: sousedy jde určit, až když jsou všechny. */
-function levels(w: Work, ceilingId: Id, list: readonly LevelInput[], ctx: CommandContext) {
-  const made = list.map(({ edge, ...l }) => {
-    const what = `Úroveň ${l.name ?? l.kind}`;
-    const [id = ''] = step(w, what, (m) => ceilingAddLevel.run(m, { ceilingId, ...l }, ctx));
-    return { id, edge, what };
-  });
-  for (const { id, edge, what } of made) {
-    if (!edge) continue;
-    const own = ownEdges(edgeRows(w.model, solvedOf(w.model, ceilingId)), id);
-    if (!own.length) w.notes.push(`${what}: tvar hrany nemá kam přijít, úroveň žádnou hranu nemá.`);
-    for (const { pair } of own)
-      step(w, what, (m) => ceilingSetEdge.run(m, { ceilingId, a: pair[0], b: pair[1], edge }, ctx));
-  }
+/** Zařízení patří do tohohle podhledu; bod vedle by ho položil do jiné místnosti. */
+function inside(w: Work, ceilingId: Id, what: string, p: Vec2) {
+  if (!insidePolys(p, solvedOf(w.model, ceilingId).plan)) fail('invalid', `${what}: bod leží mimo podhled`);
 }
 
 /** Ukončení: všechny stěny, pak stěny s okny, nakonec jednotlivé stěny. */
@@ -111,11 +79,16 @@ const LEVELS: JsonSchema = {
   type: 'array',
   maxItems: 20,
   description:
-    'úrovně v jiné výšce než základní, jako ceiling.addLevel; pozdější překrývá dřívější. Zadané nahradí dosavadní (i s výjimkami tvaru jejich hran), prázdné je smažou.',
+    'úrovně v jiné výšce než základní, jako ceiling.addLevel; pozdější překrývá dřívější. S id z ceiling.context hotová ' +
+    'úroveň zůstane a změní se jen v tom, co je jinak; bez id vznikne nová. Hotová, která v seznamu chybí, se smaže.',
   items: S.object(
     {
+      id: { type: 'string', description: 'id hotové úrovně (ceiling.context, levels)' },
       ...without(ceilingAddLevel.params, 'ceilingId'),
-      edge: { ...EDGE_SCHEMA, description: `${EDGE_SCHEMA.description}; chybí = rovné čelo` },
+      edge: {
+        ...EDGE_SCHEMA,
+        description: `${EDGE_SCHEMA.description}; chybí = rovné čelo, u hotové úrovně beze změny (rovné vrátí straight)`,
+      },
     },
     ['kind'],
   ),
@@ -194,17 +167,17 @@ export const ceilingCompose = defineCommand<Params>({
     if (!p.roomId === !p.ceilingId) fail('invalid-params', 'Zadej roomId, nebo ceilingId');
     const w: Work = { model, created: [], notes: [] };
     const ceilingId = base(w, p, ctx);
-    const before = w.created.length;
-    levels(w, ceilingId, p.levels ?? [], ctx);
-    const ids = w.created.slice(before);
+    composeInto(w, ceilingId, p.levels ?? [], ctx);
     walls(w, ceilingId, p, ctx);
     const { storeyId } = ceilingOf(w.model, ceilingId);
-    p.fixtures?.forEach((f, i) =>
-      step(w, `Zařízení ${i + 1}`, (m) => ceilingAddFixture.run(m, { storeyId, ...f }, ctx)),
-    );
-    p.rows?.forEach((r, i) =>
-      step(w, `Řada ${i + 1}`, (m) => ceilingArrayFixtures.run(m, { storeyId, ...r }, ctx)),
-    );
+    p.fixtures?.forEach((f, i) => {
+      inside(w, ceilingId, `Zařízení ${i + 1}`, f.point);
+      step(w, `Zařízení ${i + 1}`, (m) => ceilingAddFixture.run(m, { storeyId, ...f }, ctx));
+    });
+    p.rows?.forEach((r, i) => {
+      inside(w, ceilingId, `Řada ${i + 1}`, r.point);
+      step(w, `Řada ${i + 1}`, (m) => ceilingArrayFixtures.run(m, { storeyId, ...r }, ctx));
+    });
     const s = solvedOf(w.model, ceilingId);
     return {
       model: w.model,
@@ -212,7 +185,7 @@ export const ceilingCompose = defineCommand<Params>({
       notes: [...w.notes, ...lowerNotes(w.model, [ceilingId])],
       output: {
         ceilingId,
-        levels: s.levels.filter((l) => ids.includes(l.id)).map((l) => ({ id: l.id, name: l.name })),
+        levels: levelsOf(s.ceiling).map((l) => ({ id: l.id, name: l.name })),
         design: ceilingDesign(w.model, s),
         issues: ceilingIssues(w.model, s).map((i) => `${i.title}: ${i.message}`),
       },
