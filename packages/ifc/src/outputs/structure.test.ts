@@ -2,12 +2,16 @@
 // `node tools/kontrola-vystupu.mjs`.
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
+  allWalls,
   buildSample,
   createCoreRegistry,
   createGlobalId,
   Editor,
   findSample,
+  openingLevels,
+  openingsOf,
   sequentialIds,
+  wallHeight,
   wallQuantities,
   type Wall,
 } from '@bim-light/core';
@@ -34,6 +38,18 @@ describe('základy 1: stavba souboru IFC', () => {
       expect(structureProblems(m, out.text, read)).toEqual([]);
     },
   );
+
+  it('základy 19: okno a otvor ve stěně na skladbě podlahy leží v IFC ve výšce z modelu (V-15)', () => {
+    const m = buildSample(findSample('schodiste-navrh')!, sequentialIds());
+    const { text } = exportIfcReport(m);
+    const lifted = allWalls(m).flatMap((w) =>
+      openingsOf(m, w.id).filter(
+        (o) => Math.abs(openingLevels(m, o, w).bottom - wallHeight(m, w).bottom - o.sill) > 1,
+      ),
+    );
+    expect(lifted.length).toBeGreaterThan(0);
+    expect(structureProblems(m, text, read)).toEqual([]);
+  });
 
   it('základy 1: stěna celá nad střechou má v IFC jen osu, ne prázdné těleso (V-13)', () => {
     const m = buildSample(findSample('strop-strecha')!, sequentialIds());

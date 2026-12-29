@@ -5,8 +5,8 @@
 // IfcTriangulatedFaceSet v umístění stěny. GlobalId výplně je odvozené z id otvoru.
 import {
   fillSolidsWithHardware,
-  openingLevels,
   panelsOf,
+  wallHeight,
   wallProperties,
   type Id,
   type Model,
@@ -140,7 +140,7 @@ function body(
   wall: Wall,
   to: (p: { x: number; y: number }) => [number, number],
 ): Raw | null {
-  const base = openingLevels(m, o, wall).bottom - o.sill;
+  const base = wallHeight(m, wall).bottom;
   const items = fillSolidsWithHardware(m, o).map((part) => {
     const pts: [number, number, number][] = [];
     for (let i = 0; i + 2 < part.mesh.length; i += 3) {

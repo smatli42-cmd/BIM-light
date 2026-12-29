@@ -3,6 +3,7 @@
 // tloušťku s přesahem 1 mm, nika (neprůchozí otvor, PredefinedType RECESS) jen do své hloubky.
 import {
   openingAcross,
+  openingLevels,
   openingsOf,
   openingVoid3d,
   openingSpan,
@@ -14,7 +15,7 @@ import {
   type Wall,
 } from '@bim-light/core';
 import { meshFaceSet } from './brep.ts';
-import { placement, point2, type IfcContext } from './context.ts';
+import { placement, placement3, point2, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { en, str, type Raw } from './step.ts';
 
@@ -54,7 +55,8 @@ function body(c: IfcContext, m: Model, o: Opening, wall: Wall, to: (p: Vec2) => 
   const refs = quad.map(([x, y]) => point2(c.w, x, y));
   const loop = c.w.add('IfcPolyline', [[...refs, refs[0] as Raw]]);
   const profile = c.w.add('IfcArbitraryClosedProfileDef', [en('AREA'), null, loop]);
-  const at = c.w.add('IfcAxis2Placement3D', [c.w.add('IfcCartesianPoint', [[0, 0, o.sill]]), null, null]);
+  // Stěna na skladbě podlahy sahá níž, až k nosné desce: parapet se měří od paty stěny, z od skutečného spodku.
+  const at = placement3(c, openingLevels(m, o, wall).bottom - wallHeight(m, wall).bottom);
   const up = c.w.add('IfcDirection', [[0, 0, 1]]);
   const solid = c.w.add('IfcExtrudedAreaSolid', [profile, at, up, o.height]);
   const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), [solid]]);

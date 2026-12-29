@@ -1,7 +1,7 @@
 // Kontrola výstupů (revize 2026-12-29): stavba souboru IFC – každý prvek má právě jednoho rodiče, nejvýš jeden typ a jeden
 // materiál, stavební prvek má uzavřené těleso s objemem, zapsaný objem (Qto) sedí s tělesem a výšky podlaží s modelem.
-import { allWalls, wallQuantities, type Model } from '@bim-light/core';
-import { modelGlobalId } from '../guid.ts';
+import { allWalls, openingLevels, openingsOf, wallQuantities, type Model } from '@bim-light/core';
+import { derivedGlobalId, modelGlobalId } from '../guid.ts';
 import { parseStep, type StepEntity, type StepValue } from './schema.ts';
 import type { Reader } from './volumes.ts';
 
@@ -71,6 +71,23 @@ function netVolumes(f: File): Map<string, number> {
   return out;
 }
 
+/**
+ * Výška výplně ve stěně (nad ±0,000) proti otvoru v modelu: okno ani dveře nesmí ležet mimo svůj otvor. Rezerva
+ * 100 mm = parapetní deska, práh a kování; posun o skladbu podlahy je větší.
+ */
+function fillLevelProblems(m: Model, ids: ReadonlyMap<string, string>, ifc: ReturnType<Reader>): string[] {
+  return allWalls(m).flatMap((w) =>
+    openingsOf(m, w.id).flatMap((o) => {
+      const id = o.fill && ids.get(derivedGlobalId(`${o.id}/fill`));
+      if (!id) return [];
+      const [, , z0, , , z1] = ifc.body(Number(id)).box;
+      const lv = openingLevels(m, o, w);
+      if (!Number.isFinite(z0) || (z0 > lv.bottom - 100 && z1 < lv.top + 100)) return [];
+      return [`výplň ${o.id}: ${z0.toFixed(0)}–${z1.toFixed(0)}, otvor ${lv.bottom}–${lv.top}`];
+    }),
+  );
+}
+
 /** Nesrovnalosti souboru IFC; `spaceSlack` = povolený rozdíl objemu místnosti (vzduch nad předstěnou, trámy pod stropem). */
 export function structureProblems(m: Model, text: string, read: Reader, spaceSlack = 0.005): string[] {
   const f = fileOf(text);
@@ -83,6 +100,7 @@ export function structureProblems(m: Model, text: string, read: Reader, spaceSla
   }
   const ifc = read(text);
   const net = netVolumes(f);
+  out.push(...fillLevelProblems(m, ids, ifc));
   // Stěna pohlcená sousedy nebo celá nad střechou má jen osu; ve výkazu má nulu.
   const empty = allWalls(m).filter((w) => wallQuantities(m, w, 0).volume === 0);
   const gone = new Set(empty.map((w) => modelGlobalId(w.id)));
