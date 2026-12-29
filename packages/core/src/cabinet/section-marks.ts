@@ -25,6 +25,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import { flapOf } from './door-types.ts';
 import { flapSwing } from './flap.ts';
 import type { Board, Cabinet } from './types.ts';
+import { sectionItems } from '../item/section.ts';
 import { itemSolids } from '../item/solids.ts';
 import { nicheFrames } from './niche-marks.ts';
 import { EDITOR_SECTION_ID } from './editor-view.ts';
@@ -195,8 +196,15 @@ function hiddenBoards(
  * Spotřebič v přihrádce za čelem nábytku (STAV-nabytek-spotrebice S2 6): tělesa spotřebiče celá zakrytá
  * čely skříně čárkovaně jako zakryté dílce (integrované čelo myčky, dvířka před troubou).
  */
-function hiddenAppliances(model: Model, c: Cabinet, f: SectionFrame, stroke: Stroke): Primitive[] {
-  const hosted = hostedItems(model, c.id);
+function hiddenAppliances(
+  model: Model,
+  c: Cabinet,
+  f: SectionFrame,
+  s: Section,
+  stroke: Stroke,
+): Primitive[] {
+  // Jen spotřebiče, které pohled ukazuje (vrstva Předměty, skrytí v pohledu, funkce grafiky).
+  const hosted = sectionItems(model, s, hostedItems(model, c.id)).map((x) => x.it);
   if (!hosted.length) return [];
   const u = (p: Vec3) => at(f, p).u;
   const fronts = drawnSolids(model, c, f)
@@ -268,13 +276,13 @@ export function cabinetSectionMarks(
   };
   const under = hidden || legs ? hiddenBoards(model, c, f, hidden, legs, s) : [];
   // Pohled shora: značky čela (otevírání, kolíky, sklo) se kreslí jen v čele a v řezu.
-  if (f.turn !== undefined) return [...under, ...(hidden ? hiddenAppliances(model, c, f, hidden) : [])];
+  if (f.turn !== undefined) return [...under, ...(hidden ? hiddenAppliances(model, c, f, s, hidden) : [])];
   return [
     ...glassMarks(model, c, f, glass, at),
     ...(pins ? shelfPins(model, c, f, pins) : []),
     ...(open ? doorMarks(model, c, f, open) : []),
     ...under,
-    ...(hidden ? hiddenAppliances(model, c, f, hidden) : []),
+    ...(hidden ? hiddenAppliances(model, c, f, s, hidden) : []),
     ...(niche ? nicheFrames(model, c, f, niche) : []),
   ];
 }

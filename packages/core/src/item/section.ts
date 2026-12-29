@@ -18,10 +18,14 @@ import { placedMesh, trimmedSolids } from './mesh-place.ts';
 import { itemSolids, type ItemSolid } from './solids.ts';
 import type { Item } from './types.ts';
 
-/** Předměty, které řez / pohled ukáže, s grafikou. */
-export function sectionItems(m: Model, s: Section): { it: Item; g: ElementGraphics }[] {
+/** Předměty ze seznamu (výchozí všechny), které řez / pohled ukáže, s grafikou. */
+export function sectionItems(
+  m: Model,
+  s: Section,
+  among: readonly Item[] = allItems(m),
+): { it: Item; g: ElementGraphics }[] {
   if (!subjectState(m.display, s, { kind: 'item', category: 'furniture' }).visible) return [];
-  return allItems(m).flatMap((it) => {
+  return among.flatMap((it) => {
     if (it.variant.kind !== 'main' || !viewShows(m, s, it.id)) return [];
     const g = resolveGraphics(m.display, s, itemFacts(m, it));
     return g.effect.visible ? [{ it, g }] : [];

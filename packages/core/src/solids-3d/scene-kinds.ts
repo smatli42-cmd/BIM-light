@@ -3,18 +3,25 @@
 // skládají a které prvky výpočet hledá výčtem. Druhy jsou z registru jádra (rules/cross-rules.ts).
 import { allBeams } from '../beam/queries.ts';
 import type { Beam } from '../beam/types.ts';
+import { cabinetFacts } from '../cabinet/draw-view.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import type { Id } from '../ids/global-id.ts';
+import { itemFacts } from '../item/draw-view.ts';
 import type { Item } from '../item/types.ts';
 import type { Category } from '../model/categories.ts';
 import type { Model } from '../model/types.ts';
+import { railingFacts } from '../railing/draw-view.ts';
 import type { Railing } from '../railing/types.ts';
 import { allRoofs } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import type { ElementKind } from '../rules/kind-types.ts';
+import { stairFacts } from '../stair/draw-view.ts';
 import type { Stair } from '../stair/types.ts';
+import type { ElementFacts } from '../style/conditions.ts';
+import { resolveGraphics } from '../style/graphics.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { GraphicView } from '../view/types.ts';
+import { worktopFacts } from '../worktop/draw-view.ts';
 import type { Worktop } from '../worktop/types.ts';
 import { beamSolids3d } from './beam-solids.ts';
 import { ceilingSolids3d, shownCeilingBodies, type ShownCeilingBody } from './ceiling-solids.ts';
@@ -27,7 +34,7 @@ import { roofSolids3d } from './roof-solids.ts';
 import { isShown, surfaceOf } from './scene-shown.ts';
 import type { Solid } from './solids.ts';
 import { shownStairs, stairSolids3d } from './stair-solids.ts';
-import { withLook } from './surface.ts';
+import { lookOf, withLook } from './surface.ts';
 import { shownWorktops, worktopSolids3d } from './worktop-solids.ts';
 
 interface Placed {
@@ -55,6 +62,10 @@ const kind = <T extends Placed>(k: {
   build: (m: Model, view: GraphicView, el: T, open: boolean) => Solid[];
 }): SolidKind => ({ key: () => [], ...k }) as unknown as SolidKind;
 
+/** Tělesa s barvou a průhledností povrchu z funkce grafiky (bourané žlutě a průhledně), stejně u všech druhů. */
+const looked = (m: Model, v: GraphicView, facts: ElementFacts, solids: Solid[]): Solid[] =>
+  withLook(solids, lookOf(resolveGraphics(m.display, v, facts).effect));
+
 const shownIn = <T extends Roof | Beam>(all: readonly T[], m: Model, view: GraphicView): T[] =>
   all.filter((e) => viewShows(m, view, e.id) && isShown(m, view, e));
 
@@ -78,7 +89,8 @@ export const FIXED_KINDS: readonly SolidKind[] = [
     kind: 'stair',
     seen: ['slab'],
     shown: shownStairs,
-    build: (m, _, s) => stairSolids3d(m, s),
+    key: (look) => [look],
+    build: (m, v, s) => looked(m, v, stairFacts(m, s), stairSolids3d(m, s)),
   }),
   // Základ (Z1): tělesa počítá společný výpočet z celého modelu, sem jdou hotová.
   kind<ShownFooting>({
@@ -103,27 +115,29 @@ export const FREE_KINDS: readonly SolidKind[] = [
     kind: 'railing',
     seen: ['slab'],
     shown: shownRailings,
-    build: (m, _, r) => railingSolids3d(m, r),
+    key: (look) => [look],
+    build: (m, v, r) => looked(m, v, railingFacts(m, r), railingSolids3d(m, r)),
   }),
   kind<Cabinet>({
     kind: 'cabinet',
     seen: ['roof', 'slab'],
     shown: shownCabinets,
-    key: (_, open) => [open],
-    build: (m, _, c, open) => cabinetSolids3d(m, c, open),
+    key: (look, open) => [look, open],
+    build: (m, v, c, open) => looked(m, v, cabinetFacts(c, m), cabinetSolids3d(m, c, open)),
   }),
   kind<Item>({
     kind: 'item',
     seen: [],
     shown: shownItems,
-    key: (_, open) => [open],
-    build: (m, _, it, open) => itemSolids3d(m, it, open),
+    key: (look, open) => [look, open],
+    build: (m, v, it, open) => looked(m, v, itemFacts(m, it), itemSolids3d(m, it, open)),
   }),
   kind<Worktop>({
     kind: 'worktop',
     seen: [],
     shown: shownWorktops,
-    build: (m, _, w) => worktopSolids3d(m, w),
+    key: (look) => [look],
+    build: (m, v, w) => looked(m, v, worktopFacts(w), worktopSolids3d(m, w)),
   }),
   // Zařízení v podhledu (podhledy P7); výšku bere z podhledu, sem jde hotová.
   kind<ShownFixtureBody>({

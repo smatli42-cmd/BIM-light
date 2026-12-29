@@ -118,7 +118,9 @@ export function drawSymbol(
 ): Primitive[] {
   const ds = symbolDrafts(m, s, scale);
   const out: Primitive[] = [];
-  const box = s.mask ? boxWithTexts(ds, s, textScale) : null;
+  const shown = ds.map((d) => ({ d, g: effect(d) })).filter((x) => x.g.visible);
+  // Značka, ze které grafika nenechá nic vidět, nemá co maskovat (prázdný blok masku má, kreslí se jeho místo).
+  const box = s.mask && (shown.length || !ds.length) ? boxWithTexts(ds, s, textScale) : null;
   if (box)
     out.push({
       kind: 'fill',
@@ -127,10 +129,7 @@ export function drawSymbol(
       transparency: 0,
       source: { elementId: s.id, role: SYMBOL_MASK_ROLE },
     });
-  for (const d of ds) {
-    const g = effect(d);
-    if (g.visible) out.push(...drawDraft(m, { ...d, id: s.id }, g, textScale, ts));
-  }
+  for (const { d, g } of shown) out.push(...drawDraft(m, { ...d, id: s.id }, g, textScale, ts));
   return out.map((p) => ({ ...p, source: { ...p.source, elementId: s.id } }));
 }
 
