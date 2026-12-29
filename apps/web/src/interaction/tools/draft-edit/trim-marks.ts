@@ -10,18 +10,18 @@ const QUERY: Readonly<Record<string, string>> = {
   'element.extend': 'element.extendTarget',
 };
 
-let cache: { key: string; shapes: readonly DraftShape[] | null } | null = null;
+let cache: { model: Model; key: string; shapes: readonly DraftShape[] } | null = null;
 
 /** Kusy ke zvýraznění pro čekající příkaz; null = příkaz není Oříznout / Prodloužit (náhled jako dřív). */
 export function trimMarks(s: Session, c: EditCmd | null): readonly DraftShape[] | null {
   const q = c && QUERY[c.name];
   if (!c || !q) return null;
   const key = `${q}:${JSON.stringify(c.params)}`;
-  if (cache?.key === key && cache.shapes) return cache.shapes;
+  if (cache?.model === s.model && cache.key === key) return cache.shapes;
   const r = s.editor.query(q, c.params);
   const d = (r.ok ? r.data : null) as { removed?: DraftShape[]; added?: DraftShape } | null;
   const shapes = d?.removed ?? (d?.added ? [d.added] : []);
-  cache = { key, shapes };
+  cache = { model: s.model, key, shapes };
   return shapes;
 }
 

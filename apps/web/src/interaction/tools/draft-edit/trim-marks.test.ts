@@ -6,8 +6,9 @@ import { trimMarks, withMarks } from './trim-marks.ts';
 
 const T = 'připomínka uživatele 2026-12-16 / TR náhled';
 const piece: DraftShape = { kind: 'line', a: { x: 0, y: 0 }, b: { x: 1, y: 0 } };
-const fake = (data: unknown) =>
+const fake = (data: unknown, model: object = {}) =>
   ({
+    model,
     editor: { query: (name: string) => ({ ok: true, data: { name, ...(data as object) } }) },
   }) as unknown as Session;
 
@@ -18,6 +19,14 @@ describe(T, () => {
     const ext = { name: 'element.extend', params: { elementId: 'a', point: { x: 3, y: 2 } } };
     expect(trimMarks(fake({ added: piece }), ext)).toEqual([piece]);
     expect(trimMarks(fake({}), { name: 'selection.move', params: {} })).toBeNull();
+  });
+
+  it(`${T}: po změně modelu se tentýž bod počítá znovu (oříznutý kus už tam není)`, () => {
+    const trim = { name: 'element.trim', params: { elementId: 'a', point: { x: 7, y: 2 } } };
+    const model = {};
+    expect(trimMarks(fake({ removed: [piece] }, model), trim)).toEqual([piece]);
+    expect(trimMarks(fake({ removed: [] }, model), trim)).toEqual([piece]);
+    expect(trimMarks(fake({ removed: [] }), trim)).toEqual([]);
   });
 
   it(`${T}: položka pod kurzorem se nahradí kusy, ostatní zvýraznění zůstane`, () => {
