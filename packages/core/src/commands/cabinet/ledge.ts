@@ -13,7 +13,7 @@ import {
   pointAtLength,
   type BulgePath,
 } from '../../geometry/bulge-path.ts';
-import { add, mul, sub, type Vec2 } from '../../geometry/index.ts';
+import { add, dot, mul, sub, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Contour } from '../../profile/types.ts';
 import { S } from '../schema.ts';
@@ -62,6 +62,13 @@ export function extendEnds(p: BulgePath, start: number, end: number): BulgePath 
   }
   return { points: pts, bulges: [...bulges, 0], closed: false };
 }
+
+/** Vnitřní kraj pásu jde na některé hraně opačně než hrana: pás by se přeložil přes sebe. */
+const turnsBack = (edge: BulgePath, inner: BulgePath): boolean =>
+  edge.points.slice(1).some((p, i) => {
+    const [q, a, b] = [edge.points[i], inner.points[i], inner.points[i + 1]];
+    return !!q && !!a && !!b && dot(sub(p, q), sub(b, a)) <= 0;
+  });
 
 export const cabinetAddLedge = defineCommand<LedgeIn>({
   name: 'cabinet.addLedge',
@@ -115,7 +122,13 @@ export const cabinetAddLedge = defineCommand<LedgeIn>({
       );
     const edge = extendEnds(path, p.overhangStart ?? 0, p.overhangEnd ?? 0);
     if (edge.points.length < 2) fail('invalid', 'overhangStart / overhangEnd: deska by měla nulovou délku');
-    const contour = bandContour(offsetBulgePath(edge, -overhang), offsetBulgePath(edge, depth - overhang));
+    const inner = offsetBulgePath(edge, depth - overhang);
+    if (turnsBack(edge, inner))
+      fail(
+        'invalid',
+        `depth ${depth}: pás kolem rohu se do desky nevejde, zmenši hloubku nebo vyber méně hran`,
+      );
+    const contour = bandContour(offsetBulgePath(edge, -overhang), inner);
     const base: Board = {
       id: nextBoardId(c.boards),
       role: 'cover',

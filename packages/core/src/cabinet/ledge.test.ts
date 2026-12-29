@@ -77,3 +77,20 @@ it('mezery recepce 3, bod 4: přesah horní desky do strany – overhangStart / 
   const [lid2] = f.run('cabinet.addLedge', { cabinetId: id, follow, overhangStart: -200, overhangEnd: -200 });
   expect(boardBox(c().boards.find((b) => b.id === lid2)!).dx).toBeCloseTo(top.length - 400, 6);
 });
+
+it(`${P}: deska hlubší, než kolik se kolem rohů vejde – příkaz selže, obrys se nepřeloží přes sebe`, () => {
+  const f = fixture();
+  const at = { storeyId: f.storeyId, point: { x: 0, y: 0 } };
+  const [id] = f.run('cabinet.create', { ...at, width: 600, height: 750, depth: 560 });
+  const c = f.model.cabinets[id as string] as Cabinet;
+  const top = [...c.boards].filter((b) => b.orientation === 'flat').sort((a, b) => b.z - a.z)[0]!;
+  const ledge = (depth: number) =>
+    f.editor.execute('cabinet.addLedge', {
+      cabinetId: id,
+      follow: { boardId: top.id, from: 0, to: 2 },
+      depth,
+    });
+  expect(ledge(600).ok).toBe(false);
+  expect(ledge(400).ok).toBe(false);
+  expect(ledge(200).ok).toBe(true);
+});
