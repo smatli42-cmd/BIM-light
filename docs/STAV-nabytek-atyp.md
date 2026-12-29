@@ -623,3 +623,9 @@ Jádro pro etapy 3, 4 a 6 menu nábytku (`docs/kontrola-menu.md` 5). Formát dat
   se spočítá znovu, vlastní obrys Stretch, křivka bez rovné hrany úměrně. Nakreslený obrys desku stolu nezamkne,
   stůl převezme jeho obal. Nohy a podnož se přisunou, aby nečněly ven.
 - Ukázkový dům se nemění (pokyn uživatele: ukázky nevylepšovat, co se překreslí).
+
+### Rozhodl Code – nábytek proti vlastnímu výpočtu (2026-12-29, `docs/revize/2026-12-29-zastarale-vysledky.md`)
+
+- Deska vlastního tvaru se při velkém zmenšení, kdy by se body přehodily přes sebe, zmenší poměrně (jinak Stretch jako dosud).
+- Návštěvnická deska hlubší, než kolik se kolem rohu vejde, se odmítne; Revit takový obrys také nepřijme.
+- Díl s rozsahem od – do vede po zrcadlení pod týmiž kusy; konce se podle potřeby doplní.

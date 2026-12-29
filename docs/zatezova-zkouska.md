@@ -16,14 +16,14 @@ Po každém příkazu:
 
 S volbou `--mezipameti` navíc po každém kroku, po Zpět i po Znovu: půdorysy, řezy, výkazy a 3D spočítané tak, jak je
 počítá program (s mezipamětí z předchozích kroků), se rovnají výpočtu od začátku nad kopií modelu. Rozdíl = na
-obrazovce by zůstal starý stav.
+obrazovce by zůstal starý stav. Dlouhá zkouška porovnává i pohledy na stěny, 3D kresby, výkresy a všechny dotazy registru.
 
 Na konci: všechny půdorysy, řezy, pohledy na stěny, výkazy, výkresy, 3D a IFC se spočítají; kopie výběru do jiného
 projektu, šablona, nový projekt z ní a převzetí nastavení dají zdravý model; zápis AI nanečisto nic nezmění.
 
 ## Krátká zkouška (CI)
 
-`packages/ifc/src/zatez.test.ts` – 10 pevných semínek nad rychlými ukázkami a 6 pro mezipaměti, asi 30 s. Semínko = číslo, které určí celý
+`packages/ifc/src/zatez.test.ts` – 10 pevných semínek nad rychlými ukázkami a 9 pro mezipaměti, asi minuta. Semínko = číslo, které určí celý
 průběh, takže každý nález jde zopakovat.
 
 ```
@@ -44,7 +44,7 @@ node tools/zatez.mjs --od 1 --do 400 --kroku 60 --jader 2
 | `--minut` | po téhle době už nezačne další semínko |
 | `--stejne-vstupy` | nestaví ukázky znovu (ušetří asi 30 s); po změně ukázek ji vynech |
 | `--bez a.b,c.d` | tyhle příkazy nevolat (známý, zatím neopravený nález) |
-| `--mezipameti` | porovnat mezipaměti s výpočtem od začátku (asi 10× pomalejší) |
+| `--mezipameti` | porovnat mezipaměti s výpočtem od začátku (mnohem pomalejší) |
 | `--jen wall.,roof.` | jen příkazy s tímto začátkem názvu |
 | `--ukazky dum,vikyr` | jen tyto ukázky |
 
