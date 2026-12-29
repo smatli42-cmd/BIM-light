@@ -7,6 +7,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model, Status } from '../model/types.ts';
 import { ceilingHoles } from '../room/floor-openings.ts';
+import { addAttic, atticHoles } from './attic-quantities.ts';
 import { profiledRuns } from './edge-bodies.ts';
 import { chainLength } from './edge-chain.ts';
 import type { AnyEdgeKind, CeilingEdgeType } from './edge-types.ts';
@@ -22,7 +23,8 @@ const MARKS: Readonly<Partial<Record<AnyEdgeKind, string>>> = {
 };
 
 export interface CeilingQuantity {
-  readonly kind: 'level' | 'tile' | 'edge' | 'led' | 'wall' | 'fixture' | 'area' | 'faces' | 'pieces';
+  readonly kind:
+    'level' | 'slope' | 'joint' | 'tile' | 'edge' | 'led' | 'wall' | 'fixture' | 'area' | 'faces' | 'pieces';
   readonly mark: string;
   readonly text: string;
   /** Výška spodního líce úrovně („+2,650“). */
@@ -56,10 +58,20 @@ function cuts(m: Model, s: CeilingSolved): Cut[] {
     if (at.ceilingId !== s.ceiling.id || !at.levelId) return [];
     return [{ area: holeArea(fixtureOutline(x, x.body.rim)), levelId: at.levelId }];
   });
-  return [...[...own, ...above].map((h) => ({ area: holeArea(h) })), ...devices];
+  return [
+    ...[...own, ...above].map((h) => ({ area: holeArea(h) })),
+    ...atticHoles(m, s, hits(s)).map((area) => ({ area })),
+    ...devices,
+  ];
 }
 
 const over = (area: number, limit: number) => area > limit * 1e6 + 1;
+
+/** Podhled se zakrytými otvory do meze (m²). */
+function filledTo(m: Model, s: CeilingSolved, limit: number): CeilingSolved {
+  const fill = cuts(m, s).some((c) => c.levelId === undefined && !over(c.area, limit));
+  return fill ? (solve(m, s.ceiling, (h) => over(holeArea(h), limit)) ?? s) : s;
+}
 
 /** Plochy úrovní (mm²) bez otvorů větších než mez (m²). */
 export function levelAreas(
@@ -69,8 +81,7 @@ export function levelAreas(
   withDevices = true,
 ): ReadonlyMap<Id, number> {
   const all = cuts(m, s).filter((c) => withDevices || c.levelId === undefined);
-  const fill = all.some((c) => c.levelId === undefined && !over(c.area, limit));
-  const filled = fill ? (solve(m, s.ceiling, (h) => over(holeArea(h), limit)) ?? s) : s;
+  const filled = filledTo(m, s, limit);
   const out = new Map<Id, number>();
   for (const r of filled.regions) out.set(r.levelId, (out.get(r.levelId) ?? 0) + polygonsArea(r.polygons));
   for (const c of all)
@@ -105,6 +116,14 @@ function levels(m: Model, list: readonly CeilingSolved[], areasOf: LevelAreas): 
       merge(out, key, { kind: 'level', mark: l.type.mark, text, level: l.level, area });
     }
   }
+  return [...out.values()];
+}
+
+/** Šikminy, kolínka a zlomy podkroví. */
+function attics(m: Model, list: readonly CeilingSolved[], limit: number): CeilingQuantity[] {
+  const out = new Map<string, CeilingQuantity>();
+  for (const s of list)
+    if (s.slopes.length) addAttic(m, filledTo(m, s, limit), limit, (key, q) => merge(out, key, q));
   return [...out.values()];
 }
 
@@ -193,8 +212,10 @@ function block(
   list: readonly CeilingSolved[],
   areas: LevelAreas,
   pieces: readonly CeilingQuantity[],
+  limit: number,
 ): CeilingQuantity[] {
-  const plan = levels(m, list, areas);
+  const attic = attics(m, list, limit);
+  const plan = [...levels(m, list, areas), ...attic.filter((q) => q.kind === 'slope')];
   const { rows, joints } = edges(m, list);
   const faces = total(rows, 'area');
   const line = (on: boolean, q: CeilingQuantity) => (on ? [q] : []);
@@ -202,6 +223,7 @@ function block(
     ...plan,
     ...tiles(m, list),
     ...rows,
+    ...attic.filter((q) => q.kind === 'joint'),
     ...leds(m, list),
     ...line(joints > 0.5, { kind: 'wall', mark: '', text: 'Napojení na stěny', length: joints }),
     ...pieces,
@@ -230,7 +252,7 @@ export function ceilingQuantities(
   const ids = new Set(list.map((s) => s.ceiling.id));
   return PREFIX.flatMap(([status, prefix]) => {
     const own = list.filter((s) => s.ceiling.status === status);
-    return block(m, own, (s) => levelAreas(m, s, limit), devices(m, ids, status)).map((q) => ({
+    return block(m, own, (s) => levelAreas(m, s, limit), devices(m, ids, status), limit).map((q) => ({
       ...q,
       text: prefix + q.text,
     }));
@@ -241,5 +263,5 @@ export function ceilingQuantities(
 export function sheetQuantities(m: Model, list: readonly CeilingSolved[], limit: number): CeilingQuantity[] {
   const only = (q: CeilingQuantity) => !['wall', 'faces', 'pieces'].includes(q.kind);
   const pieces = devices(m, new Set(list.map((s) => s.ceiling.id)));
-  return block(m, list, (s) => levelAreas(m, s, limit, false), pieces).filter(only);
+  return block(m, list, (s) => levelAreas(m, s, limit, false), pieces, limit).filter(only);
 }

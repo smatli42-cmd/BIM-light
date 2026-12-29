@@ -104,6 +104,7 @@ export * as scenes_pismo_kot from './scenes-pismo-kot.ts';
 export * as scenes_plocha_strecha from './scenes-plocha-strecha.ts';
 export * as scenes_podhledy_hrany from './scenes-podhledy-hrany.ts';
 export * as scenes_podhledy_kazety from './scenes-podhledy-kazety.ts';
+export * as scenes_podhledy_podkrovi from './scenes-podhledy-podkrovi.ts';
 export * as scenes_podhledy_strop from './scenes-podhledy-strop.ts';
 export * as scenes_podhledy_zarizeni from './scenes-podhledy-zarizeni.ts';
 export * as scenes_podhledy from './scenes-podhledy.ts';

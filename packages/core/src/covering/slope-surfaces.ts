@@ -1,6 +1,7 @@
 // Podhled na šikmině (fronta-nalezu-2 DP-2): pod střechou, která je níž než podhled místnosti, jde úprava stropu
 // po spodním líci střechy. Každá rovina střechy = samostatná plocha ve své rovině (skutečná plocha šikminy, jak
 // se maluje), bez střešních oken, vikýřů a prostupů; rovný strop (flat-shape.ts) tyto části vynechá.
+import { linedRoofFaces } from '../ceiling/lining.ts';
 import { roomHeights } from '../ceiling/zones.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -9,7 +10,7 @@ import type { Room } from '../room/types.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { lowestPart } from '../wall-roof/lowest.ts';
 import { aboveLevel } from '../wall-roof/prisms.ts';
-import { roomRoofFaces, type RoomFace } from '../wall-roof/room-faces.ts';
+import type { RoomFace } from '../wall-roof/room-faces.ts';
 import type { ZPlane } from '../wall-roof/underside.ts';
 import type { PlaneFrame } from './frame.ts';
 import { difference, intersectPolys, polygonsArea, type PlanePolygon } from './polygon.ts';
@@ -42,7 +43,7 @@ function slopedUnder(
   top: number,
 ): SlopedPart[] {
   // Střecha nižšího přístavku celá pod podlahou místnosti podhled netvoří.
-  const faces = roomRoofFaces(model, room.storeyId, room.status).filter(
+  const faces = linedRoofFaces(model, room).filter(
     (f) => polygonsArea(aboveLevel(intersectPolys(base, f.region), f, floorZ)) > 1,
   );
   return faces.flatMap((face, i) => {

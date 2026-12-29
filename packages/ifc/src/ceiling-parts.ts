@@ -2,6 +2,10 @@
 // IfcRelAggregates úrovně (CEILING) a čela s kaslíky (MOLDING, za druh hrany a úroveň jedno). Výměry nesou jen části, aby se
 // v součtu nepočítaly dvakrát. Rovný podhled bez čel je jeden prvek bez částí.
 import {
+  atticBodies,
+  atticSizes,
+  slopeArea,
+  type AtticBody,
   ceilingFaces,
   levelAreas,
   profiledRuns,
@@ -28,7 +32,7 @@ interface Head {
   readonly gid: string;
   readonly name: string;
   readonly mark: string;
-  readonly kind: 'CEILING' | 'MOLDING';
+  readonly kind: 'CEILING' | 'MOLDING' | 'CLADDING';
 }
 
 class Writer {
@@ -105,6 +109,30 @@ class Writer {
     return entity;
   }
 
+  /** Šikminy, nebo kolínka podkroví: desky ve skutečném sklonu se skladbou a čistou plochou. */
+  attic(s: CeilingSolved, part: AtticBody['part'], place: Raw): Raw[] {
+    const { c, m } = this;
+    const bodies = s.slopes.length ? atticBodies(m, s).filter((x) => x.part === part) : [];
+    const ids = [...new Set(bodies.map((x) => x.type.id))];
+    return ids.flatMap((typeId) => {
+      const own = bodies.filter((x) => x.type.id === typeId);
+      const [first] = own;
+      if (!first) return [];
+      const key = `${s.ceiling.id}/${part}/${typeId}`;
+      const name = `${first.type.name}, ${part === 'slope' ? 'šikmina' : 'kolínko'}`;
+      const kind = part === 'slope' ? 'CEILING' : 'CLADDING';
+      const head = { key, gid: derivedGlobalId(key), name, mark: first.type.mark, kind } as const;
+      const entity = this.covering(s, head, place, ceilingShape(c, s.bottom, [], own));
+      this.types.material(first.type, key, entity);
+      const net =
+        part === 'slope'
+          ? s.slopes.filter((p) => p.type.id === typeId).reduce((a, p) => a + slopeArea(p), 0)
+          : atticSizes(m, s).knee;
+      this.measures(key, entity, [quantity(c, 'Area', 'NetArea', area(net))]);
+      return [entity];
+    });
+  }
+
   ceiling(s: CeilingSolved, place: Raw): Raw {
     const { c } = this;
     const { id } = s.ceiling;
@@ -116,7 +144,7 @@ class Writer {
     const gid = modelGlobalId(id);
     const levels = [...new Set(boardLevels(s))];
     const [only, more] = levels;
-    if (only && !more && !groups.size) {
+    if (only && !more && !groups.size && !s.slopes.length) {
       const whole = this.level(s, only, { key: id, gid }, place);
       if (whole) return whole;
     }
@@ -127,6 +155,8 @@ class Writer {
         return this.level(s, l, { key, gid: derivedGlobalId(key) }, inside) ?? [];
       }),
       ...[...groups.values()].map((g) => this.edge(s, g, inside)),
+      ...this.attic(s, 'slope', inside),
+      ...this.attic(s, 'knee', inside),
     ];
     const head = { key: id, gid, name: 'Podhled', mark: s.type.mark, kind: 'CEILING' } as const;
     const whole = this.covering(s, head, place, null);

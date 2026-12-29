@@ -97,7 +97,7 @@ export function eachCeiling(
       const s = solved.get(x.id);
       if (!storey) return `podlaží ${x.storeyId} neexistuje`;
       if (!s) return `typ podhledu ${x.typeId} neexistuje`;
-      if (!s.regions.length) return `nemá plochu (${noShapeReason(s)})`;
+      if (!s.regions.length && !s.slopes.length) return `nemá plochu (${noShapeReason(s)})`;
       write(s, storey);
       return undefined;
     });

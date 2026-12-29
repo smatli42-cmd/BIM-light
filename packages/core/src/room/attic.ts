@@ -14,7 +14,8 @@ import type { Model } from '../model/types.ts';
 import { lineIntervals, type SectionFrame } from '../section/frame.ts';
 import { lowestPart } from '../wall-roof/lowest.ts';
 import { aboveLevel } from '../wall-roof/prisms.ts';
-import { headroomFaces, type RoomFace } from '../wall-roof/room-faces.ts';
+import type { RoomFace } from '../wall-roof/room-faces.ts';
+import { linedHeadroom } from '../ceiling/lining.ts';
 import { flatPlane, zAt, type ZPlane } from '../wall-roof/underside.ts';
 import type { Room } from './types.ts';
 
@@ -127,7 +128,7 @@ export function atticPieces(
   const top = floor + height;
   const base = difference(planePolygon(outline), holes);
   // Plochy nad místností. Střecha nižšího přístavku celá pod podlahou místnosti ji nezmenšuje.
-  const faces = headroomFaces(model, room.storeyId, room.status).filter((f) => {
+  const faces = linedHeadroom(model, room).filter((f) => {
     const r = intersectPolys(base, f.region);
     return r.length > 0 && polygonsArea(aboveLevel(r, f, floor)) > 1;
   });

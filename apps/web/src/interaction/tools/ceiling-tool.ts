@@ -2,6 +2,7 @@
 // nakreslí vlastní obrys. Hotový podhled se vybere a panel ukáže jeho nastavení; klik do místnosti, která podhled už
 // má, ho jen vybere.
 import { allRoomGeometry, ceilingsOver, roomsAt, workingViewOf, type Id } from '@bim-light/core';
+import { atticFor } from '../../session/ceiling-attic.ts';
 import { ceilingDefaults, ceilingParams, showCeiling } from '../../session/ceiling-state.ts';
 import { islandChosen, presetParams } from '../../session/ceiling-presets.ts';
 import { setCeilingTab } from '../../session/ceiling-tab.ts';
@@ -13,24 +14,29 @@ import { CeilingOutline, type OutlineRing } from './ceiling-outline.ts';
 import { IslandPlacer } from './ceiling-island.ts';
 import type { Segment } from './wall-segment.ts';
 
-const created = (s: Session, at: Record<string, unknown>): Id | undefined => {
-  const r = s.run('ceiling.create', { ...at, ...ceilingParams(s) });
+type At = Record<string, unknown> & { readonly roomId?: Id };
+const created = (s: Session, at: At): Id | undefined => {
+  const r = s.run('ceiling.create', { ...at, ...ceilingParams(s, at.roomId) });
   return r.ok ? r.created[0] : undefined;
 };
 
 /** Nový podhled podle předlohy a hned pohled na strop s řezem pod ním (maketa); všechno je jeden krok Zpět. */
-function createShown(s: Session, at: Record<string, unknown>, own: boolean) {
+function createShown(s: Session, at: At, own: boolean) {
+  const attic = atticFor(s, at.roomId);
   oneStep(s, 'Podhled', () => {
     const id = created(s, { ...at, ...presetParams(s) });
     if (!id) return;
     showCeiling(s, id);
     openCeilingView(s);
     showTwoWindows(s);
-    setCeilingTab(s, 'add');
+    // V podkroví je na řadě výška vodorovné části a předstěna, ty jsou na kartě Nastavit.
+    setCeilingTab(s, attic ? 'set' : 'add');
     s.toast(
-      own
-        ? 'Podhled s vlastním obrysem je hotový. Teď můžete přidat úrovně.'
-        : 'Podhled je v celé místnosti. Přidejte úroveň nebo hranu.',
+      attic
+        ? 'Podhled vede po šikminách. Míry a zlomy upravíte v panelu.'
+        : own
+          ? 'Podhled s vlastním obrysem je hotový. Teď můžete přidat úrovně.'
+          : 'Podhled je v celé místnosti. Přidejte úroveň nebo hranu.',
     );
   });
 }
@@ -92,7 +98,7 @@ export class CeilingTool implements Tool {
 
   private create(place: { roomId: Id } | OutlineRing) {
     const own = 'points' in place;
-    const at = own ? { ...place, storeyId: this.s.storeyId, status: this.s.options.newStatus } : place;
+    const at: At = own ? { ...place, storeyId: this.s.storeyId, status: this.s.options.newStatus } : place;
     createShown(this.s, at, own);
   }
 

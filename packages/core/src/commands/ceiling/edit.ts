@@ -26,6 +26,13 @@ import {
   type HeightInput,
 } from './shared.ts';
 
+/** Zadaná výška znamená vodorovnou část, šikminy pak nejdou až do hřebene. */
+function withoutRidge(c: Ceiling): Ceiling {
+  if (!c.attic?.ridge) return c;
+  const { ridge: _all, ...attic } = c.attic;
+  return { ...c, attic };
+}
+
 /** Úroveň bez vlastní skladby: jde s podhledem. */
 const sameType = ({ typeId: _own, ...l }: CeilingLevel): CeilingLevel => l;
 
@@ -45,7 +52,7 @@ export const ceilingUpdate = defineCommand<HeightInput & { ceilingIds: string[];
     const list = p.ceilingIds.map((id): Ceiling => {
       const c = ceilingOf(model, id);
       const typed = t ? { ...withLevels(c, levelsOf(c).map(sameType)), typeId: t.type.id } : c;
-      return height ? { ...typed, height } : typed;
+      return height ? { ...withoutRidge(typed), height } : typed;
     });
     const m = putCeilings(t?.model ?? model, list);
     if (!height) return { model: m };

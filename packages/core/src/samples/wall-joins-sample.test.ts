@@ -14,7 +14,8 @@ const unjoined = (key: string) => {
   );
   return allWalls(m).flatMap((w) =>
     (['start', 'end'] as const).filter((end) => {
-      if (w.outline || !isFreeEnd(m, w.id, end)) return false;
+      // Předstěna se nenapojuje (STAV-zarizovaci 35): v rohu ji drží vazba na stěnu za ní (wall-front/follow.ts).
+      if (w.outline || w.front || !isFreeEnd(m, w.id, end)) return false;
       const p = endPoint(w.path, end);
       return !!connectionAt(m, w.storeyId, p, [w.id], inwardDir(w.path, end), w.status);
     }),

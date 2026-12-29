@@ -39,7 +39,9 @@ function sideOf(s: CeilingSolved, pts: readonly Vec2[]): string {
 export function lowerPlaces(m: Model, s: CeilingSolved): LowerPlace[] {
   const faces = facesOver(m, s.ceiling, s.plan, s.floor);
   const parts = s.levels.flatMap((l) => lowParts(faces, l.plan, l.bottom));
-  return (['roof', 'slab'] as const).flatMap((kind): LowerPlace[] => {
+  // V podkroví podhled pod střechou nekončí, vede po ní.
+  const kinds = s.apex === null ? (['roof', 'slab'] as const) : (['slab'] as const);
+  return kinds.flatMap((kind): LowerPlace[] => {
     const own = parts.filter((p) => p.face.kind === kind);
     const area = own.reduce((a, p) => a + polygonsArea(p.polygons), 0);
     if (area < LEAST) return [];

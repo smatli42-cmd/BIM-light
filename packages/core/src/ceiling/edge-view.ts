@@ -9,6 +9,7 @@ import { frontDepth, zoneRings, type FrontDepth } from '../section/front.ts';
 import { meshProjection } from '../section/mesh-section.ts';
 import { FACE_TOL, type Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
+import { atticBodies } from './attic-bodies.ts';
 import { ceilingBoards, ceilingFaces } from './edge-bodies.ts';
 import type { CeilingSolved } from './solve.ts';
 
@@ -135,9 +136,10 @@ export function bodiesInView(
 ): Projected[] {
   const elementId = s.ceiling.id;
   const faces = ceilingFaces(m, s).filter((x) => x.role === 'board' || x.role === 'moulding');
+  const solid = [...faces, ...(s.slopes.length ? atticBodies(m, s) : [])];
   const pieces = [
     ...ceilingBoards(m, s).flatMap((r) => piecesOf(f, r.polygons, r.bottom, r.top)),
-    ...faces.flatMap((x) => (x.mesh ? [] : piecesOf(f, x.polygons, x.z0, x.z1))),
+    ...solid.flatMap((x) => (x.mesh ? [] : piecesOf(f, x.polygons, x.z0, x.z1))),
   ];
   const holes = cut.map((p) => p.outer);
   const at = depthOf(pieces, 0);
@@ -146,7 +148,7 @@ export function bodiesInView(
     const depth = Math.min(...face.map((r) => at(middle(r))));
     return shapes.length ? [{ elementId, depth, shapes, at }] : [];
   });
-  return [...flat, ...faces.flatMap((x) => (x.mesh ? meshProjection(elementId, x.mesh, f, range) : []))];
+  return [...flat, ...solid.flatMap((x) => (x.mesh ? meshProjection(elementId, x.mesh, f, range) : []))];
 }
 
 const middle = ([a, , c]: readonly Vec2[]): Vec2 => ({

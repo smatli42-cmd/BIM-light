@@ -5,6 +5,7 @@ import type { Ceiling, CeilingOutline } from '../../ceiling/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
+import { ATTIC_PATH_SCHEMA, setAttic, type AtticPath } from './attic.ts';
 import { RING_SCHEMA, validRing, type RingInput } from './ring.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -30,7 +31,10 @@ interface Params extends HeightInput, RingInput, PresetInput {
   holes?: Vec2[][];
   typeId?: string;
   status?: Status;
+  attic?: AtticPath;
 }
+
+const pick = (clearHeight: number | undefined) => (clearHeight === undefined ? {} : { clearHeight });
 
 type Place = Pick<Ceiling, 'storeyId' | 'status' | 'variant' | 'outline'>;
 
@@ -72,13 +76,14 @@ export const ceilingCreate = defineCommand<Params>({
     'nebo storeyId a points (vlastní obrys v mm, bulges = oblouky, radius = zaoblené rohy, holes = otvory). Výška clearHeight (světlá výška od podlahy), ' +
     'nebo drop (pod stropem); chybí = 150 mm pod stropem. typeId = skladba, chybí = PO1 SDK hladký. preset = předloha s úrovněmi, výška pak patří nejvyšší z nich; ' +
     'další úrovně přidá ceiling.addLevel. Podhled ' +
-    'zapíše světlou výšku a objem do místnosti (room.clearHeight). S prvním podhledem na podlaží vznikne pohled na strop. Strop podkroví mezi krokvemi je slab.create.',
+    'zapíše světlou výšku a objem do místnosti (room.clearHeight). S prvním podhledem na podlaží vznikne pohled na strop. attic = podhled v podkroví po šikminách střechy (míry pak ceiling.setAttic).',
   group: GROUP,
   icon: 'ceiling',
   examples: [
     { roomId: 'ROOM_ID', clearHeight: 2650 },
     { roomId: 'ROOM_ID', drop: 150, typeId: 'po3' },
     { roomId: 'ROOM_ID', clearHeight: 2650, preset: 'band' },
+    { roomId: 'ROOM_ID', clearHeight: 2500, attic: 'collar' },
   ],
   params: S.object(
     {
@@ -89,6 +94,7 @@ export const ceilingCreate = defineCommand<Params>({
       holes: { type: 'array', items: OUTLINE_SCHEMA, description: 'otvory v podhledu' },
       ...HEIGHT_SCHEMA,
       ...PRESET_SCHEMA,
+      attic: ATTIC_PATH_SCHEMA,
       typeId: { ...TYPE_SCHEMA, description: `${TYPE_SCHEMA.description}; chybí = po1` },
       status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový; chybí = podle místnosti'),
     },
@@ -109,12 +115,17 @@ export const ceilingCreate = defineCommand<Params>({
       ...place,
     };
     const m = putCeilings(t.model, [c]);
-    checkHeight(m, c);
-    const made = withPreset(m, c.id, preset, wanted, ctx);
+    if (p.attic && p.drop !== undefined)
+      fail('invalid-params', 'Podhled v podkroví má výšku od podlahy, zadej clearHeight místo drop');
+    if (p.attic !== 'rafters') checkHeight(m, c);
+    const flat = withPreset(m, c.id, preset, wanted, ctx);
+    const made = p.attic
+      ? setAttic(flat, c.id, { path: p.attic, ...pick(p.clearHeight) }, ctx)
+      : { model: flat, notes: lowerNotes(flat, [c.id]) };
     return {
-      model: withCeilingView(made, c.storeyId, ctx.newId),
-      created: [c.id],
-      notes: lowerNotes(made, [c.id]),
+      ...made,
+      model: withCeilingView(made.model, c.storeyId, ctx.newId),
+      created: [c.id, ...(made.created ?? [])],
     };
   },
 });

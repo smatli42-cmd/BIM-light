@@ -3,6 +3,7 @@
 import { dist, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { foldLines } from './attic-parts.ts';
 import { planLines, profiledRuns, type ProfiledRun } from './edge-bodies.ts';
 import { ceilingEdges, type EdgeRun } from './edges.ts';
 import { insidePolys, lerp, ringsOf, toSegment } from './segments.ts';
@@ -19,9 +20,13 @@ export function ceilingEdgeLines(m: Model, id: Id): Vec2[][] {
   return s ? ceilingEdges2d(m, s) : [];
 }
 
+const shapesOf = (s: CeilingSolved | null) => (s ? [...s.regions, ...s.slopes] : []);
+
 /** Obrysy podhledu v půdorysu (zvýraznění výběru). */
 export const ceilingOutlines = (m: Model, id: Id): Vec2[][] =>
-  (solvedCeiling(m, id)?.regions ?? []).flatMap((r) => ringsOf(r.polygons)).map((r) => [...r]);
+  shapesOf(solvedCeiling(m, id))
+    .flatMap((r) => ringsOf(r.polygons))
+    .map((r) => [...r]);
 
 /** Vzdálenost bodu od nejbližší čáry, kterou úsek v půdorysu kreslí: okraj, rub kaslíku i LED pásek. */
 const toLines = (r: ProfiledRun, p: Vec2): number =>
@@ -37,7 +42,11 @@ const toLines = (r: ProfiledRun, p: Vec2): number =>
 export const ceilingEdgesAt = (m: Model, view: View, p: Vec2, tolerance: number): Id[] =>
   solvedCeilings(m)
     .filter((s) => isSelectable(m, view, s.ceiling.id))
-    .filter((s) => profiledRuns(m, s).some((r) => toLines(r, p) <= tolerance))
+    .filter(
+      (s) =>
+        profiledRuns(m, s).some((r) => toLines(r, p) <= tolerance) ||
+        foldLines(m, s).some((e) => toSegment(p, e) <= tolerance),
+    )
     .map((s) => s.ceiling.id);
 
 /** Bod uprostřed délky úseku. */

@@ -21,6 +21,7 @@ const LINES: readonly (readonly [role: string, label: string])[] = [
   ['konec šikmého čela', 'Horní okraj šikmého čela'],
   ['kolejnice záclony', 'Kolejnice záclony'],
   ['záclona v kaslíku', 'Záclona'],
+  ['zlom podhledu', 'Zlom šikminy'],
   ['rastr podhledu', 'Spáry kazet a lamel'],
 ];
 

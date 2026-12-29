@@ -5,6 +5,7 @@ import { each, group, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import type { View } from '../view/types.ts';
+import { drawFolds } from './attic-plan.ts';
 import { planLines, profiledRuns } from './edge-bodies.ts';
 import { shownCeilings } from './shown.ts';
 
@@ -20,15 +21,17 @@ const drawEdges = (m: Model, view: View, log?: SkipLog): Primitive[] =>
       each(
         log,
         'ceiling',
-        ({ s, g }): Primitive[] =>
-          profiledRuns(m, s)
+        ({ s, g }): Primitive[] => [
+          ...drawFolds(m, s, g.item('ceiling.edge')?.stroke),
+          ...profiledRuns(m, s)
             .flatMap(planLines)
-            .flatMap(({ key, role, points, closed }) => {
+            .flatMap(({ key, role, points, closed }): Primitive[] => {
               const stroke = g.item(key)?.stroke;
               return stroke
                 ? [{ kind: 'line', points, closed, stroke, source: { elementId: s.ceiling.id, role } }]
                 : [];
             }),
+        ],
         (x) => x.s.ceiling.id,
       ),
     );

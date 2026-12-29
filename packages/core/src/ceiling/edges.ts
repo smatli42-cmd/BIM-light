@@ -95,6 +95,8 @@ function classified(
   if (walls.some((w) => toSegment(mid, w) < ON_WALL))
     return { ...none, place: 'wall', wall: wallAt(near.walls, mid) };
   if (s.room && !insidePolys(outside, near.rooms)) return none;
+  // Za zlomem pokračuje podhled šikminou.
+  if (s.slopes.some((p) => insidePolys(outside, p.polygons))) return none;
   const [next] = near.regions
     .filter((x) => x.region !== r && insidePolys(outside, x.region.polygons))
     .sort((x, y) => x.region.bottom - y.region.bottom);

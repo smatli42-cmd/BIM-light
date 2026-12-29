@@ -10,9 +10,11 @@ import {
 } from '../../session/ceiling-state.ts';
 import { heightLimits, type CeilingHeight } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { Section } from '../cabinet-menu/parts.tsx';
+import { Note, Section } from '../cabinet-menu/parts.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
+import { AtticTiles } from './Attic.tsx';
+import { atticHere, newAttic, setNewAttic } from '../../session/ceiling-attic.ts';
 import { HeightFields, mm, TypeTiles } from './fields.tsx';
 import { islandChosen } from '../../session/ceiling-presets.ts';
 import { newIsland, setNewIsland } from '../../session/ceiling-island.ts';
@@ -85,9 +87,16 @@ function setHeight(s: Session, height: CeilingHeight, structure: number) {
 /** Výška, obrys a skladba; hotový ostrůvek má místo nich svých šest mír. */
 function Settings({ s }: { s: Session }) {
   const { structure, clear, drop } = newHeights(s);
+  const inAttic = ceilingDefaults(s).place === 'room' && atticHere(s);
+  const path = inAttic ? newAttic(s) : null;
   return (
     <>
-      <HeightFields clear={clear} drop={drop} of="new" on={(h) => setHeight(s, h, structure)} />
+      {inAttic && <AtticTiles value={path} on={(p) => setNewAttic(s, p)} />}
+      {path ? (
+        <Note>Klikněte do místnosti. Výšku vodorovné části, předstěnu a zlomy nastavíte hned potom.</Note>
+      ) : (
+        <HeightFields clear={clear} drop={drop} of="new" on={(h) => setHeight(s, h, structure)} />
+      )}
       <Where s={s} />
       <TypeTiles
         s={s}

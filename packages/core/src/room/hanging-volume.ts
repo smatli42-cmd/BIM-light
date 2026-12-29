@@ -6,7 +6,7 @@ import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { baseAt } from '../wall-roof/prisms.ts';
-import { headroomFaces } from '../wall-roof/room-faces.ts';
+import { linedHeadroom } from '../ceiling/lining.ts';
 import { zAt } from '../wall-roof/underside.ts';
 import { triangulate } from '../roof/triangulate.ts';
 import { hangingPrisms } from './hanging.ts';
@@ -26,7 +26,7 @@ export function hangingVolume(
 ): number {
   const prisms = hangingPrisms(model, room, shape);
   if (!prisms.length) return 0;
-  const faces = headroomFaces(model, room.storeyId, room.status).filter((f) => f.region.length > 0);
+  const faces = linedHeadroom(model, room).filter((f) => f.region.length > 0);
   const ceiling = (p: Vec2) => {
     const zone = zones.find((z) => within(p, z.polygons));
     const roofs = faces.filter((f) => within(p, f.region)).map((f) => zAt(f, p));

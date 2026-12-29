@@ -105,7 +105,7 @@ function onFront(m: Model, line: FaceLine, front: Wall, span: FrontSpan): Model 
 }
 
 /** Předměty a elektro, které užší nebo nižší předstěna přestala nést, zpátky na stěnu za ní. */
-function offFront(m: Model, w: FrontWall, line: FaceLine, span: FrontSpan, top: number): Model {
+export function offFront(m: Model, w: FrontWall, line: FaceLine, span: FrontSpan, top: number): Model {
   const own = faceLine(m, w.id, FRONT_FACE);
   if (!own) return m;
   const out = (t: number) => t <= span.lo || t >= span.hi;

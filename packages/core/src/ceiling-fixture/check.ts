@@ -19,7 +19,9 @@ function faultOf(m: Model, s: CeilingSolved, x: Fixture, place: FixturePlace): F
       run.edges.some((e) => toSegment(x.at, [e.a, e.b]) < -(profile.neck ?? 0)),
   );
   if (inNeck) return 'cove';
-  const level = s.regions.filter((r) => r.levelId === place.levelId).flatMap((r) => r.polygons);
+  const level = [...s.regions, ...s.slopes]
+    .filter((r) => r.levelId === place.levelId)
+    .flatMap((r) => r.polygons);
   if (!fixtureOutline(x, 1).every((p) => insidePolys(p, level))) return 'edge';
   return tileTaken(m, x.el, x.at, new Set([x.el.id])) ? 'taken' : null;
 }

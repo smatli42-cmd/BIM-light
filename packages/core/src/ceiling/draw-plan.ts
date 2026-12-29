@@ -13,6 +13,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import type { View } from '../view/types.ts';
+import { drawFolds, slopeTags } from './attic-plan.ts';
 import { planLines, profiledRuns } from './edge-bodies.ts';
 import { offsetChain } from './edge-chain.ts';
 import { gridJoints, panelGrid } from './panel-grid.ts';
@@ -59,7 +60,8 @@ function drawHatches(m: Model, view: View, x: ShownCeiling): Primitive[] {
       : material && drawLookup(m, view).hatch(PLAIN[material.hatchId] ?? material.hatchId);
     if (!hatch || !item) return [];
     const source = { elementId: x.s.ceiling.id, role: hatchRole(l.type.mark) };
-    return polygonsOf(x, l).map((p): Primitive => {
+    const slopes = x.s.slopes.filter((p) => p.levelId === l.id).flatMap((p) => p.polygons);
+    return [...polygonsOf(x, l), ...slopes].map((p): Primitive => {
       const { pen, color: lineColor } = item;
       return {
         kind: 'hatch',
@@ -79,7 +81,9 @@ function drawAreas(x: ShownCeiling, heights: readonly number[]): Primitive[] {
   const source = { elementId: x.s.ceiling.id, role: 'plocha podhledu' };
   const area = x.g.item('ceiling.area')?.stroke.color;
   const tiles = x.g.item('ceiling.tiles')?.stroke;
-  return x.s.levels.flatMap((l): Primitive[] => {
+  const tilted = area && mixColor(area, 255, 1 - TONES[1]);
+  const slopes = tilted ? x.s.slopes.flatMap((p) => p.polygons.flatMap((q) => fills(q, tilted, source))) : [];
+  const flat = x.s.levels.flatMap((l): Primitive[] => {
     const polygons = polygonsOf(x, l);
     const grid = tiles && panelGrid(x.s, l.id);
     const color = area && mixColor(area, 255, 1 - toneOf(heights, l.bottom));
@@ -88,6 +92,7 @@ function drawAreas(x: ShownCeiling, heights: readonly number[]): Primitive[] {
       ...(grid ? gridJoints(grid).map((q) => line(q, tiles, { ...source, role: 'rastr podhledu' })) : []),
     ];
   });
+  return [...slopes, ...flat];
 }
 
 type Source = Primitive['source'];
@@ -156,11 +161,16 @@ function drawTags(
   const heightMm = levelTextSize(m.display.paperSizes);
   const source = { elementId: x.s.ceiling.id, role: 'výška podhledu' };
   const wide = (t: string) => (textWidth(t, heightMm) + heightMm) * view.scale;
-  return x.s.levels.flatMap((l): Primitive[] => {
-    const cells = [...(marks ? [l.type.mark] : []), elevationText(l.bottom)];
+  const flat = x.s.levels.map((l) => ({
+    ...{ polygons: polygonsOf(x, l), kind: l.level?.kind ?? ('base' as const) },
+    ...{ mark: l.type.mark, text: elevationText(l.bottom) },
+  }));
+  const tilted = slopeTags(x.s).map((t) => ({ ...t, kind: 'base' as const }));
+  return [...flat, ...tilted].flatMap((l): Primitive[] => {
+    const cells = [...(marks ? [l.mark] : []), l.text];
     const w = cells.reduce((a, t) => a + wide(t), 0);
     const h = heightMm * 1.5 * view.scale;
-    const c = tagPlace(polygonsOf(x, l), l.level?.kind ?? 'base', w, h, avoid);
+    const c = tagPlace(l.polygons, l.kind, w, h, avoid);
     if (!c) return [];
     const box = (x0: number, x1: number): Vec2[] => [
       { x: x0, y: c.y - h / 2 },
@@ -202,6 +212,7 @@ export function drawCeilingPlan(
     under: [...part((x) => drawAreas(x, heights)), ...part((x) => drawHatches(m, view, x))],
     over: [
       ...part((x) => drawEdges(m, x)),
+      ...part((x) => drawFolds(m, x.s, x.g.item('ceiling.joint')?.stroke)),
       ...group(log, 'electro', () => drawFixtures(m, view)),
       ...part((x) => drawTags(m, view, x, types.size > 1 || !!view.ceilingSheet, devices)),
     ],

@@ -76,6 +76,22 @@ Vyzkoušej je v [kanceláři s kazetami](ukazka:podhledy-kazety).
 - **Dřevěné lamely** jsou v řezu, ve 3D a v IFC po jedné s mezerou, nad nimi je černá textilie.
 - **Akustický děrovaný** má v pohledu a ve 3D kroužky. Jsou to značky, skutečné díry jsou menší a hustší.
 
+## Podkroví
+
+Vyzkoušej ho v [podkroví se třemi pokoji](ukazka:podhledy-podkrovi).
+
+1. V paletě klikni na **Podhled** a do místnosti pod šikmou střechou.
+2. V části **Kudy podhled vede** vyber obrázek. *Pod krokvemi* jde po šikminách až do hřebene, *S kleštinami* má uprostřed
+   vodorovnou část a *S předstěnou* k tomu před nízké stěny postaví předstěnu.
+3. V části **Míry** napiš výšku vodorovné části a odsazení předstěny. Sklon a kolínko (svislá část u nízké stěny) se berou ze
+   střechy a stěn; když střechu změníš, podhled jde s ní.
+4. **Zlomy** určují, jak je udělaný roh: *pružný roh*, *oblý*, nebo *stínová spára*. Ve výpisu mají délku v metrech.
+
+- Předstěna je skutečná stěna. Dají se na ni zavěsit předměty a kreslit do ní otvory.
+- Plocha místnosti se započítává od výšky 1 300 mm **pod podhledem**, ne pod krokvemi. V řezu je hranice čárkovaně.
+- Střešní okno má v šikmině otvor samo.
+- Druhý klik na stisknutý obrázek podhled zase narovná.
+
 ## Další ukázky
 
 Hotový stav s řezem je v ukázce [rovné podhledy](ukazka:podhledy-rovne), víc výšek v ukázce [úrovně](ukazka:podhledy-urovne).

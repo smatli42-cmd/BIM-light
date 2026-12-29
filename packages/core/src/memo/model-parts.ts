@@ -102,6 +102,8 @@ export const sameRefs = (a: readonly unknown[] | undefined, b: readonly unknown[
 /** Modely, které zapisují, co z nich výpočet čte (solids-3d/scene-track.ts): porovnání částí by přečetlo všechno. */
 const watched = new WeakSet<Model>();
 export const watchReads = (m: Model): Model => (watched.add(m), m);
+/** Kopie modelu, který zapisuje čtení, ho zapisuje taky. */
+export const watchLike = (from: Model, copy: Model): Model => (watched.has(from) ? watchReads(copy) : copy);
 
 interface Known {
   readonly model: Model;

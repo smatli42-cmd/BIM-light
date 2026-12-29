@@ -89,6 +89,27 @@ export const CEILING_ITEMS = [
   {
     kind: 'ceiling',
     group: GROUP,
+    views: ['plan', 'section'],
+    key: 'ceiling.joint',
+    label: 'Podhled – zlomy v podkroví',
+    description:
+      'Pohled na strop: čára, kde se šikmina láme do vodorovné části nebo do druhé šikminy. Řez: kroužek ve zlomu.',
+    line: 'projection',
+    defaults: ALL({ visible: true, pen: 2, color: '#e08a00' }),
+  },
+  {
+    kind: 'ceiling',
+    group: GROUP,
+    views: ['section'],
+    key: 'ceiling.limit',
+    label: 'Podhled – hranice započítané plochy',
+    description: 'Řez podkrovím: čárkovaná čára ve výšce, pod kterou se plocha místnosti nezapočítá.',
+    line: 'hidden',
+    defaults: ALL({ visible: true, pen: 1 }),
+  },
+  {
+    kind: 'ceiling',
+    group: GROUP,
     views: ['plan'],
     key: 'ceiling.rail',
     label: 'Podhled – kolejnice záclony',

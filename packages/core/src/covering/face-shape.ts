@@ -1,6 +1,7 @@
 // Viditelná část líce stěny v místnosti (fronta-nalezu-2 DP-2): malba, obklad i výkaz končí tam, kde končí
 // stěna (štít a příčka připojené ke střeše, koruna pod pozednicí), pod šikminou (spodní líc střechy) a pod
 // podhledem místnosti. Souřadnice roviny líce: u po líci, v nad čistou podlahou.
+import { linedRoofFaces } from '../ceiling/lining.ts';
 import { add, dist, mul, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { lineIntervals, atFrame, type SectionFrame } from '../section/frame.ts';
@@ -9,7 +10,7 @@ import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import type { Prism } from '../wall-roof/prisms.ts';
-import { roomRoofFaces, type RoomFace } from '../wall-roof/room-faces.ts';
+import type { RoomFace } from '../wall-roof/room-faces.ts';
 import { prismCut } from '../wall-roof/section.ts';
 import { zAt } from '../wall-roof/underside.ts';
 import { wallGeometry } from '../wall/geometry.ts';
@@ -172,7 +173,7 @@ export function faceShape(model: Model, room: Room, wall: Wall, run: FaceRun, le
   const vt = Math.min(roomH, h.top - floorZ);
   if (vt - vb < EPS || run.length < EPS) return { vb, vt, polygons: [], sloped: false };
   const whole = planePolygon(rect(0, vb, run.length, vt));
-  const faces = roomRoofFaces(model, room.storeyId, room.status);
+  const faces = linedRoofFaces(model, room);
   if (!h.roofTop && !faces.length)
     return low ? underCeilings(run, low, vb, vt, whole) : { vb, vt, polygons: whole, sloped: false };
   const cs = chords(run);

@@ -13,6 +13,7 @@ import {
   type CeilingTypeOption,
   type Id,
 } from '@bim-light/core';
+import { atticFor } from './ceiling-attic.ts';
 import { leaveEmptyView } from './ceiling-view.ts';
 import type { Session } from './session.ts';
 
@@ -99,10 +100,13 @@ export function newHeights(s: Session): { structure: number; clear: number; drop
 }
 
 /** Společné parametry ceiling.create z nastavení nástroje. */
-export function ceilingParams(s: Session) {
+export function ceilingParams(s: Session, roomId?: Id) {
   const { from, value } = ceilingDefaults(s).height;
+  const typeId = newCeilingType(s)?.ref ?? DEFAULT_CEILING_KEY;
+  const attic = atticFor(s, roomId);
+  if (attic) return { typeId, attic };
   return {
-    typeId: newCeilingType(s)?.ref ?? DEFAULT_CEILING_KEY,
+    typeId,
     ...(from === 'slab' ? { drop: value } : { clearHeight: value }),
   };
 }

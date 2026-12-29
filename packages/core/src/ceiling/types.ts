@@ -83,6 +83,21 @@ export interface CeilingWallUse {
   readonly edgeTypeId: Id;
 }
 
+export const CEILING_JOINTS = ['flex', 'round', 'shadow'] as const;
+/** Provedení zlomu: pružný roh, oblý, stínová spára. */
+export type CeilingJoint = (typeof CEILING_JOINTS)[number];
+
+/** Podhled v podkroví: vodorovná část ve výšce podhledu, pod ní šikminy po krokvích a kolínka (attic.ts). */
+export interface CeilingAttic {
+  /** Kolmo od spodního líce střechy k viditelnému líci šikminy (mm); chybí = rošt a desky skladby. */
+  readonly gap?: number;
+  /** Šikminy až do hřebene, bez vodorovné části. */
+  readonly ridge?: true;
+  /** Zlom šikminy a stropu, šikminy a kolínka; chybí = pružný roh. */
+  readonly flatJoint?: CeilingJoint;
+  readonly kneeJoint?: CeilingJoint;
+}
+
 export interface Ceiling extends ElementBase {
   readonly category: 'ceiling';
   readonly outline: CeilingOutline;
@@ -93,6 +108,8 @@ export interface Ceiling extends ElementBase {
   readonly levels?: readonly CeilingLevel[];
   readonly edges?: readonly CeilingEdgeUse[];
   readonly wallEdges?: readonly CeilingWallUse[];
+  /** Vede po šikminách střechy; chybí = končí tam, kde je střecha níž. */
+  readonly attic?: CeilingAttic;
 }
 
 /** Všechny typy, které podhled používá (základní úroveň první). */

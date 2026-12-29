@@ -1,5 +1,9 @@
 // Dotazy na podhledy (návrh podhledů P1 až P4): seznam, podrobnosti jednoho, kontroly a výšky místnosti. Vše ze
 // společného výpočtu ceiling/solve.ts – totéž vidí kresba, řez, 3D i panel.
+import { atticGap } from '../ceiling/attic.ts';
+import type { AtticSizes } from '../ceiling/attic-sizes.ts';
+import { atticPath } from '../commands/ceiling/attic.ts';
+import { frontsDepth } from '../commands/ceiling/attic-fronts.ts';
 import { ceilingIssues } from '../ceiling/check.ts';
 import {
   CEILING_EDGE_KINDS,
@@ -96,6 +100,22 @@ const levelRow = (l: LevelSummary) => ({
   }),
 });
 
+/** Podkroví v ceiling.get: kudy podhled vede, míry ze střechy a výměry. */
+const atticRow = (m: Model, s: CeilingSolved, a: AtticSizes) => ({
+  path: atticPath(m, s.ceiling.id),
+  angles: a.angles,
+  kneeHeights: a.kneeHeight?.map(r1) ?? null,
+  depth: frontsDepth(m, s.ceiling.id),
+  gap: r1(atticGap(s.ceiling.attic ?? {}, s.type)),
+  flatJoint: s.ceiling.attic?.flatJoint ?? 'flex',
+  kneeJoint: s.ceiling.attic?.kneeJoint ?? 'flex',
+  slopeArea: areaM2(a.slope),
+  flatArea: areaM2(a.flat),
+  kneeArea: areaM2(a.knee),
+  frontArea: areaM2(a.front),
+  joints: { flat: r1(a.joints.flat), knee: r1(a.joints.knee), ridge: r1(a.joints.ridge) },
+});
+
 const get = defineQuery<{ ceilingId: string }, unknown>({
   name: 'ceiling.get',
   label: 'Podhled podrobně',
@@ -104,7 +124,7 @@ const get = defineQuery<{ ceilingId: string }, unknown>({
     'clearHeight, drop, mark skladby, area m², band = šířka pásu, width, depth a gaps = odstupy od stěn v mm, tiles = rastr kazet: start, columns, rows, whole a cut kusů, sides = krajní sloupce vlevo a vpravo a ends = krajní řady nahoře a dole v mm, island = míry ostrůvku s LED pro ceiling.updateIsland), edges ' +
     '(čela mezi výškami: lower a upper = úrovně, upper null = volný okraj ke stropu, type = tvar, pair = a, b pro ceiling.setEdge, length a height v mm, ' +
     'area rozvinutá m², runs = úseky mezi rohy s bodem at pro ceiling.setEdge), wallEdges (ukončení u stěn: wallId, side, ' +
-    'type, facing = světová strana, windows, length), faceArea (m²), ledLength (mm), radius = poloměr rohů úrovně, tables = stoly pod podhledem, regions (plochy: levelId, bottom, area, outline a holes v mm) a ' +
+    'type, facing = světová strana, windows, length), faceArea (m²), ledLength (mm), attic = podkroví (path, angles = sklony °, kneeHeights = nejnižší a nejvyšší kolínko mm, depth = odsazení předstěny, gap, zlomy flatJoint a kneeJoint, slopeArea, flatArea, kneeArea a frontArea = líc předstěny m², joints = délky zlomů mm; jen podhled z ceiling.setAttic), radius = poloměr rohů úrovně, tables = stoly pod podhledem, regions (plochy: levelId, bottom, area, outline a holes v mm) a ' +
     'type (vrstvy zdola nahoru, rošt, tmelení).',
   group: 'Podhledy',
   params: S.object({ ceilingId: S.id }, ['ceilingId']),
@@ -131,6 +151,7 @@ const get = defineQuery<{ ceilingId: string }, unknown>({
       })),
       faceArea: areaM2(x.faceArea),
       ledLength: r1(x.ledLength),
+      ...(x.attic && { attic: atticRow(m, s, x.attic) }),
       tables: tablesUnder(m, s).map((t) => t.id),
       regions: s.regions.map((r) => ({
         levelId: r.levelId,

@@ -196,11 +196,30 @@ Schváleno 29. 12. 2026, bez přepínače. Ukázka `?ukazka=podhledy-kazety`. M�
 7. **Starší soubor**: podhled PO6 dostane děrování, jinak se nic nezmění a nic neubude. Kazetové povrchy uživatele zůstanou povrchy.
 8. **AI**: `ceiling.updateLevel` s `gridStart`, `ceiling.addFixture` a `ceiling.updateFixture` s `tile`, počty v `ceiling.get`.
 
+## P10, podkroví: akceptační list (příklady s mírami)
+
+Pokoj z makety: šířka 5 200, délka 6 000, sedlová střecha 40°, viditelné kolínko 900, vodorovná část 2 500.
+
+1. **Šikminy a strop.** Podhled jde po krokvích, zlom se stropem je 1 906,8 mm od stěny (maketa 1 907) a vodorovná část je široká
+   1 386 mm. Na 6 m délky: šikminy 29,87 m², vodorovná část 8,32 m², kolínka 10,80 m².
+2. **Zlomy v metrech.** Dva zlomy šikmina a strop a dva šikmina a kolínko, dohromady 24,00 m (maketa 4,00 m na metr délky). Druh
+   zlomu (pružný roh, oblý, stínová spára) má ve výpisu vlastní řádek.
+3. **S předstěnou 600.** Líc předstěny má výšku 1 403 mm, šikminy se zkrátí na 20,47 m². Předstěna je skutečná stěna z Z4
+   s vrškem na střeše, dají se na ni věšet předměty.
+4. **Pod krokvemi** jdou šikminy až do hřebene bez vodorovné části.
+5. **Plocha místnosti.** Hranice 1 300 mm leží pod podhledem, ne pod krokvemi: 476,7 mm od stěny. Započítaná plocha
+   místnosti, čára v půdorysu, malba a objem vycházejí ze stejného líce.
+6. **Změna střechy** (sklon, výška) podhled hned přepočítá, nic se neukládá.
+7. **Řez** ukáže šikminy, závěsy vodorovné části, kolínka, čáru 1 300, úhel a kroužky ve zlomech. Pohled na strop má čáry zlomů a
+   popisku šikminy, 3D a IFC desky ve sklonu.
+8. **Starší soubory** vydání 1 a 2 se otevřou beze ztráty a jejich podhledy vypadají jako dřív.
+
 ## Zbývá
 
 P7 (zařízení v podhledu) schválil uživatel 28. 12. 2026 a je zapnutá natrvalo. P8 (výpis pro
 rozpočet a IFC po částech) schválil týž den a je také natrvalo. P9 (kazety, lamely, akustika)
-schválil 29. 12. 2026 a je natrvalo. Potom podle návrhu (kapitola 9) podkroví (P10) a AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
+schválil 29. 12. 2026 a je natrvalo. P10 (podkroví) je hotové
+za přepínačem `podhledy-podkrovi`, zatím jen v náhledu. Potom AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
 ikonu půdorysu, seznam patří Organizátoru.
 
 ## Rozhodl Code
@@ -383,3 +402,33 @@ P9, kazety, lamely a akustika (body 86–95 schválil uživatel 29. 12. 2026):
 | Plocha 36,00 m² | stejné | |
 | 12 sloupců, kraje 400 mm | stejné, ve výpisu 84 + 24 | |
 | svítidlo na středu kazety | stejné, navíc tlačítko Na střed kazety | pro kusy položené dřív |
+
+P10, podkroví (29. 12. 2026):
+
+96. **Pod krokvemi** vedou šikminy až do hřebene (podle obrázku makety). Zadaná výška vrátí vodorovnou část.
+97. **Výška vodorovné části** je bez zadání těsně pod kleštinami krovu, bez kleštin 2 500.
+98. **Pod krovem** je mezera od střechy k líci šikminy: rošt a desky skladby, jde přepsat.
+99. **Předstěny** jsou skutečné stěny z Z4 s vrškem na střeše. Přepnutí jinam je smaže a předměty vrátí na stěnu. Skladba je
+    rám s výplní i při 600 mm, vzduchovou vrstvu knihovna nemá. Jejich desky jsou ve výpisu stěn, ne podhledů.
+100. **Kolínko** je nejvýš 1 800 mm, vyšší svislá plocha je stěna.
+101. **Kontrola výšky** v podkroví: 2 300 mm má mít aspoň polovina plochy. Podíl pod 2 500 se tu nehlídá.
+102. **Střešní okno** má v šikmině otvor, výpis pro rozpočet ho do 2 m² neodečítá.
+103. **Zařízení na šikmině** visí v její výšce, výřez v desce se nedělá.
+104. **IFC:** šikmina je část CEILING, kolínko CLADDING.
+105. **Míry v řezu** (kolínko, zlomy) se kreslí samy v řezu po spádu, uvnitř místnosti; pod podlahou by kryly nižší podlaží.
+106. **Druhý klik** na stisknutý obrázek podhled narovná. Obrázky se ukážou jen v místnosti pod šikmou střechou.
+
+### P10: maketa × program
+
+| Maketa (stav Podkroví) | Program | Proč se liší |
+| --- | --- | --- |
+| záhlaví, ikona, tři obrázky a jejich názvy | stejné | |
+| míry ve třech sloupcích | po dvou | popisek *Vodorovná část* by se ořízl |
+| Kolínko a Sklon jdou psát | jen ke čtení | berou se ze stěn a střechy, maketa to píše také |
+| odsazení předstěny pevně 600 | pole, navíc *Pod krovem* | zadání P10 |
+| Zlomy, dva výběry po třech | stejné | |
+| Skladba | stejná | |
+| Na metr délky pokoje | Výměry celého pokoje | skutečná čísla, navíc předstěny |
+| řez: závěsy, 1 300, výška, úhel, kroužky | stejné | |
+| kóty vlevo venku a pod podlahou | uvnitř místnosti | bod 105 |
+| karty nejsou | Přidat a Nastavit | úrovně a zařízení jdou i v podkroví |

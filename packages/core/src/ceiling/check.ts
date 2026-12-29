@@ -7,6 +7,7 @@ import type { Model } from '../model/types.ts';
 import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
+import { ATTIC_CHECK_HEIGHT } from '../room/attic.ts';
 import { boundingWalls } from '../room/bounding.ts';
 import { fixtureTexts } from '../ceiling-fixture/check.ts';
 import { facesOver } from './above.ts';
@@ -17,6 +18,7 @@ import { offsetChain } from './edge-chain.ts';
 import { insidePolys, lerp, toSegment } from './segments.ts';
 import type { CeilingSolved, SolvedLevel } from './solve.ts';
 import { roomHeights } from './zones.ts';
+import { roomGeometry } from '../room/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 
 /** Výchozí meze (mm, podíl plochy). Podle předpisu, od roku 2027 se mění. */
@@ -123,8 +125,17 @@ function coveIssues(m: Model, s: CeilingSolved): ['gap' | 'narrow', string, stri
 
 type Found = readonly [CeilingCheckKind, string, string];
 
+function atticIssues(m: Model, s: CeilingSolved): Found[] {
+  const attic = s.room && roomGeometry(m, s.room).attic;
+  if (!attic?.lowHeadroom) return [];
+  const text = `Výšku aspoň ${mm(ATTIC_CHECK_HEIGHT)} mm má ${Math.round(attic.highShare * 100)} % plochy pod šikminou, má být polovina.`;
+  return [['low', 'Nízko', text]];
+}
+
 /** Výška místnosti: nejnižší místo a podíl plochy pod mezí pohodlí. */
 function lowIssues(m: Model, s: CeilingSolved): Found[] {
+  // Pod šikminou platí jiné pravidlo: 2 300 mm aspoň nad polovinou započítané plochy.
+  if (s.apex !== null) return atticIssues(m, s);
   const clear = Math.min(...s.regions.map((r) => r.bottom)) - s.floor;
   const share = lowShare(m, s);
   const { lowest, comfort } = CEILING_LIMITS;
@@ -145,6 +156,7 @@ function openingIssues(m: Model, s: CeilingSolved): Found[] {
 }
 
 function gridIssues(m: Model, s: CeilingSolved): Found[] {
+  if (!s.regions.length) return [];
   const found = tightest(m, s);
   if (!found) return [];
   const { level: tight, left } = found;
@@ -172,18 +184,19 @@ export function noShapeReason(s: CeilingSolved): string {
 }
 
 export function ceilingIssues(m: Model, s: CeilingSolved): CeilingIssue[] {
-  const found: Found[] = s.regions.length
-    ? [
-        ...lowIssues(m, s),
-        ...openingIssues(m, s),
-        ...coveIssues(m, s),
-        ...gridIssues(m, s),
-        ...coveredIssues(s),
-        ...fixtureTexts(m, s).map((text): Found => ['fixture', 'Zařízení', text]),
-      ]
-    : [['noShape', 'Bez plochy', `Podhled nemá plochu: ${noShapeReason(s)}.`]];
+  const found: Found[] =
+    s.regions.length || s.slopes.length
+      ? [
+          ...lowIssues(m, s),
+          ...openingIssues(m, s),
+          ...coveIssues(m, s),
+          ...gridIssues(m, s),
+          ...coveredIssues(s),
+          ...fixtureTexts(m, s).map((text): Found => ['fixture', 'Zařízení', text]),
+        ]
+      : [['noShape', 'Bez plochy', `Podhled nemá plochu: ${noShapeReason(s)}.`]];
   const ceilingId = s.ceiling.id;
-  const lower = s.regions.length ? lowerPlaces(m, s) : [];
+  const lower = s.regions.length || s.slopes.length ? lowerPlaces(m, s) : [];
   return [
     ...found.map(([kind, title, message]) => ({ kind, ceilingId, title, message })),
     ...lower.map(({ text, at }) => ({

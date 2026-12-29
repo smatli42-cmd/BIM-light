@@ -1,6 +1,6 @@
 // Obrázky panelu podhledu podle schválené makety (docs/navrh-podhledy, UOBR a obrSkl): pohled zdola do rohu a řez
 // skladbou se závěsy, CD profily a deskou. Barvy má styles/ceiling.css (tokeny vzhledu).
-import type { CeilingGridStart, CeilingLevelKind } from '@bim-light/core';
+import type { AtticPath, CeilingGridStart, CeilingLevelKind } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 
 const Pic = ({ children }: { children: ComponentChildren }) => (
@@ -180,3 +180,25 @@ export function GridStartPic({ start }: { start: CeilingGridStart }) {
     </Pic>
   );
 }
+
+const ATTIC: Readonly<Record<AtticPath, string>> = {
+  rafters: 'M10 56V44L50 12L90 44V56',
+  collar: 'M10 56V44L38 22H62L90 44V56',
+  front: 'M24 56V34L38 22H62L76 34V56',
+};
+
+/** Kudy vede podhled pod střechou (stav podkroví). */
+export const AtticPic = ({ path }: { path: AtticPath }) => (
+  <Pic>
+    <path class="tn" d="M4 40L50 3L96 40" />
+    <path class="sdk0" d={ATTIC[path]} stroke-width="4" />
+    <path class="sdk1" d={ATTIC[path]} stroke-width="2.4" />
+  </Pic>
+);
+
+/** Záhlaví podhledu v podkroví. */
+export const AtticWholePic = () => (
+  <Pic>
+    <path class="sdk0" d="M10 58V44L38 20H62L90 44V58" stroke-width="6" />
+  </Pic>
+);

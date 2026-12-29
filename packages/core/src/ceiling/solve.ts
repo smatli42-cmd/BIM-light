@@ -17,6 +17,7 @@ import { ceilingHoles } from '../room/floor-openings.ts';
 import { roomShape } from '../room/shape.ts';
 import type { Room } from '../room/types.ts';
 import { facesOver, highestOver, openAt } from './above.ts';
+import { apexOf, atticGap, lowered, slopeArea, slopesUnder, type SlopePart } from './attic.ts';
 import { ceilingThickness } from './library.ts';
 import { levelPlans } from './levels.ts';
 import { ringPoints } from './ring.ts';
@@ -27,6 +28,7 @@ import {
   BASE_LEVEL_NAME,
   MIN_CEILING_DROP,
   type Ceiling,
+  type CeilingOutline,
   type CeilingHeight,
   type CeilingLevel,
   type CeilingType,
@@ -71,6 +73,10 @@ export interface CeilingSolved {
   /** Úrovně od základní v pořadí překrytí. */
   readonly levels: readonly SolvedLevel[];
   readonly regions: readonly CeilingRegion[];
+  /** Šikminy podhledu v podkroví; jiný podhled žádné nemá. */
+  readonly slopes: readonly SlopePart[];
+  /** Hřeben: nejvyšší místo šikmin nad ±0,000 (mm); null = podhled po šikminách nevede. */
+  readonly apex: number | null;
   /** Čistá podlaha, spodní líc základní úrovně a strop místnosti nad ±0,000 (mm); od stropu se měří snížení. */
   readonly floor: number;
   readonly bottom: number;
@@ -169,6 +175,8 @@ function onWall(m: Model, c: Ceiling): (p: Vec2) => boolean {
 /** Který otvor se z plochy vyřízne; výměra pro rozpočet malé otvory nechává zakryté. */
 export type KeepHole = (hole: readonly Vec2[]) => boolean;
 const every: KeepHole = () => true;
+/** Pruh vodorovné části u hřebene, který je jen zaokrouhlení (mm²). */
+const THIN = 1e4;
 
 function planOf(m: Model, c: Ceiling, keep: KeepHole): { room: Room | null; plan: PlanePolygon[] } {
   const o = c.outline;
@@ -176,10 +184,32 @@ function planOf(m: Model, c: Ceiling, keep: KeepHole): { room: Room | null; plan
     const room = m.rooms[o.roomId] ?? null;
     return { room, plan: room ? roomPolys(m, room) : [] };
   }
+  const plan = ringPlan(m, c, o, keep);
+  return { room: roomUnder(m, c, plan), plan };
+}
+
+function ringPlan(
+  m: Model,
+  c: Ceiling,
+  o: Extract<CeilingOutline, { kind: 'own' }>,
+  keep: KeepHole,
+): PlanePolygon[] {
   const pts = o.radius ? ringPoints(o, onWall(m, c)) : ringPoints(o);
   const holes = o.holes?.filter(keep);
-  const plan = holes?.length ? difference(planePolygon(pts), holes) : planePolygon(pts);
-  return { room: roomUnder(m, c, plan), plan };
+  return holes?.length ? difference(planePolygon(pts), holes) : planePolygon(pts);
+}
+
+/** Plocha vlastního obrysu; null = podhled drží celou místnost. */
+export const ownPlan = (m: Model, c: Ceiling): PlanePolygon[] | null =>
+  c.outline.kind === 'own' ? ringPlan(m, c, c.outline, every) : null;
+
+/** Líce nad podhledem; v podkroví je střecha snížená o rošt a desky a hřeben je nejvyšší místo šikmin. */
+function facesFor(m: Model, c: Ceiling, type: CeilingType, plan: readonly PlanePolygon[], floor: number) {
+  const faces = facesOver(m, c, plan, floor);
+  if (!c.attic || !faces.some((f) => f.kind === 'roof')) return { faces, apex: null };
+  const gap = atticGap(c.attic, type);
+  const own = faces.map((f) => (f.kind === 'roof' ? lowered(f, gap) : f));
+  return { faces: own, apex: apexOf(plan, own) };
 }
 
 /** Výpočet podhledu; jen s vybranými otvory pro výměry (jinak solvedCeiling, ten je jednou pro model). */
@@ -188,7 +218,11 @@ export function solve(m: Model, c: Ceiling, keep: KeepHole = every): CeilingSolv
   if (!type) return null;
   const { room, plan } = planOf(m, c, keep);
   const { floor, structure } = ceilingBase(m, c, room, plan);
-  const at = (h: CeilingHeight) => (h.from === 'floor' ? floor + h.value : structure - h.value);
+  const { faces, apex } = facesFor(m, c, type, plan, floor);
+  const own = (h: CeilingHeight) => (h.from === 'floor' ? floor + h.value : structure - h.value);
+  // Vodorovná část výš než hřeben není, základní úroveň pak má výšku hřebene.
+  const at = (h: CeilingHeight) =>
+    apex !== null && h === c.height ? (c.attic?.ridge ? apex : Math.min(apex, own(h))) : own(h);
   const extra = c.levels ?? [];
   const boards = withoutCoves(m, c, room, plan);
   const plans = extra.length ? levelPlans(boards, extra) : [boards];
@@ -202,29 +236,24 @@ export function solve(m: Model, c: Ceiling, keep: KeepHole = every): CeilingSolv
   }));
   const high = Math.max(...levels.map((l) => l.bottom)) > structure - MIN_CEILING_DROP + 0.5;
   const top = high ? Math.max(structure, highestOver(m, c, plan, floor) ?? structure) : structure;
-  const faces = facesOver(m, c, plan, floor);
+  const open = (l: SolvedLevel) => {
+    const holes = room && l.plan.length ? ceilingHoles(m, room, floor, l.bottom).filter(keep) : [];
+    return holes.length ? difference(l.plan, holes) : l.plan;
+  };
   const regions = levels.flatMap((l): CeilingRegion[] => {
     if (!l.plan.length) return [];
-    const holes = room ? ceilingHoles(m, room, floor, l.bottom).filter(keep) : [];
-    const cut = holes.length ? difference(l.plan, holes) : l.plan;
-    const polygons = openAt(faces, cut, l.bottom);
-    if (!polygons.length) return [];
-    return [
-      { levelId: l.id, polygons, bottom: l.bottom, top: l.bottom + ceilingThickness(l.type), type: l.type },
-    ];
+    const polygons = openAt(faces, open(l), l.bottom).filter(
+      (p) => apex === null || polygonsArea([p]) > THIN,
+    );
+    const top = l.bottom + ceilingThickness(l.type);
+    return polygons.length ? [{ levelId: l.id, polygons, bottom: l.bottom, top, type: l.type }] : [];
   });
+  const slopes = levels.flatMap((l) =>
+    apex === null ? [] : slopesUnder(m, { ...l, levelId: l.id, plan: open(l) }, faces, floor, keep),
+  );
   return {
-    ceiling: c,
-    type,
-    room,
-    plan,
-    boards,
-    levels,
-    regions,
-    floor,
+    ...{ ceiling: c, type, room, plan, boards, levels, regions, slopes, apex, floor, structure, top },
     bottom: at(c.height),
-    structure,
-    top,
   };
 }
 
@@ -246,9 +275,10 @@ export function solvedCeiling(m: Model, id: Id): CeilingSolved | null {
 export const solvedCeilings = (m: Model): CeilingSolved[] =>
   allCeilings(m).flatMap((c) => solvedCeiling(m, c.id) ?? []);
 
-/** Viditelná plocha podhledu (mm²). */
+/** Viditelná plocha podhledu (mm²), šikminy ve skutečné velikosti. */
 export const ceilingArea = (s: CeilingSolved): number =>
-  s.regions.reduce((a, r) => a + polygonsArea(r.polygons), 0);
+  s.regions.reduce((a, r) => a + polygonsArea(r.polygons), 0) +
+  s.slopes.reduce((a, p) => a + slopeArea(p), 0);
 
 /** Plochy ve stejné výšce a se stejnou skladbou spojené (pravidlo 4: dvě stejné výšky vedle sebe hranu nemají). */
 export function mergedRegions(regions: readonly CeilingRegion[]): CeilingRegion[] {

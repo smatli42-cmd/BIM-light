@@ -5,6 +5,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { roomGeometry } from '../room/geometry.ts';
 import { edgeRows, wallRows, type EdgeSummary, type WallEdgeSummary } from './edge-rows.ts';
+import { atticSizes, type AtticSizes } from './attic-sizes.ts';
 import { ceilingIssues, lowShare, type CeilingIssue } from './check.ts';
 import { profiledRuns } from './edge-bodies.ts';
 import { ringBox } from './edge-carry.ts';
@@ -68,6 +69,8 @@ export interface CeilingSummary {
   /** Nejmenší světlá výška místnosti (mm), podíl plochy pod 2 500 mm (0–1), objem (mm³); null = mimo místnost. */
   readonly room: { readonly clear: number; readonly lowShare: number; readonly volume: number } | null;
   readonly issues: readonly CeilingIssue[];
+  /** Podkroví: šikminy, kolínka a zlomy; null = podhled po šikminách nevede. */
+  readonly attic: AtticSizes | null;
 }
 
 function levelRow(m: Model, s: CeilingSolved, l: SolvedLevel): LevelSummary {
@@ -105,13 +108,14 @@ export function ceilingSummary(m: Model, s: CeilingSolved): CeilingSummary {
   const g = s.room && roomGeometry(m, s.room);
   const edges = edgeRows(m, s);
   const wallEdges = wallRows(m, s);
+  const attic = s.apex === null ? null : atticSizes(m, s);
   const lit = profiledRuns(m, s).filter((p) => p.run.type.light);
   return {
     clearHeight: s.bottom - s.floor,
     drop: s.structure - s.bottom,
     structureHeight: s.top - s.floor,
     level: elevationText(s.bottom),
-    area: ceilingArea(s),
+    area: ceilingArea(s) + (attic?.knee ?? 0),
     levels: s.levels.map((l) => levelRow(m, s, l)),
     edges,
     wallEdges,
@@ -120,6 +124,7 @@ export function ceilingSummary(m: Model, s: CeilingSolved): CeilingSummary {
     bound: s.ceiling.outline.kind === 'room',
     room: g && { clear: g.height, lowShare: lowShare(m, s), volume: g.volume },
     issues: ceilingIssues(m, s),
+    attic,
   };
 }
 

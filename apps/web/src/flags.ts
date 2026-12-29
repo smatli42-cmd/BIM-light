@@ -43,6 +43,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-11',
     defaultOn: true,
   },
+  {
+    name: 'podhledy-podkrovi',
+    description: 'podhled v podkroví (P10): pod krokvemi, s kleštinami, s předstěnou; míry, zlomy a výměry',
+    owner: 'podhledy',
+    until: '2027-01-19',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

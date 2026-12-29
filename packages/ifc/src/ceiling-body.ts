@@ -56,7 +56,7 @@ export function ceilingShape(
   c: IfcContext,
   bottom: number,
   boards: readonly Prism[],
-  faces: readonly CeilingFace[],
+  faces: readonly Pick<CeilingFace, 'mesh' | 'polygons' | 'z0' | 'z1'>[],
 ): Raw {
   const solids = [
     ...prismSolids(c, bottom, boards),

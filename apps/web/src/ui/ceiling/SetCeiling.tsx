@@ -21,7 +21,8 @@ import { EdgePage } from './EdgePage.tsx';
 import { Edges, WallEdges } from './EdgeList.tsx';
 import { IslandForm } from './IslandForm.tsx';
 import { LevelPage, LevelRows } from './Levels.tsx';
-import { WholePic } from './pics.tsx';
+import { AtticWholePic, WholePic } from './pics.tsx';
+import { AtticAmounts, AtticFields, AtticPaths } from './Attic.tsx';
 import { TileGrid } from './TileGrid.tsx';
 
 interface P {
@@ -99,10 +100,14 @@ const Amounts = ({ s, sum }: Q) => (
   <Section title="Výměry">
     <table class="vym">
       <tbody>
-        <tr>
-          <td>Podhled</td>
-          <td data-testid="ceiling-area">{m2(sum.area)}</td>
-        </tr>
+        {sum.attic ? (
+          <AtticAmounts a={sum.attic} />
+        ) : (
+          <tr>
+            <td>Podhled</td>
+            <td data-testid="ceiling-area">{m2(sum.area)}</td>
+          </tr>
+        )}
         {sum.faceArea > 0 && (
           <tr>
             <td>Čela a kaslíky</td>
@@ -144,24 +149,34 @@ function OnlyTiles({ s, c, sum }: Q) {
   return base && !more ? <TileGrid s={s} ceilingId={c.id} l={base} /> : null;
 }
 
-/** Karta Nastavit celého podhledu. */
-const SetWhole = (q: Q) => (
-  <div class="cm-in" data-testid="ceiling-whole">
-    <Issues {...q} />
-    <OnlyIsland {...q} />
-    <LevelRows {...q} />
-    <Edges {...q} />
-    <WallEdges {...q} />
+const Skin = (q: Q) => (
+  <>
     <TypeTiles
       s={q.s}
-      title="Skladba celého podhledu"
+      title={q.c.attic ? 'Skladba' : 'Skladba celého podhledu'}
       value={q.type.id}
       on={(t) => update(q.s, q.c, { typeId: t.ref })}
     />
     <OnlyTiles {...q} />
+  </>
+);
+
+/** Karta Nastavit celého podhledu; v podkroví jsou skladba a výměry hned pod mírami (stav #podkrovi). */
+const SetWhole = (q: Q) => (
+  <div class="cm-in" data-testid="ceiling-whole">
+    <Issues {...q} />
+    <OnlyIsland {...q} />
+    <AtticPaths {...q} />
+    <AtticFields {...q} />
+    {q.c.attic && <Skin {...q} />}
+    {q.c.attic && <Amounts {...q} />}
+    <LevelRows {...q} />
+    <Edges {...q} />
+    <WallEdges {...q} />
+    {!q.c.attic && <Skin {...q} />}
     <GridFields s={q.s} type={q.type} />
     <RoomTable {...q} />
-    <Amounts {...q} />
+    {!q.c.attic && <Amounts {...q} />}
     <div class="cm-tlac">
       <Act testid="ceiling-save-preset" run={() => savePreset(q.s, q.solved)}>
         Uložit jako předlohu
@@ -173,10 +188,10 @@ const SetWhole = (q: Q) => (
 const Whole = (q: Q) => (
   <>
     <header class="cm-hd">
-      <WholePic />
+      {q.c.attic ? <AtticWholePic /> : <WholePic />}
       <div>
-        <h2 data-testid="infobox-title">Podhled</h2>
-        <p data-testid="ceiling-place">{place(q)}</p>
+        <h2 data-testid="infobox-title">{q.c.attic ? 'Podhled v podkroví' : 'Podhled'}</h2>
+        <p data-testid="ceiling-place">{q.c.attic ? 'Drží se krokví a kleštin' : place(q)}</p>
       </div>
     </header>
     <TabBar s={q.s} />

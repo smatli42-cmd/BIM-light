@@ -8,6 +8,7 @@ import { panelGrid, teeStrips } from '../ceiling/panel-grid.ts';
 import { holeMarks } from '../ceiling/panel-hatch.ts';
 import { shownCeilings } from '../ceiling/shown.ts';
 import type { CeilingRegion, CeilingSolved } from '../ceiling/solve.ts';
+import { atticBodies, type AtticBody } from '../ceiling/attic-bodies.ts';
 import type { Id } from '../ids/global-id.ts';
 import type { TriMesh } from '../mesh/types.ts';
 import type { Model } from '../model/types.ts';
@@ -53,6 +54,8 @@ export interface ShownCeilingBody {
   readonly regions: readonly CeilingRegion[];
   readonly faces: readonly CeilingFace[];
   readonly panels: readonly PanelBody[];
+  /** Šikminy a kolínka podkroví po vrstvách. */
+  readonly attic: readonly AtticBody[];
   readonly look: SurfaceLook;
 }
 
@@ -63,6 +66,7 @@ export const shownCeilingBodies = (m: Model, view: GraphicView): ShownCeilingBod
     regions: ceilingBoards(m, s),
     faces: ceilingFaces(m, s),
     panels: panelBodies(m, s),
+    attic: s.slopes.length ? atticBodies(m, s, true) : [],
     look: lookOf(g.effect),
   }));
 
@@ -109,10 +113,14 @@ export function ceilingSolids3d(m: Model, c: ShownCeilingBody): Solid[] {
     const own = color ? { ...plain, materialId: null, color, opacity: 1 } : plain;
     return x.mesh ? { ...own, slabs: [], mesh: soup(x.mesh), edges: creases(x.mesh) } : own;
   });
+  const attic = c.attic.map((x): Solid => {
+    const plain = solid(x.type.layers[x.layer ?? 0]?.materialId ?? '', x.z0, x.z1, x.polygons);
+    return x.mesh ? { ...plain, slabs: [], mesh: soup(x.mesh), edges: creases(x.mesh) } : plain;
+  });
   const panels = c.panels.map((x): Solid => {
     const base = { elementId: c.id, materialId: null, color: PANEL_COLOR[x.kind], opacity: 1 };
     if (x.kind !== 'holes') return { ...base, slabs: [{ z0: x.z0, z1: x.z1, shape: multi(x.polygons) }] };
     return { ...base, slabs: [], mesh: x.polygons.flatMap((p) => fan(p.outer, x.z0 - DECAL)), decal: true };
   });
-  return withLook([...boards, ...faces, ...panels], c.look);
+  return withLook([...boards, ...faces, ...attic, ...panels], c.look);
 }

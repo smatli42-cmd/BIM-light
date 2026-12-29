@@ -273,4 +273,6 @@ export const DEV_STEPS: Migrations = {
   // 195 → 196: kazety, lamely a akustika podhledů P9 – úroveň a předloha smí mít `gridStart` (chybí = od středu), skladba
   // dělení `perforated`; děrovaná deska PO6 z knihovny ho dostane. Výkres pojmenovaný po tabulce si název nechá.
   195: (data) => keepSheetNames(perforatedCeilings(data)),
+  // 196 → 197: podhled v podkroví P10 – podhled smí mít `attic` (vede po šikminách); starší ho nemá a zůstává vodorovný.
+  196: (data) => data,
 };

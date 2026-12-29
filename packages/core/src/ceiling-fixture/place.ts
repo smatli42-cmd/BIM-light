@@ -6,6 +6,8 @@ import type { ElectroElement, ElectroType, FixtureBody } from '../electro/types.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { slopeAt } from '../ceiling/attic-parts.ts';
+import { zAt } from '../wall-roof/underside.ts';
 import { hangLevel } from '../ceiling/hang.ts';
 import { insidePolys } from '../ceiling/segments.ts';
 import {
@@ -104,6 +106,12 @@ export function surfaceOver(m: Model, of: Spot, p: Vec2): FixturePlace {
     const { s, region } = over;
     const ids = { ceilingId: s.ceiling.id, levelId: region.levelId };
     return { level: region.bottom, floor: s.floor, ...ids, on: 'board' };
+  }
+  const slope = over && slopeAt(over.s, p);
+  if (over && slope) {
+    const { s } = over;
+    const ids = { ceilingId: s.ceiling.id, levelId: slope.levelId };
+    return { level: zAt(slope.plane, p), floor: s.floor, ...ids, on: 'board' };
   }
   if (over) {
     const { s } = over;

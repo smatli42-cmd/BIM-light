@@ -14,6 +14,7 @@ import type { Projected } from '../section/projection.ts';
 import type { Section, SectionRange } from '../section/types.ts';
 import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import { ceilingBoards } from './edge-bodies.ts';
+import { cutAttic, drawAtticDetails } from './attic-section.ts';
 import { cutEdges, drawEdgeParts } from './edge-section.ts';
 import { bodiesInView } from './edge-view.ts';
 import { hangLevel } from './hang.ts';
@@ -49,7 +50,7 @@ export function suspendedCut(
       return spans(r, f).flatMap(([u0, u1]) => piece(l.materialId, layer, [u0, z0, u1, z1]));
     });
   });
-  return [...boards, ...cutEdges(m, s, f, range)];
+  return [...boards, ...cutEdges(m, s, f, range), ...cutAttic(m, s, f, range)];
 }
 
 /** Podhled za rovinou řezu do hloubky pohledu; co rovina protíná, je nakreslené řezem. */
@@ -234,6 +235,7 @@ export const drawSuspendedDetails = (
     ...drawFelt(s, x, f),
     ...drawGrid(m, s, x, f),
     ...drawEdgeParts(m, s, x, f),
+    ...drawAtticDetails(m, s, x, f),
     // Detail má míry v kótách, výšky úrovní patří řezu.
     ...(s.ceilingDetail ? [] : drawLevel(m, s, x, f, sheet)),
   ]);
