@@ -4,6 +4,7 @@ import { allStairs, allWalls, workCounts, workSince } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { stairDefaults } from '../../session/stair-defaults.ts';
 import { houseSession } from '../../testing/house-session.ts';
+import { toolBench } from '../../testing/tool-bench.ts';
 import { storeyRise, toolChecks } from './tool-checks.ts';
 
 describe('revize 65-2: kontrola výchozího nastavení schodiště', { timeout: 60_000 }, () => {
@@ -43,4 +44,13 @@ it('revize 2026-12-24 (RS-30): prázdná celková výška ukazuje podlaží scho
   const model = { ...s.model, storeys: { ...s.model.storeys, [other.id]: { ...other, height: 2222 } } };
   expect(storeyRise({ model, storeyId: other.id })).toBe(2222);
   expect(storeyRise({ model, storeyId: other.id }, st)).toBe(model.storeys[st.storeyId]?.height);
+});
+
+it('zkušební stavby 6-4: nenakreslené schodiště nehlásí střet se stěnou, která prochází počátkem', () => {
+  const b = toolBench();
+  b.wall({ x: -3000, y: 1000 }, { x: 3000, y: 1000 });
+  b.wall({ x: 1000, y: -3000 }, { x: 1000, y: 3000 });
+  const { checks } = toolChecks(b.s);
+  expect(checks?.length).toBeGreaterThan(3);
+  expect(checks?.filter((c) => ['clash', 'door', 'wall', 'floors'].includes(c.key))).toEqual([]);
 });

@@ -18,6 +18,9 @@ export function checksOf(m: Model, st: Stair | undefined) {
 /** Kontroly zkušebního schodiště podle zkušebního modelu (ten je pro stejné nastavení tentýž objekt). */
 const TOOL_CHECKS = new WeakMap<Model, ReturnType<typeof checksOf>>();
 
+/** Nálezy, které závisí na místě v domě: zkušební schodiště stojí v počátku, ne tam, kam ho uživatel nakreslí. */
+const NEEDS_PLACE = new Set(['headroom', 'fit', 'railing', 'wall', 'support', 'clash', 'door', 'floors']);
+
 /**
  * Kontrola pro výchozí nastavení: rovné schodiště v podlaží (bez podchodné výšky a délky čáry). Zkušební
  * příkaz i kontroly se počítají jen při změně nastavení nebo modelu (revize 65-2), ne při každém překreslení.
@@ -30,7 +33,7 @@ export function toolChecks(s: Session) {
   if (hit) return hit;
   const st = allStairs(m).find((x) => !s.model.stairs[x.id]);
   const all = checksOf(m, st);
-  const checks = all.checks?.filter((c) => !['headroom', 'fit', 'railing'].includes(c.key)) ?? null;
+  const checks = all.checks?.filter((c) => !NEEDS_PLACE.has(c.key)) ?? null;
   const r = { ...all, checks };
   TOOL_CHECKS.set(m, r);
   return r;
