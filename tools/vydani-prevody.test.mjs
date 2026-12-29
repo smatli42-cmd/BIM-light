@@ -11,6 +11,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DISPLAY_SCHEMA_VERSION, RELEASES, SCHEMA_VERSION } from '../packages/core/src/index.ts';
 import { loadCore } from './format-jadro.mjs';
+import { lostByMigration } from './format-plny.mjs';
 import { shapeChanges, shapeOf } from './format-tvar.mjs';
 import { badReasons, checkFixture, unexplained, unpack } from './format-vzory.mjs';
 import { releaseDir } from './vydani.mjs';
@@ -51,6 +52,11 @@ describe(T, () => {
         expect(changedPaths(before, now), 'Formát dat se změnil, zvyš SCHEMA_VERSION o 1').toEqual([]);
       expect(open(shapeChanges(before, now))).toEqual([]);
     });
+
+    it(`${T}: vydání ${r.number} – převod nic neztratí ani v polích, která žádný vzor nemá`, () => {
+      const lost = lostByMigration(before, core.PROJECT_MIGRATIONS, r.schema, SCHEMA_VERSION);
+      expect(open(lost)).toEqual([]);
+    }, 60_000);
 
     for (const file of readdirSync(dir).filter((f) => f !== 'tvar.json.gz'))
       it(`${T}: vydání ${r.number} – ${file.replace(/\.gz$/, '')} se otevře beze ztráty`, () => {
