@@ -117,7 +117,14 @@ describe(`${P} / M1 – opravy z kontroly rozdílu`, () => {
   it(`${P} / RC 2: Ukončit lekci ani konec úprav skupiny nepřepíšou historii pod dávkou`, () => {
     const s = hall();
     const practice = LESSONS.find((l) => l.practice) as Lesson;
+    const own = s.model;
     startLesson(s, practice);
+    // Do cvičného projektu dávka vůbec nezačne (revize 2026-12-29), konec lekce tak nemá co přepsat.
+    expect(runLiveTool(s, 'ai.batch', { action: 'begin', label: 'V lekci' }).ok).toBe(false);
+    endLesson(s);
+    expect(s.model).toBe(own);
+    // Lekce nad projektem uživatele: dávka jde a konec lekce ji nechá být.
+    startLesson(s, { ...practice, practice: false });
     runLiveTool(s, 'ai.batch', { action: 'begin', label: 'V lekci' });
     runLiveTool(s, 'stair.createPreset', preset(s));
     const model = s.model;

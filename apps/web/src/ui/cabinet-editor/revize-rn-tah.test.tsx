@@ -3,6 +3,7 @@ import { editorDragAt, frontViewMap, laidSpaces, type Id } from '@bim-light/core
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it, vi } from 'vitest';
+import { runLiveTool } from '../../ai/live/live-runner.ts';
 import { Viewport } from '../../canvas/viewport.ts';
 import { pickBoard, pickSpaces } from '../../session/cabinet-board.ts';
 import { openMenuPage } from '../../session/cabinet-menu.ts';
@@ -97,6 +98,23 @@ it('STAV-nabytek (revize 2026-12-24): práce v panelu po puštění tahu s rozep
   k.w.send('keydown', { key: 'Enter' });
   expect(must(k.c().corpus).depth).toBe(500);
 });
+
+it.each(['Enter', 'Escape'])(
+  'fronta-most-nazivo RC 2: zápis AI během tahu, který čeká na číslo, po klávese %s nezmizí',
+  (end) => {
+    const k = drag();
+    k.w.send('keydown', { key: '5' });
+    k.w.send('mouseup');
+    const args = { name: 'AI', elevation: 30000, height: 3000 };
+    expect(runLiveTool(k.s, 'command.run', { name: 'storey.create', args }).ok).toBe(true);
+    // Rozepsaný tah se vrátil jako Esc, klávesa už nic neudělá.
+    expect(boardDragOn()).toBe(false);
+    k.w.send('keydown', { key: end });
+    k.w.send('mousemove', k.e(30));
+    expect(Object.values(k.s.model.storeys).map((x) => x.name)).toContain('AI');
+    k.off();
+  },
+);
 
 it('STAV-nabytek (revize 2026-12-24): zavřený pohled ukončí běžící tah příčky', () => {
   const k = drag();

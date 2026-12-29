@@ -2,6 +2,7 @@
 // prohlížeče s krátkým zpožděním po změně (ne při každém tahu myší – tah je náhled, model se mění až příkazem).
 import type { FileRef, IntegrityIssue, Model, ProjectArchive } from '@bim-light/core';
 import { VERSIONS_MENU } from './backup-ui.ts';
+import { editLock, settledModel } from './edit-lock.ts';
 import type { Session } from './session.ts';
 
 /** Zpoždění průběžného uložení po poslední změně (ms). */
@@ -79,7 +80,7 @@ export function isDirty(s: Session): boolean {
 /** Projekt má něco, co stojí za uložení (nezměněný nový projekt ne). */
 const worthStoring = (s: Session) => {
   const st = projectState(s);
-  return ownModel(s) && s.model !== st.autosaved;
+  return ownModel(s) && settledModel(s) !== st.autosaved;
 };
 
 /** Název v záhlaví: soubor bez přípony, jinak název projektu; ukázka je označená. */
@@ -93,12 +94,15 @@ export function projectTitle(s: Session): string {
 /** Uloží verzi do prohlížeče hned (před Nový / Otevřít / zavřením záložky). */
 export function flushAutosave(s: Session, archive: ProjectArchive): Promise<void> {
   const st = projectState(s);
-  clearTimeout(st.timer);
-  st.timer = undefined;
+  // Během dávky AI se uloží stav před ní a odložené uložení zůstane naplánované na její konec.
+  if (!editLock(s)) {
+    clearTimeout(st.timer);
+    st.timer = undefined;
+  }
   if (!worthStoring(s)) return st.pending ?? Promise.resolve();
-  const model = s.model;
+  const model = settledModel(s);
   // Stav „neuloženo“ patří k tomuto modelu: zjistí se hned, ne až při zápisu (mezitím může začít lekce).
-  const dirty = isDirty(s);
+  const dirty = st.saved === null || model !== st.saved;
   st.queued = model;
   const store = async () => {
     const r = await archive
@@ -133,13 +137,15 @@ export function flushAutosave(s: Session, archive: ProjectArchive): Promise<void
 
 /** Po každé změně modelu naplánuje průběžné uložení (debounce). */
 export function watchAutosave(s: Session, archive: ProjectArchive, delay = AUTOSAVE_MS): () => void {
-  return s.editor.subscribe(() => {
+  const plan = () => {
     const st = projectState(s);
     clearTimeout(st.timer);
     st.timer = undefined;
-    if (!worthStoring(s)) return;
-    st.timer = setTimeout(() => void flushAutosave(s, archive), delay);
-  });
+    // Dávka AI: s uložením se počká na její konec.
+    if (editLock(s)) st.timer = setTimeout(plan, delay);
+    else if (worthStoring(s)) st.timer = setTimeout(() => void flushAutosave(s, archive), delay);
+  };
+  return s.editor.subscribe(plan);
 }
 
 /** Přepočte tvary šablon (knihovna odečítání se načetla); projekt se tím nestane neuloženým. */

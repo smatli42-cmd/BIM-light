@@ -14,7 +14,9 @@ import {
 import { setEditLock } from '../../session/edit-lock.ts';
 import { historyChanged, undoFloor } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
+import { ownModel } from '../../session/project.ts';
 import { userEditing } from '../../session/user-editing.ts';
+import { cancelRunningDrag } from '../../interaction/plane-drag.ts';
 import { aiState } from '../ai-state.ts';
 import { liveCapture } from './live-capture.ts';
 import { liveAppState } from './live-state.ts';
@@ -117,6 +119,11 @@ export function runLiveTool(s: Session, tool: string, args: Record<string, unkno
       'busy',
       'Projekt upravuje AI v okně programu (náhled čeká na Potvrdit / Zahodit) – počkej, nebo ať ho uživatel vyřídí.',
     );
+  if (!reads && !ownModel(s))
+    return fail(
+      'busy',
+      'V programu běží cvičná lekce se cvičným projektem – nic se nezapsalo. Počkej, až ji uživatel ukončí.',
+    );
   const editing = reads ? null : userEditing(s);
   if (editing)
     return fail(
@@ -125,6 +132,7 @@ export function runLiveTool(s: Session, tool: string, args: Record<string, unkno
     );
   const undo = tool === 'history.undo' ? undoRefused(s) : null;
   if (undo) return undo;
+  if (!reads) cancelRunningDrag();
   const before = s.editor.model;
   let r: ToolReply;
   try {
@@ -154,6 +162,7 @@ function undoRefused(s: Session): ToolReply | null {
  */
 export function abortLive(s: Session, byUser = false): string | null {
   const ai = sessions.get(s);
+  if (ai?.batchOpen) cancelRunningDrag();
   const before = s.editor.model;
   const label = ai?.abortBatch() ?? null;
   if (label !== null && byUser) aborted.set(s, label);

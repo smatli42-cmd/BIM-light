@@ -6,6 +6,7 @@ import {
   browserProjectPlatform as platform,
 } from '../../platform/project-platform.ts';
 import { askChoice } from '../../session/choice.ts';
+import { blockedByLock } from '../../session/edit-lock.ts';
 import { flushAutosave, isDirty, markSaved, ownModel, projectState } from '../../session/project.ts';
 import { VERSIONS_MENU } from '../../session/backup-ui.ts';
 import type { Session } from '../../session/session.ts';
@@ -74,6 +75,8 @@ export async function saveFile(s: Session, as = false, name?: string) {
       'Cvičný projekt lekce se neukládá. Ukonči lekci – vrátí se tvůj projekt a ten pak ulož.',
       'bad',
     );
+  // Rozdělaná dávka AI do souboru nejde: kdyby se vrátila, zůstala by v něm půlka úpravy.
+  if (blockedByLock(s)) return;
   // Dvě uložení naráz by si vlastní zápis spletla s cizí změnou: druhé počká a uloží, co mezitím přibylo.
   const now = running.get(s);
   if (now) return void (now[as ? 'as' : 'again'] = true);

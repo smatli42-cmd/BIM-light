@@ -43,6 +43,18 @@ export interface PlaneDragView {
 
 const NUM = /^[0-9.,-]$/;
 
+/** Tah, který právě mění model (živý náhled se při každém pohybu vrací ke značce na začátku tahu). */
+let running: PlaneDrag | null = null;
+
+/**
+ * Zruší běžící tah jako Esc. Volá se, než do modelu zapíše někdo jiný (AI přes most): další pohyb tahu nebo Esc by
+ * se jinak vrátil před jeho zápis a potichu ho zahodil.
+ */
+export function cancelRunningDrag() {
+  if (running?.active) running.key('Escape');
+  running = null;
+}
+
 export class PlaneDrag {
   private dragging = false;
   private done = false;
@@ -72,6 +84,7 @@ export class PlaneDrag {
   private run(delta: Vec2, free: boolean) {
     if (!this.dragging) {
       this.dragging = true;
+      running = this;
       this.host.begin();
     } else this.host.rollback();
     this.step = this.host.apply(delta, free);
