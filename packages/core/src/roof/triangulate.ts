@@ -36,13 +36,13 @@ function earOf(pts: readonly Vec2[], idx: readonly number[], strict: boolean): n
   });
 }
 
-export function triangulate(pts: readonly Vec2[]): [number, number, number][] {
+function cutEars(pts: readonly Vec2[], strict: boolean): [number, number, number][] {
   const idx = pts.map((_, i) => i);
   if (signedArea(pts) < 0) idx.reverse();
   const out: [number, number, number][] = [];
   while (idx.length > 3) {
     const n = idx.length;
-    const exact = earOf(pts, idx, true);
+    const exact = strict ? earOf(pts, idx, true) : -1;
     const cut = exact < 0 ? earOf(pts, idx, false) : exact;
     // Zdegenerovaný obrys (body v řadě): zbytek vějířem.
     if (cut < 0) {
@@ -54,4 +54,19 @@ export function triangulate(pts: readonly Vec2[]): [number, number, number][] {
   }
   if (idx.length === 3) out.push(idx as [number, number, number]);
   return out;
+}
+
+/** Dá součet trojúhelníků plochu obrysu? */
+function covers(pts: readonly Vec2[], tris: readonly (readonly number[])[]): boolean {
+  const area = Math.abs(signedArea(pts));
+  const sum = tris.reduce((s, t) => s + Math.abs(signedArea(t.map((i) => pts[i] as Vec2))), 0);
+  return Math.abs(sum - area) <= 1e-6 * area;
+}
+
+/** Trojúhelníky obrysu; přísný výběr uší jen tam, kde běžný plochu nedodrží (roh přesně na úhlopříčce). */
+export function triangulate(pts: readonly Vec2[]): [number, number, number][] {
+  const tris = cutEars(pts, false);
+  if (covers(pts, tris)) return tris;
+  const strict = cutEars(pts, true);
+  return covers(pts, strict) ? strict : tris;
 }

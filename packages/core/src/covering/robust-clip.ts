@@ -1,7 +1,7 @@
 // Množinové operace knihovny polygon-clipping odolné vůči téměř shodným souřadnicím (299,9999999 × 300 –
 // knihovna pak občas spadne). Kde operace projde, je výsledek stejný jako z knihovny. Jádro volá knihovnu jen
 // přes tento soubor (RD-53: šikmá stěna shodila celý 3D pohled).
-import pc, { type Geom, type MultiPolygon, type Pair } from 'polygon-clipping';
+import pc, { type Geom, type MultiPolygon, type Pair, type Ring } from 'polygon-clipping';
 import SplayTree from 'splaytree';
 import { guardTree } from './tree-guard.ts';
 
@@ -21,32 +21,39 @@ function snapped<T>(g: T, k: number): T {
 /** Souřadnice bližší než tohle (mm) jsou táž souřadnice s chybou výpočtu. */
 const SAME = 1e-7;
 
+type Op<G> = (a: G, ...b: G[]) => MultiPolygon;
+
+/** Rozdíl ploch (mm²), od kterého jde o ztracený kus, ne o šum. */
+const LOST = 0.5;
+
 const near = (v: number, w: number) => v !== w && Math.abs(v - w) < SAME;
 
 /** Obrys, jehož vodorovné a svislé hrany nejsou o šum šikmé; nejsou-li takové, vrátí ho beze změny. */
 function levelRing(r: readonly Pair[]): readonly Pair[] {
-  const n = r.length;
-  const last = r[n - 1];
-  if (!last) return r;
+  const [first, last] = [r[0], r[r.length - 1]];
+  if (!first || !last) return r;
+  // Uzavírací bod se musí rovnat prvnímu i po srovnání, jinak by v obrysu vznikla nepatrná hrana navíc.
+  const closed = r.length > 1 && first[0] === last[0] && first[1] === last[1];
+  const n = closed ? r.length - 1 : r.length;
   let out: Pair[] | null = null;
-  let prev = last;
-  for (let i = 0; i < n; i++) {
-    const p = r[i] as Pair;
-    if (near(p[0], prev[0]) || near(p[1], prev[1])) {
-      out ??= [...r];
-      out[i] = [near(p[0], prev[0]) ? prev[0] : p[0], near(p[1], prev[1]) ? prev[1] : p[1]];
-    }
-    prev = out?.[i] ?? p;
+  // Druhý průchod donese srovnání posledního bodu i přes začátek obrysu.
+  for (let i = 0; i < 2 * n; i++) {
+    const p = (out ?? r)[i % n] as Pair;
+    const q = (out ?? r)[(i + n - 1) % n] as Pair;
+    const [x, y] = [near(p[0], q[0]), near(p[1], q[1])];
+    if (!x && !y) continue;
+    out ??= r.slice(0, n);
+    out[i % n] = [x ? q[0] : p[0], y ? q[1] : p[1]];
   }
-  return out ?? r;
+  return out ? (closed ? [...out, out[0] as Pair] : out) : r;
 }
 
 /**
  * Hrana, jejíž konce se po otočení nebo posunu liší o šum výpočtu (1e-12 mm), je pro knihovnu šikmá a průnik se
- * šikmou hranou na ní tiše ztratí celý kus (bok skříně za nárožím střechy; až 5 % náhodných obdélníků). Srovnají se
- * jen takové hrany, tvary bez šumu zůstanou do bitu stejné.
+ * šikmou hranou na ní může tiše ztratit celý kus (bok skříně za nárožím střechy; až 5 % náhodných obdélníků).
+ * Srovnají se jen takové hrany, tvar bez šumu je týž objekt.
  */
-export function levelled<G extends Geom>(g: G): G {
+function levelled<G extends Geom>(g: G): G {
   if (isPair((g as readonly unknown[])[0])) return levelRing(g as unknown as readonly Pair[]) as unknown as G;
   let same = true;
   const next = (g as readonly unknown[]).map((x) => {
@@ -90,19 +97,54 @@ export function welded<G extends Geom>(geoms: readonly G[]): readonly G[] {
   return geoms.map(fix);
 }
 
+const ringArea = (r: Ring): number => {
+  let s = 0;
+  let q = r[r.length - 1] as Pair;
+  for (const p of r) {
+    s += q[0] * p[1] - p[0] * q[1];
+    q = p;
+  }
+  return Math.abs(s) / 2;
+};
+
+const areaOf = (m: MultiPolygon): number =>
+  m.reduce((s, p) => s + p.reduce((t, r, i) => (i ? t - ringArea(r) : ringArea(r)), 0), 0);
+
+/** Tvar pootočený o obecný úhel: žádná obvyklá hrana v něm není vodorovná ani svislá. */
+const turned = <T>(g: T): T =>
+  (isPair(g)
+    ? [g[0] * COS - g[1] * SIN, g[0] * SIN + g[1] * COS]
+    : (g as readonly unknown[]).map(turned)) as T;
+const [COS, SIN] = [Math.cos(0.3217), Math.sin(0.3217)];
+
+/**
+ * Průnik tvarů se šumem v hranách. Knihovna na nich může ztratit kus, a stejně tak na srovnaných (posune-li se jen
+ * jedna ze dvou společných hran). Platí proto původní výsledek; liší-li se plocha srovnaného, rozhodne plocha
+ * spočtená na pootočených tvarech.
+ */
+function checked<G extends Geom>(op: Op<G>, a: G, b: readonly G[]): MultiPolygon {
+  const raw = op(a, ...b);
+  const [la, lb] = [levelled(a), b.map(levelled)];
+  if (la === a && lb.every((x, i) => x === b[i])) return raw;
+  try {
+    const flat = op(la, ...lb);
+    const [r, f] = [areaOf(raw), areaOf(flat)];
+    if (Math.abs(r - f) < LOST) return raw;
+    const t = areaOf(op(turned(a), ...b.map(turned)));
+    return Math.abs(f - t) < Math.abs(r - t) ? flat : raw;
+  } catch {
+    return raw;
+  }
+}
+
 /**
  * Při chybě zkusí vstupy přichycené na 0,01 mm, pak na 0,1 mm, nakonec 0,001, 0,5 a 1 mm (RD-40: šikmá hrana,
  * která se po přichycení posune přes sousední bod, padala i podruhé), nakonec tvary po jednom. Nepomůže-li nic,
  * vyhodí původní chybu.
  */
-export function robust<G extends Geom>(
-  op: (a: G, ...b: G[]) => MultiPolygon,
-  a0: G,
-  ...b0: G[]
-): MultiPolygon {
-  const [a, b] = [levelled(a0), b0.map(levelled)];
+export function robust<G extends Geom>(op: Op<G>, a: G, ...b: G[]): MultiPolygon {
   try {
-    return op(a, ...b);
+    return checked(op, a, b);
   } catch (e) {
     for (const k of [100, 10, 1000, 2, 1])
       try {

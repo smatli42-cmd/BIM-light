@@ -90,7 +90,8 @@ describe(N, () => {
       const below: MultiPolygon = [[[a, b, [-20000, 9000], [-20000, -9000]]]];
       const above: MultiPolygon = [[[a, [30000, -9000], [30000, 9000], b]]];
       const parts = [below, above].map((half) => area(polygonClip.intersection(box, half)));
-      expect(Math.abs((parts[0] ?? 0) + (parts[1] ?? 0) - w * h), `pokus ${n}`).toBeLessThan(1);
+      // Kde knihovna spadne, řeže se zaokrouhleně na 0,01 mm (robust): do 10 mm² nejde o ztracený kus.
+      expect(Math.abs((parts[0] ?? 0) + (parts[1] ?? 0) - w * h), `pokus ${n}`).toBeLessThan(10);
     }
   });
 });
