@@ -24,6 +24,7 @@ import { annotationState } from './effective.ts';
 import { drawLookup } from './draw-lookup.ts';
 import type { View } from './types.ts';
 import { viewShows } from './hidden.ts';
+import { dimensionPhaseHidden } from './phase-hidden.ts';
 import { shownOpening } from './shown-openings.ts';
 import { hasExcluded } from '../group/excluded.ts';
 import { drawOpening } from '../opening/draw.ts';
@@ -76,7 +77,7 @@ export function dimensionFacts(d: Dimension): ElementFacts {
 
 /**
  * Je kóta v pohledu vidět? Podle skupiny anotací (zámek platí i bez ohledu na to, základ 28) a skrytí
- * v pohledu (revize 34-2: kótu jde skrýt jako každý jiný druh).
+ * v pohledu (revize 34-2: kótu jde skrýt jako každý jiný druh). Kóta k prvku skrytému fází se nekreslí.
  */
 export const isDimensionVisible = (model: Model, view: View, d: Dimension): boolean =>
   d.storeyId === view.storeyId &&
@@ -85,7 +86,8 @@ export const isDimensionVisible = (model: Model, view: View, d: Dimension): bool
   // Kóty podhledu jen do pohledu na strop, ostatní kóty podlaží jsou i v něm.
   (view.kind === 'ceiling' || !isCeilingDimension(d)) &&
   annotationState(model.display, view, { kind: 'dimension' }, d.annotationLayerId).visible &&
-  viewShows(model, view, d.id);
+  viewShows(model, view, d.id) &&
+  !dimensionPhaseHidden(model, view, d);
 
 function drawWalls(model: Model, view: View): Primitive[] {
   const vis = visibleWalls(model, view);

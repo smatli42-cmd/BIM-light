@@ -95,3 +95,5 @@ papíře – vzhled se nezmění.
 
 1. **Řada kót zůstane řadou i po změně stěn:** co leželo v jedné čáře, v ní leží i po změně tloušťky; vede ji kóta
    kotvená nejblíž čáře (u kótovaného líce).
+2. **Kóta k prvku, který fáze pohledu nekreslí, se nekreslí** (4-8, Revit): ve výkresu bourání dřív visely kóty
+   nových zdí ve vzduchu. Skrytí vrstvou nebo stylem kóty nechává – ty řídí skupina anotací (základ 28).
