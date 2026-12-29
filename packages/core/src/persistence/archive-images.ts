@@ -1,5 +1,6 @@
 // Letecké snímky pozemku v průběžném ukládání (navrh-teren kap. 5): snímek má stovky kB a nemění se, proto se
 // ukládá jednou vedle verzí a text verze na něj jen odkazuje. Soubor .bim má snímek pořád celý v sobě.
+import type { IntegrityIssue } from '../integrity/types.ts';
 import type { Model } from '../model/types.ts';
 import type { ArchiveImages, ArchiveStore } from './archive.ts';
 
@@ -47,14 +48,32 @@ export async function putImages(store: ArchiveImages, project: string, images: R
   }
 }
 
-/** Vrátí snímky do textu verze. Chybějící snímek = prázdný, projekt se otevře bez něj. */
+/** Vrátí snímky do textu verze. Chybějící snímek = prázdný, projekt se otevře bez něj; `lost` = kolik jich chybí. */
 export async function joinImages(store: ArchiveStore, text: string, keys: readonly string[] = []) {
+  let lost = 0;
   for (const key of keys) {
-    const data = (await store.images?.get(key).catch(() => undefined)) ?? '';
-    text = text.split(JSON.stringify(PREFIX + key)).join(JSON.stringify(data));
+    const data = await store.images?.get(key).catch(() => undefined);
+    if (!data) lost++;
+    text = text.split(JSON.stringify(PREFIX + key)).join(JSON.stringify(data ?? ''));
   }
-  return text;
+  return { text, lost };
 }
+
+/** Porušení pro pruh Kontrola modelu: bez hlášení by další uložení zapsalo projekt bez obrázků i do souboru. */
+export const lostImages = (lost: number): readonly IntegrityIssue[] =>
+  lost
+    ? [
+        {
+          kind: 'missing-part',
+          severity: 'error',
+          part: 'assets',
+          id: '',
+          field: '',
+          target: null,
+          message: `V prohlížeči chybí ${lost} ${lost === 1 ? 'obrázek' : lost < 5 ? 'obrázky' : 'obrázků'} projektu (letecký snímek, mapa nebo grafika). Otevři ho ze souboru; uložením bez obrázků by zmizely i tam`,
+        },
+      ]
+    : [];
 
 /** Smaže snímky projektu, na které neodkazuje žádná verze. */
 export async function pruneImages(store: ArchiveStore, project: string) {

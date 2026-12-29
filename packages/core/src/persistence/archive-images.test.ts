@@ -67,6 +67,18 @@ describe('navrh-teren kap. 5: průběžné ukládání s leteckým snímkem', ()
     expect(back.ok && back.model.site?.terrain).toEqual(f.model.site?.terrain);
   });
 
+  it('revize 2026-12-29: ztracený snímek se po otevření ohlásí, uložení by ho zahodilo i ze souboru', async () => {
+    const { f, store, archive, save } = setup();
+    await save();
+    const fine = await archive.loadLatest(f.model.project.id);
+    expect(fine.ok && fine.issues).toEqual([]);
+    store.pictures.clear();
+    const back = await archive.loadLatest(f.model.project.id);
+    expect(back.ok && back.issues.map((i) => [i.severity, i.message])).toEqual([
+      ['error', expect.stringMatching(/chybí 1 obrázek .*Otevři ho ze souboru/)],
+    ]);
+  });
+
   it('projekt bez terénu se ukládá stejně jako dřív', async () => {
     const f = fixture();
     const store = new MemoryArchive();
