@@ -1,5 +1,12 @@
 // Rastr kazet v panelu a svítidlo na střed kazety (docs/STAV-podhledy.md, akceptační list P9 / 2 a 3).
-import { buildSample, ceilingSummary, findSample, fixtures, sequentialIds, solvedCeilings } from '@bim-light/core';
+import {
+  buildSample,
+  ceilingSummary,
+  findSample,
+  fixtures,
+  sequentialIds,
+  solvedCeilings,
+} from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { describe, expect, it, vi } from 'vitest';
