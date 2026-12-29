@@ -29,6 +29,16 @@ const FAST = [
 ];
 const SEEDS = 10;
 const STEPS = 20;
+const SLOW = { timeout: 60_000 };
+/** Ukázky a semínka pro mezipaměti (dlouhá zkouška: `node tools/zatez.mjs --mezipameti`). */
+const STALE = [
+  ['krov-csn', 1],
+  ['vikyr', 2],
+  ['kuchyn', 3],
+  ['teren', 4],
+  ['okna-dvere', 5],
+  ['strop-strecha', 6],
+] as const;
 
 interface Base {
   readonly key: string;
@@ -62,5 +72,15 @@ describe('revize 2026-12-24: zátěžová zkouška', () => {
     expect({ key, found, steps: found.length ? r.steps : [] }).toEqual({ key, found: [], steps: [] });
     // Zkouška, která všechno odmítne, by nic nehlídala.
     expect(r.steps.length).toBeGreaterThan(3);
+  });
+
+  // Mezipaměti: po každém kroku, po Zpět i Znovu se kresby, výkazy a 3D rovnají výpočtu od začátku.
+  const geometry = (name: string) => /^(wall|opening|selection|roof|slab|cabinet|storey|window)\./.test(name);
+  it.each(STALE)('zkouška vydání 2: mezipaměti drží krok s modelem (%s, semínko %i)', SLOW, (key, seed) => {
+    const { model } = bases.find((b) => b.key === key) as Base;
+    const r = stressRun({ base: model, corpus, seed, steps: 12, stale: true, only: geometry });
+    const { found, steps } = r;
+    expect({ found, steps: found.length ? steps : [] }).toEqual({ found: [], steps: [] });
+    expect(steps.length).toBeGreaterThan(1);
   });
 });

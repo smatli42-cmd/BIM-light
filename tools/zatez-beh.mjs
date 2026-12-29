@@ -21,7 +21,7 @@ export async function loadInputs() {
 }
 
 /** Vedlejší proces: na zprávu se semínkem odpoví nálezy (zkrácenými na nejmenší příklad). */
-export async function serve(inputs, skip) {
+export async function serve(inputs, skip, { only = [], stale = false, samples = [] } = {}) {
   await src('mcp/src/clip-guard.ts');
   const { stressRun } = await src(`${S}run.ts`);
   const { shrink, shrinkCross } = await src(`${S}shrink.ts`);
@@ -32,6 +32,7 @@ export async function serve(inputs, skip) {
   await loadTestKernel();
   const outputs = [['IFC', (m) => exportIfcReport(m)]];
   const corpus = new Map(inputs.corpus);
+  const bases = samples.length ? inputs.bases.filter((b) => samples.includes(b.key)) : inputs.bases;
   const known = new Set();
   /** Nález s nejmenším příkladem (jen u prvního toho druhu, zkracování je pomalé). */
   const describe = (f, where, shorten) => {
@@ -42,9 +43,10 @@ export async function serve(inputs, skip) {
   };
   process.on('message', ({ seed, steps }) => {
     // Ukázku vybírá semínko; „druhy“ (od každého druhu jeden prvek) jsou v seznamu víckrát schválně.
-    const { key, model } = inputs.bases[(seed * 7919) % inputs.bases.length];
+    const { key, model } = bases[(seed * 7919) % bases.length];
     const onStep = (step) => process.send({ seed, base: key, step });
-    const options = { corpus, seed, steps, outputs, drawEvery: 0, skip: new Set(skip), onStep };
+    const options = { corpus, seed, steps, outputs, drawEvery: 0, skip: new Set(skip), onStep, stale };
+    if (only.length) options.only = (name) => only.some((p) => name.startsWith(p));
     const r = stressRun({ base: model, ...options });
     const found = r.found.map((f) =>
       describe(f, { seed, base: key }, () =>

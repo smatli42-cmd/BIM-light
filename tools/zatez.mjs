@@ -65,7 +65,10 @@ function collector() {
 
 /** Jeden vedlejší proces: bere semínka z `queue`; když krok neskončí nebo proces spadne, začne nový. */
 function runWorker(queue, results, inputs, steps) {
-  const skip = process.argv.includes('--bez') ? ['--bez', arg('bez')] : [];
+  const skip = ['bez', 'jen', 'ukazky'].flatMap((n) =>
+    process.argv.includes(`--${n}`) ? [`--${n}`, arg(n)] : [],
+  );
+  if (process.argv.includes('--mezipameti')) skip.push('--mezipameti');
   return new Promise((resolve) => {
     let [child, now, timer, killed] = [null, null, null, false];
     const lost = (what, message) => {
@@ -131,5 +134,11 @@ async function main() {
 
 if (process.argv.includes('--dite')) {
   const { serve } = await import('./zatez-beh.mjs');
-  serve(JSON.parse(readFileSync(arg('dite'), 'utf8')), (arg('bez', '') ?? '').split(',').filter(Boolean));
+  const names = (n) => (arg(n, '') ?? '').split(',').filter(Boolean);
+  const inputs = JSON.parse(readFileSync(arg('dite'), 'utf8'));
+  serve(inputs, names('bez'), {
+    only: names('jen'),
+    samples: names('ukazky'),
+    stale: process.argv.includes('--mezipameti'),
+  });
 } else await main();

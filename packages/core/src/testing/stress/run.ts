@@ -18,6 +18,7 @@ import {
 } from './checks.ts';
 import { fromTemplate, type Corpus } from './corpus.ts';
 import { randomParams } from './params.ts';
+import { StaleCheck } from './stale.ts';
 
 export interface Step {
   /** Pořadí v původní posloupnosti: id nových prvků na něm závisí, zkrácením se nezmění. */
@@ -40,6 +41,10 @@ export interface RunOptions {
   readonly drawEvery?: number;
   /** Příkazy, které se nemají volat (známý nález). */
   readonly skip?: ReadonlySet<string>;
+  /** Jen příkazy, které projdou sítem (zkouška jedné oblasti). */
+  readonly only?: (name: string) => boolean;
+  /** Po každém kroku porovnat výstupy s pamětí a výpočet od začátku (stale.ts). */
+  readonly stale?: boolean;
   /** Zavolá se před každým krokem (dlouhý běh si zapíše, u čeho je). */
   readonly onStep?: (s: Step) => void;
 }
@@ -135,10 +140,12 @@ function refused(before: Model, after: Model, preview: Model | null, params: unk
 const blind = (params: unknown) => JSON.stringify(params)?.includes('"neexistuje"') ?? false;
 
 function nextStep(m: Model, r: Rng, o: RunOptions, n: number): Step {
-  const names = [...o.corpus.keys()];
+  const { only = () => true } = o;
+  const names = [...o.corpus.keys()].filter(only);
+  const commands = o.only ? COMMANDS.filter((c) => only(c.name)) : COMMANDS;
   for (let tries = 0; ; tries++) {
     const known = names.length > 0 && r() < 0.6;
-    const cmd = known ? null : pick(r, COMMANDS);
+    const cmd = known ? null : pick(r, commands);
     const name = cmd ? cmd.name : pick(r, names);
     if (o.skip?.has(name)) continue;
     const samples = o.corpus.get(name) ?? [];
@@ -164,17 +171,24 @@ function queryProblem(ed: Editor, r: Rng, n: number): Found | null {
   }
 }
 
+/** Výstupy po kroku, po Zpět a znovu po Znovu: s pamětí stejné jako od začátku. */
+const staleAfter = (stale: StaleCheck, before: Model, after: Model): Problem | null =>
+  before === after ? null : (stale.check(after) ?? stale.check(before) ?? stale.check(after));
+
 /** Jedna posloupnost ze semínka. Skončí po prvním porušení modelu; pády výstupů a dotazů jen zapisuje. */
 export function stressRun(o: RunOptions): RunResult {
   const r = rng(o.seed);
   const c = new Checked(o.base);
   const [steps, found]: [Step[], Found[]] = [[], []];
   const tally = new Map<string, [number, number]>();
+  const stale = o.stale ? new StaleCheck() : null;
+  stale?.warm(o.base);
   for (let n = 1; n <= o.steps; n++) {
     const s = nextStep(c.editor.model, r, o, n);
     o.onStep?.(s);
     const before = c.editor.model;
-    const { ok, problem } = c.step(s);
+    const { ok, problem: broken } = c.step(s);
+    const problem = broken ?? (ok && stale ? staleAfter(stale, before, c.editor.model) : null);
     const t = tally.get(s.name) ?? [0, 0];
     t[ok ? 0 : 1]++;
     tally.set(s.name, t);
@@ -208,6 +222,20 @@ export function replay(base: Model, steps: readonly Step[], outputs: readonly Ou
   c.settle();
   const { problem } = c.step(last);
   return problem ? [{ ...problem, step: last }] : [];
+}
+
+/** Přehraje posloupnost a porovná mezipaměti po posledním kroku (předtím se jen plní). */
+export function replayStale(base: Model, steps: readonly Step[]): Found[] {
+  const c = new Checked(base);
+  const stale = new StaleCheck();
+  stale.warm(base);
+  let before = base;
+  for (const s of steps) {
+    before = c.editor.model;
+    if (c.plain(s)) stale.warm(c.editor.model);
+  }
+  const problem = staleAfter(stale, before, c.editor.model);
+  return problem ? [{ ...problem, step: steps.at(-1) ?? null }] : [];
 }
 
 /** Model po dané posloupnosti (bez kontrol). */

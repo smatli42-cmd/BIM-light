@@ -3,7 +3,7 @@
 import type { Model } from '../../model/types.ts';
 import { signature, type Output, type Problem } from './checks.ts';
 import { crossProblems } from './cross.ts';
-import { modelAfter, replay, type Step } from './run.ts';
+import { modelAfter, replay, replayStale, type Step } from './run.ts';
 
 type Fails = (steps: readonly Step[]) => boolean;
 
@@ -44,7 +44,9 @@ export function shrink(
 ): readonly Step[] | null {
   const want = signature(problem);
   const draws = problem.kind.startsWith('výstup');
-  const fails: Fails = (s) => replay(base, s, draws ? outputs : null).some((p) => signature(p) === want);
+  const again = (s: readonly Step[]) =>
+    problem.kind.startsWith('mezipaměť') ? replayStale(base, s) : replay(base, s, draws ? outputs : null);
+  const fails: Fails = (s) => again(s).some((p) => signature(p) === want);
   return fails(steps) ? dropParams(dropSteps(steps, fails), fails) : null;
 }
 
