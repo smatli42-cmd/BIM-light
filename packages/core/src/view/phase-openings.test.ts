@@ -70,6 +70,21 @@ describe('plan-steny / Z10: probourání a zazdívka jako otvor se stavem', () =
     expect(patch(f, id)).toEqual([]);
   });
 
+  it('stávající otvor ve stávající stěně není probourání ani zazdívka', () => {
+    const { f, w } = wallWithOpening('new');
+    const [o] = f.run('opening.create', {
+      wallId: w,
+      offset: 4000,
+      width: 1000,
+      sill: 0,
+      status: 'existing',
+    });
+    for (const name of ['nový stav', 'bourací práce', 'srovnávací']) {
+      f.run('view.setPhaseFilter', { viewId: f.viewId, filterId: phase(f, `Fáze – ${name}`) });
+      expect(patch(f, o!), name).toEqual([]);
+    }
+  });
+
   it('nový otvor v nové stěně ani bez filtru rekonstrukce nic navíc nekreslí', () => {
     const f = fixture();
     const w = f.line(vec(0, 0), vec(6000, 0));
