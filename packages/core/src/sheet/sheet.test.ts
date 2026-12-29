@@ -47,6 +47,18 @@ describe('výkresy V2 – složky, číslování, umístění', () => {
     expect(s.m().views[viewId as string]).toBeUndefined();
   });
 
+  it('zkušební stavby 4-10: výkres s půdorysem a tabulkou se jmenuje podle půdorysu, i když je tabulka první', () => {
+    const s = setup();
+    const [sheetId] = s.ids('sheet.create', { folderId: s.folderId });
+    const schedule = Object.values(s.m().schedules)[0]!;
+    s.ids('sheet.place', { sheetId, source: { kind: 'schedule', id: schedule.id } });
+    const name = () => sheetName(s.m(), sheet(s.m(), sheetId as string));
+    expect(name()).toBe(schedule.name);
+    s.ids('sheet.place', { sheetId, source: { kind: 'storey', id: s.storeyOf(s.viewId) } });
+    const plan = sheet(s.m(), sheetId as string).drawings.find((d) => d.source.kind === 'view')!;
+    expect(name()).toBe(s.m().views[plan.source.id]?.name);
+  });
+
   it(`${T} / 3.4: pořadí ve složce číslo přepočítá, ruční číslo zůstane, titulní list se nečísluje`, () => {
     const s = setup();
     const [a] = s.ids('sheet.create', { folderId: s.folderId, name: 'A' });
