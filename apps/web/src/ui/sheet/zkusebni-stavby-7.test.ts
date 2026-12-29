@@ -6,6 +6,7 @@ import { Session } from '../../session/session.ts';
 import { longModel } from '../../testing/long-model.ts';
 import { must } from '../../testing/tiny-dom.ts';
 import { openOrganizer } from './organizer-actions.ts';
+import { activeSheet, attachSheet, type SheetSurface } from './sheet-surface.ts';
 import { pickedSources, pickStore, placeMany } from './organizer-picks.ts';
 
 const setup = () => {
@@ -36,5 +37,16 @@ describe('zkušební stavby 7-4: Organizátor po umístění', () => {
     placeMany(s, pickedSources(s), { sheetId });
     expect(s.model.sheets[sheetId]?.drawings).toHaveLength(1);
     expect(pickedSources(s)).toEqual([]);
+  });
+});
+
+describe('zkušební stavby 7-7: přiblížení ve spodní liště', () => {
+  it('odchod z výkresu lištu překreslí hned, nečeká na pohyb myši', () => {
+    const { s } = setup();
+    const off = attachSheet(s, s.active, {} as SheetSurface);
+    const seen: boolean[] = [];
+    s.subscribe(() => seen.push(activeSheet(s) === null));
+    off();
+    expect(seen).toEqual([true]);
   });
 });

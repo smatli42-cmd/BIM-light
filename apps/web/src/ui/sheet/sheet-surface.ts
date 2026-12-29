@@ -29,7 +29,12 @@ export function sheetSurface(viewport: PaperViewport, input: SheetInput): SheetS
 export function attachSheet(s: Session, index: number, surface: SheetSurface): () => void {
   const of = attached.get(s) ?? new Map<number, SheetSurface>();
   attached.set(s, of.set(index, surface));
-  return () => void (of.get(index) === surface && of.delete(index));
+  return () => {
+    if (of.get(index) !== surface) return;
+    of.delete(index);
+    // Lišta ukazuje zase přiblížení toho, co je v okně místo výkresu (stejně jako u řezu).
+    s.changed('cursor');
+  };
 }
 
 /** List v aktivním okně, nebo null. */
