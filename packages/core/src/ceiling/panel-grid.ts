@@ -30,6 +30,16 @@ const world = (ex: Vec2, p: Vec2): Vec2 => ({ x: p.x * ex.x - p.y * ex.y, y: p.x
 const turned = (polys: readonly PlanePolygon[], by: (p: Vec2) => Vec2): PlanePolygon[] =>
   polys.map((p) => ({ outer: p.outer.map(by), holes: p.holes.map((h) => h.map(by)) }));
 
+/** Úsečka oblouku: k oběma sousedkám se láme jen mírně (krok oblouku je 3°). */
+function onArc(r: readonly Vec2[], i: number): boolean {
+  const at = (k: number) => r[(i + k + r.length) % r.length] as Vec2;
+  const angle = (k: number) => Math.atan2(at(k + 1).y - at(k).y, at(k + 1).x - at(k).x);
+  return [angle(0) - angle(-1), angle(1) - angle(0)].every((d) => {
+    const turn = Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+    return turn > 1e-3 && turn < 0.2;
+  });
+}
+
 /** Směr nejdelší strany, nejvýš o 45° od osy x: pravoúhlá místnost má rastr rovně, natočená podle stěn. */
 function axisOf(plan: readonly PlanePolygon[]): Vec2 {
   let best = { len: LONG, angle: 0 };
@@ -37,7 +47,7 @@ function axisOf(plan: readonly PlanePolygon[]): Vec2 {
     r.forEach((a, i) => {
       const b = r[(i + 1) % r.length] as Vec2;
       const len = dist(a, b);
-      if (len > best.len + THIN) best = { len, angle: Math.atan2(b.y - a.y, b.x - a.x) };
+      if (len > best.len + THIN && !onArc(r, i)) best = { len, angle: Math.atan2(b.y - a.y, b.x - a.x) };
     });
   const quarter = Math.PI / 2;
   const angle = best.angle - Math.round(best.angle / quarter) * quarter;
@@ -183,14 +193,31 @@ export function panelCounts(g: PanelGrid): TileCounts | null {
   };
 }
 
-/** Střed dílu pod `v`; kus přes sudý počet dílů sedne na spáru, aby kryl celé. */
-function snapAxis(lines: Lines, v: number, step: number, size: number): number {
-  const even = Math.round(size / step - 0.01) % 2 === 0 && size > step;
-  const inner = lines.slice(1, -1);
-  if (even && inner.length)
-    return inner.reduce((best, q) => (Math.abs(q - v) < Math.abs(best - v) ? q : best));
-  const [a, b] = steps(lines).find(([, q]) => v <= q) ?? [v, v];
-  return (a + b) / 2;
+/**
+ * Střed dílu pod `v`. Delší kus kryje celé díly (přes sudý počet sedne na spáru), a to nejbližší, kde se vejde mezi kraje
+ * plochy `free`; když se nevejde nikam, zůstane, kde je.
+ */
+function snapAxis(
+  lines: Lines,
+  v: number,
+  step: number,
+  size: number,
+  free: readonly [number, number],
+): number {
+  const middles = steps(lines).map(([a, b]) => (a + b) / 2);
+  if (size <= step) return middles[steps(lines).findIndex(([, q]) => v <= q)] ?? v;
+  const even = Math.round(size / step - 0.01) % 2 === 0;
+  const fit = (even ? lines.slice(1, -1) : middles).filter(
+    (q) => q - size / 2 >= free[0] - THIN && q + size / 2 <= free[1] + THIN,
+  );
+  return fit.length ? fit.reduce((best, q) => (Math.abs(q - v) < Math.abs(best - v) ? q : best)) : v;
+}
+
+/** Od kraje ke kraji plochy bodem `p` ve směru osy. */
+function spanAt(rings: readonly (readonly Vec2[])[], p: Vec2, axis: 'x' | 'y'): readonly [number, number] {
+  const flip = axis === 'x';
+  const own = cuts(rings, flip ? p.y : p.x, flip).map(([a, b]) => [a[axis], b[axis]] as const);
+  return own.find(([a, b]) => a <= p[axis] && p[axis] <= b) ?? [-Infinity, Infinity];
 }
 
 /** Bod, do kterého zařízení v rastru kazet sedne; `size` = jeho délka a šířka, `along` = směr délky. */
@@ -199,16 +226,15 @@ export function tileSpot(g: PanelGrid, at: Vec2, size: readonly [number, number]
   if (panel.kind !== 'tile' || !insidePolys(at, g.polygons)) return null;
   const p = local(ex, at);
   const [w, d] = Math.abs(along.x * ex.x + along.y * ex.y) > 0.7 ? size : [size[1], size[0]];
-  const spot = { x: snapAxis(g.xs, p.x, panel.width, w), y: snapAxis(g.ys, p.y, panel.length, d) };
+  const polys = turned(g.polygons, (v) => local(ex, v));
+  const x = snapAxis(g.xs, p.x, panel.width, w, spanAt(ringsOf(polys), p, 'x'));
+  const spot = { x, y: snapAxis(g.ys, p.y, panel.length, d, spanAt(ringsOf(polys), p, 'y')) };
   const q = world(ex, spot);
   if (insidePolys(q, g.polygons)) return q;
   // Kazeta říznutá šikmou nebo oblou stranou: střed toho, co z ní zbylo.
   const cell = (lines: Lines, v: number) => steps(lines).find(([, e]) => v <= e) ?? [v, v];
   const [[x0, x1], [y0, y1]] = [cell(g.xs, p.x), cell(g.ys, p.y)];
-  const left = clipRect(
-    turned(g.polygons, (v) => local(ex, v)),
-    boxRing([x0, y0, x1, y1]),
-  );
+  const left = clipRect(polys, boxRing([x0, y0, x1, y1]));
   const pts = left.flatMap((l) => l.outer);
   const mid = (k: 'x' | 'y') => (Math.min(...pts.map((v) => v[k])) + Math.max(...pts.map((v) => v[k]))) / 2;
   const rest = world(ex, { x: mid('x'), y: mid('y') });

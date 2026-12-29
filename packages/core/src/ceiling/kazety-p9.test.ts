@@ -6,7 +6,7 @@ import { fixtureSpot } from '../ceiling-fixture/preview.ts';
 import { polygonsArea } from '../covering/polygon.ts';
 import { vec } from '../geometry/index.ts';
 import { ceilingBoards } from './edge-bodies.ts';
-import { gridJoints, panelCounts, panelGrid, slats, teeStrips } from './panel-grid.ts';
+import { gridJoints, panelCounts, panelGrid, slats, teeStrips, tileSpot } from './panel-grid.ts';
 import { ceilingQuantities, sheetQuantities } from './quantities.ts';
 import { presetOf } from './presets.ts';
 import { ceilingSummary } from './summary.ts';
@@ -140,6 +140,29 @@ describe(`${P}: svítidlo v kazetě`, () => {
     expect(spot('vent')).toEqual([900, 1000]);
   });
 
+  it(`${P} / 3: dlouhý kus u stěny sedne na nejbližší místo, kam se vejde; nevejde-li se, zůstane`, () => {
+    const g = tiled().grid();
+    const at = (x: number, y: number, size: [number, number], along = vec(0, 1)) => {
+      const p = tileSpot(g, vec(x, y), size, along);
+      return p && [Math.round(p.x), Math.round(p.y)];
+    };
+    // Spáry řad 400, 1 000…: výustka 1 200 na spáře 400 by vedla 200 mm za stěnu.
+    expect(at(900, 650, [1200, 100])).toEqual([900, 1000]);
+    // Vodorovně 1 500 (spára) a 1 800 (střed kazety): první místo u stěny by přesahovalo.
+    expect(at(800, 1300, [1500, 100], vec(1, 0))).toEqual([1200, 1300]);
+    expect(at(200, 1300, [1800, 100], vec(1, 0))).toEqual([900, 1300]);
+    expect(at(900, 650, [6000, 100])).toEqual([900, 650]);
+  });
+
+  it(`${P} / 1: velký kruhový podhled má rastr rovně, úsečky oblouku směr neurčují`, () => {
+    const n = 120;
+    const circle = Array.from({ length: n }, (_, i) => {
+      const a = ((i + 0.5) * 2 * Math.PI) / n;
+      return vec(8000 + 7000 * Math.cos(a), 8000 + 7000 * Math.sin(a));
+    });
+    expect(tiled({ points: circle }).grid().ex).toEqual({ x: 1, y: 0 });
+  });
+
   it(`${P} / 3: na střed kazety jde i příkazem, dva kusy do jedné kazety nesednou`, () => {
     const t = tiled();
     const { storeyId } = t.f;
@@ -157,6 +180,7 @@ describe(`${P}: svítidlo v kazetě`, () => {
       [2100, 1300],
     ]);
     expect(() => t.f.run('ceiling.updateFixture', { fixtureIds: [b, c], tile: true })).toThrow('kazetě');
+    expect(() => add(950, 1250, true)).toThrow('kazetě');
     const plain = flat();
     plain.add({ clearHeight: 2600 });
     const where = { storeyId: plain.f.storeyId, kind: 'spot', point: vec(1000, 1000), tile: true };

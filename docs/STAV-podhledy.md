@@ -356,14 +356,15 @@ P9, kazety, lamely a akustika (29. 12. 2026):
 
 86. **Od rohu** začíná vlevo nahoře. Rastr leží podle nejdelší strany podhledu, v natočené místnosti se natočí s ní.
 87. **Počty:** výřez pro svítidlo nedělá kazetu řezanou, zbytek pod 1 cm² se nepočítá. Lamely ve výpisu po kusech nejsou.
-88. **Svítidlo přes víc kazet** sedne na celé kazety: přes sudý počet na spáru, přes lichý na střed. Řada bodovek drží přesné míry
+88. **Svítidlo přes víc kazet** sedne na celé kazety: přes sudý počet na spáru, přes lichý na střed, vždy
+    na nejbližší místo, kam se vejde. Do obsazené kazety příkaz s `tile` druhý kus nedá. Řada bodovek drží přesné míry
     z P7, na středy ji dá tlačítko *Na střed kazety* nebo `tile`.
 89. **Řez kazetami:** pásnice T24 je 2 mm pod lícem kazet, profil v každé skutečné spáře. Výška podhledu je líc kazety.
 90. **Lamela** začíná u stěny, mezera je na spáře. Krajní lamela má nejmíň polovinu šířky modulu, u stěny se přiřízne.
 91. **Děrování** se kreslí jako značka, kroužek 44 mm po 160 mm. Skutečné díry 8 po 18 mm by v měřítku splynuly, jsou v legendě.
 92. **Kazety a lamely nemají šrafu materiálu**, poznají se podle spár. Popiska výšky a značky zařízení spáry pod sebou zakryjí,
     dřív čáry vedly přes text.
-93. **Starší soubory:** skladba PO6 dostane údaj o děrování. PO7 se nově kreslí po lamelách, uložená data se nemění.
+93. **Starší soubory:** skladba PO6 a její kopie se stejnou deskou dostanou údaj o děrování. PO7 se nově kreslí po lamelách, uložená data se nemění.
 94. **Kazetové povrchy uživatele se nepřevádějí.** Povrch nezná výšku podhledu, převod by si ji musel vymyslet a změnil by
     světlou výšku, výměry i osazení. Ztratil by také posun počátku, natočení a výrobce. Převedená je jen kuchyň ukázky.
 95. **Kuchyň ukázkového domu** má podhled 2 450. Pod stropem 2 590 potřebuje rošt kazet 120 mm, takže 2 500 nevyjde a kontrola
