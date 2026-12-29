@@ -12,8 +12,8 @@ na sobě jako v Archicadu): přesah je zóna téže střechy se zúženou skladb
 
 - **Hranice přesahu** je svislá rovina nad referenční čárou střechy (vnější líc zdi, u střechy podle obrysu
   budovy líc nosného zdiva). V typu střechy ji jde posunout ven (+) nebo dovnitř (−).
-- **Vrstvy v přesahu:** u každé vrstvy skladby volba *V přesahu* – *auto*, *pokračuje*, *jen krokve*,
-  *končí u stěny*. Auto = podle polohy: nad nosnou vrstvou pokračuje, **nosná vrstva jen krokve**, pod ní
+- **Vrstvy v přesahu:** u každé vrstvy skladby volba *V přesahu pokračuje* – *auto*, *ano*, *jen
+  krokve*, *ne*. Auto = podle polohy: nad nosnou vrstvou pokračuje, **nosná vrstva jen krokve**, pod ní
   končí.
 - **Jen krokve** (vrstva „krokve s tepelnou izolací“): izolace končí na hranici přesahu (v řezu svislá čára),
   dál pokračuje dřevo krokví. Na **okapu** jako pás dřeva po celé šířce (v řezu šrafa dřeva hned pod
@@ -21,15 +21,15 @@ na sobě jako v Archicadu): přesah je zóna téže střechy se zúženou skladb
   a zdí je dutina. Materiál krokví v přesahu jde zvolit, jinak *Dřevo*. Šířka krajní krokve je v typu
   střechy (výchozí 80 mm); má-li střecha krov, bere se šířka jeho krokví. Platí i bez krovu – v DSP se krov
   obvykle nemodeluje.
-- **Podbití okapu a štítu** je nastavení typu střechy: materiál, tloušťka a u okapu poloha *rovnoběžně
-  s krokvemi* (pod krokvemi) nebo *vodorovně* (od líce zdi k čelu okapu). Podbití štítu je vždy rovnoběžně.
+- **Podbití okapu a štítu** je nastavení typu střechy: materiál, tloušťka a u okapu poloha *s krokvemi*
+  (rovnoběžně pod krokvemi) nebo *vodorovně* (od líce zdi k čelu okapu). Podbití štítu je vždy rovnoběžně.
 
 - **Napojení na stěnu:** nad stěnou připojenou ke střeše (info box stěny › *Připojit vršek ke střeše*) skončí
-  vrstvy *končí u stěny* (sádrokarton, parozábrana) na vnitřním líci stěny a dál přes zeď nepokračují.
+  vrstvy, které v přesahu nepokračují (sádrokarton, parozábrana), na vnitřním líci stěny a dál přes zeď nepokračují.
   Vršek stěny (omítka, zdivo, zateplení) dojde sám až ke spodní ploše krokví – zateplení stěny se potká
   s izolací krokví. *Odsazení od spodního líce střechy* u stěny je jen přídavek (výchozí 0).
 - **Jen horní vrstvy v přesahu:** Editor typů › Střechy › typ › sekce *Přesah* a *Podbití*:
-  *Krokve v přesahu* = *končí u stěny* a vypni *Podbití okapu* i *Podbití štítu*.
+  u vrstvy krokví *V přesahu pokračuje* = *ne*, *Podbití okapu* = *bez podbití* a vypni *Podbití štítu*.
 
 Platí v řezu, pohledu, 3D, v popisu skladby (v přesahu jen vrstvy, které tam jsou – „Krokve – Dřevo“, na
 štítu „Krajní krokev 80 – Dřevo / dutina“) a v IFC (podbití jako `IfcCovering`, krokve v přesahu jako tělesa
@@ -39,9 +39,9 @@ prkna 20 mm rovnoběžně s krokvemi).
 ## Jak na to
 
 1. Editor typů › Střechy › vyber typ (např. R1).
-2. U vrstvy zvol *V přesahu* (nebo nech *auto*); u *jen krokve* případně materiál *Krokve v přesahu*.
-3. Dole v sekci přesahu: *Hranice od líce zdi*, *Krajní krokev u štítu*, *Podbití okapu*
-   (zapnout, materiál, tloušťka, poloha), *Podbití štítu*.
+2. U vrstvy zvol *V přesahu pokračuje* (nebo nech *auto*); u *jen krokve* případně *Materiál krokví*.
+3. V sekci *Přesah*: *Hranice od líce zdi*, *Krajní krokev u štítu*. V sekci *Podbití*: *Podbití okapu*
+   (*bez podbití* / *s krokvemi* / *vodorovně*, materiál, tloušťka) a *Podbití štítu*.
 4. Změna platí pro všechny střechy typu (skladba je sdílená – i pro typy se stejnou skladbou).
 
 Zkus si to ve scéně [přesah střechy](ukazka:presah-strechy).
@@ -51,7 +51,7 @@ Zkus si to ve scéně [přesah střechy](ukazka:presah-strechy).
 - **Výkaz střech** (Obsah › Výkazy › zdroj *Roviny střech*): u každé roviny celá plocha ve sklonu, **hlavní
   plocha** nad stavbou (po hranici přesahu), **přesah** a plocha podbití okapu a štítu, vše v m².
 - **Klempířské prvky** (zdroj *Hrany střech*): délky okapů, štítů, hřebenů, nároží a úžlabí ve sklonu, seskupené
-  podle druhu a prvku (žlab, závětrná lišta, hřebenáč, nárožní hřebenáč, úžlabní plech).
+  podle druhu a prvku (žlab nebo okapnice, závětrná lišta, hřebenáč, nárožní hřebenáč, úžlabní plech).
 - **Čelní prkno a okapní žlab** jsou profil po hraně střechy (jako *Fascia* a *Gutter* v Revitu): nastavení
   typu střechy, platí pro všechny jeho střechy. Prkno (výchozí dřevo 24 × 200) jde na okapy, volitelně i na štíty;
   žlab (půlkruhový nebo hranatý 100 / 125 / 150) na okapy, před prknem. V rozích valby se profily potkají na pokos.
@@ -65,7 +65,7 @@ Zkus si to ve scéně [výkaz střech a žlab](ukazka:strechy-p3).
 
 - *Izolace v přesahu nekončí* – zkontroluj funkci vrstev: nosná vrstva (krokve) musí mít funkci *Nosná*,
   jinak auto nepozná, co je nad a co pod krokvemi.
-- *V přesahu je prázdno mezi hydroizolací a podbitím* – nosná vrstva má *končí u stěny*; vrať *auto* nebo
+- *V přesahu je prázdno mezi hydroizolací a podbitím* – nosná vrstva má *V přesahu pokračuje* = *ne*; vrať *auto* nebo
   zvol *jen krokve*.
 - Střecha vikýře (napojená na hlavní střechu) má zatím v přesahu celou skladbu.
 

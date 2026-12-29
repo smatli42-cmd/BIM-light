@@ -32,7 +32,7 @@ function FieldsGroup({ s, hasLogo, upd }: { s: Session; hasLogo: boolean; upd: U
   return (
     <Group s={s} k="raz-pole" icon="project-info" title="Logo a pole" sum={hasLogo ? 's logem' : 'bez loga'}>
       <p class="ib5-cap">
-        Logo: nástroj Logo nakreslí obdélník, obrázek se bere z ⌂ Informace o projektu › Zpracovatel › Logo.
+        Logo: nástroj Logo nakreslí obdélník, obrázek se bere z panelu Údaje › Zpracovatel › Logo.
       </p>
       {hasLogo && (
         <Button kind="danger" testid="title-block-logo-remove" onClick={() => upd({ logo: null })}>

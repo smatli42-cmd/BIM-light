@@ -15,8 +15,8 @@ Vyzkoušej ho ve scéně [Editor vlastních šablon](ukazka:editor-sablon).
 - **Knihovna › Nábytek › Vlastní šablony**: ⋯ na dlaždici nabídne Upravit šablonu, vlevo je + Nová šablona;
   klik na dlaždici vloží kus do výkresu.
 
-Editor má vlastní záložku. Vlevo je paleta, uprostřed půdorys, pohled zepředu, zboku a 3D (klik na malé okno
-ho vymění za hlavní), vpravo panel se sekcemi **Míry, Díly, Materiály, Vztahy a kontroly, Předmět**.
+Editor má vlastní záložku. Vlevo je paleta a panel se sekcemi **Míry, Díly, Materiály, Vztahy a kontroly,
+Předmět**, uprostřed velký pohled a vpravo tři malé (půdorys, zepředu, zboku, 3D; klik na malý ho vymění za velký).
 
 ## Míry
 
@@ -45,7 +45,7 @@ Chybný vzorec zůstane červeně v poli s návrhem opravy; kresba drží posled
 
 Díl s tvarem **Vytažený obrys** má tlačítko **Kreslit obrys…**. Otevře
 [Editor 2D](napoveda:editor-2d) s čárkovaným rámem dílu, na který se kreslení přichytí, a ostatními díly šedě.
-Vpravo zvolíš směr vytažení a co s obrysem udělá změna míry: **natáhnout** nebo **držet tvar**. **Hotovo** vrátí obrys
+V panelu vlevo zvolíš *Vytáhnout* (směr) a *Při změně*: **Natáhnout s dílem**, nebo **Držet přesný tvar**. **Hotovo** vrátí obrys
 do šablony jedním krokem Zpět. Obrys musí být jeden a uzavřený; otvor udělej dílem Výřez.
 
 ## Osazení do desky

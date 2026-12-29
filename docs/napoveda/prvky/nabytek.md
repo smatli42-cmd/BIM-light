@@ -107,13 +107,14 @@ vypnout. Ve scéně [Nábytek na míru](ukazka:nabytek) jsou řezy **Pohled A14*
 
 ## Editor skříně
 
-**Knihovna skříní:** skříň uložíš v editoru tlačítkem *Uložit do knihovny…* nebo *Nastavit › Uložit do knihovny*. Uložené
-kusy jsou v přehledu *Nový kus nábytku*, záložka Sestavy; přenáší je šablona i *Převzít nastavení* (část Typy skříní).
+**Knihovna skříní:** tlačítko *Uložit do knihovny…* v hlavě editoru uloží kus do *Moje atypy*. Na stránce *Nastavit ›
+Uložit do knihovny* jde navíc uložit *Typ skříně v projektu*; ten přenáší šablona i *Převzít nastavení* (část Typy skříní).
+Obojí je v přehledu *Nový kus nábytku* pod dlaždicí *Moje atypy*.
 
 Vyber skříň a v info boxu klikni **Upravit v editoru** (nebo na skříň dvakrát klikni, případně Ctrl+T). Editor
 se otevře jako **záložka pracovního okna**: vlevo paleta zkratek a **panel Přidat a Nastavit** místo Vlastností, uprostřed
-velká kresba a vpravo malé **čelo**, **řez**, **půdorys** a **3D** – klik na malý pohled ho prohodí s velkým (u malého 3D
-krátký klik, tažení otáčí). Číslo potvrdí Enter nebo odchod z pole, Esc ho vrátí. Skupina *Vnitřek* ukáže skříň bez
+velká kresba a vpravo malé **čelo**, **řez**, **půdorys** a **3D** – klik na malý pohled ho prohodí s velkým (otáčení tažením má
+velké 3D). Číslo potvrdí Enter nebo odchod z pole, Esc ho vrátí. Skupina *Vnitřek* ukáže skříň bez
 dvířek, *Čela* a *Vzhled čel* s nimi. Upozornění (rozpětí polic, čela) a karta zapnutého nástroje jsou dole pod dlaždicemi, takže se dlaždice při klikání nehnou. Velké 3D
 má **režim zobrazení** jako 3D okno projektu (Materiály, Bílý model, Čárový, Skryté hrany, Skica). Klik do
 kresby vybere přihrádku, další klik na totéž místo dílec – pak panel ukáže jeho rozměry, roli a dekor.
@@ -218,7 +219,7 @@ i v legendě dílců (role dolištování); hlavní kóty dál ukazují rozměr 
 
 **Zdvojená deska** = dvě desky těsně vedle sebe, typicky dvě skříně v jednom korpusu, každá s vlastním
 bokem. Příčku nebo pevnou polici vyber a obrázkem *Zdvojená příčka* ji zdvoj (další klik vrátí jednu desku) –
-zdvojení je jen tato výslovná akce, dělení vždy vloží jednu desku. Mezi deskami je nulová spára, *Mezera mezi deskami* ve vlastnostech vybrané desky ji změní.
+zdvojení je jen tato výslovná akce, dělení vždy vloží jednu desku. Mezi deskami je nulová spára, pole *Mezera* v oddílu *Zdvojení* vybrané desky ji změní.
 Kresba i legenda (obě desky) počítají s oběma deskami. Dvířka každé skříně končí na své desce:
 naložená na polovině zdvojení, polonaložená v půlce své desky, vložená u jejího líce.
 
@@ -232,8 +233,8 @@ je konstrukční, drží korpus a dělí přihrádku na dvě (jedna nastaviteln�
 dekorem, hranou, počtem a plochou. Je to obyčejný výkaz (Obsah → Výkazy): sloupce a seskupení jde změnit,
 zdroj „Dílce nábytku“ dá i seznam dílců po kusech.
 
-**3D v editoru:** vpravo pod půdorysem je malý 3D pohled skříně (otáčení myší, zaškrtávátko *otevřít
-dvířka*); do velkého okna ho dá klik na malé 3D (tažení otáčí). Prostřední tlačítko myši
+**3D v editoru:** vpravo pod půdorysem je malý 3D pohled skříně; klik ho dá do velkého okna, kde se otáčí tažením a má
+zaškrtávátko *otevřít dvířka*. Prostřední tlačítko myši
 posouvá pohled v každém okně editoru, kolečko přibližuje ve velkém.
 
 **Řez** má v půdorysu a v čele editoru modrou značku; šipky ukazují, kam se řez dívá, a nadpis to říká slovy
@@ -321,11 +322,11 @@ Ukázka [atyp A2](ukazka:atyp-a2).
 
 Ukázka [atyp A3b](ukazka:a3b).
 
-- **Dílec z obrysu** – vyber dílec a v *Nastavit › Tvar a hrany* klikni na vlastní obrys: obrys desky se otevře
+- **Dílec z obrysu** – vyber dílec a v *Nastavit › Tvar a hrany* klikni na **Upravit v Editoru 2D**: obrys desky se otevře
   v okně Editoru 2D se všemi nástroji (Zaoblit, Oříznout, oblouk, kóty, úchopy F3). Bod vložení je roh
   dílce, x po délce, y po šířce. **Hotovo** obrys zkontroluje (uzavřený, bez křížení) a uloží – řez, pohled,
-  3D i seznam dílců se přepočítají; ve výpisu je obalový rozměr a poznámka „tvar dle výkresu“. **Obdélník**
-  tvar zruší. Tah hrany tvarovaný dílec protáhne (posune se strana za středem).
+  3D i seznam dílců se přepočítají; ve výpisu je obalový rozměr a poznámka „tvar dle výkresu“. **Zpět na
+  obdélník** tvar zruší. Tah hrany tvarovaný dílec protáhne (posune se strana za středem).
 - **Profil hrany** – na téže stránce vyber u přímé hrany (přední, zadní…) profil z Knihovny › Symboly 2D,
   např. šablonu *Hrana R3*. V řezu je hrana zaoblená, ve výpisu „hrana: R3 (přední) 1200 mm“. Oblý roh mezi
   dvěma rovnými hranami se stejným profilem ho dostane sám a jeho délka se počítá. Profil hrany je pás
@@ -341,7 +342,7 @@ Ukázka [atyp A3b](ukazka:a3b).
   jde lišta plynule, v ostrém lomu je pokos a nový kus. Ve výpisu je rozvinutá délka a u křivky
   „tvar dle výkresu“.
 - **Profilovaná hrana stolu** – rovná hrana desky: *Profil hrany* (Hrana R3). Zaoblené rohy profil obejde sám;
-  hrana po dlouhém oblouku (vypouklé čelo): tvar desky přes **Upravit obrys…** a na oblouk lišta po stejné dráze (nákližek z profilu).
+  hrana po dlouhém oblouku (vypouklé čelo): tvar desky **Vlastní obrys** a na oblouk lišta po stejné dráze (nákližek z profilu).
 
 ## Atyp: ohýbaná deska a lamely
 
@@ -349,8 +350,8 @@ Ukázka [pult recepce](ukazka:a3d).
 
 - **Ohýbaná deska** – svislý pás po dráze v půdorysu (rovné úseky i oblouky), např. zaoblené čelo pultu.
   *Desky a tvary › Ohýbaná deska*: zvol desku, podle které jde (pracovní deska), v obrázku její hrany
-  a **odsazení** (např. 25 = čelo 25 mm za hranou desky). Deska pak obrys sleduje: změníš-li oblouk desky (Upravit obrys…), čelo i lamely jdou s ním.
-  **Nakreslit dráhu…** otevře dráhu v okně Editoru 2D (vlastní tvar; vazba na obrys se tím zruší).
+  a **odsazení** (např. 25 = čelo 25 mm za hranou desky). Deska pak obrys sleduje: změníš-li oblouk desky v Editoru 2D, čelo i lamely jdou s ním.
+  **Nakreslit dráhu** otevře dráhu v okně Editoru 2D (vlastní tvar; vazba na obrys se tím zruší).
 - **Kusy** – v tečných bodech se pás dělí: rovný úsek je obyčejná deska (materiál role), oblouk je ohýbaný
   kus z materiálu ohybu (**Ohyb**: ohýbaná překližka, flexi MDF, nářezy; vrstvy). Ve výpisu je u oblouku
   poloměr, úhel a délka obou líců („vnější líc 1 570,8, vnitřní 1 542,5; tvar dle výkresu“). **Celý pás
@@ -388,7 +389,8 @@ Ukázka [pult recepce o dvou výškách](ukazka:pult-2v).
 
 ## Pult knihovny: volná deska, konzoly, kolečka
 
-Ukázka [pult knihovny](ukazka:pult-knihovna). Volná deska jde zatím založit jen přes AI, ostatní i myší v editoru:
+Ukázka [pult knihovny](ukazka:pult-knihovna). Volnou desku na podpěrách vložíš z přehledu
+*Nový kus nábytku*, desku s vlastním obrysem a bez podpěr zatím zakládá jen AI; ostatní jde i myší v editoru:
 
 - **Volná deska** – pracovní deska s vlastním obrysem bez skříní pod ní; konzoly a nohy se přidají jako dílce.
 - **Konzola** (*Desky a tvary › Trojúhelníková podpěra*) – dílec s tvarem trojúhelník; materiál ocel lakovaná, nerez nebo dub černý z palety.
@@ -424,8 +426,8 @@ Ukázka [kuchyňská sestava se styly čel](ukazka:a3c).
 skříněk pod sebou: jde přes celou řadu i přes mezeru na myčku a posune se se skříňkami. Výchozí tloušťka je
 38 mm a přesah vpředu 20 mm (přes čela).
 
-1. Jediná skříňka: v jejím editoru *Vestavby › Pracovní deska*. Víc skříněk: vyber je (Shift + klik), *Seskupit* do
-   sestavy, *Upravit v editoru* a tam *Pracovní deska*.
+1. Jediná skříňka: v jejím editoru *Vestavby › Pracovní deska*. Víc skříněk: vyber je (Shift + klik), *Seskupit (N. sestava)*,
+   *Upravit v editoru* a tam *Pracovní deska*.
 2. Desku vybereš klikem na její hranu nebo do přesahu, případně klávesou Tab nad skříňkou.
 3. V editoru sestavy v **Nastavit** určíš tloušťku, přesahy (vpředu, vzadu a na volném levém a pravém konci, v rohu L – kolmá
    řada do 1 m – se boční přesah nedává), materiál a **spoje** (vzdálenosti od levého konce v mm). Spoje dělí desku na kusy a každý
@@ -447,7 +449,7 @@ Kreslí se v půdorysu, ve 3D je v desce otvor a v legendě dílců je u dílce 
 2. **Ručně:** v editoru *Otvor nebo výřez* a klik do desky (náhled s mírami, Esc zruší); u pracovní desky v editoru
    sestavy totéž. *Otvory a výřezy* vybraného dílce mají i **výřez pro sifon** (záda, police nebo dno). U ručního výřezu upravíš tvar (obdélník / kruh), odstup
    **Od přední hrany** a **Od levé hrany**, délku, šířku, zaoblení a natočení (Enter zapíše); šipky ← ↑ ↓ →
-   ho posunou o rozměr z pole „o (mm)“ (↑ = dozadu od čela); ✕ ho odebere.
+   ho posunou o rozměr z pole „o (mm)“, v editoru sestavy „po“ (↑ = dozadu od čela); ✕ ho odebere.
    **V půdorysu:** vyber desku a klikni do výřezu – ukážou se kóty od jeho hran k hranám desky; klik na
    číslo zadá odstup. Tažením výřez posuneš; přichytí se k hranám desky, bokům a osám skříněk a hranám
    jiných výřezů (Alt přichycení vypne).
@@ -460,7 +462,7 @@ Kreslí se v půdorysu, ve 3D je v desce otvor a v legendě dílců je u dílce 
    nebo dolů (Alt bez přichycení); přihrádky nad ní a pod ní se přizpůsobí. Novou pevnou polici dá
    *Vnitřek › Pevná police*, desku na libovolné místo *Volná deska*.
 
-**Poloha úchytky:** ve skupině *Úchytky* zvolíš *Kde na čele* obrázkem (svisle, nahoře, uprostřed, dole) a odsazení od boční hrany (osa svislé úchytky, výchozí 40 mm) a od horní /
+**Poloha úchytky:** ve skupině *Úchytky* zvolíš *Kde na čele* obrázkem (*U boku*, *Nahoře*, *Střed*, *Dole*; knoflík jen výšku) a odsazení od boční hrany (osa svislé úchytky, výchozí 40 mm) a od horní /
 dolní hrany (výchozí 60 mm). Prázdné = výchozí pravidlo (dvířka svisle u hrany, výška podle polohy skříňky).
 
 Vyzkoušej ve scéně [Kuchyň do L](ukazka:kuchyn) – dřez nad skříňkou K2, výřez podle tvaru nad pravou řadou, madlo K1.
@@ -497,7 +499,7 @@ V levém panelu nábytku otevři **Čela › Posuvné dveře** a klikni na obrá
 1. **Kování:** *Mezi boky* pro desku nebo pro rám se zrcadlem či sklem, *Před korpusem*, *Malá skříňka* mezi boky nebo
    s dveřmi vpředu. Obrázek je řez kolejnicí. Skříň do 1500 mm výšky dostane malé kování sama.
 2. **Výplň:** deska, zrcadlo nebo sklo. Zrcadlo a sklo jsou v hliníkovém rámu.
-3. **Křídla shora:** 2 až 6 stejně širokých křídel ve 2 nebo 3 kolejích. *Překrytí na šířku* říká, o kolik jedno křídlo
+3. **Křídla shora:** 2 až 6 stejně širokých křídel ve 2 nebo 3 kolejích (před korpusem nejvýš 2). *Překrytí na šířku* říká, o kolik jedno křídlo
    zakryje druhé. *Mezera v hloubce* je vzduch mezi předním a zadním křídlem.
 4. **Kolejnice v řezu:** odsazení dveří, šířka a výška horní a dolní kolejnice. Řez nad poli ukazuje právě nastavené míry
    a pole, do kterého píšeš, svoji kótu zesílí. *Vrátit míry podle kování* ruční hodnoty zruší.
@@ -522,7 +524,7 @@ Vyzkoušej ve scéně [Posuvné dveře skříně](ukazka:posuvne-dvere).
 - **Označení:** každá skříň na míru dostane při vložení označení atypu **A01, A02…**, volný předmět
   (židle, stůl, postel) **N01, N02…** – vždy nejmenší volné číslo. Za sebou podle polohy je srovná *Popsat*
   a *Přečíslovat* (níže). Označení přepíšeš v info boxu (u skříně
-  *Označení atypu*, u předmětu oddíl *Kus*); označení, které už má jiná skříň nebo předmět, program odmítne. Zapsané označení (K1) číslování nemění; vymaž ho a kus se
+  *Označení atypu*, u předmětu řádek *Označení a poloha*); označení, které už má jiná skříň nebo předmět, program odmítne. Zapsané označení (K1) číslování nemění; vymaž ho a kus se
   zase čísluje sám.
 - **Stejné skříně mají stejné označení i popisku** (jako Type Mark v Revitu): tři stejné skříně jsou všechny
   A01 a výpis je sečte do jednoho řádku. Platí pro kopie, jiné podlaží, schránku i vložení z knihovny. Když

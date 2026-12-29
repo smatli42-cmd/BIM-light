@@ -35,7 +35,8 @@ Seznam v info boxu patří tomuto pohledu, jiná situace se nezmění.
 - **Zaškrtnutí** podklad ukáže nebo skryje.
 - **Pořadí** změníš tažením za úchop vlevo, nebo šipkami na něm. Nahoře v seznamu = nahoře v kresbě.
 - Klikem na název se otevře **Síla** (30, 60, 100 %) a u snímku **Čáry na něm**: bílý lem kolem hranic.
-- **Odebrat z projektu** smaže podklad ze všech situací. `Ctrl+Z` ho vrátí.
+- **Odebrat z projektu** (u parcel, katastrální mapy a ulic je v tlačítku jejich název) smaže podklad ze všech situací.
+  `Ctrl+Z` ho vrátí. Vrstevnice patří terénu a odebrat tu nejdou.
 - **Zkontrolovat** se zeptá ČÚZK, jestli se něco změnilo. Program sám nic nemění, nahradíš to tlačítkem **Nahradit**.
   Posunutá čísla a označení pozemků zůstanou.
 
@@ -76,7 +77,7 @@ jsou), po stažení mají v info boxu vlastní skupinu.
 1. Info box ▸ **Moje přípojky** ▸ vyber druh ▸ **Nakreslit**. Před první přípojkou i sítěmi je skupina pod podklady.
 2. Klikej od stavby k řadu, nebo piš délku a `Enter` (`Tab` = úhel). `Backspace` vrátí bod, `Shift` drží směr, `Alt`
    vypne přichycení. Chytá se k rohům stavby, hranicím parcel a hotovým přípojkám.
-3. `Enter` nebo dvojklik trasu dokončí, `Esc` kreslení ukončí.
+3. `Enter` nebo dvojklik trasu dokončí, `Esc` rozkreslenou trasu zahodí a druhý `Esc` kreslení ukončí.
 
 - **Vybraná přípojka** ukáže délku, pozemky pod sebou a pole pro průměr, hloubku a pásmo. Bod trasy přetáhni; tah za
   střed úseku přidá lom. `Delete` ji smaže.
@@ -137,7 +138,8 @@ upraveno“) se doplní samy; věta zmizí, až když žádný podklad ČÚZK ne
 - **Snímek nepřišel.** Parcely zůstanou stažené, u snímku stiskni **Zkusit znovu**.
 - **Digitální katastrální mapa tu není.** V několika územích ji ČÚZK teprve dokončuje. Program řekne ve kterém a nabídne
   **Stáhnout obrázek mapy**; ten se dá tisknout, jen není z ostrých čar.
-- **Snímek po stažení není vidět.** Předvolba výkresu ho má vypnutý, zapni ho v **Podklady**.
+- **Snímek po stažení není vidět.** Předvolba výkresu ho má vypnutý, zapni ho v **Podklady** (má-li projekt sítě nebo přípojky, **Ostatní
+  podklady**).
 - **Odstupy se neukazují.** Žádný pozemek není označený jako řešený, nebo je předvolba C.1 či C.2 má skryté.
 - **V 1 : 200 je snímek trochu neostrý.** Jemnější než 12,5 cm na bod ČÚZK nemá.
 - **Parcely jsou jen informativní.** Hranici na povolení stavby ověř v katastrální mapě, vytyčení dělá geodet.

@@ -80,7 +80,7 @@ aby se texty nepřekrývaly. Vyzkoušej v ukázce [Výšková kóta šipkou](uka
 
 ## Typický postup – terén v řezu
 
-V půdorysu 1.NP dej k nárožím kóty terénu (kroužek, RT a UT), otevři Řez A, **Okótovat… ▸ Terén**. Praporky,
+V půdorysu 1.NP dej k nárožím kóty terénu (kroužek, RT a UT), otevři Řez A, **Okótovat ▸ Terén u domu**. Praporky,
 které překáží, táhni po výkrese. Vyzkoušej v ukázce [Řez – kóty terénu a plné praporky](ukazka:rezy-praporky).
 
 ## Pro AI

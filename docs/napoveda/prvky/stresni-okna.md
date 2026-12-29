@@ -8,7 +8,7 @@ skupiny: [Střešní okno]
 ---
 **Střešní okno** leží v rovině šikmé střechy. Otvor pro něj je **kolmý ke střeše**, ne svislý jako komín:
 v tloušťce krytiny a tepelné izolace má tvar rámu okna, pod ním je **ostění** – nahoře vodorovné, dole svislé
-(víc světla do místnosti, standard výrobců). Okno je běžný **typ okna** s částí *Ve střeše* (označení rozměru
+(víc světla do místnosti, standard výrobců). Okno je běžný **typ okna** s částí *Montáž ve střeše* (označení rozměru
 78/118, sklon, kde je ovládání), takže má značku O01 jako ostatní okna. Ukázka [střešní okna](ukazka:stresni-okna).
 
 ## Jak na to
@@ -21,7 +21,7 @@ v tloušťce krytiny a tepelné izolace má tvar rámu okna, pod ním je **ostě
    krokve* a střecha má krov, okno se posune doprostřed nejbližšího pole, když se vejde.
 
 Střešní okno jde **jen do střechy**, nikdy do stěny – rozhoduje o tom typ. V nástroji **Okno** jsou
-střešní typy ve skupině *Střešní okna*; jejich volba přepne rovnou na nástroj Střešní okno.
+střešní typy ve skupině *Střešní okna (do střechy)*; jejich volba přepne rovnou na nástroj Střešní okno.
 
 **Při změně střechy:** *drží výšku spodní hrany* zachová SH i při změně sklonu nebo skladby (okno se v rovině posune);
 *drží polohu ve střeše* zachová vzdálenost od okapu. V půdorysu je rám okna průmětem nad řezem (čárkovaně
@@ -56,11 +56,11 @@ Typicky: dvě okna 600 mm od sebe – klikni na jedno, na číslo k druhému a n
 - **Jak okno vypadá:** dřevěný rám s křídlem a izolačním sklem, nahoře hliníkové krycí profily, kolem
   lemování na krytině. Při *standardní* montáži stojí rám nad krytinou jako u skutečného okna; *zapuštěná*
   montáž (volba typu) ho posune o 40 mm níž.
-- **Vnitřní obložení** ostění je díl typu s materiálem a tloušťkou (sekce *Vnitřní obložení* v editoru typu,
+- **Vnitřní obložení** ostění je díl typu s materiálem a tloušťkou (sekce *Ostění a obložení* v editoru typu,
   výchozí sádrokarton 12,5 mm, např. dřevo 18 mm). Ostění je jím uzavřené – skladba střechy pod ním
   neprosvítá; v řezu se obložení šrafuje svým materiálem.
 - **Lemování** (oplechování kolem rámu) je ve 3D vždy, v řezu a pohledu podle položky *Lemování střešního
-  okna* (Studie ne, Projekt ano). Typ s lemováním *bez* ho nemá.
+  okna* (Studie ne, Projekt ano). Typ s volbou *bez lemování* ho nemá.
 - **Kontroly** (varování, ne zákaz): spodní hrana pod 850 mm u otevíravého okna, horní hrana pod 1850 mm
   (výhled vestoje), sklon mimo rozsah typu, otvor přes hranu roviny (hřeben, nároží, úžlabí) a dvě okna
   blíž než 100 mm. Výlez výšky nehlídá. Hranice změníš v info boxu okna tlačítkem **Meze kontroly**

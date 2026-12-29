@@ -45,7 +45,7 @@ z řádku v panelu: klik ho dá na kurzor, tažení vloží puštěním. V okně
 - dlaždice ve dvou velikostech, náhled **3D / Pohled**, štítek **ve výkresu N×**;
 - klik na dlaždici nebo přetažení do výkresu = vkládání: panel **Nový kus nábytku** ukáže vkládaný kus,
   Naposledy použité, **Natočení** a **Nad podlahou**; mezerník otočí o 90°, Esc končí;
-- **⋯** na dlaždici: Vložit, Přejmenovat a údaje…, Přesunout do kategorie, Duplikovat, Exportovat
+- **⋯** na dlaždici: Vložit do výkresu, Přejmenovat a údaje…, Přesunout do kategorie, Duplikovat, Exportovat
   do souboru…, Smazat z knihovny…; dole Importovat… / Exportovat…;
 - ukládání: vyber atyp nebo sestavu a v info boxu **Uložit do knihovny…** – název, kategorie, druh se
   pozná sám. Existuje-li název, vybereš **novou verzi** (výchozí) nebo **novou položku „… (2)“**.

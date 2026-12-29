@@ -149,7 +149,7 @@ function PlanDisplay({ s, ops }: { s: Session; ops: readonly Opening[] }) {
       >
         <option value="auto">automaticky</option>
         <option value="cut">vždy řezem</option>
-        <option value="overhead">nad rovinou (čárkovaně)</option>
+        <option value="overhead">nad rovinou (dvojčerchovaně)</option>
       </select>
     </label>
   );

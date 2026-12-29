@@ -154,8 +154,8 @@ Změna jedné výšky nechá druhou být a celková se dopočítá. Když je zá
 zůstane u horního líce. V rozích, v T a u odskoku se zkosené boky potkají samy, i s obdélníkovým nebo stupňovitým pasem.
 Vyzkoušej na scéně [zkosené pasy a patky](ukazka:zaklady-zkosene).
 
-Kótu v náhledu přepíšeš kliknutím. **Duplikovat** založí kopii typu, **Upravit jen kopii…** ji rovnou přiřadí
-vybraným pasům.
+Kótu v náhledu přepíšeš kliknutím. **Duplikovat** založí kopii typu, **Upravit jen kopii…** založí kopii
+a nabídne ji přiřadit vybraným pasům.
 
 ## Výkaz základů
 

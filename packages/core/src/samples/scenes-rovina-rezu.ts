@@ -27,7 +27,7 @@ export const PLAN_CUT_SCENE: Sample = {
     'Dům 10 × 7 m ve stylu Projekt, rovina řezu 1 000 mm. Dole zleva: okno s parapetem 900 (protíná rovinu), ' +
     'okno s parapetem 1 500 (celé nad rovinou – kreslí se řezem ve středu své výšky, stěna je přerušená), ' +
     'nadsvětlík s parapetem 2 200 (čárkovaně podle ČSN). Nahoře pásové okno s parapetem 1 800 a volbou ' +
-    'Zobrazení v půdorysu = nad rovinou (čárkovaně) a nika s parapetem 1 200 (řezem). Zkus: vyber okno a změň ' +
+    'Zobrazení v půdorysu = nad rovinou (dvojčerchovaně) a nika s parapetem 1 200 (řezem). Zkus: vyber okno a změň ' +
     'Zobrazení v půdorysu (automaticky / řezem / nad rovinou), změň parapet přes 2 000, nebo rovinu řezu ' +
     '(Zobrazení ⋯ › Rovina řezu).',
   build(c) {

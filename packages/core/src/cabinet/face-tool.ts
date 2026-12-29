@@ -37,7 +37,7 @@ export function splitBoardAt(
   if (axis !== u && axis !== v) return `Dílec jde rozdělit jen v jeho rovině (osa ${u} nebo ${v}).`;
   // Tvarovaný dílec (A3b) se nedělí – obrys by se protáhl na polovinu; nejdřív Obdélník nebo úprava obrysu.
   if (b.outline)
-    return 'Dílec z obrysu rozdělit nejde – uprav jeho obrys (Upravit obrys), nebo ho vrať na obdélník.';
+    return 'Dílec z obrysu rozdělit nejde – uprav jeho obrys v Editoru 2D, nebo ho vrať na obdélník.';
   const k = boardBox(b);
   const [lo, hi] = boxRange(k, axis);
   const [a1, b0] = [at - gap / 2, at + gap / 2];

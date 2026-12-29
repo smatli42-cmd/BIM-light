@@ -29,8 +29,8 @@ v půdorysu.
 
 Překlad je vlastnost **typu okna** (všechna okna typu mají stejný):
 
-1. Vyber okno → info box › **Typ** › **Překlad (řez)**.
-2. *Zapnutý*, *výška* (výchozí 250 mm), *uložení* – o kolik přesahuje do zdiva na každé straně (150 mm),
+1. Vyber okno → info box › **Typ** › **Upravit typ…** › sekce **Překlad**.
+2. *Překlad nad otvorem*, *výška* (výchozí 250 mm), *uložení na stranu* – o kolik přesahuje do zdiva (150 mm),
    *materiál* – výchozí Železobeton projektu.
 3. Řez se hned přepočítá; Zpět (Ctrl+Z mimo pole) změnu vrátí.
 

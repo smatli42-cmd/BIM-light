@@ -26,7 +26,7 @@ const SILLS: readonly Option[] = [
 const DISPLAY: readonly Option[] = [
   ['auto', 'automaticky'],
   ['cut', 'vždy řezem'],
-  ['overhead', 'nad rovinou (čárkovaně)'],
+  ['overhead', 'nad rovinou (dvojčerchovaně)'],
 ];
 
 const inArc = (s: Session, o: Opening): boolean => {

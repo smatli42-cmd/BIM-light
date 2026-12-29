@@ -1,6 +1,6 @@
 # Zkušební zadání mostu k AI (etapa K0)
 
-Sada 12 zadání pro schodiště (`cases.ts`, `cases-tools.ts`): věta uživatele, ukázka, ze které se založí
+Sada zadání pro schodiště (`cases.ts`, `cases-tools.ts`): věta uživatele, ukázka, ze které se založí
 soubor, a ověřitelný výsledek (počet výšek a ramen, b, nálezy kontroly, lom, obrázek, uložení). Zdroje:
 ukázky U1, U2, U5 v `docs/navrh-schodiste-ai-2.md` a zkušební schodiště Z1, Z2 (rozhodnutí C5).
 

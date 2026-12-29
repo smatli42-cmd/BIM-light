@@ -130,13 +130,16 @@ Tloušťku pera v milimetrech určuje tabulka **Pera a barvy** (Zobrazení ⋯).
 
 | Význam | Výchozí |
 | --- | --- |
-| Nad rovinou řezu | pero 5, dvojčerchovaná |
+| Obrys řezu | pero řezu prvku, typ čáry prvku |
+| Viditelná hrana | pero pohledu prvku, typ čáry prvku |
+| Hranice vrstvy (tenká) | pero vrstev prvku, typ čáry prvku |
+| Nad rovinou řezu | pero 5, dvojčerchovaná drobná |
 | Zakrytá hrana | pero pohledu prvku, čárkovaná |
 | Osa | pero vrstev prvku, čerchovaná |
 | Stopa řezu | pero pohledu prvku, čerchovaná |
 | Hranice | pero vrstev prvku, čárkovaná |
 | Schodiště a zábradlí | pero 1 (tenké), typ čáry prvku |
-| Schodiště a zábradlí nad rovinou řezu | pero 1, dvojčerchovaná |
+| Schodiště a zábradlí nad rovinou řezu | pero 1, dvojčerchovaná drobná |
 | Schodiště a zábradlí zakryté | pero 1, čárkovaná |
 
 **Schodiště a zábradlí** mají vlastní tři významy a v půdorysu se kreslí celé tenkou čarou. Platí jen pro

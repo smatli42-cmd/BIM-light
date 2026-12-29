@@ -84,8 +84,8 @@ Ukázka [terasa a zelená střecha](ukazka:plocha-strecha-p4).
 - **Ze vzoru…** (Editor typů › Desky, u skladby ploché střechy, nebo *Nový ▾*): načte hotovou skladbu ploché střechy – S1 jednoplášťová s klíny,
   S2 dvouplášťová, S3 obrácená (spád ve spádovém betonu, XPS nad hydroizolací), S4 extenzivní zelená,
   S5 intenzivní zelená, S6 terasa na terčích. Typ je kopie s odkazem na knihovnu; upravíš ho jako jiný.
-- **Proměnná vrstva** u vrstvy desky: *Spádová* mění tloušťku podle spádu (klíny, spádový beton),
-  *Vyrovnávací* (terče, štěrkové lože) opačně – tloušťka v typu platí v nejnižším místě, nahoře ubývá
+- **Tloušťka** u vrstvy desky: *ve spádu* ji mění podle spádu (klíny, spádový beton),
+  *vyrovnává* (terče, štěrkové lože) opačně – tloušťka v typu platí v nejnižším místě, nahoře ubývá
   a vrstvy nad ní (dlažba) zůstanou vodorovné. Každý druh nejvýš jednou; vyrovnávací musí ležet nad spádovou.
 - Info box ukáže rozsah vyrovnávací vrstvy; když v nejvyšším místě nestačí, hlásí Kontrola „chybí … mm“
   a dlažba tam vystoupí. Řez, 3D, výkaz Desky (pole *Skladba*) i popis skladby uvádějí rozsah „30–150“.

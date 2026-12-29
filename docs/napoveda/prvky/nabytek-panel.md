@@ -54,7 +54,7 @@ Věc zamčená zámkem se neposune, program to řekne. Každý klik je jeden kro
 
 ## Čelo, dekor a doplňky jedním klikem
 
-- **Čela bez výběru** dostane celá skříň: *Pant vlevo*, *Pant vpravo*, *Pár dvířek*, *Zásuvky*, *Pevná výplň* i *Otevřená*.
+- **Čela bez výběru** dostane celá skříň: *Dvířka, pant vlevo*, *Dvířka, pant vpravo*, *Pár dvířek*, *Zásuvky stejné*, *Pevná výplň* i *Otevřená*.
   Vybraná přihrádka nebo čelo má přednost a změní se jen ona. Vybraná přihrádka druhy čel nabídne rovnou.
 - **Rychlá lišta** pod názvem ukáže jen to, co jde s vybranou věcí udělat hned: zámek (ikona) u dílce,
   *Madlo* (další klik = další rozteč z řady, Ctrl nebo Shift + klik úchytku ubere), *Obnovit kóty*, je-li nějaká smazaná,
@@ -148,7 +148,7 @@ Vyzkoušej ve scéně [Výklop, LED, nohy z AI](ukazka:vyklopy-nohy).
   Klik přímo na polici, dno nebo bok ho dá na ně. Do vybraných přihrádek a na vybranou polici se vloží hned, u stolu
   (*Doplňky desky*) pod desku. Dole v panelu přepneš *Jen přihrádka* na *Celá deska*, tlačítko *Do všech přihrádek* dá
   pásek do celé skříně najednou. Přihrádku změníš i u hotového pásku v *Nastavit*. Na bok kliknutý zepředu přijde dovnitř skříně. V *Nastavit* zvolíš stranu, hranu, odstupy
-  a *Zapuštěný*. Délku má podle desky. Do legendy elektro nepatří.
+  a *Zapuštěný do desky*. Délku má podle desky. Do legendy elektro nepatří.
 - **Nohy a podnož z AI:** *Sokl a nohy › Soustružené nohy* nebo *Podnož z AI*, pod skříň, lavici i celou sestavu. Níž
   napíšeš výšku, odstupy a počet, *Další nohy a podnože* ukážou tvé díly. Druhý klik je odebere. Výška kusu zůstane,
   zmenší se korpus. Společný sokl sestavy přitom zmizí, *Ustoupený* sokl ho kusům vrátí.
@@ -197,7 +197,7 @@ Vyzkoušej ve scéně [Čela, úchytky, sokl](ukazka:menu-cela).
    takže součet vždy sedí s přihrádkou.
 3. **Vzhled čel:** klik na styl se hned ukáže v kresbě. *Použít na* určí, jestli platí pro všechna čela, jen vybrané, nebo
    celou sestavu. Míry vlysů, sklo a lamely jsou pod tím. *Nový styl* založí vlastní kopii, *Smazat styl* dá čelům hladké.
-4. **Úchytky:** druh, pak *Kde na čele* obrázkem (svisle, nahoře, uprostřed, dole) a rozteč z řady nebo mírou.
+4. **Úchytky:** druh, pak *Kde na čele* obrázkem (*U boku*, *Nahoře*, *Střed*, *Dole*) a rozteč z řady nebo mírou.
    *Vrátit výchozí místo* zruší vlastní polohu.
 
 - **Čelo nezávislé na přihrádkách** dá čelům vlastní dělení: jdou rozdělit a sloučit bez ohledu na vnitřek. Druhý klik

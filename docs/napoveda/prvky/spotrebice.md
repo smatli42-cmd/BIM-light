@@ -50,9 +50,10 @@ jejího návodu, program ho nekreslí.
 
 Typ spotřebiče nese **zkratku v půdorysu** (T, MV, KT, MY, LED, KV, ZO), **vestavnou niku** (šířka a výška od–do,
 nejmenší hloubka), **čelo** (vlastní / integrované), **výrobce**, **kód** a **přípojky** (230 V, 400 V, voda, odpad –
-zatím jen údaj). Uprav je v info boxu kusu v oddílu *Údaje spotřebiče*; platí pro všechny kusy typu.
+zatím jen údaj). Upravíš je v info boxu kusu v oddílu *Údaje spotřebiče*, platí pro všechny kusy typu; niku tam program
+jen ukáže a mění ji zatím AI (`appliance.setType`).
 
-Jiný spotřebič stejného druhu (jiný výrobce, jiná nika): v oddílu *Typ* klikni **Duplikovat typ**. Kopie dostane
+Jiný spotřebič stejného druhu (jiný výrobce, jiné přípojky): v oddílu *Typ* klikni **Duplikovat typ**. Kopie dostane
 další volné označení (T2…) a kus ji hned dostane – přejmenuj ji a uprav. Tlačítko je u všech předmětů volného
 nábytku.
 

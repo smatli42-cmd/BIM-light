@@ -33,7 +33,8 @@ ramena, podesty a stupně. Výška se bere z podlaží – schodiště vede z po
 Typ schodiště se jmenuje podle konstrukce a stupně, např. **Monolitické 170/290**: *max. výška stupně* 170 a *min. hloubka
 stupně* 290 mm. Počet stupňů je nejmenší, při kterém výška stupně h = výška schodiště / počet nepřesáhne 170.
 Výška stupně se nezaokrouhluje, šířka stupně je **b = 630 − 2h** dolů na celé milimetry (ne méně než min.
-hloubka). Popis ramene je ve tvaru **18 × 166,7/296** (počet × výška / šířka).
+hloubka). Popis ramene má v info boxu tvar **18 × 166,7/296** (počet × výška / šířka), ve výkresu
+**18 × 166,7 × 296**.
 
 ## Stopa, dělení stupňů a špendlíky
 
@@ -125,7 +126,8 @@ schodiště: jde s ním při přesunu, kopii i zrcadlení a nekreslí se zvláš
 1. Vyber schodiště, v info boxu *Instance › Podpory a patky* klikni **Přidat sloupek pod podestu** – sloupek se
    postaví pod vnější roh první podesty (líc jeklu v líci podesty).
 2. **Profil** vybereš z ocelových typů trámů (jekl, IPE, U, L); výchozí je jekl 100/100/5. **Spodek pod
-   nástupem** posune spodek sloupku níž (k terénu), **Patka** přidá betonový blok 500 × 500 × 800 pod něj.
+   nástupem** posune spodek sloupku níž (k terénu), sloupek stojí na betonovém bloku 500 × 500 × 800, vypnutím
+   **Patka 500 × 500** ho odebereš.
 3. Polohu změníš **úchopem** sloupku v půdorysu (čtvereček za body čáry). Vršek sloupku sahá vždy ke spodku
    podesty (rámu, desky) nad ním; když sloupek pod schodištěm neleží, ohlásí to Kontrola.
 4. **Patka pod nástupem** – zaškrtni a zadej délku napříč ramenem, šířku ve směru výstupu a výšku. Horní líc
@@ -161,8 +163,8 @@ nebo dáš podestu. Zábradlí sleduje okraj a stoupá s kosými stupni. Ukázka
 **Zabíhavá zóna ve stopě po zónách.** Schodiště nakreslené nástrojem má zabíhavé stupně v jedné zóně se dvěma
 okraji, které můžou mít různý počet lomů (zkosený vnější roh, U bez zrcadla, lom pod libovolným úhlem).
 Výstupní čára je vnější okraj posunutý o normovou vzdálenost, v každém rohu oblouk; **b se měří po tětivě**
-(rovná vzdálenost dvou sousedních bodů na výstupní čáře). Polohu čáry jde změnit v *Dělení stupňů* (od levého
-či pravého okraje, od osy). **Typický postup:** v nástroji Schodiště zvol *V zalomení: Zabíhavé stupně*
+(rovná vzdálenost dvou sousedních bodů na výstupní čáře). Polohu čáry (od levého či pravého okraje, od osy)
+zatím mění jen AI (`stair.setDivision`). **Typický postup:** v nástroji Schodiště zvol *V zalomení: Zabíhavé stupně*
 a nakresli L nebo U (rovná mezipodesta zůstane podestou). U hotového schodiště přepneš v sekci *Stopa* každý
 lom zvlášť (*Lom 1: Podesta / Zabíhavé stupně*) – ramena a podesta se sloučí v jednu zónu, nebo zóna rozdělí
 v ohybu; jeden krok Zpět. Když je kosý stupeň užší než 130 mm, *Kontrola ČSN* nabídne opravy: podestu v lomu,
@@ -172,12 +174,12 @@ nebo druhou metodu vyrovnání, pokud pomůže. Ukázka: [zabíhavé stupně ze 
 
 Rameno po oblouku je zóna stopy, jejíž okraje jsou dva soustředné oblouky kolem **středu**; hrany stupňů leží
 na paprscích ze středu (klínové stupně). Zadává se středem, **vnitřním poloměrem** (zrcadlo), šířkou ramene
-a **středovým úhlem** (nejvýš jedna otáčka, 360°). Výstupní čára je kružnice: u ramene širokého do 1 100 mm
+a **středovým úhlem** (nejvýš dvě otáčky, 720°). Výstupní čára je kružnice: u ramene širokého do 1 100 mm
 leží 400 mm od vnějšího okraje (u užšího v ose), u širšího 300 mm od vnitřního okraje. Na ní mají všechny
 stupně stejné *b* (po tětivě). Kontrola ČSN hlídá **nejužší stupeň u vnitřního okraje** (aspoň 130 mm, nebo
 b/2) a nabídne opravu – větší vnitřní poloměr. Rameno po oblouku může navazovat na přímé rameno přes podestu.
 
-**Jak na to:** nástroj *Schodiště › Předvolba › Točité*, nastav *Vnitřní poloměr* a *Středový úhel* (prázdné =
+**Jak na to:** nástroj *Schodiště › Předvolba tvaru › Tvar: točité*, nastav *Vnitřní poloměr* a *Středový úhel* (prázdné =
 úhel vyjde z počtu stupňů a b typu), klikni nástup (střed první podstupnice) a směr výstupu; *Otočení* (doleva / doprava)
 určí, kde je střed. U hotového schodiště má rameno po oblouku tři úchopy: **konec** (mění úhel, začátek stojí)
 a **vnitřní / vnější okraj** (mění poloměr). AI zadá totéž příkazy `stair.createPreset` (`shape: "curved"`,
@@ -197,7 +199,7 @@ stupně leží nad sebou, Kontrola měří **podchodnou výšku** k vyššímu s
 podstaty, proto se posuzuje *b* na výstupní čáře; Kontrola hlídá, aby vřeteno nezasahovalo do stupňů
 (oprava: vnitřní poloměr na líc vřetena).
 
-**Jak na to:** nástroj *Schodiště › Předvolba › Vřetenové*, klikni nástup a směr výstupu. Program sám vezme
+**Jak na to:** nástroj *Schodiště › Předvolba tvaru › Tvar: vřetenové*, klikni nástup a směr výstupu. Program sám vezme
 (nebo založí) typ **Vřetenové** – vřeteno Ø 160, dřevěné stupnice, pravidla pro vedlejší schodiště – a středový
 úhel spočítá tak, aby nad sebou vyšla podchodná výška; úhel jde zadat i ručně. AI: `stair.createPreset`
 (`shape: "spiral"`). **Typický postup:** vřetenové dej do rohu nebo do kruhového otvoru, zábradlí na vnější
@@ -218,8 +220,8 @@ ho nekreslí sám od sebe: tvar buď **nakreslíš 2D kresbou** (uzavřená lome
 1. Vyber schodiště, v info boxu *Instance › Atyp stupně* zvol **Stupeň** (číslo od nástupu).
 2. **Rozšíření** vlevo / vpravo / dopředu (mm) a **Zaoblení** předních rohů – stupeň se zvětší
    od vypočteného tvaru. Nebo vyber **Tvar z 2D kresby** – obrys se zkopíruje (kresbu pak můžeš smazat).
-3. **Zamknout tvar**: zamčený stupeň drží svůj tvar, i když se schodiště přepočítá (výchozí); odemčený se
-   posouvá s hranou stupně, když změníš počet stupňů nebo stopu. **Vrátit vypočtený tvar** atyp zruší.
+3. **Zámek (obrys zůstane na místě)**: zamčený stupeň drží svůj tvar, i když se schodiště přepočítá (výchozí); odemčený se
+   posouvá s hranou stupně, když změníš počet stupňů nebo stopu. **Obrys z kostry** atyp zruší.
 
 V půdorysu se kreslí obrys stupně, ve 3D blok stupně (od stupně pod ním) se stupnicí podle skladby. Přenos,
 kopie a zrcadlení schodiště nesou atypy s sebou. AI: „první stupeň rozšiř o 300 vlevo a zaobli“, nebo nakresli

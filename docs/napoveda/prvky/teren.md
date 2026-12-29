@@ -63,7 +63,8 @@ nepřejdou a vrstevnice se na ní zlomí. Hrany najdeš v průvodci v záložce 
 - **Zídka a obrubník** mají horní i dolní výšku: ze dvou výšek u bodu, ze dvou čar vedle sebe, nebo zapíšeš, jak je
   zídka vysoká. **Níž je** určí, na které straně je pata.
 - **Hrana s méně než dvěma výškami** zůstane jen podkladem. Čáry bez jediné výšky (šrafy svahu) se vynechají.
-- **Zkřížené hrany** program v místě křížení rozdělí a ukáže je kroužkem. Liší-li se tam výšky, vezme průměr.
+- **Zkřížené hrany** program v místě křížení rozdělí a ukáže je kroužkem. Liší-li se tam výšky, vezme průměr;
+  kříží-li se zídka s hranou svahu, platí výška zídky.
 
 **Hrany z kódů.** U kódů jako HH a DH (horní a dolní hrana svahu), pata, zídka nebo obrubník program nabídne **Spojit do
 hran**, když jejich čára ve výkresu chybí. Spojí body s tím kódem, které jdou v pořadí čísel po sobě. Výsledek zkontroluj

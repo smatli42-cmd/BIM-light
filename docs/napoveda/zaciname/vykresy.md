@@ -52,11 +52,11 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   kusu zařadíš do Pohledů a z nich na výkres, *Na list* udělá obojí najednou a zarovná je.
 - **Razítko CZ** se vyplní samo: kancelář, hlavní projektant, stavba, investor, stupeň, část (složka), název
   a číslo výkresu, měřítko (víc měřítek = „dle výkresu“), formát, datum, „výkres X z Y“. Formát vybereš
-  v info boxu › **List** (A4 až A0, skládané A4×3 až A4×6, naležato).
+  v info boxu › **List** (A4 až A0, skládané A4×3 až A4×6, na šířku nebo na výšku).
 - **Vlastní razítko**: v info boxu výkresu › *Razítko* vyber *Razítko CZ*, *Razítko CZ –
   studie* (úzký pruh dole) nebo vlastní razítko projektu. *Upravit razítko* otevře editor (vestavěné se nejdřív
   zkopíruje do vlastního). Vlevo nástroje Čára, Obdélník, Šrafa, Text, **Pole** (klik → *Vložit pole* po
-  skupinách: Projekt, Stavba, …, Výkres) a **Logo** (tah = obdélník, obrázek se bere z ⌂ Informace o projektu ›
+  skupinách: Projekt, Stavba, …, Výkres) a **Logo** (tah = obdélník, obrázek se bere z panelu Údaje ›
   Zpracovatel › Logo). V textu jde pole napsat i rukou: `Měřítko: {Měřítko}`. Na plátně jsou vyplněné hodnoty,
   *Ukázat názvy polí* ukáže názvy; žlutě = pole bez hodnoty (jen na obrazovce, na výkrese ne). Vybraný text
   upravíš v info boxu vlevo, Delete ho smaže, Ctrl+Z vrátí. Razítko je ukotvené vpravo dole a platí pro všechny
@@ -81,11 +81,12 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   výběru: zleva doprava celé prvky, zprava doleva i protnuté; Shift přidá, Ctrl odebere. **Shift+Z** (nebo
   🔒 Zamčeno v info boxu) prvek zamkne – kóta ani tah ho pak neposune; obrys razítka je zamčený sám. Tahem za
   obrys posuneš **celé razítko** od rohu rámečku (také pole *Od rohu* v panelu razítka). V info boxu výkresu
-  **Rámeček** nastaví okraje zvlášť, pero čáry rámečku a ořez listu; zaškrtávátko **Rámeček** ji vypne (okraje platí dál).
-- **Text na výkrese**: vlevo v okně výkresu nástroje Výběr, **Text**, Čára a Obdélník.
+  skupina **Okraje** nastaví okraje zvlášť, pero čáry rámečku a ořez listu; zaškrtávátko **Rámeček** rám vypne (okraje platí dál).
+- **Text na výkrese**: vlevo v okně výkresu nástroje Výběr, **Na výkres** a **Kreslit 2D** (text, čára,
+  obdélník… i úpravy).
   Text kliknutím umístíš a napíšeš, Výběrem ho vybereš (upravíš v info boxu vlevo), tahem úchytu posuneš,
   Delete smaže, Ctrl+Z vrátí. Je to stejný text jako v půdorysu, jen patří výkresu.
-- **Výkaz a legenda na výkrese**: v Organizátoru ve sloupci Projekt › *Výkazy a legendy* táhni
+- **Výkaz a legenda na výkrese**: v Organizátoru ve sloupci Projekt › *Výkazy* táhni
   výkaz na výkres (nebo v okně výkazu *Umístit na výkresy*, dlouhý výkaz se rozdělí na víc listů). Je to stejná tabulka jako v okně výkazu – po změně modelu se sama přepočítá. Titulek je
   název výkazu nad tabulkou.
 - **Seznam výkresů:** nový výkaz se zdrojem *Výkresy (seznam výkresů)* – číslo, název, formát a měřítko v pořadí

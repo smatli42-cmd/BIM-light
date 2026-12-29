@@ -23,7 +23,7 @@ export interface HelpViewProps {
 
 function Results({ q, links }: { q: string; links: HelpLinks }) {
   const found = searchPages(q);
-  if (!found.length) return <p class="muted">Nic nenalezeno. Zkus jiné slovo, příkazy najde Ctrl+K.</p>;
+  if (!found.length) return <p class="muted">Nic nenalezeno. Zkus jiné slovo.</p>;
   return (
     <ul class="help-results" data-testid="help-results">
       {found.map((p) => (
