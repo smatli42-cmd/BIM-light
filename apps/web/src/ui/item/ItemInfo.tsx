@@ -2,11 +2,8 @@
 // kusu generované z popisu šablony (základ 15 – rozsahy a volby z jádra), natočení, zrcadlení a výška.
 // Změna parametru mění jen tento kus (rozhodnutí uživatele 2026-12-12); hodnoty jdou do item.update.
 import {
-  betweenOf,
-  faceOf,
   fullParams,
   isFurniturePart,
-  isUpright,
   sourceKey,
   typeTemplate,
   type Item,
@@ -23,6 +20,7 @@ import { ItemSymbolInfo } from './ItemSymbolInfo.tsx';
 import { FurnitureFacts } from '../furniture/FurnitureFacts.tsx';
 import { ApplianceFactsSection, ApplianceTypeSection } from './ApplianceInfo.tsx';
 import { MountSection } from './MountInfo.tsx';
+import { placeLimits } from './place-limits.ts';
 import { SeatingSection } from './SeatingInfo.tsx';
 import { openTemplateEditor } from '../../session/template-editor.ts';
 import { TemplateShare } from './TemplateShare.tsx';
@@ -150,12 +148,10 @@ function TypeSection(props: { s: Session; type: ItemType; it: Item; update: Upda
 }
 
 function PlaceSection({ it, update }: { it: Item; update: Update }) {
-  const face = faceOf(it);
-  const turned = !!betweenOf(it) || (!!face && isUpright(face.side));
+  const has = placeLimits(it);
   return (
     <Section title="Umístění">
-      {/* Kus na svislé ploše a mezi skříněmi se otáčí s hostitelem, v ploše ho otočí Uložení. */}
-      {!turned && (
+      {has.rotation && (
         <Num
           label="Natočení (°)"
           testid="item-rotation"
@@ -163,21 +159,30 @@ function PlaceSection({ it, update }: { it: Item; update: Update }) {
           on={(v) => update({ rotation: v })}
         />
       )}
-      <Num
-        label="Výška nad podlahou (mm)"
-        testid="item-elevation"
-        value={it.elevation}
-        on={(v) => update({ elevation: v })}
-      />
-      <label class="check">
-        <input
-          type="checkbox"
-          data-testid="item-mirrored"
-          checked={it.mirrored}
-          onChange={(e) => update({ mirrored: e.currentTarget.checked })}
+      {has.elevation && (
+        <Num
+          label="Výška nad podlahou (mm)"
+          testid="item-elevation"
+          value={it.elevation}
+          on={(v) => update({ elevation: v })}
         />
-        Zrcadlově
-      </label>
+      )}
+      {has.mirrored && (
+        <label class="check">
+          <input
+            type="checkbox"
+            data-testid="item-mirrored"
+            checked={it.mirrored}
+            onChange={(e) => update({ mirrored: e.currentTarget.checked })}
+          />
+          Zrcadlově
+        </label>
+      )}
+      {has.why && (
+        <p class="muted" data-testid="item-place-why">
+          {has.why}
+        </p>
+      )}
     </Section>
   );
 }

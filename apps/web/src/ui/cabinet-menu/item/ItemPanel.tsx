@@ -29,11 +29,12 @@ import {
 import { OutletsPage, OutletsRow } from '../../fixtures/Outlets.tsx';
 import { PRODUCT_PAGE, ProductPage, ProductRow } from '../../fixtures/Product.tsx';
 import { SelectedItemsInfo } from '../../item/ItemInfo.tsx';
+import { placeLimits } from '../../item/place-limits.ts';
 import { SeatingSection } from '../../item/SeatingInfo.tsx';
 import { MatRow } from '../material.tsx';
 import { ItemFields } from '../new/ItemField.tsx';
 import { ItemPic } from '../new/ItemPic.tsx';
-import { Glyph, Row, Section } from '../parts.tsx';
+import { Glyph, Note, Row, Section } from '../parts.tsx';
 import '../../../styles/cabinet-panel.css';
 import '../../../styles/cabinet-fields.css';
 import '../../../styles/cabinet-menu.css';
@@ -136,6 +137,7 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
 function PlacePage({ s, it }: P) {
   const facts = furnitureFactsOf(s.model, it.id);
   const update = (p: Record<string, unknown>) => s.run('item.update', { itemId: it.id, ...p });
+  const has = placeLimits(it);
   return (
     <div class="cm-dnes">
       {/* Zařizovací předmět a spotřebič má označení typu, vlastní číslo kusu nemá. */}
@@ -148,28 +150,35 @@ function PlacePage({ s, it }: P) {
         />
       )}
       <div class="cp-row3">
-        <Num
-          label="Natočení"
-          unit="°"
-          testid="cm-item-rotation"
-          of={it.id}
-          value={it.rotation}
-          on={(rotation) => update({ rotation })}
-        />
-        <Num
-          label="Nad podlahou"
-          testid="cm-item-elevation"
-          of={it.id}
-          value={it.elevation}
-          on={(elevation) => update({ elevation })}
-        />
+        {has.rotation && (
+          <Num
+            label="Natočení"
+            unit="°"
+            testid="cm-item-rotation"
+            of={it.id}
+            value={it.rotation}
+            on={(rotation) => update({ rotation })}
+          />
+        )}
+        {has.elevation && (
+          <Num
+            label="Nad podlahou"
+            testid="cm-item-elevation"
+            of={it.id}
+            value={it.elevation}
+            on={(elevation) => update({ elevation })}
+          />
+        )}
       </div>
-      <Check
-        label="Zrcadlově"
-        testid="cm-item-mirrored"
-        on={it.mirrored}
-        set={(mirrored) => update({ mirrored })}
-      />
+      {has.mirrored && (
+        <Check
+          label="Zrcadlově"
+          testid="cm-item-mirrored"
+          on={it.mirrored}
+          set={(mirrored) => update({ mirrored })}
+        />
+      )}
+      {has.why && <Note>{has.why}</Note>}
     </div>
   );
 }
