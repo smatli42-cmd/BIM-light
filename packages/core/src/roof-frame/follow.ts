@@ -79,7 +79,9 @@ export function followRoofFrames(before: Model, after: Model, newId: IdGenerator
     const frame = lost.length ? { ...f, removed: [...new Set([...f.removed, ...lost])] } : f;
     if (frame !== f) m = { ...m, roofFrames: { ...m.roofFrames, [f.id]: frame } };
     const roofChanged = before.elements[f.roofId] !== after.elements[f.roofId];
-    if (roofChanged || shared || touchPlates(m, f, walls)) m = generateFrame(m, frame, newId);
+    // Krov, který založil vikýř při tomto příkazu, trámy ještě nemá (zkušební stavby 3-6).
+    const empty = !before.roofFrames[f.id] && !frameBeams(m, f.id).length;
+    if (roofChanged || shared || empty || touchPlates(m, f, walls)) m = generateFrame(m, frame, newId);
   }
   return m;
 }
