@@ -3,6 +3,7 @@
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
 import { confirmValueEdit } from '../session/confirm-edit.ts';
+import { refuseFields } from '../session/typed-check.ts';
 import { isNumberKey } from '../session/ui-state.ts';
 import { cursorOnly } from './cursor-only.ts';
 import { handleKey } from './keyboard.ts';
@@ -65,7 +66,10 @@ export class Controller {
     const p = this.info(r);
     this.track(p);
     if (this.surface.press?.(p)) return this.surface.changed('state');
-    this.surface.tool.down(p);
+    // Klik s nedopsaným nebo neplatným číslem nic nepoloží (51-2b).
+    const { tool } = this.surface;
+    if (p.button === 0 && refuseFields(s, tool.typedFields?.() ?? [])) return this.surface.changed('state');
+    tool.down(p);
     s.snapCycle = 0;
     this.surface.changed('state');
   }

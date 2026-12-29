@@ -20,6 +20,24 @@ test.describe('katalog-kresleni / část 1: kreslení stěny', () => {
     expect(Object.keys(m.relations).length).toBe(1);
   });
 
+  test('2.5: klik s nedopsaným „12,“ stěnu nepoloží, řekne proč; po opravě klik položí napsanou délku', async ({
+    page,
+  }) => {
+    await page.keyboard.press('w');
+    await clickAt(page, 0, 0);
+    await moveTo(page, 3000, 0);
+    await page.keyboard.type('12,');
+    await clickAt(page, 3000, 0);
+    await expect(page.getByText('Délka „12,“ nejde použít')).toBeVisible();
+    await expect(page.getByTestId('tracker-Délka')).toContainText('12,');
+    expect(await walls(page)).toHaveLength(0);
+    await page.keyboard.press('Backspace');
+    await page.keyboard.type('00');
+    await clickAt(page, 3000, 0);
+    const [w] = await walls(page);
+    expect(w!.path.end.x).toBeCloseTo(1200, 6);
+  });
+
   test('1.4: napsané číslo jde do délky, Tab přepne na úhel (90° = doprava), Enter potvrdí', async ({
     page,
   }) => {

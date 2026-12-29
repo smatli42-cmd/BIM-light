@@ -14,6 +14,7 @@ import {
 } from '@bim-light/core';
 import type { Viewport } from '../../../canvas/viewport.ts';
 import { splitGap } from '../../../session/opening-defaults.ts';
+import type { TypedField } from '../../../session/typed-check.ts';
 import { FACE_PX, type Session } from '../../../session/session.ts';
 import type { Overlay } from '../../types.ts';
 import { PointCommand } from './base.ts';
@@ -117,6 +118,14 @@ export class RectTool extends PointCommand {
 
   protected override typedLabel() {
     return 'Šířka';
+  }
+
+  /** Záporné číslo = na druhou stranu od myši, nulový obdélník nejde. */
+  override typedFields(): readonly TypedField[] {
+    return [
+      { name: 'Šířka', rule: 'nonzero' },
+      { name: 'Výška', rule: 'nonzero' },
+    ];
   }
 
   private corner(): Vec2 | null {

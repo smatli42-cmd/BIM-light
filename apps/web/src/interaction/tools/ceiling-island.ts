@@ -14,7 +14,7 @@ import {
 } from '@bim-light/core';
 import { newIsland, placeIsland, setNewIsland } from '../../session/ceiling-island.ts';
 import type { Session } from '../../session/session.ts';
-import { refuseRect } from '../../session/typed-check.ts';
+import { refuseFields, WIDTH_DEPTH } from '../../session/typed-check.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
 import type { KeyInfo, Overlay, PointerInfo, TrackerField } from '../types.ts';
 import { rectFields } from './slab-tool-parts.ts';
@@ -60,7 +60,7 @@ export class IslandPlacer {
     const { s, box, room } = this;
     if (!room) return s.toast('Tady není místnost. Nejdřív ji vytvořte nástrojem Místnost (N).', 'bad');
     if (!box) return s.toast('Místnost není uzavřená, ostrůvek v ní nejde založit.', 'bad');
-    if (refuseRect(s)) return;
+    if (refuseFields(s, WIDTH_DEPTH)) return;
     const { width, depth, typed } = this.size;
     if (typed && !setNewIsland(s, { width, depth })) return;
     clearTyped(s.typed);

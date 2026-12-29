@@ -15,7 +15,7 @@ import { cycleVAlign, effectiveVAlign, V_ALIGN_SHORT } from '../../session/beam-
 import { beamMethod } from '../../session/beam-place-defaults.ts';
 import { SNAP_PX, type Session } from '../../session/session.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
-import { refuseTyped } from '../../session/typed-check.ts';
+import { LENGTH_ANGLE } from '../../session/typed-check.ts';
 import { lengthAngleFields } from '../tools/slab-tool-parts.ts';
 import type { KeyInfo, PointerInfo, TrackerField } from '../types.ts';
 import { inSectionParams, SectionBracePick } from './beam-methods.ts';
@@ -106,11 +106,12 @@ export class SectionBeamTool implements SectionTool {
 
   up() {}
 
+  typedFields = () => (this.first ? LENGTH_ANGLE : null);
+
   /** Čísla, Tab, Enter, mezerník (kreslená čára). */
   key(k: KeyInfo): boolean {
     if (k.key === 'Tab' && this.method === 'brace') return this.braces.tab(k.shift);
     if (k.key === ' ') cycleVAlign(this.s);
-    else if (k.key === 'Enter' && this.first && refuseTyped(this.s)) return true;
     else if (k.key === 'Enter' && this.first) this.place();
     else if (!this.first || !editTyped(this.s.typed, k.key, true)) return false;
     if (this.last) this.move(this.last);

@@ -110,6 +110,8 @@ export class FootingTool implements Tool {
   setSegment = (seg: Segment) => this.line.setSegment(seg);
   history = (dir: 'undo' | 'redo'): boolean => dir === 'undo' && this.line.back();
 
+  typedFields = () => this.line.typedFields();
+
   key(k: KeyInfo): boolean {
     if (this.line.key(k)) return true;
     if (k.key !== 'Tab' || underWalls(this.s)) return false;

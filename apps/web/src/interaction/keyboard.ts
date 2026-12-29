@@ -7,6 +7,7 @@ import { deleteOpenLevel } from '../session/ceiling-level.ts';
 import type { Session } from '../session/session.ts';
 import { saveTrace } from '../session/screen-stored.ts';
 import { show3D } from '../view3d/state.ts';
+import { refuseFields } from '../session/typed-check.ts';
 import { endReveal } from '../view3d/reveal.ts';
 import { copyToClipboard } from './clipboard.ts';
 import { packClip, pullShared } from './clip-share.ts';
@@ -134,6 +135,10 @@ export function escapeKey(s: Session, on: Surface = planSurface(s)): boolean {
   return true;
 }
 
+/** Enter s nedopsaným nebo neplatným číslem k nástroji nejde (stejně jako klik, controller.ts). */
+const refusedEnter = (s: Session, k: KeyInfo, on: Surface): boolean =>
+  k.key === 'Enter' && refuseFields(s, on.tool.typedFields?.() ?? []);
+
 /** Zpracuje klávesu; vrací true, když ji použil (prohlížeč pak nedělá nic svého). */
 export function handleKey(s: Session, k: KeyInfo, on: Surface = planSurface(s)): boolean {
   if (terrainKey(s, k.key)) return true;
@@ -148,7 +153,7 @@ export function handleKey(s: Session, k: KeyInfo, on: Surface = planSurface(s)):
   if (k.ctrl && k.key.toLowerCase() === 'z' && k.shift) return ctrlKey(s, 'y');
   if (k.ctrl && k.key.toLowerCase() === 'g') return groupKey(s, k.shift);
   if (k.ctrl && ctrlKey(s, k.key.toLowerCase(), on)) return true;
-  if (groupKeys(s, k) || on.tool.key(k)) return true;
+  if (groupKeys(s, k) || refusedEnter(s, k, on) || on.tool.key(k)) return true;
   const arrow = ARROWS[k.key];
   if (arrow && hasMovable(s.selection)) {
     const step = k.ctrl ? 1000 : k.shift ? 100 : 10;

@@ -17,7 +17,7 @@ import {
 import { draftDefaults } from '../../../session/draft-defaults.ts';
 import type { Session } from '../../../session/session.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
-import { refuseRect, refuseTyped } from '../../../session/typed-check.ts';
+import { LENGTH_ANGLE, refuseFields, WIDTH_DEPTH } from '../../../session/typed-check.ts';
 import type { KeyInfo, TrackerField } from '../../types.ts';
 import { endDirection, nextSegment, segmentPath, type Segment } from '../wall-segment.ts';
 import { DRAFT_TOOL_LABEL, type DraftToolKind } from './draft-kinds.ts';
@@ -146,7 +146,7 @@ export class DraftEngine {
 
   down(world: Vec2, button: number, shift: boolean, alt: boolean) {
     if (button === 2) return void this.finish();
-    if (button !== 0) return;
+    if (button !== 0 || this.refused()) return;
     this.move(world, shift, alt);
     const q = this.cur;
     if (!q) return;
@@ -285,6 +285,11 @@ export class DraftEngine {
     return this.chain && at ? { at, seg: this.seg, tangentOk: dir !== null, dir } : null;
   }
 
+  /** Klik i Enter s neplatným číslem (51-2b): motor hlídá sám, výkres a pohled na stěnu nejdou přes `controller.ts`. */
+  private refused(): boolean {
+    return refuseFields(this.s, this.box ? WIDTH_DEPTH : this.lineStep ? LENGTH_ANGLE : []);
+  }
+
   key(k: KeyInfo): boolean {
     if (!this.points.length) return false;
     const t = this.s.typed;
@@ -292,8 +297,7 @@ export class DraftEngine {
       return (this.setSegment(nextSegment(this.seg, this.prevDir !== null)), true);
     // Napsané číslo Enter potvrdí jako další bod, bez čísla řetěz dokončí (standard ručního kreslení 2.12).
     const typed = this.lineStep && (t.len !== '' || t.ang !== '');
-    if (k.key === 'Enter' && this.box && refuseRect(this.s)) return true;
-    if (k.key === 'Enter' && typed && !this.box && refuseTyped(this.s)) return true;
+    if (k.key === 'Enter' && this.refused()) return true;
     if (k.key === 'Enter' && this.chain && !typed) return (this.finish(), true);
     if (k.key === 'Enter' && this.cur) return (this.down(this.cur, 0, false, true), true);
     if (k.key === 'Backspace' && t[t.field] === '') return (this.back(), true);

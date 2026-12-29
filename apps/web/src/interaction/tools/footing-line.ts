@@ -13,7 +13,7 @@ import {
 import { lineParams, plannedOutlines } from '../../session/footing-state.ts';
 import type { Session } from '../../session/session.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
-import { refuseTyped } from '../../session/typed-check.ts';
+import { LENGTH_ANGLE } from '../../session/typed-check.ts';
 import { deltaFields } from '../tracker-fields.ts';
 import type { KeyInfo, Overlay, PointerInfo, TrackerField } from '../types.ts';
 import { arcInfo } from './arc-helpers.ts';
@@ -139,12 +139,13 @@ export class FootingLine {
     return true;
   }
 
+  typedFields = () => (this.chain && this.seg === 'line' ? LENGTH_ANGLE : null);
+
   key(k: KeyInfo): boolean {
     const { s, chain: c } = this;
     if (!c) return false;
     const typed = s.typed.len !== '' || s.typed.ang !== '';
     if (k.key.toLowerCase() === 'm' && !k.ctrl) this.setSegment(nextSegment(this.seg, c.prevDir !== null));
-    else if (k.key === 'Enter' && this.seg === 'line' && refuseTyped(s)) return true;
     else if (k.key === 'Enter' && (typed || !c.steps.length)) this.add();
     else if (k.key === 'Enter') this.end();
     else if (k.key === 'Backspace' && s.typed[s.typed.field] === '') this.back();

@@ -31,26 +31,14 @@ export function refuseFields(s: Pick<Session, 'typed' | 'toast'>, fields: readon
   });
 }
 
-interface Check {
-  /** Jak se prvnímu číslu říká v nástroji. */
-  readonly name?: string;
-  /** Nula a záporné číslo dávají smysl (posun proti směru čáry). */
-  readonly signed?: boolean;
-}
-
-/** Délka a úhel kreslicího nástroje. */
-export const refuseTyped = (
-  s: Pick<Session, 'typed' | 'toast'>,
-  { name = 'Délka', signed }: Check = {},
-): boolean =>
-  refuseFields(s, [
-    { name, rule: signed ? 'any' : 'positive' },
-    { name: 'Úhel', rule: 'any' },
-  ]);
+/** Délka a úhel od posledního bodu. */
+export const LENGTH_ANGLE: readonly TypedField[] = [
+  { name: 'Délka', rule: 'positive' },
+  { name: 'Úhel', rule: 'any' },
+];
 
 /** Šířka a hloubka obdélníku. */
-export const refuseRect = (s: Pick<Session, 'typed' | 'toast'>): boolean =>
-  refuseFields(s, [
-    { name: 'Šířka', rule: 'positive' },
-    { name: 'Hloubka', rule: 'positive' },
-  ]);
+export const WIDTH_DEPTH: readonly TypedField[] = [
+  { name: 'Šířka', rule: 'positive' },
+  { name: 'Hloubka', rule: 'positive' },
+];

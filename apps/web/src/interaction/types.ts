@@ -1,5 +1,6 @@
 // Společné typy interakce aplikace (základ 20: přichytávání, tracker, kóty a výběr jsou jedna služba).
 import type { Dimension, DimRef, Id, Model, Vec2 } from '@bim-light/core';
+import type { TypedField } from '../session/typed-check.ts';
 import type { TempDimView } from './temp-layout.ts';
 
 /** Událost myši: bod na obrazovce (px) i v modelu (mm) a modifikátory. */
@@ -179,6 +180,11 @@ export interface Tool {
   dblclick?(p: PointerInfo): void;
   /** Vrací true, když klávesu zpracoval. */
   key(k: KeyInfo): boolean;
+  /**
+   * Čísla, která nástroj v tomto kroku bere; null = teď se nepíšou. Klik i Enter s jiným číslem služba odmítne, řekne
+   * proč a k nástroji je nepustí (controller.ts, keyboard.ts; katalog-kresleni 2.5).
+   */
+  typedFields?(): readonly TypedField[] | null;
   /** Esc: true = nástroj zůstává (zrušil krok), false = návrat k výběru. */
   escape(): boolean;
   overlay(): Overlay;

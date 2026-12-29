@@ -17,7 +17,7 @@ import type { Session } from '../../session/session.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { beam3DHint } from '../../view3d/beam-3d.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
-import { refuseTyped } from '../../session/typed-check.ts';
+import { LENGTH_ANGLE } from '../../session/typed-check.ts';
 import { newElementTempViews } from '../element-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { lengthAngleFields } from './slab-tool-parts.ts';
@@ -90,6 +90,8 @@ export class BeamTool implements Tool {
 
   up() {}
 
+  typedFields = () => (this.start ? LENGTH_ANGLE : null);
+
   key(k: KeyInfo): boolean {
     if (k.key === ' ') {
       cycleVAlign(this.s);
@@ -97,7 +99,7 @@ export class BeamTool implements Tool {
       return true;
     }
     if (k.key === 'Enter' && this.start) {
-      if (!refuseTyped(this.s)) this.place();
+      this.place();
       return true;
     }
     if (this.start && editTyped(this.s.typed, k.key, true)) {
