@@ -146,4 +146,21 @@ describe(`${T}: poloha`, () => {
       align: 'left',
     });
   });
+
+  it(`${T}: dlouhý titulek se zmenší, aby se neuřízl o okraj papíru; krátký má výšku z nastavení`, () => {
+    const x = setup();
+    const normal = sheetLook(x.m().display).g.titleHeight;
+    const at = { sheetId: x.sheetId, drawingId: x.drawingId };
+    expect(x.title()?.h).toBe(normal);
+    x.run('sheet.setDrawingTitle', {
+      ...at,
+      title: 'Půdorys s kótami, skladbami a výpisem místností '.repeat(6),
+    });
+    const [sheet, long] = [composeSheet(x.m(), x.sheetId)!, x.title()!];
+    const right = sheet.frame.x + sheet.frame.w;
+    expect(long.h).toBeLessThan(normal);
+    expect(long.rect.x + long.rect.w).toBeCloseTo(right, 6);
+    const drawn = sheet.paper.primitives.find((p) => p.source.role === 'drawingTitle' && p.kind === 'text');
+    expect(drawn).toMatchObject({ heightMm: long.h });
+  });
 });

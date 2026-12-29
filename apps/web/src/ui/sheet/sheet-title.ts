@@ -79,7 +79,7 @@ export function withTitlePreview(
   const placed = c?.drawings.find((d) => d.drawing.id === t?.id);
   if (!c || !t || !pos || !placed?.title) return c;
   const look = sheetLook(m.display);
-  const moved = { ...placed, title: titleLayout(look, placed.rect, pos, placed.title.text) };
+  const moved = { ...placed, title: titleLayout(look, placed.rect, pos, placed.title.text, c.frame) };
   const own = (p: Primitive) => p.source.role === 'drawingTitle' && p.source.elementId === t.id;
   const primitives = [...c.paper.primitives.filter((p) => !own(p)), ...drawingTitle(moved, look)];
   return {

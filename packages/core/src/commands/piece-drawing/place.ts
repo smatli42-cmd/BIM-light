@@ -10,7 +10,14 @@ import type { PieceDrawing } from '../../piece-drawing/types.ts';
 import { frameRect, sheetFrame, type Rect } from '../../sheet/formats.ts';
 import { drawingRect, freeSpot, PLACE_GAP } from '../../sheet/layout.ts';
 import { sheetLook } from '../../sheet/look.ts';
-import { drawingNumbers, drawingTitlePos, titleLayout, titleTemplate, titleText } from '../../sheet/title.ts';
+import {
+  drawingNumbers,
+  drawingTitlePos,
+  titleLayout,
+  titleRoom,
+  titleTemplate,
+  titleText,
+} from '../../sheet/title.ts';
 import { sheetBlockRect } from '../../sheet/title-block.ts';
 import type { Sheet, SheetFormat } from '../../sheet/types.ts';
 import { S } from '../schema.ts';
@@ -50,7 +57,7 @@ function takenRects(m: Model, s: Sheet): Rect[] {
   return s.drawings.flatMap((d, i) => {
     const r = drawingRect(m, d);
     const text = titleText(m, d, numbers[i] ?? 0, titleTemplate(m, s, d));
-    return [r, titleLayout(look, r, drawingTitlePos(look, d, r), text).rect];
+    return [r, titleLayout(look, r, drawingTitlePos(look, d, r), text, titleRoom(s)).rect];
   });
 }
 

@@ -26,6 +26,7 @@ import {
   drawingNumbers,
   drawingTitlePos,
   titleLayout,
+  titleRoom,
   titleTemplate,
   titleText,
   type TitleLayout,
@@ -96,7 +97,7 @@ export function drawingTitle(p: PlacedDrawing, look: SheetLook): Primitive[] {
     kind: 'text',
     at: t.at,
     text: t.text,
-    heightMm: look.g.titleHeight,
+    heightMm: t.h,
     angle: 0,
     align: t.align,
     bold: true,
@@ -150,7 +151,10 @@ function placeDrawing(
 ): PlacedDrawing {
   const rect = drawingRect(m, d);
   const label = titleText(m, d, index, titleTemplate(m, sheet, d));
-  const title = d.showTitle === false ? null : titleLayout(look, rect, drawingTitlePos(look, d, rect), label);
+  const title =
+    d.showTitle === false
+      ? null
+      : titleLayout(look, rect, drawingTitlePos(look, d, rect), label, titleRoom(sheet));
   const content = sourceDrawing(m, d.source);
   return {
     drawing: d,

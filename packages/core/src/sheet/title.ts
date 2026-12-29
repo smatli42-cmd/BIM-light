@@ -5,11 +5,11 @@
 import { textWidth } from '../drawing/text-width.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import type { Rect } from './formats.ts';
+import { frameRect, sheetFrame, type Rect } from './formats.ts';
 import { TITLE_GAP } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
 import { scaleLabel, sourceInfo } from './source.ts';
-import { anchorAboveLine, TEXT_DESCENT, TEXT_PAD } from './text-place.ts';
+import { anchorAboveLine, fitHeight, TEXT_DESCENT, TEXT_PAD } from './text-place.ts';
 import type { Sheet, SheetDrawing, TitlePos } from './types.ts';
 
 /** Pole titulku: název v závorkách → hodnota (pořadí kresby, název pohledu velkými písmeny, měřítko). */
@@ -71,16 +71,33 @@ export interface TitleLayout {
   /** Bod textu (kotva) a zarovnání. */
   readonly at: Vec2;
   readonly align: 'left' | 'center';
+  /** Výška textu (mm papíru); dlouhý titulek je menší, aby se vešel na papír. */
+  readonly h: number;
   /** Čára titulku na papíře. */
   readonly line: readonly [Vec2, Vec2];
   /** Obálka titulku na papíře (hledání pod kurzorem, tah). */
   readonly rect: Rect;
 }
 
-/** Rozložení titulku kresby na papíře z obdélníku kresby `r`. */
-export function titleLayout(look: SheetLook, r: Rect, pos: TitlePos, text: string): TitleLayout {
-  const h = look.g.titleHeight;
-  const w = Math.max(20, textWidth(text, h) * 1.25);
+/** Rámeček listu, do kterého se titulky vejdou. */
+export const titleRoom = (s: Sheet): Rect => frameRect(s.format, sheetFrame(s));
+
+/** Kolik místa (mm) má titulek od své kotvy do okraje `room`; kotva u kraje nebo mimo papír = bez omezení. */
+function roomAt(px: number, align: TitlePos['align'], room: Rect | undefined): number {
+  if (!room) return Infinity;
+  const right = room.x + room.w - px;
+  const w = align === 'center' ? 2 * Math.min(right, px - room.x) : right;
+  return w < MIN_TITLE ? Infinity : w;
+}
+const MIN_TITLE = 20;
+
+/**
+ * Rozložení titulku kresby na papíře z obdélníku kresby `r`. Titulek delší než místo do okraje `room` se zmenší
+ * (jako hodnoty razítka), aby se na papíře neuřízl.
+ */
+export function titleLayout(look: SheetLook, r: Rect, pos: TitlePos, text: string, room?: Rect): TitleLayout {
+  const h = fitHeight(text, look.g.titleHeight, roomAt(r.x + pos.x, pos.align, room));
+  const w = Math.max(MIN_TITLE, textWidth(text, h) * 1.25);
   const lineY = r.y + pos.y;
   const px = r.x + pos.x;
   const x0 = pos.align === 'center' ? px - w / 2 : px;
@@ -88,6 +105,7 @@ export function titleLayout(look: SheetLook, r: Rect, pos: TitlePos, text: strin
     text,
     at: { x: px, y: anchorAboveLine(lineY, h) },
     align: pos.align,
+    h,
     line: [
       { x: x0, y: lineY },
       { x: x0 + w, y: lineY },
