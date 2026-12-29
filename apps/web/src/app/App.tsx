@@ -15,6 +15,7 @@ import { CopyBanner } from '../ui/project/CopyBanner.tsx';
 import { IntegrityBanner } from '../ui/project/IntegrityBanner.tsx';
 import { LiveBanner } from '../ui/ai/LiveBanner.tsx';
 import { RecoveryBanner } from '../ui/project/RecoveryBanner.tsx';
+import { StorageBanner } from '../ui/project/StorageBanner.tsx';
 import { useDialogs } from '../ui/kit/use-dialogs.ts';
 import { useProjectKeys } from '../ui/project/use-project-keys.ts';
 import { BottomBar } from '../ui/layout/BottomBar.tsx';
@@ -152,6 +153,7 @@ function Shell({ boot }: { boot: Boot }) {
       <FlagsBanner />
       <RecoveryBanner s={session} />
       <CopyBanner s={session} />
+      <StorageBanner s={session} />
       <ChangedFileBanner s={session} />
       <IntegrityBanner s={session} />
       <Guard name="Most k AI">

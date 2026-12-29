@@ -39,6 +39,8 @@ export interface ProjectState {
   storedAt?: Date | undefined;
   /** Poslední průběžné uložení selhalo (hláška, Nový / Otevřít se pak zeptá). */
   failed: boolean;
+  /** Proč se práce teď průběžně neukládá (lišta `StorageBanner`); platí, jen když `failed`. */
+  problem?: string | undefined;
   /** Porušení celistvosti nalezená při otevření projektu (jen hláška; model se kvůli nim nemění). */
   loadIssues?: readonly IntegrityIssue[] | undefined;
   timer?: ReturnType<typeof setTimeout> | undefined;
@@ -114,14 +116,17 @@ export function flushAutosave(s: Session, archive: ProjectArchive): Promise<void
       st.failed = false;
       // Zpět během zápisu: platí zase starší model, který byl jako uložený přeskočen (RD-4).
       if (st.queued === model && !st.timer && worthStoring(s)) void flushAutosave(s, archive);
-    } else if (!st.failed) {
+    } else {
+      const first = !st.failed;
       st.failed = true;
-      s.toast(
-        r.quota
-          ? `V prohlížeči dochází místo, průběžné ukládání se zastavilo. Uložte projekt do souboru, nebo ukliďte staré verze (${VERSIONS_MENU}).`
-          : `${r.error}. Uložte projekt do souboru.`,
-        'bad',
-      );
+      st.problem = r.quota ? 'v prohlížeči dochází místo' : r.error;
+      if (first)
+        s.toast(
+          r.quota
+            ? `V prohlížeči dochází místo, průběžné ukládání se zastavilo. Uložte projekt do souboru, nebo ukliďte staré verze (${VERSIONS_MENU}).`
+            : `${r.error}. Uložte projekt do souboru.`,
+          'bad',
+        );
     }
     s.changed();
   };
@@ -129,6 +134,7 @@ export function flushAutosave(s: Session, archive: ProjectArchive): Promise<void
   const run = () =>
     store().catch((e: unknown) => {
       st.failed = true;
+      st.problem = e instanceof Error ? e.message : String(e);
       console.error('[průběžné uložení]', e);
     });
   st.pending = (st.pending ?? Promise.resolve()).then(run, run);
