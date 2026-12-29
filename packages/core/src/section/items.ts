@@ -10,6 +10,7 @@ import { footingCut, footingProjection } from '../footing/section.ts';
 import { beamLook, layeredLook, type CutLook } from '../layered/look.ts';
 import type { LayeredKind } from '../layered/scope.ts';
 import type { Element, Model } from '../model/types.ts';
+import { copingProjection } from '../parapet/view.ts';
 import { roofProjection } from '../roof/section.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
@@ -132,7 +133,8 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
           const p = wallProjection(m, wall, f, s.range);
           const fg = p && far(wall, p.depth);
           if (fg) farWalls.add(wall.id);
-          return p ? [{ ...p, g: fg ?? g, edge: 'wall.view' }] : [];
+          const all = p ? [p, ...copingProjection(m, wall, f, s.range)] : [];
+          return all.map((x) => ({ ...x, g: fg ?? g, edge: 'wall.view' }));
         },
         (x) => x.wall.id,
       ),

@@ -76,6 +76,8 @@ Akceptační list (návrh, bod 7 P2):
   odečítá z plochy roviny šikmé střechy stejně jako vikýř a komín.
 - Otvory a ostrovy v desce se spádem se ve 3D vyřezávají svisle celou skladbou (dřív bod 5 v P1 „zatím ne“); výkaz
   a IFC je odečítaly už předtím.
+- Oplechování atiky se kreslí i v pohledu na fasádu a za rovinou řezu (dřív jen v řezu, půdorysu a 3D); čáru má
+  jako hrana stěny (`wall.view`) a výšková kóta nejvyššího bodu počítá i s plechem, jako v řezu.
 
 ### Rozhodl Code P2 (k potvrzení, vše nastavitelné)
 

@@ -50,6 +50,8 @@ export interface Projected {
   readonly face?: PieceFace;
   /** Těleso ze sítě (item/section.ts) – zakrývání hran na obrysu, section/occlude.ts. */
   readonly solid?: boolean;
+  /** Oplechování koruny stěny – se svou stěnou se zakrývá jako jiný prvek (section/occlude.ts). */
+  readonly sheet?: boolean;
   /** Rovina střechy (index okapové hrany) – povrchová šrafa krytiny (navrh-povrchove-srafy 6). */
   readonly plane?: number;
 }

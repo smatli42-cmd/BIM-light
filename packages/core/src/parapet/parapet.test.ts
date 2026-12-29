@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { polygonsArea } from '../covering/polygon.ts';
 import { vec } from '../geometry/index.ts';
 import { slabCut, wallCut } from '../section/cut.ts';
+import { drawSection } from '../section/draw.ts';
 import { sectionFrame } from '../section/frame.ts';
 import { getSlab } from '../slab/queries.ts';
 import { fixture } from '../testing/fixture.ts';
@@ -111,5 +112,30 @@ describe(`${N} 3: oplechování jen přímé stěny s rovnými líci (kontrola r
     const slab = getSlab(g.model, q.slabId);
     const southWalls = parapetEdges(g.model, slab).filter((e) => e.a.y < 1 && e.b.y < 1);
     expect(new Set(southWalls.map((e) => e.wall.id)).size).toBe(2);
+  });
+});
+
+describe('zkušební stavby 6-5: pohled kreslí oplechování atiky jako řez, půdorys a 3D', () => {
+  const south = (f: ReturnType<typeof fixture>) => {
+    const s = Object.values(f.model.sections).find((x) => x.name === 'Jižní')!;
+    const pts = drawSection(f.model, s.id).primitives.flatMap((p) =>
+      p.kind === 'line' && f.model.elements[p.source.elementId ?? ''] ? [...p.points] : [],
+    );
+    return { u: pts.map((p) => p.x), z: pts.map((p) => p.y), pts };
+  };
+
+  it('plech přesahuje atiku o 50 mm na obě strany a nahoře má výšku vnější hrany', () => {
+    const { f, r } = scene();
+    const bare = south(f);
+    const width = (v: { u: number[] }) => Math.max(...v.u) - Math.min(...v.u);
+    f.run('wall.setCoping', { wallIds: r.wallIds, coping: {} });
+    const wall = f.wall(r.wallIds[0]!);
+    const top = copingShape(f.model, wall)!.outerTop;
+    const after = south(f);
+    expect(after.z.some((z) => Math.abs(z - top) < 0.1)).toBe(true);
+    expect(bare.z.some((z) => Math.abs(z - top) < 0.1)).toBe(false);
+    // Koruna zdi (+4,300) je za okapním nosem: vodorovná čára na ní nezbude.
+    expect(after.pts.filter((p) => Math.abs(p.y - 4300) < 0.1)).toEqual([]);
+    expect(width(after)).toBeGreaterThanOrEqual(width(bare));
   });
 });

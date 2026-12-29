@@ -172,7 +172,10 @@ export function drawProjection(
     ...cut.flatMap((c) => c.pieces.map((p) => occluder(`řez:${c.elementId}`, -1, ringsOf(p.shapes)))),
     // Pokos napojeného stropu (slab-roof/section.ts): společná hrana řezu stropu a střechy.
     ...seams.map((r) => occluder('řez:spára', -1, [r])),
-    ...items.map((p) => occluder(p.elementId, p.depth, coverRings(p), p.front, p.at, p.solid, p.rise)),
+    ...items.map((p) => ({
+      ...occluder(p.elementId, p.depth, coverRings(p), p.front, p.at, p.solid, p.rise),
+      ...(p.sheet && { sheet: true }),
+    })),
   ];
   const boxed = (p: ProjItem) => nearby(occluder(p.elementId, p.depth, edgesOf(p)), occ);
   const out: Primitive[] = [];

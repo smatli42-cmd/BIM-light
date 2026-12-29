@@ -21,10 +21,12 @@ export interface Occluder {
   readonly solid?: boolean;
   /** Hloubka, ve které prvek dosáhne výšky bodu (stěna pod šikmou střechou): výš už nezakrývá nejbližším koncem. */
   readonly rise?: PointDepth;
+  /** Oplechování koruny: se svou stěnou (stejné id) se zakrývají jako dva prvky. */
+  readonly sheet?: boolean;
 }
 
 /** Kreslený prvek: id, nejbližší hloubka a případně hloubka předního líce po šířce nebo v bodě. */
-export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front' | 'at'> & {
+export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front' | 'at' | 'sheet'> & {
   /** Hloubka, ve které prvek dosáhne výšky bodu (štít pod střechou); jen vůči plochám s `at`. */
   readonly rise?: PointDepth;
 };
@@ -156,10 +158,11 @@ export const nearby = (e: Occluder, occluders: readonly Occluder[]): Occluder[] 
 
 /** Viditelné části úsečky kresleného prvku `e`. */
 export function visibleParts(a: Vec2, b: Vec2, e: Drawn, occluders: readonly Occluder[]): [Vec2, Vec2][] {
-  // Roviny jedné střechy se zakrývají navzájem (přední rovina zakryje zadní a její otvor) – jiná funkce hloubky.
+  // Roviny jedné střechy se zakrývají navzájem (přední rovina zakryje zadní a její otvor) – jiná funkce hloubky;
+  // plech atiky zakryje korunu své zdi a zeď jeho zadní okapní nos.
   const near = occluders.filter(
     (o) =>
-      (o.elementId !== e.elementId || (o.at && e.at && o.at !== e.at)) &&
+      (o.elementId !== e.elementId || (o.at && e.at && o.at !== e.at) || !o.sheet !== !e.sheet) &&
       (o.front || o.at || e.at || o.depth < e.depth || e.front) &&
       overlaps(a, b, o),
   );
