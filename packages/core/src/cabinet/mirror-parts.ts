@@ -107,7 +107,9 @@ export function mirrorProfilePart(p: CabinetProfilePart, flip: FlipX): CabinetPr
   const m = mirrorPath(p, flip);
   // Vygenerovaný dílec stolu si nechá směr dráhy z generátoru (zleva doprava, zepředu dozadu, zdola nahoru).
   const [a, b] = [p.path[0], p.path.at(-1)];
-  const same = p.gen && !p.locked && !!a && !!b && Math.abs(b.x - a.x) <= Math.abs(b.y - a.y);
+  // Noha stoupá vždy od podlahy, ať se naklání kamkoli; jinak rozhoduje, jestli dráha vede napříč.
+  const across = !!a && !!b && (Math.abs(b.z - a.z) > 1 || Math.abs(b.x - a.x) <= Math.abs(b.y - a.y));
+  const same = p.gen && !p.locked && across;
   return {
     ...m,
     ...(same && { path: [...m.path].reverse() }),

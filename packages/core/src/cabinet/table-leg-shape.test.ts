@@ -8,6 +8,7 @@ import { cabinetClashes } from './clash.ts';
 import { cabinetCustomParts } from './custom-parts.ts';
 import { cabinetFittings } from './handles.ts';
 import { mirroredCabinet } from './mirror.ts';
+import { rebuildTable } from './table-build.ts';
 import { profilePartRows } from './profile-part-rows.ts';
 import { cabinetSolids } from './solids.ts';
 import type { Cabinet } from './types.ts';
@@ -143,5 +144,21 @@ describe(`${P} 4: noha z AI u stolu`, () => {
     }
     t.resize({ template: 'rhs-60x30' });
     expect(cabinetCustomParts(t.f.model, t.c())).toEqual([]);
+  });
+});
+
+describe('základ 4: zastaralé výsledky / zrcadlený stůl', () => {
+  it('zrcadlená šikmá noha vede dál od podlahy k desce, i ta uprostřed kratší strany', () => {
+    const t = table({ width: 1600, depth: 800 });
+    t.f.run('cabinet.addTableLeg', { cabinetId: t.id, x: 75, y: 400 });
+    t.set('leg:fl', { all: true, tilt: 10, tip: 15 });
+    const mirrored = mirroredCabinet(t.c());
+    const again = rebuildTable(t.f.model, mirrored, mirrored.table!);
+    const paths = (c: Cabinet) =>
+      Object.fromEntries(
+        c.profileParts!.map((p) => [p.gen, p.path.map((q) => [q.x, q.y, q.z].map((v) => Math.round(v * 10)))]),
+      );
+    expect(mirrored.profileParts!.length).toBe(5);
+    expect(paths(mirrored)).toEqual(paths(again));
   });
 });
