@@ -5,6 +5,10 @@ import type { Vec2 } from '../geometry/index.ts';
 /** Číslo pro PDF: 3 desetinná místa (mikrometr papíru), bez zbytečných nul. */
 export function num(v: number): string {
   if (!Number.isFinite(v)) throw new Error('Kresba obsahuje souřadnici, která není číslo');
+  // Rychlá cesta: celé tisíciny se vypíšou samy bez zbytečných nul. Těsně u půlky rozhoduje přesný zápis toFixed.
+  const k = v * 1000;
+  const r = Math.round(k);
+  if (Math.abs(k) < 1e12 && Math.abs(Math.abs(k - r) - 0.5) > 1e-3) return r === 0 ? '0' : String(r / 1000);
   const s = v.toFixed(3).replace(/\.?0+$/, '');
   return s === '-0' ? '0' : s;
 }

@@ -19,7 +19,7 @@ const archPath = Array.from({ length: ARCH_STEPS + 1 }, (_, i) => {
 /** Obloukové madlo: kulatá tyč z profilu knihovny ohnutá přes rozteč šroubů. */
 const archHandle = (profileId: Id): CustomTemplateDef => ({
   name: 'Madlo obloukové',
-  markPrefix: 'U',
+  markPrefix: 'UCH',
   function: 'hardware',
   mounts: ['front'],
   params: [

@@ -183,10 +183,12 @@ export function wallJunction(
     wall,
     model.wallTypes[wall.typeId],
     model.materials,
+    model.joinPriorities,
     src.start,
     src.end,
     ...src.nodes,
     ...outs,
+    ...outs.map((o) => model.wallTypes[o.typeId]),
   ];
   if (openings.length) deps.push(model.storeys, model.windowTypes, ...openings);
   const key = `${wall.id}|${cutPlane}|${[...absent].sort().join(',')}${bandKey(wall)}${neighbourBands(model, wall)}`;
@@ -205,7 +207,14 @@ export function wallJunction(
 function outlineJunction(model: Model, wall: Wall, cutPlane: number, absent: ReadonlySet<Id>): WallJunction {
   const near = allWalls(model).filter((w) => w.id !== wall.id && w.storeyId === wall.storeyId);
   const layersOf = (w: Wall) => wallJunction(model, w, cutPlane, absent).layers;
-  const deps: unknown[] = [wall, model.wallTypes[wall.typeId], model.materials, ...near];
+  const deps: unknown[] = [
+    wall,
+    model.wallTypes[wall.typeId],
+    model.materials,
+    model.joinPriorities,
+    ...near,
+    ...near.map((w) => model.wallTypes[w.typeId]),
+  ];
   deps.push(...near.filter((w) => !w.outline && !absent.has(w.id)).map((w) => layersOf(w)));
   const key = `${wall.id}|${cutPlane}|${[...absent].sort().join(',')}${bandKey(wall, ...near)}`;
   const hit = cache.get(key);

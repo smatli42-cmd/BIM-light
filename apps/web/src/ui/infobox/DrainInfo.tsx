@@ -24,7 +24,7 @@ export function SelectedDrainsInfo({ s }: { s: Session }) {
           <NumberInput
             value={first.diameter}
             testid="drain-dn"
-            onSet={(diameter) => diameter > 0 && s.run('drain.update', { drainIds, diameter })}
+            onSet={(diameter) => s.run('drain.update', { drainIds, diameter })}
           />
         </label>
       )}

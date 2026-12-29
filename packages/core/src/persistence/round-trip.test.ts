@@ -28,6 +28,8 @@ describe('základ 9: soubor projektu tam a zpět', () => {
     for (const part of [0.01, 0.3, 0.7, 0.999])
       expect(error(text.slice(0, text.length * part))).toMatch(/^Soubor je neúplný nebo poškozený/);
     expect(error(' \n')).toBe('Soubor je prázdný');
+    // Po výpadku proudu zůstane na disku soubor správné délky ze samých nul.
+    expect(error('\0'.repeat(5000))).toMatch(/^Soubor je neúplný nebo poškozený/);
     for (const other of ['%PDF-1.7', '{"type":"FeatureCollection"}', '[]', 'null'])
       expect(error(other)).toBe('Soubor není projekt BIM-light');
     expect(error(`\ufeff${text}`)).toBe('otevřeno');

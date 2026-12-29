@@ -27,7 +27,7 @@ const MAX_CACHE = 20000;
 function depsOf(model: Model, wallIds: readonly Id[], conns: readonly WallConnection[]): unknown[] {
   const walls = wallIds.map((id) => model.elements[id]);
   const types = walls.map((w) => (w ? model.wallTypes[w.typeId] : undefined));
-  return [model.materials, ...walls, ...types, ...conns];
+  return [model.materials, model.joinPriorities, ...walls, ...types, ...conns];
 }
 
 /** Klíč uzlu + zvolené výškové pásy jeho stěn. */
@@ -59,7 +59,10 @@ function solveNode(model: Model, node: EndNode): NodeResult {
     });
   }
   const ids = node.arms.map((a) => a.wallId);
-  return cached(keyOf(model, node.key, ids), depsOf(model, ids, node.conns), () => {
+  // Pořadí konců záleží na tom, od které stěny se uzel hledal: každé má svůj záznam, jinak by se stěny rohu střídaly
+  // v jednom a uzel by se počítal pořád znovu.
+  const key = node.arms.map((x) => armKey(x.wallId, x.end)).join('|');
+  return cached(keyOf(model, key, ids), depsOf(model, ids, node.conns), () => {
     const arms = node.arms.map((a) => armOf(model, getWall(model, a.wallId), a.end));
     const [a, b] = arms;
     if (arms.length === 2 && a && b)

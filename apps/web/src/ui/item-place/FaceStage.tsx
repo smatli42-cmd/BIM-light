@@ -84,7 +84,7 @@ function before(m: Model, face: Face): Shadow[] {
   });
 }
 
-function Picture(p: { m: Model; own: string; face: Face; at: Place; w: number }) {
+export function Picture(p: { m: Model; own: string; face: Face; at: Place; w: number }) {
   const { m, face, at } = p;
   const map = faceMap(m, face);
   if (!map) return null;
@@ -92,12 +92,25 @@ function Picture(p: { m: Model; own: string; face: Face; at: Place; w: number })
   const Y = (v: number) => at.y - v * at.k;
   const wall = 'behind' in face.host;
   const flat = face.side === 'top' || face.side === 'bottom';
+  // Ležící deska svým obrysem (pracovní deska do L není obdélník – zkušební stavby 5-3).
+  const rings = flat ? (faceFrame(m, face.host, face.side)?.rings ?? []).map((r) => r.map(map.to)) : [];
   // Přední hrana desky: u boku tam, kde začíná osa u, u ležící desky dole.
   const front = map.flip ? X(map.w) + 14 : X(0) - 6;
   const upright = !wall && !flat && (face.side === 'left' || face.side === 'right');
   return (
     <>
-      <R x={X(0)} y={Y(map.h)} w={map.w * at.k} h={map.h * at.k} c="d-out" />
+      {rings.length ? (
+        rings.map((r, i) => (
+          <polygon
+            key={i}
+            class="d-out"
+            data-testid="face-outline"
+            points={r.map((q) => `${X(q.x)},${Y(q.y)}`).join(' ')}
+          />
+        ))
+      ) : (
+        <R x={X(0)} y={Y(map.h)} w={map.w * at.k} h={map.h * at.k} c="d-out" />
+      )}
       <Txt x={X(map.w / 2)} y={Y(map.h) - 10} c="d-popis">
         {faceTitle(m, p.own, face)}
       </Txt>

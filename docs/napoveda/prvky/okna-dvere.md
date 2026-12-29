@@ -13,7 +13,7 @@ ostění, parapety). Půdorysná značka, řez, pohled, 3D i [výpis oken a výp
 
 Volby jsou v panelu vybraného okna nebo dveří ve skupině **Podlaha a tvar otvoru**.
 
-- **Ostění v oblouku**: *radiálně* (kolmo k oblouku, výchozí) nebo *rovnoběžně s osou
+- **Ostění v oblouku**: *kolmo k oblouku* (výchozí) nebo *rovnoběžně s osou
   otvoru*. Okno samo je rovné – leží na tětivě mezi ostěními.
 - **Podlaha v otvoru k podlaze:** každá místnost má podlahu do osy stěny. U širokého otvoru, na který navazuje příčka,
   dostane každá místnost jen svůj úsek.
@@ -30,8 +30,8 @@ Volby jsou v panelu vybraného okna nebo dveří ve skupině **Podlaha a tvar ot
 ## Půdorysná značka okna
 
 - **Značka** podle vzoru: rám (čtverce 50 × 50), křídlo posunuté dovnitř, sklo, klička a otevírání drobně
-  čárkovaně – od závěsu k otevřenému rohu a obloučkem zpět; pevné okno jen rám a sklo. Ve Studii jen rám
-  a sklo. Typ čáry otevírání změníš v *Nastavení zobrazení › Okna*.
+  čárkovaně – od závěsu k otevřenému rohu a obloučkem zpět; pevné okno jen rám a sklo. Ve Studii bez
+  křídel: rám, sklo a otevírání. Typ čáry otevírání změníš v *Nastavení zobrazení › Okna*.
 - **Vyklápění:** sklopné a otvíravě-sklopné křídlo má navíc drobně čárkovaný obdélník přes šířku křídla
   (u otvíravě-sklopného obojí zároveň). Hloubku obdélníku nastavíš v *Nastavení zobrazení › Naznačení
   vyklápění okna v půdorysu* (0 = jako pootevřené křídlo z boku), tam ho i skryješ.
@@ -167,7 +167,7 @@ oken neskryje kování dveří. Položky s volbami:
 - **Zárubeň a sloupky dveří v půdorysu:** *Tvar* obrys (jedna tenká čára kolem hloubky rámu, Studie) nebo profily (ostění
   a sloupky čarou řezu, Projekt).
 - **Rám a sloupky okna** a **Zasklení okna v půdorysu:** každé zvlášť – skrýt, jiné pero nebo barva.
-- **Okno / dveře v řezu:** *Tvar* obrys / profily a *Sklo* osa / tabule (jemná podrobnost).
+- **V řezu:** *Tvar* obrys / profily a *Sklo* čára v ose / obrys tabule (jemná podrobnost).
 
 Výchozí hodnoty dává podrobnost stylu:
 

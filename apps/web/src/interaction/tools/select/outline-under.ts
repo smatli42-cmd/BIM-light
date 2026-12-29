@@ -1,6 +1,8 @@
 // Prvek s obrysem pod kurzorem v půdorysu (zábradlí, schodiště, skříň, otvor v desce, deska, střecha) – pořadí
 // zkoušení při výběru; vyčleněno ze slab-modes.ts (velikost souboru, základ 33).
 import {
+  findSlab,
+  slabEdgeIndexAt,
   ceilingEdgesAt,
   ceilingsOver,
   footingsAt,
@@ -52,4 +54,12 @@ export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; i
   if (slab) return { kind: 'slab', id: slab };
   const roof = roofUnder(s, p, false);
   return roof ? { kind: 'roof', id: roof } : null;
+}
+
+/** Plocha nevybrané desky nebo střechy dál od hrany: klik ji vybere, tah z ní ale táhne rámeček výběru. */
+export function isOpenArea(s: Session, hit: { kind: OutlineKind; id: Id }, p: PointerInfo): boolean {
+  if (hit.kind === 'roof') return !s.selection.roofs.includes(hit.id);
+  if (hit.kind !== 'slab' || s.selection.slabs.includes(hit.id)) return false;
+  const slab = findSlab(s.model, hit.id);
+  return !!slab && slabEdgeIndexAt(slab, p.world, s.viewport.px(7)) === null;
 }

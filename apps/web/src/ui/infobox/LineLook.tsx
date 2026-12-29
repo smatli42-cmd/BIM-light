@@ -4,6 +4,7 @@
 import { DRAFT_ROLES, DRAFT_ROLE_NAMES, type DraftRole } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { PX_PER_PAPER_MM } from '../../render/primitives.ts';
+import { MIXED, MixedOption } from '../kit/mixed.tsx';
 
 /** Paleta barev (null = automatická: černá na světlém papíře, AutoCAD barva 7). */
 export const LINE_PALETTE: readonly { color: string | null; name: string }[] = [
@@ -41,16 +42,17 @@ export function WidthSwatch({ width, color }: { width: number | null; color: str
   );
 }
 
-/** Role čáry v bloku (volitelná pomůcka; prázdné = bez role). */
-export function RoleField(p: { role: DraftRole | undefined; on: (role: DraftRole | null) => void }) {
+/** Role čáry v bloku (volitelná pomůcka; null = bez role, undefined = vybrané čáry se liší). */
+export function RoleField(p: { role: DraftRole | null | undefined; on: (role: DraftRole | null) => void }) {
   return (
     <label>
       Role čáry
       <select
         data-testid="draft-role"
-        value={p.role ?? ''}
+        value={p.role === undefined ? MIXED : (p.role ?? '')}
         onChange={(e) => p.on((e.currentTarget.value as DraftRole) || null)}
       >
+        <MixedOption on={p.role === undefined} />
         <option value="">bez role (jak je nakresleno)</option>
         {DRAFT_ROLES.map((r) => (
           <option key={r} value={r}>

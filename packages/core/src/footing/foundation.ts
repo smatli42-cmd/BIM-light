@@ -3,7 +3,7 @@
 // obrys. Patky schodiště (díly schodiště) mají své místo napřed, prostupy se odečtou z hotových těles (openings.ts).
 import type { Beam } from '../beam/types.ts';
 import type { PlanePolygon } from '../covering/polygon.ts';
-import type { Path, PathEnd } from '../geometry/index.ts';
+import { maxOf, minOf, type Path, type PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import { NOT_BUILT, ROOM_PARTS, sameParts } from '../memo/model-parts.ts';
@@ -100,7 +100,7 @@ function build(m: Model): FootingSolved[] {
   if (!list.length) return [];
   const taken = groundPads(m).filter((p) => p.status !== 'demolished');
   const own = list.flatMap(breaks);
-  const [low, high] = [Math.min(...own), Math.max(...own)];
+  const [low, high] = [minOf(own), maxOf(own)];
   const other = taken.flatMap((p) => [p.bottom, p.top]).filter((z) => z > low && z < high);
   const zs = [...new Set([...own, ...other])].sort((a, b) => b - a);
   const bands = zs.slice(1).flatMap((z0, i) => solveBands(m, list, taken, z0, zs[i] as number));

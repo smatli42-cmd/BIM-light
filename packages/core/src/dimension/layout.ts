@@ -18,7 +18,7 @@ import {
   type Vec2,
 } from '../geometry/index.ts';
 import { arcRay } from './radial.ts';
-import { anchors, rowReach, withRowSpread } from './row.ts';
+import { anchors, rowReach, withRowSpread, type ShownDims } from './row.ts';
 import { withTextShift } from './text-shift.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
@@ -199,12 +199,13 @@ function angularLayout(
   };
 }
 
-/** Rozložení kóty pro dané měřítko. */
+/** Rozložení kóty pro dané měřítko; `shown` = kóty, které pohled kreslí (číslo jiné neuhýbá). */
 export function layoutDimension(
   model: Model,
   d: Dimension,
   scale: number,
   paper: DimensionSettings,
+  shown?: ShownDims,
 ): DimensionLayout | null {
   if (dimensionProblem(model, d)) return null;
   countWork('dimensionLayout');
@@ -217,5 +218,5 @@ export function layoutDimension(
       : d.kind === 'length'
         ? lengthLayout(model, d, ext, scale, paper)
         : angularLayout(model, d, scale, paper);
-  return lay && withTextShift(model, d, withRowSpread(model, d, lay, scale, paper), scale, paper);
+  return lay && withTextShift(model, d, withRowSpread(model, d, lay, scale, paper, shown), scale, paper);
 }

@@ -12,7 +12,7 @@ import { browserArchive, browserProjectPlatform } from '../../platform/project-p
 import { claimProject, holdOnly, openElsewhere } from '../../platform/project-locks.ts';
 import { askChoice } from '../../session/choice.ts';
 import { VERSIONS_MENU } from '../../session/backup-ui.ts';
-import { projectState } from '../../session/project.ts';
+import { flushAutosave, projectState } from '../../session/project.ts';
 import type { Session } from '../../session/session.ts';
 import { leaveForOlder, leaveProject } from './leave.ts';
 
@@ -140,6 +140,8 @@ export const dismissRecovery = (key: string) => archive.postpone(key);
 export async function cleanupVersions(s: Session, key: string) {
   const n = await archive.prune(key, 3);
   s.toast(`Smazáno starších verzí: ${n}.`);
+  // Uvolnilo se místo: práce, která se kvůli němu neuložila, nečeká na další změnu.
+  await flushAutosave(s, archive);
 }
 
 export async function removeProject(s: Session, key: string, name: string) {

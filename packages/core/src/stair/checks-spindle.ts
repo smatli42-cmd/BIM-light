@@ -53,6 +53,8 @@ export function selfHeadroom(g: StairGeometry): { min: number; at: number } | nu
     for (const p of frontPoints(t.outline))
       for (const [k, u] of treads.entries()) {
         const b = boxes[k];
+        // Na další stupeň se z tohoto vystupuje – hlavu neohrožuje, i když ho přesahem nebo tvarem překrývá.
+        if (u.number === t.number + 1) continue;
         if (u.z <= t.z + 1 || !b || !inBox(p, b) || !pointInPolygon(p, u.outline)) continue;
         const h = u.z - depth - t.z;
         if (!best || h < best.min) best = { min: h, at: t.number };

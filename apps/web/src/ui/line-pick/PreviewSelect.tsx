@@ -4,6 +4,7 @@
 // zavřou. Položka může být odsazená (varianta pod základním typem) a mít oddělovač nad sebou.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { MIXED } from '../kit/mixed.tsx';
 
 export interface PreviewOption<T> {
   readonly value: T;
@@ -38,7 +39,7 @@ function useCloseOutside(open: boolean, ref: { current: HTMLElement | null }, cl
 
 /** Otevřený seznam položek s náhledem. */
 function OptionList<T>(props: {
-  p: { value: T; options: readonly PreviewOption<T>[]; testid: string; label: string };
+  p: { value: T | undefined; options: readonly PreviewOption<T>[]; testid: string; label: string };
   up: boolean;
   pick: (v: T) => void;
 }) {
@@ -69,7 +70,8 @@ function OptionList<T>(props: {
 }
 
 export function PreviewSelect<T>(p: {
-  value: T;
+  /** undefined = vybrané kusy se liší. */
+  value: T | undefined;
   options: readonly PreviewOption<T>[];
   testid: string;
   label: string;
@@ -81,7 +83,9 @@ export function PreviewSelect<T>(p: {
   const [up, setUp] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useCloseOutside(open, ref, () => setOpen(false));
-  const cur = p.options.find((o) => o.value === p.value) ?? p.options[0];
+  const mixed =
+    p.value === undefined ? { value: p.value, label: MIXED, preview: null, title: undefined } : null;
+  const cur = mixed ?? p.options.find((o) => o.value === p.value) ?? p.options[0];
   return (
     <div class="pv-select" ref={ref}>
       <button
@@ -92,7 +96,7 @@ export function PreviewSelect<T>(p: {
         aria-label={p.label}
         title={typeof cur?.label === 'string' ? cur.label : undefined}
         data-testid={p.testid}
-        data-value={keyOf(p.value)}
+        data-value={p.value === undefined ? MIXED : keyOf(p.value)}
         disabled={p.disabled}
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect();

@@ -15,6 +15,7 @@ import { CopyBanner } from '../ui/project/CopyBanner.tsx';
 import { IntegrityBanner } from '../ui/project/IntegrityBanner.tsx';
 import { LiveBanner } from '../ui/ai/LiveBanner.tsx';
 import { RecoveryBanner } from '../ui/project/RecoveryBanner.tsx';
+import { StorageBanner } from '../ui/project/StorageBanner.tsx';
 import { useDialogs } from '../ui/kit/use-dialogs.ts';
 import { useProjectKeys } from '../ui/project/use-project-keys.ts';
 import { BottomBar } from '../ui/layout/BottomBar.tsx';
@@ -43,6 +44,7 @@ import { UpdateBanner } from '../ui/safe/UpdateBanner.tsx';
 import { FlagsBanner } from '../ui/safe/FlagsBanner.tsx';
 import { view3d } from '../view3d/state.ts';
 import { View3DWindow } from '../view3d/View3DWindow.tsx';
+import { onNumberRefused } from '../ui/kit/typed-number.ts';
 import { useTemporaryKeys } from '../ui/use-temporary-keys.ts';
 import { Editor2DCad } from '../ui/editor2d/Editor2DCad.tsx';
 import { useEditor2DBlock } from '../ui/editor2d/use-editor2d.ts';
@@ -134,6 +136,7 @@ export function App() {
 
 function Shell({ boot }: { boot: Boot }) {
   const { session, controller, fit, skipped } = boot;
+  onNumberRefused((text) => session.toast(text, 'bad'));
   useTemporaryKeys(session);
   useProjectKeys(session);
   useDialogs(session);
@@ -152,6 +155,7 @@ function Shell({ boot }: { boot: Boot }) {
       <FlagsBanner />
       <RecoveryBanner s={session} />
       <CopyBanner s={session} />
+      <StorageBanner s={session} />
       <ChangedFileBanner s={session} />
       <IntegrityBanner s={session} />
       <Guard name="Most k AI">

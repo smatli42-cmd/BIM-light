@@ -9,6 +9,7 @@ import type { DimensionLook } from './look.ts';
 import { drawMarker } from './marker.ts';
 import { measureDimension } from './measure.ts';
 import { ALL_OPENING_DIMS, openingDimBelow, type OpeningDimOptions } from './opening-text.ts';
+import type { ShownDims } from './row.ts';
 import type { Dimension } from './types.ts';
 import { NUMBER_LEADER } from '../section-dim/draw.ts';
 
@@ -18,10 +19,11 @@ export function drawDimension(
   scale: number,
   look: DimensionLook,
   opts: OpeningDimOptions = ALL_OPENING_DIMS,
+  shown?: ShownDims,
 ): Primitive[] {
   if (!look.visible) return [];
   const { set } = look;
-  const lay = layoutDimension(model, d, scale, set);
+  const lay = layoutDimension(model, d, scale, set, shown);
   if (!lay) return [];
   const src = (role: string) => ({ dimensionId: d.id, role });
   const line = (points: readonly Vec2[], role: string, stroke: Stroke | null): Primitive[] =>

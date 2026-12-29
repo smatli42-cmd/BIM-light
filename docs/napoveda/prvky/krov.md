@@ -80,7 +80,7 @@ Vyzkoušej na [stávajícím krovu podle zaměření](ukazka:krov-vazby) a [lež
   rovina řezu nad krovem = pohled shora) a řez **Příčná vazba** první plnou vazbou s kótami os pozednic
   a sloupků a výškovými kótami horních líců. V obou je u prvků kroužek s číslem pozice a popis
   („krokev 100/160“).
-- Značky a popisy jsou položky stylu (*Co je ve stylu vidět* → Krov): ve výkresech krovu zapnuté, v běžných
+- Značky a popisy jsou položky stylu (*Nastavení › Zobrazení…*, skupina *Krov*): ve výkresech krovu zapnuté, v běžných
   půdorysech vypnuté; zapneš je kdekoli.
 
 Vyzkoušej na [kusovníku a výkresech krovu](ukazka:krov-kusovnik).
@@ -105,5 +105,5 @@ Vyzkoušej na [trámu v řezu](ukazka:tram-v-rezu) a [krovu v pohledu](ukazka:kr
 ## Krov založený ve špatném podlaží
 
 Trám hodně vysoko nad svým podlažím ukáže ve vlastnostech upozornění. Tlačítko **Nastavit výšku podlaží** zvedne
-podlaží na strop pod trámem a **konstrukce nechá na místě** (jedno Zpět vrátí vše). Má-li podlaží místnosti nebo
-nábytek, tlačítko se nenabídne – výšku pak změň v okně Nastavení podlaží, prvky půjdou s ním.
+podlaží na strop pod trámem a **konstrukce nechá na místě** (jedno Zpět vrátí vše). Má-li podlaží místnosti, nábytek
+nebo propojenou skupinu, tlačítko se nenabídne – výšku pak změň v okně Nastavení podlaží, prvky půjdou s ním.

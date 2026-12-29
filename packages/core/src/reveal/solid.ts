@@ -13,7 +13,7 @@ import { shapedCuts3d, type EdgeMask, type WallFiller } from '../window/cut-3d.t
 import { planPoint, planRing, type FillPlace } from '../window/place.ts';
 import { isCorner, outward } from '../window/solid-geom.ts';
 import { openingReveal, type OpeningReveal, type RevealPart } from './build.ts';
-import { placeOf } from './place-of.ts';
+import { aroundOpening, placeOf } from './place-of.ts';
 import { depthSteps, ringAt } from './ring.ts';
 import { NO_INSET, type Inset } from './stack.ts';
 
@@ -167,7 +167,9 @@ function seamMask(r: OpeningReveal): EdgeMask | null {
     };
     return { v, edges: ring.filter((e, i) => !still(e, i)) };
   });
+  const around = aroundOpening(r.place);
   return (q) => {
+    if (!around(q[0], q[1])) return false;
     const at = placeOf(r.place, { x: q[0], y: q[1] });
     const z = { x: at.x, y: q[2] - r.place.bottom };
     return seams.some((s) => Math.abs(at.y - s.v) < 0.5 && s.edges.some((e) => near(z, ...e)));

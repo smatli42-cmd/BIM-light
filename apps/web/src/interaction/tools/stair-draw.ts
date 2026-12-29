@@ -1,7 +1,7 @@
 // Kreslení stopy schodiště čárou se šířkou (navrh-schodiste-2 2.3, rozhodnutí C1, C4, doplňky E1, E2):
 // první klik = nástup na čáře (levý okraj / osa / pravý okraj podle polohy čáry), každý další klik = konec
 // ramene přesně v kliknutém bodě; podesta za ramenem vznikne sama podle směru dalšího kliku. Konec ramene se
-// chytá na celé stupně, na líce stěn a hranu otvoru ve stropě. Ukládá se stopa ze zón (stair.create › footprint).
+// chytá na celé stupně, na líce stěn, hranu desky a hranu otvoru ve stropě. Ukládá se stopa ze zón (stair.create › footprint).
 import {
   allStairs,
   drawnZones,
@@ -11,6 +11,7 @@ import {
   lengthTo,
   nextFlight,
   openingOutlinesAbove,
+  slabOutlinesAt,
   snapFlightLength,
   stairGeometry,
   type DrawnFlight,
@@ -86,7 +87,9 @@ export class StairDrawing {
     const key = `${start[0].x},${start[0].y},${dir.x},${dir.y}`;
     const c = this.stopCache;
     if (c && c.m === this.s.model && c.key === key) return c.v;
-    const v = flightStops(start, dir, this.s.geometry(), openingOutlinesAbove(this.s.model, this.s.storeyId));
+    const { model, storeyId } = this.s;
+    const holes = openingOutlinesAbove(model, storeyId);
+    const v = flightStops(start, dir, this.s.geometry(), holes, slabOutlinesAt(model, storeyId));
     this.stopCache = { m: this.s.model, key, v };
     return v;
   }

@@ -44,7 +44,8 @@ export function NewDormerInfo({ s }: { s: Session }) {
         <NumberInput
           testid="dormer-new-windows"
           value={d.windows}
-          onSet={(v) => set('windows', Math.max(0, Math.round(v)))}
+          rule={{ min: 0, max: 40, whole: true }}
+          onSet={(v) => set('windows', v)}
         />
       </label>
       <label>

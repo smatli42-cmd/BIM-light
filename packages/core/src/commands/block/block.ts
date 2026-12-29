@@ -25,7 +25,10 @@ function notProfile(m: Model, b: Block2D, what: string) {
   if (p) fail('invalid', `Blok „${b.name}“ je kresba profilu „${p.name}“ – ${what}`);
   // Obrys dílce (A3b): účel, jednotky a kopii hlídá dílec; smazat jde jen blok, který už žádný dílec nemá.
   if (outlineBlockUses(m, b.id))
-    fail('invalid', `Blok „${b.name}“ je kresba obrysu dílce skříně – mění ho Upravit obrys`);
+    fail(
+      'invalid',
+      `Blok „${b.name}“ je kresba obrysu dílce skříně – uprav ho tlačítkem Upravit v Editoru 2D u dílce`,
+    );
   if (pathBlockUses(m, b.id))
     fail('invalid', `Blok „${b.name}“ je kresba dráhy lišty skříně – mění ho Nakreslit dráhu`);
 }

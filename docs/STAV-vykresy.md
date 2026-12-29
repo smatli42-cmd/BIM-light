@@ -298,3 +298,10 @@ při oddálení natahuje na nejméně 8 pixelů).
 
 Rozhodl Code (revize 2026-12-29, k potvrzení): titulek kresby delší než místo do okraje papíru se zmenší jako hodnoty
 razítka (neláme se a nezkracuje). Krátké titulky mají dál výšku z nastavení.
+
+Rozhodl Code (zkušební stavby 2026-12-29, k potvrzení): automatický název výkresu dává první kresba; tabulka jen
+tehdy, když na výkrese žádná kresba není. Home, Z a přiblížení ve spodní liště patří na výkrese listu.
+
+Rozhodl Code (zkušební stavby 2026-12-29, k potvrzení): výkres založený přetažením nebo umístěním jedné kresby
+dostane nejmenší formát od A3 výš, na který se kresba vejde; nevejde-li se ani na A0, zůstane A3. Tažení do prázdna
+pod seznamem výkresů v Organizátoru založí nový výkres.

@@ -200,15 +200,23 @@ function useSelected(s: Session, viewer: Viewer | null, solids: readonly Solid[]
   useEffect(() => viewer?.setSelection(picked), [viewer, solids, picked.join(',')]);
 }
 
+/** Paměť scény patří sezení: zavřené a znovu otevřené 3D okno počítá jen to, co se mezitím změnilo. */
+const scenes = new WeakMap<Session, SceneCache>();
+
+function sceneOf(s: Session): SceneCache {
+  let scene = scenes.get(s);
+  if (!scene) scenes.set(s, (scene = new SceneCache()));
+  return scene;
+}
+
 /** Tělesa a povrchy 3D pohledu; scéna si je pamatuje a po změně přepočítá jen dotčené (scene-cache.ts). */
 function useScene(s: Session): SceneContent {
-  const cache = useRef<SceneCache | null>(null);
   const view = active3d(s);
   const { reveal } = view3d(s);
   const openCabinets = view3d(s).openCabinets || !!view.openCabinets;
   return useMemo(() => {
     const colors = { hidden: cssVar('--reveal') || '#d62828', ghost: cssVar('--reveal-ghost') || '#b4b4b4' };
-    return (cache.current ??= new SceneCache()).build({
+    return sceneOf(s).build({
       model: s.model,
       view,
       openCabinets,

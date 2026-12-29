@@ -65,6 +65,14 @@ export const allInside = (pts: readonly Vec2[], boxes: readonly ViewBox[]): bool
     pts.every((p) => p.x >= b.u0 - 0.5 && p.x <= b.u1 + 0.5 && p.y >= b.z0 - 0.5 && p.y <= b.z1 + 0.5),
   );
 
+/** Celý výkres: šířka čáry řezu a rozsah výšky (u pohledu shora výška na výkrese není, neomezuje se). */
+export const sheetBox = (f: SectionFrame): ViewBox => ({
+  u0: 0,
+  u1: f.length,
+  z0: f.turn === undefined ? (f.range?.bottom ?? -BIG) : -BIG,
+  z1: f.turn === undefined ? (f.range?.top ?? BIG) : BIG,
+});
+
 export const clipShapes = (shapes: readonly PlanePolygon[], boxes: readonly ViewBox[]): PlanePolygon[] =>
   boxes.flatMap((b) => clipRect(shapes, rect(b.u0, b.z0, b.u1, b.z1)));
 
@@ -88,8 +96,11 @@ function clipSegment(a: Vec2, b: Vec2, w: ViewBox): [Vec2, Vec2] | null {
   return [at(t0), at(t1)];
 }
 
-/** Značky okna oříznuté na výkres: z uzavřené značky zbydou jednotlivé úsečky. */
-export const clipMarks = (marks: readonly ViewMark[], boxes: readonly ViewBox[]): ViewMark[] =>
+/** Značky (okna, nábytku) oříznuté na výkres: z uzavřené značky zbydou jednotlivé úsečky. */
+export const clipMarks = <T extends Pick<ViewMark, 'points' | 'closed'>>(
+  marks: readonly T[],
+  boxes: readonly ViewBox[],
+): T[] =>
   marks.flatMap((k) => {
     if (allInside(k.points, boxes)) return [k];
     const pts = k.closed ? [...k.points, k.points[0] as Vec2] : k.points;

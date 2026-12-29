@@ -120,7 +120,7 @@ describe('navrh-deska-sleduje-steny / 6: úprava tvaru ani posun vazbu nezamyká
     const s = fromWalls(f, walls);
     expect(linked(f, s)).toBe(4);
     const r = f.editor.execute('slab.move', { slabIds: [s], vector: vec(1000, 0) });
-    expect(r.ok && r.notes?.join()).toMatch(/přestaly dotýkat/);
+    expect(r.ok && r.notes?.join()).toMatch(/: 2 hrany se přestaly dotýkat stěny/);
     // Horní a spodní hrana leží dál na lících, levá a pravá ne.
     expect(linked(f, s)).toBe(2);
     f.run('slab.move', { slabIds: [s], vector: vec(-1000, 0) });
@@ -129,11 +129,30 @@ describe('navrh-deska-sleduje-steny / 6: úprava tvaru ani posun vazbu nezamyká
     expect(maxX(f, s)).toBe(4500);
   });
 
+  it('navrh-deska-sleduje-steny / 3.2 bod 11: kopie desky se třemi stěnami drží jejich kopie, hrana čtvrté je volná', () => {
+    const f = fixture();
+    const walls = rect(f);
+    const s = fromWalls(f, walls);
+    const three = walls.filter((w) => w !== right(f, walls));
+    const made = f.run('selection.copy', { slabIds: [s], wallIds: three, vector: vec(0, 9000) });
+    const copy = getSlab(
+      f.model,
+      made.find((id) => f.model.elements[id]?.category === 'slab')!,
+    );
+    const { edges = [], outline } = copy;
+    expect(edges).toHaveLength(outline.length);
+    const held = edges.flatMap((e) => e.link?.wallIds ?? []);
+    expect(held.sort()).toEqual(made.filter((id) => f.model.elements[id]?.category === 'wall').sort());
+    expect(held).toHaveLength(3);
+  });
+
   it('navrh-deska-sleduje-steny / 3.2 bod 6: zrušení vazby odpojí hrany (zámek), obnovení je naváže dotykem', () => {
     const f = fixture();
     const walls = rect(f);
     const s = fromWalls(f, walls);
-    f.run('slab.unlink', { slabIds: [s] });
+    // Uživatel vazbu zrušil sám, upozornění „přestala se dotýkat“ by bylo plané.
+    const r = f.editor.execute('slab.unlink', { slabIds: [s] });
+    expect(r.ok && (r.notes ?? []).join()).not.toMatch(/dotýkat/);
     expect(linked(f, s)).toBe(0);
     f.run('wall.move', { wallIds: [right(f, walls)], vector: vec(500, 0) });
     expect(maxX(f, s)).toBe(4000);

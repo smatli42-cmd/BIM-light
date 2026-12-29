@@ -4,7 +4,7 @@
 import type { Block2D } from '../block/types.ts';
 import { mapShape } from '../drafting/transform.ts';
 import type { DraftShape } from '../drafting/types.ts';
-import type { Vec2 } from '../geometry/index.ts';
+import { maxOf, minOf, type Vec2 } from '../geometry/index.ts';
 import type { SymbolInstance } from './types.ts';
 
 /**
@@ -46,7 +46,7 @@ export function boundsOf(pts: readonly Vec2[]): { min: Vec2; max: Vec2 } | null 
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
   return {
-    min: { x: Math.min(...xs), y: Math.min(...ys) },
-    max: { x: Math.max(...xs), y: Math.max(...ys) },
+    min: { x: minOf(xs), y: minOf(ys) },
+    max: { x: maxOf(xs), y: maxOf(ys) },
   };
 }

@@ -115,6 +115,7 @@ export function StandardsDialog(p: { s: Session; direction: Direction; onClose: 
       }
       testid="standards-dialog"
       onClose={p.onClose}
+      form
       footEnd={
         <>
           <Button onClick={p.onClose}>Zrušit</Button>

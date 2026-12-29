@@ -53,6 +53,31 @@ describe('fronta 55-1: grafická karta dostane jen změněné prvky', () => {
     expect(rebuiltOwners(before, drawnOf(s))).toEqual([]);
   });
 
+  it('základ 4: znovu otevřené 3D okno vezme hotové tvary a hrany (stejná pole čísel) a kreslí totéž', () => {
+    const solids: Solid[] = [box('a', 0), box('b', 500), { ...tri('c', 0), round: true }];
+    const arrays = (s: GpuScene) => {
+      const out: unknown[] = [];
+      s.root.traverse((o) => {
+        const { geometry, isLineSegments } = o as unknown as {
+          geometry?: BufferGeometry;
+          isLineSegments?: true;
+        };
+        if (geometry && !isLineSegments) out.push(geometry.getAttribute('position').array);
+      });
+      return out;
+    };
+    const first = scene(solids);
+    const [list, shapes] = [drawList(first), arrays(first)];
+    first.dispose();
+    const again = scene(solids);
+    expect(shapes.length).toBe(3);
+    expect(arrays(again).every((a, i) => a === shapes[i])).toBe(true);
+    expect(drawList(again)).toEqual(list);
+    const moved = scene([box('a', 0), box('b', 5000), solids[2] as Solid]);
+    const fresh: Solid[] = [box('a', 0), box('b', 5000), { ...tri('c', 0), round: true }];
+    expect(drawList(moved)).toEqual(drawList(scene(fresh)));
+  });
+
   it('změna tvaru jednoho prvku vymění jen jeho, vzdálený zůstane; soused dostane jen nové hrany', () => {
     // Nižší soused: hrany, které zakryje delší „a“, zmizí.
     const ring = [

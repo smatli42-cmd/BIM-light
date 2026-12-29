@@ -95,6 +95,8 @@ papíře – vzhled se nezmění.
 
 1. **Řada kót zůstane řadou i po změně stěn:** co leželo v jedné čáře, v ní leží i po změně tloušťky; vede ji kóta
    kotvená nejblíž čáře (u kótovaného líce).
+2. **Kóta k prvku, který fáze pohledu nekreslí, se nekreslí** (4-8, Revit): ve výkresu bourání dřív visely kóty
+   nových zdí ve vzduchu. Skrytí vrstvou nebo stylem kóty nechává – ty řídí skupina anotací (základ 28).
 
 ## Náhled `kresba-stavby` (zkušební stavby 2026-12-29, čeká na schválení)
 
@@ -103,5 +105,6 @@ papíře – vzhled se nezmění.
    Počítá se při kreslení, neukládá se; číslo posunuté rukou zůstane, kde je. Samostatná kóta beze změny.
    Číslo, které ustoupí, nejde na číslo žádné jiné kóty podlaží; hotový výkres se tím nesmí zhoršit (test
    `dimension/number-clashes.test.ts` přes všechny ukázky a měřítka).
+   Kótě, kterou pohled nekreslí (skrytá fáze, skupina anotací, skrytí v pohledu), číslo neustupuje.
 2. **Okótovat celou stěnu:** nová celková délka je aspoň 8 mm papíru za řetězem (ČSN 7 mm, o 1 víc kvůli výšce otvorů
    pod čarou), jen když je tam volno; jinak dosavadní polovina vzdálenosti kliknutí. Uložené kóty se neposouvají.

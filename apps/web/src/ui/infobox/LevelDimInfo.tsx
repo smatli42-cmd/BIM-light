@@ -16,6 +16,7 @@ import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 import { SectionDimsInfo } from './SectionDimInfo.tsx';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 /** Nástroj Výšková kóta: výchozí nastavení nové kóty. */
 export function NewLevelDimInfo({ s }: { s: Session }) {
@@ -134,7 +135,8 @@ function TerrainFields(p: {
         empty
         onChange={(e) => {
           const t = e.currentTarget.value.trim();
-          p.onSet({ [key]: t === '' || !Number.isFinite(Number(t)) ? null : Number(t) });
+          const v = t === '' ? null : typedNumber(t);
+          if (v === null || Number.isFinite(v)) p.onSet({ [key]: v });
         }}
       />
     </label>

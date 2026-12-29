@@ -28,10 +28,18 @@ const nullable = (s: JsonSchema, description: string): JsonSchema => ({
   description,
 });
 
+/**
+ * Nejvíc výšek v rameni: 100 × 170 mm = 17 m. Překlep („777“) by jinak kontrolu schodiště počítal minuty a program by
+ * zamrzl (kontrola panelu 2026-12-29).
+ */
+const MAX_FLIGHT_RISERS = 100;
+/** Nejvíc výšek celého schodiště (víc ramen). */
+const MAX_RISERS = 200;
+
 /** Špendlíky zón – tatáž pole čte info box (generovaný formulář, základ 15). */
 export const STAIR_PIN_FIELDS: Record<'risers' | 'level', JsonSchema> = {
   risers: nullable(
-    { type: 'integer', minimum: 1 },
+    { type: 'integer', minimum: 1, maximum: MAX_FLIGHT_RISERS },
     'špendlík: počet výšek ramene (rameno s n výškami má n − 1 stupnic); null = dopočítat',
   ),
   level: nullable(
@@ -95,7 +103,7 @@ export interface DivisionFields {
 export const DIVISION_FIELDS: Record<keyof DivisionFields, JsonSchema> = {
   risers: {
     oneOf: [
-      { type: 'integer', minimum: 1 },
+      { type: 'integer', minimum: 1, maximum: MAX_RISERS },
       S.enumOf(['auto'], 'nejmenší počet s h ≤ max. výška stupně typu'),
     ],
     description: 'počet výšek celkem (h = H / n přesně); "auto" = podle typu',

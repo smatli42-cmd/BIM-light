@@ -27,7 +27,7 @@ function withNull<T>(nullLabel: string | null, opts: PreviewOption<T | null>[], 
 /** Tloušťka v mm z tabulky per (řada ISO 128); null = Dle hladiny. */
 export function WidthPicker(p: {
   s: Session;
-  value: number | null;
+  value: number | null | undefined;
   testid: string;
   nullLabel?: string | null;
   on: (pen: number | null) => void;
@@ -58,7 +58,7 @@ export function WidthPicker(p: {
  * před typy (Nastavení zobrazení: „typ čáry prvku“).
  */
 export function LineTypePicker<V extends string = LineType>(p: {
-  value: V | LineType | null;
+  value: V | LineType | null | undefined;
   testid: string;
   nullLabel?: string | null;
   extra?: readonly PreviewOption<V | LineType | null>[];
@@ -103,7 +103,7 @@ const Dot = ({ color }: { color: string | null }) => (
 
 /** Barva: Dle hladiny, černá, paleta; vedle vlastní barva. */
 export function ColorPicker(p: {
-  value: string | null;
+  value: string | null | undefined;
   testid: string;
   nullLabel?: string | null;
   on: (c: string | null) => void;
@@ -142,7 +142,7 @@ export function ColorPicker(p: {
 /** Hladina = skupina anotací (barva hladiny jako tečka); `empty` = položka bez hladiny (aktuální pohledu). */
 export function LayerPicker(p: {
   s: Session;
-  value: string | null;
+  value: string | null | undefined;
   testid: string;
   empty?: string;
   on: (id: string | null) => void;

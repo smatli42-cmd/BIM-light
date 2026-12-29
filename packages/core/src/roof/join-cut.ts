@@ -17,7 +17,12 @@ type Body = { readonly bottom: readonly Vec3[]; readonly top: readonly Vec3[] };
 /** Ořez mnohoúhelníku polorovinou n·p ≥ k. */
 function clipPoly(poly: readonly Vec3[], pl: Plane3): Vec3[] {
   const out: Vec3[] = [];
-  const side = (p: Vec3) => dot3(pl.n, p) - pl.k;
+  const size = Math.hypot(pl.n.x, pl.n.y, pl.n.z);
+  // Bod v rovině řezu (až na zaokrouhlení) patří dovnitř; jinak by spodek a vršek měly různý počet bodů.
+  const side = (p: Vec3) => {
+    const d = dot3(pl.n, p) - pl.k;
+    return Math.abs(d) < 1e-6 * size ? 0 : d;
+  };
   poly.forEach((a, i) => {
     const b = poly[(i + 1) % poly.length] as Vec3;
     const [sa, sb] = [side(a), side(b)];
@@ -30,13 +35,30 @@ function clipPoly(poly: readonly Vec3[], pl: Plane3): Vec3[] {
   return out;
 }
 
+/**
+ * Obrys `top` začínající rohem nad prvním rohem `bottom`. Leží-li roh spodku přesně v rovině řezu a roh vršku až za ní,
+ * začne ořez každého jinde a těleso by se zkroutilo (boky by spojily protilehlé rohy).
+ */
+function turned(top: readonly Vec3[], bottom: readonly Vec3[]): Vec3[] {
+  const off = (k: number) =>
+    bottom.reduce((s, p, i) => {
+      const q = top[(i + k) % top.length] as Vec3;
+      return s + Math.hypot(p.x - q.x, p.y - q.y);
+    }, 0);
+  const offs = top.map((_, k) => off(k));
+  const best = Math.min(...offs);
+  // Shodně daleko = nech pořadí z ořezu.
+  const k = (offs[0] ?? 0) - best < 1e-6 ? 0 : offs.indexOf(best);
+  return [...top.slice(k), ...top.slice(0, k)];
+}
+
 /** Těleso oříznuté obecnou rovinou; spodek a vršek zvlášť (stejný tvar = stejný počet vrcholů). */
 export function clipByPlane(b: Body, pl: Plane3): Body | null {
   const bottom = clipPoly(b.bottom, pl);
   const top = clipPoly(b.top, pl);
   // Celý líc za pokosem = vrstva tu končí (zbylý klínek u hřebene je pod tloušťkou vrstvy).
   if (bottom.length < 3 || top.length < 3) return null;
-  return bottom.length === top.length ? { bottom, top } : b;
+  return bottom.length === top.length ? { bottom, top: turned(top, bottom) } : b;
 }
 
 interface Zone {

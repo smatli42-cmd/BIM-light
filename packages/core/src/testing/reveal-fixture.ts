@@ -21,7 +21,7 @@ const layersOf = (f: F, typeId: string) => must(f.model.wallTypes[typeId]?.bands
 
 export const [W, H] = [1000, 1500];
 /** Omítka 15, zdivo 300, EPS 150, vnější omítka 10; rám 70 mm za lícem zdiva (hloubka 230 od vnějšího líce). */
-export function setup(o: { template?: string } = {}) {
+export function setup(o: { template?: string; bulge?: number } = {}) {
   const f = fixture();
   const known = layersOf(f, f.type('Obvodová zateplená 465'));
   const mat = (i: number) => must(known[i]).materialId;
@@ -39,7 +39,9 @@ export function setup(o: { template?: string } = {}) {
       layer(mat(0), 10, 'finish'),
     ],
   });
-  const w = f.line(vec(0, 0), vec(6000, 0), { typeId });
+  const [start, end] = [vec(0, 0), vec(6000, 0)];
+  const path = o.bulge ? { kind: 'arc', start, end, bulge: o.bulge } : { kind: 'line', start, end };
+  const w = must(f.run('wall.create', { storeyId: f.storeyId, typeId, path })[0]);
   const area = (polys: readonly (readonly Vec2[])[]) =>
     polys.reduce((s, p) => s + polygonsArea([{ outer: p, holes: [] }]), 0);
   const plan = (i: number) => area(wallGeometry(f.model, f.wall(w), 1500).layers[i]?.polygons ?? []);

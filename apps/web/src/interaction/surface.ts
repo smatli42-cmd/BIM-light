@@ -1,7 +1,7 @@
 // Plocha, nad kterou běží služba interakce (základ 20; standard ručního kreslení, část 5): půdorys nebo okno
 // řezu. Plocha dodá výřez (převod souřadnic), vlastní kurzor, aktivní nástroj a to, co klávesy znamenají v její
 // rovině (Home, Ctrl+A, šipky). Rozvod myši (controller.ts) a kláves (keyboard.ts) je pro všechny plochy jeden.
-import { allWallGeometry, boundsOf, type Vec2 } from '@bim-light/core';
+import { allWallGeometry, boundsOf, pushAll, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../canvas/viewport.ts';
 import { drawingPoints, foundationPoints } from '../render/drawing-points.ts';
 import type { ChangeKind } from '../session/notify.ts';
@@ -47,7 +47,7 @@ function planPoints(s: Session, onlySelection: boolean): Vec2[] {
   const pts: Vec2[] = geoms.flatMap((g) => g.outlines.flat());
   // Ostatní vybrané prvky; bez výběru jen podlaží, kde žádná stěna není.
   const others = onlySelection ? s.selection.ids().filter((id) => !s.selection.walls.includes(id)) : null;
-  if (others?.length || (!others && !pts.length)) pts.push(...drawingPoints(s, others && new Set(others)));
+  if (others?.length || (!others && !pts.length)) pushAll(pts, drawingPoints(s, others && new Set(others)));
   return pts;
 }
 

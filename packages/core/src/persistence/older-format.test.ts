@@ -49,6 +49,18 @@ describe(T, () => {
     expect(p.files.backups.get(COPY)).toBe(text);
   });
 
+  it(`${T}: starší soubor uložený Poznámkovým blokem (značka na začátku) se zálohuje také`, async () => {
+    const { p, archive, f, text } = await opened(OLD);
+    p.files.disk.set(FILE, `\ufeff${text}`);
+    const r = await saveProjectFile(p, archive, f.model, { as: true });
+    expect(r).toMatchObject({ ok: true, backups: { converted: { name: COPY } } });
+    p.files.disk.set(
+      FILE,
+      `\ufeff${as(text.replace(`"schemaVersion":${OLD}`, `"schemaVersion":${SCHEMA_VERSION}`), SCHEMA_VERSION + 1)}`,
+    );
+    expect((await saveProjectFile(p, archive, f.model, { as: true })).ok).toBe(false);
+  });
+
   it(`${T}: když záloha nejde zapsat, soubor se nepřepíše`, async () => {
     const { p, archive, f, text, ref } = await opened(OLD);
     p.files.failBackup = true;

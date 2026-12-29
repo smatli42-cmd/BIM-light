@@ -62,4 +62,14 @@ describe(`${N}: střešní typ jen do střechy`, () => {
     expect(f.model.slabOpenings[ids[0] as string]?.roofPlace).toBeTruthy();
     expect(fails('windowType.delete', { typeId })).toMatch(/instanc/);
   });
+
+  it(`${N}: povolený sklon je 0–90° a nejmenší není větší než největší (kontrola editorů 2026-12-29)`, () => {
+    const { f, typeId, fails } = setup();
+    expect(fails('windowType.update', { typeId, roof: { slopeMax: 100 } })).toMatch(/90/);
+    expect(fails('windowType.update', { typeId, roof: { slopeMin: 80, slopeMax: 30 } })).toMatch(
+      /Nejmenší sklon/,
+    );
+    f.run('windowType.update', { typeId, roof: { slopeMin: 20, slopeMax: 85 } });
+    expect(f.model.windowTypes[typeId]?.roof).toMatchObject({ slopeMin: 20, slopeMax: 85 });
+  });
 });

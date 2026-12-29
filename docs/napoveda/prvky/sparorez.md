@@ -29,7 +29,7 @@ jako kresba: posuneš okno a výkres se přepočítá.
 - **Počátek spárořezu:** táhni bílý kroužek s křížkem – řezy se přepočítají už během tažení, po puštění je to
   jeden příkaz `covering.setOrigin` (stejný jako tažení v půdorysu) a jeden krok Zpět. Podrobně níže
   › Posun počátku spárořezu.
-- **Úzké řezy** (užší než třetina dlaždice, aspoň 50 mm) se ve výkresu ve výchozím stavu nezvýrazňují, jejich
+- **Úzké řezy** (užší než třetina dlaždice, aspoň 50 mm, u malých dlaždic nejvýš polovina) se ve výkresu ve výchozím stavu nezvýrazňují, jejich
   počet je v info boxu a v rozpisce. Přepínač **Úzké řezy** v záhlaví okna je vyplní světle červeně (jen pro
   kontrolu; barvu přepíše pravidlo grafiky nebo styl), příkaz `roomElevation.update` s `narrowCuts`.
 - **Podrobnost** v záhlaví okna: hrubá = zóny, otvory a kóty; střední = + spárořez a počátek;
@@ -89,8 +89,9 @@ aby u okna, v koutě nebo na hraně obkladu nevyšly úzké řezy.
   počátek chytil a jak daleko je od rohu. **Alt** = bez přichytávání, Esc = konec.
 - **V půdorysu (dlažba):** vyber místnost a táhni křížek počátku, nebo v info boxu › Spárořez › **Posunout
   počátek** a klikni do půdorysu – chytá se ke stejným bodům jako kreslení (rohy, středy, osy). U stěny
-  stejné tlačítko otevře výkres obkladu a zapne volbu bodu.
-- **Číselně:** info box › Spárořez › posun X / Y (od rohu nebo středu podle volby Zarovnání).
+  je stejné tlačítko v okně výkresu obkladu, v panelu výběru vpravo › **Spárořez stěny**.
+- **Číselně:** posun X / Y (od rohu nebo středu podle volby Zarovnání) – u podlahy v info boxu › Spárořez, u stěny,
+  zóny a plochy v panelu výběru výkresu obkladu › **Spárořez stěny**.
 - Pro AI: dotaz `covering.originPoints` vrátí body k přichycení s popisky, příkaz `covering.setOrigin` bere
   posun (`offset`) nebo přímo bod (`at` = kam přijde křížení spár, v dotazu `cross`) – stejný výsledek
   jako klik myší.
@@ -150,8 +151,8 @@ malba) od podlahy do své horní hrany.
 - **Výška obkladu:** táhni vodorovnou hranici zóny. Přichytí se k horní hraně celé řady dlaždic, k parapetu,
   nadpraží a k výškám jiných stěn (popisek u kurzoru); Alt = volně po 1 mm, přichycení vypne i „Přichytit“
   v liště. Po puštění je to jeden příkaz `covering.setZone` a jeden krok Zpět.
-- **Výběr:** klik do pásu vybere zónu – panel výběru vpravo v okně › Zóna: typ, horní hrana, **Rozdělit**
-  (v polovině, hranici pak dotáhni) a **Sloučit s horní** (`covering.splitZone`, `covering.removeZone`).
+- **Výběr:** klik do pásu vybere zónu – panel výběru vpravo v okně › Zóna: typ, horní hrana, **Vodorovně**
+  (rozdělí v polovině, hranici pak dotáhni) a **Sloučit s horní** (`covering.splitZone`, `covering.removeZone`).
 - **Štětec a přetažení:** v panelu výběru vpravo (Štětec) klikni na typ úpravy a klikej do pásů (Esc štětec vypne), nebo typ
   přetáhni na pás. Funguje i na dlažbu a strop ve druhé řadě.
 - **Sjednotit:** info box › Povrchy › „N stěny mají vlastní zóny – Sjednotit“ vrátí všechny stěny k zónám
@@ -178,7 +179,8 @@ za umyvadlem).
   od okrajů dílu; čára se přichytí na roh, střed, osu a hrany okna, parapet, nadpraží, hrany zón a dílů
   (**Alt** volně). Po kliku se vrátí Výběr (zámek **L** nástroj podrží), **Esc** = Výběr.
   Místo kliku jde napsat **vzdálenost od levého / spodního okraje dílu** a **Enter**.
-- **Plocha:** nástroj **Plocha** a táhni obdélník – díl s typem ze štětce (čtverec uprostřed stěny). Přesný
+- **Plocha:** nástroj **Plocha** a táhni obdélník – díl s typem zóny, ve které leží (čtverec uprostřed
+  stěny); jiný typ mu dáš v panelu nebo štětcem. Přesný
   rozměr: během tahu napiš šířku, **Tab**, výšku a **Enter**.
 - **Výběr:** klik do dílu ho vybere, **Shift+klik** přidá další. Panel výběru vpravo v okně ukáže typ, m² a tlačítka
   **Rozdělit: Svisle · Vodorovně · Šikmo · n × m**, **Sloučit** (jen díly se společnou hranou – roh nestačí) a
@@ -232,7 +234,7 @@ s obkladem a čtvrté mozaika, stěna B listela v koutě; starší ukázka [děl
   oběma směry po obvodu; nenavazující roh vyjde naproti ní. Posun počátku kterékoli stěny posune celý pás.
   Bez volby má každá stěna vlastní zarovnání (symetrické řezy u rohů).
 - **Každá oddělená část má svůj křížek** (bez spár přes roh): sokl, obklad nad ním, kus soklu za dveřmi,
-  plocha na stěně – každou zarovnáš zvlášť a ostatní se nehnou. Číselný posun v info boxu platí pro
+  plocha na stěně – každou zarovnáš zvlášť a ostatní se nehnou. Číselný posun v panelu výkresu obkladu platí pro
   vybranou zónu nebo plochu. Pro AI: `covering.originPoints` vrátí každou část s `part` a `bounds`,
   `covering.setOrigin` s `part` (nebo `at` do části); bez `part` posune celou stěnu. Vyzkoušej na ukázce
   [křížek spárořezu](ukazka:krizek-sparorezu).
@@ -253,7 +255,7 @@ povrchů ji přepíše stejně jako v půdorysu.
 
 1. Místnosti přiřaď obklad a dlažbu (info box místnosti › Povrchy).
 2. Otevři Výkres obkladu a posunem počátku (tažení nebo Posunout počátek › klik na osu okna či roh)
-   odstraň úzké řezy (nebo v info boxu › Spárořez posun X / Y); pro kontrolu zapni v záhlaví Úzké řezy.
+   odstraň úzké řezy (nebo číselně posunem X / Y); pro kontrolu zapni v záhlaví Úzké řezy.
 3. Otevři 3D (Shift+F4) a zkontroluj, jak spáry navazují na okna a dveře; tlačítkem Spáry je vypneš pro
    čistý obraz.
 

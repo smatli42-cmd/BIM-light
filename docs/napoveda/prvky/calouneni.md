@@ -83,7 +83,7 @@ křeslo U1):
    **Míry** jí dej výchozí hodnotu, třeba 80. Co se nemá přizpůsobit, nastav na **pevná**.
 3. **Přidat díl › Vytažený obrys** vyplní celou desku. **Kreslit obrys…** otevře Editor 2D: zaobli horní rohy a dej Hotovo.
 4. Přidej **Zaoblený kvádr** jako křídlo: od zadní hrany `hloubka`, šířka `hloubka`, výška třeba `0.55 * výška`,
-   a **Zrcadlit do šířky**.
+   a **Zrcadlit › Do šířky**.
 5. V editoru nábytku je tvar mezi obrázky vzorů u čalounění desky.
 
 Přechod, rotaci, trubku a skořepinu zatím vymodeluje jen AI; nasadí se stejně. Díl ze dřeva, kovu nebo skla je rám –

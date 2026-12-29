@@ -15,7 +15,8 @@ Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, k
 
 ## Jak vložit
 
-1. V paletě vlevo klikni na **Nábytek** dvakrát po sobě a v nabídce zvol **Předmět**; v info boxu vyber šablonu ze seznamu a natočení čela (0 = čelo dolů).
+1. V paletě vlevo klikni na **Nábytek** dvakrát po sobě a v nabídce zvol **Předmět**; v levém panelu rozbal
+   **Typ, natočení a šablona** a vyber šablonu a natočení čela (0 = čelo dolů).
    **Mezerník** otočí vkládaný předmět o 90°.
 2. Klikni do půdorysu: bod kliku je **střed zadní hrany** – předmět stojí zády k bodu, čelem do místnosti.
    U stěny se předmět **přichytí** zády k líci, u skříně nebo jiného předmětu bokem k boku (jen posun,
@@ -32,7 +33,7 @@ Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, k
 - Natočení, zrcadlení (područka a přehyb přikrývky na druhé straně), posun, kopie a mazání jako u ostatních prvků.
 - **Mezerník** otočí vybraný nábytek o 90° – předměty i skříně, víc kusů najednou kolem jejich společného
   středu (stůl se židlemi zůstane pohromadě). Ctrl+Z vrátí.
-- **Výška nad podlahou** (mm) v info boxu zvedne předmět i skříň (nástěnná polička, závěsná skříňka); projeví
+- **Výška nad podlahou** (mm) v info boxu zvedne skříň, u předmětu je to *Označení a poloha › Nad podlahou* (nástěnná polička, závěsná skříňka); projeví
   se ve 3D, v řezu i v pohledu.
 
 ## Dočasné kóty: přesná poloha
@@ -46,7 +47,7 @@ líci stěny nebo k sousednímu nábytku.
 - Natočený kus měří kolmo na své strany. Strana, kterou se kus něčeho dotýká, kótu nemá.
 - Kus na stole nebo na pracovní desce měří k hranám desky a zůstane na ní.
 - Klik na sestavu měří a posouvá celou sestavu, **Tab** a klik jen jeden její kus. U více vybraných kusů kóty nejsou.
-- Kóty se ukazují i při tažení a při vkládání nástrojem Předmět a Skříň.
+- Kóty se ukazují i při tažení a při vkládání nástroji Předmět a Nový kus nábytku.
 - Soused v jiné výšce (horní skříňka nad stolem) se přeskočí; dveřní křídla a popisky se neměří.
 - Spotřebič v přihrádce a společný díl sestavy odstupy ukážou, ale posouvá se skříň nebo celá sestava.
 
@@ -61,7 +62,7 @@ jako v Revitu prvek na hostitelské ploše: posun, otočení i změna výšky st
 plocha. Vyzkoušej ve scéně [Jednotný předmět](ukazka:predmet).
 
 - Nástroj **Předmět**: klik nad pracovní desku nebo stůl položí kus na plochu (náhled hlásí *Na ploše*).
-- V info boxu řádek **Uložení** řekne, na čem kus leží; **Uvolnit** ho odpojí – zůstane stát, kde je.
+- V info boxu v řádku *Typ a šablona* část **Uložení** řekne, na čem kus leží; **Uvolnit** ho odpojí – zůstane stát, kde je.
 - Posuneš-li kus mimo plochu, zůstane volně s upozorněním; stejně když hostitele smažeš nebo zmenšíš.
   Přetáhneš-li ho nad jinou plochu (druhá pracovní deska), položí se na ni.
 
@@ -78,7 +79,7 @@ dřez zůstane volně. **Digestoř** se na desku nepokládá: vestavná visí po
 **Doplňky stolu** (průchodka kabelů, výklopný blok zásuvek, zásuvka pod deskou, kabelový žlab) jsou také
 předměty na ploše: průchodka a blok leží na desce stolu a vyříznou v ní otvor, zásuvka a žlab visí pod
 deskou. Výřez musí celý ležet v desce – u hrany se kus nevloží; zmenšíš-li stůl, kus zůstane volně a výřez
-zmizí. Přidávají se v editoru stolu (panel Stůl › Doplňky desky) nebo nástrojem Předmět nad stolem; v seznamu
+zmizí. Přidávají se v editoru stolu (*Přidat › Doplňky desky*) nebo nástrojem Předmět nad stolem; v seznamu
 dílců stolu jsou v kování. Vyzkoušej ve scéně [Stoly na míru](ukazka:atyp-stoly).
 
 ## Jak se kreslí
@@ -95,7 +96,7 @@ dílců stolu jsou v kování. Vyzkoušej ve scéně [Stoly na míru](ukazka:aty
 ## Vlastní značka typu
 
 Půdorysnou značku jde upravit jako 2D symbol rodiny v Revitu nebo objektu v Archicadu: vyber předmět, v info
-boxu u typu zvol podrobnost (hrubá / střední / jemná) a klikni **Upravit v Editoru 2D**.
+boxu v řádku *Typ a šablona* zvol podrobnost (hrubá / střední / jemná) a klikni **Upravit v Editoru 2D**.
 
 - Značka patří **typu** – změna platí pro všechny jeho kusy. Upravuje se zvlášť pro každou podrobnost;
   ostatní zůstanou generované. Kreslí se jen pohled **shora** (půdorys); pohled a řez jdou z 3D těles.
@@ -103,7 +104,7 @@ boxu u typu zvol podrobnost (hrubá / střední / jemná) a klikni **Upravit v E
   Kreslíš všemi nástroji Editoru 2D (čára, oblouk, obdélník, šrafa, zaoblení, oříznutí…).
 - Výplň s **ostrůvkem** (otvorem) ho má i ve značce typu – otvorem je vidět, co je pod předmětem.
 - **Hotovo** uloží značku do typu; kus s jinou šířkou nebo hloubkou ji **natáhne**.
-- **Obnovit generovanou** (v info boxu typu) vrátí značku ze šablony. Každá úprava jde vrátit Ctrl+Z.
+- **Obnovit generovanou** (v řádku *Typ a šablona*) vrátí značku ze šablony. Každá úprava jde vrátit Ctrl+Z.
 
 ## Zařizovací předměty
 
@@ -261,8 +262,8 @@ jste „tloušťka“?“) a nic se nezapíše. Tvar desky může AI převzít z
 jako body (oblouky zůstanou oblouky, čelo je vpředu); otvor v obrysu se nevynechá – AI to ohlásí.
 Vyzkoušej ve scéně [Vlastní kus nábytku přes AI](ukazka:sablony-ai): stolek s policí a stůl s deskou z výkresu.
 
-**Sdílení šablony**: klikni na umístěný kus – v panelu Předmět
-je část **Šablona** s tlačítkem **Exportovat šablonu…**, které ji uloží jako `.json` (totéž v nástroji Předmět
+**Sdílení šablony**: klikni na umístěný kus – v panelu v řádku
+*Typ a šablona* je část **Šablona** s tlačítkem **Exportovat šablonu…**, které ji uloží jako `.json` (totéž v nástroji Předmět
 pro šablonu vybranou v seznamu); v jiném projektu ji **Importovat šablonu…** načte a vybere.
 Stejná šablona podruhé se použije stávající, jiný obsah se stejným názvem dostane „Název (2)“. Parametrický
 profil (trubka, hranol) jede v souboru se šablonou; šablonu s kresleným profilem přenes schránkou – zkopíruj kus

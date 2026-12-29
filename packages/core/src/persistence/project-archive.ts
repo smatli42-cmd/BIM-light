@@ -11,7 +11,7 @@ import {
   type ArchiveVersionInfo,
   type VersionKind,
 } from './archive.ts';
-import { joinImages, pruneImages, putImages, splitImages } from './archive-images.ts';
+import { joinImages, lostImages, pruneImages, putImages, splitImages } from './archive-images.ts';
 import { parseProject, serializeProject } from './project-file.ts';
 
 /** Kolik průběžných verzí se drží (sekce 17a: výchozí 20). */
@@ -233,7 +233,8 @@ export class ProjectArchive {
   async load(id: string): Promise<LoadVersionResult> {
     const v = await this.store.getVersion(id).catch(() => undefined);
     if (!v) return { ok: false, error: 'Verze neexistuje' };
-    const r = parseProject(await joinImages(this.store, v.text, v.images));
+    const full = await joinImages(this.store, v.text, v.images);
+    const r = parseProject(full.text);
     if (!r.ok) return r;
     const { text: _text, ...version } = v;
     return {
@@ -242,7 +243,7 @@ export class ProjectArchive {
       version,
       fallback: false,
       migratedFrom: r.migratedFrom,
-      issues: r.issues,
+      issues: [...lostImages(full.lost), ...r.issues],
     };
   }
 
@@ -269,7 +270,7 @@ export class ProjectArchive {
     for (const v of await this.versions(key)) {
       if (v.kind !== 'original' || v.schemaVersion !== schemaVersion) continue;
       const same = await this.store.getVersion(v.id);
-      if (same && (await joinImages(this.store, same.text, same.images)) === text) return;
+      if (same && (await joinImages(this.store, same.text, same.images)).text === text) return;
     }
     const at = this.now();
     const id = `${key}:${at.getTime()}:${String(++this.seq).padStart(6, '0')}`;

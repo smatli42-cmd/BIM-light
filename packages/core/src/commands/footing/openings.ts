@@ -2,7 +2,7 @@
 // od jeho začátku.
 import { freeMark, withAlong } from '../../footing/along.ts';
 import { solvedFooting, soleOf, stripExtentOf, type FootingSolved } from '../../footing/foundation.ts';
-import type { FootingOpening } from '../../footing/types.ts';
+import { FOOTING_OPENING_SIZE, type FootingOpening } from '../../footing/types.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
@@ -77,7 +77,7 @@ function checkCuts(m: Model, footingId: Id, openingId: Id): Model {
   return m;
 }
 
-const SIZE = { minimum: 20, maximum: 3000 };
+const SIZE = { minimum: FOOTING_OPENING_SIZE.min, maximum: FOOTING_OPENING_SIZE.max };
 const FOOTING_ID = { type: 'string' as const, description: 'pas (foundation.list)' };
 const OPENING_ID = { type: 'string' as const, description: 'prostup (foundation.list, openings)' };
 const FIELDS = {

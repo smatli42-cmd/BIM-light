@@ -31,7 +31,7 @@ function Widths({ x: { s, c } }: { x: MenuCtx }) {
             testid={`cm-filler-${k}`}
             of={c.id}
             value={f[k] ?? 0}
-            on={(v) => s.run('cabinet.setCorpus', { cabinetId: c.id, fillers: { [k]: Math.max(0, v) } })}
+            on={(v) => s.run('cabinet.setCorpus', { cabinetId: c.id, fillers: { [k]: v } })}
           />
         ))}
       </div>

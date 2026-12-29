@@ -6,7 +6,6 @@ import {
   assemblyDims,
   dimEnds,
   dimHorizontal,
-  parseNumber,
   type AssemblyDimShown,
   type AssemblyDimView,
   type FurnitureAssembly,
@@ -21,6 +20,7 @@ import { DimH, dimNum, DimV } from '../cabinet-panel/draw.tsx';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
 import type { AssemblyViewKind } from './assembly-pics.tsx';
 import { selectOnOpen } from '../kit/select-on-open.ts';
+import { typedNumber } from '../kit/typed-number.ts';
 
 /** Pohled, ve kterém jde kótovat (řez ne). */
 export const dimView = (kind: AssemblyViewKind): AssemblyDimView | null =>
@@ -124,7 +124,8 @@ export function UserDimValues(p: ValuesProps) {
   const [edit, setEdit] = useState<string | null>(null);
   const sel = pickedAsmDim(p.s, p.a.id);
   const write = (id: string, text: string) => {
-    const value = parseNumber(text);
+    const value = typedNumber(text);
+    if (!Number.isFinite(value)) return;
     // Hýbe se vybraný společný díl, vede-li k němu kóta (Revit); jinak díl na druhém bodě kóty.
     const move = assemblyPick(p.a.id);
     const params = { assemblyId: p.a.id, dimId: id, value, ...(move && { move }) };

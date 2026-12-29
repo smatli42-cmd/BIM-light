@@ -1,16 +1,18 @@
 // Řada kót celé stěny je čitelná i v 1 : 100 (zkušební stavby 2026-12-29, nález 1-8).
 import { describe, expect, it } from 'vitest';
 import { textWidth } from '../drawing/text-width.ts';
-import { dot, vec } from '../geometry/index.ts';
+import { dist, dot, vec } from '../geometry/index.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { dimensionDefaults } from '../style/dimension-settings.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawDimension } from './draw.ts';
 import { layoutDimension } from './layout.ts';
+import { numberAt } from './row.ts';
 import { dimensionLookIn } from './look.ts';
 import { textShiftAt } from './text-shift.ts';
-import { dimensionFacts } from '../view/draw-view.ts';
+import { dimensionFacts, drawView } from '../view/draw-view.ts';
+import { allWalls } from '../wall/queries.ts';
 
 /** Dům 10 × 6 m, dvě příčky 125 blízko sebe a okno; kóta celé spodní stěny se všemi stěnami. */
 function house(scale: number) {
@@ -117,5 +119,57 @@ describe('zkušební stavby 1-8: řada kót celé stěny', () => {
     expect(free.step).toBeCloseTo(free.wide);
     expect(free.wide).toBeGreaterThanOrEqual(800);
     expect(total(true).step).toBeLessThan(700);
+  });
+});
+
+describe('zkušební stavby 1-8 a 4-8: číslo neustupuje kótě, kterou pohled nekreslí', () => {
+  /** Dům s dvojicí příček: levá stávající, pravá nová. */
+  const scene = () => {
+    const h = house(100);
+    const walls = allWalls(h.f.model);
+    const neu = walls.at(-1)!.id;
+    h.f.run('wall.setProperties', {
+      wallIds: walls.map((w) => w.id).filter((id) => id !== neu),
+      status: 'existing',
+    });
+    return h;
+  };
+  const drawn = ({ f, ids }: ReturnType<typeof house>) =>
+    drawView(f.model, f.viewId).primitives.flatMap((p) =>
+      p.kind === 'text' && ids.includes(p.source.dimensionId ?? '') ? [p] : [],
+    );
+  /** Číslo levé příčky: posun od polohy, kterou by mělo bez ustupování. */
+  const moved = (h: ReturnType<typeof house>) => {
+    const { f, ids } = h;
+    const paper = dimensionLookIn(
+      f.model.display,
+      f.model.views[f.viewId]!,
+      dimensionFacts(f.model.dimensions[ids[0]!]!),
+    ).set;
+    const texts = drawn(h);
+    return [...new Set(texts.map((x) => x.source.dimensionId!))].filter((id) => {
+      const { at } = numberAt(f.model, f.model.dimensions[id]!, 100, paper)[0]!.number;
+      return !texts.some((x) => x.source.dimensionId === id && dist(x.at, at) < 1);
+    });
+  };
+
+  it('ve výkresu bourání zůstane číslo stávající příčky na místě, ve Vše ustoupí nové', () => {
+    const h = scene();
+    expect(moved(h).length).toBeGreaterThan(0);
+    const phase = Object.values(h.f.model.display.overrideCombinations).find(
+      (c) => c.name === 'Fáze – bourací práce',
+    )!;
+    h.f.run('view.setPhaseFilter', { viewId: h.f.viewId, filterId: phase.id });
+    expect(drawn(h).map((t) => t.text)).toContain('125');
+    expect(moved(h)).toEqual([]);
+  });
+
+  it('stejně kótě skryté v pohledu', () => {
+    const h = house(100);
+    const all = moved(h);
+    const keep = all[0]!;
+    h.f.run('view.hideElements', { viewId: h.f.viewId, elementIds: h.ids.filter((id) => id !== keep) });
+    expect(new Set(drawn(h).map((x) => x.source.dimensionId))).toEqual(new Set([keep]));
+    expect(moved(h)).toEqual([]);
   });
 });

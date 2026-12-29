@@ -2,6 +2,7 @@
 // stejného materiálu (stupně, klín pod podestou, deska podesty) se nekreslí, skutečné hrany tvaru ano.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
+import { workCounts, workSince } from '../memo/work-counts.ts';
 import { fixture } from '../testing/fixture.ts';
 import { allStairs, stairGeometry, type StairGeometry } from './geometry.ts';
 import { prism, stairSolids, type StairSolid } from './solids.ts';
@@ -46,6 +47,21 @@ function stair(shape: string, assembly: string): StairGeometry {
 }
 
 describe(`${P}: hrany sjednocení kusů`, () => {
+  it('základ 4: stejný kus jinde (skříňky bytů nad sebou) se zkouší jednou, jiný tvar znovu; hrany sedí na místo', () => {
+    const at = (x: number, w: number) => [box('a', x, x + 50), box('b', x + 40, x + w)];
+    const tested = (list: StairSolid[]) => {
+      const before = workCounts();
+      return { edges: solidEdges(list), n: workSince(before).solidEdge };
+    };
+    const first = tested(at(0, 371));
+    const copy = tested(at(8000, 371));
+    expect([first.n > 0, copy.n]).toEqual([true, 0]);
+    expect(copy.edges).toEqual(first.edges.map((v, i) => (i % 3 ? v : v + 8000)));
+    const wider = tested(at(8000, 372));
+    expect(wider.n).toBeGreaterThan(0);
+    expect(Math.max(...segs(wider.edges).map((e) => e.b.x))).toBe(8372);
+  });
+
   it(`${P}: dva kvádry vedle sebe = jeden kvádr – 12 hran, žádná spára uprostřed`, () => {
     const e = segs(solidEdges([box('a', 0, 100), box('b', 100, 300)]));
     expect(e.reduce((s, x) => s + length(x), 0)).toBeCloseTo(4 * 300 + 8 * 100, 3);

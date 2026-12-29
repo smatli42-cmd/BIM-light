@@ -79,7 +79,9 @@ describe(`${T}: technika a teplo`, () => {
     expect(p.text('fixture-outlets')).toContain('voda 500, odpad 550');
     expect(p.all()).toContain('Na sobě se sušičkou');
     p.click('cm-item-poloha');
-    expect(p.show()).toContain('cm-item-rotation');
+    // Pračka stojí zády na stěně: natočení dává stěna, pole by příkaz odmítl.
+    expect(p.show()).toContain('cm-item-elevation');
+    expect(p.show()).not.toContain('cm-item-rotation');
     expect(p.show()).not.toContain('cm-item-mark');
     p.click('cm-back');
     p.click('fixture-kind-dryer');

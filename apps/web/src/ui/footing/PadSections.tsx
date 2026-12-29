@@ -10,7 +10,8 @@ import {
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
-import { dec, Info, mm, MmField, sameValue, TopFields, type Update } from './fields.tsx';
+import { dec, Info, mixedTop, mm, MmField, sameValue, TopFields, type Update } from './fields.tsx';
+import { common, Tick } from '../kit/mixed.tsx';
 
 interface P {
   readonly s: Session;
@@ -35,11 +36,10 @@ export function PostSection({ s, list, update }: P) {
         />
       )}
       <label class="check">
-        <input
-          type="checkbox"
-          data-testid="footing-follow"
-          checked={hosted}
-          onChange={(e) => update({ followWall: e.currentTarget.checked })}
+        <Tick
+          testid="footing-follow"
+          checked={common(list, (f) => f.footing.place.on === 'host')}
+          on={(followWall) => update({ followWall })}
         />
         Jde se sloupkem
       </label>
@@ -81,6 +81,7 @@ export function PadLevels({ s, list, update }: P) {
     >
       <TopFields
         value={values.top}
+        mixed={mixedTop(list)}
         floor={floor}
         current={range.top}
         testid="footing"

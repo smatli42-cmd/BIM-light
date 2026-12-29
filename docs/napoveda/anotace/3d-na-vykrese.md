@@ -17,7 +17,7 @@ vektorová (Revit *3D view* na listu, Archicad *3D dokument*). Vyzkoušej
    axonometrie z rohů, zepředu, zezadu, z boků, shora.
 2. Stiskni **Uložit pohled kamery** (ikona fotoaparátu). Pohled si zapamatuje natočení, přiblížení i projekci.
    Další otáčení ho nezmění – *Směr › Zpět na uloženou kameru* se k němu vrátí, stejně jako nové otevření pohledu.
-3. V **Organizátoru** přetáhni pohled ze sloupce *Projekt › 3D pohledy* na výkres. Dá se zařadit i do sloupce
+3. V **Organizátoru** přetáhni pohled ze sloupce *Projekt › 3D* na výkres. Dá se zařadit i do sloupce
    *Pohledy*; tam se objeví sám, jakmile mu uložíš kameru.
 
 Víc směrů jednoho domu = víc pohledů: *Směr › Uložit jako nový pohled* (nebo **+** ▸ *Nový pohled z okna* v Obsahu ›

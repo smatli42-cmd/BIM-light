@@ -6,7 +6,7 @@ poradi: 0
 ---
 BIM-light je lehký BIM program: kreslíš **model stavby** (stěny, desky, střechy, okna…) a výkresy,
 řezy, 3D i výkazy se z něj počítají samy. Každá změna je pojmenovaný **příkaz** – stejně ji udělá myš,
-klávesnice, hledání příkazů i AI.
+klávesnice i AI.
 
 Začni stránkou [Prostředí aplikace](napoveda:prostredi), nebo si otevři [ukázkový dům](ukazka:dum)
 a zkoušej. Hledat můžeš v poli nahoře.

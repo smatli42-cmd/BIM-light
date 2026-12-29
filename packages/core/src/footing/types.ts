@@ -155,6 +155,9 @@ export interface FoldedSection {
   readonly at: number;
 }
 
+/** Nejmenší a největší šířka i výška prostupu (mm). */
+export const FOOTING_OPENING_SIZE = { min: 20, max: 3000 };
+
 /**
  * Prostup pasem (návrh 3.9, základ 19): poloha po délce hostitele jako otvor ve stěně, IFC IfcOpeningElement
  * s IfcRelVoidsElement. Jde s pasem, proto je jeho součástí.

@@ -2,6 +2,7 @@
 // výklenky. Bez výšky – tu dodává geometry.ts a podhled (ceiling/), které z obrysu vycházejí.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { ByInputs } from '../memo/by-inputs.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { signedArea } from '../slab/geometry.ts';
@@ -32,9 +33,13 @@ interface Spaces {
   readonly solids: readonly Boxed[];
   readonly voids: readonly (readonly Vec2[])[];
   readonly niches: readonly Id[];
+  /** Tvary místností podle bodu uvnitř. */
+  readonly shapes: Map<string, RoomShape>;
 }
 
 const cache = new WeakMap<Model, Map<string, Spaces>>();
+/** Hranice podlaží, které se nezměnilo: obrysy jeho stěn jsou tytéž objekty i v novém modelu. */
+const known = new ByInputs<Spaces>();
 
 function spaces(model: Model, r: Room): Spaces {
   const key = `${r.storeyId}|${r.floorOffset ?? 0}|${r.status}|${JSON.stringify(r.variant)}`;
@@ -44,7 +49,8 @@ function spaces(model: Model, r: Room): Spaces {
   if (hit) return hit;
   const walls = boundingWalls(model, r.storeyId, r.status, r.variant);
   const shapes = boundingShapes(model, walls, r.storeyId, r.floorOffset, phaseModel(model, r.status));
-  const s = {
+  const inputs = [...shapes.solids, null, ...shapes.voids, null, ...shapes.niches];
+  const s = known.take(key, inputs, (): Spaces => ({
     voids: shapes.voids,
     niches: shapes.niches,
     solids: shapes.solids.map(boxed),
@@ -53,7 +59,8 @@ function spaces(model: Model, r: Room): Spaces {
       points,
       area: signedArea(points),
     })),
-  };
+    shapes: new Map(),
+  }));
   m.set(key, s);
   return s;
 }
@@ -74,6 +81,13 @@ function probe(hole: readonly Vec2[]): Vec2 {
 export function roomShape(model: Model, r: Room): RoomShape {
   if (r.manualOutline) return { state: 'ok', outline: r.manualOutline, holes: [], niches: [] };
   const s = spaces(model, r);
+  const key = `${r.seed.x},${r.seed.y}`;
+  const shape = s.shapes.get(key) ?? shapeAt(s, r);
+  s.shapes.set(key, shape);
+  return shape;
+}
+
+function shapeAt(s: Spaces, r: Room): RoomShape {
   const inSolid = insideAny(r.seed, s.solids) && !s.voids.some((v) => pointInPolygon(r.seed, v));
   if (inSolid) return { state: 'in-wall', outline: [], holes: [], niches: [] };
   const outline = enclosing(s.loops, r.seed);

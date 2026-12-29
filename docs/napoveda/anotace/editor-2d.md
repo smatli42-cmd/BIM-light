@@ -40,7 +40,8 @@ Zkus [scénu Editoru 2D](ukazka:ed2).
 1. Knihovna › Symboly 2D › Nakreslit nový ▾ › Symbol, nakresli obrys umyvadla obdélníkem, mísu kružnicí.
 2. `B` Enter, klikni střed zadní hrany – tam bude symbol sedět u stěny.
 3. V půdorysu nakreslenou recepci vyber › info box › **Vytvořit blok z výběru** › klikni bod vložení:
-   vznikne symbol v Knihovně › Symboly 2D, kresba v půdorysu zůstane (vkládání symbolů přijde později).
+   vznikne symbol v Knihovně › Symboly 2D, kresba v půdorysu zůstane (symbol vložíš nástrojem
+   [Značka 2D](napoveda:znacky)).
 
 ## Hladiny a Vlastnosti
 

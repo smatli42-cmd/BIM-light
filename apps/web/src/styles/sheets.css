@@ -111,6 +111,14 @@
   flex-direction: column;
   overflow: hidden;
 }
+/* Seznam výkresů sahá až dolů: puštění do prázdna pod ním založí nový výkres (zkušební stavby 5-13). */
+.organizer .org-sheets {
+  display: flex;
+  flex-direction: column;
+}
+.organizer .org-sheets > .content-list {
+  flex: 1 0 auto;
+}
 .organizer .org-col > h4 {
   display: flex;
   justify-content: space-between;

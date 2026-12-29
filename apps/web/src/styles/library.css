@@ -44,17 +44,21 @@
   border-right: 1px solid var(--line-strong);
   overflow-y: auto;
 }
+/* Sloupec se posouvá, oddíly se nesmí smrsknout (na nízkém okně by kategorie nešlo dosáhnout). */
+.lib-side > * {
+  flex: none;
+}
 .lib-search {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  height: 2.5rem;
+  min-height: 2.5rem;
   padding: 0 0.8rem;
   border: 1px solid var(--btn-line);
   border-radius: var(--r);
   background: var(--surface-2);
 }
-.lib-search input {
+.lib-dialog .lib-search input {
   flex: 1;
   border: 0;
   background: none;

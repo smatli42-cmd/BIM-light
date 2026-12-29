@@ -30,7 +30,7 @@ je výška číslic a velkých písmen.
 
 ## Jak okótovat
 
-- **Okótovat otvory** (`dimension.openings`): vybraná okna a dveře dostanou kótu šířky (otvory jedné stěny
+- **Okótovat otvory** (zatím jen AI, `dimension.openings`): vybraná okna a dveře dostanou kótu šířky (otvory jedné stěny
   v jedné řadě), nebo celá stěna řetěz *líc – otvor – pilíř – … – líc*. Řada stojí 600 mm před vnějším
   lícem okna.
 - **Okótovat celou stěnu** (`dimension.wholeWall`) – řetěz i celková délka; otvory v řetězu mají i výšku pod čarou.
@@ -51,6 +51,6 @@ Co se ukazuje, je volba **stylu** – panel **Vrstvy** → nabídka vedle výbě
 | parapet v závorce | ne | ano |
 | výškové kóty otvorů v řezu a pohledu | ne | ano |
 
-**Typický postup:** vyber okna ve stěně → Okótovat otvory → otevři pohled fasády → `levelDim.openings` →
+**Typický postup:** vyber stěnu → Okótovat celou stěnu → otevři pohled fasády → `levelDim.openings` →
 posuň okno a sleduj, jak jdou kóty s ním. Vyzkoušej na [ukázce kót oken](ukazka:koty-oken); souvisí
 [Okna a dveře](napoveda:okna-dvere).

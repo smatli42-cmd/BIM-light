@@ -1,9 +1,10 @@
-// Zarážky konce ramene při kreslení stopy (doplněk E2): konec ramene se chytá na celé stupně, na líce stěn
-// a na hranu otvoru ve stropě. Tady jen délky, ve kterých hrana ramene (paprsek z levého a pravého okraje
+// Zarážky konce ramene při kreslení stopy (doplněk E2): konec ramene se chytá na celé stupně, na líce stěn,
+// na hranu otvoru ve stropě a na hranu desky podlaží (podesta před vchodem). Tady jen délky, ve kterých hrana ramene (paprsek z levého a pravého okraje
 // ve směru výstupu) narazí na líc stěny podlaží nebo hranu otvoru v desce nad ním; výběr nejbližší zarážky
 // k kurzoru dělá nástroj. Čistá geometrie bez DOM.
 import { add, mul, pathIntersections, type Path, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { allSlabs } from '../slab/queries.ts';
 import { allSlabOpenings } from '../slab-opening/geometry.ts';
 import type { WallGeometry } from '../wall/geometry.ts';
 
@@ -30,12 +31,20 @@ export function openingOutlinesAbove(model: Model, storeyId: string): (readonly 
     .map((o) => o.outline);
 }
 
-/** Délky od první hrany ramene, ve kterých okraj ramene narazí na líc stěny nebo hranu otvoru. */
+/** Obrysy desek podlaží: rameno končí na hraně podesty nebo stropu (zkušební stavby 4-5). */
+export function slabOutlinesAt(model: Model, storeyId: string): (readonly Vec2[])[] {
+  return allSlabs(model)
+    .filter((s) => s.storeyId === storeyId)
+    .map((s) => s.outline);
+}
+
+/** Délky od první hrany ramene, ve kterých okraj ramene narazí na líc stěny, hranu otvoru nebo desky. */
 export function flightStops(
   start: readonly [Vec2, Vec2],
   dir: Vec2,
   geoms: readonly WallGeometry[],
   openings: readonly (readonly Vec2[])[],
+  slabs: readonly (readonly Vec2[])[] = [],
 ): FlightStop[] {
   const out: FlightStop[] = [];
   const hit = (paths: readonly Path[], label: string) => {
@@ -50,6 +59,7 @@ export function flightStops(
   };
   for (const g of geoms) hit([g.faces.ref, g.faces.opp], 'líc stěny');
   for (const o of openings) hit(closed(o), 'hrana otvoru');
+  for (const s of slabs) hit(closed(s), 'hrana desky');
   return out.sort((a, b) => a.length - b.length);
 }
 

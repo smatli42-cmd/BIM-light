@@ -31,9 +31,9 @@ poradi: 2
   jeden prvek.
 - **Ctrl+A** vybere vše, co jde v pohledu vybrat – totéž co rámeček přes celý výkres. **Delete** pak smaže
   celý výběr najednou a **Ctrl+Z** ho jedním krokem vrátí.
-- **Filtr výběru** (stěny, desky, místnosti, kóty, trámy) vypne celou kategorii pro klik i rámeček; druhy bez
+- **Filtr výběru** (stěny, desky, místnosti, kóty) vypne celou kategorii pro klik i rámeček; druhy bez
   přepínače (schodiště, zábradlí, střechy, 2D kresba, řezy) se vybírají vždy.
-- V režimu **Izolovat popisy** jde vybrat jen kóty. Značky pohledů a elektro značky zatím vybrat nejdou.
+- V režimu **Izolovat popisy** jde vybrat jen kóty. Značky pohledů zatím vybrat nejdou.
 - Typicky: vyber rámečkem půl místnosti, Shift + rámečkem přidej schodiště, **M** přesune vše dohromady.
   Zkus na [ukázce](ukazka:registr-druhu).
 
@@ -60,10 +60,10 @@ poradi: 2
 
 ## Nástroj ve 3D okně
 
-Ve 3D okně zatím jde jen **vybírat**, kreslit **trám** a **spojit prvky**. Když klikneš do 3D okna s nástrojem,
+Ve 3D okně zatím jde jen **vybírat**, kreslit **trám**, vložit **střešní okno** a **spojit prvky**. Když klikneš do 3D okna s nástrojem,
 který tam nejde (Stěna, Deska, Střecha, Okno, Kóta…), přepne se nástroj na **Výběr** – klik na prvek ho vybere
 a info box ukáže jeho vlastnosti. Nástroje, které ve 3D nejdou, jsou v paletě zašedlé s bublinou „ve 3D zatím
-nejde“ a jejich klávesa nic nezapne. Kurzor ve 3D ukazuje nástroj: šipka = Výběr, kříž = Trám / Spojit.
+nejde“ a jejich klávesa nic nezapne. Kurzor ve 3D ukazuje nástroj: šipka = Výběr, kříž = Trám / Střešní okno / Spojit.
 Po **návratu do půdorysu** (klik do jeho okna) se vrátí nástroj, se kterým jsi tam pracoval – jako v Archicadu,
 který si nástroj pamatuje po okně. Když jsi ve 3D zvolil jiný nástroj (Trám), zůstane.
 

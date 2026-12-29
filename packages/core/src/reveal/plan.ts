@@ -2,12 +2,12 @@
 // a zalomené kousky. Průchozí otvor přeruší všechny vrstvy; povrchy zahnou k rámu, u prázdného otvoru do poloviny
 // těla, vnější zateplení se přetáhne přes rám. Pravidlo je ve stack.ts, tady jen převod do půdorysu.
 import { polygonClip } from '../covering/robust-clip.ts';
-import { angleOf, arcData, arcPoints, sub, type Vec2 } from '../geometry/index.ts';
+import { angleOf, arcData, arcPoints, sub, type Path, type Vec2 } from '../geometry/index.ts';
 import { slopeAt, slopesOf } from '../junction/frame.ts';
-import { signedArea } from '../junction/half-plane.ts';
+import { clipAll, signedArea } from '../junction/half-plane.ts';
 import type { Gap } from '../junction/types.ts';
 import { pointAtStation } from '../opening/along.ts';
-import { jambHalfPlane, jambModeOf, jambRing } from '../opening/jamb-map.ts';
+import { jambHalfPlane, jambModeOf } from '../opening/jamb-map.ts';
 import type { Opening } from '../opening/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { sliceAt } from '../window/cut.ts';
@@ -30,34 +30,36 @@ interface Sloped {
   readonly s: number;
 }
 
-/**
- * Obdélník (u oblouku výseč mezikruží) mezi vzdálenostmi `a`, `b` a offsety `lo`, `hi`. Radiální ostění
- * na mřížce oblouku (hrany se spárují se sousedními kousky vrstev), rovnoběžné po zhuštěných bodech.
- */
-function quad(wall: Wall, o: Opening, a: number, b: number, lo: number, hi: number, sl: Sloped): Vec2[] {
-  // Lichoběžníková stěna: hranice vrstev se po délce posouvají o sklon (STAV-steny-tvar).
-  const at = (s: number, off: number) =>
-    pointAtStation(wall.path, s, off + slopeAt(sl.frame, off) * (s - sl.s));
-  const p = wall.path;
-  if (p.kind !== 'arc' || Math.abs(p.bulge) < 1e-9) return [at(a, lo), at(b, lo), at(b, hi), at(a, hi)];
-  if (jambModeOf(o) === 'parallel') {
-    const poly = jambRing(p, o, [
-      { s: a, off: lo },
-      { s: b, off: lo },
-      { s: b, off: hi },
-      { s: a, off: hi },
-    ]);
-    return signedArea(poly) >= 0 ? poly : poly.reverse();
-  }
+/** Výseč mezikruží mezi vzdálenostmi `a`, `b` a offsety `lo`, `hi` na mřížce oblouku (jako pásy vrstev). */
+function sector(p: Extract<Path, { kind: 'arc' }>, a: number, b: number, lo: number, hi: number): Vec2[] {
   const arc = arcData(p);
   const c = arc.center;
   const rAt = (off: number) => arc.radius - Math.sign(arc.sweep) * off;
-  const a0 = angleOf(sub(at(a, 0), c));
-  let sw = angleOf(sub(at(b, 0), c)) - a0;
+  const a0 = angleOf(sub(pointAtStation(p, a, 0), c));
+  let sw = angleOf(sub(pointAtStation(p, b, 0), c)) - a0;
   if (sw > Math.PI) sw -= 2 * Math.PI;
   if (sw < -Math.PI) sw += 2 * Math.PI;
   const poly = [...arcPoints(c, rAt(lo), a0, sw), ...arcPoints(c, rAt(hi), a0 + sw, -sw)];
   return signedArea(poly) >= 0 ? poly : poly.reverse();
+}
+
+/**
+ * Obdélník (u oblouku výseč mezikruží) mezi vzdálenostmi `a`, `b` a offsety `lo`, `hi`. Leží na mřížce oblouku,
+ * aby se jeho hrany spárovaly se sousedními kousky vrstvy; rovnoběžné ostění z výseče ořízne ostění otvoru
+ * (body po přesné kružnici by se s tětivami pásu nepotkaly a vrstva by z půdorysu zmizela, revize 12-29).
+ */
+function quad(wall: Wall, o: Opening, a: number, b: number, lo: number, hi: number, sl: Sloped): Vec2[] {
+  const p = wall.path;
+  if (p.kind !== 'arc' || Math.abs(p.bulge) < 1e-9) {
+    // Lichoběžníková stěna: hranice vrstev se po délce posouvají o sklon (STAV-steny-tvar).
+    const at = (s: number, off: number) => pointAtStation(p, s, off + slopeAt(sl.frame, off) * (s - sl.s));
+    return [at(a, lo), at(b, lo), at(b, hi), at(a, hi)];
+  }
+  if (jambModeOf(o) === 'radial') return sector(p, a, b, lo, hi);
+  // O kolik se rovnoběžné ostění v hloubce vrstvy odchýlí od radiálního.
+  const lean = (o.width * Math.max(Math.abs(lo), Math.abs(hi))) / arcData(p).radius + 1;
+  const wide = sector(p, a - lean, b + lean, lo, hi);
+  return clipAll(wide, [jambHalfPlane(p, o, a, 1), jambHalfPlane(p, o, b, -1)])[0] ?? [];
 }
 
 const gapOf = (layer: number, keep: Gap['keep'], extras: Vec2[][]): Gap =>

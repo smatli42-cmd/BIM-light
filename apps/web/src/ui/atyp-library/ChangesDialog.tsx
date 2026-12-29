@@ -49,7 +49,15 @@ export function ChangesDialog({ s, id, link, onClose }: Props) {
     </>
   );
   return (
-    <Dialog title="Co se změní" testid="changes" size="md" modal onClose={onClose} footEnd={foot}>
+    <Dialog
+      title="Co se změní"
+      testid="changes"
+      size="md"
+      modal
+      enter="outside"
+      onClose={onClose}
+      footEnd={foot}
+    >
       <div class="changes-previews">
         <figure>
           <FurniturePreview entry={now} view="3d" />

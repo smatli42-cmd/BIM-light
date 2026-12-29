@@ -4,13 +4,16 @@ import { checkIntegrity } from '../integrity/index.ts';
 import { parapetRoof } from '../parapet/recipe.ts';
 import { computeSchedule } from '../schedule/compute.ts';
 import { DRAINS_SCHEDULE } from '../schedule/defaults.ts';
+import type { Stroke } from '../drawing/primitives.ts';
+import type { Slab } from '../slab/types.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { drawScuppers } from './draw-scupper.ts';
 import { slabTopAt } from './slab.ts';
 
 const N = 'STAV-plocha-strecha P3';
 
-type Issue = { kind: string; wallIds: string[]; message: string };
+type Issue = { kind: string; wallIds: string[]; message: string; at: { x: number; y: number } };
 const check = (f: Fixture, slabId?: string): Issue[] => {
   const r = f.editor.query('roof.drainageCheck', slabId ? { slabId } : {});
   if (!r.ok) throw new Error(r.error.message);
@@ -133,6 +136,36 @@ describe(`${N} 4–7: kontrola odvodnění`, () => {
     expect(kinds(f)).toEqual([]);
   });
 
+  it(`${N} 2: chrlič v půdorysu leží přes atiku a šipka míří ven ze střechy, na každé straně`, () => {
+    const f = fixture();
+    const r = parapetRoof(f);
+    r.wallIds.forEach((wallId) => f.run('scupper.place', { wallId }));
+    const slab = f.model.elements[r.slabId] as Slab;
+    const xs = slab.outline.map((p) => p.x);
+    const ys = slab.outline.map((p) => p.y);
+    const center = {
+      x: (Math.min(...xs) + Math.max(...xs)) / 2,
+      y: (Math.min(...ys) + Math.max(...ys)) / 2,
+    };
+    const drawn = drawScuppers(f.model, slab, { width: 0.25 } as unknown as Stroke, 100);
+    expect(drawn).toHaveLength(3 * r.wallIds.length);
+    for (const wallId of r.wallIds) {
+      const o = Object.values(f.model.openings).find((x) => x.hostId === wallId)!;
+      const [box, arrow] = drawn.filter((p) => 'source' in p && p.source?.elementId === o.id);
+      if (box?.kind !== 'line' || arrow?.kind !== 'line') throw new Error('chybí kresba přepadu');
+      const { start, end } = f.wall(wallId).path;
+      const len = Math.hypot(end.x - start.x, end.y - start.y);
+      const mid = {
+        x: start.x + ((end.x - start.x) / len) * (o.offset + o.width / 2),
+        y: start.y + ((end.y - start.y) / len) * (o.offset + o.width / 2),
+      };
+      // Chrlič na ose přepadu ve stěně (napříč nejvýš tloušťka atiky a vyložení).
+      for (const p of box.points) expect(Math.hypot(p.x - mid.x, p.y - mid.y)).toBeLessThan(800);
+      const far = arrow.points.map((p) => Math.hypot(p.x - center.x, p.y - center.y));
+      expect(far[1]).toBeGreaterThan(far[0]!);
+    }
+  });
+
   it(`${N} 7: přepad 200 mm nad povrchem při vytažení 150 → scupper`, () => {
     const f = fixture();
     const r = parapetRoof(f);
@@ -140,6 +173,9 @@ describe(`${N} 4–7: kontrola odvodnění`, () => {
     expect(check(f).map((i) => i.message)).toEqual([
       'Přepad je 200 mm nad nejnižším místem u atik, hydroizolace je vytažená jen 150 mm',
     ]);
+    // Místo hlášky je u atiky s přepadem (západní, x = 0), ne u jiné.
+    const { at } = check(f)[0]!;
+    expect([Math.abs(at.x) <= 300, at.y]).toEqual([true, 4000]);
     f.run('slabType.update', { typeId: r.typeId, upturn: 250 });
     expect(kinds(f)).toEqual([]);
   });

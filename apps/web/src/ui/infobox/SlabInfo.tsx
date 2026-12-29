@@ -23,6 +23,7 @@ import { SlabMethodSection } from './SlabMethodSection.tsx';
 import { SlabRoofSection } from './SlabRoofSection.tsx';
 import { SlabDrainageSection } from './SlabDrainageSection.tsx';
 import { SurfacesSection } from './SurfacesSection.tsx';
+import { common, MIXED, MixedOption } from '../kit/mixed.tsx';
 
 const FN_LABEL: Record<SlabFunction, string> = {
   structure: 'Nosná deska (strop)',
@@ -130,8 +131,7 @@ function FromModel({ s, slab }: { s: Session; slab: Slab }) {
 /** Vybrané desky: vlastnosti instance a údaje z modelu. */
 export function SelectedSlabsInfo({ s, slabs }: { s: Session; slabs: readonly Slab[] }) {
   const ids = slabs.map((x) => x.id);
-  const same = <T,>(f: (x: Slab) => T): T | undefined =>
-    slabs.every((x) => f(x) === f(slabs[0] as Slab)) ? f(slabs[0] as Slab) : undefined;
+  const same = <T,>(f: (x: Slab) => T): T | undefined => common(slabs, f);
   const update = (p: Record<string, unknown>) => s.run('slab.update', { slabIds: ids, ...p });
   const one = slabs.length === 1 ? slabs[0] : undefined;
   const typeId = same((x) => x.typeId) ?? '';
@@ -143,7 +143,7 @@ export function SelectedSlabsInfo({ s, slabs }: { s: Session; slabs: readonly Sl
         Horní hrana k podlaží (mm)
         <NumberInput
           testid="slab-top"
-          value={same((x) => x.topOffset) ?? 0}
+          value={same((x) => x.topOffset)}
           onSet={(v) => update({ topOffset: v })}
         />
       </label>
@@ -151,9 +151,10 @@ export function SelectedSlabsInfo({ s, slabs }: { s: Session; slabs: readonly Sl
         Funkce
         <select
           data-testid="slab-function"
-          value={same((x) => x.slabFunction) ?? ''}
+          value={same((x) => x.slabFunction) ?? MIXED}
           onChange={(e) => update({ slabFunction: e.currentTarget.value })}
         >
+          <MixedOption on={same((x) => x.slabFunction) === undefined} />
           {SLAB_FUNCTIONS.map((f) => (
             <option key={f} value={f}>
               {FN_LABEL[f]}

@@ -158,7 +158,7 @@ export const windowTypeSetSplit = defineCommand<{
       part: S.object(
         {
           index: { type: 'integer', minimum: 0, description: 'pořadí dílu od 0 (zleva / shora)' },
-          size: { oneOf: [{ type: 'number', exclusiveMinimum: 0 }, { type: 'null' }] } as JsonSchema,
+          size: { oneOf: [{ type: 'number' }, { type: 'null' }] } as JsonSchema,
         },
         ['index', 'size'],
       ),

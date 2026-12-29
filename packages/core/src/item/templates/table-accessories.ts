@@ -30,7 +30,7 @@ function outlinePlan(w: number, d: number, role: 'outline' | 'hidden'): ItemShap
 export const GROMMET: ItemTemplate = {
   id: 'grommet',
   name: 'Průchodka kabelů',
-  markPrefix: 'PR',
+  markPrefix: 'KP',
   ifcPredefined: 'CABLEARRANGER',
   function: 'hardware',
   params: [{ key: 'diameter', label: 'Průměr', default: 60, min: 40, max: 120, unit: 'mm' }],

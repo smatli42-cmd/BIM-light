@@ -27,18 +27,19 @@ Prázdné pole = neurčeno. Materiály z knihovny mají **orientační tabulkov�
 
 ## Záložka Materiály
 
-Otevře ji panel vpravo › **Knihovna › Materiály** › **Editor materiálů…**, záložka **Materiály** v Editoru typů, nebo **„…“**
-vedle výběru materiálu. Seznam, náhled a sekce popisuje [Editor typů – povrchy a materiály](napoveda:typy-povrchu).
+Otevře ji panel vpravo › **Knihovna › Materiály** › **Editor materiálů…**, záložka **Materiály** v Editoru typů, nebo
+výběr materiálu u prvku (níže). Seznam, náhled a sekce popisuje [Editor typů – povrchy a materiály](napoveda:typy-povrchu).
 
 - **Nový ▾** založí prázdný materiál (`material.create`), nebo načte víc materiálů z knihovny najednou
   (`material.load`, jeden krok Zpět). Načtený materiál je kopie s odkazem na původ.
 - Každá změna pole je jeden příkaz `material.update` a hned se projeví ve všech skladbách s materiálem.
 - **⋯** materiál smaže; používaný chce **náhradu** a všechna místa ji dostanou (`material.delete`).
 
-## Tlačítko „…“ u výběru materiálu
+## Z výběru materiálu
 
-U materiálu vrstvy (stěny, desky, střechy), trámu, úpravy povrchu, podbití přesahu střechy, schodiště
-a jeho dílů, překladu okna i ve vrstvách vybrané stěny je vedle seznamu **„…“**. Otevře záložku Materiály
+V Editoru typů (vrstvy, trámy, úpravy povrchů, podbití, schodiště a zábradlí) je poslední volba seznamu
+**Materiály… (nový, z knihovny)**. U vrstev vybrané stěny, schodiště v info boxu, překladu okna a obložení střešního okna
+je vedle seznamu tlačítko **„…“**. Obojí otevře záložku Materiály
 s tím materiálem a nahoře lištu **Použít „…“ / Zpět bez změny**. Materiál můžeš založit, načíst z knihovny
 nebo upravit a pak dát **Použít**: zapíše se stejným příkazem, jako bys ho vybral ze seznamu, a okno se vrátí,
 odkud jsi přišel. **Esc** = zpět bez změny.
@@ -46,14 +47,14 @@ odkud jsi přišel. **Esc** = zpět bez změny.
 ## Typické postupy
 
 - **Další malba jiné barvy:** v záložce Materiály vyber Malba bílá › **Duplikovat** › přejmenuj a změň barvu;
-  pak v typu úpravy (záložka Úpravy povrchů) u materiálu „…“ › vyber novou malbu › Použít.
-- **Materiál pro novou skladbu:** v záložce Stěny u vrstvy vedle výběru materiálu **„…“** › **Nový ▾** › zaškrtni v knihovně (např.
+  pak v typu úpravy (záložka Úpravy povrchů) v seznamu materiálů **Materiály… (nový, z knihovny)** › vyber novou malbu › Použít.
+- **Materiál pro novou skladbu:** v záložce Stěny u vrstvy v seznamu materiálů **Materiály… (nový, z knihovny)** › **Nový ▾** › zaškrtni v knihovně (např.
   Tepelná izolace XPS) › Načíst vybrané › Použít.
 
 ## Přidat materiál do knihovny programu
 
 Knihovna je data v `packages/core/src/material/library/` po skupinách (zdivo, beton, izolace,
-dřevo, omítky, kovy a sklo, zeminy – každá svůj soubor). Nový materiál = jeden řádek
+dřevo, omítky, kovy a sklo, zeminy, sanita – každá svůj soubor). Nový materiál = jeden řádek
 `lib(klíč, název, kategorie, šrafa, barva, [λ, ρ, c, μ])` ve skupině; klíč i název musí být v knihovně
 jedinečné, šrafa z knihovny šraf, barva `#rrggbb`. Test `material/library.test.ts` hlídá chyby. Do nového
 projektu se kopíruje jen základní sada (`NEW_PROJECT_KEYS`), ostatní se načítá z knihovny.

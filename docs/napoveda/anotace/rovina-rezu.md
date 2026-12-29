@@ -5,7 +5,7 @@ oddil: Anotace a pohledy
 poradi: 3
 ---
 **Rovina řezu** je vodorovná rovina, ve které se půdorys „uřízne“ – výchozí 1 000 mm nad podlažím. Co
-rovinou prochází, se kreslí řezem (tlustě, se šrafou); co je pod ní, pohledem; co je nad ní, čárkovaně.
+rovinou prochází, se kreslí řezem (tlustě, se šrafou); co je pod ní, pohledem; co je nad ní, dvojčerchovaně.
 Nastavíš ji v *Zobrazení ⋯ › Rovina řezu* (příkaz `view.setCutPlane`); mění jen vzhled pohledu, ne model.
 
 ## Okna a otvory nad rovinou řezu
@@ -32,5 +32,5 @@ Výšku, ve které se otvor v půdorysu řeže, ukáže dotaz `opening.list` (`p
 ## Typický postup
 
 1. Okna osaď s parapety podle skutečnosti (koupelna 1 500, sklep 1 800…), rovinu řezu nech 1 000.
-2. Nadsvětlíky a vysoká okna se samy nakreslí čárkovaně; když chceš jinak, přepni u nich *Zobrazení v půdorysu*.
+2. Nadsvětlíky a vysoká okna se samy nakreslí dvojčerchovaně; když chceš jinak, přepni u nich *Zobrazení v půdorysu*.
 3. Vyzkoušej na ukázce [Rovina řezu v místě otvoru](ukazka:rovina-rezu).

@@ -128,6 +128,7 @@ function Body({ s, ui }: { s: Session; ui: DxfImportUi }) {
       size="lg"
       class="dxf-dialog"
       modal
+      enter="outside"
       note={`${ui.file}${ui.drawing.truncated ? ' · soubor je neúplný (chybí konec)' : ''}`}
       onClose={() => closeDxfImport(s)}
       footEnd={

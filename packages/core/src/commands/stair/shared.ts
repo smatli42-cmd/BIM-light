@@ -64,7 +64,10 @@ export const STAIR_FIELDS: Record<string, JsonSchema> = {
   landingDepth: S.number('hloubka mezipodesty v rovném lomu (mm), výchozí = šířka ramene', { minimum: 0 }),
   baseOffset: S.number('posun spodku od podlaží (mm), výchozí 0'),
   height: {
-    oneOf: [S.number('pevná výška schodiště (mm)', { exclusiveMinimum: 0 }), { type: 'null' }],
+    oneOf: [
+      S.number('pevná výška schodiště (mm)', { exclusiveMinimum: 0, maximum: 30000 }),
+      { type: 'null' },
+    ],
     description: 'pevná výška (mm); null = do podlaží nad (výchozí, mění se s podlažím)',
   },
   topStoreys: S.number('vršek = podlaží + N (výchozí 1)', { minimum: 1 }),

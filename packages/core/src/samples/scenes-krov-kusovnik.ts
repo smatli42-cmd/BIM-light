@@ -14,8 +14,8 @@ export const KROV_KUSOVNIK: Sample = {
     'Pohledy → Půdorys krovu: krov shora, u každého prvku kroužek s číslem pozice a popis (krokev 100/160); ' +
     'u sloupku kroužek vedle. 2) Obsah → Řezy → Příčná vazba: pozice a popisy, kóty os pozednic a sloupků, ' +
     'výškové kóty horních líců. 3) Obsah → Výkazy → Kusovník krovu (pozice, prvek, průřez, délka kusu, počet, ' +
-    'délka, objem m³) a Řezivo po průřezech. 4) Klikni na trám – info box ukáže jeho pozici. 5) Panel Vrstvy ' +
-    '→ Co je ve stylu vidět → Krov: značky a popisy jde vypnout.',
+    'délka, objem m³) a Řezivo po průřezech. 4) Klikni na trám – info box ukáže jeho pozici. 5) Nastavení ' +
+    '→ Zobrazení… → Krov: značky a popisy jde vypnout.',
   build(c) {
     const { roofId } = shell(c);
     c.run('roofFrame.create', { roofId, preset: 'standing2', trussSpacing: 3500 });

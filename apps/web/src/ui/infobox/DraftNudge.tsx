@@ -3,6 +3,7 @@
 import type { DraftItem } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
+import { refuseNumber } from '../kit/typed-number.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { nudgeDrafts, nudgeStep, setNudgeStep, type NudgeDir } from '../sheet/nudge.ts';
 
@@ -26,6 +27,7 @@ export function DraftNudge({ s, items }: { s: Session; items: readonly DraftItem
           value={by}
           testid="draft-nudge-by"
           onSet={(v) => {
+            if (v <= 0) return refuseNumber('Posun musí být větší než 0.');
             setNudgeStep(v);
             setBy(nudgeStep());
           }}

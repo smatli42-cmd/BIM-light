@@ -22,10 +22,11 @@ prvkem vrátí info box na seznam. Šedé prvky do skupiny nepatří: vyber je a
 
 ## Menu pracovní desky
 
-V projektu má info box desky jen souhrn a tlačítko **Upravit v editoru**. V editoru sestavy jsou v záložce **Nastavit**
+V projektu má info box desky jen souhrn a tlačítko **Upravit v editoru** (u desky mimo sestavu
+**Seskupit a upravit v editoru**). V editoru sestavy jsou v záložce **Nastavit**
 přesahy, spoje a materiál a řádky **Rohy desky**, **Spoje desky** a **Výřezy desky**. V půdorysu editoru jsou
 u vybrané desky u rohů a T **značky spojů** (kroužek s číslem); klik
-nabídne *Bez spoje*, *Na pokos*, *Na tupo – končí tahle řada*, *Na tupo – končí druhá řada* (u T jen dvě
+nabídne *Bez spoje – jeden kus*, *Na pokos*, *Na tupo – končí tahle řada*, *Na tupo – končí druhá řada* (u T jen dvě
 volby). Každá volba je jeden krok Zpět.
 
 AI: `group.members` (seznam prvků skupiny s popisky), `worktop.list` (`junctionMarks`), `worktop.setJunction`.

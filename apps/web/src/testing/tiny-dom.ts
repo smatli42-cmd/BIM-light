@@ -24,6 +24,11 @@ export class El {
   }
   checked = false;
   disabled = false;
+  /** Pole typu number s nečitelným textem (prohlížeč za něj vrací prázdnou hodnotu). */
+  badInput = false;
+  get validity() {
+    return { badInput: this.badInput };
+  }
   className = '';
   offsetWidth = 240;
   onclick = null;

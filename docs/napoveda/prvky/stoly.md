@@ -16,10 +16,10 @@ průchodkou, blokem zásuvek a zásuvkou pod deskou a kulatý stůl ø 1 200 s c
 - **Vložení** – v paletě *Nábytek*, záložka *Stoly*: vyber obrázek, uprav míry a klikni do půdorysu. Otevře se editor.
 - **Panel** má tvar desky, podnož i profil jako obrázky ([Panel Přidat a Nastavit](napoveda:nabytek-panel)): tvar desky, šířka (u kruhu průměr), hloubka, výška, druh podnože a **profil podnože**
   (Jekl 40 × 40, Jekl 60 × 30, Trubka ø 80). Změna profilu platí pro celou podnož.
-- **Tvar desky** – kromě obdélníku a kruhu i zaoblené rohy, ovál a vlastní obrys (*Upravit obrys* v Editoru 2D nebo AI:
+- **Tvar desky** – kromě obdélníku a kruhu i zaoblené rohy, ovál a vlastní obrys (dlaždice *Vlastní obrys* nebo AI:
   `cabinet.setTable` se `shape` rounded, oval, contour). Tvar zůstane i po změně šířky, hloubky a tloušťky; nohy se
   přisunou, aby nečněly ven. Stoly T1–T3 ve scéně [Lavice a pult](ukazka:lavice-pult).
-- **Vlastní podnož** – za vestavěnými druhy jsou dlaždice vzorů knihovny (*Rám X*, *Rám lichoběžník*) a podnoží, které
+- **Vlastní podnož** – za vestavěnými druhy jsou dlaždice vzorů knihovny (*Rám X*, *Lichoběžník*) a podnoží, které
   sis vymodeloval jako [předmět](napoveda:predmety) (*Slouží jako: podnož stolu*). Podnož převezme šířku, hloubku a výšku
   stolu a změní se s ním; *Podnoží* ji dá jednou pod celou desku, nebo dvakrát na konce. Má-li podnož pevnou
   výšku, srovná se podle ní stůl. Vyzkoušej ve scéně [Vlastní díly nábytku](ukazka:vlastni-dily).

@@ -14,6 +14,7 @@ import { NewStatusField } from './infobox/NewStatus.tsx';
 import { OpeningHost, SlabHoleMethod } from './infobox/SlabOpeningInfo.tsx';
 import { WindowInfo } from './infobox/WindowInfo.tsx';
 import { ArcSills } from './infobox/ArcSills.tsx';
+import { common, MIXED, MixedOption } from './kit/mixed.tsx';
 
 const SIZE = ['width', 'height', 'sill', 'kind', 'depth', 'side'] as const;
 const LABELS: Record<string, string> = {
@@ -90,14 +91,16 @@ function FloorSplit({ s, ops }: { s: Session; ops: readonly Opening[] }) {
   const first = ops[0];
   if (!first || first.kind !== 'through' || first.sill > 1) return null;
   const ids = ops.map((o) => o.id);
+  const split = common(ops, (o) => o.floorSplit ?? 'split');
   return (
     <label>
       Podlaha v otvoru
       <select
         data-testid="opening-floor-split"
-        value={first.floorSplit ?? 'split'}
+        value={split ?? MIXED}
         onChange={(e) => s.run('opening.setFloorSplit', { openingIds: ids, split: e.currentTarget.value })}
       >
+        <MixedOption on={split === undefined} />
         {FLOOR_LABELS.map(([v, label]) => (
           <option key={v} value={v}>
             {label}
@@ -113,16 +116,18 @@ function ArcJambs({ s, ops }: { s: Session; ops: readonly Opening[] }) {
   const first = ops[0];
   const host = first && s.model.elements[first.hostId];
   if (!first || host?.category !== 'wall' || !('path' in host) || host.path.kind !== 'arc') return null;
+  const jambs = common(ops, (o) => o.jambs ?? 'radial');
   return (
     <label>
       Ostění v oblouku
       <select
         data-testid="opening-jambs"
-        value={first.jambs ?? 'radial'}
+        value={jambs ?? MIXED}
         onChange={(e) =>
           s.run('opening.update', { openingIds: ops.map((o) => o.id), jambs: e.currentTarget.value })
         }
       >
+        <MixedOption on={jambs === undefined} />
         <option value="radial">radiálně (kolmo k oblouku)</option>
         <option value="parallel">rovnoběžně s osou otvoru</option>
       </select>
@@ -132,14 +137,14 @@ function ArcJambs({ s, ops }: { s: Session; ops: readonly Opening[] }) {
 
 /** Zobrazení v půdorysu (opening.setPlanDisplay, Archicad): pravidlo / vždy řezem / vždy čárkovaně. */
 function PlanDisplay({ s, ops }: { s: Session; ops: readonly Opening[] }) {
-  const first = ops[0];
-  if (!first) return null;
+  const display = common(ops, (o) => o.planDisplay ?? 'auto');
+  if (!ops.length) return null;
   return (
     <label title="Okno nad rovinou řezu s parapetem pod 2 000 mm se automaticky řeže ve středu své výšky">
       Zobrazení v půdorysu
       <select
         data-testid="opening-plan-display"
-        value={first.planDisplay ?? 'auto'}
+        value={display ?? MIXED}
         onChange={(e) =>
           s.run('opening.setPlanDisplay', {
             openingIds: ops.map((o) => o.id),
@@ -147,13 +152,35 @@ function PlanDisplay({ s, ops }: { s: Session; ops: readonly Opening[] }) {
           })
         }
       >
+        <MixedOption on={display === undefined} />
         <option value="auto">automaticky</option>
         <option value="cut">vždy řezem</option>
-        <option value="overhead">nad rovinou (čárkovaně)</option>
+        <option value="overhead">nad rovinou (dvojčerchovaně)</option>
       </select>
     </label>
   );
 }
+
+/** Hodnoty společné vybraným otvorům; undefined = liší se. */
+const sharedValues = (s: Session, ops: readonly Opening[]) => ({
+  ...Object.fromEntries(
+    [...SIZE, 'status' as const].map((k) => [
+      k,
+      common(ops, (o) => (o as unknown as Record<string, unknown>)[k]),
+    ]),
+  ),
+  // Hloubku a stranu má jen nika, průchozí otvory ve výběru ji nemění.
+  ...Object.fromEntries(
+    (['depth', 'side'] as const).map((k) => [
+      k,
+      common(
+        ops.filter((o) => o.kind === 'niche'),
+        (o) => o[k],
+      ),
+    ]),
+  ),
+  sill: common(ops, (o) => Math.round(openingSillHeight(s.model, o) * 10) / 10),
+});
 
 function SelectedOpenings({ s }: { s: Session }) {
   const ops = s.selection.openings.map((id) => s.model.openings[id]).filter((o) => !!o);
@@ -175,7 +202,7 @@ function SelectedOpenings({ s }: { s: Session }) {
           labels={LABELS}
           options={OPTIONS}
           // Parapet od úrovně podlaží (Rozhodl Code okna 52).
-          value={{ ...first, sill: Math.round(openingSillHeight(s.model, first) * 10) / 10 }}
+          value={sharedValues(s, ops)}
           onChange={(k, v) => s.run('opening.update', { openingIds: ids, [k]: v })}
         />
       )}

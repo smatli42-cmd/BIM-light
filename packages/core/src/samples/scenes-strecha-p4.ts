@@ -15,7 +15,7 @@ export const FLAT_ROOF_P4_SCENE: Sample = {
     'u zelené střechy šrafovaný kačírkový pás 500 mm podél okraje. 3) Klikni na zelenou střechu: v sekci Spád ' +
     'pole Kačírkový pás – změň na 800 nebo 0. 4) Klikni na terasu: Vyrovnávací vrstva 30–150 mm; spád 3 % → ' +
     'Kontrola podlaží hlásí, že terče nestačí. 5) Editor typů › Ze vzoru: načti další skladbu (obrácená, ' +
-    'intenzivní zelená); u vrstvy Proměnná vrstva Stálá / Spádová / Vyrovnávací. 6) 3D: dlažba terasy rovná.',
+    'intenzivní zelená); u vrstvy Tloušťka stálá / ve spádu / vyrovnává. 6) 3D: dlažba terasy rovná.',
   build(c) {
     c.run('wall.rectangle', {
       storeyId: c.storeyId,

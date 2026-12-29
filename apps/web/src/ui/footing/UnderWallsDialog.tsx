@@ -260,6 +260,7 @@ function Opened({ s, u }: { s: Session; u: UnderWalls }) {
       testid="under-walls"
       class={u.picking ? 'under-walls picking' : 'under-walls'}
       modal
+      enter="outside"
       onClose={() => closeUnderWalls(s)}
       footStart={<PickButton s={s} u={u} />}
       footEnd={

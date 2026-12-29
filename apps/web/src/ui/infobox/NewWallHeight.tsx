@@ -4,14 +4,21 @@ import { wallTopChoices, type WallTopChoice } from '@bim-light/core';
 import { newWallHeight } from '../../session/new-wall-height.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
+import type { NumberRule } from '../kit/typed-number.ts';
 import { WallTopSelect } from '../WallTopSelect.tsx';
 import { Section } from './Section.tsx';
 
-function Num(p: { label: string; testid: string; value: number; onSet: (v: number) => void }) {
+function Num(p: {
+  label: string;
+  testid: string;
+  value: number;
+  onSet: (v: number) => void;
+  rule?: NumberRule;
+}) {
   return (
     <label>
       {p.label}
-      <NumberInput testid={p.testid} value={p.value} onSet={p.onSet} />
+      <NumberInput testid={p.testid} value={p.value} onSet={p.onSet} rule={p.rule} />
     </label>
   );
 }
@@ -49,6 +56,7 @@ export function NewWallHeight({ s }: { s: Session }) {
         <Num
           label="Výška (mm)"
           testid="new-top-value"
+          rule="positive"
           value={h.value}
           onSet={(v) => set(() => (h.value = v))}
         />

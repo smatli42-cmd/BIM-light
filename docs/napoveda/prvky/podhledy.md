@@ -134,7 +134,7 @@ Vyzkoušej to v ukázce [výkres na list](ukazka:podhledy-vykres).
 
 - **Otvory** do 2 m² se od plochy neodečítají, větší ano. Mez změníš vpravo v poli *Neodečítat otvory do*.
 - **Seskupit podle** *Místnost* rozdělí výpis po místnostech.
-- **IFC** (*Soubor › Export IFC*) má podhled v místnosti. Úrovně, čela a kaslíky jsou jeho části, svítidla, výustky, dvířka
+- **IFC** (*Soubor › Exportovat IFC*) má podhled v místnosti. Úrovně, čela a kaslíky jsou jeho části, svítidla, výustky, dvířka
   a hlásiče samostatné prvky.
 
 Vyzkoušej to v ukázce [zařízení v podhledu](ukazka:podhledy-zarizeni).
@@ -150,7 +150,7 @@ zůstane obdélníkem. Přesnou šířku, hloubku a odstupy od stěn má úrove�
 ## Úrovně
 
 Podhled má základní výšku a do ní vložené **úrovně** v jiné výšce. Svislá čela mezi nimi vzniknou sama, po posunu jdou
-s úrovní a po smazání zmizí. Vyber podhled a v části **Přidat úroveň** klikni na obrázek:
+s úrovní a po smazání zmizí. Vyber podhled a na kartě **Přidat** v části **Úrovně** klikni na obrázek:
 
 - **Pás po obvodu** vznikne hned, 500 mm široký a o 150 mm níž. V podhledu je nejvýš jeden.
 - **Sníženina**, **Ostrůvek** a **Zvýšený střed**: kliknutím v půdorysu je položíš ve výchozí velikosti, tažením dáš

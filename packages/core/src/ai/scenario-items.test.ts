@@ -47,7 +47,7 @@ describe(`AI scénář: ${P} / volný nábytek`, () => {
 
     let list = c.ai.call<Listing>('item.list', { storeyId: c.storeyId });
     expect(list.items).toHaveLength(3);
-    expect(list.types.map((t) => t.mark).sort()).toEqual(['L1', 'P1', 'S1']);
+    expect(list.types.map((t) => t.mark).sort()).toEqual(['L1', 'P1', 'ST1']);
     expect(must(list.items.find((i) => i.id === sofa)).size.width).toBe(2200);
     expect(must(list.items.find((i) => i.id === bed)).size.width).toBe(1700);
 

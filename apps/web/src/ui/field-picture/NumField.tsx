@@ -5,6 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { mm } from './drawing.ts';
 import { useScope } from './FieldScope.tsx';
 import { DIGITS, stepValue, type Unit } from './number-step.ts';
+import { typedNumber } from '../kit/typed-number.ts';
 
 /** Text hodnoty v poli: mm s mezerami (zlomek na 0,1), úhel nejvýš se dvěma desetinnými místy. */
 export function fieldText(v: number, unit: Unit): string {
@@ -49,10 +50,11 @@ export function NumField(p: NumFieldProps) {
   useEffect(() => () => setDraft(p.testid, null), []);
   const commit = () => {
     if (text === null) return;
-    const v = parseNumber(text);
     edit(null);
     if (p.empty && !text.trim()) return void (p.empty.on || p.empty.onClear());
-    if (Number.isFinite(v) && text !== shown && (v !== p.value || p.empty?.on)) p.onSet(v);
+    if (text === shown) return;
+    const v = typedNumber(text);
+    if (Number.isFinite(v) && (v !== p.value || p.empty?.on)) p.onSet(v);
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Enter') commit();

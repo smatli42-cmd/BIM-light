@@ -2,7 +2,7 @@
 // co je bod: POINT, opakovaný blok, křížek ze dvou čar nebo malý kroužek. Souřadnice zůstávají jako ve výkresu, v m.
 import { pathPoints, segmentsPoints, shapeSegments } from '../../drafting/path.ts';
 import type { DraftShape } from '../../drafting/types.ts';
-import type { Vec2 } from '../../geometry/index.ts';
+import { pushAll, type Vec2 } from '../../geometry/index.ts';
 import { applyTo, compose, factorOf, FLIP, IDENTITY, mapAffine, rotate, scale, translate, type Affine } from '../../dxf/affine.ts'; // prettier-ignore
 import { entityShapes, isFlipped } from '../../dxf/entities.ts';
 import { keyOf, readDxfFile } from '../../dxf/read.ts';
@@ -169,7 +169,7 @@ class Reader {
 function unitOf(raw: Raw, insunits: number): number {
   const at: Vec2[] = [...raw.marks, ...raw.texts];
   if (!at.length)
-    for (const s of raw.shapes) if (s.shape.kind === 'polyline') at.push(...pathPoints(s.shape.path));
+    for (const s of raw.shapes) if (s.shape.kind === 'polyline') pushAll(at, pathPoints(s.shape.path));
   const big = median(at.map((p) => Math.max(Math.abs(p.x), Math.abs(p.y))));
   for (const unit of [1, 0.001, 0.01]) if (big * unit > 900_000 && big * unit < 1_300_000) return unit;
   return insunits === 4 ? 0.001 : insunits === 5 ? 0.01 : 1;

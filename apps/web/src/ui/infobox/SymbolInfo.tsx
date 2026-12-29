@@ -1,66 +1,70 @@
 // Info box vybraných značek 2D (návrh Značky 2D, Z1): natočení, zrcadlení, maska, Nahradit, Rozložit.
 // Jen příkazy symbol.* z registru (stejné jako AI).
-import { parseNumber, type SymbolInstance } from '@bim-light/core';
+import { type SymbolInstance } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 import { SymbolPlanOrder } from '../furniture/PlanOrder.tsx';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
+import { common, MIXED, MixedOption, Tick } from '../kit/mixed.tsx';
 
 export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: readonly SymbolInstance[] }) {
   const ids = symbols.map((x) => x.id);
-  const first = symbols[0];
-  if (!first) return null;
+  if (!symbols.length) return null;
   const blocks = Object.values(s.model.blocks).filter((b) => b.purpose === 'symbol');
+  const angle = common(symbols, (x) => x.angleDeg);
+  const blockId = common(symbols, (x) => x.blockId);
   const update = (p: Record<string, unknown>) => s.run('symbol.update', { ids, ...p });
   return (
     <>
-      <Section title={`Značka – ${s.model.blocks[first.blockId]?.name ?? '?'}`} testid="symbol-info">
+      <Section
+        title={blockId ? `Značka – ${s.model.blocks[blockId]?.name ?? '?'}` : `Značky (${symbols.length})`}
+        testid="symbol-info"
+      >
         <label>
           Natočení °{' '}
           <Input
             data-testid="symbol-angle"
             type="number"
-            value={first.angleDeg}
+            value={angle ?? ''}
+            mixed={angle === undefined}
             onChange={(e) => {
-              const angleDeg = parseNumber(e.currentTarget.value);
+              const angleDeg = typedNumber(e.currentTarget.value);
               if (Number.isFinite(angleDeg)) update({ angleDeg });
-              else e.currentTarget.value = String(first.angleDeg);
             }}
           />
         </label>
         <label class="check">
-          <input
-            data-testid="symbol-mirror-h"
-            type="checkbox"
-            checked={first.mirrorH}
-            onChange={() => update({ mirrorH: !first.mirrorH })}
+          <Tick
+            testid="symbol-mirror-h"
+            checked={common(symbols, (x) => !!x.mirrorH)}
+            on={(mirrorH) => update({ mirrorH })}
           />
           Zrcadlit vodorovně
         </label>
         <label class="check">
-          <input
-            data-testid="symbol-mirror-v"
-            type="checkbox"
-            checked={first.mirrorV}
-            onChange={() => update({ mirrorV: !first.mirrorV })}
+          <Tick
+            testid="symbol-mirror-v"
+            checked={common(symbols, (x) => !!x.mirrorV)}
+            on={(mirrorV) => update({ mirrorV })}
           />
           Zrcadlit svisle
         </label>
         <label class="check">
-          <input
-            data-testid="symbol-mask"
-            type="checkbox"
-            checked={!!first.mask}
-            onChange={() => update({ mask: !first.mask })}
+          <Tick
+            testid="symbol-mask"
+            checked={common(symbols, (x) => !!x.mask)}
+            on={(mask) => update({ mask })}
           />
           Maskovací plocha
         </label>
         <label>
           Nahradit{' '}
           <select
-            value={first.blockId}
+            value={blockId ?? MIXED}
             onChange={(e) => s.run('symbol.replace', { ids, blockId: e.currentTarget.value })}
           >
+            <MixedOption on={blockId === undefined} />
             {blocks.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}

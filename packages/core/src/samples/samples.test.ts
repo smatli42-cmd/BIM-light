@@ -3,6 +3,8 @@ import { checkWalls } from '../check/walls.ts';
 import { fixtureIssues } from '../fixture/check.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { sequentialIds } from '../ids/index.ts';
+import { modelCheck } from '../queries/check.ts';
+import { knownFindings } from '../testing/known-findings.ts';
 import { visibleWalls } from '../view/visible-walls.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { allWalls } from '../wall/queries.ts';
@@ -19,6 +21,8 @@ describe('pokyn uživatele 2026-11-26: ukázky se postaví příkazy v aktuáln�
       expect(checkIntegrity(m).map((i) => i.message)).toEqual([]);
       // navrh-zarizovaci-predmety 6: kontrola předmětů u stěny v ukázkách nehlásí nic planého.
       expect(fixtureIssues(m).map((i) => i.message)).toEqual([]);
+      // revize 12-29: kontrola modelu mlčí, kromě vyjmenovaných ukázek.
+      expect([...new Set(modelCheck.run(m, {}).map((i) => i.kind))].sort()).toEqual(knownFindings(s.key));
     });
 
   it('klíče ukázek jsou jedinečné, popis říká, co zkusit', () => {

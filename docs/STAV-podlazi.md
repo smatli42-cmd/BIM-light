@@ -29,6 +29,8 @@ nebyl, rozhraní je podle Archicadu (Nastavení podlaží) a Revitu (Levels). Sc
    nehne; *Vložit pod* nadzemní podlaží = nové na jeho místě, vybrané a vyšší se zvednou. Smazání je opak:
    nad ±0,000 sjedou vyšší podlaží dolů, pod ±0,000 vyjedou nižší nahoru. (Revit podlaží neposouvá, Archicad ano;
    BIM-light má podlaží naskládaná jako Archicad už od Z3.)
+   Změna výšky nebo úrovně podzemního podlaží drží jeho strop: ±0,000 stojí, hne se podlaha a podlaží pod ní
+   (zkušební stavby 6-1, 2026-12-29).
 2. **Vršky „podlaží + N“** (stěny, místnosti): po vložení míří dál na stejné podlaží; prvek, jehož vršek končí
    přesně v místě vložení, vede k novému podlaží (výška se nezmění, jako Archicad *Home + N*). Prvek, který
    místem vložení prochází, se prodlouží o výšku nového podlaží.

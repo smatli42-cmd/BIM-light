@@ -70,6 +70,10 @@ describe('navrh-nastaveni-zobrazeni / ostění: povrch místnosti v ostění', (
       const n = x.frame.kind === 'plane' ? x.frame.normal : { x: 0, y: 0, z: 0 };
       expect(Math.hypot(n.x, n.y, n.z)).toBeCloseTo(1, 6);
       if (x.jambPart === 'sill') expect(n.z).toBeCloseTo(1, 6);
+      const o = s.f.model.openings[s.id]!;
+      const at = x.frame.kind === 'plane' ? x.frame.origin.x : 0;
+      if (x.jambPart === 'left' || x.jambPart === 'right')
+        expect(n.x).toBeCloseTo(Math.sign(o.offset + o.width / 2 - at), 6);
     }
   });
 

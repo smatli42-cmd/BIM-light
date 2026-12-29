@@ -89,8 +89,9 @@ test.describe('D2: nástroj Deska v aplikaci', () => {
     expect(await slabs(page)).toHaveLength(0);
   });
 
-  test('D2: tažení desky ji posune; rámeček zprava vybere i protnutou desku', async ({ page }) => {
+  test('D2: tažení vybrané desky ji posune; rámeček zprava vybere i protnutou desku', async ({ page }) => {
     await rcSlab(page);
+    await clickAt(page, 2000, 1500);
     await dragPx(page, await px(page, 2000, 1500), await px(page, 3000, 1500));
     const [s] = await slabs(page);
     expect(Math.min(...s!.outline.map((p) => p.x))).toBe(1000);

@@ -67,13 +67,15 @@ export interface ImportOutcome {
 
 /**
  * Provede import podle voleb (`picks` podle id položky souboru; chybí = výchozí volba plánu). Nahradit =
- * položka převezme id knihovny (kopie ve výkresech poznají novou verzi), verze aspoň o 1 vyšší.
+ * položka převezme id knihovny (kopie ve výkresech poznají novou verzi), verze aspoň o 1 vyšší. `own` = vlastní
+ * kategorie souboru (i prázdné).
  */
 export function applyImport(
   lib: AtypLibraryData,
   incoming: readonly AtypEntry[],
   picks: Readonly<Record<string, ImportPick>>,
   newId: () => string,
+  own: readonly string[] = [],
 ): ImportOutcome {
   let entries = [...lib.entries];
   const out = { written: [] as AtypEntry[], added: [] as string[] };
@@ -116,6 +118,6 @@ export function applyImport(
     out.written.push(next);
   });
   const cats = incoming.map((e) => picks[e.id]?.category?.trim() || e.category);
-  const categories = [...lib.categories, ...cats.filter((c) => c && !isDefaultCategory(c))];
+  const categories = [...lib.categories, ...[...cats, ...own].filter((c) => c && !isDefaultCategory(c))];
   return { library: { entries, categories: [...new Set(categories)] }, ...out, replaced, skipped };
 }

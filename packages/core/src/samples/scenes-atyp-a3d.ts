@@ -56,7 +56,7 @@ export const ATYP_A3D_SCENE: Sample = {
     'podle obrysu desky (25 mm za hranou) – rovně 550, oblouk R 1 000 / 90° z flexi MDF 2 × 9, rovně 2 000 ' +
     'z LTD; na ní 103 lamel 27 × 13 po 40 mm na černém filcu 9 mm. Zkus: vyber pult › Upravit v editoru › ' +
     'panel Ohýbané desky a lamely (bez výběru dílce): výpis kusů s R a délkami obou líců, volba Celý pás ' +
-    'ohýbaný, rozmístění lamel (pevná rozteč / počet / největší rozteč). Pracovní deska › Upravit obrys… › ' +
+    'ohýbaný, rozmístění lamel (pevná rozteč / počet / největší rozteč). Pracovní deska › Vlastní obrys › ' +
     'změň oblouk – čelo i lamely jdou s ním.',
   build(c) {
     c.run('wall.chain', {

@@ -1,5 +1,7 @@
 // Příkazy spotřebičů (STAV-nabytek-spotrebice S1, S3): údaje typu (zkratka, nika, čelo, výrobce, kód,
 // přípojky), knihovna obecných typů 60 cm a digestoř nad varnou deskou. Vložení kusu je item.place.
+import { againstWall, wallNear } from '../../cabinet/place.ts';
+import type { Vec2 } from '../../geometry/index.ts';
 import { builtinOf } from '../../item/template-for.ts';
 import {
   APPLIANCE_CONNECTIONS,
@@ -14,7 +16,8 @@ import { HOOD_CLEARANCE } from '../../item/place-default.ts';
 import type { Id } from '../../ids/index.ts';
 import { itemShape } from '../../item/frame.ts';
 import { TEMPLATES } from '../../item/templates/index.ts';
-import type { ItemTemplateId } from '../../item/types.ts';
+import type { Item, ItemTemplateId } from '../../item/types.ts';
+import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { itemOf, itemTypeOf, putItemType } from '../item/shared.ts';
@@ -119,12 +122,27 @@ export const applianceLibrary = defineCommand<Record<string, never>>({
 
 export { HOOD_CLEARANCE };
 
+/** Nejdál od středu varné desky ke stěně, na kterou komín digestoře patří; dál je deska na ostrůvku (mm). */
+const HOOD_WALL = 500;
+
+/**
+ * Zadní hrana digestoře na líci stěny za varnou deskou se středem `mid` (`back` = bod za ním, ať v rohu nevyhraje
+ * boční stěna); null = za deskou stěna není (ostrůvek).
+ */
+function hoodOnWall(m: Model, hob: Item, mid: Vec2, back: Vec2, bottom: number): Vec2 | null {
+  const w = wallNear(m, hob.storeyId, back, 2 * HOOD_WALL, bottom);
+  const at = w && againstWall(m, w, back, 0, 0);
+  if (!at || Math.hypot(at.position.x - mid.x, at.position.y - mid.y) > HOOD_WALL) return null;
+  const turn = (((at.angle - hob.rotation) % 360) + 360) % 360;
+  return Math.min(turn, 360 - turn) < 0.5 ? at.position : null;
+}
+
 export const appliancePlaceHood = defineCommand<{ hobId: Id; typeId?: Id; clearance?: number }>({
   name: 'appliance.placeHood',
   label: 'Digestoř nad varnou deskou',
   description:
     'Vloží digestoř (typ typeId, jinak typ šablony hood) nad varnou desku hobId: osa na osu desky, stejné ' +
-    'natočení, spodek clearance mm nad horní plochou varné desky (výchozí 650). Jen pomůcka pro AI: digestoř ' +
+    'natočení, zády ke stěně za deskou (na ostrůvku střed nad středem desky), spodek clearance mm nad horní plochou varné desky (výchozí 650). Jen pomůcka pro AI: digestoř ' +
     'se umístí jednou a dál stojí sama (s deskou není svázaná); ručně se vkládá nástrojem Předmět. Vrací id.',
   group: GROUP,
   params: S.object(
@@ -147,10 +165,11 @@ export const appliancePlaceHood = defineCommand<{ hobId: Id; typeId?: Id; cleara
       Object.values(model.itemTypes).find((t) => builtinOf(t.source) === 'hood');
     const hd = Number(hood?.params['depth'] ?? TEMPLATES.hood.params.find((x) => x.key === 'depth')?.default);
     const a = (hob.rotation * Math.PI) / 180;
-    // Střed digestoře nad středem desky: zadní hrana o půl hloubky digestoře za středem desky.
+    const behind = (by: number) => ({ x: hob.point.x - Math.sin(a) * by, y: hob.point.y + Math.cos(a) * by });
     const mid = (s?.depth ?? 0) / 2;
-    const back = mid - hd / 2;
-    const point = { x: hob.point.x + Math.sin(a) * back, y: hob.point.y - Math.cos(a) * back };
+    const elevation = hob.elevation + (s?.height ?? 0) + (p.clearance ?? HOOD_CLEARANCE);
+    // Komín stojí u stěny (zkušební stavby 5-11); na ostrůvku je střed digestoře nad středem desky.
+    const point = hoodOnWall(model, hob, behind(-mid), behind(0), elevation) ?? behind(hd / 2 - mid);
     return itemPlace.run(
       model,
       {
@@ -158,7 +177,7 @@ export const appliancePlaceHood = defineCommand<{ hobId: Id; typeId?: Id; cleara
         storeyId: hob.storeyId,
         point,
         rotation: hob.rotation,
-        elevation: hob.elevation + (s?.height ?? 0) + (p.clearance ?? HOOD_CLEARANCE),
+        elevation,
       },
       ctx,
     );

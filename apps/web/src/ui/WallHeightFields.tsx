@@ -15,10 +15,16 @@ import { WallTopSelect } from './WallTopSelect.tsx';
 import { oneStep } from '../session/history.ts';
 import type { Session } from '../session/session.ts';
 import { NumberInput } from './NumberInput.tsx';
+import { common } from './kit/mixed.tsx';
 
 type Input = Omit<HeightBinding, 'baseStoreyId'>;
 
-function Num(props: { label: string; testid: string; value: number; onSet: (v: number) => void }) {
+function Num(props: {
+  label: string;
+  testid: string;
+  value: number | undefined;
+  onSet: (v: number) => void;
+}) {
   return (
     <label>
       {props.label}
@@ -94,12 +100,12 @@ export function WallHeightFields({ s, walls }: { s: Session; walls: Wall[] }) {
       <Num
         label="Spodek: odsazení od podlaží (mm)"
         testid="h-base-offset"
-        value={h.baseOffset}
+        value={common(walls, (w) => w.height.baseOffset)}
         onSet={(v) => setEach((own) => ({ baseOffset: v, top: own.top }))}
       />
       <WallTopSelect
         choices={wallTopChoices(s.model, h, walls)}
-        value={topValue(top, roof)}
+        value={common(walls, (w) => topValue(w.height.top, !!w.roofAttach))}
         testid="h-top-kind"
         onPick={pick}
       />
@@ -107,14 +113,14 @@ export function WallHeightFields({ s, walls }: { s: Session; walls: Wall[] }) {
         <Num
           label="Výška (mm)"
           testid="h-top-value"
-          value={top.value}
+          value={common(walls, ({ height: { top: t } }) => (t.kind === 'height' ? t.value : undefined))}
           onSet={(v) => setEach((own) => ({ baseOffset: own.baseOffset, top: { kind: 'height', value: v } }))}
         />
       ) : (
         <Num
           label={top.kind === 'slab' ? 'Vršek: odsazení od spodního líce desky (mm)' : 'Vršek: odsazení (mm)'}
           testid="h-top-offset"
-          value={top.offset}
+          value={common(walls, ({ height: { top: t } }) => (t.kind === 'height' ? undefined : t.offset))}
           onSet={(v) => setEach((own) => ({ baseOffset: own.baseOffset, top: withOffset(own.top, top, v) }))}
         />
       )}

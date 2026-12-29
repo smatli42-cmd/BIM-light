@@ -217,5 +217,5 @@ Typ stejného jména s jiným obsahem vznikne jako „Název (2)“ – AI ti ř
   nezahodilo její práci. Dokonči je (Hotovo nebo Zrušit) a řekni AI, ať pokračuje.
 - **Snímek 3D hlásí „Okno 3D není otevřené“** – AI má nejdřív zavolat `app_view` s `mode: 3d`; řekni jí to.
 - **Obrázek bez textů** – na počítači chybí systémové písmo (Arial / DejaVu Sans); kresba je jinak úplná.
-- **Kontrola kvality nástrojů:** `npm run eval:ai` projde sadu 12 zkušebních zadání bez AI (postup s AI je
+- **Kontrola kvality nástrojů:** `npm run eval:ai` projde sadu zkušebních zadání bez AI (postup s AI je
   v `packages/mcp/eval/README.md`).

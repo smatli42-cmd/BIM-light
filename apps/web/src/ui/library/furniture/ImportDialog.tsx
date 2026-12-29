@@ -111,7 +111,15 @@ export function ImportDialog({ s, text, rows, onClose }: Props) {
     </>
   );
   return (
-    <Dialog title="Import do knihovny" testid="import" size="lg" modal onClose={onClose} footEnd={foot}>
+    <Dialog
+      title="Import do knihovny"
+      testid="import"
+      size="lg"
+      modal
+      enter="outside"
+      onClose={onClose}
+      footEnd={foot}
+    >
       <table class="import-table">
         <tbody>
           {rows.map((r) => (

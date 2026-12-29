@@ -1,7 +1,7 @@
 // Místo pro dům (navrh-teren 3.6): zemina se nekreslí uvnitř stavby. Uzavřené stěny podlaží dají obrys s vyplněným
 // vnitřkem a výškový pás podlaží; terén, který jím prochází, se vynechá. Není to výkop, nepočítá se do objemů.
 import { unionRings } from '../covering/polygon.ts';
-import type { Vec2 } from '../geometry/index.ts';
+import { maxOf, minOf, pushAll, type Vec2 } from '../geometry/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
@@ -51,14 +51,14 @@ function compute(model: Model, built: (e: Wall | Slab) => boolean): HouseShape {
     const own = walls.filter((w) => w.storeyId === st.id);
     // Stěna v celé délce: okno ani dveře obrys domu neotevřou.
     const rings = own.flatMap((w) => wallGeometry(model, w, NO_OPENINGS).outlines.map((r) => [...r]));
-    all.push(...rings);
+    pushAll(all, rings);
     const heights = own.map((w) => wallHeight(model, w));
     const floors = slabs.filter((s) => s.storeyId === st.id).map((s) => slabLevels(model, s).bottom);
     // Stavba bez uzavřené smyčky stěn (plot, zídka) místo nedělá: zemina stojí z obou stran.
     const closed = unionRings(rings).filter((p) => p.holes.length);
     if (!closed.length) return [];
-    const z0 = Math.min(...heights.map((h) => h.bottom), ...floors);
-    const z1 = Math.max(...heights.map((h) => h.top));
+    const z0 = minOf([...heights.map((h) => h.bottom), ...floors]);
+    const z1 = maxOf(heights.map((h) => h.top));
     return closed.map((p) => ({ ring: p.outer, z0, z1 }));
   });
   return { places, walls: all, box: boxOf(all.flat()) };

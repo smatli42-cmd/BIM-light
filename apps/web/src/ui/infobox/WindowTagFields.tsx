@@ -4,6 +4,8 @@ import { insulationOverlapSetting, tagOf, type Opening, type WindowType } from '
 import type { Session } from '../../session/session.ts';
 import { OpeningLabelFields } from './OpeningLabelFields.tsx';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
+import { common } from '../kit/mixed.tsx';
 
 function TagButtons({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) {
   const first = ops[0] as Opening;
@@ -32,6 +34,7 @@ function TagButtons({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }
 export function WindowTagFields({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) {
   const first = ops[0] as Opening;
   const ids = ops.map((o) => o.id);
+  const overlap = common(ops, (o) => insulationOverlapSetting(s.model, o));
   const tag = tagOf(s.model, first) ?? '';
   return (
     <>
@@ -56,10 +59,12 @@ export function WindowTagFields({ s, ops, t }: { s: Session; ops: Opening[]; t: 
           type="number"
           min={0}
           data-testid="window-insulation-overlap"
-          value={insulationOverlapSetting(s.model, first)}
-          onChange={(e) =>
-            s.run('opening.setInsulationOverlap', { openingIds: ids, overlap: Number(e.currentTarget.value) })
-          }
+          value={overlap ?? ''}
+          mixed={overlap === undefined}
+          onChange={(e) => {
+            const v = typedNumber(e.currentTarget.value);
+            if (Number.isFinite(v)) s.run('opening.setInsulationOverlap', { openingIds: ids, overlap: v });
+          }}
         />
       </label>
     </>

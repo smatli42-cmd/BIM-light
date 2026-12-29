@@ -19,7 +19,8 @@ function PlaceFields({ s }: { s: Session }) {
         <NumberInput
           testid="symbol-scale"
           value={ui.symScale}
-          onSet={(v) => v > 0 && setLibraryUi(s, { symScale: v })}
+          rule="positive"
+          onSet={(v) => setLibraryUi(s, { symScale: v })}
         />
       </label>
       <label>

@@ -44,9 +44,12 @@ function CategoryField({ s, ...p }: { s: Session; value: string; onSet: (v: stri
         data-testid="save-lib-new-cat"
         placeholder="Název nové kategorie"
         ref={(el) => el?.focus()}
-        onKeyDown={(e) =>
-          e.key === 'Enter' && (p.onSet(e.currentTarget.value.trim() || p.value), setAdding(false))
-        }
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          p.onSet(e.currentTarget.value.trim() || p.value);
+          setAdding(false);
+        }}
         onBlur={(e) => (p.onSet(e.currentTarget.value.trim() || p.value), setAdding(false))}
       />
     );
@@ -176,6 +179,7 @@ export function SaveToLibraryDialog({ s, id, suggest, onClose }: Props) {
       testid="save-lib"
       size="sm"
       modal
+      enter="field"
       onClose={onClose}
       footEnd={<Foot ok={!!name.trim()} onClose={onClose} onSave={() => void save()} />}
     >

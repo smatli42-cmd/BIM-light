@@ -97,7 +97,7 @@ export const ATYP_A3B_SCENE: Sample = {
   description:
     'Knihovna A31: bočnice mají horní přední roh seříznutý obloukem R 200, police přední hranu R3 a kolem ' +
     'skříně je tvarovaný sokl s pokosy v rozích. Zkus: vyber skříň › Upravit v editoru › vyber bočnici › ' +
-    'Upravit obrys… – otevře se okno Editoru 2D, změň oblouk (Zaoblit, kóta R) a Hotovo; řez, pohled, 3D ' +
+    'Upravit v Editoru 2D – otevře se okno Editoru 2D, změň oblouk (Zaoblit, kóta R) a Hotovo; řez, pohled, 3D ' +
     'i seznam dílců („tvar dle výkresu“) se změní. U police vyber Profil hrany › přední = Hrana R3 (v řezu ' +
     'zaoblená hrana, ve výpisu „hrana: R3“). Bez výběru dílce v panelu Profilové dílce: sokl, + Lišta. ' +
     'Recepce R1: deska se zaobleným čelem, ozdobná lišta po oblouku – v panelu Profilové dílce vyber lištu ' +

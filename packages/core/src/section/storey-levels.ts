@@ -2,6 +2,7 @@
 // čárkovaná čára přes kresbu a na obou koncích šipka s odkazovou čarou, název a výška. Do kresby (tisk, PDF,
 // výkresy) nepatří – kreslí je jen okno řezu podle této geometrie. Konce jdou táhnout do stran (každý zvlášť,
 // section.setStoreyLevelExtent), tažení výšky a přepsání výšky = storey.update, stejně jako AI.
+import { maxOf, minOf } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { elevationText } from '../level-dim/value.ts';
 import type { Model } from '../model/types.ts';
@@ -31,7 +32,7 @@ function drawingSpan(model: Model, sectionId: Id): { u0: number; u1: number } | 
   const xs = drawSection(model, sectionId).primitives.flatMap((p) =>
     p.kind === 'line' ? p.points.map((q) => q.x) : p.kind === 'text' ? [] : p.polygon.map((q) => q.x),
   );
-  return xs.length ? { u0: Math.min(...xs), u1: Math.max(...xs) } : null;
+  return xs.length ? { u0: minOf(xs), u1: maxOf(xs) } : null;
 }
 
 /**

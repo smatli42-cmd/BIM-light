@@ -322,3 +322,8 @@ Rozhodl Code 1–67 (stará řada S1–S5, 2026-12-01 až 2026-12-04) jsou v `do
 
 1. Otvor nad schodištěm do U: zrcadlo do šířky ramene se vyřízne s rameny (pruh desky by se nedal vybetonovat ani
    podchodit), širší zůstane deskou. Otvor je delší o obklad poslední podstupnice, ta ve stropě nestojí (DP-5).
+
+## Rozhodl Code (zkušební stavby 2026-12-29, k potvrzení)
+
+1. **Konec ramene se chytá i na hranu desky** téhož podlaží (4-5): venkovní schody končí na hraně podesty, na kterou
+   se klikne, ne na nejbližším celém stupni (126 mm před ní). Stejně jako líc stěny a hrana otvoru (doplněk E2).

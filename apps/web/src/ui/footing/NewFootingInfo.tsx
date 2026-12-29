@@ -8,6 +8,7 @@ import {
   type FootingDefaults,
   type FootingMethod,
 } from '../../session/footing-state.ts';
+import { paramLimits } from '../../session/param-limits.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
@@ -42,7 +43,8 @@ function AxisSection({ s }: { s: Session }) {
           testid="footing-new-extension"
           title="Přesah volného konce za stěnu; v rohu a v T se pasy spojí"
           value={d.extension ?? type?.endExtension ?? 0}
-          onSet={(v) => set({ extension: v === null ? null : Math.max(0, v) })}
+          rule={{ min: 0 }}
+          onSet={(v) => set({ extension: v })}
         />
       </div>
     </Section>
@@ -104,7 +106,8 @@ function MethodSection({ s }: { s: Session }) {
           testid="footing-new-line-width"
           title="Šířka zídky nebo plotu, ze které se počítají přesahy typu"
           value={d.lineWidth}
-          onSet={(v) => v !== null && set({ lineWidth: Math.max(50, Math.min(5000, v)) })}
+          rule={paramLimits(s, 'footing.create', 'width')}
+          onSet={(v) => v !== null && set({ lineWidth: v })}
         />
       )}
     </Section>

@@ -8,6 +8,7 @@ import {
   dist,
   dot,
   leftNormal,
+  minOf,
   mul,
   nearestOnPath,
   norm,
@@ -55,11 +56,16 @@ export function rowReach(model: Model, d: LinearDimension, own: number): number 
   );
   // Vadná kóta řady (revize 28-1) se do společného rozvrhu nepočítá – vypadne jen ona.
   const ok = row.filter((x) => !dimensionProblem(model, x));
-  return Math.min(own, ...ok.map((x) => anchors(model, x).reach));
+  return minOf(
+    ok.map((x) => anchors(model, x).reach),
+    own,
+  );
 }
 
 type Moves = ReadonlyMap<string, NumberMove>;
-const cache = new WeakMap<Model, Map<string, Moves>>();
+/** Kóty, které pohled kreslí (view/dimension-visible.ts); pro model a pohled jeden a týž objekt. */
+export type ShownDims = ReadonlySet<Id>;
+const cache = new WeakMap<Model | ShownDims, Map<string, Moves>>();
 
 /** Text kóty na svém místě ve výkresu. */
 interface Placed {
@@ -121,16 +127,23 @@ export const inRow = (p: Placed, angle: number) => ({
 
 /**
  * Posuny čísel přímých řad podlaží (jednou pro model, měřítko a nastavení kót). Řady jdou po sobě: číslo, které
- * ustoupí, nesmí na číslo žádné jiné kóty – ani tam, kam už ustoupilo číslo předchozí řady.
+ * ustoupí, nesmí na číslo žádné jiné kóty – ani tam, kam už ustoupilo číslo předchozí řady. Kótě, kterou pohled
+ * nekreslí (skrytá fáze, skupina anotací, skrytí v pohledu; `shown`), se nic neuhýbá.
  */
-function storeyMoves(model: Model, storeyId: Id, scale: number, paper: DimensionSettings): Moves {
+function storeyMoves(
+  model: Model,
+  storeyId: Id,
+  scale: number,
+  paper: DimensionSettings,
+  shown?: ShownDims,
+): Moves {
   const key = `${storeyId}|${scale}|${JSON.stringify(paper)}`;
-  const known = cache.get(model) ?? new Map<string, Moves>();
-  cache.set(model, known);
+  const known = cache.get(shown ?? model) ?? new Map<string, Moves>();
+  cache.set(shown ?? model, known);
   const hit = known.get(key);
   if (hit) return hit;
   const all = Object.values(model.dimensions)
-    .filter((d) => d.storeyId === storeyId)
+    .filter((d) => d.storeyId === storeyId && (!shown || shown.has(d.id)))
     .flatMap((d) => numberAt(model, d, scale, paper));
   const rows = new Map<Id, NumberAt[]>();
   for (const x of all) {
@@ -169,9 +182,10 @@ export function withRowSpread(
   lay: DimensionLayout,
   scale: number,
   paper: DimensionSettings,
+  shown?: ShownDims,
 ): DimensionLayout {
   if (d.kind !== 'linear' || d.arc || !d.alignGroupId || d.textShift) return lay;
-  const v = storeyMoves(model, d.storeyId, scale, paper).get(d.id);
+  const v = storeyMoves(model, d.storeyId, scale, paper, shown).get(d.id);
   const [a, b] = lay.ticks.map((t) => t.at);
   if (!v || !a || !b) return lay;
   const u = { x: Math.cos(lay.textAngle), y: Math.sin(lay.textAngle) };

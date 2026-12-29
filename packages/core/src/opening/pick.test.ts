@@ -25,6 +25,13 @@ describe('plan-steny / Z4: výběr a přichytávání otvoru (základ 20)', () =
     // Spodní stěna jde zprava doleva (4000 → 0): střed otvoru je v x = 2600.
     expect(snapOpening(f.model, top, 2580, 1000, 50)).toEqual({ offset: 2100, label: 'osa otvoru' });
   });
+
+  it('standard-rucni-kresleni 2.10 / zkušební stavby 4-7: bez přichycení se poloha zaokrouhlí na 10 mm', () => {
+    const f = fixture();
+    const w = f.line(vec(0, 0), vec(8000, 0));
+    expect(snapOpening(f.model, w, 2513.8, 900, 20)).toEqual({ offset: 2060, label: null });
+    expect(snapOpening(f.model, w, 2513.8, 900, 2, undefined, 1).offset).toBe(2064);
+  });
 });
 
 describe('plan-steny / Z4: výběr stěny přerušené otvorem (oprava)', () => {

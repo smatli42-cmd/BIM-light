@@ -9,6 +9,7 @@ import { editLayerCombination } from '../layers-edit.ts';
 import { closeDisplaySettings } from './state.ts';
 import { ScaleSelect } from '../ScaleSelect.tsx';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 type Option = readonly [value: string, label: string];
 
@@ -164,8 +165,8 @@ function HatchField({ s, style }: { s: Session; style: Style }) {
         step={0.1}
         value={style.hatchScale}
         onChange={(e) => {
-          const v = Number(e.currentTarget.value);
-          if (v >= 0.5 && v <= 3) s.run('style.setOptions', { styleId: style.id, hatchScale: v });
+          const v = typedNumber(e.currentTarget.value, { min: 0.5, max: 3 });
+          if (Number.isFinite(v)) s.run('style.setOptions', { styleId: style.id, hatchScale: v });
         }}
       />
     </label>

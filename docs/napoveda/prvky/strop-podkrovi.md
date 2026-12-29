@@ -4,7 +4,7 @@ nazev: Strop podkroví a napojení na střechu
 oddil: Prvky stavby
 poradi: 34
 ---
-**Strop podkroví** je deska s funkcí *Strop* (třetí funkce desky vedle *Nosné desky* a *Skladby podlahy*).
+**Strop podkroví** je deska s funkcí *Strop podkroví*.
 Má stejnou konstrukci jako šikmá střecha, jen bez krytiny a jejího podkladu: výchozí typ **S1 Strop podkroví,
 krokve s izolací** = sádrokarton, parozábrana a krokve s tepelnou izolací (vrstvy odspodu jako u střechy R1).
 V IFC je to `IfcSlab` FLOOR (nosná vodorovná konstrukce, ne podhled).

@@ -443,3 +443,18 @@ Kód `ui/kit/EditorHead.tsx` (`EditorHead`, `EditorFoot`), `ui/cabinet-panel/`, 
   s nabídkou (Knihovna nábytku, kóty 2D – maketa je v plné výšce nenabízí); Knihovna nábytku jako seznam vedle
   palety do R6; Umístit pohled / výkaz otevře Organizér; Kóta na výkrese = zarovnaná 2D; Editor 2D a razítko
   mají skupinu Upravit do R7, razítko navíc Razítko (Pole, Logo).
+
+### Kontrola editorů (2026-12-29, větev auto/kontrola-editoru)
+
+- Rozhodl Code (k potvrzení): výběr více kusů ukáže u každého pole, kde se liší, „různé“ (číslo, výběr ze seznamu,
+  zaškrtnutí i vzhled čáry) – jako stěny a nábytek; Enter v nedotčeném poli nic nezapíše, nová hodnota je sjednotí.
+- Rozhodl Code (k potvrzení): typ schodiště v záložce Instance platí všem vybraným schodištím; lomy a stěna pro
+  vetknutí patří dál jen prvnímu a panel to říká.
+- Rozhodl Code (k potvrzení): pole panelu nástroje má meze z popisu parametru příkazu, který prvek vloží (sklon střechy
+  1–85°, šířka ramene od 300 mm, zábradlí od 300 mm…); mimo meze zůstane původní hodnota a hláška řekne proč. Úrovně,
+  které platí podle místa (základová spára, parapet, dno prostupu), posoudí až klik do výkresu.
+- Rozhodl Code (k potvrzení): panel schodiště u *Předvolby tvaru* neukazuje čáru, zalomení ani zrcadlo a otočení tam,
+  kde je tvar nemá – dřív šly nastavit a nic neudělaly.
+- Rozhodl Code (k potvrzení): Enter v krátkém formuláři stiskne hlavní tlačítko (Revit, Archicad), ne u mazání; v okně
+  s více mírami (krov, import DXF, Založit pod stěnami) Enter v poli zapíše míru a okno potvrdí jen mimo pole; formulář nezavře klik vedle okna. Esc a *Zrušit* zahodí jen krátký formulář bez ptaní, průvodce
+  krovem se při Esc s rozdělanou změnou zeptá. Editor typů a okna nastavení zapisují hned, rozdělaná změna v nich není.

@@ -3,7 +3,7 @@ import { difference, polygonsArea, type PlanePolygon } from '../covering/polygon
 import { sequentialIds } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
-import { roofSolidsCut } from '../roof/solids.ts';
+import { roofSolidsCut, solidTriangles } from '../roof/solids.ts';
 import type { Roof } from '../roof/types.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { drawSection } from '../section/draw.ts';
@@ -91,6 +91,28 @@ describe(`${H}: zlom – vrstvy nad izolací přejdou z hlavní střechy na vik�
             const [c, e] = span(dp);
             expect(Math.max(0, Math.min(b, e) - Math.max(a, c))).toBeLessThan(100);
           }
+    }
+  });
+
+  it(`${H} / obrázek uživatele: vikýř uprostřed střechy ořízne její vrstvy na obou stranách stejně`, () => {
+    // Osa domu i vikýřů je x = 5000; objem vrstev hlavní střechy vlevo a vpravo se musí rovnat.
+    const { m, main } = scene('vikyr-strecha', 'Řez vikýři');
+    const halves = new Map<number, [number, number]>();
+    for (const b of roofSolidsCut(m, main))
+      for (const [p, q, r] of solidTriangles(b)) {
+        const of = halves.get(b.layer) ?? [0, 0];
+        // Moment objemu k ose: u souměrného tělesa je nula.
+        const [px, qx, rx] = [p.x - 5000, q.x - 5000, r.x - 5000];
+        const v =
+          (px * (q.y * r.z - q.z * r.y) - p.y * (qx * r.z - q.z * rx) + p.z * (qx * r.y - q.y * rx)) / 6;
+        of[0] += v;
+        of[1] += (v * (px + qx + rx)) / 4;
+        halves.set(b.layer, of);
+      }
+    expect(halves.size).toBeGreaterThan(3);
+    for (const [volume, moment] of halves.values()) {
+      expect(volume).toBeGreaterThan(0);
+      expect(Math.abs(moment / volume)).toBeLessThan(0.1);
     }
   });
 

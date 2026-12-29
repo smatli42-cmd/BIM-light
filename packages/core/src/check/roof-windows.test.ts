@@ -40,6 +40,11 @@ describe(N, () => {
     for (const t of tags) expect(issue?.message).toContain(t);
     expect(issue?.message).toMatch(/jen 60 mm.*aspoň šířka krokve 100 mm/);
     expect(f.model).toBe(before);
+    // Místo hlášky je v mezeře mezi okny.
+    const gap = 4000 + (OPENING + 60) / 2;
+    expect(Math.abs((issue?.at.x ?? 0) - gap)).toBeLessThan(1);
+    expect(issue?.at.y).toBeGreaterThan(0);
+    expect(issue?.at.y).toBeLessThan(2000);
   });
 
   it(`${N}: mezera přesně na šířku krokve a větší je v pořádku`, () => {

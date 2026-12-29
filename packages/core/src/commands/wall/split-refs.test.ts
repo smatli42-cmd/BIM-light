@@ -52,6 +52,19 @@ describe('revize 09-3: rozdělení stěny a navázané prvky', () => {
     expect(checkIntegrity(f.model)).toEqual([]);
   });
 
+  it('revize 2026-12-29: vybouraný úsek je mezi oběma body, ať se zadají v kterémkoli pořadí', () => {
+    for (const [from, to] of [
+      [2000, 3000],
+      [3000, 2000],
+    ] as const) {
+      const f = fixture();
+      const w = f.line(vec(0, 0), vec(6000, 0));
+      f.run('wall.demolishPart', { wallId: w, from: vec(from, 0), to: vec(to, 0) });
+      const gone = allWalls(f.model).filter((x) => x.status === 'demolished');
+      expect(gone.map((x) => [x.path.start.x, x.path.end.x])).toEqual([[2000, 3000]]);
+    }
+  });
+
   it('revize 09-3: kóta mezi čely stěny měří po rozdělení dál celou délku a čára zůstane na místě', () => {
     const f = fixture();
     const w = f.line(vec(0, 0), vec(6000, 0));

@@ -10,8 +10,8 @@ skupiny: []
 texty, popisky a výškové kóty patří tomu pohledu a skupině anotací stylu – v půdorysu se neukážou.
 
 **Sada Nábytek:** v přepínači stylů je styl *Nábytek* (1 : 25, jemná podrobnost, nábytek černě, stavba
-šedě, kóty modře, kóty skříní po dílcích, skryté hrany čárkovaně, řez nábytkem tlustou čarou). Má vlastní skupinu anotací
-*Anotace nábytku*, takže kóty interiéru nepletou výkresy stavby.
+šedě, kóty modře, skryté hrany čárkovaně, řez nábytkem tlustou čarou). Má vlastní skupinu anotací
+*Kóty a popisky – nábytek*, takže kóty interiéru nepletou výkresy stavby.
 Značky řezů a pohledů jsou v Nábytku vidět (nový řez hned najdeš); v konkrétním pohledu je skryješ
 v panelu **Vrstvy** vypnutím skupiny *Řezy a pohledy*.
 
@@ -46,10 +46,10 @@ tučně, kurzívu a barvu; u textu zarovnání, u popisky barvu textu zvlášť 
 (tečka, šipka, nic). Za čtvereček úchytu je přetáhneš – během tažení vidíš text v nové poloze.
 
 **Automatické kóty skříně** (celková výška, šířka, hloubka) se v řezu a pohledu výchozí nekreslí – kótuješ
-sám nástrojem Kóta. Zapnout je jde zaškrtnutím *Kóty skříní po dílcích* u pohledu nebo položkou stylu
-*Kóty skříně*.
+sám nástrojem Kóta. Zapnout je jde položkou stylu *Kóty skříně*, kóty po dílcích jen přes AI
+(`cabinet.setViewChains`).
 
-**Vlastní kótovací styl:** Nastavení zobrazení › Kóty › Čáry – kromě per a zakončení i *Barva kót* a *Typ čáry
+**Vlastní kótovací styl:** Nastavení kót › Čáry – kromě per a zakončení i *Barva kót* a *Typ čáry
 kót*; platí pro ruční kóty, kóty skříní po dílcích i kóty v editoru skříně a uloží se se stylem.
 
 **Položky stylu nábytku:** *Skryté hrany nábytku* (zapnout / vypnout, typ čáry, pero, barva – i v pohledu

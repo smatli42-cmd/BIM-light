@@ -37,6 +37,16 @@ describe('správa podlaží: vložit nad / pod (Archicad Nastavení podlaží)',
     expect(stack(f.model)[1]).toBe('1.PP -3000/3000');
   });
 
+  it('zkušební stavby 6-1: změna výšky nebo úrovně suterénu nehne s ±0,000, posune podlahu a podlaží pod ní', () => {
+    const { f, s1 } = house();
+    const [pp1] = f.run('storey.insert', { storeyId: s1, where: 'below' });
+    f.run('storey.insert', { storeyId: pp1, where: 'below' });
+    f.run('storey.update', { storeyId: pp1, height: 2800 });
+    expect(stack(f.model)).toEqual(['2.PP -5800/3000', '1.PP -2800/2800', '1.NP 0/3000', '2.NP 3000/3000']);
+    f.run('storey.update', { storeyId: pp1, elevation: -2600 });
+    expect(stack(f.model)).toEqual(['2.PP -5600/3000', '1.PP -2600/2600', '1.NP 0/3000', '2.NP 3000/3000']);
+  });
+
   it('správa podlaží 1: vložit pod 2.NP (nad ±0,000) zvedne 2.NP i podlaží nad ním', () => {
     const { f, s2 } = house();
     f.run('storey.insert', { storeyId: s2, where: 'below', height: 2500 });

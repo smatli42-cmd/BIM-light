@@ -54,6 +54,20 @@ describe('velký projekt: práce roste nejvýš tak rychle jako model', () => {
     growth(['slabUnderWall', 'boundingWalls', 'wallHeight'], moveInner);
   });
 
+  it('základ 4: krok tahu stěny hledá místnosti jen na jejím podlaží, ne v celém domě', () => {
+    const step = (e: Editor, x: number) => {
+      const w = allWalls(e.model).find((q) => e.model.wallTypes[q.typeId]?.name === 'Příčka 125');
+      const m = e.preview('wall.move', { wallIds: [w?.id], vector: { x, y: 0 } });
+      if (!m) throw new Error('náhled neprošel');
+    };
+    const pairs = [low, high].map((e) => {
+      step(e, 30);
+      return work(e, ['roomEdgePair', 'slabUnderWall'], () => step(e, 40));
+    });
+    expect(pairs[0]?.[0]).toBeGreaterThan(0);
+    expect(pairs[1]).toEqual(pairs[0]);
+  });
+
   it('základ 14: stěny kolem místností se hledají jednou za podlaží, ne pro každou místnost', () => {
     moveInner(high);
     const [found = 0] = work(high, ['boundingWalls'], () => {

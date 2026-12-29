@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import { composeSheet } from './compose.ts';
 import { sheetFieldValue, sheetName } from './fields.ts';
 import { SHEET_FOLDER_PRESETS, sheetNumber, sheetOfCount } from './folders.ts';
-import { frameRect, paperSize } from './formats.ts';
+import { frameRect, paperSize, type Rect } from './formats.ts';
 import { drawingRect } from './layout.ts';
 import { snapDrawing } from './snap.ts';
 import { TITLE_BLOCK_CZ_FIELDS } from './title-block.ts';
@@ -45,6 +45,70 @@ describe('výkresy V2 – složky, číslování, umístění', () => {
     s.editor.undo();
     expect(s.m().sheets[sheetId as string]).toBeUndefined();
     expect(s.m().views[viewId as string]).toBeUndefined();
+  });
+
+  it('zkušební stavby 4-10: výkres s půdorysem a tabulkou se jmenuje podle půdorysu, i když je tabulka první', () => {
+    const s = setup();
+    const [sheetId] = s.ids('sheet.create', { folderId: s.folderId });
+    const schedule = Object.values(s.m().schedules)[0]!;
+    s.ids('sheet.place', { sheetId, source: { kind: 'schedule', id: schedule.id } });
+    const name = () => sheetName(s.m(), sheet(s.m(), sheetId as string));
+    expect(name()).toBe(schedule.name);
+    s.ids('sheet.place', { sheetId, source: { kind: 'storey', id: s.storeyOf(s.viewId) } });
+    const plan = sheet(s.m(), sheetId as string).drawings.find((d) => d.source.kind === 'view')!;
+    expect(name()).toBe(s.m().views[plan.source.id]?.name);
+  });
+
+  it('zkušební stavby 4-11: nová kresba ani nadpis tabulky nepřekryjí titulek kresby, která už na výkrese je', () => {
+    const s = setup();
+    const [sheetId] = s.ids('sheet.create', { folderId: s.folderId });
+    s.ids('sheet.update', { sheetId, format: { key: 'A2', landscape: true } });
+    s.ids('sheet.place', { sheetId, source: { kind: 'storey', id: s.storeyOf(s.viewId) } });
+    for (const x of Object.values(s.m().schedules).slice(0, 6))
+      s.ids('sheet.place', { sheetId, source: { kind: 'schedule', id: x.id } });
+    const c = composeSheet(s.m(), sheetId as string)!;
+    const free = (a: Rect, b: Rect) =>
+      a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h;
+    const covered = c.drawings.flatMap((a) =>
+      c.drawings.flatMap((b) =>
+        a !== b && a.title && !(free(a.title.rect, b.rect) && (!b.title || free(a.title.rect, b.title.rect)))
+          ? [`${a.title.text} × ${b.title?.text ?? ''}`]
+          : [],
+      ),
+    );
+    expect(covered).toEqual([]);
+  });
+
+  it('zkušební stavby 4-11: titulek širší než kresba nezasáhne do kresby ani titulku vedle', () => {
+    const s = setup();
+    const [sheetId] = s.ids('sheet.create', { folderId: s.folderId });
+    for (let i = 0; i < 3; i++) {
+      const [id] = s.ids('section.create', {
+        kind: 'section',
+        name: `Řez s hodně dlouhým názvem číslo ${i + 1}`,
+        points: [
+          { x: 1000 + i * 100, y: -500 },
+          { x: 1000 + i * 100, y: 1500 },
+        ],
+      });
+      // První leží ručně kousek od levého okraje: vlevo se vejde kresba, ne její titulek.
+      s.ids('sheet.place', {
+        sheetId,
+        source: { kind: 'section', id },
+        ...(i ? {} : { at: { x: 100, y: 220 } }),
+      });
+    }
+    const all = composeSheet(s.m(), sheetId as string)!.drawings;
+    const boxes = all.map((d) => [d.rect, d.title!.rect]);
+    expect(all.some((d) => d.title!.rect.w > d.rect.w)).toBe(true);
+    const free = (a: Rect, b: Rect) =>
+      a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h;
+    const hits = boxes.flatMap((a, i) =>
+      boxes
+        .slice(i + 1)
+        .flatMap((b, j) => (a.every((x) => b.every((y) => free(x, y))) ? [] : [[i, i + 1 + j]])),
+    );
+    expect(hits).toEqual([]);
   });
 
   it(`${T} / 3.4: pořadí ve složce číslo přepočítá, ruční číslo zůstane, titulní list se nečísluje`, () => {

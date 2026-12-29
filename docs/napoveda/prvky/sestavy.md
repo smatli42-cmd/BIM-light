@@ -27,16 +27,16 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
   odsazení začátku a konce a rozměry (tloušťka, přesah, výška, pěna, zaoblení); díl delší než 2800 mm
   dostane varování. Označení dílu je **A05.S1**. Druh soklu všech kusů najednou, roh dvou linek na pokos
   a přerušení u myčky: [Sokl na nožkách](napoveda:sokl-na-nozkach).
-- **Přidat a odebrat kus** – v seznamu kusů info boxu **×** vyjme kus ze sestavy, u
-  společného dílu ho smaže. **+ Přidat kus** a klik na volné atypy je přidá (Esc ukončí). Vybraný atyp mimo
+- **Přidat a odebrat kus** – kus vyber **Tabem** a klikni **Vyjmout ze sestavy** (jde to i v editoru sestavy; společný
+  díl se tam smaže). **+ Přidat kus** a klik na volné atypy je přidá (Esc ukončí). Vybraný atyp mimo
   sestavu má **Přidat do sestavy ▾** (nejbližší sestava první). Dvojklik na kus sestavy otevře jeho editor.
 - **Editor nábytku** (ukázka `?ukazka=editor-sestavy`) – info box
   sestavy › **Upravit v editoru** (nebo dvojklik na sestavu) otevře záložku se všemi dílci kusů i společných dílů: **čelo**, **řez**
   vybraným kusem, **půdorys** a **3D** (malé náhledy vpravo prohodíš klikem; ve 3D režim zobrazení a **otevřít
-  dvířka**). Klik na kus nebo díl (i ve 3D) ho vybere v panelu, **dvojklik** otevře editor kusu (Zpět do sestavy se vrátí). V půdorysu vybraného dílu **táhni
+  dvířka**). Klik na kus nebo díl (i ve 3D) ho vybere v panelu, **dvojklik** otevře editor kusu (zpět do sestavy vrátí tlačítko *← N. sestava* nebo Esc). V půdorysu vybraného dílu **táhni
   úchop konce** (nebo na něj klikni, pusť a veď myší): přichytí se k hranám kusů, číslo + Enter zadá
   odsazení, Esc zruší; celý tah je jeden krok Zpět (Ctrl+Z). Sokl má úchop i na čele – **zapuštění** pod
-  skříňky (přichytí se k líci korpusu a čel); **hloubku vratek** zadáš v panelu. Vybraný díl ukáže
+  skříňky (přichytí se k líci korpusu a čel); **délku vratky** zadáš v panelu. Vybraný díl ukáže
   **dočasné kóty** – klik na číslo, nová hodnota a Enter díl přesně posune. Kolečko přibližuje, prostřední
   tlačítko posouvá. **Kóta** v paletě: v půdorysu nebo čele klikni na hranu, na druhou hranu a třetím
   klikem usaď kótu; bod se přichytí k rohu skříňky, konci dílu nebo hraně (čtvereček s popiskem, Alt

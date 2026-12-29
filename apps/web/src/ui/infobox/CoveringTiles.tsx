@@ -75,18 +75,8 @@ function OriginRow({ s, r, t }: { s: Session; r: Room; t: SurfaceTiling }) {
         </button>
       )}
       <span>
-        X{' '}
-        <NumberInput
-          testid={`tiles-origin-${id}-x`}
-          value={r0(t.offset.x)}
-          onSet={(v) => set(v, t.offset.y)}
-        />
-        Y{' '}
-        <NumberInput
-          testid={`tiles-origin-${id}-y`}
-          value={r0(t.offset.y)}
-          onSet={(v) => set(t.offset.x, v)}
-        />
+        X <NumberInput testid={`tiles-origin-${id}-x`} value={t.offset.x} onSet={(v) => set(v, t.offset.y)} />
+        Y <NumberInput testid={`tiles-origin-${id}-y`} value={t.offset.y} onSet={(v) => set(t.offset.x, v)} />
       </span>
     </div>
   );

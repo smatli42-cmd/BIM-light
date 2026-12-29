@@ -1,6 +1,6 @@
 // Odskoky základové spáry vybraného pasu (Z3, maketa N5): tabulka od začátku / výška, překrytí a přidání. Výška, která
 // nevyjde na celé tvárnice, se nezapíše a program nabídne nejbližší dvě (návrh Z3, příklad 4).
-import { parseNumber, stepChoices, stepModule, type FootingSolved, type FootingStep } from '@bim-light/core';
+import { stepChoices, stepModule, type FootingSolved, type FootingStep } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import {
   addStep,
@@ -14,8 +14,7 @@ import { IconButton } from '../icons/Icon.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { Input } from '../kit/Input.tsx';
 import { MmField, type Update } from './fields.tsx';
-
-const num = (text: string) => parseNumber(text.trim().replace('−', '-'));
+import { shownNumber, typedNumber } from '../kit/typed-number.ts';
 
 interface Asked {
   readonly value: number;
@@ -50,9 +49,9 @@ function Cell(p: { testid: string; label: string; value: number; onSet: (v: numb
       <Input
         data-testid={p.testid}
         aria-label={p.label}
-        value={String(Math.round(p.value)).replace('-', '−')}
+        value={shownNumber(p.value).replace('-', '−')}
         onChange={(e) => {
-          const v = num(e.currentTarget.value);
+          const v = typedNumber(e.currentTarget.value);
           if (Number.isFinite(v)) p.onSet(v);
         }}
       />
@@ -82,7 +81,7 @@ function StepRow({ s, f, step, no }: { s: Session; f: FootingSolved; step: Footi
           testid={`footing-step-at-${no}`}
           label={`Odskok ${no} od začátku (mm)`}
           value={step.at}
-          onSet={(at) => update({ at: Math.max(0, at) })}
+          onSet={(at) => update({ at })}
         />
         <Cell
           testid={`footing-step-drop-${no}`}

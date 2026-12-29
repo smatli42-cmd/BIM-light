@@ -68,7 +68,7 @@ function plan(p: ItemParams) {
 export const TABLE: ItemTemplate = {
   id: 'table',
   name: 'Stůl',
-  markPrefix: 'S',
+  markPrefix: 'ST',
   ifcPredefined: 'TABLE',
   params: [
     { key: 'width', label: 'Délka', default: 1600, min: 600, max: 4000, unit: 'mm' },

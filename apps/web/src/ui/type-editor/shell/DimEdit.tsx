@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { fieldText } from '../../field-picture/NumField.tsx';
 import { stepValue } from '../../field-picture/number-step.ts';
 import type { DimEditing } from './types.ts';
+import { typedNumber } from '../../kit/typed-number.ts';
 
 interface EditProps {
   e: DimEditing;
@@ -27,10 +28,11 @@ function useDimText(p: EditProps) {
   const finish = (write: boolean) => {
     if (done.current) return;
     done.current = true;
-    const v = parseNumber(text);
     p.onDraft(f.id, null);
     p.onDone();
-    if (write && Number.isFinite(v) && text !== fieldText(f.value, f.unit)) f.onSet(v);
+    if (!write || text === fieldText(f.value, f.unit)) return;
+    const v = typedNumber(text);
+    if (Number.isFinite(v)) f.onSet(v);
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Enter') finish(true);

@@ -43,6 +43,27 @@ async function removeWall(page: Page) {
   });
 }
 
+/** Počká, až je neuložená práce opravdu v prohlížeči; propiska názvu hlásí uloženo už od Ctrl+S. */
+const storedWork = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<boolean>((resolve, reject) => {
+            const open = indexedDB.open('bim-light-projekty');
+            open.onerror = () => reject(open.error ?? new Error('databáze'));
+            open.onsuccess = () => {
+              const all = open.result.transaction('projekty').objectStore('projekty').getAll();
+              all.onsuccess = () => {
+                open.result.close();
+                resolve((all.result as { dirty: boolean }[]).some((m) => m.dirty));
+              };
+            };
+          }),
+      ),
+    )
+    .toBe(true);
+
 /** Projekt se čtyřmi stěnami uložený do souboru Dům.bim. */
 async function savedProject(page: Page) {
   await open(page);
@@ -163,7 +184,7 @@ test(`${T}: Obnovit neuloženou práci po startu hned řekne, že soubor je nov�
   await savedProject(page);
   await removeWall(page);
   await removeWall(page);
-  await expect(title(page)).toHaveAttribute('title', /v prohlížeči uloženo/);
+  await storedWork(page);
   await secondTab(page);
   page.on('dialog', (d) => void d.accept());
   await page.reload();
@@ -171,6 +192,23 @@ test(`${T}: Obnovit neuloženou práci po startu hned řekne, že soubor je nov�
   await page.getByTestId('recovery-open').click();
   await expect(bar(page)).toContainText('Máš tu neuloženou práci');
   expect(await walls(page)).toBe(2);
+});
+
+test(`${T}: neuložená práce se nabídne, i když starou stránku prohlížeč zavírá déle`, async ({ page }) => {
+  await savedProject(page);
+  await removeWall(page);
+  await storedWork(page);
+  const key = (await model(page)).project.id;
+  // Zámek projektu po staré stránce podrží 3 s jiná karta, jako by se stará stránka ještě nezavřela.
+  const other = await page.context().newPage();
+  await open(other);
+  await other.evaluate((name) => {
+    void navigator.locks.request(name, () => new Promise((free) => setTimeout(free, 3000)));
+  }, `bim-light-projekt:${key}`);
+  page.on('dialog', (d) => void d.accept());
+  await page.reload();
+  await page.getByTestId('recovery-open').click();
+  await expect.poll(() => walls(page)).toBe(3);
 });
 
 test(`${T}: odebrané povolení, smazaný a nedostažený soubor nehlásí nic`, async ({ page }) => {

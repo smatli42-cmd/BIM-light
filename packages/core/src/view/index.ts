@@ -1,11 +1,13 @@
 export * from './types.ts';
 export * from './effective.ts';
 export * from './draw-view.ts';
+export { shownDimensions } from './dimension-visible.ts';
 export * from './dimension-layouts.ts';
 export * from './working.ts';
 export * from './migrate-v9.ts';
 export * from './temporary.ts';
 export * from './hidden.ts';
+export { phaseHiddenStatuses } from './phase-hidden.ts';
 export { hiddenPartsShown } from './hidden-parts.ts';
 export * from './item-layer.ts';
 export * from './diff.ts';

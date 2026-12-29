@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import { autoNumber, foldersOf, sheetNumber, sheetOfCount } from './folders.ts';
 import { formatLabel } from './formats.ts';
 import { sourceInfo } from './source-info.ts';
-import type { Sheet, SheetData } from './types.ts';
+import type { Sheet, SheetData, SheetDrawing } from './types.ts';
 
 /** Pole výkresu (skupina Výkres) – nejsou v informacích o projektu. */
 export const SHEET_FIELDS: readonly { key: string; label: string }[] = [
@@ -45,10 +45,15 @@ export function sheetScale(m: Model, sheet: Sheet): string {
   return scales.size === 1 ? `1:${[...scales][0]}` : 'dle výkresu';
 }
 
-/** Název výkresu: zadaný, jinak název první kresby (automatický název 3.4), jinak „Výkres“. */
+/**
+ * Název výkresu: zadaný, jinak název první kresby (automatický název 3.4), jinak „Výkres“. Tabulka výkazu výkres
+ * pojmenuje, jen když na něm žádná kresba není (zkušební stavby 4-10: půdorysy s tabulkami nejsou „Výkaz stěn“).
+ */
 export function sheetName(m: Model, sheet: Sheet): string {
   if (sheet.name) return sheet.name;
-  for (const d of sheet.drawings) {
+  const table = (d: SheetDrawing) => d.source.kind === 'schedule';
+  const drawings = sheet.drawings;
+  for (const d of [...drawings.filter((x) => !table(x)), ...drawings.filter(table)]) {
     const n = sourceInfo(m, d.source)?.name;
     if (n) return n;
   }

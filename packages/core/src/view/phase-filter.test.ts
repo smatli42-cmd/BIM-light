@@ -138,3 +138,28 @@ describe('pokyn uživatele 2026-11-26: filtr rekonstrukce pohledu (vzor Arditu /
     expect(Object.values(f.model.relations).filter((r) => r.kind === 'wall-connection')).toEqual([]);
   });
 });
+
+describe('zkušební stavby 4-8: kóty prvků skrytých fází', () => {
+  it('zkušební stavby 4-8: ve výkresu bourání se kóta nové stěny nekreslí, stávající ano; Vše ukáže obě', () => {
+    const { f, walls, neu } = renovation();
+    const dim = (wallId: string) =>
+      f.run('dimension.create', {
+        viewId: f.viewId,
+        kind: 'length',
+        ref: { wallId, face: 'ref' },
+        offset: 800,
+      })[0]!;
+    const [kept, gone] = [dim(walls[1]!), dim(neu)];
+    const shown = () =>
+      new Set(
+        drawView(f.model, f.viewId)
+          .primitives.map((p) => p.source.dimensionId)
+          .filter(Boolean),
+      );
+    expect(shown()).toEqual(new Set([kept, gone]));
+    f.run('view.setPhaseFilter', { viewId: f.viewId, filterId: phase(f, 'Fáze – bourací práce') });
+    expect(shown()).toEqual(new Set([kept]));
+    f.run('view.setPhaseFilter', { viewId: f.viewId, filterId: phase(f, 'Fáze – plánovaný stav') });
+    expect(shown()).toEqual(new Set([kept, gone]));
+  });
+});

@@ -3,6 +3,7 @@ import { wallGeometry } from '@bim-light/core';
 import { describe, expect, it, vi } from 'vitest';
 import { ends, toolBench } from '../../testing/tool-bench.ts';
 import { openStorey } from '../../session/sets.ts';
+import { toolLabel } from '../../ui/layout/tool-defs.ts';
 import { newStairSteps } from './stair-draw.ts';
 
 describe('zkušební stavby 1-1: obdélník stěn drží zvolenou referenční čáru', () => {
@@ -66,5 +67,39 @@ describe('zkušební stavby 1-7: schodiště výstupní čárou', () => {
     b.click(2400, 0);
     expect(toast.mock.calls[0]?.[0]).toContain('je podesta hloubky');
     expect(stairs(b)).toHaveLength(0);
+  });
+});
+
+describe('standard-rucni-kresleni 2.10 / zkušební stavby 6-3: vkládané kusy sedí na kroku myši', () => {
+  const roof = () => {
+    const b = toolBench();
+    const outline = [
+      { x: 0, y: 0 },
+      { x: 9000, y: 0 },
+      { x: 9000, y: 7000 },
+      { x: 0, y: 7000 },
+    ];
+    const typeId = Object.keys(b.s.model.slabTypes)[0];
+    const r = b.s.run('slab.create', { storeyId: b.s.storeyId, typeId, outline, slabFunction: 'roof' });
+    if (!r.ok) throw new Error(r.error.message);
+    b.s.setTool('drain');
+    return b;
+  };
+  const drain = (b: ReturnType<typeof toolBench>) => Object.values(b.s.model.drains)[0]?.point;
+
+  it('vpusť kliknutá v 4498,3 × 3510,67 padne na 4500 × 3510', () => {
+    const b = roof();
+    b.click(4498.3, 3510.67);
+    expect(drain(b)).toEqual({ x: 4500, y: 3510 });
+  });
+});
+
+describe('koncepce rozhraní / zkušební stavby 6-2: info box má český nadpis i mimo palety', () => {
+  it('Vložit, Přiblížit oknem a atyp se nejmenují svým vnitřním klíčem', () => {
+    const b = toolBench();
+    for (const id of ['paste', 'zoomwin', 'atyp'] as const) {
+      const s = { ...b.s, tool: { id } } as unknown as typeof b.s;
+      expect(toolLabel(s)).not.toBe(id);
+    }
   });
 });

@@ -1,7 +1,7 @@
 // Info box stěny (koncepce rozhraní, část 2 D): výchozí nastavení nových stěn (nástroj Stěna) a vlastnosti
 // vybraných stěn. Instance = vlastnosti prvku, Typ = úprava skladby (platí pro všechny stěny typu).
 import { NewWallHeight } from './NewWallHeight.tsx';
-import { bandThickness, parseNumber, type Wall, type WallType } from '@bim-light/core';
+import { bandThickness, type Wall, type WallType } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { selectSameType } from '../../interaction/tools/select/wall-items.ts';
 import type { Session } from '../../session/session.ts';
@@ -25,6 +25,7 @@ import { WallJoinsSection } from './WallJoins.tsx';
 import { NewTaperFields, SelectedTaperFields } from './WallTaper.tsx';
 import { WallCopingSection } from './WallCoping.tsx';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 /** Záložka Typ: přehled skladby a otevření okna Editor typů (úprava vrstev). */
 function TypeTab({ s, type }: { s: Session; type: WallType }) {
@@ -39,6 +40,13 @@ function TypeTab({ s, type }: { s: Session; type: WallType }) {
 }
 
 const REF_INFO = 'Čára, která zůstane na místě při změně tloušťky; stěna se rozšíří od ní.';
+
+/** Kam od čáry kreslení roste tloušťka: s čarou vně leží stěna na druhé straně než s čarou uvnitř. */
+export function thicknessSide(s: Pick<Session, 'wallRefLine' | 'wallSide'>): string {
+  if (s.wallRefLine === 'axis') return 'Tloušťka na obě strany od čáry kreslení';
+  const left = (s.wallSide === 'left') !== (s.wallRefLine === 'opp-face');
+  return `Tloušťka ${left ? 'vlevo' : 'vpravo'} od směru kreslení`;
+}
 
 /** Nástroj Stěna bez výběru: výchozí nastavení nových stěn. */
 export function NewWallInfo({ s }: { s: Session }) {
@@ -69,7 +77,7 @@ export function NewWallInfo({ s }: { s: Session }) {
               onFlip={() => set(() => (s.wallSide = s.wallSide === 'left' ? 'right' : 'left'))}
             />
             <p class="muted" data-testid="new-side">
-              Tloušťka {s.wallSide === 'left' ? 'vlevo' : 'vpravo'} od směru kreslení
+              {thicknessSide(s)}
             </p>
           </Section>
           <Section title="Konstrukce">
@@ -92,7 +100,7 @@ function Construction({ s, walls }: { s: Session; walls: Wall[] }) {
     return band ? String(bandThickness(band)) : '';
   });
   const setThickness = (text: string) => {
-    const t = parseNumber(text);
+    const t = typedNumber(text, 'positive');
     if (t > 0) s.run('wall.setThickness', { wallIds: walls.map((w) => w.id), thickness: t });
   };
   return (

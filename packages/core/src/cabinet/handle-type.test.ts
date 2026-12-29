@@ -31,18 +31,18 @@ function cab() {
   return { f, id: cid, c: () => f.model.cabinets[cid] as Cabinet };
 }
 
-const types = (f: F) => Object.values(f.model.itemTypes).filter((t) => t.mark.startsWith('U'));
+const types = (f: F) => Object.values(f.model.itemTypes).filter((t) => t.mark.startsWith('UCH'));
 
 describe(`${P}: úchytka čela = typ předmětu`, () => {
-  it(`${P} / 3: madlo 160 na dvou přihrádkách = jeden typ U1; madlo 320 = U2 s vlastním řádkem kování`, () => {
+  it(`${P} / 3: madlo 160 na dvou přihrádkách = jeden typ UCH1; madlo 320 = UCH2 s vlastním řádkem kování`, () => {
     const { f, id, c } = cab();
     const bar = (length: number) => ({ template: 'handleBar', params: { length } });
     f.run('cabinet.setSpace', { cabinetId: id, path: [0], handle: bar(160) });
     f.run('cabinet.setSpace', { cabinetId: id, path: [1], handle: bar(160) });
     f.run('cabinet.setSpace', { cabinetId: id, path: [2], handle: bar(320) });
     expect(types(f).map((t) => [t.mark, t.name])).toEqual([
-      ['U1', 'Madlo rozteč 160 mm'],
-      ['U2', 'Madlo rozteč 320 mm'],
+      ['UCH1', 'Madlo rozteč 160 mm'],
+      ['UCH2', 'Madlo rozteč 320 mm'],
     ]);
     expect(handleRows(f, c())).toEqual(['Madlo rozteč 160 mm × 2', 'Madlo rozteč 320 mm × 1']);
     // Bod 2: knoflík a lišta mají stejné texty jako dřív.

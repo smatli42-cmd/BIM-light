@@ -3,6 +3,7 @@
 // povrchem. Bez kliku (AI) jde přepad do nejnižšího místa. Nástroj zůstane aktivní, Esc ukončí.
 import { allSlabs, nearestOnPath, parapetEdges, type ParapetEdge, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { modelPoint } from '../../session/snap-cache.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
 /** Atika do této vzdálenosti od kliku (mm). */
@@ -37,7 +38,7 @@ export class ScupperTool implements Tool {
       this.s.toast('Klikni k atice ploché střechy', 'bad');
       return;
     }
-    this.s.run('scupper.place', { wallId: e.wall.id, point: p.world });
+    this.s.run('scupper.place', { wallId: e.wall.id, point: modelPoint(this.s, p) });
   }
 
   move(p: PointerInfo) {

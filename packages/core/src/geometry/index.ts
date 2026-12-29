@@ -8,3 +8,4 @@ export * from './arc-build.ts';
 export * from './segment-cuts.ts';
 export * from './bulge-path.ts';
 export * from './slat-layout.ts';
+export * from './long-list.ts';

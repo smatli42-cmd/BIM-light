@@ -1,7 +1,7 @@
 // Pohledy (fasády) kolem budovy (Revit „Elevation“ ×4, Archicad „Elevation“): obálka stěn a desek hlavního
 // modelu + odstup, čtyři čáry kolem ní, každá se dívá dovnitř. Název podle světové strany, kam fasáda hledí
 // (georeference: natočení osy Y od severu), např. „Jižní“ (skupina v Obsahu se jmenuje Pohledy).
-import { tessellate, type Vec2 } from '../geometry/index.ts';
+import { maxOf, minOf, pushAll, tessellate, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
@@ -47,7 +47,7 @@ export function elevationName(model: Model, look: Vec2): string {
  */
 function wallEnvelope(model: Model, wall: Wall): Vec2[] {
   const fs = [wallSection(model, wall).faces, wallSection(model, wall, undefined, 1).faces];
-  const r = Math.max(...fs.flatMap((f) => [Math.abs(f.ref), Math.abs(f.opp)]));
+  const r = maxOf(fs.flatMap((f) => [Math.abs(f.ref), Math.abs(f.opp)]));
   return tessellate(wall.path).flatMap((p) => [
     { x: p.x - r, y: p.y - r },
     { x: p.x + r, y: p.y + r },
@@ -57,12 +57,12 @@ function wallEnvelope(model: Model, wall: Wall): Vec2[] {
 /** Obálka modelu v půdorysu (stěny a desky hlavního modelu); null = prázdný model. */
 export function modelEnvelope(model: Model): { min: Vec2; max: Vec2 } | null {
   const pts: Vec2[] = [];
-  for (const w of allWalls(model)) if (w.variant.kind === 'main') pts.push(...wallEnvelope(model, w));
-  for (const s of allSlabs(model)) if (s.variant.kind === 'main') pts.push(...s.outline);
+  for (const w of allWalls(model)) if (w.variant.kind === 'main') pushAll(pts, wallEnvelope(model, w));
+  for (const s of allSlabs(model)) if (s.variant.kind === 'main') pushAll(pts, s.outline);
   if (!pts.length) return null;
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
-  return { min: { x: Math.min(...xs), y: Math.min(...ys) }, max: { x: Math.max(...xs), y: Math.max(...ys) } };
+  return { min: { x: minOf(xs), y: minOf(ys) }, max: { x: maxOf(xs), y: maxOf(ys) } };
 }
 
 /** Čtyři pohledy kolem obálky; čára je o odstup delší na obě strany, dívá se doleva = dovnitř. */

@@ -47,7 +47,7 @@ interface Sizes {
 const SIZES = {
   depth: S.number('hloubka i s opláštěním (mm)', { minimum: FRONT_DEPTH.min, maximum: FRONT_DEPTH.max }),
   height: {
-    anyOf: [S.number('mm', { exclusiveMinimum: 0 }), { type: 'null' as const }],
+    oneOf: [S.number('mm', { exclusiveMinimum: 0 }), { type: 'null' as const }],
     description: 'horní hrana nad podlahou podlaží (mm), null = ke stropu',
   },
   from: S.number('levý kraj od levého rohu úseku stěny při pohledu z místnosti (mm)', { minimum: 0 }),

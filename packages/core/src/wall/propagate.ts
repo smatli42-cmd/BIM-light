@@ -2,12 +2,14 @@
 // Pohne se jen to, co příkaz změnil („řidiči“); stěny s uloženým vztahem se natáhnou, nic dalšího.
 import {
   carrierOf,
+  dist,
   distanceToCarrier,
   endPoint,
   intersectNearest,
   withEnd,
   type Carrier,
   type PathEnd,
+  type Vec2,
 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -26,16 +28,29 @@ export type WallMotion = Readonly<Record<PathEnd, EndMotion>>;
 
 const TOL = 0.5;
 
+/** Konec stěny jako klíč: každý má po příkazu jedno místo. */
+const keyOf = (id: Id, end: PathEnd) => `${id} ${end}`;
+
 class Draft {
   readonly walls = new Map<Id, Wall>();
   readonly removedRelations = new Set<Id>();
-  constructor(readonly model: Model) {}
+  /** Místo konců, které už určil roh nebo hostitel; další napojená stěna se dotáhne k němu. */
+  readonly placed = new Map<string, Vec2>();
+  /** `drivers` = stěny, které změnil příkaz; ty se za jinou stěnou nenatahují. */
+  constructor(
+    readonly model: Model,
+    readonly drivers: ReadonlyMap<Id, WallMotion>,
+  ) {}
   wall(id: Id): Wall {
     return this.walls.get(id) ?? getWall(this.model, id);
   }
-  setEnd(id: Id, end: PathEnd, p: { x: number; y: number }) {
+  end(id: Id, end: PathEnd): Vec2 {
+    return endPoint(this.wall(id).path, end);
+  }
+  setEnd(id: Id, end: PathEnd, p: Vec2) {
     const w = this.wall(id);
     this.walls.set(id, { ...w, path: withEnd(w.path, end, p) });
+    this.placed.set(keyOf(id, end), p);
   }
   result(): Model {
     const elements = { ...this.model.elements };
@@ -44,73 +59,107 @@ class Draft {
   }
 }
 
+interface Link {
+  readonly connId: Id;
+  /** Konec této stěny (null = druhá stěna se napojuje uprostřed ní). */
+  readonly end: PathEnd | null;
+  readonly otherId: Id;
+  readonly otherEnd: PathEnd | null;
+}
+
+/** Napojení stěny; konec na nepohnuté stěně (T) první – ten mu určí místo a roh se dotáhne za ním. */
+function linksOf(d: Draft, id: Id): Link[] {
+  const links = connectionsOf(d.model, id).flatMap((conn): Link[] => {
+    const { own, other } = sidesFor(conn, id);
+    // Visící napojení (vadný soubor) se přeskočí, jako v kresbě uzlů (junction/nodes.ts).
+    if (!findWall(d.model, other.wallId)) return [];
+    const [end, otherEnd] = [typeToEnd(own.at), typeToEnd(other.at)];
+    return [{ connId: conn.id, end, otherId: other.wallId, otherEnd }];
+  });
+  return [...links.filter((l) => !l.otherEnd), ...links.filter((l) => l.otherEnd)];
+}
+
 /** Posune konec stěny po její nosné čáře na cílovou čáru. Vrací true, když se pohnul. */
 function slide(d: Draft, id: Id, end: PathEnd, target: Carrier): boolean {
-  const w = d.wall(id);
-  const p = intersectNearest(carrierOf(w.path), target, endPoint(w.path, end));
+  const from = d.end(id, end);
+  const p = intersectNearest(carrierOf(d.wall(id).path), target, from);
   if (!p) return false;
   d.setEnd(id, end, p);
   return true;
 }
 
-/** Zpracuje jeden vztah z pohledu stěny `id`, která se pohnula. Vrací konec druhé stěny, který se změnil. */
-function follow(d: Draft, id: Id, motion: WallMotion, connId: Id, fixed: Set<Id>): [Id, PathEnd] | null {
-  const conn = d.model.relations[connId];
-  if (conn?.kind !== 'wall-connection') return null;
-  const { own, other } = sidesFor(conn, id);
-  // Visící napojení (vadný soubor) se přeskočí, jako v kresbě uzlů (junction/nodes.ts).
-  if (fixed.has(other.wallId) || !findWall(d.model, other.wallId)) return null;
-  const ownEnd = typeToEnd(own.at);
-  const otherEnd = typeToEnd(other.at);
-  const w = d.wall(id);
-  if (ownEnd === null) {
+/** Konce vybraných stěn, které se stýkají v jednom rohu s koncem `end` stěny `id` (i s ním). */
+function cornerOf(d: Draft, id: Id, end: PathEnd): [Id, PathEnd][] {
+  const out: [Id, PathEnd][] = [[id, end]];
+  const seen = new Set([keyOf(id, end)]);
+  for (const [wallId, at] of out)
+    for (const l of linksOf(d, wallId)) {
+      if (l.end !== at || !l.otherEnd || !d.drivers.has(l.otherId)) continue;
+      const key = keyOf(l.otherId, l.otherEnd);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push([l.otherId, l.otherEnd]);
+    }
+  return out;
+}
+
+/**
+ * Místo rohu posunuté stěny s nepohnutou `other`: průsečík jejich čar. Stýká-li se v rohu víc vybraných stěn a každá
+ * by sklouzla jinam, zůstane roh tam, kam ho příkaz posunul. Místo, které už určilo jiné napojení, se nemění.
+ */
+function cornerPoint(d: Draft, id: Id, end: PathEnd, other: Id): Vec2 {
+  const here = d.end(id, end);
+  if (d.placed.has(keyOf(id, end))) return here;
+  // Čára sousedky před příkazem: jejím druhým koncem už mohla pohnout jiná vybraná stěna (stěny v jedné přímce).
+  const target = carrierOf(getWall(d.model, other).path);
+  const corner = cornerOf(d, id, end);
+  const hits = corner.map(([w, at]) =>
+    d.drivers.get(w)?.[at] === 'free'
+      ? intersectNearest(carrierOf(d.wall(w).path), target, d.end(w, at))
+      : null,
+  );
+  const [first] = hits;
+  const p = first && hits.every((h) => h && dist(h, first) < TOL) ? first : here;
+  for (const [w, at] of corner) d.setEnd(w, at, p);
+  return p;
+}
+
+/** Zpracuje jedno napojení z pohledu stěny `id`, která se pohnula. Vrací konec druhé stěny, který se změnil. */
+function follow(d: Draft, id: Id, motion: WallMotion, l: Link): [Id, PathEnd] | null {
+  const { end, otherId, otherEnd } = l;
+  if (d.drivers.has(otherId) || (otherEnd && d.placed.has(keyOf(otherId, otherEnd)))) return null;
+  if (end === null) {
     // Já jsem hostitel (T): konec druhé stěny se natáhne k mé nové poloze.
-    return otherEnd && slide(d, other.wallId, otherEnd, carrierOf(w.path)) ? [other.wallId, otherEnd] : null;
+    return otherEnd && slide(d, otherId, otherEnd, carrierOf(d.wall(id).path)) ? [otherId, otherEnd] : null;
   }
-  const m = motion[ownEnd];
-  if (m === 'none') return null;
-  const x = d.wall(other.wallId);
+  if (motion[end] === 'none') return null;
   if (otherEnd === null) {
     // Můj konec leží na nepohnuté stěně (T): klouže k ní, nebo se při tažení mimo vztah zruší.
-    if (m === 'free') slide(d, id, ownEnd, carrierOf(x.path));
-    else if (distanceToCarrier(endPoint(w.path, ownEnd), carrierOf(x.path)) > TOL)
-      d.removedRelations.add(conn.id);
+    const host = carrierOf(d.wall(otherId).path);
+    if (motion[end] === 'free') slide(d, id, end, host);
+    else if (distanceToCarrier(d.end(id, end), host) > TOL) d.removedRelations.add(l.connId);
     return null;
   }
   // Roh: společný bod.
-  let p = endPoint(w.path, ownEnd);
-  if (m === 'free') {
-    const hit = intersectNearest(carrierOf(w.path), carrierOf(x.path), p);
-    if (hit) {
-      p = hit;
-      d.setEnd(id, ownEnd, p);
-    }
-  }
-  d.setEnd(other.wallId, otherEnd, p);
-  return [other.wallId, otherEnd];
+  const p = motion[end] === 'free' ? cornerPoint(d, id, end, otherId) : d.end(id, end);
+  d.setEnd(otherId, otherEnd, p);
+  return [otherId, otherEnd];
 }
 
 /**
  * Po změně stěn (řidičů) natáhne napojené stěny podle uložených vztahů.
- * Každá navazující stěna se změní nejvýš jednou; řidiči se už nehýbou jinak, než určil příkaz
- * (kromě sklouznutí volného konce k hostiteli).
+ * Každý konec navazující stěny se změní nejvýš jednou (stěnu mezi dvěma vybranými natáhnou obě); řidiči se už
+ * nehýbou jinak, než určil příkaz (kromě sklouznutí volného konce k nepohnuté stěně). Pořadí výběru nerozhoduje.
  */
 export function propagateConnections(model: Model, drivers: ReadonlyMap<Id, WallMotion>): Model {
-  const d = new Draft(model);
-  const motions = new Map(drivers);
-  const fixed = new Set(drivers.keys());
-  const queue = [...drivers.keys()];
-  while (queue.length > 0) {
-    const id = queue.shift() as Id;
-    const motion = motions.get(id) ?? { start: 'none', end: 'none' };
-    for (const conn of connectionsOf(model, id)) {
-      const changed = follow(d, id, motion, conn.id, fixed);
+  const d = new Draft(model, drivers);
+  const queue: [Id, WallMotion][] = [...drivers].sort(([a], [b]) => (a < b ? -1 : 1));
+  for (const [id, motion] of queue)
+    for (const l of linksOf(d, id)) {
+      const changed = follow(d, id, motion, l);
       if (!changed) continue;
       const [otherId, end] = changed;
-      fixed.add(otherId);
-      motions.set(otherId, { start: 'none', end: 'none', [end]: 'pinned' });
-      queue.push(otherId);
+      queue.push([otherId, { start: 'none', end: 'none', [end]: 'pinned' }]);
     }
-  }
   return d.result();
 }

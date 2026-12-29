@@ -113,6 +113,38 @@ test(`${T}: obnova po znovunačtení stránky nabídne neuloženou práci`, asyn
   await expect(page.getByTestId('recovery-banner')).toHaveCount(0);
 });
 
+test('STAV-ukladani 40: když prohlížeči dojde místo, lišta zůstane, dokud se práce neuloží', async ({
+  page,
+}) => {
+  const full = (on: boolean) =>
+    page.evaluate((yes) => {
+      navigator.storage.estimate = async () => ({ usage: yes ? 99 : 0, quota: yes ? 100 : 1e10 });
+    }, on);
+  const bar = page.getByTestId('storage-banner');
+  await open(page);
+  await full(true);
+  await room(page);
+  await expect(bar).toContainText('Práce se teď průběžně neukládá (v prohlížeči dochází místo)');
+  // Hláška po čtyřech vteřinách zmizí, lišta ne.
+  await expect(page.getByTestId('toast')).toHaveCount(0, { timeout: 10_000 });
+  await expect(bar).toBeVisible();
+  await page.getByTestId('storage-backups').click();
+  await expect(page.getByTestId('backups-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.screenshot({ path: test.info().outputPath('lista-mista.png') });
+  const download = page.waitForEvent('download');
+  await page.getByTestId('storage-save').click();
+  await download;
+  await expect(bar).toHaveCount(0);
+  // Místo se uvolnilo: další změna se zase ukládá.
+  await full(false);
+  await page.evaluate(() =>
+    window.__bim!.run('storey.create', { name: 'Půda', elevation: 9000, height: 3000 }),
+  );
+  await stored(page);
+  await expect(bar).toHaveCount(0);
+});
+
 test(`${T}: ukázka nepřepíše rozdělaný projekt (samostatný projekt)`, async ({ page }) => {
   await open(page);
   await room(page);

@@ -8,6 +8,8 @@ export interface PieceSize {
   readonly width: number;
   readonly depth: number;
   readonly height: number;
+  /** Spodek kusu nad podlažím (mm): nad nízkou předstěnou visí kus na stěně za ní. */
+  readonly elevation?: number;
 }
 export interface PiecePlace {
   /** Bod příkazu: u stěny střed šířky, volně levý přední roh. */
@@ -27,7 +29,7 @@ function frameOf(pl: { position: Vec2; angle: number }) {
 const boxOf = (d: PieceSize) => ({ x: 0, y: 0, z: 0, dx: d.width, dy: d.depth, dz: d.height });
 
 export function placePiece(s: Session, at: Vec2, d: PieceSize, turn: number, alt: boolean): PiecePlace {
-  const found = placeCabinetAt(s.model, s.storeyId, at, d.width, d.depth);
+  const found = placeCabinetAt(s.model, s.storeyId, at, d.width, d.depth, d.elevation);
   const pl = found.wallId ? found : { ...found, angle: turn };
   if (alt) return { ...pl, point: at };
   const f = frameOf(pl);

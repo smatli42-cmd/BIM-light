@@ -123,7 +123,7 @@ const OPS = {
 } as const;
 
 import { roofUnder } from './outline-under.ts';
-export { outlineUnder, roofUnder } from './outline-under.ts';
+export { isOpenArea, outlineUnder, roofUnder } from './outline-under.ts';
 
 /**
  * Hrana střechy (okap, hřeben, nároží…) má přednost před stěnou pod ní (střecha leží nad): vrátí režim

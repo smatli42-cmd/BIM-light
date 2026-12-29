@@ -27,7 +27,7 @@ import { symbolBounds } from '../symbol/draw.ts';
 import { viewScale } from '../drafting/text.ts';
 import { dimensionLookIn } from '../dimension/look.ts';
 import type { SelectionKey } from '../transform/types.ts';
-import { dimensionFacts, isDimensionVisible } from '../view/draw-view.ts';
+import { dimensionFacts, isDimensionVisible, shownDimensions } from '../view/dimension-visible.ts';
 import { isSelectable } from '../view/selectable.ts';
 import type { View } from '../view/types.ts';
 import { selectableWallGeometry } from './pick.ts';
@@ -52,7 +52,14 @@ export type BoxPicker = (c: BoxContext) => Id[];
 export function dimensionPoints(model: Model, view: View, id: Id): Vec2[] {
   const d = model.dimensions[id];
   const lay =
-    d && layoutDimension(model, d, view.scale, dimensionLookIn(model.display, view, dimensionFacts(d)).set);
+    d &&
+    layoutDimension(
+      model,
+      d,
+      view.scale,
+      dimensionLookIn(model.display, view, dimensionFacts(d)).set,
+      shownDimensions(model, view),
+    );
   if (!lay) return [];
   return [...lay.line, ...lay.extensions.flat(), lay.textAt];
 }

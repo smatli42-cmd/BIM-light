@@ -14,8 +14,10 @@ import {
   type Roof,
   type RoofFrameSettings,
 } from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
+import { askChoice } from '../../session/choice.ts';
 import type { Session } from '../../session/session.ts';
+import { enterConfirms } from '../kit/enter-confirms.ts';
 import { useSession } from '../use-session.ts';
 import { plural } from '../content-list/types.ts';
 import { FrameFields, type SetField } from './FrameFields.tsx';
@@ -160,7 +162,7 @@ function Foot({ s, roof, tab, draft, set, ok }: FootProps) {
   );
 }
 
-function Body({ s, roof }: { s: Session; roof: Roof }) {
+function Body({ s, roof, changed }: { s: Session; roof: Roof; changed: () => void }) {
   const frame = frameOfRoof(s.model, roof.id);
   const start = (): RoofFrameSettings => {
     const r = s.editor.query('roofFrame.preview', { roofId: roof.id });
@@ -171,7 +173,8 @@ function Body({ s, roof }: { s: Session; roof: Roof }) {
     };
     return frame ? base : { ...base, status: s.options.newStatus };
   };
-  const [draft, setDraft] = useState<RoofFrameSettings>(start);
+  const [draft, setDraft0] = useState<RoofFrameSettings>(start);
+  const setDraft = (d: RoofFrameSettings) => (changed(), setDraft0(d));
   const [tab, setTab] = useState<FramePart>('rafters');
   const set: SetField = (key, v) => setDraft({ ...draft, [key]: v });
   const elevation = s.model.storeys[roof.storeyId]?.elevation ?? 0;
@@ -207,25 +210,43 @@ function Body({ s, roof }: { s: Session; roof: Roof }) {
   );
 }
 
+/** Esc s rozdělaným nastavením se zeptá; Zrušit zavírá bez ptaní (řekl si o to uživatel). */
+async function leave(s: Session, changed: boolean) {
+  if (!changed) return closeFrameDialog(s);
+  const answer = await askChoice(s, {
+    title: 'Zavřít nastavení krovu?',
+    text: 'Změny v okně ještě nejsou použité.',
+    options: [
+      { id: 'stay', label: 'Pokračovat v úpravách' },
+      { id: 'drop', label: 'Zahodit změny', danger: true },
+    ],
+  });
+  if (answer === 'drop') closeFrameDialog(s);
+}
+
 export function RoofFrameDialog({ s }: { s: Session }) {
   useSession(s);
   const roofId = frameDialogRoof(s);
+  const changed = useRef<string | null>(null);
+  if (!roofId) changed.current = null;
   const roof = roofId ? findRoof(s.model, roofId) : undefined;
   if (!roof) return null;
   return (
-    <div class="dialog-back" onMouseDown={(e) => e.target === e.currentTarget && closeFrameDialog(s)}>
+    <div class="dialog-back" onMouseDown={(e) => e.stopPropagation()}>
       <div
         class="dialog frame-dialog panel"
         role="dialog"
+        tabIndex={-1}
         aria-label="Nastavení krovu"
         data-testid="frame-dialog"
         onKeyDown={(e) => {
           e.stopPropagation();
-          if (e.key === 'Escape') closeFrameDialog(s);
+          if (e.key === 'Escape') void leave(s, changed.current === roof.id);
+          enterConfirms(e, 'outside');
         }}
       >
         <h2>{frameOfRoof(s.model, roof.id) ? 'Nastavení krovu' : 'Vytvořit krov'} – průvodce</h2>
-        <Body key={roof.id} s={s} roof={roof} />
+        <Body key={roof.id} s={s} roof={roof} changed={() => (changed.current = roof.id)} />
       </div>
     </div>
   );

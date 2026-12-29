@@ -68,13 +68,16 @@ function slabPatterns(c: PlanContext, s: Slab): Primitive[] {
   if (!mayHavePattern(model, s) || slabCutRelation(model, s, view.cutPlane) !== 'below') return [];
   const g = resolveGraphics(model.display, view, elementFacts(model, s));
   if (!g.effect.visible) return [];
+  const item = g.item('slab.surfacePattern');
   return elementFaces(model, s).flatMap((face) => {
+    // Bez vzoru není co ořezávat: odečtení všech místností a stěn podlaží je z celé kresby nejdražší.
+    if (!surfacePatternOf(model, face.appearanceId, item, view.scale)) return [];
     const v = planViewFace(face);
     const polys = difference(
       [...face.region],
       c.covers().map((r) => r.map((q) => toFace(v, q))),
     );
-    return faceLines(model, view.scale, { face, view: v, polys }, g.item('slab.surfacePattern'), s.id);
+    return faceLines(model, view.scale, { face, view: v, polys }, item, s.id);
   });
 }
 

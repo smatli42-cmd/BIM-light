@@ -2,6 +2,8 @@
 // okna rozepsaný text nepřepíše, odmítnutá hodnota se vrátí na platnou a prázdné číslo se nezapíše jako 0.
 import type { CSSProperties, JSX, TargetedEvent } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
+import { refuseNumber } from './typed-number.ts';
+import { MIXED } from './mixed.tsx';
 
 type Changed = TargetedEvent<HTMLInputElement, Event>;
 
@@ -12,7 +14,7 @@ interface InputProps {
   readonly type?: 'text' | 'number' | 'date';
   /** Prázdné číselné pole má vlastní význam (výchozí, neomezené) – předá se volajícímu. */
   readonly empty?: boolean;
-  /** Pole patří víc prvkům s různou hodnotou: Enter zapíše i hodnotu, kterou pole už ukazuje. */
+  /** Pole patří víc prvkům s různou hodnotou: je prázdné s nápisem „různé“ a zapíše až napsanou hodnotu. */
   readonly mixed?: boolean;
   /** Pole otevřené k psaní: kurzor si vezme jednou, ne při každém překreslení. */
   readonly focusOnOpen?: boolean;
@@ -32,7 +34,7 @@ interface InputProps {
 
 export function Input({ value, empty, mixed, focusOnOpen, onChange, ...rest }: InputProps) {
   const el = useRef<HTMLInputElement>(null);
-  const text = String(value);
+  const text = mixed ? '' : String(value);
   const shown = useRef(text);
   shown.current = text;
   const show = () => {
@@ -52,21 +54,23 @@ export function Input({ value, empty, mixed, focusOnOpen, onChange, ...rest }: I
   return (
     <input
       {...(rest as JSX.IntrinsicElements['input'])}
+      {...(mixed && { placeholder: MIXED })}
       ref={el}
       onChange={(e) => {
         if (typing.current) return;
         // Prázdné i nečitelné číslo má v poli typu number hodnotu ''.
         const nothing = rest.type === 'number' && e.currentTarget.value === '';
-        if (!nothing || (empty && !e.currentTarget.validity.badInput)) onChange(e);
+        const bad = e.currentTarget.validity.badInput;
+        const untouched = mixed && !bad && !e.currentTarget.value.trim();
+        if (untouched) return show();
+        if (!nothing || (empty && !bad)) onChange(e);
+        else refuseNumber(bad ? 'V poli není číslo.' : 'Pole nejde nechat prázdné.');
         // Až po překreslení: přijatá hodnota zůstane, odmítnutá se vrátí.
         requestAnimationFrame(show);
       }}
       onBlur={endTyping}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') {
-          endTyping(e);
-          if (mixed && e.currentTarget.value === shown.current) onChange(e);
-        }
+        if (e.key === 'Enter') endTyping(e);
         if (rest.type === 'date' && /^(\d|Backspace|Delete|ArrowUp|ArrowDown)$/.test(e.key))
           typing.current = true;
         if (e.key !== 'Escape' || e.currentTarget.value === shown.current) return;

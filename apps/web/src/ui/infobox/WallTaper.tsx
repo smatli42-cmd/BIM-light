@@ -1,10 +1,11 @@
 // Lichoběžníková stěna v info boxu (STAV-steny-tvar, vzor Archicad Geometrie stěny): tloušťka na začátku
 // a na konci u nové stěny (metoda Lichoběžníková) i u vybrané přímé stěny; „Rovná“ lichoběžník zruší.
-import { parseNumber, wallThicknesses, type Wall } from '@bim-light/core';
+import { wallThicknesses, type Wall } from '@bim-light/core';
 import { newWallTaper, taperThicknesses } from '../../session/new-wall-taper.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 import { Input } from '../kit/Input.tsx';
+import { shownNumber, typedNumber } from '../kit/typed-number.ts';
 
 const INFO =
   'Mění se proměnná vrstva skladby (výchozí nosná), ostatní vrstvy drží tloušťku. Referenční čára stojí, ' +
@@ -16,9 +17,9 @@ function Num(p: { label: string; value: number; testid: string; onSet: (v: numbe
       {p.label}
       <Input
         data-testid={p.testid}
-        value={Math.round(p.value)}
+        value={shownNumber(p.value)}
         onChange={(e) => {
-          const v = parseNumber(e.currentTarget.value);
+          const v = typedNumber(e.currentTarget.value, 'positive');
           if (v > 0) p.onSet(v);
         }}
       />

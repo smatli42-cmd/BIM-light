@@ -1,6 +1,6 @@
 // Prostupy vybraného pasu a nastavení nástroje Prostup základem (Z3, návrh základů 3.9): tvar, rozměr, výška dna
 // od ±0,000, označení, co prostupem vede a profese.
-import { openingTexts, type FootingOpening, type FootingSolved } from '@bim-light/core';
+import { FOOTING_OPENING_SIZE, openingTexts, type FootingOpening, type FootingSolved } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { footingOpeningDefaults, hoverAlong, hoveredAlong } from '../../session/footing-along.ts';
 import type { Session } from '../../session/session.ts';
@@ -31,6 +31,8 @@ function Text(p: {
   );
 }
 
+const SIZE = FOOTING_OPENING_SIZE;
+
 /** Pole společná nástroji a vybranému prostupu; `floor` = podlaha podlaží nad ±0,000. */
 function Fields(p: { v: Values; floor: number; testid: string; set: Update }) {
   const { v, set, testid } = p;
@@ -49,11 +51,29 @@ function Fields(p: { v: Values; floor: number; testid: string; set: Update }) {
         </select>
       </label>
       {v.shape === 'circle' ? (
-        <MmField label="Průměr (mm)" testid={`${testid}-width`} value={v.width} onSet={size('width')} />
+        <MmField
+          label="Průměr (mm)"
+          testid={`${testid}-width`}
+          value={v.width}
+          rule={SIZE}
+          onSet={size('width')}
+        />
       ) : (
         <div class="ft-two">
-          <MmField label="Šířka (mm)" testid={`${testid}-width`} value={v.width} onSet={size('width')} />
-          <MmField label="Výška (mm)" testid={`${testid}-height`} value={v.height} onSet={size('height')} />
+          <MmField
+            label="Šířka (mm)"
+            testid={`${testid}-width`}
+            rule={SIZE}
+            value={v.width}
+            onSet={size('width')}
+          />
+          <MmField
+            label="Výška (mm)"
+            testid={`${testid}-height`}
+            rule={SIZE}
+            value={v.height}
+            onSet={size('height')}
+          />
         </div>
       )}
       <MmField
@@ -115,7 +135,7 @@ function Opening({ s, f, o }: { s: Session; f: FootingSolved; o: FootingSolved['
           label="Osa od začátku"
           testid="footing-opening-at"
           value={o.opening.at}
-          onSet={(at) => at !== null && set({ at: Math.max(0, at) })}
+          onSet={(at) => at !== null && set({ at })}
         />
       </div>
       <Fields v={o.opening} floor={f.floor} testid="footing-opening" set={set} />

@@ -4,6 +4,7 @@ import { resolveHeight, type ResolvedHeight } from '../model/height.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
+import { sameData } from '../solids-3d/same-data.ts';
 import { builtModel } from '../wall/built-model.ts';
 import type { Wall, WallLayer } from '../wall/types.ts';
 import { wallBase, wallTop } from './base-slab.ts';
@@ -45,7 +46,7 @@ export function wallHeight(input: Model, wall: Wall): WallHeight {
   const ofModel = heights(model);
   const hit = ofModel.get(wall);
   if (hit) return hit;
-  const h = computeHeight(model, wall);
+  const h = settled(model, wall, computeHeight(model, wall));
   ofModel.set(wall, h);
   return h;
 }
@@ -71,6 +72,17 @@ const heights = modelMemo(
   () => '',
   () => new WeakMap<Wall, WallHeight>(),
 );
+
+const last = new WeakMap<Wall, { readonly type: unknown; readonly h: WallHeight }>();
+
+/** Výška, která vyšla stejně jako v předchozím modelu, je týž objekt: navazující výpočty podle ní poznají, že platí. */
+function settled(model: Model, wall: Wall, h: WallHeight): WallHeight {
+  const type = model.wallTypes[wall.typeId];
+  const old = last.get(wall);
+  if (old && old.type === type && sameData(old.h, h)) return old.h;
+  last.set(wall, { type, h });
+  return h;
+}
 
 function computeHeight(model: Model, wall: Wall): WallHeight {
   countWork('wallHeight');

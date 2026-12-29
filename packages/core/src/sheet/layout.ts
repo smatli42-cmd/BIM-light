@@ -45,7 +45,7 @@ export function boxCenter(box: Box | null): Vec2 {
   return box ? { x: (box.min.x + box.max.x) / 2, y: (box.min.y + box.max.y) / 2 } : { x: 0, y: 0 };
 }
 
-const overlaps = (a: Rect, b: Rect, gap: number) =>
+export const overlaps = (a: Rect, b: Rect, gap: number) =>
   a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
 
 /** Velikost kresby pohledu na papíře (mm). */
@@ -54,26 +54,6 @@ export function sourceSize(m: Model, s: SheetSource): { w: number; h: number } {
   const box = info && sourceBox(m, s);
   if (!info || !box) return MISSING_SIZE;
   return { w: (box.max.x - box.min.x) / info.scale, h: (box.max.y - box.min.y) / info.scale };
-}
-
-/**
- * Volné místo pro novou kresbu (3.5): nad razítkem, zleva doprava a shora dolů, s mezerou od ostatních
- * kreseb. Vrátí střed; když se nikam nevejde, střed rámečku.
- */
-export function freeSpot(m: Model, sheet: Sheet, size: { w: number; h: number }): Vec2 {
-  const frame = frameRect(sheet.format, sheetFrame(sheet));
-  const block = sheetBlockRect(m, sheet, frame);
-  const taken = [block, ...sheet.drawings.map((d) => drawingRect(m, d))];
-  const w = size.w + TITLE_GAP * 2;
-  const h = size.h + TITLE_GAP * 3;
-  const step = 5;
-  for (let y = frame.y + frame.h - PLACE_GAP - h; y >= frame.y + PLACE_GAP; y -= step)
-    for (let x = frame.x + PLACE_GAP; x + w <= frame.x + frame.w - PLACE_GAP; x += step) {
-      const r = { x, y, w, h };
-      if (!taken.some((t) => overlaps(r, t, PLACE_GAP / 2)))
-        return { x: x + w / 2, y: y + h / 2 + TITLE_GAP };
-    }
-  return { x: frame.x + frame.w / 2, y: frame.y + frame.h / 2 };
 }
 
 /** Některá z kreseb `ids` leží přes jinou, přes razítko, nebo mimo rámeček (nenašla volné místo). */

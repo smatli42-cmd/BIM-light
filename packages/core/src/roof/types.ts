@@ -124,3 +124,4 @@ export const DEFAULT_ROOF_REF = 3000;
 /** Rozsah sklonu (°): pod 1° by hřeben utekl do nekonečna, nad 85° je to stěna. */
 export const MIN_ROOF_SLOPE = 1;
 export const MAX_ROOF_SLOPE = 85;
+export const MAX_ROOF_OVERHANG = 3000;

@@ -122,6 +122,12 @@ function layTop(x: Asm) {
   else createAssemblyWorktop(s, a);
 }
 
+/** Proč roh nejde spojit: dvě desky připojených linek se nejdřív musí stát jednou (zkušební stavby 5-1). */
+const noCorner = ({ s, a }: Asm) =>
+  worktopsOfAssembly(s.model, a).length > 1
+    ? 'Sestava má víc desek. Smažte je a klikněte na Pracovní deska – vznikne jedna přes roh, tu pak spojíte.'
+    : 'Deska nemá roh. V rovné desce použijte Spoj v řadě.';
+
 /** Druh spoje jediného rohu hned, víc rohů nebo žádný řeší stránka Spoje. */
 const corner = (kind: 'miter' | 'butt'): AsmTarget => ({
   run: (x) => {
@@ -129,7 +135,7 @@ const corner = (kind: 'miter' | 'butt'): AsmTarget => ({
     if (!w) return;
     const marks = worktopJunctionMarks(x.s.model, w);
     const [m] = marks;
-    if (!m) return x.s.toast('Deska nemá roh. V rovné desce použijte Spoj v řadě.', 'bad');
+    if (!m) return x.s.toast(noCorner(x), 'bad');
     const c = choicesFor(m).find((q) => q.kind === kind && !q.other);
     if (!c) return x.s.toast('Na pokos jde jen roh do L, tady deska končí uprostřed druhé řady.', 'bad');
     if (marks.length === 1) setChoice(x.s, w, m, c);

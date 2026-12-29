@@ -5,7 +5,9 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putView } from '../../model/update.ts';
 import { setInViews } from '../../piece-drawing/in-views.ts';
-import { boxCenter, drawingRect, freeSpot, sourceSize } from '../../sheet/layout.ts';
+import { ownTitleWidth } from '../../sheet/title.ts';
+import { freeSpot } from '../../sheet/free-spot.ts';
+import { boxCenter, drawingRect, sourceSize } from '../../sheet/layout.ts';
 import { SOURCE_KIND_LABEL, sourceBox, sourceExists } from '../../sheet/source.ts';
 import { SHEET_TURNS, type SheetTurn } from '../../sheet/turn.ts';
 import { SHEET_SOURCE_KINDS, type Sheet, type SheetDrawing, type SheetSource } from '../../sheet/types.ts';
@@ -95,13 +97,15 @@ export const sheetPlace = defineCommand<{
       );
     if (sheet.drawings.some((d) => d.source.kind === source.kind && d.source.id === source.id))
       fail('invalid', `${SOURCE_KIND_LABEL[source.kind]} už na tomto výkrese je`);
-    const drawing: SheetDrawing = {
+    const placed: SheetDrawing = {
       id: ctx.newId(),
       source,
       // 3D pohled má počátek kresby v cíli kamery – ten zůstane na místě i po natočení.
       anchor: source.kind === 'view3d' ? { x: 0, y: 0 } : boxCenter(sourceBox(m, source)),
-      at: p.at ?? freeSpot(m, sheet, sourceSize(m, source)),
+      at: p.at ?? { x: 0, y: 0 },
     };
+    const at = p.at ?? freeSpot(m, sheet, sourceSize(m, source), ownTitleWidth(m, sheet, placed));
+    const drawing = { ...placed, at };
     created.push(drawing.id);
     // Pohled kusu na listu je vždy i v Pohledech (připomínka uživatele 2026-12-27); obyčejný řez se nezařazuje.
     const piece = (source.kind === 'section' ? m.sections : m.views3d)[source.id]?.piece;

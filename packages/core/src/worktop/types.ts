@@ -17,6 +17,9 @@ export interface WorktopOverhang {
 }
 
 export const DEFAULT_OVERHANG: WorktopOverhang = { front: 20, back: 0, left: 0, right: 0 };
+/** Přesah vpředu nad kuchyňskými skříňkami hloubky 578 (korpus 560 + dvířka 18): deska má 600 jako u nové linky. */
+export const KITCHEN_DEPTH = 578;
+export const KITCHEN_OVERHANG = 22;
 /** Výchozí tloušťka kuchyňské pracovní desky (DTD s laminátem 38 mm). */
 export const DEFAULT_WORKTOP_THICKNESS = 38;
 export const WORKTOP_THICKNESS_MIN = 10;

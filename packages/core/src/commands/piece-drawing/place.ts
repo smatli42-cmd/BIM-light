@@ -8,7 +8,8 @@ import { pieceViewRows, setInViews } from '../../piece-drawing/in-views.ts';
 import { pieceDrawingName } from '../../piece-drawing/names.ts';
 import type { PieceDrawing } from '../../piece-drawing/types.ts';
 import { frameRect, sheetFrame, type Rect } from '../../sheet/formats.ts';
-import { drawingRect, freeSpot, PLACE_GAP } from '../../sheet/layout.ts';
+import { freeSpot } from '../../sheet/free-spot.ts';
+import { drawingRect, PLACE_GAP } from '../../sheet/layout.ts';
 import { sheetLook } from '../../sheet/look.ts';
 import {
   drawingNumbers,

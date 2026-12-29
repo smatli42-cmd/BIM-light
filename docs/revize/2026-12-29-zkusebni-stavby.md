@@ -1,6 +1,6 @@
 # Zkušební stavby 2026-12-29
 
-Tři vymyšlené stavby postavené v programu jen myší a klávesnicí (vývojová verze z `main`, okno 1600 × 900 a
+Vymyšlené stavby postavené v programu jen myší a klávesnicí (vývojová verze z `main`, okno 1600 × 900 a
 1366 × 768). Čísla nálezů „stavba-pořadí“ jsou i v názvech testů.
 
 ## Stavba 1: rodinný dům 10 × 8 m
@@ -206,6 +206,136 @@ První ruční výpočet hranice 1,30 m nepočítal s podhledem pod krokvemi (vy
 
 Asi 190 kliků a 300 kláves včetně opakovaných zkoušek. Nejvíc: výběr vikýře pod krokvemi (3-11), hledání místa pro
 široký vikýř ve valbě (3-1, 3-9) a zadání popisu skladby, které se ukončuje jen Enterem nebo dvojklikem.
+
+## Stavba 4: přístavba ke stávajícímu domu s bouráním
+
+Stávající dům 8 000 × 6 000 (zdivo 300), přístavba 4 000 × 6 000 (obvodová zateplená 465), dvě podlaží po 3 000.
+Ve společné zdi 1.NP vybouráno 3 000 mm, nad otvorem IPE 200 na dvou sloupcích Jekl 100/100/5. Strop ŽB 250, balkon
+3 000 × 1 200, venkovní podesta 1 200 × 1 500 a tři stupně. Výkres A2: dva půdorysy, řez, pohled a tři tabulky.
+
+### Porovnání na konci
+
+| Co | Ručně | Program |
+| --- | --- | --- |
+| Místnosti 2.NP | 7 400 × 5 400 = 39,96; 3 535 × 5 070 = 17,92 m² | stejné |
+| Propojené 1.NP | 39,96 + 17,92 + 0,3 × 3,0 = 58,78 m² | 58,78 v půdorysu, výpisu i PDF |
+| 1.NP po posunu východní zdi o 500 | 61,32 m² | 61,32 |
+| Světlá výška 1.NP | 3 000 − 150 − 260 (strop i s omítkou 10) = 2 590 | 2 590 |
+| Kóty jižní a východní zdi | 8 000 + 4 000; 6 000 | součty řetězů sedí |
+| Zateplené stěny, délka | 2 × (3 767,5 + 5 535 + 3 767,5) = 26,14 m | 26,16: výkaz sčítá zaokrouhlené řádky (dřívější rozhodnutí) |
+| Zdivo 300 bez bourané části | 50,60 m | **53,60**, nález 4-12 |
+| Sloupky | 2 × 2 550 (od nosné desky na −150) = 5,10 m | 5,10 |
+| Průvlak | 3,30 m | 3,30 |
+
+### Opravené chyby
+
+| Č. | Co bylo špatně | Kde je oprava |
+| --- | --- | --- |
+| 4-1 | Bourat část: délku nešlo napsat | `b6b776003`, v `main` |
+| 4-2 | Panel stěny říkal opačnou stranu tloušťky | `b6b776003`, v `main` |
+| 4-3 | Deska podle stěn nešla po vnějším líci přes zdi různé tloušťky a zbytky vybourané zdi | `8eb0db65b`, v `main` |
+| 4-4 | Rámeček výběru začatý v místnosti posunul desku pod ní | `b23b677ba`, v `main` |
+| 4-5 | Konec schodišťového ramene se nechytal na hranu desky | `2529649b4`, v `main` |
+| 4-7 | Okno vložené myší mělo polohu na zlomky milimetru (kóty 2 097,2) | `da38ff6b2`, v `main` |
+| 4-8 | Ve výkresu bourání visely kóty nových zdí ve vzduchu | `00215d5ff`, v `main` |
+| 4-9 | Na výkresu nefungovalo Home ani Z, spodní lišta přibližovala skrytý půdorys a po změně formátu list přetekl | `4769ede06`, v `main` |
+| 4-10 | Výkres s půdorysy a tabulkou se jmenoval „Výkaz stěn“ | `282b3f092`, v `main` |
+| 4-11 | Nová kresba nebo tabulka se položila přes titulek jiné kresby, nebo ji překryl její vlastní širší titulek | v `main` |
+
+### Otevřené
+
+- **4-12, střední, předáno kontrole výstupů:** výchozí Výkaz stěn přičte bourané stěny a neukáže to.
+  Zopakování: část stěny označit jako bouranou a dát Výkaz stěn na výkres.
+- **4-6, nízká, k rozhodnutí (vzhled):** čelo stropu na nezateplené zdi je ve 3D vidět jako šedý pás, v pohledu chybí.
+- **4-13, nízká:** v 1 : 100 se kryje popis ramene schodů s popisem dveří a písmeno řezu s kótou. Příklad: venkovní
+  dveře s podestou, řez skrz ně a kóta východní zdi.
+
+### Návrhy (neprogramováno)
+
+- Nový řez by mohl převzít fázi z půdorysu, ze kterého vznikl. Řez zůstal na „Vše“ a kreslil vybouranou zeď jako
+  stojící; všiml jsem si toho až v PDF.
+- Příkaz na sloučení rozdělené stěny; při bourání části ukázat už u prvního kliku vzdálenost od konce stěny.
+- Home v půdorysu bere jen stěny, venkovní schody a podesta zůstanou mimo okno (dnes záměr, pokyn 2026-12-28).
+- Volbu Stav stěny dát v panelu výš.
+- 4-13: popis ramene odsouvat od popisu dveří sám. Změnil by hotové výkresy; dnes jde popis odtáhnout myší.
+
+### Co prošlo
+
+- Změna typu 465 → 330, posun zdi s dveřmi, smazání zdi s okny, přerušený nástroj; všude Zpět a Znovu.
+- Přepsání kóty 1 739 na 1 740 posunulo jen okno O01, Zpět a Znovu sedí.
+- Fáze Bourací, Plánovaný, Srovnávací a Vše v půdorysu, Plánovaný v řezu; Studie i Projekt; čtyři pohledy a 3D.
+- Tmavý vzhled půdorysu, řezu a výkresu; výkres i v okně 1366 × 768. Tmavé 3D a pohledy jsem u této stavby neprošel.
+- PDF s odečítanými díly na nasazeném webu (ukázka `tvary3d`, 4 řezy a 3D): otvory jsou, konzole čistá.
+- PDF A2 s tabulkami; po otevření uloženého souboru se model lišil jen úpravami provedenými po kontrolním výpisu.
+
+### Kde to zdržovalo
+
+Asi 315 kliků a 310 kláves i s opakováním. Nejvíc: nástup venkovních schodů kolmo na dveře (bez pomocné čáry snadno
+o 10 mm šikmo), klikání mimo plátno do panelu Obsah a fáze, která se nastavuje v každém pohledu zvlášť.
+
+## Stavba 5: interiér bytu
+
+Vnější líc 8 600 × 4 600, zdivo 300, příčka 125, výška 3 000. Obývací pokoj s linkou do L (3 000 a 2 378), vestavěná
+skříň s posuvnými dveřmi, čalouněný panel; koupelna se sprchou, WC a umyvadlem na předstěně 200 × 1 200, obkladem,
+zrcadlem a podhledem 2 600 se svítidly. Zásuvky a vypínače. Devět listů s výkresem linky, skříně, obkladu a podhledu.
+
+### Porovnání na konci
+
+| Co | Ručně | Program |
+| --- | --- | --- |
+| 1.01 | 5 275 × 4 000 = 21,10 m²; obvod 18,55; objem 63,30 | stejné |
+| 1.02 | 2 600 × 4 000 − 0,2 × 3,1 = 9,78 m²; obvod 13,20 | stejné |
+| 1.02 po přepsání kóty 2 600 na 2 800 | 10,58 m² | 10,58 |
+| 1.02 s příčkou 150 | 2 575 × 4 000 − 0,62 = 9,68 m² | 9,68 |
+| Malba nad obkladem 1.02 | 13,2 × 0,5 = 6,60 m² | 6,60 |
+| Stěny 1.01 | 55,65 m² | 55,66 (zaokrouhlení řádků) |
+| Obklad 1.02 | 27,72 + 0,62 (horní plocha předstěny) = 28,34 m² | výkaz povrchů 28,34, výkaz dlaždic 26,63 |
+| Kóty jižní zdi | 300 + 1 250 + 900 + 1 400 + 900 + 825 + 125 + 2 600 + 300 = 8 600 | stejné |
+| Linka, řetěz výšek | 862 + 38 + 550 + 720 = 2 170 | stejné |
+| Skříň A02 | boky 650 × 2 600, příčka 2 484, záda 1 964 × 2 520 | stejné |
+
+Obklad se ve dvou výkazech liší záměrně: výkaz povrchů otvory do 4 m² neodečítá, výkaz dlaždic bere čistou plochu.
+
+### Opravené chyby
+
+| Č. | Co bylo špatně | Kde je oprava |
+| --- | --- | --- |
+| 5-1 až 5-6 | Pracovní deska do L: hloubka jen 578, cizí obrys a natočení ve výkresu kusu, varná deska a dřez mimo osu skříňky, nejasný Spoj na pokos | `254fe0836`, v `main` |
+| 5-8 | Nábytek u předstěny stál v ní, zrcadlo nad ní viselo na jejím líci | `fc707424d`, v `main` |
+| 5-9 | Zrcadlo na desce zůstalo po změně hloubky ve vzduchu | `d08fcc56f`, v `main` |
+| 5-10 | První umyvadlo mělo U2, protože U1 vzala úchytka; stejně sprcha a pračka | `c3df85576`, v `main` |
+| 5-11, 5-12 | Digestoř stála v líci skříněk a chyběla ve výkresu linky | `f9e8cc506`, v `main` |
+| 5-13 | Tažení do prázdna v seznamu výkresů nic neudělalo | `auto/pruchod-stavbou` |
+| 5-14 | Řez linkou do L kótoval i odříznuté rameno desky | `auto/pruchod-stavbou` |
+| 5-15 | Výkres koupelny se založil na A3 a přetekl | `auto/pruchod-stavbou` |
+| 5-16 | Výkres kusu založený ze sady Elektro měl nábytek šedě | `auto/pruchod-stavbou` |
+| 5-17 | „Umístit na výkresy“ u kusovníku selhalo beze slova: dlouhý popis čalounění roztáhl tabulku přes A0 a okna Výkaz a Situace neukazovala hlášky | `auto/pruchod-stavbou` |
+| 5-18 | Řez vedený částí místnosti kreslil čárkovaně i linku za koncem čáry řezu | `auto/pruchod-stavbou` |
+
+### Otevřené
+
+- **Nízká, předáno podhledům:** výkres podhledů kreslí předstěnu vysokou 1 200 jako proříznutou zeď.
+- **5-7, střední, k návrhu:** linka do L nemá rohovou skříňku. Dvířka v rohu zakryje druhé rameno a program to neřekne;
+  každá vložená linka přidá skříňku pod dřez i do druhého ramene.
+- **Nízká:** list s výpisem místností a třemi dalšími tabulkami na A3 se nevejde, program to jen ohlásí.
+- **Nízká:** kusovník nábytku má výchozích 17 sloupců a zabere dva listy A0.
+
+### Návrhy (neprogramováno)
+
+- Samostatné zrcadlo na stěnu; dnes vede cesta přes Šatní desku. Hledání „panel“ v Nový kus nábytku nic nenajde.
+- Zrcadlo, nábytek a zásuvky ve výkresu obkladu (patří k neschválenému výkresu místnosti).
+- Celková výška ve výkresu linky (2 170) nepočítá komín digestoře (2 256).
+
+### Co prošlo
+
+- Přepsání kóty, změna typu příčky, tři kroky Zpět a Znovu; obklad, předstěna, sprcha i umyvadlo se posunuly se zdí.
+- Uložený a znovu otevřený soubor je shodný do posledního znaku.
+- PDF sedmi listů (A1 až A3), půdorys a 3D v tmavém vzhledu v okně 1366 × 768.
+
+### Kde to zdržovalo
+
+326 kliků a 356 kláves i s opakováním. Nejvíc: linka do L (dvě linky, dvě desky, spoj), hledání zrcadla a listy, které
+nešly založit přetažením.
 
 ## Nálezy předané z jiných kontrol (2026-12-29)
 

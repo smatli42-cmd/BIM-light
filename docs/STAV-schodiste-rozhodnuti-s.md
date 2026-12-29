@@ -147,3 +147,5 @@ Další rozhodnutí S1:
     ramene, nášlapy přes celou šířku (u bočních schodnic se do schodnice nezkracují – fronta).
 67. Ukázkový dům zabíhavé schodiště nemá: U s podestou v chodbě drží otvor a kótu k nosné zdi (D4); ukázka je
     ve scéně `schodiste-zabihave`.
+68. Podchodná výška se nad stupněm měří k tělesům nad hlavou, následující stupeň téhož schodiště se nepočítá (revize
+    2026-12-29; u stupňů vlastního tvaru se hlásila podchodná výška rovná výšce stupně).
