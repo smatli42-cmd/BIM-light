@@ -33,12 +33,15 @@ function spanAt(g: Place, v: number): [number, number] | null {
   return Number.isFinite(lo) && Number.isFinite(hi) ? [lo, hi] : null;
 }
 
-/** Největší šířka vikýře se středem čela na stejném místě (mm, dolů na celé), nebo null. */
+/**
+ * Největší šířka vikýře se středem čela na stejném místě (celé mm), nebo null. Roh přesně na nároží už do roviny
+ * nepatří, proto o chlup méně – poradená šířka musí projít (zkušební stavby 3-1).
+ */
 export function maxDormerWidth(g: Place): number | null {
   const spans = dormerDepths(g).map((v) => spanAt(g, v));
   const mid = (g.s0 + g.s1) / 2;
   const half = Math.min(...spans.map((r) => (r ? Math.min(mid - r[0], r[1] - mid) : -1)));
-  return half > 0 ? Math.floor(2 * half) : null;
+  return half > 0 ? Math.floor(2 * half - 0.01) : null;
 }
 
 /** Upozornění: boční přesah střechy vikýře přechází přes nároží nebo úžlabí na sousední rovinu. */
