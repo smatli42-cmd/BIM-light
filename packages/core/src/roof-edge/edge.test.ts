@@ -3,8 +3,8 @@ import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import type { Roof } from '../roof/types.ts';
 import { roofEdgeSolids } from './profiles.ts';
-import { roofLineLengths, roofPlaneAreas } from './report.ts';
-import { solidTriangles } from '../roof/solids.ts';
+import { area3, roofLineLengths, roofPlaneAreas } from './report.ts';
+import { roofSolidsCut, solidTriangles } from '../roof/solids.ts';
 import { computeSchedule } from '../schedule/compute.ts';
 import { ROOF_LINES_SCHEDULE, ROOF_PLANES_SCHEDULE } from '../schedule/source-roofs.ts';
 
@@ -30,6 +30,27 @@ describe('STAV-strechy P3: výměry střechy', () => {
       expect(p.main).toBeCloseTo(39.16, 2);
       expect(p.overhang).toBeCloseTo(11.1, 2);
     }
+  });
+
+  it('kontrola výstupů 2026-12-29 (V-3): střešní okno se z plochy roviny odečte jako vikýř a komín', () => {
+    const f = fixture();
+    const r = roof(f, { rect, shape: 'gable', refOffset: 800 });
+    const [id = ''] = f.run('roofWindow.place', { point: vec(5000, 1200), template: 'stresni-kyvne-78x118' });
+    const at = f.model.slabOpenings[id]!.roofPlace!;
+    const [cut, whole] = roofPlaneAreas(f.model, r).sort((a, b) => a.area - b.area);
+    // Stavební otvor v rovině střechy: šířka × výška (rám 78 × 118 cm + spáry), jen v rovině okna nad stavbou.
+    const hole = (at.width * at.height) / 1e6;
+    expect(hole).toBeGreaterThan(0.78 * 1.18);
+    expect(cut!.area).toBeCloseTo(whole!.area - hole, 6);
+    expect(cut!.main).toBeCloseTo(whole!.main - hole, 6);
+    expect(cut!.overhang).toBeCloseTo(11.1, 2);
+    // Vrchní vrstva (tašky) ve 3D má stejnou díru.
+    const tiles = (plane: number) => {
+      const own = roofSolidsCut(f.model, r).filter((s) => s.plane === plane);
+      const top = Math.max(...own.map((s) => s.layer));
+      return sum(own.filter((s) => s.layer === top).map((s) => area3(s.top)));
+    };
+    expect(tiles(whole!.plane) - tiles(cut!.plane)).toBeCloseTo(hole, 3);
   });
 
   it('STAV-strechy P3 / 1: podbití okapu a štítu z typu se sečte po rovinách', () => {

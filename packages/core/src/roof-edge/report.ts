@@ -12,6 +12,7 @@ import { roofHoles } from '../roof/holes.ts';
 import type { RoofLineKind } from '../roof/lines.ts';
 import { roofGeometry, type RoofGeometry } from '../roof/planes.ts';
 import type { Gutter, Roof } from '../roof/types.ts';
+import { roofWindowPlaneHoles } from '../roof-window/cut.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { HalfSpace } from '../slab-roof/joint.ts';
 import { endedAreas, endedLines, overlapPairs } from '../roof/overlap-zones.ts';
@@ -20,7 +21,7 @@ import { openRoofLines } from './open-lines.ts';
 export interface RoofPlaneArea {
   readonly plane: number;
   readonly slope: number;
-  /** Plochy v m² ve skutečném sklonu bez svislých otvorů (vikýř, komín): celá rovina, nad stavbou, přesah. */
+  /** Plochy v m² ve skutečném sklonu bez otvorů (vikýř, komín, střešní okno): celá rovina, nad stavbou, přesah. */
   readonly area: number;
   readonly main: number;
   readonly overhang: number;
@@ -103,7 +104,8 @@ export function roofPlaneAreas(
   const pairs = overlapPairs(model, roof, geo);
   return geo.planes.map((p) => {
     // Kde přesah nad nižší střechou skončil (R2812-7), střecha není – stejně jako v otvoru.
-    const holes = [...open, ...endedAreas(pairs, p.edge, p.polygon)];
+    const windows = roofWindowPlaneHoles(model, roof.id, p.edge);
+    const holes = [...open, ...windows, ...endedAreas(pairs, p.edge, p.polygon)];
     const sloped = (plan: number) => plan / p.normal.z / 1e6;
     const area = p.area / 1e6 - sloped(holeArea(p.polygon, holes));
     const { eave, gable } = overhangEdges(geo, p.edge);

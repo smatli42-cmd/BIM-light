@@ -11,7 +11,7 @@ import type { RoofSolid } from '../roof/solids.ts';
 import { allSlabOpenings } from '../slab-opening/geometry.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import { coreOutline, roofOpeningBody, type RoofOpeningBody } from './body.ts';
-import { roofPoint } from './frame.ts';
+import { roofPoint, roofWindowFrame } from './frame.ts';
 
 /** Otvory kolmo ke střeše hostované střechou `roofId`. */
 export const roofNormalOpenings = (model: Model, roofId: Id): SlabOpening[] =>
@@ -62,6 +62,19 @@ export function cutRoofWindows<T extends Pick<RoofSolid, 'bottom' | 'top' | 'pla
     out = out.flatMap((s) => (s.plane === b.place.edge ? cutPiece(b, s) : [s]));
   return out;
 }
+
+/**
+ * Stavební otvory oken roviny `edge` promítnuté kolmo do referenční roviny střechy (půdorys): plocha / cos sklonu
+ * = šířka × výška otvoru. Pro výkaz plochy roviny.
+ */
+export const roofWindowPlaneHoles = (model: Model, roofId: Id, edge: number): Vec2[][] =>
+  roofNormalOpenings(model, roofId).flatMap((o) => {
+    const [f, p] = [roofWindowFrame(model, o), o.roofPlace];
+    if (!f || !p || p.edge !== edge) return [];
+    const [s0, s1, t0, t1] = [p.s - p.width / 2, p.s + p.width / 2, p.t, p.t + p.height];
+    const at = (s: number, t: number) => roofPoint(f, s, t, 0);
+    return [[at(s0, t0), at(s1, t0), at(s1, t1), at(s0, t1)].map(({ x, y }) => ({ x, y }))];
+  });
 
 /** Půdorysné obrysy otvorů kolmo ke střeše v úrovni krokví (výměny, přerušení čar v půdorysu). */
 export const roofWindowHoleList = (model: Model, roofId: Id): { opening: SlabOpening; outline: Vec2[] }[] =>
