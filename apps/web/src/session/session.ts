@@ -24,6 +24,7 @@ import { createTool } from '../interaction/tools/index.ts';
 import type { Tool, ToolId } from '../interaction/types.ts';
 import { methodOfTool, wallToolFor, type WallMethod } from '../interaction/tools/wall-method.ts';
 import { ChangeHub, type ChangeKind, type ChangeListener } from './notify.ts';
+import { readableError } from './readable-error.ts';
 import { phaseNote } from './phase-note.ts';
 import { checkStack, fallbackView } from './windows.ts';
 import { oneStep, redoStep, restartTool, undoStep } from './history.ts';
@@ -196,7 +197,7 @@ export class Session {
     if (!r.ok) {
       const ids = [...(r.error.dimensionIds ?? [])];
       const unlock = ids.length ? { label: 'Odemknout kótu', run: () => this.unlock(ids) } : undefined;
-      this.toast(r.error.message, 'bad', unlock);
+      this.toast(readableError(r.error.message, this.registry.get(name)?.params), 'bad', unlock);
       this.flashDims = ids;
       this.changed();
     } else {
