@@ -11,7 +11,7 @@ import { elevationText } from '../level-dim/value.ts';
 import { mixColor } from '../material/colors.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { MASK_COLOR } from '../symbol/types.ts';
+import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import type { View } from '../view/types.ts';
 import { planLines, profiledRuns } from './edge-bodies.ts';
 import { offsetChain } from './edge-chain.ts';
@@ -55,7 +55,7 @@ function drawHatches(m: Model, view: View, x: ShownCeiling): Primitive[] {
     const own = l.type.panel;
     const item = own ? panel : plain;
     const hatch = own
-      ? panelHatch(own)
+      ? panelHatch(own, view.scale)
       : material && drawLookup(m, view).hatch(PLAIN[material.hatchId] ?? material.hatchId);
     if (!hatch || !item) return [];
     const source = { elementId: x.s.ceiling.id, role: hatchRole(l.type.mark) };
@@ -169,8 +169,10 @@ function drawTags(
       { x: x0, y: c.y + h / 2 },
     ];
     let from = c.x - w / 2;
+    // Role masky zakryje i spáry kazet a lamel pod popiskou.
+    const mask = { ...source, role: SYMBOL_MASK_ROLE };
     return [
-      { kind: 'fill', polygon: box(from, from + w), color: MASK_COLOR, transparency: 0, source },
+      { kind: 'fill', polygon: box(from, from + w), color: MASK_COLOR, transparency: 0, source: mask },
       ...cells.flatMap((text): Primitive[] => {
         const [x0, x1] = [from, (from += wide(text))];
         const at = { x: (x0 + x1) / 2, y: c.y };

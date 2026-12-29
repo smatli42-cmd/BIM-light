@@ -1,11 +1,14 @@
 // Kresba kazet, lamel a děrované desky (návrh podhledů P9 / 5): pohled na strop, řez, 3D a legenda z jednoho výpočtu.
 import { describe, expect, it } from 'vitest';
 import { ceilingLegend } from '../ceiling-sheet/legend.ts';
+import { paintOrder } from '../drawing/paint-order.ts';
 import { vec } from '../geometry/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { sectionShapes } from '../section/pick.ts';
 import type { Section } from '../section/types.ts';
 import { ceilingSolids3d, shownCeilingBodies } from '../solids-3d/ceiling-solids.ts';
+import { SYMBOL_MASK_ROLE } from '../symbol/types.ts';
+import { drawView } from '../view/draw-view.ts';
 import type { View } from '../view/types.ts';
 import { drawCeilingPlan } from './draw-plan.ts';
 import { boxOf } from './level-box.ts';
@@ -44,6 +47,15 @@ describe(`${P}: kazety`, () => {
     expect(t.plan().filter((p) => p.source.role === 'rastr podhledu')).toHaveLength(19);
     t.f.run('ceiling.createSheet', { viewId: t.strop.id });
     expect(t.plan().filter((p) => p.kind === 'hatch')).toEqual([]);
+  });
+
+  it(`${P}: popiska výšky a značka svítidla zakryjí spáry pod sebou`, () => {
+    const t = drawn('po5');
+    const { storeyId } = t.strop;
+    t.f.run('ceiling.addFixture', { storeyId, kind: 'vent', point: vec(3600, 2500) });
+    const order = paintOrder(drawView(t.m(), t.strop.id).primitives);
+    const last = order.map((p) => p.source.role).lastIndexOf('rastr podhledu');
+    expect(order.slice(last).filter((p) => p.source.role === SYMBOL_MASK_ROLE)).toHaveLength(2);
   });
 
   it(`${P}: řez napříč má T profil v každé z osmi spár a závěs v každé druhé`, () => {
@@ -91,9 +103,10 @@ describe(`${P}: lamely a akustická deska`, () => {
     const hatch = t.plan().filter((p) => p.kind === 'hatch');
     expect(hatch).toHaveLength(1);
     expect(hatch[0]?.kind === 'hatch' && hatch[0].hatch).toMatchObject({
-      units: 'model',
-      families: [{ shape: 'circle', size: 44, dx: 160, dy: 160 }],
+      families: [{ shape: 'circle', size: 44 / t.strop.scale, dx: 160 / t.strop.scale }],
     });
+    // Šrafa výkresu je v mm na papíře (jednotky „model“ kreslení pohledu nezná).
+    expect(hatch[0]?.kind === 'hatch' && hatch[0].hatch.units).toBeUndefined();
     const holes = t.bodies().find((b) => b.decal);
     // 45 × 31 kroužků po čtyřech trojúhelnících, těsně pod deskou.
     expect(holes?.mesh).toHaveLength(45 * 31 * 4 * 9);
@@ -104,9 +117,9 @@ describe(`${P}: lamely a akustická deska`, () => {
 
   it(`${P}: legenda má u každé skladby její vzorek a popis dělení`, () => {
     for (const [type, words] of [
-      ['po5', '600 × 600 mm'],
-      ['po6', 'díry 8 mm po 18 mm, akustická textilie'],
-      ['po7', 'šířka 90 mm, mezera 20 mm, černá textilie'],
+      ['po5', '600 × 600 × 15 mm, rošt T24, drátové'],
+      ['po6', '12,5 mm, díry 8 po 18 mm, textilie'],
+      ['po7', '90 × 20 mm, mezera 20 mm, textilie'],
     ] as const) {
       const t = drawn(type);
       const [row] = ceilingLegend(t.m(), t.m().views[t.strop.id] as View);

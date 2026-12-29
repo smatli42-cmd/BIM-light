@@ -3,7 +3,7 @@
 import type { Primitive, PrimitiveSource, Stroke } from '../drawing/primitives.ts';
 import type { FixtureBody } from '../electro/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
-import { MASK_COLOR } from '../symbol/types.ts';
+import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import { ring } from './place.ts';
 
 export interface SignPlace {
@@ -53,8 +53,9 @@ export function fixtureSign(b: FixtureBody, p: SignPlace): Primitive[] {
     }
   };
   const outline = ring(b, at, ex);
+  const mask = { ...source, role: SYMBOL_MASK_ROLE };
   return [
-    { kind: 'fill', polygon: outline, color: MASK_COLOR, transparency: 0, source },
+    { kind: 'fill', polygon: outline, color: MASK_COLOR, transparency: 0, source: mask },
     line(outline, true),
     ...inside(),
   ];

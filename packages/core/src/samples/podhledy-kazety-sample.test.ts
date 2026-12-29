@@ -24,6 +24,8 @@ describe(`${P}: ukázky`, () => {
       expect([at?.x, at?.y]).toEqual([expect.closeTo(x.at.x, 3), expect.closeTo(x.at.y, 3)]);
     }
     expect(list.flatMap((s) => ceilingIssues(m, s))).toEqual([]);
+    // Legenda se třemi skladbami se vejde na A2 v měřítku 1 : 50 (dlouhý řádek list hnal na A0).
+    expect(Object.values(m.sheets).map((s) => s.format.key)).toEqual(['A2']);
     expect(checkIntegrity(m)).toEqual([]);
   });
 

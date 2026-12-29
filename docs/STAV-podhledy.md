@@ -95,7 +95,7 @@ náčrtu), `podhledy-strop` (celý byt v pohledu na strop) a `podhledy-vykres` (
 | Úroveň: výška, rozměry, od stěn, osa, stůl, hrana, skladba | stejně, navíc Poloměr rohu (P4) |
 | Hrana a stěna: dlaždice, velký řez s kótami, míry, Platí pro, LED | stejně, řez má skutečné míry tvaru |
 | Spodní lišta: Světlá výška | stejně |
-| Rastr kazet Od středu / Od rohu | od středu, volba přijde s P9 |
+| Rastr kazet Od středu / Od rohu | dva obrázky pod Skladbou (P9) |
 
 #### Panel z P1 až P4 → nový
 
@@ -199,7 +199,8 @@ Přepínač `podhledy-kazety`, ukázka `?flags=podhledy-kazety&ukazka=podhledy-k
 ## Zbývá
 
 P7 (zařízení v podhledu) schválil uživatel 28. 12. 2026 a je zapnutá natrvalo. P8 (výpis pro
-rozpočet a IFC po částech) schválil týž den a je také natrvalo. P9 až P11 podle návrhu (kapitola 9): rastr od rohu (P9), podkroví (P10), AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
+rozpočet a IFC po částech) schválil týž den a je také natrvalo. P9 (kazety, lamely, akustika)
+je hotová za přepínačem `podhledy-kazety` a čeká na schválení. Potom podle návrhu (kapitola 9) podkroví (P10) a AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
 ikonu půdorysu, seznam patří Organizátoru.
 
 ## Rozhodl Code
@@ -350,3 +351,33 @@ Body 1–11 (P1 a P2) i 12–20 (P3) schválil uživatel 27. 12. 2026. Body 21�
     než 1 800 mm volného místa nad sebou je patro v místnosti, ne strop. Pod nižší deskou podhled
     končí a světlá výška jde k ní; dřív tam deskou procházel. V podkroví se hlásí i běžný doběh do šikminy.
 85. **Bouraná střecha** nový podhled neomezuje. Od 28. 12. 2026 s ní nepočítá ani světlá výška, objem a povrchy nové místnosti (R2812-1).
+
+P9, kazety, lamely a akustika (29. 12. 2026):
+
+86. **Od rohu** začíná vlevo nahoře. Rastr leží podle nejdelší strany podhledu, v natočené místnosti se natočí s ní.
+87. **Počty:** výřez pro svítidlo nedělá kazetu řezanou, zbytek pod 1 cm² se nepočítá. Lamely ve výpisu po kusech nejsou.
+88. **Svítidlo přes víc kazet** sedne na celé kazety: přes sudý počet na spáru, přes lichý na střed. Řada bodovek drží přesné míry
+    z P7, na středy ji dá tlačítko *Na střed kazety* nebo `tile`.
+89. **Řez kazetami:** pásnice T24 je 2 mm pod lícem kazet, profil v každé skutečné spáře. Výška podhledu je líc kazety.
+90. **Lamela** začíná u stěny, mezera je na spáře. Krajní lamela má nejmíň polovinu šířky modulu, u stěny se přiřízne.
+91. **Děrování** se kreslí jako značka, kroužek 44 mm po 160 mm. Skutečné díry 8 po 18 mm by v měřítku splynuly, jsou v legendě.
+92. **Kazety a lamely nemají šrafu materiálu**, poznají se podle spár. Popiska výšky a značky zařízení spáry pod sebou zakryjí,
+    dřív čáry vedly přes text.
+93. **Starší soubory:** skladba PO6 dostane údaj o děrování. PO7 se nově kreslí po lamelách, uložená data se nemění.
+94. **Kazetové povrchy uživatele se nepřevádějí.** Povrch nezná výšku podhledu, převod by si ji musel vymyslet a změnil by
+    světlou výšku, výměry i osazení. Ztratil by také posun počátku, natočení a výrobce. Převedená je jen kuchyň ukázky.
+95. **Kuchyň ukázkového domu** má podhled 2 450. Pod stropem 2 590 potřebuje rošt kazet 120 mm, takže 2 500 nevyjde a kontrola
+    výšku připomene.
+
+### P9: maketa × program
+
+| Maketa (stav Kazety) | Program | Proč se liší |
+| --- | --- | --- |
+| záhlaví Základní, Úroveň podhledu, +2,600 | stejné | |
+| Výška, pak Skladba se sedmi dlaždicemi | stejné | |
+| Rastr kazet jen u kazet, hned pod Skladbou | stejné | |
+| přepínač slovy Od středu, Od rohu | dva obrázky se stejnými slovy | zadání P9: volba obrázkem |
+| bez počtů | počet, celé, řezané a šířka krajů | zadání P9: počty hned u volby |
+| Plocha 36,00 m² | stejné | |
+| 12 sloupců, kraje 400 mm | stejné, ve výpisu 84 + 24 | |
+| svítidlo na středu kazety | stejné, navíc tlačítko Na střed kazety | pro kusy položené dřív |

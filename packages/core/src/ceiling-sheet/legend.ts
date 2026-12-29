@@ -54,19 +54,23 @@ const PROFILES: Readonly<Record<CeilingGridKind, string>> = {
 };
 
 type Panel<K> = Extract<CeilingPanel, { kind: K }>;
-/** Dělení plochy slovy a co k němu patří. */
-const PANELS: { readonly [K in CeilingPanel['kind']]: (p: Panel<K>) => string[] } = {
-  tile: (p) => [`${p.width} × ${p.length} mm`],
-  slat: (p) => [`šířka ${p.width} mm`, `mezera ${p.gap} mm`, 'černá textilie'],
-  perforated: (p) => [`díry ${p.hole} mm po ${p.pitch} mm`, 'akustická textilie'],
+const dec = (v: number) => String(v).replace('.', ',');
+/** Míry prvku a dělení plochy; krátce, řádek legendy se nezalamuje a musí se vejít na A3. */
+const PANELS: { readonly [K in CeilingPanel['kind']]: (p: Panel<K>, thickness: string) => string } = {
+  tile: (p, t) => `${p.width} × ${p.length} × ${t} mm`,
+  slat: (p, t) => `${p.width} × ${t} mm, mezera ${p.gap} mm, textilie`,
+  perforated: (p, t) => `${t} mm, díry ${p.hole} po ${p.pitch} mm, textilie`,
 };
 
 /** Skladba slovy: desky, rošt s roztečí a závěsy. */
-function typeLabel(t: CeilingType): string {
-  const boards = t.layers.map((l) => `${l.name} ${String(l.thickness).replace('.', ',')} mm`);
-  const { kind, spacing, hanger } = t.grid;
-  const parts = [...boards, ...(t.panel ? PANELS[t.panel.kind](t.panel as never) : [])];
-  return `${t.mark}  ${[...parts, `${PROFILES[kind]} po ${spacing} mm`, HANGERS[hanger]].join(', ')}`;
+function typeLabel({ mark, layers, panel, grid }: CeilingType): string {
+  const boards = layers.map((l, i) => {
+    const t = dec(l.thickness);
+    return `${l.name} ${panel && !i ? PANELS[panel.kind](panel as never, t) : `${t} mm`}`;
+  });
+  // Rošt kazet má rozteč podle kazety, ta už v řádku je.
+  const spacing = panel?.kind === 'tile' ? '' : ` po ${grid.spacing} mm`;
+  return `${mark}  ${[...boards, `${PROFILES[grid.kind]}${spacing}`, HANGERS[grid.hanger]].join(', ')}`;
 }
 
 /** Rámeček s výškou: vzorem je první, který v pohledu je. */
