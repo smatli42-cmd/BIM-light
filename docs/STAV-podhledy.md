@@ -179,6 +179,23 @@ Schváleno uživatelem 28. 12. 2026, v programu natrvalo bez přepínače. Form�
 
 IFC čte v testech zpátky knihovna web-ifc (`packages/ifc/src/ceiling-parts.test.ts`), čísla se berou z přečteného souboru.
 
+## P9, kazety, lamely, akustika: akceptační list (příklady s mírami)
+
+Přepínač `podhledy-kazety`, ukázka `?flags=podhledy-kazety&ukazka=podhledy-kazety`. Místnost 7 200 × 5 000, podhled +2,600.
+
+1. **Od středu** (výchozí): kazety 600 × 600 mají 12 sloupců a 9 řad, horní a spodní řada je 400 mm. Celých 84, řezaných 24.
+   Místnost 7 300 × 5 000: kraje 350 mm, nikdy pod 300.
+2. **Od rohu**: počátek je vlevo nahoře, 12 sloupců a 9 řad, spodní řada 200 mm. Celých 96, řezaných 12. Volba je dvěma obrázky
+   v panelu pod Skladbou, jen u úrovně s kazetami; jedno Zpět ji vrátí.
+3. **Svítidlo**: klik do bodu 1 000 / 1 000 položí bodovku na střed kazety (900 / 1 000), s Alt zůstane v bodě kliknutí.
+   Kus širší než kazeta (liniové svítidlo 1 200) sedne na dvě celé kazety. Tlačítko *Na střed kazety* to udělá i později.
+4. **Výpis** na listu i pro rozpočet: pod řádkem úrovně jsou řádky *celé* 84 ks a *řezané* 24 ks; totéž vrací `ceiling.quantities`.
+5. **Lamely 90 + 20**: v pohledu čáry po 110, v řezu napříč samostatné lamely 90 × 20 s mezerou 20, ve 3D a v IFC také, nad nimi
+   černá textilie. **Akustická deska**: kroužky po 160 v pohledu a ve 3D, nad deskou v řezu textilie. Oboje má vzorek v legendě.
+6. **Ukázkový dům**: kuchyň má místo kazetového povrchu podhled PO5, strop místnosti je vymalovaný.
+7. **Starší soubor**: podhled PO6 dostane děrování, jinak se nic nezmění a nic neubude. Kazetové povrchy uživatele zůstanou povrchy.
+8. **AI**: `ceiling.updateLevel` s `gridStart`, `ceiling.addFixture` a `ceiling.updateFixture` s `tile`, počty v `ceiling.get`.
+
 ## Zbývá
 
 P7 (zařízení v podhledu) schválil uživatel 28. 12. 2026 a je zapnutá natrvalo. P8 (výpis pro
