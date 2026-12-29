@@ -85,6 +85,10 @@ export class AddPointMode extends ClickOrDrag {
     super(s, start, false);
   }
 
+  protected override rules() {
+    return ['positive'] as const;
+  }
+
   protected update(p: PointerInfo) {
     this.last = p;
     const w = findWall(this.s.model, this.wallId);

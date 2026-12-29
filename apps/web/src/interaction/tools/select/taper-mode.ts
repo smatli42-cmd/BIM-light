@@ -58,6 +58,10 @@ export class TaperMode extends ClickOrDrag {
     this.thickness = w ? wallThicknesses(s.model, w)[end] : 0;
   }
 
+  protected override rules() {
+    return ['positive'] as const;
+  }
+
   protected update(p: PointerInfo) {
     this.last = p;
     const w = findWall(this.s.model, this.wallId);

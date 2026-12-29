@@ -45,6 +45,10 @@ export class StripWidthMode extends FootingMode {
     this.width = this.was;
   }
 
+  protected override rules() {
+    return [MIN_SIZE];
+  }
+
   protected update(p: PointerInfo) {
     this.last = p;
     this.own = p.alt;
@@ -86,6 +90,10 @@ export class PadCornerMode extends FootingMode {
     const all = f.pad ? padExtent(f.pad) : this.was;
     this.over = { width: all.width - this.was.width, length: all.length - this.was.length };
     this.size = this.was;
+  }
+
+  protected override rules() {
+    return [MIN_SIZE, MIN_SIZE];
   }
 
   protected update(p: PointerInfo) {

@@ -48,6 +48,10 @@ export class DormerGripMode extends ClickOrDrag {
     this.from = dormerGripPoints(g)[index] ?? start.world;
   }
 
+  protected override rules() {
+    return [this.index === 0 ? 'any' : 'positive'] as const;
+  }
+
   protected update(p: PointerInfo) {
     this.last = p;
     const typed = this.typedValue();

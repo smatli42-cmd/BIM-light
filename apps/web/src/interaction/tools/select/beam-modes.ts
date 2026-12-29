@@ -102,6 +102,10 @@ export class BeamEndMode extends ClickOrDrag {
     return { beamId: this.beamId, end: this.end, point: { x: this.point.x, y: this.point.y } };
   }
 
+  protected override rules() {
+    return ['nonzero'] as const;
+  }
+
   protected update(p: PointerInfo) {
     this.last = p;
     const r = this.s.snap(p.world, { from: this.other, alt: p.alt, exclude: new Set([this.beamId]) });

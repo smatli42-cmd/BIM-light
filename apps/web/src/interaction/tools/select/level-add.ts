@@ -17,6 +17,7 @@ import {
 import { openLevel } from '../../../session/ceiling-level.ts';
 import { drawingInFront } from '../../../session/ceiling-view.ts';
 import type { Session } from '../../../session/session.ts';
+import { refuseRect } from '../../../session/typed-check.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { KeyInfo, Overlay, PointerInfo, TrackerField } from '../../types.ts';
@@ -112,6 +113,7 @@ export class LevelPlaceMode implements Mode {
 
   private place() {
     if (!this.box) return this.s.toast('Klikněte do plochy podhledu.', 'bad');
+    if (refuseRect(this.s)) return;
     this.active = !added(this.s, this.ceilingId, { kind: this.tile, points: boxPoints(this.box) });
     if (!this.active) clearTyped(this.s.typed);
   }

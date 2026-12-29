@@ -28,6 +28,7 @@ export const ARC_TANGENT: EditOp = {
     point('Tečný oblouk: konec klikem; nebo Poloměr, Tab Úhel (+ doleva) a Enter'),
   ],
   fields: (v) => (v.inputs.length ? ['Poloměr', 'Úhel'] : null),
+  rules: ['positive', 'nonzero'],
   live(v, next) {
     const e = endOf(v);
     const a = e && tangentArc(e.at, e.dir, next.point);
@@ -92,6 +93,7 @@ export const POLYGON: EditOp = {
     point('Mnohoúhelník: poloměr a natočení kurzorem; klik, nebo Tab poloměr + Enter (O = opsaný)'),
   ],
   fields: () => ['Stran', 'Poloměr'],
+  rules: [3, 'positive'],
   defaults: [6, null],
   remember: true,
   live: (v, next) => [

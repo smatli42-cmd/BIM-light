@@ -22,6 +22,10 @@ export class CurveMode extends ClickOrDrag {
     this.point = start.world;
   }
 
+  protected override rules() {
+    return ['nonzero'] as const;
+  }
+
   protected update(p: PointerInfo) {
     this.last = p;
     this.point = this.s.snap(p.world, { alt: p.alt, exclude: new Set([this.wallId]) }).point;

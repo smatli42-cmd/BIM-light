@@ -31,6 +31,7 @@ export const MOVE: EditOp = {
   selection: 'before',
   steps: moveSteps('Přesunout'),
   fields: (v) => (v.inputs.length ? ['Vzdálenost'] : null),
+  rules: ['any'],
   live: distance,
   command(v, next) {
     const vec = vector(v, next);
@@ -43,6 +44,7 @@ export const COPY: EditOp = {
   keep: 1,
   steps: moveSteps('Kopírovat'),
   fields: (v) => (v.inputs.length ? ['Vzdálenost'] : null),
+  rules: ['any'],
   live: distance,
   command(v, next) {
     const vec = vector(v, next);

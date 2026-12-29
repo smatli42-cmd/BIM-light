@@ -3,6 +3,7 @@
 // Náhled i provedení dělá příkaz jádra (jako AI, základ 6); každé provedení = jeden krok Zpět.
 import { liveDimShape, parseNumber, type Id, type Model, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
+import { refuseFields } from '../../../session/typed-check.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import type { KeyInfo, ToolId, TrackerField } from '../../types.ts';
 import { editHint, editTracker } from './engine-text.ts';
@@ -166,7 +167,7 @@ export class DraftEditEngine {
     if (!n) return;
     if (this.selecting) return this.pick.click(n.point, this.hover);
     const step = this.step;
-    if (!step || (step.kind === 'pick' && !n.id)) return;
+    if (!step || (step.kind === 'pick' && !n.id) || this.refused()) return;
     if (!this.isLast) {
       // Napsané číslo platí pro celou úpravu (zkratka předem); další krok je živý náhled.
       this.inputs.push(n);
@@ -233,8 +234,18 @@ export class DraftEditEngine {
     return this.refresh();
   }
 
+  /** Napsané číslo nejde použít (51-2a): řekne proč, úprava se neprovede podle myši. */
+  private refused(): boolean {
+    const rules = this.op.rules ?? [];
+    const fields = this.fieldLabels() ?? [];
+    return refuseFields(
+      this.s,
+      fields.map((name, i) => ({ name, rule: rules[i] ?? 'positive' })),
+    );
+  }
+
   private enter(): boolean {
-    if (this.finishSelection()) return true;
+    if (this.finishSelection() || this.refused()) return true;
     if (this.step && this.isLast && this.pending()) {
       this.click();
       return true;

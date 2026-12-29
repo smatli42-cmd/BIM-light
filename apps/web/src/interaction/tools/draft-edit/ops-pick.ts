@@ -92,6 +92,8 @@ const cornerSteps = (what: string, size: string) => (v: OpView) => {
 export const FILLET: EditOp = {
   steps: cornerSteps('Zaoblit', 'poloměr'),
   fields: () => ['Poloměr'],
+  // Nula = ostrý roh (AutoCAD FILLET 0).
+  rules: [0],
   options: { K: 'křivka', O: 'bez oříznutí' },
   live: (v, next) => [cornerSize(v, next)],
   command: (v, next) => corner('draft.fillet', v, next, (radius) => ({ radius })),
@@ -100,6 +102,7 @@ export const FILLET: EditOp = {
 export const CHAMFER: EditOp = {
   steps: cornerSteps('Zkosit', 'vzdálenost'),
   fields: (v) => (v.opt.has('U') ? ['Vzdálenost', 'Úhel'] : ['Vzdálenost 1', 'Vzdálenost 2']),
+  rules: [0, 0],
   options: { K: 'křivka', O: 'bez oříznutí', U: 'úhlem' },
   live: (v, next) => [cornerSize(v, next)],
   command(v, next) {

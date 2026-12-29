@@ -18,7 +18,7 @@ import type { Session } from '../../session/session.ts';
 import { slabCreateParams } from '../../session/slab-defaults.ts';
 import { roofCreateParams, roofDefaults } from '../../session/roof-defaults.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
-import { refuseTyped } from '../../session/typed-check.ts';
+import { refuseRect, refuseTyped } from '../../session/typed-check.ts';
 import { draftOutlineViews, type TempDimView } from '../temp-layout.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { editOutline } from '../value-edit.ts';
@@ -195,7 +195,7 @@ export class SlabTool implements Tool {
     const s = this.s;
     if (!this.pts.length) return false;
     if (k.key === 'Enter') {
-      if (this.chain && refuseTyped(s)) return true;
+      if (this.chain ? refuseTyped(s) : refuseRect(s)) return true;
       if (this.method === 'polygon' && s.typed.len === '' && s.typed.ang === '') this.finishPolygon();
       else this.place();
       return true;

@@ -83,6 +83,10 @@ class LineEndMode extends FootingMode {
     return this.f.base[this.end === 'start' ? 'end' : 'start'];
   }
 
+  protected override rules() {
+    return [MIN_SIZE];
+  }
+
   protected update(p: PointerInfo) {
     this.last = p;
     const { point } = this.snapped(p, this.other);

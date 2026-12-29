@@ -1,6 +1,7 @@
 // Společný základ režimů úprav stěny: klik i tažení, Enter potvrdí, číslo jde psát (katalog kreslení 5).
 import { add, dist, mul, parseNumber, sub, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
+import { refuseFields, type NumberRule } from '../../../session/typed-check.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { KeyInfo, Overlay, PointerInfo } from '../../types.ts';
@@ -35,7 +36,7 @@ export abstract class ClickOrDrag implements Mode {
   up(p: PointerInfo) {
     if (!this.dragging) return;
     this.dragging = false;
-    if (this.moved) this.finish(p);
+    if (this.moved && !this.refused()) this.finish(p);
   }
 
   down(p: PointerInfo): boolean {
@@ -43,6 +44,7 @@ export abstract class ClickOrDrag implements Mode {
       this.escape();
       return true;
     }
+    if (this.refused()) return true;
     // Druhý klik na stejném místě (dvojklik) nic neposune, úpravu jen ukončí.
     if (this.pressed && this.typedValue() === null && dist(p.screen, this.startScreen) <= DRAG_PX) {
       this.escape();
@@ -55,7 +57,7 @@ export abstract class ClickOrDrag implements Mode {
 
   key(k: KeyInfo): boolean {
     if (k.key === 'Enter') {
-      this.finish(this.last);
+      if (!this.refused()) this.finish(this.last);
       return true;
     }
     if (editTyped(this.s.typed, k.key, false)) {
@@ -73,6 +75,20 @@ export abstract class ClickOrDrag implements Mode {
   protected done() {
     this.active = false;
     clearTyped(this.s.typed);
+  }
+
+  /** Která čísla úchop bere (katalog-kresleni 2.5); záporné = na druhou stranu, kde to dává smysl. */
+  protected rules(): readonly NumberRule[] {
+    return ['any'];
+  }
+
+  /** Napsané číslo nejde použít (51-2a): řekne proč a úchop zůstane v ruce. */
+  private refused(): boolean {
+    const labels = (this as Mode).tracker?.()?.map((f) => f.label) ?? [];
+    return refuseFields(
+      this.s,
+      this.rules().map((rule, i) => ({ name: labels[i] ?? 'Hodnota', rule })),
+    );
   }
 
   protected typedValue(): number | null {

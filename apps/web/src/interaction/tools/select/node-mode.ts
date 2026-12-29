@@ -48,6 +48,10 @@ export class NodeMode extends ClickOrDrag {
     this.origin = this.point;
   }
 
+  protected override rules() {
+    return ['nonzero'] as const;
+  }
+
   protected update(p: PointerInfo) {
     this.last = p;
     // Jako při kreslení: od pevného konce platí úhlové kroky a délka se zaokrouhluje na 10 mm.

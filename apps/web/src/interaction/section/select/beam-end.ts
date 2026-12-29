@@ -15,6 +15,7 @@ import {
   type SectionSnapResult,
   type Vec2,
 } from '@bim-light/core';
+import { refuseFields } from '../../../session/typed-check.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import { typedText } from '../../tools/select/click-or-drag.ts';
 import { DRAG_PX, type Mode } from '../../mode.ts';
@@ -119,6 +120,8 @@ export class BeamEndMode implements Mode {
   }
 
   private finish() {
+    // Neplatné číslo nic neposune a konec trámu zůstane v ruce (51-2a).
+    if (refuseFields(this.sp.s, [{ name: 'Délka', rule: 'nonzero' }])) return void (this.clicked = true);
     this.escape();
     const { s, sec } = this.sp;
     const b = findBeam(s.model, this.grip.beamId);

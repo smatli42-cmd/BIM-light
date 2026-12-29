@@ -1,6 +1,7 @@
 // Popis jedné úpravy 2D kresby pro motor úprav (engine.ts): kroky (klik na položku / bod), pole trackeru,
 // volby klávesou a příkaz jádra, který z kroků vznikne (náhled i provedení – stejně jako AI, základ 6).
 import type { DraftItem, Id, Vec2 } from '@bim-light/core';
+import type { NumberRule } from '../../../session/typed-check.ts';
 
 /** Zadaný krok: bod (přichycený) a položka kresby pod kurzorem. */
 export interface EditInput {
@@ -53,6 +54,8 @@ export interface EditOp {
   command(v: OpView, next: EditInput): EditCmd | null;
   /** Popisky polí trackeru pro aktuální krok (nejvýš 2); null = nic se nepíše. */
   fields?(v: OpView): readonly string[] | null;
+  /** Která čísla pole berou (katalog-kresleni 2.5); neuvedené = kladné. */
+  readonly rules?: readonly NumberRule[];
   /** Výchozí hodnoty polí, která myš nezadá (počet, řady); s `remember` se napsané zapamatují. */
   readonly defaults?: readonly (number | null)[];
   readonly remember?: boolean;

@@ -25,6 +25,7 @@ export const ROTATE: EditOp = {
           point('Otočit: táhni – úhel podle kurzoru; klik, nebo číslo + Enter (R = reference)'),
         ],
   fields: (v) => (v.inputs.length ? [v.opt.has('R') ? 'Nový úhel' : 'Úhel'] : null),
+  rules: ['any'],
   live: (v, next) => (v.inputs.length ? [deg(pt(v, 0), next.point)] : [null]),
   command(v, next) {
     if (!v.inputs.length) return null;
@@ -100,6 +101,7 @@ export const STRETCH: EditOp = {
     point('Protáhnout: cílový bod nebo vzdálenost + Enter'),
   ],
   fields: (v) => (v.inputs.length === 3 ? ['Vzdálenost'] : null),
+  rules: ['any'],
   live: (v, next) => [
     v.inputs.length === 3 ? Math.hypot(next.point.x - pt(v, 2).x, next.point.y - pt(v, 2).y) : null,
   ],
@@ -122,6 +124,7 @@ export const POLAR: EditOp = {
   options: { O: 'neotáčet kopie' },
   steps: () => [point('Polární pole: napiš počet položek (Tab celkový úhel) a klikni na střed')],
   fields: () => ['Počet', 'Úhel'],
+  rules: [2, 'nonzero'],
   defaults: [6, 360],
   remember: true,
   command(v, next) {
@@ -139,6 +142,7 @@ export const GRID: EditOp = {
     point('Mřížka: klikni na roh druhé řady a sloupce (rozteč x, y)'),
   ],
   fields: () => ['Řady', 'Sloupce'],
+  rules: [1, 1],
   defaults: [2, 3],
   remember: true,
   command(v, next) {
