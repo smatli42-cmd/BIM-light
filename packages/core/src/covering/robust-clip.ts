@@ -21,6 +21,42 @@ function snapped<T>(g: T, k: number): T {
 /** Souřadnice bližší než tohle (mm) jsou táž souřadnice s chybou výpočtu. */
 const SAME = 1e-7;
 
+const near = (v: number, w: number) => v !== w && Math.abs(v - w) < SAME;
+
+/** Obrys, jehož vodorovné a svislé hrany nejsou o šum šikmé; nejsou-li takové, vrátí ho beze změny. */
+function levelRing(r: readonly Pair[]): readonly Pair[] {
+  const n = r.length;
+  const last = r[n - 1];
+  if (!last) return r;
+  let out: Pair[] | null = null;
+  let prev = last;
+  for (let i = 0; i < n; i++) {
+    const p = r[i] as Pair;
+    if (near(p[0], prev[0]) || near(p[1], prev[1])) {
+      out ??= [...r];
+      out[i] = [near(p[0], prev[0]) ? prev[0] : p[0], near(p[1], prev[1]) ? prev[1] : p[1]];
+    }
+    prev = out?.[i] ?? p;
+  }
+  return out ?? r;
+}
+
+/**
+ * Hrana, jejíž konce se po otočení nebo posunu liší o šum výpočtu (1e-12 mm), je pro knihovnu šikmá a průnik se
+ * šikmou hranou na ní tiše ztratí celý kus (bok skříně za nárožím střechy; až 5 % náhodných obdélníků). Srovnají se
+ * jen takové hrany, tvary bez šumu zůstanou do bitu stejné.
+ */
+export function levelled<G extends Geom>(g: G): G {
+  if (isPair((g as readonly unknown[])[0])) return levelRing(g as unknown as readonly Pair[]) as unknown as G;
+  let same = true;
+  const next = (g as readonly unknown[]).map((x) => {
+    const y = levelled(x as G);
+    same &&= y === x;
+    return y;
+  });
+  return same ? g : (next as unknown as G);
+}
+
 /** Pro jednu osu: která hodnota se nahradí sousední (skoro stejnou). */
 function twinsOf(values: readonly number[]): Map<number, number> {
   const sorted = [...new Set(values)].sort((a, b) => a - b);
@@ -59,7 +95,12 @@ export function welded<G extends Geom>(geoms: readonly G[]): readonly G[] {
  * která se po přichycení posune přes sousední bod, padala i podruhé), nakonec tvary po jednom. Nepomůže-li nic,
  * vyhodí původní chybu.
  */
-export function robust<G extends Geom>(op: (a: G, ...b: G[]) => MultiPolygon, a: G, ...b: G[]): MultiPolygon {
+export function robust<G extends Geom>(
+  op: (a: G, ...b: G[]) => MultiPolygon,
+  a0: G,
+  ...b0: G[]
+): MultiPolygon {
+  const [a, b] = [levelled(a0), b0.map(levelled)];
   try {
     return op(a, ...b);
   } catch (e) {
