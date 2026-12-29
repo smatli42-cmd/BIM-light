@@ -1,6 +1,6 @@
 // Obrázky panelu podhledu podle schválené makety (docs/navrh-podhledy, UOBR a obrSkl): pohled zdola do rohu a řez
 // skladbou se závěsy, CD profily a deskou. Barvy má styles/ceiling.css (tokeny vzhledu).
-import type { CeilingLevelKind } from '@bim-light/core';
+import type { CeilingGridStart, CeilingLevelKind } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 
 const Pic = ({ children }: { children: ComponentChildren }) => (
@@ -161,6 +161,22 @@ export function TypePic({ id }: { id: string | null }) {
       <path class="u-a" d={`M4 ${y}H96L84 60H16Z`} />
       <path class="tn" d={`M4 ${y}L16 60H84L96 ${y}`} />
       <Mark id={key} />
+    </Pic>
+  );
+}
+
+/** Počátek rastru kazet v půdorysu: od středu má kraje stejné, od rohu začíná celou kazetou vlevo nahoře. */
+export function GridStartPic({ start }: { start: CeilingGridStart }) {
+  const corner = start === 'corner';
+  const [d, x, y] = corner
+    ? ['M28 6V56M48 6V56M68 6V56M88 6V56M8 26H92M8 46H92', 8, 6]
+    : ['M20 6V56M40 6V56M60 6V56M80 6V56M8 21H92M8 41H92', 50, 31];
+  return (
+    <Pic>
+      <path class="t-u tn" d="M8 6H92V56H8Z" />
+      <path class="tn" d={d} />
+      <path class="r-latka" d={corner ? 'M8 20V6H22' : 'M44 31H56M50 25V37'} />
+      <circle class="r-latka" cx={x} cy={y} r="3.4" />
     </Pic>
   );
 }

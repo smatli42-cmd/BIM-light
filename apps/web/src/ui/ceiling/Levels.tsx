@@ -25,6 +25,7 @@ import { HeadAct, HeightFields, m2, TypeTiles } from './fields.tsx';
 import { AddFixture } from './FixtureTiles.tsx';
 import { IslandForm } from './IslandForm.tsx';
 import { LedIslandPic, LevelPic } from './pics.tsx';
+import { TileGrid } from './TileGrid.tsx';
 
 interface Q {
   readonly s: Session;
@@ -212,6 +213,7 @@ const SetLevel = (p: L) => {
       {!l.island && <Radius {...p} />}
       <Around {...p} />
       <TypeTiles s={s} title="Skladba" value={l.type.id} on={(t) => set({ typeId: t.ref })} />
+      <TileGrid s={s} ceilingId={p.c.id} l={l} />
       <Note>{`Plocha ${m2(l.area)}.`}</Note>
     </div>
   );

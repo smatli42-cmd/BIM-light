@@ -43,6 +43,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     until: '2027-01-11',
     defaultOn: true,
   },
+  {
+    name: 'podhledy-kazety',
+    description: 'podhled (P9): rastr kazet od středu nebo od rohu, svítidlo na střed kazety',
+    owner: 'podhledy',
+    until: '2027-01-15',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

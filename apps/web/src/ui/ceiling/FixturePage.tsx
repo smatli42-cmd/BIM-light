@@ -7,6 +7,7 @@ import {
   fixturePlace,
   fixtureProblem,
   fixtureRowOf,
+  fixtureTile,
   type Fixture,
   type LevelSide,
 } from '@bim-light/core';
@@ -18,6 +19,7 @@ import { TextField } from '../infobox/RoomFields.tsx';
 import { HeadAct, mm } from './fields.tsx';
 import { FixturePic } from './FixtureTiles.tsx';
 import { RowForm } from './RowForm.tsx';
+import { tilesOn } from './TileGrid.tsx';
 
 interface Q {
   readonly s: Session;
@@ -89,6 +91,14 @@ function Sizes({ s, list }: Q) {
   );
 }
 
+/** Kusy v kazetách jedním klikem na středy svých kazet. */
+const ToTile = ({ s, list }: Q) =>
+  tilesOn() && list.every((x) => fixtureTile(s.model, x)) ? (
+    <Act testid="ceiling-fixture-tile" run={() => update(s, list, { tile: true })}>
+      Na střed kazety
+    </Act>
+  ) : null;
+
 function Position({ s, x }: One) {
   const gaps = fixtureGaps(s.model, x);
   const row = fixtureRowOf(s.model, x.el.id);
@@ -115,6 +125,7 @@ function Position({ s, x }: One) {
         <Act testid="ceiling-fixture-axis" run={() => update(s, [x], { axis: true })}>
           Na osu úrovně
         </Act>
+        <ToTile s={s} list={[x]} />
         {row.length > 1 && (
           <Act testid="ceiling-fixture-row" run={() => s.selection.only('electroIds', row)}>
             {`Celá řada (${row.length})`}
@@ -169,6 +180,9 @@ function SeveralFixtures({ s, list }: Q) {
       <Head s={s} list={list} title={title} note={row ? 'Řada v podhledu' : 'Zařízení v podhledu'} />
       <div class="cm-in" data-testid="ceiling-row">
         {row && <RowForm s={s} row={row} />}
+        <div class="cm-tlac">
+          <ToTile s={s} list={list} />
+        </div>
         <Sizes s={s} list={list} />
       </div>
     </>

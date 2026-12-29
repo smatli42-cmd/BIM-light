@@ -22,6 +22,7 @@ import { Edges, WallEdges } from './EdgeList.tsx';
 import { IslandForm } from './IslandForm.tsx';
 import { LevelPage, LevelRows } from './Levels.tsx';
 import { WholePic } from './pics.tsx';
+import { TileGrid } from './TileGrid.tsx';
 
 interface P {
   readonly s: Session;
@@ -137,6 +138,12 @@ function OnlyIsland({ s, c, sum }: Q) {
   );
 }
 
+/** Podhled v jedné výšce má rastr kazet hned pod skladbou; s víc úrovněmi ho má každá na své stránce. */
+function OnlyTiles({ s, c, sum }: Q) {
+  const [base, more] = sum.levels;
+  return base && !more ? <TileGrid s={s} ceilingId={c.id} l={base} /> : null;
+}
+
 /** Karta Nastavit celého podhledu. */
 const SetWhole = (q: Q) => (
   <div class="cm-in" data-testid="ceiling-whole">
@@ -151,6 +158,7 @@ const SetWhole = (q: Q) => (
       value={q.type.id}
       on={(t) => update(q.s, q.c, { typeId: t.ref })}
     />
+    <OnlyTiles {...q} />
     <GridFields s={q.s} type={q.type} />
     <RoomTable {...q} />
     <Amounts {...q} />
