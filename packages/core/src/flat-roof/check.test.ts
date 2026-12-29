@@ -10,7 +10,7 @@ import { slabTopAt } from './slab.ts';
 
 const N = 'STAV-plocha-strecha P3';
 
-type Issue = { kind: string; wallIds: string[]; message: string };
+type Issue = { kind: string; wallIds: string[]; message: string; at: { x: number; y: number } };
 const check = (f: Fixture, slabId?: string): Issue[] => {
   const r = f.editor.query('roof.drainageCheck', slabId ? { slabId } : {});
   if (!r.ok) throw new Error(r.error.message);
@@ -140,6 +140,9 @@ describe(`${N} 4–7: kontrola odvodnění`, () => {
     expect(check(f).map((i) => i.message)).toEqual([
       'Přepad je 200 mm nad nejnižším místem u atik, hydroizolace je vytažená jen 150 mm',
     ]);
+    // Místo hlášky je u atiky s přepadem (západní, x = 0), ne u jiné.
+    const { at } = check(f)[0]!;
+    expect([Math.abs(at.x) <= 300, at.y]).toEqual([true, 4000]);
     f.run('slabType.update', { typeId: r.typeId, upturn: 250 });
     expect(kinds(f)).toEqual([]);
   });
