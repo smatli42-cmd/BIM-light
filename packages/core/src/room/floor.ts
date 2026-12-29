@@ -148,7 +148,9 @@ export function roomFloorOutline(
 /** Obrys podlahy místnosti: obrys místnosti + proužky v otvorech (bez proužků = obrys místnosti). */
 export function roomFloorShape(model: Model, room: Room, g: RoomGeometry): FloorShape {
   const f = roomFloorOutline(model, room, g);
-  if (f === g) return g;
+  // Podlaha je v podkroví celá, i pod šikminou níž než 1,30 m; `g.area` je tam jen započítaná plocha místnosti.
+  const area = polyArea({ outer: f.outline, holes: f.holes });
+  if (f === g) return { outline: g.outline, holes: g.holes, area, perimeter: g.perimeter };
   const perimeter = polygonPerimeter(f.outline) + f.holes.reduce((a, h) => a + polygonPerimeter(h), 0);
-  return { ...f, area: polyArea({ outer: f.outline, holes: f.holes }), perimeter };
+  return { ...f, area, perimeter };
 }

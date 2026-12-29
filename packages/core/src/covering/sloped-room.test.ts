@@ -76,6 +76,20 @@ describe('fronta-nalezu-2 / DP-2: povrchy pod šikminou', () => {
     expect(gable.reduce((s, x) => s + x.area, 0) / 1e6).toBeCloseTo(want / 1e6, 1);
   });
 
+  it('kontrola výstupů 2026-12-29 (V-4): podlaha v podkroví je celá, i pod šikminou níž než 1,30 m', () => {
+    const a = attic();
+    const floor = () => a.list().filter((s) => s.place === 'floor').reduce((t, s) => t + s.area, 0) / 1e6; // prettier-ignore
+    const g = roomGeometry(a.f.model, a.f.model.rooms[a.roomId]!);
+    // Místnost 5 × 6 m má pod 1,30 m nezapočítaný pruh; dlažba nebo vinyl vede až ke zdi.
+    expect(g.attic!.lowArea / 1e6).toBeGreaterThan(0.2);
+    expect(g.area).toBeLessThan(g.floorArea);
+    expect(floor()).toBeCloseTo(30, 6);
+    // S dveřmi přibude jen pruh v otvoru do osy stěny (0,9 × půl tloušťky), ne celý nízký kus.
+    a.f.run('opening.create', { wallId: a.walls[1], offset: 2500, width: 900, height: 2000, sill: 0 });
+    expect(floor()).toBeGreaterThan(30);
+    expect(floor()).toBeLessThan(30 + 0.9 * 0.3);
+  });
+
   it('uživatel 2026-12-22 (DP-16): malba okapové zdi sahá k šikmině i s pozednicí u vnějšího líce', () => {
     const a = attic();
     const all = () => a.walls.map((id) => a.list().filter((s) => s.place === 'wall' && s.wallId === id).reduce((x, s) => x + s.area, 0)); // prettier-ignore
