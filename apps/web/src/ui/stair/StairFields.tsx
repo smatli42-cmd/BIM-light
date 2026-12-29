@@ -1,11 +1,12 @@
 // Sekce info boxu schodiště podle Arditu (katalog-schodiste 9a): Kontrola ČSN 73 4130 nahoře se stavem,
 // Výstupní čára vlevo / osa / vpravo, V zalomení, Úroveň, Ramena a stupně, Výška (prázdné = podlaží),
 // Zábradlí po nakreslení. Stejné sekce slouží nástroji (výchozí hodnoty) i vybranému schodišti (stair.update).
-import { parseNumber, WINDER_METHODS, WINDER_METHOD_NAMES } from '@bim-light/core';
+import { WINDER_METHODS, WINDER_METHOD_NAMES } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 export interface InstanceValues {
   lineAt: string;
@@ -98,9 +99,8 @@ export function OptNum(props: {
         placeholder={props.placeholder}
         onChange={(e) => {
           const t = e.currentTarget.value.trim();
-          const v = parseNumber(t);
-          if (t === '') props.on(null);
-          else if (Number.isFinite(v)) props.on(v);
+          const v = t === '' ? null : typedNumber(t);
+          if (v === null || Number.isFinite(v)) props.on(v);
         }}
       />
     </label>
@@ -134,12 +134,14 @@ interface InstanceProps {
   zones?: boolean;
   /** Stopa po zónách má zabíhavé rameno (okraje s lomy): nabídne vyrovnání stupňů. */
   winders?: boolean;
+  /** Přímé schodiště z čáry nemá lom: volba „V zalomení“ by nic nezměnila. */
+  straight?: boolean;
   /** Lomy stopy po zónách (podesta / zabíhavé stupně). */
   turns?: ComponentChildren;
 }
 
 /** Poloha čáry v šířce ramene a zalomení (jen stopa z čáry). */
-function LineSection({ v, set, tid, corners }: InstanceProps) {
+function LineSection({ v, set, tid, corners, straight }: InstanceProps) {
   return (
     <Section
       title="Výstupní čára"
@@ -147,13 +149,15 @@ function LineSection({ v, set, tid, corners }: InstanceProps) {
       info="Kde leží kreslená čára v šířce ramene (ve směru výstupu). V zalomení: podesta, nebo zabíhavé stupně (kosé, vyrovnané metodou úměrnosti nebo rozvinutí; šířka stupně na výstupní čáře zůstává b)."
     >
       <Seg testid={`${tid}-line-at`} value={v.lineAt} items={LINE_AT} on={(x) => set('lineAt', x)} />
-      <Pick
-        label="V zalomení"
-        testid={`${tid}-corner`}
-        value={v.corner}
-        items={CORNERS}
-        on={(x) => set('corner', x)}
-      />
+      {!straight && (
+        <Pick
+          label="V zalomení"
+          testid={`${tid}-corner`}
+          value={v.corner}
+          items={CORNERS}
+          on={(x) => set('corner', x)}
+        />
+      )}
       {corners}
       {(v.corner === 'winders' || corners) && <WinderPick v={v} set={set} tid={tid} />}
     </Section>

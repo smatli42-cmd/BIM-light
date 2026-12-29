@@ -11,8 +11,10 @@ export function ChecksSection(props: {
   extra?: ComponentChildren;
   /** Spustí nabídnutou opravu nálezu (hotové volání příkazu z jádra); bez něj se opravy nenabízejí. */
   run?: (command: string, args: Record<string, unknown>) => void;
+  /** Vybere prvky, kterých se nález týká (stěna, dveře); bez něj nález jen čteš. */
+  pick?: (ids: readonly string[]) => void;
 }) {
-  const run = props.run;
+  const { run, pick } = props;
   // Táž oprava patří často k více nálezům (2h + b i nestejná ramena) – nabídne se jen u prvního.
   const seen = new Set<string>();
   const fresh = (f: StairFix) => {
@@ -33,7 +35,19 @@ export function ChecksSection(props: {
             title={c.source}
             data-testid={`stair-check-${c.key}`}
           >
-            {c.ok ? '✓' : '⚠'} {c.text}
+            {c.ok ? '✓' : '⚠'}{' '}
+            {pick && c.elementIds?.length ? (
+              <button
+                class="stair-fix"
+                data-testid={`stair-pick-${c.key}`}
+                title="Vybrat prvek, kterého se nález týká"
+                onClick={() => pick(c.elementIds ?? [])}
+              >
+                {c.text}
+              </button>
+            ) : (
+              c.text
+            )}
             {run &&
               c.fixes?.filter(fresh).map((f, j) => (
                 <button

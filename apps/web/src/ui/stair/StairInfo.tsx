@@ -7,6 +7,7 @@ import { oneStep } from '../../session/history.ts';
 import { stairDefaults } from '../../session/stair-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
+import { selectIds } from '../../session/groups.ts';
 import { ChecksSection } from './StairChecks.tsx';
 import { InstanceSections, Num, OptNum, Pick, Seg, type InstanceValues } from './StairFields.tsx';
 import { StairTypeHeader, StairTypeSections } from './StairTypeFields.tsx';
@@ -143,11 +144,17 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
             set={set}
             storeyHeight={storeyRise(s, st)}
             tid="stair-sel"
+            straight={stairs.every((x) => !x.corners.length)}
             corners={st.corners.length > 1 && <StairCorners s={s} st={st} />}
             zones={st.footprintFrom === 'zones'}
             turns={<StairTurns s={s} st={st} />}
             winders={st.footprint.some((z) => z.kind === 'flight' && z.left.length > 2)}
           />
+          {stairs.length > 1 && (
+            <p class="muted" data-testid="stair-first-only">
+              Dělení, stupně, sloupky a popisy níže patří jen prvnímu vybranému schodišti.
+            </p>
+          )}
           <StairDivisionSection s={s} st={st} />
           <StairStepSection s={s} st={st} />
           <StairSupportsSection s={s} st={st} />
@@ -174,6 +181,7 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
         checks={c.checks}
         extra={c.label && <p data-testid="stair-label">Stupně: {c.label}</p>}
         run={(command, args) => s.run(command, args)}
+        pick={(ids) => (selectIds(s, ids), s.changed())}
       />
     </div>
   );
