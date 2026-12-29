@@ -32,6 +32,16 @@ export function bodyParams(
   return params.filter((x) => !hidden(x.key));
 }
 
+/** Míry před vložením z Nábytek › Předmět: řádek Vývody tam není, proto s osou odpadu jako ve vydání 1. */
+export function newParams(
+  template: string,
+  params: readonly ParamSpec[],
+  values: ItemParams,
+): readonly ParamSpec[] {
+  const body = bodyParams(template, params, values);
+  return params.filter((x) => x.key === 'drain' || body.includes(x));
+}
+
 const WORD: Readonly<Record<string, string>> = {
   ...{ supply: 'voda', portGap: 'rozteč', waste: 'odpad', drain: 'odpad' },
 };

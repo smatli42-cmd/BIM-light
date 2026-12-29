@@ -268,4 +268,15 @@ describe(`${P} – staré → nové`, () => {
     );
     expect(old.filter((t) => !all.includes(`cm-new-item-${t}`))).toEqual([]);
   });
+
+  it(`${P}: osa odpadu umyvadla a WC jde zadat před vložením jako ve vydání 1`, () => {
+    for (const kind of ['washbasin', 'wc', 'wcWall']) {
+      const r = rig();
+      r.tap('cm-new-tab-sestavy', 'cm-new-d_predmety', `cm-new-item-${kind}`);
+      r.fill('cm-new-param-drain', 300);
+      r.s.tool.down(at(3000, 3000));
+      const [it] = Object.values(r.s.model.items) as Item[];
+      expect(it?.params, kind).toMatchObject({ drain: 300 });
+    }
+  });
 });
