@@ -1,13 +1,12 @@
 // Kótované strany podhledu v pohledu na strop (P6): okraj místnosti, desky podhledu, pás po obvodu a každá úroveň mají
 // čtyři strany opsaného obdélníku ve směru místnosti. Kóta tak platí i pro kruh nebo pokoj do L a jde za podhledem.
-import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { boxOf, type LevelBox } from './level-box.ts';
 import { solvedCeiling, type CeilingSolved } from './solve.ts';
 import { ringPoints } from './ring.ts';
-import { edgesOf } from './segments.ts';
+import { turned, turnOf } from './turn.ts';
 import { BASE_LEVEL } from './types.ts';
 
 /** Celý půdorys podhledu i s kaslíky u stěn; `base` = desky bez nich, jinak id úrovně. */
@@ -21,23 +20,6 @@ export interface CeilingFrame {
   /** Obdélník celého podhledu. */
   readonly whole: LevelBox;
 }
-
-/** Natočení podhledu: podle nejdelší hrany, od −45° do 45°. */
-function turnOf(plan: readonly PlanePolygon[]): number {
-  let best = { l: 0, a: 0 };
-  for (const [a, b] of plan.flatMap((p) => edgesOf(p.outer))) {
-    const l = Math.hypot(b.x - a.x, b.y - a.y);
-    if (l > best.l + 1) best = { l, a: Math.atan2(b.y - a.y, b.x - a.x) };
-  }
-  const q = Math.PI / 2;
-  const turn = best.a - Math.round(best.a / q) * q;
-  return Math.abs(turn) < 1e-6 ? 0 : turn;
-}
-
-const turned = (a: number) => {
-  const [c, s] = [Math.cos(a), Math.sin(a)];
-  return a === 0 ? (p: Vec2) => p : (p: Vec2) => ({ x: p.x * c - p.y * s, y: p.x * s + p.y * c });
-};
 
 const frames = new WeakMap<CeilingSolved, CeilingFrame>();
 
