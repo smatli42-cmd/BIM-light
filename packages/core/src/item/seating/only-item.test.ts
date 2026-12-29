@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { fixture } from '../../testing/fixture.ts';
 import { MAIN_MODEL } from '../../model/types.ts';
-import { itemUpdate } from '../../commands/item/place.ts';
+import { itemUpdate } from '../../commands/item/update.ts';
 import { itemShape } from '../frame.ts';
 import { itemsHostedBy } from './on-host.ts';
 
