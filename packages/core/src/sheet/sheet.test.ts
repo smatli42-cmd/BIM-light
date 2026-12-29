@@ -79,6 +79,38 @@ describe('výkresy V2 – složky, číslování, umístění', () => {
     expect(covered).toEqual([]);
   });
 
+  it('zkušební stavby 4-11: titulek širší než kresba nezasáhne do kresby ani titulku vedle', () => {
+    const s = setup();
+    const [sheetId] = s.ids('sheet.create', { folderId: s.folderId });
+    for (let i = 0; i < 3; i++) {
+      const [id] = s.ids('section.create', {
+        kind: 'section',
+        name: `Řez s hodně dlouhým názvem číslo ${i + 1}`,
+        points: [
+          { x: 1000 + i * 100, y: -500 },
+          { x: 1000 + i * 100, y: 1500 },
+        ],
+      });
+      // První leží ručně kousek od levého okraje: vlevo se vejde kresba, ne její titulek.
+      s.ids('sheet.place', {
+        sheetId,
+        source: { kind: 'section', id },
+        ...(i ? {} : { at: { x: 100, y: 220 } }),
+      });
+    }
+    const all = composeSheet(s.m(), sheetId as string)!.drawings;
+    const boxes = all.map((d) => [d.rect, d.title!.rect]);
+    expect(all.some((d) => d.title!.rect.w > d.rect.w)).toBe(true);
+    const free = (a: Rect, b: Rect) =>
+      a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h;
+    const hits = boxes.flatMap((a, i) =>
+      boxes
+        .slice(i + 1)
+        .flatMap((b, j) => (a.every((x) => b.every((y) => free(x, y))) ? [] : [[i, i + 1 + j]])),
+    );
+    expect(hits).toEqual([]);
+  });
+
   it(`${T} / 3.4: pořadí ve složce číslo přepočítá, ruční číslo zůstane, titulní list se nečísluje`, () => {
     const s = setup();
     const [a] = s.ids('sheet.create', { folderId: s.folderId, name: 'A' });

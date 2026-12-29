@@ -122,6 +122,14 @@ export function placedTitle(m: Model, sheet: Sheet, look: SheetLook, d: SheetDra
   return titleLayout(look, rect, drawingTitlePos(look, d, rect), text, titleRoom(sheet));
 }
 
+/** Šířka titulku kresby, která na výkres teprve přijde (0 = bez titulku); místo na papíře ji neomezuje. */
+export function ownTitleWidth(m: Model, sheet: Sheet, d: SheetDrawing): number {
+  if (d.showTitle === false) return 0;
+  const look = sheetLook(m.display);
+  const text = titleText(m, d, sheet.drawings.length + 1, titleTemplate(m, sheet, d));
+  return titleLayout(look, drawingRect(m, d), defaultTitlePos(look), text).rect.w;
+}
+
 /** Místo, které na papíře zabírají titulky kreseb. */
 export function titleRects(m: Model, sheet: Sheet): Rect[] {
   const look = sheetLook(m.display);
