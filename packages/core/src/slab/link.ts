@@ -8,6 +8,7 @@ import type { Model } from '../model/types.ts';
 import { putElements } from '../model/update.ts';
 import { followOutlineDims } from '../dimension/outline-follow.ts';
 import { roomFloorOutline } from '../room/floor.ts';
+import { roomInfo } from '../room/queries.ts';
 import { roomShape } from '../room/shape.ts';
 import { findWall } from '../wall/queries.ts';
 import { relinkByContact } from './contact-edges.ts';
@@ -140,6 +141,15 @@ function lostContactNote(before: Model, after: Model, s: Slab, notes?: string[])
 export const followSlabs = (before: Model, after: Model, notes?: string[]): Model =>
   followOutlineDims(before, followShapes(before, after, notes), notes);
 
+/** Upozornění: spojením místností je místnost podlahy nadbytečná, dvě podlahy leží na sobě. */
+function doubledNote(m: Model, s: Slab, link: SlabLink, notes?: string[]) {
+  const room = notes && m.rooms[link.roomId];
+  if (!room || roomInfo(m, room).state !== 'redundant') return;
+  notes.push(
+    `Místnost ${room.number} je po spojení nadbytečná – smaž ji i s podlahou ${m.slabTypes[s.typeId]?.mark ?? ''} (ve výkazu se nepočítá).`,
+  );
+}
+
 function followShapes(before: Model, after: Model, notes?: string[]): Model {
   const keys = ['elements', 'rooms', 'openings', 'wallTypes', 'compositions', 'storeys'] as const;
   if (keys.every((k) => before[k] === after[k])) return after;
@@ -156,6 +166,7 @@ function followShapes(before: Model, after: Model, notes?: string[]): Model {
         `${label(after, s)}: stěna se dotkla desky – navázáno ${touch.linked} ${touch.linked === 1 ? 'hrana' : 'hran'}.`,
       );
     next = touch.slab;
+    if (next !== s && s.link) doubledNote(after, s, s.link, notes);
     return next === s ? [] : [next];
   });
   return changed.length ? putElements(after, changed) : after;

@@ -121,7 +121,7 @@ function atticLines(
   const eff = gx.effect;
   const segs = g.attic?.limitLines ?? [];
   const item = gx.item('room.heightLine');
-  if (!segs.length || !g.attic || !item) return [];
+  if (!segs.length || !g.attic || !item || g.state === 'redundant') return [];
   const out: Primitive[] = segs.map(([a, b]) => ({
     kind: 'line',
     points: [a, b],
@@ -155,7 +155,8 @@ function atticLines(
 
 /** Výplň místnosti; místnosti uvnitř (`inside`) se vynechají. */
 function floorFill(r: Room, g: RoomGeometry, eff: ResolvedEffect, inside: Outlines): Primitive[] {
-  if (!eff.fillColor || !g.outline.length) return [];
+  // Nadbytečná místnost prostor jen zdvojuje: barvu má ta, která ho ve výpisu počítá.
+  if (!eff.fillColor || !g.outline.length || g.state === 'redundant') return [];
   const color = eff.fillColor;
   // Ostrovy (sloupy, komíny) jsou stěny – kreslí se přes výplň.
   const plain = [{ outer: g.outline, holes: [] }];

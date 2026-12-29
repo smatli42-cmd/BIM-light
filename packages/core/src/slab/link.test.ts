@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
+import { SLABS_SOURCE } from '../schedule/source-slabs.ts';
+import { allRoomGeometry } from '../room/queries.ts';
+import { drawView } from '../view/draw-view.ts';
 import { slabArea } from './geometry.ts';
 import { getSlab } from './queries.ts';
 
@@ -184,5 +187,36 @@ describe('navrh-deska-sleduje-steny / 6: úprava tvaru ani posun vazbu nezamyká
     f.run('slab.linkWalls', { slabId: s!, wallIds: walls });
     expect(getSlab(f.model, s!).link).toBeUndefined();
     expect(getSlab(f.model, s!).edges?.every((e) => e.link)).toBe(true);
+  });
+});
+
+describe('zkušební stavby 8-4: smazaná příčka spojí dvě místnosti s podlahou', () => {
+  const scene = () => {
+    const f = fixture();
+    rect(f);
+    const wall = f.line(vec(2000, 0), vec(2000, 3000), {
+      typeId: f.type('Příčka 100'),
+      referenceLine: 'axis',
+    });
+    const rooms = [roomAt(f, 1000, 1500), roomAt(f, 3000, 1500)] as const;
+    rooms.forEach((r) => floorIn(f, r));
+    return { f, rooms, r: f.editor.execute('wall.delete', { wallIds: [wall] }) };
+  };
+
+  it('podlaha nadbytečné místnosti se ve výkazu nepočítá podruhé a program na ni upozorní', () => {
+    const { f, rooms, r } = scene();
+    expect(allRoomGeometry(f.model).get(rooms[1])?.state).toBe('redundant');
+    const filter = { storeyIds: [], statuses: [], variants: 'main' };
+    const rows = SLABS_SOURCE.rows(f.model, { filter, minOpeningArea: 0 } as never);
+    expect(rows).toHaveLength(1);
+    expect(r.ok && r.notes?.join(' ')).toContain('je po spojení nadbytečná');
+  });
+
+  it('prostor má barvu platné místnosti, nadbytečná ho nepřekreslí', () => {
+    const { f, rooms } = scene();
+    const categoryId = Object.keys(f.model.roomCategories)[0] as string;
+    rooms.forEach((roomId) => f.run('room.update', { roomId, categoryId }));
+    const filled = drawView(f.model, f.viewId).primitives.filter((p) => p.source?.role === 'výplň místnosti');
+    expect(new Set(filled.map((p) => p.source?.elementId))).toEqual(new Set([rooms[0]]));
   });
 });

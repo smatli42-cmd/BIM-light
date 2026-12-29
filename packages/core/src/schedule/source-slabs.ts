@@ -7,6 +7,7 @@ import { difference, planePolygon, polygonsArea, type PlanePolygon } from '../co
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { footingVolumeInSlab } from '../footing/slab-cuts.ts';
+import { roomInfo } from '../room/queries.ts';
 import { groupNameOf } from './source-groups.ts';
 import { slabOwnThickness, slabPerimeter } from '../slab/geometry.ts';
 import { slabScheduleArea, slabWallShapes } from '../slab/floor-area.ts';
@@ -30,12 +31,19 @@ const FUNCTION_LABELS: Readonly<Record<Slab['slabFunction'], string>> = {
   base: 'základová deska',
 };
 
+/** Podlaha nadbytečné místnosti leží na podlaze té platné – počítá se jen jednou, jako plocha ve výpisu místností. */
+const doubledFloor = (m: Model, s: Slab): boolean => {
+  const room = s.link?.kind === 'room' ? m.rooms[s.link.roomId] : undefined;
+  return !!room && roomInfo(m, room).state === 'redundant';
+};
+
 /** Desky, které projdou filtrem definice (stejný filtr jako u stěn). */
 export function filteredSlabs(m: Model, def: ScheduleDef): Slab[] {
   const f = def.filter;
   return allSlabs(m).filter(
     (s) =>
       !isExcluded(m, s.id) &&
+      !doubledFloor(m, s) &&
       (!f.storeyIds.length || f.storeyIds.includes(s.storeyId)) &&
       (!f.statuses.length || f.statuses.includes(s.status)) &&
       (f.variants === 'all' || s.variant.kind === 'main'),
