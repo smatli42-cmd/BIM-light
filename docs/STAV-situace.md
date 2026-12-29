@@ -161,6 +161,9 @@ na stranu, asi 6 MB).
 33. **Smazaný pohled** s sebou vezme svou legendu.
 34. **Severka na výkrese** má průměr 16 mm, podle maketových výkresů.
 
+34a. **Odstup je nejkratší vzdálenost ke straně pozemku.** Když kolmice z bližšího rohu domu šikmou stranu mine, měří se
+    k rohu pozemku. Strana, kterou dům překračuje, odstup nemá (zkušební stavby 6-6, k potvrzení).
+
 ### S3
 
 35. **Pásmo vodovodní a kanalizační přípojky** je podle řadu, i když ho zákon pro přípojku nestanoví. Program to u hodnoty

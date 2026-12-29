@@ -3,13 +3,17 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
+import { vec } from '../geometry/index.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/index.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { SITUACE_PHOTO } from '../samples/situace-photo.ts';
 import { composeSheet } from '../sheet/compose.ts';
+import { fixture } from '../testing/fixture.ts';
 import { viewBackdrops } from './backdrops.ts';
 import { SITE_ROLE } from './corner.ts';
+import { toPlan } from './frame.ts';
+import { siteHouse } from './house.ts';
 import { setbacks } from './setbacks.ts';
 
 const T = 'navrh-situace S2';
@@ -115,4 +119,36 @@ it(`${T}: se smazaným pohledem zanikne i jeho legenda`, () => {
   const names = Object.values(e.model.schedules).map((s) => s.name);
   expect(names.filter((n) => n.startsWith('Legenda –'))).toHaveLength(2);
   expect(checkIntegrity(e.model).filter((i) => i.message.includes('výkaz'))).toEqual([]);
+});
+
+describe('zkušební stavby 6-6: odstup je opravdu nejkratší vzdálenost a jen u strany, kterou dům nepřekračuje', () => {
+  /** Odstupy domu 9 × 7 m od pozemku zadaného rohy od pravého dolního rohu domu (mm, sever nahoře). */
+  const withPlot = (corners: readonly (readonly [number, number])[]) => {
+    const f = fixture();
+    const [sw, se, ne, nw] = [vec(0, 0), vec(9000, 0), vec(9000, 7000), vec(0, 7000)];
+    for (const [a, b] of [[sw, se], [se, ne], [ne, nw], [nw, sw]] as const) f.line(a, b); // prettier-ignore
+    const g = f.model.project.georef;
+    const pts = siteHouse(f.model, g)!.outlines.flat();
+    const [x, y] = [Math.max(...pts.map((p) => p.x)), Math.min(...pts.map((p) => p.y))];
+    const zero = toPlan(g, [0, 0]);
+    const ring = corners.map(
+      ([dx, dy]) => [(x + dx - zero.x) / 1000, (y + dy - zero.y) / 1000] as [number, number],
+    );
+    const parcel = { ...base.site!.parcels.find((p) => p.role === 'subject')!, rings: [ring] };
+    return setbacks({ ...f.model, site: { ...base.site!, parcels: [parcel] } });
+  };
+
+  it('kolmice z bližšího rohu domu šikmou stranu mine: platí vzdálenost k rohu pozemku, ne od vzdálenějšího rohu', () => {
+    const plot = [[1000, -10_000], [1000, 40_000], [-60_000, 40_000], [-60_000, -28_300]] as const; // prettier-ignore
+    const south = withPlot(plot).list.filter((s) => s.to.y < s.from.y - 5000);
+    expect(south.map((s) => s.distance)).toEqual([10_050]);
+  });
+
+  it('strana, kterou dům překračuje, odstup nemá', () => {
+    const plot = [[750, -10_500], [30_000, -10_500], [30_000, 14_000], [-15_000, 14_000]] as const; // prettier-ignore
+    const { list, crosses } = withPlot(plot);
+    expect(crosses).toBe(true);
+    // Levý horní roh domu je uvnitř 1,26 m od hranice, levý dolní už za ní.
+    expect(list.map((s) => s.distance)).toEqual([7000, 30_000]);
+  });
 });

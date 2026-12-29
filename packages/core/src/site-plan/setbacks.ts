@@ -1,5 +1,6 @@
 // Odstupy stavby od hranic řešeného pozemku (navrh-situace 6.4, S2 bod 3): počítají se z modelu při každém kreslení
-// (základ 4), takže se po posunu domu nebo změně polohy samy přepíšou. Měří se od obrysu stěn kolmo k hranici.
+// (základ 4), takže se po posunu domu nebo změně polohy samy přepíšou. Měří se od obrysu stěn kolmo k hranici,
+// nebo k rohu pozemku, když je blíž.
 import { difference, planePolygon, polygonsArea, unionRings } from '../covering/polygon.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -9,7 +10,7 @@ import { insideRings } from './geometry.ts';
 import { siteHouse } from './house.ts';
 
 export interface Setback {
-  /** Bod na obrysu stavby a pata kolmice na hranici (mm situace). */
+  /** Bod na obrysu stavby a pata kolmice na hranici, nebo roh pozemku (mm situace). */
   readonly from: Vec2;
   readonly to: Vec2;
   /** Vzdálenost v mm. */
@@ -87,8 +88,30 @@ function perpendiculars(wall: Edge, side: Edge): Pair[] {
 const mean = (pts: readonly Vec2[]) =>
   vec(pts.reduce((s, p) => s + p.x, 0) / pts.length, pts.reduce((s, p) => s + p.y, 0) / pts.length);
 
-/** Nejkratší kolmá vzdálenost stavby od strany pozemku; u rovnoběžných čar uprostřed překryvu. */
+/** Protnou se úsečky (stavba hranici překračuje)? */
+function meets([a, b]: Edge, [c, d]: Edge): boolean {
+  const side = (p: Vec2, q: Vec2, x: Vec2) =>
+    Math.sign((q.x - p.x) * (x.y - p.y) - (q.y - p.y) * (x.x - p.x));
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+}
+
+/** Nejbližší roh stavby ke konci strany pozemku. */
+function toCorner(walls: readonly Edge[], side: readonly Edge[]): Pair | null {
+  const all = side
+    .flat()
+    .flatMap((to) =>
+      walls.map(([from]): Pair => ({ from, to, d: Math.hypot(to.x - from.x, to.y - from.y) })),
+    );
+  return all.reduce<Pair | null>((b, p) => (b && b.d <= p.d ? b : p), null);
+}
+
+/**
+ * Nejkratší kolmá vzdálenost stavby od strany pozemku; u rovnoběžných čar uprostřed překryvu. Když je stavba blíž
+ * k rohu pozemku než po kolmici (kolmice z bližšího rohu domu stranu mine), platí ta kratší vzdálenost. Strana, kterou
+ * stavba překračuje, odstup nemá (zkušební stavby 6-6).
+ */
 function nearest(walls: readonly Edge[], side: readonly Edge[]): Pair | null {
+  if (walls.some((w) => side.some((s) => meets(w, s)))) return null;
   let best: Pair[] = [];
   let least = Infinity;
   for (const s of side)
@@ -100,6 +123,8 @@ function nearest(walls: readonly Edge[], side: readonly Edge[]): Pair | null {
       best = pairs.filter((p) => p.d - d < EVEN);
     }
   if (!best.length) return null;
+  const corner = toCorner(walls, side);
+  if (corner && corner.d < least - EVEN) return corner;
   const [from, to] = [mean(best.map((p) => p.from)), mean(best.map((p) => p.to))];
   return { from, to, d: least };
 }
