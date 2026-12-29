@@ -28,10 +28,16 @@ describe(`${N}: výkaz délky a objemu`, () => {
     ['obdélník 800', { profile: 'rect' }, 0.8 * 0.6 * 5],
     // Svislá část 300 mm šířky 800, nad ní lichoběžník 800 → 400.
     ['zkosený 800 → 400', { profile: 'taper', topWidth: { fixed: 400 }, taperHeight: 300 }, 0.42 * 5],
+    // Horní šířka od stěny 300: 300 + 2 × 20 = 340 je méně než nejmenší 400, 300 + 2 × 100 = 500 je víc.
     [
-      'zkosený s nejmenší horní šířkou 400',
-      { profile: 'taper', topWidth: { from: 'host', min: 400, left: 50, right: 50 }, taperHeight: 300 },
+      'zkosený, horní šířka od stěny pod nejmenší 400',
+      { profile: 'taper', topWidth: { from: 'host', min: 400, left: 20, right: 20 }, taperHeight: 300 },
       0.42 * 5,
+    ],
+    [
+      'zkosený, horní šířka od stěny nad nejmenší 400',
+      { profile: 'taper', topWidth: { from: 'host', min: 400, left: 100, right: 100 }, taperHeight: 300 },
+      (0.8 * 0.3 + ((0.8 + 0.5) / 2) * 0.3) * 5,
     ],
   ] as const)
     it(`${N}: ${name} – délka 5 m a objem podle ručního výpočtu`, () => {
