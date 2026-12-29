@@ -45,6 +45,9 @@ export interface WallGeometry {
   readonly outlines: readonly (readonly Vec2[])[];
 }
 
+/** Rovina řezu pod vším: stěna v celé délce, otvory ji nepřeruší. */
+export const NO_OPENINGS = Number.NEGATIVE_INFINITY;
+
 /** Index vrstvy, ve které leží offset (líc: krajní vrstva). */
 function layerAt(section: CrossSection, o: number): number {
   const i = section.layers.findIndex(

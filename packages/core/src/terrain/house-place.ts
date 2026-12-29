@@ -2,6 +2,7 @@
 // vnitřkem a výškový pás podlaží; terén, který jím prochází, se vynechá. Není to výkop, nepočítá se do objemů.
 import { unionRings } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics } from '../style/graphics.ts';
@@ -10,7 +11,8 @@ import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
-import { wallGeometry } from '../wall/geometry.ts';
+import { builtModel } from '../wall/built-model.ts';
+import { NO_OPENINGS, wallGeometry } from '../wall/geometry.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 
@@ -47,7 +49,8 @@ function compute(model: Model, built: (e: Wall | Slab) => boolean): HouseShape {
   const all: Vec2[][] = [];
   const places = Object.values(model.storeys).flatMap((st) => {
     const own = walls.filter((w) => w.storeyId === st.id);
-    const rings = own.flatMap((w) => wallGeometry(model, w).outlines.map((r) => [...r]));
+    // Stěna v celé délce: okno ani dveře obrys domu neotevřou.
+    const rings = own.flatMap((w) => wallGeometry(model, w, NO_OPENINGS).outlines.map((r) => [...r]));
     all.push(...rings);
     const heights = own.map((w) => wallHeight(model, w));
     const floors = slabs.filter((s) => s.storeyId === st.id).map((s) => slabLevels(model, s).bottom);
@@ -61,15 +64,13 @@ function compute(model: Model, built: (e: Wall | Slab) => boolean): HouseShape {
   return { places, walls: all, box: boxOf(all.flat()) };
 }
 
-let last: { parts: readonly unknown[]; shape: HouseShape } | null = null;
+const ofBuilt = modelMemo(
+  () => '',
+  (m) => compute(m, standing),
+);
 
 /** Tvar stavby pro terén; přepočítá se jen po změně stavby. */
-export function houseShape(m: Model): HouseShape {
-  const parts = [m.elements, m.relations, m.storeys, m.wallTypes, m.slabTypes, m.compositions];
-  if (last?.parts.every((p, i) => p === parts[i])) return last.shape;
-  last = { parts, shape: compute(m, standing) };
-  return last.shape;
-}
+export const houseShape = (m: Model): HouseShape => ofBuilt(builtModel(m));
 
 /** Je prvek hlavního modelu ve výkrese podle fáze (filtr rekonstrukce) a pravidel zobrazení? */
 export const inDrawing =

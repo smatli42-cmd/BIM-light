@@ -18,7 +18,7 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { isStructural, type Slab } from '../slab/types.ts';
-import { wallGeometry } from '../wall/geometry.ts';
+import { NO_OPENINGS, wallGeometry } from '../wall/geometry.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
 import { builtModel } from '../wall/built-model.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
@@ -30,12 +30,6 @@ const SAMPLES = [0.5, 0.25, 0.75, 0.05, 0.95];
 const EPS = 1e-6;
 /** Odstup zkušebních bodů od osy (mm): na hraně obrysu by o „uvnitř“ rozhodovala náhoda. */
 const SIDE = 1;
-/**
- * Půdorys stěny bez otvorů (rovina řezu pod vším). S výchozí rovinou by se okno nad ní ptalo, jestli rovina
- * stěnu protíná – tedy na výšku, která se teprve počítá: nekonečná rekurze (fronta-nalezu-2 DP-1). Stěna
- * navíc stojí na zdi pod sebou i v místě okna.
- */
-const NO_OPENINGS = Number.NEGATIVE_INFINITY;
 
 interface Ctx {
   readonly m: Model;
@@ -92,7 +86,11 @@ const axisPoints = (c: Ctx, w: Wall) =>
     return SAMPLES.map((t) => pointAt(axis, t));
   });
 
-/** Leží osa stěny `w` v půdorysu stěny `o`? */
+/**
+ * Leží osa stěny `w` v půdorysu stěny `o`? Půdorys bez otvorů: s výchozí rovinou by se okno nad ní ptalo, jestli
+ * rovina stěnu protíná – tedy na výšku, která se teprve počítá: nekonečná rekurze (fronta-nalezu-2 DP-1). Stěna
+ * navíc stojí na zdi pod sebou i v místě okna.
+ */
 const onWall = (c: Ctx, w: Wall, o: Wall) => {
   const outlines = memo(c.outlines, o.id, () =>
     wallGeometry(c.m, o, NO_OPENINGS).outlines.filter((ol) => ol.length >= 3),

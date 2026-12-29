@@ -7,6 +7,7 @@ import { drawSection } from '../../section/draw.ts';
 import { fixture } from '../../testing/fixture.ts';
 import { pointInPolygon } from '../../selection/pick.ts';
 import { heightAtLocal } from '../height.ts';
+import { houseShape } from '../house-place.ts';
 import { TERRAIN_ROLE } from './look.ts';
 
 const GEOREF = { sjtskY: 741_600, sjtskX: 1_044_000, rotationDeg: 25, elevationBpv: 250 };
@@ -73,6 +74,21 @@ describe('navrh-teren T1b 3–4: terén v řezu', () => {
     // Čára jde přes celou šířku řezu.
     expect(Math.min(...pts.map((p) => p.x))).toBeCloseTo(0, 3);
     expect(Math.max(...pts.map((p) => p.x))).toBeCloseTo(frame.length, 3);
+  });
+
+  it('zkouška vydání 2: okno ani dveře ve zdi dům neotevřou – zemina uvnitř není, ani když řez kreslil dům před nimi', () => {
+    const { f, draw } = scene();
+    const { s } = draw('section', vec(-10_000, 4000), vec(20_000, 4000));
+    const inside = () => soil(drawSection(f.model, s.id).primitives).flatMap((h) => h.polygon.filter((p) => p.x > 10_001 && p.x < 19_999)); // prettier-ignore
+    expect(inside()).toEqual([]);
+    const [wall, next] = Object.keys(f.model.elements) as [string, string];
+    f.run('opening.create', { wallId: wall, offset: 2000 });
+    f.run('opening.create', { wallId: next, offset: 2000, width: 1000, height: 2100, sill: 0 });
+    expect(inside()).toEqual([]);
+    const cold = JSON.parse(JSON.stringify(f.model)) as typeof f.model;
+    const places = houseShape(f.model).places;
+    expect(places).toHaveLength(1);
+    expect(houseShape(cold).places).toEqual(places);
   });
 
   it('navrh-teren T1b 4: uvnitř domu není zemina ani v suterénu a pod podlahou, čára v něm je čárkovaná', () => {
