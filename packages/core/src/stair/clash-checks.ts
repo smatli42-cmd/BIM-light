@@ -59,6 +59,14 @@ const worse = (now: StairClashes, after: StairClashes) =>
     return !was || w.depth > was.depth + 1;
   });
 
+/** Díl ramene, který není stupeň: schodnice, nosník, klín pod podestou, pata a hlava desky. */
+function runPart(key: readonly string[]): string {
+  if (key[2] === 'stringer') return 'schodnice';
+  if (key[2] === 'member') return 'nosník';
+  if (key.includes('landing')) return 'napojení podesty';
+  return key.includes('foot') ? 'pata' : 'horní konec';
+}
+
 /** Popis míst kolize: stupně, podesty, sloupky (z klíčů těles). */
 export function whereOf(g: StairGeometry, keys: readonly string[]): string {
   const steps = new Set<number>();
@@ -66,8 +74,9 @@ export function whereOf(g: StairGeometry, keys: readonly string[]): string {
   for (const k of keys) {
     const p = k.split(':');
     const f = g.skeleton.flights[Number(p[1]) - 1];
-    if (p[0] === 'run' && f && p[2] !== 'stringer') steps.add(f.firstStep + Number(p[3]) - 1);
-    else if (p[0] === 'run') other.add(`schodnice ramene ${p[1]}`);
+    const step = p[2] === 'stringer' || p[2] === 'member' ? NaN : Number(p[3]);
+    if (p[0] === 'run' && f && step) steps.add(f.firstStep + step - 1);
+    else if (p[0] === 'run') other.add(`${runPart(p)} ramene ${p[1]}`);
     else if (p[0] === 'landing') other.add(`podesta ${p[1]}`);
     else if (p[0] === 'support') other.add(`sloupek ${p[1]}`);
   }
