@@ -102,7 +102,8 @@ export function FontPicker(p: FontPickerProps) {
               if (query.trim()) set(query.trim());
               else setOpen(false);
             }
-            if (e.key !== 'Escape') return;
+            // Esc zavře nejdřív seznam písem, další Esc patří oknu.
+            if (e.key !== 'Escape' || !open) return;
             e.stopPropagation();
             setOpen(false);
           }}

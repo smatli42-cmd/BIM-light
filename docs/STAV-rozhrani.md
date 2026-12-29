@@ -455,3 +455,6 @@ Kód `ui/kit/EditorHead.tsx` (`EditorHead`, `EditorFoot`), `ui/cabinet-panel/`, 
   které platí podle místa (základová spára, parapet, dno prostupu), posoudí až klik do výkresu.
 - Rozhodl Code (k potvrzení): panel schodiště u *Předvolby tvaru* neukazuje čáru, zalomení ani zrcadlo a otočení tam,
   kde je tvar nemá – dřív šly nastavit a nic neudělaly.
+- Rozhodl Code (k potvrzení): Enter v krátkém formuláři stiskne hlavní tlačítko (Revit, Archicad), ne u mazání; v okně
+  s více mírami (krov, import DXF, Založit pod stěnami) Enter v poli zapíše míru a okno potvrdí jen mimo pole; formulář nezavře klik vedle okna. Esc a *Zrušit* zahodí jen krátký formulář bez ptaní, průvodce
+  krovem se při Esc s rozdělanou změnou zeptá. Editor typů a okna nastavení zapisují hned, rozdělaná změna v nich není.

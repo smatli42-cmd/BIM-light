@@ -9,6 +9,7 @@ import { Button } from '../kit/Button.tsx';
 import { Dialog } from '../kit/Dialog.tsx';
 import { Input } from '../kit/Input.tsx';
 import { MenuItem, MenuSep } from '../kit/Menu.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 import { allowFolder, chooseFolder } from './backup-actions.ts';
 import { FOLDER_HINT } from './SaveButton.tsx';
 
@@ -85,7 +86,10 @@ function Settings({ s }: { s: Session }) {
               min={0}
               max={BACKUP_COUNT_MAX}
               value={set.count}
-              onChange={(e) => void setBackupCount(Number(e.currentTarget.value)).then(reload)}
+              onChange={(e) => {
+                const n = typedNumber(e.currentTarget.value, { min: 0, max: BACKUP_COUNT_MAX, whole: true });
+                if (Number.isFinite(n)) void setBackupCount(n).then(reload);
+              }}
             />
             <span class="muted">{set.count === 0 ? 'zálohy do složky jsou vypnuté' : '0 = vypnuto'}</span>
           </label>

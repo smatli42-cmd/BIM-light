@@ -8,6 +8,8 @@ export function TemplateDialog(p: {
   note?: string;
   testid: string;
   onClose: () => void;
+  /** Formulář: Enter potvrdí a klik mimo okno ho nezahodí. */
+  form?: boolean;
   footStart?: ComponentChildren;
   footEnd?: ComponentChildren;
   children: ComponentChildren;
@@ -20,6 +22,8 @@ export function TemplateDialog(p: {
       size="sm"
       class="template-dialog"
       onClose={p.onClose}
+      modal={p.form === true}
+      enter={p.form ? 'field' : undefined}
       footStart={p.footStart}
       footEnd={p.footEnd}
     >

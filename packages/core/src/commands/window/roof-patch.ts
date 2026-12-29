@@ -12,6 +12,7 @@ import { DEFAULT_LINING } from '../../roof-window/lining-default.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 
+const slope = (d: string) => S.number(d, { minimum: 0, maximum: 90 });
 const num = (d: string) => S.number(d, { minimum: 0 });
 
 export const ROOF_PATCH_SCHEMA: JsonSchema = S.object(
@@ -27,8 +28,8 @@ export const ROOF_PATCH_SCHEMA: JsonSchema = S.object(
     ),
     flashing: S.enumOf(['profiled', 'flat', 'none'], 'lemování: na profilovanou / plochou krytinu, bez'),
     flashingWidth: num('viditelná šíře lemování nad krytinou kolem rámu (mm, výchozí 50)'),
-    slopeMin: num('nejmenší povolený sklon střechy (°)'),
-    slopeMax: num('největší povolený sklon střechy (°)'),
+    slopeMin: slope('nejmenší povolený sklon střechy (°)'),
+    slopeMax: slope('největší povolený sklon střechy (°)'),
     control: S.enumOf(['top', 'bottom'], 'ovládání: madlo nahoře / klika dole'),
     code: { type: 'string', description: 'rozměrový kód (např. 78/118)' },
     exit: { type: 'boolean', description: 'výlez na střechu (bez kontroly výšek)' },
@@ -62,5 +63,8 @@ function specPatched(model: Model, old: RoofWindowSpec, p: RoofPatch): RoofWindo
   const materialId = lining?.materialId === undefined ? base.materialId : lining.materialId || null;
   if (materialId && !model.materials[materialId]) fail('not-found', `Materiál ${materialId} neexistuje`);
   const next: RoofWindowLining = { ...base, ...lining, materialId };
+  const low = rest.slopeMin ?? old.slopeMin;
+  const high = rest.slopeMax ?? old.slopeMax;
+  if (low > high) fail('invalid', `Nejmenší sklon ${low}° nesmí být větší než největší ${high}°`);
   return { ...old, ...rest, reveal: { ...old.reveal, ...reveal }, lining: next };
 }

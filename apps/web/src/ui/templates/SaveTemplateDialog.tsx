@@ -146,6 +146,7 @@ export function SaveTemplateDialog({ s, onClose }: { s: Session; onClose: () => 
       note="nastavení projektu pro všechny budoucí projekty"
       testid="save-template-dialog"
       onClose={onClose}
+      form
       footEnd={
         <>
           <Button onClick={onClose}>Zrušit</Button>

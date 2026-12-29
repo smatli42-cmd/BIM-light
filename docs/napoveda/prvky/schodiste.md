@@ -25,6 +25,7 @@ ramena, podesty a stupně. Výška se bere z podlaží – schodiště vede z po
    samo (Enter / dvojklik dřív, *Backspace* ubere poslední rameno). Uloží se **stopa ze zón** – hranice jdou potom
    táhnout úchopy.
 4. Metoda **Předvolba tvaru** (rovné, s mezipodestou, do L, U – s podestou i se zabíhavými stupni): klik nástup, druhý klik směr výstupu.
+   Panel ukazuje jen pole, která zvolený tvar má (*Zrcadlo* jen u U, *Otočení* jen u zalomených).
 5. *Správce typů…* otevře Editor typů › Schodiště s velkým náhledem – viz
    [Typy schodišť a vikýřů](napoveda:typy-schodist).
 

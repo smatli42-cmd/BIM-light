@@ -5,6 +5,7 @@ import { act } from 'preact/test-utils';
 import { expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, installDom, must } from '../../testing/tiny-dom.ts';
+import { onNumberRefused } from '../kit/typed-number.ts';
 
 installDom();
 const { chooseDimMove } = await import('../../ui/cabinet-editor/dim-drive.ts');
@@ -96,4 +97,20 @@ it('výkres kusu 27. 12. 2026 / 3: přepsaná šířka a výška v čele stolu z
   enter({ s, id, c }, { kind: 'width' }, 1400, '1600');
   enter({ s, id, c }, { kind: 'height' }, 750, '740');
   expect(c().table).toMatchObject({ width: 1600, depth: 800, height: 740 });
+});
+
+it('koncepce-rozhrani D / kontrola editorů: nesmysl v kótě skříně se nezapíše a pole řekne proč', () => {
+  const said: string[] = [];
+  onNumberRefused((t) => said.push(t));
+  for (const [bad, why] of [
+    ['abc', 'není číslo'],
+    ['0', 'větší než 0'],
+    ['-5', 'větší než 0'],
+    ['', 'prázdné'],
+  ] as const) {
+    const k = cab(818);
+    enter(k, { kind: 'width' }, 818, bad);
+    expect(must(k.c().corpus).width, `„${bad}“`).toBe(818);
+    expect(said.pop() ?? '', `„${bad}“`).toContain(why);
+  }
 });

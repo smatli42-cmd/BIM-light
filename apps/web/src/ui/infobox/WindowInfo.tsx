@@ -6,6 +6,7 @@ import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { WindowTagFields } from './WindowTagFields.tsx';
 import { Input } from '../kit/Input.tsx';
 import { common, MIXED, MixedOption } from '../kit/mixed.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 const STATUS = [
   ['new', 'nový'],
@@ -74,7 +75,10 @@ function Instance({ s, ops, t }: { s: Session; ops: Opening[]; t: WindowType }) 
           data-testid="window-sill"
           value={sill ?? ''}
           mixed={sill === undefined}
-          onChange={(e) => update('sill', Number(e.currentTarget.value))}
+          onChange={(e) => {
+            const v = typedNumber(e.currentTarget.value);
+            if (Number.isFinite(v)) update('sill', v);
+          }}
         />
       </label>
       <WindowTagFields s={s} ops={ops} t={t} />

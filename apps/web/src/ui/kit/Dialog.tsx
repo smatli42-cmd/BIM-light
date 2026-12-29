@@ -4,6 +4,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { IconButton } from '../icons/Icon.tsx';
+import { enterConfirms, type EnterMode } from './enter-confirms.ts';
 
 export type DialogSize = 'sm' | 'md' | 'lg';
 
@@ -23,6 +24,8 @@ interface DialogProps {
   footEnd?: ComponentChildren;
   /** Klik mimo okno ho nezavře (rozpracovaný formulář). */
   modal?: boolean;
+  /** Enter stiskne hlavní tlačítko patičky. */
+  enter?: EnterMode | undefined;
   children: ComponentChildren;
 }
 
@@ -62,6 +65,7 @@ export function Dialog(p: DialogProps) {
         onKeyDown={(e) => {
           e.stopPropagation();
           if (e.key === 'Escape') p.onClose();
+          if (p.enter) enterConfirms(e, p.enter);
         }}
       >
         <header class="dlg-head">

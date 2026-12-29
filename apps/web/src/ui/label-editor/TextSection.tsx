@@ -9,6 +9,7 @@ import { Popover } from '../kit/Popover.tsx';
 import { ColorField, Field, Seg } from './parts.tsx';
 import { num } from './texts.ts';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 type Upd = (patch: Record<string, unknown>) => void;
 interface Props {
@@ -84,10 +85,10 @@ function HeightField({ type, upd }: Props) {
             placeholder={num(type.size.mm / type.size.ratio)}
             value={own === null ? '' : num(own)}
             onChange={(e) => {
-              const text = e.currentTarget.value.trim().replace(',', '.');
-              const h = Number(text);
-              if (!text) return upd({ textHeight: null });
-              if (Number.isFinite(h)) upd({ textHeight: Math.min(max, Math.max(min, h)) });
+              const text = e.currentTarget.value;
+              if (!text.trim()) return void (own !== null && upd({ textHeight: null }));
+              const h = typedNumber(text, { min, max });
+              if (Number.isFinite(h)) upd({ textHeight: h });
               e.currentTarget.value = own === null ? '' : num(own);
             }}
           />

@@ -1,12 +1,13 @@
 // Kóty měr v kresbě (schválená maketa A2, S1): klik na kótu míry ji přepíše (zkoušená hodnota – výchozí se nemění),
 // při psaní vzorce klik vloží jméno míry do pole. Nástroj Kóta míry udělá míru z šedého čísla.
-import { parseNumber, type CustomTemplate, type TemplateDim } from '@bim-light/core';
+import { type CustomTemplate, type TemplateDim } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { setTemplateUi, templateUi, trialOf, tryMeasure } from '../../session/template-editor.ts';
 import { insertTarget } from '../../session/template-insert.ts';
 import { NewMeasure } from './NewMeasure.tsx';
 import { dimText, type DimLayout } from './stage-dims.ts';
+import { typedNumber } from '../kit/typed-number.ts';
 import { num, rangeText } from './texts.ts';
 
 interface Props {
@@ -30,7 +31,7 @@ function Edit({ s, t, l, scale }: Props) {
   const done = () => setTemplateUi(s, t.id, { editing: null });
   const commit = () => {
     if (!p || templateUi(t.id).editing !== p.key) return;
-    const v = parseNumber(ref.current?.value ?? '');
+    const v = typedNumber(ref.current?.value ?? '');
     if (Number.isFinite(v)) tryMeasure(s, t, p.key, v);
     else done();
   };

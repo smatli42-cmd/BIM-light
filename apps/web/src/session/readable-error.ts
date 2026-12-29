@@ -4,7 +4,7 @@ import type { JsonSchema } from '@bim-light/core';
 
 /** Popisek z popisu parametru: první část před závorkou, čárkou nebo vysvětlením. */
 function labelOf(s: JsonSchema | undefined): string | null {
-  const text = s?.description?.split(/[(;:,=]| – /)[0]?.trim() ?? '';
+  const text = s?.description?.split(/[(;:,=]| \[| – /)[0]?.trim() ?? '';
   // Podmínka ani způsob zadání („jen roofTo slope“, „špendlík“) nejsou jméno míry.
   if (!text || /^(jen|špendlík)\b/i.test(text) || text.length > 60 || text === 'mm' || text === 'GlobalId')
     return null;

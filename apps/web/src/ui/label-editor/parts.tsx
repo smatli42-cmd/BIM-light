@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { LINE_PALETTE } from '../infobox/LineLook.tsx';
 import { num } from './texts.ts';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 /** Řádek pole: popisek vlevo, ovládání vpravo (stejný jako v info boxu R5). */
 export const Field = ({ label, children }: { label: string; children: ComponentChildren }) => (
@@ -36,7 +37,6 @@ export function Seg<T extends string>(p: {
   );
 }
 
-const parse = (text: string) => Number(text.trim().replace(',', '.'));
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 /** Číslo s tlačítky − a +; jde i napsat. */
@@ -75,9 +75,10 @@ export function Stepper(p: {
         data-testid={p.testid}
         value={show(value)}
         onChange={(e) => {
-          const v = parse(e.currentTarget.value);
-          if (Number.isFinite(v) && v !== value) p.on(clamp(v, min, max));
-          e.currentTarget.value = show(Number.isFinite(v) ? clamp(v, min, max) : value);
+          const v = typedNumber(e.currentTarget.value, { min, max });
+          const ok = Number.isFinite(v);
+          e.currentTarget.value = show(ok ? v : value);
+          if (ok && v !== value) p.on(v);
         }}
       />
       <button

@@ -75,7 +75,7 @@ const FIELDS = {
   infill: S.object(
     {
       kind: S.enumOf(RAILING_INFILLS, 'výplň: bars pruty, cables lanka, glass sklo, panel plech, none'),
-      spacing: S.number('pruty: světlá mezera; lanka: rozteč (mm)', { minimum: 0 }),
+      spacing: S.number('světlá mezera prutů; u lanek rozteč (mm)', { minimum: 0 }),
       size: S.number('průřez prutu / průměr lanka / tloušťka desky (mm)', { minimum: 1 }),
       bottomGap: S.number('spodní mezera nad nášlapem (mm)', { minimum: 0 }),
       materialId: MAT,

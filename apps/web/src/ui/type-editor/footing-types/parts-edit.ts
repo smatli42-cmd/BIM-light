@@ -130,6 +130,6 @@ export function withModule(t: FootingType, i: number, module: number): PartDraft
   return t.parts.map((p, n): PartDraft => {
     if (n !== i) return p;
     const { module: _m, ...part } = p;
-    return module > 0 ? { ...part, module } : part;
+    return module !== 0 ? { ...part, module } : part;
   });
 }

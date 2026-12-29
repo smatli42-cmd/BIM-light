@@ -24,6 +24,8 @@
   flex: 1;
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr) 27rem;
+  /* Řada nesmí být vyšší než okno, jinak poslední řádky tabulky nejde dolistovat. */
+  grid-template-rows: minmax(0, 1fr);
   gap: 1.2rem;
   min-height: 0;
   overflow: hidden;
@@ -48,7 +50,7 @@
 }
 .ds-center {
   overflow: auto;
-  min-height: 24rem;
+  min-height: 0;
 }
 .ds-table {
   width: 100%;

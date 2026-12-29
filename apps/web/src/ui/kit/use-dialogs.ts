@@ -8,7 +8,8 @@ import type { Session } from '../../session/session.ts';
 /** Okno s výběrem stěn v půdorysu klávesy výkresu nechává; Editor typů si je hlídá sám (StrayKeys). */
 const DIALOGS = '.dialog-back .dialog:not(.picking, .type-editor-dialog)';
 /** Okna, ve kterých Ctrl+Z vrací změny modelu. */
-const WITH_UNDO = '.ds-dialog, .dim-settings-dialog, .storey-settings, .pens-dialog, .organizer, .lib-dialog';
+const WITH_UNDO =
+  '.ds-dialog, .dim-settings-dialog, .storey-settings, .pens-dialog, .organizer, .lib-dialog, .priorities-dialog';
 
 const topDialog = () => [...document.querySelectorAll<HTMLElement>(DIALOGS)].at(-1);
 

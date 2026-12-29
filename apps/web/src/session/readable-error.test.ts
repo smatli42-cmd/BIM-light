@@ -40,3 +40,10 @@ it('základ 15 / kontrola panelu: vpusť s DN 0 řekne, co je špatně', () => {
   const drain = createCoreRegistry().get('drain.update')?.params;
   expect(readableError('params.diameter: víc než 0', drain)).toBe('DN: musí být víc než 0');
 });
+
+it('základ 15 / kontrola editorů: jednotka v závorce hlášku neusekne', () => {
+  const p = S.object({ lambda: S.number('tepelná vodivost λ [W/(m·K)]') }, []);
+  expect(readableError('params.lambda: nejméně 0.001', p)).toMatch(
+    /^Tepelná vodivost λ: musí být nejméně 0[.,]001$/,
+  );
+});

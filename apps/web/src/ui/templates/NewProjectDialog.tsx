@@ -61,6 +61,7 @@ export function NewProjectDialog({ s, onClose }: { s: Session; onClose: () => vo
       note="ze šablony"
       testid="new-project-dialog"
       onClose={onClose}
+      form
       footEnd={
         <>
           <Button onClick={onClose}>Zrušit</Button>
@@ -72,12 +73,7 @@ export function NewProjectDialog({ s, onClose }: { s: Session; onClose: () => vo
     >
       <label class="template-field">
         Název projektu{' '}
-        <input
-          data-testid="new-project-name"
-          value={name}
-          onInput={(e) => setName(e.currentTarget.value)}
-          onKeyDown={(e) => e.key === 'Enter' && create()}
-        />
+        <input data-testid="new-project-name" value={name} onInput={(e) => setName(e.currentTarget.value)} />
       </label>
       <TemplateList rows={rows} def={def} picked={picked} pick={setPicked} create={create} />
       <TemplatePreview id={picked} />

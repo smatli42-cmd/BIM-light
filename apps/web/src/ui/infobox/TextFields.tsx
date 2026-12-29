@@ -5,6 +5,7 @@ import { type DraftItem, type LabelMarker, type TextAlign } from '@bim-light/cor
 import { FontPicker } from '../dimension-settings/FontPicker.tsx';
 import { Input } from '../kit/Input.tsx';
 import { common, MIXED, MixedOption, Tick } from '../kit/mixed.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 type TextShape = Extract<DraftItem['shape'], { kind: 'text' | 'label' }>;
 
@@ -113,8 +114,8 @@ function FontRows({ texts, on }: { texts: readonly TextShape[]; on: On }) {
           value={height ?? ''}
           mixed={height === undefined}
           onChange={(e) => {
-            const h = Number(e.currentTarget.value);
-            if (h >= 1 && h <= 20) on({ height: h });
+            const h = typedNumber(e.currentTarget.value, { min: 1, max: 20 });
+            if (Number.isFinite(h)) on({ height: h });
           }}
         />
       </label>

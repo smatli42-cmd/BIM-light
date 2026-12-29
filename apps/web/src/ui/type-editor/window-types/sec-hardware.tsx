@@ -33,7 +33,7 @@ function Extras({ c, h }: { c: TypeCtx; h: WindowHardware }) {
           testid="tf-hardware-product"
           value={h.product}
           placeholder="výrobce a řada"
-          onSet={(product) => set({ product })}
+          onSet={(product) => set({ product: product.trim() })}
         />
       </Row>
     </>
@@ -132,7 +132,7 @@ function PropsBody({ c }: { c: TypeCtx }) {
             testid={`window-prop-${key}`}
             value={c.t.props[key]}
             {...(placeholder ? { placeholder } : {})}
-            onSet={(v) => c.set({ props: { [key]: v } })}
+            onSet={(v) => c.set({ props: { [key]: v.trim() } })}
           />
         </Row>
       ))}

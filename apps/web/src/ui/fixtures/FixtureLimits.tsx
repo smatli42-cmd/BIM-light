@@ -4,6 +4,7 @@ import { fixtureLimits, setFixtureLimits } from '../../session/fixture-limits.ts
 import type { Session } from '../../session/session.ts';
 import { Link, Row } from '../infopanel/parts.tsx';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 const FIELDS: readonly (readonly [keyof FixtureLimits, string])[] = [
   ['axis', 'Osa od boční stěny'],
@@ -31,8 +32,8 @@ export function FixtureLimitFields({ s }: { s: Session }) {
               step={50}
               value={now[key]}
               onChange={(e) => {
-                const v = Number(e.currentTarget.value);
-                if (v >= 0) set({ [key]: v });
+                const v = typedNumber(e.currentTarget.value, { min: 0 });
+                if (Number.isFinite(v)) set({ [key]: v });
               }}
             />
           </span>

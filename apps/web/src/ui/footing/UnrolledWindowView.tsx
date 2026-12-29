@@ -1,5 +1,5 @@
 // Okno Rozvinutý pas (Z3, maketa N5): pas narovnaný po délce, odskoky a prostupy jdou táhnout, kóta úseku přepsat.
-import { parseNumber, unrolledFooting } from '@bim-light/core';
+import { unrolledFooting } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { attachUnrolled, type SegmentEdit } from '../../interaction/unrolled-surface.ts';
 import { stripPlace } from '../../session/footing-along.ts';
@@ -7,6 +7,7 @@ import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import { Input } from '../kit/Input.tsx';
 import { CanvasOverlays } from '../Overlays.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 /** Přepsaná délka úseku posune odskok na jeho konci, u posledního úseku ten na začátku. */
 function setSegment(s: Session, id: string, e: SegmentEdit, value: number) {
@@ -46,7 +47,7 @@ export function UnrolledWindowView(p: { s: Session; index: number; id: string; c
               aria-label="Délka úseku (mm)"
               value={Math.round(edit.value)}
               onChange={(e) => {
-                const v = parseNumber(e.currentTarget.value);
+                const v = typedNumber(e.currentTarget.value, 'positive');
                 setEdit(null);
                 if (Number.isFinite(v)) setSegment(s, id, edit, v);
               }}
