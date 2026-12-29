@@ -8,7 +8,7 @@ import { apply, rotationAbout, type Similarity } from '../group/placement.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { SelectionIds } from '../transform/types.ts';
-import { worktopJointSpan } from './geometry.ts';
+import { worktopJointRange, worktopJointSpan } from './geometry.ts';
 import type { Worktop, WorktopJunction } from './types.ts';
 
 function mapCutout(c: Cutout, t: Similarity): Cutout {
@@ -82,6 +82,19 @@ export function worktopMotion(before: Model, m: Model, w: Worktop): Similarity |
   return first && all.every((x) => x && samePlace(x, first)) ? first : null;
 }
 
+/** Spoje desky `w` na stejném místě v půdorysu, když jí zbydou jen skříňky desky `to`; mimo ni zaniknou. */
+function jointsOn(m: Model, w: Worktop, to: Worktop): readonly number[] {
+  const [a, b] = w.joints.length ? [worktopJointRange(m, w), worktopJointRange(m, to)] : [null, null];
+  if (!a || !b) return w.joints;
+  return w.joints.flatMap((j) => {
+    const p = toLocal(b.axis, toPlan(a.axis, a.lo + j, 0));
+    const x = Number((p.x - b.lo).toFixed(6));
+    // Kolmé rameno linky má vlastní osu, spoj z druhého ramene na něm není.
+    const along = Math.abs(a.axis.ex.x * b.axis.ex.x + a.axis.ex.y * b.axis.ex.y) > 0.999;
+    return along && x > 1 && x < b.hi - b.lo - 1 ? [x] : [];
+  });
+}
+
 /** Deska s jiným seznamem skříněk: rohy převedené do soustavy nové první skříňky, spoje jen na zbylých. */
 export function withCabinets(m: Model, w: Worktop, ids: readonly Id[]): Worktop {
   const [a, b] = [m.cabinets[w.cabinetIds[0] as Id], m.cabinets[ids[0] as Id]];
@@ -93,5 +106,6 @@ export function withCabinets(m: Model, w: Worktop, ids: readonly Id[]): Worktop 
         }))
       : w.corners;
   const junctions = w.junctions?.filter((j) => ids.includes(j.cabinetId));
-  return { ...w, cabinetIds: ids, ...(corners && { corners }), ...(junctions && { junctions }) };
+  const to = { ...w, cabinetIds: ids, ...(corners && { corners }), ...(junctions && { junctions }) };
+  return { ...to, joints: jointsOn(m, w, to) };
 }

@@ -18,7 +18,7 @@ nahoru, v řadě zleva). Ukázka `?ukazka=sestavy`.
 - **Info box sestavy** – označení, název, seznam kusů a společných dílů (klik vybere kus), **Výkres kusu**, **Rozpustit sestavu** (kusy
   zůstanou samostatně, společné díly se smažou).
 - **Vyjmout ze sestavy** – vyber kus Tabem › Vyjmout ze sestavy: dostane vlastní označení, společné díly se
-  zkrátí. Smazaný kus ze sestavy vypadne; sestava bez kusů zanikne i se společnými díly.
+  zkrátí a pracovní deska se rozdělí (dřez i varná deska zůstanou nad svou skříňkou). Smazaný kus ze sestavy vypadne; sestava bez kusů zanikne i se společnými díly.
 - **Společné díly** (ukázka `?ukazka=spolecne-dily`) – dílec přes víc kusů
   sestavy: **krycí deska**, **sokl** (vlastní sokly kusů zmizí, na volném konci vratka), **krycí bok**,
   **krycí záda**, **lišta** pod horními skříňkami, **čalouněný sedák** a **opěrák** (podklad + pěna + potah,

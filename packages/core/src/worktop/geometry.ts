@@ -130,14 +130,20 @@ function split(rs: readonly Run[], outline: readonly PlanePolygon[], axis: Cabin
   };
 }
 
-/** Délka po ose, od jejíhož levého konce se měří spoje po ose (celá deska, u spoje v rohu její první díl). */
-export function worktopJointSpan(m: Model, w: Worktop): number {
+/** Osa desky a rozsah po ní, od jehož levého konce se měří spoje (celá deska, u spoje v rohu její první díl). */
+export function worktopJointRange(m: Model, w: Worktop) {
   const g = compute(m, w);
-  if (!g) return 0;
+  if (!g) return null;
   const parts = junctionRegions(runs(m, worktopCabinets(m, w)), w);
   const own = parts?.regions.find((r) => parallel(r.frame, g.axis));
   const { lo, hi } = cutsOf(own ? intersectPolys(g.outline, own.area) : g.outline, g.axis, []);
-  return hi - lo;
+  return { axis: g.axis, lo, hi };
+}
+
+/** Délka rozsahu, na kterém se měří spoje. */
+export function worktopJointSpan(m: Model, w: Worktop): number {
+  const r = worktopJointRange(m, w);
+  return r ? r.hi - r.lo : 0;
 }
 
 const cache = new WeakMap<Model, Map<string, WorktopGeometry | null>>();

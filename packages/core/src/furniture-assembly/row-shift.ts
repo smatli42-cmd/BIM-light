@@ -143,9 +143,16 @@ function withAxis(m: Model, a: FurnitureAssembly, by: ReadonlyMap<Id, number>, f
 /**
  * Místo šířky `width` vedle kusu `id`: kusy řady za ním se odsunou, s nimi výřezy a spoje desky (rohy srovná `carryCorners` po celé
  * změně). Vrací model a levou
- * hranu volného místa v soustavě kusu `id`.
+ * hranu volného místa v soustavě kusu `id`. `resize` = místo vzniká změnou šířky toho kusu.
  */
-export function openGap(m: Model, a: FurnitureAssembly, id: Id, side: 'left' | 'right', width: number) {
+export function openGap(
+  m: Model,
+  a: FurnitureAssembly,
+  id: Id,
+  side: 'left' | 'right',
+  width: number,
+  resize = false,
+) {
   const c = m.cabinets[id] as Cabinet;
   const f = cabinetFrame(m, c);
   const row = straightRow(m, a, c);
@@ -162,21 +169,24 @@ export function openGap(m: Model, a: FurnitureAssembly, id: Id, side: 'left' | '
   const worktops = Object.fromEntries(
     Object.values(m.worktops ?? {}).map((w) => {
       if (!w.cabinetIds.includes(id)) return [w.id, w];
-      return [w.id, withJoints(m, withCuts(w, shift), toPlan(f, at, own.y0), width)];
+      return [w.id, withJoints(m, withCuts(w, shift), toPlan(f, at, own.y0), width, resize)];
     }),
   );
   const x0 = side === 'right' ? at : at - width;
   return { model: withAxis({ ...next, worktops }, a, by, f), x0 };
 }
 
-/** Rovné spoje za vloženým místem se posunou s deskou (měří se od levého konce po ose první skříňky). */
-function withJoints(m: Model, w: Worktop, at: Vec2, width: number): Worktop {
+/**
+ * Rovné spoje za vloženým místem se posunou s deskou (měří se od levého konce po ose první skříňky). Při změně šířky
+ * (`resize`) jde s hranou skříňky i spoj, který na ní leží; vedle nové skříňky zůstane.
+ */
+function withJoints(m: Model, w: Worktop, at: Vec2, width: number, resize: boolean): Worktop {
   const g = w.joints.length ? worktopGeometry(m, m.worktops[w.id] as Worktop) : null;
   const c = m.cabinets[w.cabinetIds[0] as Id];
   if (!g || !c) return w;
   const lo = Math.min(...g.outline.flatMap((o) => o.outer.map((p) => toLocal(g.axis, p).x)));
   const x = toLocal(g.axis, at).x - lo;
-  return { ...w, joints: w.joints.map((j) => (j > x + TOL ? j + width : j)) };
+  return { ...w, joints: w.joints.map((j) => (j > x + (resize ? -TOL : TOL) ? j + width : j)) };
 }
 
 /** Kusy sestavy, do kterých kus `id` zasahuje (roh linky do L, protější řada). */

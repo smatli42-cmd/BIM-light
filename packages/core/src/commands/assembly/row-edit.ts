@@ -231,7 +231,7 @@ function memberSized(m: Model, a: FurnitureAssembly, id: Id, p: SizeIn, ctx: Com
   if (!a.memberIds.includes(id)) fail('invalid-params', `memberId: ${id} není kusem sestavy ${a.mark}`);
   const was = cabinetOf(m, id).corpus ?? fail('invalid', 'memberId: kus není skříňka s korpusem');
   const by = p.width === undefined ? 0 : p.width - was.width;
-  const own = by ? openGap(m, a, id, 'right', by).model : m;
+  const own = by ? openGap(m, a, id, 'right', by, true).model : m;
   const { width, depth, height } = p;
   const next = resized(
     own,

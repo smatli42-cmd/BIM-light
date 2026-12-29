@@ -3,17 +3,50 @@
 import { alignBareCorpus } from '../../furniture-assembly/align-corpus.ts';
 import { withMemberMarks } from '../../furniture-assembly/follow.ts';
 import type { FurnitureAssembly } from '../../furniture-assembly/types.ts';
+import { itemsOnTop } from '../../furniture-assembly/deck-items.ts';
 import { nextFurnitureMark } from '../../furniture/marks.ts';
 import { groupOf } from '../../group/members.ts';
 import { absorbInGroup, commonGroup, mergeInto, unitsOf } from './merge.ts';
 import { keepInGroup } from '../../group/assembly-slot.ts';
 import type { Id } from '../../ids/index.ts';
+import { mapMount } from '../../item/host-id.ts';
+import { faceOf } from '../../item/mount-types.ts';
 import type { Model } from '../../model/types.ts';
+import { withCabinets } from '../../worktop/transform.ts';
 import { S } from '../schema.ts';
+import { nextWorktopMark } from '../worktop/shared.ts';
 import { defineCommand, fail } from '../types.ts';
 import { assemblyOf, checkedMembers, freeMarks, GROUP, MEMBER_IDS, putAssembly } from './shared.ts';
 
 const NAME = { type: 'string', description: 'název sestavy (Kuchyňská linka, Pracovní místo)' } as const;
+
+/**
+ * Pracovní deska nad kusy, které ze sestavy odcházejí, se rozdělí: deska sestavy zůstane nad zbylými, vyjmuté kusy
+ * dostanou vlastní se stejným nastavením i s věcmi, které nad nimi leží. Deska jen nad vyjmutými kusy jde s nimi celá.
+ */
+function withSplitDecks(m: Model, ids: readonly Id[], newId: () => Id, notes: string[]): Model {
+  const worktops = { ...m.worktops };
+  const items = { ...m.items };
+  for (const w of Object.values(m.worktops ?? {})) {
+    const out = w.cabinetIds.filter((id) => ids.includes(id));
+    if (!out.length || out.length === w.cabinetIds.length) continue;
+    const own = { ...withCabinets(m, w, out), id: newId(), mark: nextWorktopMark({ ...m, worktops }) };
+    worktops[w.id] = withCabinets(
+      m,
+      w,
+      w.cabinetIds.filter((id) => !out.includes(id)),
+    );
+    worktops[own.id] = own;
+    for (const it of itemsOnTop(m, w)) {
+      const host = faceOf(it)?.host;
+      if (!it.mount || !host || !('worktop' in host) || !host.cabinet || !out.includes(host.cabinet))
+        continue;
+      items[it.id] = { ...it, mount: mapMount(it.mount, (id) => (id === w.id ? own.id : id)) };
+    }
+    notes.push(`Pracovní deska ${w.mark} se rozdělila: nad vyjmutými kusy je teď ${own.mark}.`);
+  }
+  return notes.length ? { ...m, worktops, items } : m;
+}
 
 /** Vyjme členy; společné díly se přepočtou z ostatních (zkrátí se), sestava bez členů zanikne i s nimi. */
 function withoutMembers(m: Model, a: FurnitureAssembly, ids: readonly Id[]): Model {
@@ -96,14 +129,20 @@ export const assemblyRemoveMember = defineCommand<{ assemblyId: Id; memberIds: I
   label: 'Vyjmout ze sestavy',
   description:
     'Vyjme atypy memberIds ze sestavy assemblyId (zůstanou stát, dostanou vlastní volné označení A12…). ' +
-    'Společné díly se zkrátí; sestava bez členů zanikne.',
+    'Společné díly se zkrátí, pracovní deska se rozdělí a část nad vyjmutými kusy jde s nimi; sestava bez členů zanikne.',
   group: GROUP,
   params: S.object({ assemblyId: S.id, memberIds: MEMBER_IDS }, ['assemblyId', 'memberIds']),
-  run(model, p) {
+  run(model, p, ctx) {
     const a = assemblyOf(model, p.assemblyId);
     const bad = p.memberIds.find((id) => !a.memberIds.includes(id));
     if (bad) fail('invalid-params', `memberIds: ${bad} není členem sestavy ${a.mark}`);
-    return { model: keepInGroup(model, withoutMembers(model, a, p.memberIds), a.id) };
+    const notes: string[] = [];
+    const whole = a.memberIds.every((id) => p.memberIds.includes(id));
+    const m = whole ? model : withSplitDecks(model, p.memberIds, ctx.newId, notes);
+    return {
+      model: keepInGroup(model, withoutMembers(m, a, p.memberIds), a.id),
+      ...(notes.length && { notes }),
+    };
   },
 });
 
