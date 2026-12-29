@@ -4,6 +4,7 @@ import type { FaceMount } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import { wallFrame } from '../item/wall-face.ts';
 import type { Model } from '../model/types.ts';
+import { findWall } from '../wall/queries.ts';
 import type { FaceLine } from './face-line.ts';
 import { keepsCorner, isCornerItem } from './kind.ts';
 import { faceRun } from './run.ts';
@@ -24,11 +25,12 @@ const TOUCH = 1;
 /** Tak blízko rohu ještě sprcha stojí v něm (mm). */
 const IN_CORNER = 50;
 
-/** Roh, ve kterém kus na líci stojí; null = mimo roh nebo ve výklenku s oběma. */
+/** Roh, ve kterém kus na líci stojí; null = mimo roh nebo ve výklenku s oběma. Bok předstěny roh místnosti není. */
 export function cornerOf(m: Model, it: Item, line: FaceLine, t: number): 'left' | 'right' | null {
   const { left, right } = faceRun(m, line, t);
   const half = spanOf(m, it).along / 2;
-  const at = (e: typeof left) => e.kind === 'corner' && Math.abs(e.t - t) <= half + IN_CORNER;
+  const at = (e: typeof left) =>
+    e.kind === 'corner' && Math.abs(e.t - t) <= half + IN_CORNER && !findWall(m, e.wallId)?.front;
   if (at(left) === at(right)) return null;
   return at(left) ? 'left' : 'right';
 }

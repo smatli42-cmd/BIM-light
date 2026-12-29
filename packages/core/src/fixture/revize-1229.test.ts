@@ -50,3 +50,19 @@ describe('základ 4 / otočená stěna: co je na líci, zůstane v místnosti', 
     expect(c.ai.model().electroElements).toEqual(old.electroElements);
   });
 });
+
+describe('STAV-zarizovaci-predmety 50 / bok předstěny není roh místnosti', () => {
+  it.each([
+    ['shower', 2100, 450],
+    ['bathtubCorner', 1700, 700],
+  ])(
+    'STAV-zarizovaci-predmety 50: %s v pravém rohu se zrcadlí, i když zleva dosedá na předstěnu',
+    (template, to, axis) => {
+      const c = bath();
+      c.front(900, to);
+      const along = { wall: c.top, from: 'right', axis };
+      const i = c.id('item.place', { template, along, point: { x: 3000 - axis, y: 1900 } });
+      expect(c.item(i).mirrored).toBe(true);
+    },
+  );
+});
