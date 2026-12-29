@@ -1,75 +1,30 @@
 // Popiska nábytku v kolečku (zadání uživatele 2026-12-22, STAV-interier „Popiska nábytku v kolečku“ 1–8).
 import { describe, expect, it } from 'vitest';
-import { draftsAt } from '../drafting/pick.ts';
-import type { Primitive } from '../drawing/primitives.ts';
-import { drawingToSvg } from '../drawing/svg.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import { keepLabels } from '../group/follow.ts';
 import { leafMembers } from '../group/members.ts';
 import { sequentialIds, type Id } from '../ids/index.ts';
-import { drawSection } from '../section/draw.ts';
 import { pointInPolygon } from '../selection/pick.ts';
-import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
-import { fixture, type Fixture } from '../testing/fixture.ts';
-import { drawView } from '../view/draw-view.ts';
+import { SYMBOL_MASK_ROLE } from '../symbol/types.ts';
+import { fixture } from '../testing/fixture.ts';
 import { composedWidth } from '../label/text-width.ts';
 import type { TagShape } from './tag.ts';
 import { pieceFootprint } from './facts.ts';
 import { pieceOutline } from './piece-outline.ts';
+import {
+  cab,
+  add,
+  shape,
+  center,
+  beside,
+  change,
+  move,
+  drawn,
+  radius,
+  offOutline,
+} from '../testing/furniture-tag.ts';
 
 const P = 'STAV-interier Popiska nábytku v kolečku';
-type Line = Extract<Primitive, { kind: 'line' }>;
-type Text = Extract<Primitive, { kind: 'text' }>;
-
-const cab = (f: Fixture, x: number, y = 300, extra: Record<string, unknown> = {}) =>
-  f.run('cabinet.create', {
-    storeyId: f.storeyId,
-    point: vec(x, y),
-    ...{ width: 800, height: 2000, depth: 600, doors: 2 },
-    ...extra,
-  })[0] as Id;
-const add = (f: Fixture, id: Id, sectionId?: Id) =>
-  f.run('label.add', { elementIds: [id], ...(sectionId && { sectionId }) })[0] as Id;
-const shape = (f: Fixture, id: Id) => f.model.drafts[id]!.shape as TagShape;
-const center = (f: Fixture, id: Id) => pieceFootprint(f.model, id)!.center;
-/** Kolečko s údaji vedle jako vlastní typ popisky. */
-function beside(f: Fixture, l: Id, ...fields: string[]) {
-  const rows = ['{Označení}', ...fields.map((text) => ({ text, place: 'beside' }))];
-  const [typeId] = f.run('labelType.create', { name: 'Vedle', rows });
-  f.run('label.setType', { labelIds: [l], typeId });
-}
-const change = (f: Fixture, p: Record<string, unknown>) =>
-  f.run('labelType.update', { target: 'furniture', ...p });
-const move = (f: Fixture, sel: Record<string, unknown>, x: number, y: number, z = 0) =>
-  f.run('selection.move', { ...sel, vector: { x, y, z } });
-
-/** Co se z popisky opravdu nakreslí. */
-function drawn(f: Fixture, id: Id, sectionId?: Id) {
-  const d = sectionId ? drawSection(f.model, sectionId) : drawView(f.model, f.viewId);
-  const own = d.primitives.filter((p) => p.source.elementId === id);
-  const role = (r: string) => own.filter((p): p is Line => p.kind === 'line' && p.source.role === r);
-  return {
-    ring: role('kolečko popisky')[0]!,
-    leader: role('odkazová čára')[0],
-    texts: own.filter((p): p is Text => p.kind === 'text'),
-    all: own,
-    scale: d.scale,
-  };
-}
-const radius = (ring: Line) => {
-  const xs = ring.points.map((p) => p.x);
-  return (Math.max(...xs) - Math.min(...xs)) / 2;
-};
-/** Vzdálenost bodu od obrysu (po hranách). */
-const offOutline = (p: Vec2, o: readonly Vec2[]) =>
-  Math.min(
-    ...o.map((a, i) => {
-      const b = o[(i + 1) % o.length]!;
-      const l = Math.hypot(b.x - a.x, b.y - a.y);
-      const t = Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / l / l));
-      return Math.hypot(a.x + t * (b.x - a.x) - p.x, a.y + t * (b.y - a.y) - p.y);
-    }),
-  );
 
 describe(`${P}: vzhled`, () => {
   it(`${P} 1: nová popiska je kolečko na středu kusu s označením, bez odkazové čáry`, () => {
@@ -257,132 +212,5 @@ describe(`${P}: odkazová čára`, () => {
     f.run('draft.update', { draftIds: [l], leader: false });
     expect(shape(f, l)).toEqual(plain);
     expect(drawn(f, l).all.map((p) => p.source.role)).toEqual(['kresba 2D', 'tečka popisky', 'text']);
-  });
-});
-
-describe(`${P}: chování s kusem`, () => {
-  it(`${P} 5: popiska jde s kusem (posun, otočení, rozměr), text sleduje označení`, () => {
-    const f = fixture();
-    const a = cab(f, 0);
-    const l = add(f, a);
-    move(f, { cabinetIds: [a] }, 1000, 700);
-    expect(shape(f, l).elbow).toEqual(center(f, a));
-    f.run('cabinet.setCorpus', { cabinetId: a, width: 1400 });
-    expect(shape(f, l).elbow.x).toBeCloseTo(center(f, a).x);
-    move(f, { draftIds: [l] }, 0, -1500);
-    f.run('selection.transform', { cabinetIds: [a], rotate: { center: vec(0, 0), angleDeg: 90 } });
-    expect(shape(f, l).elbow.y - center(f, a).y).toBeCloseTo(-1500);
-    f.run('furniture.setMark', { elementId: a, mark: 'K7' });
-    expect(drawn(f, l).texts[0]!.text).toBe('K7');
-  });
-
-  it(`${P} 5: společný posun kusu i popisky ji neposune dvakrát`, () => {
-    const f = fixture();
-    const a = cab(f, 0);
-    const l = add(f, a);
-    move(f, { draftIds: [l] }, 0, -1500);
-    move(f, { draftIds: [l], cabinetIds: [a] }, 1000, 0);
-    expect(shape(f, l).elbow.x).toBeCloseTo(center(f, a).x);
-    expect(shape(f, l).elbow.y - center(f, a).y).toBeCloseTo(-1500);
-  });
-
-  it(`${P} 5: stejné skříně mají v kolečku stejné označení`, () => {
-    const f = fixture();
-    const ls = [cab(f, 0), cab(f, 1500)].map((id) => add(f, id));
-    expect(ls.map((l) => drawn(f, l).texts[0]!.text)).toEqual(['A01', 'A01']);
-  });
-
-  it(`${P} 6: kopie s kusem patří kopii kusu, Zpět vrátí posun kusu i popisky jedním krokem`, () => {
-    const f = fixture();
-    const a = cab(f, 0);
-    const l = add(f, a);
-    const made = f.run('selection.copy', { cabinetIds: [a], draftIds: [l], vector: { x: 3000, y: 0 } });
-    const copy = made.find((id) => f.model.drafts[id])!;
-    const piece = made.find((id) => f.model.cabinets[id])!;
-    expect(shape(f, copy).link?.elementId).toBe(piece);
-    expect(shape(f, copy).elbow).toEqual(center(f, piece));
-    const before = shape(f, l);
-    move(f, { cabinetIds: [a] }, 0, 900);
-    expect(shape(f, l)).not.toEqual(before);
-    f.editor.undo();
-    expect(shape(f, l)).toEqual(before);
-  });
-
-  it(`${P} 6: klik do kolečka i na odkazovou čáru popisku vybere, prázdné místo mezi hrotem ne`, () => {
-    const f = fixture();
-    const a = cab(f, 0);
-    const l = add(f, a);
-    const c = center(f, a);
-    const view = f.model.views[f.viewId]!;
-    const hits = (p: Vec2) =>
-      draftsAt(f.model, view, { kind: 'storey', storeyId: f.storeyId }, p, 20).map((h) => h.id);
-    expect(hits(vec(c.x + 200, c.y))).toEqual([l]);
-    move(f, { draftIds: [l] }, 0, -2000);
-    expect(hits(vec(c.x, c.y - 900))).toEqual([l]);
-    expect(hits(c)).toEqual([]);
-    f.run('draft.update', { draftIds: [l], leader: false });
-    expect(hits(vec(c.x, c.y - 900))).toEqual([]);
-  });
-
-  it(`${P} 6: smazaný kus nechá kolečko s posledním označením bez čáry`, () => {
-    const f = fixture();
-    const a = cab(f, 0);
-    const l = add(f, a);
-    move(f, { draftIds: [l] }, 0, -1500);
-    f.run('selection.delete', { cabinetIds: [a] });
-    const d = drawn(f, l);
-    expect(d.texts.map((t) => t.text)).toEqual(['A01']);
-    expect(d.leader).toBeUndefined();
-  });
-
-  it(`${P} 8: velikost kolečka je jeden údaj typu, který jde vyměnit`, () => {
-    const f = fixture();
-    const l = add(f, cab(f, 0));
-    change(f, { size: 12 });
-    const d = drawn(f, l);
-    expect(radius(d.ring) / d.scale).toBeCloseTo(6);
-    expect(d.ring.points).toHaveLength(32);
-  });
-});
-
-describe(`${P}: čitelnost označení`, () => {
-  it(`${P} 1: v pohledu maska kolečka zakryje úhlopříčky dvířek – kolečko se kreslí až po nich`, () => {
-    const f = fixture();
-    const a = cab(f, 1000, 2000);
-    const [s] = f.run('section.create', {
-      ...{ start: vec(0, 0), end: vec(4000, 0), direction: 'left', kind: 'elevation', name: 'P' },
-    }) as [Id];
-    const l = add(f, a, s);
-    const prims = drawSection(f.model, s).primitives;
-    const mask = prims.findIndex((p) => p.source.elementId === l && p.source.role === SYMBOL_MASK_ROLE);
-    expect(mask).toBeGreaterThan(0);
-    expect(prims.slice(0, mask).some((p) => p.source.elementId === a)).toBe(true);
-    expect(prims.slice(mask).every((p) => p.source.elementId === l)).toBe(true);
-    // Obrázek pro AI (SVG) stejně: výplň masky až za čarami skříně.
-    const box = { min: { x: 0, y: -100 }, max: { x: 4000, y: 3000 } };
-    const { svg } = drawingToSvg(
-      { scale: 50, primitives: prims },
-      { pens: f.model.display.penTable, box, widthPx: 800 },
-    );
-    expect(svg.lastIndexOf(`fill="${MASK_COLOR}"`)).toBeGreaterThan(svg.indexOf('stroke-dasharray'));
-  });
-});
-
-describe(`${P}: Popsat všechen nábytek`, () => {
-  it(`${P} 1: každý výkres zvlášť – popiska v půdorysu nebrání popisce v pohledu a naopak`, () => {
-    const f = fixture();
-    const a = cab(f, 1000, 2000);
-    cab(f, 2500, 2000);
-    cab(f, 1000, -3000);
-    const [s] = f.run('section.create', {
-      ...{ start: vec(0, 0), end: vec(4000, 0), direction: 'left', kind: 'elevation', name: 'P' },
-    }) as [Id];
-    add(f, a);
-    // Skříň za zády pozorovatele v pohledu vidět není.
-    expect(f.run('label.addAll', { sectionId: s })).toHaveLength(2);
-    expect(f.run('label.addAll', { sectionId: s })).toHaveLength(0);
-    expect(f.run('label.addAll', { storeyId: f.storeyId })).toHaveLength(2);
-    expect(() => f.run('label.addAll', {})).toThrow(/storeyId/);
-    expect(() => f.run('label.addAll', { sectionId: 'x' })).toThrow(/neexistuje/);
   });
 });
