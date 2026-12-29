@@ -57,10 +57,13 @@ type Fields = Pick<Parameters<typeof ItemFields>[0], 'params' | 'values' | 'on'>
 export function rimFields(template: string, f: Fields): Fields {
   if (template !== 'wcWall') return f;
   const { seat } = f.values;
+  const spec = f.params.find((x) => x.key === 'seat');
+  // Mez šablony platí pro sedátko; mimo ni se vezme krajní míra, hláška by psala číslo, které v panelu není.
+  const stored = (rim: number) => Math.min(spec?.max ?? Infinity, Math.max(spec?.min ?? 0, rim + WC_LID));
   return {
     params: f.params.map((x) => (x.key === 'seat' ? { ...x, label: 'Horní hrana' } : x)),
     values: { ...f.values, ...(typeof seat === 'number' && { seat: seat - WC_LID }) },
-    on: (p) => f.on({ ...p, ...(typeof p['seat'] === 'number' && { seat: p['seat'] + WC_LID }) }),
+    on: (p) => f.on({ ...p, ...(typeof p['seat'] === 'number' && { seat: stored(p['seat']) }) }),
   };
 }
 

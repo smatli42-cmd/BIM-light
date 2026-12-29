@@ -99,6 +99,9 @@ describe(`${T} 6: nabídka a vkládání`, () => {
     expect(p.all()).not.toContain('Výška sedátka');
     p.type('fixture-param-seat', '410');
     expect(ownParams(fixtureUi(s).item)?.['seat']).toBe(450);
+    p.show();
+    p.type('fixture-param-seat', '900');
+    expect(ownParams(fixtureUi(s).item)?.['seat']).toBe(520);
     p.click('fixture-kind-wc');
     expect(p.all()).toContain('Výška sedátka');
   });
