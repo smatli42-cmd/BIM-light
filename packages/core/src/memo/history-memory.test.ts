@@ -29,4 +29,11 @@ describe('základy 35: výsledky starých kroků nezůstávají v paměti', () =
     expect(take(history[59]!)).toBe(made[59]);
     expect(take(history[0]!)).not.toBe(made[0]);
   });
+
+  it('základy 35: nábytek v řezu – posun obvodové stěny mění čáry pohledů, staré pohledy se nedrží', () => {
+    const history = Array.from({ length: 20 }, () => ({ ...first(base.sections) }));
+    const made = history.map((s) => sectionFurniture(base, s));
+    expect(sectionFurniture(base, history[19]!)).toBe(made[19]);
+    expect(sectionFurniture(base, history[0]!)).not.toBe(made[0]);
+  });
 });

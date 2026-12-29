@@ -13,7 +13,8 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import { itemFacts } from '../item/draw-view.ts';
 import { itemSectionCut, itemSectionProjection, sectionItems } from '../item/section.ts';
-import { ModelLru } from '../memo/model-memo.ts';
+import { MODEL_MEMO_LIMIT, ModelLru } from '../memo/model-memo.ts';
+import { Recent } from '../memo/recent.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Category } from '../model/categories.ts';
 import type { Model } from '../model/types.ts';
@@ -97,14 +98,22 @@ class PerPiece<R> {
 
 /** Kolik posledních modelů drží jeden řez: kresba, výběr a náhled úpravy; starší kroky drží historie Zpět. */
 const MODELS_PER_SECTION = 4;
+/**
+ * Kolik posledních podob jednoho řezu: posun obvodové stěny změní čáry automatických pohledů a jejich staré podoby
+ * drží historie Zpět. Stejně jako hotová stavba řezu (sectionMemo) – kratší by po posunu počítala všechny kusy.
+ */
+const VERSIONS = MODEL_MEMO_LIMIT;
+/** Kolik řezů (i z dříve otevřených projektů). */
+const SECTIONS = 100;
 
 /** Výpočet nad nábytkem řezu, který si pro každý řez pamatuje kusy a pro poslední modely celý výsledek. */
 function perSection<R, T>(build: (m: Model, s: Section, pieces: PerPiece<R>) => T) {
-  const known = new WeakMap<Section, { pieces: PerPiece<R>; ofModel: ModelLru<T> }>();
+  type Own = { readonly pieces: PerPiece<R>; readonly ofModel: ModelLru<T> };
+  const known = new Recent<Id, Recent<Section, Own>>(SECTIONS);
   return (m: Model, s: Section): T => {
-    let own = known.get(s);
-    if (!own) known.set(s, (own = { pieces: new PerPiece<R>(s), ofModel: new ModelLru(MODELS_PER_SECTION) }));
-    const { pieces, ofModel } = own;
+    const { pieces, ofModel } = known
+      .take(s.id, () => new Recent(VERSIONS))
+      .take(s, () => ({ pieces: new PerPiece<R>(s), ofModel: new ModelLru<T>(MODELS_PER_SECTION) }));
     return ofModel.take(m, '', () => {
       pieces.begin();
       return build(m, s, pieces);

@@ -38,13 +38,21 @@ function elementsOf(m: Model, seen: readonly Category[]): Rows {
   return rows;
 }
 
+// Odkud vstup vzít: funkce vznikají tady, ne uvnitř výpočtu – jinak by s sebou v mezipaměti držely celý model,
+// ze kterého se počítalo, i všechno, co je k němu zapamatované (každý kus nábytku v řezu jiný starý model).
+const partOf = (part: Key) => (m: Model) => m[part] as unknown;
+const rowOf = (part: Key, id: string) => (m: Model) => (m[part] as Rows | undefined)?.[id];
+const rowsOf =
+  (part: Key, seen: readonly Category[] | null) =>
+  (m: Model): Rows =>
+    part === 'elements' && seen ? elementsOf(m, seen) : (m[part] as Rows);
+
 /** Tabulka, která zapisuje čtené záznamy; při výčtu ukáže řádky `rows`, podle id vydá každý záznam. */
 function trackTable(m: Model, part: Key, rows: (m: Model) => Rows, note: (key: string, r: Read) => void) {
   const all = m[part] as Rows;
   const own = rows(m);
   const read = (id: string) => {
-    const at = (x: Model) => (x[part] as Rows | undefined)?.[id];
-    note(`${part}/${id}`, { at, value: all[id] });
+    note(`${part}/${id}`, { at: rowOf(part, id), value: all[id] });
     return all[id];
   };
   return new Proxy(
@@ -81,12 +89,10 @@ export function trackModel(m: Model, seen: readonly Category[] | null = null): T
       configurable: true,
       get: () => {
         if (!BY_ROW.has(part)) {
-          note(part, { at: (x) => x[part], value: m[part] });
+          note(part, { at: partOf(part), value: m[part] });
           return m[part];
         }
-        const rows =
-          part === 'elements' && seen ? (x: Model) => elementsOf(x, seen) : (x: Model) => x[part] as Rows;
-        if (!tables.has(part)) tables.set(part, trackTable(m, part, rows, note));
+        if (!tables.has(part)) tables.set(part, trackTable(m, part, rowsOf(part, seen), note));
         return tables.get(part);
       },
     });
