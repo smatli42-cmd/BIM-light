@@ -31,8 +31,10 @@ Po otočení nebo posunu se konce vodorovné hrany liší o miliardtinu milionti
 šikmou, a když přes ni vede jiná šikmá hrana, může bez chyby zahodit celý kus. Projevilo se to na boku skříně pod nárožím
 střechy: část za nárožím ve 3D i ve výpisu chyběla. Stejným výpočtem procházejí stěny pod střechou, povrchy, řezy i 3D.
 
-Ve zkoušce s náhodnými obdélníky chyběl kus až v 5 % případů, po opravě v žádném. Srovnají se jen takové hrany, ostatní tvary
-zůstávají do bitu stejné.
+Ve zkoušce s náhodnými obdélníky chyběl kus až v 5 % případů, po opravě v žádném. První podoba opravy (srovnat každou takovou
+hranu) byla špatně: v CI změnila kresbu desítek ukázek a rozbila zakrývání v půdorysu, protože srovnaný tvar umí jiný kus
+ztratit také. Platí proto původní výsledek. Jen když se plocha srovnaného liší, rozhodne třetí výpočet na pootočených tvarech.
+Zlaté snímky se tím nemění, ani zakrývání v půdorysu.
 
 ## 3. Nábytek proti vlastnímu výpočtu
 
@@ -73,11 +75,26 @@ Místa ze seznamu session Revize novinek (šrafy v PDF, porovnání s výkresem,
 - 33 příkazů při náhodné zkoušce neprošlo ani jednou (například `storey.delete`, `wallType.setBand`, `cabinet.setFront`,
   `terrain.importSurvey`). Jejich vliv na paměti tato zkouška neověřila.
 
-## 6. Rychlost
+## 6. Návrh k rozhodnutí: bourané stěny a místnosti ve výkazech (zkušební stavby 4-12 a 2-13)
 
-Srovnání hran stojí 0,3–1,4 % času půdorysu, řezu, výkazů a 3D bytového domu. Ostatní opravy se počítají jen v místě změny.
+Výkaz stěn i Výpis místností mají filtr stavu, výchozí je ale prázdný a sečte všechno. U přestavby tak výkaz obsahuje i bourané
+stěny a výpis starou i novou místnost na stejném místě. V tabulce to není poznat. Nic z toho jsem neměnil.
 
-## 7. Co hlídá CI
+Návrh:
+
+1. Nově založený výkaz stěn, materiálů stěn a výpis místností má zaškrtnuto *stávající* a *nový*. Bourané mají vlastní výkaz
+   (stejná tabulka, jen stav *bourání*). Revit to dělá stejně: výkaz má fázi a filtr fází.
+2. Dosavadní výkazy v uložených souborech se nezmění, aby se nikomu nepřepsala čísla.
+3. Když výkaz sčítá bourané s ostatními, ukáže pod názvem „včetně bouraných“. Tím se pozná i starý soubor.
+
+Formát dat se nemění. Mění se výchozí obsah tabulky a její popis na výkrese, proto je potřeba souhlas uživatele.
+
+## 7. Rychlost
+
+Bytový dům, nejlepší ze tří měření před opravou průniku a po ní: půdorysy 966 → 819 ms, 3D 840 → 754 ms, řez 2 318 → 2 427 ms,
+výkazy 1 819 → 1 921 ms. Řez a výkazy jsou tedy asi o 5 % pomalejší, půdorysy a 3D v rámci kolísání stejné. Ostatní opravy se počítají jen v místě změny.
+
+## 8. Co hlídá CI
 
 - `packages/ifc/src/zatez.test.ts`: k dosavadním šesti ukázkám tři řady změn typů, materiálů, nastavení a podlaží.
 - `apps/web/src/testing/live-session.test.ts`: běžící program proti čistému souboru, 6 kroků. Dlouhý běh: `LIVE_DO=60 LIVE_KEYS=dum,kuchyn`.
