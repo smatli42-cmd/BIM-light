@@ -17,8 +17,7 @@ function house() {
   const corners = [vec(0, 0), vec(6000, 0), vec(6000, 4000), vec(0, 4000)];
   const outer = corners.map((p, i) => f.line(p, corners[(i + 1) % 4] ?? p, tall));
   const partition = f.line(vec(3000, 0), vec(3000, 4000));
-  const bounds = (storeyId: Id) =>
-    boundingWalls(f.model, storeyId, 'new', { kind: 'main' }).map((w) => w.id);
+  const bounds = (storeyId: Id) => boundingWalls(f.model, storeyId, 'new', { kind: 'main' }).map((w) => w.id);
   return { f, up, outer, partition, bounds };
 }
 

@@ -7,7 +7,7 @@ const R = 'revize 2026-12-29 / šablony';
 
 const styles = (p: Project) =>
   Object.values(p.model.display.styles)
-    .sort((a, b) => a.order - b.order)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     .map((s) => s.name);
 
 it(`${R}: šablona nese odstup pohledů kolem domu, smazané pohledy si nový projekt založí znovu`, () => {
