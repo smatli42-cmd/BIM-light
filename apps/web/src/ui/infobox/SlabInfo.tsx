@@ -2,6 +2,7 @@
 // metoda, konstrukce (skladba, tloušťka, vrstvy), referenční rovina, horní líc k podlaží, vlastnosti.
 // Vybrané desky: typ, horní líc, funkce, stav (fáze), výšky líců, plocha a obvod, smazání.
 import {
+  areaText,
   defaultTopOffset,
   SLAB_FUNCTIONS,
   formatLength,
@@ -14,7 +15,8 @@ import {
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
-import { NewStatusField, STATUS_LABELS } from './NewStatus.tsx';
+import { NewStatusField } from './NewStatus.tsx';
+import { StatusSelect } from './StatusSelect.tsx';
 import { Section } from './Section.tsx';
 import { SlabLinkSection } from './SlabLinkSection.tsx';
 import { SlabMethodSection } from './SlabMethodSection.tsx';
@@ -29,7 +31,6 @@ const FN_LABEL: Record<SlabFunction, string> = {
   ceiling: 'Strop podkroví (napojí se na střechu)',
   roof: 'Plochá střecha (spád, vpusti)',
 };
-const m2 = (mm2: number) => `${(mm2 / 1e6).toFixed(2).replace('.', ',')} m²`;
 const m = (mm: number) => `${(mm / 1000).toFixed(2).replace('.', ',')} m`;
 const level = (mm: number) => `${mm >= 0 ? '+' : '−'}${(Math.abs(mm) / 1000).toFixed(3).replace('.', ',')}`;
 
@@ -120,26 +121,9 @@ function FromModel({ s, slab }: { s: Session; slab: Slab }) {
       <Row label="Horní líc" value={level(lv.top)} testid="slab-top-level" />
       <Row label="Spodní líc" value={level(lv.bottom)} />
       <Row label="Tloušťka" value={formatLength(lv.thickness)} />
-      <Row label="Plocha" value={m2(slabArea(slab))} testid="slab-area" />
+      <Row label="Plocha" value={areaText(slabArea(slab))} testid="slab-area" />
       <Row label="Obvod" value={m(slabPerimeter(slab))} />
     </Section>
-  );
-}
-
-/** Stav (fáze) vybraných desek – stávající / bourání / nový (stejně jako u stěn). */
-function StatusSelect({ value, onPick }: { value: string | undefined; onPick: (v: string) => void }) {
-  return (
-    <label>
-      Stav (fáze)
-      <select data-testid="slab-status" value={value ?? ''} onChange={(e) => onPick(e.currentTarget.value)}>
-        {value === undefined && <option value="">různé</option>}
-        {STATUS_LABELS.map(([v, label]) => (
-          <option key={v} value={v}>
-            {label}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 
@@ -177,7 +161,11 @@ export function SelectedSlabsInfo({ s, slabs }: { s: Session; slabs: readonly Sl
           ))}
         </select>
       </label>
-      <StatusSelect value={same((x) => x.status)} onPick={(status) => update({ status })} />
+      <StatusSelect
+        testid="slab-status"
+        value={same((x) => x.status)}
+        onPick={(status) => update({ status })}
+      />
       {one && <FromModel s={s} slab={one} />}
       {one && <SlabLinkSection s={s} slab={one} />}
       {one && <SlabRoofSection s={s} slab={one} />}

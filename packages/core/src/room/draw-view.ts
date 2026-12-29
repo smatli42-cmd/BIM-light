@@ -6,8 +6,8 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { signedArea } from '../slab/geometry.ts';
-import { resolveGraphics } from '../style/graphics.ts';
-import { categoryState } from '../view/effective.ts';
+import { resolveGraphics, type GraphicsResult } from '../style/graphics.ts';
+import { categoryState, PHASE_ALL, phaseFilterOf } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { drawRoom, roomFacts } from './draw.ts';
 import { roomGeometry, type RoomGeometry } from './geometry.ts';
@@ -30,6 +30,22 @@ function roomsInside(
   });
 }
 
+/**
+ * Grafika místnosti. Výplň fáze (bourání žlutě) platí pro hmotu, ne pro prostor: místnost, která přestavbou zanikne,
+ * se ve výkresu bourání pozná podle razítka, plocha zůstane jako jinde (zkušební stavby 2-5).
+ */
+function roomGraphics(model: Model, view: View, r: Room): GraphicsResult {
+  const facts = roomFacts(model, r);
+  const g = resolveGraphics(model.display, view, facts);
+  if (!phaseFilterOf(model.display, view)) return g;
+  const { fillColor, transparency } = resolveGraphics(
+    model.display,
+    { ...view, phaseFilterId: PHASE_ALL },
+    facts,
+  ).effect;
+  return { ...g, effect: { ...g.effect, fillColor, transparency } };
+}
+
 export function drawRooms(model: Model, view: View, log?: SkipLog): Primitive[] {
   if (!categoryState(model.display, view, 'room').visible) return [];
   const geo = allRoomGeometry(model, view.storeyId);
@@ -41,7 +57,7 @@ export function drawRooms(model: Model, view: View, log?: SkipLog): Primitive[] 
       const known = geo.get(r.id);
       // Vadná místnost: výpočet zopakuje chybu, ať je v nevykreslených s id a důvodem (K6-3).
       const g = !known || known.state === 'invalid' ? roomGeometry(model, r) : known;
-      const gx = resolveGraphics(model.display, view, roomFacts(model, r));
+      const gx = roomGraphics(model, view, r);
       return drawRoom(model, r, g, view.scale, gx, roomsInside(r, g, rooms, geo));
     }),
   );

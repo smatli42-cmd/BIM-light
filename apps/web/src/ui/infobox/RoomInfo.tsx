@@ -2,7 +2,7 @@
 // stav nových místností a nápověda; vybraná místnost = číslo a název (úprava Enterem), plocha podle
 // ČSN 73 4301, obvod, výška a objem jen ke čtení (počítají se ze stěn), kontrola, započítané výklenky;
 // povrchy (CoveringSection), zadávané údaje (RoomFields) a obsah razítka stylu (RoomStamp).
-import { roomHeights, roomInfo, type Room, type RoomGeometry } from '@bim-light/core';
+import { areaText, roomHeights, roomInfo, type Room, type RoomGeometry } from '@bim-light/core';
 import { showCeiling } from '../../session/ceiling-state.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
@@ -13,6 +13,8 @@ import { OwnLookNote } from './OwnLook.tsx';
 import { RoomStampSection } from './RoomStamp.tsx';
 import { RoomLeaderFields } from './RoomLeaderFields.tsx';
 import { Section } from './Section.tsx';
+import { StatusSelect } from './StatusSelect.tsx';
+import { oneStep } from '../../session/history.ts';
 import { RoomFixtures } from '../fixtures/RoomFixtures.tsx';
 import { RoomFurnitureLabels } from '../furniture/FurnitureLabels.tsx';
 
@@ -60,10 +62,10 @@ function AtticRows({ s, g }: { s: Session; g: RoomGeometry }) {
   if (!g.attic) return null;
   return (
     <>
-      <Row label="Půdorys celkem" value={`${dec(g.floorArea / 1e6, 2)} m²`} testid="room-floor-area" />
+      <Row label="Půdorys celkem" value={areaText(g.floorArea)} testid="room-floor-area" />
       <Row
         label={`Pod ${dec(g.attic.limit / 1000, 2)} m (nezapočteno)`}
-        value={`${dec(g.attic.lowArea / 1e6, 2)} m²`}
+        value={areaText(g.attic.lowArea)}
         testid="room-low-area"
       />
       <Row
@@ -138,7 +140,7 @@ function OneRoom({ s, r }: { s: Session; r: Room }) {
         title="Plocha (ČSN 73 4301)"
         info="Jen ke čtení: počítá se z líců stěn, bez sloupů a komínů, s výklenky od 0,30 m."
       >
-        <Row label="Plocha" value={`${dec(g.area / 1e6, 2)} m²`} testid="room-area" />
+        <Row label="Plocha" value={areaText(g.area)} testid="room-area" />
         <Row label="Obvod" value={`${dec(g.perimeter / 1000, 2)} m`} />
         <Row label="Objem" value={`${dec(g.volume / 1e9, 2)} m³`} />
         {g.niches.length > 0 && <Row label="Započítané výklenky" value={String(g.niches.length)} />}
@@ -166,6 +168,17 @@ function OneRoom({ s, r }: { s: Session; r: Room }) {
   );
 }
 
+/** Stav (fáze): místnost, která přestavbou zanikne, je „bourání“ a v novém stavu se nekreslí. */
+function RoomStatus({ s, rooms }: { s: Session; rooms: readonly Room[] }) {
+  const first = rooms[0]?.status;
+  const pick = (status: string) =>
+    oneStep(s, 'Stav místností', () => {
+      for (const r of rooms) s.run('room.update', { roomId: r.id, status });
+    });
+  const same = rooms.every((r) => r.status === first);
+  return <StatusSelect testid="room-status" value={same ? first : undefined} onPick={pick} />;
+}
+
 /** Vybrané místnosti: jedna = úpravy, víc = počet a součet ploch. */
 export function SelectedRoomsInfo({ s }: { s: Session }) {
   const rooms = s.selection.rooms.map((id) => s.model.rooms[id]).filter((r): r is Room => !!r);
@@ -175,11 +188,8 @@ export function SelectedRoomsInfo({ s }: { s: Session }) {
   return (
     <section data-testid="sel-rooms">
       <h2>{one ? 'Místnost' : `Vybrané místnosti (${rooms.length})`}</h2>
-      {one ? (
-        <OneRoom key={one.id} s={s} r={one} />
-      ) : (
-        <Row label="Plocha celkem" value={`${dec(total / 1e6, 2)} m²`} />
-      )}
+      {one ? <OneRoom key={one.id} s={s} r={one} /> : <Row label="Plocha celkem" value={areaText(total)} />}
+      <RoomStatus s={s} rooms={rooms} />
       <button
         data-testid="room-delete"
         onClick={() => s.run('room.delete', { roomIds: rooms.map((r) => r.id) })}
