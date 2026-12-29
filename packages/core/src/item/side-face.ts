@@ -141,9 +141,12 @@ function hollowOff(m: Model, it: Item, h: FaceHost, width: number): number {
 /** Drží kus na ploše: panel částí svého rubu, ostatní středem. */
 function onSide(m: Model, it: Item, mount: FaceMount, f: SideFrame): boolean {
   if (!itemTemplateOf(m, it)?.panel) {
-    const past = 'wall' in mount.host && isWallFixture(m, it) && onWallFace(m, mount.host, mount.u);
+    const wall = 'wall' in mount.host && isWallFixture(m, it);
+    const past = wall && 'wall' in mount.host && onWallFace(m, mount.host, mount.u);
     const along = past || (mount.u >= 0 && mount.u <= f.length);
-    return along && mount.v >= f.low && mount.v <= f.height;
+    // Předmět stojící nebo visící u stěny drží, dokud na ni dosáhne spodkem (radiátor u nízké předstěny).
+    const reach = wall ? mount.v - (itemShape(m, it)?.height ?? 0) / 2 : mount.v;
+    return along && mount.v >= f.low && reach <= f.height - (wall ? 1 : 0);
   }
   const s = ownShape(m, it);
   const rings = f.low

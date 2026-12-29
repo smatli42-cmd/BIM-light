@@ -9,6 +9,7 @@ import { lengthAt, stationAt } from '../opening/along.ts';
 import { rulesFor } from '../rules/cross-rules.ts';
 import { allWalls, findWall, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
+import { electroBehind } from '../wall-front/electro.ts';
 import { electroFrame } from './place.ts';
 import type { ElectroElement } from './types.ts';
 import { fracAt } from '../wall/taper.ts';
@@ -101,14 +102,19 @@ export function followElectro(before: Model, after: Model, notes?: string[]): Mo
       const out = offset < -1 || offset > pathLength(a.path) + 1;
       const p = out && electroFrame(before, el)?.origin;
       const w = p && hostAt(before, after, el, p, a.id);
+      const back = out && !w && b.front ? electroBehind(before, after, el, b.front) : null;
       if (w && p) next[el.id] = hostOnWall(after, el, w, p);
+      else if (back) next[el.id] = back;
       else if (out && cascade) gone.add(el.id);
       else if (Math.abs(offset - h.offset) > 1e-9) next[el.id] = { ...el, host: { ...h, offset } };
       changed ||= next[el.id] !== el || gone.has(el.id);
     } else if (!a) {
       const p = b && electroFrame(before, el)?.origin;
-      const w = p && hostAt(before, after, el, p);
-      if (w && p) next[el.id] = hostOnWall(after, el, w, p);
+      // Smazaná předstěna: prvek se vrátí na stěnu za ní, stejně jako předmět.
+      const back = b?.front ? electroBehind(before, after, el, b.front) : null;
+      const w = p && !back && hostAt(before, after, el, p);
+      if (back) next[el.id] = back;
+      else if (w && p) next[el.id] = hostOnWall(after, el, w, p);
       else if (cascade) gone.add(el.id);
       changed = true;
     }

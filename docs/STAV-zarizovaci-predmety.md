@@ -130,7 +130,9 @@ Z4:
 
 35. Předstěna je stěna s vazbou na líc stěny za ní, skladba rám a opláštění 2 × 12,5. Nejde k jiné předstěně a nenapojuje
     se do uzlů stěn. Zmizí-li stěna za ní, zůstane na místě jako obyčejná nízká stěna.
-36. Umyvadlo, WC a radiátor v mezeře místo nezabírají, přejdou na předstěnu. Sprcha, vana, skříň a baterie zůstanou.
+36. Umyvadlo, WC, radiátor a nástěnná baterie v mezeře místo nezabírají, přejdou na předstěnu, když na ni dosáhnou
+    spodkem. Stejně zásuvky a vypínače pod horní hranou, jinak by zůstaly schované. Zanikne-li předstěna nebo se zmenší,
+    vrátí se na stěnu za ní. Sprcha, vana a skříň zůstanou a předstěna u nich skončí.
 37. Místo má aspoň 100 mm, hloubka je 50 až 600 mm. Kraje jdou zadat jen příkazem, v panelu je hloubka a výška.
 38. Vzduch a strop nad nízkou předstěnou k místnosti patří (objem, plocha stropu, malba nad ní). Podlahu zmenší jako každá stěna.
 39. Ve výkresu je předstěna přes svou stěnu bez vlastního písmene. Obrys pohledu vede kolem celé stěny, hrany

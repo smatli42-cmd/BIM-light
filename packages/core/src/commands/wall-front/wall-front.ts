@@ -25,6 +25,7 @@ import {
   type FrontWall,
 } from '../../wall-front/place.ts';
 import { FRONT_DEPTH, frontType } from '../../wall-front/type.ts';
+import { moveElectro } from '../../wall-front/electro.ts';
 import { withoutWalls } from '../../wall-front/without.ts';
 import { wallHeight } from '../../wall-height/resolve.ts';
 import { FLAT_TOP } from '../../wall-height/top-profile.ts';
@@ -90,21 +91,31 @@ function seatItems(m: Model, items: readonly Item[], line: FaceLine): Model {
   return { ...m, items: { ...m.items, ...Object.fromEntries(next) } };
 }
 
-/** Předměty z líce stěny na líc předstěny; osa i výška zůstanou. */
+/** Horní hrana předstěny nad podlahou podlaží (mm). */
+const topOf = (m: Model, w: Wall) => wallHeight(m, w).top - (m.storeys[w.storeyId]?.elevation ?? 0);
+
+/** Předměty a elektro z líce stěny na líc předstěny, pokud na ně výškou dosáhne; osa i výška zůstanou. */
 function onFront(m: Model, line: FaceLine, front: Wall, span: FrontSpan): Model {
   const own = faceLine(m, front.id, FRONT_FACE);
-  return own ? seatItems(m, movedItems(m, line, span), own) : m;
+  if (!own) return m;
+  const top = topOf(m, front);
+  const items = movedItems(m, line, span).filter((it) => it.elevation < top - 1);
+  const put = seatItems(m, items, own);
+  return moveElectro(put, line, own, (t, h) => t > span.lo && t < span.hi && h < top);
 }
 
-/** Předměty, které zúžená předstěna přestala nést, zpátky na stěnu za ní. */
-function offFront(m: Model, w: FrontWall, line: FaceLine, span: FrontSpan): Model {
+/** Předměty a elektro, které užší nebo nižší předstěna přestala nést, zpátky na stěnu za ní. */
+function offFront(m: Model, w: FrontWall, line: FaceLine, span: FrontSpan, top: number): Model {
   const own = faceLine(m, w.id, FRONT_FACE);
-  const was = own ? movedItems(m, own, { lo: -Infinity, hi: Infinity }) : [];
-  return seatItems(
+  if (!own) return m;
+  const out = (t: number) => t <= span.lo || t >= span.hi;
+  const items = movedItems(m, own, { lo: -Infinity, hi: Infinity });
+  const put = seatItems(
     m,
-    was.filter((it) => line.tOf(it.point) <= span.lo || line.tOf(it.point) >= span.hi),
+    items.filter((it) => out(line.tOf(it.point)) || it.elevation >= top - 1),
     line,
   );
+  return moveElectro(put, own, line, (t, h) => out(line.tOf(own.at(t).point)) || h >= top);
 }
 
 /** Povrchy zadané jen stěně za předstěnou platí i na předstěně. */
@@ -197,8 +208,7 @@ export const wallFrontUpdate = defineCommand<Sizes & { wallId: Id }>({
     const was = spanOn(line, w.path);
     const span = moved ? measured(withoutWalls(m, [w.id]), line, was, p) : was;
     if (moved || p.height !== undefined) {
-      const { top } = wallHeight(m, w);
-      const now = top - (m.storeys[w.storeyId]?.elevation ?? 0);
+      const now = topOf(m, w);
       const had = coveredHoles(m, line, was, now).map((o) => o.id);
       keepOpen(withoutWalls(m, [w.id]), line, span, p.height === undefined ? now : p.height, had);
     }
@@ -208,8 +218,8 @@ export const wallFrontUpdate = defineCommand<Sizes & { wallId: Id }>({
       ...(p.height !== undefined && { height: binding(m, w.storeyId, p.height) }),
       ...(moved && { path: seat(line, span, isFlipped(line, w.path)).path }),
     };
-    const off = moved ? offFront(m, w, line, span) : m;
-    const put = putElements(off, [next]);
-    return { model: moved ? onFront(put, line, next, span) : put };
+    if (!moved && p.height === undefined) return { model: putElements(m, [next]) };
+    const off = offFront(m, w, line, span, topOf(putElements(m, [next]), next));
+    return { model: onFront(putElements(off, [next]), line, next, span) };
   },
 });

@@ -66,3 +66,61 @@ describe('STAV-zarizovaci-predmety 50 / bok předstěny není roh místnosti', (
     },
   );
 });
+
+describe('STAV-zarizovaci-predmety 36 / předstěna nese vše, na co dosáhne', () => {
+  const radiator = (c: Bath) =>
+    c.id('item.place', {
+      template: 'towelRadiator',
+      along: { wall: c.top, from: 'right', axis: 300 },
+      point: { x: 2700, y: 1900 },
+    });
+
+  it('STAV-zarizovaci-predmety 36: otopný žebřík vyšší než předstěna přejde na ni a drží', () => {
+    const c = bath();
+    const r = radiator(c);
+    const f = c.front(900, 3000);
+    expect(c.host(r)).toEqual({ wall: f, face: 'ref' });
+    c.ai.call('wallFront.update', { wallId: f, height: 400 });
+    expect(c.host(r)).toEqual({ wall: c.top, face: 'ref' });
+    c.ai.call('wallFront.update', { wallId: f, height: 1200 });
+    expect(c.host(r)).toEqual({ wall: f, face: 'ref' });
+  });
+
+  it('základ 4: sprcha u stěny snížené na 900 zůstane uchycená', () => {
+    const c = bath();
+    c.ai.call('wall.setHeight', {
+      wallIds: [c.top],
+      height: { baseOffset: 0, top: { kind: 'height', value: 900 } },
+    });
+    expect(c.host(c.shower)).toEqual({ wall: c.top, face: 'ref' });
+  });
+
+  it('základ 4: tažením zkrácená předstěna vrátí umyvadlo i zásuvku na stěnu, stejně jako příkaz s mírou', () => {
+    const c = bath();
+    const f = c.front(900, 2400);
+    const e = c.socket(f, 1300);
+    c.ai.call('wall.moveEndpoint', { wallId: f, end: 'end', point: { x: 1500, y: 2000 } });
+    expect(c.host(c.basin)).toEqual({ wall: c.top, face: 'ref' });
+    expect(c.item(c.basin).point.y).toBeCloseTo(2000);
+    expect(on(c.el(e))).toEqual([c.top, 'ref']);
+  });
+
+  it('základ 4: zásuvka přejde na předstěnu a po jejím smazání zpátky na totéž místo', () => {
+    const c = bath();
+    const [low, high] = [c.socket(c.top, 1650), c.socket(c.top, 1700, { height: 1500 })];
+    const was = c.el(low);
+    const f = c.front(900, 2400);
+    expect(on(c.el(low))).toEqual([f, 'ref']);
+    // Zásuvka nad předstěnou zůstane na stěně, dokud předstěna není vyšší.
+    expect(on(c.el(high))).toEqual([c.top, 'ref']);
+    c.ai.call('wallFront.update', { wallId: f, height: null });
+    expect(on(c.el(high))).toEqual([f, 'ref']);
+    c.ai.call('wallFront.update', { wallId: f, to: 1600 });
+    expect(on(c.el(low))).toEqual([c.top, 'ref']);
+    c.ai.call('wallFront.update', { wallId: f, to: 2400 });
+    c.ai.call('selection.delete', { wallIds: [f] });
+    expect(c.el(low)).toEqual(was);
+    expect(on(c.el(high))).toEqual([c.top, 'ref']);
+    expect(c.sound()).toEqual([]);
+  });
+});
