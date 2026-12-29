@@ -1,9 +1,11 @@
 // Návrh elektro K2, 3.3 a 3.4 (E2a): kam klik vloží prvek a výběr klikem do značky.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
+import { furnitureFactsOf } from '../furniture/facts.ts';
 import { room } from '../testing/fixture.ts';
 import { electroAt } from './pick.ts';
 import { electroPlaceAt } from './place-at.ts';
+import { electroRoom } from './room.ts';
 import { electroFixture, T } from './test-helpers.ts';
 
 describe('návrh elektro K2 3.3: vkládání na stěnu a strop', () => {
@@ -43,6 +45,25 @@ describe('návrh elektro K2 3.3: vkládání na stěnu a strop', () => {
     });
     const near = electroPlaceAt(f.model, f.storeyId, T('socket'), vec(6200, -200));
     expect(near.ok && near.params).toMatchObject({ wallId: f.wallId, offset: 6000, side: 'ref' });
+  });
+
+  it('zkušební stavby 2-7: bouraná místnost svítidlo ke středu nechytá a nedává mu své jméno', () => {
+    const f = electroFixture();
+    const wallIds = [f.wallId, ...room(f)];
+    f.run('wall.setProperties', { wallIds, status: 'existing' });
+    const [old] = f.run('room.create', { storeyId: f.storeyId, point: vec(2000, 1500), name: 'Stará' });
+    f.run('room.update', { roomId: old, status: 'demolished' });
+    expect(electroPlaceAt(f.model, f.storeyId, T('lamp'), vec(2150, 1400))).toMatchObject({ snap: 'free' });
+    const [now] = f.run('room.create', { storeyId: f.storeyId, point: vec(2000, 1500), name: 'Nová' });
+    expect(electroPlaceAt(f.model, f.storeyId, T('lamp'), vec(2150, 1400))).toMatchObject({
+      snap: 'roomCenter',
+    });
+    const point = vec(2000, 1500);
+    const [lamp] = f.run('electro.create', { typeId: T('lamp'), storeyId: f.storeyId, point });
+    const el = f.model.electroElements[lamp as string];
+    expect(el && electroRoom(f.model, el)?.id).toBe(now);
+    const [bed] = f.run('item.place', { template: 'nightstand', storeyId: f.storeyId, point });
+    expect(furnitureFactsOf(f.model, bed as string)?.roomId).toBe(now);
   });
 
   it('návrh elektro K2 3.3 / 3: stropní typ se do 300 mm přichytí ke středu místnosti, Shift = volný bod', () => {

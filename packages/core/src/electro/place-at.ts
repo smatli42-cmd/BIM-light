@@ -89,9 +89,10 @@ function roomCenters(m: Model, storeyId: Id) {
   if (!byStorey) CENTERS.set(m, (byStorey = new Map()));
   let out = byStorey.get(storeyId);
   if (!out) {
-    out = [...allRoomGeometry(m, storeyId).values()]
-      .filter((g) => g.outline.length > 2)
-      .map((g) => ({ outline: g.outline, center: centroid(g.outline) }));
+    // Bouraná místnost ve skutečnosti zmizí: její střed prvek nechytá, stejně jako bouraná stěna.
+    out = [...allRoomGeometry(m, storeyId)]
+      .filter(([id, g]) => g.outline.length > 2 && m.rooms[id]?.status !== 'demolished')
+      .map(([, g]) => ({ outline: g.outline, center: centroid(g.outline) }));
     byStorey.set(storeyId, out);
   }
   return out;

@@ -92,11 +92,16 @@ function itemBase(m: Model, it: Item): PieceBase {
 
 /** Místnost pod bodem na podlaží (první z místností hlavního modelu v pořadí projektu). */
 export function roomAt(m: Model, geo: ReadonlyMap<Id, RoomGeometry>, p: Vec2): Id | null {
+  // Bouraná místnost jen tam, kde na jejím místě není jiná.
+  let gone: Id | null = null;
   for (const [id, g] of geo) {
-    if (g.state !== 'ok' || m.rooms[id]?.variant.kind !== 'main') continue;
-    if (pointInPolygon(p, g.outline) && !g.holes.some((h) => pointInPolygon(p, h))) return id;
+    const room = m.rooms[id];
+    if (g.state !== 'ok' || room?.variant.kind !== 'main') continue;
+    if (!pointInPolygon(p, g.outline) || g.holes.some((h) => pointInPolygon(p, h))) continue;
+    if (room.status !== 'demolished') return id;
+    gone ??= id;
   }
-  return null;
+  return gone;
 }
 
 export const roomLabel = (m: Model, id: Id | null) => {

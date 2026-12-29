@@ -16,8 +16,10 @@ export function electroRoom(m: Model, el: ElectroElement): Room | undefined {
   if (!f) return undefined;
   const p = el.host.kind === 'wall' ? add(f.origin, mul(f.ey, PROBE)) : f.origin;
   const geo = allRoomGeometry(m, el.storeyId);
-  return Object.values(m.rooms).find((r) => {
+  const here = Object.values(m.rooms).filter((r) => {
     const g = r.storeyId === el.storeyId ? geo.get(r.id) : undefined;
     return !!g && pointInPolygon(p, g.outline) && !g.holes.some((h) => pointInPolygon(p, h));
   });
+  // Bouraná místnost jen tam, kde na jejím místě není jiná.
+  return here.find((r) => r.status !== 'demolished') ?? here[0];
 }
