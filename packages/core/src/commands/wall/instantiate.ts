@@ -8,7 +8,7 @@ import { IFC_CLASS } from '../../model/categories.ts';
 import type { Model, Status, VariantRef } from '../../model/types.ts';
 import { putElements, putRelations } from '../../model/update.ts';
 import { openingFromSpec, openingSpecsOf, type OpeningSpec } from '../../opening/spec.ts';
-import type { ConnectionType, WallConnection } from '../../relation/types.ts';
+import type { ConnectionType, JoinStyle, WallConnection } from '../../relation/types.ts';
 import { connectionAt, inwardDir, isFreeEnd } from '../../wall/auto-connect.ts';
 import { connectionsOf, endToType } from '../../wall/queries.ts';
 import { putOpeningCopies } from '../../window/tags.ts';
@@ -39,6 +39,10 @@ export interface WallSpec extends CarriedFields {
 export interface SpecConnection {
   relating: { index: number; at: ConnectionType };
   related: { index: number; at: ConnectionType };
+  /** Volba uživatele u napojení jde s kopií: „nespojovat“, styl rohu a průběžná stěna (index v sadě). */
+  noJoin?: boolean;
+  joinStyle?: JoinStyle;
+  through?: number;
 }
 
 /** Popis stěny; s modelem i s jejími otvory. */
@@ -70,7 +74,14 @@ export function connectionsWithin(model: Model, ids: readonly Id[]): SpecConnect
       const b = ids.indexOf(c.related.wallId);
       if (a < 0 || b < 0 || seen.has(c.id)) continue;
       seen.add(c.id);
-      out.push({ relating: { index: a, at: c.relating.at }, related: { index: b, at: c.related.at } });
+      const through = c.throughWallId ? ids.indexOf(c.throughWallId) : -1;
+      out.push({
+        relating: { index: a, at: c.relating.at },
+        related: { index: b, at: c.related.at },
+        ...(c.noJoin && { noJoin: true }),
+        ...(c.joinStyle && { joinStyle: c.joinStyle }),
+        ...(through >= 0 && { through }),
+      });
     }
   return out;
 }
@@ -146,6 +157,9 @@ export function instantiateWalls(
     kind: 'wall-connection',
     relating: { wallId: id(c.relating.index), at: c.relating.at },
     related: { wallId: id(c.related.index), at: c.related.at },
+    ...(c.noJoin && { noJoin: true }),
+    ...(c.joinStyle && { joinStyle: c.joinStyle }),
+    ...(c.through !== undefined && { throughWallId: id(c.through) }),
   }));
   const ids = walls.map((w) => w.id);
   const openings = walls.flatMap((w, i) =>

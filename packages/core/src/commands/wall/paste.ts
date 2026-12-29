@@ -57,6 +57,17 @@ const SIDE_SCHEMA = S.object(
   ['index', 'at'],
 );
 
+const CONNECTION_SCHEMA = S.object(
+  {
+    relating: SIDE_SCHEMA,
+    related: SIDE_SCHEMA,
+    noJoin: { type: 'boolean' },
+    joinStyle: S.enumOf(['miter', 'butt'], 'styl rohu'),
+    through: { type: 'integer' },
+  },
+  ['relating', 'related'],
+);
+
 /** Co schéma nepozná: pořadí bodů horního profilu, počet oblouků obrysu, lichoběžník na oblouku. */
 function specError(s: WallSpec): string | null {
   const profile = s.topProfile ? topProfileError(s.topProfile) : null;
@@ -91,7 +102,7 @@ export const wallPaste = defineCommand<PasteParams>({
       walls: { type: 'array', items: SPEC_SCHEMA, minItems: 1 },
       connections: {
         type: 'array',
-        items: S.object({ relating: SIDE_SCHEMA, related: SIDE_SCHEMA }, ['relating', 'related']),
+        items: CONNECTION_SCHEMA,
       },
       vector: S.point,
     },
@@ -105,7 +116,7 @@ export const wallPaste = defineCommand<PasteParams>({
     }
     const n = p.walls.length;
     const inSet = (i: number) => i >= 0 && i < n;
-    if ((p.connections ?? []).some((c) => !inSet(c.relating.index) || !inSet(c.related.index)))
+    if ((p.connections ?? []).some((c) => ![c.relating.index, c.related.index, c.through ?? 0].every(inSet)))
       fail('invalid', 'Napojení odkazuje na stěnu mimo vkládanou sadu');
     const v = p.vector ?? { x: 0, y: 0 };
     const specs = p.walls

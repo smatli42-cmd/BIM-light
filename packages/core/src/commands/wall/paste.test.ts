@@ -3,9 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../../geometry/index.ts';
 import { checkIntegrity } from '../../integrity/index.ts';
-import { fixture, near, type Fixture } from '../../testing/fixture.ts';
-import { allWalls } from '../../wall/queries.ts';
-import { specOf } from './instantiate.ts';
+import { fixture, near, room, type Fixture } from '../../testing/fixture.ts';
+import { allConnections, allWalls } from '../../wall/queries.ts';
+import { connectionsWithin, specOf } from './instantiate.ts';
 
 /** Popis stěny tak, jak ho posílá schránka aplikace (přes JSON). */
 const clip = (f: Fixture, id: string) => JSON.parse(JSON.stringify(specOf(f.wall(id), f.model))) as object;
@@ -127,4 +127,32 @@ describe('revize 2026-12-24 RD-101: přehnaně vypouklý obrys stěny', () => {
     const r = f.editor.execute('wall.fromOutline', { storeyId: f.storeyId, typeId, outline });
     expect(!r.ok && r.error.message).toContain('skoro celá kružnice');
   });
+
+  it.each(['miter', 'butt', 'noJoin'] as const)(
+    'základ 24: volba napojení rohu (%s) jde s kopií i vložením ze schránky',
+    (style) => {
+      const f = fixture();
+      const ids = room(f);
+      const setting = { miter: 'miter', butt: 'through', noJoin: 'none' }[style];
+      f.run('wall.setJoinStyle', { wallId: ids[1], end: 'end', style: setting });
+      const choice = (walls: readonly string[]) =>
+        allConnections(f.model)
+          .filter((c) => walls.includes(c.relating.wallId))
+          .map((c) => String([c.noJoin, c.joinStyle, c.throughWallId && walls.indexOf(c.throughWallId)]))
+          .sort();
+      const want = choice(ids);
+      expect(want.filter((x) => x.includes(style === 'noJoin' ? 'true' : style))).toHaveLength(1);
+      const transforms = [{ kind: 'translate', vector: vec(0, 9000) }];
+      expect(choice(f.run('wall.copy', { wallIds: ids, transforms }))).toEqual(want);
+      const connections = connectionsWithin(f.model, ids);
+      const walls = ids.map((id) => clip(f, id));
+      const pasted = f.run('wall.paste', {
+        storeyId: f.storeyId,
+        walls,
+        connections,
+        vector: vec(0, 20_000),
+      });
+      expect(choice(pasted)).toEqual(want);
+    },
+  );
 });
