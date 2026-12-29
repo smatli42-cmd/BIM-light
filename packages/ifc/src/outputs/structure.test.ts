@@ -1,7 +1,16 @@
 // Stavba souboru IFC (docs/revize/2026-12-29-vystupy.md část 2): krátká verze pro CI, všechny ukázky pouští
 // `node tools/kontrola-vystupu.mjs`.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildSample, findSample, sequentialIds } from '@bim-light/core';
+import {
+  buildSample,
+  createCoreRegistry,
+  createGlobalId,
+  Editor,
+  findSample,
+  sequentialIds,
+  wallQuantities,
+  type Wall,
+} from '@bim-light/core';
 import { exportIfcReport } from '../index.ts';
 import { ifcReader } from '../testing.ts';
 import { structureProblems } from './structure.ts';
@@ -25,4 +34,22 @@ describe('základy 1: stavba souboru IFC', () => {
       expect(structureProblems(m, out.text, read)).toEqual([]);
     },
   );
+
+  it('základy 1: stěna celá nad střechou má v IFC jen osu, ne prázdné těleso (V-13)', () => {
+    const m = buildSample(findSample('strop-strecha')!, sequentialIds());
+    const roof = Object.values(m.elements).find((e) => e.category === 'roof')!;
+    const e = new Editor(m, { registry: createCoreRegistry(), newId: () => createGlobalId() });
+    const box = { a: { x: 0, y: 0 }, b: { x: 8000, y: 6000 } };
+    const typeId = Object.values(m.wallTypes)[0]!.id;
+    const made = e.execute('wall.rectangle', { storeyId: roof.storeyId, typeId, ...box });
+    if (!made.ok) throw new Error('obdélník stěn nevznikl');
+    const wallIds = made.created.filter((id) => e.model.elements[id]?.category === 'wall');
+    expect(e.execute('wall.attachRoof', { wallIds, roofId: roof.id }).ok).toBe(true);
+    expect(wallIds.some((id) => wallQuantities(e.model, e.model.elements[id] as Wall, 0).volume === 0)).toBe(
+      true,
+    );
+    const { text } = exportIfcReport(e.model);
+    expect(text).not.toMatch(/IFCSHAPEREPRESENTATION\([^)]*\(\)\)/);
+    expect(structureProblems(e.model, text, read)).toEqual([]);
+  });
 });

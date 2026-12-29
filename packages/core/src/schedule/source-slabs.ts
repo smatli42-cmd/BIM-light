@@ -81,8 +81,13 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         ...walls,
         ...counted.filter((o) => o.outline.length >= 3).map((o) => o.outline),
       ]);
-      // Uložení stropu: vrstvy stěn s předností (zateplení přes čelo) desku ořízly (junction/slab-wall.ts).
-      const byWalls = slabCutLevels(m, s, (c) => isStructural(s) && !isExcluded(m, c.by));
+      // Stěny s předností (zateplení přes čelo stropu, zdivo, kterým prochází lehký strop podkroví) desku ořízly
+      // stejně jako ve 3D a IFC; skladba podlahy stěny odečítá výš, plochá střecha jde přes ně (junction/slab-wall.ts).
+      const byWalls = slabCutLevels(
+        m,
+        s,
+        (c) => (isStructural(s) || s.slabFunction === 'ceiling') && !isExcluded(m, c.by),
+      );
       const plan = slabPlan(m, s);
       const body = byWalls.reduce((v, l) => {
         const cuts = [...walls, ...l.footprints];

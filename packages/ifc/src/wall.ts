@@ -60,7 +60,7 @@ function axisCurve(c: IfcContext, w: Wall, to: (p: Vec2) => [number, number]): R
 }
 
 /** Stěna pod střechou (střechy S3): hranoly pod rovinami střechy jako IfcFacetedBrep (místní souřadnice). */
-function roofBody(c: IfcContext, m: Model, w: Wall, to: (p: Vec2) => [number, number]): Raw | null {
+function roofBody(c: IfcContext, m: Model, w: Wall, to: (p: Vec2) => [number, number]): Raw | 'nic' | null {
   if (!w.roofAttach && !w.roofBase) return null;
   const h = wallHeight(m, w);
   const prisms = roofedParts(m, w, h);
@@ -75,6 +75,7 @@ function roofBody(c: IfcContext, m: Model, w: Wall, to: (p: Vec2) => [number, nu
       top: p.polygon.map((q) => local(q, Math.max(baseAt(p, q), zAt(p.top, q)))),
     }),
   );
+  if (!solids.length) return 'nic';
   return c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('Brep'), solids]);
 }
 
@@ -83,6 +84,8 @@ function shape(c: IfcContext, m: Model, w: Wall): Raw {
   const axis = axisCurve(c, w, to);
   const axisRep = c.w.add('IfcShapeRepresentation', [c.axis, str('Axis'), str('Curve2D'), [axis]]);
   const roofed = roofBody(c, m, w, to);
+  // Stěna, ze které nic nezbylo (celá nad střechou, pohlcená sousedy): jen osa, prázdné těleso IFC nezná.
+  if (roofed === 'nic') return c.w.add('IfcProductDefinitionShape', [null, null, [axisRep]]);
   if (roofed) return c.w.add('IfcProductDefinitionShape', [null, null, [axisRep, roofed]]);
   const up = c.w.add('IfcDirection', [[0, 0, 1]]);
   const h = wallHeight(m, w);
@@ -93,6 +96,7 @@ function shape(c: IfcContext, m: Model, w: Wall): Raw {
       c.w.add('IfcExtrudedAreaSolid', [profileOf(c, p, (q) => point2(c.w, ...to(q))), at, up, z1 - z0]),
     );
   });
+  if (!solids.length) return c.w.add('IfcProductDefinitionShape', [null, null, [axisRep]]);
   const bodyRep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), solids]);
   return c.w.add('IfcProductDefinitionShape', [null, null, [axisRep, bodyRep]]);
 }

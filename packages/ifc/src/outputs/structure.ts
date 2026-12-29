@@ -1,6 +1,6 @@
 // Kontrola výstupů (revize 2026-12-29): stavba souboru IFC – každý prvek má právě jednoho rodiče, nejvýš jeden typ a jeden
 // materiál, stavební prvek má uzavřené těleso s objemem, zapsaný objem (Qto) sedí s tělesem a výšky podlaží s modelem.
-import { type Model } from '@bim-light/core';
+import { allWalls, wallQuantities, type Model } from '@bim-light/core';
 import { modelGlobalId } from '../guid.ts';
 import { parseStep, type StepEntity, type StepValue } from './schema.ts';
 import type { Reader } from './volumes.ts';
@@ -83,13 +83,17 @@ export function structureProblems(m: Model, text: string, read: Reader, spaceSla
   }
   const ifc = read(text);
   const net = netVolumes(f);
+  // Stěna pohlcená sousedy nebo celá nad střechou má jen osu; ve výkazu má nulu.
+  const empty = allWalls(m).filter((w) => wallQuantities(m, w, 0).volume === 0);
+  const gone = new Set(empty.map((w) => modelGlobalId(w.id)));
   for (const e of f.products) {
     if (!SOLID.test(e.name) || e.args[6]?.k !== 'ref') continue;
     const v = ifc.body(Number(e.id)).volume / 1e9;
     const want = net.get(e.id);
     const slack = e.name === 'IFCSPACE' ? spaceSlack : 0.005;
-    if (!(v > 0)) out.push(`${name(e)}: těleso bez objemu`);
-    else if (want !== undefined && Math.abs(want - v) > 0.005 + slack * v)
+    if (!(v > 0)) {
+      if (!gone.has(f.globalId.get(e.id) ?? '')) out.push(`${name(e)}: těleso bez objemu`);
+    } else if (want !== undefined && Math.abs(want - v) > 0.005 + slack * v)
       out.push(`${name(e)}: NetVolume ${want.toFixed(3)} × těleso ${v.toFixed(3)}`);
   }
   ifc.close();
