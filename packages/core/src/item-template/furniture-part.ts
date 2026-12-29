@@ -21,11 +21,7 @@ const isPartMount = (k: string): k is PartMount => (PART_MOUNTS as readonly stri
 /** Rozměr nábytku, který díl může převzít. */
 export const TAKE_SIDES = ['width', 'depth', 'height'] as const;
 export type TakeSide = (typeof TAKE_SIDES)[number];
-export const TAKE_NAMES: Readonly<Record<TakeSide, string>> = {
-  width: 'šířka',
-  depth: 'hloubka',
-  height: 'výška',
-};
+
 /** Co který díl může převzít (úchytka nic, podpěra hloubku police, čalounění plochu desky a zadanou tloušťku). */
 export const TAKES_OF: Readonly<Record<PartMount, readonly TakeSide[]>> = {
   front: [],

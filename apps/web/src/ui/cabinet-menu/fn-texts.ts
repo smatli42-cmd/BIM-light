@@ -167,4 +167,3 @@ export const FN = {
 } as const satisfies Readonly<Record<string, FnText>>;
 
 export type FnId = keyof typeof FN;
-export const isFn = (id: string): id is FnId => id in FN;

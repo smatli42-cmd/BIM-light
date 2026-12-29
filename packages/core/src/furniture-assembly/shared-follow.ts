@@ -14,8 +14,6 @@ import { rangeMembers } from './shared-range.ts';
 export const sharedParts = (m: Model, assemblyId: Id): Cabinet[] =>
   Object.values(m.cabinets ?? {}).filter((c) => c.shared?.assemblyId === assemblyId);
 
-export const isSharedPart = (m: Model, id: Id): boolean => !!m.cabinets?.[id]?.shared;
-
 /** Krajní kus rozsahu, který už v sestavě není (smazaný, vyjmutý), se zapomene – díl vezme řadu od kraje. */
 function withEnds(m: Model, c: Cabinet): Cabinet {
   const s = c.shared;

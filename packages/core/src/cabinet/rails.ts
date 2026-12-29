@@ -10,7 +10,6 @@ import type { Cabinet } from './types.ts';
 
 export type RailKind = 'fixed' | 'pullout';
 export const RAIL_KINDS: readonly RailKind[] = ['fixed', 'pullout'];
-export const RAIL_KIND_NAMES: Readonly<Record<RailKind, string>> = { fixed: 'pevná', pullout: 'výsuvná' };
 
 /** Šatní tyč přihrádky (uloženo v `CabinetSpace.rails`). */
 export interface SpaceRail {

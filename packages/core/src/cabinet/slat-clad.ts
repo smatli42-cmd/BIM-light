@@ -34,7 +34,6 @@ export type SlatHost =
       'plane'
     >);
 
-export const SLAT_HOST_KINDS = ['bent', 'board', 'path'] as const;
 export const BACKING_KINDS = ['felt', 'board'] as const;
 
 export interface SlatClad {

@@ -9,7 +9,6 @@ import {
 } from '@bim-light/core';
 import { R } from '../cabinet-panel/draw.tsx';
 import { toPx, type Place } from '../cabinet-panel/elevation-pic.tsx';
-import type { Rect } from '../cabinet-panel/elevation.ts';
 import { flat, sharedCls, type AssemblyViewKind } from './assembly-pics.tsx';
 
 /** Desky sestavy pro editor. */
@@ -24,15 +23,6 @@ export function editorWorktops(m: Model, a: FurnitureAssembly): AssemblyWorktop[
 
 const cutHits = (d: AssemblyWorktop, cut: number | null) =>
   d.pieces.filter((p) => cut === null || (p.box.x0 < cut && p.box.x1 > cut));
-
-/** Obdélníky desek v rovině pohledu (obálka pohledu). */
-export function worktopRects(
-  list: readonly AssemblyWorktop[],
-  kind: AssemblyViewKind,
-  cut: number | null,
-): Rect[] {
-  return list.flatMap((d) => (kind === 'section' ? cutHits(d, cut) : d.pieces).map((p) => flat(p.box, kind)));
-}
 
 /** Deska pod bodem (mm v rovině pohledu) a plocha jejího obdélníku. */
 export function worktopAt(

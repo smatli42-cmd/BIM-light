@@ -19,7 +19,6 @@ export interface CutoutHostRef {
 }
 
 export type CutoutSide = 'front' | 'back' | 'left' | 'right';
-export const CUTOUT_SIDES: readonly CutoutSide[] = ['front', 'back', 'left', 'right'];
 
 /** Odstup hrany výřezu od hrany hostitele: úsečka from (výřez) → to (hostitel) v souřadnicích hostitele. */
 export interface CutoutGap {

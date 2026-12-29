@@ -13,7 +13,7 @@ export type HandleModel = Pick<Model, 'itemTypes'> & TemplateHolder;
 
 /** Odvozený druh úchytky: madlo (rozteč), knoflík, úchytková lišta po hraně, bez úchytky (tlačný otvírač). */
 export type CabinetHandleKind = 'bar' | 'knob' | 'edge' | 'push';
-export const CABINET_HANDLE_KINDS: readonly CabinetHandleKind[] = ['bar', 'knob', 'edge', 'push'];
+
 export const CABINET_HANDLE_NAMES: Record<CabinetHandleKind, string> = {
   bar: 'madlo',
   knob: 'knoflík',

@@ -151,7 +151,3 @@ export function dimAnchorsFor(
   const h = chainHorizontal(points);
   return points.map((p, i) => anchorAt(c, view, h, p, hints[i]));
 }
-
-/** Kóty, které odkazují na dílec (i na jeho výřez) (výběr dílce → čísla k přepsání). */
-export const dimsOfBoard = (c: Cabinet, boardId: string) =>
-  (c.dims ?? []).filter((d) => d.anchors?.some((a) => a?.board === boardId));

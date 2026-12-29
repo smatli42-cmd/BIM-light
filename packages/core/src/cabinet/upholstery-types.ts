@@ -4,14 +4,6 @@ import type { ItemParams } from '../item/types.ts';
 
 export const UPHOLSTERY_SIDES = ['top', 'bottom', 'front', 'back', 'left', 'right'] as const;
 export type UpholsterySide = (typeof UPHOLSTERY_SIDES)[number];
-export const UPHOLSTERY_SIDE_NAMES: Readonly<Record<UpholsterySide, string>> = {
-  top: 'nahoře',
-  bottom: 'dole',
-  front: 'vpředu',
-  back: 'vzadu',
-  left: 'vlevo',
-  right: 'vpravo',
-};
 
 /** Odsazení od hran plochy při pohledu na ni zvenku; vodorovná deska: nahoru = dozadu. */
 export const INSET_EDGES = ['left', 'right', 'bottom', 'top'] as const;

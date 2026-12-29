@@ -19,12 +19,6 @@ import type { Board, Cabinet, CabinetDimView } from './types.ts';
 import { viewMap } from './user-dims.ts';
 
 export type FaceToolMode = 'split' | 'hole' | 'add';
-export const FACE_TOOL_MODES: readonly FaceToolMode[] = ['split', 'hole', 'add'];
-export const FACE_TOOL_NAMES: Readonly<Record<FaceToolMode, string>> = {
-  split: 'Rozdělit dílec',
-  hole: 'Otvor nebo výřez',
-  add: 'Přidat desku k ploše',
-};
 
 /** Výchozí otvor nástroje (mm); rozměr se pak mění v info boxu výřezu. */
 export const FACE_HOLE = { width: 100, depth: 60 } as const;

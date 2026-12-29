@@ -6,7 +6,6 @@ import { electroTypeId } from '../electro/library-item.ts';
 import { ELECTRO_LIBRARY } from '../electro/library.ts';
 import { typeFromLibrary, type ElectroLibraryItem } from '../electro/library-item.ts';
 import type { ElectroType, FixtureBody } from '../electro/types.ts';
-import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 
 export type FixtureKind = 'spot' | 'linear' | 'pendant' | 'vent' | 'access' | 'smoke';
@@ -126,6 +125,3 @@ export function ensureFixtureType(m: Model, kind: FixtureKind): { model: Model; 
   };
   return { model: { ...m, electroTypes: { ...m.electroTypes, [type.id]: type } }, type };
 }
-
-/** Patří typ do výkresu, legendy a palety elektra? Výustka a dvířka ne. */
-export const isElectroType = (m: Model, typeId: Id): boolean => m.electroTypes[typeId]?.family !== 'ceiling';

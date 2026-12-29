@@ -35,9 +35,6 @@ export interface OutletGroup {
   readonly heights: readonly number[];
 }
 
-/** Míry připojení, které mění jen vývody ve výkresu (v panelu mají vlastní řádek Vývody). */
-export const OUTLET_PARAMS: readonly string[] = ['supply', 'portGap', 'waste'];
-
 /** Předmět na stěně a předmět v desce před ní (mm od líce). */
 const [AT_WALL, OVER_TOP] = [60, 800];
 

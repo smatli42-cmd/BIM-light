@@ -7,7 +7,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 
 export type PieceKind = 'cabinet' | 'item';
-export const PIECE_KINDS: readonly PieceKind[] = ['cabinet', 'item'];
+
 export const MARK_PREFIX: Readonly<Record<PieceKind, string>> = { cabinet: 'A', item: 'N' };
 
 export const formatMark = (kind: PieceKind, n: number): string =>

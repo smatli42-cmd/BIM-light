@@ -1,7 +1,7 @@
 // Soubor šablony `.bimtpl` (návrh šablon a pohledů 4.3): JSON { format, id, name, description, version, savedAt,
 // schemaVersion, project }. Načtení vede přes parseProject – stejné migrace, kontrola tvaru i celistvosti jako
 // u projektu (základy 9, 35); novější šablona nebo poškozený soubor se odmítne a nic se nezmění.
-import { SCHEMA_VERSION, type Model } from '../model/types.ts';
+import { SCHEMA_VERSION } from '../model/types.ts';
 import { PROJECT_FORMAT, parseProject, serializeProject } from '../persistence/project-file.ts';
 import { TEMPLATE_FORMAT, type Template, type TemplateMeta } from './types.ts';
 
@@ -74,6 +74,3 @@ export function peekTemplate(text: string): (TemplateMeta & { schemaVersion: num
     return null;
   }
 }
-
-/** Šablona z hotového modelu šablony a hlavičky. */
-export const makeTemplate = (meta: TemplateMeta, project: Model): Template => ({ ...meta, project });

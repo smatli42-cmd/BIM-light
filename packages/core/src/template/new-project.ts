@@ -8,8 +8,7 @@ import type { Model } from '../model/types.ts';
 import { withoutClientInfo } from '../project-info/standard.ts';
 import { originPrints } from '../standards/prints.ts';
 import { TEMPLATE_ELEMENT_PARTS } from './strip.ts';
-import { summarizeTemplate } from './summary.ts';
-import type { Template, TemplateSummary } from './types.ts';
+import type { Template } from './types.ts';
 
 export function projectFromTemplate(t: Template, newId: IdGenerator, name: string): Model {
   const map = new Map<Id, Id>();
@@ -34,6 +33,3 @@ function withoutLostSheets(m: Model): Model {
   });
   return { ...m, views: Object.fromEntries(views.map((v) => [v.id, v])) };
 }
-
-/** Náhled šablony pro výběr (styly, podlaží, pohledy, typy). */
-export const templatePreview = (t: Template): TemplateSummary => summarizeTemplate(t.project);

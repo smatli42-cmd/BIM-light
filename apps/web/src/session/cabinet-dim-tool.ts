@@ -47,11 +47,6 @@ export function dimToolHit(s: Session, id: Id, view: CabinetDimView, w: Vec2, to
   return hit.p.x === w.x && hit.p.y === w.y ? null : hit;
 }
 
-/** Bod pod kurzorem pro náhled: přichycený, jinak volný (od druhého bodu = poloha kótovací čáry). */
-export function dimToolSnap(s: Session, id: Id, view: CabinetDimView, w: Vec2, tol: number): Vec2 {
-  return dimToolHit(s, id, view, w, tol)?.p ?? w;
-}
-
 /** Uloží rozdělaný řetěz s kótovací čárou v bodě `o`; vrací, jestli bylo co uložit. */
 export function dimToolFinish(s: Session, id: Id, o: Vec2 | null): boolean {
   const c = s.model.cabinets?.[id];

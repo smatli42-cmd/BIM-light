@@ -10,7 +10,6 @@ export type CutoutShape = 'rect' | 'circle';
 export const CUTOUT_SHAPES: readonly CutoutShape[] = ['rect', 'circle'];
 /** Tvar výřezu v hostiteli: obdélník, kruh, nebo libovolný mnohoúhelník (`points`). */
 export type CutoutForm = CutoutShape | 'polygon';
-export const CUTOUT_FORMS: readonly CutoutForm[] = [...CUTOUT_SHAPES, 'polygon'];
 
 export interface Cutout {
   /** Id výřezu v rámci hostitele (v1, v2…). */

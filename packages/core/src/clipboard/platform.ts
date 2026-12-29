@@ -34,16 +34,3 @@ export function clipFileName(pkg: ClipPackage, what = 'Výběr'): string {
   const name = `${what} z ${pkg.source.projectName}`.replace(/[\\/:*?"<>|]+/g, '_').trim();
   return `${name}${CLIP_EXTENSION}`;
 }
-
-/** Schránka v paměti (testy, prostředí bez úložiště). */
-export function memoryClipPlatform(): ClipPlatform & { file: string | null } {
-  let shared: SharedClip | null = null;
-  const p = {
-    file: null as string | null,
-    write: (clip: SharedClip) => ((shared = clip), Promise.resolve()),
-    read: () => Promise.resolve(shared),
-    saveFile: (name: string, text: string) => ((p.file = text), Promise.resolve(name)),
-    openFile: () => Promise.resolve(p.file),
-  };
-  return p;
-}

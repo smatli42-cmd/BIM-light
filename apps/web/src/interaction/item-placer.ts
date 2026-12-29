@@ -26,7 +26,6 @@ import { turnedGraphic } from '../session/graphic-draft.ts';
 import { boardClick } from './board-placer.ts';
 import { acceptJoin, dismissJoin } from './gap-join.ts';
 import {
-  panelDraft,
   patchPlaceState,
   patchPlaceTool,
   placeStateOf,
@@ -269,9 +268,3 @@ export function placeKey(s: Session, id: Id, e: PlaceKey): boolean {
   patchPlaceState(s, id, { pick: st.pick + 1 });
   return true;
 }
-
-/** Vezme do ruky další kus se vzorem posledního panelu. */
-export const lastPanel = (s: Session) => {
-  const { params, materials } = panelDraft(s);
-  return { params, ...(materials && { materials }) };
-};

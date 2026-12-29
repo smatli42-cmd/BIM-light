@@ -4,7 +4,7 @@
 // Číslo při tahu: odstup od levé hrany a od spodku desky. Jádro jen počítá – změnu dělá příkaz.
 import type { Vec2 } from '../geometry/index.ts';
 import { boardBox, type LocalBox } from './frame.ts';
-import { fittingBoxes, FITTING_PREFIX, itemBox } from './fittings.ts';
+import { fittingBoxes, itemBox } from './fittings.ts';
 import type { Board, Cabinet } from './types.ts';
 
 export type FaceTarget =
@@ -147,6 +147,3 @@ function boardDrag(c: Cabinet, b: Board, d: Vec2, free: boolean, tol: number): F
     guides,
   };
 }
-
-/** Id výběru taženého (pro zvýraznění). */
-export const faceTargetId = (t: FaceTarget) => (t.kind === 'fitting' ? FITTING_PREFIX + t.id : t.id);

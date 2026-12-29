@@ -76,13 +76,3 @@ export function thinnedPosition(c: Cabinet, b: Board, thickness: number): Partia
   const atMin = Math.abs(k[a] - box[a]) < 0.5;
   return atMax && !atMin ? { [a]: b[a] + b.thickness - thickness } : {};
 }
-
-/** Rozměry dílce v půdorysu pro dočasné kóty: hrany x a y v půdorysu s délkou (mm). */
-export function boardPlanDims(model: Model, c: Cabinet, b: Board): { a: Vec2; b: Vec2; length: number }[] {
-  const f = cabinetFrame(model, c);
-  const k = boardBox(b);
-  return [
-    { a: toPlan(f, k.x, k.y), b: toPlan(f, k.x + k.dx, k.y), length: k.dx },
-    { a: toPlan(f, k.x + k.dx, k.y), b: toPlan(f, k.x + k.dx, k.y + k.dy), length: k.dy },
-  ];
-}

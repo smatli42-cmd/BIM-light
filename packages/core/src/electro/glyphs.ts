@@ -19,17 +19,3 @@ export const SLOT_GLYPHS = [
   'dimmer',
   'blind',
 ] as const;
-
-/** Český název znaku (nabídka slotu rámečku, legenda). */
-export const GLYPH_NAMES: Readonly<Record<string, string>> = {
-  socket: 'El. zásuvka',
-  data: 'Datová zásuvka',
-  tv: 'Anténní zásuvka',
-  switch1: 'Spínač č. 1',
-  switch6: 'Přepínač č. 6',
-  switch5: 'Přepínač č. 5',
-  dimmer: 'Stmívač',
-  blind: 'Ovladač stínění',
-};
-
-export const isGlyph = (key: string): boolean => key in GLYPHS;
