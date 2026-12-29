@@ -2,7 +2,14 @@
 // šrafa; vybraná kresba = totéž přes příkaz draft.update, míry (délka, plocha), zámek. Rozhraní Arditu zatím
 // nemáme (screenshot), proto drží uspořádání Archicadu (Rozhodl Code 9).
 import { DimPanelActions } from '../DimActions.tsx';
-import { DRAFT_KIND_NAMES, hatchArea, keysToLabels, shapeLength, type DraftItem } from '@bim-light/core';
+import {
+  areaText,
+  DRAFT_KIND_NAMES,
+  hatchArea,
+  keysToLabels,
+  shapeLength,
+  type DraftItem,
+} from '@bim-light/core';
 import { draftDefaults, type DraftDefaults } from '../../session/draft-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
@@ -162,9 +169,7 @@ export function DraftSelection({ s }: { s: Session }) {
       {h && items.every((x) => x.shape.kind === 'hatch') && <HatchFields v={h} prefix="draft" on={upd} />}
       {items.length === 1 && !isTextKind(first) && (
         <p class="muted" data-testid="draft-measure">
-          {h
-            ? `Plocha ${(hatchArea(h) / 1e6).toFixed(2).replace('.', ',')} m²`
-            : `Délka ${Math.round(shapeLength(first.shape))} mm`}
+          {h ? `Plocha ${areaText(hatchArea(h))}` : `Délka ${Math.round(shapeLength(first.shape))} mm`}
         </p>
       )}
       <label class="check">

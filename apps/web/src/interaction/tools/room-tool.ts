@@ -1,7 +1,7 @@
 // Nástroj Místnost (prvky stavby 9; Revit Room, Archicad Zone kouzelnou hůlkou): kurzor ukazuje obrys,
 // který by místnost dostala (spočítaný z líců stěn), klik vloží místnost s dalším volným číslem.
 // Neuzavřený prostor se vloží s varováním, bod ve stěně se odmítne (hláška z příkazu).
-import { roomGeometry, type Model, type Room, type Vec2 } from '@bim-light/core';
+import { areaText, roomGeometry, type Model, type Room, type Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 
@@ -58,7 +58,7 @@ export class RoomTool implements Tool {
     const pv = this.preview();
     if (!pv) return null;
     const g = roomGeometry(pv.model, pv.room);
-    const area = g.state === 'ok' ? `${(g.area / 1e6).toFixed(2).replace('.', ',')} m²` : 'neuzavřená';
+    const area = g.state === 'ok' ? areaText(g.area) : 'neuzavřená';
     return [{ label: 'Plocha', value: area, active: true }];
   }
 }

@@ -1,7 +1,7 @@
 // Info box místnosti › Povrchy › Plocha povrchu: díl dělení plochy vybraný klikem ve výkresu obkladu (návrh
 // dělení ploch 3.3; Revit Split Face / Divide Parts) – typ, m², Rozdělit svisle / vodorovně / šikmo / n × m, Sloučit
 // (Shift+klik přidá díl), Zrušit dělení dílu. Stejné příkazy jako nástroj Dělit, menu pravého tlačítka a AI.
-import { divisionAt, roomSurfaces, type Room } from '@bim-light/core';
+import { areaText, divisionAt, roomSurfaces, type Room } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import {
@@ -17,8 +17,6 @@ import {
 import { CEILING_KINDS, FLOOR_KINDS, TypeSelect, WALL_KINDS } from './CoveringZones.tsx';
 import { Input } from '../kit/Input.tsx';
 import { oneStep } from '../../session/history.ts';
-
-const m2 = (mm2: number) => (mm2 / 1e6).toFixed(2).replace('.', ',');
 
 /** Mřížka n × m: počet sloupců a řad a tlačítko. */
 function Grid({ s }: { s: Session }) {
@@ -106,7 +104,7 @@ export function RegionPick({ s, r, onFree }: { s: Session; r: Room; onFree?: () 
       <div class="ib-row">
         <strong>{ids.length > 1 ? `Díly ${ids.join(', ')}` : `Díl ${part.id}`}</strong>
         <span class="muted" data-testid="covering-part-area">
-          {m2(area)} m² · vlastní spárořez
+          {areaText(area)} · vlastní spárořez
         </span>
       </div>
       <TypeSelect

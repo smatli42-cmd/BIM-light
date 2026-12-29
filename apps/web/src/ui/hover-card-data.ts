@@ -1,10 +1,11 @@
 // Obsah karty prvku (koncepce rozhraní 2 I, připomínka uživatele 2026-11-30): titulek, hlavní údaj a řádky
 // pro každý druh prvku. Jen formátuje data z jádra (`elementInfo`), nic nepočítá.
+import { areaText } from '@bim-light/core';
 import type { ElementInfo, SlabFunction } from '@bim-light/core';
 import type { IconName } from './icons/paths.ts';
 
 const mm = (v: number) => `${Math.round(v)} mm`;
-const m2 = (v: number) => `${v.toFixed(2).replace('.', ',')} m²`;
+const m2 = (v: number) => areaText(v * 1e6);
 
 export interface Card {
   readonly icon: IconName;

@@ -1,7 +1,14 @@
 // Info box místnosti – sekce Povrchy (prvky stavby 9, základ 14; podle principu Arditu): zóny stěn celé
 // místnosti, podlaha, strop, plochy po typech úprav a spárořez podlahy. Úpravy jedné stěny (vlastní zóny,
 // díly, počátky) jsou v okně výkresu obkladu (návrh ovládání výkresu obkladu VO2). Vše příkazy covering.* (i pro AI); plochy počítá jádro (roomSurfaces).
-import { NO_ZONES, roomSurfaces, type CoveringSurface, type Model, type Room } from '@bim-light/core';
+import {
+  areaText,
+  NO_ZONES,
+  roomSurfaces,
+  type CoveringSurface,
+  type Model,
+  type Room,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { CoveringTiles } from './CoveringTiles.tsx';
 import { CoveringDrawing, openOrCreate } from './CoveringDrawing.tsx';
@@ -12,8 +19,6 @@ import { OverridesNote } from './CoveringZonePick.tsx';
 import { FloorDivide } from './FloorDivide.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { COVERINGS_TAB } from '../type-editor/covering-tab.ts';
-
-const dec = (v: number, d: number) => v.toFixed(d).replace('.', ',');
 
 /**
  * Vybraný líc stěny (klik u líce v půdorysu): zóny, díly a spárořez stěny se upravují ve výkresu obkladu
@@ -49,7 +54,7 @@ function Totals({ m, list }: { m: Model; list: readonly CoveringSurface[] }) {
       {[...sums].map(([name, a]) => (
         <div class="ib-row" key={name}>
           <span class="muted">{name}</span>
-          <strong>{dec(a / 1e6, 2)} m²</strong>
+          <strong>{areaText(a)}</strong>
         </div>
       ))}
     </div>

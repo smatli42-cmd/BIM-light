@@ -2,6 +2,7 @@
 // a absolutně, skladba a tloušťka kolmo, přesah, úhel okapu, okap abs. (jen ke čtení), sklon všech hran,
 // stav a smazání. Plný nástroj Střecha (kreslení, předvolby, úpravy hran klikem) je krok S2.
 import {
+  areaText,
   EAVE_CUTS,
   roofGeometry,
   roofLayerOffsets,
@@ -27,7 +28,6 @@ const CUT_LABEL: Record<EaveCut, string> = {
   horizontal: 'vodorovně',
 };
 const level = (mm: number) => `${mm >= 0 ? '+' : '−'}${(Math.abs(mm) / 1000).toFixed(3).replace('.', ',')}`;
-const m2 = (mm2: number) => `${(mm2 / 1e6).toFixed(2).replace('.', ',')} m²`;
 
 function Row({ label, value, testid }: { label: string; value: string; testid?: string }) {
   return (
@@ -119,7 +119,7 @@ function CompositionSection({ s, roof }: { s: Session; roof: Roof }) {
   const type = s.model.roofTypes[roof.typeId];
   const comp = type && s.model.compositions[type.compositionId];
   const thick = Math.round((offsets.at(-1) ?? 0) - (offsets[0] ?? 0));
-  const area = m2(g.planes.reduce((a, p) => a + p.area, 0));
+  const area = areaText(g.planes.reduce((a, p) => a + p.area, 0));
   return (
     <Section title="Skladba" info="Tloušťka kolmo k rovině střechy; nosná vrstva = krokve s izolací.">
       <Row label="Skladba" value={comp?.name ?? '?'} />

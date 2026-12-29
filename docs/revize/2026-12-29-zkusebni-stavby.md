@@ -96,6 +96,8 @@ příčka C 100 stojí na y = 2 450–2 550, v koupelně je přizdívka 150 u v�
 | Č. | Co bylo špatně | Kde je oprava |
 | --- | --- | --- |
 | 2-2 | V pohledu „Stávající stav“ se nová místnost nebo stěna založila neviditelně a program mlčel; další kliknutí ji zdvojilo | `auto/pruchod-stavbou` (hláška) |
+| 2-4 | Plocha 24,705 m² byla v panelu, na kartě a u kurzoru 24,70, ve výkresu 24,71 | `auto/pruchod-stavbou` (všude jedno zaokrouhlení z jádra) |
+| 2-5 | Hotové místnosti nešel změnit stav; místnost zaniklá přestavbou se v novém stavu kreslila přes novou. Po označení „bourání“ se celá vybarvila žlutě jako bouraná hmota | `auto/pruchod-stavbou` (volba Stav v info boxu, bez žluté výplně prostoru) |
 
 ### Otevřené
 
@@ -103,3 +105,8 @@ příčka C 100 stojí na y = 2 450–2 550, v koupelně je přizdívka 150 u v�
   čára, vidět je jen vnitřní líc. Ve stylu Projekt ji naznačí vrstva omítky.
 - **2-3, návrh k rozhodnutí:** Revit dává novému prvku fázi pohledu. Tady platí samostatná volba „Stav nových prvků“
   (schváleno 2026-11-26), takže se musí přepínat zvlášť.
+- **2-6, střední, cizí oblast (předáno session `revize-novinek`):** zařizovací předmět nemá volbu stavu při vkládání
+  ani v panelu a tiše převezme stav naposledy použitý u stěn. Zopakování: stěna se stavem Stávající, pak vložit vanu.
+- **2-7, střední, cizí oblast (předáno session `revize-novinek`):** svítidlo v nové kuchyni se přichytí na střed
+  bourané místnosti (6 600; 5 100 místo 6 600; 4 550). `electro/place-at.ts`: stěny se stavem bourání se přeskočí,
+  místnosti ne.

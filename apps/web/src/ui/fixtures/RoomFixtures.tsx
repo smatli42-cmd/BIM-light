@@ -1,6 +1,7 @@
 // Koupelna v panelu místnosti (maketa, scéna Hotový půdorys): kóty os předmětů, štítky, výkres koupelny, výpis a věta z kontroly. Jen u
 // místnosti, kde nějaký předmět na stěně je; ostatní místnosti se nemění.
 import {
+  areaText,
   FIXTURE_LIST,
   fixtureDims,
   fixtureDimState,
@@ -197,12 +198,12 @@ export function RoomFixtures({ s, r }: P) {
     const it = s.model.items[id];
     return !!it && hasDryerOnTop(s.model, it);
   }).length;
-  const area = (roomInfo(s.model, r).area / 1e6).toFixed(2).replace('.', ',');
+  const area = areaText(roomInfo(s.model, r).area);
   return (
     <div class="fx-room" data-testid="fixture-room">
       <header>
         <b>{roomLabel(s.model, r.id)}</b>
-        <small>{`${area} m² · ${withFronts(ids.size + stacked, roomFronts(s.model, r).length)}`}</small>
+        <small>{`${area} · ${withFronts(ids.size + stacked, roomFronts(s.model, r).length)}`}</small>
       </header>
       <Dims s={s} r={r} />
       <Tags s={s} r={r} />
