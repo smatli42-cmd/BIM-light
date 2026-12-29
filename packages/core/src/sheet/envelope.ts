@@ -8,10 +8,17 @@ export interface Box {
   readonly max: Vec2;
 }
 
+/** Šířka textu s rezervou (podíl výšky): velká a široká písmena jsou širší než průměrný znak, rámeček je nesmí uříznout. */
+function safeWidth(text: string, h: number): number {
+  let sum = 0;
+  for (const ch of text) sum += /[MWmw@%]/.test(ch) ? 1.05 : /\p{Lu}/u.test(ch) ? 0.9 : 0.62;
+  return Math.max(textWidth(text, h), sum * h);
+}
+
 /** Rohy textu: odhad šířky písma a výška i s dotahy, natočení a kotva (jako vykreslení). */
 function textCorners(p: Extract<Primitive, { kind: 'text' }>, scale: number): Vec2[] {
   const h = p.heightMm * scale;
-  const w = textWidth(p.text, h);
+  const w = safeWidth(p.text, h);
   const x0 = p.align === 'left' ? 0 : p.align === 'right' ? -w : -w / 2;
   const [c, s] = [Math.cos(p.angle), Math.sin(p.angle)];
   const at = (x: number, y: number) => ({ x: p.at.x + x * c - y * s, y: p.at.y + x * s + y * c });

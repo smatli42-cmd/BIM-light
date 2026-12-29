@@ -24,6 +24,19 @@ describe('fronta-nalezu-2 / DP-7: rozsah kresby obsahuje celé texty', () => {
     const up = envelope({ scale: 50, primitives: [text({ angle: Math.PI / 2, align: 'left' })] });
     expect(up?.max.y).toBeCloseTo(left?.max.x ?? 0, 6);
   });
+
+  it('kontrola výstupů V-9: velká a široká písmena rámeček neuřízne (šířky výkresového písma)', () => {
+    // Skutečná šířka v násobcích výšky z osifont.ttf.
+    for (const [t, real] of [
+      ['A', 0.83],
+      ['W', 1.03],
+      ['ŠATNA', 3.92],
+      ['Komora', 4.18],
+    ] as const) {
+      const box = envelope({ scale: 50, primitives: [text({ text: t, align: 'left' })] });
+      expect((box?.max.x ?? 0) / 125, t).toBeGreaterThan(real);
+    }
+  });
 });
 
 describe('fronta-nalezu-2 / DP-10: pohledy se při práci s listem nekreslí znovu', () => {
