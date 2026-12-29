@@ -17,6 +17,6 @@ export function pageHint(s: Session): string | null {
         : 'Prázdný výkres. Umístit pohled nebo Umístit výkaz je v paletě vlevo.')
     );
   return windowSchedule(s, s.active)
-    ? 'Řádky výkazu se počítají z modelu. Sloupce a filtr jsou v panelu vlevo.'
+    ? 'Řádky výkazu se počítají z modelu. Sloupce a filtr nastavíš ozubeným kolem vpravo nahoře.'
     : null;
 }
