@@ -26,6 +26,9 @@ describe(`${N}: řez kusem`, () => {
     const lower = options.map((o) => o.value ?? o.getAttribute('value')).slice(0, r.lower.length);
     expect(lower).toEqual([...r.lower].sort((p, q) => x(p) - x(q)));
     expect(lower[0]).toBe(first);
-    expect(options[0]?.childNodes[0]?.data).toBe(`${r.a().mark}.1`);
+    // Stejné skříňky mají stejné označení, v nabídce je rozliší pořadí (revize 2026-12-29).
+    const labels = options.map((o) => o.childNodes[0]?.data);
+    expect(labels[0]).toBe(`${r.a().mark}.1 (1. kus)`);
+    expect(new Set(labels).size).toBe(labels.length);
   });
 });

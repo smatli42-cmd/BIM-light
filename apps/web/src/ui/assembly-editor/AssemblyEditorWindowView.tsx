@@ -21,6 +21,7 @@ import { MenuItem } from '../kit/Menu.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { Splitter } from '../layout/Splitter.tsx';
 import { Toasts } from '../Overlays.tsx';
+import { memberLabels } from '../assembly/member-labels.ts';
 import { AssemblyMenu } from '../cabinet-menu/assembly/AssemblyMenu.tsx';
 import type { AssemblyViewKind } from './assembly-pics.tsx';
 import { AssemblyEditor3D, AssemblySmall3D } from './AssemblyEditor3D.tsx';
@@ -113,7 +114,7 @@ export function CutPick({ s, a }: { s: Session; a: FurnitureAssembly }) {
         value={cur ?? ''}
         onChange={(e) => setAssemblyPick(s, a.id, e.currentTarget.value || null)}
       >
-        {[...marks].map(([id, mark]) => (
+        {memberLabels(marks).map(([id, mark]) => (
           <option key={id} value={id}>
             {mark}
           </option>

@@ -15,6 +15,7 @@ import {
   type SharedBinding,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { memberLabels } from './member-labels.ts';
 import { PlinthEndsPick } from '../assembly-editor/PlinthEndsPick.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { Txt } from '../cabinet/fields.tsx';
@@ -38,7 +39,7 @@ export const ROWS = [
 
 /** Volby kusu konce rozsahu: '' = okraj řady (díl se s přidaným kusem prodlouží). */
 export function endItems(s: Session, a: FurnitureAssembly, b: SharedBinding, end: 'from' | 'to') {
-  const marks = memberMarks(s.model, a);
+  const marks = new Map(memberLabels(memberMarks(s.model, a)));
   const items = rowMembers(s.model, a, b.row).map((c) => [c.id, marks.get(c.id) ?? c.mark] as const);
   return [['', end === 'from' ? 'První kus řady' : 'Poslední kus řady'] as const, ...items];
 }
