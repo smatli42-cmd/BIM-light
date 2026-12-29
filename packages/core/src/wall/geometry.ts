@@ -6,7 +6,7 @@ import type { Id } from '../ids/index.ts';
 import { signedArea } from '../junction/half-plane.ts';
 import { trimPath } from '../junction/trim.ts';
 import type { EndJoin, LayerEnd } from '../junction/types.ts';
-import { wallJunction } from '../junction/wall.ts';
+import { wallJunction, type WallJunction } from '../junction/wall.ts';
 import { usableModel } from '../draw-guard/drawable.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
@@ -94,7 +94,24 @@ function buildGeometry(input: Model, wall: Wall, cutPlane?: number, absent?: Rea
   countWork('wallBuild');
   // Napojená stěna, kterou nejde spočítat (revize 67-1), z napojení vypadne – jinak by shodila i tuto stěnu.
   const model = usableModel(input);
-  const j = wallJunction(model, wall, cutPlane, absent);
+  return shaped(model, wall, wallJunction(model, wall, cutPlane, absent));
+}
+
+/**
+ * Líce a vrstvy z napojení. Napojení, které se nezměnilo, je týž objekt (junction/wall.ts: stejná stěna, typ, pás
+ * i sousedé), geometrie z něj proto platí i v dalších modelech.
+ */
+const shapes = new WeakMap<WallJunction, WallGeometry>();
+
+function shaped(model: Model, wall: Wall, j: WallJunction): WallGeometry {
+  const hit = shapes.get(j);
+  if (hit) return hit;
+  const g = shapeOf(model, wall, j);
+  shapes.set(j, g);
+  return g;
+}
+
+function shapeOf(model: Model, wall: Wall, j: WallJunction): WallGeometry {
   const section = wallSection(model, wall);
   const end = wall.taper && wall.path.kind === 'line' ? wallSection(model, wall, undefined, 1) : undefined;
   const empty: LayerEnd = { variants: [[]], extend: 0, extras: [] };

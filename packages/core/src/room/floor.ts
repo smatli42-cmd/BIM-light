@@ -3,6 +3,8 @@
 // otvoru až k podlaze. Výchozí dělení: každá místnost do dělicí linie (`floorLine`, dnes osa stěny; s dveřmi
 // linie křídla / zárubně), volba otvoru `floorSplit` dá proužek celý jedné straně nebo žádné.
 import { offsetPath, pathLength, type Vec2 } from '../geometry/index.ts';
+import { ByInputs } from '../memo/by-inputs.ts';
+import { recentModels } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { lengthAt } from '../opening/along.ts';
 import { openingsOf } from '../opening/geometry.ts';
@@ -71,6 +73,8 @@ const MIN_SPAN = 2;
 function roomSpans(w: Wall, o: Opening, face: number, away: number, g: RoomShape): Span[] {
   const whole = { s0: o.offset, s1: o.offset + o.width };
   const probe = band(w, whole, face + away * BEFORE, face + away * BEHIND);
+  // Místnost jinde než u otvoru (většina podlaží): průnik by byl prázdný.
+  if (!overlaps(boxed(probe), boxed(g.outline))) return [];
   return intersectPolys(planePolygon(probe), [{ outer: g.outline, holes: g.holes }]).flatMap((p) => {
     const at = p.outer.map((q) => lengthAt(w.path, q));
     const s0 = Math.min(...at);
@@ -100,14 +104,16 @@ function wallsInside(model: Model, walls: readonly Wall[], w: Wall, strip: reado
     .filter((r) => overlaps(boxed(r), box) && polygonsArea(clipRect(planePolygon(r), strip)) > TOUCH);
 }
 
+const openingsAtFloor = (model: Model, w: Wall, room: Room) =>
+  openingsOf(model, w.id).filter((o) => floorOpening(model, o, room));
+
 /** Proužky podlahy v otvorech, které patří místnosti (strana = líc, u kterého místnost leží). */
 export function floorStrips(model: Model, room: Room, g: RoomShape): Vec2[][] {
   if (g.state !== 'ok' || !g.outline.length) return [];
   const floorZ = footLevel(model, room.storeyId, room.floorOffset);
   const walls = boundingWalls(model, room.storeyId, room.status, room.variant);
   return walls.flatMap((w) =>
-    openingsOf(model, w.id)
-      .filter((o) => floorOpening(model, o, room))
+    openingsAtFloor(model, w, room)
       .flatMap((o) => (['ref', 'opp'] as const).flatMap((side) => stripsFor(model, w, o, side, g)))
       .flatMap((strip) => {
         const filled = wallsInside(model, walls, w, strip, floorZ);
@@ -127,20 +133,54 @@ export interface FloorShape {
 const polyArea = (p: PlanePolygon) =>
   Math.abs(signedArea(p.outer)) - p.holes.reduce((a, h) => a + Math.abs(signedArea(h)), 0);
 
+type FloorOutline = Pick<FloorShape, 'outline' | 'holes'>;
+
+/** Podlahy podle tvaru místnosti; drží je okolí (stěny a otvory podlaží) a zaniknou s ním. */
+type Around = WeakMap<RoomShape['outline'], FloorOutline | { readonly none: true }>;
+
+const known = new ByInputs<Around>();
+const ofModel = recentModels<Around>();
+
+/**
+ * Z čeho se kromě tvaru místnosti počítá její podlaha: stěny kolem, jejich typy, půdorysy u podlahy a otvory až
+ * k podlaze. Jsou-li tytéž, vrátí se totéž okolí i v dalším modelu.
+ */
+function around(model: Model, room: Room): Around {
+  const key = `${room.storeyId}|${room.floorOffset ?? 0}|${room.status}|${JSON.stringify(room.variant)}`;
+  const all = ofModel(model);
+  const hit = all.get(key);
+  if (hit) return hit;
+  const floorZ = footLevel(model, room.storeyId, room.floorOffset);
+  const inputs: unknown[] = [floorZ];
+  for (const w of boundingWalls(model, room.storeyId, room.status, room.variant))
+    inputs.push(
+      ...[w, model.wallTypes[w.typeId], wallFeet(model, w, floorZ).floor],
+      ...openingsAtFloor(model, w, room),
+    );
+  const a = known.take(key, inputs, () => new WeakMap());
+  all.set(key, a);
+  return a;
+}
+
 /** Obrys podlahy místnosti bez výměr – stačí k němu tvar místnosti, ne výšky ani objem (fronta VJ-3). */
-export function roomFloorOutline(
-  model: Model,
-  room: Room,
-  g: RoomShape,
-): Pick<FloorShape, 'outline' | 'holes'> {
+export function roomFloorOutline(model: Model, room: Room, g: RoomShape): FloorOutline {
+  if (g.state !== 'ok' || !g.outline.length) return g;
+  const floors = around(model, room);
+  const f = floors.get(g.outline) ?? floorOutline(model, room, g) ?? { none: true };
+  floors.set(g.outline, f);
+  return 'none' in f ? g : f;
+}
+
+/** Obrys s proužky v otvorech; null = místnost žádné nemá. */
+function floorOutline(model: Model, room: Room, g: RoomShape): FloorOutline | null {
   const strips = floorStrips(model, room, g);
-  if (!strips.length) return g;
+  if (!strips.length) return null;
   const merged = union([{ outer: g.outline, holes: g.holes }], strips);
   const main = merged.reduce<PlanePolygon | undefined>(
     (a, p) => (!a || polyArea(p) > polyArea(a) ? p : a),
     undefined,
   );
-  if (!main) return g;
+  if (!main) return null;
   const outline = signedArea(main.outer) < 0 ? [...main.outer].reverse() : main.outer;
   return { outline, holes: main.holes };
 }
