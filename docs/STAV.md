@@ -41,6 +41,9 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-28.
   (ZN2812-1); ikona Uložit a zálohy na disku natrvalo (`docs/STAV-ukladani.md`).
 - **Vydání 1 pracovní verze (28. 12. 2026, formát 187, schválil uživatel):** větev `prace`, web `…/BIM-light/prace/`.
   Od něj otevře každá další verze soubory všech vydání (`docs/postup-ci-prepinace.md` 8).
+- **Vydání 2 pracovní verze (29. 12. 2026, formát 195, schválil uživatel):** natrvalo zapnuté zařizovací předměty
+  (`docs/STAV-zarizovaci-predmety.md`) a doplnění kreslení v půdorysu (RK7, `docs/STAV-kresba-2d.md`). Soubory z vydání 1
+  otevře beze ztráty; soubor uložený ve vydání 2 vydání 1 neotevře.
 - Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), pracovní verze …/BIM-light/prace/, CI ~15 min.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
