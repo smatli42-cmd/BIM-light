@@ -53,7 +53,7 @@ export const PLAN_DRAWING_SCENE: Sample = {
   kind: 'scena',
   date: '2026-12-28',
   description:
-    'Zkus (adresa s ?flags=kresleni-pudorys): klikni na čáru v místnosti – modré číslo 850 ke stěně přepiš na ' +
+    'Zkus: klikni na čáru v místnosti – modré číslo 850 ke stěně přepiš na ' +
     '1000 a Enter, čára se posune o 150. Stejně text, obdélník, značka a střecha přístřešku vpravo. Tahem ' +
     'rámečku vyber pět dlaždic pod domem a dej Pole ▾ › Rozmístit rovnoměrně: krajní stojí, mezery jsou stejné. ' +
     'Totéž se čtyřmi příčkami. Text „jídelní kout“ táhni k textu „Kuchyň“ nebo na čáru vpravo – chytí se účařím.',

@@ -1,7 +1,6 @@
 // Řádek příkazů s popisky (revize rozhraní R4, schválená varianta B): stejné nástroje jako původní lišta
 // úprav (EDITS), jen sloučené do příbuzných skupin. Tlačítko s ▾ otevře nabídku celé skupiny; první položka
 // je nástroj tlačítka. Popis a zkratka dál z registru a tabulky kláves (describeTool, základ 15).
-import { flag } from '../../flags.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { IconName } from '../icons/paths.ts';
 
@@ -23,11 +22,6 @@ export interface RowGroup {
   readonly needsSelection?: boolean;
   readonly buttons: readonly RowButton[];
 }
-
-/** Rozmístit vybrané rovnoměrně (RK7) – v nabídce Pole, ať řádek nezabere místo jiným tlačítkům. */
-const DISTRIBUTE: readonly RowItem[] = flag('kresleni-pudorys')
-  ? [{ tool: 'distribute', icon: 'distribute', label: 'Rozmístit rovnoměrně' }]
-  : [];
 
 export const ROW_GROUPS: readonly RowGroup[] = [
   {
@@ -54,7 +48,8 @@ export const ROW_GROUPS: readonly RowGroup[] = [
           { tool: 'array', icon: 'array', label: 'V řadě' },
           { tool: 'draftPolar', icon: 'cad-array-polar', label: 'Do kruhu' },
           { tool: 'draftGrid', icon: 'cad-array-grid', label: 'Do mřížky' },
-          ...DISTRIBUTE,
+          // Rozmístit vybrané rovnoměrně (RK7) – v nabídce Pole, ať řádek nezabere místo jiným tlačítkům.
+          { tool: 'distribute', icon: 'distribute', label: 'Rozmístit rovnoměrně' },
         ],
       },
       {

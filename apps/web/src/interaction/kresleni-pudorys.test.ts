@@ -1,4 +1,4 @@
-// RK7 na obrazovce (docs/standard-rucni-kresleni.md 2.6, 2.8, 2.9; přepínač kresleni-pudorys): akceptační list
+// RK7 na obrazovce (docs/standard-rucni-kresleni.md 2.6, 2.8, 2.9): akceptační list
 // v docs/STAV-kresba-2d.md na přesné míry – klik na číslo, Rozmístit nad výběrem, tah textu na účaří.
 import {
   buildSample,
@@ -8,17 +8,11 @@ import {
   type Model,
   type Vec2,
 } from '@bim-light/core';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Session } from '../session/session.ts';
 import { at, attachPlan } from '../testing/house-session.ts';
 import { tempDimViews } from './temp-layout.ts';
 import { editTemp } from './value-edit.ts';
-
-const on = vi.hoisted(() => ({ value: true }));
-vi.mock('../flags.ts', async (original) => {
-  const real = await original<typeof import('../flags.ts')>();
-  return { ...real, flag: (n: string) => (n === 'kresleni-pudorys' ? on.value : real.flag(n)) };
-});
 
 const T = 'standard-rucni-kresleni';
 const base = buildSample(findSample('kresleni-pudorys')!, sequentialIds());
@@ -58,10 +52,6 @@ function rewrite(s: Session, side: string, value: number) {
   s.valueEdit!.commit(String(value));
 }
 
-beforeEach(() => {
-  on.value = true;
-});
-
 describe(`${T} 2.6: dočasné kóty kresby v půdorysu (RK7)`, { timeout: 60_000 }, () => {
   it(`${T} 2.6: klik na čáru ukáže 850, přepis na 1000 ji posune o 150; Zpět ji vrátí`, () => {
     const { s, click } = scene();
@@ -90,19 +80,14 @@ describe(`${T} 2.6: dočasné kóty kresby v půdorysu (RK7)`, { timeout: 60_000
       expect(views(s)[side]?.temp.value).toBeCloseTo(1000, 3);
     });
 
-  it(`${T} 2.6: bez přepínače zůstává půdorys jako dnes, víc vybraných kóty nemá`, () => {
-    const { s, click } = scene();
+  it(`${T} 2.6: víc vybraných prvků kóty nemá`, () => {
+    const { s } = scene();
     s.selection.only(
       'draftIds',
       drafts(base)
         .slice(0, 2)
         .map((d) => d.id),
     );
-    expect(tempDimViews(s)).toEqual([]);
-    on.value = false;
-    s.selection.clear();
-    click({ x: 5000, y: 850 });
-    expect(s.selection.drafts).toHaveLength(1);
     expect(tempDimViews(s)).toEqual([]);
   });
 });
@@ -156,14 +141,10 @@ describe(`${T} 2.9: text se chytá účařím`, { timeout: 60_000 }, () => {
     expect(o.guides?.length).toBeGreaterThan(0);
   });
 
-  it(`${T} 2.9: tažený text sedne účařím na čáru; bez přepínače se táhne jako dnes`, () => {
+  it(`${T} 2.9: tažený text sedne účařím na čáru`, () => {
     const { s, drag } = scene();
     drag({ x: 3300, y: 4180 }, { x: 6100, y: 4110 });
     expect(y(s, 'jídelní kout')).toBeCloseTo(4125, 6);
-    on.value = false;
-    const old = scene();
-    old.drag({ x: 3300, y: 4180 }, { x: 6100, y: 4110 });
-    expect(y(old.s, 'jídelní kout')).not.toBeCloseTo(4125, 3);
   });
 
   it(`${T} 2.9: nový text nástrojem Text sedne účařím na čáru`, () => {

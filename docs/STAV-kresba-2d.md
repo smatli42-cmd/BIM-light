@@ -33,7 +33,7 @@ Screenshot z Arditu zatím nemáme – rozhraní drží uspořádání Archicadu
   `kresba-2d.spec.ts` (nástroje, výběr, úchyt, Prodloužit, kresba v řezu); nápověda
   `docs/napoveda/anotace/kresba-2d.md`.
 
-### RK7 Doplnění kreslení v půdorysu (2026-12-28) – za přepínačem `?flags=kresleni-pudorys`, scéna `?ukazka=kresleni-pudorys`
+### RK7 Doplnění kreslení v půdorysu (2026-12-28) – zapnuto natrvalo 2026-12-29 (uživatel schválil), scéna `?ukazka=kresleni-pudorys`
 
 Akceptační list (standard ručního kreslení 2.6, 2.8, 2.9):
 
@@ -44,7 +44,6 @@ Akceptační list (standard ručního kreslení 2.6, 2.8, 2.9):
 5. Méně než tři prvky, nebo prvky, které se nevejdou → hláška, nic se nezmění.
 6. Text 2,5 mm tažený k textu 5 mm se srovná účařím; na čáru sedne spodkem písmen.
 7. Vše i příkazem: `element.setDistance`, `selection.distribute`, `draft.alignBaseline`.
-8. Bez přepínače se půdorys nemění.
 
 Kód: `element-dims/draft.ts`, `element-dims/roof.ts`, `distribute/`, `snap/text-rows.ts`,
 `session/plan-text-snap.ts`; testy `ai/scenario-kresleni-pudorys.test.ts`, `snap/text-baseline.test.ts`,

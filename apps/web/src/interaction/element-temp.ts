@@ -33,9 +33,11 @@ function gripPoints(m: Model, { kind, id }: DimElement): readonly Vec2[] {
   return b ? [b.start, b.end] : g ? dormerGripPoints(g) : [];
 }
 
-/** Druhy, které mají dočasné kóty zatím jen za přepínačem (RK7, zařizovací předměty Z1). */
+/** Druhy, které mají dočasné kóty jen u vybraného kusu, ne při vkládání (RK7, zařizovací předměty Z1). */
+const SELECTED_ONLY: readonly DimElement['kind'][] = ['draft', 'symbol', 'roof', 'fixture'];
+
+/** Druhy, které mají dočasné kóty zatím jen za přepínačem. */
 const NEW_KINDS: ReadonlyMap<DimElement['kind'], () => boolean> = new Map([
-  ...(['draft', 'symbol', 'roof'] as const).map((k) => [k, () => flag('kresleni-pudorys')] as const),
   ['fixture', () => flag('zarizovaci-predmety')],
 ]);
 
@@ -110,7 +112,7 @@ export function newElementTempViews(s: Session, preview: Model | null): TempDimV
     const old: Readonly<Record<Id, unknown>> = s.model[part];
     const e = Object.keys(preview[part])
       .flatMap((x) => (old[x] ? [] : (dimElement(preview, x) ?? [])))
-      .filter((x) => !NEW_KINDS.has(x.kind))[0];
+      .filter((x) => !SELECTED_ONLY.includes(x.kind))[0];
     if (e) return gapViews(s, 'new', elementGaps(preview, e.id, s.model), grips(s, preview, e));
   }
   return [];

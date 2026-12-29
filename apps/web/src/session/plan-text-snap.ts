@@ -1,4 +1,4 @@
-// Přichycení textu účařím v půdorysu (standard ručního kreslení 2.9, RK7; za přepínačem kresleni-pudorys): řádky
+// Přichycení textu účařím v půdorysu (standard ručního kreslení 2.9, RK7): řádky
 // ostatních textů a vodorovných čar, hran a líců stěn. Řádky počítá jádro (snap/text-rows.ts), tady jen zdroje.
 import {
   baselineRows,
@@ -12,18 +12,16 @@ import {
   type SnapOptions,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from './session.ts';
 import type { SnapData } from './snap-cache.ts';
 
-/** Výška písma nového textu v pohledu (mm papíru) – doplní ji jádro ze stylu; bez přepínače undefined. */
-export const newTextHeight = (s: Session): number | undefined =>
-  flag('kresleni-pudorys') ? viewTextSettings(s.model.display, s.view).height : undefined;
+/** Výška písma nového textu v pohledu (mm papíru) – doplní ji jádro ze stylu. */
+export const newTextHeight = (s: Session): number => viewTextSettings(s.model.display, s.view).height;
 
 /** Výška písma textu `id` (mm papíru), když se jeho vložný bod chytá účařím. */
 export function textHeightOf(s: Session, id: Id): number | undefined {
   const shape = s.model.drafts[id]?.shape;
-  return flag('kresleni-pudorys') && shape?.kind === 'text' ? shape.height : undefined;
+  return shape?.kind === 'text' ? shape.height : undefined;
 }
 
 interface Sources {

@@ -44,13 +44,6 @@ export const FLAGS: readonly FeatureFlag[] = [
     defaultOn: true,
   },
   {
-    name: 'kresleni-pudorys',
-    description:
-      'půdorys (RK7): modrá čísla u čáry, textu, značky a střechy, Rozmístit rovnoměrně (Pole ▾), text účařím',
-    owner: 'kresleni-pudorys',
-    until: '2027-01-11',
-  },
-  {
     name: 'zarizovaci-predmety',
     description:
       'zařizovací předměty (Z1 až Z6): vlastní ikona a panel, míra na osu, předměty koupelny, baterie, kóty os a výkres koupelny, předstěna, štítky, výpis a legenda',

@@ -40,8 +40,7 @@ body 2D kresby řezu (konce, vrcholy). Smazáním čáry zmizí i její kóty.
 
 ## Přesná poloha, rozmístění a účaří
 
-Tato část je zatím za přepínačem: do adresy přidej `?flags=kresleni-pudorys`. Zkus
-[scénu kreslení v půdorysu](ukazka:kresleni-pudorys).
+Vyzkoušej [scénu kreslení v půdorysu](ukazka:kresleni-pudorys).
 
 - **Modrá čísla u vybrané kresby.** Klikni na čáru, šrafu, text, značku nebo střechu – ukáže se vzdálenost
   k nejbližším sousedům. Klikni na číslo, napiš novou hodnotu a Enter: posune se vybraný prvek, sousedé stojí.

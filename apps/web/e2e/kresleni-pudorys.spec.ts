@@ -1,4 +1,4 @@
-// RK7 (docs/standard-rucni-kresleni.md 2.6, 2.8; přepínač kresleni-pudorys): skutečná myš – přepis modrého čísla
+// RK7 (docs/standard-rucni-kresleni.md 2.6, 2.8): skutečná myš – přepis modrého čísla
 // u 2D čáry a Rozmístit rovnoměrně z nabídky Pole.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, temps } from './helpers.ts';
@@ -16,7 +16,7 @@ const drafts = (page: Page) =>
 test('standard-rucni-kresleni 2.6: čára 850 od stěny – číslo přepsané na 1000 ji posune o 150', async ({
   page,
 }) => {
-  await page.goto('?flags=kresleni-pudorys&ukazka=kresleni-pudorys');
+  await page.goto('?ukazka=kresleni-pudorys');
   await clickAt(page, 5000, 850);
   const front = (await temps(page)).find((t) => t.key.endsWith('-front'))!;
   expect(front.value).toBeCloseTo(850, 3);
@@ -30,7 +30,7 @@ test('standard-rucni-kresleni 2.6: čára 850 od stěny – číslo přepsané n
 test('standard-rucni-kresleni 2.8: Pole › Rozmístit rovnoměrně dá pěti dlaždicím stejné mezery', async ({
   page,
 }) => {
-  await page.goto('?flags=kresleni-pudorys&ukazka=kresleni-pudorys');
+  await page.goto('?ukazka=kresleni-pudorys');
   for (const [i, x] of [0, 700, 2400, 3300, 5400].entries()) {
     if (i) await page.keyboard.down('Shift');
     await clickAt(page, x + 300, -3000);
