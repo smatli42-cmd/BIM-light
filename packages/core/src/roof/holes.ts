@@ -46,6 +46,9 @@ function hit(k: Cut, a: Vec3, b: Vec3): Vec3 {
   return lerp3(a, b, Math.min(1, Math.max(0, t)));
 }
 
+/** Vzdálenost od roviny řezu (mm), pod kterou v ní bod leží. */
+const TOUCH = 1e-6;
+
 /**
  * Ořízne těleso (spodní a horní plocha se stejným počtem vrcholů) rovinou; spodek a vršek se ořezávají
  * společně (o straně rozhoduje střed spojnice spodního a horního vrcholu), nový bok leží v rovině řezu.
@@ -58,7 +61,11 @@ export function clipSolid(
   const n = bottom.length;
   const ob: Vec3[] = [];
   const ot: Vec3[] = [];
-  const inside = (i: number) => side(k, lerp3(bottom[i] as Vec3, top[i] as Vec3, 0.5)) >= 0;
+  const sides = bottom.map((b, i) => side(k, lerp3(b, top[i] as Vec3, 0.5)));
+  // Těleso, které se roviny jen dotýká: průsečík s hranou ležící v rovině by padl kamkoli po ní (podle zaokrouhlení).
+  if (sides.every((d) => d < TOUCH)) return { bottom: [], top: [] };
+  if (sides.every((d) => d > -TOUCH)) return { bottom: [...bottom], top: [...top] };
+  const inside = (i: number) => (sides[i] as number) >= 0;
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;
     const [bi, bj, ti, tj] = [bottom[i], bottom[j], top[i], top[j]] as [Vec3, Vec3, Vec3, Vec3];
