@@ -204,3 +204,32 @@ it(`${P} / 1: rovná sestava se nemění – soubor bez řad má stejné dílce 
     expect(rail(l)).toEqual(['plinth 1800 --']);
   }
 });
+
+describe('základ 4: zastaralé výsledky / pořadí kusů', () => {
+  it('společný sokl jedné ze dvou řad zůstane po otočení sestavy pod toutéž řadou', () => {
+    const f = fixture();
+    const cab = (x: number, y: number) =>
+      f.run('cabinet.create', {
+        storeyId: f.storeyId,
+        point: { x, y },
+        width: 600,
+        height: 870,
+        depth: 560,
+      })[0]!;
+    const back = [0, 600, 1200].map((x) => cab(x, 2590));
+    const near = [0, 600, 1200].map((x) => cab(x, 0));
+    const [aid] = f.run('assembly.create', { memberIds: [...near, ...back] });
+    const [id] = f.run('assembly.addSharedPart', { assemblyId: aid, kind: 'plinth', from: back[0] });
+    const count = () => f.model.cabinets[id!]!.boards.length;
+    const was = count();
+    for (const angleDeg of [90, 30, 45, 77])
+      for (const x of [0, 1234.5]) {
+        const rotate = { center: { x, y: 0 }, angleDeg };
+        f.run('selection.transform', { cabinetIds: [...near, ...back, id], rotate });
+        expect(count()).toBe(was);
+      }
+    const mirror = { a: { x: 0, y: 0 }, b: { x: 0, y: 1000 } };
+    f.run('selection.transform', { cabinetIds: [...near, ...back, id], mirror });
+    expect(count()).toBe(was);
+  });
+});

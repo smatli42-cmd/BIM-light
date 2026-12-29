@@ -24,6 +24,12 @@ export function cabinetHeights(m: Model, c: Cabinet): { z0: number; z1: number }
   return { z0: z, z1: z + k.dz };
 }
 
+/**
+ * Souřadnice pro řazení na 0,1 mm: kusy nad sebou (dvě řady zády k sobě) mají po otočení stejné x jen skoro a o pořadí
+ * by rozhodl šum výpočtu; takhle zůstanou v pořadí, ve kterém do sestavy patří.
+ */
+export const orderKey = (v: number): number => Math.round(v * 10 + 0.3);
+
 /** Členové po ose prvního člena (spodní pás dřív, pak zleva doprava); řady do L a ostrůvek viz member-order.ts. */
 export function membersByAxis(m: Model, a: FurnitureAssembly): Cabinet[] {
   const cabs = assemblyMembers(m, a);
@@ -33,7 +39,7 @@ export function membersByAxis(m: Model, a: FurnitureAssembly): Cabinet[] {
   const key = (c: Cabinet) => {
     const k = cabinetBox(c);
     const mid = toPlan(cabinetFrame(m, c), k.x + k.dx / 2, k.y + k.dy / 2);
-    return { row: Math.round(cabinetHeights(m, c).z0 / ROW), x: toLocal(axis, mid).x };
+    return { row: Math.round(cabinetHeights(m, c).z0 / ROW), x: orderKey(toLocal(axis, mid).x) };
   };
   const keys = new Map(cabs.map((c) => [c.id, key(c)]));
   return [...cabs].sort((p, q) => {

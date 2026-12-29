@@ -52,10 +52,14 @@ export function coveredByParts(m: Model, id: Id): Map<Id, Id[]> {
  * pořadí obrátilo, takže první a poslední kus cesty jsou jiné než prohozené konce.
  */
 function rangeEnds(m: Model, a: FurnitureAssembly, s: SharedBinding, ids: readonly Id[]): SharedBinding {
-  const path = rowMembers(m, a, s.row).filter((c) => ids.includes(c.id));
+  const row = rowMembers(m, a, s.row);
+  const path = row.filter((c) => ids.includes(c.id));
   const [first, last] = [path[0], path.at(-1)];
   if (!first || !last || path.length !== ids.length) return s;
-  return { ...s, ...(s.from && { from: first.id }), ...(s.to && { to: last.id }) };
+  // Konec bez určení znamená kraj řady; když tam díl po zrcadlení nesahá, dostane určení.
+  const from = (s.from || first !== row[0]) && { from: first.id };
+  const to = (s.to || last !== row.at(-1)) && { to: last.id };
+  return { ...s, ...from, ...to };
 }
 
 /** Sestava `id`, jejíž členové už v `m` stojí zrcadlení shodností `t`; `was` = soustava sestavy před tím. */

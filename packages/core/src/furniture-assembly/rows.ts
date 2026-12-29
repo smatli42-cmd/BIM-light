@@ -5,7 +5,7 @@
 import { cabinetBox, cabinetFrame, toLocal, toPlan, type CabinetFrame } from '../cabinet/frame.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import type { Model } from '../model/types.ts';
-import { cabinetHeights } from './members.ts';
+import { cabinetHeights, orderKey } from './members.ts';
 import { linkRows, type CornerLink, type RowEnd, type RowLinks } from './row-links.ts';
 import { quarterTurn, sideOf, type Rect, type Side } from './row-sides.ts';
 import { memberBox, rangeBox, type SharedBox } from './shared-box.ts';
@@ -70,7 +70,9 @@ interface Draft {
 
 /** Kusy jednoho natočení rozdělené podle hloubky. */
 function byDepth(m: Model, frame: CabinetFrame, turn: Side, cabs: readonly Cabinet[]): Draft[] {
-  const list = cabs.map((c) => ({ c, own: rectIn(m, frame, c) })).sort((p, q) => p.own.y0 - q.own.y0);
+  const list = cabs
+    .map((c) => ({ c, own: rectIn(m, frame, c) }))
+    .sort((p, q) => orderKey(p.own.y0) - orderKey(q.own.y0));
   const out: Draft[] = [];
   for (const { c, own } of list) {
     const last = out[out.length - 1];
@@ -88,7 +90,7 @@ function leftToRight(m: Model, frame: CabinetFrame, cabs: readonly Cabinet[]): C
     cabs.map((c) => {
       const k = cabinetBox(c);
       const mid = toPlan(cabinetFrame(m, c), k.x + k.dx / 2, k.y + k.dy / 2);
-      return [c.id, { row: Math.round(cabinetHeights(m, c).z0 / LEVEL), x: toLocal(frame, mid).x }];
+      return [c.id, { row: Math.round(cabinetHeights(m, c).z0 / LEVEL), x: orderKey(toLocal(frame, mid).x) }];
     }),
   );
   const at = (c: Cabinet) => key.get(c.id) ?? { row: 0, x: 0 };

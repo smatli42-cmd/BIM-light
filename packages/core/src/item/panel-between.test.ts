@@ -250,3 +250,20 @@ describe(`${N} 6: opakování`, () => {
     expect(edges(other!).right).toBeCloseTo(20);
   });
 });
+
+describe('základ 4: zastaralé výsledky / panel mezi skříněmi', () => {
+  it('panel, který do mezery už nesedí, drží vazbu i po posunu a otočení celé dvojice', () => {
+    const f = fixture();
+    const [a, b] = [cabinet(f, 0), cabinet(f, 1500)];
+    const id = panel(f, { kind: 'between', cabinets: [a, b] });
+    f.run('selection.move', { cabinetIds: [b], vector: { x: 9000, y: 0, z: 0 } });
+    const all = { cabinetIds: [a, b], itemIds: [id] };
+    f.run('selection.move', { ...all, vector: { x: 500, y: 300, z: 0 } });
+    expect(f.model.items[id]!.mount?.kind).toBe('between');
+    f.run('selection.transform', { ...all, rotate: { center: { x: 0, y: 0 }, angleDeg: 90 } });
+    expect(f.model.items[id]!.mount?.kind).toBe('between');
+    // Panel posunutý sám se od skříní uvolní jako dřív.
+    f.run('selection.move', { itemIds: [id], vector: { x: 0, y: 4000, z: 0 } });
+    expect(f.model.items[id]!.mount?.kind).not.toBe('between');
+  });
+});
