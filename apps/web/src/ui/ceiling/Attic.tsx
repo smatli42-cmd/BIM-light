@@ -28,10 +28,11 @@ interface Q {
   readonly sum: CeilingSummary;
 }
 
+/** Měkké dělení (\u00ad): v úzkém panelu se dlouhé slovo rozdělí spojovníkem, jinak není vidět. */
 const NAMES: Readonly<Record<AtticPath, string>> = {
   rafters: 'Pod krokvemi',
-  collar: 'S kleštinami',
-  front: 'S předstěnou',
+  collar: 'S klešti\u00adnami',
+  front: 'S před\u00adstěnou',
 };
 const JOINTS: readonly (readonly [CeilingJoint, string])[] = [
   ['flex', 'Pružný roh'],
@@ -108,16 +109,17 @@ function Sizes(q: Q & { readonly a: AtticSizes; readonly path: AtticPath }) {
           of={c.id}
           on={(v) => set(q, { gap: v })}
         />
-        {path === 'front' && (
-          <Num
-            label="Odsazení předstěny"
-            testid="ceiling-attic-depth"
-            value={Math.round(depth ?? ATTIC_DEFAULTS.depth)}
-            of={c.id}
-            on={(v) => set(q, { depth: v })}
-          />
-        )}
       </div>
+      {/* Na celou šířku, v polovině by se popisek ořízl. */}
+      {path === 'front' && (
+        <Num
+          label="Odsazení předstěny"
+          testid="ceiling-attic-depth"
+          value={Math.round(depth ?? ATTIC_DEFAULTS.depth)}
+          of={c.id}
+          on={(v) => set(q, { depth: v })}
+        />
+      )}
       <Note>
         Sklon a kolínko se berou ze střechy a stěn. Pod krovem je mezera od střechy po viditelný líc.
       </Note>

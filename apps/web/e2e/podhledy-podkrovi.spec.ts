@@ -35,6 +35,13 @@ test('navrh-podhledy P10: podhled s kleštinami jedním klikem, předstěna obr�
   await page.getByTestId('ceiling-attic-front').click();
   await expect(page.getByTestId('ceiling-attic-depth')).toHaveValue('600');
   await expect(knee).not.toHaveValue('900');
+  // Popisek míry není oříznutý.
+  const cut = await page
+    .getByTestId('ceiling-attic-depth')
+    .locator('xpath=ancestor::label//span')
+    .first()
+    .evaluate((el) => el.scrollWidth > el.clientWidth);
+  expect(cut).toBe(false);
   await page.getByTestId('undo').click();
   await expect(knee).toHaveValue('900');
 });
