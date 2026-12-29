@@ -3,6 +3,7 @@
 import { createEmptyProject, createGlobalId, memoryProjectPlatform, ProjectArchive } from '@bim-light/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerChoice, openChoice } from '../../session/choice.ts';
+import { setCurrentSession } from '../../session/current.ts';
 import { initProject, isDirty, projectState } from '../../session/project.ts';
 import { Session } from '../../session/session.ts';
 import { openRecent, restoreVersion, saveFile } from './actions.ts';
@@ -191,5 +192,37 @@ describe('revize 2026-12-24 / RD-25: Ctrl+S a soubor změněný jinde', () => {
     expect(openChoice(s)).toBeNull();
     expect(walls_(platform.files.disk.get(FILE) ?? '')).toBe(2);
     expect(isDirty(s)).toBe(false);
+  });
+});
+
+describe('revize 2026-12-29 / uložení, které selže až po odchodu z projektu', () => {
+  /** Uložení, které se rozběhne v jednom projektu a doběhne, když je otevřený jiný. */
+  async function leftDuringSave(break_: () => void) {
+    const s = empty();
+    setCurrentSession(s);
+    addWall(s, 0);
+    await saveFile(s);
+    addWall(s, 5000);
+    break_();
+    const saving = saveFile(s);
+    const next = empty();
+    setCurrentSession(next);
+    await saving;
+    return next.toasts.map((t) => t.text);
+  }
+
+  it('revize 2026-12-29: chyba zápisu se ukáže v otevřeném projektu a řekne, kde práce je', async () => {
+    const texts = await leftDuringSave(() => {
+      platform.files.save = async () => Promise.reject(new Error('na disku není dost místa'));
+    });
+    expect(texts).toHaveLength(1);
+    expect(texts[0]).toMatch(/^Projekt Dum se do souboru neuložil: .*není dost místa.*Poslední projekty/);
+  });
+
+  it('revize 2026-12-29: soubor změněný jinde se bez dotazu nepřepíše, jen se to oznámí', async () => {
+    const name = 'Dum.bim';
+    const texts = await leftDuringSave(() => platform.files.disk.set(name, '{"cizi":1}'));
+    expect(platform.files.disk.get(name)).toBe('{"cizi":1}');
+    expect(texts[0]).toMatch(/Dum\.bim se mezitím změnil/);
   });
 });

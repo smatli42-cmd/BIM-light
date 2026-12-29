@@ -10,6 +10,7 @@ import { watchView3dDrawings } from '../platform/view3d-drawer.ts';
 import { holdOnly } from '../platform/project-locks.ts';
 import { browserArchive } from '../platform/project-platform.ts';
 import { initProject, refreshShapes, watchAutosave, type ProjectInit } from '../session/project.ts';
+import { setCurrentSession } from '../session/current.ts';
 import { watchGroups } from '../session/group-watch.ts';
 import { Session } from '../session/session.ts';
 import { installGlobalErrors } from '../ui/guard/global-errors.ts';
@@ -52,6 +53,7 @@ function prepareSolidKernel() {
 function boot(model: Model | undefined, init: ProjectInit, fit: boolean, skipped: string[] = []): Boot {
   const s = new Session(model);
   current = s;
+  setCurrentSession(s);
   first ??= s;
   applyTheme(s.theme);
   applyPanelSizes();

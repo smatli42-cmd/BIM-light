@@ -6,8 +6,16 @@ import {
   browserProjectPlatform as platform,
 } from '../../platform/project-platform.ts';
 import { askChoice } from '../../session/choice.ts';
+import { isOpenSession, toastSaveError } from '../../session/current.ts';
 import { blockedByLock } from '../../session/edit-lock.ts';
-import { flushAutosave, isDirty, markSaved, ownModel, projectState } from '../../session/project.ts';
+import {
+  flushAutosave,
+  isDirty,
+  markSaved,
+  ownModel,
+  projectState,
+  projectTitle,
+} from '../../session/project.ts';
 import { VERSIONS_MENU } from '../../session/backup-ui.ts';
 import type { Session } from '../../session/session.ts';
 import { afterBackup } from './backup-actions.ts';
@@ -20,7 +28,8 @@ async function write(s: Session, model: Model, as: boolean, name?: string) {
   const base = { ref: st.ref, sample: st.sample };
   const suggested = name ?? (st.copyOf && copyName(st.copyOf));
   const r = await saveProjectFile(platform, archive, model, { ...base, as, suggested });
-  if (r.ok || !('changed' in r)) return r;
+  // Ptát se jde jen v otevřeném projektu; po odchodu z něj se soubor nepřepíše a řekne se to.
+  if (r.ok || !('changed' in r) || !isOpenSession(s)) return r;
   const answer = await askChoice(s, {
     title: r.newer ? 'Soubor je z novější verze programu' : 'Soubor mezitím změnil někdo jiný',
     text: r.newer
@@ -43,7 +52,7 @@ async function saveOnce(s: Session, as: boolean, name?: string): Promise<boolean
   const model = s.model;
   const r = await write(s, model, as, name);
   if (!r.ok) {
-    if (!r.cancelled) s.toast(r.error, 'bad');
+    if (!r.cancelled) toastSaveError(s, projectTitle(s), r.error);
     return false;
   }
   markSaved(s, r.ref, model);
