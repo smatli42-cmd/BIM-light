@@ -415,6 +415,8 @@ P11, popsat slovy (čeká na uživatele, P10 má body 96–107):
 114. **Hotová úroveň má v popisu id** a AI mění jen to, co je jinak. Rastr kazet, výjimky hran, kóty i pořadí tak zůstanou.
      Úroveň, která v popisu chybí, se smaže.
 115. **Změna podhledu během běhu AI** má přednost: návrh se nepoužije a program to řekne. Otevření jiného projektu běh ukončí.
+116. **V podkroví** dostane AI sklony, kolínko a nejvyšší bod. Podhled do hřebene nemá základní výšku, tabulka Návrh ukazuje
+     *Výšku v hřebeni*; jiná zadaná výška z něj udělá vodorovnou část jako v panelu.
 
 Kontrola rozdílu (29. 12. 2026): tři chyby, tři rizika a tři drobnosti, všechny opravené s testy
 (`compose.test.ts`, `scenario-podhledy-slovy.test.ts`, `slovy-panel.test.tsx`).

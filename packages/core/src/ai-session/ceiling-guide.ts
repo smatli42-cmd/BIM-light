@@ -42,6 +42,8 @@ export const CEILING_GUIDE = [
   '{kind: "island", name: "Ostrůvek nad stolem", center: {x: 1900, y: 2300}, width: 1800, depth: 900, clearHeight: 2400}],',
   'windows: "curtain"}. Příklad „jen přidej řadu čtyř bodovek 80 cm od okna“: ceiling.compose {ceilingId, rows: [{point: {x: 2500,',
   'y: 800}, count: 4, side: 800}]}.',
+  'Podkroví: má-li ceiling.context u podhledu attic, vede po šikminách a u stěn je nízko (kneeHeights), nejvýš je attic.top.',
+  'Při path rafters clearHeight neposílej: zadaná výška by z něj udělala vodorovný strop. Úrovně dávej jen tam, kde je výška.',
   'Výsledek vrací design a issues: každé upozornění vyřeš (nejvýš tři kola), nebo ho uživateli řekni. Vlny, lamely a jiné 3D',
   'tvary podhled neumí; řekni to a nabídni úrovně, oblé hrany nebo vlastní profil.',
 ].join(' ');

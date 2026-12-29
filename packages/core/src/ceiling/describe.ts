@@ -71,7 +71,7 @@ export function ceilingDesign(m: Model, s: CeilingSolved): DesignRow[] {
   const rows = edgeRows(m, s);
   const [base, ...levels] = ceilingSummary(m, s).levels;
   return [
-    ...(base ? [{ name: 'Základní výška', note: '', value: mm(base.clearHeight) }] : []),
+    ...(base ? [{ name: s.ceiling.attic?.ridge ? 'Výška v hřebeni' : 'Základní výška', note: '', value: mm(base.clearHeight) }] : []),
     ...levels.map((l) => levelRow(l, levelEdge(rows, l.id))),
     ...wallDesign(m, s),
     ...fixtureDesign(m, s),

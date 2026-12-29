@@ -11,6 +11,7 @@ import type { Model } from '../model/types.ts';
 import { openingLevels } from '../opening/geometry.ts';
 import type { Room } from '../room/types.ts';
 import type { Wall } from '../wall/types.ts';
+import { atticPath } from '../commands/ceiling/attic.ts';
 import { ceilingIssues } from './check.ts';
 import { composeLevels } from './compose-form.ts';
 import { ceilingDesign } from './describe.ts';
@@ -20,6 +21,7 @@ import { tablesIn } from './level-snap.ts';
 import { roomSlopes } from './room-slopes.ts';
 import { insidePolys } from './segments.ts';
 import { roomFloorLevel, roomPolys, roomStructureLevel, type CeilingSolved } from './solve.ts';
+import { ceilingSummary } from './summary.ts';
 import { wallSides, type CeilingWallSide } from './walls.ts';
 
 const r = Math.round;
@@ -94,6 +96,20 @@ function furniture(m: Model, storeyId: Id, plan: readonly PlanePolygon[]) {
     .map(({ box, top, ...t }) => ({ ...t, ...boxRow(box), ...(top !== undefined && { top: r(top) }) }));
 }
 
+/** Podhled po šikminách: kudy vede, sklony, kolínko a nejvyšší bod; do hřebene vodorovnou část s výškou nemá. */
+function atticForm(m: Model, s: CeilingSolved) {
+  const { attic } = ceilingSummary(m, s);
+  if (!attic) return { clearHeight: r(s.bottom - s.floor) };
+  const path = atticPath(m, s.ceiling.id);
+  return {
+    ...(path !== 'rafters' && { clearHeight: r(s.bottom - s.floor) }),
+    attic: {
+      ...{ path, angles: attic.angles, kneeHeights: attic.kneeHeight?.map(r) ?? null },
+      top: r((s.apex ?? s.bottom) - s.floor),
+    },
+  };
+}
+
 /** Okolí místnosti `room`, nebo podhledu `s` (i mimo místnost). */
 export function ceilingContext(m: Model, room: Room | null, s: CeilingSolved | null) {
   const floor = room ? roomFloorLevel(m, room) : (s?.floor ?? 0);
@@ -111,7 +127,7 @@ export function ceilingContext(m: Model, room: Room | null, s: CeilingSolved | n
     walls: wallSides(m, room).map((w) => wallRow(m, w, floor)),
     furniture: furniture(m, storeyId, plan),
     ceiling: s && {
-      ...{ ceilingId: s.ceiling.id, typeId: s.type.id, clearHeight: r(s.bottom - s.floor) },
+      ...{ ceilingId: s.ceiling.id, typeId: s.type.id, ...atticForm(m, s) },
       levels: composeLevels(m, s),
       design: ceilingDesign(m, s),
       issues: ceilingIssues(m, s).map((i) => `${i.title}: ${i.message}`),
