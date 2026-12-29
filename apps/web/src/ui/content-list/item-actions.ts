@@ -111,7 +111,10 @@ export function placeRow(s: Session, x: ListItem, sheetId?: Id) {
   const mark = s.editor.mark();
   const add = x.inViews === false;
   if (add && !s.run('organizer.addView', { source }).ok) return;
-  const r = s.run('sheet.place', { source, ...(sheetId && { sheetId }) });
+  // Nový výkres dostane formát, na který se kresba vejde.
+  const r = sheetId
+    ? s.run('sheet.place', { source, sheetId })
+    : s.run('organizer.placeViews', { sources: [source] });
   // Bez zápisu není co vracet a Znovu zůstane.
   if (!r.ok) return add ? s.editor.rollback(mark) : undefined;
   s.editor.squash(mark, 'Umístit na výkres');

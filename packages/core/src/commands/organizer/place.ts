@@ -83,12 +83,14 @@ function onNewSheet(m: Model, folderId: Id | null, sources: readonly Source[], c
   const id = ctx.newId();
   const on = (format: SheetFormat) =>
     putAll(putSheet(m, newSheet(m, id, folderId, format)), id, sources, ctx);
-  let best = on(FORMATS[0] as SheetFormat);
-  if (sources.length > 1)
-    for (const f of FORMATS.slice(1)) {
-      if (!tight(best, id)) break;
-      best = on(f);
-    }
+  const first = on(FORMATS[0] as SheetFormat);
+  let best = first;
+  for (const f of FORMATS.slice(1)) {
+    if (!tight(best, id)) break;
+    best = on(f);
+  }
+  // Jediná kresba, která se nevejde ani na A0 (dlouhý výkaz), zůstane na A3.
+  if (sources.length === 1 && tight(best, id)) best = first;
   return {
     ...{ model: best.model, created: [id, ...best.created] },
     ...(tight(best, id) && { notes: [CROWDED] }),
@@ -104,8 +106,8 @@ export const organizerPlaceViews = defineCommand<{
   label: 'Umístit vybrané na výkres',
   description:
     'Umístí víc pohledů, míst z Projektu a výkazů na jeden výkres (jako sheet.place pro každý): sheetId = ' +
-    'existující výkres (co na něm už je, se vynechá), bez něj nový ve složce výkresů folderId, formát A3 (víc ' +
-    'kreseb až A0 podle toho, kam se vejdou). Pohledy výkresu kusu jdou zarovnané k sobě (pieceDrawing.place). Podlaží se uloží ' +
+    'existující výkres (co na něm už je, se vynechá), bez něj nový ve složce výkresů folderId, formát od A3 ' +
+    'po A0 (první, na který se kresby vejdou). Pohledy výkresu kusu jdou zarovnané k sobě (pieceDrawing.place). Podlaží se uloží ' +
     'jako pohled; řez, výkres místnosti a 3D se zařadí i mezi Pohledy. První vrácené id u nového výkresu je výkres. Jeden krok Zpět.',
   group: GROUP,
   params: S.object(

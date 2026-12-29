@@ -23,6 +23,7 @@ import type { Section } from '../../section/types.ts';
 import { nextSectionMark } from '../../section/types.ts';
 import { fitCamera } from '../../view-3d/camera.ts';
 import { newView3d, type Box3 } from '../../view-3d/types.ts';
+import { categoryState } from '../../view/effective.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { newSection } from '../section/shape.ts';
 import { fail } from '../types.ts';
@@ -96,6 +97,22 @@ export function defaultScale({ box: b }: PiecePlace): number {
   return size <= 1300 ? 10 : size <= 3600 ? 20 : 25;
 }
 
+/**
+ * Styl výkresu kusu: styl prvního půdorysu, ale když nábytek šedí nebo skrývá (sada Elektro), styl Projekt, jinak
+ * první, který nábytek kreslí naplno (zkušební stavby 5-16).
+ */
+function pieceStyleId(m: Model): Id {
+  const own = Object.values(m.views)[0]?.styleId ?? '';
+  const full = (styleId: Id) => {
+    const blank = { name: '', styleId, local: {}, elementOverrides: {}, phaseFilterId: null };
+    const st = categoryState(m.display, blank, 'furniture');
+    return st.visible && !st.halftone;
+  };
+  if (!m.display.styles[own] || full(own)) return own;
+  const styles = Object.values(m.display.styles).filter((st) => full(st.id));
+  return (styles.find((st) => st.presetOf === 'project') ?? styles[0])?.id ?? own;
+}
+
 /** Nový pohled výkresu; řez dostane další písmeno ve výkresu. */
 export function newPieceSection(
   m: Model,
@@ -119,6 +136,7 @@ export function newPieceSection(
       points: [...line.points],
       direction: 'left',
       scale: o.scale,
+      styleId: pieceStyleId(m),
       mark,
       purpose: 'furniture',
       name: mark,
@@ -147,7 +165,7 @@ export function withPieceView3d(m: Model, d: PieceDrawing, p: PiecePlace, id: Id
     max: { x: Math.max(...xs.map((q) => q.x)), y: Math.max(...xs.map((q) => q.y)), z: b.z1 },
   };
   const from = { x: -a.right.x - a.back.x, y: -a.right.y - a.back.y, z: 1 };
-  const styleId = Object.values(m.views)[0]?.styleId ?? '';
+  const styleId = pieceStyleId(m);
   const v = {
     ...newView3d(id, `${pieceDrawingName(m, d)} – 3D`, styleId),
     projection: 'axonometric' as const,

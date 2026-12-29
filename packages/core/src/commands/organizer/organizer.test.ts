@@ -116,6 +116,15 @@ describe(`${T}: umístit vybrané na výkres`, () => {
     expect(r.ok && r.notes?.join()).toContain('není dost místa');
   });
 
+  it('zkušební stavby 5-15: jediná kresba větší než A3 dostane formát, na který se vejde', () => {
+    const view = organizerViews(base).find((v) => v.kind === 'view');
+    const source = { kind: 'view', id: view?.id ?? '' };
+    run('organizer.updateViews', { views: [source], scale: 25 });
+    const r = e.execute('organizer.placeViews', { sources: [source] });
+    expect(r.ok && r.notes).toBeUndefined();
+    expect(Object.values(e.model.sheets).at(-1)?.format.key).toMatch(/^A[0-2]$/);
+  });
+
   it(`${T}: na existující výkres se doplní jen to, co na něm není; když tam je všechno, odmítne`, () => {
     const plan = view(base, 'Půdorys 2.NP');
     const cut = view(base, 'Řez');
