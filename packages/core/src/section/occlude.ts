@@ -19,6 +19,8 @@ export interface Occluder {
   readonly at?: PointDepth;
   /** Těleso ze sítě: zakryje i hranu jiného dílu téhož prvku, která leží přesně na jeho obrysu. */
   readonly solid?: boolean;
+  /** Hloubka, ve které prvek dosáhne výšky bodu (stěna pod šikmou střechou): výš už nezakrývá nejbližším koncem. */
+  readonly rise?: PointDepth;
 }
 
 /** Kreslený prvek: id, nejbližší hloubka a případně hloubka předního líce po šířce nebo v bodě. */
@@ -33,11 +35,24 @@ export const depthAt = (o: Drawn, p: Vec2) => (o.at ? o.at(p) : o.front ? o.fron
 const ahead = (at: PointDepth, e: Drawn, p: Vec2) =>
   Math.max(depthAt(e, p), e.rise ? e.rise(p) : 0) - at(p) - FACE_TOL;
 
-/** Kde úsečka svislého prvku projde šikmou plochou (stěna vyčnívá ze střechy); hloubky jsou podél ní lineární. */
+/** O kolik je hrana s hloubkou v bodě (střecha, trám) za stěnou, která do té výšky dosáhne až v hloubce `rise`. */
+const behindRise = (o: Occluder, e: Drawn, p: Vec2) =>
+  depthAt(e, p) - Math.max(depthAt(o, p), o.rise ? o.rise(p) : 0);
+const rises = (o: Occluder, e: Drawn) => !!o.rise && !!o.front && !o.at && !!e.at;
+
+/** Kde úsečka projde šikmou plochou nebo vrškem stěny pod střechou; hloubky jsou podél ní lineární. */
 function pierces(a: Vec2, b: Vec2, e: Drawn, o: Occluder): number[] {
-  if (!o.at || !e.front) return [];
-  const [va, vb] = [ahead(o.at, e, a), ahead(o.at, e, b)];
-  return va > 0 === vb > 0 ? [] : [va / (va - vb)];
+  const gap =
+    o.at && e.front
+      ? (p: Vec2) => ahead(o.at as PointDepth, e, p)
+      : rises(o, e)
+        ? (p: Vec2) => behindRise(o, e, p)
+        : null;
+  if (!gap) return [];
+  const [va, vb] = [gap(a), gap(b)];
+  if (va > 0 === vb > 0) return [];
+  // Nad vrškem stěny je její hloubka nekonečná: mez je na jejím obrysu, tu najde `crossings`.
+  return Number.isFinite(va - vb) ? [va / (va - vb)] : [];
 }
 
 /**
@@ -54,6 +69,8 @@ function covers(o: Occluder, e: Drawn, p: Vec2): boolean {
   const dE = depthAt(e, p);
   if (o.front && e.front && !o.at && !e.at) return dO <= dE + FACE_TOL;
   if (o.at && e.front) return ahead(o.at, e, p) > 0;
+  // Příčka pod střechou končí nahoře dál než dole: přesah vikýře, který je před ní, nezakryje (zkušební stavby 3-7).
+  if (rises(o, e)) return behindRise(o, e, p) > 0;
   // Plocha se známou hloubkou v bodě (šikmá stěna) nezakryje to, co je v tom místě před ní.
   return dO < dE || (!e.at && !o.front && o.depth < dE);
 }
@@ -68,6 +85,7 @@ export function occluder(
   front?: FrontDepth,
   at?: PointDepth,
   solid?: boolean,
+  rise?: PointDepth,
 ): Occluder {
   const pts = rings.flat();
   const xs = pts.map((p) => p.x);
@@ -80,6 +98,7 @@ export function occluder(
     ...(front ? { front } : {}),
     ...(at ? { at } : {}),
     ...(solid ? { solid } : {}),
+    ...(rise ? { rise } : {}),
   };
 }
 
