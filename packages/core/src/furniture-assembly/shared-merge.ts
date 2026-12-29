@@ -96,11 +96,14 @@ export function merged(old: readonly Board[], gens: readonly GenBoard[]): Board[
     // Pokos je vždy podle dnešního rohu, z dosavadního dílce nezůstane.
     const { miter: _, ...prev } = own.get(g) ?? { miter: undefined };
     const id = own.get(g)?.id ?? nextBoardId([...old, ...out]);
-    const materialId = own.get(g)?.materialId ?? g.materialId ?? null;
+    // Vlastní materiál dílce zůstane; bez něj platí materiál role (null by ji přebil „bez materiálu“).
+    const was = own.get(g)?.materialId;
+    const materialId = was ?? g.materialId ?? was;
     const added = !own.has(g) && common && !isFoamKey(g.gen) ? { materialId: common } : null;
     const gen = freeKey(g.gen, used);
     const next = { ...prev, ...g, id, ...(gen ? { gen } : {}) };
-    out.push(own.has(g) ? { ...next, materialId } : { ...next, ...added });
+    const kept = materialId !== undefined && { materialId };
+    out.push(own.has(g) ? { ...next, ...kept } : { ...next, ...added });
   }
   return out;
 }

@@ -1,6 +1,7 @@
 // Společné díly sestavy A5c (akceptační list A5c v STAV-nabytek-atyp, Rozhodl Code A5c-1 až A5c-6).
 import { describe, expect, it } from 'vitest';
 import { cabinetBox } from '../cabinet/frame.ts';
+import { boardMaterialId } from '../cabinet/materials.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import { computeSchedule } from '../schedule/compute.ts';
@@ -165,5 +166,21 @@ describe(`${N} 7: rozsah a odsazení`, () => {
     const { f, aid } = kitchen();
     const id = add(f, { assemblyId: aid, kind: 'topCover' });
     expect(f.editor.execute('assembly.create', { memberIds: [id] }).ok).toBe(false);
+  });
+});
+
+describe('základ 4: zastaralé výsledky / materiál společného dílu', () => {
+  it('sokl a krycí deska mají materiál své role i po další změně sestavy', () => {
+    const { f, low, aid } = kitchen();
+    const [materialId] = Object.keys(f.model.materials) as [string];
+    const ids = [add(f, { assemblyId: aid, kind: 'plinth' }), add(f, { assemblyId: aid, kind: 'topCover' })];
+    for (const cabinetId of ids)
+      for (const role of new Set(part(f, cabinetId).boards.map((b) => b.role)))
+        f.run('cabinet.setRole', { cabinetId, role, materialId });
+    const materials = () =>
+      ids.flatMap((id) => part(f, id).boards.map((b) => boardMaterialId(part(f, id), b)));
+    expect(new Set(materials())).toEqual(new Set([materialId]));
+    f.run('cabinet.setCorpus', { cabinetId: low[1], depth: 580 });
+    expect(new Set(materials())).toEqual(new Set([materialId]));
   });
 });
