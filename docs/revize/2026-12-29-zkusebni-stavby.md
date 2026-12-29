@@ -206,3 +206,12 @@ První ruční výpočet hranice 1,30 m nepočítal s podhledem pod krokvemi (vy
 
 Asi 190 kliků a 300 kláves včetně opakovaných zkoušek. Nejvíc: výběr vikýře pod krokvemi (3-11), hledání místa pro
 široký vikýř ve valbě (3-1, 3-9) a zadání popisu skladby, které se ukončuje jen Enterem nebo dvojklikem.
+
+## Nálezy předané z jiných kontrol (2026-12-29)
+
+- Bok vikýře zabíral ve 3D prostor dvakrát (ukázka `vikyr` 0,536 místo 0,421 m³) – opraveno v `capPrisms`.
+- Otvor v ploché střeše se spádem 3D nevyřízlo (21,333 místo 20,973 m³) – opraveno, i otvor přes hřbet a přes kraj.
+- Otvor nad schodištěm v pootočeném domě: opravil už commit `84d12a6d4`. Ověřeno na 756 kombinacích tvaru, výšky,
+  šířky a úhlu a na otočeném ukázkovém domě: rohy, počet otvorů i kóty zůstávají.
+- Zrcadlení samotného schodiště: otvor, který vyjede zpod části stropu, ztratí hranu a kóta k ní zanikne. To je
+  správně, chyběla ale hláška – opraveno.
