@@ -50,10 +50,10 @@ oken, dveří, stěn, desek a střech, výkres A3 s půdorysem a řezem na 4 kli
 | 1-3 | Základová deska změněná na typ stropu zůstala základová | `5d44ca2bb`, v `main` |
 | 1-4 | Nepravdivá hláška při mazání prázdného podlaží | `06ee398bb`, v `main` |
 | 1-5 | Vložit na jiné podlaží: kopie padla o 20 mm vedle | `ebe852b65`, v `main` |
-| 1-6 | Místnosti vložené do 2.NP dostaly číslo 3.01 | `auto/pruchod-stavbou` |
-| 1-7 | Schodiště čárou: zbylý jediný stupeň nešlo dokreslit, klik do podesty mlčel | `auto/pruchod-stavbou` |
-| 1-9 | Po změně tloušťky stěn se řada kót rozpadla do schodů | `auto/pruchod-stavbou` |
-| 1-11 | Na tmavém podkladu zůstaly šipky řezů (a jiné plné značky) černé, skoro neviditelné | `auto/pruchod-stavbou` |
+| 1-6 | Místnosti vložené do 2.NP dostaly číslo 3.01 | `0c6779e1c`, v `main` |
+| 1-7 | Schodiště čárou: zbylý jediný stupeň nešlo dokreslit, klik do podesty mlčel | `af8b02b48`, v `main` |
+| 1-9 | Po změně tloušťky stěn se řada kót rozpadla do schodů | `628995c62`, v `main` |
+| 1-11 | Na tmavém podkladu zůstaly šipky řezů (a jiné plné značky) černé, skoro neviditelné | `347aad937`, v `main` |
 | 1-8 | Krátké kóty v řadě se v 1 : 100 kryly, celková kóta byla jen 4,5 mm za řetězem | **čeká na schválení**, `nahledy/kresba-stavby` |
 | 1-10 | Fasáda přes dvě podlaží měla čáru v úrovni podlahy | **čeká na schválení**, `nahledy/kresba-stavby` |
 
@@ -95,12 +95,12 @@ příčka C 100 stojí na y = 2 450–2 550, v koupelně je přizdívka 150 u v�
 
 | Č. | Co bylo špatně | Kde je oprava |
 | --- | --- | --- |
-| 2-2 | V pohledu „Stávající stav“ se nová místnost nebo stěna založila neviditelně a program mlčel; další kliknutí ji zdvojilo | `auto/pruchod-stavbou` (hláška) |
-| 2-4 | Plocha 24,705 m² byla v panelu, na kartě a u kurzoru 24,70, ve výkresu 24,71 | `auto/pruchod-stavbou` (všude jedno zaokrouhlení z jádra) |
-| 2-5 | Hotové místnosti nešel změnit stav; místnost zaniklá přestavbou se v novém stavu kreslila přes novou. Po označení „bourání“ se celá vybarvila žlutě jako bouraná hmota | `auto/pruchod-stavbou` (volba Stav v info boxu, bez žluté výplně prostoru) |
+| 2-2 | V pohledu „Stávající stav“ se nová místnost nebo stěna založila neviditelně a program mlčel; další kliknutí ji zdvojilo | `b256a34ec`, v `main` (hláška) |
+| 2-4 | Plocha 24,705 m² byla v panelu, na kartě a u kurzoru 24,70, ve výkresu 24,71 | `fea396ac9`, v `main` (všude jedno zaokrouhlení z jádra) |
+| 2-5 | Hotové místnosti nešel změnit stav; místnost zaniklá přestavbou se v novém stavu kreslila přes novou. Po označení „bourání“ se celá vybarvila žlutě jako bouraná hmota | `eeaaac712`, v `main` (volba Stav v info boxu, bez žluté výplně prostoru) |
 | 2-8 | Příčka, která v dané fázi nestojí, nechávala výřez 10 mm v omítce sousední stěny: obvod místnosti 15,82 místo 15,80 m | `nahledy/kresba-stavby` ke schválení (mění otisky 6 ukázek o výřez 15 mm) |
-| 2-9 | Dočasná kóta nové příčky měřila k bourané příčce, kterou pohled Nový stav nekreslí | `auto/pruchod-stavbou` |
-| 2-11 | Bubliny asi 40 nástrojů ukazovaly návod pro AI s názvy parametrů, u desky přes 1 000 znaků | `auto/pruchod-stavbou` (jedna věta pro člověka, délku a slova hlídá test) |
+| 2-9 | Dočasná kóta nové příčky měřila k bourané příčce, kterou pohled Nový stav nekreslí | `8e9edd142`, v `main` |
+| 2-11 | Bubliny asi 40 nástrojů ukazovaly návod pro AI s názvy parametrů, u desky přes 1 000 znaků | `ae554ba72`, v `main` (jedna věta pro člověka, délku a slova hlídá test) |
 
 ### Otevřené
 
@@ -157,5 +157,52 @@ vnějším líci zdi na výšce 1 000 nad podlahou, přesah 500 vodorovně. Vik�
 | Délka hřebene | 12 000 − 9 000 | 3 000 mm |
 | Plocha střechy bez přesahu / s přesahem | 108 / cos 40°; 130 / cos 40° | 140,98 / 169,70 m² |
 | Podlaha podkroví | 11 400 × 8 400 | 95,76 m² |
-| Výška 1,30 m pod krokvemi | 300 / tg 40° od vnějšího líce | 357,5 mm, tj. 57,5 mm od vnitřního |
-| Plocha s výškou aspoň 1,30 m bez vikýře | 11 284,9 × 8 284,9 | 93,49 m² |
+| Výška 1,30 m pod skladbou | 300 / tg 40° od vnějšího líce; podhled je o 18,3 mm svisle níž | 379 mm, tj. 79 mm od vnitřního líce |
+| Plocha s výškou aspoň 1,30 m | 95,76 − 3,12 (pruh 79 mm po obvodu) | 92,64 m² |
+
+První ruční výpočet hranice 1,30 m nepočítal s podhledem pod krokvemi (vyšlo 57,5 mm a 93,49 m²); tabulka je opravená.
+
+### Porovnání na konci
+
+| Co | Ručně | Program |
+| --- | --- | --- |
+| Plocha střechy s přesahem | 169,70 m² | 169,70 m² |
+| Hřeben (referenční rovina) | +4,000 + 3,776 | +7,776 |
+| Plocha podkroví od 1,30 m | 92,64 m² | 92,64 m² (před opravou 3-2 o 7,74 m² méně) |
+| Po rozdělení příčkou | 27,37 / 64,45 m² | stejné v půdorysu i PDF |
+| Světlost mezi zdmi v řezu A | 9 000 − 2 × 300 | kóta 8 400 |
+| Vrch desky po spodek kleštin | 6 000 − 2 850 | kóta 3 150 |
+
+### Opravené chyby
+
+| Č. | Co bylo špatně | Kde je oprava |
+| --- | --- | --- |
+| 3-1 | Hláška poradila největší šířku vikýře, která pak neprošla | `auto/pruchod-stavbou` |
+| 3-2 | **Vysoká:** vikýř se stropem nad výškou místnosti ubral svůj otvor z plochy (7,74 m²) a objemu podkroví (asi 23 m³) | `auto/pruchod-stavbou` |
+| 3-4 | Po změně sklonu zůstalo střešní okno přes hřeben a vikýř mimo rovinu bez upozornění | `auto/pruchod-stavbou` (hláška a nález v Kontrole) |
+| 3-5 | „4 rovin“, „1 vaznic“ v průvodci krovem a na kartě | `auto/pruchod-stavbou` |
+| 3-6 | Krov vytvořený až po vikýři neměl krokve vikýře (61 místo 69) | `auto/pruchod-stavbou` |
+| 3-7 | V pohledu chyběla svislá hrana střechy vikýře, když pod ní stála příčka | `auto/pruchod-stavbou` |
+| 3-8 | **Vysoká:** tah za střechu vikýře posunul jen ji; čelo, okna i otvor zůstaly stát a program nic neřekl | `auto/pruchod-stavbou` (posune se celý vikýř, `STAV-vikyr.md` 31) |
+
+### Otevřené
+
+- **3-3, střední, k rozhodnutí:** kleštiny z průvodce krovem končí v místě vikýře volně v otvoru, krokev tam není.
+  Zopakování: sklon 40°, vikýř 4 000, kleštiny ve výšce 3 080, řez vikýřem. Návrh: kleštinu vynechat, nebo ji
+  dotáhnout k výměně.
+- **3-9, nízká:** náhled nástroje Vikýř jen zčervená, důvod řekne až kliknutí.
+- **3-10, nízká:** smazání střechy vezme i vikýř, střešní okna a krov bez hlášky (Zpět vrátí vše, Revit také mlčí).
+- **3-11, nízká:** s krovem v půdorysu překrývají krokve vikýř; vybere se jen za obrys jeho střechy.
+
+### Co prošlo
+
+- Sklon 40° → 45° a Zpět (model totožný), 20° s hláškami, šířka vikýře 5 000 (upozornění) a 9 000 (odmítnuto s mezí).
+- Smazání střechy, Zpět a Znovu; posun vikýře o 500 mm s krovem a okny, o 1 000 mm odmítnut, protože by přešel nároží.
+- Řezy A, B, C, čtyři pohledy a 3D ve Studii i Projektu, tmavý vzhled v okně 1366 × 768, bez chyb v konzoli.
+- Popis skladby střechy v řezu (7 vrstev), výkres A3 s půdorysem, řezem a pohledem, PDF 420 × 297 mm.
+- Uložený soubor se po otevření liší jen číslem kopie projektu.
+
+### Kde to zdržovalo
+
+Asi 190 kliků a 300 kláves včetně opakovaných zkoušek. Nejvíc: výběr vikýře pod krokvemi (3-11), hledání místa pro
+široký vikýř ve valbě (3-1, 3-9) a zadání popisu skladby, které se ukončuje jen Enterem nebo dvojklikem.
