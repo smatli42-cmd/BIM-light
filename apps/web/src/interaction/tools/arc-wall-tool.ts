@@ -18,6 +18,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
+import { refuseTyped } from '../../session/typed-check.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { arcGhost, arcInfo, circleSnap, positive, sideOf } from './arc-helpers.ts';
 import { connectionAt } from './wall-links.ts';
@@ -187,7 +188,7 @@ export class ArcWallTool implements Tool {
     }
     if (!this.st) return false;
     if (k.key === 'Enter') {
-      this.confirm();
+      if (!refuseTyped(s)) this.confirm();
       return true;
     }
     if (editTyped(s.typed, k.key, true)) {

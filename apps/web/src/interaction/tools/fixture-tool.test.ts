@@ -93,6 +93,63 @@ describe(`${T} 5: míra na osu při vkládání`, () => {
   });
 });
 
+describe(`${T} 6: Zpět, Shift a neplatná míra (fronta 51-2)`, () => {
+  it(`${T} 6: předmět je jeden krok Zpět, Znovu ho vrátí na totéž místo a nástroj funguje dál`, () => {
+    const { s, move, click, type, key, added } = setup();
+    const before = s.model;
+    chooseFixture(s, 'wcWall');
+    move(700, 1700);
+    type('4', '5', '0', 'Enter');
+    const [wc] = added();
+    key('z', { ctrl: true });
+    expect(s.model).toBe(before);
+    key('y', { ctrl: true });
+    expect(added()).toEqual([wc]);
+    chooseFixture(s, 'washbasin');
+    click(1700, 1800);
+    expect(added()).toHaveLength(2);
+  });
+
+  it(`${T} 6: Zpět při rozepsané míře vrátí předchozí předmět a míru zahodí`, () => {
+    const { s, move, click, type, key, added } = setup();
+    chooseFixture(s, 'wcWall');
+    click(700, 1800);
+    chooseFixture(s, 'washbasin');
+    move(1700, 1700);
+    type('9', '0');
+    key('z', { ctrl: true });
+    expect(added()).toHaveLength(0);
+    expect(s.typed.len).toBe('');
+    expect(s.tool.id).toBe('fixture');
+  });
+
+  it(`${T} 6: Shift+Enter nechá předmět v ruce a další míra platí pro další kus`, () => {
+    const { s, move, type, key, added } = setup();
+    chooseFixture(s, 'washbasin');
+    move(700, 1700);
+    type('5', '0', '0');
+    key('Enter', { shift: true });
+    expect(fixtureUi(s).template).toBe('washbasin');
+    move(1500, 1700);
+    type('6', '5', '0', 'Enter');
+    expect(added()).toHaveLength(2);
+    expect(added()[0]?.point.x).toBeCloseTo(500, 6);
+    expect(added()[1]?.point.x).toBeCloseTo(500 + 650, 6);
+  });
+
+  it(`${T} 6: míra 0 nebo nedopsaná „12,“ předmět podle myši nevloží a řekne proč`, () => {
+    for (const text of ['0', '12,']) {
+      const { s, move, type, added } = setup();
+      chooseFixture(s, 'wcWall');
+      move(700, 1700);
+      type(...text, 'Enter');
+      expect(added(), text).toHaveLength(0);
+      expect(s.typed.len, text).toBe(text);
+      expect(s.toasts.at(-1), text).toMatchObject({ kind: 'bad' });
+    }
+  });
+});
+
 describe(`${T} 6: uchycení, otočení a volné vložení`, () => {
   it(`${T} 6: předmět se natočí zády ke stěně na straně myši, nikdy do zdi`, () => {
     const { s, move } = setup();

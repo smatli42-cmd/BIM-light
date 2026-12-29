@@ -16,6 +16,7 @@ import {
   type Vec2,
 } from '@bim-light/core';
 import type { Session } from '../../../session/session.ts';
+import { refuseTyped } from '../../../session/typed-check.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, ToolId, TrackerField } from '../../types.ts';
 import { snapLabel } from '../wall-chain.ts';
@@ -137,6 +138,7 @@ export abstract class PointCommand implements Tool {
 
   key(k: KeyInfo): boolean {
     if (k.key === 'Enter' && this.cur && this.last) {
+      if (refuseTyped(this.s, { name: 'Hodnota', signed: true })) return true;
       this.click(this.cur, this.last);
       return true;
     }

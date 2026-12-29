@@ -25,6 +25,7 @@ import {
   setFixtureUi,
 } from '../../session/fixtures.ts';
 import type { Session } from '../../session/session.ts';
+import { refuseTyped } from '../../session/typed-check.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
 import { gapViews } from '../gap-view.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
@@ -169,7 +170,7 @@ export class FixtureTool implements Tool {
     if (this.top) return this.inTop.key(k);
     if (k.key === ' ' && !this.isFront) return this.turn();
     if (k.key === 'Enter') {
-      this.place(k.shift);
+      if (!this.held || !refuseTyped(this.s, { name: 'Míra' })) this.place(k.shift);
       return true;
     }
     if (this.isFront) return false;

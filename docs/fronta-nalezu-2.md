@@ -51,7 +51,8 @@ Pravidla a ostatní oblasti jsou v `docs/fronta-nalezu.md`.
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| 51-2 | střední | D | Nástroje nemají jednotkové testy (0 testů v 77 souborech), jen e2e (`interaction/tools/`). |
+| 51-2 | vyřešeno | D | ~~Nástroje nemají jednotkové testy (0 testů v 77 souborech), jen e2e (`interaction/tools/`).~~ 2026-12-29: Nejpoužívanější nástroje mají testy myší, čísly, Esc a Zpět přes skutečný řadič (`wall-tool`, `opening-tool` i s oknem a dveřmi, `dimension-tool`, `fixture-tool`, `front-place`; stavebnice `testing/tool-bench.ts`). Našly chybu ve všech kreslicích nástrojích: po čísle, které délkou být nemůže (0, −500, nedopsané „12,“), Enter nakreslil prvek podle myši; teď řekne proč a nic nepoloží (`session/typed-check.ts`, `typed-length.test.ts`). |
+| 51-2a | nízký | B | Zbytek po 51-2, jen z čtení kódu: úpravy 2D kresby (`tools/draft-edit/engine.ts`), obdélník a tažení úchopů ve výběru (`tools/select/`) berou nedopsané číslo „12,“ jako prázdné a Enter použije polohu myši nebo minulou hodnotu. Oprava: tatáž pojistka `refuseTyped`. |
 | 50-4 | vyřešeno | A | ~~Home a Z (přiblížit) počítají jen se stěnami – v podlaží bez stěn nedělají nic (`interaction/keyboard.ts`).~~ 2026-12-27: Home vezme v podlaží bez stěn celou kresbu, Z i ostatní vybrané prvky (`render/drawing-points.ts`). |
 | 53-1 | nízký | B | Dvě cesty pro tytéž úpravy: příkazy jen pro stěny (`wall.copy`, `wall.scale`…) vedle společné služby výběru (`commands/array-tool.ts` a další). |
 | 54-3 | vyřešeno | B | ~~Plátno poznává 2D kresbu a šrafy podle českého textu role primitiva (`render/renderer.ts`, viz 36-1).~~ 2026-12-27: Už neplatí: vykreslovač srovnává jen se sdílenými konstantami rolí. |

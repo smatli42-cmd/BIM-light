@@ -17,6 +17,7 @@ import {
 import { draftDefaults } from '../../../session/draft-defaults.ts';
 import type { Session } from '../../../session/session.ts';
 import { clearTyped, editTyped } from '../../../session/ui-state.ts';
+import { refuseTyped } from '../../../session/typed-check.ts';
 import type { KeyInfo, TrackerField } from '../../types.ts';
 import { endDirection, nextSegment, segmentPath, type Segment } from '../wall-segment.ts';
 import { DRAFT_TOOL_LABEL, type DraftToolKind } from './draft-kinds.ts';
@@ -291,6 +292,7 @@ export class DraftEngine {
       return (this.setSegment(nextSegment(this.seg, this.prevDir !== null)), true);
     // Napsané číslo Enter potvrdí jako další bod, bez čísla řetěz dokončí (standard ručního kreslení 2.12).
     const typed = this.lineStep && (t.len !== '' || t.ang !== '');
+    if (k.key === 'Enter' && typed && !this.box && refuseTyped(this.s)) return true;
     if (k.key === 'Enter' && this.chain && !typed) return (this.finish(), true);
     if (k.key === 'Enter' && this.cur) return (this.down(this.cur, 0, false, true), true);
     if (k.key === 'Backspace' && t[t.field] === '') return (this.back(), true);

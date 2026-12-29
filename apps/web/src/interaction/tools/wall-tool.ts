@@ -11,6 +11,7 @@ import { deltaFields } from '../tracker-fields.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { arcGhost, arcInfo } from './arc-helpers.ts';
 import { newTaperParams } from '../../session/new-wall-taper.ts';
+import { refuseTyped } from '../../session/typed-check.ts';
 import { taperFields, taperGhost } from './taper-helpers.ts';
 import { chainBack, chainLinks, snapLabel, syncChain, type Chain } from './wall-chain.ts';
 import { endDirection, nextSegment, segmentPath, type Segment } from './wall-segment.ts';
@@ -185,6 +186,7 @@ export class WallTool implements Tool {
       return true;
     }
     if (k.key === 'Enter') {
+      if (this.seg === 'line' && refuseTyped(s)) return true;
       if (this.path && !(this.seg === 'arc' && !this.through)) this.addPath(this.path);
       return true;
     }

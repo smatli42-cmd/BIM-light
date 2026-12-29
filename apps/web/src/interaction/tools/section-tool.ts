@@ -6,6 +6,7 @@ import { cross, dist, dot, norm, sub, trackerPoint, type SnapResult, type Vec2 }
 import { sectionCreateParams, sectionDefaults } from '../../session/section-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
+import { refuseTyped } from '../../session/typed-check.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { lengthAngleFields } from './slab-tool-parts.ts';
 import { snapLabel } from './wall-chain.ts';
@@ -132,6 +133,7 @@ export class SectionTool implements Tool {
   key(k: KeyInfo): boolean {
     if (!this.pts.length) return false;
     if (k.key === 'Enter') {
+      if (refuseTyped(this.s)) return true;
       const typed = this.s.typed.len !== '' || this.s.typed.ang !== '';
       if (this.jogged && !(this.pts.length === 1 && typed)) this.finishLine();
       else this.place();

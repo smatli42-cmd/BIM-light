@@ -100,4 +100,48 @@ describe(`${T}: předstěna vyplní mezeru`, () => {
     key('Escape');
     expect(fixtureUi(s).template).toBeNull();
   });
+
+  it(`${T}: předstěna je jeden krok Zpět; Znovu ji vrátí a nástroj nabídne tutéž mezeru znovu (fronta 51-2)`, () => {
+    const { s, click, move, key, fronts } = setup();
+    const before = s.model;
+    chooseFixture(s, FRONT_KIND);
+    click(1800, 1700);
+    const [w] = fronts();
+    s.undo();
+    expect(s.model).toBe(before);
+    s.redo();
+    expect(fronts()).toEqual([w]);
+    s.undo();
+    chooseFixture(s, FRONT_KIND);
+    move(1800, 1700);
+    expect(s.tool.hint()).toMatch(/vyplní mezeru 3000/);
+    key('Enter');
+    expect(spanOf(fronts()[0] as never)).toEqual(spanOf(w as never));
+  });
+
+  it(`${T}: číslice, Tab ani mezerník předstěnu nemění; Esc se vrátí na druhy a pak na Výběr (fronta 51-2)`, () => {
+    const { s, move, key, fronts } = setup();
+    chooseFixture(s, FRONT_KIND);
+    move(1800, 1700);
+    const ghost = s.tool.overlay().ghosts;
+    ['4', '5', ' ', 'Tab'].forEach(key);
+    expect(s.typed.len).toBe('');
+    expect(s.tool.id).toBe('fixture');
+    expect(s.tool.overlay().ghosts).toEqual(ghost);
+    key('Escape');
+    expect(fixtureUi(s).template).toBeNull();
+    key('Escape');
+    expect(s.tool.id).toBe('select');
+    expect(fronts()).toHaveLength(0);
+  });
+
+  it(`${T}: Shift+klik nechá předstěnu v ruce, vedle na další stěnu jde hned druhá (fronta 51-2)`, () => {
+    const { s, click, fronts } = setup();
+    chooseFixture(s, FRONT_KIND);
+    click(1800, 1700, { shift: true });
+    expect(fixtureUi(s).template).toBe(FRONT_KIND);
+    click(2900, 700);
+    expect(fronts()).toHaveLength(2);
+    expect(fixtureUi(s).template).toBeNull();
+  });
 });

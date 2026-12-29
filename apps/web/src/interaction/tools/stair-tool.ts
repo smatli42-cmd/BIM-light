@@ -7,6 +7,7 @@
 import { dist, STAIR_LINE_AT, trackerPoint, type Model, type SnapResult, type Vec2 } from '@bim-light/core';
 import { stairDefaults, stairPresetParams } from '../../session/stair-defaults.ts';
 import type { Session } from '../../session/session.ts';
+import { refuseTyped } from '../../session/typed-check.ts';
 import { clearTyped, editTyped } from '../../session/ui-state.ts';
 import { newElementTempViews } from '../element-temp.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
@@ -130,6 +131,7 @@ export class StairTool implements Tool {
       return true;
     }
     if (k.key === 'Enter' && this.started) {
+      if (refuseTyped(this.s)) return true;
       // Zadané číslo Enter potvrdí jako konec ramene; jinak Enter vytvoří schodiště z toho, co je.
       if (this.preset || this.typedLength() !== null) this.place();
       else this.finish(!!this.draw.cur);
