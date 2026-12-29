@@ -1,9 +1,10 @@
 // Výměry stěny pro výkazy (plán stěn Z8): délka osy, výška, plochy boku a objemy po vrstvách.
 // Vše z geometrie po napojení (základ 4): objem vrstvy = plocha jejího obrysu v půdorysu × výška − otvory.
 import { isExcluded } from '../group/excluded.ts';
-import { clipRect, planePolygon } from '../covering/polygon.ts';
+import { clipRect, planePolygon, unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import { offsetPath, pathLength, type Vec2 } from '../geometry/index.ts';
-import { overlapArea, wallLayerSlabCuts } from '../junction/slab-wall.ts';
+import { overlapArea, wallLayerSlabCuts, type PlanCut } from '../junction/slab-wall.ts';
+import { simplePieces } from '../section/pieces.ts';
 import { signedArea } from '../junction/half-plane.ts';
 import type { Model } from '../model/types.ts';
 import { openingFootprint } from '../opening/footprint.ts';
@@ -76,9 +77,26 @@ interface Range {
 const inside = (polys: Rings, ring: readonly Vec2[]): Rings =>
   polys.flatMap((p) => clipRect(planePolygon(p), ring).map((x) => x.outer));
 
+/** Výřezy ve výškách, kde se nemění; dva stropy přes sebe se spojí, ať stěně neuberou totéž dvakrát. */
+function cutLevels(cuts: readonly PlanCut[], h: Range): (Range & { readonly footprints: Rings })[] {
+  const inner = cuts.flatMap((c) => [c.bottom, c.top]).filter((z) => z > h.bottom && z < h.top);
+  const zs = [...new Set([h.bottom, ...inner, h.top])].sort((a, b) => a - b);
+  return zs.slice(1).flatMap((top, i) => {
+    const bottom = zs[i] as number;
+    const on = cuts.filter((c) => c.bottom < top && c.top > bottom);
+    if (!on.length || top <= bottom) return [];
+    const rings = on.map((c) => c.footprint);
+    const crossed = new Set(on.map((c) => c.by)).size > 1;
+    return [{ bottom, top, footprints: crossed ? joined(rings).flatMap(simplePieces) : rings }];
+  });
+}
+const joined = (rings: Rings): PlanePolygon[] =>
+  rings.reduce<PlanePolygon[]>((all, r) => unionAll(all, planePolygon(r)), []);
+
 /**
  * Objem vrstvy, který zabraly uložené stropy (junction/slab-wall.ts) – beton se nezapočítá dvakrát. Strop
- * uvnitř okna přes dvě podlaží se neodečítá: tam stěnu ubral už otvor.
+ * uvnitř okna přes dvě podlaží se neodečítá: tam stěnu ubral už otvor. Pod šikmou střechou (štít) strop ubere
+ * jen to, co ze stěny v jeho výšce je.
  */
 function slabVolume(
   m: Model,
@@ -93,15 +111,23 @@ function slabVolume(
 ) {
   // Vyloučený strop (instance skupiny) ve výkazu není, stěnu proto neubere.
   const cuts = wallLayerSlabCuts(whole, w.id, layer, band).filter((c) => !isExcluded(m, c.by));
-  return cuts.reduce((s, c) => {
-    const [z0, z1] = [Math.max(c.bottom, h.bottom), Math.min(c.top, h.top)];
-    if (z1 <= z0) return s;
+  const roofed = !!w.roofAttach || !!w.roofBase;
+  const within = (from: Rings, ring: readonly Vec2[], z0: number, z1: number): number => {
+    if (z1 <= z0) return 0;
+    if (!roofed) return overlapArea(from, ring) * (z1 - z0);
+    const part = inside(from, ring);
+    const above = (z: number) => roofedVolume(m, w, part, z, wallHeight(m, w).flatTop) ?? 0;
+    return part.length ? above(z0) - above(z1) : 0;
+  };
+  return cutLevels(cuts, h).reduce((s, { bottom, top, footprints }) => {
     const inOpenings = through.reduce((a, o) => {
       const lv = openingLevels(m, o, w);
-      const dz = Math.min(z1, lv.top) - Math.max(z0, lv.bottom);
-      return dz > 0 ? a + overlapArea(inside(polys, openingFootprint(m, o, w)), c.footprint) * dz : a;
+      const [z0, z1] = [Math.max(bottom, lv.bottom), Math.min(top, lv.top)];
+      if (z1 <= z0) return a;
+      const hole = inside(polys, openingFootprint(m, o, w));
+      return a + footprints.reduce((q, f) => q + within(hole, f, z0, z1), 0);
     }, 0);
-    return s + overlapArea(polys, c.footprint) * (z1 - z0) - inOpenings;
+    return s + footprints.reduce((q, f) => q + within(polys, f, bottom, top), 0) - inOpenings;
   }, 0);
 }
 

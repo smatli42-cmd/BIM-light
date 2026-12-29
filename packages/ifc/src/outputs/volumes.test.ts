@@ -1,11 +1,17 @@
 // Výkazy proti geometrii (docs/revize/2026-12-29-vystupy.md): krátká verze pro CI, celé ukázky `node tools/kontrola-vystupu.mjs`.
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
+  allWalls,
   buildSample,
+  createCoreRegistry,
+  createGlobalId,
+  Editor,
   findSample,
+  isStructural,
   SCHEDULE_SOURCE_DEFS,
   sequentialIds,
   wallQuantities,
+  type Slab,
 } from '@bim-light/core';
 import { fixture } from '../../../core/src/testing/fixture.ts';
 import { ifcReader } from '../testing.ts';
@@ -16,7 +22,7 @@ beforeAll(async () => {
   read = await ifcReader();
 });
 
-const SAMPLES = ['dum', 'vikyr', 'napojeni-sten', 'strecha-podlazi', 'steny-pasy'];
+const SAMPLES = ['dum', 'vikyr', 'napojeni-sten', 'strecha-podlazi', 'steny-pasy', 'plocha-strecha-p4'];
 
 describe('základy 8: výkaz se rovná geometrii', () => {
   it.each(SAMPLES)('základy 8: objem stěn, desek a trámů ve výkazu = IFC = 3D – %s', (key) => {
@@ -52,5 +58,36 @@ describe('základy 8: výkaz se rovná geometrii', () => {
     // 8 × 4 m bez pruhu zdiva 0,3 × 4 m.
     expect(id && Number(row?.volume)).toBeCloseTo((32 - 1.2) * (thick / 1000), 2);
     expect(volumeProblems(f.model, read)).toEqual([]);
+  });
+
+  it('základy 8: dva stropy přes sebe neuberou zdi totéž dvakrát (V-14)', () => {
+    const f = fixture();
+    const id = f.line({ x: 0, y: 0 }, { x: 6000, y: 0 });
+    const typeId = Object.values(f.model.slabTypes).find((t) => t.slabFunction === 'structure')?.id;
+    const slab = (x0: number, x1: number, topOffset: number) =>
+      f.run('slab.create', { storeyId: f.storeyId, typeId, rect: { a: { x: x0, y: -2000 }, b: { x: x1, y: 2000 } }, topOffset }); // prettier-ignore
+    const free = wallQuantities(f.model, f.wall(id), 0).volume;
+    slab(1000, 4000, 2000);
+    const one = wallQuantities(f.model, f.wall(id), 0).volume;
+    expect(one).toBeLessThan(free);
+    // Druhý strop o 100 mm výš a o 1 m vedle; společný je pruh 2 m.
+    slab(2000, 5000, 2100);
+    const two = wallQuantities(f.model, f.wall(id), 0).volume;
+    const thick = (free - one) / (3 * 0.3);
+    expect(one - two).toBeCloseTo(0.3 * (3 * thick - 2 * (thick - 0.1)), 3);
+    expect(volumeProblems(f.model, read)).toEqual([]);
+  });
+
+  it('základy 8: strop ve štítové zdi ubere jen zdivo, které v jeho výšce pod střechou je (V-14)', () => {
+    const m = buildSample(findSample('vikyr')!, sequentialIds());
+    const e = new Editor(m, { registry: createCoreRegistry(), newId: () => createGlobalId() });
+    const slab = Object.values(m.elements).find((x) => x.category === 'slab' && isStructural(x))!;
+    const storeyId = Object.values(m.elements).find((x) => x.category === 'wall' && x.roofAttach)!.storeyId;
+    const rect = { a: { x: -315, y: -315 }, b: { x: 12315, y: 9315 } };
+    const before = allWalls(m).map((w) => wallQuantities(m, w, 0).volume);
+    const made = e.execute('slab.create', { storeyId, typeId: (slab as Slab).typeId, rect, topOffset: 3500 });
+    expect(made.ok).toBe(true);
+    expect(allWalls(e.model).map((w) => wallQuantities(e.model, w, 0).volume)).not.toEqual(before);
+    expect(volumeProblems(e.model, read)).toEqual([]);
   });
 });
