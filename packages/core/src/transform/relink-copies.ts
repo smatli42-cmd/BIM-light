@@ -5,6 +5,7 @@ import { dropFarRoofs } from '../commands/wall/carried.ts';
 import { coveringsWithoutWalls } from '../covering/face-keys.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { putElements } from '../model/update.ts';
 import { mirroredEdge } from '../roof/rehost.ts';
 import { findRoof } from '../roof/queries.ts';
 import { updateItems, type ModelItem } from '../rules/items.ts';
@@ -52,6 +53,21 @@ function ownFaces(m: Model, rec: ModelItem['record'], it: ModelItem, map: Readon
   return { ...room, coverings: coveringsWithoutWalls(room.coverings, foreign) };
 }
 
+/**
+ * Deska podle místnosti zkopírovaná s místností (kopie podlaží) sleduje kopii místnosti: posun kopie vazbu
+ * nahradil hranami, ty ale nevědí o dveřích – po smazání dveří by v podlaze zůstal výběžek pod zdí.
+ */
+function withRoomLinks(model: Model, map: ReadonlyMap<Id, Id>): Model {
+  const slabs = [...map].flatMap(([from, to]) => {
+    const [s, c] = [model.elements[from], model.elements[to]];
+    const roomId = s?.category === 'slab' && s.link ? map.get(s.link.roomId) : undefined;
+    if (!roomId || c?.category !== 'slab') return [];
+    const { edges: _byWalls, ...rest } = c;
+    return [{ ...rest, link: { kind: 'room' as const, roomId } }];
+  });
+  return slabs.length ? putElements(model, slabs) : model;
+}
+
 /** Kopie (hodnoty map) s vazbami na společně zkopírované prvky; `mirrored[i]` = i-tá kopie je zrcadlená. */
 export function relinkCopies(model: Model, maps: CopyMaps, mirrored: readonly boolean[] = []): Model {
   let m = model;
@@ -59,6 +75,7 @@ export function relinkCopies(model: Model, maps: CopyMaps, mirrored: readonly bo
     m = updateItems(m, map.values(), (it) =>
       ownFaces(m, mappedIds(mirrored[i] ? mirroredJoin(m, it, map) : it.record, map), it, map),
     );
+    m = withRoomLinks(m, map);
   });
   return dropFarRoofs(
     m,
