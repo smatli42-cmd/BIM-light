@@ -43,7 +43,7 @@ WC osou 450 od rohu = klik na ikonu, klik na WC, najet ke stěně, `450`, Enter.
 ## Pračka, dřez, výlevka a žebřík
 
 - **Pračka** a **Sušička** mají 600 × 600 × 850. **Na sobě se sušičkou** postaví na pračku sušičku stejné velikosti.
-  Kohout je ve výšce 500 a sifon 550.
+  Kohout je ve výšce 500 a sifon 550. V půdorysu jsou pak zkratky PR a SU nad sebou, ve výpisu dva řádky (PR1 a PR1-SU).
 - **Dřez**: **S odkapem** 800 × 500 se vkládá na pracovní desku; **Odkap** je Vpravo, Vlevo, nebo Bez. Druh
   **Jednoduchý** je dosavadní dřez, umí i osazení pod desku.
 - **Výlevka** 500 × 400 má horní hranu 400 nad podlahou, mřížku na kbelík a odpad 180.
@@ -99,7 +99,8 @@ Klikni na popisek místnosti (číslo a název). Stojí-li u jejích stěn něja
 
 - **Kóty** okótuje v půdorysu osy předmětů a baterií od rohu k rohu; dalším klikem kóty zmizí. **+** znamená, že přibyl
   předmět bez kóty. Kóty se drží předmětů: posuneš WC a míra se přepočítá. Leží za stěnou; když je za ní jiná místnost,
-  vedou uvnitř před předměty.
+  vedou uvnitř před předměty. Každá sada má své kóty: jsou-li zatím jen v sadě Studie, řádek to v sadě Projekt řekne
+  a klik je přidá i tam.
 - **Výkres koupelny** ukáže všechny stěny v měřítku 1:25: obklad, předměty, délky k osám a vpravo výšky ke každému druhu.
   Barevné značky jsou **vývody**: zelená odpad, červená teplá, modrá studená voda. Výšky jsou od čisté podlahy.
 - Zelený řádek říká, že nic nestojí ve stěně ani ve dveřích; jinak je tam, co opravit.
@@ -137,7 +138,7 @@ prohlížeč.
   „sprcha do pravého rohu s dveřmi 700, WC 450 od zástěny“.
 - Dotaz `item.wallSpots` vypíše volné úseky stěn a osy předmětů.
 - Kóty os udělá `fixture.dimension`, výkres `roomElevation.create` s `fixtures: "outlets"`; výšky a vývody místnosti vypíše
-  dotaz `fixture.room`.
+  dotaz `fixture.room`. S `viewId` se kóty týkají jen sady toho půdorysu.
 - Štítky dá místnosti `fixture.tag`, výrobek zapíše `itemType.update` (`maker`, `code`, `description`), výpis založí
   `schedule.create` se zdrojem `sanitary` a legendu z něj udělá `schedule.update` s `form: "cards"`.
 - Předstěnu postaví `wallFront.create` (bez měr vyplní mezeru) a změní `wallFront.update`; předmět k ní vloží `item.place`,

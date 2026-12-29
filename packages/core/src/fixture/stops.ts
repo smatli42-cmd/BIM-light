@@ -38,9 +38,10 @@ export function stopOf(n: Neighbour, side: AxisSide): AxisStop {
   return { side, t: side === 'left' ? n.hi : n.lo, kind: 'edge', id: n.id };
 }
 
-/** Nejbližší dorazy kolem osy `t` v úseku stěny. */
+/** Nejbližší dorazy kolem osy `t` v úseku stěny; kus od kolmé stěny, který do pásu jen zasahuje, dorazem není. */
 export function axisStops(run: FaceRun, near: readonly Neighbour[], t: number): AxisStops {
-  const all = (side: AxisSide) => near.map((n) => stopOf(n, side));
+  const from = near.filter((n) => !n.aside);
+  const all = (side: AxisSide) => from.map((n) => stopOf(n, side));
   const left = all('left').filter((s) => s.t < t - SAME && s.t > run.left.t);
   const right = all('right').filter((s) => s.t > t + SAME && s.t < run.right.t);
   return {

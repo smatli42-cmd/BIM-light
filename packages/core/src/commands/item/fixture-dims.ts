@@ -5,6 +5,7 @@ import { withLineThrough } from '../../dimension/align.ts';
 import { measureDimension } from '../../dimension/measure.ts';
 import type { Dimension } from '../../dimension/types.ts';
 import { fixtureDimPlan, fixtureDims, fixtureDimSpacing, fixtureWalls } from '../../fixture/dim-plan.ts';
+import { viewFixtureDims } from '../../fixture/dim-groups.ts';
 import type { Id } from '../../ids/index.ts';
 import { putDimensions, removeDimensions } from '../../model/update.ts';
 import type { Model } from '../../model/types.ts';
@@ -36,6 +37,14 @@ function layerOf(m: Model, p: Params, view: View | undefined): Id {
   return view ? activeAnnotationLayer(m, view) : fail('invalid', 'Podlaží nemá půdorys – zadejte viewId');
 }
 
+/** Kóty, které volání nahradí nebo smaže: jen z pohledu nebo skupiny, kterých se týká; jiná sada si své nechá. */
+function replaced(m: Model, p: Params, roomId: Id, view: View | undefined): Dimension[] {
+  if (p.annotationLayerId)
+    return fixtureDims(m, roomId).filter((d) => d.annotationLayerId === p.annotationLayerId);
+  if (!view || (p.remove && !p.viewId)) return fixtureDims(m, roomId);
+  return viewFixtureDims(m, roomId, view);
+}
+
 export const fixtureDimension = defineCommand<Params>({
   name: 'fixture.dimension',
   label: 'Okótovat zařizovací předměty',
@@ -43,7 +52,8 @@ export const fixtureDimension = defineCommand<Params>({
     'Okótuje v půdorysu zařizovací předměty místnosti roomId: u každé rovné stěny s předměty řetěz od rohu přes osy ' +
     '(WC, umyvadlo, baterie) a kraje (vana, sprcha, spotřebič) k rohu, od líce stěny, a za ním celkovou délku. Řady ' +
     'leží za stěnou, u stěny se sousední místností uvnitř před předměty. Kóty jdou s předmětem i se stěnou; opakované volání nahradí kóty z dřívějšího volání (ruční a zamčené zůstanou). remove = true ' +
-    'je jen smaže. distance = odstup řetězu od stěny nebo předmětů, spacing = odstup celkové délky (mm, výchozí podle ' +
+    'je jen smaže. S viewId nebo annotationLayerId se to týká jen kót, které půdorys ukazuje, nebo té skupiny: kóty v jiné ' +
+    'sadě zůstanou, takže sada Projekt může mít své vedle sady Studie. remove bez nich smaže všechny. distance = odstup řetězu od stěny nebo předmětů, spacing = odstup celkové délky (mm, výchozí podle ' +
     'měřítka půdorysu); skupina anotací z viewId / annotationLayerId, jinak aktivní skupina půdorysu podlaží. Vrací id nových kót.',
   group: 'Nábytek',
   examples: [{ roomId: 'ROOM_ID' }, { roomId: 'ROOM_ID', remove: true }],
@@ -60,13 +70,13 @@ export const fixtureDimension = defineCommand<Params>({
   ),
   run(model, p, ctx) {
     const room = roomOf(model, p.roomId);
-    const old = fixtureDims(model, room.id).filter((d) => !d.locked);
+    const view = viewFor(model, p, room.storeyId);
+    const old = replaced(model, p, room.id, view).filter((d) => !d.locked);
     const m = removeDimensions(
       model,
       old.map((d) => d.id),
     );
     if (p.remove) return { model: m };
-    const view = viewFor(m, p, room.storeyId);
     const layer = layerOf(m, p, view);
     const auto = fixtureDimSpacing(view?.scale ?? 50);
     const rows = fixtureDimPlan(m, room, {

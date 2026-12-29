@@ -12,6 +12,7 @@ export { itemFrame, itemShape, itemOutline, itemToPlan, type ItemFrame } from '.
 export { snapItemMove, snapItemPlace } from './snap.ts';
 export * from './template-for.ts';
 export { itemFacts, drawItemPlan } from './draw-view.ts';
+export { hasDryerOnTop } from './stacked.ts';
 export { itemSolids, type ItemSolid } from './solids.ts';
 export { itemsAt } from './pick.ts';
 export { typeSymbol, flatten, symbolUnderlay, type FlatShape } from './symbol.ts';

@@ -17,6 +17,7 @@ export {
   type FixtureState,
 } from './check.ts';
 export { OUTLET_PARAMS, outletsOf } from './outlets.ts';
+export { otherDimStyles, viewFixtureDims } from './dim-groups.ts';
 export { fixtureDims, fixtureDimState, fixtureDrawingName, fixtureWalls } from './dim-plan.ts';
 export { fixtureTags, fixtureTagState, isFixtureLink, roomFixtures } from './tags.ts';
 export { composedDescription } from './list-facts.ts';

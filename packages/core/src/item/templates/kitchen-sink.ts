@@ -125,14 +125,16 @@ export const KITCHEN_SINK: ItemTemplate = builtinItemTemplate(
       const bh = d - BACK - FRONT;
       const outline = shapeAt('roundRect', [w, d, 20], w / 2, d / 2, 'outline');
       const tap = num(p, 'tap') ? [circle(l.x, TAP_Y, 18)] : [];
-      const medium = [...outline, ...shapeAt('roundRect', [l.bowl, bh, BOWL_R], l.x, BACK + bh / 2), ...tap];
+      // Vana je i v hrubé kresbě: bez ní by kóta osy vedla do prázdna.
+      const coarse = [...outline, ...shapeAt('roundRect', [l.bowl, bh, BOWL_R], l.x, BACK + bh / 2)];
+      const medium = [...coarse, ...tap];
       const t = l.tray;
       const lines = t
         ? Array.from({ length: GROOVES }, (_, i) => t.x + ((i + 0.5) * t.w) / GROOVES).map((x) =>
             seg(x, BACK + 30, x, d - FRONT - 30),
           )
         : [];
-      return { coarse: outline, medium, fine: [...medium, circle(l.x, BACK + bh / 2, 40), ...lines] };
+      return { coarse, medium, fine: [...medium, circle(l.x, BACK + bh / 2, 40), ...lines] };
     },
   },
 );

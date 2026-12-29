@@ -3,12 +3,13 @@
 // podlažím a místností. Bez rozpisu se stejné kusy sečtou do počtu (Revit Plumbing Fixture Schedule). Výpis a legenda
 // (návrh zařizovacích předmětů Z6, fixture-list.ts) z něj berou popis, připojení, výrobek a značku; patří do nich i pračka
 // a sušička.
-import { FIXTURE_PICTURE } from '../fixture/list-picture.ts';
-import { listFacts } from '../fixture/list-facts.ts';
+import { dryerPart, FIXTURE_PICTURE } from '../fixture/list-picture.ts';
+import { dryerFacts, listFacts } from '../fixture/list-facts.ts';
 import { isListed } from '../fixture/listed.ts';
 import { roomAt, roomLabel } from '../furniture/facts.ts';
 import { itemOutline, itemShape } from '../item/frame.ts';
 import { productOf } from '../item/product.ts';
+import { hasDryerOnTop, STACKED_DRYER } from '../item/stacked.ts';
 import type { Item } from '../item/types.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
@@ -50,6 +51,23 @@ function row(m: Model, it: Item, roomId: ReturnType<typeof roomOf>): ScheduleRow
   };
 }
 
+/**
+ * Sušička na pračce jako další položka. Označení „PR1-SU“ se najde podle štítku pračky a nesplete se s označením
+ * samostatné sušičky; výrobce a kód má typ jen jeden, patří pračce.
+ */
+function dryerRow(m: Model, it: Item, washer: ScheduleRow): ScheduleRow {
+  const { size: _s, drain: _d, ...base } = washer;
+  return {
+    ...base,
+    [ELEMENT_CELL]: dryerPart(it.id),
+    mark: `${String(washer['mark'] ?? '')}-${STACKED_DRYER.label}`,
+    name: 'Sušička',
+    ...dryerFacts(m, it),
+    maker: '',
+    code: '',
+  };
+}
+
 /** Řádky všech předmětů bez filtru (štítek předmětu). */
 const allRows = modelMemo(
   () => '',
@@ -75,7 +93,8 @@ function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
     const roomId = roomOf(m, it);
     // Podle místnosti samé: dvě místnosti mohou mít stejné číslo i název.
     if (f.roomIds?.length && !(roomId && f.roomIds.includes(roomId))) return [];
-    return [row(m, it, roomId)];
+    const own = row(m, it, roomId);
+    return hasDryerOnTop(m, it) ? [own, dryerRow(m, it, own)] : [own];
   });
 }
 

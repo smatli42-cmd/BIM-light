@@ -3,22 +3,25 @@
 import { S } from '../commands/schema.ts';
 import { roomOf } from '../commands/room/room.ts';
 import { fixtureDimState, fixtureWalls } from '../fixture/dim-plan.ts';
+import { viewFixtureDims } from '../fixture/dim-groups.ts';
+import { viewOf } from '../commands/lookup.ts';
+import { hasDryerOnTop } from '../item/stacked.ts';
 import type { Id } from '../ids/index.ts';
 import { defineQuery } from './types.ts';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-export const fixtureRoom = defineQuery<{ roomId: Id }, unknown>({
+export const fixtureRoom = defineQuery<{ roomId: Id; viewId?: Id }, unknown>({
   name: 'fixture.room',
   label: 'Zařizovací předměty místnosti',
   description:
     'Zařizovací předměty a spotřebiče na rovných stěnách místnosti: walls = stěny v pořadí pohledů A, B… (mark, wallId, ' +
     'side, length) a na nich items (itemId, name, mark, marks = osy a kraje v mm od levého rohu při pohledu na stěnu z ' +
     'místnosti, outlets = vývody: kind hot / cold / drain, u od levého rohu, z nad podlahou; heights = kótované výšky). ' +
-    'dims = jsou osy v půdorysu okótované (none / some / all, příkaz fixture.dimension), drawings = výkresy místnosti ' +
+    'dims = jsou osy v půdorysu okótované (none / some / all, příkaz fixture.dimension; s viewId jen kóty, které ten půdorys ukazuje), stacked = na pračce stojí sušička, drawings = výkresy místnosti ' +
     's předměty (roomElevation.create s fixtures).',
   group: 'Nábytek',
-  params: S.object({ roomId: S.id }, ['roomId']),
+  params: S.object({ roomId: S.id, viewId: S.id }, ['roomId']),
   run(m, p) {
     const room = roomOf(m, p.roomId);
     return {
@@ -28,6 +31,7 @@ export const fixtureRoom = defineQuery<{ roomId: Id }, unknown>({
           itemId: it.id,
           name: m.itemTypes[it.typeId]?.name ?? '',
           mark: m.itemTypes[it.typeId]?.mark ?? '',
+          ...(hasDryerOnTop(m, it) && { stacked: true }),
           marks: marks.map((k) => r1(k.u)),
           outlets: (outlets?.outlets ?? []).map((o) => ({
             ...{ kind: o.kind, u: r1((outlets?.u ?? 0) + o.shift), z: r1(o.z) },
@@ -35,7 +39,7 @@ export const fixtureRoom = defineQuery<{ roomId: Id }, unknown>({
           heights: outlets?.heights ?? [],
         })),
       })),
-      dims: fixtureDimState(m, room),
+      dims: fixtureDimState(m, room, p.viewId ? viewFixtureDims(m, room.id, viewOf(m, p.viewId)) : undefined),
       drawings: Object.values(m.roomElevations)
         .filter((e) => e.roomId === room.id && e.fixtures)
         .map((e) => e.id),

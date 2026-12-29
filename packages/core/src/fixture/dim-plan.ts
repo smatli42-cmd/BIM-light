@@ -166,9 +166,12 @@ export function dropRoomDims(m: Model, roomIds: Iterable<Id>): Model {
 const refKey = (r: DimRef): string => (isOutlineRef(r) ? `${r.ownerId}/${r.edge}` : `${r.wallId}:${r.face}`);
 const pairKey = (a: DimRef, b: DimRef): string => [refKey(a), refKey(b)].sort().join('|');
 
-/** Jsou předměty okótované? `some` = nějaké kóty jsou, ale předmět přibyl, zmizel nebo přešel na jinou stěnu. */
-export function fixtureDimState(m: Model, room: Room): 'none' | 'some' | 'all' {
-  const have = fixtureDims(m, room.id);
+/** Jsou předměty okótované kótami `have`? `some` = nějaké jsou, ale předmět přibyl, zmizel nebo přešel na jinou stěnu. */
+export function fixtureDimState(
+  m: Model,
+  room: Room,
+  have: readonly Dimension[] = fixtureDims(m, room.id),
+): 'none' | 'some' | 'all' {
   if (!have.length) return 'none';
   const seen = new Set(have.flatMap((d) => (d.kind === 'linear' ? [pairKey(...d.refs)] : [])));
   const want = fixtureDimPlan(m, room).flatMap((r) => r.pairs.map(([a, b]) => pairKey(a, b)));

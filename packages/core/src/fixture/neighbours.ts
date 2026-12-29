@@ -23,6 +23,8 @@ export interface Neighbour {
   readonly axis?: number;
   /** Dvojumyvadlo: osy obou mís zleva doprava, měří se od bližší. */
   readonly axes?: readonly [number, number];
+  /** Do pásu jen zasahuje od kolmé stěny (žebřík na boční stěně): místo zabírá, ale míra od něj nezačíná. */
+  readonly aside?: true;
 }
 
 /** Pás, ve kterém se soused hledá: hloubka před lícem a výšky nad ±0 (mm). */
@@ -38,15 +40,19 @@ export interface Band {
 /** Předmět zády u stěny, i když na ní není uchycený (mm od líce). */
 const BY_WALL = 300;
 const FAR = 1e6;
+/** Kus blíž než tolik k líci stojí u něj a vyplňuje roh (vana, linka), dál jen zasahuje do pásu (mm). */
+const AT_WALL = 100;
 
-/** Rozsah části kusu v pásu před lícem; null = není v něm. */
-function rangeIn(line: FaceLine, p: PiecePart, b: Band): { lo: number; hi: number } | null {
+/** Rozsah části kusu v pásu před lícem a jeho vzdálenost od líce; null = není v něm. */
+function rangeIn(line: FaceLine, p: PiecePart, b: Band): { lo: number; hi: number; gap: number } | null {
   if (Math.min(p.z1, b.z1) - Math.max(p.z0, b.z0) <= 1) return null;
   const local = p.outline.map((q) => ({ x: line.tOf(q), y: line.depthOf(q) }));
-  const xs = clipRect(planePolygon(local), rect(-FAR, 1, FAR, Math.max(2, b.depth - 1)))
-    .flatMap((x) => x.outer)
-    .map((q) => q.x);
-  return xs.length ? { lo: Math.min(...xs), hi: Math.max(...xs) } : null;
+  const inside = clipRect(planePolygon(local), rect(-FAR, 1, FAR, Math.max(2, b.depth - 1))).flatMap(
+    (x) => x.outer,
+  );
+  if (!inside.length) return null;
+  const xs = inside.map((q) => q.x);
+  return { lo: Math.min(...xs), hi: Math.max(...xs), gap: Math.min(...inside.map((q) => q.y)) };
 }
 
 /** Osa předmětu, který stojí zády k tomuto líci. */
@@ -112,7 +118,10 @@ export function neighbours(m: Model, line: FaceLine, b: Band, own: ReadonlySet<I
       if (own.has(id) || (tap && !b.tap)) return [];
       const axis = item ? axisOf(m, line, item) : null;
       const r = rangeIn(line, part, axis === null ? b : { ...b, z0: -FAR, z1: FAR });
-      return r ? [{ id, ...r, ...(axis !== null && item && { axis, ...bowlsOf(m, item, axis) }) }] : [];
+      if (!r) return [];
+      const { gap, ...range } = r;
+      if (axis !== null && item) return [{ id, ...range, axis, ...bowlsOf(m, item, axis) }];
+      return [{ id, ...range, ...(gap > AT_WALL && { aside: true as const }) }];
     })
     .sort((x, y) => x.lo - y.lo);
 }

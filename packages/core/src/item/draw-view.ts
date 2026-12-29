@@ -12,6 +12,7 @@ import { viewShows } from '../view/hidden.ts';
 import type { View } from '../view/types.ts';
 import { itemFrame, itemShape, itemToPlan } from './frame.ts';
 import { asHidden, panelCovered } from './panel-hidden.ts';
+import { hasDryerOnTop, STACKED_DRYER } from './stacked.ts';
 import { itemPlanShapes, type FlatShape } from './symbol.ts';
 import type { Item } from './types.ts';
 
@@ -66,7 +67,7 @@ export function drawItemPlan(m: Model, it: Item, gx: ElementGraphics, view: View
 
 /**
  * Zkratka spotřebiče uprostřed obrysu (STAV-nabytek-spotrebice, Rozhodl Code 3): text z typu, barva a
- * viditelnost podle obrysu předmětu, výška písma popisek výkresu.
+ * viditelnost podle obrysu předmětu, výška písma popisek výkresu. Pračka se sušičkou na sobě má zkratky nad sebou.
  */
 export function applianceLabel(
   m: Model,
@@ -74,22 +75,30 @@ export function applianceLabel(
   gx: ElementGraphics,
   at: { x: number; y: number },
   ex: { x: number; y: number },
+  part: 'both' | 'washer' | 'dryer' = 'both',
 ): Primitive[] {
-  const text = m.itemTypes?.[it.typeId]?.appliance?.label?.trim();
+  const own = m.itemTypes?.[it.typeId]?.appliance?.label?.trim();
+  const two = hasDryerOnTop(m, it) && part === 'both';
+  const texts = [part === 'dryer' ? '' : own, two || part === 'dryer' ? STACKED_DRYER.label : ''].filter(
+    (x): x is string => !!x,
+  );
   const stroke = gx.item('item.outline')?.stroke;
-  if (!text || !stroke) return [];
+  if (!texts.length || !stroke) return [];
   const dir = ex.x < -1e-9 || (Math.abs(ex.x) < 1e-9 && ex.y < 0) ? { x: -ex.x, y: -ex.y } : ex;
-  return [
-    {
+  const s = texts.length > 1 ? itemShape(m, it) : null;
+  const step = s ? Math.min(s.width, s.depth) / 4 : 0;
+  return texts.map((text, i): Primitive => {
+    const up = step * (1 - 2 * i);
+    return {
       kind: 'text',
-      at,
+      at: { x: at.x - dir.y * up, y: at.y + dir.x * up },
       text,
       heightMm: m.display.paperSizes.labelText,
       angle: Math.atan2(dir.y, dir.x),
       color: stroke.color,
       source: { elementId: it.id, role: 'zkratka spotřebiče' },
-    },
-  ];
+    };
+  });
 }
 
 export function drawItems(m: Model, view: View, log?: SkipLog): Primitive[] {

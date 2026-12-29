@@ -4,6 +4,7 @@
 import { formatLength, groupThousands } from '../dimension/format.ts';
 import { itemFrame, itemShape, itemTemplateOf } from '../item/frame.ts';
 import { productOf } from '../item/product.ts';
+import { STACKED_DRYER } from '../item/stacked.ts';
 import { builtinOf } from '../item/template-for.ts';
 import { fullParams } from '../item/templates/index.ts';
 import type { Item, ItemParams, ItemShape, ItemType } from '../item/types.ts';
@@ -81,13 +82,12 @@ const TAP: Spec = {
 
 /** Připojení pračky a sušičky podle přípojek typu. */
 const PIPE = { water: 'S', drain: 'K DN 40', '230V': '230 V', '400V': '400 V' } as const;
-const machine = ({ type }: Piece) => {
-  const has = type.appliance?.connections ?? [];
-  return (['water', 'drain', '230V', '400V'] as const)
+const pipesOf = (has: readonly string[]) =>
+  (['water', 'drain', '230V', '400V'] as const)
     .filter((k) => has.includes(k))
     .map((k) => PIPE[k])
     .join(', ');
-};
+const machine = ({ type }: Piece) => pipesOf(type.appliance?.connections ?? []);
 
 const SPECS: Readonly<Record<string, Spec>> = {
   washbasin: { ...BASIN, name: 'Umyvadlo závěsné' },
@@ -129,7 +129,8 @@ const SPECS: Readonly<Record<string, Spec>> = {
   tapDeck: { dims: () => NONE },
   slopSink: { name: 'Výlevka s mřížkou', dims: flat, top: rim, pipes: 'K DN 110' },
   washer: {
-    name: ({ p }) => (on(p, 'stack') ? 'Pračka se sušičkou na sobě' : 'Pračka volně stojící'),
+    name: ({ p }) => (on(p, 'stack') ? 'Pračka, na ní sušička' : 'Pračka volně stojící'),
+    dims: ({ s, p }) => by(s.width, s.depth, n(p, 'height')),
     pipes: machine,
   },
   dryer: { name: 'Sušička volně stojící', pipes: machine },
@@ -158,6 +159,19 @@ function pieceOf(m: Model, it: Item) {
 export function composedDescription(m: Model, it: Item): string {
   const o = pieceOf(m, it);
   return o ? describe(o.x, o.spec, o.template) : '';
+}
+
+/** Údaje sušičky na pračce: je stejně velká, má vlastní řádek výpisu. */
+export function dryerFacts(m: Model, it: Item): ListFacts | null {
+  const o = pieceOf(m, it);
+  if (!o) return null;
+  const { s, p } = o.x;
+  return {
+    description: 'Sušička na pračce',
+    dims: by(s.width, s.depth, n(p, 'height')),
+    top: NONE,
+    connections: pipesOf(STACKED_DRYER.connections),
+  };
 }
 
 /** Údaje do výpisu; null = kus nemá platný typ nebo tvar. */

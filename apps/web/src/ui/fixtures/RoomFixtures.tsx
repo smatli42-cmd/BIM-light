@@ -9,10 +9,14 @@ import {
   fixtureTagState,
   fixtureWalls,
   isFixtureList,
+  hasDryerOnTop,
+  layerState,
+  otherDimStyles,
   roomFixtures,
   roomFronts,
   roomInfo,
   roomLabel,
+  viewFixtureDims,
   type Item,
   type Room,
 } from '@bim-light/core';
@@ -34,28 +38,52 @@ const NOTE = {
 /** 1 předmět, 2–4 předměty, 5 a víc předmětů. */
 const pieces = (n: number) => `${n} ${n === 1 ? 'předmět' : n > 1 && n < 5 ? 'předměty' : 'předmětů'}`;
 
-function Dims({ s, r }: P) {
-  const state = useMemo(() => fixtureDimState(s.model, r), [s.model, r]);
+const inSets = (names: readonly string[]) =>
+  names.length
+    ? `jsou v ${names.length > 1 ? 'sadách' : 'sadě'} ${names.join(', ')}`
+    : 'jsou ve skryté skupině';
+
+/** Stav řádku Kóty v tomto půdorysu a co udělá klik. */
+function dimsLine(s: Session, r: Room) {
+  const { model: m, view } = s;
+  const have = viewFixtureDims(m, r.id, view);
+  const state = fixtureDimState(m, r, have);
+  const run = (o: object) => () => s.run('fixture.dimension', { roomId: r.id, viewId: view.id, ...o });
+  // Skupina vypnutá jen v tomto pohledu: kóty tu jsou, klik je ukáže.
+  const off = have.find((d) => !layerState(m.display, view, d.annotationLayerId).visible)?.annotationLayerId;
+  if (off)
+    return {
+      ...{ state: 'some', sign: '+', title: 'Zapne skupinu kót v tomto pohledu' },
+      note: `skupina ${m.display.layers[off]?.name ?? ''} je tu vypnutá, ukázat`,
+      act: () => s.run('view.setLayerState', { viewId: view.id, layerId: off, visible: true }),
+    };
+  if (state === 'none' && fixtureDims(m, r.id).length)
+    return {
+      ...{ state, sign: '+', title: 'Okótuje osy i v této sadě, kóty v druhé sadě zůstanou' },
+      ...{ note: `${inSets(otherDimStyles(m, r.id, view))}, přidat i sem`, act: run({}) },
+    };
   const [note, sign] = NOTE[state];
+  return state === 'all'
+    ? { state, sign, note, title: 'Smaže kóty os v půdorysu', act: run({ remove: true }) }
+    : { state, sign, note, title: 'Okótuje osy předmětů v půdorysu', act: run({}) };
+}
+
+function Dims({ s, r }: P) {
+  const line = useMemo(() => dimsLine(s, r), [s.model, s.view, r]);
   return (
     <button
       type="button"
       class="fx-line"
       data-testid="fixture-dims"
-      aria-pressed={state === 'all'}
-      title={state === 'all' ? 'Smaže kóty os v půdorysu' : 'Okótuje osy předmětů v půdorysu'}
-      onClick={() =>
-        s.run('fixture.dimension', {
-          roomId: r.id,
-          ...(state === 'all' ? { remove: true } : { viewId: s.viewId }),
-        })
-      }
+      aria-pressed={line.state === 'all'}
+      title={line.title}
+      onClick={() => line.act()}
     >
       <span>
         <b>Kóty</b>
-        <small>{note}</small>
+        <small>{line.note}</small>
       </span>
-      <i aria-hidden="true">{sign}</i>
+      <i aria-hidden="true">{line.sign}</i>
     </button>
   );
 }
@@ -164,13 +192,18 @@ function Shown({ s, r }: P) {
     [s.model, r],
   );
   // Po smazání všech předmětů jde řádkem Kóty smazat zbylá celková délka.
-  if (!ids.size && !fixtureDims(s.model, r.id).length) return null;
+  if (!ids.size && !viewFixtureDims(s.model, r.id, s.view).length) return null;
+  // Sušička na pračce je v modelu s ní jeden kus, předměty jsou dva.
+  const stacked = [...ids].filter((id) => {
+    const it = s.model.items[id];
+    return !!it && hasDryerOnTop(s.model, it);
+  }).length;
   const area = (roomInfo(s.model, r).area / 1e6).toFixed(2).replace('.', ',');
   return (
     <div class="fx-room" data-testid="fixture-room">
       <header>
         <b>{roomLabel(s.model, r.id)}</b>
-        <small>{`${area} m² · ${withFronts(ids.size, roomFronts(s.model, r).length)}`}</small>
+        <small>{`${area} m² · ${withFronts(ids.size + stacked, roomFronts(s.model, r).length)}`}</small>
       </header>
       <Dims s={s} r={r} />
       <Tags s={s} r={r} />

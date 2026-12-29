@@ -97,6 +97,35 @@ describe(`${T}: koupelna v panelu místnosti`, () => {
     expect(count()).toBe(0);
   });
 
+  it('zaklady 28: v sadě Projekt řádek Kóty řekne, že jsou ve Studii, a jedním klikem je přidá i sem', () => {
+    const s = session();
+    const before = Object.keys(s.model.dimensions).length;
+    const styleId = present(Object.values(s.model.display.styles).find((x) => x.name === 'Projekt')).id;
+    const res = s.run('view.create', { storeyId: s.storeyId, styleId });
+    s.viewId = present(res.ok ? res.created[0] : null);
+    expect(roomPanel(s).text('fixture-dims')).toMatch(/jsou v sadě Studie, přidat i sem\+$/);
+    roomPanel(s).click('fixture-dims');
+    expect(Object.keys(s.model.dimensions)).toHaveLength(2 * before);
+    expect(roomPanel(s).text('fixture-dims')).toMatch(/✓$/);
+    // Skupina vypnutá v pohledu: klik ji zapne, nic nemaže.
+    const layerId = present(Object.values(s.model.dimensions).at(-1)).annotationLayerId;
+    s.run('view.setLayerState', { viewId: s.viewId, layerId, visible: false });
+    expect(roomPanel(s).text('fixture-dims')).toMatch(/je tu vypnutá, ukázat/);
+    roomPanel(s).click('fixture-dims');
+    expect(roomPanel(s).text('fixture-dims')).toMatch(/✓$/);
+    expect(Object.keys(s.model.dimensions)).toHaveLength(2 * before);
+  });
+
+  it(`${T}: pračka se sušičkou na sobě se počítá za dva předměty`, () => {
+    const s = new Session(buildSample(present(findSample('technicka-mistnost')), sequentialIds()));
+    const before = roomPanel(s, 'Technická místnost').text('fixture-room');
+    const it = present(Object.values(s.model.items).find((x) => Number(x.params['stack'] ?? 0)));
+    s.run('item.update', { itemId: it.id, params: { stack: 0 } });
+    const after = roomPanel(s, 'Technická místnost').text('fixture-room');
+    const n = (t: string) => Number(/· (\d+) předmět/.exec(t)?.[1]);
+    expect(n(before)).toBe(n(after) + 1);
+  });
+
   it(`${T}: Výkres koupelny otevře hotový, a když není, založí ho s předměty a vývody`, () => {
     const s = session();
     const drawings = () => Object.values(s.model.roomElevations);

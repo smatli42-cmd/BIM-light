@@ -178,6 +178,14 @@ Z5 A:
 63. Výrobce a kód pračky a sušičky jsou tytéž údaje jako u spotřebiče.
 64. IFC: vývody jsou porty předmětu (jen s přepínačem), předstěna `PLUMBINGWALL`; žlab je součást sprchy, ne samostatný
     `IfcWasteTerminal`.
+65. Míra začíná jen od kusu, který stojí u téže stěny (do 100 mm od líce). Kus na kolmé stěně, který do pásu jen zasahuje,
+    místo zabírá, ale měří se od rohu.
+66. Pračka se sušičkou na sobě je v modelu jeden kus. V půdorysu má PR a pod tím SU, v panelu místnosti se počítá za dva
+    předměty a ve výpisu má dva řádky; sušička má označení pračky s příponou („PR1-SU“). Výrobce a kód patří pračce – kdo
+    potřebuje i výrobce sušičky, vloží ji jako samostatný předmět. V IFC zůstává jeden kus.
+67. Dřez s odkapem má v hrubé kresbě (sada Studie) i vanu.
+68. Kóty os patří sadě, ve které vznikly (základ 28): každá sada má své. Řádek Kóty v jiné sadě řekne, kde jsou, a klik je
+    přidá i tam; smazání se týká jen sady, ve které se pracuje. Je-li skupina kót vypnutá v pohledu, klik ji zapne.
 
 ## Maketa × program (Z1)
 
