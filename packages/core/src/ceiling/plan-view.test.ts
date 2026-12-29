@@ -1,9 +1,11 @@
 // Pohled na strop (návrh podhledů, kap. 5 a pokyn uživatele 27. 12. 2026): druh pohledu `ceiling`, co ukazuje a jak se zakládá.
 import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../drawing/primitives.ts';
+import { vec } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { drawView, isSelectable } from '../view/draw-view.ts';
 import type { View } from '../view/types.ts';
+import type { Wall } from '../wall/types.ts';
 import { ceilingsOver } from './pick.ts';
 import { island, living } from './testing.ts';
 
@@ -65,6 +67,36 @@ describe(P, () => {
     t.f.run('ceiling.updateLevel', { ceilingId: t.ceilingId, levelId: t.drop, typeId: 'po5' });
     // Sníženina 3 600 × 1 500: svislé spáry po 600 (5) a vodorovné s krajem nejmíně 300 (2).
     expect(drawn(t.f.model, 'rastr podhledu')).toHaveLength(7);
+  });
+
+  it(`${P}: předstěna nižší než podhled není proříznutá, má jen obrys; do stropu a v půdorysu proříznutá je`, () => {
+    const t = living();
+    const { storeyId } = strop(t.f.model);
+    const typeId = (t.f.model.elements[t.walls[0] ?? ''] as Wall).typeId;
+    const [id = ''] = t.f.run('wall.create', {
+      ...{
+        storeyId,
+        typeId,
+        path: { kind: 'line', start: vec(2500, 2500), end: vec(4000, 2500) },
+      },
+    });
+    const height = (mm: number) =>
+      t.f.run('wall.setHeight', {
+        wallIds: [id],
+        height: { baseOffset: 0, top: { kind: 'height', value: mm } },
+      });
+    height(1200);
+    const roles = (view: View) =>
+      new Set(
+        drawView(t.f.model, view.id)
+          .primitives.filter((p) => p.source.elementId === id)
+          .map((p) => p.source.role),
+      );
+    expect([...roles(strop(t.f.model))]).toEqual(['stěna pod řezem']);
+    const plan = Object.values(t.f.model.views).find((v) => !v.kind) as View;
+    expect(roles(plan)).not.toContain('stěna pod řezem');
+    height(2700);
+    expect(roles(strop(t.f.model))).not.toContain('stěna pod řezem');
   });
 
   it(`${P}: má orientaci půdorysu, ukazuje stěny a ne podlahu, desku ani místnost`, () => {

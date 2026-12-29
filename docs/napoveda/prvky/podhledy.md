@@ -106,7 +106,8 @@ podhledem žádný řez nevede, založí se. Dělítko mezi okny jde táhnout.
 
 S prvním podhledem na podlaží vznikne pohled **Podhledy** a název podlaží (v *Obsahu* mezi pohledy). Strop ukazuje ve stejné
 orientaci jako půdorys. Tmavší plocha je níž, v rámečku je výška a při víc skladbách i jejich značka. Kreslí se čela, krčky
-kaslíků, LED pásky, záclony, spáry kazet a lamel a kroužky děrované desky; nábytek v něm není. Do úzké úrovně se rámeček nevejde a vynechá se.
+kaslíků, LED pásky, záclony, spáry kazet a lamel a kroužky děrované desky; nábytek v něm není.
+Stěna, která k podhledu nesahá (třeba nízká předstěna za WC), má jen tenký obrys. Do úzké úrovně se rámeček nevejde a vynechá se.
 
 V něm jeden klik do plochy otevře úroveň a klik na čáru hranu.
 
