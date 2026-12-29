@@ -3,7 +3,7 @@ import { vec } from '../geometry/index.ts';
 import { computeSchedule } from '../schedule/compute.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
-import { roomTiling, withWaste } from './tiles.ts';
+import { roomTiling, tileCounts, withWaste } from './tiles.ts';
 import { tileLookOf } from '../testing/tile-look.ts';
 
 /** Místnost 4000 × 3000 (vnitřní líce) s dlažbou 600 × 600 bez spáry na střed. */
@@ -69,6 +69,25 @@ describe('prvky stavby 9: spárořez ploch místnosti', () => {
     expect(after[0]!.layout.whole).toBeLessThan(before[0]!.layout.whole);
     const cutJoints = after[0]!.layout.joints.filter((j) => j.a.y > 899 && j.a.y < 1501 && j.b.y > 1501);
     expect(cutJoints).toHaveLength(0);
+  });
+
+  it('prvky stavby 9: souhrn dlaždic místnosti sečte plochy i kusy všech líců', () => {
+    const f = fixture();
+    const { roomId, typeId } = bath(f);
+    f.run('covering.setZones', { roomId, zones: [{ typeId, top: null }] });
+    const all = roomTiling(f.model, f.model.rooms[roomId]!);
+    expect(all.length).toBeGreaterThan(4);
+    const [sum] = tileCounts(all);
+    // Podlaha 4 × 3 m a čtyři stěny; vnitřní líce místnosti jsou v ose zadání.
+    const box = floor(f, roomId).polygons[0]!.outer;
+    const [w, d] = (['x', 'y'] as const).map(
+      (k) => Math.max(...box.map((p) => p[k])) - Math.min(...box.map((p) => p[k])),
+    ) as [number, number];
+    const height = all
+      .find((t) => t.surface.place === 'wall')!
+      .polygons[0]!.outer.reduce((m, p) => Math.max(m, p.y), 0);
+    expect(sum!.area).toBeCloseTo(w * d + 2 * (w + d) * height, 0);
+    expect(sum!.whole).toBe(all.reduce((n, t) => n + t.layout.whole, 0));
   });
 
   it('prvky stavby 9: spárořez v půdorysu jen ve stylu Projekt, vypínatelný ve stylu', () => {
