@@ -108,49 +108,10 @@ import { drawingRender } from './drawing-render.ts';
 import { projectSummary } from './project-summary.ts';
 import { stairList, stairRulesList, stairSolve, stairTypeList } from './stairs.ts';
 import { railingList, railingProfileList, railingRulesList, railingTypeList } from './railings.ts';
-import { cabinetCheckQuery } from './cabinet-check.ts';
-import { cabinetLegsQuery } from './cabinet-legs.ts';
-import { cabinetFittingsQuery } from './cabinet-fittings.ts';
-import { cabinetGraphicsQuery } from './cabinet-graphics.ts';
-import { cabinetPartTemplates } from './cabinet-part-templates.ts';
-import { cabinetKitQuery } from './cabinet-kit.ts';
-import { cabinetTableQuery } from './cabinet-table.ts';
-import { cabinetPartsQuery } from './cabinet-parts.ts';
-import { cabinetBoardEdges } from './cabinet-board-edges.ts';
-import { elementOutline2d } from './element-outline2d.ts';
-import { cabinetBentBoards, cabinetSlats } from './cabinet-path-parts.ts';
-import { furnitureList } from './furniture.ts';
-import { furniturePlanCover } from './furniture-cover.ts';
-import {
-  cabinetAutoDimsQuery,
-  cabinetList,
-  cabinetGet,
-  cabinetTypeList,
-  furnitureCatalogQuery,
-} from './cabinets.ts';
-import { cabinetSpaces } from './cabinet-spaces.ts';
-import { cabinetFronts } from './cabinet-fronts.ts';
-import { cabinetDimsQuery } from './cabinet-dims.ts';
-import { fixtureRoom } from './fixture-room.ts';
-import { itemWallSpots } from './fixtures.ts';
-import { itemList, itemSymbol, itemTemplates } from './items.ts';
-import { itemFunctionsQuery } from './item-functions.ts';
-import {
-  itemTemplateEvaluate,
-  itemTemplateFlex,
-  itemTemplateGet,
-  itemTemplateLanguage,
-  itemTemplateUsage,
-} from './item-templates.ts';
-import { itemTemplateFlexMatrix, itemTemplatePlacements } from './item-template-edit.ts';
-import { itemTemplateExport } from './item-template-file.ts';
-import { itemUpholstery } from './item-upholstery.ts';
-import { itemSchedule } from './item-schedule.ts';
-import { applianceList } from './appliances.ts';
 import { CEILING_QUERIES } from './ceilings.ts';
 import { FOUNDATION_QUERIES } from './foundation.ts';
-import { worktopList } from './worktops.ts';
 import { assemblyList } from './assemblies.ts';
+import { CABINET_QUERIES, FURNITURE_QUERIES } from './furniture-all.ts';
 import { cutoutGapsQuery } from './cutout-gaps.ts';
 
 import { sectionMoveVectorQuery, selectionGripsQuery } from './move-copy.ts';
@@ -255,47 +216,9 @@ export const CORE_QUERIES = [
   railingTypeList,
   railingRulesList,
   railingProfileList,
-  cabinetList,
-  cabinetGet,
-  cabinetTypeList,
-  furnitureCatalogQuery,
-  cabinetAutoDimsQuery,
-  cabinetSpaces,
-  cabinetFronts,
-  cabinetDimsQuery,
-  cabinetPartsQuery,
-  cabinetBoardEdges,
-  elementOutline2d,
-  cabinetBentBoards,
-  cabinetSlats,
-  furnitureList,
-  furniturePlanCover,
+  ...CABINET_QUERIES,
   ...LABEL_QUERIES,
-  cabinetFittingsQuery,
-  cabinetGraphicsQuery,
-  cabinetLegsQuery,
-  cabinetTableQuery,
-  cabinetKitQuery,
-  cabinetPartTemplates,
-  cabinetCheckQuery,
-  itemTemplates,
-  itemTemplateGet,
-  itemTemplateEvaluate,
-  itemTemplateUsage,
-  itemTemplateFlex,
-  itemTemplateFlexMatrix,
-  itemTemplatePlacements,
-  itemTemplateExport,
-  itemSchedule,
-  itemUpholstery,
-  itemTemplateLanguage,
-  itemFunctionsQuery,
-  itemList,
-  itemWallSpots,
-  fixtureRoom,
-  itemSymbol,
-  applianceList,
-  worktopList,
+  ...FURNITURE_QUERIES,
   ...FOUNDATION_QUERIES,
   ...CEILING_QUERIES,
   assemblyList,
