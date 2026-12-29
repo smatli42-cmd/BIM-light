@@ -15,7 +15,8 @@ obývák a ložnice s jednou zásuvkou, vypínačem a svítidlem.
 
 ## Jak vložit
 
-1. Nástroj **Elektro** v paletě vlevo. Když pohled není ve stylu Elektro, info box nabídne
+1. V paletě vlevo klikni na **Nábytek** dvakrát po sobě: první klik otevře přehled nábytku, druhý nabídku, ve které je
+   **Elektro**. Když pohled není ve stylu Elektro, info box nabídne
    **Přepnout na Elektro**.
 2. V info boxu vyber **typ** – seznam je po skupinách Přístroje, Zařízení, Svítidla, Rozvaděče. U typu na stěnu
    můžeš předem změnit **výšku** nad podlahou a **označení** (Z1, S1…).

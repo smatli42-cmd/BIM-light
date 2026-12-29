@@ -15,7 +15,7 @@ Vyzkoušej ve scéně [Volný nábytek](ukazka:predmety): obývák s pohovkou, k
 
 ## Jak vložit
 
-1. Nástroj **Předmět** v paletě vlevo; v info boxu vyber šablonu ze seznamu a natočení čela (0 = čelo dolů).
+1. V paletě vlevo klikni na **Nábytek** dvakrát po sobě a v nabídce zvol **Předmět**; v info boxu vyber šablonu ze seznamu a natočení čela (0 = čelo dolů).
    **Mezerník** otočí vkládaný předmět o 90°.
 2. Klikni do půdorysu: bod kliku je **střed zadní hrany** – předmět stojí zády k bodu, čelem do místnosti.
    U stěny se předmět **přichytí** zády k líci, u skříně nebo jiného předmětu bokem k boku (jen posun,

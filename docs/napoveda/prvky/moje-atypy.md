@@ -24,7 +24,7 @@ soubor i šablona, takže ji máš i na jiném počítači). Ukázka [Moje atypy
 
 - Vyber atyp a v info boxu **Uložit do knihovny…** – uloží se i se spotřebiči v přihrádkách (bez pracovní desky).
 - U vybrané sestavy uloží **Uložit do knihovny…** všechny kusy, společné díly (sokl, krycí deska, bok),
-  pracovní deska a spotřebiče.
+  pracovní desku a spotřebiče.
 - Uložení pod stejným názvem (po potvrzení) vytvoří **novou verzi** téže položky.
 
 ## Jak vložit
