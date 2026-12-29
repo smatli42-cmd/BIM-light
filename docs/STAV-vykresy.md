@@ -300,7 +300,9 @@ Rozhodl Code (revize 2026-12-29, k potvrzení): titulek kresby delší než mís
 razítka (neláme se a nezkracuje). Krátké titulky mají dál výšku z nastavení.
 
 Rozhodl Code (zkušební stavby 2026-12-29, k potvrzení): automatický název výkresu dává první kresba; tabulka jen
-tehdy, když na výkrese žádná kresba není. Home, Z a přiblížení ve spodní liště patří na výkrese listu.
+tehdy, když na výkrese žádná kresba není. Výkres z vydání 1 a 2, který se jmenoval po
+tabulce, si při převodu souboru starý název zapíše, aby se hotový výkres nepřejmenoval; vymazáním pole se název vrátí
+na automatický. Text dílce v kusovníku se zalomí až od 90 mm, běžné kusovníky na výkresech zůstanou stejně vysoké. Home, Z a přiblížení ve spodní liště patří na výkrese listu.
 
 Rozhodl Code (zkušební stavby 2026-12-29, k potvrzení): výkres založený přetažením nebo umístěním jedné kresby
 dostane nejmenší formát od A3 výš, na který se kresba vejde; nevejde-li se ani na A0, zůstane A3. Tažení do prázdna
