@@ -7,6 +7,7 @@ import type { Ceiling } from '../ceiling/types.ts';
 import { fail } from '../commands/types.ts';
 import { detachedFooting } from '../footing/detach.ts';
 import { hostIdOf, solvedFooting } from '../footing/foundation.ts';
+import type { Dimension } from '../dimension/types.ts';
 import type { Footing } from '../footing/types.ts';
 import { leafMembers } from '../group/members.ts';
 import type { Id } from '../ids/index.ts';
@@ -93,8 +94,22 @@ function aloneCeiling(source: Model, items: ReadonlySet<Id>, whole: Ceiling): Ce
   return outline ? { ...c, outline } : c;
 }
 
+/** Popisek prvku, který ve výběru není: bez něj by ukazoval do prázdna, do balíčku nejde. */
+const lostLabel = (it: ModelItem, items: ReadonlySet<Id>): boolean =>
+  it.kind === 'draft' &&
+  it.record.shape.kind === 'label' &&
+  !!it.record.shape.link &&
+  !items.has(it.record.shape.link.elementId);
+
+/** Kóta, jejíž původce (základ, schodiště, místnost) ve výběru není, jde jako ručně nakreslená. */
+function ownDimension(items: ReadonlySet<Id>, d: Dimension): Dimension {
+  const { generatorId, ...rest } = d;
+  return generatorId && !items.has(generatorId) ? rest : d;
+}
+
 /** Záznam prvku do balíčku: navázaný prvek bez hostitele ve výběru jde jako samostatný. */
 function packed(source: Model, items: ReadonlySet<Id>, it: ModelItem): ModelItem['record'] {
+  if (it.kind === 'dimension') return ownDimension(items, it.record);
   if (it.kind === 'footing') return aloneFooting(source, items, it.record);
   return it.kind === 'ceiling' ? aloneCeiling(source, items, it.record) : it.record;
 }
@@ -105,6 +120,7 @@ function seed(source: Model, items: ReadonlySet<Id>): Model {
   const buildings = new Set<Id>();
   for (const id of items) {
     const it = itemOf(source, id) as ModelItem;
+    if (lostLabel(it, items)) continue;
     m = put(m, CROSS_RULES[it.kind].part, packed(source, items, it));
     const storey = itemStorey(source, it);
     if (storey) buildings.add(source.storeys[storey]?.buildingId ?? '');
@@ -207,7 +223,8 @@ export function packSelection(source: Model, selection: SelectionIds): ClipPacka
   for (const id of ids) if (!itemOf(source, id)) fail('not-found', `Prvek ${id} v projektu není`);
   const model = closure(source, seed(source, withDependents(source, ids)));
   const selection2 = kept(sel, model);
-  if (!Object.keys(selection2).length) fail('invalid', 'Kóta se kopíruje jen spolu s prvky, které kótuje.');
+  if (!Object.keys(selection2).length)
+    fail('invalid', 'Kóta a popisek se kopírují jen spolu s prvkem, ke kterému patří.');
   const home = ids.map((id) => itemStorey(source, itemOf(source, id) as ModelItem)).find((s) => s);
   if (!home) fail('invalid', 'Výběr neleží na žádném podlaží');
   const b = boundsOf(selectionGrips(source, selection2).map((g) => g.point));

@@ -15,6 +15,12 @@ export type Def = { readonly id: Id; readonly name?: unknown; readonly source?: 
   unknown
 >;
 
+type Fields = Readonly<Record<string, unknown>>;
+const without = (rec: Fields, keys: readonly string[]): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(rec).filter(([k]) => !keys.includes(k)));
+const only = (rec: Fields, keys: readonly string[]): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(rec).filter(([k]) => keys.includes(k)));
+
 export interface SlotRule {
   /** V čem musí být název jedinečný (pohled: podlaží, vrstva: druh); výchozí celá část. */
   readonly scope?: (rec: Def) => string;
@@ -23,7 +29,7 @@ export interface SlotRule {
   /** Záznamy cíle, se kterými se páruje (pohledy: jen uložené). */
   readonly candidate?: (rec: Def) => boolean;
   /** Pole, která při přepsání zůstávají z cíle (pořadí stylu, vazby pohledu na prvky projektu). */
-  readonly keep?: readonly string[];
+  readonly keep?: readonly string[] | ((rec: Def) => readonly string[]);
   /** Vlastní sloučení při přepsání (kombinace vrstev: stavy vrstev, které zdroj nezná, zůstanou). */
   readonly merge?: (incoming: Def, target: Def) => Def;
   /** Nezdvojuje se ani v režimu „ponechat obě“ (vrstva: jedna kategorie prvků = jedna vrstva). */
@@ -32,8 +38,14 @@ export interface SlotRule {
   readonly compare?: (rec: Def) => Record<string, unknown>;
 }
 
-/** Vazby pohledu na prvky projektu: skryté prvky, přepisy prvků, dočasné skrytí. */
-const VIEW_KEEP = ['elementOverrides', 'hiddenElements', 'temporary'] as const;
+/** Vazby pohledu na prvky projektu: skryté prvky, přepisy prvků, dočasné skrytí, výkres podhledů. */
+const VIEW_KEEP = ['elementOverrides', 'hiddenElements', 'temporary', 'ceilingSheet'] as const;
+/** Situace navíc: výřez, podklady a posunutá čísla patří pozemku projektu. */
+const SITE_KEEP = [...VIEW_KEEP, 'sitePlan', 'crop'] as const;
+
+const FILTER_KEEP = ['cabinetIds', 'roomIds', 'viewId'] as const;
+/** Filtr výkazu: výběr skříní, místností a pohledu patří cíli (zdroj ho nenese, schedule/filter-scope.ts). */
+const filterOf = (r: Def) => (r['filter'] ?? {}) as Fields;
 
 type States = Readonly<Record<Id, unknown>>;
 
@@ -47,9 +59,17 @@ export const SLOT_RULES: Readonly<Record<string, SlotRule>> = {
   views: {
     scope: (r) => String(r['storeyId']),
     candidate: (r) => r['saved'] === true,
-    keep: VIEW_KEEP,
+    keep: (r) => (r['kind'] === 'site' ? SITE_KEEP : VIEW_KEEP),
   },
-  views3d: { keep: VIEW_KEEP },
+  // 3D pohled výkresu kusu patří kusu, i když se jmenuje jako pohled ve zdroji.
+  views3d: { keep: VIEW_KEEP, candidate: (r) => !r['piece'] },
+  schedules: {
+    compare: (r) => ({ ...without(r, ['id']), filter: without(filterOf(r), FILTER_KEEP) }),
+    merge: (inc, t) => ({
+      ...inc,
+      filter: { ...without(filterOf(inc), FILTER_KEEP), ...only(filterOf(t), FILTER_KEEP) },
+    }),
+  },
   // Pracovní kresby (blok profilu, obrys dílce) nejsou značky, i když se jmenují stejně.
   blocks: { candidate: (r) => isLibraryBlock(r as unknown as Block2D) },
   symbolCategories: { scope: (r) => String(r['kind']), orderIn: (r) => String(r['kind']), keep: ['order'] },
@@ -67,23 +87,29 @@ export const SLOT_RULES: Readonly<Record<string, SlotRule>> = {
 
 const ruleOf = (slot: string): SlotRule => SLOT_RULES[slot] ?? {};
 
-const without = (rec: Readonly<Record<string, unknown>>, keys: readonly string[]): Record<string, unknown> =>
-  Object.fromEntries(Object.entries(rec).filter(([k]) => !keys.includes(k)));
+/** Pole záznamu, která při přepsání zůstávají z cíle. */
+const keptOf = (rule: SlotRule | undefined, rec: Def): readonly string[] =>
+  (typeof rule?.keep === 'function' ? rule.keep(rec) : rule?.keep) ?? [];
+
+/** Má část vlastní pořadí položek, které patří cíli? */
+export const keepsOrder = (slot: string): boolean => {
+  const keep = SLOT_RULES[slot]?.keep;
+  return typeof keep === 'object' && keep.includes('order');
+};
 
 /** Záznam, který by přepsání zapsalo do cíle: obsah zdroje, id a pole `keep` z cíle. */
 export function mergedOnto(slot: string, incoming: Def, target: Def): Def {
   const rule = ruleOf(slot);
   const base = rule.merge ? rule.merge(incoming, target) : incoming;
   const out: Record<string, unknown> = { ...base, id: target.id };
-  const keep = rule.keep ?? [];
-  const kept = Object.fromEntries(keep.filter((k) => k in target).map((k) => [k, target[k]]));
-  return { ...without(out, keep), ...kept } as Def;
+  const keep = keptOf(rule, target);
+  return { ...without(out, keep), ...only(target, keep) } as Def;
 }
 
 /** Obsah k porovnání a otisku: bez id a bez polí, která patří cíli. */
 export function comparable(slot: string, rec: Def): Record<string, unknown> {
   const rule = ruleOf(slot);
-  return rule.compare?.(rec) ?? without(rec, ['id', ...(rule.keep ?? [])]);
+  return rule.compare?.(rec) ?? without(rec, ['id', ...keptOf(rule, rec)]);
 }
 
 export const sameDef = (slot: string, a: Def, b: Def): boolean =>
