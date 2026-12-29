@@ -40,6 +40,13 @@ function TypeTab({ s, type }: { s: Session; type: WallType }) {
 
 const REF_INFO = 'Čára, která zůstane na místě při změně tloušťky; stěna se rozšíří od ní.';
 
+/** Kam od čáry kreslení roste tloušťka: s čarou vně leží stěna na druhé straně než s čarou uvnitř. */
+export function thicknessSide(s: Pick<Session, 'wallRefLine' | 'wallSide'>): string {
+  if (s.wallRefLine === 'axis') return 'Tloušťka na obě strany od čáry kreslení';
+  const left = (s.wallSide === 'left') !== (s.wallRefLine === 'opp-face');
+  return `Tloušťka ${left ? 'vlevo' : 'vpravo'} od směru kreslení`;
+}
+
 /** Nástroj Stěna bez výběru: výchozí nastavení nových stěn. */
 export function NewWallInfo({ s }: { s: Session }) {
   const [tab, setTab] = useState<'instance' | 'type'>('instance');
@@ -69,7 +76,7 @@ export function NewWallInfo({ s }: { s: Session }) {
               onFlip={() => set(() => (s.wallSide = s.wallSide === 'left' ? 'right' : 'left'))}
             />
             <p class="muted" data-testid="new-side">
-              Tloušťka {s.wallSide === 'left' ? 'vlevo' : 'vpravo'} od směru kreslení
+              {thicknessSide(s)}
             </p>
           </Section>
           <Section title="Konstrukce">
