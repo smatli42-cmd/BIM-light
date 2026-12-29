@@ -49,12 +49,14 @@ function middle(m: Model, id: Id | null | undefined): Vec2 | null {
 /** Pohnul příkaz celou dvojicí i s panelem? (vzdálenosti panelu a obou skříní zůstaly – posun, otočení, zrcadlo) */
 function movedTogether(before: Model, m: Model, it: Item, mount: BetweenMount): boolean {
   const old = before.items?.[it.id];
-  const spots = (x: Model, i: Item) => [itemCentre(x, i), ...mount.cabinets.map((id) => middle(x, id))];
-  const [was, now] = [old ? spots(before, old) : [], spots(m, it)];
-  if (!was.length || [...was, ...now].some((p) => !p)) return false;
+  if (!old) return false;
+  // Smazaná skříň (null) se neporovnává, stačí ta, která zůstala.
+  const hosts = mount.cabinets.filter((id) => id && m.cabinets?.[id]);
+  const spots = (x: Model, i: Item) => [itemCentre(x, i), ...hosts.map((id) => middle(x, id))];
+  const [was, now] = [spots(before, old), spots(m, it)];
+  if (!hosts.length || was.some((p) => !p)) return false;
   const far = (l: readonly (Vec2 | null)[], i: number, j: number) => dist(l[i] as Vec2, l[j] as Vec2);
-  const pairs = [[0, 1], [0, 2], [1, 2]] as const; // prettier-ignore
-  return pairs.every(([i, j]) => close(far(was, i, j), far(now, i, j)));
+  return was.every((_, i) => was.every((_p, j) => close(far(was, i, j), far(now, i, j))));
 }
 
 const same = (a: Item, b: Item) =>

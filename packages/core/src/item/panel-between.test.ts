@@ -262,6 +262,10 @@ describe('základ 4: zastaralé výsledky / panel mezi skříněmi', () => {
     expect(f.model.items[id]!.mount?.kind).toBe('between');
     f.run('selection.transform', { ...all, rotate: { center: { x: 0, y: 0 }, angleDeg: 90 } });
     expect(f.model.items[id]!.mount?.kind).toBe('between');
+    // I když jedna ze skříní už není: vazba čeká na novou.
+    f.run('selection.delete', { cabinetIds: [b] });
+    f.run('selection.move', { cabinetIds: [a], itemIds: [id], vector: { x: 500, y: 300, z: 0 } });
+    expect(f.model.items[id]!.mount?.kind).toBe('between');
     // Panel posunutý sám se od skříní uvolní jako dřív.
     f.run('selection.move', { itemIds: [id], vector: { x: 0, y: 4000, z: 0 } });
     expect(f.model.items[id]!.mount?.kind).not.toBe('between');
