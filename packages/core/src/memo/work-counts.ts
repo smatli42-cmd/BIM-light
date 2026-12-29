@@ -63,6 +63,8 @@ export type WorkKind =
   | 'polygonClip'
   /** Vodorovný trám jako zarážka stěny: půdorys a spodní líc z tělesa trámu (fronta VJ-1). */
   | 'beamStop'
+  /** Hrana tělesa zkoušená, jestli se na ní povrch láme (hrany ve 3D). */
+  | 'solidEdge'
   /** Přepočet krovu jedné střechy (generátor trámů). */
   | 'roofFrame';
 
@@ -97,6 +99,7 @@ const counts: Record<WorkKind, number> = {
   sectionHole: 0,
   polygonClip: 0,
   beamStop: 0,
+  solidEdge: 0,
   roofFrame: 0,
   roofSlope: 0,
 };
