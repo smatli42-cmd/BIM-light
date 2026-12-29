@@ -167,6 +167,11 @@
 
 .cab-r7-panel .cl .cm-tlac > .cm-b {
   flex: 1;
-  padding: 0 0.5rem;
+  /* Tlačítko delší než panel se zalomí; kratší vedle sebe zůstanou v jednom řádku. */
+  min-width: fit-content;
+  height: auto;
+  min-height: 3rem;
+  padding: 0.3rem 0.5rem;
   text-align: center;
+  white-space: normal;
 }
