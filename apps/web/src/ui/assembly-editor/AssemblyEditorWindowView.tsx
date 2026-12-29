@@ -101,8 +101,8 @@ function Thumb(p: { s: Session; a: FurnitureAssembly; kind: Kind; onSwap: () => 
   );
 }
 
-/** Výběr kusu, kterým vede řez („Řez kusem: A05.1 ▾“). */
-function CutPick({ s, a }: { s: Session; a: FurnitureAssembly }) {
+/** Výběr kusu, kterým vede řez („Řez kusem: A05.1 ▾“), kusy v pořadí řady jako v kresbě. */
+export function CutPick({ s, a }: { s: Session; a: FurnitureAssembly }) {
   const marks = memberMarks(s.model, a);
   const cur = cutPiece(s, a);
   return (
@@ -113,9 +113,9 @@ function CutPick({ s, a }: { s: Session; a: FurnitureAssembly }) {
         value={cur ?? ''}
         onChange={(e) => setAssemblyPick(s, a.id, e.currentTarget.value || null)}
       >
-        {a.memberIds.map((id) => (
+        {[...marks].map(([id, mark]) => (
           <option key={id} value={id}>
-            {marks.get(id) ?? id}
+            {mark}
           </option>
         ))}
       </select>
