@@ -65,7 +65,11 @@ describe('ceiling.compose', () => {
       ...{ roomId, clearHeight: 2500, walls: 'gap', wallEdges: [{ wallId, edge: 'ledWall' }] },
       levels: [{ ...raise, clearHeight: 2680, edge: 'led' }],
     });
-    expect(design[1]).toEqual({ name: 'Zvýšený střed', note: '5 000 × 3 000, LED kaslík', value: '2 680 mm' });
+    expect(design[1]).toEqual({
+      name: 'Zvýšený střed',
+      note: '5 000 × 3 000, LED kaslík',
+      value: '2 680 mm',
+    });
     expect(design.find((d) => d.name === 'LED u stěny')?.note).toBe('stěna severní');
   });
 

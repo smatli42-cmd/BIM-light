@@ -17,6 +17,7 @@ interface Box {
   depth: number;
 }
 interface Context {
+  room: { id: string };
   structureHeight: number;
   walls: { wallId: string; facing: string; openings: { kind: string; head: number }[] }[];
   furniture: (Box & { kind: string; name: string; top?: number })[];
@@ -52,7 +53,7 @@ function fromSentence(c: Context) {
   if (!table || !kitchen) throw new Error('Chybí stůl nebo linka');
   const wall = kitchen.center.y + kitchen.depth / 2;
   return {
-    ceilingId: c.ceiling?.ceilingId,
+    roomId: c.room.id,
     clearHeight: c.structureHeight - 150,
     levels: [
       { kind: 'band', width: 500, clearHeight: 2500, edge: 'led' },
@@ -113,16 +114,25 @@ describe('AI scénář: podhled popsaný slovy', () => {
     const levels = context().ceiling?.levels ?? [];
     call('ceiling.compose', { ceilingId, levels });
     expect(design()).toEqual(was);
-    const more = { kind: 'island', name: 'Nad sedačkou', center: { x: 5400, y: 2500 }, width: 1400, depth: 900 };
-    const r = call<Made>('ceiling.compose', { ceilingId, levels: [...levels, { ...more, edge: 'floating' }] });
+    const more = {
+      kind: 'island',
+      name: 'Nad sedačkou',
+      center: { x: 5400, y: 2500 },
+      width: 1400,
+      depth: 900,
+    };
+    const r = call<Made>('ceiling.compose', {
+      ceilingId,
+      levels: [...levels, { ...more, edge: 'floating' }],
+    });
     expect(r.levels.map((l) => l.name)).toContain('Nad sedačkou');
     expect(r.design.find((d) => d.name === 'Nad sedačkou')?.note).toBe('1 400 × 900, plovoucí hrana');
   });
 
   it(`${T}: chyba v popisu řekne, které úrovně se týká, a nic nezmění`, () => {
     const { ai, model, context } = session();
-    const ceilingId = context().ceiling?.ceilingId;
-    const r = ai.call('ceiling.compose', { ceilingId, levels: [{ kind: 'drop', name: 'Nad barem' }] });
+    const roomId = context().room.id;
+    const r = ai.call('ceiling.compose', { roomId, levels: [{ kind: 'drop', name: 'Nad barem' }] });
     expect(r.error?.message).toMatch(/Nad barem: Zadej points/);
     expect(ai.model).toBe(model);
   });

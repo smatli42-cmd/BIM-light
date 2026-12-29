@@ -172,15 +172,19 @@ const SetWhole = (q: Q) => (
   </div>
 );
 
+const Head = (p: P) => (
+  <header class="cm-hd">
+    <WholePic />
+    <div>
+      <h2 data-testid="infobox-title">Podhled</h2>
+      <p data-testid="ceiling-place">{place(p)}</p>
+    </div>
+  </header>
+);
+
 const Whole = (q: Q) => (
   <>
-    <header class="cm-hd">
-      <WholePic />
-      <div>
-        <h2 data-testid="infobox-title">Podhled</h2>
-        <p data-testid="ceiling-place">{place(q)}</p>
-      </div>
-    </header>
+    <Head {...q} />
     <TabBar s={q.s} />
     {ceilingTab(q.s) === 'add' ? <AddToWhole {...q} /> : <SetWhole {...q} />}
   </>
@@ -194,5 +198,11 @@ export function SetCeiling(p: P) {
   const levelId = openLevelOf(p.s, p.c);
   if (levelId) return <LevelPage {...q} levelId={levelId} />;
   const words = wordsOf(p.s, p.c);
-  return words ? <WordsPage s={p.s} p={words} solved={p.solved} sum={q.sum} /> : <Whole {...q} />;
+  if (!words) return <Whole {...q} />;
+  return (
+    <>
+      <Head {...p} />
+      <WordsPage s={p.s} p={words} solved={p.solved} sum={q.sum} />
+    </>
+  );
 }

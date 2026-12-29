@@ -61,6 +61,14 @@ export function closeWords(s: Session, p: CeilingWords) {
   setCeilingTab(s, 'add');
 }
 
+/** Esc zavře otevřenou stránku; true = zpracováno. */
+export function escapeWords(s: Session): boolean {
+  const c = s.model.ceilings[s.selection.sole('ceilingIds') ?? ''];
+  const page = c && wordsOf(s, c);
+  if (page) closeWords(s, page);
+  return !!page;
+}
+
 /** Nechat: návrh už v projektu je, stránka se jen zavře a příště začíná prázdná. */
 export function keepDesign(s: Session, p: CeilingWords) {
   Object.assign(p, { after: null, text: '', reply: '' });

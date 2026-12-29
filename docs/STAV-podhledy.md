@@ -196,11 +196,22 @@ Schváleno 29. 12. 2026, bez přepínače. Ukázka `?ukazka=podhledy-kazety`. M�
 7. **Starší soubor**: podhled PO6 dostane děrování, jinak se nic nezmění a nic neubude. Kazetové povrchy uživatele zůstanou povrchy.
 8. **AI**: `ceiling.updateLevel` s `gridStart`, `ceiling.addFixture` a `ceiling.updateFixture` s `tile`, počty v `ceiling.get`.
 
+## P11, popsat slovy: akceptační list (za přepínačem, čeká na schválení)
+
+Zkouška `?flags=podhledy-slovy&ukazka=podhledy-slovy`. Obývák 7 200 × 5 000, strop 2 800, stůl 1 800 × 900, linka 3 600. Formát dat se nemění.
+
+1. **Věta z makety** dá základní výšku 2 650, pás 500 s LED 2 500, sníženinu 3 600 × 1 500 a ostrůvek 1 800 × 900 na 2 400
+   a záclonový kaslík 200 u oken. `ceiling.check` po zápisu mlčí.
+2. **Vrátit** je jeden krok Zpět a text zůstane. **Nechat** zavře stránku, celý návrh pak vrátí jedno Zpět.
+3. **Hotový podhled** jde slovy upravit: `ceiling.context` ho dá ve tvaru, který `ceiling.compose` vezme zpátky beze změny.
+4. **Bez klíče** stránka nabídne zadat klíč nebo zkopírovat zadání pro připojenou AI. Nejde souběžně s oknem AI ani s mostem.
+5. **Otázka nebo chyba AI** projekt nezmění a ukáže se na stránce. Jiný podhled AI změnit nesmí.
+
 ## Zbývá
 
 P7 (zařízení v podhledu) schválil uživatel 28. 12. 2026 a je zapnutá natrvalo. P8 (výpis pro
 rozpočet a IFC po částech) schválil týž den a je také natrvalo. P9 (kazety, lamely, akustika)
-schválil 29. 12. 2026 a je natrvalo. Potom podle návrhu (kapitola 9) podkroví (P10) a AI dlaždice (P11). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
+schválil 29. 12. 2026 a je natrvalo. Potom podle návrhu (kapitola 9) podkroví (P10) a popsat slovy (P11, hotové za přepínačem). Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
 ikonu půdorysu, seznam patří Organizátoru.
 
 ## Rozhodl Code
@@ -370,6 +381,32 @@ P9, kazety, lamely a akustika (body 86–95 schválil uživatel 29. 12. 2026):
     světlou výšku, výměry i osazení. Ztratil by také posun počátku, natočení a výrobce. Převedená je jen kuchyň ukázky.
 95. **Kuchyň ukázkového domu** má podhled 2 450. Pod stropem 2 590 potřebuje rošt kazet 120 mm, takže 2 500 nevyjde a kontrola
     výšku připomene.
+
+P11, popsat slovy (čeká na uživatele, P10 má body 96–107):
+
+108. **AI běží přes klíč z okna AI**, stejný model i počet kol. Nic se neposílá samo, jen po kliknutí na Navrhnout.
+109. **Návrh se rovnou zapíše** a okno AI o potvrzení nežádá, místo toho jsou podle makety tlačítka Vrátit a Nechat.
+110. **Věta z makety je v poli jako šedý příklad**, ne jako hotový text: v jiné místnosti by ji uživatel musel mazat.
+111. **Dlaždice na kartě Přidat** se jmenuje Popsat slovy, ne „Tvar z AI, vlna, lamely“. Vlnu formát podhledu neumí.
+     Ze stejného důvodu chybí tlačítko Popsat AI u vlastního profilu hrany.
+112. **Tabulku Návrh počítá program** z hotového podhledu, ne AI. Pod ní jsou i upozornění kontroly.
+113. **Stěna s oknem** je jen ta, která má okno v téhle místnosti. Dřív dostala záclonový kaslík i koupelna, když okno bylo
+     v téže stěně vedle v obýváku.
+
+### P11: maketa × program
+
+| Maketa (stav Popsat slovy) | Program | Proč se liší |
+| --- | --- | --- |
+| dlaždice Popsat slovy, navrhne AI u předloh | stejné, za Ostrůvkem | |
+| záhlaví podhledu, šipka zpět, Popsat slovy | stejné | |
+| pole Co má podhled umět s větou | šedý příklad | bod 110 |
+| Navrhnout a věta pod ním | stejné, při běhu Přerušit | AI pracuje několik sekund |
+| tabulka Návrh, 5 řádků | stejné řádky a čísla | |
+| Vrátit, Nechat, věta pod nimi | stejné | |
+| pohled na strop a řez | stejné | |
+| dlaždice Tvar z AI na kartě Přidat | Popsat slovy, navrhne AI | bod 111 |
+| Popsat AI u vlastního profilu | není | bod 111 |
+| bez stavu bez klíče | Zadat klíč, Zkopírovat zadání | bez klíče AI v programu neběží |
 
 ### P9: maketa × program
 

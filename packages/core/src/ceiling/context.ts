@@ -57,7 +57,9 @@ interface Thing {
 function cabinetThings(m: Model, storeyId: Id): Thing[] {
   const own = Object.values(m.cabinets).filter((c) => c.storeyId === storeyId);
   const top = (ids: readonly Id[]) => ({
-    top: Math.max(...own.filter((c) => ids.includes(c.id)).map((c) => c.elevation + cabinetBox(c).z + cabinetBox(c).dz)),
+    top: Math.max(
+      ...own.filter((c) => ids.includes(c.id)).map((c) => c.elevation + cabinetBox(c).z + cabinetBox(c).dz),
+    ),
   });
   const box = (ids: readonly Id[]) =>
     boxOf(own.filter((c) => ids.includes(c.id)).flatMap((c) => cabinetFootprint(m, c)));

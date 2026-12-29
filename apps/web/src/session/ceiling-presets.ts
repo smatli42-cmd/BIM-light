@@ -22,7 +22,8 @@ const STORED: StoredSpec<readonly CeilingPreset[]> = {
 };
 
 /** Vybraná předloha: klíč vestavěné (ostrůvek s LED zakládá vlastní příkaz, words = rovný a popis slovy), nebo řádek vlastní (`PresetRow.key`). */
-export type PresetChoice = { readonly key: CeilingPresetKey | 'ledIsland' | 'words' } | { readonly own: string };
+export type PresetChoice =
+  { readonly key: CeilingPresetKey | 'ledIsland' | 'words' } | { readonly own: string };
 
 const chosen = new WeakMap<Session, PresetChoice>();
 

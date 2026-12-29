@@ -24,6 +24,7 @@ import {
 } from '@bim-light/core';
 import { openEdge } from '../../../session/ceiling-edge.ts';
 import { openLevel, openLevelPage, ownLevelPage } from '../../../session/ceiling-level.ts';
+import { escapeWords } from '../../../session/ceiling-words.ts';
 import type { Session } from '../../../session/session.ts';
 import type { SlabGripView } from '../../hits.ts';
 import type { Mode } from '../../mode.ts';
@@ -174,12 +175,12 @@ export function nudgeLevel(s: Session, k: KeyInfo): boolean {
   return true;
 }
 
-/** Esc nejdřív zavře úroveň nebo hranu, celý podhled zůstane vybraný. */
+/** Esc nejdřív zavře úroveň, hranu nebo stránku Popsat slovy, celý podhled zůstane vybraný. */
 export function closeLevel(s: Session): boolean {
   if (closeEdge(s)) return true;
   const page = openLevelPage(s);
   if (page) openLevel(s, page.ceilingId, null);
-  return !!page;
+  return !!page || escapeWords(s);
 }
 
 /** Otevřená úroveň je v půdorysu podbarvená, otevřená hrana zvýrazněná. */

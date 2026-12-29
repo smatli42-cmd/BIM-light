@@ -45,6 +45,8 @@ const LEVELS = [
 
 function open() {
   const s = new Session(buildSample(must(findSample('podhledy-slovy')), sequentialIds()));
+  const roomId = Object.values(s.model.rooms).find((r) => r.name.startsWith('Obývací'))?.id;
+  s.run('ceiling.create', { roomId, clearHeight: 2650 });
   const one = () => must(solvedCeilings(s.model)[0]).ceiling;
   showCeiling(s, one().id);
   setCeilingTab(s, 'add');
@@ -69,7 +71,17 @@ function open() {
     return send;
   };
   click('ceiling-add-words');
-  return { s, one, show, click, page, compose, design, ids: () => ids(root), text: (id: string) => read(byId(root, id)) };
+  return {
+    s,
+    one,
+    show,
+    click,
+    page,
+    compose,
+    design,
+    ids: () => ids(root),
+    text: (id: string) => read(byId(root, id)),
+  };
 }
 
 describe(`${P}: Popsat slovy`, () => {
@@ -83,7 +95,7 @@ describe(`${P}: Popsat slovy`, () => {
     ]);
     expect(JSON.stringify(send.requests[0]?.messages)).toContain(p.one().id);
     expect(send.requests[0]?.tools.map((t) => t.name)).not.toContain('wall_create');
-    expect(p.text('ceiling-words-design').replaceAll('|', ' ')).toMatch(
+    expect(p.text('ceiling-words-design').replace(/[|\u00a0]/g, ' ')).toMatch(
       /Základní výška 2 650 mm.*Pás po obvodu 500 mm, LED kaslík 2 500 mm.*Sníženina nad linkou 3 600 × 1 500 2 400 mm.*Ostrůvek nad stolem 1 800 × 900 2 400 mm.*Záclonový kaslík u oken 200 mm/,
     );
     expect(p.ids()).not.toContain('ceiling-words-go');
