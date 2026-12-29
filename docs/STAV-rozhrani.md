@@ -458,3 +458,7 @@ Kód `ui/kit/EditorHead.tsx` (`EditorHead`, `EditorFoot`), `ui/cabinet-panel/`, 
 - Rozhodl Code (k potvrzení): Enter v krátkém formuláři stiskne hlavní tlačítko (Revit, Archicad), ne u mazání; v okně
   s více mírami (krov, import DXF, Založit pod stěnami) Enter v poli zapíše míru a okno potvrdí jen mimo pole; formulář nezavře klik vedle okna. Esc a *Zrušit* zahodí jen krátký formulář bez ptaní, průvodce
   krovem se při Esc s rozdělanou změnou zeptá. Editor typů a okna nastavení zapisují hned, rozdělaná změna v nich není.
+- Rozhodl Code (k potvrzení): háčky a věšáková lišta musí zůstat celé na své desce, jinak se míra odmítne. Spoj za
+  koncem pracovní desky se neodmítne (platí STAV-nabytek E4e 5), jen se to řekne. Díl položený rukou se po své desce
+  posouvá a otáčí volně, na jinou stranu jen když to dovolí šablona.
+- Rozhodl Code (k potvrzení): knihovna skříní dál nese jen kus bez předmětů na něm, uložení je ale vyjmenuje.
