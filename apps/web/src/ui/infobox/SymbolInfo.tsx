@@ -1,10 +1,11 @@
 // Info box vybraných značek 2D (návrh Značky 2D, Z1): natočení, zrcadlení, maska, Nahradit, Rozložit.
 // Jen příkazy symbol.* z registru (stejné jako AI).
-import { parseNumber, type SymbolInstance } from '@bim-light/core';
+import { type SymbolInstance } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 import { SymbolPlanOrder } from '../furniture/PlanOrder.tsx';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: readonly SymbolInstance[] }) {
   const ids = symbols.map((x) => x.id);
@@ -22,7 +23,7 @@ export function SelectedSymbolsInfo({ s, symbols }: { s: Session; symbols: reado
             type="number"
             value={first.angleDeg}
             onChange={(e) => {
-              const angleDeg = parseNumber(e.currentTarget.value);
+              const angleDeg = typedNumber(e.currentTarget.value);
               if (Number.isFinite(angleDeg)) update({ angleDeg });
               else e.currentTarget.value = String(first.angleDeg);
             }}

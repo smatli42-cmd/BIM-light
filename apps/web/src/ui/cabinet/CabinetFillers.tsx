@@ -38,7 +38,7 @@ export function CabinetFillers({ s, c }: { s: Session; c: Cabinet }) {
           label={label}
           testid={`cabinet-filler-${k}`}
           value={f[k] ?? 0}
-          on={(v) => s.run('cabinet.setCorpus', { cabinetId: c.id, fillers: { [k]: Math.max(0, v) } })}
+          on={(v) => s.run('cabinet.setCorpus', { cabinetId: c.id, fillers: { [k]: v } })}
         />
       ))}
       <Button

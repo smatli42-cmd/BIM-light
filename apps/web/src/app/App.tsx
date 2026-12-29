@@ -44,6 +44,7 @@ import { UpdateBanner } from '../ui/safe/UpdateBanner.tsx';
 import { FlagsBanner } from '../ui/safe/FlagsBanner.tsx';
 import { view3d } from '../view3d/state.ts';
 import { View3DWindow } from '../view3d/View3DWindow.tsx';
+import { onNumberRefused } from '../ui/kit/typed-number.ts';
 import { useTemporaryKeys } from '../ui/use-temporary-keys.ts';
 import { Editor2DCad } from '../ui/editor2d/Editor2DCad.tsx';
 import { useEditor2DBlock } from '../ui/editor2d/use-editor2d.ts';
@@ -135,6 +136,7 @@ export function App() {
 
 function Shell({ boot }: { boot: Boot }) {
   const { session, controller, fit, skipped } = boot;
+  onNumberRefused((text) => session.toast(text, 'bad'));
   useTemporaryKeys(session);
   useProjectKeys(session);
   useDialogs(session);

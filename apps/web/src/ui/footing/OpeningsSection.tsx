@@ -115,7 +115,7 @@ function Opening({ s, f, o }: { s: Session; f: FootingSolved; o: FootingSolved['
           label="Osa od začátku"
           testid="footing-opening-at"
           value={o.opening.at}
-          onSet={(at) => at !== null && set({ at: Math.max(0, at) })}
+          onSet={(at) => at !== null && set({ at })}
         />
       </div>
       <Fields v={o.opening} floor={f.floor} testid="footing-opening" set={set} />

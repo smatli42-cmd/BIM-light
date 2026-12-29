@@ -2,7 +2,6 @@
 // spára. Úrovně se píší od ±0,000, příkazy je berou od podlahy podlaží.
 import {
   footingTypeOptions,
-  parseNumber,
   type FootingAxis,
   type FootingShape,
   type FootingTop,
@@ -13,6 +12,7 @@ import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { Input } from '../kit/Input.tsx';
 import '../../styles/footing.css';
+import { shownNumber, typedNumber } from '../kit/typed-number.ts';
 
 /** 1 000, −1 300 (mm) – mezera po tisících a typografické minus. */
 export const mm = (v: number): string => Math.round(v).toLocaleString('cs-CZ').replace('-', '−');
@@ -29,7 +29,7 @@ export const sameValue = <T,>(xs: readonly T[]): T | '' => {
   return first !== undefined && xs.every((x) => x === first) ? first : '';
 };
 
-const signed = (v: number) => String(Math.round(v)).replace('-', '−');
+const signed = (v: number) => shownNumber(v).replace('-', '−');
 
 /** Pole s textem nebo číslem: zapíše Enter nebo opuštění pole; prázdné = `onSet(null)`, nečíslo se vrátí. */
 export function MmField(p: {
@@ -42,8 +42,8 @@ export function MmField(p: {
   const text = typeof p.value === 'number' ? signed(p.value) : p.value;
   const commit = (typed: string) => {
     if (typed === text) return;
-    const v = parseNumber(typed.replace('−', '-'));
-    if (!typed || Number.isFinite(v)) p.onSet(typed ? v : null);
+    const v = typed ? typedNumber(typed) : null;
+    if (v === null || Number.isFinite(v)) p.onSet(v);
   };
   return (
     <label>

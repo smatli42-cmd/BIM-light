@@ -49,7 +49,7 @@ function Placement({ s, el, update }: { s: Session; el: ElectroElement; update: 
           <Num
             label="Poloha podél stěny"
             testid="electro-offset"
-            value={Math.round(h.offset)}
+            value={h.offset}
             on={(v) => update({ offset: v })}
           />
           <label>

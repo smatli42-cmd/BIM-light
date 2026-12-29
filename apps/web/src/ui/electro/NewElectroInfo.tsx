@@ -1,7 +1,7 @@
 // Nástroj Elektro v info boxu (návrh elektro K2 3.3, E2a): typ ze seznamu po skupinách (přístroje, zařízení,
 // svítidla, rozvaděče – jako knihovna v Arditu), výška osazení (prázdné = výška typu) a označení nových
 // prvků. Mimo sadu Elektro nabídne přepnutí okna na ni.
-import { ELECTRO_FAMILIES, parseNumber, type ElectroFamily } from '@bim-light/core';
+import { ELECTRO_FAMILIES, type ElectroFamily } from '@bim-light/core';
 import { electroDefaults, electroTypeFor } from '../../session/electro-defaults.ts';
 import { currentSet, switchSet } from '../../session/sets.ts';
 import type { Session } from '../../session/session.ts';
@@ -9,11 +9,12 @@ import { NewStatusField } from '../infobox/NewStatus.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { TextField } from '../infobox/RoomFields.tsx';
 import { ElectroTypeCard } from './ElectroTypeCard.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 /** Napsaná výška osazení: prázdné = podle typu (null), nečíslo se nezapíše. */
 export function setHeight(text: string, set: (height: number | null) => void) {
-  const v = parseNumber(text);
-  if (!text.trim() || Number.isFinite(v)) set(text.trim() ? v : null);
+  const v = text.trim() ? typedNumber(text) : null;
+  if (v === null || Number.isFinite(v)) set(v);
 }
 
 export const FAMILY_NAMES: Readonly<Record<ElectroFamily, string>> = {

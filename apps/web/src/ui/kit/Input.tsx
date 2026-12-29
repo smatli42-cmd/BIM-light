@@ -2,6 +2,7 @@
 // okna rozepsaný text nepřepíše, odmítnutá hodnota se vrátí na platnou a prázdné číslo se nezapíše jako 0.
 import type { CSSProperties, JSX, TargetedEvent } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
+import { refuseNumber } from './typed-number.ts';
 
 type Changed = TargetedEvent<HTMLInputElement, Event>;
 
@@ -57,7 +58,9 @@ export function Input({ value, empty, mixed, focusOnOpen, onChange, ...rest }: I
         if (typing.current) return;
         // Prázdné i nečitelné číslo má v poli typu number hodnotu ''.
         const nothing = rest.type === 'number' && e.currentTarget.value === '';
-        if (!nothing || (empty && !e.currentTarget.validity.badInput)) onChange(e);
+        const bad = e.currentTarget.validity.badInput;
+        if (!nothing || (empty && !bad)) onChange(e);
+        else refuseNumber(bad ? 'V poli není číslo.' : 'Pole nejde nechat prázdné.');
         // Až po překreslení: přijatá hodnota zůstane, odmítnutá se vrátí.
         requestAnimationFrame(show);
       }}

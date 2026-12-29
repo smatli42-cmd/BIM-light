@@ -1,9 +1,9 @@
 // Obyčejná pole panelu šablony (název, rozsah, výběr): Enter nebo odchod z pole potvrdí, Esc vrátí. Pole míry se
 // vzorcem je FormulaField.tsx.
-import { parseNumber } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { useRef } from 'preact/hooks';
 import { useValueReset } from '../kit/use-value-reset.ts';
+import { typedNumber } from '../kit/typed-number.ts';
 
 interface TextProps {
   readonly value: string;
@@ -71,7 +71,7 @@ export function NumberInput(p: {
   const shown = p.value === null ? '–' : String(p.value).replace('.', ',');
   const read = (v: string) => {
     if (p.empty && (v === '' || v === '–' || v === '-')) return p.on(null);
-    const n = parseNumber(v);
+    const n = typedNumber(v);
     if (Number.isFinite(n)) p.on(n);
   };
   return <TextInput value={shown} testid={p.testid} label={p.label} unit={p.unit ?? ''} on={read} />;

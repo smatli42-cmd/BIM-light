@@ -1,12 +1,13 @@
 // Info box místnosti – zadávané údaje (prvky stavby 9; Archicad Zone Category, Revit vlastnosti místnosti):
 // kategorie (funkce) s barvou, vlastní barva výplně (přepis prvku), výška podlahy, povrchy jako text,
 // poznámka, počet osob a výpočtová teplota. Vše jde příkazem room.update (i pro AI).
-import { parseNumber, type Room } from '@bim-light/core';
+import { type Room } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { RoomCategoriesCard } from './RoomCategories.tsx';
 import { Section } from './Section.tsx';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 /** Textové pole: Enter nebo opuštění pole uloží (prázdné = smazat údaj). */
 export function TextField(p: { label: string; testid: string; value: string; onSet: (v: string) => void }) {
@@ -74,7 +75,7 @@ function Look({ s, r, set }: { s: Session; r: Room; set: (p: Record<string, unkn
 export function RoomFields({ s, r }: { s: Session; r: Room }) {
   const set = (p: Record<string, unknown>) => s.run('room.update', { roomId: r.id, ...p });
   const p = r.props ?? {};
-  const num = (v: string) => (v.trim() ? parseNumber(v) : null);
+  const num = (v: string) => (v.trim() ? typedNumber(v) : null);
   return (
     <Section
       title="Vlastnosti místnosti"

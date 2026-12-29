@@ -1,8 +1,8 @@
 // Číselné pole v mm: hodnota se zapíše Enterem nebo opuštěním pole (Tab, klik jinam, Hotovo) – jako Revit
-// a Archicad; Esc a neplatný text vrátí původní číslo. Opuštění pole zapíše jen změněnou hodnotu, kterou ještě
-// nezapsal Enter (jeden krok Zpět).
-import { numberText, parseNumber } from '@bim-light/core';
+// a Archicad; Esc a neplatný text vrátí původní číslo (neplatný řekne proč). Opuštění pole zapíše jen změněnou
+// hodnotu, kterou ještě nezapsal Enter (jeden krok Zpět).
 import { useEffect, useRef } from 'preact/hooks';
+import { shownNumber, typedNumber } from './kit/typed-number.ts';
 import { usePending } from './kit/use-pending.ts';
 
 export function NumberInput(props: {
@@ -14,7 +14,7 @@ export function NumberInput(props: {
 }) {
   const pending = usePending(props);
   const ref = useRef<HTMLInputElement>(null);
-  const text = numberText(props.value);
+  const text = shownNumber(props.value);
   /** Odeslané, ale odmítnuté číslo nahradí platné. */
   const settle = () => {
     const el = ref.current;
@@ -28,7 +28,9 @@ export function NumberInput(props: {
     pending.done();
   };
   const commit = (el: HTMLInputElement) => {
-    const v = parseNumber(el.value);
+    // Nedotčené pole ukazuje zaokrouhlenou míru: Enter zapíše skutečnou.
+    const own = pending.owner().value;
+    const v = el.value === shownNumber(own) ? own : typedNumber(el.value);
     if (!Number.isFinite(v)) return back(el);
     el.dataset['sent'] = el.value;
     const { onSet } = pending.owner();
@@ -54,7 +56,7 @@ export function NumberInput(props: {
       }}
       onBlur={(e) => {
         const el = e.currentTarget;
-        const same = el.value === el.dataset['sent'] || parseNumber(el.value) === pending.owner().value;
+        const same = el.value === el.dataset['sent'] || el.value === shownNumber(pending.owner().value);
         if (same) return pending.done();
         commit(el);
       }}

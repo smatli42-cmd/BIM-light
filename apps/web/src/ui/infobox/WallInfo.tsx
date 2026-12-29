@@ -1,7 +1,7 @@
 // Info box stěny (koncepce rozhraní, část 2 D): výchozí nastavení nových stěn (nástroj Stěna) a vlastnosti
 // vybraných stěn. Instance = vlastnosti prvku, Typ = úprava skladby (platí pro všechny stěny typu).
 import { NewWallHeight } from './NewWallHeight.tsx';
-import { bandThickness, parseNumber, type Wall, type WallType } from '@bim-light/core';
+import { bandThickness, type Wall, type WallType } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { selectSameType } from '../../interaction/tools/select/wall-items.ts';
 import type { Session } from '../../session/session.ts';
@@ -25,6 +25,7 @@ import { WallJoinsSection } from './WallJoins.tsx';
 import { NewTaperFields, SelectedTaperFields } from './WallTaper.tsx';
 import { WallCopingSection } from './WallCoping.tsx';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 /** Záložka Typ: přehled skladby a otevření okna Editor typů (úprava vrstev). */
 function TypeTab({ s, type }: { s: Session; type: WallType }) {
@@ -99,7 +100,7 @@ function Construction({ s, walls }: { s: Session; walls: Wall[] }) {
     return band ? String(bandThickness(band)) : '';
   });
   const setThickness = (text: string) => {
-    const t = parseNumber(text);
+    const t = typedNumber(text, 'positive');
     if (t > 0) s.run('wall.setThickness', { wallIds: walls.map((w) => w.id), thickness: t });
   };
   return (

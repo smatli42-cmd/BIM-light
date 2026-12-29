@@ -1,10 +1,10 @@
 // Ovládací prvky panelu skříně (schválená maketa var. A): dlaždice s kresbou, názvem a vysvětlivkou, číslo
 // v mm s kótou v obrázku, krokovač −/+ pro malé počty, zaškrtávátko, výběr a rozbalovač méně častých voleb.
-import { numberText, parseNumber } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { usePending } from '../kit/use-pending.ts';
 import { useValueReset } from '../kit/use-value-reset.ts';
+import { shownNumber, typedNumber } from '../kit/typed-number.ts';
 
 export interface TileItem<V extends string> {
   readonly v: V;
@@ -63,7 +63,7 @@ export function Num(p: {
   const pending = usePending(p);
   const ref = useRef<HTMLInputElement>(null);
   const tried = useRef('');
-  const shown = p.mixed ? '' : numberText(p.value);
+  const shown = p.mixed ? '' : shownNumber(p.value);
   const reset = () => {
     tried.current = '';
     pending.done();
@@ -74,7 +74,10 @@ export function Num(p: {
   const typed = useRef('');
   const commit = (text = ref.current?.value.trim() ?? '') => {
     const own = pending.owner();
-    const v = parseNumber(text);
+    // Nedotčené pole se nezapisuje: ukazuje míru zaokrouhlenou na setiny.
+    if (!own.mixed && text === shownNumber(own.value)) return pending.done();
+    if (own.mixed && !text) return reset();
+    const v = typedNumber(text);
     if (!Number.isFinite(v)) return reset();
     // Odmítnutá hodnota zůstane v poli a podruhé se stejná neposílá.
     if ((v === own.value && !own.mixed) || tried.current === text) return;

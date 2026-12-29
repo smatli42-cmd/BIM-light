@@ -87,7 +87,11 @@ export function SelectedRoofWindow({ s, o }: { s: Session; o: SlabOpening }) {
       />
       <label>
         Spodní hrana nad podlažím (mm)
-        <NumberInput testid="roof-window-sill" value={r.sill} onSet={(sill) => update({ sill })} />
+        <NumberInput
+          testid="roof-window-sill"
+          value={o.roofPlace?.sill ?? r.sill}
+          onSet={(sill) => update({ sill })}
+        />
       </label>
       <div class="ib-row">
         <span class="muted">Horní hrana / sklon</span>
