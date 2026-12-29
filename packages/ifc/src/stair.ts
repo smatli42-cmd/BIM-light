@@ -20,7 +20,7 @@ import {
 import { type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { material } from './materials.ts';
-import { convexBrep } from './brep.ts';
+import { convexBrep, hasVolume } from './brep.ts';
 import { en, int, real, str, typed, type Raw } from './step.ts';
 
 const STATUS: Record<Status, string> = { existing: 'EXISTING', demolished: 'DEMOLISH', new: 'NEW' };
@@ -70,6 +70,7 @@ function flightType(g: StairGeometry, run: StairGeometry['layout']['runs'][numbe
 function groups(solids: readonly StairSolid[]): Map<string, StairSolid[]> {
   const out = new Map<string, StairSolid[]>();
   for (const s of solids) {
+    if (!hasVolume(s.faces)) continue;
     const p = s.key.split(':');
     const key =
       p[0] === 'landing'

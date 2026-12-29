@@ -111,6 +111,15 @@ export const facetedBreps = (c: IfcContext, list: readonly BrepPrism[]): Raw[] =
     .filter((faces) => faces.length >= 4)
     .map((faces) => brepOf(c, faces));
 
+/** Má konvexní těleso objem? (Podesta nulové hloubky je jen plocha, do souboru nepatří.) */
+export function hasVolume(faces: readonly (readonly BrepPoint[])[]): boolean {
+  const o = faces[0]?.[0];
+  if (!o) return false;
+  const dot = (a: BrepPoint, b: BrepPoint) => a.x * b.x + a.y * b.y + a.z * b.z;
+  const parts = faces.map((f) => dot(normal(f.map((p) => sub3(p, o))), sub3(f[0] as BrepPoint, o)) / 6);
+  return parts.reduce((s, v) => s + Math.abs(v), 0) > 1;
+}
+
 /** Uzavřené konvexní těleso ze stěn (trám se zakončením konců); stěny se otočí normálou ven. */
 export function convexBrep(c: IfcContext, faces: readonly (readonly BrepPoint[])[]): Raw {
   const all = faces.flat();
