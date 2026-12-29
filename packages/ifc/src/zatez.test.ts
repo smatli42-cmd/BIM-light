@@ -39,6 +39,12 @@ const STALE = [
   ['okna-dvere', 5],
   ['strop-strecha', 6],
 ] as const;
+/** Totéž pro změny, které nehýbou prvkem samým: typy, materiály, styly, nastavení, knihovna, podlaží. */
+const STALE_DATA = [
+  ['povrchy', 13],
+  ['kuchyn', 14],
+  ['teren', 15],
+] as const;
 
 interface Base {
   readonly key: string;
@@ -83,4 +89,19 @@ describe('revize 2026-12-24: zátěžová zkouška', () => {
     expect({ found, steps: found.length ? steps : [] }).toEqual({ found: [], steps: [] });
     expect(steps.length).toBeGreaterThan(1);
   });
+
+  const data = (name: string) =>
+    /^(\w*[tT]ype|material|hatch|style|viewStyle|project|settings|graphics|library|storey|view|profile|finish|room)\b/.test(
+      name,
+    );
+  it.each(STALE_DATA)(
+    'základ 4: změna typů a nastavení nenechá starý výsledek (%s, semínko %i)',
+    SLOW,
+    (key, seed) => {
+      const { model } = bases.find((b) => b.key === key) as Base;
+      const { found, steps } = stressRun({ base: model, corpus, seed, steps: 12, stale: true, only: data });
+      expect({ found, steps: found.length ? steps : [] }).toEqual({ found: [], steps: [] });
+      expect(steps.length).toBeGreaterThan(1);
+    },
+  );
 });

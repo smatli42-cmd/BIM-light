@@ -112,6 +112,8 @@ interface Skipped {
 function expected(m: Model, x: Skipped): boolean {
   // Skříň celá nad střechou nemá díly (nález RD-8, čeká na uživatele).
   if (x.kind === 'cabinet') return x.reason === 'nemá žádné těleso';
+  // Parcela a síť bez polohy projektu v S-JTSK do IFC nejdou; hlášení exportu to řekne.
+  if (x.reason === 'projekt nemá polohu v S-JTSK') return true;
   // Podhled v neuzavřené místnosti nebo celý nad střechou plochu nemá; kontrola modelu na to upozorní.
   if (x.kind === 'ceiling') {
     const s = solvedCeiling(m, x.id ?? '');

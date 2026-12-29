@@ -45,7 +45,9 @@ export function shrink(
   const want = signature(problem);
   const draws = problem.kind.startsWith('výstup');
   const again = (s: readonly Step[]) =>
-    problem.kind.startsWith('mezipaměť') ? replayStale(base, s) : replay(base, s, draws ? outputs : null);
+    problem.kind.startsWith('mezipaměť')
+      ? replayStale(base, s, { deep: problem.kind.startsWith('mezipaměť dotaz') })
+      : replay(base, s, draws ? outputs : null);
   const fails: Fails = (s) => again(s).some((p) => signature(p) === want);
   return fails(steps) ? dropParams(dropSteps(steps, fails), fails) : null;
 }

@@ -18,7 +18,7 @@ import {
 } from './checks.ts';
 import { fromTemplate, type Corpus } from './corpus.ts';
 import { randomParams } from './params.ts';
-import { StaleCheck } from './stale.ts';
+import { StaleCheck, type StaleOptions } from './stale.ts';
 
 export interface Step {
   /** Pořadí v původní posloupnosti: id nových prvků na něm závisí, zkrácením se nezmění. */
@@ -44,7 +44,7 @@ export interface RunOptions {
   /** Jen příkazy, které projdou sítem (zkouška jedné oblasti). */
   readonly only?: (name: string) => boolean;
   /** Po každém kroku porovnat výstupy s pamětí a výpočet od začátku (stale.ts). */
-  readonly stale?: boolean;
+  readonly stale?: boolean | StaleOptions;
   /** Zavolá se před každým krokem (dlouhý běh si zapíše, u čeho je). */
   readonly onStep?: (s: Step) => void;
 }
@@ -181,7 +181,7 @@ export function stressRun(o: RunOptions): RunResult {
   const c = new Checked(o.base);
   const [steps, found]: [Step[], Found[]] = [[], []];
   const tally = new Map<string, [number, number]>();
-  const stale = o.stale ? new StaleCheck() : null;
+  const stale = o.stale ? new StaleCheck(o.stale === true ? {} : o.stale) : null;
   stale?.warm(o.base);
   for (let n = 1; n <= o.steps; n++) {
     const s = nextStep(c.editor.model, r, o, n);
@@ -225,9 +225,9 @@ export function replay(base: Model, steps: readonly Step[], outputs: readonly Ou
 }
 
 /** Přehraje posloupnost a porovná mezipaměti po posledním kroku (předtím se jen plní). */
-export function replayStale(base: Model, steps: readonly Step[]): Found[] {
+export function replayStale(base: Model, steps: readonly Step[], o: StaleOptions = {}): Found[] {
   const c = new Checked(base);
-  const stale = new StaleCheck();
+  const stale = new StaleCheck(o);
   stale.warm(base);
   let before = base;
   for (const s of steps) {

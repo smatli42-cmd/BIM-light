@@ -45,7 +45,16 @@ export async function serve(inputs, skip, { only = [], stale = false, samples = 
     // Ukázku vybírá semínko; „druhy“ (od každého druhu jeden prvek) jsou v seznamu víckrát schválně.
     const { key, model } = bases[(seed * 7919) % bases.length];
     const onStep = (step) => process.send({ seed, base: key, step });
-    const options = { corpus, seed, steps, outputs, drawEvery: 0, skip: new Set(skip), onStep, stale };
+    const options = {
+      corpus,
+      seed,
+      steps,
+      outputs,
+      drawEvery: 0,
+      skip: new Set(skip),
+      onStep,
+      stale: stale && { deep: true },
+    };
     if (only.length) options.only = (name) => only.some((p) => name.startsWith(p));
     const r = stressRun({ base: model, ...options });
     const found = r.found.map((f) =>

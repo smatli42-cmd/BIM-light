@@ -24,6 +24,7 @@ export function panel(view: () => ComponentChild) {
   show();
   const on = (id: string, type: string, extra = {}) => (act(() => fire(byId(root, id), type, extra)), show());
   return {
+    root,
     show,
     el: (id: string) => byId(root, id),
     text: (id: string) => read(byId(root, id)),
