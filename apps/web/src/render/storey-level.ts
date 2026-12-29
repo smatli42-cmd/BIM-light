@@ -31,6 +31,9 @@ const font = () => `${uiPx(12)}px system-ui, sans-serif`;
 /** Šířka textu bez plátna (hledání pod myší): odhad na znak. */
 const textW = (l: StoreyLevel) => Math.max(l.name.length, l.value.length) * uiPx(7) + uiPx(6);
 
+/** Šířka značky vedle konce čáry (px): při přiblížení na celou kresbu se musí vejít do okna. */
+export const headWidth = (l: StoreyLevel) => uiPx(12) + textW(l);
+
 export function levelHead(v: Viewport, l: StoreyLevel, side: LevelSide): LevelHead {
   const dir = side === 'left' ? -1 : 1;
   const tip = v.toScreen({ x: side === 'left' ? l.x0 : l.x1, y: l.z });

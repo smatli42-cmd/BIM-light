@@ -5,6 +5,7 @@
 import { boundsOf, type Id, type Primitive, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { sectionDrawing } from '../../render/drawings.ts';
+import { headWidth } from '../../render/storey-level.ts';
 import type { ChangeKind } from '../../session/notify.ts';
 import type { Session } from '../../session/session.ts';
 import type { Surface, SurfaceCursor } from '../surface.ts';
@@ -125,7 +126,8 @@ export class SectionSurface implements Surface {
       const id = p.source.dimensionId ?? p.source.elementId;
       return !!id && s.selection.has(id);
     };
-    const levels = storeyLevels(this.space).flatMap((l) => [
+    const all = onlySelection ? [] : storeyLevels(this.space);
+    const levels = all.flatMap((l) => [
       { x: l.x0, y: l.z },
       { x: l.x1, y: l.z },
     ]);
@@ -134,7 +136,14 @@ export class SectionSurface implements Surface {
       : [...primitives.flatMap(pointsOf), ...levels];
     if (!pts.length) return;
     const b = boundsOf(pts);
-    this.viewport.zoomToBox(b.x0, b.y0, b.x1, b.y1, MARGIN);
+    this.viewport.zoomToBox(
+      b.x0,
+      b.y0,
+      b.x1,
+      b.y1,
+      MARGIN,
+      Math.max(MARGIN, ...all.map((l) => headWidth(l) + 8)),
+    );
     this.tellZoom();
   }
 

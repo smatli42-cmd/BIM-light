@@ -2,8 +2,10 @@
 // tabulka kláves, stejný rámeček, přichytávání podle F3 / F8 / F10, tracker a konec rozdělaných operací.
 import { describe, expect, it } from 'vitest';
 import { Controller } from '../controller.ts';
+import { levelHead } from '../../render/storey-level.ts';
 import { at, houseSession } from '../../testing/house-session.ts';
 import { dimensioned, EMPTY, room } from './scene.ts';
+import { storeyLevels } from './select/storey-level.ts';
 
 const T = 'základ 20 / řez jako půdorys';
 type Driver = ReturnType<typeof room>['d'];
@@ -267,5 +269,21 @@ describe('revize 58-1 / okno řezu', () => {
     expect(d.canvasCalls()).toBe(before);
     d.move(2150, 500);
     expect(d.canvasCalls()).toBeGreaterThan(before);
+  });
+});
+
+describe('zkušební stavby 6-7 / Domeček v řezu', () => {
+  it('zkušební stavby 6-7 / Domeček v řezu: značky podlaží s názvem a výškou se vejdou do okna celé', () => {
+    const { d } = room();
+    d.surface.zoomTo(false);
+    const v = d.surface.viewport;
+    const heads = storeyLevels(d.surface.space).flatMap((l) =>
+      (['left', 'right'] as const).map((side) => levelHead(v, l, side)),
+    );
+    expect(heads.length).toBeGreaterThan(0);
+    for (const h of heads) {
+      expect(h.shelf.x).toBeGreaterThanOrEqual(0);
+      expect(h.shelf.x).toBeLessThanOrEqual(v.width);
+    }
   });
 });

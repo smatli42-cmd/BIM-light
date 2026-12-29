@@ -44,13 +44,13 @@ export class Viewport {
     this.oy += dy;
   }
 
-  /** Přiblíží na obdélník v mm (Home, zoom na výběr, okno). */
-  zoomToBox(x0: number, y0: number, x1: number, y1: number, margin = 80) {
+  /** Přiblíží na obdélník v mm (Home, zoom na výběr, okno); `marginX` = okraj po stranách v px, když má být jiný. */
+  zoomToBox(x0: number, y0: number, x1: number, y1: number, margin = 80, marginX = margin) {
     const w = Math.max(1, x1 - x0);
     const h = Math.max(1, y1 - y0);
     this.s = Math.max(
       this.min,
-      Math.min(2, Math.min((this.width - 2 * margin) / w, (this.height - 2 * margin) / h)),
+      Math.min(2, Math.min((this.width - 2 * marginX) / w, (this.height - 2 * margin) / h)),
     );
     this.ox = this.width / 2 - ((x0 + x1) / 2) * this.s;
     this.oy = this.height / 2 + ((y0 + y1) / 2) * this.s;
