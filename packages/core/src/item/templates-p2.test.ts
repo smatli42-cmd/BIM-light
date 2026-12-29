@@ -52,8 +52,10 @@ describe(N, () => {
     expect(paramsProblem(TEMPLATES.nightstand, { base: 'kolečka' })).toMatch(/povolené hodnoty/);
   });
 
-  it(`${N}: kontrola rozdílu – krajní hodnoty: co kontrola pustí, dá tělesa kladná a uvnitř obálky`, () => {
-    for (const t of Object.values(TEMPLATES))
+  // Každá šablona zvlášť: tvary všech dohromady trvají přes 10 s a na zatíženém počítači narazily na časový limit.
+  it.each(Object.values(TEMPLATES).map((t) => [t.id, t] as const))(
+    `${N}: kontrola rozdílu – krajní hodnoty: co kontrola pustí, dá tělesa kladná a uvnitř obálky: %s`,
+    (_id, t) => {
       for (const spec of t.params.filter((x) => x.min !== undefined))
         for (const v of [spec.min, spec.max] as number[]) {
           const p = { [spec.key]: v };
@@ -70,7 +72,8 @@ describe(N, () => {
               expect(b.z + b.dz, where).toBeLessThanOrEqual(s.height + 1e-6);
           }
         }
-  });
+    },
+  );
 
   it(`${N}: kontrola rozdílu – područka pohovek končí nad sedem (výška sedu + 200 ≤ výška)`, () => {
     expect(paramsProblem(TEMPLATES.cornerSofa, { height: 600, seat: 450 })).toMatch(/područka/);

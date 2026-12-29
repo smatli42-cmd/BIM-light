@@ -108,6 +108,9 @@ describe('zaklady 28: kóty os v každé sadě zvlášť', () => {
     const state = (viewId: Id) =>
       c.ai.call<{ dims: string }>('fixture.room', { roomId: c.roomId, viewId }).dims;
     expect([state(study), state(project)]).toEqual(['all', 'none']);
+    const [storeyId] = c.ai.call<Id[]>('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const upstairs = must(Object.values(c.ai.model().views).find((v) => v.storeyId === storeyId)).id;
+    expect(() => state(upstairs)).toThrow(/jiného podlaží/);
 
     c.ai.call('fixture.dimension', { roomId: c.roomId, viewId: project });
     c.ai.call('fixture.dimension', { roomId: c.roomId, viewId: project });

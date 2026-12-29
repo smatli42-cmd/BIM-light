@@ -1,6 +1,7 @@
 // Dotaz pro AI a panel místnosti: zařizovací předměty na stěnách místnosti, jejich osy a vývody (docs/navrh-zarizovaci-
 // predmety.md, Z3). Stejná data kreslí výkres koupelny i kóty v půdorysu.
 import { S } from '../commands/schema.ts';
+import { fail } from '../commands/types.ts';
 import { roomOf } from '../commands/room/room.ts';
 import { fixtureDimState, fixtureWalls } from '../fixture/dim-plan.ts';
 import { viewFixtureDims } from '../fixture/dim-groups.ts';
@@ -24,6 +25,9 @@ export const fixtureRoom = defineQuery<{ roomId: Id; viewId?: Id }, unknown>({
   params: S.object({ roomId: S.id, viewId: S.id }, ['roomId']),
   run(m, p) {
     const room = roomOf(m, p.roomId);
+    const view = p.viewId ? viewOf(m, p.viewId) : undefined;
+    if (view && view.storeyId !== room.storeyId)
+      fail('invalid-params', 'Pohled viewId je jiného podlaží než místnost');
     return {
       walls: fixtureWalls(m, room).map(({ panel, span, items }) => ({
         ...{ mark: panel.mark, wallId: panel.wallId, side: panel.side, length: r1(span.length) },
@@ -39,7 +43,7 @@ export const fixtureRoom = defineQuery<{ roomId: Id; viewId?: Id }, unknown>({
           heights: outlets?.heights ?? [],
         })),
       })),
-      dims: fixtureDimState(m, room, p.viewId ? viewFixtureDims(m, room.id, viewOf(m, p.viewId)) : undefined),
+      dims: fixtureDimState(m, room, view && viewFixtureDims(m, room.id, view)),
       drawings: Object.values(m.roomElevations)
         .filter((e) => e.roomId === room.id && e.fixtures)
         .map((e) => e.id),

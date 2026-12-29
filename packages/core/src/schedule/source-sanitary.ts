@@ -94,7 +94,7 @@ function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
     // Podle místnosti samé: dvě místnosti mohou mít stejné číslo i název.
     if (f.roomIds?.length && !(roomId && f.roomIds.includes(roomId))) return [];
     const own = row(m, it, roomId);
-    return hasDryerOnTop(m, it) ? [own, dryerRow(m, it, own)] : [own];
+    return isFixtureList(def) && hasDryerOnTop(m, it) ? [own, dryerRow(m, it, own)] : [own];
   });
 }
 

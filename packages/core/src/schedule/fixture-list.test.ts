@@ -124,10 +124,17 @@ describe('navrh-zarizovaci-predmety 7: starý výkaz beze změny', () => {
 
   it(`${N}: pračka patří jen do výpisu, dřívější výkaz ji mezi předměty nemá`, () => {
     const c = bath({ name: 'Zařizovací předměty', source: 'sanitary' });
-    c.place('washer', 'right', 300);
+    const id = c.place('washer', 'right', 300);
     expect(c.rows().map((r) => r.cells['mark'])).not.toContain('PR1');
     const old = c.rows().length;
     c.ai.call('schedule.update', { scheduleId: c.def().id, fields: [...FIXTURE_LIST.fields] });
+    expect(c.rows()).toHaveLength(old + 1);
+    // Sušička na pračce přibude jen ve výpisu, i kdyby pračka měla funkci zařizovací předmět.
+    const washer = Object.values(c.ai.model().items).find((x) => x.id === id);
+    c.ai.call('item.update', { itemId: washer?.id, params: { stack: 1 } });
+    expect(c.rows()).toHaveLength(old + 2);
+    c.ai.call('itemType.update', { typeId: washer?.typeId, function: 'fixture' });
+    c.ai.call('schedule.update', { scheduleId: c.def().id, fields: ['mark', 'name', 'size', 'count'] });
     expect(c.rows()).toHaveLength(old + 1);
   });
 });
