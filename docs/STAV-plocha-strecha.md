@@ -70,6 +70,11 @@ Akceptační list (návrh, bod 7 P2):
 8. **AI.** `wall.setCoping`, `slabType.update {upturn, walkable}`, dotaz `wall.coping`; krok scénáře AI
    „oplechuj atiku a vytáhni hydroizolaci 200 mm“ dá stejný výsledek jako info box.
 
+### Rozhodl Code (revize výstupů 2026-12-29, k potvrzení)
+
+- Oplechování atiky je v IFC4 `USERDEFINED` s názvem `COPING` (výčet IFC4 ho nemá). Střešní okno se ve výkazu
+  odečítá z plochy roviny šikmé střechy stejně jako vikýř a komín.
+
 ### Rozhodl Code P2 (k potvrzení, vše nastavitelné)
 
 1. Atika je obyčejná stěna, nový prvek ani nástroj nevzniká. Napojení střechy na atiku je **existující vazba

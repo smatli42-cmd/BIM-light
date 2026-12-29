@@ -83,6 +83,11 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 25. Příčku s obvodovou stěnou drží jen uložené napojení (základ 24); nenapojený konec za stěnou nejde
     (fronta DS2-3, DS2-4).
 
+## Rozhodl Code (revize výstupů 2026-12-29, k potvrzení)
+
+- Objem stropu podkroví ve výkazu je bez stěn, kterými prochází (zdivo patří zdi). Podlaha v podkroví se počítá celá
+  i pod 1,30 m; do plochy místnosti dál platí mez výšky. Podrobně `docs/revize/2026-12-29-vystupy.md`.
+
 ## Rozhodl Code (DS1a, k potvrzení)
 
 1. Vazba hrany ukládá i stranu stěny, na které leží deska (`side`); reference se berou vůči desce (vnitřní =
