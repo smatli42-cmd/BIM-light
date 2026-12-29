@@ -13,3 +13,4 @@ export * from './leader.ts';
 export * from './leader-view.ts';
 export * from './draw-leader.ts';
 export * from './stamp-look.ts';
+export { atticPieces } from './attic.ts';

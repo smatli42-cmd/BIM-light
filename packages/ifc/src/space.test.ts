@@ -2,7 +2,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as WebIFC from 'web-ifc';
 import { vec } from '../../core/src/geometry/index.ts';
 import { fixture, room } from '../../core/src/testing/fixture.ts';
+import { roomGeometry } from '../../core/src/room/geometry.ts';
 import { exportIfc } from './export.ts';
+import { ifcReader } from './testing.ts';
 
 const api = new WebIFC.IfcAPI();
 beforeAll(async () => {
@@ -51,5 +53,38 @@ describe('prvky stavby 9: místnost v IFC jako IfcSpace (ověřeno knihovnou web
     const m = open(exportIfc(f.model));
     expect(m.lines(WebIFC.IFCARBITRARYPROFILEDEFWITHVOIDS)).toHaveLength(1);
     m.close();
+  });
+
+  it('kontrola výstupů 2026-12-29 (V-6): tělo místnosti v podkroví končí na šikmině a má objem jako Qto', async () => {
+    const f = fixture();
+    const walls = room(f, 5000, 6000);
+    const [roofId = ''] = f.run('roof.create', {
+      ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'gable', slope: 45, refOffset: 1000 },
+      rect: { a: vec(-300, -300), b: vec(5300, 6300) },
+    });
+    f.run('wall.attachRoof', { wallIds: walls, roofId });
+    const top = { kind: 'height', value: 2600 };
+    const [id = ''] = f.run('room.create', { storeyId: f.storeyId, point: vec(2500, 3000), top });
+    const volume = roomGeometry(f.model, f.model.rooms[id]!).volume / 1e9;
+    expect(volume).toBeLessThan(5 * 6 * 2.6 - 5);
+    const ifc = (await ifcReader())(exportIfc(f.model));
+    const [space] = ifc.lines(WebIFC.IFCSPACE);
+    const body = ifc.body(space!.expressID);
+    expect(body.open).toBe(0);
+    expect(body.volume / 1e9).toBeCloseTo(volume, 3);
+    ifc.close();
+  });
+
+  it('kontrola výstupů 2026-12-29 (V-7): zvýšená podlaha zvedne i tělo místnosti', async () => {
+    const f = fixture();
+    room(f);
+    const [id = ''] = f.run('room.create', { storeyId: f.storeyId, point: vec(2000, 1500) });
+    f.run('room.update', { roomId: id, floorOffset: 150 });
+    const height = roomGeometry(f.model, f.model.rooms[id]!).height;
+    const ifc = (await ifcReader())(exportIfc(f.model));
+    const [space] = ifc.lines(WebIFC.IFCSPACE);
+    const { box } = ifc.body(space!.expressID);
+    expect([box[2], box[5]].map(Math.round)).toEqual([150, Math.round(150 + height)]);
+    ifc.close();
   });
 });

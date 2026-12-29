@@ -37,6 +37,10 @@ export function placement(
   return w.add('IfcLocalPlacement', [parent, rel]);
 }
 
+/** Osy vytaženého dílu ve výšce `z` nad počátkem prvku. */
+export const placement3 = (c: Pick<IfcContext, 'w'>, z: number): Raw =>
+  c.w.add('IfcAxis2Placement3D', [c.w.add('IfcCartesianPoint', [[0, 0, z]]), null, null]);
+
 function units(w: StepWriter): Raw {
   const si = (type: string, prefix: string | null, name: string) =>
     w.add('IfcSIUnit', [DERIVED, en(type), prefix ? en(prefix) : null, en(name)]);

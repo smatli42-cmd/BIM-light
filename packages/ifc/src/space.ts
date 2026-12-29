@@ -1,12 +1,15 @@
 // Místnost v IFC (prvky stavby 9): IfcSpace (Name = číslo, LongName = název) pod podlažím přes
-// IfcRelAggregates. Tělo = spočítaný obrys mezi líci stěn (ostrovy jako vnitřní křivky) vytažený o výšku
-// místnosti. Pset_SpaceCommon (Reference, IsExternal, NetPlannedArea, Status) a Qto_SpaceBaseQuantities
+// IfcRelAggregates. Tělo = spočítaný obrys mezi líci stěn (ostrovy jako vnitřní křivky) od podlahy o výšku
+// místnosti, v podkroví po šikminu. Pset_SpaceCommon (Reference, IsExternal, NetPlannedArea, Status) a Qto_SpaceBaseQuantities
 // (NetFloorArea, GrossPerimeter, Height ke konstrukci, FinishCeilingHeight k podhledu, NetVolume). Neuzavřená místnost se zapíše bez tvaru.
 import {
   allRoomGeometry,
   areaM2,
+  atticPieces,
   roomGeometry,
   roomHeights,
+  simplePieces,
+  zAt,
   type Id,
   type Model,
   type PlanePolygon,
@@ -15,7 +18,8 @@ import {
   type RoomZone,
   type Vec2,
 } from '@bim-light/core';
-import { placement, point2, type IfcContext } from './context.ts';
+import { facetedBreps } from './brep.ts';
+import { placement, placement3, point2, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { bool, en, real, str, typed, type Raw } from './step.ts';
 
@@ -37,19 +41,44 @@ const profile = (c: IfcContext, p: PlanePolygon): Raw =>
       ])
     : c.w.add('IfcArbitraryClosedProfileDef', [en('AREA'), null, loop(c, p.outer)]);
 
-/** Těleso místnosti po podhled; podhledy v různých výškách = jedno těleso na každou část. */
-function body(c: IfcContext, g: RoomGeometry, zones: readonly RoomZone[]): Raw | null {
+interface Part {
+  readonly p: PlanePolygon;
+  readonly height: number;
+}
+
+/** Hranoly části pod šikminou (vršek podle spodního líce střechy); null = nad částí je rovný strop. */
+function atticSolids(c: IfcContext, m: Model, r: Room, { p, height }: Part): Raw[] | null {
+  const level = m.storeys[r.storeyId]?.elevation ?? 0;
+  const lift = r.floorOffset ?? 0;
+  const pieces = atticPieces(m, r, { outline: p.outer, holes: p.holes }, level + lift, height);
+  if (!pieces) return null;
+  const prisms = pieces.flatMap(({ region, plane }) =>
+    region.flatMap(simplePieces).map((ring) => ({
+      bottom: ring.map((q) => ({ x: q.x, y: q.y, z: lift })),
+      top: ring.map((q) => ({ x: q.x, y: q.y, z: Math.max(lift, zAt(plane, q) - level) })),
+    })),
+  );
+  return facetedBreps(c, prisms);
+}
+
+/** Těleso místnosti od podlahy po podhled nebo šikminu; podhledy v různých výškách = těleso na každou část. */
+function body(c: IfcContext, m: Model, r: Room, g: RoomGeometry, zones: readonly RoomZone[]): Raw | null {
   if (!g.outline.length || !(g.height > 0)) return null;
-  const parts =
+  const parts: Part[] =
     zones.length > 1
       ? zones.flatMap((z) => z.polygons.map((p) => ({ p, height: z.height })))
       : [{ p: { outer: g.outline, holes: g.holes }, height: g.height }];
-  const profiles = parts.map(({ p }) => profile(c, p));
-  const up = c.w.add('IfcDirection', [[0, 0, 1]]);
-  const solids = parts.map(({ height }, i) =>
-    c.w.add('IfcExtrudedAreaSolid', [profiles[i] as Raw, c.origin, up, height]),
-  );
-  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), solids]);
+  const lift = r.floorOffset ?? 0;
+  const [at, up] = [lift ? placement3(c, lift) : c.origin, c.w.add('IfcDirection', [[0, 0, 1]])];
+  const sloped = parts.map((x) => atticSolids(c, m, r, x));
+  const flat = parts
+    .filter((_, i) => !sloped[i])
+    .map((x) => c.w.add('IfcExtrudedAreaSolid', [profile(c, x.p), at, up, x.height]));
+  const breps = sloped.flatMap((x) => x ?? []);
+  const kind = !breps.length ? 'SweptSolid' : flat.length ? 'SolidModel' : 'Brep';
+  const items = [...flat, ...breps];
+  if (!items.length) return null;
+  const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str(kind), items]);
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }
 
@@ -140,7 +169,7 @@ export function writeSpaces(
         null,
         cat ? str(cat) : null,
         at,
-        body(c, g, zones),
+        body(c, m, r, g, zones),
         str(r.name),
         en('ELEMENT'),
         en('INTERNAL'),

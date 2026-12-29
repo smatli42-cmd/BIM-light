@@ -20,7 +20,7 @@ import {
   wallProperties,
 } from '@bim-light/core';
 import { facetedBrep } from './brep.ts';
-import { placement, point2, type IfcContext } from './context.ts';
+import { placement, point2, type IfcContext, placement3 } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
 import { constituents, exportBand, type TypeRefs } from './materials.ts';
 import { writeOpenings, type WrittenOpenings } from './opening.ts';
@@ -41,10 +41,6 @@ function localFrame(w: Wall) {
 
 const polyline = (c: IfcContext, pts: readonly [number, number][]): Raw =>
   c.w.add('IfcPolyline', [pts.map(([x, y]) => point2(c.w, x, y))]);
-
-/** Umístění vytaženého dílu ve výšce `z` nad spodkem stěny. */
-const placement3 = (c: IfcContext, z: number): Raw =>
-  c.w.add('IfcAxis2Placement3D', [c.w.add('IfcCartesianPoint', [[0, 0, z]]), null, null]);
 
 /** Osa: úsečka jako lomená čára, oblouk jako oříznutá kružnice (smysl podle směru kreslení). */
 function axisCurve(c: IfcContext, w: Wall, to: (p: Vec2) => [number, number]): Raw {

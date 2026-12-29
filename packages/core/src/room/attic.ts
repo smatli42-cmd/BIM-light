@@ -85,7 +85,7 @@ function contour(polys: readonly PlanePolygon[], p: ZPlane, level: number): [Vec
 
 /** Části místnosti pod jednotlivými plochami střechy, které jsou pod vrškem místnosti. */
 function pieces(faces: readonly RoomFace[], base: PlanePolygon[], floor: number, top: number) {
-  const out: { region: PlanePolygon[]; plane: ZPlane }[] = [];
+  const out: AtticPiece[] = [];
   faces.forEach((f, i) => {
     const region = lowestPart(base, faces, i);
     if (!region.length) return;
@@ -107,18 +107,22 @@ function pieces(faces: readonly RoomFace[], base: PlanePolygon[], floor: number,
   return out;
 }
 
-/**
- * Plochy místnosti pod střechou; null = místnost není pod žádnou střechou její budovy (nebo je celá
- * pod rovným stropem nad střechou) – pak platí obyčejná plocha. `open` = otvory v podlaze (schodiště).
- */
-export function atticArea(
+/** Část místnosti pod jednou rovinou stropu: půdorys a rovina jejího vršku. */
+export interface AtticPiece {
+  readonly region: readonly PlanePolygon[];
+  readonly plane: ZPlane;
+}
+
+type Outline = { readonly outline: readonly Vec2[]; readonly holes: readonly (readonly Vec2[])[] };
+
+/** Místnost rozdělená podle šikmin nad sebou (výměra, objem i tělo v IFC); null = šikmina ji nezmenšuje. */
+export function atticPieces(
   model: Model,
   room: Room,
-  { outline, holes }: { readonly outline: readonly Vec2[]; readonly holes: readonly (readonly Vec2[])[] },
+  { outline, holes }: Outline,
   floor: number,
   height: number,
-  open: readonly (readonly Vec2[])[] = [],
-): AtticArea | null {
+): AtticPiece[] | null {
   if (outline.length < 3) return null;
   const top = floor + height;
   const base = difference(planePolygon(outline), holes);
@@ -129,7 +133,23 @@ export function atticArea(
     // Střecha nižšího přístavku celá pod podlahou místnosti ji nezmenšuje.
     return polygonsArea(aboveLevel(r, f, floor)) > 1;
   });
-  if (!faces.length) return null;
+  return faces.length ? pieces(faces, base, floor, top) : null;
+}
+
+/**
+ * Plochy místnosti pod střechou; null = místnost není pod žádnou střechou její budovy (nebo je celá
+ * pod rovným stropem nad střechou) – pak platí obyčejná plocha. `open` = otvory v podlaze (schodiště).
+ */
+export function atticArea(
+  model: Model,
+  room: Room,
+  shape: Outline,
+  floor: number,
+  height: number,
+  open: readonly (readonly Vec2[])[] = [],
+): AtticArea | null {
+  const parts = atticPieces(model, room, shape, floor, height);
+  if (!parts) return null;
   const limit = floor + atticLimit(model);
   const check = floor + ATTIC_CHECK_HEIGHT;
   let counted = 0;
@@ -137,7 +157,7 @@ export function atticArea(
   let volume = 0;
   let minHeight = height;
   const limitLines: [Vec2, Vec2][] = [];
-  for (const { region, plane } of pieces(faces, base, floor, top)) {
+  for (const { region, plane } of parts) {
     // Kde je v podlaze otvor (schodiště), výměra není – objem a čára hranice zůstávají.
     const walk = difference(region, open);
     counted += polygonsArea(aboveLevel(walk, plane, limit));
@@ -146,7 +166,7 @@ export function atticArea(
     for (const q of region.flatMap((r) => r.outer)) minHeight = Math.min(minHeight, zAt(plane, q) - floor);
     limitLines.push(...contour(region, plane, limit));
   }
-  const total = polygonsArea(difference(base, open));
+  const total = polygonsArea(difference(difference(planePolygon(shape.outline), shape.holes), open));
   return {
     counted,
     low: Math.max(0, total - counted),
