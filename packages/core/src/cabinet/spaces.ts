@@ -5,14 +5,14 @@
 import { withoutGoneBoards } from './board-gone.ts';
 import { withLedBays } from './led-bay.ts';
 import { uncutBoard } from './plinth-cut.ts';
-import { fillerBoards } from './fillers.ts';
+import { FILLER_TOP, fillerBoards } from './fillers.ts';
 import { followCorpus } from './follow.ts';
 import { layoutGrid, type GridLayout } from '../panel-grid/layout.ts';
 import { bars, twin } from './bars.ts';
 import type { GridRect } from '../panel-grid/types.ts';
 import { bayBoards, bayProblem } from './bay.ts';
 import { carcass, plinth, withPlinthFace, type Ctx, type Thick } from './corpus.ts';
-import { isKitGen, kitBoards, kitOf, rebuildKit, type KitSpec } from './kit.ts';
+import { isKitGen, kitBoards, kitOf, kitTop, rebuildKit, type KitSpec } from './kit.ts';
 import { drawerBoxes, drawerBoxProblem, drawerCount, lowestDrawer } from './drawers.ts';
 import { hasFront, type FrontNode } from './front-grid.ts';
 import { faceFronts, faceInside } from './front-inside.ts';
@@ -198,7 +198,11 @@ export function rebuildCabinet(
   const kept = kit ? c.boards : [];
   const built = buildBoards(corpus, spaces, c.roles, free, gone, c.fronts, c.sliding, kept);
   const lay = layoutSpaces(corpus, spaces, (r) => roleThickness(c.roles, r)).panels;
-  const boards = settled(built, old, placed, (k) => lay.find((x) => key(x.path) === k)?.rect);
+  // Horní dolištování pultu a lavice stojí na pracovní desce (sedáku), ne v ní.
+  const over = kitTop(c, kit);
+  const boards = settled(built, old, placed, (k) => lay.find((x) => key(x.path) === k)?.rect).map((b) =>
+    over && b.gen === FILLER_TOP && !b.locked ? { ...b, z: b.z + over } : b,
+  );
   const extra = kit
     ? rebuildKit(kitFollowed(c, corpus, spaces, fromRoles, kit), corpus, kit, lay, boards, nextBoardId)
     : [];

@@ -56,6 +56,14 @@ export function kitOf(c: Pick<Cabinet, 'boards' | 'corpus'>): KitSpec | null {
   return front ? { ...COUNTER_SPEC, ledge: front.z + front.width + LEDGE_THICKNESS - H } : COUNTER_SPEC;
 }
 
+/** O kolik je vršek kusu nad korpusem: tloušťka pracovní desky pultu nebo sedáku lavice (smazaná = 0). */
+export function kitTop(c: Pick<Cabinet, 'roles' | 'removed'>, kit: KitSpec | null): number {
+  if (!kit) return 0;
+  const [gen, role] =
+    kit.kind === 'counter' ? [KIT_WORKTOP, 'tableTop' as const] : [KIT_SEAT, 'panel' as const];
+  return c.removed?.includes(gen) ? 0 : roleThickness(c.roles, role);
+}
+
 /** Kus po obnovení smazaných dílců: díly navíc zpět, pult zůstane dole otevřený. */
 export function restoredKit(c: Cabinet): { kit: KitSpec | null; removed: readonly string[] } {
   const kit = kitOf(c);

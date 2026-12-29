@@ -253,3 +253,19 @@ describe(`${P} – smazané, zamčené a zrcadlené díly`, () => {
       expect(() => make('top-supports', p)).toThrow(/zmenšit nejde/);
   });
 });
+
+describe('revize 2026-12-29 / horní dolištování na pultu a lavici', () => {
+  it('revize 2026-12-29: lišta nahoře stojí na pracovní desce (sedáku), i po další změně skříně', () => {
+    for (const [template, gen] of [
+      ['counter', 'kit:worktop'],
+      ['bench', 'kit:seat'],
+    ] as const) {
+      const t = make(template);
+      t.f.run('cabinet.setCorpus', { cabinetId: t.cid, fillers: { top: 60 } });
+      const over = () => t.gen('filler-t')!.z - (t.gen(gen)!.z + t.gen(gen)!.thickness);
+      expect(over()).toBe(0);
+      t.f.run('cabinet.setCorpus', { cabinetId: t.cid, width: 1500 });
+      expect([over(), t.gen('filler-t')!.width]).toEqual([0, 60]);
+    }
+  });
+});

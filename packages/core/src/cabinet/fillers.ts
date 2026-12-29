@@ -10,10 +10,14 @@ import { roomInfo } from '../room/queries.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { Ctx } from './corpus.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
+import { kitOf, kitTop } from './kit.ts';
 import { snapEdges } from './snap.ts';
 import type { Board, Cabinet, CabinetFillers } from './types.ts';
 
 type Gen = Omit<Board, 'id'>;
+
+/** Klíč horní lišty. */
+export const FILLER_TOP = 'filler-t';
 
 /** Nejdelší mezera, kterou „Dotáhnout“ vyplní (větší = skříň ke stěně nepatří). */
 export const MAX_FILLER = 300;
@@ -38,7 +42,7 @@ export function fillerBoards({ p, t, y0 }: Ctx): Gen[] {
   return [
     ...(l > 0 ? [strip('dolištování vlevo', 'filler-l', -l, 0, l, p.height)] : []),
     ...(r > 0 ? [strip('dolištování vpravo', 'filler-r', p.width, 0, r, p.height)] : []),
-    ...(top > 0 ? [strip('dolištování nahoře', 'filler-t', -l, p.height, l + p.width + r, top)] : []),
+    ...(top > 0 ? [strip('dolištování nahoře', FILLER_TOP, -l, p.height, l + p.width + r, top)] : []),
   ];
 }
 
@@ -71,7 +75,7 @@ function topGap(model: Model, c: Cabinet): number | null {
     return g.state === 'ok' && pointInPolygon(centre, g.outline);
   });
   const ceiling = room ? roomHeight(model, room) : (model.storeys[c.storeyId]?.height ?? 0);
-  const d = Math.round(ceiling - c.elevation - k.height);
+  const d = Math.round(ceiling - c.elevation - k.height - kitTop(c, kitOf(c)));
   return d <= MAX_FILLER ? Math.max(0, d) : null;
 }
 
