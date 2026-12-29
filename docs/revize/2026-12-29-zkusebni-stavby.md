@@ -240,7 +240,7 @@ Ve společné zdi 1.NP vybouráno 3 000 mm, nad otvorem IPE 200 na dvou sloupcí
 | 4-8 | Ve výkresu bourání visely kóty nových zdí ve vzduchu | `00215d5ff`, v `main` |
 | 4-9 | Na výkresu nefungovalo Home ani Z, spodní lišta přibližovala skrytý půdorys a po změně formátu list přetekl | `4769ede06`, v `main` |
 | 4-10 | Výkres s půdorysy a tabulkou se jmenoval „Výkaz stěn“ | `282b3f092`, v `main` |
-| 4-11 | Nová kresba nebo tabulka se položila přes titulek kresby nad ní | `auto/pruchod-stavbou` |
+| 4-11 | Nová kresba nebo tabulka se položila přes titulek jiné kresby, nebo ji překryl její vlastní širší titulek | `auto/pruchod-stavbou` |
 
 ### Otevřené
 
@@ -249,8 +249,6 @@ Ve společné zdi 1.NP vybouráno 3 000 mm, nad otvorem IPE 200 na dvou sloupcí
 - **4-6, nízká, k rozhodnutí (vzhled):** čelo stropu na nezateplené zdi je ve 3D vidět jako šedý pás, v pohledu chybí.
 - **4-13, nízká:** v 1 : 100 se kryje popis ramene schodů s popisem dveří a písmeno řezu s kótou. Příklad: venkovní
   dveře s podestou, řez skrz ně a kóta východní zdi.
-- **Neověřeno na webu:** při exportu PDF místní vývojový server nepodal soubor `manifold.wasm` (odečítání těles) a
-  konzole hlásila chybu. PDF vzniklo správně; stavba odečítané díly nemá. Na sestavené aplikaci jsem to nezkoušel.
 
 ### Návrhy (neprogramováno)
 
@@ -259,6 +257,7 @@ Ve společné zdi 1.NP vybouráno 3 000 mm, nad otvorem IPE 200 na dvou sloupcí
 - Příkaz na sloučení rozdělené stěny; při bourání části ukázat už u prvního kliku vzdálenost od konce stěny.
 - Home v půdorysu bere jen stěny, venkovní schody a podesta zůstanou mimo okno (dnes záměr, pokyn 2026-12-28).
 - Volbu Stav stěny dát v panelu výš.
+- 4-13: popis ramene odsouvat od popisu dveří sám. Změnil by hotové výkresy; dnes jde popis odtáhnout myší.
 
 ### Co prošlo
 
@@ -266,6 +265,7 @@ Ve společné zdi 1.NP vybouráno 3 000 mm, nad otvorem IPE 200 na dvou sloupcí
 - Přepsání kóty 1 739 na 1 740 posunulo jen okno O01, Zpět a Znovu sedí.
 - Fáze Bourací, Plánovaný, Srovnávací a Vše v půdorysu, Plánovaný v řezu; Studie i Projekt; čtyři pohledy a 3D.
 - Tmavý vzhled půdorysu, řezu a výkresu; výkres i v okně 1366 × 768. Tmavé 3D a pohledy jsem u této stavby neprošel.
+- PDF s odečítanými díly na nasazeném webu (ukázka `tvary3d`, 4 řezy a 3D): otvory jsou, konzole čistá.
 - PDF A2 s tabulkami; po otevření uloženého souboru se model lišil jen úpravami provedenými po kontrolním výpisu.
 
 ### Kde to zdržovalo
