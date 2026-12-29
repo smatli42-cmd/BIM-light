@@ -11,6 +11,9 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
 import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
+import { electroAboveFront } from '../wall-front/electro.ts';
+import { electroFrame } from './place.ts';
+import type { ElectroElement } from './types.ts';
 
 /** Jak daleko od líce stěny se klik ještě nabídne na stěnu (mm, pravidlo jako u otvoru). */
 export const ELECTRO_WALL_REACH = 300;
@@ -33,6 +36,8 @@ export interface PlaceOptions {
   readonly flip?: boolean | undefined;
   /** Stropní prvek bez přichycení ke středu místnosti (Shift). */
   readonly free?: boolean | undefined;
+  /** Výška osy nad podlahou (mm); chybí = podle typu. Nad nízkou předstěnou se bere stěna za ní. */
+  readonly height?: number | undefined;
 }
 
 const r10 = (v: number) => Math.round(v / 10) * 10;
@@ -65,6 +70,19 @@ function onWall(m: Model, storeyId: Id, p: Vec2, flip: boolean): ElectroPlacemen
   const st = stationAt(best.w.path, offset);
   const point = add(st.point, mul(st.normal, near.faces[side]));
   return { ok: true, snap: 'face', point, params: { wallId: best.w.id, offset, side } };
+}
+
+/** Prvek nad horní hranou předstěny: místo na stěně za ní (stejně jako ho uloží electro.create). */
+function behindFront(m: Model, at: ElectroPlacement, typeId: Id, height?: number): ElectroPlacement {
+  if (!at.ok || !('wallId' in at.params)) return at;
+  const { wallId, offset, side } = at.params;
+  const host = { kind: 'wall' as const, wallId, offset, side };
+  const probe = { typeId, storeyId: '', host, ...(height !== undefined && { height }) } as ElectroElement;
+  const el = electroAboveFront(m, probe);
+  const point = el === probe || el.host.kind !== 'wall' ? null : electroFrame(m, el)?.origin;
+  if (!point || el.host.kind !== 'wall') return at;
+  const { kind: _kind, ...params } = el.host;
+  return { ...at, point, params };
 }
 
 /** Těžiště obrysu (mm). */
@@ -124,5 +142,6 @@ export function electroPlaceAt(
 ): ElectroPlacement {
   const t = m.electroTypes[typeId];
   if (!t) return { ok: false, hint: `Typ elektro ${typeId} neexistuje` };
-  return t.mount === 'wall' ? onWall(m, storeyId, p, !!o.flip) : onCeiling(m, storeyId, p, !!o.free);
+  if (t.mount !== 'wall') return onCeiling(m, storeyId, p, !!o.free);
+  return behindFront(m, onWall(m, storeyId, p, !!o.flip), typeId, o.height);
 }

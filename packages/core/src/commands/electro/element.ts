@@ -3,6 +3,7 @@
 import type { ElectroElement, ElectroType } from '../../electro/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
+import { electroAboveFront } from '../../wall-front/electro.ts';
 import { STATUSES, type Status } from '../../model/types.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -109,7 +110,7 @@ export const electroCreate = defineCommand<Props & { typeId: Id; storeyId?: Id }
       host: { kind: 'free', point: { x: 0, y: 0 }, angle: 0 },
       mark: '',
     };
-    const el = withProps(hostFrom(model, blank, p), p);
+    const el = electroAboveFront(model, withProps(hostFrom(model, blank, p), p));
     return { model: putElectro(model, [el]), created: [el.id] };
   },
 });
@@ -137,7 +138,7 @@ export const electroUpdate = defineCommand<Props & { elementId: Id; typeId?: Id 
     el = withProps(el, p);
     if (el.slots && t.symbol.kind !== 'glyphs') el = withProps(el, { slots: null });
     checkSlots(t, p.slots);
-    return { model: putElectro(model, [keepCeiling(before, el, t, p)]) };
+    return { model: putElectro(model, [electroAboveFront(model, keepCeiling(before, el, t, p))]) };
   },
 });
 

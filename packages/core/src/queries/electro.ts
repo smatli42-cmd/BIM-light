@@ -101,7 +101,7 @@ export const electroTypeList = defineQuery<
 });
 
 export const electroPlaceAtQuery = defineQuery<
-  { storeyId: Id; typeId: Id; point: Vec2; flip?: boolean; free?: boolean },
+  { storeyId: Id; typeId: Id; point: Vec2; flip?: boolean; free?: boolean; height?: number },
   ElectroPlacement
 >({
   name: 'electro.placeAt',
@@ -109,7 +109,7 @@ export const electroPlaceAtQuery = defineQuery<
   description:
     'Kam klik do bodu point (podlaží storeyId) vloží prvek typu typeId – stejně jako nástroj Elektro myší. ' +
     'Typ na stěnu: nejbližší líc stěny do 300 mm (strana podle bližšího líce, flip = druhá strana), jinak ' +
-    'ok: false a hint „Klikni na stěnu“. Typ na strop: bod v místnosti, do 300 mm od středu místnosti se ' +
+    'ok: false a hint „Klikni na stěnu“; nad horní hranou předstěny stěna za ní. Typ na strop: bod v místnosti, do 300 mm od středu místnosti se ' +
     'přichytí ke středu (free = bez přichycení). Vrací snap (face / roomCenter / free), point = místo osazení ' +
     'a params = parametry pro electro.create (doplň typeId).',
   group: 'Elektro',
@@ -120,8 +120,10 @@ export const electroPlaceAtQuery = defineQuery<
       point: S.point,
       flip: { type: 'boolean', description: 'přehodit stranu stěny' },
       free: { type: 'boolean', description: 'stropní prvek bez přichycení ke středu místnosti' },
+      height: { type: 'number', description: 'výška osy nad podlahou (mm), když není podle typu' },
     },
     ['storeyId', 'typeId', 'point'],
   ),
-  run: (m, p) => electroPlaceAt(m, p.storeyId, p.typeId, p.point, { flip: p.flip, free: p.free }),
+  run: (m, p) =>
+    electroPlaceAt(m, p.storeyId, p.typeId, p.point, { flip: p.flip, free: p.free, height: p.height }),
 });

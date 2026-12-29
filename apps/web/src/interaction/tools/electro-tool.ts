@@ -33,7 +33,11 @@ export class ElectroTool implements Tool {
   private place(p: PointerInfo): ElectroPlacement | null {
     const typeId = electroTypeFor(this.s);
     if (!typeId) return null;
-    return electroPlaceAt(this.s.model, this.s.storeyId, typeId, p.world, { flip: this.flip, free: p.shift });
+    return electroPlaceAt(this.s.model, this.s.storeyId, typeId, p.world, {
+      flip: this.flip,
+      free: p.shift,
+      height: electroDefaults(this.s).height ?? undefined,
+    });
   }
 
   private params(pl: ElectroPlacement & { ok: true }) {

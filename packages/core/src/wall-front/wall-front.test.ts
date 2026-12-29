@@ -8,6 +8,7 @@ import { checkIntegrity } from '../integrity/check.ts';
 import { putElements } from '../model/update.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { findWall } from '../wall/queries.ts';
+import { electroPlaceAt } from '../electro/place-at.ts';
 import { followFronts } from './follow.ts';
 import { frontDepth, isWallFront, wallPredefinedType } from './place.ts';
 
@@ -310,4 +311,29 @@ describe(`${T}: strana předstěny (Z4-2)`, () => {
 it('navrh-zarizovaci-predmety 7: projekt bez předstěny její typ nemá', () => {
   const m = bath().ai.model();
   expect(Object.values(m.wallTypes).some((t) => t.name.startsWith('Předstěna'))).toBe(false);
+});
+
+describe('zkušební stavby 7-1: elektro u nízké předstěny', () => {
+  const hosted = (c: Bath, id: string) => {
+    const h = must(c.ai.model().electroElements[id]).host;
+    return h.kind === 'wall' ? h.wallId : null;
+  };
+  it('svítidlo 2 000 nad předstěnou 1 200 se přichytí na stěnu za ní, zásuvka 1 050 na předstěnu', () => {
+    const c = bath();
+    const id = front(c);
+    const put = (typeId: string, height?: number) => {
+      const own = height === undefined ? {} : { height };
+      const at = electroPlaceAt(c.ai.model(), c.storeyId, typeId, { x: 1500, y: 1790 }, own);
+      if (!at.ok) throw new Error(at.hint);
+      const el = must(c.ai.call<string[]>('electro.create', { typeId, ...at.params, ...own })[0]);
+      return { el, y: Math.round(at.point.y), x: Math.round(at.point.x) };
+    };
+    const lamp = put('et-lamp-wall');
+    expect([hosted(c, lamp.el), lamp.x, lamp.y]).toEqual([c.top, 1500, 2000]);
+    const socket = put('et-socket', 1050);
+    expect([hosted(c, socket.el), socket.x, socket.y]).toEqual([id, 1500, 1800]);
+    // Zvednutí nad horní hranu ho dá také na stěnu.
+    c.ai.call('electro.update', { elementId: socket.el, height: 1400 });
+    expect(hosted(c, socket.el)).toBe(c.top);
+  });
 });

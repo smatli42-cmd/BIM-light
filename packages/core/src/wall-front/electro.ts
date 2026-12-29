@@ -4,6 +4,8 @@ import { electroFrame, electroHeight, electroOnWall } from '../electro/place.ts'
 import type { ElectroElement } from '../electro/types.ts';
 import { faceLine, type FaceLine } from '../fixture/face-line.ts';
 import type { Model } from '../model/types.ts';
+import { findWall } from '../wall/queries.ts';
+import { wallHeight } from '../wall-height/resolve.ts';
 import type { WallFrontHost } from '../wall/types.ts';
 
 /** Prvek (jeho místo podle modelu `m`) na líci `line`, stejně daleko podél něj; null = tam už líc nesahá. */
@@ -32,6 +34,14 @@ export function moveElectro(
     ...m,
     electroElements: { ...m.electroElements, ...Object.fromEntries(moved.map((e) => [e.id, e])) },
   };
+}
+
+/** Prvek s osou nad nízkou předstěnou (svítidlo nad umyvadlem) patří na stěnu za ní, jinak by visel ve vzduchu. */
+export function electroAboveFront(m: Model, el: ElectroElement): ElectroElement {
+  const w = el.host.kind === 'wall' ? findWall(m, el.host.wallId) : undefined;
+  if (!w?.front) return el;
+  const top = wallHeight(m, w).top - (m.storeys[w.storeyId]?.elevation ?? 0);
+  return (electroHeight(m, el) ?? 0) < top ? el : (electroBehind(m, m, el, w.front) ?? el);
 }
 
 /** Prvek zaniklé nebo zkrácené předstěny (`before` = model, kde na ní ještě byl) na stěnu za ní. */
