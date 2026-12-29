@@ -188,7 +188,7 @@ describe(`${T}: řádek Vývody u předmětu`, () => {
   it(`${T}: souhrn výšek, stránka s mírami a zápis jedním příkazem`, () => {
     const s = session();
     const { id, p } = itemPanel(s, 'washbasin');
-    expect(p.text('fixture-outlets')).toMatch(/voda 580, rozteč 100, odpad 550/);
+    expect(p.text('fixture-outlets')).toMatch(/voda 580, rozteč 100, odpad 530/);
     expect(p.show()).not.toContain('cm-item-param-supply');
     p.click('fixture-outlets');
     p.type('cm-item-param-supply', '600');

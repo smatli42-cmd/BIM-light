@@ -38,7 +38,7 @@ export const fixtureTag = defineCommand<{ roomId: Id; remove?: boolean }>({
   name: 'fixture.tag',
   label: 'Štítky zařizovacích předmětů',
   description:
-    'Dá v půdorysu každému zařizovacímu předmětu místnosti roomId štítek s označením typu (WC1, U1, SP1, PR1) před ' +
+    'Dá v půdorysu každému zařizovacímu předmětu místnosti roomId štítek s označením typu (WC1, U1, S1, PR1) před ' +
     'předmět, u sprchy a vany na její plochu. Předmět, který štítek má, další nedostane. Štítek jde s předmětem, posune ' +
     'ho label.move, vzhled mění labelType.update typu druhu fixture, označení itemType.update › mark. remove = true ' +
     'štítky místnosti smaže (zamčené zůstanou). Vrací id nových štítků.',

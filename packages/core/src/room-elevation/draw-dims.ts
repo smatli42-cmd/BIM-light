@@ -1,11 +1,11 @@
 // Kóty a nadpis panelu výkresu obkladu (generované, neukládají se – základ 4): vlevo svislý řetězec
 // výšek zón (podlaha, sokl, obklad, strop), vpravo výšky otvorů (parapet, nadpraží), dole řetězec otvorů
-// a celková délka líce, pod nimi nadpis „Pohled A“. Podlaha a strop: celkové rozměry. Kresba kóty je
+// a celková délka líce, pod nimi nadpis „Pohled A“ (u sprchy „Pohled B – sprcha“). Podlaha a strop: celkové rozměry. Kresba kóty je
 // stejná jako délková kóta v řezu (section-dim/draw.ts), vzhled z položek kresby kót.
 import type { Primitive } from '../drawing/primitives.ts';
 import { zoneBands, zonesFor } from '../covering/zones.ts';
 import { panelBoundaries } from './panel-parts.ts';
-import { drawSectionDim } from '../section-dim/draw.ts';
+import { drawSectionDim, type DimReach } from '../section-dim/draw.ts';
 import { spreadNumbers } from '../section-dim/spread.ts';
 import type { DimensionLook } from '../dimension/look.ts';
 import type { PanelCtx } from './draw-panel.ts';
@@ -25,6 +25,7 @@ function stops(a: number, b: number, inner: readonly number[]): number[] {
 /**
  * Řetězec kót: po sobě jdoucí úseky mezi hodnotami (svisle v ose x = at, vodorovně v y = at). `spread` = čísla krátkých
  * úseků ustoupí ze značek (řady předmětů; ostatní řady výkresu obkladu se kreslí jako dosud).
+ * `from` = odkud vede ke každé hodnotě odkazová čára; chybí = jen krátká čárka na konci kóty.
  */
 function chain(
   c: PanelCtx,
@@ -34,6 +35,7 @@ function chain(
   at: number,
   values: number[],
   spread = false,
+  from?: readonly number[],
 ): Primitive[] {
   const lines = values.slice(1).map((b, i) => {
     const a = values[i] as number;
@@ -47,17 +49,26 @@ function chain(
           { x: b, y: at },
         ];
     const d = { id: `${id}/${i}`, orientation: vertical ? ('vertical' as const) : ('horizontal' as const) };
-    return { d, pts };
+    const reach = [i, i + 1].map((k): [number, number] | null =>
+      from ? [from[k] ?? at, from[k] ?? at] : null,
+    );
+    return { d, pts, reach: reach as unknown as DimReach };
   });
   const placed = spread ? spreadNumbers(lines, look.set, c.scale, true) : null;
-  return lines.flatMap(({ d, pts }) => drawSectionDim(placed?.get(d.id) ?? d, pts, look, c.scale));
+  return lines.flatMap(({ d, pts, reach }) =>
+    drawSectionDim(placed?.get(d.id) ?? d, pts, look, c.scale, reach),
+  );
 }
 
-function title(c: PanelCtx, p: RoomElevationPanel, y: number): Primitive {
+/** „Pohled B – sprcha“: stěna s baterií sprchy; písmeno drží orientační půdorys. */
+const wallTitle = (p: RoomElevationPanel, fs: PanelFixtures | null) =>
+  `${panelLabel(p)}${fs?.chains.some((h) => h.label === 'sprcha') ? ' – sprcha' : ''}`;
+
+function title(c: PanelCtx, p: RoomElevationPanel, y: number, fs: PanelFixtures | null = null): Primitive {
   const x0 = toDrawing(p, { x: p.box.u0, y: p.box.v0 }).x;
   const text =
     p.place === 'wall'
-      ? `Pohled ${p.mark}`
+      ? wallTitle(p, fs)
       : p.place === 'floor'
         ? 'Podlaha'
         : p.slope
@@ -90,8 +101,9 @@ function heightDims(c: PanelCtx, p: RoomElevationPanel, look: DimensionLook, fs:
   return fs.chains.flatMap((h, i) => {
     const x = start + i * HEIGHT_ROW_MM * k;
     const id = `${c.view.id}/${p.key}/výšky předmětů ${i}`;
+    const from = [null, ...h.starts].map((u) => p.dx + (u ?? p.box.u1));
     return [
-      ...chain(c, look, id, true, x, [p.box.v0, ...h.heights], true),
+      ...chain(c, look, id, true, x, [p.box.v0, ...h.heights], true, from),
       {
         ...{ kind: 'text' as const, at: { x, y: p.box.v0 - 4 * k }, text: h.label, angle: 0 },
         ...{ heightMm: c.paper.labelText * 0.8, color: c.look.annotation.lineColor },
@@ -122,7 +134,9 @@ function wallDims(
   if (fs?.marks.length) {
     row++;
     const us = fs.marks.map((u) => u + p.dx);
-    out.push(...chain(c, look, `${id}/předměty`, false, v0 - ROW_MM * k, stops(x0, x1, us), true));
+    const at = stops(x0, x1, us);
+    const from = at.map(() => v0);
+    out.push(...chain(c, look, `${id}/předměty`, false, v0 - ROW_MM * k, at, true, from));
   }
   if (fs) out.push(...heightDims(c, p, look, fs));
   if (hasEdges(c, p)) {
@@ -140,7 +154,7 @@ function wallDims(
   }
   const rows = row + 1;
   out.push(...chain(c, look, `${id}/délka`, false, v0 - rows * ROW_MM * k, [x0, x1]));
-  out.push(title(c, p, v0 - (rows * ROW_MM + 9) * k));
+  out.push(title(c, p, v0 - (rows * ROW_MM + 9) * k, fs));
   return out;
 }
 

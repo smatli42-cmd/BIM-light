@@ -62,7 +62,7 @@ describe(N, () => {
     const plan = drawView(f.model, f.viewId).primitives;
     expect([...all, ...plan].some((p) => p.source.role === 'osa odpadu')).toBe(false);
     // Údaj zůstává v předmětu.
-    expect(f.model.items[ids.wb]!.params.drain).toBe(550);
+    expect(f.model.items[ids.wb]!.params.drain).toBe(530);
   });
 
   it(`${N} 2: zapnutá osa odpadu je čerchovaně ve výšce parametru drain, přes šířku předmětu s přesahem`, () => {
@@ -72,7 +72,7 @@ describe(N, () => {
     expect(a?.kind).toBe('line');
     if (a?.kind !== 'line') return;
     expect(a.stroke.lineType).toBe('dash-dot');
-    expect(a.points.map((p) => Math.round(p.y))).toEqual([550, 550]);
+    expect(a.points.map((p) => Math.round(p.y))).toEqual([530, 530]);
     expect(Math.round(a.points[1]!.x - a.points[0]!.x)).toBe(600 + 200);
     f.run('item.update', { itemId: ids.wb, params: { drain: 500 } });
     const [b] = axes(f.model, sid, ids.wb);

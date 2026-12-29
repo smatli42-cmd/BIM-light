@@ -74,7 +74,14 @@ export function cardsTotal(t: ScheduleTable): string {
   const r = t.rows.find((x) => x.kind === 'total');
   if (!r) return '';
   const sums = t.columns.filter((c) => c.sum && r.cells[c.key] !== undefined);
-  return `Celkem: ${sums.map((c) => `${c.label.toLocaleLowerCase('cs')} ${formatCell(c, r.cells[c.key])} ${c.unit}`).join(', ')}`;
+  const sum = (c: ScheduleField) => {
+    const v = formatCell(c, r.cells[c.key]);
+    // „Ks“ ve výpisu je nadpis i jednotka.
+    return c.unit
+      ? `${c.label.toLocaleLowerCase('cs')} ${v} ${c.unit}`
+      : `${v} ${c.label.toLocaleLowerCase('cs')}`;
+  };
+  return `Celkem: ${sums.map(sum).join(', ')}`;
 }
 
 function cardRow(cards: readonly Card[], fields: number, titleH: number, h: number): CardRow {

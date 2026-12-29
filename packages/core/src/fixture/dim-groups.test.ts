@@ -55,7 +55,12 @@ describe(`${T} 4: pračka se sušičkou na sobě jsou dva stroje`, () => {
       );
     const [pr, su] = texts(w);
     expect(texts(w).map((t) => t.text)).toEqual(['PR', 'SU']);
-    expect(must(pr).at.y - must(su).at.y).toBeCloseTo(300, 6);
+    // Obě zkratky (písmo 2,5 mm) stojí v 1:50 i 1:100 mezi zády a čárou čela (540 mm od zad).
+    const back = w.point.y;
+    const from = [must(pr), must(su)].map((t) => Math.abs(t.at.y - back));
+    expect(from).toEqual([expect.closeTo(135, 6), expect.closeTo(405, 6)]);
+    expect(Number(from[0]) - 125).toBeGreaterThan(0);
+    expect(Number(from[1]) + 125).toBeLessThan(540);
     expect(texts({ ...w, params: { ...w.params, stack: 0 } }).map((t) => t.text)).toEqual(['PR']);
   });
 

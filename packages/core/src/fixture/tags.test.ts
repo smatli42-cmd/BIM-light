@@ -5,6 +5,8 @@ import { must } from '../ai/scenario-helpers.ts';
 import { Editor } from '../commands/editor.ts';
 import { createCoreRegistry } from '../commands/index.ts';
 import { sequentialIds } from '../ids/index.ts';
+import { BUILTIN_LABEL_TYPES } from '../label/builtin.ts';
+import { closedShape } from '../label/closed-shape.ts';
 import { allRoomGeometry } from '../room/queries.ts';
 import { stampBox } from '../room/stamp-box.ts';
 import { buildSample } from '../samples/build.ts';
@@ -42,12 +44,24 @@ describe(`${T}: štítky v půdorysu`, () => {
         .tags()
         .map((t) => t.text)
         .sort(),
-    ]).toEqual(['all', ['SP1', 'U1', 'WC1']]);
+    ]).toEqual(['all', ['S1', 'U1', 'WC1']]);
     c.place('washer', 'right', 300);
     expect(c.state()).toBe('some');
     expect(c.tag()).toHaveLength(1);
     c.tag({ remove: true });
     expect([c.state(), c.tags().length]).toEqual(['none', 0]);
+  });
+
+  it(`${T}: rámeček štítku má zaoblené rohy jako maketa, rámeček u nábytku zůstane s ostrými`, () => {
+    const tag = must(BUILTIN_LABEL_TYPES.find((t) => t.id === 'label-fixture-mark'));
+    const line = { row: 0, text: 'WC1', height: 2, bold: false, place: 'in' as const };
+    const outline = (target: typeof tag.target) =>
+      must(closedShape({ ...tag, target }, [line] as never, false).outline ?? undefined);
+    const [round, sharp] = [outline('fixture'), outline('furniture')];
+    expect([round.length, sharp.length]).toEqual([20, 4]);
+    const top = (o: typeof round) => Math.max(...o.map((p) => p.y));
+    expect(top(round)).toBeCloseTo(top(sharp), 9);
+    expect(Math.max(...round.map((p) => p.x))).toBeCloseTo(Math.max(...sharp.map((p) => p.x)), 9);
   });
 
   it(`${T}: štítek stojí před předmětem, u sprchy na její ploše, a nekryje sousední štítek`, () => {

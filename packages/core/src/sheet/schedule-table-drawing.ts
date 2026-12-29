@@ -126,7 +126,9 @@ function drawRow(l: TableLayout, r: Row, xs: readonly number[], y: number, id: s
     const drop = pictures ? (r.height - textHeight(cell.length || 1, h)) / 2 : 0;
     return cell.flatMap((text, n) => {
       const at = { x, y: y - drop - (h * ROW) / 2 - n * h * LINE };
-      return text ? [cellText({ ...at, text, bold: r.kind !== 'item', right }, l.look, id)] : [];
+      return text
+        ? [cellText({ ...at, text, bold: r.kind !== 'item' || !!field?.bold, right }, l.look, id)]
+        : [];
     });
   });
   const slot = l.columns.findIndex((c) => !c.field);

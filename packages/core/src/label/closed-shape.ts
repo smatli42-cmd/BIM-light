@@ -70,11 +70,32 @@ function ellipse(t: LabelType, rows: readonly LabelLine[]): Closed {
   return { inner, outline: round(a, b), radius: null, halfWidth: a, halfHeight: b, chord };
 }
 
+/** Zaoblení rámečku štítku předmětu: díl jeho výšky (maketa 20 z 92). */
+const TAG_ROUND = 0.22;
+const CORNER_SIDES = 4;
+
+/** Obdélník kolem středu se zaoblenými rohy. */
+const rounded = (w: number, h: number, r: number): Vec2[] =>
+  [
+    [w - r, h - r],
+    [r - w, h - r],
+    [r - w, r - h],
+    [w - r, r - h],
+  ].flatMap(([x = 0, y = 0], q) =>
+    Array.from({ length: CORNER_SIDES + 1 }, (_, i) => {
+      const a = ((q + i / CORNER_SIDES) * Math.PI) / 2;
+      return { x: x + r * Math.cos(a), y: y + r * Math.sin(a) };
+    }),
+  );
+
 function rect(t: LabelType, rows: readonly LabelLine[]): Closed {
   const inner = stack(rows);
   const halfHeight = (t.size.mm + Math.max(0, inner.height - (rows[0]?.height ?? 0))) / 2;
   const halfWidth = inner.width / 2 + labelTextHeight(t);
-  const outline = box(-halfWidth, -halfHeight, halfWidth, halfHeight);
+  const outline =
+    t.target === 'fixture'
+      ? rounded(halfWidth, halfHeight, t.size.mm * TAG_ROUND)
+      : box(-halfWidth, -halfHeight, halfWidth, halfHeight);
   return { inner, outline, radius: null, halfWidth, halfHeight, chord: () => halfWidth };
 }
 

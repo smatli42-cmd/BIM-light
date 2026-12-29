@@ -8,7 +8,9 @@ import { block } from './shower-glass.ts';
 import { num, rect, seg, type ItemTemplate } from './spec.ts';
 
 /** Ovládací pás nahoře, jak dvířka vyčnívají z čela, a líc čela v půdorysu od předku (mm). */
-const [CONTROL, BULGE, FACE] = [120, 20, 60];
+const [CONTROL, BULGE] = [120, 20];
+/** Ovládací líc: v půdorysu čára tolik od předního okraje. */
+export const LAUNDRY_FACE = 60;
 /** Kruhová dvířka: vnější a vnitřní poloměr a osa pod vrškem (mm); pračka je široká 600. */
 const [DOOR, PORT, AXIS] = [190, 145, 450];
 
@@ -90,8 +92,11 @@ const laundry = (own: Own, stack: boolean, appliance: ApplianceSpec): ItemTempla
       plan: (p) => {
         const [w, d] = [num(p, 'width'), num(p, 'depth')];
         const outline = rect(0, 0, w, d, 'outline');
-        const front = [outline, seg(0, d - FACE, w, d - FACE)];
-        const drum = { ...circle(w / 2, (d - FACE) / 2, 0.36 * Math.min(w, d)), role: 'hidden' as const };
+        const front = [outline, seg(0, d - LAUNDRY_FACE, w, d - LAUNDRY_FACE)];
+        const drum = {
+          ...circle(w / 2, (d - LAUNDRY_FACE) / 2, 0.36 * Math.min(w, d)),
+          role: 'hidden' as const,
+        };
         return { coarse: front, medium: front, fine: [...front, drum] };
       },
     },

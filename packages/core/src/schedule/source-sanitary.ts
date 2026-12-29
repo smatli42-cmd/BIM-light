@@ -15,7 +15,7 @@ import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { allRoomGeometry } from '../room/queries.ts';
-import { long, num, text, type ScheduleSourceDef } from './fields.ts';
+import { long, num, text, type ScheduleField, type ScheduleSourceDef } from './fields.ts';
 import { isFixtureList } from './fixture-list.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import { ELEMENT_CELL, type ScheduleDef, type ScheduleRow } from './types.ts';
@@ -79,10 +79,21 @@ const allRows = modelMemo(
     ),
 );
 
+/** Výpis podle makety: označení tučně, místnost jen číslem, počet pod nadpisem Ks. */
+const listColumn = (def: ScheduleDef, f: ScheduleField): ScheduleField => {
+  if (!isFixtureList(def)) return f;
+  if (f.key === 'mark') return { ...f, bold: true };
+  return f.key === 'count' ? { ...f, label: 'Ks', unit: '', right: true } : f;
+};
+
+/** Ve výpisu stačí číslo místnosti. */
+const roomNumber = (m: Model, id: Id | null) => (id && m.rooms[id]?.number) || '';
+
 function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
   const f = def.filter;
+  const list = isFixtureList(def);
   // Pračka a sušička patří do výpisu; dřívější výkaz bez popisu a připojení se nemění.
-  const listed = isFixtureList(def)
+  const listed = list
     ? (it: Item) => isListed(m, it)
     : (it: Item) => m.itemTypes?.[it.typeId]?.function === 'fixture';
   return Object.values(m.items ?? {}).flatMap((it): ScheduleRow[] => {
@@ -93,8 +104,9 @@ function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
     const roomId = roomOf(m, it);
     // Podle místnosti samé: dvě místnosti mohou mít stejné číslo i název.
     if (f.roomIds?.length && !(roomId && f.roomIds.includes(roomId))) return [];
-    const own = row(m, it, roomId);
-    return isFixtureList(def) && hasDryerOnTop(m, it) ? [own, dryerRow(m, it, own)] : [own];
+    const full = row(m, it, roomId);
+    const own = list ? { ...full, room: roomNumber(m, roomId) } : full;
+    return list && hasDryerOnTop(m, it) ? [own, dryerRow(m, it, own)] : [own];
   });
 }
 
@@ -119,6 +131,7 @@ export const SANITARY_SOURCE: ScheduleSourceDef = {
   ],
   defaultFields: ['mark', 'name', 'size', 'storey', 'room', 'count'],
   defaultSortBy: 'mark',
+  column: listColumn,
   rows,
   picture: FIXTURE_PICTURE,
   values: allRows,

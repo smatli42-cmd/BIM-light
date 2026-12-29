@@ -100,7 +100,7 @@ export const SHOWER: ItemTemplate = builtinItemTemplate(
     ...{
       id: 'shower',
       name: 'Sprcha se žlabem',
-      markPrefix: 'SP',
+      markPrefix: 'S',
       ifcPredefined: 'SHOWER',
       function: 'fixture',
     },
@@ -151,7 +151,7 @@ const tray: PartDef = {
 
 export const SHOWER_TRAY: ItemTemplate = builtinItemTemplate(
   {
-    ...{ id: 'showerTray', name: 'Sprcha s vaničkou', markPrefix: 'SP', ifcPredefined: 'SHOWER' },
+    ...{ id: 'showerTray', name: 'Sprcha s vaničkou', markPrefix: 'S', ifcPredefined: 'SHOWER' },
     function: 'fixture',
     params: [
       mmOf('width', 'Šířka', 900, 700, 2000),

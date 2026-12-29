@@ -108,14 +108,15 @@ Klikni na popisek místnosti (číslo a název). Stojí-li u jejích stěn něja
 Výkres je [výkres obkladu](napoveda:sparorez) a najdeš ho v Obsahu. Volba **Na stěnách** nahoře v pravém panelu výkresu
 předměty nebo vývody vypne, a stejně je zapne ve starším výkresu.
 
-**Výšku vývodu** změníš u předmětu v řádku **Vývody** (umyvadlo: voda 580, odpad 550). V půdorysu se vývody nekreslí.
+**Výšku vývodu** změníš u předmětu v řádku **Vývody** (umyvadlo: voda 580, odpad 530). V půdorysu se vývody nekreslí.
 
 ## Štítky, výpis a legenda
 
-- **Štítky** v panelu místnosti dají každému předmětu v půdorysu rámeček s označením (WC1, U1, SP1). Dalším klikem zmizí,
+- **Štítky** v panelu místnosti dají každému předmětu v půdorysu rámeček s označením (WC1, U1, S1). Dalším klikem zmizí,
   **+** znamená, že přibyl předmět bez štítku. Štítek jde s předmětem a posuneš ho myší jako každou popisku.
 - **Výpis zařizovacích předmětů** otevře tabulku celého projektu: označení, značka, popis, rozměry, výška, připojení,
-  místnost a počet. S = studená voda, T = teplá, K = kanalizace; DN jsou obvyklé hodnoty.
+  číslo místnosti a počet kusů (Ks). U závěsného WC je výška hrana mísy, sedátko je
+  o 4 cm výš. S = studená voda, T = teplá, K = kanalizace; DN jsou obvyklé hodnoty.
 - **Legenda** je tentýž výpis v podobě **Karty** (nastavení výpisu › Podoba). Sloupce Výrobce a Kód zapneš tamtéž.
 - **Výrobek a výpis** v panelu předmětu: označení, výrobce, kód a vlastní popis. Platí pro všechny kusy typu; **Samostatný
   typ pro tento kus** dá vybranému vlastní označení.

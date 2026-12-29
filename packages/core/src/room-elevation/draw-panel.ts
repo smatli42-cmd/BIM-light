@@ -106,8 +106,11 @@ function outline(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
   );
 }
 
-/** Viditelné hrany předstěny (boky a horní polička) perem pohledu; dole stojí na podlaze. */
-function frontEdge(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
+/** Tloušťka horní poličky předstěny nad její hranou (mm ve skutečnosti, maketa). */
+const SHELF = 25;
+
+/** Hrany předstěny (boky a horní hrana) perem pohledu, nad nízkou předstěnou i polička; dole stojí na podlaze. */
+function frontEdge(c: PanelCtx, p: RoomElevationPanel, wallTop: number): Primitive[] {
   const { u0, v0, u1, v1 } = p.box;
   const pts = [
     { x: u0, y: v0 },
@@ -115,7 +118,14 @@ function frontEdge(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
     { x: u1, y: v1 },
     { x: u1, y: v0 },
   ].map((q) => toDrawing(p, q));
-  return [line(pts, strokeOf(c.look.room, c.look.room.projectionPen), 'předstěna', p.wallId ?? c.room.id)];
+  const id = p.wallId ?? c.room.id;
+  const shelf = [u0, u1].map((x) => toDrawing(p, { x, y: v1 + SHELF }));
+  return [
+    line(pts, strokeOf(c.look.room, c.look.room.projectionPen), 'předstěna', id),
+    ...(v1 + SHELF < wallTop
+      ? [line(shelf, strokeOf(c.look.room, c.look.room.layerPen), 'polička předstěny', id)]
+      : []),
+  ];
 }
 
 function openings(c: PanelCtx, p: RoomElevationPanel): Primitive[] {
@@ -247,7 +257,7 @@ export function drawPanel(
   const wall = [
     ...face(c, p),
     ...outline(c, p),
-    ...fronts.flatMap((f) => [...face(c, f), ...frontEdge(c, f)]),
+    ...fronts.flatMap((f) => [...face(c, f), ...frontEdge(c, f, p.box.v1)]),
   ];
   return drawPanelFixtures(c, p, fixtures, wall);
 }

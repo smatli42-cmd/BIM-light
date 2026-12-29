@@ -21,7 +21,7 @@ import { Glyph, Grid, Note, Section, Tile } from '../cabinet-menu/parts.tsx';
 import { Num } from '../cabinet-panel/fields.tsx';
 import { NewSeating } from '../item/NewItemInfo.tsx';
 import { AxisBox } from './AxisBox.tsx';
-import { FIXTURE_LABEL } from './FixtureParts.tsx';
+import { FIXTURE_LABEL, rimFields } from './FixtureParts.tsx';
 import { FrontPlace } from './FrontFields.tsx';
 import { KindTiles } from './KindTiles.tsx';
 import { FrontPic, SymbolPic } from './SymbolPic.tsx';
@@ -108,14 +108,15 @@ function PlacingItem({ s, template }: { s: Session; template: string }) {
       </div>
       {tile && <KindTiles m={s.model} kinds={tile.kinds} value={template} on={(k) => chooseFixture(s, k)} />}
       <ItemFields
-        params={shownParams(template, t.params, values)}
-        values={values}
+        {...rimFields(template, {
+          ...{ params: shownParams(template, t.params, values), values },
+          on: (v) => setFixtureParams(s, v),
+        })}
         of={template}
         id="fixture-param"
         named
         label={FIXTURE_LABEL}
         after={!top && <AxisBox s={s} />}
-        on={(v) => setFixtureParams(s, v)}
       >
         <Front s={s} template={template} />
       </ItemFields>

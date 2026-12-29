@@ -55,6 +55,21 @@ describe(`${T}: předstěna ve výkresu`, () => {
     expect(drawRoomElevation(c.m, c.id).skipped).toEqual([]);
   });
 
+  it(`${T}: nad předstěnou 1 200 je druhá čára poličky, předstěna ke stropu ji nemá`, () => {
+    const shelf = (c: ReturnType<typeof bath>) =>
+      drawRoomElevation(c.m, c.id).primitives.flatMap((p) =>
+        p.kind === 'line' && p.source?.role === 'polička předstěny' ? [p.points] : [],
+      );
+    const c = bath();
+    const wall = must(c.panels.find((p) => p.wallId === c.top));
+    const line = must(shelf(c)[0]);
+    expect(line.map((q) => [q.x - wall.dx, q.y].map(Math.round))).toEqual([
+      [900, 1225],
+      [2400, 1225],
+    ]);
+    expect(shelf(bath({ height: null }))).toEqual([]);
+  });
+
   it(`${T}: osy WC a umyvadla jsou v řetězu stěny a výšky končí na 1 200`, () => {
     const c = bath();
     const wall = must(c.panels.find((p) => p.wallId === c.top));

@@ -42,7 +42,7 @@ describe(`AI scénář: ${T} – zařízení koupelny`, () => {
     ];
     place('bathtub', 2500, 3000);
     c.ai.call('item.update', { itemId: wall, params: { lid: 0 } });
-    expect(row(wall).size).toMatchObject({ width: 360, depth: 530, height: 430 });
+    expect(row(wall).size).toMatchObject({ width: 360, depth: 530, height: 440 });
     c.ai.call('item.update', { itemId: wb, params: { drain: 500, width: 800 } });
     expect(row(wb).size.width).toBe(800);
     const bad = c.ai.raw('item.update', { itemId: wc, params: { drain: 600, height: 500 } });

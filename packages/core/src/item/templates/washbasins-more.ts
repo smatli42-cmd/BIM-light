@@ -57,7 +57,7 @@ export const WASHBASIN_DOUBLE: ItemTemplate = builtinItemTemplate(
       mmOf('depth', 'Hloubka', 480, 400, 600),
       mmOf('rim', 'Horní hrana nad podlahou', 850, 500, 1100),
       mmOf('bowl', 'Výška keramiky', 160, 120, 300),
-      drainOf(550, 900),
+      drainOf(530, 900),
       ...[supplyOf(580), portGapOf(100)],
       yesNo('tap', 'Baterie'),
       yesNo('trap', 'Sifon'),

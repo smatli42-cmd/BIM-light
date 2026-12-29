@@ -20,6 +20,8 @@ export interface ScheduleField {
   readonly right?: boolean;
   /** Na výkrese se delší text zalomí na tuto šířku (mm); chybí = sloupec je široký podle nejdelšího textu. */
   readonly wrapMm?: number;
+  /** Hodnoty tučně (označení ve výpisu). */
+  readonly bold?: boolean;
 }
 
 export interface ScheduleSourceDef {
@@ -27,6 +29,8 @@ export interface ScheduleSourceDef {
   readonly fields: readonly ScheduleField[];
   /** Sloupce a řazení nového výkazu; chybí = všechna pole, řazení podle prvního sloupce. */
   readonly defaultFields?: readonly string[];
+  /** Sloupec v podobě pro tento výkaz (jiné záhlaví ve výpisu); chybí = všude stejný. */
+  column?(def: ScheduleDef, f: ScheduleField): ScheduleField;
   readonly defaultSortBy?: string;
   /** Mez odečtu otvorů nového výkazu (m²) podle jeho sloupců; chybí = 0, odečtou se všechny. */
   defaultMinOpening?(fields: readonly string[]): number;

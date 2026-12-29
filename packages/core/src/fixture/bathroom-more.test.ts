@@ -72,8 +72,8 @@ describe(`${T}: zbylé předměty u stěny`, () => {
         .outlets.filter((o) => o.kind === 'drain')
         .map((o) => [o.shift, o.z]),
     ).toEqual([
-      [-300, 550],
-      [300, 550],
+      [-300, 530],
+      [300, 530],
     ]);
     expect(of(bidet)).toMatchObject({ label: 'bidet', heights: [150, 215, 430] });
     expect(of(bidet).outlets).toEqual([

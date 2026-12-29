@@ -7,6 +7,7 @@ import { itemFrame, itemShape, itemTemplateOf, itemToPlan } from '../item/frame.
 import { builtinOf } from '../item/template-for.ts';
 import { sinkAxis } from '../item/templates/kitchen-sink.ts';
 import { fullParams } from '../item/templates/spec.ts';
+import { LID_TOP } from '../item/templates/toilets.ts';
 import type { Item, ItemParams } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 
@@ -106,7 +107,8 @@ const SPECS: Readonly<Record<string, Spec>> = {
   wcWall: {
     label: 'WC',
     outlets: (p) => drain(n(p, 'drain')),
-    heights: (p) => [n(p, 'seat'), p['flush'] === 0 ? null : n(p, 'plate')],
+    // Hrana mísy, ne sedátko nad ní.
+    heights: (p) => [(n(p, 'seat') ?? LID_TOP) - LID_TOP, p['flush'] === 0 ? null : n(p, 'plate')],
   },
   ...{ bathtub: BATH, bathtubFree: BATH, bathtubCorner: BATH },
   shower: { label: 'sprcha', outlets: taps, heights: tapHeights },

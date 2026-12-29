@@ -51,7 +51,7 @@ describe(`${T}: vestavěné zařizovací předměty`, () => {
     expect(size('washbasinTop')).toEqual([500, 380, 140]);
     expect(size('wc')).toEqual([360, 650, 800]);
     expect(size('wc', { lid: 0 })).toEqual([360, 650, 800]);
-    expect(size('wcWall', { lid: 0 })).toEqual([360, 530, 430]);
+    expect(size('wcWall', { lid: 0 })).toEqual([360, 530, 440]);
     expect(size('bathtub')).toEqual([1700, 750, 600]);
   });
 

@@ -17,9 +17,12 @@ function Cells({ m, def, t, r }: { m: Model; def: ScheduleDef; t: Table; r: Sche
         const v = r.cells[c.key];
         const label = i === 0 && v === undefined ? (r.label ?? '') : formatCell(c, v);
         const num = typeof v === 'number' || c.right ? 'num' : '';
+        const bold = c.bold ? 'strong' : '';
         return (
           <Fragment key={c.key}>
-            <td class={`${num} ${t.picture && c.wrapMm ? 'long' : ''}`.trim()}>{label}</td>
+            <td class={[num, bold, t.picture && c.wrapMm ? 'long' : ''].filter(Boolean).join(' ')}>
+              {label}
+            </td>
             {i === 0 && t.picture && (
               <td class="pic">
                 <SchedulePicture m={m} def={def} id={r.pictureOf} label={`${t.picture} ${label}`} />

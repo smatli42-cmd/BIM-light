@@ -6,7 +6,9 @@ import type { DimRef } from '../dimension/types.ts';
 import { endPoint } from '../geometry/index.ts';
 import { isArcWall } from '../fixture/face-line.ts';
 import { onWall, wallFixtures, wallMarks, type WallFixture, type WallSpan } from '../fixture/wall-marks.ts';
+import { isShower, isWallTap } from '../fixture/kind.ts';
 import { itemFacts } from '../item/draw-view.ts';
+import { itemShape } from '../item/frame.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
@@ -24,6 +26,8 @@ export interface HeightChain {
   readonly label: string;
   readonly itemIds: readonly Id[];
   readonly heights: readonly number[];
+  /** Odkud vede odkazová čára ke každé výšce (u); null = od kraje panelu (hrana předstěny). */
+  readonly starts: readonly (number | null)[];
 }
 
 export interface PanelFixtures {
@@ -91,16 +95,40 @@ export function spanMarks(
   return [...own, ...edges].sort((a, b) => a.u - b.u);
 }
 
+/** Odkazová čára k vývodu začíná tolik od osy a tolik za krajním vývodem (mm, maketa). */
+const [FROM_AXIS, FROM_OUTLET] = [160, 110];
+
+/** Odkud vede odkazová čára k výšce z: od kraje předmětu, k vývodu a baterii blíž u osy. */
+function startOf(m: Model, { it, outlets }: PanelFixture, z: number): number {
+  const own = outlets?.outlets ?? [];
+  const near = Math.max(FROM_AXIS, ...own.map((o) => o.shift + FROM_OUTLET));
+  const half = (itemShape(m, it)?.width ?? 0) / 2;
+  const tap = isShower(m, it) || isWallTap(m, it);
+  const byAxis = tap || own.some((o) => Math.abs(o.z - z) < 1);
+  return (outlets?.u ?? 0) + (byAxis ? (tap ? near : Math.min(near, half)) : half);
+}
+
+/** Dva stejné kusy mají jeden řetěz, čáry vedou od pravého z nich. */
+const rightmost = (a: HeightChain['starts'], b: HeightChain['starts'] = []) =>
+  a.map((u, i) => (u === null ? null : Math.max(u, b[i] ?? u)));
+
 /** Stejné výšky téhož druhu mají jeden řetěz (dvě stejná umyvadla); na předstěně končí jejím vrškem. */
-function chainsOf(items: readonly PanelFixture[], lift: number, top: number): HeightChain[] {
+function chainsOf(m: Model, items: readonly PanelFixture[], lift: number, top: number): HeightChain[] {
   const out = new Map<string, HeightChain>();
-  for (const { it, outlets, front } of items) {
+  for (const f of items) {
+    const { it, outlets, front } = f;
     const own = (outlets?.heights ?? []).map((z) => z + lift).filter((z) => z > 1 && z < top);
     if (!outlets || !own.length) continue;
-    const heights = front && front.top < top - 1 ? [...own.filter((z) => z < front.top - 1), front.top] : own;
+    const low = front && front.top < top - 1 ? front.top : null;
+    const free = low === null ? own : own.filter((z) => z < low - 1);
+    const heights = low === null ? free : [...free, low];
+    const starts = [...free.map((z) => startOf(m, f, z - lift)), ...(low === null ? [] : [null])];
     const key = `${outlets.label}|${heights.join()}`;
     const had = out.get(key);
-    out.set(key, { label: outlets.label, heights, itemIds: [...(had?.itemIds ?? []), it.id] });
+    out.set(key, {
+      ...{ label: outlets.label, heights, starts: rightmost(starts, had?.starts) },
+      itemIds: [...(had?.itemIds ?? []), it.id],
+    });
   }
   return [...out.values()];
 }
@@ -137,7 +165,7 @@ function compute(m: Model, room: Room, e: RoomElevation, p: RoomElevationPanel):
   return {
     ...{ span, items, lift },
     marks: spanMarks(m, p, span, items).map((k) => k.u),
-    chains: chainsOf(items, lift, p.box.v1),
+    chains: chainsOf(m, items, lift, p.box.v1),
   };
 }
 

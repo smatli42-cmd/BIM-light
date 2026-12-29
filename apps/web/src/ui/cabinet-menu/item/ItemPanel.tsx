@@ -17,6 +17,7 @@ import { Check, Num } from '../../cabinet-panel/fields.tsx';
 import { PlanOrder } from '../../furniture/PlanOrder.tsx';
 import {
   FIXTURE_LABEL,
+  rimFields,
   FixtureKinds,
   FixturePlace,
   choicesNamed,
@@ -86,6 +87,11 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
   const update = (p: Record<string, unknown>) => s.run('item.update', { itemId: it.id, ...p });
   const fixture = fixtureShown({ s, it });
   const values = fullParams(t, it.params);
+  const key = sourceKey(type.source);
+  const fields = {
+    ...{ params: shownParams(key, t.params, values), values },
+    on: (params: Record<string, unknown>) => update({ params }),
+  };
   return (
     <>
       {fixture && <FixtureKinds s={s} it={it} />}
@@ -93,13 +99,11 @@ function Main({ s, it, type, open }: P & { open: (p: PageKey) => void }) {
       <SeatingSection key={it.id} s={s} type={type} it={it} />
       <Section title="Rozměry">
         <ItemFields
-          params={shownParams(sourceKey(type.source), t.params, values)}
-          values={values}
+          {...(fixture ? rimFields(key, fields) : fields)}
           of={it.id}
           id="cm-item-param"
           {...(fixture && { label: FIXTURE_LABEL })}
           named={choicesNamed({ s, it })}
-          on={(params) => update({ params })}
         />
       </Section>
       {fixture && <FixturePlace s={s} it={it} open={() => open('stena')} />}

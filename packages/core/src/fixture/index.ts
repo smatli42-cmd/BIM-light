@@ -21,6 +21,7 @@ export { otherDimStyles, viewFixtureDims } from './dim-groups.ts';
 export { fixtureDims, fixtureDimState, fixtureDrawingName, fixtureWalls } from './dim-plan.ts';
 export { fixtureTags, fixtureTagState, isFixtureLink, roomFixtures } from './tags.ts';
 export { composedDescription } from './list-facts.ts';
+export { LID_TOP as WC_LID } from '../item/templates/toilets.ts';
 export { isListed } from './listed.ts';
 export { axisGaps, axisGapsBehind } from './gaps.ts';
 export { fixturePreview, type FixturePreview } from './preview.ts';

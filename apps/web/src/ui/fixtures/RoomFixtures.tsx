@@ -88,7 +88,7 @@ function Dims({ s, r }: P) {
   );
 }
 
-/** „WC1, U1, SP1…“ podle předmětů místnosti. */
+/** „WC1, U1, S1…“ podle předmětů místnosti. */
 function marks(s: Session, items: readonly Item[]): string {
   const all = [...new Set(items.map((it) => s.model.itemTypes[it.typeId]?.mark ?? ''))].filter(Boolean);
   return `${all.slice(0, 3).join(', ')}${all.length > 3 ? '…' : ''}`;

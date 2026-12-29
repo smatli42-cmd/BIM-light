@@ -87,6 +87,9 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.schedule-table td.strong {
+  font-weight: 600;
+}
 .schedule-table .unit {
   color: var(--muted);
   font-weight: 400;

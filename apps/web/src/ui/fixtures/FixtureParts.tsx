@@ -15,6 +15,7 @@ import {
   roomLabel,
   spotOfItem,
   stopName,
+  WC_LID,
   type AxisSide,
   type FixtureSpot,
   type Id,
@@ -26,6 +27,7 @@ import { fixtureLimits } from '../../session/fixture-limits.ts';
 import { frontName } from '../../session/fixture-texts.ts';
 import { templateKeyOf, wallKindsOf } from '../../session/fixtures.ts';
 import type { Session } from '../../session/session.ts';
+import type { ItemFields } from '../cabinet-menu/new/ItemField.tsx';
 import { Act, Note, Row } from '../cabinet-menu/parts.tsx';
 import { Num } from '../cabinet-panel/fields.tsx';
 import { MountSection } from '../item/MountInfo.tsx';
@@ -48,6 +50,19 @@ const hostWall = (it: Item) => {
 
 /** Krátké popisky měr podle makety („Horní hrana“ místo „Horní hrana nad podlahou“). */
 export const FIXTURE_LABEL = (label: string): string => label.replace(/ nad podlahou$/, '');
+
+type Fields = Pick<Parameters<typeof ItemFields>[0], 'params' | 'values' | 'on'>;
+
+/** Závěsné WC má v panelu Horní hranu mísy jako maketa, výkres i výpis; uložená míra je výška sedátka nad ní. */
+export function rimFields(template: string, f: Fields): Fields {
+  if (template !== 'wcWall') return f;
+  const { seat } = f.values;
+  return {
+    params: f.params.map((x) => (x.key === 'seat' ? { ...x, label: 'Horní hrana' } : x)),
+    values: { ...f.values, ...(typeof seat === 'number' && { seat: seat - WC_LID }) },
+    on: (p) => f.on({ ...p, ...(typeof p['seat'] === 'number' && { seat: p['seat'] + WC_LID }) }),
+  };
+}
 
 /** Označení typu a místnost: „U1 · 1.01 Koupelna“. */
 export function fixtureSubtitle({ s, it }: P): string {

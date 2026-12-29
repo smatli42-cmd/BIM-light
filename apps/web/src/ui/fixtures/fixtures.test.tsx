@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { elementTempViews } from '../../interaction/element-temp.ts';
 import { storeyIssues } from '../../session/check-issues.ts';
 import { fixtureLimits, setFixtureLimits } from '../../session/fixture-limits.ts';
+import { ownParams } from '../../session/item-defaults.ts';
 import { fixtureUi, openFixtures } from '../../session/fixtures.ts';
 import { selectIds } from '../../session/groups.ts';
 import { Session } from '../../session/session.ts';
@@ -87,6 +88,19 @@ describe(`${T} 6: nabídka a vkládání`, () => {
     const p = panel(() => <FixturePanel s={s} />);
     expect(p.all()).toContain('Vlastní');
     expect(p.all()).toContain('Baterie k umyvadlu na desku');
+  });
+
+  it(`${T} 3: závěsné WC má v panelu Horní hranu 400 (hrana mísy), uloží se sedátko o 40 výš`, () => {
+    const s = session();
+    openFixtures(s);
+    const p = panel(() => <FixturePanel s={s} />);
+    p.click('fixture-zachod');
+    expect(p.all()).toContain('Horní hrana');
+    expect(p.all()).not.toContain('Výška sedátka');
+    p.type('fixture-param-seat', '410');
+    expect(ownParams(fixtureUi(s).item)?.['seat']).toBe(450);
+    p.click('fixture-kind-wc');
+    expect(p.all()).toContain('Výška sedátka');
   });
 
   it(`${T} 6 / vkládání: druh, míry a míra na osu v panelu, šipka se vrátí na druhy`, () => {

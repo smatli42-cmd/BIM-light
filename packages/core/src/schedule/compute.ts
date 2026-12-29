@@ -176,7 +176,7 @@ export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
   const m = usableModel(model);
   const source = SCHEDULE_SOURCE_DEFS[def.source];
   const known = new Map(source.fields.map((f) => [f.key, f]));
-  const columns = def.fields.flatMap((k) => known.get(k) ?? []);
+  const columns = def.fields.flatMap((k) => known.get(k) ?? []).map((f) => source.column?.(def, f) ?? f);
   const keys = [...def.groupBy, def.sortBy ?? columns[0]?.key ?? ''];
   const sortKeys = keys.flatMap((k) => (k === 'mark' ? [RANK_CELL, k] : [k]));
   // Prvek vyloučený z instance skupiny se nepočítá (skupiny-rozbor 8), sousedy ale tvaruje dál jako ve výkrese:

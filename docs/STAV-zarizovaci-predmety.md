@@ -56,14 +56,14 @@ Ukázky `?flags=zarizovaci-predmety&ukazka=koupelna-osa`, `koupelna-druhy` (Z5 A
 
 | Maketa | Program | Shoda |
 | --- | --- | --- |
-| Výpis: Označení, Značka, Popis, Rozměry, Výška, Připojení, Místnost, Ks | stejné sloupce i pořadí, poslední se jmenuje Počet [ks] | ano, název bod 62 |
-| Řádky WC, U, PR, OT | stejné popisy, rozměry a připojení | ano, výška WC 430 (bod 12) |
-| Řádek S1 | SP1, popis navíc uvádí ruční sprchu | označení bod 24 |
-| Místnost „1.01“ | „1.01 Koupelna“ | bod 62 |
+| Výpis: Označení, Značka, Popis, Rozměry, Výška, Připojení, Místnost, Ks | stejné sloupce i pořadí, označení tučně | ano |
+| Řádky WC, U, PR, OT | stejné popisy, rozměry a připojení | ano |
+| Řádek S1 | stejné označení i popis | ano |
+| Místnost „1.01“ | stejně | ano |
 | „Jeden výkaz: tabulka i legenda se značkou“ | tabulka má značku, podoba Karty je legenda | ano |
 | Panel místnosti: Kóty, Štítky „WC1, U1, S1…“, Výkres koupelny, Výpis zařizovacích předmětů | stejně | ano |
 | Řádek Volný prostor | není | bod 33 |
-| Štítek v rámečku před předmětem, u sprchy uvnitř | stejně, rohy rámečku ostré | bod 60 |
+| Štítek v rámečku před předmětem, u sprchy uvnitř | stejně, i zaoblené rohy; písmo 2 mm místo 1,4 | bod 60 |
 | Vybrané umyvadlo: Výrobek a výpis „výrobce, kód, poznámka“ | stejně, vyplněný výrobek řádek ukáže | ano |
 
 ## Rozhodl Code (jde změnit)
@@ -82,8 +82,8 @@ Ukázky `?flags=zarizovaci-predmety&ukazka=koupelna-osa`, `koupelna-druhy` (Z5 A
     poznat.
 11. Umyvadlo má v panelu při vkládání druhy Závěsné a Na desku; u vybraného kusu jde přepnout jen mezi druhy, které
     stojí u stěny (závěsné a stojící WC), protože mísa potřebuje desku.
-12. Výška sedátka zůstává 430 (maketa 400) a splachování je zaškrtnutí, ne míra 1 000: program ji jako míru nemá,
-    přibude s vývody v Z3.
+12. Závěsné WC má hranu mísy 400 jako maketa. Dřívějších 430 byla horní hrana sedátka nad mísou. Panel Horní hrana,
+    výkres i výpis ukazují mísu, uložená míra je sedátko o 40 výš. WC vložená dřív zůstanou, jak jsou (mísa 390).
 13. Umyvadla a WC v ukázkách `koupelna`, `zarizovaci-predmety` a v domu s podkrovím mají osu posunutou na 450 od boční
     stěny, protože je nová kontrola oprávněně hlásila.
 14. Ukázka se jmenuje `koupelna-osa`: klíč `koupelna` už má ukázka 3D tvarů, na které stojí testy.
@@ -102,7 +102,8 @@ Z2:
 21. Baterie na stěně nezabírá místo předmětům pod sebou a od nich se k ní neměří; baterie sama se měří k ose umyvadla.
 22. V kontrole patří sprše celá její plocha. Pro volno vpředu před WC je kout bez skla volná podlaha.
 23. Sprcha a baterie se vkládají jen novým nástrojem, aby se nabídky Nábytek a Předmět bez přepínače nezměnily.
-24. Zástěna je v IFC `IfcSanitaryTerminal` bez druhu (IFC4 ho nemá). Označení SP, ZA a BA, protože S má stůl.
+24. Zástěna je v IFC `IfcSanitaryTerminal` bez druhu (IFC4 ho nemá). Sprcha má označení S jako maketa; je-li S1 stůl,
+    dostane další volné číslo. Zástěna je ZA, baterie BA. Dřív vložené typy SP se nepřejmenují.
 25. Formát 190 nepřidává pole, jen druhy šablon a třídu `IfcValve`; test vydání 1 nevypsal žádnou změnu, proto v
     `tools/prevody-formatu.json` není záznam.
 
@@ -115,7 +116,8 @@ Z3:
     stěně jen osa baterie. Dveře se samy nekótují, patří ke kótám stavby. Obloukové stěny kóty ani předměty ve výkresu nemají.
     U šikmého rohu řetěz začne až první osou, protože kolmá míra k šikmé stěně není. Smazaná místnost vezme své kóty os s sebou
     (zamčené zůstanou), kopie místnosti má své vlastní.
-29. Předmět ve výkresu je bílý a zakryje obklad za sebou, sklo je jen obrys. Skříňka pod mísou se nekreslí.
+29. Předmět ve výkresu je bílý a zakryje obklad za sebou, sklo má průhlednou modrou plochu a obklad je
+    za ním vidět. Skříňka pod mísou se nekreslí.
 30. Výšky mají jeden řetěz na druh předmětu, dva stejné kusy ve stejné výšce se neopakují.
 31. Výkres je výkres obkladu s volbou Na stěnách (bez předmětů / předměty / předměty a vývody). Je v pravém panelu
     výkresu, v záhlaví by se na 1366 px nevešel název výkresu ani měřítko. Dosavadní výkres se nemění, založí se druhý.
@@ -138,8 +140,8 @@ Z4:
 41. Formát 192: vazba stěny na líc za ní. Starší nízké stěny zůstanou stěnami, převod nic nedoplňuje.
 42. Půdorys předstěny kreslí tatáž pravidla jako u každé stěny: obrys je společný, hranice vrstev ukáže styl Projekt.
     Zvláštní čára jen pro předstěnu by porušila jednotnou kresbu stěn.
-43. Obklad předstěny má ve výkresu barvu svého typu, tmavší plocha by v legendě vypadala jako jiný obklad. Polička je
-    vodorovná a z čelního pohledu je vidět jen její hrana.
+43. Obklad předstěny má ve výkresu barvu svého typu, tmavší plocha by v legendě vypadala jako jiný obklad. Nad
+    předstěnou je druhá čára poličky, 25 mm nad hranou; předstěna ke stropu ji nemá.
 44. Dveře, výklenek a okno s parapetem pod výškou předstěny jsou sousedé: předstěna vyplní mezeru vedle nich.
 45. Povrch zadaný stěně platí i na předstěně, dokud předstěna nemá svůj. Zrušení povrchu stěny vlastní povrch nechá.
 46. Zrcadlená předstěna vede čáru obráceně, předměty na ní drží svou míru. Přehodí-li se strana stěny za ní, zůstane
@@ -169,12 +171,14 @@ Z5 A:
 58. Žebřík je druh vedle radiátoru, 450 × 1 500, spodek 500 nad podlahou, bez vývodů (přívod se v návrhu neřeší).
 59. Výpis je obyčejný výkaz zařizovacích předmětů, jeden na projekt; tlačítko z panelu místnosti ho otevře, nebo založí.
     Dřívější výkaz bez popisu a připojení zůstává, jak byl, i bez praček a sušiček. Tabulka na obrazovce zarovná vpravo tytéž sloupce jako na listu.
-60. Štítek je popiska jako u nábytku, jen menší (písmo 2 mm) a s ostrými rohy – zaoblené rohy Editor popisek neumí. Uhne
-    sousedům, dveřím a názvu místnosti; přes vanu smí. V místnosti bez místa stojí o řádek dál a jde posunout.
-61. Popis se skládá z druhu a měr, vlastní popis typu má přednost. DN jsou obvyklé hodnoty: WC závěsné 90, kombi a výlevka
-    110, umyvadlo, bidet a pračka 40, sprcha, vana a dřez 50. Stojánková baterie připojení nemá, to nese umyvadlo.
-62. Místnost ve výpisu je číslo i název jako v ostatních výkazech, stejně tak Počet. Stejné označení s jinou mírou je
-    samostatný řádek.
+60. Štítek je popiska jako u nábytku, jen menší: písmo 2 mm (maketa v 1:50 vychází 1,4 mm, to se na papíře nedá číst)
+    a zaoblené rohy, které má každý rámeček štítku předmětu. Uhne sousedům, dveřím a názvu místnosti; přes vanu smí. V
+    místnosti bez místa stojí o řádek dál a jde posunout.
+61. Popis se skládá z druhu a měr, vlastní popis typu má přednost. DN jsou obvyklé hodnoty: WC závěsné 90, kombi a
+    výlevka 110, umyvadlo, bidet a pračka 40, sprcha, vana a dřez 50. Stojánková baterie připojení nemá, to nese
+    umyvadlo.
+62. Výpis má podle makety Ks a místnost jen číslem. Ostatní výkazy se nemění. Stejné
+    označení s jinou mírou je samostatný řádek.
 63. Výrobce a kód pračky a sušičky jsou tytéž údaje jako u spotřebiče.
 64. IFC: vývody jsou porty předmětu (jen s přepínačem), předstěna `PLUMBINGWALL`; žlab je součást sprchy, ne samostatný
     `IfcWasteTerminal`.
@@ -186,6 +190,9 @@ Z5 A:
 67. Dřez s odkapem má v hrubé kresbě (sada Studie) i vanu.
 68. Kóty os patří sadě, ve které vznikly (základ 28): každá sada má své. Řádek Kóty v jiné sadě řekne, kde jsou, a klik je
     přidá i tam; smazání se týká jen sady, ve které se pracuje. Je-li skupina kót vypnutá v pohledu, klik ji zapne.
+69. Písmeno pohledu je pořadí stěny ve výkresu a stejné má i orientační půdorys, proto je v ukázce sprcha „Pohled D“, ne B.
+    Výchozí odpad závěsného WC je 220 a umyvadla 530 (maketa a návrh kap. 3). WC kombi má ve výpisu dál sedátko 420,
+    maketa pro něj výšku neuvádí.
 
 ## Maketa × program (Z1)
 
@@ -198,7 +205,7 @@ Z5 A:
 | Věta o vlastních tvarech z AI | pod skupinami vždy | jen má-li projekt vlastní tvar | úmyslně |
 | Vkládání, modrý rámeček s návodem | druh a věta | totéž | ano |
 | Druh | dvě dlaždice s půdorysnou značkou | totéž | ano |
-| Míry WC | šest polí | pět; bez Splachování, Horní hrana = Výška sedátka 430 | bod 12 |
+| Míry WC | šest polí | totéž, Horní hrana 400 | ano |
 | Rámeček s osou | „Osa od zástěny: 450“, Tab, Mezerník | „Osa od rohu vlevo: 450“, totéž | ano |
 | Poklop a tlačítko | nejsou | dnešní zaškrtnutí pod rámečkem s osou | navíc, dnešní funkce nesmí zmizet |
 | Kresba při vkládání | předmět modře, osa, volno, kóta s rámečkem | totéž; volno v šířce předmětu | bod 9 |
@@ -290,9 +297,9 @@ Testy: `fixture/dims.test.ts`, `room-elevation/fixtures.test.ts`, `ui/fixtures/r
 | Pohled A: kóty dole | osy a celková délka | totéž | ano |
 | Pohled A: výšky vpravo | řetěz WC a umyvadlo s názvem | totéž; bez horní míry k předstěně | předstěna je Z4 |
 | Vývody | zelený odpad, červená a modrá voda | totéž s křížkem | ano |
-| Pohled na sprchu | baterie 1 100, hlavice + 950, sklo | totéž; sklo bez modré plochy, bez ruční sprchy | bod 29, ruční sprcha není v zadání |
-| Název pohledu | „Pohled B – sprcha“ | „Pohled D“ | jako dnešní výkres obkladu |
-| Odkazové čáry od výšek k předmětu | tenké čáry | nejsou, řetěz má název druhu | dnešní kóty výkresu je nemají |
+| Pohled na sprchu | baterie 1 100, hlavice + 950, sklo | totéž i s modrou plochou skla | ano |
+| Název pohledu | „Pohled B – sprcha“ | „Pohled D – sprcha“ | písmeno drží orientační půdorys (bod 69) |
+| Odkazové čáry od výšek k předmětu | tenké čáry | totéž, i svislé k řadě os; barva a pero kót | ano |
 | Věta pod výkresem | „Zelená odpad, červená teplá…“ | totéž v legendě výkresu | ano |
 | Předstěna a pračka | jsou | jsou od Z4 a Z5 B | ano |
 
@@ -333,8 +340,8 @@ Testy: 1 a 2 `web/interaction/tools/front-place.test.ts`, `ui/fixtures/room-fixt
 | Vybrané umyvadlo, řádek Stěna | „předstěna 1 200, jde s ní“ | totéž, číslo bez mezery | jako ostatní čísla panelu |
 | Pohled A | jeden pohled 3 000, předstěna přes obklad | totéž | ano |
 | Plocha předstěny v pohledu | tmavší | barva obkladu stejná, předstěnu ohraničuje čára | bod 43 |
-| Horní polička | druhá čára 25 nad předstěnou | jen skutečná hrana 1 200 | bod 43 |
-| Výšky vpravo | WC 220, 180, 600, 200; umyvadlo 530, 50, 270, 350 | WC 230, 200, 570, 200; umyvadlo 550, 30, 270, 350 | končí na 1 200 jako maketa; výšky vývodů jsou výchozí ze Z3 |
+| Horní polička | druhá čára 25 nad předstěnou | totéž | ano |
+| Výšky vpravo | WC 220, 180, 600, 200; umyvadlo 530, 50, 270, 350 | totéž | ano |
 | Pračka v mezeře 600 | je | je od Z5 B | ano |
 
 Kliknutí: Předstěna = 2 (dlaždice a stěna), jak chce návrh kap. 5.

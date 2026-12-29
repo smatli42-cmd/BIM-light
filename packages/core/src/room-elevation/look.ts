@@ -31,6 +31,8 @@ export const KEY_PLAN_FILL = '#d4d4d4';
 export const OUTLET_COLOR = { hot: '#c0392b', cold: '#1f6feb', drain: '#2e7d32' } as const;
 /** Předmět zakryje obklad za sebou: bílá pohledová plocha (vlastní výchozí grafika, patro 1). */
 export const FIXTURE_FACE = '#ffffff';
+/** Sklo sprchy: průhledná modrá plocha, obklad za ním je vidět (vlastní výchozí grafika, patro 1; maketa). */
+export const GLASS_FACE = { surfaceColor: '#2463eb', surfaceTransparency: 92 } as const;
 
 /** Výchozí výplň úzkého řezu (vlastní výchozí grafika, patro 1): světle červená jako upozornění. */
 export const NARROW_CUT_FILL = '#f4b4a8';
@@ -72,6 +74,13 @@ export function elevationLook(model: Model, view: RoomElevation, room: Room) {
         ...itemFacts(model, it),
         ownDefault: { surfaceColor: FIXTURE_FACE },
         ownDefaultSource: 'předmět ve výkresu obkladu',
+      }),
+    /** Skleněný díl předmětu (zástěna, dveře sprchy). */
+    glass: (it: Item) =>
+      resolveGraphics(model.display, view, {
+        ...itemFacts(model, it),
+        ownDefault: GLASS_FACE,
+        ownDefaultSource: 'sklo ve výkresu obkladu',
       }),
     outlet: (kind: keyof typeof OUTLET_COLOR) =>
       g({

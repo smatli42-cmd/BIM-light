@@ -5,6 +5,7 @@ import { must } from '../ai/scenario-helpers.ts';
 import { mockupBath } from '../fixture/test-bath.ts';
 import type { Id } from '../ids/index.ts';
 import type { ItemParams } from '../item/types.ts';
+import { cardsTotal } from '../sheet/schedule-cards-drawing.ts';
 import { schedulePicture } from '../sheet/schedule-picture.ts';
 import { computeSchedule } from './compute.ts';
 import { FIXTURE_LIST, isFixtureList } from './fixture-list.ts';
@@ -27,22 +28,31 @@ describe(`${T}: výpis zařizovacích předmětů`, () => {
   it(`${T}: sloupce makety a řádky WC, umyvadla a sprchy`, () => {
     const c = bath();
     expect(c.table().columns.map((x) => x.label)).toEqual([
-      ...['Označení', 'Popis', 'Rozměry', 'Výška', 'Připojení', 'Místnost', 'Počet'],
+      ...['Označení', 'Popis', 'Rozměry', 'Výška', 'Připojení', 'Místnost', 'Ks'],
     ]);
     expect(c.table().picture).toBe('Značka');
     expect(c.row('WC1')).toMatchObject({
-      ...{ description: 'WC závěsné s předstěnovou nádržkou', dims: '360 × 530', top: '430' },
+      ...{ description: 'WC závěsné s předstěnovou nádržkou', dims: '360 × 530', top: '400' },
       ...{ connections: 'S, K DN 90', count: 1 },
     });
     expect(c.row('U1')).toMatchObject({
       ...{ description: 'Umyvadlo závěsné, baterie stojánková', dims: '600 × 450', top: '850' },
       connections: 'S, T, K DN 40',
     });
-    expect(c.row('SP1')).toMatchObject({
-      description:
-        'Sprcha se žlabem 750, zástěna 1\u00a0200\u00a0×\u00a02\u00a0000, baterie nástěnná s ruční sprchou',
+    expect(c.row('S1')).toMatchObject({
+      description: 'Sprcha se žlabem 750, zástěna 1\u00a0200\u00a0×\u00a02\u00a0000, baterie nástěnná',
       ...{ dims: '900 × 1 200', top: '1 100', connections: 'S, T, K DN 50' },
     });
+  });
+
+  it(`${T}: označení je tučně, místnost jen číslem a Ks bez jednotky; součet karet „Celkem: 3 ks“`, () => {
+    const c = bath();
+    const room = must(c.ai.model().rooms[c.roomId]);
+    expect([room.number, room.name].every(Boolean)).toBe(true);
+    expect(c.row('WC1')['room']).toBe(room.number);
+    const col = (k: string) => must(c.table().columns.find((x) => x.key === k));
+    expect([col('mark').bold, col('room').bold, col('count').unit]).toEqual([true, undefined, '']);
+    expect(cardsTotal(c.table())).toBe('Celkem: 3 ks');
   });
 
   it(`${T}: pračka má tři rozměry a 230 V, žebřík šířku × výšku a topení`, () => {
@@ -64,7 +74,7 @@ describe(`${T}: výpis zařizovacích předmětů`, () => {
   it(`${T}: popis jde za mírami kusu, vlastní popis typu má přednost, přejmenovaný typ si název nechá`, () => {
     const c = bath();
     c.params(c.shower, { tap: 'Bez', pane: 'Bez', channel: 700 });
-    expect(c.row('SP1')).toMatchObject({
+    expect(c.row('S1')).toMatchObject({
       ...{ description: 'Sprcha se žlabem 700', top: '–', connections: 'K DN 50' },
     });
     c.ai.call('itemType.update', { typeId: c.type(c.basin), name: 'Umyvadlo Mio' });
@@ -98,7 +108,7 @@ describe(`${T}: výpis zařizovacích předmětů`, () => {
     );
     expect(wide.length).toBeGreaterThan(0);
     c.place('shower', 'right', 450);
-    expect(c.rows().filter((r) => r.cells['mark'] === 'SP1')).toHaveLength(2);
+    expect(c.rows().filter((r) => r.cells['mark'] === 'S1')).toHaveLength(2);
   });
 
   it(`${T}: pračka má ve značce zkratku PR a předmět v desce svou výšku horní hrany`, () => {
@@ -114,12 +124,14 @@ describe('navrh-zarizovaci-predmety 7: starý výkaz beze změny', () => {
   it(`${N}: výkaz bez zadaných sloupců má dřívější sloupce, žádnou značku a každý kus zvlášť`, () => {
     const c = bath({ source: 'sanitary', name: 'Zařizovací předměty' });
     expect(c.table().columns.map((x) => x.key)).toEqual(['mark', 'name', 'size', 'storey', 'room', 'count']);
+    expect(must(c.table().columns.at(-1))).toMatchObject({ label: 'Počet', unit: 'ks' });
+    expect(c.row('WC1')['room']).toContain(must(c.ai.model().rooms[c.roomId]).name);
     expect([c.table().picture, c.def().picture, isFixtureList(c.def())]).toEqual([
       undefined,
       undefined,
       false,
     ]);
-    expect(c.row('WC1')).toMatchObject({ name: 'WC závěsné', size: '360 × 530 × 430' });
+    expect(c.row('WC1')).toMatchObject({ name: 'WC závěsné', size: '360 × 530 × 440' });
   });
 
   it(`${N}: pračka patří jen do výpisu, dřívější výkaz ji mezi předměty nemá`, () => {

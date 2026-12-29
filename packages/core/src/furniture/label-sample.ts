@@ -69,7 +69,7 @@ export function fixtureLabelSubject(m: Model, elementId: Id | null): LabelSubjec
   return {
     elementId: null,
     values: {
-      ...{ mark: 'WC1', name: 'WC závěsné', description: 'WC závěsné', dims: '360 × 530', top: '430' },
+      ...{ mark: 'WC1', name: 'WC závěsné', description: 'WC závěsné', dims: '360 × 530', top: '400' },
       ...{ connections: 'S, K DN 90', room: '101 Koupelna', storey: '1.NP', status: '', variant: '' },
     },
     piece: { center, outline: outline.map((p) => ({ x: p.x / 5, y: p.y })) },

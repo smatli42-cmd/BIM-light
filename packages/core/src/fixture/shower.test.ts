@@ -154,7 +154,7 @@ describe(`${T}: sprcha a baterie`, () => {
     expect(stopName(c.ai.model(), spot.stops.left)).toBe('zástěny');
     c.ai.call('item.update', { itemId: shower, params: { pane: 'Bez' } });
     const open = must(spotOfItem(c.ai.model(), c.item(wc)) ?? undefined);
-    expect(stopName(c.ai.model(), open.stops.left)).toMatch(/^kraje SP/);
+    expect(stopName(c.ai.model(), open.stops.left)).toMatch(/^kraje S1/);
     const screen = c.along('showerScreen', { from: 'right', axis: 1000 });
     expect(c.ai.model().items[screen]?.rotation).toBe(c.item(wc).rotation);
     const right = must(spotOfItem(c.ai.model(), c.item(wc)) ?? undefined);
@@ -193,7 +193,7 @@ describe(`${T}: sprcha a baterie`, () => {
     expect(c.issues()).toEqual([]);
     c.along('wcWall', { axis: 600 });
     const found = c.issues().filter((i) => i.kind === 'fixtureClash');
-    expect(found.some((i) => /SP1/.test(i.message))).toBe(true);
+    expect(found.some((i) => /S1/.test(i.message))).toBe(true);
     // Volno vpředu: podlaha koutu bez skla není překážka.
     const d = bath();
     d.along('shower', { axis: 450 }, { params: { pane: 'Bez', tap: 'Bez' } });

@@ -14,6 +14,7 @@ import { itemFrame, itemShape, itemToPlan } from './frame.ts';
 import { asHidden, panelCovered } from './panel-hidden.ts';
 import { hasDryerOnTop, STACKED_DRYER } from './stacked.ts';
 import { itemPlanShapes, type FlatShape } from './symbol.ts';
+import { LAUNDRY_FACE } from './templates/laundry.ts';
 import type { Item } from './types.ts';
 
 export function itemFacts(m: Model, it: Item): ElementFacts {
@@ -62,7 +63,9 @@ export function drawItemPlan(m: Model, it: Item, gx: ElementGraphics, view: View
   // Výplně pod čarami.
   const order = [...shapes.filter((x) => x.kind === 'fill'), ...shapes.filter((x) => x.kind !== 'fill')];
   const lines = order.flatMap((l) => itemPrimitive(l, gx, it.id, (p) => itemToPlan(f, p.x, p.y)));
-  return [...lines, ...applianceLabel(m, it, gx, itemToPlan(f, s.width / 2, s.depth / 2), f.ex)];
+  // Dvě zkratky pod sebou se vejdou jen mezi záda a čáru čela.
+  const middle = (hasDryerOnTop(m, it) ? s.depth - LAUNDRY_FACE : s.depth) / 2;
+  return [...lines, ...applianceLabel(m, it, gx, itemToPlan(f, s.width / 2, middle), f.ex)];
 }
 
 /**
@@ -86,7 +89,7 @@ export function applianceLabel(
   if (!texts.length || !stroke) return [];
   const dir = ex.x < -1e-9 || (Math.abs(ex.x) < 1e-9 && ex.y < 0) ? { x: -ex.x, y: -ex.y } : ex;
   const s = texts.length > 1 ? itemShape(m, it) : null;
-  const step = s ? Math.min(s.width, s.depth) / 4 : 0;
+  const step = s ? (s.depth - LAUNDRY_FACE) / 4 : 0;
   return texts.map((text, i): Primitive => {
     const up = step * (1 - 2 * i);
     return {

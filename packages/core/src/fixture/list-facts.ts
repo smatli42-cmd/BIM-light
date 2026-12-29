@@ -7,6 +7,7 @@ import { productOf } from '../item/product.ts';
 import { STACKED_DRYER } from '../item/stacked.ts';
 import { builtinOf } from '../item/template-for.ts';
 import { fullParams } from '../item/templates/index.ts';
+import { LID_TOP } from '../item/templates/toilets.ts';
 import type { Item, ItemParams, ItemShape, ItemType } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
 
@@ -48,6 +49,8 @@ const front = ({ s }: Piece) => by(s.width, s.height);
 const rim = ({ p, lift }: Piece) => n(p, 'rim') + lift;
 const upper = ({ s, lift }: Piece) => s.height + lift;
 const seat = ({ p, lift }: Piece) => n(p, 'seat') + lift;
+/** Závěsné WC má jako výšku hranu mísy, ne sedátko nad ní. */
+const bowl = (x: Piece) => seat(x) - LID_TOP;
 const deckTap = ({ p }: Piece) => (on(p, 'tap') ? ['baterie stojánková'] : []);
 const basinPipes = 'S, T, K DN 40';
 
@@ -57,15 +60,13 @@ const inTop = (over: string, flush: string, under: string) => (x: Piece) =>
 const TOP: Spec = { dims: flat, top: upper, pipes: basinPipes };
 const BATH: Spec = { dims: flat, top: upper, pipes: 'K DN 50' };
 
-/** „baterie nástěnná s ruční sprchou“. */
-const wallTap = (p: ItemParams) => `baterie nástěnná${on(p, 'hand') ? ' s ruční sprchou' : ''}`;
 const glass = ({ p, s }: Piece): string[] => {
   if (p['pane'] === 'Bez') return [];
   const door = p['pane'] === 'S dveřmi' ? ` s dveřmi ${mm(n(p, 'door'))}` : '';
   return [`zástěna${door} ${by(s.depth, n(p, 'height'))}`];
 };
 const SHOWER: Spec = {
-  more: (x) => [...glass(x), ...(x.p['tap'] === 'Bez' ? [] : [wallTap(x.p)])],
+  more: (x) => [...glass(x), ...(x.p['tap'] === 'Bez' ? [] : ['baterie nástěnná'])],
   dims: flat,
   top: ({ p, lift }) => (p['tap'] === 'Bez' ? null : n(p, 'axis') + lift),
   pipes: ({ p }) => (p['tap'] === 'Bez' ? 'K DN 50' : 'S, T, K DN 50'),
@@ -109,7 +110,7 @@ const SPECS: Readonly<Record<string, Spec>> = {
   wc: { dims: flat, top: seat, pipes: 'S, K DN 110' },
   wcWall: {
     name: ({ p }) => (on(p, 'flush') ? 'WC závěsné s předstěnovou nádržkou' : 'WC závěsné'),
-    ...{ dims: flat, top: seat, pipes: 'S, K DN 90' },
+    ...{ dims: flat, top: bowl, pipes: 'S, K DN 90' },
   },
   bidetWall: BASIN,
   bidet: BASIN,

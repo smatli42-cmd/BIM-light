@@ -1,6 +1,6 @@
 // WC (navrh-3d-tvary T5): kombi se stojící mísou a nádržkou a závěsné s tlačítkem splachování na stěně. Tělo je
 // přechod mezi obrysy „D“ s prohlubní mísy, sedátko prstenec, poklop zavřený nebo zvednutý. Rozměry obvyklé: kombi
-// 360 × 650 × 800, závěsné 360 × 530, horní hrana sedátka 420–430. Půdorys = značka českých výkresů.
+// 360 × 650 × 800, závěsné 360 × 530, závěsné s mísou ve 400 a sedátkem ve 440. Půdorys = značka českých výkresů.
 import { builtinItemTemplate } from '../../item-template/builtin.ts';
 import type { Formula, LoftHollow, PartDef } from '../../item-template/custom-types.ts';
 import type { ItemParams, SymbolShape } from '../types.ts';
@@ -8,8 +8,8 @@ import { CERAMIC, circle, drainOf, METAL, mmOf, shapeAt, supplyOf, turned, yesNo
 import { num, rect, seg, type ItemTemplate } from './spec.ts';
 
 const SEAT = { key: 'seat', label: 'sedátko a poklop', material: 'sanitary-acrylic' } as const;
-/** Keramika končí tolik pod horní hranou poklopu. */
-const LID_TOP = 42;
+/** Keramika končí tolik pod horní hranou poklopu: hrana mísy závěsného WC je 400 (návrh zařizovacích předmětů 3). */
+export const LID_TOP = 40;
 
 /**
  * Míry mísy: `y0` = záda mísy (před nádržkou), `len` délka mísy od nich, `rim` horní hrana keramiky, `side` rovné boky.
@@ -70,7 +70,7 @@ function seatParts(): PartDef[] {
   });
   return [
     flat('sedatko', 'Sedátko', 17, 'rim + 3', { hollow: { through: true, rimFillet: 5, sections: hole } }),
-    { ...flat('poklop', 'Poklop', 20, 'rim + 22', { rimFillet: 9, baseFillet: 2 }), when: 'lid' },
+    { ...flat('poklop', 'Poklop', 18, 'rim + 22', { rimFillet: 9, baseFillet: 2 }), when: 'lid' },
     {
       ...{ id: 'poklop2', name: 'Poklop zvednutý', role: 'seat', when: 'not lid' },
       shape: {
@@ -244,8 +244,8 @@ export const WC_WALL: ItemTemplate = builtinItemTemplate(
     params: [
       mmOf('width', 'Šířka', 360, 320, 420),
       mmOf('depth', 'Vyložení', 530, 460, 720),
-      mmOf('seat', 'Výška sedátka', 430, 380, 520),
-      drainOf(230, 350),
+      mmOf('seat', 'Výška sedátka', 440, 380, 520),
+      drainOf(220, 350),
       mmOf('plate', 'Splachování', 1000, 700, 1400),
       LID,
       yesNo('flush', 'Tlačítko splachování'),

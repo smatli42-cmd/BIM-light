@@ -1,5 +1,5 @@
 // Kresba zařizovacích předmětů v pohledu na stěnu (docs/navrh-zarizovaci-predmety.md, Z3): skutečná tělesa promítnutá
-// stejně jako v řezu, se zakrytím mezi sebou i obkladu za nimi; sklo nic nezakrývá. Přes ně vývody: teplá a studená
+// stejně jako v řezu, se zakrytím mezi sebou i obkladu za nimi; sklo má průhlednou plochu a nic nezakrývá. Přes ně vývody: teplá a studená
 // tečkou, odpad kroužkem s křížkem.
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -15,7 +15,6 @@ import type { SectionFrame } from '../section/frame.ts';
 import { meshProjection } from '../section/mesh-section.ts';
 import { occluder, visibleParts } from '../section/occlude.ts';
 import { coverRings } from '../section/pieces.ts';
-import type { ElementGraphics } from '../style/graphics.ts';
 import type { PanelCtx } from './draw-panel.ts';
 import type { PanelFixtures } from './fixtures.ts';
 import { strokeOf } from './look.ts';
@@ -37,21 +36,15 @@ const frameOf = (w: WallSpan): SectionFrame => ({
   parts: [{ u0: 0, u1: w.length, d0: 0 }],
 });
 
-/** Sklo je vidět jen obrysem: bez výplně a nic nezakryje. */
-const clear = (g: ElementGraphics): ElementGraphics => ({
-  ...g,
-  effect: { ...g.effect, surfaceColor: null },
-});
-
 function projected(c: PanelCtx, it: Item, f: SectionFrame): ProjItem[] {
-  const g = c.look.fixture(it);
+  const [g, glazed] = [c.look.fixture(it), c.look.glass(it)];
   return trimmedSolids(itemSolids(c.model, it), c.detail).flatMap((x) => {
     if (x.inside) return [];
     const parts = x.mesh
       ? meshProjection(it.id, placedMesh(x.mesh.local, x.mesh.place), f, null)
       : convexProjection(it.id, [x], f, null);
     const glass = x.boardId.startsWith('glass:');
-    return parts.map((p): ProjItem => (glass ? { ...p, cover: [], g: clear(g) } : { ...p, g }));
+    return parts.map((p): ProjItem => (glass ? { ...p, cover: [], g: glazed } : { ...p, g }));
   });
 }
 
