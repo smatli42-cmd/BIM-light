@@ -24,6 +24,7 @@ import { createTool } from '../interaction/tools/index.ts';
 import type { Tool, ToolId } from '../interaction/types.ts';
 import { methodOfTool, wallToolFor, type WallMethod } from '../interaction/tools/wall-method.ts';
 import { ChangeHub, type ChangeKind, type ChangeListener } from './notify.ts';
+import { phaseNote } from './phase-note.ts';
 import { checkStack, fallbackView } from './windows.ts';
 import { oneStep, redoStep, restartTool, undoStep } from './history.ts';
 import { editLocked } from './edit-lock.ts';
@@ -202,6 +203,8 @@ export class Session {
       this.flashDims = [];
       // Upozornění navázaných přepočtů (co příkaz cestou smazal – revize 39-1): nikdy potichu.
       r.notes?.forEach((n) => this.toast(n));
+      const unseen = phaseNote(this, r.created);
+      if (unseen) this.toast(unseen);
     }
     return r;
   }

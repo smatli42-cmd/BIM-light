@@ -7,3 +7,4 @@ export { pruneGroups } from './follow.ts';
 export * from './excluded.ts';
 export { drawnSince, UNGROUPED_KEYS } from './drawn.ts';
 export { assemblyRows, memberRow, memberRows, type MemberRow } from './member-labels.ts';
+export { recordOf } from './content.ts';

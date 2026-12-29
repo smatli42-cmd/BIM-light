@@ -74,3 +74,32 @@ omylem krátce v `auto/`; stažen dřív, než ho vlak vzal, v `main` nebyl.
 
 Celkem asi 260 kliků a 300 kláves včetně omylů a opakovaných zkoušek. Nejvíc: rozmístění kót a čísel, umístění
 schodiště ke zdi (posun dočasnou kótou) a hledání, proč okno „nevejde se“.
+
+## Stavba 2: rekonstrukce bytu v cihlovém domě
+
+### Ručně spočítané míry (před stavbou)
+
+Vnější líc 9 000 × 7 000, stávající zdi 450, uvnitř 8 100 × 6 100 (x 450–8 550, y 450–6 550). Stávající příčka A
+150 svislá x = 4 500–4 650, stávající příčka B 150 vodorovná y = 3 500–3 650 v pravé části. Příčka B se bourá, nová
+příčka C 100 stojí na y = 2 450–2 550, v koupelně je přizdívka 150 u východní zdi (x = 8 400–8 550).
+
+| Místnost | Výpočet | m² |
+| --- | --- | --- |
+| Stávající: obývací pokoj | 4 050 × 6 100 | 24,71 |
+| Stávající: pokoj dole vpravo | 3 900 × 3 050 | 11,90 |
+| Stávající: pokoj nahoře vpravo | 3 900 × 2 900 | 11,31 |
+| Nový: koupelna s přizdívkou | 3 750 × 2 000 | 7,50 |
+| Nový: kuchyň | 3 900 × 4 000 | 15,60 |
+
+### Opravené chyby
+
+| Č. | Co bylo špatně | Kde je oprava |
+| --- | --- | --- |
+| 2-2 | V pohledu „Stávající stav“ se nová místnost nebo stěna založila neviditelně a program mlčel; další kliknutí ji zdvojilo | `auto/pruchod-stavbou` (hláška) |
+
+### Otevřené
+
+- **2-1, nízká, k rozhodnutí:** ve stylu Studie není mezi novou přizdívkou a stávající zdí stejného materiálu žádná
+  čára, vidět je jen vnitřní líc. Ve stylu Projekt ji naznačí vrstva omítky.
+- **2-3, návrh k rozhodnutí:** Revit dává novému prvku fázi pohledu. Tady platí samostatná volba „Stav nových prvků“
+  (schváleno 2026-11-26), takže se musí přepínat zvlášť.
