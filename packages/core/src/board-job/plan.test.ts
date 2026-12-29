@@ -115,6 +115,17 @@ describe(`${T}: háčky, lišta, zrcadlo a polička na místo kliknutí`, () => 
     expect(typed.spans.map((x) => Math.round(x.mm))).toEqual([100, 200]);
   });
 
+  it(`${T}: háčky mají zadaný počet (bez zadání tři), lišta se zkrátí na desku kratší než ona`, () => {
+    const t = cab();
+    const back = () => t.spot(t.gen('back').id, 'front', 385, 1200);
+    const params = (j: BoardJob) => t.plan(j, back()).command.params;
+    expect(params({ kind: 'fitting', fitting: 'hook' })).toMatchObject({ count: 3 });
+    expect(params({ kind: 'fitting', fitting: 'hook', count: 5 })).toMatchObject({ count: 5 });
+    const rail = (length: number) => params({ kind: 'fitting', fitting: 'hangerRail', length })['length'];
+    expect(rail(300)).toBe(300);
+    expect(rail(5000)).toBe(t.gen('back').length - 100);
+  });
+
   it(`${T}: na nesprávnou desku plán řekne důvod a nic nespustí`, () => {
     const t = cab();
     const shelf = t.c().boards.find((b) => b.role === 'shelfAdjustable')!;
@@ -164,6 +175,21 @@ describe('maketa-menu-nabytku 3.3: výřez a podpěra', () => {
     const round: BoardJob = { kind: 'cutout', shape: 'circle', width: 60, depth: 60, radius: 0 };
     t.click(t.plan(round, t.spot(t.gen('side-r').id, 'right', 100, 400)));
     expect(t.gen('side-r').cutouts).toMatchObject([{ shape: 'circle', x: 100, y: 400, width: 60 }]);
+  });
+
+  it('maketa-menu-nabytku 3.3: výřez se středem mimo desku program odmítne na každé straně, uvnitř ne', () => {
+    const t = cab();
+    const b = t.gen('back');
+    const j: BoardJob = { kind: 'cutout', shape: 'rect', width: 200, depth: 100, radius: 0 };
+    const problem = (u: number, v: number) => t.plan(j, t.spot(b.id, 'front', u, v)).problem;
+    expect(problem(b.length / 2, b.width / 2)).toBeNull();
+    for (const [u, v] of [
+      [-10, 700],
+      [b.length + 10, 700],
+      [300, -10],
+      [300, b.width + 10],
+    ] as const)
+      expect(problem(u, v), `${u} × ${v}`).toContain('mimo desku');
   });
 
   it('maketa-menu-nabytku 3.3: trojúhelníková podpěra stojí pod deskou u zadní hrany a je ve výpisu', () => {

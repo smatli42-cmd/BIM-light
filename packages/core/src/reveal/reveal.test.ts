@@ -10,7 +10,7 @@ import { wallRevealSolids } from '../solids-3d/reveal-solids.ts';
 import { H, inSection, setup, volume, W, wallHeightOf } from '../testing/reveal-fixture.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 import { wallGeometryBands } from '../wall/geometry-bands.ts';
-import { revealAreas } from './area.ts';
+import { revealArea, revealAreas } from './area.ts';
 import { openingInView } from './view.ts';
 
 describe('ostění O1: vrstvy stěny v ostění otvoru', () => {
@@ -26,6 +26,21 @@ describe('ostění O1: vrstvy stěny v ostění otvoru', () => {
       ]),
     );
     expect(rows).toHaveLength(3);
+  });
+
+  it('navrh-nastaveni-zobrazeni / ostění: řádky nesou materiál své vrstvy; plocha druhu je podle strany a z více vrstev největší', () => {
+    const s = setup();
+    const rows = revealAreas(s.f.model, s.op());
+    const layers = s.f.model.wallTypes[s.typeId]!.bands[0]!.layers;
+    for (const r of rows) expect([r.layer, r.materialId]).toEqual([r.layer, layers[r.layer]!.materialId]);
+    const of = (i: number) => rows.find((r) => r.layer === i)!;
+    expect(revealArea(rows, 'finish', 'interior')).toBe(of(0).area);
+    expect(revealArea(rows, 'finish', 'exterior')).toBe(of(3).area);
+    expect(revealArea(rows, 'insulation', 'interior')).toBe(0);
+    // Druhý povrch téže strany kryje tutéž plochu; další výškový pás stěny se přičte.
+    const twice = [...rows, { ...of(3), layer: 4, area: of(3).area / 2 }];
+    expect(revealArea(twice, 'finish', 'exterior')).toBe(of(3).area);
+    expect(revealArea([...rows, { ...of(3), band: 1 }], 'finish', 'exterior')).toBe(2 * of(3).area);
   });
 
   it('navrh-nastaveni-zobrazeni / ostění: půdorys, řez i 3D dají stejné míry (obdélníkové okno)', () => {

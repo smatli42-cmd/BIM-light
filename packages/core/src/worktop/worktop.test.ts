@@ -36,6 +36,21 @@ describe(`${N}: výpis dílců`, () => {
 });
 
 describe(`${N}: obrys a výška ze skříněk`, () => {
+  it(`${N} 1: skříňky různě vysoké – deska leží na nejvyšší`, () => {
+    const { f, cabs } = kitchen();
+    const id = create(f, cabs);
+    f.run('cabinet.update', { cabinetId: cabs[1], elevation: 40 });
+    expect(geo(f, id).z0).toBeCloseTo(910, 6);
+  });
+
+  it(`${N} 5: spoj se měří od levého konce desky i u řady, která nezačíná v nule; spoj mimo desku ji nedělí`, () => {
+    const { f, cabs } = kitchen([5000, 5600, 6200]);
+    const id = create(f, cabs);
+    f.run('worktop.update', { worktopId: id, joints: [700, 2500] });
+    expect(geo(f, id).pieces.map((p) => p.length)).toEqual([700, 1100]);
+    expect(geo(f, id).joints[0]?.a.x).toBeCloseTo(5700, 6);
+  });
+
   it(`${N} 1: deska přes tři skříňky v řadě = obálka + přesah 20 vpředu, 38 mm na horním líci skříněk`, () => {
     const { f, cabs } = kitchen();
     const id = create(f, cabs);

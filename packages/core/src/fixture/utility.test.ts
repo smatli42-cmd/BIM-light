@@ -64,6 +64,31 @@ describe(`${T}: dřez, výlevka, pračka a žebřík na místě`, () => {
     expect([c.outlets(ladder).outlets, c.outlets(ladder).heights]).toEqual([[], [500, 2000]]);
   });
 
+  it(`${T}: vývody – sprcha má teplou vlevo a studenou vpravo ve výšce baterie, bez baterie nic; WC ovládací desku`, () => {
+    const c = room();
+    const shower = c.place('showerTray', { axis: 500 });
+    const axis = Number(c.item(shower).params['axis']);
+    expect(c.outlets(shower).outlets).toEqual([
+      { kind: 'hot', shift: -75, z: axis },
+      { kind: 'cold', shift: 75, z: axis },
+    ]);
+    expect(c.outlets(shower).heights).toEqual([axis, c.item(shower).params['head']]);
+    // Baterie vzadu i umyvadlo míří od stěny do místnosti, baterie na boku do sprchy.
+    const out = (id: Id) => [c.outlets(id).out.x, c.outlets(id).out.y].map((v) => Math.round(v) + 0);
+    c.ai.call('item.update', { itemId: shower, params: { tap: 'Zadní' } });
+    expect(out(shower)).toEqual([0, -1]);
+    expect(out(c.place('washbasin', { axis: 1600 }))).toEqual([0, -1]);
+    c.ai.call('item.update', { itemId: shower, params: { tap: 'Boční' } });
+    expect(out(shower)[1]).toBe(0);
+    c.ai.call('item.update', { itemId: shower, params: { tap: 'Bez' } });
+    expect([c.outlets(shower).outlets, c.outlets(shower).heights]).toEqual([[], []]);
+    const wc = c.place('wcWall', { axis: 2500 });
+    const plate = c.item(wc).params['plate'];
+    expect(c.outlets(wc).heights).toContain(plate);
+    c.ai.call('item.update', { itemId: wc, params: { flush: 0 } });
+    expect(c.outlets(wc).heights).not.toContain(plate);
+  });
+
   it(`${T}: dřez s odkapem se osadí do desky, vývody a kóta jsou na ose vany; zrcadlený na druhé straně`, () => {
     const c = room();
     const [cab] = c.ai.call<string[]>('cabinet.create', {
