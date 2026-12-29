@@ -17,7 +17,7 @@ nebo zamknout. Zkus [scénu 2D kresby](ukazka:kresba-2d).
 - **Čára** (Shift+L) – dva body; po prvním kliku jde napsat délku, Tab = úhel, Enter.
 - **Řetězová čára** (Shift+P) – body za sebou; po prvním kliku plovoucí nabídka **úsečka / tečný oblouk /
   oblouk bodem** (M přepíná). Klik na první bod obrys uzavře, Enter / dvojklik / pravé tlačítko dokončí,
-  Backspace ubere bod. **Obdélník** (Shift+B) je metoda řetězové čáry: dvěma rohy, nebo natočený (základna
+  Backspace ubere bod. Když na tvar ještě chybí bod, Enter i dvojklik to řeknou a rozkreslené nechají. **Obdélník** (Shift+B) je metoda řetězové čáry: dvěma rohy, nebo natočený (základna
   a výška).
 - **Oblouk / kružnice** (Shift+A / Shift+K) – metoda v info boxu: oblouk **třemi body** nebo **středem**
   (střed, začátek = poloměr, konec proti směru hodin); kružnice **středem a poloměrem** nebo **třemi body**.
