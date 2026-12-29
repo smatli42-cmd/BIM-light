@@ -107,6 +107,21 @@ describe('ceiling.compose', () => {
     expect(l?.shape.kind === 'own' && Math.min(...l.shape.points.map((p) => p.x))).toBeCloseTo(800);
   });
 
+  it(`${T} 3: podhled pod stropem s jinou skladbou úrovně se z ceiling.context vezme zpátky beze změny`, () => {
+    const { editor, compose, room } = start();
+    const drop = { kind: 'drop', center: { x: 1500, y: 1500 }, width: 1800, depth: 1200, clearHeight: 2400 };
+    const { ceilingId } = compose({
+      ...{ roomId: room('Obývací'), drop: 150, typeId: 'po1' },
+      levels: [{ ...drop, typeId: 'po2' }],
+    });
+    const was = editor.model.ceilings[ceilingId];
+    const r = editor.query('ceiling.context', { ceilingId });
+    const read = (r.ok ? r.data : null) as { ceiling: Record<string, unknown> };
+    const { typeId, clearHeight, levels } = read.ceiling;
+    compose({ ceilingId, typeId, clearHeight, levels });
+    expect(editor.model.ceilings[ceilingId]).toEqual(was);
+  });
+
   it(`${T}: zařízení vedle podhledu popis odmítne, do jiné místnosti ho nedá`, () => {
     const { compose, room } = start();
     const lamp = { kind: 'pendant', point: { x: -1400, y: 1000 } };

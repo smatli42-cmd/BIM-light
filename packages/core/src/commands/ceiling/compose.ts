@@ -7,6 +7,7 @@ import { insidePolys } from '../../ceiling/segments.ts';
 import type { FaceSide } from '../../covering/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
+import type { Model } from '../../model/types.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { ceilingCreate } from './create.ts';
@@ -35,19 +36,32 @@ interface Params extends HeightInput {
   rows?: RowInput[];
 }
 
+/** Výška a skladba, které se od hotového podhledu liší: přečtené z ceiling.context a poslané zpátky nic nezmění. */
+function changed(m: Model, id: Id, p: Params): Params {
+  const s = solvedOf(m, id);
+  const { clearHeight, typeId, ...rest } = p;
+  return {
+    ...rest,
+    ...(clearHeight !== undefined && clearHeight !== Math.round(s.bottom - s.floor) && { clearHeight }),
+    ...(typeId && typeId !== s.type.id && { typeId }),
+  };
+}
+
+const heightAndType = (p: Params) => ({
+  ...(p.clearHeight !== undefined && { clearHeight: p.clearHeight }),
+  ...(p.drop !== undefined && { drop: p.drop }),
+  ...(p.typeId && { typeId: p.typeId }),
+});
+
 /** Základní úroveň: nový podhled místnosti, nebo nová výška a skladba hotového. */
 function base(w: Work, p: Params, ctx: CommandContext): Id {
-  const height = {
-    ...(p.clearHeight !== undefined && { clearHeight: p.clearHeight }),
-    ...(p.drop !== undefined && { drop: p.drop }),
-    ...(p.typeId && { typeId: p.typeId }),
-  };
   if (p.roomId) {
     const roomId = p.roomId;
-    return step(w, 'Podhled', (m) => ceilingCreate.run(m, { roomId, ...height }, ctx))[0] ?? '';
+    return step(w, 'Podhled', (m) => ceilingCreate.run(m, { roomId, ...heightAndType(p) }, ctx))[0] ?? '';
   }
   const id = ceilingOf(w.model, p.ceilingId ?? '').id;
   if (p.levels) dropLevels(w, id, p.levels, ctx);
+  const height = heightAndType(changed(w.model, id, p));
   if (Object.keys(height).length)
     step(w, 'Podhled', (m) => ceilingUpdate.run(m, { ceilingIds: [id], ...height }, ctx));
   return id;
