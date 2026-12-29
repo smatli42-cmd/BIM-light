@@ -4,6 +4,8 @@ import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { cabinetParts } from './parts.ts';
+import { boardMaterialId } from './materials.ts';
+import { shelfSpans } from './spans.ts';
 import type { Board, Cabinet } from './types.ts';
 
 /** Skříň 600 × 900 × 560 se třemi zásuvkami daných poměrů. */
@@ -73,5 +75,28 @@ describe('STAV-nabytek A1: údaje seznamu dílců', () => {
       expect(name, r.name).toBeTruthy();
       expect(r.material, r.name).toBe(name);
     }
+  });
+});
+
+describe('STAV-nabytek A4: doporučené rozpětí police podle materiálu', () => {
+  it.each([
+    ['LTD bílá', 'dtd', 800],
+    ['LTD dekor buk', 'dtd', 800],
+    ['Buk masiv', 'solid', 900],
+    ['MDF lakovaná', 'mdf', 750],
+  ])('STAV-nabytek A4: %s – limit řádku %s, %i mm', (name, material, limit) => {
+    const f = fixture();
+    const size = { width: 1000, height: 900, depth: 400, shelves: 1, doors: 0 };
+    const [id = ''] = f.run('cabinet.create', { storeyId: f.storeyId, point: vec(0, 0), ...size });
+    const c = f.model.cabinets[id as Id] as Cabinet;
+    const shelf = c.boards.find((b) => b.role === 'shelfAdjustable') as Board;
+    const materialId = boardMaterialId(c, shelf) ?? '';
+    const own = f.model.materials[materialId];
+    if (!own) throw new Error('police nemá materiál');
+    const m = { ...f.model, materials: { ...f.model.materials, [materialId]: { ...own, name } } };
+    const span = shelfSpans(m, c).find((x) => x.boardId === shelf.id);
+    expect([span?.material, span?.limit]).toEqual([material, limit]);
+    // Police mezi boky 1 000 mm je širší než každý z limitů.
+    expect(span?.ok).toBe(false);
   });
 });
