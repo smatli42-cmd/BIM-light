@@ -139,7 +139,7 @@ export const roofMove = defineCommand<{ roofIds: Id[]; vector: Vec2; copy?: bool
   name: 'roof.move',
   label: 'Posunout střechu',
   description:
-    'Posune střechy o vektor v půdorysu (mm) i s ručně upravenými trámy krovu. copy = ponechat původní a vytvořit posunuté kopie ' +
+    'Posune střechy o vektor v půdorysu (mm) i s ručně upravenými trámy krovu; střecha vikýře posune celý vikýř. copy = ponechat původní a vytvořit posunuté kopie ' +
     '(vrací id kopií; kopie střechy vikýře je samostatná střecha).',
   group: 'Střecha',
   params: S.object({ roofIds: ROOF_IDS, vector: S.point, copy: { type: 'boolean' } }, ['roofIds', 'vector']),

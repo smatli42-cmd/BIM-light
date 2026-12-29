@@ -61,6 +61,21 @@ describe(P, () => {
     });
   }
 
+  it('zkušební stavby 3-8: tah za střechu vikýře posune celý vikýř, zamčená střecha se posune sama', () => {
+    const grip = setup();
+    grip.f.run('dormer.update', { dormerId: grip.id, along: 5700, eaveDistance: 800 });
+    for (const command of ['selection.move', 'roof.move']) {
+      const { f, id } = setup();
+      f.run(command, { roofIds: [part(f.model, id, 'roof').id], vector: v });
+      expect(shape(f.model, id)).toEqual(shape(grip.f.model, grip.id));
+    }
+    const own = setup();
+    const roof = part(own.f.model, own.id, 'roof').id;
+    own.f.run('roof.update', { roofIds: [roof], slope: 20 });
+    own.f.run('roof.move', { roofIds: [roof], vector: v });
+    expect(own.f.model.dormers[own.id]?.along).toBe(5000);
+  });
+
   it(`${P}: výběr všech dílů s otvorem – vikýř se posune jednou a díly se nezamknou`, () => {
     const { f, id } = setup();
     const ids = (keys: readonly (typeof DORMER_PARTS)[number][]) => keys.map((k) => part(f.model, id, k).id);

@@ -248,6 +248,8 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     bok vikýře jen vnitřním lícem. Čelo v líci fasády se pod začátkem boků počítá až do kraje, i když
     jeho těleso tam končí zkoseným rohem. Řádek střechy vikýře má ve značce „R1, vikýř V1“ (víc vikýřů téhož
     typu „č. 1, č. 2“, odpojený „vikýř 1“). Ruční výpočet je v `samples/vykazy-vikyr.test.ts`.
+31. **Tah za střechu vikýře = posun vikýře (zkušební stavby 3-8, 2026-12-29)** jako u otvoru (bod 25): dřív se posunula
+    jen střecha a čelo, okna i otvor zůstaly stát. Zamčená střecha a svislý posun v řezu dál hýbou jen střechou.
 
 ## Otevřené
 
