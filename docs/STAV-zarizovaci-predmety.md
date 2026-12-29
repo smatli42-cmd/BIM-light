@@ -168,7 +168,7 @@ Z5 A:
     ose vany. Vana je hluboká 350, aby prošla mezi horní lišty skříňky.
 58. Žebřík je druh vedle radiátoru, 450 × 1 500, spodek 500 nad podlahou, bez vývodů (přívod se v návrhu neřeší).
 59. Výpis je obyčejný výkaz zařizovacích předmětů, jeden na projekt; tlačítko z panelu místnosti ho otevře, nebo založí.
-    Dřívější výkaz bez popisu a připojení zůstává, jak byl. Tabulka na obrazovce zarovná vpravo tytéž sloupce jako na listu.
+    Dřívější výkaz bez popisu a připojení zůstává, jak byl, i bez praček a sušiček. Tabulka na obrazovce zarovná vpravo tytéž sloupce jako na listu.
 60. Štítek je popiska jako u nábytku, jen menší (písmo 2 mm) a s ostrými rohy – zaoblené rohy Editor popisek neumí. Uhne
     sousedům, dveřím a názvu místnosti; přes vanu smí. V místnosti bez místa stojí o řádek dál a jde posunout.
 61. Popis se skládá z druhu a měr, vlastní popis typu má přednost. DN jsou obvyklé hodnoty: WC závěsné 90, kombi a výlevka

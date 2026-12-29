@@ -103,7 +103,7 @@ const INSIDE = [
   { x: 0.5, y: 0.82 },
 ];
 
-/** Místa štítku od nejlepšího: před předmětem na jeho ose, kousek stranou, pak o řádek dál. */
+/** Místa štítku od nejlepšího: před předmětem na jeho ose, kousek stranou, pak po čtvrtinách řádku dál. */
 function places(m: Model, it: Item, half: Vec2, scale: number): Vec2[] {
   const s = itemShape(m, it);
   if (!s) return [];
@@ -117,7 +117,11 @@ function places(m: Model, it: Item, half: Vec2, scale: number): Vec2[] {
   const at = (dx: number, row: number) =>
     itemToPlan(f, s.width / 2 + dx, s.depth + along(f.ey) * (1 + 2 * row));
   const side = s.width / 4;
-  return [0, 1, 2].flatMap((row) => [at(0, row), at(side, row), at(-side, row)]);
+  return [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].flatMap((row) => [
+    at(0, row),
+    at(side, row),
+    at(-side, row),
+  ]);
 }
 
 /** Kresba, kterou štítek nesmí krýt: ostatní předměty (přes vanu a sprchu smí) křídla dveří a razítko místnosti. */
@@ -149,13 +153,8 @@ export function tagPoint(m: Model, it: Item, room: Room, taken: readonly Vec2[],
     );
   };
   const wide = { x: half.x + (GAP * scale) / 2, y: half.y + (GAP * scale) / 2 };
-  const clear = (c: Vec2) => {
-    const b = boxAt(c, half);
-    return (
-      free(c) &&
-      !(stamp && meets(b, stamp)) &&
-      !swings.some((s) => polygonsOverlap(cornersOf(boxAt(c, wide)), s))
-    );
-  };
-  return all.find(clear) ?? all.find(free) ?? all[0] ?? null;
+  const readable = (c: Vec2) => free(c) && !(stamp && meets(boxAt(c, half), stamp));
+  const clear = (c: Vec2) =>
+    readable(c) && !swings.some((s) => polygonsOverlap(cornersOf(boxAt(c, wide)), s));
+  return all.find(clear) ?? all.find(readable) ?? all.find(free) ?? all[0] ?? null;
 }

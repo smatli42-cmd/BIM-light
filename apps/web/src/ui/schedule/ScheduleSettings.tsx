@@ -102,7 +102,9 @@ function SourceRule({ def, update }: { def: ScheduleDef; update: Update }) {
 
 export function ScheduleSettings({ s, def }: { s: Session; def: ScheduleDef }) {
   const update: Update = (p) => s.run('schedule.update', { scheduleId: def.id, ...p });
-  const texts = SCHEDULE_SOURCE_DEFS[def.source].fields.filter((f) => !f.unit);
+  const texts = SCHEDULE_SOURCE_DEFS[def.source].fields.filter(
+    (f) => !f.unit && columnShown(def.source, f.key, def.groupBy.includes(f.key)),
+  );
   return (
     <div class="schedule-settings" data-testid="schedule-settings">
       <label>

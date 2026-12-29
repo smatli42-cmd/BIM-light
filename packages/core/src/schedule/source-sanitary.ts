@@ -15,6 +15,7 @@ import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { allRoomGeometry } from '../room/queries.ts';
 import { long, num, text, type ScheduleSourceDef } from './fields.ts';
+import { isFixtureList } from './fixture-list.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import { ELEMENT_CELL, type ScheduleDef, type ScheduleRow } from './types.ts';
 
@@ -62,8 +63,12 @@ const allRows = modelMemo(
 
 function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
   const f = def.filter;
+  // Pračka a sušička patří do výpisu; dřívější výkaz bez popisu a připojení se nemění.
+  const listed = isFixtureList(def)
+    ? (it: Item) => isListed(m, it)
+    : (it: Item) => m.itemTypes?.[it.typeId]?.function === 'fixture';
   return Object.values(m.items ?? {}).flatMap((it): ScheduleRow[] => {
-    if (!isListed(m, it)) return [];
+    if (!listed(it)) return [];
     if (f.storeyIds.length && !f.storeyIds.includes(it.storeyId)) return [];
     if (f.statuses.length && !f.statuses.includes(it.status)) return [];
     if (f.variants !== 'all' && it.variant.kind !== 'main') return [];

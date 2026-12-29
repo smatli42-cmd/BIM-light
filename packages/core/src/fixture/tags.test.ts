@@ -2,6 +2,13 @@
 // STAV-zarizovaci-predmety Z6 6).
 import { describe, expect, it } from 'vitest';
 import { must } from '../ai/scenario-helpers.ts';
+import { Editor } from '../commands/editor.ts';
+import { createCoreRegistry } from '../commands/index.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { allRoomGeometry } from '../room/queries.ts';
+import { stampBox } from '../room/stamp-box.ts';
+import { buildSample } from '../samples/build.ts';
+import { findSample } from '../samples/index.ts';
 import { drawView } from '../view/draw-view.ts';
 import type { Id } from '../ids/index.ts';
 import { mockupBath } from './test-bath.ts';
@@ -73,6 +80,22 @@ describe(`${T}: štítky v půdorysu`, () => {
     expect(c.tags().map((t) => t.of)).not.toContain(c.wc);
   });
 
+  it(`${T}: štítek nekryje název místnosti, ani když mu zbývá jen místo u dveří`, () => {
+    const m = buildSample(must(findSample('koupelna-osa')), sequentialIds());
+    const room2 = must(Object.values(m.rooms).find((r) => r.name === 'Koupelna 2'));
+    const editor = new Editor(m, { registry: createCoreRegistry(), newId: sequentialIds(5000) });
+    expect(editor.execute('fixture.tag', { roomId: room2.id }).ok).toBe(true);
+    const view = must(Object.values(editor.model.views).find((v) => v.storeyId === room2.storeyId));
+    const geo = allRoomGeometry(editor.model, room2.storeyId).get(room2.id);
+    const stamp = stampBox(editor.model, view, room2, geo);
+    if (!stamp) throw new Error('Místnost nemá razítko');
+    const under = fixtureTags(editor.model, room2).filter((d) => {
+      const at = d.shape.kind === 'label' ? d.shape.elbow : stamp.at;
+      return Math.abs(at.x - stamp.at.x) < stamp.halfW && Math.abs(at.y - stamp.at.y) < stamp.halfH;
+    });
+    expect(under).toEqual([]);
+  });
+
   it(`${T}: vlastní typ dostane jen vybraný štítek`, () => {
     const c = bath();
     c.tag();
@@ -88,6 +111,16 @@ describe(`${T}: štítky v půdorysu`, () => {
     expect([typeOf(labelId), typeOf(c.of(c.basin).id)]).toEqual([typeId, undefined]);
     c.ai.call('label.setType', { labelIds: [labelId], typeId: null });
     expect(typeOf(labelId)).toBeUndefined();
+  });
+
+  it(`${T}: jeden štítek jde založit i příkazem draft.create`, () => {
+    const c = bath();
+    const at = { x: 1350, y: 1000 };
+    c.ai.call('draft.create', {
+      storeyId: c.storeyId,
+      shape: { kind: 'label', tip: at, elbow: at, text: '', link: { elementId: c.wc, spot: 'fixture' } },
+    });
+    expect(c.tags()).toMatchObject([{ text: 'WC1', at }]);
   });
 
   it(`${T}: místnost bez předmětů řekne proč`, () => {

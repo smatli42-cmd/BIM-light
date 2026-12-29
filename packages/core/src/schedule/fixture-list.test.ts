@@ -121,4 +121,13 @@ describe('navrh-zarizovaci-predmety 7: starý výkaz beze změny', () => {
     ]);
     expect(c.row('WC1')).toMatchObject({ name: 'WC závěsné', size: '360 × 530 × 430' });
   });
+
+  it(`${N}: pračka patří jen do výpisu, dřívější výkaz ji mezi předměty nemá`, () => {
+    const c = bath({ name: 'Zařizovací předměty', source: 'sanitary' });
+    c.place('washer', 'right', 300);
+    expect(c.rows().map((r) => r.cells['mark'])).not.toContain('PR1');
+    const old = c.rows().length;
+    c.ai.call('schedule.update', { scheduleId: c.def().id, fields: [...FIXTURE_LIST.fields] });
+    expect(c.rows()).toHaveLength(old + 1);
+  });
 });

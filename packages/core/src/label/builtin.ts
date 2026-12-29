@@ -116,8 +116,8 @@ export const BUILTIN_LABEL_TYPES: readonly LabelType[] = [
     name: 'Štítek',
     target: 'fixture',
     shape: { ...BASE.shape, kind: 'rect' },
-    // Menší než kóty, aby se vešel i mezi předměty malé koupelny.
-    size: { mm: 3.2, ratio: 1.6 },
+    // Písmo 2 mm, menší než kóty, aby se štítek vešel i mezi předměty malé koupelny.
+    size: { mm: 4, ratio: 2 },
     leader: { ...BASE.leader, show: 'off' },
   },
 ];

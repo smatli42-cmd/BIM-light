@@ -13,6 +13,7 @@ installPanelDom();
 const { RoomFixtures } = await import('./RoomFixtures.tsx');
 const { ItemPanel } = await import('../cabinet-menu/item/ItemPanel.tsx');
 const { ScheduleSettings } = await import('../schedule/ScheduleSettings.tsx');
+const { ScheduleInfo } = await import('../infopanel/ScheduleInfo.tsx');
 const { newSchedule } = await import('../content-list/new-schedule.ts');
 
 const T = 'navrh-zarizovaci-predmety Z6';
@@ -124,6 +125,8 @@ describe(`${T}: nastavení výkazu`, () => {
         has(p, k),
       ),
     ).toEqual([false, false, true, true]);
+    expect(p.text('schedule-group')).not.toMatch(/Popis|Připojení|Výrobce/);
+    expect(panel(() => <ScheduleInfo s={s} d={def} />).all()).not.toContain('Vzhled');
     expect(has(itemPanel(s, 'washbasin').p, 'fixture-product')).toBe(false);
   });
 });

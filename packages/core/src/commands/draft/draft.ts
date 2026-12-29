@@ -1,6 +1,7 @@
 // Příkazy 2D kresby (základy 6, 22): vložit (čára, řetězová čára, oblouk, kružnice, šrafa), upravit vlastnosti
 // a tvar, posunout úchyt, smazat. Přesun, kopie, otočení a zrcadlení jdou přes službu výběru
 // (selection.move / copy / transform, klíč draftIds). Zamčenou položku jde jen odemknout (základ 28).
+import { isListed } from '../../fixture/listed.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { DraftRole, DraftShape } from '../../drafting/types.ts';
 import {
@@ -53,6 +54,13 @@ interface Props {
   annotationLayerId?: Id;
 }
 
+/** Existuje prvek, který popiska ukazuje? */
+function linkedPiece(m: Model, link: LabelLink): boolean {
+  const it = m.items[link.elementId];
+  if (link.spot === 'fixture') return !!it && isListed(m, it);
+  return !!furnitureFactsOf(m, link.elementId) || !!m.footings[link.elementId];
+}
+
 export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftShape }>({
   name: 'draft.create',
   label: '2D kresba',
@@ -71,7 +79,7 @@ export const draftCreate = defineCommand<Props & OwnerParams & { shape: DraftSha
   run(model, p, ctx) {
     const owner = ownerOf(p);
     const link = p.shape.kind === 'label' ? p.shape.link : undefined;
-    if (link && !furnitureFactsOf(model, link.elementId) && !model.footings[link.elementId])
+    if (link && !linkedPiece(model, link))
       fail('not-found', `link: skříň, předmět ani základ ${link.elementId} neexistuje`);
     checkDimRefs(model, owner, p.shape);
     const id = ctx.newId();
