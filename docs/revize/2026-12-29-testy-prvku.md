@@ -42,7 +42,7 @@ vyjmenované v `packages/core/src/testing/known-findings.ts`.
 | Podchodná výška | Další stupeň vlastního tvaru bral program jako překážku nad hlavou | ano |
 | Výškové kóty řezu | U velkého domu (asi od 2 700 zařízených prvků) by řez spadl | ano |
 
-Posun stěn je ověřený asi na 4 000 náhodných posunech a otočeních v 10 půdorysech, vždy i krokem Zpět: žádný roh se
+Posun stěn je ověřený u všech dvojic a trojic stěn dvoupodlažního domu a asi na 4 000 náhodných posunech a otočeních v 10 půdorysech, vždy i krokem Zpět: žádný roh se
 neroztrhl, žádné napojení nezmizelo a pořadí výběru nic nemění. Kde stará verze držela, je výsledek shodný. Opravená
 je jedna společná funkce, takže platí pro tažení, šipky, napsanou míru, přepsání kóty, otočení i zrcadlení.
 
@@ -58,5 +58,5 @@ je jedna společná funkce, takže platí pro tažení, šipky, napsanou míru, 
 - **Nedostatky ukázek** (kontrola má pravdu, ukázky se neměnily): rodinný dům má jednu vpusť bez přepadu, vpusť blízko
   atiky a skříň S1 v obloukové příčce; v `editor-typu-skladby` končí vnitřní stěny 480 mm před obvodovou; víc ukázek
   má skříně kreslené k referenční čáře stěny místo k líci a dřez nebo desku zasahující do skříňky.
-- **Rychlost:** některé řezy modelu s asi 600 prvky trvají 4–17 s. Posun poloviny ze 400 stěn trvá 9 ms (dřív 2 ms),
-  posun jedné stěny je rychlejší než dřív.
+- **Rychlost:** některé řezy modelu s asi 600 prvky trvají 4–17 s. Posun každé druhé stěny ze 400 trvá asi 8 ms (dřív 6 ms),
+  posun jedné stěny, souvislé poloviny i celého domu stejně jako dřív.
