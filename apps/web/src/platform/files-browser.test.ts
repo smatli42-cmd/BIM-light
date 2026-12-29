@@ -21,7 +21,7 @@ class FakeFile implements Handle {
     };
     return { lastModified: 1000, size: text.length, text: read } as unknown as File;
   }
-  async isSameEntry(o: Handle) {
+  async isSameEntry(o: Handle): Promise<boolean> {
     return o === this;
   }
   async createWritable() {

@@ -24,7 +24,13 @@ const batch = (s: Session, action: string) => runLiveTool(s, 'ai.batch', { actio
 describe('navrh-most-nazivo RC 2 / cvičná lekce', () => {
   it('navrh-most-nazivo RC 2: AI do cvičného projektu nezapisuje, po lekci by její práce zmizela', () => {
     const s = session();
-    const lesson: Lesson = { id: 'x', title: 'x', practice: true, steps: [{ title: 'a', text: 'b' }] };
+    const lesson: Lesson = {
+      id: 'x',
+      title: 'x',
+      description: 'x',
+      practice: true,
+      steps: [{ target: 'body', title: 'a', text: 'b' }],
+    };
     startLesson(s, lesson);
     expect(storey(s, 'AI')).toMatchObject({ ok: false, error: { code: 'busy' } });
     expect(batch(s, 'begin').ok).toBe(false);
