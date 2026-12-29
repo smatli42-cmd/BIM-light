@@ -13,7 +13,7 @@ import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { Input } from '../kit/Input.tsx';
 import '../../styles/footing.css';
-import { shownNumber, typedNumber } from '../kit/typed-number.ts';
+import { shownNumber, typedNumber, type NumberRule } from '../kit/typed-number.ts';
 import { common, MIXED, MixedOption } from '../kit/mixed.tsx';
 
 /** Čím se liší horní líc vybraných základů. */
@@ -46,11 +46,12 @@ export function MmField(p: {
   value: number | string;
   title?: string;
   onSet: (v: number | null) => void;
+  rule?: NumberRule;
 }) {
   const text = typeof p.value === 'number' ? signed(p.value) : p.value;
   const commit = (typed: string) => {
     if (typed === text) return;
-    const v = typed ? typedNumber(typed) : null;
+    const v = typed ? typedNumber(typed, p.rule) : null;
     if (v === null || Number.isFinite(v)) p.onSet(v);
   };
   return (

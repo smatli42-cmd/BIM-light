@@ -6,6 +6,7 @@ import type { SectionMethod } from '../../session/section-defaults.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Section } from './Section.tsx';
 import { Input } from '../kit/Input.tsx';
+import { typedNumber } from '../kit/typed-number.ts';
 
 export interface SectionValues {
   presetId: Id | null;
@@ -35,9 +36,9 @@ export function OptionalMm(p: {
         empty
         onChange={(e) => {
           const t = e.currentTarget.value.trim();
-          const n = Number(t);
           // Jen prázdné pole znamená „neomezená“; nula a záporné číslo se nezapíšou.
-          if (t === '' || n > 0) p.onSet(t === '' ? null : n);
+          const n = t === '' ? null : typedNumber(t, 'positive');
+          if (n === null || Number.isFinite(n)) p.onSet(n);
         }}
       />
     </label>

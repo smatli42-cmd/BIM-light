@@ -2,6 +2,8 @@
 // popisek z popisu. Přidání vlastnosti = záznam v popisu, ne nové pole v UI.
 import { HEX_COLOR, type JsonSchema } from '@bim-light/core';
 import type { ComponentChild } from 'preact';
+import { limitsOfSchema } from '../session/param-limits.ts';
+import { typedNumber } from './kit/typed-number.ts';
 import { Input } from './kit/Input.tsx';
 import { MIXED, MixedOption } from './kit/mixed.tsx';
 
@@ -52,6 +54,10 @@ function Field({ k, s, p }: { k: string; s: JsonSchema; p: Props }) {
   const v = p.value[k];
   const mixed = k in p.value && v === undefined;
   const set = (x: unknown) => p.onChange(k, x);
+  const number = (text: string, of: JsonSchema) => {
+    const n = typedNumber(text, limitsOfSchema(of));
+    if (Number.isFinite(n)) set(n);
+  };
   const opts = p.options?.[k] ?? s.enum?.map((e) => ({ value: String(e), label: String(e) }));
   if (opts)
     return (
@@ -91,7 +97,7 @@ function Field({ k, s, p }: { k: string; s: JsonSchema; p: Props }) {
         value={v === null || v === undefined ? '' : Number(v)}
         placeholder={p.derived?.[k]}
         empty
-        onChange={(e) => set(e.currentTarget.value.trim() === '' ? null : Number(e.currentTarget.value))}
+        onChange={(e) => (e.currentTarget.value.trim() ? number(e.currentTarget.value, inner) : set(null))}
       />
     );
   if (s.type === 'integer' || s.type === 'number')
@@ -103,7 +109,7 @@ function Field({ k, s, p }: { k: string; s: JsonSchema; p: Props }) {
         max={s.maximum}
         value={Number(v ?? 0)}
         mixed={mixed}
-        onChange={(e) => set(Number(e.currentTarget.value))}
+        onChange={(e) => number(e.currentTarget.value, s)}
       />
     );
   return (

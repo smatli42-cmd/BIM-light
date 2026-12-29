@@ -1,8 +1,12 @@
 // Pole nastavení vikýře generovaná z popisu parametrů jádra (DORMER_FIELDS, základ 15): stejná komponenta
 // pro info box nástroje Vikýř (výchozí nového) i pro vybraný vikýř (dormer.update).
-import { DORMER_FIELDS, type DormerField, type Model } from '@bim-light/core';
+import { DORMER_FIELDS, DORMER_LIMITS, type DormerField, type Model } from '@bim-light/core';
 import { NumberInput } from '../NumberInput.tsx';
+import type { NumberLimits } from '../kit/typed-number.ts';
 
+const LIMITS: Readonly<Record<string, NumberLimits>> = Object.fromEntries(
+  Object.entries(DORMER_LIMITS).map(([k, [min, max]]) => [k, { min, max }]),
+);
 const FRONT_LABEL: Record<string, string> = { roof: 'Na střeše', facade: 'V líci fasády' };
 const ROOF_TO_LABEL: Record<string, string> = { ridge: 'Na hřeben', slope: 'Zadaným sklonem' };
 
@@ -42,6 +46,7 @@ export function DormerFields(p: {
             <NumberInput
               testid={`${p.testid}-${f.key}`}
               value={Number(p.values[f.key] ?? 0)}
+              rule={LIMITS[f.key]}
               onSet={(v) => p.on(f.key, v)}
             />
           ) : (

@@ -13,8 +13,32 @@ export const onNumberRefused = (say: (text: string) => void) => void (notice.say
 /** Řekne, proč pole hodnotu nevzalo. */
 export const refuseNumber = (why: string) => notice.say(`${why} Zůstala původní hodnota.`);
 
-/** Číslo z pole; NaN = nevzato a důvod už je ohlášený. `positive` = míra, která nesmí být nula ani záporná. */
-export function typedNumber(text: string, rule: 'any' | 'positive' = 'any'): number {
+/** Meze čísla: od – do včetně, `above` = musí být větší než. */
+export interface NumberLimits {
+  readonly min?: number | undefined;
+  readonly max?: number | undefined;
+  readonly above?: number | undefined;
+  readonly whole?: boolean | undefined;
+}
+/** `positive` = míra, která nesmí být nula ani záporná. */
+export type NumberRule = 'any' | 'positive' | NumberLimits;
+
+const limitsOf = (r: NumberRule): NumberLimits => (r === 'any' ? {} : r === 'positive' ? { above: 0 } : r);
+
+/** Proč číslo nevyhovuje mezím; null = vyhovuje. */
+function outside(v: number, r: NumberLimits): string | null {
+  if (r.whole && !Number.isInteger(v)) return 'Musí to být celé číslo.';
+  if (r.above !== undefined && v <= r.above) return `Hodnota musí být větší než ${numberText(r.above)}.`;
+  const low = r.min !== undefined && v < r.min;
+  const high = r.max !== undefined && v > r.max;
+  if (!low && !high) return null;
+  if (r.min !== undefined && r.max !== undefined)
+    return `Hodnota musí být od ${numberText(r.min)} do ${numberText(r.max)}.`;
+  return `Hodnota musí být ${low ? 'nejméně' : 'nejvýš'} ${numberText((low ? r.min : r.max) as number)}.`;
+}
+
+/** Číslo z pole; NaN = nevzato a důvod už je ohlášený. */
+export function typedNumber(text: string, rule: NumberRule = 'any'): number {
   const t = text.trim().replace('−', '-');
   const v = parseNumber(t);
   const why = !t
@@ -23,9 +47,7 @@ export function typedNumber(text: string, rule: 'any' | 'positive' = 'any'): num
       ? `„${t}“ není číslo.`
       : Math.abs(v) > LARGEST
         ? `„${t}“ je příliš velké číslo.`
-        : rule === 'positive' && v <= 0
-          ? 'Hodnota musí být větší než 0.'
-          : null;
+        : outside(v, limitsOf(rule));
   if (!why) return v;
   refuseNumber(why);
   return Number.NaN;

@@ -4,6 +4,7 @@ import { MATERIAL_LIBRARY_ID } from '../../material/library.ts';
 import type { Model } from '../../model/types.ts';
 import {
   DEFAULT_BREAK_HEIGHT,
+  MAX_ROOF_OVERHANG,
   MAX_ROOF_SLOPE,
   MIN_ROOF_SLOPE,
   ROOF_EDGE_KINDS,
@@ -58,7 +59,7 @@ export function checkSlope(slope: number): number {
 }
 
 export function checkOverhang(o: number): number {
-  if (!(o >= 0 && o <= 3000)) fail('invalid', 'Přesah musí být 0–3000 mm');
+  if (!(o >= 0 && o <= MAX_ROOF_OVERHANG)) fail('invalid', `Přesah musí být 0–${MAX_ROOF_OVERHANG} mm`);
   return o;
 }
 

@@ -450,3 +450,8 @@ Kód `ui/kit/EditorHead.tsx` (`EditorHead`, `EditorFoot`), `ui/cabinet-panel/`, 
   zaškrtnutí i vzhled čáry) – jako stěny a nábytek; Enter v nedotčeném poli nic nezapíše, nová hodnota je sjednotí.
 - Rozhodl Code (k potvrzení): typ schodiště v záložce Instance platí všem vybraným schodištím; lomy a stěna pro
   vetknutí patří dál jen prvnímu a panel to říká.
+- Rozhodl Code (k potvrzení): pole panelu nástroje má meze z popisu parametru příkazu, který prvek vloží (sklon střechy
+  1–85°, šířka ramene od 300 mm, zábradlí od 300 mm…); mimo meze zůstane původní hodnota a hláška řekne proč. Úrovně,
+  které platí podle místa (základová spára, parapet, dno prostupu), posoudí až klik do výkresu.
+- Rozhodl Code (k potvrzení): panel schodiště u *Předvolby tvaru* neukazuje čáru, zalomení ani zrcadlo a otočení tam,
+  kde je tvar nemá – dřív šly nastavit a nic neudělaly.

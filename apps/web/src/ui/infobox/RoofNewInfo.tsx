@@ -1,7 +1,16 @@
 // Nástroj Střecha bez výběru: výchozí nastavení nových střech (S2; názvy podle panelu Střecha v Arditu):
 // konstrukční metoda, tvar, sklon, ref. čára nad podlahou podlaží a absolutně, přesah, úhel okapu, okap
 // abs. a tloušťka kolmo jen ke čtení, skladba (typ), vrstva, stav. Polovalbová přijde s výškou zlomu.
-import { EAVE_CUTS, layerForCategory, roofLayerOffsets, type EaveCut, type RoofShape } from '@bim-light/core';
+import {
+  EAVE_CUTS,
+  MAX_ROOF_OVERHANG,
+  MAX_ROOF_SLOPE,
+  MIN_ROOF_SLOPE,
+  layerForCategory,
+  roofLayerOffsets,
+  type EaveCut,
+  type RoofShape,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { roofDefaults, type RoofMethod } from '../../session/roof-defaults.ts';
 import { IconButton } from '../icons/Icon.tsx';
@@ -26,6 +35,8 @@ const SHAPES: readonly [RoofShape, IconName, string][] = [
   ['hip', 'roof-hip', 'Valbová'],
   ['halfhip', 'roof-halfhip', 'Polovalbová (kratší hrany: štít do výšky zlomu, nad ním valba)'],
 ];
+const SLOPE = { min: MIN_ROOF_SLOPE, max: MAX_ROOF_SLOPE };
+const OVERHANG = { min: 0, max: MAX_ROOF_OVERHANG };
 const CUT_LABEL: Record<EaveCut, string> = {
   vertical: 'svisle',
   perpendicular: 'kolmo',
@@ -77,7 +88,12 @@ function Geometry({ s }: { s: Session }) {
     >
       <label>
         Sklon (°)
-        <NumberInput testid="new-roof-slope" value={d.slope} onSet={(v) => set(() => (d.slope = v))} />
+        <NumberInput
+          testid="new-roof-slope"
+          rule={SLOPE}
+          value={d.slope}
+          onSet={(v) => set(() => (d.slope = v))}
+        />
       </label>
       <label>
         Ref. čára nad podlahou podlaží (mm)
@@ -88,6 +104,7 @@ function Geometry({ s }: { s: Session }) {
         Přesah (mm)
         <NumberInput
           testid="new-roof-overhang"
+          rule={OVERHANG}
           value={d.overhang}
           onSet={(v) => set(() => (d.overhang = v))}
         />

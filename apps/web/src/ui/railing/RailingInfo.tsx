@@ -4,6 +4,7 @@
 import { railingChecks, railingGeometry, type Railing } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { oneStep } from '../../session/history.ts';
+import { paramLimits } from '../../session/param-limits.ts';
 import { railingDefaults } from '../../session/railing-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
@@ -36,6 +37,7 @@ export function NewRailingInfo({ s }: { s: Session }) {
           testid="railing-new-height"
           value={d.height}
           placeholder="podle normy"
+          rule={paramLimits(s, 'railing.create', 'height')}
           on={(v) => set('height', v)}
         />
         <Num

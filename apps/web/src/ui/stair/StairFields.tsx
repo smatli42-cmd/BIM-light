@@ -1,12 +1,12 @@
 // Sekce info boxu schodiště podle Arditu (katalog-schodiste 9a): Kontrola ČSN 73 4130 nahoře se stavem,
 // Výstupní čára vlevo / osa / vpravo, V zalomení, Úroveň, Ramena a stupně, Výška (prázdné = podlaží),
 // Zábradlí po nakreslení. Stejné sekce slouží nástroji (výchozí hodnoty) i vybranému schodišti (stair.update).
-import { WINDER_METHODS, WINDER_METHOD_NAMES } from '@bim-light/core';
+import { WINDER_METHODS, WINDER_METHOD_NAMES, type StairShape } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { NumberInput } from '../NumberInput.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { Input } from '../kit/Input.tsx';
-import { typedNumber } from '../kit/typed-number.ts';
+import { typedNumber, type NumberRule } from '../kit/typed-number.ts';
 import { MIXED, MixedOption } from '../kit/mixed.tsx';
 
 /** undefined = vybraná schodiště se liší. */
@@ -76,11 +76,18 @@ export function Num(props: {
   value: number | undefined;
   on: (v: number) => void;
   of?: string;
+  rule?: NumberRule | undefined;
 }) {
   return (
     <label>
       {props.label}
-      <NumberInput testid={props.testid} value={props.value} onSet={props.on} of={props.of} />
+      <NumberInput
+        testid={props.testid}
+        value={props.value}
+        onSet={props.on}
+        of={props.of}
+        rule={props.rule}
+      />
     </label>
   );
 }
@@ -93,6 +100,7 @@ export function OptNum(props: {
   value: number | null | undefined;
   placeholder: string;
   on: (v: number | null) => void;
+  rule?: NumberRule | undefined;
 }) {
   return (
     <label>
@@ -104,7 +112,7 @@ export function OptNum(props: {
         placeholder={props.placeholder}
         onChange={(e) => {
           const t = e.currentTarget.value.trim();
-          const v = t === '' ? null : typedNumber(t);
+          const v = t === '' ? null : typedNumber(t, props.rule);
           if (v === null || Number.isFinite(v)) props.on(v);
         }}
       />
@@ -133,6 +141,10 @@ interface InstanceProps {
   set: SetValue;
   storeyHeight: number;
   tid: string;
+  /** Předvolba tvaru (nástroj): čára ani zalomení se nevolí, dává je tvar. */
+  shape?: StairShape | null;
+  /** Meze polí podle příkazu. */
+  limits: (key: 'width' | 'height') => NumberRule;
   /** Zalomení na každém lomu zvlášť (vybrané schodiště s více lomy). */
   corners?: ComponentChildren;
   /** Některé vybrané schodiště má zabíhavé stupně. */
@@ -194,6 +206,12 @@ export function InstanceSections(props: InstanceProps) {
           {props.turns}
           {props.winders && <WinderPick {...props} />}
         </Section>
+      ) : props.shape ? (
+        props.shape.endsWith('winders') && (
+          <Section title="V zalomení" testid={`${tid}-line`}>
+            <WinderPick {...props} />
+          </Section>
+        )
       ) : (
         <LineSection {...props} />
       )}
@@ -207,7 +225,13 @@ export function InstanceSections(props: InstanceProps) {
       </Section>
       {!props.zones && (
         <Section title="Ramena a stupně">
-          <Num label="Šířka ramene" testid={`${tid}-width`} value={v.width} on={(x) => set('width', x)} />
+          <Num
+            label="Šířka ramene"
+            testid={`${tid}-width`}
+            value={v.width}
+            rule={props.limits('width')}
+            on={(x) => set('width', x)}
+          />
         </Section>
       )}
       <Section title="Výška">
@@ -216,6 +240,7 @@ export function InstanceSections(props: InstanceProps) {
           testid={`${tid}-height`}
           value={v.height}
           placeholder={String(props.storeyHeight)}
+          rule={props.limits('height')}
           on={(x) => set('height', x)}
         />
       </Section>

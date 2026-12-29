@@ -3,6 +3,7 @@
 // schodiště (i podchodné výšky). Hodnoty jdou do příkazů stair.update / stairType.update (Undo).
 import { STAIR_SHAPES, STAIR_SHAPE_NAMES, type Stair } from '@bim-light/core';
 import { useState } from 'preact/hooks';
+import { paramLimits } from '../../session/param-limits.ts';
 import { oneStep } from '../../session/history.ts';
 import { stairDefaults } from '../../session/stair-defaults.ts';
 import type { Session } from '../../session/session.ts';
@@ -40,6 +41,8 @@ export function NewStairInfo({ s }: { s: Session }) {
   };
   const t = s.model.stairTypes[d.typeId] ?? Object.values(s.model.stairTypes)[0];
   const c = toolChecks(s);
+  const shape = d.method === 'preset' ? d.shape : null;
+  const preset = (k: string) => paramLimits(s, 'stair.createPreset', k);
   return (
     <div data-testid="stair-new">
       <Section title="Tvar schodiště" testid="stair-shape">
@@ -53,17 +56,20 @@ export function NewStairInfo({ s }: { s: Session }) {
               items={STAIR_SHAPES.map((x) => [x, STAIR_SHAPE_NAMES[x]] as const)}
               on={(v) => set('shape', v)}
             />
-            <Pick
-              label="Otočení"
-              testid="stair-turn"
-              value={d.turn}
-              items={TURN}
-              on={(v) => set('turn', v)}
-            />
+            {!d.shape.startsWith('straight') && (
+              <Pick
+                label="Otočení"
+                testid="stair-turn"
+                value={d.turn}
+                items={TURN}
+                on={(v) => set('turn', v)}
+              />
+            )}
             {d.shape === 'spiral' && (
               <OptNum
                 label="Středový úhel (°)"
                 testid="stair-sweep"
+                rule={preset('sweep')}
                 value={d.sweep}
                 placeholder="ze stupňů"
                 on={(v) => set('sweep', v)}
@@ -74,12 +80,14 @@ export function NewStairInfo({ s }: { s: Session }) {
                 <Num
                   label="Vnitřní poloměr"
                   testid="stair-radius"
+                  rule={preset('radius')}
                   value={d.radius}
                   on={(v) => set('radius', v)}
                 />
                 <OptNum
                   label="Středový úhel (°)"
                   testid="stair-sweep"
+                  rule={preset('sweep')}
                   value={d.sweep}
                   placeholder="ze stupňů"
                   on={(v) => set('sweep', v)}
@@ -88,9 +96,24 @@ export function NewStairInfo({ s }: { s: Session }) {
             )}
           </>
         )}
-        <Num label="Zrcadlo (U)" testid="stair-gap" value={d.gap} on={(v) => set('gap', v)} />
+        {(!shape || shape.startsWith('U')) && (
+          <Num
+            label="Zrcadlo (U)"
+            testid="stair-gap"
+            value={d.gap}
+            rule={preset('gap')}
+            on={(v) => set('gap', v)}
+          />
+        )}
       </Section>
-      <InstanceSections v={d as InstanceValues} set={set} storeyHeight={storeyRise(s)} tid="stair-new" />
+      <InstanceSections
+        v={d as InstanceValues}
+        set={set}
+        storeyHeight={storeyRise(s)}
+        shape={shape}
+        tid="stair-new"
+        limits={(k) => paramLimits(s, 'stair.create', k)}
+      />
       <Section title="Typ schodiště">
         <StairTypeHeader s={s} t={t} pick={(id) => set('typeId', id)} />
       </Section>
@@ -155,6 +178,7 @@ export function SelectedStairInfo({ s, stairs }: { s: Session; stairs: readonly 
         <>
           <StairTypeQuick s={s} stairs={stairs} pick={(id) => set('typeId', id)} />
           <InstanceSections
+            limits={(k) => paramLimits(s, 'stair.update', k)}
             v={valuesOf(stairs)}
             set={set}
             storeyHeight={storeyRise(s, st)}

@@ -33,7 +33,8 @@ export function NewPadInfo({ s }: { s: Session }) {
           label="Natočení (°)"
           testid="footing-pad-new-angle"
           value={d.angle}
-          onSet={(v) => set({ angle: Math.max(-360, Math.min(360, v ?? 0)) })}
+          rule={{ min: -360, max: 360 }}
+          onSet={(v) => set({ angle: v ?? 0 })}
         />
         <p class="muted">Horní líc drží deska nebo pata sloupku, základová spára vyjde z výšky typu.</p>
       </Section>

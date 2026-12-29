@@ -2,7 +2,7 @@
 // a Archicad; Esc a neplatný text vrátí původní číslo (neplatný řekne proč). Opuštění pole zapíše jen změněnou
 // hodnotu, kterou ještě nezapsal Enter (jeden krok Zpět).
 import { useEffect, useRef } from 'preact/hooks';
-import { shownNumber, typedNumber } from './kit/typed-number.ts';
+import { shownNumber, typedNumber, type NumberRule } from './kit/typed-number.ts';
 import { usePending } from './kit/use-pending.ts';
 import { MIXED } from './kit/mixed.tsx';
 
@@ -13,6 +13,8 @@ export function NumberInput(props: {
   /** undefined = vybrané kusy se liší: prázdné pole s nápisem „různé“. */
   value: number | undefined;
   onSet: (v: number) => void;
+  /** Meze hodnoty; co je mimo, pole nevezme a řekne proč. */
+  rule?: NumberRule | undefined;
   /** Komu hodnota patří: odmítnuté číslo nezůstane v poli, když panel ukáže jiný prvek. */
   of?: string | undefined;
 }) {
@@ -35,7 +37,7 @@ export function NumberInput(props: {
     // Nedotčené pole ukazuje zaokrouhlenou míru: Enter zapíše skutečnou.
     const own = pending.owner().value;
     if (own === undefined && !el.value.trim()) return back(el);
-    const v = own !== undefined && el.value === shownNumber(own) ? own : typedNumber(el.value);
+    const v = own !== undefined && el.value === shownNumber(own) ? own : typedNumber(el.value, props.rule);
     if (!Number.isFinite(v)) return back(el);
     el.dataset['sent'] = el.value;
     const { onSet } = pending.owner();
