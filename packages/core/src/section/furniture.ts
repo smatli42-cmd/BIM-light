@@ -13,6 +13,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import { itemFacts } from '../item/draw-view.ts';
 import { itemSectionCut, itemSectionProjection, sectionItems } from '../item/section.ts';
+import { ModelLru } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Category } from '../model/categories.ts';
 import type { Model } from '../model/types.ts';
@@ -94,18 +95,20 @@ class PerPiece<R> {
   }
 }
 
-/** Výpočet nad nábytkem řezu, který si pro každý řez pamatuje kusy a pro každý model celý výsledek. */
+/** Kolik posledních modelů drží jeden řez: kresba, výběr a náhled úpravy; starší kroky drží historie Zpět. */
+const MODELS_PER_SECTION = 4;
+
+/** Výpočet nad nábytkem řezu, který si pro každý řez pamatuje kusy a pro poslední modely celý výsledek. */
 function perSection<R, T>(build: (m: Model, s: Section, pieces: PerPiece<R>) => T) {
-  const known = new WeakMap<Section, { pieces: PerPiece<R>; ofModel: WeakMap<Model, { value: T }> }>();
+  const known = new WeakMap<Section, { pieces: PerPiece<R>; ofModel: ModelLru<T> }>();
   return (m: Model, s: Section): T => {
     let own = known.get(s);
-    if (!own) known.set(s, (own = { pieces: new PerPiece<R>(s), ofModel: new WeakMap() }));
-    const hit = own.ofModel.get(m);
-    if (hit) return hit.value;
-    own.pieces.begin();
-    const value = build(m, s, own.pieces);
-    own.ofModel.set(m, { value });
-    return value;
+    if (!own) known.set(s, (own = { pieces: new PerPiece<R>(s), ofModel: new ModelLru(MODELS_PER_SECTION) }));
+    const { pieces, ofModel } = own;
+    return ofModel.take(m, '', () => {
+      pieces.begin();
+      return build(m, s, pieces);
+    });
   };
 }
 

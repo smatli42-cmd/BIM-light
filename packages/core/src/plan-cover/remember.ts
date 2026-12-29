@@ -43,15 +43,15 @@ interface Stamped {
 
 function stamper(on: Depends): (m: Model) => PartsStamp {
   const stamps = new WeakMap<Model, Stamped>();
-  let last: (Stamped & { readonly m: WeakRef<Model> }) | null = null;
+  let last: (Stamped & { readonly m: Model }) | null = null;
   return (m) => {
     const kernel = solidKernelVersion();
     const old = stamps.get(m);
     if (old?.kernel === kernel) return old.stamp;
-    const before = last?.kernel === kernel ? last.m.deref() : undefined;
+    const before = last?.kernel === kernel ? last.m : undefined;
     const stamp = last && before && sameParts(before, m, on) ? last.stamp : {};
     stamps.set(m, { stamp, kernel });
-    last = { m: new WeakRef(m), stamp, kernel };
+    last = { m, stamp, kernel };
     return stamp;
   };
 }

@@ -5,6 +5,7 @@
 // (plán stěn Z10: probourání = nový otvor, ve stávajícím stavu stěna celá; zazdívka = bouraný otvor,
 // v plánovaném stavu stěna celá). Model se nemění – kresba počítá z jeho kopie.
 import type { Id } from '../ids/index.ts';
+import { recentModels } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { removeElements, removeOpenings, removeRelations } from '../model/update.ts';
 import { rejoinOrphans } from './rejoin.ts';
@@ -24,7 +25,7 @@ export interface VisibleWalls {
   readonly hidden: ReadonlySet<Id>;
 }
 
-const cache = new WeakMap<Model, Map<string, VisibleWalls>>();
+const byModel = recentModels<VisibleWalls>();
 
 /** Kopie modelu bez otvorů, které funkce grafiky v pohledu skryje (filtr rekonstrukce, pravidlo). */
 function withoutHiddenOpenings(model: Model, view: View): Model {
@@ -44,7 +45,7 @@ function withoutHiddenOpenings(model: Model, view: View): Model {
 export function visibleWalls(model: Model, view: View): VisibleWalls {
   const { id, storeyId, styleId, phaseFilterId, local, elementOverrides } = view;
   const key = JSON.stringify([id, storeyId, styleId, phaseFilterId, local, elementOverrides]);
-  const hit = cache.get(model)?.get(key);
+  const hit = byModel(model).get(key);
   if (hit) return hit;
   const shown: { wall: Wall; g: ElementGraphics }[] = [];
   const hidden = new Set<Id>();
@@ -71,8 +72,6 @@ export function visibleWalls(model: Model, view: View): VisibleWalls {
     : model;
   const m = withoutHiddenOpenings(withWalls, view);
   const out = { shown, model: m, hidden };
-  const byView = cache.get(model) ?? new Map<string, VisibleWalls>();
-  byView.set(key, out);
-  cache.set(model, byView);
+  byModel(model).set(key, out);
   return out;
 }

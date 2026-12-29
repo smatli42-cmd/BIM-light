@@ -10,6 +10,7 @@ import { notchParts } from './plinth-cut.ts';
 import { profilePartSolids } from './profile-part-solids.ts';
 import { pathPartSolids } from './path-parts-solids.ts';
 import { isFront } from './roles.ts';
+import { recentModels } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { solidKernelVersion, type Cord, type MeshPlacement, type TriMesh } from '../mesh/index.ts';
 import type { StairSolid } from '../stair/solids.ts';
@@ -151,18 +152,17 @@ function computeCut(model: Model, c: Cabinet, roof?: readonly RoofFace[]): Cabin
 
 /** Tělesa všech dílců skříně (dílec s nulovým rozměrem nebo celý nad šikminou vynechá) a zaklopení. */
 /** Tělesa skříní podle verze modelu (řez, pohled, seznam dílců a 3D je čtou opakovaně). */
-let solidCache = new WeakMap<Model, Map<string, CabinetSolid[]>>();
+let solidsOf = recentModels<CabinetSolid[]>();
 /** Knihovna odečítání, se kterou jsou tělesa spočítaná (vlastní díl s odečteným tvarem). */
 let cachedWith = solidKernelVersion();
 
 export function cabinetSolids(model: Model, c: Cabinet, cut?: CabinetCut): CabinetSolid[] {
   if (cut || model.cabinets?.[c.id] !== c) return computeSolids(model, c, cut ?? cabinetCut(model, c));
   if (cachedWith !== solidKernelVersion()) {
-    solidCache = new WeakMap();
+    solidsOf = recentModels();
     cachedWith = solidKernelVersion();
   }
-  let byId = solidCache.get(model);
-  if (!byId) solidCache.set(model, (byId = new Map()));
+  const byId = solidsOf(model);
   const hit = byId.get(c.id);
   if (hit) return hit;
   const out = computeSolids(model, c, cabinetCut(model, c));

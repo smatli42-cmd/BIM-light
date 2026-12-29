@@ -3,6 +3,7 @@
 // Vždy se počítá z modelu; výsledek se pamatuje, dokud se nezmění stavba nebo povrchy (finish-model.ts).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { recentModels } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { boundingWalls } from '../room/bounding.ts';
 import { roomInfo } from '../room/queries.ts';
@@ -26,7 +27,7 @@ import { faceOpenings, wallFaceSurfaces } from './wall-surfaces.ts';
 import { floorHoles } from '../room/floor-openings.ts';
 import { noFloorSpans } from './no-floor.ts';
 
-const cache = new WeakMap<Model, Map<Id, CoveringSurface[]>>();
+const surfaces = recentModels<CoveringSurface[]>();
 
 /** Plocha podlahy / stropu `shape` (bez dílu = zbytek po dílech, s dílem = díl ořízlý obrysem). */
 function flatSurface(
@@ -127,8 +128,7 @@ function compute(model: Model, room: Room): CoveringSurface[] {
 /** Plochy povrchů jedné místnosti (prázdné u neuzavřené / nadbytečné místnosti). */
 export function roomSurfaces(given: Model, room: Room): CoveringSurface[] {
   const model = finishModel(given);
-  const m = cache.get(model) ?? new Map<Id, CoveringSurface[]>();
-  cache.set(model, m);
+  const m = surfaces(model);
   const hit = m.get(room.id);
   if (hit) return hit;
   const s = compute(model, room);

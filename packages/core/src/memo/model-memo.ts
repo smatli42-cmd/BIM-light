@@ -46,6 +46,18 @@ export class ModelLru<T> {
   }
 }
 
+/** Kolik modelů drží mezipaměť s výsledky po prvcích: každý řez a podlaží si z modelu odvodí vlastní. */
+const PER_ELEMENT_LIMIT = 40;
+
+/**
+ * Výsledky po prvcích (klíč → výsledek) posledních modelů. WeakMap podle modelu na to nestačí: modely drží
+ * historie Zpět a s nimi by v paměti zůstaly výsledky všech kroků.
+ */
+export function recentModels<T>(limit = PER_ELEMENT_LIMIT): (model: Model) => Map<string, T> {
+  const lru = new ModelLru<Map<string, T>>(limit);
+  return (model) => lru.take(model, '', () => new Map());
+}
+
 export interface ModelMemo<A extends readonly unknown[], T> {
   (model: Model, ...args: A): T;
   /** Počet držených výsledků – nikdy víc než limit. */
