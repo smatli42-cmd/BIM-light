@@ -57,6 +57,16 @@ describe('fronta 11-2: výška a geometrie stěn podle stavby', () => {
     expect(measured(h.editor.model)).toEqual(after);
   });
 
+  it('základ 24: změna priorit materiálů překreslí roh, spoj T i kříž hned, ne až po posunu stěny', () => {
+    const m = sample('dum');
+    measured(m);
+    const joinPriorities = { ...m.joinPriorities, levels: [...m.joinPriorities.levels].reverse() };
+    const next: Model = { ...m, joinPriorities };
+    const now = measured(next);
+    expect(now).toEqual(measured(fresh(next)));
+    expect(now).not.toEqual(measured(m));
+  });
+
   it('fronta 11-2: jiná výška podlaží a typ stěny se projeví hned', () => {
     const h = houseEditor();
     const wall = (m: Model, id: Id) => allWalls(m).find((w) => w.id === id)!;
