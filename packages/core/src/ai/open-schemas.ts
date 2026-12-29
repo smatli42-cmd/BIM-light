@@ -69,7 +69,6 @@ export const OPEN_SCHEMAS: readonly string[] = [
   'project.standardsPreview.source',
   'project.templateStatus.template',
   'roomElevation.setLayerStates.states',
-  'rule.create.effect',
   'section.setLayerStates.states',
   'site.setCadastre.cadastre.symbols',
   'style.create.parts',
