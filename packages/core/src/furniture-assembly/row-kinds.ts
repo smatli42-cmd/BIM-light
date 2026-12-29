@@ -2,9 +2,6 @@
 
 export type CabinetRowKind = 'kitchen' | 'wardrobe';
 
-/** Přesah desky nové linky vpředu: korpus 560 + dvířka 18 + 22 = deska 600 (navrh-linka-spotrebice 3). */
-export const KITCHEN_OVERHANG = 22;
-
 /** Výchozí míry: height = výška pracovní desky linky, u šatní stěny výška skříní. */
 export const ROW_KINDS: Readonly<
   Record<CabinetRowKind, { name: string; width: number; depth: number; height: number }>

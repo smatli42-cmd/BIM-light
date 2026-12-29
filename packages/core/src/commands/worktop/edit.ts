@@ -7,6 +7,8 @@ import { withCabinets } from '../../worktop/transform.ts';
 import {
   DEFAULT_OVERHANG,
   DEFAULT_WORKTOP_THICKNESS,
+  KITCHEN_DEPTH,
+  KITCHEN_OVERHANG,
   type Worktop,
   type WorktopOverhang,
 } from '../../worktop/types.ts';
@@ -47,6 +49,12 @@ function checkMaterial(m: Model, id: Id | null | undefined) {
   if (id && !m.materials[id]) fail('not-found', `Materiál ${id} neexistuje`);
 }
 
+/** Výchozí přesahy: nad skříňkami kuchyňské hloubky tak, aby deska měla 600 mm (zkušební stavby 5-2). */
+const defaultOverhang = (m: Model, ids: readonly Id[]): WorktopOverhang =>
+  ids.every((id) => Math.abs((m.cabinets[id]?.corpus?.depth ?? 0) - KITCHEN_DEPTH) < 0.5)
+    ? { ...DEFAULT_OVERHANG, front: KITCHEN_OVERHANG }
+    : DEFAULT_OVERHANG;
+
 /** Volné skříňky spojené do nové sestavy (deska se upravuje v jejím editoru); kusy sestavy zůstanou, jak jsou. */
 function gathered(
   m: Model,
@@ -63,7 +71,7 @@ export const worktopCreate = defineCommand<Fields & { cabinetIds: Id[]; assembly
   label: 'Pracovní deska',
   description:
     'Nábytek: založí pracovní desku (deska pultu recepce, kuchyňská) přes skříňky cabinetIds (jedna deska přes celou řadu i přes mezery, kuchyň do L ' +
-    'z řad různého natočení). Obrys a výška se berou ze skříněk a jdou za nimi; přesah vpředu výchozí 20 mm, ' +
+    'z řad různého natočení). Obrys a výška se berou ze skříněk a jdou za nimi; přesah vpředu výchozí 20 mm (nad skříňkami hloubky 578 je 22, deska má 600), ' +
     'tloušťka 38 mm, materiál LTD dub dekor. joints = spoje mezi kusy. assembly: true = volné ' +
     'skříňky se nejdřív samy spojí do nové sestavy (i jediná skříňka), aby šla deska upravit v editoru. Vrací id desky ' +
     '(a založené sestavy).',
@@ -91,7 +99,7 @@ export const worktopCreate = defineCommand<Fields & { cabinetIds: Id[]; assembly
       name: p.name?.trim() || 'Pracovní deska',
       cabinetIds: ids,
       thickness: checkedThickness(p.thickness ?? DEFAULT_WORKTOP_THICKNESS),
-      overhang: overhangOf(DEFAULT_OVERHANG, p.overhang),
+      overhang: overhangOf(defaultOverhang(m, ids), p.overhang),
       joints: checkedJoints(p.joints ?? []),
       materialId: mat ? mat.id : (p.materialId ?? null),
     };

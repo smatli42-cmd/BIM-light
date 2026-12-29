@@ -12,6 +12,7 @@ import {
   itemPickKind,
   parseNumber,
   snapOnFace,
+  turnUnder,
   type BetweenMount,
   type FaceGuide,
   type FaceMount,
@@ -90,7 +91,8 @@ function typedMount(m: Model, it: Item, mount: FaceMount, st: State): FaceMount 
 
 function onFace(st: State, at: PlaceCursor, h: { model: Model; item: Item }): PlacePlan | null {
   if (!at.spot) return null;
-  const snap = snapOnFace(h.model, h.item, at.spot, { angle: st.t.angle, tol: at.tol, pick: st.pick });
+  const angle = (st.t.angle + turnUnder(h.model, at.spot.host, at.spot.side, at.spot)) % 360;
+  const snap = snapOnFace(h.model, h.item, at.spot, { angle, tol: at.tol, pick: st.pick });
   if (!snap) return null;
   const mount = typedMount(h.model, h.item, snap.mount, st);
   const pose = facePose(h.model, { ...h.item, mount }, mount);

@@ -46,7 +46,10 @@ export const isBuiltin = (m: Model, it: Item, key: string) => {
   return !!t && sourceKey(t.source) === key;
 };
 
-/** Skříňka, nad kterou věc přijde: vybraná, jinak první pod deskou, nad kterou ještě nic není. */
+/**
+ * Skříňka, nad kterou věc přijde: vybraná, jinak první pod deskou, nad kterou ještě nic není. Napřed hlavní řada
+ * (jako čelo sestavy), ať se deska do L při dalším kusu neotočí (zkušební stavby 5-3).
+ */
 export function under({ s, a }: Asm, w: Worktop): Cabinet | null {
   const m = s.model;
   const pick = assemblyPicks(a.id).find((id) => w.cabinetIds.includes(id));
@@ -58,8 +61,13 @@ export function under({ s, a }: Asm, w: Worktop): Cabinet | null {
     }),
   );
   const row = orderedMembers(m, a).filter((c) => w.cabinetIds.includes(c.id));
-  return row.find((c) => !taken.has(c.id)) ?? row[0] ?? null;
+  const main = m.cabinets[a.memberIds[0] ?? '']?.angle;
+  const front = row.filter((c) => main !== undefined && sameWay(c.angle, main));
+  return front.find((c) => !taken.has(c.id)) ?? front[0] ?? row[0] ?? null;
 }
+
+/** Stejné natočení (°) bez ohledu na celé otáčky. */
+const sameWay = (a: number, b: number) => Math.cos(((a - b) * Math.PI) / 180) > 1 - 1e-6;
 
 /** Vybere desku a otevře její stránku; bez desky řekne, co udělat dřív. */
 export function onTop(x: Asm, page: string | null): Worktop | null {

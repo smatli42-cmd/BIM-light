@@ -28,7 +28,7 @@ export {
 } from './symbol-edit.ts';
 export * from './mount-types.ts';
 export * from './seating/index.ts';
-export { faceFrame, faceMountAt, faceUnder, type FaceFrame } from './face-frame.ts';
+export { faceFrame, faceMountAt, faceUnder, turnUnder, type FaceFrame } from './face-frame.ts';
 export { hostName as mountHostName } from './mount-follow.ts';
 export { betweenState, type BetweenState } from './between.ts';
 export { panelClashes, clashesOfPanel, type PanelClash } from './panel-clash.ts';

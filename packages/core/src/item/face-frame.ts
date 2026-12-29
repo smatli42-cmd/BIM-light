@@ -128,6 +128,18 @@ function anchorUnder(m: Model, h: { worktop: Id; cabinet?: Id }, p: Vec2): FaceH
 }
 
 /**
+ * O kolik se kus v místě (u, v) pracovní desky otočí, aby stál čelem jako skříňka pod ním (°); deska do L má druhou
+ * řadu kolmo, varná deska i dřez tam patří čelem do místnosti (zkušební stavby 5-6). Jiná plocha neotáčí.
+ */
+export function turnUnder(m: Model, host: FaceHost, side: MountSide, at: { u: number; v: number }): number {
+  const f = 'worktop' in host ? faceFrame(m, host, side) : null;
+  if (!f || !('worktop' in host)) return 0;
+  const under = anchorUnder(m, host, toPlan(f, at.u, at.v));
+  const c = 'cabinet' in under ? m.cabinets[under.cabinet ?? ''] : undefined;
+  return c ? norm(Math.round((c.angle - f.angle) * 1e6) / 1e6) : 0;
+}
+
+/**
  * Uložení na ploše z dnešní polohy kusu; null = hostitel neexistuje nebo kus leží mimo plochu. Na svislé ploše
  * z půdorysu nejde poznat otočení v ní – platí `angle`, jinak dosavadní.
  */

@@ -2,6 +2,9 @@
 // sousední panel“): kraje a osa plochy, kraje a osy kusů, které na ní už jsou. Kus drží uvnitř plochy, větší než
 // plocha jde na její střed; s Alt (tol = 0) platí přesně místo kurzoru a kus smí přesahovat.
 import type { Model } from '../model/types.ts';
+import { worktopCabinets } from '../worktop/geometry.ts';
+import { cabinetBox, cabinetFrame, toLocal, toPlan } from '../cabinet/frame.ts';
+import { faceFrame } from './face-frame.ts';
 import { faceExtent, type FaceRange } from './face-edges.ts';
 import type { FaceSpot } from './face-spot.ts';
 import { faceOf, hostKey, type FaceMount } from './mount-types.ts';
@@ -62,10 +65,16 @@ interface Along {
   readonly to: number;
   readonly size: number;
   readonly beside: readonly (readonly [number, number])[];
+  /** Osy skříněk pod pracovní deskou. */
+  readonly axes: readonly number[];
 }
 
 const near = (a: Along, tol: number): Mark[] => {
-  const all = [...edgesOf(a.from, a.to, a.size), ...a.beside.flatMap(([p, q]) => besideOf(p, q, a.size))];
+  const all = [
+    ...edgesOf(a.from, a.to, a.size),
+    ...a.axes.map((x): Mark => ({ to: x, line: x, label: 'osa skříňky' })),
+    ...a.beside.flatMap(([p, q]) => besideOf(p, q, a.size)),
+  ];
   const seen = new Set<number>();
   return all
     .filter((x) => Math.abs(x.to - a.at) <= tol)
@@ -89,6 +98,22 @@ export interface SnapOpts {
   readonly keep?: 'u' | 'v' | undefined;
 }
 
+/** Osy skříněk pod pracovní deskou v její rozvinuté ploše: řada podél dává osy v u, řada kolmá osy ve v. */
+function cabinetAxes(m: Model, mount: FaceMount): { u: number[]; v: number[] } {
+  const out: { u: number[]; v: number[] } = { u: [], v: [] };
+  const w = 'worktop' in mount.host ? m.worktops[mount.host.worktop] : undefined;
+  const f = w && faceFrame(m, mount.host, mount.side);
+  if (!w || !f) return out;
+  for (const c of worktopCabinets(m, w)) {
+    const [k, fr] = [cabinetBox(c), cabinetFrame(m, c)];
+    const mid = toLocal(f, toPlan(fr, k.x + k.dx / 2, k.y + k.dy / 2));
+    const along = Math.abs(fr.ex.x * f.ex.x + fr.ex.y * f.ex.y);
+    if (along > 0.999) out.u.push(mid.x);
+    else if (along < 0.001) out.v.push(mid.y);
+  }
+  return out;
+}
+
 /** Uložení kusu v místě kurzoru s přichycením; null = plocha neexistuje. */
 export function snapOnFace(m: Model, it: Item, spot: FaceSpot, o: SnapOpts): FaceSnap | null {
   const base: FaceMount = {
@@ -107,7 +132,7 @@ export function snapOnFace(m: Model, it: Item, spot: FaceSpot, o: SnapOpts): Fac
     return e ? [{ u: [own.u - e.w / 2, own.u + e.w / 2], v: [own.v - e.h / 2, own.v + e.h / 2] }] : [];
   });
   if (!o.tol) return { mount: base, guides: [], label: null, count: 0 };
-  const { u, v, ...rest } = snapRect(x, beside, spot, o);
+  const { u, v, ...rest } = snapRect(x, beside, spot, o, cabinetAxes(m, base));
   return { mount: { ...base, u, v }, ...rest };
 }
 
@@ -126,10 +151,25 @@ export function snapRect(
   beside: readonly FaceSpan[],
   spot: { readonly u: number; readonly v: number },
   o: Omit<SnapOpts, 'angle'>,
+  axes: { readonly u: readonly number[]; readonly v: readonly number[] } = { u: [], v: [] },
 ): Omit<FaceSnap, 'mount'> & { readonly u: number; readonly v: number } {
   if (!o.tol) return { u: spot.u, v: spot.v, guides: [], label: null, count: 0 };
-  const us: Along = { at: spot.u, from: x.u0, to: x.u1, size: x.w, beside: beside.map((b) => b.u) };
-  const vs: Along = { at: spot.v, from: x.v0, to: x.v1, size: x.h, beside: beside.map((b) => b.v) };
+  const us: Along = {
+    at: spot.u,
+    from: x.u0,
+    to: x.u1,
+    size: x.w,
+    beside: beside.map((b) => b.u),
+    axes: axes.u,
+  };
+  const vs: Along = {
+    at: spot.v,
+    from: x.v0,
+    to: x.v1,
+    size: x.h,
+    beside: beside.map((b) => b.v),
+    axes: axes.v,
+  };
   const [mu, mv] = [o.keep === 'u' ? [] : near(us, o.tol), o.keep === 'v' ? [] : near(vs, o.tol)];
   const free = (axis: 'u' | 'v', a: Along) => (o.keep === axis ? a.at : Math.round(inside(a)));
   const turn = o.pick ?? 0;

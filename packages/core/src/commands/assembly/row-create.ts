@@ -8,13 +8,8 @@ import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model, Status } from '../../model/types.ts';
 import { STATUSES } from '../../model/types.ts';
-import { DEFAULT_WORKTOP_THICKNESS } from '../../worktop/types.ts';
-import {
-  KITCHEN_OVERHANG,
-  ROW_KINDS,
-  rowWidths,
-  type CabinetRowKind,
-} from '../../furniture-assembly/row-kinds.ts';
+import { DEFAULT_WORKTOP_THICKNESS, KITCHEN_OVERHANG } from '../../worktop/types.ts';
+import { ROW_KINDS, rowWidths, type CabinetRowKind } from '../../furniture-assembly/row-kinds.ts';
 import { cabinetCreateFromTemplate } from '../cabinet/kit.ts';
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
