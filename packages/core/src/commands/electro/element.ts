@@ -39,7 +39,8 @@ function withProps(el: ElectroElement, p: Props): ElectroElement {
   const own = {
     height: ownValue(p.height, height),
     slots: ownValue(p.slots, slots),
-    board: ownValue(p.board, board),
+    // Zadaná jen část rozměrů: ostatní vlastní zůstanou.
+    board: p.board ? { ...board, ...p.board } : ownValue(p.board, board),
     length: ownValue(p.length, length),
   };
   return {

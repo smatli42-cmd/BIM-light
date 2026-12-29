@@ -124,3 +124,15 @@ describe('STAV-zarizovaci-predmety 36 / předstěna nese vše, na co dosáhne', 
     expect(c.sound()).toEqual([]);
   });
 });
+
+describe('STAV-elektro / vlastní rozměry rozvaděče', () => {
+  it('STAV-elektro: změna jedné míry rozvaděče nechá ostatní vlastní míry; null vrátí typ', () => {
+    const c = bath();
+    const e = c.id('electro.create', { typeId: 'et-board-main', wallId: c.right, offset: 500 });
+    c.ai.call('electro.update', { elementId: e, board: { width: 400 } });
+    c.ai.call('electro.update', { elementId: e, board: { height: 900 } });
+    expect(c.el(e)?.board).toEqual({ width: 400, height: 900 });
+    c.ai.call('electro.update', { elementId: e, board: null });
+    expect(c.el(e)?.board).toBeUndefined();
+  });
+});
