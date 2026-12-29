@@ -9,7 +9,7 @@ import { putRooms, putSlabOpenings } from '../model/update.ts';
 import { stationAt } from '../opening/along.ts';
 import { rehostOpenings } from '../opening/rehost.ts';
 import { copiedSlabOpening } from '../slab-opening/copy.ts';
-import { putOpeningCopies } from '../window/tags.ts';
+import { putOpeningCopies, putSlabOpeningCopies } from '../window/tags.ts';
 import { movedBy } from '../commands/opening/edit.ts';
 import { assertOpenings, openingOf } from '../commands/opening/shared.ts';
 import { moveDormersByHoles } from '../commands/dormer/move.ts';
@@ -62,9 +62,21 @@ export const openingMover: Mover = {
   },
 };
 
+/**
+ * Deska podle místnosti, která se posouvá i se stěnami: sama se neposune (jde za stěnami), takže její vybraný otvor
+ * neodnese – posune se sám. Dřív zůstal stát, po kopii na jiné podlaží dokonce v odkladišti 10 km daleko.
+ */
+export function followsMovedRoom(m: Model, slabId: Id, sel: SelectionIds): boolean {
+  const s = m.elements[slabId];
+  return s?.category === 'slab' && !!s.link && has(sel.roomIds, s.link.roomId) && !!sel.wallIds?.length;
+}
+
 /** Otvor v desce, jehož všechny desky se posouvají, posune deska (slab.move). */
 const slabOpeningsFree = (m: Model, ids: readonly Id[], sel: SelectionIds) =>
-  ids.filter((id) => !slabOpeningOf(m, id).hostIds.every((h) => has(sel.slabIds, h)));
+  ids.filter((id) => {
+    const hosts = slabOpeningOf(m, id).hostIds;
+    return !hosts.every((h) => has(sel.slabIds, h)) || hosts.some((h) => followsMovedRoom(m, h, sel));
+  });
 
 const shiftOutline = (pts: readonly Vec2[], v: Vec3) => pts.map((q) => add(q, flat(v)));
 
@@ -94,7 +106,7 @@ export const slabOpeningMover: Mover = {
         return c;
       }),
     );
-    return { model: putSlabOpenings(model, copies), created: copies.map((o) => o.id) };
+    return { model: putSlabOpeningCopies(model, copies), created: copies.map((o) => o.id) };
   },
   grips: (model, id) => slabOpeningOf(model, id).outline.map((p) => ({ ...p, z: 0 })),
 };

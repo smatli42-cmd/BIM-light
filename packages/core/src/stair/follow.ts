@@ -10,7 +10,7 @@ import { putSlabOpenings, removeSlabOpenings } from '../model/update.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import { stairGeometry } from './geometry.ts';
 import { matchHoles } from './hole-match.ts';
-import { stairHoleOutlines, stairHoles } from './opening.ts';
+import { stairHoleOutlines, stairHoles, type StairHole } from './opening.ts';
 import type { Stair } from './types.ts';
 import { followStairAnnotations } from './follow-annotations.ts';
 
@@ -33,18 +33,25 @@ const same = (a: readonly { x: number; y: number }[], b: readonly { x: number; y
   a.length === b.length &&
   a.every((p, i) => Math.abs(p.x - (b[i]?.x ?? NaN)) < 0.05 && Math.abs(p.y - (b[i]?.y ?? NaN)) < 0.05);
 
+/** Samostatný otvor se stejným obrysem v téže desce. */
+const isTwin = (o: SlabOpening, h: StairHole): boolean =>
+  same(o.outline, h.outline) && h.hostIds.some((id) => o.hostIds.includes(id));
+
 /** Přepočítá otvory jednoho schodiště (zamčené nechá, ostatní zachová id). */
 export function generateStairHoles(m: Model, s: Stair, newId: IdGenerator): Model {
   const old = stairHoles(m, s.id);
   const g = stairGeometry(m, s);
   const want = typeof g === 'string' ? [] : matchHoles(old, stairHoleOutlines(m, g));
   const used = new Set(want.map((w) => w.prev));
+  const loose = Object.values(m.slabOpenings).filter((o) => !o.generator);
   const put: SlabOpening[] = [];
   for (const { prev, hole: h } of want) {
     if (prev?.generator?.locked) continue;
     if (prev && same(prev.outline, h.outline) && prev.hostIds.join() === h.hostIds.join()) continue;
+    // Týž otvor už v desce je (strop vložený bez schodiště, nebo dřív než ono): schodiště si ho převezme.
+    const twin = prev ? undefined : loose.find((o) => isTwin(o, h));
     put.push({
-      id: prev?.id ?? newId(),
+      id: (prev ?? twin)?.id ?? newId(),
       ifcClass: 'IfcOpeningElement',
       category: 'opening',
       discipline: s.discipline,

@@ -12,7 +12,7 @@ import { stationAt } from '../opening/along.ts';
 import { mirroredSides, withTurnedTag } from '../opening/mirror.ts';
 import { rehostOpenings } from '../opening/rehost.ts';
 import { copiedSlabOpening } from '../slab-opening/copy.ts';
-import { putOpeningCopies } from '../window/tags.ts';
+import { putOpeningCopies, putSlabOpeningCopies } from '../window/tags.ts';
 import { movedBy } from '../commands/opening/edit.ts';
 import { assertOpenings, openingOf } from '../commands/opening/shared.ts';
 import { slabOpeningOf } from '../commands/slab-opening/edit.ts';
@@ -21,15 +21,16 @@ import { dimensionOf, wallOf } from '../commands/lookup.ts';
 import { roomOf } from '../commands/room/room.ts';
 import { putSection, sectionOf } from '../commands/section/section.ts';
 import { fail } from '../commands/types.ts';
+import { followsMovedRoom } from './movers-hosted.ts';
 import { nextRoomNumber } from '../room/queries.ts';
 import { carriedLevel, drawnLevel } from '../level-dim/anchor.ts';
-import { planLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
+import { copiedLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
 import { mirroredDim, mirrorOutlineDims } from '../dimension/outline-follow.ts';
 import type { Dimension } from '../dimension/types.ts';
 import type { ElectroElement } from '../electro/types.ts';
 import type { Opening } from '../opening/types.ts';
 import type { Room } from '../room/types.ts';
-import { mappedDim } from './movers-annot.ts';
+import { mappedDim, ownRows } from './movers-annot.ts';
 import { mapAngle, mapDir, mapOutline, mapPt, type Shaper, type Similarity } from './similar.ts';
 import { has, type SelectionIds } from './types.ts';
 
@@ -74,7 +75,11 @@ export const slabOpeningShaper: Shaper = {
   transform(model, ids, t, _ctx, sel) {
     const own = ids
       .map((id) => slabOpeningOf(model, id))
-      .filter((o) => !o.hostIds.every((h) => has(sel.slabIds, h)))
+      .filter(
+        (o) =>
+          !o.hostIds.every((h) => has(sel.slabIds, h)) ||
+          o.hostIds.some((h) => followsMovedRoom(model, h, sel)),
+      )
       .map((o) => ({ ...o, outline: mapOutline(t, o.outline) }));
     const m = putSlabOpenings(model, own);
     return t.mirrored ? mirrorOutlineDims(m, new Set(own.map((o) => o.id))) : m;
@@ -91,7 +96,7 @@ export const slabOpeningShaper: Shaper = {
         return c;
       }),
     );
-    return { model: putSlabOpenings(model, copies), created: copies.map((o) => o.id) };
+    return { model: putSlabOpeningCopies(model, copies), created: copies.map((o) => o.id) };
   },
 };
 
@@ -184,12 +189,15 @@ export const dimensionShaper: Shaper = {
     ),
   copy(model, ids, ts, ctx, maps) {
     const copies = ts.flatMap((t, i) =>
-      ids.flatMap((id) => {
-        const c = mappedDim(dimensionOf(model, id), maps[i] as Map<Id, Id>, ctx.newId());
-        if (c) maps[i]?.set(id, c.id);
-        // Kopie zrcadlené desky má obrys v opačném pořadí (revize 28-2).
-        return c ? [shapedDim(t.mirrored ? mirroredDim(model, c, () => true) : c, t)] : [];
-      }),
+      ownRows(
+        ids.flatMap((id) => {
+          const c = mappedDim(dimensionOf(model, id), maps[i] as Map<Id, Id>, ctx.newId());
+          if (c) maps[i]?.set(id, c.id);
+          // Kopie zrcadlené desky má obrys v opačném pořadí (revize 28-2).
+          return c ? [shapedDim(t.mirrored ? mirroredDim(model, c, () => true) : c, t)] : [];
+        }),
+        ctx.newId,
+      ),
     );
     return { model: putDimensions(model, copies), created: copies.map((d) => d.id) };
   },
@@ -220,7 +228,7 @@ export const planLevelDimShaper: Shaper = {
       ids.map((id) => {
         const d = { ...drawnLevel(model, planDimOf(model, id)), locked: false };
         const moved = shapedLevel(model, d, t, sel);
-        const c = { ...moved, id: ctx.newId(), ref: planLevelRef(model, moved.storeyId, moved.point) };
+        const c = { ...moved, id: ctx.newId(), ref: copiedLevelRef(model, moved, moved.storeyId, maps[i]) };
         maps[i]?.set(id, c.id);
         return c;
       }),

@@ -8,7 +8,7 @@ import { autoConnect } from '../commands/wall/instantiate.ts';
 import { FAR, retarget, returnFromFar } from '../group/storeys.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
-import { planLevelRef } from '../level-dim/plan.ts';
+import { copiedLevelRef } from '../level-dim/plan.ts';
 import { heightError, resolveHeight, type HeightBinding, type HeightTop } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { putElements } from '../model/update.ts';
@@ -18,6 +18,7 @@ import { nextRoomNumber } from '../room/queries.ts';
 import { allRoofs } from '../roof/queries.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { copySelection } from './registry.ts';
+import { storeyMap, type StoreyMap } from './storey-map.ts';
 import { relinkToStorey } from './storey-relink.ts';
 import type { CopyMaps, SelectionIds, Vec3 } from './types.ts';
 
@@ -40,10 +41,17 @@ export function leavesStorey(model: Model, sel: SelectionIds, storeyId: Id): boo
   });
 }
 
-/** Otvor ve stropě, který vyřízlo vybrané schodiště, se nekopíruje: kopii schodiště ho generátor vyřízne sám. */
+/**
+ * Otvor ve stropě, který vyřízlo vybrané schodiště, se bez svého stropu nekopíruje: kopii schodiště ho generátor
+ * vyřízne sám. Se stropem jde s ním – drží na něm kóty.
+ */
 function withoutStairHoles(model: Model, sel: SelectionIds): SelectionIds {
   const stairs = new Set(sel.stairIds ?? []);
-  const own = (id: Id) => stairs.has(model.slabOpenings[id]?.generator?.generatorId ?? '');
+  const slabs = new Set(sel.slabIds ?? []);
+  const own = (id: Id) => {
+    const o = model.slabOpenings[id];
+    return stairs.has(o?.generator?.generatorId ?? '') && !o?.hostIds.every((h) => slabs.has(h));
+  };
   return sel.slabOpeningIds ? { ...sel, slabOpeningIds: sel.slabOpeningIds.filter((id) => !own(id)) } : sel;
 }
 
@@ -91,12 +99,16 @@ export function spansOf(model: Model, ids: readonly Id[]): Map<Id, number> {
  * podlaží neplatí (deska se nekopíruje, „podlaží + N“ nad cílem není), se změní na pevnou výšku.
  */
 export function fitTops(model: Model, spans: ReadonlyMap<Id, number>, maps: CopyMaps): Model {
+  const made = new Set(maps.flatMap((map) => [...map.values()]));
   return updateItems(model, spans.keys(), (it) => {
     const h = bindingOf(it) as HeightBinding;
     const map = maps.find((x) => [...x.values()].includes(it.id));
     const slab = h.top.kind === 'slab' ? map?.get(h.top.slabId) : undefined;
+    const copied = h.top.kind === 'slab' && made.has(h.top.slabId);
     const top = slab && h.top.kind === 'slab' ? { ...h.top, slabId: slab } : h.top;
-    const foreign = top.kind === 'slab' && itemStorey(model, it) !== model.elements[top.slabId]?.storeyId;
+    const own = slab !== undefined || copied;
+    const foreign =
+      top.kind === 'slab' && !own && itemStorey(model, it) !== model.elements[top.slabId]?.storeyId;
     if (!foreign && !heightError(model, { ...h, top })) return withTop(it, top);
     return withTop(it, { kind: 'height', value: spans.get(it.id) ?? 0 });
   });
@@ -109,14 +121,15 @@ function ownNumber(m: Model, roomId: Id, storeyId: Id): string {
 }
 
 /** Po návratu na místo: místnost dostane číslo cílového podlaží, výšková kóta čte úroveň pod sebou. */
-function settle(model: Model, created: readonly Id[], maps: CopyMaps, storeyId: Id): Model {
+function settle(model: Model, created: readonly Id[]): Model {
   let m = model;
+  const own = new Map(created.map((id) => [id, id]));
   for (const id of created) {
     const room = m.rooms[id];
-    if (room) m = { ...m, rooms: { ...m.rooms, [id]: { ...room, number: ownNumber(m, id, storeyId) } } };
+    if (room) m = { ...m, rooms: { ...m.rooms, [id]: { ...room, number: ownNumber(m, id, room.storeyId) } } };
     const dim = m.planLevelDims[id];
     if (!dim) continue;
-    const next = { ...dim, ref: planLevelRef(m, storeyId, dim.point) };
+    const next = { ...dim, ref: copiedLevelRef(m, dim, dim.storeyId, own) };
     m = { ...m, planLevelDims: { ...m.planLevelDims, [id]: next } };
   }
   return m;
@@ -126,8 +139,8 @@ function settle(model: Model, created: readonly Id[], maps: CopyMaps, storeyId: 
  * Trám seříznutý střechou se na cílovém podlaží seřízne tamní střechou, leží-li jeho konec pod ní (K7-2);
  * bez střechy zůstane konec kolmý.
  */
-function cutByStoreyRoof(m: Model, before: Model, maps: CopyMaps, storeyId: Id): Model {
-  const roofs = allRoofs(m).filter((r) => r.storeyId === storeyId);
+function cutByStoreyRoof(m: Model, before: Model, maps: CopyMaps): Model {
+  const roofs = allRoofs(m);
   const beams = maps
     .flatMap((map) => [...map])
     .flatMap(([from, to]) => {
@@ -136,7 +149,7 @@ function cutByStoreyRoof(m: Model, before: Model, maps: CopyMaps, storeyId: Id):
       const cutOf = (key: 'startCut' | 'endCut', p: Vec2) => {
         const c = was[key];
         if (b[key] || (c?.kind !== 'roof' && c?.kind !== 'roofPlane')) return {};
-        const roof = roofs.find((r) => pointInPolygon(p, r.outline));
+        const roof = roofs.find((r) => r.storeyId === b.storeyId && pointInPolygon(p, r.outline));
         return roof ? { [key]: { ...c, roofId: roof.id } } : {};
       };
       const cuts = { ...cutOf('startCut', b.start), ...cutOf('endCut', b.end) };
@@ -145,9 +158,23 @@ function cutByStoreyRoof(m: Model, before: Model, maps: CopyMaps, storeyId: Id):
   return beams.length ? putElements(m, beams) : m;
 }
 
+type Copied = { readonly model: Model; readonly created: readonly Id[]; readonly maps: CopyMaps };
+const copiesOf = (r: Copied): Id[] => [...r.maps.flatMap((map) => [...map.values()]), ...r.created];
+
+/** Kopie podle podlaží, na které patří (kopie zatím leží na podlaží předlohy). */
+function byStorey(r: Copied, storeys: StoreyMap, targetId: Id): Map<Id, Set<Id>> {
+  const out = new Map<Id, Set<Id>>();
+  for (const id of copiesOf(r)) {
+    const it = itemOf(r.model, id);
+    const to = storeys.get((it && itemStorey(r.model, it)) ?? '') ?? targetId;
+    out.set(to, (out.get(to) ?? new Set<Id>()).add(id));
+  }
+  return out;
+}
+
 /**
  * Kopie výběru pro každý vektor do podlaží `storeyId` (vektor může být nulový – na stejné místo v půdorysu).
- * Vrací model, id kopií a mapy původní → kopie. Kopie stěn se v cíli napojí na volné konce tamních stěn.
+ * Výběr z víc podlaží zůstane nad sebou (storey-map.ts). Vrací model, id kopií, mapy původní → kopie a podlaží. Kopie stěn se v cíli napojí na volné konce tamních stěn.
  */
 export function copySelectionToStorey(
   model: Model,
@@ -155,20 +182,19 @@ export function copySelectionToStorey(
   vs: readonly Vec3[],
   storeyId: Id,
   ctx: CommandContext,
-): { model: Model; created: Id[]; maps: CopyMaps } {
+): { model: Model; created: Id[]; maps: CopyMaps; storeys: StoreyMap } {
   if (!model.storeys[storeyId]) fail('not-found', `Podlaží ${storeyId} neexistuje`);
   const sel = withoutStairHoles(model, selection);
   assertCarried(model, sel);
+  const storeys = storeyMap(model, idsIn(sel), storeyId);
   const far = vs.map((v) => ({ x: v.x + FAR.x, y: v.y + FAR.y, z: v.z }));
   const r = copySelection(model, sel, far, ctx);
   const spans = spansOf(r.model, r.created);
-  const mapped = new Set(r.maps.flatMap((map) => [...map.values()]));
   let m = r.model;
-  for (const map of r.maps) m = retarget(m, new Set(map.values()), storeyId);
-  const rest = r.created.filter((id) => !mapped.has(id));
-  m = fitTops(retarget(m, new Set(rest), storeyId), spans, r.maps);
-  m = settle(returnFromFar(m, r.created, ctx), r.created, r.maps, storeyId);
-  m = cutByStoreyRoof(relinkToStorey(m, r.created, r.maps, storeyId), model, r.maps, storeyId);
+  for (const [to, ids] of byStorey(r, storeys, storeyId)) m = retarget(m, ids, to, new Set(copiesOf(r)));
+  m = settle(returnFromFar(fitTops(m, spans, r.maps), r.created, ctx), r.created);
+  for (const to of new Set(storeys.values())) m = relinkToStorey(m, r.created, r.maps, to);
+  m = cutByStoreyRoof(m, model, r.maps);
   const walls = r.created.filter((id) => m.elements[id]?.category === 'wall');
-  return { model: autoConnect(m, walls, ctx.newId), created: r.created, maps: r.maps };
+  return { model: autoConnect(m, walls, ctx.newId), created: r.created, maps: r.maps, storeys };
 }

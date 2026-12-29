@@ -12,7 +12,9 @@ import type { GroupCopyMode } from '../group/regroup.ts';
 import type { Id } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import type { RecordPart } from '../integrity/names.ts';
+import type { Footing } from '../footing/types.ts';
 import type { Model } from '../model/types.ts';
+import { allTags, roofTags, keepTags } from '../window/tags.ts';
 import { allItems, itemStorey, ITEM_PARTS } from '../rules/items.ts';
 import type { SelectionIds, Vec3 } from '../transform/types.ts';
 import { importPackage, withoutDefinitionDrafts } from './drawings.ts';
@@ -62,9 +64,17 @@ function withTemporary(m: Model, pkg: Model, defMap: ReadonlyMap<Id, Id>, ctx: C
     out = { ...out, [part]: { ...(out[part] as Recs), ...recs } };
   }
   const temp = new Set(fresh.values());
-  // Čísla místností balíčku nesmí blokovat volná čísla v projektu (kopie se čísluje podle cílového podlaží).
+  // Čísla místností a prostupů balíčku nesmí blokovat volná čísla v projektu (kopie se čísluje podle něj).
   const rooms = Object.entries(out.rooms).map(([id, r]) => [id, temp.has(id) ? { ...r, number: '' } : r]);
-  out = { ...out, rooms: Object.fromEntries(rooms) as Model['rooms'] };
+  const footings = Object.values(out.footings).map((f): [Id, Footing] => {
+    const openings = temp.has(f.id) ? f.openings?.map((o) => ({ ...o, mark: '' })) : undefined;
+    return [f.id, openings ? { ...f, openings } : f];
+  });
+  out = {
+    ...out,
+    rooms: Object.fromEntries(rooms) as Model['rooms'],
+    footings: Object.fromEntries(footings),
+  };
   return { model: withKnownOpeningTypes(withKnownLabelTypes(out, temp), temp), map, fresh, temp };
 }
 
@@ -99,6 +109,12 @@ function relinked(m: Model, created: readonly Id[], copyMap: ReadonlyMap<Id, Id>
   return { ...m, ...Object.fromEntries(parts) } as Model;
 }
 
+/** Označení oken a dveří v balíčku podle id jejich kopií. */
+function tagsOfCopies(pkg: Model, copies: ReadonlyMap<Id, Id>): Map<Id, string> {
+  const tags = [...allTags(pkg), ...roofTags(pkg)];
+  return new Map(tags.flatMap(([id, tag]) => (copies.has(id) ? [[copies.get(id) as Id, tag]] : [])));
+}
+
 /** Vloží balíček na podlaží `storeyId` posunutý o `vector`; vrací model, id kopií a co se stalo s definicemi. */
 export function pastePackage(
   target: Model,
@@ -123,7 +139,12 @@ export function pastePackage(
   const tagged = withCopiedWallTags(r.model, t.temp, copyMap, ctx.newId);
   const back = withoutTemporary(relinked(tagged, [...created, ...fresh], copyMap), t.temp);
   // Označení nábytku podle cílového projektu (dočasné kusy zdroje už v modelu nejsou; I1c).
-  const model = renumberCopies(back, created);
+  const copies = new Map<Id, Id>();
+  for (const [from, temp] of t.fresh) {
+    const to = copyMap.get(temp);
+    if (to) copies.set(from, to);
+  }
+  const model = keepTags(renumberCopies(back, created), tagsOfCopies(pkg.model, copies));
   const assemblies = Object.keys(model.furnitureAssemblies).filter((id) => !target.furnitureAssemblies[id]);
   const watch = new Set([...created, ...fresh, ...assemblies, ...defs.added]);
   const bad = checkIntegrity(model, { errorsOnly: true }).filter(
@@ -131,11 +152,6 @@ export function pastePackage(
   );
   if (bad.length)
     fail('invalid', `Výběr nejde vložit, porušil by celistvost modelu: ${bad[0]?.message ?? ''}`);
-  const copies = new Map<Id, Id>();
-  for (const [from, temp] of t.fresh) {
-    const to = copyMap.get(temp);
-    if (to) copies.set(from, to);
-  }
   const all = [...created, ...fresh.filter((id) => !created.includes(id))];
   return { model, created: all, uses: defs.uses, copies, ...(r.notes && { notes: r.notes }) };
 }

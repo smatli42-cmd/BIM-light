@@ -32,6 +32,13 @@ function carrierFail(source: Model, it: ModelItem, carrierId: Id): never {
   );
 }
 
+/** Nese balíček střechu vikýře? */
+const hasRoofOf = (packed: Model, source: Model, dormerId: Id): boolean =>
+  Object.keys(packed.elements).some((id) => {
+    const e = source.elements[id];
+    return e?.category === 'roof' && e.generator?.generatorId === dormerId;
+  });
+
 /**
  * Záznam prvku `it` bez odkazů `issues` na prvky mimo balíček; null = prvek se vynechá (anotace bez svých
  * prvků). Odkaz, který zrušit nejde, příkaz odmítne.
@@ -40,10 +47,12 @@ export function detached(
   source: Model,
   it: ModelItem,
   issues: readonly IntegrityIssue[],
+  packed: Model,
 ): ModelItem['record'] | null {
   if (rulesFor(it.kind).annotation) return null;
-  // Přerušení nadezdívky pod vikýřem bez vikýře smysl nemá – nekopíruje se ani v projektu.
-  if (it.kind === 'opening' && issues.some((i) => i.field === 'generator.generatorId')) return null;
+  // Přerušení nadezdívky pod vikýřem smysl nemá, nejde-li s ní i střecha vikýře (jinak by čelo stálo v celé zdi).
+  const dormerId = issues.find((i) => i.field === 'generator.generatorId')?.target?.id;
+  if (it.kind === 'opening' && dormerId && !hasRoofOf(packed, source, dormerId)) return null;
   const original = itemOf(source, it.id) ?? it;
   let rec = it.record as unknown as Rec;
   const edgeFields: string[] = [];

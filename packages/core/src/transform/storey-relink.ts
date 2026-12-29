@@ -33,12 +33,12 @@ export const OPTIONAL = new Set([
 
 type Rec = Record<string, unknown>;
 
-/** Model bez prvků, které patří jinému podlaží než `storeyId` (prvky řezů a budovy zůstanou). */
-function withoutOtherStoreys(model: Model, storeyId: Id): Model {
+/** Model bez prvků, které patří jinému podlaží než `storeyId` a nejsou to kopie `made` (prvky řezů a budovy zůstanou). */
+function withoutOtherStoreys(model: Model, storeyId: Id, made: ReadonlySet<Id>): Model {
   const away = new Map<RecordPart, Set<Id>>();
   for (const it of allItems(model)) {
     const home = itemStorey(model, it);
-    if (home === null || home === storeyId) continue;
+    if (home === null || home === storeyId || made.has(it.id)) continue;
     const part = CROSS_RULES[it.kind].part;
     away.set(part, (away.get(part) ?? new Set<Id>()).add(it.id));
   }
@@ -119,8 +119,9 @@ export function relinkToStorey(
   storeyId: Id,
   whole = false,
 ): Model {
-  const made = new Set(created);
-  const foreign = checkIntegrity(withoutOtherStoreys(model, storeyId), { errorsOnly: true }).filter(
+  // Otvory ve stěnách nesou jen mapy (jdou se stěnou).
+  const made = new Set([...created, ...maps.flatMap((map) => [...map.values()])]);
+  const foreign = checkIntegrity(withoutOtherStoreys(model, storeyId, made), { errorsOnly: true }).filter(
     (i) => i.kind === 'dangling-ref' && made.has(i.id) && i.target,
   );
   if (!foreign.length) return model;

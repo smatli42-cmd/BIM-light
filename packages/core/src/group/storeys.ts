@@ -6,6 +6,7 @@ import { placeHosts } from '../beam/carry.ts';
 import { dropPlace } from '../beam/follow.ts';
 import type { CommandContext } from '../commands/types.ts';
 import { fail } from '../commands/types.ts';
+import { add, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight, type HeightBinding } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
@@ -42,7 +43,22 @@ export function returnFromFar(m: Model, ids: readonly Id[], ctx: CommandContext)
     const free = b?.category === 'beam' && b.place && !placeHosts(b.place).every((h) => copies.has(h));
     return free ? [dropPlace(b)] : [];
   });
-  return levelsWithRoom(moveSelection(putElements(m, beams), sel, BACK, ctx), sel.ceilingIds ?? [], BACK);
+  const back = moveSelection(putElements(m, beams), sel, BACK, ctx);
+  return levelsWithRoom(roomSlabsBack(m, back, sel.slabIds ?? []), sel.ceilingIds ?? [], BACK);
+}
+
+/**
+ * Deska podle místnosti se sama neposouvá (obrys jí přepočítá až místnost po příkazu); tady se vrací celá kopie,
+ * aby úroveň pod výškovou kótou i otvory našly desku na místě, ne v odkladišti.
+ */
+function roomSlabsBack(far: Model, back: Model, slabIds: readonly Id[]): Model {
+  const shift = (pts: readonly Vec2[]) => pts.map((p) => add(p, BACK));
+  const slabs = slabIds.flatMap((id) => {
+    const [was, s] = [far.elements[id], back.elements[id]];
+    if (s?.category !== 'slab' || !s.link || was !== s) return [];
+    return [{ ...s, outline: shift(s.outline), ...(s.holes && { holes: s.holes.map(shift) }) }];
+  });
+  return slabs.length ? putElements(back, slabs) : back;
 }
 
 /** Vazba výšky na cílovém podlaží: vršek k desce mimo kopie se převede na pevnou výšku. */
@@ -58,9 +74,9 @@ function heightOn(m: Model, h: HeightBinding, copies: ReadonlySet<Id>, storeyId:
 /**
  * Kopie (`ids`) patří podlaží `storeyId`. Kam se podlaží zapisuje, říká registr druhů (sloupec `home`); prvky
  * s vazbou výšky (stěna, schodiště) dostanou i spodek výšky, vršek k desce mimo kopie = pevná výška.
- * S hostitelem jdou otvory ve stěnách, vpusti a zábradlí, která jsou jen na kopírovaných schodištích (revize 08-1).
+ * `copies` = všechny kopie, jde-li část výběru na jiné podlaží. S hostitelem jdou otvory ve stěnách, vpusti a zábradlí, která jsou jen na kopírovaných schodištích (revize 08-1).
  */
-export function retarget(m: Model, ids: ReadonlySet<Id>, storeyId: Id): Model {
+export function retarget(m: Model, ids: ReadonlySet<Id>, storeyId: Id, copies: ReadonlySet<Id> = ids): Model {
   const stairs = new Set([...ids].filter((id) => m.stairs[id]));
   const carried = [
     ...Object.values(m.openings).filter((o) => ids.has(o.hostId)),
@@ -73,7 +89,7 @@ export function retarget(m: Model, ids: ReadonlySet<Id>, storeyId: Id): Model {
     if (r.home !== 'storey') return it.record;
     const rec = { ...it.record, storeyId };
     const h = r.heightBound ? (it.record as { height: HeightBinding }).height : null;
-    return (h ? { ...rec, height: heightOn(m, h, ids, storeyId) } : rec) as typeof it.record;
+    return (h ? { ...rec, height: heightOn(m, h, copies, storeyId) } : rec) as typeof it.record;
   });
   return withAssemblyStorey(out, ids, storeyId);
 }

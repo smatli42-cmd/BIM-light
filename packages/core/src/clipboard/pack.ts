@@ -171,7 +171,7 @@ function resolve(source: Model, m: Model, issues: readonly IntegrityIssue[]): Mo
     const it = itemOf(out, id);
     if (!it) continue;
     const part = CROSS_RULES[it.kind].part;
-    const rec = detached(source, it, list);
+    const rec = detached(source, it, list, m);
     const records = Object.fromEntries(Object.entries(out[part] as Rec).filter(([k]) => k !== id || rec));
     out = { ...out, [part]: rec ? { ...records, [id]: rec } : records };
   }

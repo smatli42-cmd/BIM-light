@@ -14,6 +14,7 @@ import type { Model } from '../../model/types.ts';
 import { regroupCopies, type GroupCopyMode } from '../../group/regroup.ts';
 import { translation } from '../../group/copy.ts';
 import { copySelectionToStorey, leavesStorey } from '../../transform/storey-copy.ts';
+import type { StoreyMap } from '../../transform/storey-map.ts';
 
 const IDS = { type: 'array', items: S.id } as JsonSchema;
 export const SELECTION_PROPS: Record<string, JsonSchema> = Object.fromEntries(
@@ -56,10 +57,13 @@ export const GROUPS_SCHEMA = S.enumOf(
   'celé vybrané skupiny: linked = Propojená kopie (výchozí, stejný typ), independent = Samostatná (V1-2)',
 );
 
-/** Nové skupiny (proti `before`) patří podlaží `storeyId` – kopie skupiny vložená na jiné podlaží. */
-function groupsOn(m: Model, before: Model, storeyId: Id): Model {
+/** Nové skupiny (proti `before`) patří podlaží své kopie – kopie skupiny vložená na jiné podlaží. */
+function groupsOn(m: Model, before: Model, storeys: StoreyMap, targetId: Id): Model {
   const groups = Object.fromEntries(
-    Object.values(m.groups).map((g) => [g.id, before.groups[g.id] ? g : { ...g, storeyId }]),
+    Object.values(m.groups).map((g) => [
+      g.id,
+      before.groups[g.id] ? g : { ...g, storeyId: storeys.get(g.storeyId) ?? targetId },
+    ]),
   );
   return { ...m, groups };
 }
@@ -77,15 +81,14 @@ export function copyWithGroups(
   keepHidden = false,
 ) {
   const sel = pickSelection(p);
-  const away = p.storeyId !== undefined && leavesStorey(model, sel, p.storeyId);
-  const copied = away
-    ? copySelectionToStorey(model, sel, vs, p.storeyId as Id, ctx)
-    : copySelection(model, sel, vs, ctx);
+  const target = p.storeyId !== undefined && leavesStorey(model, sel, p.storeyId) ? p.storeyId : null;
+  const away = target ? copySelectionToStorey(model, sel, vs, target, ctx) : null;
+  const copied = away ?? copySelection(model, sel, vs, ctx);
   const r = keepHidden ? { ...copied, notes: [] } : dropAboveRoof(model, copied, ctx);
   const ids = Object.values(sel).flatMap((x) => [...(x ?? [])]);
   const m = regroupCopies(model, r.model, ids, vs.map(translation), r.maps, p.groups ?? 'linked', ctx);
   return {
-    model: away ? groupsOn(m, r.model, p.storeyId as Id) : m,
+    model: away && target ? groupsOn(m, r.model, away.storeys, target) : m,
     created: r.created as Id[],
     maps: r.maps,
     ...(r.notes.length && { notes: r.notes }),

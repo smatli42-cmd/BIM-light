@@ -3,14 +3,14 @@
 // jen spolu s prvky, které kótuje – přepojí se na jejich kopie (Revit „Copy“ s referencemi). Samotná kóta
 // se nekopíruje. Výšková kóta v půdorysu: kopie čte úroveň pod svým bodem (Revit Spot Elevation).
 import { add, dot, leftNormal, tangentAt, type Vec2 } from '../geometry/index.ts';
-import type { Id } from '../ids/index.ts';
+import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { putDimensions } from '../model/update.ts';
 import { facePath } from '../dimension/measure.ts';
 import { isOutlineRef, type DimRef, type Dimension } from '../dimension/types.ts';
 import { dimensionOf } from '../commands/lookup.ts';
 import { carriedLevel, drawnLevel } from '../level-dim/anchor.ts';
-import { planLevelPoint, planLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
+import { planLevelPoint, copiedLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
 import { movedSection, putSection, sectionOf } from '../commands/section/section.ts';
 import { fail } from '../commands/types.ts';
 import { flat, type Mover, type SelectionIds, type Vec3 } from './types.ts';
@@ -42,7 +42,7 @@ function mappedRef(r: DimRef, map: ReadonlyMap<Id, Id>): DimRef | null {
 /** Kopie kóty přepojená na kopie kótovaných prvků (i na kopii místnosti, která ji vytvořila), nebo null (některý prvek se nekopíruje). */
 export function mappedDim(d: Dimension, map: ReadonlyMap<Id, Id>, id: Id): Dimension | null {
   const maker = d.generatorId && map.get(d.generatorId);
-  const fresh = { id, alignGroupId: null, ...(maker && { generatorId: maker }) };
+  const fresh = { id, ...(maker && { generatorId: maker }) };
   if (d.kind === 'angular') {
     const [a, b] = d.wallIds.map((w) => map.get(w));
     return a && b ? { ...d, ...fresh, wallIds: [a, b] } : null;
@@ -56,6 +56,17 @@ export function mappedDim(d: Dimension, map: ReadonlyMap<Id, Id>, id: Id): Dimen
   const arcWall = d.arc ? map.get(d.arc.wallId) : undefined;
   if (!a || !b || (d.arc && !arcWall)) return null;
   return { ...d, ...fresh, refs: [a, b], ...(d.arc && arcWall && { arc: { ...d.arc, wallId: arcWall } }) };
+}
+
+/**
+ * Kopie kót jednoho vektoru: řada zkopírovaná aspoň po dvou kótách zůstane řadou (nová skupina zarovnání), samotná
+ * kóta z řady řadu nemá. Bez řady by vynášecí čáry kopie vedly až ke kótovaným bodům přes celou místnost.
+ */
+export function ownRows(copies: readonly Dimension[], newId: IdGenerator): Dimension[] {
+  const count = new Map<Id, number>();
+  for (const { alignGroupId: g } of copies) if (g) count.set(g, (count.get(g) ?? 0) + 1);
+  const rows = new Map([...count].map(([g, n]) => [g, n > 1 ? newId() : null]));
+  return copies.map((d) => (d.alignGroupId ? { ...d, alignGroupId: rows.get(d.alignGroupId) ?? null } : d));
 }
 
 /** Posouvá se s kótou i to, od čeho se její čára měří (první líc)? Pak čáru odnese ono (RD-73). */
@@ -80,11 +91,14 @@ export const dimensionMover: Mover = {
     ),
   copy(model, ids, vs, ctx, maps) {
     const copies = vs.flatMap((_v, i) =>
-      ids.flatMap((id) => {
-        const c = mappedDim(dimensionOf(model, id), maps[i] as Map<Id, Id>, ctx.newId());
-        if (c) maps[i]?.set(id, c.id);
-        return c ? [c] : [];
-      }),
+      ownRows(
+        ids.flatMap((id) => {
+          const c = mappedDim(dimensionOf(model, id), maps[i] as Map<Id, Id>, ctx.newId());
+          if (c) maps[i]?.set(id, c.id);
+          return c ? [c] : [];
+        }),
+        ctx.newId,
+      ),
     );
     return { model: putDimensions(model, copies), created: copies.map((d) => d.id) };
   },
@@ -122,7 +136,7 @@ export const planLevelDimMover: Mover = {
       ids.map((id) => {
         const d = { ...drawnLevel(model, planDimOf(model, id)), locked: false };
         const moved = shiftedLevel(model, d, v, sel.wallIds);
-        const c = { ...moved, id: ctx.newId(), ref: planLevelRef(model, d.storeyId, moved.point) };
+        const c = { ...moved, id: ctx.newId(), ref: copiedLevelRef(model, moved, d.storeyId, maps[i]) };
         maps[i]?.set(id, c.id);
         return c;
       }),

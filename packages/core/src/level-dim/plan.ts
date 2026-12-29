@@ -67,6 +67,19 @@ export function planLevelRef(model: Model, storeyId: Id, p: Vec2, cutPlane = DEF
   return top ? { kind: 'edge', elementId: top.id, edge: 'top' } : { kind: 'storey', storeyId };
 }
 
+/** Odkaz kopie kóty: prvek kopírovaný zároveň (podesta, deska) = jeho kopie, jinak úroveň pod bodem. */
+export function copiedLevelRef(
+  model: Model,
+  d: PlanLevelDimension,
+  storeyId: Id,
+  map: ReadonlyMap<Id, Id> | undefined,
+): LevelRef {
+  const own = Object.entries(d.ref).find(([, v]) => typeof v === 'string' && map?.has(v));
+  return own
+    ? ({ ...d.ref, [own[0]]: map?.get(own[1] as Id) } as LevelRef)
+    : planLevelRef(model, storeyId, d.point);
+}
+
 /** Kótovaný bod: roh stěny, na který je kóta navázaná, jinak uložený bod. */
 export const planLevelPoint = (model: Model, d: PlanLevelDimension): Vec2 =>
   (d.anchor && cornerPoint(model, d.anchor)) || d.point;

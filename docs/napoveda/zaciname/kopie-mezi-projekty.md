@@ -26,6 +26,8 @@ přeneseš do skutečného domu. Vzor je kopírování mezi projekty v Revitu a 
   hláška po vložení.
 - Výšky se přepočítají na podlaží, kam vkládáš (jako při vložení na jiné podlaží –
   [Podlaží](napoveda:podlazi)); vršek navázaný na desku, kterou nekopíruješ, dostane pevnou výšku.
+- **Dům přes víc podlaží** vložíš najednou: nejnižší podlaží výběru přijde na otevřené podlaží a vyšší nad něj.
+  Cílový projekt musí mít nad ním dost podlaží, jinak program řekne, které chybí, a nevloží nic.
 
 ## Co nejde
 

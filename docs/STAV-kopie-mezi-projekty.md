@@ -59,6 +59,12 @@ Uložený tvar projektu ani `SCHEMA_VERSION` se nezměnily.
 - Ve stejném projektu, kde originály ještě existují, jde Ctrl+V dál starou cestou (`selection.copy`), jinak
   z balíčku. Přípona souboru `.bimmod` (obdoba modulu Archicadu).
 - Mezi prohlížeči a jinými programy se systémová schránka nepoužívá (jen karty téhož prohlížeče a soubor).
+- **Výběr přes víc podlaží (2026-12-30, k potvrzení):** nejnižší podlaží výběru jde na cílové, vyšší na podlaží nad ním
+  (Revit *Paste Aligned* u modelu přes víc úrovní). Dřív se dům vložil naskládaný do jednoho podlaží. Chybí-li v cíli
+  podlaží, vložení se odmítne a řekne které. Totéž u kopie v projektu; je-li cílové podlaží mezi podlažími výběru,
+  zůstane každý prvek na svém.
+- **Označení oken a dveří (2026-12-30, k potvrzení):** vložené okno si nechá O05, je-li v cíli volné, jinak dostane nejmenší volné číslo.
+  Místnosti a nábytek se dál číslují podle cíle.
 
 ## Otevřené
 
