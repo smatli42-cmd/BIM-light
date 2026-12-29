@@ -46,7 +46,8 @@ export class AtypTool implements Tool {
     };
     if (e.kind === 'assembly' || this.alt) return free;
     const d = this.dims(e);
-    const pl = placeCabinetAt(this.s.model, this.s.storeyId, at, d.width, d.depth);
+    const lift = furnitureUi(this.s).lift;
+    const pl = placeCabinetAt(this.s.model, this.s.storeyId, at, d.width, d.depth, lift || 0);
     if (!pl.wallId) return free;
     return {
       point: pl.point,
