@@ -23,6 +23,7 @@ import type { ElementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { worktopFacts } from '../worktop/draw-view.ts';
 import { sectionWorktops, worktopSectionCut, worktopSectionProjection } from '../worktop/section.ts';
+import { clipMarks, sheetBox } from '../window/view-clip.ts';
 import type { CutPiece } from './cut.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
 import type { Section } from './types.ts';
@@ -150,9 +151,15 @@ export const sectionFurniture = perSection<Pieces, readonly FurnitureInSection[]
   ];
 });
 
+/** Čáry značek jen v šířce a výšce výkresu, stejně jako dílce skříně (za koncem čáry řezu nic není). */
+const inSheet = (ps: readonly Primitive[], f: SectionFrame): Primitive[] =>
+  ps.flatMap((p): Primitive[] => (p.kind === 'line' ? clipMarks([p], [sheetBox(f)]) : [p]));
+
 /** Značky skříní v řezu a pohledu (cabinet/section-marks.ts) po skříních. */
 export const drawCabinetSectionMarks = perSection<Primitive[], Primitive[]>((m, s, pieces) =>
   sectionCabinets(m, s).flatMap(({ c, g }) =>
-    pieces.take(m, CABINET, { el: c, g }, (own, f, look) => cabinetSectionMarks(own, c, f, s, look)),
+    pieces.take(m, CABINET, { el: c, g }, (own, f, look) =>
+      inSheet(cabinetSectionMarks(own, c, f, s, look), f),
+    ),
   ),
 );
