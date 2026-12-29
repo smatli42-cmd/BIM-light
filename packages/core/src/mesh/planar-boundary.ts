@@ -2,133 +2,66 @@
 // křížit a překrývat (obrys přivrácených ploch sítě). Oblast = místa s kladným počtem oběhů. Úsečky se rozdělí
 // v průsečících, zůstanou ty, které mají oblast jen na jedné straně, a spojí se do jednoduchých smyček.
 // Počítá se v celočíselné mřížce, takže stejné body jsou opravdu stejné.
+import { arranged, keyOf, pointOf, type P } from './segment-split.ts';
+import { extents, stripes, type GridSeg } from './segment-stripes.ts';
 import { at } from './types.ts';
 
-/** Úsečka v mřížce: a → b, `m` = kolikrát (oblast leží vlevo). */
-export interface GridSeg {
-  readonly ax: number;
-  readonly ay: number;
-  readonly bx: number;
-  readonly by: number;
-  readonly m: number;
-}
-type P = readonly [number, number];
+export type { GridSeg };
 
-/** Mřížka se vejde do 2²⁶ dílků na stranu – klíč bodu je celé číslo. */
-const SPAN = 2 ** 26;
-const keyOf = (x: number, y: number) => x * SPAN + y;
-const pointOf = (k: number): P => [Math.floor(k / SPAN), k % SPAN];
-
-/** Sečte úsečky se stejnými konci; opačné se ruší. */
-function merged(segs: readonly GridSeg[]): GridSeg[] {
-  const by = new Map<number, Map<number, number>>();
-  for (const s of segs) {
-    const [a, b] = [keyOf(s.ax, s.ay), keyOf(s.bx, s.by)];
-    if (a === b) continue;
-    const [lo, hi, m] = a < b ? [a, b, s.m] : [b, a, -s.m];
-    const row = by.get(lo) ?? new Map<number, number>();
-    by.set(lo, row);
-    row.set(hi, (row.get(hi) ?? 0) + m);
-  }
-  const out: GridSeg[] = [];
-  for (const [lo, row] of by)
-    for (const [hi, m] of row) {
-      if (!m) continue;
-      const [[ax, ay], [bx, by2]] = m > 0 ? [pointOf(lo), pointOf(hi)] : [pointOf(hi), pointOf(lo)];
-      out.push({ ax, ay, bx, by: by2, m: Math.abs(m) });
-    }
-  return out;
+/** Úsečky jednoho pruhu za sebou: `a`, `b` = souřadnice, ve které se míjejí, `c`, `d` = ta druhá, `m` = oběh. */
+interface Strip {
+  readonly a: Float64Array;
+  readonly b: Float64Array;
+  readonly c: Float64Array;
+  readonly d: Float64Array;
+  readonly m: Int32Array;
 }
 
-const minX = (s: GridSeg) => Math.min(s.ax, s.bx);
-const maxX = (s: GridSeg) => Math.max(s.ax, s.bx);
-
-/** Bod p leží uvnitř úsečky s (do jednoho dílku mřížky)? Vrací parametr, jinak null. */
-function onSegment(s: GridSeg, x: number, y: number): number | null {
-  const [dx, dy] = [s.bx - s.ax, s.by - s.ay];
-  const l2 = dx * dx + dy * dy;
-  const t = ((x - s.ax) * dx + (y - s.ay) * dy) / l2;
-  if (t <= 0 || t >= 1) return null;
-  const off = Math.abs((x - s.ax) * dy - (y - s.ay) * dx) / Math.sqrt(l2);
-  return off <= 0.75 ? t : null;
+function stripOf(own: readonly GridSeg[], steep: boolean): Strip {
+  const x = [Float64Array.from(own, (s) => s.ax), Float64Array.from(own, (s) => s.bx)] as const;
+  const y = [Float64Array.from(own, (s) => s.ay), Float64Array.from(own, (s) => s.by)] as const;
+  const [[a, b], [c, d]] = steep ? [y, x] : [x, y];
+  return { a, b, c, d, m: Int32Array.from(own, (s, n) => (at(b, n) > at(a, n) === steep ? s.m : -s.m)) };
 }
 
-/** Zapíše body dělení dvojice úseček: průsečík a konce ležící na druhé úsečce. */
-function splitPair(s: GridSeg, o: GridSeg, cs: Map<number, P>, co: Map<number, P>) {
-  const isEnd = (g: GridSeg, x: number, y: number) =>
-    (x === g.ax && y === g.ay) || (x === g.bx && y === g.by);
-  const add = (seg: GridSeg, to: Map<number, P>, x: number, y: number) => {
-    if (isEnd(seg, x, y)) return;
-    const t = onSegment(seg, x, y);
-    if (t !== null) to.set(t, [x, y]);
-  };
-  add(s, cs, o.ax, o.ay);
-  add(s, cs, o.bx, o.by);
-  add(o, co, s.ax, s.ay);
-  add(o, co, s.bx, s.by);
-  const [dx, dy, ex, ey] = [s.bx - s.ax, s.by - s.ay, o.bx - o.ax, o.by - o.ay];
-  const den = dx * ey - dy * ex;
-  if (!den) return;
-  const t = ((o.ax - s.ax) * ey - (o.ay - s.ay) * ex) / den;
-  const u = ((o.ax - s.ax) * dy - (o.ay - s.ay) * dx) / den;
-  if (t <= 0 || t >= 1 || u <= 0 || u >= 1) return;
-  const p: P = [Math.round(s.ax + dx * t), Math.round(s.ay + dy * t)];
-  // Průsečík zaokrouhlený do konce úsečky ji nedělí (jinak by dělení nikdy neskončilo).
-  if (!isEnd(s, ...p)) cs.set(t, p);
-  if (!isEnd(o, ...p)) co.set(u, p);
-}
-
-/** Úsečky rozdělené v průsečících; null = nebylo co dělit. */
-function splitAll(segs: readonly GridSeg[]): GridSeg[] | null {
-  const sorted = [...segs].sort((p, q) => minX(p) - minX(q));
-  const cuts = sorted.map(() => new Map<number, P>());
-  sorted.forEach((s, i) => {
-    const [y0, y1] = [Math.min(s.ay, s.by), Math.max(s.ay, s.by)];
-    for (let j = i + 1; j < sorted.length; j++) {
-      const o = at(sorted, j);
-      if (minX(o) > maxX(s) + 1) break;
-      if (Math.min(o.ay, o.by) > y1 + 1 || Math.max(o.ay, o.by) < y0 - 1) continue;
-      splitPair(s, o, at(cuts, i), at(cuts, j));
-    }
-  });
-  if (cuts.every((c) => !c.size)) return null;
-  return sorted.flatMap((s, i) => {
-    const mid = [...at(cuts, i)].sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-    const pts: P[] = [[s.ax, s.ay], ...mid, [s.bx, s.by]];
-    return pts.slice(1).map((q, k) => {
-      const p = at(pts, k);
-      return { ax: p[0], ay: p[1], bx: q[0], by: q[1], m: s.m };
-    });
-  });
-}
-
-/** Počet oběhů těsně nad úsečkou (u strmé těsně vpravo) z ostatních úseček. */
-function windingBeside(s: GridSeg, all: readonly GridSeg[], steep: boolean): number {
-  const [mx, my] = [(s.ax + s.bx) / 2, (s.ay + s.by) / 2];
+/** Oběhy z úseček pruhu, které míjejí střed `mid` úsečky `n` na její vzdálenější straně. */
+function beside({ a, b, c, d, m }: Strip, n: number, mid: number): number {
+  const limit = (at(c, n) + at(d, n)) / 2;
   let w = 0;
-  for (const o of all) {
-    if (o === s) continue;
-    if (steep) {
-      if (o.ay <= my === o.by <= my) continue;
-      const x = o.ax + ((my - o.ay) / (o.by - o.ay)) * (o.bx - o.ax);
-      if (x > mx) w += o.by > o.ay ? o.m : -o.m;
-    } else {
-      if (o.ax <= mx === o.bx <= mx) continue;
-      const y = o.ay + ((mx - o.ax) / (o.bx - o.ax)) * (o.by - o.ay);
-      if (y > my) w += o.bx < o.ax ? o.m : -o.m;
-    }
+  for (let j = 0; j < a.length; j++) {
+    const [p, q] = [a[j] as number, b[j] as number];
+    if (p <= mid === q <= mid || j === n) continue;
+    const from = c[j] as number;
+    if (from + ((mid - p) / (q - p)) * ((d[j] as number) - from) > limit) w += m[j] as number;
   }
   return w;
 }
 
+const isSteep = (s: GridSeg) => Math.abs(s.by - s.ay) > Math.abs(s.bx - s.ax);
+
+/** Počet oběhů těsně nad středem každé ploché úsečky, u strmých těsně vpravo (`steep`). */
+function windings(segs: readonly GridSeg[], steep: boolean): Int32Array {
+  const out = new Int32Array(segs.length);
+  const near = stripes(extents(segs, steep ? 'y' : 'x'));
+  near.lists.forEach((list, k) => {
+    const own = list.map((i) => at(segs, i));
+    const strip = stripOf(own, steep);
+    own.forEach((s, n) => {
+      const mid = (at(strip.a, n) + at(strip.b, n)) / 2;
+      if (isSteep(s) === steep && near.of(mid) === k) out[at(list, n)] = beside(strip, n, mid);
+    });
+  });
+  return out;
+}
+
 /** Hranice oblasti: úsečky s oblastí jen na jedné straně, otočené tak, že leží vlevo. */
 function boundary(segs: readonly GridSeg[]): GridSeg[] {
-  return segs.flatMap((s) => {
-    const [dx, dy] = [s.bx - s.ax, s.by - s.ay];
-    const steep = Math.abs(dy) > Math.abs(dx);
-    const far = windingBeside(s, segs, steep);
+  const [right, above] = [windings(segs, true), windings(segs, false)];
+  return segs.flatMap((s, i) => {
+    const steep = isSteep(s);
+    const far = at(steep ? right : above, i);
     // Směr, při kterém leží strana `far` vpravo (strmá nahoru: vpravo; plochá doleva: nahoře = vpravo).
-    const same = steep ? dy > 0 : dx < 0;
+    const same = steep ? s.by > s.ay : s.bx < s.ax;
     const near = far + (same ? s.m : -s.m);
     if (far > 0 === near > 0) return [];
     const keep = near > 0 === same;
@@ -165,23 +98,6 @@ function chain(segs: readonly GridSeg[]): P[][] | null {
       }
     }
   return loops;
-}
-
-/** Nejvýš kol dělení (obvykle stačí 2–3). */
-const ROUNDS = 12;
-
-/**
- * Úsečky, které se potkávají jen v koncích. Zaokrouhlení průsečíku na mřížku úsečku nepatrně pohne a ta může
- * zkřížit sousední – dělí se proto znovu, dokud je co dělit.
- */
-function arranged(segs: readonly GridSeg[]): GridSeg[] {
-  let out = merged(segs);
-  for (let i = 0; i < ROUNDS; i++) {
-    const next = splitAll(out);
-    if (!next) break;
-    out = merged(next);
-  }
-  return out;
 }
 
 /** Smyčky obrysu oblasti (obrys proti směru hodin, otvor po směru); null = nepodařilo se spojit. */
