@@ -146,9 +146,9 @@ export function partSegments(part: CabinetProfilePart, p: ProfileDef): PartSegme
     const { before, after } = around(i);
     return norm(before && after ? add(before, after) : ((after ?? before) as Vec3));
   };
-  // Šikmá noha: úhel vodorovného řezu od kolmého.
+  // Šikmá noha: úhel vodorovného řezu od kolmého; dráha může jít i shora dolů (noha v zrcadle).
   const slant = part.level
-    ? Math.round((Math.acos(Math.min(1, (dirs[0] as Vec3).z)) * 1800) / Math.PI) / 10
+    ? Math.round((Math.acos(Math.min(1, Math.abs((dirs[0] as Vec3).z))) * 1800) / Math.PI) / 10
     : 0;
   const cut = (i: number) => {
     if (part.level) return slant;
