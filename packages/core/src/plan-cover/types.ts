@@ -59,6 +59,5 @@ export const boxOf = (pts: readonly Vec2[]): Box2 => {
   return { x0, y0, x1, y1 };
 };
 
-/** Dotýkají se obálky, nebo jsou k sobě blíž než `gap`? */
-export const boxesMeet = (a: Box2, b: Box2, gap = 0): boolean =>
-  a.x0 <= b.x1 + gap && b.x0 <= a.x1 + gap && a.y0 <= b.y1 + gap && b.y0 <= a.y1 + gap;
+export const boxesMeet = (a: Box2, b: Box2): boolean =>
+  a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
