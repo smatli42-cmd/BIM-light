@@ -2,7 +2,7 @@
 // Metoda Výstupní čárou: čára se šířkou na levém okraji / v ose / na pravém okraji (Mezerník přepíná, info
 // box); klik nástup, každý další klik = konec ramene přesně tam, podesta za ním vznikne sama podle směru
 // dalšího kliku; jakmile jsou nakreslené všechny stupně, schodiště se vytvoří samo (Enter / dvojklik dřív).
-// Konec ramene se chytá na celé stupně, líce stěn a hranu otvoru ve stropě; zbylé stupně jsou šedě (E1).
+// Konec ramene se chytá na celé stupně, líce stěn, hranu desky a otvoru ve stropě; zbylé stupně jsou šedě (E1).
 // Ukládá stopu ze zón (stair.create › footprint). Metoda Předvolba: klik nástup, druhý klik směr výstupu.
 import {
   dist,
@@ -50,7 +50,7 @@ export class StairTool implements Tool {
         ? 'Klikni směr výstupu prvního ramene (Shift pravé úhly). Esc zruší.'
         : 'Klikni nástup schodiště (střed první podstupnice). Tvar, otočení a šířku nastav v info boxu.';
     return this.draw.first
-      ? 'Klikni konec ramene (chytá se na celé stupně, líc stěny, hranu otvoru); podesta za ním vznikne sama podle dalšího kliku. Hotovo samo, až jsou všechny stupně (Enter / dvojklik dřív, Backspace ubere rameno, Mezerník poloha čáry, Esc zruší).'
+      ? 'Klikni konec ramene (chytá se na celé stupně, líc stěny, hranu desky a otvoru); podesta za ním vznikne sama podle dalšího kliku. Hotovo samo, až jsou všechny stupně (Enter / dvojklik dřív, Backspace ubere rameno, Mezerník poloha čáry, Esc zruší).'
       : 'Klikni nástup schodiště – začátek čáry (Mezerník: čára na levém okraji / v ose / na pravém okraji).';
   }
 

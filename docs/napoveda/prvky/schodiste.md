@@ -17,8 +17,8 @@ ramena, podesty a stupně. Výška se bere z podlaží – schodiště vede z po
    vpravo), *V zalomení*, šířku ramene, výšku (prázdné = do podlaží nad) a typ.
 3. Metoda **Výstupní čárou**: kreslíš čáru se šířkou ramene, která leží na **levém okraji, v ose nebo na pravém
    okraji** (*Mezerník* přepíná, jako strana stěny). Klik = nástup, každý další klik = **konec ramene** – hrana
-   ramene je přesně tam, kde klikneš. Konec se chytá na **celé stupně**, na **líc stěny** a na **hranu otvoru ve
-   stropě**. **Podesta** za ramenem vznikne sama podle směru dalšího kliku: rovně = mezipodesta, doleva / doprava
+   ramene je přesně tam, kde klikneš. Konec se chytá na **celé stupně**, na **líc stěny**, na **hranu desky**
+   (podesta před vchodem) a na **hranu otvoru ve stropě**. **Podesta** za ramenem vznikne sama podle směru dalšího kliku: rovně = mezipodesta, doleva / doprava
    = podesta v rohu (do L), zpět vedle = podesta přes obě ramena (do U, mezera *Zrcadlo (U)*). V zalomení
    *Zabíhavé stupně* se roh do L vyplní kosými stupni. U kurzoru je **Stupně 9 / 18 · b · h · 2h + b · Délka**
    a zbylé stupně jsou **šedě** za koncem ramene. Jakmile jsou nakreslené všechny stupně, schodiště se vytvoří
