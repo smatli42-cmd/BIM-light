@@ -97,3 +97,28 @@ describe('kolize nábytku – skříňka pod deskou (mezery recepce 3, bod 1)', 
     expect(Math.abs(p.x - 60) + Math.abs(p.y - 60)).toBeLessThan(60);
   });
 });
+
+describe('kolize nábytku – stěna s okny (zkušební stavby 8-2)', () => {
+  const wall = (f: ReturnType<typeof scene>['f']) => {
+    const id = f.line(vec(-4000, 550), vec(6000, 550));
+    f.run('opening.create', { wallId: id, center: vec(500, 550), width: 1500, height: 1500, sill: 900 });
+    return id;
+  };
+
+  for (const [where, x] of [
+    ['před oknem (kratší kus zdi)', -3000],
+    ['pod oknem', 0],
+  ] as const)
+    it(`zkušební stavby 8-2: skříň zasahuje do stěny ${where} → furnitureWall`, () => {
+      const { f, cab } = scene();
+      const [w, id] = [wall(f), cab(x, 0)];
+      expect(cabinetClashes(f.model)).toMatchObject([{ kind: 'furnitureWall', cabinetId: id, otherId: w }]);
+    });
+
+  it('zkušební stavby 8-2: police celá v okenním otvoru se nehlásí', () => {
+    const { f, cab } = scene();
+    wall(f);
+    cab(0, 0, { elevation: 950 });
+    expect(cabinetClashes(f.model)).toEqual([]);
+  });
+});

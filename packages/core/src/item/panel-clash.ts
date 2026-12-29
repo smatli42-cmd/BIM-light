@@ -177,8 +177,11 @@ function wallClashes(m: Model, p: Piece): PanelClash[] {
           { ...base, otherId: o.id, depth: 0, at: hit.at, message: `${p.name} zakrývá otvor ve stěně` },
         ];
     }
-    const ring = ccw(g.outline);
-    const x = hitOf(p.axes, p.plans, [zone(ring, g.bottom, g.top)]);
+    const x = hitOf(
+      p.axes,
+      p.plans,
+      g.pieces.map((r) => zone(ccw(r), g.bottom, g.top)),
+    );
     return x
       ? [
           {

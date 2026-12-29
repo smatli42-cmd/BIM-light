@@ -12,6 +12,7 @@ import {
   boxesMeet,
   boxOfPts,
   clipConvex,
+  inOpening,
   wallPlan,
   type Box2,
   type SolidPlan,
@@ -121,6 +122,7 @@ function wallClashes(m: Model, cabs: readonly CabPlan[], storeyId?: Id): Cabinet
       if (Math.min(a.z1, w.top) - Math.max(a.z0, w.bottom) <= 1) return [];
       const inter = clipConvex(w.outline, a.ring);
       if (inter.length < 3 || area(inter) < 100) return [];
+      if (inOpening(m, w.wall, inter, a.z0, a.z1)) return [];
       const at = centroid(inter);
       let n = w.normalAt(at);
       if (dot(sub(centroid(a.ring), at), n) < 0) n = mul(n, -1);
@@ -204,9 +206,11 @@ function fittingClashes(m: Model, cabs: readonly CabPlan[]): CabinetClash[] {
       ...near.flatMap((b) => boardObstacles(b.c, b.solids(), false)),
       ...walls
         .filter((w) => w.wall.storeyId === a.c.storeyId)
-        .map((w) => ({
-          ...{ otherId: w.wall.id, name: 'stěny', hull: w.outline, box: w.box, z0: w.bottom, z1: w.top },
-        })),
+        .flatMap((w) =>
+          w.pieces.map((hull) => ({
+            ...{ otherId: w.wall.id, name: 'stěny', hull, box: boxOfPts(hull), z0: w.bottom, z1: w.top },
+          })),
+        ),
     ];
     const own = turnedFittings(a.c).length ? boardObstacles(a.c, a.solids(), true) : [];
     return [

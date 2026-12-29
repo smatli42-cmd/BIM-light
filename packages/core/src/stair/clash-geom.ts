@@ -16,6 +16,7 @@ import {
   sub,
   type Vec2,
 } from '../geometry/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { openingLevels } from '../opening/geometry.ts';
@@ -120,7 +121,10 @@ export function zRangeOver(s: StairSolid, rect: readonly Vec2[]): [number, numbe
 /** Stěna pro kontrolu: obrys, úrovně, normála v bodě a poloha líců vůči ose. */
 export interface WallPlan {
   readonly wall: Wall;
+  /** Celá stěna i přes okna a dveře (výklenky jsou vyříznuté); co je celé v otvoru, řeší `inOpening`. */
   readonly outline: readonly Vec2[];
+  /** Kusy stěny mezi otvory. */
+  readonly pieces: readonly (readonly Vec2[])[];
   readonly box: Box2;
   readonly bottom: number;
   readonly top: number;
@@ -128,8 +132,18 @@ export interface WallPlan {
   readonly normalAt: (p: Vec2) => Vec2;
 }
 
+/** Model bez průchozích otvorů: obrys stěny se u nich dělí na kusy a parapet by kontrola neviděla. */
+const solidWalls = modelMemo(
+  () => 'all',
+  (m): Model => ({
+    ...m,
+    openings: Object.fromEntries(Object.entries(m.openings).filter(([, o]) => o.kind !== 'through')),
+  }),
+);
+
 export function wallPlan(m: Model, w: Wall): WallPlan {
   const g = wallGeometry(m, w);
+  const { outline } = wallGeometry(solidWalls(m), w);
   const h = resolveHeight(m, w.height);
   const path = w.path;
   const normalAt = (p: Vec2): Vec2 => {
@@ -137,7 +151,18 @@ export function wallPlan(m: Model, w: Wall): WallPlan {
     const d = norm(sub(path.end, path.start));
     return { x: -d.y, y: d.x };
   };
-  return { wall: w, outline: g.outline, box: boxOfPts(g.outline), bottom: h.bottom, top: h.top, normalAt };
+  const levels = { bottom: h.bottom, top: h.top };
+  return { wall: w, outline, pieces: g.outlines, box: boxOfPts(outline), ...levels, normalAt };
+}
+
+/** Leží průnik `inter` se stěnou celý v jejím průchozím otvoru, výškou `z0`–`z1` mezi parapetem a nadpražím? */
+export function inOpening(m: Model, w: Wall, inter: readonly Vec2[], z0: number, z1: number): boolean {
+  return Object.values(m.openings).some((o) => {
+    if (o.hostId !== w.id || o.kind !== 'through') return false;
+    const z = openingZone(m, o, w, 0);
+    if (!z || z0 < z.bottom - 1 || z1 > z.top + 1) return false;
+    return area(clipConvex(inter, z.rect)) >= area(inter) - 1;
+  });
 }
 
 /** Otvor ve stěně v půdorysu: obdélník přes tloušťku stěny rozšířený o `reach` na obě strany a úrovně. */
