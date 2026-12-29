@@ -19,3 +19,57 @@ a 5 800, příčky 125 v pravé části na y = 3 000–3 125 a 5 700–5 825 (po
 
 Střecha 40°, hřeben podél delší strany: výška hřebene nad okapní hranou v líci zdi 4 000 × tg 40° = 3 356,4 mm;
 plocha bez přesahů 2 × 10 000 × 4 000 / cos 40° = 104,43 m².
+
+### Porovnání na konci
+
+| Co | Ručně | Program |
+| --- | --- | --- |
+| Místnosti 1.NP | 38,48 / 10,53 / 10,04 / 7,31 | stejné v půdorysu i ve výpisu |
+| Ložnice 2.01 bez schodiště | 38,48 − 5,88 = 32,60 | 32,60 |
+| Střecha bez přesahů / s přesahem 500 | 104,43 / 129,23 | 104,44 / 129,24 (výkaz sčítá zaokrouhlené roviny 2 × 52,22 a 2 × 64,62) |
+| Hřeben, spodek v řezu | +9,356 v líci zdi | řez B +9,343 (rovina v y = 4 500, ne v hřebeni) |
+| Součet řetězu kót | 10 000 × 8 000 | stejné |
+| Po změně zdí na 465 mm | 35,60 / 9,47 / 9,62 / 6,39 | stejné |
+| Po posunu nosné zdi o 200 | 39,96 / 9,99 / 9,53 / 6,94 | stejné |
+| Uložit a otevřít soubor | – | model shodný, liší se jen ID kopie projektu |
+
+### Prošlo
+
+Přesné míry přes dočasné kóty, desky a podlahy podle stěn a místností, Duplikovat podlaží, schodiště s otvorem
+ve stropu i podlaze, sedlová střecha na 2 kliky, štíty připojené ke střeše, řezy, obnova neuložené práce, Zpět a
+Znovu (model po Zpět přesně stejný), smazání stěny s okny a návrat, přerušený nástroj přes přepnutí podlaží, výška
+podlaží 3 000 → 3 300 (schodiště, střecha i otvor se přizpůsobily), kóta přepsaná na 1 800 změnila okno, výkazy
+oken, dveří, stěn, desek a střech, výkres A3 s půdorysem a řezem na 4 kliky, PDF 420 × 297 mm.
+
+### Opravené chyby
+
+| Č. | Co bylo špatně | Kde je oprava |
+| --- | --- | --- |
+| 1-1 | Obdélník stěn nebral zvolenou referenční čáru | `7a996787d`, v `main` |
+| 1-2 | V kopii podlaží ztratily podlahy vazbu na místnost | `eb3017775`, v `main` |
+| 1-3 | Základová deska změněná na typ stropu zůstala základová | `5d44ca2bb`, v `main` |
+| 1-4 | Nepravdivá hláška při mazání prázdného podlaží | `06ee398bb`, v `main` |
+| 1-5 | Vložit na jiné podlaží: kopie padla o 20 mm vedle | `ebe852b65`, v `main` |
+| 1-6 | Místnosti vložené do 2.NP dostaly číslo 3.01 | `auto/pruchod-stavbou` |
+| 1-7 | Schodiště čárou: zbylý jediný stupeň nešlo dokreslit, klik do podesty mlčel | `auto/pruchod-stavbou` |
+| 1-9 | Po změně tloušťky stěn se řada kót rozpadla do schodů | `auto/pruchod-stavbou` |
+| 1-8 | Krátké kóty v řadě se v 1 : 100 kryly, celková kóta byla jen 4,5 mm za řetězem | **čeká na schválení**, `nahledy/kresba-stavby` |
+| 1-10 | Fasáda přes dvě podlaží měla čáru v úrovni podlahy | **čeká na schválení**, `nahledy/kresba-stavby` |
+
+Nálezy 1-8 a 1-10 mění výchozí vzhled kresby (60 a 74 zlatých snímků), proto nejdou do `main` samy. Nález 1-8 byl
+omylem krátce v `auto/`; stažen dřív, než ho vlak vzal, v `main` nebyl.
+
+### Otevřené
+
+- **Nízká:** podlaží, k němuž zespodu sahají vršky stěn, nejde smazat (rozhodnutí uživatele, `STAV-podlazi.md`).
+- **Nízká:** hláška „nevejde se“ u okna neříká, o kolik ani co překáží.
+- **Nízká:** v Obsahu s kurzorem v seznamu vybere Ctrl+A výkres, ale Delete nic nesmaže a nic neřekne.
+- **Nízká:** značky řezů A a B padnou na řetězce kót, uživatel je musí odsunout.
+- **Nízká:** po otevření souboru se pohled přizpůsobí stěnám, řetězce kót jsou za okrajem.
+- **K posouzení (`kontrola-vystupu`, předáno):** výkaz stěn odečítá strop z objemu, ale ne z čisté plochy.
+- Po zesílení zdí schodiště zůstane na místě a zasahuje do zdi (stejně jako v Revitu).
+
+### Kde to zdržovalo
+
+Celkem asi 260 kliků a 300 kláves včetně omylů a opakovaných zkoušek. Nejvíc: rozmístění kót a čísel, umístění
+schodiště ke zdi (posun dočasnou kótou) a hledání, proč okno „nevejde se“.
