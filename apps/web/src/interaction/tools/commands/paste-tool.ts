@@ -43,6 +43,13 @@ export class PasteTool extends PointCommand {
   protected readonly steps = ['Klikni na místo vložení (přichytává se). Esc ruší.'];
   private ghostCache: { pkg: ClipPackage; ghosts: Vec2[][] } | null = null;
 
+  /** Na jiném podlaží se kurzor chytí v místě originálu – kopie padne přesně nad něj (Revit „zarovnaně“). */
+  protected override ownPoints() {
+    const c = this.s.clipboard;
+    const away = c?.pkg && c.projectId === this.s.model.project.id && c.pkg.storeyId !== this.s.storeyId;
+    return c && away ? [{ ...c.base, label: 'místo originálu' }] : [];
+  }
+
   protected click(p: Vec2) {
     const c = this.s.clipboard;
     const mode = pasteMode(this.s);

@@ -50,6 +50,11 @@ export abstract class PointCommand implements Tool {
     return this.rotating() && !this.points.length;
   }
 
+  /** Vlastní body přichycení příkazu (Vložit: místo originálu na jiném podlaží). */
+  protected ownPoints(): NonNullable<SnapOptions['points']> {
+    return [];
+  }
+
   /** Body přichycení k výběru, když je krok chce (jinak nic). */
   private centerSnap() {
     return this.space.plan && this.snapsToSelection() ? rotateCenter(this.s.model, this.sel) : null;
@@ -96,7 +101,7 @@ export abstract class PointCommand implements Tool {
     const from = this.from();
     const polar: Partial<SnapOptions> = this.polar ? this.space.polar(this.sel) : {};
     const center = this.centerSnap();
-    const points = center ? [...center.points, ...(polar.points ?? [])] : polar.points;
+    const points = [...this.ownPoints(), ...(center?.points ?? []), ...(polar.points ?? [])];
     // Základní i cílový bod se přichytávají i k vybraným prvkům (originálu) – AutoCAD, Revit; vyloučení
     // vybraných stěn bránilo přichytit kopii příčky k příčce samé (hlášení uživatele 2026-11-29).
     this.snapRes = this.space.snap(p.world, {
@@ -104,7 +109,7 @@ export abstract class PointCommand implements Tool {
       alt: p.alt,
       orthoOnly: p.shift,
       ...polar,
-      ...(points && { points }),
+      ...(points.length && { points }),
     });
     this.cur = this.typedPoint(this.snapRes.point, from);
   }

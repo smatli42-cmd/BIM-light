@@ -52,7 +52,8 @@ kóty spolu s kótovanými prvky, 2D kresbu i celé skupiny (nová instance na c
 
 - **Výšky** zůstanou vůči podlaží stejné: stěna od podlahy 1.NP bude ve 2.NP stát od podlahy 2.NP.
   Vršek navázaný na desku, kterou nekopíruješ, nebo na podlaží, které nad cílem není, se změní na pevnou výšku.
-- **Místo** určíš kliknutím; klik na stejný bod, kde leží originál, vloží kopii přesně nad něj.
+- **Místo** určíš kliknutím; u středu originálu se kurzor chytí s popiskem **místo originálu** a klik vloží
+  kopii přesně nad něj.
 - Kopie stěn se napojí na volné konce stěn cílového podlaží, místnost dostane číslo podle podlaží (2.01).
 - **Prvek na hostiteli jde jen s ním:** okno a dveře se stěnou, otvor v desce s deskou, elektro prvek na
   stěně se stěnou, zábradlí se schodištěm nebo deskou. Samotný se na jiné podlaží nevloží – program to
