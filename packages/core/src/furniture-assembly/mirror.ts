@@ -4,8 +4,8 @@ import { toLocal, toPlan, type CabinetFrame } from '../cabinet/frame.ts';
 import { apply, type Similarity } from '../group/placement.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { assemblyAxis } from './shared-range.ts';
-import type { AssemblyDim, SharedBinding } from './types.ts';
+import { assemblyAxis, rangeMembers, rowMembers } from './shared-range.ts';
+import type { AssemblyDim, FurnitureAssembly, SharedBinding } from './types.ts';
 import { dimHorizontal } from './user-dims.ts';
 
 const LR: Readonly<Record<string, string>> = { left: 'right', right: 'left' };
@@ -36,14 +36,43 @@ function mirrorDim(d: AssemblyDim, flipX: (x: number) => number): AssemblyDim {
   };
 }
 
+/** Kusy, přes které vedou společné díly sestavy s ručním rozsahem od – do (id dílu → id kusů). */
+export function coveredByParts(m: Model, id: Id): Map<Id, Id[]> {
+  const a = m.furnitureAssemblies[id];
+  const parts = Object.values(m.cabinets).filter(
+    (c) => a && c.shared?.assemblyId === id && (c.shared.from || c.shared.to),
+  );
+  return new Map(
+    parts.map((c) => [c.id, a && c.shared ? rangeMembers(m, a, c.shared).map((x) => x.id) : []]),
+  );
+}
+
+/**
+ * Rozsah od – do po zrcadlení přes tytéž kusy: cesta ostrůvkem jde pořád řadu po řadě od přední, v řadě se ale
+ * pořadí obrátilo, takže první a poslední kus cesty jsou jiné než prohozené konce.
+ */
+function rangeEnds(m: Model, a: FurnitureAssembly, s: SharedBinding, ids: readonly Id[]): SharedBinding {
+  const path = rowMembers(m, a, s.row).filter((c) => ids.includes(c.id));
+  const [first, last] = [path[0], path.at(-1)];
+  if (!first || !last || path.length !== ids.length) return s;
+  return { ...s, ...(s.from && { from: first.id }), ...(s.to && { to: last.id }) };
+}
+
 /** Sestava `id`, jejíž členové už v `m` stojí zrcadlení shodností `t`; `was` = soustava sestavy před tím. */
-export function mirroredAssembly(m: Model, id: Id, t: Similarity, was: CabinetFrame | null): Model {
+export function mirroredAssembly(
+  m: Model,
+  id: Id,
+  t: Similarity,
+  was: CabinetFrame | null,
+  covered: ReadonlyMap<Id, readonly Id[]>,
+): Model {
   const a = m.furnitureAssemblies[id];
   const axis = a && assemblyAxis(m, a);
   if (!a || !axis || !was) return m;
   const cabinets = { ...m.cabinets };
   for (const c of Object.values(m.cabinets))
-    if (c.shared?.assemblyId === id) cabinets[c.id] = { ...c, shared: mirrorBinding(c.shared) };
+    if (c.shared?.assemblyId === id)
+      cabinets[c.id] = { ...c, shared: rangeEnds(m, a, mirrorBinding(c.shared), covered.get(c.id) ?? []) };
   const flipX = (x: number) => toLocal(axis, apply(t, toPlan(was, x, 0))).x;
   const next = a.dims ? { ...a, dims: a.dims.map((d) => mirrorDim(d, flipX)) } : a;
   return { ...m, cabinets, furnitureAssemblies: { ...m.furnitureAssemblies, [id]: next } };
@@ -55,5 +84,8 @@ export function mirrorAssemblies(before: Model, m: Model, t: Similarity, cabinet
   const moved = new Set(cabinetIds);
   return Object.values(before.furnitureAssemblies ?? {})
     .filter((a) => a.memberIds.every((id) => moved.has(id)))
-    .reduce((acc, a) => mirroredAssembly(acc, a.id, t, assemblyAxis(before, a)), m);
+    .reduce(
+      (acc, a) => mirroredAssembly(acc, a.id, t, assemblyAxis(before, a), coveredByParts(before, a.id)),
+      m,
+    );
 }

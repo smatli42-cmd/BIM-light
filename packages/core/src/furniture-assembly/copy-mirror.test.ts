@@ -140,4 +140,34 @@ describe('navrh-atyp-nabytek-2 3.11: sestava v kopii, zrcadle a sloučení', () 
     const dim = assemblyDims(s.f.model, s.asm(s.other()))[0];
     expect(dim?.value).toBe(600);
   });
+  it('základ 4: sokl jen pod ostrůvkem vede po zrcadlení (i kopie) pod týmiž čtyřmi skříňkami', () => {
+    const s = scene([0, 600, 1200]);
+    const back = (x: number) =>
+      s.f.run('cabinet.create', { storeyId: s.f.storeyId, ...BOX, point: { x, y: 3680 }, angle: 180 })[0];
+    const front = (x: number) =>
+      s.f.run('cabinet.create', { storeyId: s.f.storeyId, ...BOX, point: { x, y: 2560 } })[0];
+    const isle = [front(3000), front(3600), back(4200), back(3600)] as string[];
+    s.f.run('assembly.addMember', { assemblyId: s.aid, memberIds: isle });
+    const id = s.part('plinth', { from: isle[0], to: isle[3] });
+    const lengths = (x: string) =>
+      (s.f.model.cabinets[x]?.boards ?? []).map((b) => Math.round(b.length)).sort((a, b) => a - b);
+    const was = lengths(id);
+    expect(was.length).toBeGreaterThan(2);
+    const mirror = { a: { x: 0, y: 0 }, b: { x: 0, y: 1000 } };
+    const cabinetIds = [...s.ids, ...isle, id];
+    const made = s.f.run('selection.transform', { cabinetIds, mirror, copy: true });
+    const copy = made.find((x) => s.f.model.cabinets[x]?.shared) as string;
+    s.f.run('selection.transform', { cabinetIds, mirror: { a: { x: 9000, y: 0 }, b: { x: 9000, y: 1000 } } });
+    expect([lengths(copy), lengths(id)]).toEqual([was, was]);
+  });
+  it('základ 4: skříňka bez boků a dna nezvedne společný sokl až ke svému stropu', () => {
+    const s = scene();
+    const id = s.part('plinth');
+    const [first] = s.ids as [string];
+    const gone = (s.f.model.cabinets[first]?.boards ?? []).filter((b) =>
+      ['side-l', 'side-r', 'bottom', 'back'].includes(b.gen ?? ''),
+    );
+    s.f.run('cabinet.deleteBoards', { cabinetId: first, boardIds: gone.map((b) => b.id) });
+    expect(s.f.model.cabinets[id]?.boards.map((b) => b.width)).toEqual([100]);
+  });
 });

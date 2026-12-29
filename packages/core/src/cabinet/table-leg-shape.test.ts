@@ -156,7 +156,10 @@ describe('základ 4: zastaralé výsledky / zrcadlený stůl', () => {
     const again = rebuildTable(t.f.model, mirrored, mirrored.table!);
     const paths = (c: Cabinet) =>
       Object.fromEntries(
-        c.profileParts!.map((p) => [p.gen, p.path.map((q) => [q.x, q.y, q.z].map((v) => Math.round(v * 10)))]),
+        c.profileParts!.map((p) => [
+          p.gen,
+          p.path.map((q) => [q.x, q.y, q.z].map((v) => Math.round(v * 10))),
+        ]),
       );
     expect(mirrored.profileParts!.length).toBe(5);
     expect(paths(mirrored)).toEqual(paths(again));

@@ -53,10 +53,12 @@ export function memberBox(m: Model, axis: CabinetFrame, c: Cabinet): SharedBox {
     [k.x, k.y + k.dy],
   ].map(([x, y]) => toLocal(axis, toPlan(f, x as number, y as number)));
   const carcass = c.boards.filter((b) => b.role === 'carcass').map(boardBox);
-  // Bok zkrácený nad vratku (plinth-cut.ts) výšku soklu neurčuje.
-  const zs = c.boards.filter((b) => b.role === 'carcass').map((b) => b.floorZ ?? b.z);
+  // Bok zkrácený nad vratku (plinth-cut.ts) výšku soklu neurčuje, strop skříňky bez boků a dna také ne.
+  const zs = c.boards
+    .filter((b) => b.role === 'carcass' && !(c.corpus && b.gen === 'top'))
+    .map((b) => b.floorZ ?? b.z);
   const yc = carcass.length ? Math.min(...carcass.map((b) => b.y)) : c.corpus?.bay ? bayFace(c) : k.y;
-  const zc = carcass.length ? Math.min(...zs) : k.z;
+  const zc = zs.length ? Math.min(...zs) : k.z;
   const z0 = c.elevation + k.z;
   const yFront = Math.min(...pts.map((p) => p.y));
   const yCorpus = toLocal(axis, toPlan(f, k.x, yc)).y;
@@ -70,7 +72,7 @@ export function memberBox(m: Model, axis: CabinetFrame, c: Cabinet): SharedBox {
     yg: guideBack(m, axis, c, yc, yCorpus),
     z0,
     z1: z0 + k.dz,
-    gap: c.elevation + Math.max(zc, c.corpus?.plinth ?? 0),
+    gap: c.elevation + Math.max(zs.length || !c.corpus ? zc : 0, c.corpus?.plinth ?? 0),
   };
 }
 

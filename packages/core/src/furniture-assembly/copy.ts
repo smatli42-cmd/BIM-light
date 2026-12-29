@@ -8,7 +8,7 @@ import type { Model } from '../model/types.ts';
 import type { Cabinet } from '../cabinet/types.ts';
 import { withMemberMarks } from './follow.ts';
 import { followSharedParts } from './shared-follow.ts';
-import { mirroredAssembly } from './mirror.ts';
+import { coveredByParts, mirroredAssembly } from './mirror.ts';
 import { assemblyAxis } from './shared-range.ts';
 import type { AssemblyDim, FurnitureAssembly } from './types.ts';
 
@@ -65,7 +65,13 @@ function copyOne(m: Model, map: Map<Id, Id>, ctx: CommandContext, t?: Similarity
       memberIds: a.memberIds.map((x) => map.get(x) ?? x),
     };
     out = { ...out, furnitureAssemblies: { ...out.furnitureAssemblies, [id]: copy } };
-    if (t?.mirrored) out = mirroredAssembly(out, id, t, assemblyAxis(m, a));
+    if (!t?.mirrored) continue;
+    const copied = (x: Id) => map.get(x) ?? x;
+    // V modelu už leží i kopie dílů (zatím s vazbou originálu) – rozsah se bere jen z originálů.
+    const covered = [...coveredByParts(m, from)]
+      .filter(([p]) => map.has(p))
+      .map(([p, ids]) => [copied(p), ids.map(copied)] as const);
+    out = mirroredAssembly(out, id, t, assemblyAxis(m, a), new Map(covered));
   }
   return out;
 }
