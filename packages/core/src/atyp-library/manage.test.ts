@@ -73,6 +73,15 @@ describe(M, () => {
     expect(await s.categories()).toEqual(['Dílna']);
   });
 
+  it(`${M} 5: import souboru přinese i vlastní kategorie, také prázdné`, async () => {
+    const [from, to] = [store(), store()];
+    const r = cabinetPack();
+    await from.save(r.package, { name: 'Botník', kind: r.kind, category: 'Předsíň' });
+    await from.manage({ op: 'createCategory', name: 'Dílna' });
+    await to.importText(await from.exportText());
+    expect([...(await to.categories())].sort()).toEqual(['Dílna', 'Předsíň']);
+  });
+
   it(`${M} 1: náhled dlaždice – kvádr skříně v mm`, async () => {
     const r = cabinetPack();
     const e = await store().save(r.package, { name: 'Skříň', kind: r.kind });

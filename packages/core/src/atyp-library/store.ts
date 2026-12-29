@@ -245,7 +245,7 @@ export class AtypLibraryStore {
   ): Promise<AtypImportResult> {
     const file = parseAtypLibrary(text);
     const lib = await this.withExtra(extra);
-    const r = applyImport(lib, file.entries, picks, this.newId);
+    const r = applyImport(lib, file.entries, picks, this.newId, file.categories);
     // Zálohy napřed: když se některá nepovede, import nic nepřepíše.
     const kept: string[] = [];
     for (const id of new Set(r.written.map((e) => e.id))) {

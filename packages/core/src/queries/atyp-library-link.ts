@@ -115,7 +115,7 @@ export const atypLibraryImport = defineQuery<ImportParams, unknown>({
     const lib = libraryOf(p.library);
     const inc = libraryOf(p.incoming);
     if (!p.apply) return { rows: importPlan(lib, inc.entries), broken: inc.broken };
-    const r = applyImport(lib, inc.entries, p.picks ?? {}, () => createGlobalId());
+    const r = applyImport(lib, inc.entries, p.picks ?? {}, () => createGlobalId(), inc.categories);
     const { entries, categories } = r.library;
     return {
       library: libraryObject(entries, categories),
