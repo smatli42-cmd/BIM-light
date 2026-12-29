@@ -54,6 +54,8 @@ Opraveno:
 - **Deska vlastního tvaru po velkém zmenšení** se přehodila přes sebe. Teď se zmenší poměrně.
 - **Návštěvnická deska** hlubší, než kolik se kolem rohu vejde, měla obrys přeložený přes sebe. Příkaz ji teď odmítne s vysvětlením.
 
+- **Vlastní díl na skříni** (rozeta, zásuvka do boku) měl ve výpisu kování „undefined × undefined mm“. Teď má míry svého tvaru.
+
 ## 4. Dlouhé seznamy
 
 Místa ze seznamu session Revize novinek (šrafy v PDF, porovnání s výkresem, 3D pásy, skryté čáry, napojení stěn) už nespadnou nad
@@ -86,6 +88,8 @@ Návrh:
    (stejná tabulka, jen stav *bourání*). Revit to dělá stejně: výkaz má fázi a filtr fází.
 2. Dosavadní výkazy v uložených souborech se nezmění, aby se nikomu nepřepsala čísla.
 3. Když výkaz sčítá bourané s ostatními, ukáže pod názvem „včetně bouraných“. Tím se pozná i starý soubor.
+
+Stejný prázdný filtr mají i výkazy trámů, střech, základů, skříní, podhledů, vpustí a střešních oken. Návrh má platit pro všechny.
 
 Formát dat se nemění. Mění se výchozí obsah tabulky a její popis na výkrese, proto je potřeba souhlas uživatele.
 

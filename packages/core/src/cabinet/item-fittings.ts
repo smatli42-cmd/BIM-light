@@ -4,6 +4,7 @@
 // a nábytek na dílci (tiskárna na stole) kování nejsou.
 import type { Id } from '../ids/index.ts';
 import { isFitting } from '../item/functions.ts';
+import { itemShape } from '../item/frame.ts';
 import { faceOf } from '../item/mount-types.ts';
 import type { Item } from '../item/types.ts';
 import type { Model } from '../model/types.ts';
@@ -26,7 +27,21 @@ export interface ItemFittingRow {
   readonly count: number;
 }
 
-/** Řádky kování z doplňků na dílcích skříně: průchodka „ø průměr“, ostatní „šířka × hloubka“ (mm). */
+/** Velikost doplňku do názvu řádku a jeho délka; vlastní díl bez šířky a hloubky v parametrech = míry tvaru. */
+function sizeOf(m: Model, it: Item, p: Readonly<Record<string, unknown>>): { size: string; length: number } {
+  if (typeof p.diameter === 'number') return { size: ` ø ${p.diameter} mm`, length: p.diameter };
+  if (typeof p.width === 'number' && typeof p.depth === 'number')
+    return { size: ` ${p.width} × ${p.depth} mm`, length: p.width };
+  const s = itemShape(m, it);
+  if (!s) return { size: '', length: 0 };
+  const [w, d, h] = [s.width, s.depth, s.height].map(Math.round) as [number, number, number];
+  return { size: ` ${w} × ${d} × ${h} mm`, length: w };
+}
+
+/**
+ * Řádky kování z doplňků na dílcích skříně: průchodka „ø průměr“, ostatní „šířka × hloubka“, vlastní díl
+ * „šířka × hloubka × výška“ (mm).
+ */
 export function itemFittingRows(m: Model | undefined, cabinetId: Id): ItemFittingRow[] {
   if (!m) return [];
   const rows = new Map<string, ItemFittingRow>();
@@ -34,10 +49,8 @@ export function itemFittingRows(m: Model | undefined, cabinetId: Id): ItemFittin
     const t = m.itemTypes[it.typeId];
     if (!t) continue;
     const p = { ...t.params, ...it.params };
-    const d = typeof p.diameter === 'number' ? p.diameter : undefined;
-    const size = d !== undefined ? `ø ${d}` : `${p.width} × ${p.depth}`;
-    const name = `${t.name} ${size} mm`;
-    const length = d ?? (Number(p.width) || 0);
+    const { size, length } = sizeOf(m, it, p);
+    const name = `${t.name}${size}`;
     rows.set(name, { name, kind: 'accessory', length, count: (rows.get(name)?.count ?? 0) + 1 });
   }
   return [...rows.values()];

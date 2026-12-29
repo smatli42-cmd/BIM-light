@@ -4,6 +4,8 @@ import type { Cabinet } from '../cabinet/types.ts';
 import { cabinetFittings } from '../cabinet/handles.ts';
 import { editorElementIds } from '../cabinet/editor-view.ts';
 import { tableAccessories } from '../cabinet/item-fittings.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { buildSample, findSample } from '../samples/index.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 
 const query = <T>(f: Fixture, name: string, p: object): T => {
@@ -202,4 +204,11 @@ describe(`${N} – výpis, editor, AI`, () => {
     const list = query<{ items: { id: string; cutouts?: unknown[] }[] }>(f, 'item.list', {});
     expect(list.items.find((x) => x.id === g)?.cutouts).toHaveLength(1);
   });
+});
+
+it(`${N}: vlastní díl na dílci skříně má v kování skutečnou velikost (obrys květu 149, tloušťka 12)`, () => {
+  const m = buildSample(findSample('calouneny-panel')!, sequentialIds());
+  const names = Object.values(m.cabinets).flatMap((c) => cabinetFittings(c, m).map((r) => r.name));
+  expect(names.filter((n) => n.startsWith('Rozeta'))).toEqual(['Rozeta 149 × 12 × 149 mm']);
+  expect(names.filter((n) => /undefined|NaN/.test(n))).toEqual([]);
 });
