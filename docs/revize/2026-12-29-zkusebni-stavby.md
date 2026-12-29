@@ -98,6 +98,8 @@ příčka C 100 stojí na y = 2 450–2 550, v koupelně je přizdívka 150 u v�
 | 2-2 | V pohledu „Stávající stav“ se nová místnost nebo stěna založila neviditelně a program mlčel; další kliknutí ji zdvojilo | `auto/pruchod-stavbou` (hláška) |
 | 2-4 | Plocha 24,705 m² byla v panelu, na kartě a u kurzoru 24,70, ve výkresu 24,71 | `auto/pruchod-stavbou` (všude jedno zaokrouhlení z jádra) |
 | 2-5 | Hotové místnosti nešel změnit stav; místnost zaniklá přestavbou se v novém stavu kreslila přes novou. Po označení „bourání“ se celá vybarvila žlutě jako bouraná hmota | `auto/pruchod-stavbou` (volba Stav v info boxu, bez žluté výplně prostoru) |
+| 2-8 | Příčka, která v dané fázi nestojí, nechávala výřez 10 mm v omítce sousední stěny: obvod místnosti 15,82 místo 15,80 m | `nahledy/kresba-stavby` ke schválení (mění otisky 6 ukázek o výřez 15 mm) |
+| 2-9 | Dočasná kóta nové příčky měřila k bourané příčce, kterou pohled Nový stav nekreslí | `auto/pruchod-stavbou` |
 
 ### Otevřené
 
@@ -110,3 +112,5 @@ příčka C 100 stojí na y = 2 450–2 550, v koupelně je přizdívka 150 u v�
 - **2-7, střední, cizí oblast (předáno session `revize-novinek`):** svítidlo v nové kuchyni se přichytí na střed
   bourané místnosti (6 600; 5 100 místo 6 600; 4 550). `electro/place-at.ts`: stěny se stavem bourání se přeskočí,
   místnosti ne.
+- **2-10, nízká, k rozhodnutí:** místnost se stavem „stávající“ ukazuje i v pohledu Nový stav plochu před přestavbou.
+  Když se její velikost mění, musí být stará „bourání“ a nová zvlášť (popsáno v nápovědě). Revit to řeší stejně.

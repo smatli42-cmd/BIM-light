@@ -8,6 +8,7 @@ import {
   mul,
   tangentAt,
   temporaryDimensions,
+  visibleWalls,
   wallOutward,
   openingEdgePath,
   openingTempDimensions,
@@ -85,7 +86,10 @@ export function tempDimViews(s: Session, model: Model = s.model): TempDimView[] 
   const g = geoms.get(id);
   if (!g) return [];
   const out: TempDimView[] = [];
-  for (const t of temporaryDimensions(g, [...geoms.values()], s.tempMode)) {
+  // Ke stěně, kterou pohled nekreslí (bouraná příčka v novém stavu), se neměří (zkušební stavby 2-9).
+  const { hidden } = visibleWalls(model, model.views[s.viewId] ?? s.view);
+  const shown = [...geoms.values()].filter((x) => !hidden.has(x.wallId));
+  for (const t of temporaryDimensions(g, shown, s.tempMode)) {
     if (t.kind === 'cross') out.push(crossView(s, t, tangentAt(edgePath(g, t.own.face), 'start')));
     else {
       const l = lengthView(s, model, t, id);

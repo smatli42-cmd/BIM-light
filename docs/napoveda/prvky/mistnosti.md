@@ -31,7 +31,9 @@ schodiště má plochu jen ve spodním podlaží. V podkroví končí malba a ob
 - **Stěna nad podlahou** (bok vikýře, stěna zavěšená pod stropem) místnost nezmenší ani nerozdělí; její líce jsou
   ve výkazu povrchů a její hmota ubírá z objemu. Mezera do 300 mm pod stěnou (kabina WC) místnost dál dělí.
 - **Stav (fáze)** při přestavbě: místnost, která zůstává, je *stávající*; která přestavbou zanikne, je *bourání*
-  (v novém stavu se nekreslí); která vznikne, je *nový*. Plocha se vždy počítá ze stěn té fáze, kterou pohled ukazuje.
+  (v novém stavu se nekreslí); která vznikne, je *nový*.
+  Plocha se počítá podle stavu místnosti: *stávající* a *bourání* ze stěn před přestavbou, *nový* ze stěn po ní.
+  Mění-li se přestavbou velikost místnosti, označ starou jako *bourání* a založ novou.
 - **Vlastní barva** místnosti je v info boxu vidět jako *Vlastní vzhled* s tlačítkem **Vrátit podle stylu**.
 
 ## Odkazová čára popisky
