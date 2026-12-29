@@ -94,6 +94,20 @@ describe('úpravy 2D kresby (ED1)', () => {
     expect(offsetShape(k, 20, { x: 50, y: 0 })).toMatchObject({ radius: 30 });
   });
 
+  it('navrh-editor-2d-2 4.2: odsadit křivku s bodem zadaným dvakrát za sebou', () => {
+    const p = (...xy: [number, number][]) => ({
+      kind: 'polyline' as const,
+      path: { points: xy.map(([x, y]) => ({ x, y })), bulges: xy.slice(1).map(() => 0), closed: false },
+    });
+    const twice = p([0, 0], [100, 0], [100, 0], [100, 100]);
+    expect(offsetShape(twice, 10, { x: 50, y: 50 })).toEqual(
+      offsetShape(p([0, 0], [100, 0], [100, 100]), 10, { x: 50, y: 50 }),
+    );
+    expect(() => offsetShape(p([5, 5], [5, 5]), 10, { x: 50, y: 50 })).toThrow(
+      /všechny body na jednom místě/,
+    );
+  });
+
   it('STAV-editor-2d / Rozhodl Code 10: Protáhnout posune jen body v okně, mimo okno nic', () => {
     const box = { a: { x: 90, y: -10 }, b: { x: 110, y: 10 } };
     expect(stretchShape(line(0, 0, 100, 0), box, { x: 50, y: 0 })).toEqual(line(0, 0, 150, 0));

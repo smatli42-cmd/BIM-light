@@ -9,6 +9,7 @@ import type { ResolvedEffect } from '../style/types.ts';
 import { dimLayout, dimText, dimValue } from './dim2d.ts';
 import { liveDimPoints } from './dim2d-live.ts';
 import { DIM_TEXT_OVERRIDDEN } from './dim-text.ts';
+import { textWidth } from './text.ts';
 import type { DraftItem, DraftShape } from './types.ts';
 
 // Tvar šipky (poměr šířky k délce, ISO 129-1 15°); velikost = „Velikost zakončení“ nastavení kót.
@@ -27,6 +28,17 @@ function arrowAt(tip: Vec2, dir: Vec2, k: number): Vec2[] {
 function tickAt(p: Vec2, dir: Vec2, k: number): Vec2[] {
   const d = { x: (dir.x - dir.y) * Math.SQRT1_2, y: (dir.x + dir.y) * Math.SQRT1_2 };
   return [add(p, mul(d, -k / 2)), add(p, mul(d, k / 2))];
+}
+
+/** Obdélník čísla kóty na výkrese (výběr klikem); null = kóta se nekreslí. */
+export function dimNumberBox(s: DimShape, h: number, scale: number): Vec2[] | null {
+  const lay = dimLayout(s.dim, s.points, scale);
+  if (!lay) return null;
+  const w = textWidth(dimText(s.dim, dimValue(s.dim, s.points), s.text), h, scale) / 2;
+  const [dx, dy] = [Math.cos(lay.textAngle), Math.sin(lay.textAngle)];
+  const at = (x: number, y: number) => add(lay.textAt, { x: x * dx - y * dy, y: x * dy + y * dx });
+  const [y0, y1] = [0.4 * h * scale, 1.4 * h * scale];
+  return [at(-w, y0), at(w, y0), at(w, y1), at(-w, y1)];
 }
 
 /** Primitiva kóty 2D; `scale` = měřítko pohledu (papír 1). */

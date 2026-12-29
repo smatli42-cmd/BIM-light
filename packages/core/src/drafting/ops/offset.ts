@@ -99,7 +99,9 @@ export function offsetShape(s: DraftShape, distance: number, side: Vec2): DraftS
     return { kind: 'line', a: o.start, b: o.end };
   }
   if (s.kind !== 'polyline') return fail('invalid', 'Odsadit jde čára, oblouk, kružnice nebo křivka');
-  const segs = pathSegments(s.path);
+  // Bod zadaný dvakrát za sebou dá úsek bez směru, rovnoběžka k němu není.
+  const segs = pathSegments(s.path).filter((p) => dist(p.start, p.end) > 1e-6);
+  if (!segs.length) fail('invalid', 'Křivka má všechny body na jednom místě, odsadit ji nejde');
   const out = offsetSegments(segs, distance * sideOf(segs, side), s.path.closed);
   return { kind: 'polyline', path: pathOfSegments(out, s.path.closed) };
 }

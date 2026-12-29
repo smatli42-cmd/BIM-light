@@ -5,7 +5,9 @@
 // Stejný hostitel kreslí i blok v okně Editoru 2D (ED2, vlastník blok, mm bloku) – žádná druhá implementace.
 import {
   draftGrips,
+  dimHeightOf,
   draftHits,
+  drawnDraft,
   paperDrafts,
   type DraftItem,
   type DraftOwner,
@@ -132,7 +134,9 @@ export class PaperDraft {
 
   /** Položka pod bodem (mm papíru). */
   hit(p: Vec2): Id | null {
-    return draftHits(this.items(), p, this.v.px(5), 1)[0]?.id ?? null;
+    const { model } = this.s;
+    const items = this.items().map((d) => drawnDraft(model, d));
+    return draftHits(items, p, this.v.px(5), 1, dimHeightOf(model))[0]?.id ?? null;
   }
 
   /**

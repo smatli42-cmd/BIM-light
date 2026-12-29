@@ -6,8 +6,10 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { chainTouchesRect, polygonTouchesRect, type Rect } from '../selection/rect.ts';
 import { pointInPolygon } from '../selection/pick.ts';
+import { dimensionDefaults } from '../style/dimension-settings.ts';
 import type { GraphicView } from '../view/types.ts';
 import { liveDimShape } from './dim2d-live.ts';
+import { dimNumberBox } from './draw-dim.ts';
 import { visibleDrafts } from './draw.ts';
 import { sectionLabeling } from '../section/draw.ts';
 import { pieceSeen } from '../section-label/section.ts';
@@ -40,8 +42,11 @@ function hitParts(s: DraftShape, scale: number): { lines: Path[]; areas: Vec2[][
 }
 
 /** Vzdálenost ke kresbě; text a popiska se trefí do rámečku textu i kolem něj (STAV-interier 2, 3). */
-function hitDistance(d: DraftItem, p: Vec2, scale: number): number {
-  const { lines, areas } = hitParts(d.shape, scale);
+function hitDistance(d: DraftItem, p: Vec2, scale: number, dimHeight: number): number {
+  const { lines, areas: texts } = hitParts(d.shape, scale);
+  // Číslo kóty 2D patří ke kótě jako u ostatních kót; okno výběru se dál řídí jen čarami.
+  const number = d.shape.kind === 'dim' && dimHeight ? dimNumberBox(d.shape, dimHeight, scale) : null;
+  const areas = number ? [...texts, number] : texts;
   // Text se trefí do rámečku i kolem něj v toleranci (malé písmo na celém listu má pár pixelů).
   if (areas.some((box) => pointInPolygon(p, box))) return 0;
   const edges = areas.flatMap((box) =>
@@ -62,7 +67,7 @@ function pickable(m: Model, view: GraphicView, owner: DraftOwner): DraftItem[] {
 }
 
 /** Položka, jak se kreslí: popiska nábytku s živým textem (I1c), navázaná kóta 2D s živými body (ED4). */
-function drawn(m: Model, d: DraftItem): DraftItem {
+export function drawnDraft(m: Model, d: DraftItem): DraftItem {
   const l = liveDraft(m, d);
   return l.shape.kind === 'dim' ? { ...l, shape: liveDimShape(m, l) } : l;
 }
@@ -82,14 +87,23 @@ export function draftsAt(
   p: Vec2,
   tol: number,
 ): DraftHit[] {
-  const items = pickable(model, view, owner).map((d) => drawn(model, d));
-  return draftHits(items, p, tol, viewScale(view));
+  const items = pickable(model, view, owner).map((d) => drawnDraft(model, d));
+  return draftHits(items, p, tol, viewScale(view), dimHeightOf(model));
 }
 
-/** Zásahy mezi položkami `items` (měřítko pro text a popisku; papír = 1). */
-export function draftHits(items: readonly DraftItem[], p: Vec2, tol: number, scale: number): DraftHit[] {
+/** Výška čísla kóty 2D (mm na papíře), jak se kreslí. */
+export const dimHeightOf = (m: Model): number => dimensionDefaults(m.display.paperSizes).textHeight;
+
+/** Zásahy mezi položkami `items` (měřítko pro text a popisku; papír = 1; `dimHeight` = výška čísla kóty). */
+export function draftHits(
+  items: readonly DraftItem[],
+  p: Vec2,
+  tol: number,
+  scale: number,
+  dimHeight = 0,
+): DraftHit[] {
   const lines = items
-    .map((d) => ({ id: d.id, distance: hitDistance(d, p, scale), inside: false }))
+    .map((d) => ({ id: d.id, distance: hitDistance(d, p, scale, dimHeight), inside: false }))
     .filter((h) => h.distance <= tol)
     .sort((a, b) => a.distance - b.distance);
   const fills = items
@@ -110,7 +124,7 @@ export function draftsInRect(
 ): Id[] {
   const scale = viewScale(view);
   return pickable(model, view, owner)
-    .map((d) => drawn(model, d))
+    .map((d) => drawnDraft(model, d))
     .filter((d) => draftInRect(d, r, crossing, scale))
     .map((d) => d.id);
 }
