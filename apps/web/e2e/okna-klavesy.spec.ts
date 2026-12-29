@@ -2,6 +2,7 @@
 // celé, jde do něj psát bez spuštění zkratek výkresu a zavře ho Esc. Předmět výběru ve výkresu při tom zůstává.
 import { expect, test, type Page } from './base.ts';
 import { KINDS } from '../src/ui/type-editor/type-kinds.ts';
+import { more, openFirstCabinet } from './nabytek-helpers.ts';
 import { openLibraryWindow, openSection, openTypeEditor } from './panel-helpers.ts';
 import { settingsPick, uiSize } from './rozhrani-helpers.ts';
 
@@ -88,7 +89,24 @@ const FROM_DRAWING: readonly (readonly [string, string, string, (page: Page) => 
   ['Založit pod stěnami', 'zaklady-dum', 'under-walls', openUnderWalls],
   ['Vložit terén', 'nastroj-3d', 'terrain-dialog', (page) => page.getByTestId('tool-terrain').click()],
   ['Organizátor', 'paleta-c', 'organizer', openOrganizer],
+  ['Přidat podklady', 'situace', 'add-dialog', (page) => openSite(page, 'site-add')],
+  ['Ochrany a omezení', 'situace-omezeni', 'limits-dialog', (page) => openSite(page, 'limits-open')],
+  ['Import DXF', 'znacky-dxf', 'dxf-import', openDxf],
 ];
+
+/** Okno otevřené z pohledu situace; služby v síti se nevolají (všechny dotazy ven spadnou). */
+async function openSite(page: Page, button: string) {
+  await page.route(/\.(cuzk|npu|gov|vuv|geology|nature)\.(gov\.)?cz/, (route) => route.abort());
+  await openSection(page, 'contents');
+  await page.getByTestId('ct-views').click();
+  await page.getByTestId('saved-view').first().click();
+  await page.getByTestId(button).click();
+}
+
+async function openDxf(page: Page) {
+  await openLibraryWindow(page, 'symbols');
+  await page.getByTestId('lib-dxf-sample').click();
+}
 
 async function openUnderWalls(page: Page) {
   await page.getByTestId('pal-foundation').click();
@@ -114,6 +132,50 @@ for (const [name, sample, id, open] of FROM_DRAWING)
     await page.keyboard.press('Escape');
     await expect(page.getByTestId(id)).toHaveCount(0);
   });
+
+test(`${T}: Import DXF – Enter v poli zapíše míru a okno nechá otevřené, Enter mimo pole importuje`, async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?ukazka=znacky-dxf');
+  await page.waitForFunction(() => !!window.__bim);
+  await openDxf(page);
+  const count = () => page.evaluate(() => Object.keys(window.__bim!.model().blocks).length);
+  const before = await count();
+  // Pole šířky má jen jedna značka.
+  const marked = page.getByTestId('dxf-sources').locator('input:checked');
+  while ((await marked.count()) > 1) await marked.last().click();
+  const width = page.getByTestId('dxf-width');
+  await width.fill('450');
+  await width.press('Enter');
+  await expect(page.getByTestId('dxf-size')).toContainText('450 ×');
+  await expect(page.getByTestId('dxf-import')).toBeVisible();
+  expect(await count()).toBe(before);
+  await page.getByTestId('dxf-preview').click();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('dxf-import')).toHaveCount(0);
+  expect(await count()).toBeGreaterThan(before);
+});
+
+const openSaveType = (page: Page) => more(page, 'cab-editor-more-save');
+
+test(`${T}: Uložit do knihovny – Enter v názvu uloží jednou, Esc nic`, async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('./?ukazka=atyp-a1');
+  await page.waitForFunction(() => !!window.__bim);
+  const types = () => page.evaluate(() => Object.keys(window.__bim!.model().cabinetTypes).length);
+  const before = await types();
+  await openFirstCabinet(page);
+  await openSaveType(page);
+  await page.getByTestId('cab-save-type-name').press('Escape');
+  await expect(page.getByTestId('cab-save-type-name')).toHaveCount(0);
+  expect(await types()).toBe(before);
+  await openSaveType(page);
+  await page.getByTestId('cab-save-type-name').fill('Zkušební kus');
+  await page.getByTestId('cab-save-type-name').press('Enter');
+  await expect(page.getByTestId('cab-save-type-name')).toHaveCount(0);
+  expect(await types()).toBe(before + 1);
+});
 
 test(`${T}: Editor typů – každý druh a každá sekce se vejde na 1366 × 768 s největším písmem`, async ({
   page,
