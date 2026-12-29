@@ -53,7 +53,7 @@ export { insidePolys, toSegment } from './segments.ts';
 export { profiledRuns, type ProfiledRun } from './edge-bodies.ts';
 export type { EdgePart } from './edge-path.ts';
 export { CEILING_OPENING_LIMIT, ceilingQuantities, levelAreas, type CeilingQuantity } from './quantities.ts';
-export { atticBodies, type AtticBody } from './attic-bodies.ts';
+export { atticBodies, kneeArea, type AtticBody } from './attic-bodies.ts';
 export { atticGap, slopeArea } from './attic.ts';
 export { atticFits } from './attic-fits.ts';
 export { atticSizes, type AtticSizes } from './attic-sizes.ts';

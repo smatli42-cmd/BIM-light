@@ -63,7 +63,7 @@ export const CEILING_ATTIC: Sample = {
       const [roomId = ''] = c.run('room.create', { storeyId, point: vec(WIDTH / 2, y) });
       c.run('room.update', { roomId, name });
       if (attic !== 'rafters') collars(c, y);
-      c.run('ceiling.create', { roomId, clearHeight: 2500, attic });
+      c.run('ceiling.create', { roomId, attic, ...(attic !== 'rafters' && { clearHeight: 2500 }) });
       const style = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt');
       c.run('section.create', {
         ...{ start: vec(-1500, y), end: vec(WIDTH + 1500, y), scale: 50 },

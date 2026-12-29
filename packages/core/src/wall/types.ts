@@ -58,6 +58,8 @@ export interface Wall extends ElementBase {
 export interface WallFrontHost {
   readonly wallId: Id;
   readonly face: 'ref' | 'opp';
+  /** Postavil ji podhled v podkroví a zase ji smaže; ručně postavené předstěny si nevšímá. */
+  readonly attic?: true;
 }
 
 /** Obrys stěny: body (x = po referenční čáře od začátku, y = ke straně tloušťky) a bulge úseků (uzavřený). */

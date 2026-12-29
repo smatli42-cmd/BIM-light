@@ -52,6 +52,7 @@ import {
   putCeilings,
   TYPE_SCHEMA,
   type HeightInput,
+  withoutRidge,
 } from './shared.ts';
 
 interface Ref {
@@ -171,7 +172,7 @@ export const ceilingUpdateLevel = defineCommand<UpdateParams>({
       const own = form ? ownBase(model, s) : null;
       const sized = own ? withBaseShape(c, shaped(own.solved, own.level, q).shape) : c;
       const typed = t ? baseTyped(sized, t.type.id) : sized;
-      return height ? { ...typed, height } : typed;
+      return height ? { ...withoutRidge(typed), height } : typed;
     }
     function edited(x: CeilingSolved, q: UpdateParams): CeilingLevel {
       const l = shaped(x, levelOf(x.ceiling, q.levelId), q);

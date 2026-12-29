@@ -31,7 +31,14 @@ export const CARRIED_PROPS: Record<string, JsonSchema> = {
   roofAttach: roofLink('vršek připojený ke střeše'),
   roofBase: roofLink('spodek připojený ke střeše'),
   front: {
-    ...S.object({ wallId: S.id, face: S.enumOf(['ref', 'opp'], 'líc stěny') }, ['wallId', 'face']),
+    ...S.object(
+      {
+        wallId: S.id,
+        face: S.enumOf(['ref', 'opp'], 'líc stěny'),
+        attic: { type: 'boolean', description: 'postavil ji podhled v podkroví' },
+      },
+      ['wallId', 'face'],
+    ),
     description: 'předstěna: líc stěny za ní',
   },
 };

@@ -122,3 +122,10 @@ export const lowerNotes = (m: Model, ids: readonly Id[]): string[] =>
     const s = solvedCeiling(m, id);
     return s ? lowerPlaces(m, s).map((x) => x.text) : [];
   });
+
+/** Zadaná výška znamená vodorovnou část, šikminy pak nejdou až do hřebene. */
+export function withoutRidge(c: Ceiling): Ceiling {
+  if (!c.attic?.ridge) return c;
+  const { ridge: _all, ...attic } = c.attic;
+  return { ...c, attic };
+}

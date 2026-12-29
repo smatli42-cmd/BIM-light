@@ -117,6 +117,11 @@ export const ceilingCreate = defineCommand<Params>({
     const m = putCeilings(t.model, [c]);
     if (p.attic && p.drop !== undefined)
       fail('invalid-params', 'Podhled v podkroví má výšku od podlahy, zadej clearHeight místo drop');
+    if (p.attic && (p.preset || p.recipe || p.presetId))
+      fail(
+        'invalid-params',
+        'Předloha s úrovněmi a podkroví spolu nejdou, úrovně přidej potom (ceiling.addLevel)',
+      );
     if (p.attic !== 'rafters') checkHeight(m, c);
     const flat = withPreset(m, c.id, preset, wanted, ctx);
     const made = p.attic

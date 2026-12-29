@@ -66,8 +66,10 @@ export function leaveEmptyView(s: Session) {
 export function clearHeightStatus(s: Session): string | null {
   if (s.view.kind !== 'ceiling' && !s.selection.of('ceilingIds').length) return null;
   const c = shownCeiling(s);
-  if (!c?.regions.length) return null;
-  const clear = Math.min(...c.regions.map((r) => r.bottom)) - c.floor;
+  // Pod krokvemi vodorovná část není, platí výška hřebene.
+  const levels = c?.regions.length ? c.regions.map((r) => r.bottom) : c?.slopes.length ? [c.bottom] : [];
+  if (!c || !levels.length) return null;
+  const clear = Math.min(...levels) - c.floor;
   return `Světlá výška ${Math.round(clear).toLocaleString('cs-CZ')} mm`;
 }
 

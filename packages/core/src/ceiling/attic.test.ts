@@ -103,4 +103,64 @@ describe('navrh-podhledy P10 / rozměry podkroví podle makety', () => {
     const r = t.f.editor.execute('ceiling.setAttic', { ceilingId: t.id, path: 'collar' });
     expect(r.ok ? '' : r.error.message).toContain('není šikmá střecha');
   });
+
+  it('navrh-podhledy P10 / 3: ručně postavenou předstěnu podhled nesmaže a smazanou sám nevrátí', () => {
+    const t = atticRoom();
+    const { f, roomId } = t;
+    const [wallId = '', other = ''] = t.walls.filter((id) => {
+      const { start, end } = f.wall(id).path;
+      return Math.abs(start.x - end.x) < 1;
+    });
+    const [own = ''] = f.run('wallFront.create', { wallId, depth: 150, height: null });
+    f.run('wall.attachRoof', { wallIds: [own], roofId: t.roofId });
+    const [id = '', made = '', ...more] = f.run('ceiling.create', { roomId, attic: 'front' });
+    expect(more).toEqual([]);
+    expect(f.wall(made).front?.wallId).toBe(other);
+    // Druh zlomu hloubky nesjednotí.
+    f.run('ceiling.setAttic', { ceilingId: id, kneeJoint: 'shadow' });
+    const knees = t.sizes(id).kneeHeight?.map(Math.round);
+    expect(knees?.[1]).toBe(1403);
+    expect(knees?.[0]).toBeLessThan(1100);
+    f.run('ceiling.setAttic', { ceilingId: id, path: 'collar' });
+    expect(f.model.elements[own]).toBeDefined();
+    expect(f.model.elements[made]).toBeUndefined();
+    const fronts = () => Object.values(f.model.elements).filter((e) => 'front' in e).length;
+    f.run('ceiling.setAttic', { ceilingId: id, path: 'front' });
+    expect(fronts()).toBe(2);
+  });
+
+  it('navrh-podhledy P10 / 3: po smazání jedné předstěny změna zlomu druhou nepostaví', () => {
+    const t = atticRoom();
+    const [id = '', first = '', second = ''] = t.f.run('ceiling.create', {
+      roomId: t.roomId,
+      attic: 'front',
+    });
+    t.f.run('wall.delete', { wallIds: [first] });
+    t.f.run('ceiling.setAttic', { ceilingId: id, flatJoint: 'round' });
+    const fronts = Object.values(t.f.model.elements).filter((e) => 'front' in e);
+    expect(fronts.map((e) => e.id)).toEqual([second]);
+  });
+
+  it('navrh-podhledy P10 / 4: z podhledu do hřebene se přepne na 2 500 a výška základní úrovně hřeben zruší', () => {
+    const t = atticRoom();
+    const [id = ''] = t.f.run('ceiling.create', { roomId: t.roomId, attic: 'rafters' });
+    t.f.run('ceiling.setAttic', { ceilingId: id, path: 'collar' });
+    const height = () => t.solved(id).bottom - t.solved(id).floor;
+    expect(height()).toBe(2500);
+    t.f.run('ceiling.setAttic', { ceilingId: id, path: 'rafters' });
+    expect(height()).toBeGreaterThan(2900);
+    t.f.run('ceiling.updateLevel', { ceilingId: id, levelId: 'base', clearHeight: 2400 });
+    expect(height()).toBe(2400);
+  });
+
+  it('navrh-podhledy P10: co by se mlčky zahodilo, příkaz odmítne', () => {
+    const { f, roomId } = atticRoom();
+    const said = (p: object) => {
+      const r = f.editor.execute('ceiling.create', { roomId, ...p });
+      return r.ok ? '' : r.error.message;
+    };
+    expect(said({ attic: 'rafters', clearHeight: 2500 })).toContain('do hřebene');
+    expect(said({ attic: 'collar', drop: 200 })).toContain('clearHeight');
+    expect(said({ attic: 'collar', clearHeight: 2500, preset: 'band' })).toContain('Předloha');
+  });
 });

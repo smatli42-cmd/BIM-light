@@ -24,14 +24,8 @@ import {
   putCeilings,
   TYPE_SCHEMA,
   type HeightInput,
+  withoutRidge,
 } from './shared.ts';
-
-/** Zadaná výška znamená vodorovnou část, šikminy pak nejdou až do hřebene. */
-function withoutRidge(c: Ceiling): Ceiling {
-  if (!c.attic?.ridge) return c;
-  const { ridge: _all, ...attic } = c.attic;
-  return { ...c, attic };
-}
 
 /** Úroveň bez vlastní skladby: jde s podhledem. */
 const sameType = ({ typeId: _own, ...l }: CeilingLevel): CeilingLevel => l;

@@ -149,7 +149,7 @@ export function followFronts(before: Model, m: Model, notes?: string[]): Model {
     const at = placeOf(before, m, w);
     if (at && at.span.hi - at.span.lo > 1) {
       const s = seat(at.line, at.span, at.flipped);
-      return sameSeat(w, s) ? [] : [{ ...w, ...s }];
+      return sameSeat(w, s) ? [] : [{ ...w, ...s, front: { ...w.front, ...s.front } }];
     }
     notes?.push('Předstěna už nestojí u žádné stěny a zůstala jako samostatná stěna.');
     const { front: _front, ...rest } = w;

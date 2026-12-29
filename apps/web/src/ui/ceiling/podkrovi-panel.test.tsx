@@ -11,7 +11,8 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { ceilingParams, showCeiling } from '../../session/ceiling-state.ts';
-import { setNewAttic } from '../../session/ceiling-attic.ts';
+import { choosePreset, presetParams } from '../../session/ceiling-presets.ts';
+import { newAttic, setNewAttic } from '../../session/ceiling-attic.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
 
@@ -91,6 +92,10 @@ describe(`${P}: panel podkroví`, () => {
     const room = must(Object.values(attic.s.model.rooms)[0]);
     expect(ceilingParams(attic.s, room.id)).toMatchObject({ attic: 'front' });
     expect(ceilingParams(attic.s, room.id)).not.toHaveProperty('drop');
+    choosePreset(attic.s, { key: 'band' });
+    expect(newAttic(attic.s)).toBeNull();
+    setNewAttic(attic.s, 'collar');
+    expect(presetParams(attic.s)).toEqual({});
     const flat = open('podhledy-kazety');
     setNewAttic(flat.s, 'front');
     const other = must(Object.values(flat.s.model.rooms)[0]);

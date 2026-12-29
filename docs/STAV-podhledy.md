@@ -408,7 +408,8 @@ P10, podkroví (29. 12. 2026):
 96. **Pod krokvemi** vedou šikminy až do hřebene (podle obrázku makety). Zadaná výška vrátí vodorovnou část.
 97. **Výška vodorovné části** je bez zadání těsně pod kleštinami krovu, bez kleštin 2 500.
 98. **Pod krovem** je mezera od střechy k líci šikminy: rošt a desky skladby, jde přepsat.
-99. **Předstěny** jsou skutečné stěny z Z4 s vrškem na střeše. Přepnutí jinam je smaže a předměty vrátí na stěnu. Skladba je
+99. **Předstěny** jsou skutečné stěny z Z4 s vrškem na střeše. Přepnutí jinam je smaže a předměty vrátí na stěnu,
+    předstěny postavené ručně nechá být. Skladba je
     rám s výplní i při 600 mm, vzduchovou vrstvu knihovna nemá. Jejich desky jsou ve výpisu stěn, ne podhledů.
 100. **Kolínko** je nejvýš 1 800 mm, vyšší svislá plocha je stěna.
 101. **Kontrola výšky** v podkroví: 2 300 mm má mít aspoň polovina plochy. Podíl pod 2 500 se tu nehlídá.
@@ -416,7 +417,8 @@ P10, podkroví (29. 12. 2026):
 103. **Zařízení na šikmině** visí v její výšce, výřez v desce se nedělá.
 104. **IFC:** šikmina je část CEILING, kolínko CLADDING.
 105. **Míry v řezu** (kolínko, zlomy) se kreslí samy v řezu po spádu, uvnitř místnosti; pod podlahou by kryly nižší podlaží.
-106. **Druhý klik** na stisknutý obrázek podhled narovná. Obrázky se ukážou jen v místnosti pod šikmou střechou.
+106. **Předloha s úrovněmi** a podkroví se při založení vylučují, úrovně jdou přidat potom.
+107. **Druhý klik** na stisknutý obrázek podhled narovná. Obrázky se ukážou jen v místnosti pod šikmou střechou.
 
 ### P10: maketa × program
 

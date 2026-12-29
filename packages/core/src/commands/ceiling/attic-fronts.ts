@@ -1,5 +1,5 @@
-// Předstěny podkroví (P10): skutečné předstěny Z4 před nízkými stěnami, vršek drží střecha. Které to jsou, se neukládá,
-// poznají se podle místa: stojí na kraji šikminy a mají vazbu na střechu.
+// Předstěny podkroví (P10): skutečné předstěny Z4 před nízkými stěnami, vršek drží střecha. Nesou značku
+// `front.attic`; předstěnu postavenou ručně podhled nemaže ani nemění.
 import { atticShape } from '../../ceiling/attic-parts.ts';
 import { solvedCeiling } from '../../ceiling/solve.ts';
 import { lerp } from '../../ceiling/segments.ts';
@@ -9,6 +9,7 @@ import type { Model } from '../../model/types.ts';
 import { frontDepth, hostLine, isWallFront, type FrontWall } from '../../wall-front/place.ts';
 import { findWall } from '../../wall/queries.ts';
 import { dist } from '../../geometry/index.ts';
+import { putElements } from '../../model/update.ts';
 import type { CommandContext } from '../types.ts';
 import { wallAttachRoof } from '../wall/attach-roof.ts';
 import { wallDelete } from '../wall/connect.ts';
@@ -20,7 +21,7 @@ export function atticFronts(m: Model, ceilingId: Id): FrontWall[] {
   if (!s) return [];
   const walls = atticShape(m, s).knees.flatMap((k) => {
     const w = k.front ? findWall(m, k.wallId) : undefined;
-    return isWallFront(w) && w.roofAttach ? [w] : [];
+    return isWallFront(w) && w.front.attic ? [w] : [];
   });
   return [...new Set(walls)];
 }
@@ -48,22 +49,33 @@ interface Made {
   readonly notes: readonly string[];
 }
 
-/** Předstěna o hloubce `depth` u každé nízké stěny; hotové jen změní hloubku. */
-export function withFronts(m: Model, ceilingId: Id, depth: number, ctx: CommandContext): Made {
-  const have = atticFronts(m, ceilingId);
-  const deeper = have.reduce(
+/** Změní hloubku předstěn podkroví. */
+export const deepened = (m: Model, ceilingId: Id, depth: number, ctx: CommandContext): Model =>
+  atticFronts(m, ceilingId).reduce(
     (now, w) =>
       Math.abs(frontDepth(now, w) - depth) < 0.01
         ? now
         : wallFrontUpdate.run(now, { wallId: w.id, depth }, ctx).model,
     m,
   );
+
+const marked = (m: Model, ids: readonly Id[]): Model =>
+  putElements(
+    m,
+    ids.flatMap((id) => {
+      const w = findWall(m, id);
+      return isWallFront(w) ? [{ ...w, front: { ...w.front, attic: true as const } }] : [];
+    }),
+  );
+
+/** Předstěna o hloubce `depth` u každé nízké stěny, která ji ještě nemá. */
+export function withFronts(m: Model, ceilingId: Id, depth: number, ctx: CommandContext): Made {
   const s = solvedCeiling(m, ceilingId);
   const knees = s ? atticShape(m, s).knees.filter((k) => !k.front) : [];
   const created: Id[] = [];
   const notes: string[] = [];
   const done = new Set<string>();
-  let model = deeper;
+  let model = m;
   for (const k of [...knees].sort((a, b) => dist(b.a, b.b) - dist(a.a, a.b))) {
     const key = `${k.wallId}|${k.side}`;
     if (done.has(key) || k.side === 'start' || k.side === 'end' || !faceLine(model, k.wallId, k.side))
@@ -80,5 +92,7 @@ export function withFronts(m: Model, ceilingId: Id, depth: number, ctx: CommandC
       notes.push(`Jedna nízká stěna zůstala bez předstěny. ${e instanceof Error ? e.message : ''}`.trim());
     }
   }
-  return { model, created, notes };
+  if (!created.length && !atticFronts(model, ceilingId).length)
+    notes.push('Předstěna tu nepřibyla: nízké stěny ji už mají, nebo pro ni nemají místo.');
+  return { model: marked(model, created), created, notes };
 }

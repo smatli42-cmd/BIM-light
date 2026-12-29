@@ -15,7 +15,7 @@ import type { Model } from '../../model/types.ts';
 import { FRONT_DEPTH } from '../../wall-front/type.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext, type CommandResult } from '../types.ts';
-import { atticFronts, frontsDepth, withFronts, withoutFronts } from './attic-fronts.ts';
+import { atticFronts, frontsDepth, deepened, withFronts, withoutFronts } from './attic-fronts.ts';
 import { ceilingOf, GROUP, putCeilings } from './shared.ts';
 
 /** Kudy podhled vede: po krokvích do hřebene, s vodorovnou částí pod kleštinami, a totéž s předstěnou. */
@@ -75,6 +75,11 @@ export function setAttic(m: Model, id: Id, p: AtticInput, ctx: CommandContext): 
     return { model: putCeilings(withoutFronts(m, id, ctx), [flat]) };
   }
   const path = p.path ?? (p.clearHeight === undefined ? atticPath(m, id) : null) ?? keptPath(m, id);
+  if (path === 'rafters' && p.clearHeight !== undefined)
+    fail(
+      'invalid-params',
+      'Pod krokvemi vede podhled do hřebene, clearHeight má jen vodorovná část (collar, front)',
+    );
   if (path === 'front' && c.outline.kind !== 'room')
     fail('invalid', 'Předstěnu má jen podhled přes celou místnost, tento má vlastní obrys');
   if (p.depth !== undefined && path !== 'front')
@@ -82,18 +87,24 @@ export function setAttic(m: Model, id: Id, p: AtticInput, ctx: CommandContext): 
   const draft: Ceiling = { ...c, attic: nextAttic(c.attic, p, path) };
   let now = putCeilings(m, [draft]);
   if (solvedCeiling(now, id)?.apex === null) fail('invalid', 'Nad podhledem není šikmá střecha');
-  const height = p.clearHeight ?? (c.attic || path === 'rafters' ? undefined : defaultHeight(now, draft));
+  // Výška pod stropem je u podhledu do hřebene jen pozůstatek založení, vodorovnou část by dala jinam.
+  const unset = !c.attic || (c.attic.ridge && c.height.from === 'slab');
+  const height = p.clearHeight ?? (path !== 'rafters' && unset ? defaultHeight(now, draft) : undefined);
   if (height !== undefined) {
     const next: Ceiling = { ...draft, height: { from: 'floor', value: height } };
     now = putCeilings(now, [next]);
     checkHeight(now, next);
   }
-  const depth = p.depth ?? frontsDepth(m, id) ?? ATTIC_DEFAULTS.depth;
-  const made =
-    path === 'front'
-      ? withFronts(now, id, depth, ctx)
-      : { model: withoutFronts(now, id, ctx), created: [], notes: [] };
+  const made = frontsFor(now, id, path, p, ctx);
   return { ...made, notes: [...made.notes, ...noSlope(made.model, id)] };
+}
+
+/** Předstěny staví jen výslovná volba; změna zlomu nebo výšky smazanou nevrátí a hloubky nesjednotí. */
+function frontsFor(m: Model, id: Id, path: AtticPath, p: AtticInput, ctx: CommandContext) {
+  if (path !== 'front') return { model: withoutFronts(m, id, ctx), created: [], notes: [] };
+  const sized = p.depth === undefined ? m : deepened(m, id, p.depth, ctx);
+  if (p.path !== 'front') return { model: sized, created: [], notes: [] };
+  return withFronts(sized, id, p.depth ?? frontsDepth(m, id) ?? ATTIC_DEFAULTS.depth, ctx);
 }
 
 /** Zadaná výška ruší vedení do hřebene. */

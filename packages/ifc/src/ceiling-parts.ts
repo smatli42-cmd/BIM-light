@@ -3,7 +3,8 @@
 // v součtu nepočítaly dvakrát. Rovný podhled bez čel je jeden prvek bez částí.
 import {
   atticBodies,
-  atticSizes,
+  atticShape,
+  kneeArea,
   slopeArea,
   type AtticBody,
   ceilingFaces,
@@ -127,7 +128,9 @@ class Writer {
       const net =
         part === 'slope'
           ? s.slopes.filter((p) => p.type.id === typeId).reduce((a, p) => a + slopeArea(p), 0)
-          : atticSizes(m, s).knee;
+          : atticShape(m, s)
+              .knees.filter((k) => !k.front && k.type.id === typeId)
+              .reduce((a, k) => a + kneeArea(m, k, s.floor), 0);
       this.measures(key, entity, [quantity(c, 'Area', 'NetArea', area(net))]);
       return [entity];
     });
