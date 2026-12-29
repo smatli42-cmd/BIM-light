@@ -17,6 +17,7 @@ import {
   type OpeningSide,
   type WindowKind,
 } from '@bim-light/core';
+import { refusedField } from './opening-refusal.ts';
 import type { Session } from '../../session/session.ts';
 import { SNAP_PX } from '../../session/session.ts';
 import { modelStep } from '../../session/snap-cache.ts';
@@ -127,7 +128,7 @@ export class WindowTool implements Tool {
     const fields: TrackerField[] = [
       { label: NAMES[this.kind], value: `${d.width} × ${d.height}`, active: false },
     ];
-    if (!pv) return this.at ? [...fields, { label: '', value: 'nevejde se', active: false }] : null;
+    if (!pv) return this.at ? [...fields, refusedField(this.s, 'window.place', this.params(this.at))] : null;
     for (const t of openingTempDimensions(pv.model, pv.opening.id, 'ref'))
       fields.push({
         label: t.own.face === 'start' ? 'Odstup – začátek' : 'Odstup – konec',

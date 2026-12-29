@@ -7,6 +7,7 @@ import type { Model } from '../model/types.ts';
 import { wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { hostLength, openingsOf, openingSpan } from './geometry.ts';
+import { openingNameKind, type OpeningNameKind } from './name.ts';
 import type { Opening } from './types.ts';
 
 const TOL = 0.5;
@@ -25,6 +26,21 @@ function overlaps(a: Opening, b: Opening): boolean {
   return along && up;
 }
 
+const WITH: Record<OpeningNameKind, string> = {
+  window: 'oknem',
+  door: 'dveřmi',
+  niche: 'nikou',
+  opening: 'otvorem',
+};
+
+/** S čím se otvor kryje a o kolik ho podél stěny posunout, aby se nekryl. */
+function overlapText(model: Model, o: Opening, other: Opening): string {
+  const [a, b] = [openingSpan(o), openingSpan(other)];
+  const by = Math.min(a.s1 - b.s0, b.s1 - a.s0);
+  const size = `${Math.round(other.width)} × ${Math.round(other.height)}`;
+  return `Otvor se o ${mm(by)} překrývá s ${WITH[openingNameKind(model, other)]} ${size} ve stejné stěně`;
+}
+
 /** Proč otvor ve stěně nemůže být, nebo null. */
 export function openingProblem(model: Model, o: Opening): string | null {
   const host = hostOf(model, o);
@@ -34,20 +50,22 @@ export function openingProblem(model: Model, o: Opening): string | null {
   if (!(o.width > 0) || !(o.height > 0)) return 'Šířka i výška otvoru musí být kladné';
   const len = hostLength(host);
   const { s0, s1 } = openingSpan(o);
-  if (s0 < -TOL || s1 > len + TOL)
-    return `Otvor by vyčníval ze stěny (stěna má ${mm(len)}, otvor leží od ${mm(s0)} do ${mm(s1)})`;
+  if (s1 - s0 > len + TOL)
+    return `Otvor by vyčníval ze stěny: je o ${mm(s1 - s0 - len)} širší než ona (${mm(len)})`;
+  if (s0 < -TOL) return `Otvor by o ${mm(-s0)} vyčníval před začátek stěny`;
+  if (s1 > len + TOL) return `Otvor by o ${mm(s1 - len)} vyčníval za konec stěny`;
   const h = resolveHeight(model, host.height);
   const wallHeight = h.top - h.bottom;
   if (o.sill < -TOL) return 'Parapet otvoru nesmí být pod spodkem stěny';
   if (o.sill + o.height > wallHeight + TOL)
-    return `Otvor by přesáhl výšku stěny (${mm(wallHeight)}): parapet ${mm(o.sill)} + výška ${mm(o.height)}`;
+    return `Otvor by přesáhl výšku stěny (${mm(wallHeight)}) o ${mm(o.sill + o.height - wallHeight)}: parapet ${mm(o.sill)} + výška ${mm(o.height)}`;
   if (o.kind === 'niche') {
     const t = wallSection(model, host).thickness;
     if (!(o.depth > 0) || o.depth >= t - TOL)
       return `Hloubka niky musí být větší než 0 a menší než tloušťka stěny (${mm(t)})`;
   }
   const other = openingsOf(model, host.id).find((x) => x.id !== o.id && overlaps(o, x));
-  if (other) return 'Otvor se překrývá s jiným otvorem ve stejné stěně';
+  if (other) return overlapText(model, o, other);
   return null;
 }
 

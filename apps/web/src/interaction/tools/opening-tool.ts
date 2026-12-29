@@ -13,6 +13,7 @@ import {
   type Opening,
 } from '@bim-light/core';
 import { modelStep } from '../../session/snap-cache.ts';
+import { refusedField } from './opening-refusal.ts';
 import type { Session } from '../../session/session.ts';
 import { SNAP_PX } from '../../session/session.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
@@ -89,7 +90,8 @@ export class OpeningTool implements Tool {
     const pv = this.preview();
     const d = this.s.openingDefaults;
     const fields: TrackerField[] = [{ label: 'Otvor', value: `${d.width} × ${d.height}`, active: false }];
-    if (!pv) return this.at ? [...fields, { label: '', value: 'nevejde se', active: false }] : null;
+    if (!pv)
+      return this.at ? [...fields, refusedField(this.s, 'opening.create', this.params(this.at))] : null;
     const temps = openingTempDimensions(pv.model, pv.opening.id, 'ref');
     for (const t of temps)
       fields.push({

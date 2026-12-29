@@ -192,6 +192,19 @@ export class Editor {
     return this.previews.take(this.current, key, () => this.tryRun(def, copyParams(params)));
   }
 
+  /** Proč příkaz s otvorem neprojde, když náhled vrátil null; neznámý důvod = null. */
+  refusal(name: string, params: unknown): string | null {
+    const def = this.options.registry.get(name);
+    if (!def || validate(def.params, params).length) return null;
+    try {
+      const run = def.run(this.current, copyParams(params), { newId: this.nextId, variant: this.variant });
+      return openingViolations(this.current, run.model)[0]?.message ?? null;
+    } catch (e) {
+      if (e instanceof CommandFailure) return e.message;
+      throw e;
+    }
+  }
+
   private tryRun(def: AnyCommand, params: unknown): Model | null {
     countWork('preview');
     try {

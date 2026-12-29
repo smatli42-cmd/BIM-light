@@ -62,7 +62,14 @@ describe(`${T}: nástroj Otvor`, () => {
     b.click(3000, 100);
     const before = b.s.model;
     b.move(3300, 100, { alt: true });
-    expect(b.s.tool.tracker()?.at(-1)?.value).toBe('nevejde se');
+    const why = () => b.s.tool.tracker()?.at(-1)?.value;
+    const width = b.openings()[0]!.width;
+    expect(why()).toBe(
+      `nevejde se: otvor se o ${width - 300} mm překrývá s otvorem ${width} × ${b.openings()[0]!.height} ve stejné stěně`,
+    );
+    b.move(5900, 100, { alt: true });
+    expect(why()).toBe(`nevejde se: otvor by o ${width / 2 - 100} mm vyčníval za konec stěny`);
+    b.move(3300, 100, { alt: true });
     expect(b.s.tool.overlay()).toEqual({});
     b.click(3300, 100, { alt: true });
     expect(b.s.model).toBe(before);
