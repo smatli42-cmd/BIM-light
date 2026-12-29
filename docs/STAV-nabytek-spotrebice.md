@@ -161,3 +161,6 @@ L18. Číslo kusu v upozornění po vložení je to, které má po přečíslov�
 - Nika se počítá ze světlosti přihrádky a hloubky korpusu; vynechaná záda pro troubu zatím nejdou nastavit
   jinak než smazáním zad skříně.
 - Lednice ve vysoké skříni potřebuje přihrádku 1 772–1 788 mm – nastav velikost přihrádky ručně.
+
+Rozhodl Code (zkušební stavby 2026-12-29, k potvrzení): digestoř stojí zády u zdi, ne v líci skříněk, a patří
+do výkresu své linky.

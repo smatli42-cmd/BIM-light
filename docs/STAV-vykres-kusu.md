@@ -106,3 +106,6 @@ V `main` od 27. 12. 2026.
 
 - Popiska kusu s více čarami, otočení na listu o libovolný úhel.
 - Kóta na vrchol obrysu svislého dílce v půdorysu podlaží (v pohledu a řezu jde).
+
+Rozhodl Code (zkušební stavby 2026-12-29, k potvrzení): výkres kusu bere styl půdorysu; když v něm nábytek
+šedne nebo je skrytý (sada Elektro), vezme styl Projekt. Řez linkou do L kótuje jen část desky za rovinou řezu.

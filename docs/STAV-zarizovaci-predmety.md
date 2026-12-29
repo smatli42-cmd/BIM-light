@@ -401,3 +401,6 @@ Kliknutí: Předstěna = 2 (dlaždice a stěna), jak chce návrh kap. 5.
 | Pračka v pohledu: ovládací pás 730–850, kruhová dvířka ve výšce 400, zásuvka | stejně | ano |
 | Žebřík v pohledu | sloupky a příčky ve třech skupinách, mezi nimi mezera na ručník | ano |
 | Ve stylu Studie | pračka obrys, čelo a PR, dřez jen obrys | hrubá podrobnost jako u ostatních předmětů |
+
+Rozhodl Code (zkušební stavby 2026-12-29, k potvrzení): úchytka má značku UCH, stůl ST a průchodka kabelů KP,
+aby umyvadlo, sprcha a pračka (U, S, PR) číslovaly od jedničky. Hotová označení se nemění.

@@ -1,6 +1,6 @@
 # Zkušební stavby 2026-12-29
 
-Čtyři vymyšlené stavby postavené v programu jen myší a klávesnicí (vývojová verze z `main`, okno 1600 × 900 a
+Vymyšlené stavby postavené v programu jen myší a klávesnicí (vývojová verze z `main`, okno 1600 × 900 a
 1366 × 768). Čísla nálezů „stavba-pořadí“ jsou i v názvech testů.
 
 ## Stavba 1: rodinný dům 10 × 8 m
@@ -240,7 +240,7 @@ Ve společné zdi 1.NP vybouráno 3 000 mm, nad otvorem IPE 200 na dvou sloupcí
 | 4-8 | Ve výkresu bourání visely kóty nových zdí ve vzduchu | `00215d5ff`, v `main` |
 | 4-9 | Na výkresu nefungovalo Home ani Z, spodní lišta přibližovala skrytý půdorys a po změně formátu list přetekl | `4769ede06`, v `main` |
 | 4-10 | Výkres s půdorysy a tabulkou se jmenoval „Výkaz stěn“ | `282b3f092`, v `main` |
-| 4-11 | Nová kresba nebo tabulka se položila přes titulek jiné kresby, nebo ji překryl její vlastní širší titulek | `auto/pruchod-stavbou` |
+| 4-11 | Nová kresba nebo tabulka se položila přes titulek jiné kresby, nebo ji překryl její vlastní širší titulek | v `main` |
 
 ### Otevřené
 
@@ -272,6 +272,70 @@ Ve společné zdi 1.NP vybouráno 3 000 mm, nad otvorem IPE 200 na dvou sloupcí
 
 Asi 315 kliků a 310 kláves i s opakováním. Nejvíc: nástup venkovních schodů kolmo na dveře (bez pomocné čáry snadno
 o 10 mm šikmo), klikání mimo plátno do panelu Obsah a fáze, která se nastavuje v každém pohledu zvlášť.
+
+## Stavba 5: interiér bytu
+
+Vnější líc 8 600 × 4 600, zdivo 300, příčka 125, výška 3 000. Obývací pokoj s linkou do L (3 000 a 2 378), vestavěná
+skříň s posuvnými dveřmi, čalouněný panel; koupelna se sprchou, WC a umyvadlem na předstěně 200 × 1 200, obkladem,
+zrcadlem a podhledem 2 600 se svítidly. Zásuvky a vypínače. Devět listů s výkresem linky, skříně, obkladu a podhledu.
+
+### Porovnání na konci
+
+| Co | Ručně | Program |
+| --- | --- | --- |
+| 1.01 | 5 275 × 4 000 = 21,10 m²; obvod 18,55; objem 63,30 | stejné |
+| 1.02 | 2 600 × 4 000 − 0,2 × 3,1 = 9,78 m²; obvod 13,20 | stejné |
+| 1.02 po přepsání kóty 2 600 na 2 800 | 10,58 m² | 10,58 |
+| 1.02 s příčkou 150 | 2 575 × 4 000 − 0,62 = 9,68 m² | 9,68 |
+| Malba nad obkladem 1.02 | 13,2 × 0,5 = 6,60 m² | 6,60 |
+| Stěny 1.01 | 55,65 m² | 55,66 (zaokrouhlení řádků) |
+| Obklad 1.02 | 27,72 + 0,62 (horní plocha předstěny) = 28,34 m² | výkaz povrchů 28,34, výkaz dlaždic 26,63 |
+| Kóty jižní zdi | 300 + 1 250 + 900 + 1 400 + 900 + 825 + 125 + 2 600 + 300 = 8 600 | stejné |
+| Linka, řetěz výšek | 862 + 38 + 550 + 720 = 2 170 | stejné |
+| Skříň A02 | boky 650 × 2 600, příčka 2 484, záda 1 964 × 2 520 | stejné |
+
+Obklad se ve dvou výkazech liší záměrně: výkaz povrchů otvory do 4 m² neodečítá, výkaz dlaždic bere čistou plochu.
+
+### Opravené chyby
+
+| Č. | Co bylo špatně | Kde je oprava |
+| --- | --- | --- |
+| 5-1 až 5-6 | Pracovní deska do L: hloubka jen 578, cizí obrys a natočení ve výkresu kusu, varná deska a dřez mimo osu skříňky, nejasný Spoj na pokos | `254fe0836`, v `main` |
+| 5-8 | Nábytek u předstěny stál v ní, zrcadlo nad ní viselo na jejím líci | `fc707424d`, v `main` |
+| 5-9 | Zrcadlo na desce zůstalo po změně hloubky ve vzduchu | `d08fcc56f`, v `main` |
+| 5-10 | První umyvadlo mělo U2, protože U1 vzala úchytka; stejně sprcha a pračka | `c3df85576`, v `main` |
+| 5-11, 5-12 | Digestoř stála v líci skříněk a chyběla ve výkresu linky | `f9e8cc506`, v `main` |
+| 5-13 | Tažení do prázdna v seznamu výkresů nic neudělalo | `auto/pruchod-stavbou` |
+| 5-14 | Řez linkou do L kótoval i odříznuté rameno desky | `auto/pruchod-stavbou` |
+| 5-15 | Výkres koupelny se založil na A3 a přetekl | `auto/pruchod-stavbou` |
+| 5-16 | Výkres kusu založený ze sady Elektro měl nábytek šedě | `auto/pruchod-stavbou` |
+| 5-17 | „Umístit na výkresy“ u kusovníku selhalo beze slova: dlouhý popis čalounění roztáhl tabulku přes A0 a okna Výkaz a Situace neukazovala hlášky | `auto/pruchod-stavbou` |
+| 5-18 | Řez vedený částí místnosti kreslil čárkovaně i linku za koncem čáry řezu | `auto/pruchod-stavbou` |
+
+### Otevřené
+
+- **Nízká, předáno podhledům:** výkres podhledů kreslí předstěnu vysokou 1 200 jako proříznutou zeď.
+- **5-7, střední, k návrhu:** linka do L nemá rohovou skříňku. Dvířka v rohu zakryje druhé rameno a program to neřekne;
+  každá vložená linka přidá skříňku pod dřez i do druhého ramene.
+- **Nízká:** list s výpisem místností a třemi dalšími tabulkami na A3 se nevejde, program to jen ohlásí.
+- **Nízká:** kusovník nábytku má výchozích 17 sloupců a zabere dva listy A0.
+
+### Návrhy (neprogramováno)
+
+- Samostatné zrcadlo na stěnu; dnes vede cesta přes Šatní desku. Hledání „panel“ v Nový kus nábytku nic nenajde.
+- Zrcadlo, nábytek a zásuvky ve výkresu obkladu (patří k neschválenému výkresu místnosti).
+- Celková výška ve výkresu linky (2 170) nepočítá komín digestoře (2 256).
+
+### Co prošlo
+
+- Přepsání kóty, změna typu příčky, tři kroky Zpět a Znovu; obklad, předstěna, sprcha i umyvadlo se posunuly se zdí.
+- Uložený a znovu otevřený soubor je shodný do posledního znaku.
+- PDF sedmi listů (A1 až A3), půdorys a 3D v tmavém vzhledu v okně 1366 × 768.
+
+### Kde to zdržovalo
+
+326 kliků a 356 kláves i s opakováním. Nejvíc: linka do L (dvě linky, dvě desky, spoj), hledání zrcadla a listy, které
+nešly založit přetažením.
 
 ## Nálezy předané z jiných kontrol (2026-12-29)
 
