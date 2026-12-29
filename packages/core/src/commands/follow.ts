@@ -6,6 +6,7 @@ import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
 import { followCeilingSheets } from '../ceiling-sheet/follow.ts';
 import { followCeilings } from '../ceiling/follow.ts';
 import { followCutouts } from '../cutout/follow.ts';
+import { followDimRows } from '../dimension/follow-rows.ts';
 import { followDims } from '../drafting/dim2d-follow.ts';
 import { followWorktops } from '../worktop/follow.ts';
 import { followAssemblies } from '../furniture-assembly/follow.ts';
@@ -114,7 +115,8 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   // Složky Pohledů nakonec: pohledy už jsou všechny založené, nebo smazané.
   // Výkres podhledů až po podhledech: kóty, detaily a místa na listu.
   const pieces = followPieces(b, followPanelMarks(b, followTypeMarks(b, done)), notes);
-  const drawn = followCeilingSheets(b, pieces, id, notes);
+  // Řady kót zůstanou v jedné čáře – až když všechno kótované stojí.
+  const drawn = followDimRows(b, followCeilingSheets(b, pieces, id, notes));
   return followViewFolders(
     b,
     pruneLabelOffsets(followLabels(cut, followFixtureTags(b, drawn))),

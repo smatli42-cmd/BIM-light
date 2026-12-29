@@ -90,3 +90,8 @@ papíře – vzhled se nezmění.
 12. **Výška číslic** se měří pro každé písmo a tučnost zvlášť (poměr výšky „0“ k velikosti písma), takže výška
     čísla i mezera 1 mm nad čarou platí v každém písmu. Migrace zobrazení 11 → 12 a projektu 56 → 57 doplní
     stylům ISOCPEUR a písmo čísla null – vzhled beze změny. Náhled kreslené kóty (při vkládání) má výchozí písmo.
+
+## Rozhodl Code (zkušební stavby 2026-12-29, k potvrzení)
+
+1. **Řada kót zůstane řadou i po změně stěn:** co leželo v jedné čáře, v ní leží i po změně tloušťky; vede ji kóta
+   kotvená nejblíž čáře (u kótovaného líce).
