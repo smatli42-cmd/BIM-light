@@ -17,6 +17,7 @@ import {
   type HandleParam,
 } from './handle-type.ts';
 import { mergedWhole } from '../../cabinet/inside-merge.ts';
+import { barThickness, equalParts, withSplit } from '../../cabinet/inside-split.ts';
 import { copies, withRail } from '../../cabinet/space-copies.ts';
 import { laidSpaces, rebuildCabinet, spaceKey, spacesOf, spacesProblem } from '../../cabinet/spaces.ts';
 import {
@@ -32,7 +33,7 @@ import {
   type SpaceFront,
   type SpaceNode,
 } from '../../cabinet/types.ts';
-import { removedAfterMerge, removedAfterSplit } from '../../cabinet/removed.ts';
+import { removedAfterMerge } from '../../cabinet/removed.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { GridPathError, mergeAt, nodeAt, partSizes, replaceAt, setSplit } from '../../panel-grid/edit.ts';
@@ -92,7 +93,7 @@ export const cabinetSplitSpace = defineCommand<{
   description:
     'Rozdělí přihrádku path skříně cabinetId na count stejných dílů (výchozí 2): dir cols = svisle ' +
     '(příčky), rows = vodorovně (pevné police). frontOnly = true dělí bez desky, jen obsah a čelo (dvoje ' +
-    'dvířka nad sebou, zásuvky nad otevřenou policí – bez pevné police). Díly převezmou obsah přihrádky (vodorovně bez polic, zásuvky se rozdělí); pár dvířek ' +
+    'dvířka nad sebou, zásuvky nad otevřenou policí – bez pevné police). Díly převezmou obsah přihrádky (vodorovně bez polic, zásuvky se rozdělí; police v ručních výškách zůstanou stát); pár dvířek ' +
     'rozdělený svisle dá jedna dvířka do každého dílu. double = true dělí dvojitou deskou (dvě desky vedle ' +
     'sebe – dvě skříně v jednom korpusu), gap = mezera mezi nimi (mm, výchozí 0).',
   group: GROUP,
@@ -110,28 +111,22 @@ export const cabinetSplitSpace = defineCommand<{
   ),
   examples: [{ cabinetId: '<id skříně>', path: [], dir: 'cols', count: 2 }],
   run(model, { cabinetId, path, dir, count = 2, frontOnly, double, gap = 0 }) {
-    return change(
-      model,
-      cabinetId,
-      (root) =>
-        replaceAt(root, path, (n) => {
-          if (n.kind !== 'panel') throw new GridPathError('Rozdělit jde jen přihrádka, ne dělení');
-          const children = copies(n as CabinetSpace, dir, Math.round(count), !!frontOnly);
-          const s: GridSplit<CabinetSpace> = {
-            kind: 'split',
-            dir,
-            sizes: children.map(() => null),
-            children,
-            bar: frontOnly ? 0 : null,
-            ...(double && !frontOnly && { double: Math.max(0, gap) }),
-          };
-          return s;
-        }),
-      (r) => {
-        const old = nodeAt(spacesOf(cabinetOf(model, cabinetId)), path) as CabinetSpace;
-        return removedAfterSplit(r, path, Math.round(count), old.front === 'doors' && dir === 'cols');
-      },
-    );
+    const c = corpusOf(model, cabinetId);
+    if (!hasNode(spacesOf(c), path)) fail('invalid', `V mřížce není pole ${path.join('.')}`);
+    const laid = laidSpaces(c).spaces.find((x) => spaceKey(x.path) === spaceKey(path));
+    if (!laid) fail('invalid', 'Rozdělit jde jen přihrádka, ne dělení');
+    const n = Math.round(count);
+    const old = nodeAt(spacesOf(c), path) as CabinetSpace;
+    const children = copies(old, dir, n, !!frontOnly);
+    const between = double && !frontOnly ? { double: Math.max(0, gap) } : {};
+    const s: GridSplit<CabinetSpace> = {
+      ...{ kind: 'split', dir, children, sizes: children.map(() => null) },
+      ...{ bar: frontOnly ? 0 : null, ...between },
+    };
+    const bar = frontOnly ? 0 : barThickness(c) * (double ? 2 : 1) + (between.double ?? 0);
+    const parts = equalParts(laid.rect, dir, n, bar);
+    const next = withSplit(c, path, s, parts, old.front === 'doors' && dir === 'cols');
+    return typeof next === 'string' ? fail('invalid', next) : { model: putCabinet(model, next) };
   },
 });
 

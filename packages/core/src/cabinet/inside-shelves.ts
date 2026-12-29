@@ -55,12 +55,19 @@ export interface ShelfPart {
   readonly path: GridPath;
 }
 
-/** Police v ručních výškách podle dílů: pro každý díl ty, které v něm stojí (nastavitelné, výsuvné). */
-export function placedByPart(c: Cabinet, path: GridPath, parts: readonly ShelfPart[]) {
+/**
+ * Police v ručních výškách podle dílů: pro každý díl ty, které v něm stojí (nastavitelné, výsuvné) odspodu. `byCenter` =
+ * mezi díly není deska, police na hranici patří dílu, ve kterém má střed.
+ */
+export function placedByPart(c: Cabinet, path: GridPath, parts: readonly ShelfPart[], byCenter = false) {
   const all = shelvesIn(c, path);
   if (!all.some((b) => b.locked)) return null;
+  const inside = (r: GridRect, b: Board) => {
+    const mid = b.z + b.thickness / 2;
+    return byCenter ? mid >= r.z0 && mid < r.z1 : b.z >= r.z0 && b.z + b.thickness <= r.z1;
+  };
   const within = (r: GridRect, kind: ShelfKind) =>
-    all.filter((b) => b.gen?.startsWith(kind) && b.z >= r.z0 && b.z + b.thickness <= r.z1);
+    all.filter((b) => b.gen?.startsWith(kind) && inside(r, b)).sort((a, b) => a.z - b.z);
   return parts.map((p) => ({
     path: p.path,
     shelf: within(p.rect, 'shelf'),
@@ -83,12 +90,15 @@ function sources(placed: PlacedShelves): ReadonlyMap<string, Board> {
 /** Klíč dílce, který zanikne: přestavba ho zruší i s tím, co na něm stojí, a jeho číslo nedá jinému. */
 export const GONE = 'gone:';
 
-/** Před dělením: police přejde do prvního dílu, ve kterém stojí (kování a dekor zůstanou na ní), jiná zanikne. */
-export function handShelves(c: Cabinet, path: GridPath, placed: PlacedShelves): Cabinet {
+/**
+ * Před dělením: police přejde do prvního dílu, ve kterém stojí (kování a dekor zůstanou na ní), jiná zanikne. `keep` =
+ * dělí se jen čelo, police si nechá i ruční míry.
+ */
+export function handShelves(c: Cabinet, path: GridPath, placed: PlacedShelves, keep = false): Cabinet {
   const gens = new Map<string, string>();
   for (const [gen, b] of sources(placed)) if (!gens.has(b.id)) gens.set(b.id, gen);
   const boards = c.boards.map((b) =>
-    inSpace(b, path) ? { ...unlocked(b), gen: gens.get(b.id) ?? GONE + b.gen } : b,
+    inSpace(b, path) ? { ...(keep ? b : unlocked(b)), gen: gens.get(b.id) ?? GONE + b.gen } : b,
   );
   return { ...c, boards };
 }

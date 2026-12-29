@@ -79,6 +79,37 @@ export function rowParts(
   });
 }
 
+/**
+ * Přihrádka `path` rozdělená na `node` s díly na místech `parts`: police v ručních výškách zůstanou stát, každá v dílu,
+ * ve kterém je. Bez desky mezi díly (`bar` 0, dělí se jen čelo) se police vodorovným dělením vůbec nemění.
+ */
+export function withSplit(
+  c: Cabinet,
+  path: GridPath,
+  node: GridSplit<CabinetSpace>,
+  parts: readonly GridRect[],
+  pair: boolean,
+): Cabinet | string {
+  const places = parts.map((rect, i) => ({ rect, path: [...path, i] }));
+  const face = node.bar === 0 && node.dir === 'rows';
+  const placed = placedByPart(c, path, places, face);
+  const kids = node.children.map((k, i) =>
+    placed && k.kind === 'panel'
+      ? {
+          ...k,
+          shelves: placed[i]?.shelf.length ?? 0,
+          ...(k.pullOuts !== undefined && { pullOuts: placed[i]?.pullout.length ?? 0 }),
+        }
+      : k,
+  );
+  const next = withTree(
+    placed ? handShelves(c, path, placed, face) : c,
+    replaceAt<CabinetSpace>(spacesOf(c), path, () => ({ ...node, children: kids })),
+    removedAfterSplit(c.removed, path, node.children.length, pair),
+  );
+  return typeof next === 'string' || !placed || face ? next : putShelves(next, placed);
+}
+
 /** Rozdělí přihrádku na díly `children`; smazané dílce zůstanou smazané i v dílech, police v ručních výškách stojí. */
 function divided(
   c: Cabinet,
@@ -88,26 +119,19 @@ function divided(
   children: readonly CabinetSpace[],
   parts: readonly GridRect[],
 ): Cabinet | string {
-  const placed = placedByPart(
-    c,
-    s.path,
-    parts.map((rect, i) => ({ rect, path: [...s.path, i] })),
-  );
-  const kids = placed
-    ? children.map((k, i) => ({
-        ...k,
-        shelves: placed[i]?.shelf.length ?? 0,
-        ...(k.pullOuts !== undefined && { pullOuts: placed[i]?.pullout.length ?? 0 }),
-      }))
-    : children;
-  const node: GridSplit<CabinetSpace> = { kind: 'split', dir, sizes, children: kids, bar: null };
-  const pair = s.panel.front === 'doors' && dir === 'cols';
-  const next = withTree(
-    placed ? handShelves(c, s.path, placed) : c,
-    replaceAt<CabinetSpace>(spacesOf(c), s.path, () => node),
-    removedAfterSplit(c.removed, s.path, children.length, pair),
-  );
-  return typeof next === 'string' || !placed ? next : putShelves(next, placed);
+  const node: GridSplit<CabinetSpace> = { kind: 'split', dir, sizes, children, bar: null };
+  return withSplit(c, s.path, node, parts, s.panel.front === 'doors' && dir === 'cols');
+}
+
+/** Místa n stejných dílů přihrádky s deskou `t` mezi nimi (vodorovně shora). */
+export function equalParts(r: GridRect, dir: SplitDir, n: number, t: number): GridRect[] {
+  // Police jdou přes celou šířku, sloupcům stačí rozsah výšek.
+  if (dir === 'cols') return Array.from({ length: n }, () => r);
+  const h = (r.z1 - r.z0 - (n - 1) * t) / n;
+  return Array.from({ length: n }, (_, i) => {
+    const z1 = r.z1 - i * (h + t);
+    return { ...r, z0: z1 - h, z1 };
+  });
 }
 
 /** Příčka s levou hranou v x. */
@@ -139,15 +163,7 @@ export function divideEqual(
 ): Cabinet | string {
   const sizes = Array.from({ length: n + 1 }, () => null);
   const [r, t] = [s.rect, barThickness(c)];
-  if (dir === 'cols') {
-    // Police jdou přes celou šířku, dílům stačí rozsah výšek.
-    const all = sizes.map(() => r);
-    return divided(c, s, dir, sizes, copies(s.panel, 'cols', n + 1), all);
-  }
-  const h = (r.z1 - r.z0 - n * t) / (n + 1);
-  const parts = sizes.map((_, i) => {
-    const z1 = r.z1 - i * (h + t);
-    return { ...r, z0: z1 - h, z1 };
-  });
+  const parts = equalParts(r, dir, n + 1, t);
+  if (dir === 'cols') return divided(c, s, dir, sizes, copies(s.panel, 'cols', n + 1), parts);
   return divided(c, s, dir, sizes, rowParts(s.panel, r, parts, keepAll), parts);
 }

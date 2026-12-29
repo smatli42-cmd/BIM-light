@@ -4,16 +4,16 @@ import { nodeAt, replaceAt } from '../panel-grid/edit.ts';
 import type { GridPath, GridSplit } from '../panel-grid/types.ts';
 import { equalRow, rowAt, type RowKind } from './inside-equal.ts';
 import { joinAt, type Joined } from './inside-join.ts';
-import { divideEqual, withTree } from './inside-split.ts';
+import { divideEqual, equalParts, withSplit, withTree } from './inside-split.ts';
 import { withContents } from './inside-merge.ts';
 import { unlocked } from './placed-shelves.ts';
 import { handProblem } from './hand-boards.ts';
-import { removedAfterSplit } from './removed.ts';
 import { copies, pairOf } from './space-copies.ts';
 import { laidSpaces, spaceKey, spacesOf } from './spaces.ts';
 import type { Cabinet, CabinetSpace, SpaceNode } from './types.ts';
 
 type Split = GridSplit<CabinetSpace>;
+const NO_SPACE = 'Tady není přihrádka skříně';
 
 const at = (n: SpaceNode, path: GridPath) => nodeAt<CabinetSpace>(n, path);
 
@@ -76,11 +76,8 @@ function splitFace(c: Cabinet, path: GridPath, sp: CabinetSpace, kind: RowKind):
   const children = copies(sp, kind.dir, 2, true);
   const node: Split = { kind: 'split', dir: kind.dir, sizes: [null, null], children, bar: 0 };
   const pair = sp.front === 'doors' && kind.dir === 'cols';
-  return withTree(
-    c,
-    replaceAt<CabinetSpace>(spacesOf(c), path, () => node),
-    removedAfterSplit(c.removed, path, 2, pair),
-  );
+  const rect = laidRect(c, path);
+  return rect ? withSplit(c, path, node, equalParts(rect, kind.dir, 2, 0), pair) : NO_SPACE;
 }
 
 /** Přidá do řady na `path` jednu přihrádku (a desku před ní) a řadu srovná; přihrádku rozdělí na dvě stejné. */
@@ -91,7 +88,7 @@ export function addToRow(c: Cabinet, path: GridPath, kind: RowKind): Cabinet | s
   if (!row) {
     if (kind.front) return splitFace(c, path, node as CabinetSpace, kind);
     const laid = laidSpaces(c).spaces.find((s) => spaceKey(s.path) === spaceKey(path));
-    return laid ? divideEqual(c, laid, kind.dir, 1, true) : 'Tady není přihrádka skříně';
+    return laid ? divideEqual(c, laid, kind.dir, 1, true) : NO_SPACE;
   }
   const free = freeBars(c, path, kind);
   if (typeof free === 'string') return free;
