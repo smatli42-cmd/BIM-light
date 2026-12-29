@@ -3,11 +3,18 @@
 // Souhrn skupiny řekne, co kontrola našla. Stejné dotazy a testid jako dosavadní sekce Kontrola.
 import type { CheckIssue } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { liveIssues, pickIssue, startLiveCheck, storeyIssues } from '../../session/check-issues.ts';
+import {
+  checkModel,
+  integrityText,
+  liveIssues,
+  pickIssue,
+  startLiveCheck,
+  storeyIssues,
+  type IntegrityResult,
+} from '../../session/check-issues.ts';
 import type { Session } from '../../session/session.ts';
 import { FixtureLimitFields } from '../fixtures/FixtureLimits.tsx';
 import { IssueList } from '../infobox/IssueList.tsx';
-import type { IntegrityResult } from '../infobox/ModelCheck.tsx';
 import { Group, Link } from './parts.tsx';
 
 function summary(issues: CheckIssue[] | null, all: IntegrityResult | null): string {
@@ -16,7 +23,11 @@ function summary(issues: CheckIssue[] | null, all: IntegrityResult | null): stri
   if (issues) parts.push(issues.length ? `podlaží: varování ${issues.length}` : 'podlaží v pořádku');
   if (all)
     parts.push(
-      all.issues.length ? `model: porušení ${all.errors}, varování ${all.warnings}` : 'model v pořádku',
+      all.issues.length
+        ? `model: porušení ${all.errors}, varování ${all.warnings}`
+        : all.storeys
+          ? `varování: ${all.storeys}`
+          : 'model v pořádku',
     );
   return parts.join(', ');
 }
@@ -41,10 +52,7 @@ export function CheckGroup({ s }: { s: Session }) {
   const issues = liveIssues(s) ?? found;
   const [all, setAll] = useState<IntegrityResult | null>(null);
   const run = () => (startLiveCheck(s), setFound(storeyIssues(s)));
-  const runAll = () => {
-    const r = s.editor.query('model.integrity', {});
-    setAll(r.ok ? (r.data as IntegrityResult) : { errors: 0, warnings: 0, issues: [] });
-  };
+  const runAll = () => setAll(checkModel(s));
   return (
     <Group
       s={s}
@@ -77,9 +85,7 @@ export function CheckGroup({ s }: { s: Session }) {
       </Link>
       {all && (
         <p class="muted" data-testid="integrity-count">
-          {all.issues.length === 0
-            ? 'Model je v pořádku.'
-            : `Porušení: ${all.errors}, varování: ${all.warnings}`}
+          {integrityText(all)}
         </p>
       )}
       {all && <Integrity s={s} res={all} />}

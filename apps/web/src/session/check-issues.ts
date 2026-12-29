@@ -6,19 +6,48 @@ import {
   type CheckIssue,
   type FootingCheckKind,
   type Id,
+  type IntegrityIssue,
   type Model,
 } from '@bim-light/core';
 import { fixtureLimits } from './fixture-limits.ts';
 import { selectIds } from './groups.ts';
 import type { Session } from './session.ts';
 
+export interface IntegrityResult {
+  errors: number;
+  warnings: number;
+  issues: IntegrityIssue[];
+  /** Podlaží s varováním kontroly podlaží a jejich počet („1.NP (2), 2.NP (1)“). */
+  storeys?: string;
+}
+
 export const isFootingIssue = (i: CheckIssue): boolean => FOOTING_CHECKS.includes(i.kind as FootingCheckKind);
 
 /** Varování podlaží; základy první (jejich pořadí = čísla v půdorysu). */
-export function storeyIssues(s: Session): CheckIssue[] {
-  const r = s.editor.query('model.check', { storeyId: s.storeyId, fixtureLimits: fixtureLimits() });
+export function storeyIssues(s: Session, storeyId: Id = s.storeyId): CheckIssue[] {
+  const r = s.editor.query('model.check', { storeyId, fixtureLimits: fixtureLimits() });
   const all = r.ok ? (r.data as CheckIssue[]) : [];
   return [...all.filter(isFootingIssue), ...all.filter((i) => !isFootingIssue(i))];
+}
+
+/** Kontrola celistvosti a kde jsou varování kontroly podlaží – „v pořádku“ o nich nesmí mlčet. */
+export function checkModel(s: Session): IntegrityResult {
+  const r = s.editor.query('model.integrity', {});
+  const res = r.ok ? (r.data as IntegrityResult) : { errors: 0, warnings: 0, issues: [] };
+  const storeys = Object.values(s.model.storeys)
+    .map((st) => ({ name: st.name, n: storeyIssues(s, st.id).length }))
+    .filter((x) => x.n > 0)
+    .map((x) => `${x.name} (${x.n})`);
+  return { ...res, storeys: storeys.join(', ') };
+}
+
+/** Věta pod „Zkontrolovat celý model“. */
+export function integrityText(res: IntegrityResult): string {
+  const where =
+    res.storeys && `Varování jsou na podlaží ${res.storeys} – otevři ho a dej Zkontrolovat podlaží.`;
+  if (res.issues.length)
+    return [`Porušení: ${res.errors}, varování: ${res.warnings}`, where].filter(Boolean).join('. ');
+  return where ? `Data modelu jsou v pořádku. ${where}` : 'Model je v pořádku.';
 }
 
 /** Vybere dotčené prvky varování. */

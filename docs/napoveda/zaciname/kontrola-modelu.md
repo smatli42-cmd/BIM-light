@@ -10,7 +10,8 @@ typ trámu s materiálem, který někdo smazal, nebo dvě okna se stejným ozna�
 v Revitu. Kontrola **nic nemaže a nic neopravuje**, jen vypíše, co našla.
 
 Je to jiná kontrola než **Zkontrolovat podlaží** – ta hledá chyby kreslení (překryté stěny, nenapojené
-konce, velmi krátké stěny, [chyby v základech](napoveda:zaklady)) a model při nich zůstává v pořádku.
+konce, velmi krátké stěny, nábytek zasahující do stěny, [chyby v základech](napoveda:zaklady)) a data modelu
+při nich zůstávají v pořádku. Když nějaká jsou, kontrola celého modelu řekne, na kterém podlaží.
 
 ## Jak ji spustit
 

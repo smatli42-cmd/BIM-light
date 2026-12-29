@@ -4,17 +4,11 @@
 // model.integrity): odkazy na neexistující prvky, typy, podlaží, zdvojená id a označení. Nic nemění.
 import type { CheckIssue, IntegrityIssue, Model } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { storeyIssues } from '../../session/check-issues.ts';
+import { checkModel, integrityText, storeyIssues, type IntegrityResult } from '../../session/check-issues.ts';
 import { selectIds } from '../../session/groups.ts';
 import type { Session } from '../../session/session.ts';
 import { IssueList } from './IssueList.tsx';
 import { Section } from './Section.tsx';
-
-export interface IntegrityResult {
-  errors: number;
-  warnings: number;
-  issues: IntegrityIssue[];
-}
 
 /** Výsledek kontroly a model, pro který platí; po úpravě modelu je starý a program to řekne. */
 function useCheck<T>(s: Session, compute: () => T) {
@@ -36,10 +30,7 @@ const Old = () => (
 );
 
 function IntegrityList({ s }: { s: Session }) {
-  const check = useCheck(s, (): IntegrityResult => {
-    const r = s.editor.query('model.integrity', {});
-    return r.ok ? (r.data as IntegrityResult) : { errors: 0, warnings: 0, issues: [] };
-  });
+  const check = useCheck(s, (): IntegrityResult => checkModel(s));
   const { data: res, run } = check;
   const pick = (i: IntegrityIssue) => {
     if (!s.model.elements[i.id]) return;
@@ -53,9 +44,7 @@ function IntegrityList({ s }: { s: Session }) {
       </button>
       {res && (
         <p class="muted" data-testid="integrity-count">
-          {res.issues.length === 0
-            ? 'Model je v pořádku.'
-            : `Porušení: ${res.errors}, varování: ${res.warnings}`}
+          {integrityText(res)}
         </p>
       )}
       {check.old && <Old />}
