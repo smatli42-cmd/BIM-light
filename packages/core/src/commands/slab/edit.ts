@@ -2,10 +2,10 @@
 // Pohne se jen vybraná deska (základ 25); stěny stojí a vazby hran se určí znovu dotykem.
 import { add, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
-import { STATUSES, type Status } from '../../model/types.ts';
+import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { putElements, putSlabOpenings } from '../../model/update.ts';
 import { shiftOpenings } from '../slab-opening/edit.ts';
-import { SLAB_FUNCTIONS, type SlabFunction } from '../../slab/types.ts';
+import { SLAB_FUNCTIONS, type Slab, type SlabFunction } from '../../slab/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { slabIfcClass } from './create.ts';
@@ -22,12 +22,23 @@ export interface SlabUpdateParams {
   status?: Status;
 }
 
+/**
+ * Funkce desky po výměně typu: kdo měl výchozí funkci starého typu, dostane výchozí nového (základová deska
+ * změněná na strop není dál základová, i v IFC). Ručně zvolená funkce a plochá střecha s vpustmi zůstanou.
+ */
+function functionFor(model: Model, s: Slab, p: Omit<SlabUpdateParams, 'slabIds'>): SlabFunction {
+  if (p.slabFunction) return p.slabFunction;
+  const byType = s.slabFunction === model.slabTypes[s.typeId]?.slabFunction && s.slabFunction !== 'roof';
+  return p.typeId && byType ? slabTypeOf(model, p.typeId).slabFunction : s.slabFunction;
+}
+
 export const slabUpdate = defineCommand<SlabUpdateParams>({
   name: 'slab.update',
   label: 'Vlastnosti desky',
   description:
     'Změní vybraným deskám typ (skladbu), horní líc nad podlažím (topOffset, mm), funkci ' +
-    '(structure = nosná deska, floor = skladba podlahy) nebo stav. Obrys se nemění. Plochá střecha změněná na ' +
+    '(structure = nosná deska, floor = skladba podlahy; beze změny funkce ji výměna typu převezme z nového typu, ' +
+    'byla-li výchozí) nebo stav. Obrys se nemění. Plochá střecha změněná na ' +
     'jinou funkci přijde o vpusti a kačírkový pás.',
   group: 'Deska',
   params: S.object(
@@ -43,8 +54,9 @@ export const slabUpdate = defineCommand<SlabUpdateParams>({
   run(model, { slabIds, ...p }) {
     if (p.typeId) slabTypeOf(model, p.typeId);
     const out = slabIds.map((id) => {
-      const s = { ...slabOf(model, id), ...p };
-      return { ...s, ifcClass: slabIfcClass(s.slabFunction) };
+      const s = slabOf(model, id);
+      const slabFunction = functionFor(model, s, p);
+      return { ...s, ...p, slabFunction, ifcClass: slabIfcClass(slabFunction) };
     });
     const r = withoutRoofParts(
       putElements(model, out),

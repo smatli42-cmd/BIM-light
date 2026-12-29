@@ -141,3 +141,10 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 5. **Podlaha v širokém otvoru (nález z praxe 2026-12-28):** každá místnost dostane jen úsek otvoru, ke kterému
    přiléhá; pod čelem příčky a pod zdí postavenou v otvoru podlaha není. Volby *celá jedné straně / žádná* platí
    pro všechny úseky (`room/floor.ts`).
+
+## Rozhodl Code (zkušební stavby 2026-12-29, k potvrzení)
+
+1. **Výměna typu desky:** měla-li deska funkci podle starého typu, vezme si funkci nového (základová deska změněná
+   na strop je dál nosná deska, i v IFC). Ručně zvolená funkce a plochá střecha zůstanou. Vzor: v Revitu je funkce
+   vlastností typu.
+2. **Podlaha podle místnosti zkopírovaná i s místností** (kopie podlaží) sleduje kopii místnosti, ne jen stěny.
