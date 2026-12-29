@@ -18,7 +18,7 @@ type Placed = SlabOpening & { readonly roofPlace: RoofOpeningPlace };
 const label = (m: Model, o: SlabOpening): string =>
   [o.fill?.tag, roofWindowType(m, o)?.name].filter(Boolean).join(' ') || 'bez označení';
 
-const middle = (o: SlabOpening) => {
+export const middle = (o: SlabOpening) => {
   const n = o.outline.length || 1;
   return { x: o.outline.reduce((s, p) => s + p.x / n, 0), y: o.outline.reduce((s, p) => s + p.y / n, 0) };
 };

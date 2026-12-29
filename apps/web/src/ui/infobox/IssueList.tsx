@@ -20,6 +20,8 @@ const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   dimText: '✎',
   terrainRt: '⛰',
   roofWindowGap: '◫',
+  roofWindowPlane: '◫',
+  dormerPlace: '⌂',
   furnitureWall: '▣',
   furnitureClash: '▣',
   partClash: '▣',

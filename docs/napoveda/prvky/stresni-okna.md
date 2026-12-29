@@ -82,6 +82,10 @@ Typicky: dvě okna 600 mm od sebe – klikni na jedno, na číslo k druhému a n
 - **Osvětlení:** dotaz `room.daylight` sečte sklo oken ve stěnách a střešních oken nad místností a porovná
   ho s podlahou; pod 1/10 (obytná místnost) dá varování.
 
+Když okno po změně sklonu nebo obrysu střechy přejede přes hřeben či nároží, program to hned napíše a najde to i
+*Kontrola* v panelu půdorysu. Stejně hlásí vikýř, který se do změněné střechy nevejde: zůstane v původním tvaru, dokud
+mu nezměníte míry.
+
 ## Typický postup – podkroví
 
 1. Střecha a krov z generátoru (krokve po ~1 m), viz Krov.

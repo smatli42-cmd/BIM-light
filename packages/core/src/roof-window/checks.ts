@@ -35,7 +35,8 @@ export function roofOpeningGap(a: RoofOpeningPlace, b: RoofOpeningPlace): number
   return Math.max(ds, dt);
 }
 
-function crossesPlane(model: Model, f: RoofWindowFrame, p: RoofOpeningPlace): boolean {
+/** Přesahuje otvor přes hranu své roviny (hřeben, nároží, úžlabí, okap)? */
+export function crossesPlane(model: Model, f: RoofWindowFrame, p: RoofOpeningPlace): boolean {
   const plane = roofGeometry(model, f.roof).planes.find((x) => x.edge === p.edge);
   return !!plane && openingCorners(f, p, 0).some((q) => !insidePoly(q, plane.polygon));
 }

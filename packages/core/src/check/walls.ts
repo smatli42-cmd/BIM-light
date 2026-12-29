@@ -39,6 +39,8 @@ export type CheckKind =
   | 'dimText'
   | 'terrainRt'
   | 'roofWindowGap'
+  | 'roofWindowPlane'
+  | 'dormerPlace'
   | DrainageCheckKind
   | CabinetClashKind
   | FootingCheckKind

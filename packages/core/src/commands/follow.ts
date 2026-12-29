@@ -33,6 +33,7 @@ import { followSlabs } from '../slab/link.ts';
 import { followStairs } from '../stair/follow.ts';
 import { followFronts } from '../wall-front/follow.ts';
 import { followTurned } from '../wall-turn/follow.ts';
+import { roofPlaceNotes } from '../check/roof-place.ts';
 import { followElevations } from './section/auto.ts';
 import { followTerrainLevels } from '../level-dim/terrain-section.ts';
 import type { CommandContext } from './types.ts';
@@ -45,6 +46,7 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   const own: string[] = [];
   // Předstěna za svou stěnou jako první: otvory, předměty i místnosti pak vidí hotové stěny.
   const m = followOnce(b, followTurned(b, followFronts(b, after, own)), ctx, own);
+  if (notes) own.push(...roofPlaceNotes(b, m));
   notes?.push(...own.filter((n, i) => own.indexOf(n) === i && !notes.includes(n)));
   return m;
 }
