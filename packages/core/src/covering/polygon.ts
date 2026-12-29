@@ -33,8 +33,9 @@ function fromMulti(m: MultiPolygon): PlanePolygon[] {
     .filter((p) => p.outer.length >= 3 && Math.abs(signedArea(p.outer)) > 1);
 }
 
+/** Mnohoúhelník z obrysu; obrys bez plochy (méně než tři body) žádný nedá. */
 export const planePolygon = (outer: readonly Vec2[]): PlanePolygon[] =>
-  fromMulti(clipped(pc.union, toMulti([{ outer, holes: [] }])));
+  outer.length < 3 ? [] : fromMulti(clipped(pc.union, toMulti([{ outer, holes: [] }])));
 
 /** Víc otvorů než MANY se odečítá po dávkách – paměť knihovny roste s druhou mocninou počtu překrytých otvorů. */
 const MANY = 300;
