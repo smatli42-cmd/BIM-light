@@ -112,7 +112,7 @@ const LOST: readonly Row[] = [
 ];
 
 const BROKEN: readonly Row[] = [
-  ['elements', 'edges', [], undefined, kind('slab', 'category')],
+  ['elements', 'edges', [], 'edges', kind('slab', 'category')],
   ['rooms', 'coverings.divisions', { w: null }, 'coverings.divisions.w'],
   ['rooms', 'coverings.divisions', { w: { parts: [] } }, 'coverings.divisions.w.dividers'],
   [
