@@ -190,6 +190,9 @@ describe(`${S}: DXF se známou geometrií → import`, () => {
     // Bajty CP1250 zapsané ručně (část znaků) a UTF-8.
     const cp = Uint8Array.from([0x8e, 0x6c, 0x75, 0x9d, 0x20, 0xf9, 0xec, 0xf8, 0xe8, 0xcf]);
     expect(decodeDxf(cp)).toBe('Žluť ůěřčĎ');
-    expect(decodeDxf(new TextEncoder().encode(line))).toBe(line);
+    const utf = [...encodeURIComponent(line).matchAll(/%(..)|(.)/g)].map(([, h, c]) =>
+      h ? parseInt(h, 16) : c!.charCodeAt(0),
+    );
+    expect(decodeDxf(Uint8Array.from(utf))).toBe(line);
   });
 });

@@ -4,7 +4,7 @@ import { usableModel } from '../draw-guard/drawable.ts';
 import { withoutExcludedParts } from '../group/excluded.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { roundDecimals, type ScheduleField, type ScheduleSourceDef } from './fields.ts';
+import { formatCell, roundDecimals, type ScheduleField, type ScheduleSourceDef } from './fields.ts';
 import { LAYERS_SOURCE } from './source-layers.ts';
 import { TYPES_SOURCE } from './source-types.ts';
 import { WALLS_SOURCE } from './source-walls.ts';
@@ -151,6 +151,12 @@ function groupsOf(rows: readonly ScheduleRow[], by: readonly string[]): Schedule
   return [...map.values()];
 }
 
+/** Hodnota v záhlaví skupiny psaná jako v buňce; „ano“ bez názvu sloupce by nic neřeklo, prázdná = pomlčka. */
+function groupTitle(f: ScheduleField | undefined, v: CellValue | undefined): string {
+  const text = formatCell(f, v) || '–';
+  return typeof v === 'boolean' && f ? `${f.label}: ${text}` : text;
+}
+
 /** Skrytá buňka: co je na obrázku vidět (zrcadlené šikmé okno nepatří na řádek s nezrcadleným). */
 const LOOK_CELL = '@obrázek';
 
@@ -194,7 +200,7 @@ export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
       continue;
     }
     if (def.groupBy.length) {
-      const label = def.groupBy.map((k) => String(g[0]?.[k] ?? '')).join(' · ');
+      const label = def.groupBy.map((k) => groupTitle(known.get(k), g[0]?.[k])).join(' · ');
       rows.push({ kind: 'group', cells: {}, label });
     }
     rows.push(

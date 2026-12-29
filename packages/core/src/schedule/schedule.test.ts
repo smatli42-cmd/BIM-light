@@ -139,6 +139,27 @@ describe('základ 8: obecný mechanismus tabulek', () => {
     expect(first).toBe('S1;Zdivo 300;300;1;4,00;12,00;1,80;10,20;3,060');
     expect(last).toMatch(/^Celkem;/);
   });
+
+  it('základ 8: „Celkem“ v CSV nezmizí, ani když je první sloupec sčítaný (kontrola výstupů V-10)', () => {
+    const { f } = oneWall();
+    const def = { ...f.model.schedules['schedule-walls']!, fields: ['length', 'mark', 'netArea'] };
+    expect(scheduleToCsv(computeSchedule(f.model, def)).trim().split('\r\n')).toEqual([
+      'Délka (m);Značka;Plocha čistá (m²)',
+      '4,00;S1;10,20',
+      '4,00;Celkem;10,20',
+    ]);
+  });
+
+  it('základ 8: záhlaví skupiny píše hodnotu jako buňka – ano / ne s názvem a desetinná čárka (V-11)', () => {
+    const { f } = oneWall();
+    const heads = (key: string) => {
+      const def = { ...f.model.schedules['schedule-walls']!, groupBy: [key], itemize: true };
+      return computeSchedule(f.model, def).rows.flatMap((r) => (r.kind === 'group' ? [r.label] : []));
+    };
+    expect(heads('loadBearing')[0]).toMatch(/^.+: (ano|ne)$/);
+    expect(heads('grossArea')).toEqual(['12,00']);
+    expect(heads('fireRating')).toEqual(['–']);
+  });
 });
 
 describe('fronta R1204-5: výkaz desek a překryv otvorů', () => {
