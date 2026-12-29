@@ -40,7 +40,7 @@ export function OsnapModes({ s, prefix }: { s: Session; prefix: string }) {
             aria-checked={on.has(d.mode)}
             data-testid={`${prefix}-osnap-${d.mode}`}
             class={on.has(d.mode) ? 'on' : ''}
-            title={`${d.label} – jen pro jeden bod napiš ${d.alias[0]} v příkazovém řádku`}
+            title={`${d.label} – jen pro jeden bod napiš ${d.alias[0]} v příkazovém řádku Editoru 2D`}
             onClick={() => change(s, on.has(d.mode) ? { remove: [d.mode] } : { add: [d.mode] })}
           >
             <span class="check-mark">{on.has(d.mode) ? '✓' : ''}</span>

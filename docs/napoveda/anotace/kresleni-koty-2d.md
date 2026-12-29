@@ -8,8 +8,9 @@ skupiny: []
 ---
 **Kreslení a kóty 2D** doplňují [2D kresbu](napoveda:kresba-2d) a [úpravy](napoveda:upravy-2d) o tvary
 a kóty známé z CAD programů. Fungují stejně v **půdorysu**, v **okně řezu**, na **výkrese**, v **editoru
-razítka** a v **okně Editoru 2D**. Zkratku napiš do příkazového řádku (jako v AutoCADu), nebo vyber tlačítko
-v liště. Zkus [scénu kreslení a kót](ukazka:ed34) – každé stanoviště má popis, co na něm udělat.
+razítka** a v **okně Editoru 2D**. Nástroje jsou v paletě vlevo: klikni
+na **trojúhelníček** v rohu Čáry, Oblouku, Obdélníku, Šrafy nebo Kóty a vyber z nabídky. Zkratky v závorkách (jako
+v AutoCADu) platí v okně Editoru 2D, kde se píšou do příkazového řádku pod plátnem. Zkus [scénu kreslení a kót](ukazka:ed34) – každé stanoviště má popis, co na něm udělat.
 
 ## Kreslení
 
@@ -50,14 +51,14 @@ kolem kliku. Uzavřené tvary uvnitř zůstanou bez šrafy (**ostrůvky**), **I*
 - **Úhel (DAN)** – klik na dvě čáry, táhni do výseče, kterou chceš měřit.
 - **Délka oblouku (DAR)** – klik na oblouk, táhni polohu (⌒ 314,2).
 
-- **Dvojklik na kótu** (ve Výběru) otevře u textu pole s číslem: napiš nové a Enter (nebo klikni jinam) – změní se **rozměr**
+- **Dvojklik na čáru kóty** (ve Výběru; samotné číslo klik nechytí) otevře u textu pole s číslem: napiš nové a Enter (nebo klikni jinam) – změní se **rozměr**
   (posune se kótovaná čára; u kóty bez vazby bod pod jejím koncem). Esc zruší. Text kóty dvojklik nikdy
   nepřepíše.
 - **Přepsat text…** (tlačítko ⋯ vedle textu vybrané kóty, panel vlastností, nebo pravé tlačítko na kótě) – jen `<>` se skutečnou hodnotou („cca <>“, „<> světlá“) nebo
   text bez číslic („EQ“). Jiné číslo program odmítne, aby kóta nikdy neukazovala jiný rozměr, než jaký je.
   Přepsaný text je na obrazovce podtržený (v tisku ne) a Kontrola ho vypíše s tlačítkem **Vrátit skutečnou
   hodnotu**.
-- **Hodnota kóty (DV)** – totéž jako nástroj: klik na kótu, napiš novou hodnotu a Enter: změní se kótovaný tvar (poloměr,
+- **Hodnota kóty (DV)** – totéž jako nástroj (v půdorysu *Kóta › Přepsat hodnotu kóty*): klik na čáru kóty, napiš novou hodnotu a Enter: změní se kótovaný tvar (poloměr,
   úhel druhé čáry, délka oblouku, poloha bodu).
 
 Kóty jsou **navázané** na kótovaný tvar: když ho upravíš, kóta měří znovu. Zkopíruješ-li tvar i s kótou, kopie kóty měří kopii.

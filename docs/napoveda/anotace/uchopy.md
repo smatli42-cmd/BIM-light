@@ -33,7 +33,7 @@ pak se vrátí nastavení. Bez rozkresleného nástroje `TAN` dál spustí tečn
 V liště nahoře je jedno **Přesunout**, **Kopírovat** a **Zrcadlit** pro všechno vybrané – stěny, prvky
 i [2D kresbu](napoveda:kresba-2d) najednou (jako v AutoCADu a Revitu). Vyber stěnu i čáru, klikni Přesunout,
 základní bod a cíl: pohne se obojím a **Zpět** to vrátí jedním krokem. Zrcadlit nechá originál, Shift+klik
-ho nahradí. V řezu, na výkrese a v Editoru 2D jsou tytéž nástroje se zkratkami `M`, `CO`, `MI`.
+ho nahradí. V řezu, na výkrese a v Editoru 2D jsou tytéž nástroje; v Editoru 2D mají zkratky `M`, `CO`, `MI`.
 
 ## Pro AI
 

@@ -11,6 +11,10 @@ skupiny: []
 řezu**, na **výkrese** a v **editoru razítka**. Zkus
 [scénu úprav](ukazka:ed1) – každé stanoviště má popis, co na něm udělat.
 
+V půdorysu a v řezu jsou v horní liště: *Prodloužit ▾* (Prodloužit, Oříznout), *Upravit 2D ▾* (Odsadit, Zaoblit,
+Zkosit, Rozložit, **Rozdělit** = *Přerušit čáru*, **Spojit** = *Spojit čáry*), *Velikost ▾* (**Měřítko** = *Změnit velikost*,
+Protáhnout), *Otočit*, *Pole* a *Vlastnosti*. Zkratky v závorkách platí v Editoru 2D.
+
 ## Jak se ovládají
 
 1. **Vyber** – klik na čáru ji přidá a zvýrazní (znovu klik ubere); víc čar oknem: tah do prázdna (nebo
