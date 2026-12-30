@@ -7,6 +7,7 @@ poradi: 2
 ## Myš
 
 - **Kolečko** přibližuje k místu kurzoru, **prostřední tlačítko** posouvá výkres.
+- Na **touchpadu** přibližuje posun dvěma prsty i štípnutí.
 - **Klik** na prvek ho vybere, **Shift+klik** přidá další, **tažení z prázdného místa** vybere rámečkem.
 - **Podržení** myši nad prvkem ukáže kartu s jeho údaji (délka, plocha…).
 - **Prvky nad sebou** (místnost na desce, trám v desce, prvek ve skupině): **Tab** předvybere další prvek pod
