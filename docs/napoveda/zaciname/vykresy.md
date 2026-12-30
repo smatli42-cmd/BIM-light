@@ -94,6 +94,8 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 - **Export do PDF**: *Soubor › Exportovat PDF…* nebo tlačítko na otevřeném výkresu – [podrobně](napoveda:export-pdf).
 - **Nejmenší, kam se vejde** (info box › List): zvolí nejmenší formát (A4 → A0, pak A4×n), do kterého se
   vejdou kresby, texty a razítko. Obsah zůstane na místě vůči razítku vpravo dole.
+  Když kresba po změně měřítka nebo modelu přeroste rámeček nebo zajede pod razítko, je tu upozornění; stejné
+  dostaneš po exportu do PDF.
 
 ## Pro AI
 

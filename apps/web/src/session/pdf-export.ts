@@ -2,7 +2,9 @@
 // dotaz jako pro AI (sheet.exportPdf). Stav je u sezení, takže export běží dál i po zavření okna.
 import {
   orderedSheets,
+  overflowNotes,
   PDF_DEFAULTS,
+  sheetLabel,
   type Id,
   type PdfColors,
   type PdfExportPlan,
@@ -130,12 +132,20 @@ function finish(s: Session, outcome: PdfOutcome | null) {
   s.changed();
 }
 
+/** Kresby mimo rámeček nebo pod razítkem: vytisknou se neúplné, export na ně upozorní. */
+const overflowOf = (s: Session): string[] =>
+  pickedSheets(s).flatMap((id) => {
+    const sh = s.model.sheets[id];
+    return sh ? overflowNotes(s.model, id).map((t) => `${sheetLabel(s.model, sh)}: ${t}`) : [];
+  });
+
 export async function startPdfExport(s: Session): Promise<void> {
   const st = pdfState(s);
   if (st.run) return;
   const r = s.editor.query('sheet.exportPdf', { sheetIds: pickedSheets(s), ...st.choices });
   if (!r.ok) return finish(s, { ok: false, text: r.error.message, notes: [] });
   st.outcome = null;
+  const over = overflowOf(s);
   st.run = runPdfExport(s.model, r.data as PdfExportPlan, (p) => {
     st.progress = p;
     s.changed();
@@ -145,7 +155,7 @@ export async function startPdfExport(s: Session): Promise<void> {
     const files = await st.run.result;
     if (!files) return finish(s, null);
     await savePdf(files);
-    finish(s, { ok: true, text: doneText(files), notes: files.flatMap((f) => f.notes) });
+    finish(s, { ok: true, text: doneText(files), notes: [...files.flatMap((f) => f.notes), ...over] });
   } catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     finish(s, { ok: false, text: `Export PDF se nepovedl: ${why}`, notes: [] });
