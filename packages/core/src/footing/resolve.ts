@@ -32,11 +32,6 @@ export function hostOf(m: Model, f: Footing): Wall | Beam | null {
   return el?.category === 'wall' || el?.category === 'beam' ? el : null;
 }
 
-export function hostWallOf(m: Model, f: Footing): Wall | null {
-  const el = hostOf(m, f);
-  return el?.category === 'wall' ? el : null;
-}
-
 /** Základ pod stěnou nebo sloupkem, nebo null. */
 export function footingUnder(m: Model, hostId: Id): Footing | null {
   const rel = foundationRelations(m).find((r) => r.hostId === hostId);

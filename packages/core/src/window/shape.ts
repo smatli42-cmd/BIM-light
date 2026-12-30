@@ -8,9 +8,6 @@ import type { WindowShape } from './types.ts';
 /** Počet úseků oblouku / kruhu. */
 export const ARC_SEGMENTS = 24;
 
-/** Bod v rovině okna (x, z) – jako Vec2 s y = z. */
-export type ViewPoint = Vec2;
-
 function arc(cx: number, cz: number, rx: number, rz: number, a0: number, a1: number, n: number): Vec2[] {
   return Array.from({ length: n + 1 }, (_, i) => {
     const a = a0 + ((a1 - a0) * i) / n;

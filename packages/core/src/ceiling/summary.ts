@@ -128,5 +128,3 @@ export const heightLimits = (structure: number, highest = structure) => ({
   clear: { min: MIN_CLEAR_HEIGHT, max: Math.max(MIN_CLEAR_HEIGHT, highest - MIN_CEILING_DROP) },
   drop: { min: MIN_CEILING_DROP, max: MAX_CEILING_DROP },
 });
-
-export const planArea = (s: CeilingSolved): number => polygonsArea(s.plan);

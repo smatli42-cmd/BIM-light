@@ -21,8 +21,6 @@ export type RailingSegment =
   | { readonly kind: 'slab-edge'; readonly slabId: Id; readonly from: number; readonly to: number }
   | { readonly kind: 'free'; readonly points: readonly Vec2[] };
 
-export const RAILING_SEGMENT_KINDS = ['stair', 'slab-edge', 'free'] as const;
-
 import type { PostProfile, RailProfile } from './profiles.ts';
 export type { PostProfile, RailProfile } from './profiles.ts';
 

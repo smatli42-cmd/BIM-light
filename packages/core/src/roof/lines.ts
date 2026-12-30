@@ -8,7 +8,6 @@ import { planeZ } from './planes.ts';
 import type { Vec3 } from './skeleton.ts';
 
 export type RoofLineKind = 'eave' | 'gable' | 'ridge' | 'hip' | 'valley';
-export const ROOF_LINE_KINDS: readonly RoofLineKind[] = ['eave', 'gable', 'ridge', 'hip', 'valley'];
 
 export interface RoofLine {
   readonly kind: RoofLineKind;

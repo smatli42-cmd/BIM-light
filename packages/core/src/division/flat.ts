@@ -7,8 +7,6 @@ import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import type { RunExtent } from './segments.ts';
 
-export const FLAT_KEYS: readonly FlatPlace[] = ['floor', 'ceiling'];
-
 export const isFlatKey = (key: string): key is FlatPlace => key === 'floor' || key === 'ceiling';
 
 /** Rozměry plochy podlahy / stropu pro dělení (jeden úsek, jedna zóna); null u neuzavřené místnosti. */

@@ -56,10 +56,6 @@ export const BEAM_METHODS: Readonly<Record<BeamMethod, MethodDef>> = {
   },
 };
 export const BEAM_METHOD_LIST = Object.keys(BEAM_METHODS) as BeamMethod[];
-/** Zpětná kompatibilita: názvy metod. */
-export const BEAM_METHOD_NAMES: Readonly<Record<BeamMethod, string>> = Object.fromEntries(
-  BEAM_METHOD_LIST.map((m) => [m, BEAM_METHODS[m].name]),
-) as Record<BeamMethod, string>;
 
 const BY_ROLE: Readonly<Record<BeamPlane, Partial<Record<BeamRole, BeamMethod>>>> = {
   plan: {

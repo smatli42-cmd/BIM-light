@@ -10,9 +10,6 @@ import type { Room } from './types.ts';
 
 export const allRooms = (model: Model): Room[] => Object.values(model.rooms);
 
-export const findRoom = (model: Model, id: Id | null | undefined): Room | undefined =>
-  id ? model.rooms[id] : undefined;
-
 const sameGroup = (a: Room, b: Room) =>
   a.storeyId === b.storeyId &&
   a.status === b.status &&

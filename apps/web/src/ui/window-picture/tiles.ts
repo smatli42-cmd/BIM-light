@@ -2,7 +2,6 @@
 // ukázkovém typu – dlaždice tak ukazuje jen svou volbu, ne rozdíly upravovaného typu.
 import {
   panel,
-  split,
   STRAIGHT,
   templateByKey,
   typeFromTemplate,
@@ -19,7 +18,6 @@ import {
 import { miniature } from './elev.ts';
 import { planTile } from './plan.ts';
 import { roofTile } from './roof-section.ts';
-import { sectionTile } from './section.ts';
 
 /** Typ ze šablony jen pro obrázek (není v modelu). */
 export function sampleType(key: string, patch: Partial<WindowType> = {}): WindowType {
@@ -40,12 +38,6 @@ function keep(key: string, draw: () => string): string {
 
 const window2 = (patch: Partial<WindowType> = {}) =>
   sampleType('okno-2k', { placement: { ref: 'core', offset: 0 }, ...patch });
-const door = () =>
-  sampleType('dvere-vchodove', {
-    joint: 10,
-    placement: { ref: 'core', offset: 0 },
-    frame: { width: 80, depth: 90, sash: 0, color: '', materialName: '' },
-  });
 
 export const templateTile = (key: string): string =>
   keep(`tpl ${key}`, () => miniature(sampleType(key), 64, 56, { pad: 4 }));
@@ -75,21 +67,6 @@ export const shapeTile = (kind: WindowShapeKind): string =>
     return miniature(t, 46, 52, { lvl: 1, pad: 4 });
   });
 
-/** Dělení pole: sloupek, štulp, příčka. */
-export const joinTile = (kind: 'bar' | 'stulp' | 'row'): string =>
-  keep(`join ${kind}`, () => {
-    const grid =
-      kind === 'row'
-        ? split('rows', [panel('fixed'), panel('fixed')], [380, null])
-        : split(
-            'cols',
-            [panel('turn', 'left'), panel('turn', 'right')],
-            [null, null],
-            kind === 'stulp' ? 0 : null,
-          );
-    return miniature(sampleType('okno-1k', { width: 1000, height: 1100, grid }), 46, 52, { lvl: 1, pad: 4 });
-  });
-
 export const placeTile = (ref: PlacementRef): string =>
   keep(`place ${ref}`, () => {
     const placement = { ref, offset: ref === 'exterior' ? 40 : 0 };
@@ -104,17 +81,6 @@ export const revealTile = (side: 'exterior' | 'interior', kind: Reveal['kind']):
     const placement = { ref: 'center', offset: 0 } as const;
     return planTile(window2({ placement, insulationOverlap: 0, reveals }), 104, 76);
   });
-
-export const lintelTile = (on: boolean): string =>
-  keep(`lintel ${on}`, () => {
-    const t = window2();
-    return sectionTile(t.lintel ? { ...t, lintel: { ...t.lintel, on } } : t, 'head', 84, 60);
-  });
-
-export const thresholdTile = (threshold: number): string =>
-  keep(`threshold ${threshold}`, () =>
-    sectionTile({ ...door(), door: { leaf: 70, threshold } }, 'floor', 84, 52),
-  );
 
 const roofWindow = (patch: Partial<RoofWindowSpec>): WindowType => {
   const t = sampleType('stresni-kyvne-78x118');

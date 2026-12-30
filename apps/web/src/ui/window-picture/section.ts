@@ -1,5 +1,4 @@
-// Svislý řez s kótami; výška se přeruší (parapetní zdivo, sklo), aby detail zůstal velký. Dlaždice voleb
-// ukazují jen parapet, nadpraží nebo práh.
+// Svislý řez s kótami; výška se přeruší (parapetní zdivo, sklo), aby detail zůstal velký.
 import type { WindowType } from '@bim-light/core';
 import { caption, clipped, hatches, picture, uid, type Mapper } from './base.ts';
 import { grow, PREVIEW, type ViewSize } from './elev.ts';
@@ -94,27 +93,4 @@ export function section(t: WindowType, size: ViewSize = PREVIEW): string {
   g += sectionDims({ t, d, y: heightOf(bands), x, side, edge });
   g += caption([x(side[0]) + 2, 13], 'vně') + caption([x(side[1]) - 2, 13], 'uvnitř', 'end');
   return picture(w, h, g, { label: `${esc(t.name)} – svislý řez` });
-}
-
-export type SectionZone = 'sill' | 'head' | 'floor';
-
-/** Dlaždice volby: výřez parapetu, nadpraží nebo prahu bez kót. */
-export function sectionTile(t: WindowType, zone: SectionZone, w: number, h: number): string {
-  const d = wallDepths(t);
-  const [z0, z1] = [t.sill, t.sill + t.height];
-  const z: Span = {
-    sill: [z0 - 230, z0 + 330],
-    head: [z1 - 300, z1 + lintelHeight(t) + 100],
-    floor: [-150, 300],
-  }[zone] as [number, number];
-  const outer = t.sills.outer.on && d.exterior ? t.sills.outer.overhang : 0;
-  const side: Span = [-outer - 45, d.total + (t.sills.inner.on ? t.sills.inner.overhang : 0) + 80];
-  const s = Math.min(0.38, (h - 6) / (z[1] - z[0]), (w - 8) / (side[1] - side[0]));
-  const ox = (w - (side[1] - side[0]) * s) / 2 - side[0] * s;
-  const base = 3 + (h - 6 + (z[1] - z[0]) * s) / 2;
-  const id = uid();
-  const m: Mapper = (a, b) => [ox + a * s, base - (b - z[0]) * s];
-  const body = sectionScene({ t, d, m, id });
-  const clip = clipped(`${id}k`, [0, base - (z[1] - z[0]) * s], [w, base], body);
-  return picture(w, h, hatches(id) + clip, { cls: 'sm' });
 }

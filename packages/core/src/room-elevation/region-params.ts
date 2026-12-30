@@ -74,19 +74,6 @@ export function moveDividerParams(model: Model, hit: ElevationDividerHit, q: Vec
   return { ...base, d: ['start', 'end', 'floor', 'ceiling'].includes(from) ? Math.max(0, dist) : dist, from };
 }
 
-/** Buňka zóny (bez dílu) v bodě `q` roviny panelu: podpis a zóna, nebo null. */
-export function panelCellAt(
-  room: Room,
-  p: RoomElevationPanel,
-  q: Vec2,
-): { cell: string; zone: number } | null {
-  const l = panelLayout(room, p);
-  if (!l) return null;
-  const k = cellAt(l.grid, q.x, q.y);
-  const c = k >= 0 && l.owner[k] === null ? l.grid.cells[k] : undefined;
-  return c ? { cell: c.key, zone: c.zone } : null;
-}
-
 /**
  * Obálka cíle nástroje Dělit v bodě `q` roviny panelu (náhled čáry): díl pod bodem, jinak buňka zóny;
  * `surface` = celý panel (Shift). Null u panelu bez plochy dělení (ostění).

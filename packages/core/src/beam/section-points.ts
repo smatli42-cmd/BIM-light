@@ -8,8 +8,6 @@ import { atFrame, effectiveFrame, toFrame, type SectionFrame } from '../section/
 import type { Section } from '../section/types.ts';
 import { beamSolid } from './geometry.ts';
 import type { Beam, BeamPoint } from './types.ts';
-import { allBeams } from './queries.ts';
-import { beamCut } from './section.ts';
 
 /** Úsek řezu, do kterého spadá u (zalomený řez), jinak nejbližší. */
 function partAt(f: SectionFrame, u: number) {
@@ -46,17 +44,5 @@ export function beamEndsInSection(model: Model, s: Section, b: Beam) {
     const p = end === 'start' ? axis.a : axis.b;
     const q = toFrame(f, p);
     return { end, u: q.u, z: p.z, d: q.d };
-  });
-}
-
-/** Body pro přichytávání v řezu: rohy proříznutých průřezů trámů a konce os trámů v rovině řezu. */
-export function sectionBeamSnaps(model: Model, s: Section): Vec2[] {
-  const f = effectiveFrame(model.sectionPresets, s);
-  return allBeams(model).flatMap((b) => {
-    const corners = beamCut(model, b, f, s.range).flatMap((p) => p.shapes.flatMap((sh) => sh.outer));
-    const ends = beamEndsInSection(model, s, b)
-      .filter((e) => f.parts.some((p) => Math.abs(e.d - p.d0) < 1))
-      .map((e) => ({ x: e.u, y: e.z }));
-    return [...corners, ...ends];
   });
 }

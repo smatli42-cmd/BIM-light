@@ -41,8 +41,6 @@ export interface AiSessionOptions {
   readonly stepPrefix?: string;
 }
 
-export type AiChanges = ReturnType<AiSession['changes']>;
-
 type StairLine = { id: string; error: string } | { id: string; label: string; perFlight: number[] };
 
 const fail = (code: string, message: string): ToolReply => ({ ok: false, error: { code, message } });

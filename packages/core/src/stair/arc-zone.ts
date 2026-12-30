@@ -3,7 +3,7 @@
 // a středovým úhlem `sweep` (°, kladně = proti směru hodin = schodiště zahýbá doleva). Okraje se ukládají
 // začátkem a koncem (`left` / `right` = [začátek, konec]) jako u přímého ramene, konec se vždy dopočítá
 // z začátku a úhlu (nemůže se rozejít). První hrana leží na paprsku ze středu. Jen čistá geometrie.
-import { add, angleOf, cross, dist, mul, norm, rotate, sub, type Vec2 } from '../geometry/index.ts';
+import { add, cross, dist, mul, norm, rotate, sub, type Vec2 } from '../geometry/index.ts';
 
 export interface StairFlightArc {
   /** Střed oblouků okrajů (mm). */
@@ -45,9 +45,6 @@ export function arcTangent(a: StairFlightArc, p: Vec2): Vec2 {
   const t = { x: -r.y, y: r.x };
   return a.sweep >= 0 ? t : mul(t, -1);
 }
-
-/** Úhel paprsku ze středu k bodu (rad). */
-export const rayAngle = (a: StairFlightArc, p: Vec2): number => angleOf(sub(p, a.center));
 
 /** Chyba tvaru oblouku zóny (geometrie, ne norma), nebo null. */
 export function arcError(a: StairFlightArc, left: Vec2, right: Vec2): string | null {

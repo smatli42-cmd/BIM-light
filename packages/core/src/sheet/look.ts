@@ -35,8 +35,6 @@ export const SHEET_GRAPHICS_DEFAULT: SheetGraphics = {
   titleTemplate: '{Číslo kresby}  {Název pohledu}  {Měřítko}',
 };
 
-export const SHEET_GRAPHICS_KEYS = Object.keys(SHEET_GRAPHICS_DEFAULT) as (keyof SheetGraphics)[];
-
 export interface SheetLook {
   readonly frame: Stroke;
   readonly block: Stroke;
