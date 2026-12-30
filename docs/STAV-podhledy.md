@@ -421,6 +421,11 @@ P10, podkroví (29. 12. 2026):
      Popis hranice 1 300 se tam zkrátí na „h = 1 300 mm“.
 106. **Předloha s úrovněmi** a podkroví se při založení vylučují, úrovně jdou přidat potom.
 107. **Druhý klik** na stisknutý obrázek podhled narovná. Obrázky se ukážou jen v místnosti pod šikmou střechou.
+108. **Podkroví pryč (kontrola 30. 12. 2026).** Smazání podhledu bere i předstěny, které založil, jedním krokem, i klávesou
+    Delete. Předstěna s otvorem, kótou nebo ruční úpravou (hloubka, výška, kraje, typ) zůstane jako obyčejná a hláška řekne
+    proč; stejně při přepnutí jinam. Předměty přejdou na stěnu za ní, i to se řekne. Podhled založený pod krokvemi si
+    pamatuje rovnou výšku: výchozí, sníženou, aby se vešel celý. Je-li střecha níž než 2 000, dostane výšku vodorovné části
+    (2 500 nebo pod kleštinami) a hláška řekne, proč nekryje celou místnost.
 
 ### P10: maketa × program
 

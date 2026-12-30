@@ -5,12 +5,12 @@ import { solvedCeiling } from '../../ceiling/solve.ts';
 import { carryEdges } from '../../ceiling/edge-carry.ts';
 import type { Ceiling, CeilingLevel, CeilingOutline } from '../../ceiling/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
-import { omitIds } from '../../model/update.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { OUTLINE_SCHEMA, validOutline } from '../slab/shared.ts';
 import { defineCommand, fail } from '../types.ts';
 import { roomForCeiling } from './create.ts';
+import { withoutCeilings } from './attic-fronts-off.ts';
 import { levelsOf, withLevels } from './level-shared.ts';
 import { reshapedRing, RING_SCHEMA, withRadius } from './ring.ts';
 import {
@@ -117,11 +117,13 @@ export const ceilingSetOutline = defineCommand<{
 export const ceilingDelete = defineCommand<{ ceilingIds: string[] }>({
   name: 'ceiling.delete',
   label: 'Smazat podhled',
-  description: 'Smaže podhledy; světlá výška místnosti se vrátí ke konstrukci. Typy podhledů zůstanou.',
+  description:
+    'Smaže podhledy; světlá výška místnosti se vrátí ke konstrukci. Typy podhledů zůstanou. Předstěny, které podhled v ' +
+    'podkroví založil, smaže s ním; upravenou ručně, s otvorem nebo kótou nechá a řekne to v notes.',
   group: GROUP,
   params: S.object({ ceilingIds: IDS_SCHEMA }, ['ceilingIds']),
   run(model, p) {
     p.ceilingIds.forEach((id) => ceilingOf(model, id));
-    return { model: { ...model, ceilings: omitIds(model.ceilings, p.ceilingIds) } };
+    return withoutCeilings(model, p.ceilingIds);
   },
 });

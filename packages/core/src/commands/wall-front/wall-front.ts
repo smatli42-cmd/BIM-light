@@ -212,14 +212,17 @@ export const wallFrontUpdate = defineCommand<Sizes & { wallId: Id }>({
       const had = coveredHoles(m, line, was, now).map((o) => o.id);
       keepOpen(withoutWalls(m, [w.id]), line, span, p.height === undefined ? now : p.height, had);
     }
+    // Upravená ručně už není podhledu v podkroví, ten ji dál nemaže ani nemění.
+    const { attic, ...front } = w.front;
+    const notes = attic ? ['Předstěna je teď vaše: podhled v podkroví ji už nesmaže ani nezmění.'] : [];
     const next: FrontWall = {
-      ...w,
+      ...{ ...w, front },
       typeId,
       ...(p.height !== undefined && { height: binding(m, w.storeyId, p.height) }),
       ...(moved && { path: seat(line, span, isFlipped(line, w.path)).path }),
     };
-    if (!moved && p.height === undefined) return { model: putElements(m, [next]) };
+    if (!moved && p.height === undefined) return { model: putElements(m, [next]), notes };
     const off = offFront(m, w, line, span, topOf(putElements(m, [next]), next));
-    return { model: onFront(putElements(off, [next]), line, next, span) };
+    return { model: onFront(putElements(off, [next]), line, next, span), notes };
   },
 });
