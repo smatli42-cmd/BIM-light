@@ -1,6 +1,6 @@
 // Plátno výkresu (návrh výkresových listů 3.5): při otevření se list vejde do okna; překreslí se při každé
 // změně modelu (kresby jsou živé – nic se neukládá jako obrázek). Ovládání v sheet-input.ts.
-import { fitCanvas } from '../canvas-size.ts';
+import { fitCanvas } from '../../canvas/canvas-size.ts';
 import { fieldKeepsKey } from '../../keys/field.ts';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Vec2 } from '@bim-light/core';
@@ -24,6 +24,7 @@ export interface TitleEdit {
   readonly h: number;
 }
 import { paintSheet, PaperViewport } from './sheet-render.ts';
+import { wheelZoomStep } from '../../canvas/wheel.ts';
 
 function painter(
   canvas: HTMLCanvasElement,
@@ -79,7 +80,7 @@ function pointIn(canvas: HTMLCanvasElement, e: MouseEvent): Vec2 {
 const wheelZoom =
   (v: PaperViewport, at: (e: MouseEvent) => Vec2, schedule: () => void) => (e: WheelEvent) => {
     e.preventDefault();
-    v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15);
+    v.zoomAt(at(e), wheelZoomStep(e));
     schedule();
   };
 

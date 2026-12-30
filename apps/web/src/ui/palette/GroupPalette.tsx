@@ -8,7 +8,15 @@ import { Icon } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuHead, MenuItem } from '../kit/Menu.tsx';
-import { flatTools, menuTools, paletteLevels, type Level, type PalGroup, type PalTool } from './pal-model.ts';
+import {
+  flatTools,
+  menuTools,
+  paletteLayout,
+  paletteLevels,
+  type Level,
+  type PalGroup,
+  type PalTool,
+} from './pal-model.ts';
 import '../../styles/palette-b.css';
 
 /** Akce jednoho nástroje palety. */
@@ -208,13 +216,15 @@ export function GroupPalette(p: {
 }) {
   const { ref, h } = useHeight();
   const levels = paletteLevels(p.groups, h);
+  const { cols, heads } = paletteLayout(p.groups, levels, h);
   return (
     <nav
-      class={`cpal${p.class ? ` ${p.class}` : ''}`}
+      class={`cpal${heads ? '' : ' no-heads'}${p.class ? ` ${p.class}` : ''}`}
       ref={ref}
       aria-label={p.label}
       data-testid={p.testid}
       data-levels={levels.join('')}
+      style={cols > 2 ? { '--cpal-cols': cols } : undefined}
     >
       <div class="cpal-g">
         <Single tools={p.tools} tool={p.select} />

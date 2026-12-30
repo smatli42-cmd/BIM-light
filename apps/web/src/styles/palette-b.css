@@ -24,9 +24,13 @@
   /* Nadpis nesmí přetéct přes sousední panel a spolknout jeho kliky. */
   overflow: hidden;
 }
+.cpal.no-heads > .cpal-h {
+  height: 0.25rem;
+  padding: 0;
+}
 .cpal-g {
   display: grid;
-  grid-template-columns: 3.17rem 3.17rem;
+  grid-template-columns: repeat(var(--cpal-cols, 2), 3.17rem);
   gap: 1px;
 }
 .cpal-b {

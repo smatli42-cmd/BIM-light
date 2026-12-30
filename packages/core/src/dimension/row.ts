@@ -14,17 +14,16 @@ import {
   norm,
   projectOnCarrier,
   sub,
-  tangentAt,
   type Vec2,
 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { spreadRow, type NumberMove, type RowNumber, type RowText } from '../section-dim/spread.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
-import { lineAnchor } from './align.ts';
 import { dimensionText } from './format.ts';
 import type { DimensionLayout } from './layout.ts';
 import { textPlace } from './layout-text.ts';
+import { lineBase } from './line-base.ts';
 import { dimensionProblem, facePath, measureDimension } from './measure.ts';
 import { openingDimBelow } from './opening-text.ts';
 import { radialPoints } from './radial.ts';
@@ -35,7 +34,7 @@ export function anchors(model: Model, d: LinearDimension) {
   const fa = facePath(model, d.refs[0]);
   const fb = facePath(model, d.refs[1]);
   const radial = radialPoints(fa, fb, d.offset);
-  const base = radial?.base ?? add(lineAnchor(fa, d), mul(tangentAt(fa, 'start'), d.offset));
+  const base = radial?.base ?? lineBase(fa, d);
   const pB = radial?.pB ?? projectOnCarrier(base, carrierOf(fb));
   // Odkazová čára začíná v bodě líce nejblíž kótovací čáře (u konce líce), ne uprostřed líce – jinak by
   // kóta k líci kolmé stěny (kóta celé stěny) táhla čáru přes celý dům (oprava 2026-11-26).

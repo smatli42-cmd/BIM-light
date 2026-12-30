@@ -90,4 +90,23 @@ describe('základy 8: výkaz se rovná geometrii', () => {
     expect(allWalls(e.model).map((w) => wallQuantities(e.model, w, 0).volume)).not.toEqual(before);
     expect(volumeProblems(e.model, read)).toEqual([]);
   });
+
+  it('základy 8: okno přes rovinu střechy ubere štítové zdi jen část pod střechou', () => {
+    const f = fixture();
+    const wallIds = f.run('wall.rectangle', { storeyId: f.storeyId, typeId: f.type('Zdivo 300'), a: { x: 0, y: 0 }, b: { x: 6000, y: 8000 } }); // prettier-ignore
+    const [roofId] = f.run('roof.create', {
+      ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'gable', slope: 45, refOffset: 1800 },
+      rect: { a: { x: -300, y: -300 }, b: { x: 6300, y: 8300 } },
+    });
+    f.run('wall.attachRoof', { wallIds, roofId });
+    const gable = wallIds.find((id) => f.wall(id).path.kind === 'line' && Math.abs(f.wall(id).path.end.y - f.wall(id).path.start.y) < 1)!; // prettier-ignore
+    const free = wallQuantities(f.model, f.wall(gable), 0);
+    f.run('opening.create', { wallId: gable, offset: 350, width: 1000, height: 2300, sill: 600 });
+    const cut = wallQuantities(f.model, f.wall(gable), 0);
+    const taken = free.volume - cut.volume;
+    expect(taken).toBeGreaterThan(0.3);
+    expect(taken).toBeLessThan(2.3 * 0.3 - 0.01);
+    expect(free.netArea - cut.netArea).toBeCloseTo(taken / 0.3, 3);
+    expect(volumeProblems(f.model, read)).toEqual([]);
+  });
 });

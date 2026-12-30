@@ -85,16 +85,20 @@ export function segmentsPoints(segs: readonly Path[]): Vec2[] {
   return out;
 }
 
-/** Plocha lomené čáry se znaménkem (kladná = proti směru hodin), počítá s oblouky. */
+/** Plocha lomené čáry se znaménkem (kladná = proti směru hodin); obloukové úseky přesně (kruhová úseč). */
 export function draftSignedArea(p: DraftPath): number {
-  const pts = pathPoints(p);
-  let a = 0;
-  for (let i = 0; i < pts.length; i++) {
-    const u = pts[i] as Vec2;
+  const pts = p.points;
+  let area = 0;
+  pts.forEach((u, i) => {
     const v = pts[(i + 1) % pts.length] as Vec2;
-    a += u.x * v.y - v.x * u.y;
+    area += (u.x * v.y - v.x * u.y) / 2;
+  });
+  for (const s of pathSegments({ ...p, closed: true })) {
+    if (s.kind !== 'arc') continue;
+    const { radius, sweep } = arcData(s);
+    area += (radius ** 2 / 2) * (sweep - Math.sin(sweep));
   }
-  return a / 2;
+  return area;
 }
 
 /** Plocha šrafy (obrys bez ostrůvků) v mm². */

@@ -139,7 +139,7 @@ describe('revize 58-1: okna se překreslí, když se jich změna týká', SLOW, 
         active.controller.down({ ...at(300, 300), button: 1 });
         active.controller.move(at(330, 320));
         active.controller.up({ ...at(330, 320), button: 1 });
-        active.controller.wheel(400, 400, -240);
+        active.controller.wheel(400, 400, { deltaY: -240 });
       }),
     ).toBe(true);
     expect(calls(passive)).toBe(p);
@@ -157,7 +157,7 @@ describe('revize 58-1: okna se překreslí, když se jich změna týká', SLOW, 
     expect(
       painted(passive, () => {
         for (let i = 0; i < 5; i++) passive.controller.move(at(100 + i * 9, 200 + i * 7));
-        passive.controller.wheel(300, 300, -240);
+        passive.controller.wheel(300, 300, { deltaY: -240 });
       }),
     ).toBe(true);
     // První okno se pohybem ani zoomem druhého nevykreslilo a jeho výřez se nezměnil.

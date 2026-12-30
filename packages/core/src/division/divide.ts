@@ -163,7 +163,12 @@ export function divideTarget(
   const d: Divider = { id, ...(t.run > 0 && { run: t.run }), ...spec, ends };
   const r = splitGroups(div, exts, t.run, [d], (_, k) => opts.surface === true || set.has(k));
   if (!r.created.length) return 'Čára díl nerozdělí (leží na hraně nebo už tam čára je)';
-  return { division: r.division, created: [id, ...r.created] };
+  // Několik šikmých čar těsně u sebe: dva díly by měly stejný podpis a jeden by zmizel (odřezek smí).
+  const now = new Set(runLayout(r.division, t.run, ext).owner);
+  const pieces = [t.owner, ...r.created].filter((o) => o !== null && now.has(o));
+  if (pieces.length < 2 || l.owner.some((o) => o !== null && !now.has(o)))
+    return 'Čára by v tomto místě mezi šikmými čarami spojila dva díly – posuň ji nebo ji veď jinudy';
+  return { division: r.division, created: [id, ...r.created.filter((o) => now.has(o))] };
 }
 
 /** Vazba polohy u / v na bližší konec líce (svislá) nebo na podlahu (vodorovná), zaokrouhleno na 0,1 mm. */

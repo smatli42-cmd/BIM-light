@@ -84,11 +84,13 @@ Na pořadí ani na tom, které z nich uživatel schválí, tedy nezáleží.
 
 ## Připraveno ke schválení (30. 12. 2026)
 
-Místní větev `claude/ctyri-nahledy` (session podhledů, neodeslaná) má všechny čtyři náhledy nad `main` `46fe94c2d`, snímky
-přegenerované. Schválí-li uživatel všechno, stačí do ní sloučit čerstvý `main`, přegenerovat snímky, u přepínačů
+Místní větev `claude/ctyri-nahledy` (session podhledů, neodeslaná) má všechny čtyři náhledy nad `main` ze 30. 12., snímky
+přegenerované, commit `996db9464`. Prošly celé testy (17 144), převod formátu 197 na souborech z vydání 1 i 2 a 80 testů
+v prohlížeči pro podhledy, kóty a zakrývání. Schválí-li uživatel všechno, stačí do ní sloučit čerstvý `main`, přegenerovat snímky, u přepínačů
 `podhledy-podkrovi` a `podhledy-slovy` použít `/zapnout-flag` a odeslat do `auto/`.
 
-Změněných kreseb je 365, z toho 48 společných pro zakrývání a kresbu stavby; žádná nečekaná.
+Při prvním sloučení se změnilo 365 kreseb, z toho 48 společných pro zakrývání a kresbu stavby; žádná nečekaná. Pozdější
+opravy náhledů počty trochu posunuly.
 
 **Odmítne-li některý**, z hotové větve se nevyjímá. Založí se nová z `main` a sloučí se jen schválené:
 
@@ -99,10 +101,13 @@ Změněných kreseb je 365, z toho 48 společných pro zakrývání a kresbu sta
 | kresby stavby | `claude/podhledy-p10-p11`, `zakryvani` | žádný |
 | zakrývání | `claude/podhledy-p10-p11`, `kresba-stavby` | jen kóta celé stěny |
 
-Kóta celé stěny = `commands/dimension/whole-wall.ts`: `const step = totalStep(…)` z `main`, volání `spaced` z náhledu. Snímky
+Kóta celé stěny = `commands/dimension/whole-wall.ts`: `const step = totalStep(…)` z `main`, volání `spaced` z náhledu. Test
+`dimension/whole-wall.test.ts` pak čeká celkovou kótu 800 místo 600 mm za řetězem (vzít ho z `claude/ctyri-nahledy`). Snímky
 vždy přegenerovat. Bez P10 se formát dat nemění a zůstává 196. Varianty jsou ověřené zkušebním sloučením, testy v nich
 neběžely.
 
-Při prohlídce se našlo a v náhledech opravilo: celková kóta domu ležela na písmenu řezu (kresba stavby); čára nad valbou,
+Při prohlídce se našlo a v náhledech opravilo: celková kóta domu ležela na písmenu řezu, na fasádě zůstaly útržky čar
+(kresba stavby); čára nad valbou,
 kóta kolínka přes číslo v řezu 1 : 100 a odmítnutá míra zůstávající v poli (P10); mlčení po odmítnutém návrhu AI (P11).
-Kde se v řezu 1 : 100 kóta kolínka vedle čísla nevejde, nekreslí se.
+Kde se v řezu 1 : 100 kóta kolínka vedle čísla nevejde, nekreslí se. Zbývá: v řezu
+vikýřem u podkroví s předstěnou leží svislý řetěz kót přes stěnu a stříšku vikýře.

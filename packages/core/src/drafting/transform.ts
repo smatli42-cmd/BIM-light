@@ -1,6 +1,7 @@
 // Zobrazení tvaru 2D kresby: posun, otočení a zrcadlení (služba přesunu a kopie výběru). Zrcadlení obrací
 // směr oblouků (bulge se znaménkem, u oblouku se prohodí začátek a konec), délky zůstávají.
 import type { Vec2 } from '../geometry/index.ts';
+import { mapDim } from './dim2d-map.ts';
 import type { DraftPath, DraftShape } from './types.ts';
 
 export type PointMap = (p: Vec2) => Vec2;
@@ -46,7 +47,7 @@ export function mapShape(s: DraftShape, f: PointMap, mirrored: boolean): DraftSh
     case 'label':
       return { ...s, tip: f(s.tip), elbow: f(s.elbow), ...(s.tips && { tips: s.tips.map(f) }) };
     case 'dim':
-      return { ...s, points: s.points.map(f) };
+      return mapDim(s, f);
   }
 }
 

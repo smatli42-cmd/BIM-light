@@ -7,7 +7,7 @@ import { PALETTE } from '../layout/tool-defs.ts';
 import { STAMP_GROUPS } from '../sheet/StampPalette.tsx';
 import { TOOLS } from '../sheet/title-block-tools.ts';
 import { MODEL_SET, SHEET_SET } from './main-sets.ts';
-import { flatTools, menuTools, paletteLevels, setTools } from './pal-model.ts';
+import { flatTools, menuTools, paletteLayout, paletteLevels, setTools } from './pal-model.ts';
 
 const P = 'navrh-revize-rozhrani R3 / paleta C podle makety';
 
@@ -22,6 +22,17 @@ describe('paleta C', () => {
     expect(paletteLevels(MODEL_SET.groups, 38)).toEqual([1, 1, 2]);
     expect(paletteLevels(MODEL_SET.groups, 67)).toEqual([0, 0, 1]);
     expect(paletteLevels(MODEL_SET.groups, 78)).toEqual([0, 0, 0]);
+  });
+
+  it('revize 2026-12-30 / jiný počítač: v okně zvětšeného notebooku přibudou sloupce, nástroje nevyjedou z okna', () => {
+    const at = (avail: number) =>
+      paletteLayout(MODEL_SET.groups, paletteLevels(MODEL_SET.groups, avail), avail);
+    // 1366 × 768 a výš beze změny: dva sloupce s nadpisy.
+    for (const avail of [38, 48, 67]) expect(at(avail)).toEqual({ cols: 2, heads: true });
+    // 1536 × 864 na 125 % ≈ 30 rem, 1366 × 768 na 125 % ≈ 24 rem, na 150 % ≈ 18 rem.
+    expect(at(30)).toEqual({ cols: 3, heads: true });
+    expect(at(24)).toEqual({ cols: 4, heads: false });
+    expect(at(18).heads).toBe(false);
   });
 
   it(`${P}: hlavní paleta má všechny nástroje dosavadní palety včetně rodin kreslení 2D`, () => {

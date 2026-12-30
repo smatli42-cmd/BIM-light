@@ -19,15 +19,17 @@ function useCloseAway(open: boolean, box: { current: HTMLElement | null }, close
   useEsc(open, close);
 }
 
-/** Otevřená nabídka zůstane celá v okně (paleta: dlouhá nabídka sbalené skupiny při velkém rozhraní). */
-function useFit(open: boolean) {
+/** Otevřená nabídka nepřeteče přes pravý okraj okna; s `tall` zůstane celá v okně i na výšku (paleta: dlouhá
+ *  nabídka sbalené skupiny při velkém rozhraní). */
+function useFit(open: boolean, tall: boolean) {
   const menu = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = menu.current;
     if (!open || !el) return;
     const r = el.getBoundingClientRect();
-    const dy = shiftInside(r.top, r.bottom, window.innerHeight);
-    if (dy) el.style.transform = `translateY(${dy}px)`;
+    const dx = Math.min(0, Math.max(window.innerWidth - r.right, -r.left));
+    const dy = tall ? shiftInside(r.top, r.bottom, window.innerHeight) : 0;
+    if (dx || dy) el.style.transform = `translate(${dx}px, ${dy}px)`;
   }, [open]);
   return menu;
 }
@@ -50,7 +52,7 @@ export function Dropdown(p: {
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const menu = useFit(open && !!p.fit);
+  const menu = useFit(open, !!p.fit);
   useCloseAway(open, box, () => setOpen(false));
   const close = () => setOpen(false);
   return (

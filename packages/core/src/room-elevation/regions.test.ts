@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { coveringOriginPoints } from '../queries/covering-origin-points.ts';
+import { tileArea } from '../division/cells.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawRoomElevation } from './draw.ts';
 import { elevationOrigins, originUnder, pickOrigin } from './origins.ts';
@@ -106,8 +107,12 @@ describe('připomínky výkres obkladu 2026-12-07 / C: plochy a dělení ve výk
     const lines = panelBoundaries(room(), panel).filter(
       (b) => Math.abs(b.p.x - 1500) < 2 && b.p.y < b.q.y - 1,
     );
-    expect(lines).toHaveLength(1);
-    expect(lines[0]).toMatchObject({ dir: 'free' });
+    // Celá čára v jednom kuse a šikmá; řez pod 0,5 mm vedle ní smí mít vlastní kousek, taky šikmý.
+    expect(lines.map((b) => b.dir)).toEqual(lines.map(() => 'free'));
+    expect(lines.some((b) => Math.abs(b.q.y - b.p.y - 1100) < 1)).toBe(true);
+    // Oba díly vpravo od čáry zůstaly (dřív horní převzal i plochu spodního): 1 500 × 500 a 1 500 × 600.
+    const areas = panelParts(room(), panel).map((x) => Math.round(x.rects.reduce((a, r) => a + tileArea(r), 0) / 1e4)); // prettier-ignore
+    expect(areas).toEqual(expect.arrayContaining([75, 90]));
   });
 
   it('fronta R1207-13: „Posunout počátek“ bere část podle obrysu, ne podle obálky části ve tvaru L', () => {

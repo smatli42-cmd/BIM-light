@@ -95,6 +95,19 @@ describe(`${N} – legenda elektro`, () => {
     expect(tableAccessories(f.model, table).map((x) => x.id)).not.toContain(pr);
   });
 
+  it(`${N} 1: přístroj postavený na stole má v legendě výšku desky, ne svůj vršek`, () => {
+    const { f, block } = scene();
+    const { mount } = f.model.items[block]!;
+    const on = { storeyId: f.storeyId, mount: { ...mount, u: 300 } };
+    const [id = ''] = f.run('item.place', { template: 'printer', ...on });
+    f.run('itemType.update', {
+      typeId: f.model.items[id]!.typeId,
+      function: 'electrical',
+      electroTypeId: 'et-socket-data',
+    });
+    expect(legend(f).find((r) => r.typeId === 'et-socket-data')).toMatchObject({ count: 1, heights: '750' });
+  });
+
   it(`${N} 7: elektro typ jen u el. přístroje a jen existující; použitý typ nejde smazat; celistvost`, () => {
     const { f, block } = scene();
     const typeId = f.model.items[block]!.typeId;

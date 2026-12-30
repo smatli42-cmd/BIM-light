@@ -49,7 +49,7 @@ describe('revize 3b: pohyb myši bez změny modelu nic nepočítá znovu', SLOW,
     plan.controller.down({ ...at(300, 300), button: 1 });
     for (let i = 0; i < 5; i++) plan.controller.move(at(300 + i * 4, 300 + i * 2));
     plan.controller.up({ ...at(320, 310), button: 1 });
-    for (let i = 0; i < 5; i++) plan.controller.wheel(400, 400, i % 2 ? 120 : -120);
+    for (let i = 0; i < 5; i++) plan.controller.wheel(400, 400, { deltaY: i % 2 ? 120 : -120 });
     expect(workSince(before).dimensionLayout).toBe(0);
   });
 

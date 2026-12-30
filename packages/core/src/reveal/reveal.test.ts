@@ -119,6 +119,18 @@ describe('ostění O1: vrstvy stěny v ostění otvoru', () => {
     expect(k.map((r) => r.layer).sort()).toEqual([0, 2, 3]);
   });
 
+  it('navrh-nastaveni-zobrazeni / ostění: šikmé ostění – plocha omítky po šikmině, ne po kolmé hloubce', () => {
+    const s = setup();
+    s.f.run('windowType.update', {
+      typeId: s.t,
+      reveals: { exterior: { kind: 'splay', width: 100, depth: 0 } },
+    });
+    const outer = revealAreas(s.f.model, s.op()).find((r) => r.layer === 3)!;
+    // Ručně: hloubka 230, rozšíření 100 na bocích i nahoře; lichoběžníky s výškou √(230² + 100²).
+    const slope = Math.hypot(230, 100);
+    expect(outer.area).toBeCloseTo((2 * (H + 50) + (W + 100)) * slope, -1);
+  });
+
   it('navrh-nastaveni-zobrazeni / ostění: příznak vrstvy – jádro nebo vnitřní izolace na přání, povrch jde vypnout', () => {
     const s = setup();
     const set = (layerIndex: number, reveal: string) =>

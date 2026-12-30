@@ -36,6 +36,18 @@ describe('pokyn uživatele 2026-11-26: okótovat celou stěnu i s příčkami a 
     expect(chain).toHaveLength(7);
   });
 
+  it('revize 30. 12. 2026: řetěz na vnitřním líci nesahá za stěnu, součet je celková délka', () => {
+    const { f, bottom } = house();
+    for (const side of ['ref', 'opp']) {
+      const v = values(
+        f,
+        f.run('dimension.wholeWall', { wallId: bottom, viewId: f.viewId, walls: true, side }),
+      );
+      expect(v.every((x) => x > 0)).toBe(true);
+      expect(v.slice(0, -1).reduce((a, b) => a + b, 0)).toBe(v.at(-1));
+    }
+  });
+
   it('bez volby walls zůstane řetěz jako dřív (jen otvory)', () => {
     const { f, bottom } = house();
     const v = values(f, f.run('dimension.wholeWall', { wallId: bottom, viewId: f.viewId }));

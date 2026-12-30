@@ -71,3 +71,54 @@ Poslední řádek není zhoršení, náhled ho jen neřeší. Horní skříňky 
 
 Jiná session v něm našla, že v ukázkovém domě celkové kóty 9 930 a 12 930 kryjí značky řezů B a G. Opraveno v náhledu
 commitem `75779836b`: řada kót bere ohled na značky řezů, které už ve výkresu jsou. Řez přidaný až potom ji neposune.
+
+## Druhé kolo: opravy a zbylé příklady
+
+P10 na `c377208c5` a potom `d2255fbfd`, P11 na `484dbd31c`, zakrývání na `e26987ae0`.
+
+| Nález | Stav |
+|---|---|
+| P10-1 volná čára nad valbou | opraveno |
+| P10-2 pole drží odmítnutou hodnotu | opraveno; mez „3103,388930414112“ v hlášce session podhledy-p9 zaokrouhlila v `d2255fbfd`, znovu nezkoušeno |
+| P10-3 kóty a texty v řezu 1 : 100 | opraveno napodruhé (`d2255fbfd`); zbývá řez vikýřem, viz níž |
+| P10-4 hláška u předstěny bez nízké stěny | opraveno: „střecha sahá až k podlaze, nízká stěna tu není“ |
+| P11 stránka mlčí po „Hotovo.“ | opraveno: „Návrh se nepovedl, podhled se nezměnil.“ (test s náhradní odpovědí AI) |
+| Čalouněný panel po otočení | opraveno v `21f90444c`: stejné v 7 natočeních a 2 zrcadleních |
+
+Nová drobnost: v řezu vikýřem 1 : 100 leží svislý řetěz 2 500 a 500 přes stěnu a stříšku vikýře. Ostatní tři řezy
+jsou čitelné.
+
+| Doplněný příklad | Výsledek | |
+|---|---|---|
+| Podhled ve 3D, střechy skryté | šikminy, valba, vikýř i předstěny na místě | sedí |
+| IFC, pokoj 1.01 | šikminy 29,87, strop 8,32, kolínka 10,80 m²; objem 59,698 m³; zlom ve výšce 900 | sedí |
+| Zakrývání, sada Projekt | horní skříňky čárkovaně, zakrytí stejné jako na webu | sedí |
+
+Sokl pod skříní závisí na stěnách kolem: u stěny je jen vpředu, u volné řady obíhá dokola. Když se otočí jen nábytek
+a stěny zůstanou, změní se i jeho zakrytí a je to správně. Se stěnami otočenými zároveň je zakrytí stejné.
+
+IFC jsem četl jako text, v jiném programu otevřené nebylo. Soubory vydání 1 a 2 s podhledem jsem nezkoušel.
+
+## Všechny čtyři náhledy dohromady: stavby 1 až 11
+
+Místní větev `claude/ctyri-nahledy` (`40391c15a`) proti `main` (`46fe94c2d`), ze kterého vychází. Otevřely se uložené
+soubory staveb v konečném stavu, stavby se znovu nestavěly. Porovnaly se místnosti, všechny výkazy, kontrola modelu,
+všechny půdorysy, řezy a pohledy a PDF u staveb, které mají výkres (bez 3 a 11).
+
+| Co se liší | Kde | Proč |
+|---|---|---|
+| Obvod kuchyně 15,82 → 15,80 m, součet 47,62 → 47,60 | stavba 2, výpis i PDF | oprava 2-8 v `kresba-stavby`, ručně 15,80 |
+| Čísla krátkých kót ustoupila | stavby 1, 8, 9 | `kresba-stavby`; čísla se kryjí méně často |
+| Zmizela čára v úrovni podlahy na fasádě a v řezu | stavby 1, 3, 4, 6, 7, 10 | `kresba-stavby`, zdi nad sebou jsou jedna plocha |
+| **Útržky té čáry na fasádě** | nejvíc stavba 10 | **chyba**, opraveno v `kresba-stavby` commitem `1cf8831d8` |
+
+Všechny ostatní plochy, objemy a výkazy jsou stejné a konečné míry místností odpovídají zprávám (například 58,78 m²
+ve stavbě 4, 57,332 m³ stěn ve stavbě 6, 1 678,34 m² ve stavbě 10). Stavby 5 a 11 se neliší v ničem.
+
+Útržky vznikly tak, že místo zrušené čáry prosvítaly hrany příček a desek uvnitř domu ve stejné výšce. S opravou nad
+stejnou větví zmizely a nic jiného se nezměnilo. **Konečný commit větve `996db9464`** (se všemi opravami včetně čalouněného
+panelu) dává u všech jedenácti staveb tentýž výsledek.
+
+Číslo 300 ve stavbě 9 leželo na písmenu řezu D. Opraveno v `kresba-stavby` commitem `ebe0c90aa`: číslo, které ustupuje,
+uhne i písmenu a šipce řezu. Číslo na svém místě uprostřed kóty zůstává a značka ho krýt může (stavba 1, číslo 575
+a řez B; stejná věc jako otevřený nález 4-13).

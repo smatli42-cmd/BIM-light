@@ -20,7 +20,7 @@ describe('základ 18: mřížka polí', () => {
       [0, 460],
       [540, 1000],
     ]);
-    expect(l.bars).toHaveLength(1);
+    expect(l.bars.map((b) => [b.index, b.rect.x0, b.rect.x1])).toEqual([[0, 460, 540]]);
     const stulp = layoutGrid({ ...g, bar: 0 }, R, 80);
     expect(stulp.bars).toHaveLength(0);
     expect(stulp.panels[0]?.rect.x1).toBe(500);

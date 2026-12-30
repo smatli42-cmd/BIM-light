@@ -14,6 +14,7 @@ import { edgeAt, paintEdges, type DrawnLine } from './edge-paint.ts';
 import type { SurveyWork } from './survey-work.ts';
 import { decideOf, issuesOf } from './survey-view.ts';
 import { AnswerCard } from './SurveyIssues.tsx';
+import { wheelZoomPlan } from '../../canvas/wheel.ts';
 
 const mid = (list: readonly number[]) => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0;
 
@@ -106,7 +107,7 @@ export function DrawingView(p: { w: SurveyWork; d: DrawingContent; r: SurveyResu
     e.preventDefault();
     const b = (e.currentTarget as Element).getBoundingClientRect();
     const [mx, my] = [e.clientX - b.left - size[0] / 2, size[1] / 2 - (e.clientY - b.top)];
-    const k = Math.min(400, Math.max(0.5, view.k * Math.exp(-e.deltaY * 0.0015)));
+    const k = Math.min(400, Math.max(0.5, view.k * wheelZoomPlan(e)));
     const s = 1 / view.k - 1 / k;
     setView({ k, c: { x: view.c.x + mx * s, y: view.c.y + my * s } });
   };

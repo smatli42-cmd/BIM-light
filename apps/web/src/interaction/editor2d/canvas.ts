@@ -6,6 +6,8 @@ import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import type { Session } from '../../session/session.ts';
 import type { Editor2DInput } from './host.ts';
 import { paintEditor2D } from './paint.ts';
+import { wheelZoomStep } from '../../canvas/wheel.ts';
+import { fitCanvas } from '../../canvas/canvas-size.ts';
 
 type Handlers = Record<string, (e: never) => void>;
 
@@ -31,11 +33,7 @@ function mouseHandlers(canvas: HTMLCanvasElement, h: Editor2DInput, schedule: ()
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
   const on: Handlers = {
-    wheel: (e: WheelEvent) => (
-      e.preventDefault(),
-      h.v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15),
-      schedule()
-    ),
+    wheel: (e: WheelEvent) => (e.preventDefault(), h.v.zoomAt(at(e), wheelZoomStep(e)), schedule()),
     mousedown: (e: MouseEvent) => (
       canvas.focus(),
       e.button === 1 && e.preventDefault(),
@@ -87,11 +85,7 @@ export function attachEditor2DCanvas(canvas: HTMLCanvasElement, s: Session, h: E
     if (!frame) frame = requestAnimationFrame(() => ((frame = 0), paint()));
   };
   const resize = () => {
-    const ratio = window.devicePixelRatio || 1;
-    const { width, height } = canvas.getBoundingClientRect();
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    h.v.resize(width, height);
+    fitCanvas(canvas, h.v);
     schedule();
   };
   const unlisten = listen(canvas, s, h, schedule);

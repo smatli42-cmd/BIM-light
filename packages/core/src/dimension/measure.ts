@@ -23,6 +23,7 @@ import { edgePath } from '../wall/edges.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { findWall, getWall } from '../wall/queries.ts';
 import { fail } from '../commands/types.ts';
+import { lineBase } from './line-base.ts';
 import { outlineRefPath, outlineRefValid } from './outline-ref.ts';
 import {
   isOutlineRef,
@@ -30,6 +31,7 @@ import {
   type Dimension,
   type DimRef,
   type LengthMeasure,
+  type LinearDimension,
 } from './types.ts';
 
 /** Proč odkaz kóty nikam nevede (prvek v modelu není), nebo null. */
@@ -94,6 +96,13 @@ export function faceDistance(model: Model, a: DimRef, b: DimRef): number {
   return distanceToCarrier(pointAt(facePath(model, a), 0.5), carrierOf(facePath(model, b)));
 }
 
+/** Vzdálenost dvou líců v místě kótovací čáry (kolmo k druhému líci) – číslo platí pro nakreslenou čáru. */
+function linearValue(model: Model, d: LinearDimension): number {
+  const fa = facePath(model, d.refs[0]);
+  const from = isArcPath(fa) ? pointAt(fa, 0.5) : lineBase(fa, d);
+  return distanceToCarrier(from, carrierOf(facePath(model, d.refs[1])));
+}
+
 export interface AngleGeometry {
   readonly vertex: Vec2;
   readonly dirs: readonly [Vec2, Vec2];
@@ -123,7 +132,7 @@ export function measureDimension(model: Model, d: Dimension): number {
   if (d.kind === 'linear')
     return d.arc
       ? arcDistance(measuredFace(model, d.arc), [facePath(model, d.refs[0]), facePath(model, d.refs[1])])
-      : faceDistance(model, d.refs[0], d.refs[1]);
+      : linearValue(model, d);
   if (d.kind === 'length') return lengthValue(facePath(model, d.ref), d.measure ?? 'arc');
   return angularValue(model, d);
 }

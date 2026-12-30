@@ -143,6 +143,9 @@
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-1);
 }
+.bar-pop.bar-list {
+  overflow-y: auto;
+}
 .bar-pop .bar-sec + .bar-sec {
   border-top: 1px solid var(--line);
   margin-top: var(--gap-1);
