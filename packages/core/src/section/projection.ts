@@ -174,7 +174,7 @@ export function wallProjection(
   const cover = steps ? { cover: holed('clear') } : {};
   const marks = [
     ...(bands.length > 1 ? bandEdges(wall, bands, shapes, f) : []),
-    ...(wall.path.kind === 'line' ? cornerMarks(front, shapes) : []),
+    ...(wall.path.kind === 'line' ? cornerMarks(front, shapes, true) : []),
   ];
   return { elementId: wall.id, depth: e.depth, shapes, ...cover, front, ...rise, marks };
 }

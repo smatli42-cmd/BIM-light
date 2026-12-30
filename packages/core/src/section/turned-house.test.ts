@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../drawing/primitives.ts';
 import { vec } from '../geometry/index.ts';
 import { fixture } from '../testing/fixture.ts';
+import { bends, wallCorner } from './corners.ts';
 import { drawSection } from './draw.ts';
 
 type Line = Extract<Primitive, { kind: 'line' }>;
@@ -57,6 +58,12 @@ describe('zkušební stavby 9-1: roh pootočeného domu v pohledu', () => {
     const h = house(0);
     expect(uprights(h.lines('Jižní', h.walls), 2000)).toEqual([0, W]);
     expect(uprights(h.lines('Jižní', [h.slab]), 100)).toEqual([0, W]);
+  });
+
+  it('pokos ve spoji stěn není roh: řez rovným domem nemá u příčné zdi hranu navíc', () => {
+    const front = (u: number) => (u < 200 ? 5000 + (200 - u) : 5000);
+    expect(bends(front, 200)).toBe(true);
+    expect(wallCorner(front, 200)).toBe(false);
   });
 });
 

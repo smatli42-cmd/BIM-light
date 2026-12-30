@@ -11,6 +11,8 @@ const FAR = 6;
 /** Největší skok hloubky, který je ještě navazující líc (mm). */
 const STEP = 1;
 const SMOOTH = (SMOOTH_DEG * Math.PI) / 180;
+/** Líc čelem k pohledu (rad). */
+const FLAT = 0.01;
 const BIG = 1e7;
 
 /** Směr líce na jedné straně místa u a hloubka, kterou má prodloužený až do u; null = líc tu není. */
@@ -27,10 +29,18 @@ export function bends(front: (u: number) => number, u: number): boolean {
   return !!l && !!r && Math.abs(l.at - r.at) < STEP && Math.abs(l.angle - r.angle) > SMOOTH;
 }
 
+/** Pokos napojené stěny: líc čelem k pohledu přejde do šikmého řezu, který je uvnitř spoje – hrana tu není. */
+const mitre = (front: (u: number) => number, u: number): boolean =>
+  ([-1, 1] as const).some((dir) => Math.abs(side(front, u, dir)?.angle ?? 1) < FLAT);
+
+/** Roh stěn, který není jen pokosem spoje v rovném líci (stěny domu pootočeného k pohledu). */
+export const wallCorner = (front: (u: number) => number, u: number): boolean =>
+  bends(front, u) && !mitre(front, u);
+
 /** Rohy uvnitř obrysu prvku (deska, volný konec stěny) jako hrany tvaru; výšky podle plochy bez otvorů. */
-export function cornerMarks(front: FrontDepth, shapes: readonly PlanePolygon[]): ViewMark[] {
+export function cornerMarks(front: FrontDepth, shapes: readonly PlanePolygon[], wall = false): ViewMark[] {
   return (front.breaks ?? [])
-    .filter((u) => bends(front, u))
+    .filter((u) => (wall ? wallCorner(front, u) : bends(front, u)))
     .flatMap((u) =>
       clipRect(shapes, rect(u - 0.5, -BIG, u + 0.5, BIG)).map((p): ViewMark => {
         const ys = p.outer.map((q) => q.y);
