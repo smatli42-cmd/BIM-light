@@ -80,6 +80,12 @@ const Given = (p: { label: string; testid: string; value: string }) => (
 
 const range = ([a, b]: readonly [number, number]) => (Math.abs(a - b) < 1 ? mm(a) : `${mm(a)} až ${mm(b)}`);
 
+/** Meze pole Vodorovná část na celé mm, stejné jako v příkazu. */
+function heightRule({ s, c }: Q) {
+  const range = heightRange(s.model, c, 'floor');
+  return range ? { min: Math.ceil(range.min), max: Math.floor(range.max) } : 'any';
+}
+
 function Sizes(q: Q & { readonly a: AtticSizes; readonly path: AtticPath }) {
   const { c, sum, solved, a, path } = q;
   const depth = frontsDepth(q.s.model, c.id);
@@ -92,7 +98,7 @@ function Sizes(q: Q & { readonly a: AtticSizes; readonly path: AtticPath }) {
           testid="ceiling-attic-height"
           value={Math.round(sum.clearHeight)}
           of={c.id}
-          rule={(path !== 'rafters' && heightRange(q.s.model, c, 'floor')) || 'any'}
+          rule={path === 'rafters' ? 'any' : heightRule(q)}
           on={(v) => set(q, { clearHeight: v })}
         />
         <Given

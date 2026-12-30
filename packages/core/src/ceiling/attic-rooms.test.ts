@@ -76,6 +76,22 @@ describe(`${P}: další pokoje`, () => {
     expect(text('front', 100)).toEqual(['h = 1 300 mm']);
   });
 
+  it(`${P} / 7: v řezu 1 : 100 leží čísla řetězu pod šikminami a popis hranice mimo vršek předstěny`, () => {
+    const t = atticRoom(40, 0);
+    const [id = ''] = t.f.run('ceiling.create', { roomId: t.roomId, clearHeight: 2150, attic: 'collar' });
+    const list = texts(cut(t, id, 100)('míry podkroví'));
+    const slope = Math.tan((40 * Math.PI) / 180);
+    expect(list).toHaveLength(3);
+    for (const x of list) {
+      const half = (x.text.length * x.h * 0.62 * 100) / 2;
+      const roof = Math.min(x.at.x - half - 1000, 6200 - x.at.x - half) * slope;
+      expect(roof, x.text).toBeGreaterThanOrEqual(x.at.y + (x.h * 100) / 2 - 1);
+    }
+    const front = made('front');
+    const [label] = texts(cut(front, front.id, 100)('hranice započítané plochy'));
+    expect(label!.at.y + (label!.h * 100) / 2).toBeLessThan(1300);
+  });
+
   it(`${P} / 3: u střechy až k podlaze předstěna nepřibude a program řekne proč`, () => {
     const t = made('collar', 0);
     const r = t.f.editor.execute('ceiling.setAttic', { ceilingId: t.id, path: 'front' });
