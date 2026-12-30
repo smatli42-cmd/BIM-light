@@ -37,7 +37,7 @@ export function canvasEvents(h: CanvasHost): () => void {
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
     const p = raw(canvas, e);
-    controller.wheel(p.x, p.y, e.deltaY);
+    controller.wheel(p.x, p.y, e);
   };
   const onDown = (e: MouseEvent) => {
     held.add(e.button);

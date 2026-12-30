@@ -120,7 +120,7 @@ export function DrawingCanvas(props: { session: Session; controller: Controller;
         e.preventDefault();
         wake();
         const r = raw(e, el());
-        controller.wheel(r.x, r.y, e.deltaY);
+        controller.wheel(r.x, r.y, e);
       }}
     />
   );

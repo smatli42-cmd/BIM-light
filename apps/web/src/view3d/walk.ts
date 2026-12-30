@@ -4,6 +4,7 @@
 import { Vector3 } from 'three';
 import { fieldKeepsKey } from '../keys/field.ts';
 import type { CameraRig } from './camera-rig.ts';
+import { wheelPart } from '../canvas/wheel.ts';
 
 /** Výška oka nad podlahou (m). */
 export const EYE = 1.6;
@@ -158,6 +159,6 @@ export class Walk {
 
   private readonly onWheel = (e: WheelEvent) => {
     e.preventDefault();
-    this.move(e.deltaY < 0 ? 0.5 : -0.5, 0, 0);
+    this.move(0.5 * wheelPart(e), 0, 0);
   };
 }

@@ -6,6 +6,7 @@ import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import type { Session } from '../../session/session.ts';
 import type { Editor2DInput } from './host.ts';
 import { paintEditor2D } from './paint.ts';
+import { wheelZoomStep } from '../../canvas/wheel.ts';
 
 type Handlers = Record<string, (e: never) => void>;
 
@@ -31,11 +32,7 @@ function mouseHandlers(canvas: HTMLCanvasElement, h: Editor2DInput, schedule: ()
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
   const on: Handlers = {
-    wheel: (e: WheelEvent) => (
-      e.preventDefault(),
-      h.v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15),
-      schedule()
-    ),
+    wheel: (e: WheelEvent) => (e.preventDefault(), h.v.zoomAt(at(e), wheelZoomStep(e)), schedule()),
     mousedown: (e: MouseEvent) => (
       canvas.focus(),
       e.button === 1 && e.preventDefault(),

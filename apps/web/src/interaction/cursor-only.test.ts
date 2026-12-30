@@ -33,7 +33,7 @@ describe('revize 58-1: pohyb kurzoru × změna stavu', SLOW, () => {
       plan.controller.down({ ...at(300, 300), button: 1 });
       plan.controller.move(at(320, 310));
       plan.controller.up({ ...at(320, 310), button: 1 });
-      plan.controller.wheel(400, 400, -120);
+      plan.controller.wheel(400, 400, { deltaY: -120 });
     });
     expect(seen).toHaveLength(7);
     expect(new Set(seen)).toEqual(new Set(['cursor']));

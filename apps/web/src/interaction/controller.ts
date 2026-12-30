@@ -9,6 +9,7 @@ import { cursorOnly } from './cursor-only.ts';
 import { handleKey } from './keyboard.ts';
 import { planSurface, type Surface } from './surface.ts';
 import type { KeyInfo, PointerInfo } from './types.ts';
+import { wheelZoomPlan, type WheelLike } from '../canvas/wheel.ts';
 
 export interface RawPointer {
   readonly x: number;
@@ -109,8 +110,8 @@ export class Controller {
     this.surface.changed('state');
   }
 
-  wheel(x: number, y: number, deltaY: number) {
-    this.surface.viewport.zoomAt({ x, y }, Math.exp(-deltaY * 0.0015));
+  wheel(x: number, y: number, by: WheelLike) {
+    this.surface.viewport.zoomAt({ x, y }, wheelZoomPlan(by));
     this.surface.changed('cursor');
   }
 
@@ -120,7 +121,8 @@ export class Controller {
     if (used) {
       const c = this.surface.cursor;
       const typing = isNumberKey(k.key) || TYPING_KEYS.includes(k.key);
-      const shift = k.shift || (typing && this.held.shift);
+      // Číslice horní řady se na české klávesnici píšou se Shiftem: ten směr nekreslí, platí stav při pohybu myši.
+      const shift = isNumberKey(k.key) ? this.held.shift : k.shift || (typing && this.held.shift);
       const alt = k.alt || (typing && this.held.alt);
       if (c.inside)
         this.surface.tool.move(

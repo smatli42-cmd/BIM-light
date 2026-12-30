@@ -54,7 +54,7 @@ function useBarZoom(
         percent: () => z,
         zoom: (k) =>
           set((v) => {
-            const next = zoomAt(v, center, k > 1);
+            const next = zoomAt(v, center, k > 1 ? 1.15 : 1 / 1.15);
             const f = (v.z * k) / next.z;
             return {
               z: v.z * k,

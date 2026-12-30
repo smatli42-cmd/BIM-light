@@ -24,6 +24,7 @@ export interface TitleEdit {
   readonly h: number;
 }
 import { paintSheet, PaperViewport } from './sheet-render.ts';
+import { wheelZoomStep } from '../../canvas/wheel.ts';
 
 function painter(
   canvas: HTMLCanvasElement,
@@ -79,7 +80,7 @@ function pointIn(canvas: HTMLCanvasElement, e: MouseEvent): Vec2 {
 const wheelZoom =
   (v: PaperViewport, at: (e: MouseEvent) => Vec2, schedule: () => void) => (e: WheelEvent) => {
     e.preventDefault();
-    v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15);
+    v.zoomAt(at(e), wheelZoomStep(e));
     schedule();
   };
 

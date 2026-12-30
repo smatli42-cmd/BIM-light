@@ -2,6 +2,7 @@
 // pohled. Do modelu se nic nezapisuje.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Turn } from './types.ts';
+import { wheelZoomStep } from '../../../canvas/wheel.ts';
 
 const START: Turn = { az: 0, el: 0 };
 /** Od kolika px je stisk otáčením, ne klikem na díl. */
@@ -34,7 +35,7 @@ export function useTurn(on: boolean, outside: boolean) {
   };
   const wheel = (e: WheelEvent) => {
     e.preventDefault();
-    setZoom((z) => clamp(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 0.5, 5));
+    setZoom((z) => clamp(z * wheelZoomStep(e), 0.5, 5));
   };
   return {
     turn: on ? turn : undefined,

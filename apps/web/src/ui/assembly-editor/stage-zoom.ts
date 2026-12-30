@@ -3,6 +3,7 @@
 // (jako v půdorysu programu a v editoru skříně). Mění jen umístění kresby, model ne.
 import { useEffect, useState } from 'preact/hooks';
 import type { Place } from '../cabinet-panel/elevation-pic.tsx';
+import { wheelZoomStep } from '../../canvas/wheel.ts';
 
 /** Přiblížení `z` a posun (body) nad kresbou vepsanou do okna. */
 export interface StageZoom {
@@ -12,7 +13,6 @@ export interface StageZoom {
 }
 
 export const NO_ZOOM: StageZoom = { z: 1, dx: 0, dy: 0 };
-const STEP = 1.15;
 const [MIN, MAX] = [0.25, 40];
 
 /** Umístění kresby po přiblížení: bod p (body) → z·p + posun. */
@@ -20,9 +20,9 @@ export function zoomed(at: Place, v: StageZoom): Place {
   return { k: at.k * v.z, x: at.x * v.z + v.dx, y: at.y * v.z + v.dy };
 }
 
-/** Přiblížení o krok k bodu c (body okna); bod pod kurzorem zůstane na místě. */
-export function zoomAt(v: StageZoom, c: { x: number; y: number }, zoomIn: boolean): StageZoom {
-  const z = Math.min(MAX, Math.max(MIN, v.z * (zoomIn ? STEP : 1 / STEP)));
+/** Přiblížení `by`× k bodu c (body okna); bod pod kurzorem zůstane na místě. */
+export function zoomAt(v: StageZoom, c: { x: number; y: number }, by: number): StageZoom {
+  const z = Math.min(MAX, Math.max(MIN, v.z * by));
   const f = z / v.z;
   return { z, dx: f * (v.dx - c.x) + c.x, dy: f * (v.dy - c.y) + c.y };
 }
@@ -44,7 +44,7 @@ export function useZoomControl(el: HTMLElement | null, scale: number, reset: str
     };
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
-      setView((v) => zoomAt(v, pt(e), e.deltaY < 0));
+      setView((v) => zoomAt(v, pt(e), wheelZoomStep(e)));
     };
     const down = (e: MouseEvent) => {
       if (e.button !== 1) return;

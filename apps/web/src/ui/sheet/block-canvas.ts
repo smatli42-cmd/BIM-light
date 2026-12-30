@@ -5,6 +5,7 @@ import type { Session } from '../../session/session.ts';
 import type { BlockInput } from './block-input.ts';
 import { paintBlock } from './block-paint.ts';
 import { onImageLoaded } from '../../render/image-cache.ts';
+import { wheelZoomStep } from '../../canvas/wheel.ts';
 
 type Handlers = Record<string, (e: never) => void>;
 
@@ -41,11 +42,7 @@ function mouseHandlers(canvas: HTMLCanvasElement, input: BlockInput, schedule: (
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
   const on: Handlers = {
-    wheel: (e: WheelEvent) => (
-      e.preventDefault(),
-      input.v.zoomAt(at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15),
-      schedule()
-    ),
+    wheel: (e: WheelEvent) => (e.preventDefault(), input.v.zoomAt(at(e), wheelZoomStep(e)), schedule()),
     mousedown: (e: MouseEvent) => (
       canvas.focus(),
       input.down(at(e), e.button, e.shiftKey, e.altKey, e.ctrlKey || e.metaKey),
