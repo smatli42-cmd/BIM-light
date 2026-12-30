@@ -151,6 +151,7 @@ function limitLine(
   line: Line,
   size: number,
   cuts: readonly Cut[],
+  folds: readonly Vec2[],
 ) {
   const stroke = x.g.item('ceiling.limit')?.stroke;
   if (!stroke) return [];
@@ -159,8 +160,10 @@ function limitLine(
     .toLocaleString('cs')
     .replace(/\u00a0/g, ' ')} mm`;
   const long = `hranice ${height} (započítaná plocha)`;
+  // Vršek předstěny těsně nad hranicí by popis přeškrtl, ten pak stojí pod ní.
+  const under = folds.some((p) => p.y > y && p.y < y + size * 1.6);
   const label = ([a, b]: [number, number]) => ({
-    at: { x: (a + b) / 2, y: y + size * 0.8 },
+    at: { x: (a + b) / 2, y: y + size * (under ? -0.8 : 0.8) },
     text: textWidth(long, size) + size < b - a ? long : `h = ${height}`,
     stroke,
   });
@@ -200,11 +203,11 @@ export function drawAtticDetails(m: Model, s: Section, x: ShownCeiling, f: Secti
   const across = !s.ceilingDetail && level && cuts.length > 0 && cuts.every(downhill);
   const rooms = across ? lineIntervals(f, ringsOf(x.s.plan)) : [];
   const all = [
-    ...rooms.flatMap((r) => atticDims(m, s, x.s, r, folds)),
+    ...rooms.flatMap((r) => atticDims(m, s, x.s, r, folds, (y) => clearAt(cuts, r, y))),
     ...(grid ? cuts.flatMap((c) => profiles(c, line, grid)) : []),
     ...(s.ceilingDetail
       ? []
-      : limitLine(m, x, f, line, size, cuts).map((q) =>
+      : limitLine(m, x, f, line, size, cuts, folds).map((q) =>
           'kind' in q ? q : put(q.at, q.text, q.stroke.color, 'hranice započítané plochy'),
         )),
     ...(level ? angles(cuts, (at, text) => put(at, text, level.color, 'sklon podhledu'), size) : []),
