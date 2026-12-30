@@ -83,7 +83,7 @@ P10 na `c377208c5` a potom `d2255fbfd`, P11 na `484dbd31c`, zakrývání na `e26
 | P10-3 kóty a texty v řezu 1 : 100 | opraveno napodruhé (`d2255fbfd`); zbývá řez vikýřem, viz níž |
 | P10-4 hláška u předstěny bez nízké stěny | opraveno: „střecha sahá až k podlaze, nízká stěna tu není“ |
 | P11 stránka mlčí po „Hotovo.“ | opraveno: „Návrh se nepovedl, podhled se nezměnil.“ (test s náhradní odpovědí AI) |
-| Čalouněný panel po otočení | trvá, náhled zakrývání se nezměnil |
+| Čalouněný panel po otočení | opraveno v `21f90444c`: stejné v 7 natočeních a 2 zrcadleních |
 
 Nová drobnost: v řezu vikýřem 1 : 100 leží svislý řetěz 2 500 a 500 přes stěnu a stříšku vikýře. Ostatní tři řezy
 jsou čitelné.
@@ -93,6 +93,10 @@ jsou čitelné.
 | Podhled ve 3D, střechy skryté | šikminy, valba, vikýř i předstěny na místě | sedí |
 | IFC, pokoj 1.01 | šikminy 29,87, strop 8,32, kolínka 10,80 m²; objem 59,698 m³; zlom ve výšce 900 | sedí |
 | Zakrývání, sada Projekt | horní skříňky čárkovaně, zakrytí stejné jako na webu | sedí |
+
+Zbytek v zakrývání: **sokl** pod skříní se po natočení v některých ukázkách pořád počítá jinak (`nozky-2`, kus A03.S1,
+69 → 99 % po 90°; `editor-sestavy`, A06.S1, 83 → 68 % po šikmém zrcadlení). Na dnešním webu je takových kusů víc, náhled
+je tedy lepší. Zkoušeno osm ukázek v jádře, ne na webu.
 
 IFC jsem četl jako text, v jiném programu otevřené nebylo. Soubory vydání 1 a 2 s podhledem jsem nezkoušel.
 
