@@ -38,8 +38,10 @@ Obývací pokoj po posunu má 36,03 m² bez 0,07 m² šachty: otvor ve stropě z
 
 - **Duplikované podlaží** je samostatné, změna se do ostatních nepřenese (stejně Revit i Archicad).
 - **Skupina „Typické podlaží“** zkopírovaná na 3.–5. NP změnu přenáší. Posun příčky se projevil ve všech čtyřech
-  patrech za 146 ms a program to oznámil. Výměnu oken jsem nedokončil: francouzské okno na parapetu 900 mm program
-  správně odmítl (nevejde se pod vršek stěny) a jiný typ jsem už nezkusil.
+  patrech za 146 ms a program to oznámil. Výměna 8 oken 1500 × 1500 ve 2.NP
+  za trojdílná 2100 × 1800 (dodatečně na vývojovém webu) změnila okna ve všech čtyřech patrech, celkem 32, za 161 ms.
+  1.NP mimo skupinu zůstalo. Jedno Zpět vrátí všechna, výpis oken i čistá plocha fasády 2.NP (52,38 m²) sedí.
+  Francouzské okno na parapet 900 mm program správně odmítne, nevejde se pod vršek stěny.
 
 ### Rychlost (zkušební sestavení, ne web)
 

@@ -5,7 +5,8 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 
 /** Stejný obsah dvou hodnot modelu (JSON); chybějící klíč a `undefined` se nerozlišují. */
 export function sameContent(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true;
+  // −0 (zrcadlení, otočení) je pro soubor i kresbu nula.
+  if (a === b || Object.is(a, b)) return true;
   if (!isObject(a) || !isObject(b) || Array.isArray(a) !== Array.isArray(b)) return false;
   if (Array.isArray(a)) {
     const other = b as unknown as unknown[];

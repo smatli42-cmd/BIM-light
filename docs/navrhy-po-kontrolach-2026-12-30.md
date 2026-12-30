@@ -1,6 +1,6 @@
 # Návrhy po kontrolách 29. a 30. 12. 2026
 
-Z 19 zpráv zbylo toto. Hotové, opakované a odložené věci tu nejsou. **Stačí odpovědět: „A ano, B ano“** a případně
+Z 21 zprávy zbylo toto. Hotové, opakované a odložené věci tu nejsou. **Stačí odpovědět: „A ano, B ano“** a případně
 napsat čísla, se kterými nesouhlasíš. Čtyři náhledy ke schválení a vydání 3 jsou zvlášť.
 
 ## A. Doporučuji udělat všechno
@@ -38,6 +38,8 @@ Nic z toho nemění hotovou kresbu, kromě bodů označených **●**.
 17. Knihovna elektra dostane křížový přepínač č. 7 (ovládání ze tří míst).
 18. Drobnosti v panelech: horní hranu desky půjde vrátit na „podle funkce“, vestavnou niku spotřebiče a polohu
     výstupní čáry schodiště půjde zadat ručně, vrstva typu tlustší než 10 m se odmítne.
+19. *Vybrat vše* vezme jen prvky otevřeného podlaží. Dnes vezme i schodiště z podlaží pod ním a Delete by ho smazal.
+20. Zábradlí balkonu půjde do skupiny. Dnes se *Typické podlaží* s balkony seskupit nedá a zábradlí se dělá v každém patře.
 
 ## B. Šest rozhodnutí
 
@@ -92,6 +94,8 @@ Seřazeno podle toho, kolik práce ušetří. Bez rozhodnutí zůstane všechno 
 
 ## C. Na později
 
+- **Výkaz ploch po bytech:** údaj Byt u místnosti a mezisoučty; dnes jen po podlažích.
+- **Výška podlahy místnosti z desky** a upozornění, že šachta ve stropě zasahuje do pokoje.
 - **Legenda bouraných a nových konstrukcí** na výkres; dnes se kreslí ručně.
 - **Rohová skříňka** do linky L a upozornění na dvířka zakrytá druhým ramenem.
 - **Export do DXF**; dnes program DXF jen načítá.
@@ -134,6 +138,7 @@ Seřazeno podle toho, kolik práce ušetří. Bez rozhodnutí zůstane všechno 
 | A14 (adresa, stavebník) | `2026-12-30-knihovna.md` |
 | A15, A16, A17 | `2026-12-29-zkusebni-stavby.md`, stavby 8, 3 (3-3) a 7 |
 | A18 (horní hrana, 10 m) | `2026-12-29-editory.md` |
+| A19, A20 | `2026-12-30-vetsi-stavby.md`, stavba 10 |
 | B1 | `2026-12-29-zastarale-vysledky.md` 6; stavby 2 (2-13) a 4 (4-12) |
 | B2 | stavba 8 (8-5) |
 | B3 | stavba 2 (2-3) a 4 (návrhy) |
