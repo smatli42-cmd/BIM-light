@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import type { View } from '../view/types.ts';
 import { visibleArea, type AreaPrimitive } from './fills.ts';
 import { pieceOf, type DrawnPiece } from './piece.ts';
-import { isCovered, lineRuns, type Over, type Rules } from './split.ts';
+import { isCovered, lineRuns, NEAR, type Over, type Rules } from './split.ts';
 import { boxesMeet, boxOf, type CoverPart, type PieceParts } from './types.ts';
 
 type Line = Extract<Primitive, { kind: 'line' }>;
@@ -54,12 +54,12 @@ const usable = (o: DrawnPiece): readonly CoverPart[] =>
   o.glassCovers ? o.parts().covers : o.parts().covers.filter((x) => !x.glass);
 
 const mayCover = (o: DrawnPiece, p: DrawnPiece): boolean =>
-  o !== p && !o.dashed && o.rank >= p.rank && boxesMeet(o.box, p.box);
+  o !== p && !o.dashed && o.rank >= p.rank && boxesMeet(o.box, p.box, NEAR);
 
 /** Kusy, které mohou zakrýt kus `p`, s díly v jeho obálce. */
 function oversOf(p: DrawnPiece, near: readonly DrawnPiece[]): Over[] {
   return near.flatMap((o) => {
-    const parts = usable(o).filter((x) => boxesMeet(x.box, p.box));
+    const parts = usable(o).filter((x) => boxesMeet(x.box, p.box, NEAR));
     return parts.length ? [{ piece: o, parts }] : [];
   });
 }
@@ -73,7 +73,7 @@ interface Tally {
 function coverLine(l: Line, p: DrawnPiece, rules: Rules, tally: Tally, out: Primitive[]) {
   const box = boxOf(l.points);
   const near = rules.overs.flatMap((o) => {
-    const parts = o.parts.filter((x) => boxesMeet(x.box, box));
+    const parts = o.parts.filter((x) => boxesMeet(x.box, box, NEAR));
     return parts.length ? [{ ...o, parts }] : [];
   });
   tally.total += lengthOf(l.points, l.closed);
