@@ -80,6 +80,18 @@ describe(`${T}: stránky nápovědy z docs/napoveda`, () => {
     expect(searchPages('  ')).toEqual([]);
   });
 
+  it('nález 2026-12-30: nový uživatel najde první kroky hledáním i na rozcestníku', () => {
+    for (const q of ['nakreslit stěnu', 'první kroky', 'vytisknout'])
+      expect(
+        searchPages(q).map((p) => p.id),
+        q,
+      ).toContain('prvni-kroky');
+    const links = findPage(HOME_PAGE)
+      ?.blocks.flatMap(inlines)
+      .filter((x) => x.t === 'link');
+    expect(links?.map((x) => x.t === 'link' && x.href)).toContain('napoveda:prvni-kroky');
+  });
+
   it(`${T}: hlavička stránky se přečte, chybějící id = název souboru`, () => {
     const p = makePage('x/steny.md', '---\nnazev: Stěny\nskupiny: [Stěna, Typ stěny]\n---\n# A\ntext');
     expect(p.id).toBe('steny');
