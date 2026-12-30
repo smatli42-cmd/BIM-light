@@ -1,6 +1,7 @@
 // Obrázek prvku v okně výkazu: tatáž kresba jako na výkrese (schedulePicture z jádra), v měřítku výkazu – jeden
 // milimetr papíru má na obrazovce vždy stejně bodů, takže jde velikosti porovnat a nic se neořízne.
 import { drawingToSvg, schedulePicture, type Model, type ScheduleDef } from '@bim-light/core';
+import { svgHtml } from '../kit/svg-html.ts';
 
 /** Bodů obrazovky na 1 mm papíru a okraj kolem obrázku (i s okrajem karty). */
 const PX_PER_MM = 4;
@@ -30,7 +31,7 @@ export function SchedulePicture(p: { m: Model; def: ScheduleDef; id: string | un
       role="img"
       aria-label={p.label}
       data-testid="schedule-picture"
-      dangerouslySetInnerHTML={{ __html: svg }}
+      dangerouslySetInnerHTML={svgHtml(svg)}
     />
   );
 }

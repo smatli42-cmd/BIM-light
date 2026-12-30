@@ -6,6 +6,7 @@ import type { StageSize } from '../type-editor/shell/types.ts';
 import { hatched, hatches, picture, rect, uid } from '../window-picture/base.ts';
 import type { SurfaceLook } from './look.ts';
 import { heightOn, type Place } from './place.ts';
+import { esc } from '../kit/svg-html.ts';
 
 const FACE = 'stroke:var(--dc, var(--accent));fill:none';
 
@@ -109,8 +110,8 @@ export function sectionPicture(l: SurfaceLook, place: Place, { w, h }: StageSize
   const [a, b] = WHERE[place];
   const text =
     `<g data-d="face" class="fgt"><path class="fgl" d="${path(lead)}"/>` +
-    `<text font-size="12" x="${tx}" y="${f1(ty - 7)}" dominant-baseline="central">${a}</text>` +
-    `<text class="n" font-size="12" x="${tx}" y="${f1(ty + 9)}" dominant-baseline="central">${b}</text></g>`;
+    `<text font-size="12" x="${tx}" y="${f1(ty - 7)}" dominant-baseline="central">${esc(a)}</text>` +
+    `<text class="n" font-size="12" x="${tx}" y="${f1(ty + 9)}" dominant-baseline="central">${esc(b)}</text></g>`;
   const inCeiling = place === 'ceiling';
   const names =
     note([x - 155 * s, top + 450 * s], 'stěna') +

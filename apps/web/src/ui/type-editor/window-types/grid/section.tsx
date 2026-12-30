@@ -22,6 +22,7 @@ import type { TypeCtx } from '../controls.tsx';
 import { gridText } from '../summary.ts';
 import { cellFields } from './cell-field.ts';
 import { runGrid, splitAcross, splitAround, type GridEdit } from './state.ts';
+import { svgHtml } from '../../../kit/svg-html.ts';
 
 const ROOF_OPS: readonly Operation[] = ['fixed', 'pivot', 'pivot-top-hung', 'top-hung', 'turn'];
 const HINGES: readonly Option[] = [
@@ -190,7 +191,7 @@ function CopyGrid({ c }: { c: TypeCtx }) {
             data-testid={`grid-copy-${o.mark}`}
             onClick={() => (close(), runGrid(s, t, 'copyGrid', { fromTypeId: o.id }))}
           >
-            <span class="tg-copy-pic" dangerouslySetInnerHTML={{ __html: miniature(o, 30, 30) }} />
+            <span class="tg-copy-pic" dangerouslySetInnerHTML={svgHtml(miniature(o, 30, 30))} />
             <span>
               {o.mark} – {o.name}
               <small>{gridText(o.grid)}</small>

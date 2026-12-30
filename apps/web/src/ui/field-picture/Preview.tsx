@@ -4,6 +4,7 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { useActiveField } from './FieldScope.tsx';
+import { svgHtml } from '../kit/svg-html.ts';
 
 export interface Layer {
   readonly id: string;
@@ -49,7 +50,7 @@ export function Figure({
       ref={ref}
       class={`fp-figure ${cls ?? ''}`}
       style={zoom === 1 ? undefined : { transform: `scale(${zoom})` }}
-      dangerouslySetInnerHTML={{ __html: svg }}
+      dangerouslySetInnerHTML={svgHtml(svg)}
     />
   );
 }

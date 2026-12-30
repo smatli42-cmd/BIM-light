@@ -1,12 +1,13 @@
 // Svislý řez s kótami; výška se přeruší (parapetní zdivo, sklo), aby detail zůstal velký. Dlaždice voleb
 // ukazují jen parapet, nadpraží nebo práh.
 import type { WindowType } from '@bim-light/core';
-import { caption, clipped, esc, hatches, picture, uid, type Mapper } from './base.ts';
+import { caption, clipped, hatches, picture, uid, type Mapper } from './base.ts';
 import { grow, PREVIEW, type ViewSize } from './elev.ts';
 import { lintelHeight } from './parts.ts';
 import { sectionDims } from './section-dims.ts';
 import { sectionScene, waveLine } from './section-scene.ts';
 import { wallDepths, type WallDepths } from './wall-edge.ts';
+import { esc } from '../kit/svg-html.ts';
 
 type Span = readonly [number, number];
 

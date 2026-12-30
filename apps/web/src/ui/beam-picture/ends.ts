@@ -17,6 +17,7 @@ import type { P2 } from '../field-picture/solids.ts';
 import { note, wave } from '../layer-picture/notes.ts';
 import type { StageSize } from '../type-editor/shell/types.ts';
 import { picture } from '../window-picture/base.ts';
+import { esc } from '../kit/svg-html.ts';
 
 /** Sklon vzorového trámu (°); typ sklon nezná. */
 const SLOPE = 32;
@@ -105,7 +106,7 @@ const nameOf = (c: BeamTypeCut): string =>
 
 function label(k: string, title: string, cut: BeamTypeCut, [x, y]: P2, anchor: 'start' | 'end'): string {
   const row = (cls: string, dy: number, t: string) =>
-    `<text${cls} x="${f1(x)}" y="${f1(y + dy)}" text-anchor="${anchor}">${t}</text>`;
+    `<text${cls} x="${f1(x)}" y="${f1(y + dy)}" text-anchor="${anchor}">${esc(t)}</text>`;
   return `<g data-d="${k}" class="fgt" font-size="12">${row('', 0, title)}${row(' class="n"', 15, nameOf(cut))}</g>`;
 }
 

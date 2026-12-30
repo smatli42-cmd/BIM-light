@@ -12,6 +12,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { displayUi, setDisplayUi } from './state.ts';
 import type { Column, TableView } from './table-model.ts';
+import { svgHtml } from '../kit/svg-html.ts';
 
 const KIND_NAMES: Readonly<Record<PreviewKind, string>> = { plan: 'půdorys', section: 'řez' };
 
@@ -40,7 +41,7 @@ function Sample(p: { s: Session; col: Column; view: TableView; group: string; ki
       {error ? (
         <div class="muted">Náhled se nepodařilo nakreslit: {error}</div>
       ) : (
-        <div class="ds-svg" dangerouslySetInnerHTML={{ __html: svg }} />
+        <div class="ds-svg" dangerouslySetInnerHTML={svgHtml(svg)} />
       )}
       <figcaption>{p.col.name}</figcaption>
     </figure>

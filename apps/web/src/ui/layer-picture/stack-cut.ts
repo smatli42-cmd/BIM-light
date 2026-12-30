@@ -15,6 +15,7 @@ import { picture, rect, uid, type Mapper } from '../window-picture/base.ts';
 import { Ink, layerShape, typeOutline } from './layer-shape.ts';
 import { breakEdge, chain, flag, note } from './notes.ts';
 import { boundsOf, keyOf, layerViews, type LayerView } from './rows.ts';
+import { esc } from '../kit/svg-html.ts';
 
 export interface StackPicture {
   readonly m: Model;
@@ -107,7 +108,7 @@ function rafters(p: StackPicture, ls: readonly LayerView[], ys: readonly number[
   const out: string[] = [];
   for (let at = x[0] + bay * 0.2; at + w < x[1]; at += bay)
     out.push(timber([at, ys[i] ?? 0], [at + w, ys[i + 1] ?? 0]));
-  return `<g data-d="${l.k}">${out.join('')}</g>`;
+  return `<g data-d="${esc(l.k)}">${out.join('')}</g>`;
 }
 
 export function stackPicture(p: StackPicture, { w, h }: StageSize): string {

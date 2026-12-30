@@ -11,9 +11,10 @@ import { Popover } from '../kit/Popover.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { sizeText } from './pieces.ts';
 import { thumb } from './views.ts';
+import { svgHtml } from '../kit/svg-html.ts';
 
 export const Pic = ({ svg, class: cls }: { svg: string; class: string }) => (
-  <span class={cls} dangerouslySetInnerHTML={{ __html: svg }} />
+  <span class={cls} dangerouslySetInnerHTML={svgHtml(svg)} />
 );
 
 export function Head(p: { type: WindowType | null; title: string; children: ComponentChildren }) {

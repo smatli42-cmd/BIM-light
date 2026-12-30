@@ -17,12 +17,13 @@ import {
   type Solid,
   type Tone,
 } from '../field-picture/solids.ts';
-import { corners, esc } from './base.ts';
+import { corners } from './base.ts';
 import { PREVIEW, type ViewSize } from './elev.ts';
 import { boundsOf, isSolid, picParts, sillSide, type PicPanel } from './parts.ts';
 import { handleSolids } from './axo-handle.ts';
 import { seatOf, SLOPE } from './roof-frame.ts';
 import { wallDepths } from './wall-edge.ts';
+import { esc } from '../kit/svg-html.ts';
 
 type Span = readonly [number, number];
 
