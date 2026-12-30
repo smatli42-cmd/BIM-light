@@ -14,14 +14,14 @@ import {
   pointAt,
   sub,
   tangentAt,
-  type Path,
   type Vec2,
 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { measuredFace } from './arc-dim.ts';
 import { dimensionProblem, facePath } from './measure.ts';
-import { isOutlineRef, isRadial, type Dimension, type DimRef, type LinearDimension } from './types.ts';
+import { isCorner, lineAnchor, lineBase } from './line-base.ts';
+import { isRadial, type Dimension } from './types.ts';
 
 export interface DimensionLine {
   /** Směr kótovací čáry (jednotkový). */
@@ -65,7 +65,7 @@ export function dimensionLine(model: Model, d: Dimension): DimensionLine | null 
   const fb = facePath(model, d.refs[1]);
   const radial = radialPoints(fa, fb, d.offset);
   if (radial) return lineFrom(radial.base, radial.pB);
-  const base = add(lineAnchor(fa, d), mul(tangentAt(fa, 'start'), d.offset));
+  const base = lineBase(fa, d);
   const db = tangentAt(fb, 'start');
   const pB = {
     x: fb.start.x + db.x * dot(sub(base, fb.start), db),
@@ -110,12 +110,6 @@ export function withLineThrough(model: Model, d: Dimension, p: Vec2): Dimension 
     : { ...d, anchor: 'end', offset: e };
 }
 
-const isCorner = (r: DimRef) => isOutlineRef(r) && r.vertex !== undefined;
-
-/**
- * Bod prvního líce, od kterého se měří poloha kótovací čáry: bližší konec uložený při usazení (kóta drží
- * odsazení od stěny u toho konce), u starších kót a rohu obrysu střed líce.
- */
 /**
  * Kóta s odsazením `offset` čteným od středu měřeného místa (jako před kotvou u konce líce):
  * příkazy „Posunout kótovací čáru“ a „Přepnout stranu“ tak dál měří od středu (oprava 2026-12-18).
@@ -129,11 +123,6 @@ export function withMidOffset(model: Model, d: Dimension, offset: (mid: number) 
   const mid = pointAt(fa, 0.5);
   const now = d.offset + dot(sub(lineAnchor(fa, d), mid), t);
   return withLineThrough(model, d, add(mid, mul(t, offset(now))));
-}
-
-export function lineAnchor(fa: Path, d: LinearDimension): Vec2 {
-  if (isCorner(d.refs[0])) return pointAt(fa, 0.5);
-  return pointAt(fa, d.anchor === 'start' ? 0 : d.anchor === 'end' ? 1 : 0.5);
 }
 
 export interface LineSnap {
