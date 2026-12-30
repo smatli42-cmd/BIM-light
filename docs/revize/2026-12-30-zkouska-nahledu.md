@@ -113,7 +113,8 @@ Všechny ostatní plochy, objemy a výkazy jsou stejné a konečné míry místn
 ve stavbě 4, 57,332 m³ stěn ve stavbě 6, 1 678,34 m² ve stavbě 10). Stavby 5 a 11 se neliší v ničem.
 
 Útržky vznikly tak, že místo zrušené čáry prosvítaly hrany příček a desek uvnitř domu ve stejné výšce. S opravou nad
-stejnou větví zmizely a nic jiného se nezměnilo.
+stejnou větví zmizely a nic jiného se nezměnilo. Větev po převzetí opravy a posledních úprav P10 (`3ad7a52c3`) dává
+u všech jedenácti staveb tentýž výsledek.
 
 Drobnost: ve stavbě 9 číslo 300 ustoupilo sousedním číslům a leží na písmenu řezu D. Dřív bylo nečitelné mezi kótami.
 Kóty založené před řezem se značkám nevyhýbají (stejná věc jako otevřený nález 4-13).
