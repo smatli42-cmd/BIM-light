@@ -178,6 +178,24 @@ describe(`${P}: odolnost (kontrola rozdílu PM1)`, () => {
     });
   });
 
+  it(`${P}: prázdný, cizí a zamčený soubor řekne česky, co s ním je`, async () => {
+    const open = async (name: string, body: string) => {
+      writeFileSync(join(dir, name), body, 'latin1');
+      const e = json(await router().callTool('pdf_open', { path: join(dir, name) }))['error'];
+      return (e as { message: string }).message;
+    };
+    expect(await open('prazdny.pdf', '')).toMatch(/je prázdný/);
+    expect(await open('cizi.pdf', '<html>404</html>')).toMatch(/není to PDF, nebo je poškozené/);
+    const objects = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Count 0/Kids[]>>'];
+    const id = '<00112233445566778899aabbccddeeff>';
+    const lock = `<</Filter/Standard/V 1/R 2/O<${'11'.repeat(32)}>/U<${'22'.repeat(32)}>/P -4>>`;
+    const locked =
+      '%PDF-1.4\n' +
+      objects.map((o, i) => `${i + 1} 0 obj\n${o}\nendobj\n`).join('') +
+      `trailer<</Size 3/Root 1 0 R/ID[${id}${id}]/Encrypt ${lock}>>\n%%EOF`;
+    expect(await open('heslo.pdf', locked)).toMatch(/zamčený heslem/);
+  });
+
   it(`${P}: naposledy použitý list zůstane v paměti i po otevření devátého`, async () => {
     const r = router();
     const path = await write('pult-lru.pdf', { layers: false });

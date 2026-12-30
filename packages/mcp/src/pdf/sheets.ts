@@ -62,6 +62,16 @@ function readPdfFile(path: string): { bytes: Uint8Array; mtimeMs: number; size: 
   }
 }
 
+/** Důvod odmítnutí česky; neznámou chybu pdf.js nechá, jak je. */
+function reasonOf(size: number, e: unknown): string {
+  if (!size) return 'je prázdný.';
+  const { name = '', message = String(e) } = e instanceof Error ? e : {};
+  if (name === 'PasswordException') return 'je zamčený heslem. Ulož ho bez hesla a otevři znovu.';
+  if (name === 'InvalidPDFException')
+    return 'není to PDF, nebo je poškozené. Ulož ho z původního programu znovu.';
+  return message;
+}
+
 export class Sheets {
   private readonly open = new Map<string, OpenSheet>();
 
@@ -83,7 +93,7 @@ export class Sheets {
     const known = this.get(id);
     if (known) return known;
     const doc = await openPdf(file.bytes).catch((e: unknown) => {
-      throw new FileError(`Soubor nejde přečíst jako PDF: ${e instanceof Error ? e.message : String(e)}`);
+      throw new FileError(`Soubor nejde přečíst jako PDF: ${reasonOf(file.size, e)}`);
     });
     try {
       const entry = await this.read(id, path, page, doc, opt);
