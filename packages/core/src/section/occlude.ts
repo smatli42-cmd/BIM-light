@@ -3,6 +3,7 @@
 // s hloubkou za rovinou řezu (nejbližší bod prvku); řezané konstrukce mají hloubku −1 a zakryjí vše.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { bends } from './corners.ts';
 import type { FrontDepth } from './front.ts';
 import { FACE_TOL } from './projection.ts';
 import type { PointDepth } from './surface-depth.ts';
@@ -69,7 +70,12 @@ function pierces(a: Vec2, b: Vec2, e: Drawn, o: Occluder): number[] {
 function covers(o: Occluder, e: Drawn, p: Vec2): boolean {
   const dO = depthAt(o, p);
   const dE = depthAt(e, p);
-  if (o.front && e.front && !o.at && !e.at) return dO <= dE + FACE_TOL;
+  if (o.front && e.front && !o.at && !e.at) {
+    if (dO > dE + FACE_TOL) return false;
+    // Líce se dotýkají jen v rohu: to není jedna plocha, hrana je vidět (zkušební stavby 9-1).
+    const [a, b] = [o.front, e.front];
+    return dO < dE - FACE_TOL || !bends((u) => Math.min(a(u), b(u)), p.x);
+  }
   if (o.at && e.front) return ahead(o.at, e, p) > 0;
   // Příčka pod střechou končí nahoře dál než dole: přesah vikýře, který je před ní, nezakryje (zkušební stavby 3-7).
   if (rises(o, e)) return behindRise(o, e, p) > 0;
