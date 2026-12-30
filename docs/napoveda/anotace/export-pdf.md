@@ -11,7 +11,9 @@ velikosti. V PDF jde měřit, hledat text a vypínat vrstvy. Vyzkoušej [ukázku
 
 ## Nejdřív výkres
 
-Do PDF jdou jen **výkresy** (listy s razítkem), ne samotný půdorys. Když projekt žádný nemá: **Obsah › Výkresy ›
+Do PDF jdou jen **výkresy** (listy s razítkem), ne samotný půdorys. Když projekt žádný nemá, okno exportu nabídne
+**Založit výkres s tímto půdorysem** (řezem, 3D pohledem – podle toho, co je v okně): vznikne list A3, a když se na něj
+kresba nevejde, větší. Výkres je rovnou zaškrtnutý k exportu; jeden krok **Zpět** ho odebere. Ručně: **Obsah › Výkresy ›
 Nový výkres**, vlevo **Umístit pohled** a vybrat podlaží. Krok za krokem v [Prvních krocích](napoveda:prvni-kroky).
 
 ## Jak na to
@@ -44,7 +46,7 @@ Vyber velikost **Skutečná velikost** (100 %), jinak tiskárna výkres zmenší
 
 ## Pro AI
 
-Dotaz `sheet.exportPdf` má stejné volby jako okno: *sheetIds* nebo *folderId*, *files*, *colors*, *layers*. Přes most
+Výkres z pohledu nebo podlaží s vhodným formátem založí `organizer.placeViews` (bez *sheetId*). Dotaz `sheet.exportPdf` má stejné volby jako okno: *sheetIds* nebo *folderId*, *files*, *colors*, *layers*. Přes most
 k AI se soubory uloží do složky *path*.
 
 ## Zatím ne

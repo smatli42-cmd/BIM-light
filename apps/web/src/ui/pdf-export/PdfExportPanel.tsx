@@ -10,6 +10,7 @@ import {
   setPdfChoice,
   startPdfExport,
 } from '../../session/pdf-export.ts';
+import { sheetFromWindow, windowSource } from '../../session/sheet-from-window.ts';
 import { Button } from '../kit/Button.tsx';
 import '../../styles/pdf-export.css';
 
@@ -159,9 +160,25 @@ function Outcome({ s }: { s: Session }) {
   );
 }
 
+/** Projekt bez výkresu: do PDF jdou jen výkresy, tak ho jde založit rovnou z toho, co je v okně (A1). */
+function NoSheet({ s }: { s: Session }) {
+  const from = windowSource(s);
+  if (!from) return <p class="muted">Zatím žádný výkres. Založ ho v Obsahu › Výkresy nebo v Organizátoru.</p>;
+  const make = () => {
+    if (sheetFromWindow(s)) pickSheets(s, Object.keys(s.model.sheets), true);
+  };
+  return (
+    <div class="pdf-export">
+      <p class="muted">Zatím žádný výkres. Do PDF jdou jen výkresy – listy s razítkem.</p>
+      <Button kind="primary" testid="pdf-new-sheet" onClick={make}>
+        Založit výkres {from.label}
+      </Button>
+    </div>
+  );
+}
+
 export function PdfExportPanel({ s }: { s: Session }) {
-  if (!Object.keys(s.model.sheets).length)
-    return <p class="muted">Zatím žádný výkres. Založ ho v Obsahu › Výkresy nebo v Organizátoru.</p>;
+  if (!Object.keys(s.model.sheets).length) return <NoSheet s={s} />;
   const n = pickedSheets(s).length;
   return (
     <div class="pdf-export" data-testid="pdf-export">
