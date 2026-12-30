@@ -1,8 +1,7 @@
 // Horní lišta (revize rozhraní R2, schválená varianta A): BIM-light | Soubor ▾ | název projektu | Sada ▾ |
 // Zpět / Znovu … Nastavení ▾. Sady (styly) a jejich nastavení jsou v jedné nabídce, motiv, podklad a velikost
-// rozhraní v Nastavení (skupina Program). Nábytek a lekce zůstávají, než dostanou místo v R3 / R6.
+// rozhraní v Nastavení (skupina Program).
 import { CORE_NAME, isViewModified, styleOfView, switcherStyles } from '@bim-light/core';
-import { useState } from 'preact/hooks';
 import { canRedo, canUndo, oneStep } from '../../session/history.ts';
 import { setLook } from '../../session/look.ts';
 import { openPriorities } from '../../session/priorities-dialog.ts';
@@ -19,14 +18,12 @@ import { editedTemplate } from '../../session/template-editor.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuHead, MenuItem, MenuSep } from '../kit/Menu.tsx';
-import { LessonsDialog } from '../lessons/LessonsDialog.tsx';
 import { SaveButton } from '../project/SaveButton.tsx';
 import { BackupSettingsItem } from '../project/BackupSettingsDialog.tsx';
 import { ProjectMenu } from '../project/ProjectMenu.tsx';
 import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import { useSession } from '../use-session.ts';
-import { flag } from '../../flags.ts';
 import { AboutProjectItem, PanelModeItems } from '../side-panel/SettingsItems.tsx';
 import { DevLink, projectHint, ReleaseMark } from './top-bar-parts.tsx';
 
@@ -115,7 +112,7 @@ function ProgramItems({ s, close }: { s: Session; close: () => void }) {
   return (
     <>
       <MenuHead>Program</MenuHead>
-      {flag('rozhrani-sekce') && <PanelModeItems s={s} close={close} />}
+      <PanelModeItems s={s} close={close} />
       <BackupSettingsItem s={s} close={close} />
       <MenuItem
         testid="theme-toggle"
@@ -174,7 +171,7 @@ function SettingsMenu({ s }: { s: Session }) {
       {(close) => (
         <>
           <MenuHead>Projekt</MenuHead>
-          {flag('rozhrani-sekce') && <AboutProjectItem s={s} close={close} />}
+          <AboutProjectItem s={s} close={close} />
           <MenuItem
             testid="settings-storeys"
             label="Podlaží…"
@@ -210,16 +207,6 @@ function SettingsMenu({ s }: { s: Session }) {
         </>
       )}
     </Dropdown>
-  );
-}
-
-function LessonsButton({ s }: { s: Session }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <IconButton icon="help" label="Průvodní lekce" testid="lessons-open" onClick={() => setOpen(true)} />
-      {open && <LessonsDialog s={s} onClose={() => setOpen(false)} />}
-    </>
   );
 }
 
@@ -261,8 +248,7 @@ export function TopBar({ s }: { s: Session }) {
         />
       </div>
       {/* R3: Nábytek je v paletě (rodina Nábytek, Knihovna nábytku…). */}
-      {/* R6: s přepínačem rozhrani-sekce jsou lekce v Nápovědě vpravo (maketa nahoře ? nemá). */}
-      {!flag('rozhrani-sekce') && <LessonsButton s={s} />}
+      {/* R6: lekce jsou v Nápovědě vpravo (maketa nahoře ? nemá). */}
       <SettingsMenu s={s} />
     </header>
   );

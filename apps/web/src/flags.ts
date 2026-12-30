@@ -27,15 +27,7 @@ export interface FeatureFlag {
 /** Nejvýš tolik přepínačů najednou (průzkum 4.4, Fowler: přepínače jsou dluh). */
 export const MAX_FLAGS = 5;
 
-export const FLAGS: readonly FeatureFlag[] = [
-  {
-    name: 'rozhrani-sekce',
-    description: 'pravý panel se šesti sekcemi a jednou Knihovnou, na malém okně vyjíždí (R6)',
-    owner: 'pravy-panel',
-    until: '2027-01-15',
-    defaultOn: true,
-  },
-];
+export const FLAGS: readonly FeatureFlag[] = [];
 
 export const FLAGS_PARAM = 'flags';
 
