@@ -1,6 +1,7 @@
 // Zkušební stavba 9: sada výkresů domu (docs/revize/2026-12-30-vykresy.md).
 import { describe, expect, it } from 'vitest';
 import { mayDelete } from './ask-on-sheets.ts';
+import { deleteStorey } from '../ui/storeys/storey-actions.ts';
 import { Session } from './session.ts';
 
 const created = (r: ReturnType<Session['run']>) => {
@@ -27,5 +28,21 @@ describe('zkušební stavby 9-4: smazání řezu nebo výkazu, který je na výk
     expect(mayDelete(s, [source], answer(true))).toBe(true);
     expect(asked[0]).toContain('01');
     expect(asked[0]).toContain('„Řez X“');
+  });
+
+  it('prázdné podlaží, jehož půdorys je na výkresu, se taky zeptá; bez výkresu ne', () => {
+    const p = new Session();
+    const add = () => created(p.run('storey.insert', { storeyId: p.storeyId, where: 'above' }));
+    const [onSheet, free] = [add(), add()];
+    created(p.run('organizer.placeViews', { sources: [{ kind: 'storey', id: onSheet }] }));
+    const asked: string[] = [];
+    const answer = (yes: boolean) => (t: string) => (asked.push(t), yes);
+    deleteStorey(p, free, answer(false));
+    expect(p.model.storeys[free]).toBeUndefined();
+    deleteStorey(p, onSheet, answer(false));
+    expect(p.model.storeys[onSheet]).toBeDefined();
+    deleteStorey(p, onSheet, answer(true));
+    expect(p.model.storeys[onSheet]).toBeUndefined();
+    expect(asked).toHaveLength(2);
   });
 });

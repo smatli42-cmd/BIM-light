@@ -1,6 +1,7 @@
 // Akce okna Nastavení podlaží a nabídky podlaží v Obsahu: otevření okna, vložení nad / pod, duplikace,
 // smazání, přejmenování. Model mění jen příkazy jádra (storey.*), stejně jako AI.
 import { storeyRows, type Id } from '@bim-light/core';
+import { mayDelete } from '../../session/ask-on-sheets.ts';
 import type { Session } from '../../session/session.ts';
 import { openStorey } from '../../session/sets.ts';
 
@@ -50,8 +51,8 @@ export function duplicateStorey(s: Session, storeyId: Id) {
   }
 }
 
-/** Smaže podlaží (jen prázdné; jinak hláška z jádra); v okně se vybere sousední. */
-export function deleteStorey(s: Session, storeyId: Id) {
+/** Smaže podlaží (jen prázdné; jinak hláška z jádra); na jeho pohledy na výkresech se zeptá. Vybere se sousední. */
+export function deleteStorey(s: Session, storeyId: Id, ask?: (t: string) => boolean) {
   const rows = storeyRows(s.model);
   const i = rows.findIndex((r) => r.id === storeyId);
   const row = rows[i];
@@ -60,6 +61,16 @@ export function deleteStorey(s: Session, storeyId: Id) {
     s.run('storey.delete', { storeyId }); // odmítne se – hláška z jádra řekne proč
     return;
   }
+  // Situace zůstane (přejde na jiné podlaží), ostatní pohledy zmizí s podlažím.
+  const views = Object.values(s.model.views).filter((v) => v.storeyId === storeyId && v.kind !== 'site');
+  if (
+    !mayDelete(
+      s,
+      views.map((v) => ({ id: v.id, kind: 'view', name: v.name })),
+      ask,
+    )
+  )
+    return;
   const next = rows[i + 1] ?? rows[i - 1];
   // Mazané podlaží je otevřené: nejdřív se otevře sousední (okno podlaží zmizí s ním).
   if (next && s.storeyId === storeyId) openStorey(s, next.id);
