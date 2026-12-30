@@ -110,7 +110,7 @@ export function validate(s: JsonSchema, v: unknown, at = 'params', out: string[]
 
 // Společné části schémat.
 export const S = {
-  id: { type: 'string', description: 'GlobalId' } as JsonSchema,
+  id: { type: 'string', description: 'GlobalId', minLength: 1 } as JsonSchema,
   number: (description: string, extra: Partial<JsonSchema> = {}): JsonSchema => ({
     type: 'number',
     description,
