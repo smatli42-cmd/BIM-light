@@ -9,7 +9,7 @@ import type { View } from '../view/types.ts';
 import { railingCutIn } from './draw-view.ts';
 import { allRailings, railingGeometry } from './geometry.ts';
 import { selectableSlabs, slabEdges } from '../slab/pick.ts';
-import { stairsAt } from '../stair/pick.ts';
+import { ownStoreyFirst, stairsAt } from '../stair/pick.ts';
 import { stairGeometry } from '../stair/geometry.ts';
 import { stairSide } from './stair-side.ts';
 import type { RailingSide } from './types.ts';
@@ -25,7 +25,7 @@ function segDist(p: Vec2, a: Vec2, b: Vec2): number {
 export function railingsAt(model: Model, view: View, p: Vec2, tol: number): Id[] {
   const st = categoryState(model.display, view, 'railing');
   if (!st.visible || st.locked) return [];
-  return allRailings(model)
+  return ownStoreyFirst(view, allRailings(model))
     .filter((r) => {
       if (r.variant.kind !== 'main' || !viewShows(model, view, r.id)) return false;
       if (railingCutIn(model, r, view) === undefined) return false;
