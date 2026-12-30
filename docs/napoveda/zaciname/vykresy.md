@@ -29,6 +29,11 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 - **Smazat výkres nebo složku:** **⋯** na konci řádku v Obsahu › Výkresy i v Organizátoru (pravé tlačítko je
   zkratka k témuž), u výkresu i klávesa **Delete**. S výkresem zmizí jeho texty a 2D kresba, pohledy zůstanou
   v projektu. *Smazat jen složku* výkresy nechá – budou bez složky a přečíslují se. Obojí vrátí jeden krok Zpět.
+- **Duplikovat výkres:** **⋯** › *Duplikovat*. Kopie „… (kopie)“ dostane další volné číslo ve složce a stejný formát,
+  razítko, kresby (poloha, ořez, titulky), texty i 2D kresbu. Kresby ukazují na **tytéž pohledy**: změna měřítka pohledu
+  se projeví na obou výkresech. Výkaz rozdělený na díly pokračuje v kopii samostatně.
+- **Přesunout kresbu na jiný výkres:** vyber kresbu, v info boxu **Přesunout › na výkres…** Poloha na papíře, ořez i titulek
+  zůstanou; když kresba na menším listu přečnívá, program upozorní.
 - **Dvojklik** na výkres ho otevře v okně (záložka okna). Kresbu táhni myší: přichytí se k okrajům rámečku,
   k okrajům a osám jiných kreseb a k **projekční vazbě** (stejné místo modelu nad sebou – půdorys a řez, nebo
   stejné výšky vedle sebe u řezů). **Alt** = bez přichycení, **Shift** = jen svisle nebo vodorovně, **šipky**
@@ -106,7 +111,7 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move / delete`, `sheet.place`,
 `organizer.addView / removeView`, víc najednou `organizer.addViews / placeViews / removeViews` (sloupec Pohledy; seznam v `sheet.list` › *views*), `sheet.cropDrawing`, `sheet.setDrawingTitle` (celý řádek s poli), `sheet.setTitlePos`, `sheet.setTitleTemplate`
 (ořez kresby; celý rozsah pohledu ukáže `sheet.drawings` › *box*)
-(i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, `sheet.setDrawingTitle`;
+(i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, kopie výkresu `sheet.duplicate`, kresba na jiný výkres `sheet.transferDrawing`, `sheet.setDrawingTitle`;
 otočení `sheet.rotateDrawing`, čára rámečku `sheet.setFrame` › *visible*; dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
 `titleBlock.create / update / delete`, `titleBlock.addField`, kóty `titleBlock.addDim / setDimValue /
 deleteDim`, posun `selection.move › draftIds, vector`, nové razítko na výkres `titleBlock.create › sheetId`, kresba `draft.create › titleBlockId`, výběr

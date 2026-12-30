@@ -32,4 +32,18 @@ describe('AI scénář: seznam výkresů a razítko', () => {
     expect(value('Stavba')).toBe('Novostavba RD');
     expect(value('Název projektu')).toBe('Vzorovi 2027');
   });
+
+  it('návrhy 12-30 / A1, A2: „založ výkres půdorysu, zkopíruj ho a pohled přesuň na nový list“', () => {
+    const { ai, storeyId } = start();
+    const [sheetId = ''] = ai.call<string[]>('organizer.placeViews', {
+      sources: [{ kind: 'storey', id: storeyId }],
+    });
+    const [copyId = '', drawingId] = ai.call<string[]>('sheet.duplicate', { sheetId });
+    const [toSheetId = ''] = ai.call<string[]>('sheet.create', { name: 'Zvlášť' });
+    const at = must(ai.model().sheets[copyId]?.drawings[0]).at;
+    ai.call('sheet.transferDrawing', { sheetId: copyId, drawingId, toSheetId });
+    const sheets = ai.model().sheets;
+    expect([sheetId, copyId, toSheetId].map((id) => sheets[id]?.drawings.length)).toEqual([1, 0, 1]);
+    expect(sheets[toSheetId]?.drawings[0]).toMatchObject({ id: drawingId, at });
+  });
 });

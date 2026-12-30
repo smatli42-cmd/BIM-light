@@ -82,9 +82,9 @@ const names = (list: readonly Overflow[], over: Overflow['over']) =>
     .map((x) => `„${x.name}“`)
     .join(', ');
 
-/** Věty pro info box výkresu a výsledek exportu; prázdné = vše je na listu. */
-export function overflowNotes(m: Model, sheetId: Id): string[] {
-  const list = sheetOverflow(m, sheetId);
+/** Věty pro info box výkresu a výsledek exportu; prázdné = vše je na listu. S `drawingId` jen o jedné kresbě. */
+export function overflowNotes(m: Model, sheetId: Id, drawingId?: Id): string[] {
+  const list = sheetOverflow(m, sheetId).filter((x) => !drawingId || x.drawingId === drawingId);
   const [frame, block] = [names(list, 'frame'), names(list, 'block')];
   return [
     ...(frame ? [`Mimo rámeček výkresu zasahuje ${frame}.`] : []),

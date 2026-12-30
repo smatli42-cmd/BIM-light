@@ -14,6 +14,7 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { ScaleSelect } from '../ViewControls.tsx';
+import { TransferRow } from './TransferRow.tsx';
 import { TitleRows } from './SheetTitleProps.tsx';
 import { Button } from '../kit/Button.tsx';
 import { ScheduleRows } from './ScheduleRows.tsx';
@@ -147,6 +148,7 @@ export function DrawingRows({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawi
       </label>
       <TitleRows s={s} sh={sh} d={d} />
       <CropRow s={s} sheetId={sh.id} d={d} />
+      <TransferRow s={s} sh={sh} d={d} />
       <Button
         kind="danger"
         testid="sheet-drawing-remove"

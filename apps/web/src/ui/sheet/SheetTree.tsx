@@ -57,9 +57,21 @@ function SheetRow(p: TreeProps & { sh: Sheet; index: number }) {
   const [editing, setEditing] = useState(false);
   const n = sheetNumber(s.model, sh);
   const remove = () => s.run('sheet.delete', { sheetId: sh.id });
+  const duplicate = () => {
+    const r = s.run('sheet.duplicate', { sheetId: sh.id });
+    // V Obsahu se kopie otevře, v Organizátoru jen vybere.
+    if (r.ok && r.created[0]) p.onPick(r.created[0], sh.folderId);
+  };
   const menu = useRowMenu(`Výkres ${n} ${sheetName(s.model, sh)}`, [
     { label: 'Otevřít', testid: 'sheet-open', run: () => p.onOpen(sh.id) },
     { label: 'Přejmenovat (F2)', testid: 'sheet-rename-item', run: () => setEditing(true) },
+    {
+      label: 'Duplikovat',
+      testid: 'sheet-duplicate',
+      title:
+        'Kopie s dalším volným číslem: stejné kresby, texty, formát i razítko. Pohledy zůstanou společné.',
+      run: duplicate,
+    },
     {
       label: 'Smazat výkres (Delete)',
       testid: 'sheet-delete',
