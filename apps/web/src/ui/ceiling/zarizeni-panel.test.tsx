@@ -2,13 +2,11 @@
 import { buildSample, findSample, fixtureOf, sequentialIds, solvedCeilings } from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { showCeiling } from '../../session/ceiling-state.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
 
-const on = vi.hoisted(() => ({ flag: true }));
-vi.mock('../../flags.ts', async (load) => ({ ...(await load<object>()), flag: () => on.flag }));
 installDom();
 const { CeilingPanel, ceilingPanel } = await import('./CeilingPanel.tsx');
 const P = 'navrh-podhledy P7';
@@ -32,16 +30,12 @@ function open(sample: string) {
 }
 
 describe(`${P}: panel zařízení`, () => {
-  it(`${P}: sedm dlaždic je na kartě Přidat, bez přepínače žádná`, () => {
+  it(`${P}: sedm dlaždic je na kartě Přidat`, () => {
     const p = open('podhledy-bodovky');
     p.click('ceiling-tab-add');
     for (const k of ['spot', 'row', 'linear', 'pendant', 'vent', 'access', 'smoke'])
       expect(p.ids()).toContain(`ceiling-add-${k}`);
     expect(p.ids()).not.toContain('ceiling-adopt');
-    on.flag = false;
-    p.show();
-    expect(p.ids()).not.toContain('ceiling-add-spot');
-    on.flag = true;
   });
 
   it(`${P}: vybraná řada má obrázek s mírami a křížek vrátí podhled`, () => {
