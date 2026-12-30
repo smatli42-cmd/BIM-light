@@ -1,5 +1,6 @@
 // Plátno výkresu (návrh výkresových listů 3.5): při otevření se list vejde do okna; překreslí se při každé
 // změně modelu (kresby jsou živé – nic se neukládá jako obrázek). Ovládání v sheet-input.ts.
+import { fitCanvas } from '../canvas-size.ts';
 import { fieldKeepsKey } from '../../keys/field.ts';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Vec2 } from '@bim-light/core';
@@ -23,14 +24,6 @@ export interface TitleEdit {
   readonly h: number;
 }
 import { paintSheet, PaperViewport } from './sheet-render.ts';
-
-function fitCanvas(canvas: HTMLCanvasElement, v: PaperViewport): void {
-  const ratio = window.devicePixelRatio || 1;
-  const { width, height } = canvas.getBoundingClientRect();
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  v.resize(width, height);
-}
 
 function painter(
   canvas: HTMLCanvasElement,

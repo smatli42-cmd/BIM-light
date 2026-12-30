@@ -21,13 +21,6 @@ export type BeamProfile =
   | { readonly kind: 'l'; readonly t: number };
 export type BeamProfileKind = BeamProfile['kind'];
 export const BEAM_PROFILE_KINDS: readonly BeamProfileKind[] = ['rect', 'rhs', 'ipe', 'u', 'l'];
-export const BEAM_PROFILE_NAMES: Readonly<Record<BeamProfileKind, string>> = {
-  rect: 'obdélník (plný)',
-  rhs: 'jekl (uzavřený obdélník)',
-  ipe: 'I profil (IPE)',
-  u: 'U profil',
-  l: 'L profil (úhelník)',
-};
 export const RECT_PROFILE: BeamProfile = { kind: 'rect' };
 
 /** Obdélník průřezu [x0, y0, x1, y1] (mm). */

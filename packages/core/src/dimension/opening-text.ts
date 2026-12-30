@@ -1,7 +1,6 @@
 // Kóta otvoru podle ČSN 01 3420 a vzoru uživatele (2026-11-30): nad kótovací čarou šířka „2 200“, pod ní
 // na jednom řádku výška otvoru a v závorce parapet od úrovně podlaží „1 980 (850)“; dveře jen šířka. Co se pod
 // čarou ukazuje, řídí styl – položky katalogu kresby (style/parts.ts, základ 27; Rozhodl Code okna 20–23).
-import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { sillAboveStorey } from '../opening/geometry.ts';
 import type { Opening } from '../opening/types.ts';
@@ -81,9 +80,3 @@ export function openingDimBelow(
 
 const isDoor = (model: Model, o: Opening): boolean =>
   !!o.fill && model.windowTypes[o.fill.typeId]?.kind === 'door';
-
-/** Id otvorů s kótou šířky na podlaží (pro dotaz a test). */
-export const dimensionedOpenings = (model: Model, storeyId: Id): Id[] =>
-  Object.values(model.dimensions)
-    .filter((d) => d.storeyId === storeyId)
-    .flatMap((d) => dimensionOpening(model, d)?.id ?? []);

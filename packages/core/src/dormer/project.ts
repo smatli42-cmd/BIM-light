@@ -3,13 +3,6 @@
 // na hřeben).
 type Obj = Record<string, unknown>;
 
-/** Doplní prázdný seznam vikýřů a typů vikýřů (co projekt má, zůstane). */
-export const withDormers = <T extends Obj>(data: T): T => ({
-  ...data,
-  dormers: data['dormers'] ?? {},
-  dormerTypes: data['dormerTypes'] ?? {},
-});
-
 /**
  * Migrace 58 → 59: seznam vikýřů; generátory krovu dostanou výměny zapnuté (pole „Vytvořit výměny“ bylo
  * dosud bez účinku – otvory ve střeše nebyly, takže se tvar krovu nezmění).

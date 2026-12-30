@@ -26,9 +26,6 @@ export interface LevelSymbol {
   readonly rise?: number;
 }
 
-/** Výška trojúhelníku na papíře (mm); starší balíček zobrazení bez ní = výška popisu. */
-export const levelMarkSize = (sizes: PaperSizes): number => sizes.levelMark ?? sizes.labelText;
-
 /** Výška textu výškové kóty na papíře (drobný, vzor Arditu); starší balíček = výška popisu. */
 export const levelTextSize = (sizes: PaperSizes): number => sizes.levelText ?? sizes.labelText;
 

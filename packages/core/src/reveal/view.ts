@@ -6,6 +6,7 @@ import type { Opening } from '../opening/types.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
 import type { Wall } from '../wall/types.ts';
 import { planPoint } from '../window/place.ts';
+import { EDGE_ON } from '../window/view-clip.ts';
 import { openingReveal } from './build.ts';
 import { ringAt } from './ring.ts';
 import { NO_INSET, reaches } from './stack.ts';
@@ -25,7 +26,7 @@ export function openingInView(model: Model, o: Opening, wall: Wall, f: SectionFr
   const [front, back] = r.faces;
   const v = depth(front) <= depth(back) ? front : back;
   const at = (x: number) => toFrame(f, planPoint(p, x, v)).u;
-  if (Math.abs(at(p.width) - at(0)) < 0.3 * p.width) return null;
+  if (Math.abs(at(p.width) - at(0)) < EDGE_ON * p.width) return null;
   const face = layers.findIndex((_, i) => {
     const [a, b] = r.range(i);
     return v === back ? b > v - 0.5 : a < v + 0.5;

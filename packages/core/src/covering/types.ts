@@ -30,18 +30,6 @@ export const COVERING_KIND_LABELS: Readonly<Record<CoveringKind, string>> = {
   skirting: 'sokl',
 };
 
-/** IfcCoveringTypeEnum podle druhu (export IFC později). */
-export const COVERING_IFC_TYPE: Readonly<Record<CoveringKind, string>> = {
-  paint: 'CLADDING',
-  plaster: 'CLADDING',
-  skim: 'CLADDING',
-  tiling: 'CLADDING',
-  'floor-tiles': 'FLOORING',
-  flooring: 'FLOORING',
-  ceiling: 'CEILING',
-  skirting: 'SKIRTINGBOARD',
-};
-
 /** Místa, kam druh úpravy patří (výběr v info boxu, kontrola náhrady při smazání typu). */
 export type CoveringPlace = 'wall' | 'floor' | 'ceiling';
 export const COVERING_KIND_PLACES: Readonly<Record<CoveringKind, readonly CoveringPlace[]>> = {
@@ -84,12 +72,6 @@ export const TILE_BOND_SHIFT: Readonly<Record<TileBond, number>> = { stack: 0, h
 /** Zarovnání spárořezu: od rohu, na střed plochy, na osu spáry ve středu. */
 export const TILE_ALIGNS = ['corner', 'center', 'axis'] as const;
 export type TileAlign = (typeof TILE_ALIGNS)[number];
-
-export const TILE_ALIGN_LABELS: Readonly<Record<TileAlign, string>> = {
-  corner: 'od rohu',
-  center: 'na střed',
-  axis: 'na osu spáry',
-};
 
 /**
  * Formát spárořezu plochy, spočítaný z povrchu typu úpravy (`covering/look.ts`): dílec, spára a vazba

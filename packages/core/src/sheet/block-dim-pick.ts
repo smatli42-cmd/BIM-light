@@ -3,6 +3,7 @@
 // v jeho obdélníku (odkaz = vložný bod) a okraj razítka (roh = oba okraje, rozhodne osa kóty). Z dvou bodů
 // a polohy kurzoru pak vznikne kóta: osu určí okraj, jinak poloha kurzoru (Revit). V bloku Editoru 2D (ED2)
 // místo okrajů bod vložení (přednost před kresbou, AutoCAD: kóta k bodu vložení).
+import { pointInPolygon as inPoly } from '../geometry/inside.ts';
 import { dist, type Vec2 } from '../geometry/index.ts';
 import { shapeSegments } from '../drafting/path.ts';
 import { textBox } from '../drafting/text.ts';
@@ -24,16 +25,6 @@ const onSeg = (p: Vec2, a: Vec2, b: Vec2): Vec2 => {
   const dy = b.y - a.y;
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
   return { x: a.x + t * dx, y: a.y + t * dy };
-};
-
-const inPoly = (p: Vec2, poly: readonly Vec2[]): boolean => {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const a = poly[i] as Vec2;
-    const b = poly[j] as Vec2;
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
-  }
-  return inside;
 };
 
 const draftRef = (d: DraftItem, vertex: number): BlockDimRef => ({ kind: 'draft', draftId: d.id, vertex });

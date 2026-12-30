@@ -6,9 +6,10 @@ import { Icon } from '../../icons/Icon.tsx';
 import { Popover } from '../../kit/Popover.tsx';
 import { found } from './keys.ts';
 import type { TypeGroup, TypeRow } from './types.ts';
+import { svgHtml } from '../../kit/svg-html.ts';
 
 const Html = ({ svg, class: cls }: { svg: string; class: string }) => (
-  <span class={cls} dangerouslySetInnerHTML={{ __html: svg }} />
+  <span class={cls} dangerouslySetInnerHTML={svgHtml(svg)} />
 );
 
 function Row({ r, on, onOpen }: { r: TypeRow; on: boolean; onOpen: () => void }) {

@@ -9,7 +9,7 @@ import type { Room } from '../room/types.ts';
 import type { DisplaySettings } from '../style/types.ts';
 import type { View } from '../view/types.ts';
 import type { WallType } from '../wall/types.ts';
-import type { Element, Model, Storey } from './types.ts';
+import type { Element, Model } from './types.ts';
 
 type Rec<T> = Readonly<Record<Id, T>>;
 
@@ -107,6 +107,5 @@ export const removeDimensions = (m: Model, ids: Iterable<Id>): Model => ({
 });
 
 export const putWallType = (m: Model, t: WallType): Model => ({ ...m, wallTypes: put(m.wallTypes, t) });
-export const putStorey = (m: Model, s: Storey): Model => ({ ...m, storeys: put(m.storeys, s) });
 export const putView = (m: Model, v: View): Model => ({ ...m, views: put(m.views, v) });
 export const setDisplay = (m: Model, display: DisplaySettings): Model => ({ ...m, display });

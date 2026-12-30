@@ -60,12 +60,6 @@ export function resolveAlias(text: string): AliasTarget | null {
   return TABLE.get(text.trim().toUpperCase()) ?? null;
 }
 
-/** Hlavní zkratka nástroje (do popisku tlačítka); null = nemá. */
-export function aliasOf(tool: ToolId): string | null {
-  const d = [...DRAFT_DRAW_TOOLS, ...DRAFT_EDIT_TOOLS].find((x) => x.tool === tool);
-  return d?.alias[0] ?? null;
-}
-
 /** Všechny zkratky (nápověda příkazového řádku, test jedinečnosti). */
 export function allAliases(): readonly string[] {
   return [...TABLE.keys()];

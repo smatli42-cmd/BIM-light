@@ -30,18 +30,6 @@ export function wallLine(
   return slantedLine(wall.path, o0, pick(wallSection(model, wall, cutHeight, 1)));
 }
 
-/** Offset vybrané hranice ve vzdálenosti `s` mm od začátku (lineárně mezi konci). */
-export function wallOffsetAt(
-  model: Model,
-  wall: Wall,
-  s: number,
-  pick: (sec: CrossSection) => number,
-  cutHeight = DEFAULT_CUT_HEIGHT,
-): number {
-  const len = pathLength(wall.path) || 1;
-  return pick(wallSection(model, wall, cutHeight, s / len));
-}
-
 /** Podíl délky (0..1) pro vzdálenost `s` od začátku. */
 export const fracAt = (wall: Wall, s: number): number => s / (pathLength(wall.path) || 1);
 

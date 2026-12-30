@@ -4,7 +4,7 @@ import { textWidth, type Id, type Primitive, type Vec2 } from '@bim-light/core';
 import { sectionDrawing } from '../../render/drawings.ts';
 import { openDimensionSettings } from '../../session/dimension-settings-dialog.ts';
 import { oneStep } from '../../session/history.ts';
-import { segDist } from './prims.ts';
+import { segDist } from '../screen.ts';
 import type { SectionSpace } from './space.ts';
 
 export interface AutoDimHit {

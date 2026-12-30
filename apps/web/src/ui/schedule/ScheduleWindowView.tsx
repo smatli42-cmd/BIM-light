@@ -9,6 +9,7 @@ import {
   type ScheduleTable as Table,
 } from '@bim-light/core';
 import { browserPlatform } from '../../platform/browser.ts';
+import { mayDelete } from '../../session/ask-on-sheets.ts';
 import type { Session } from '../../session/session.ts';
 import { openSheet } from '../../session/section-windows.ts';
 import { settingsShown, showSettings } from '../../session/schedule-settings.ts';
@@ -61,7 +62,9 @@ function Actions({ s, def, exportCsv }: { s: Session; def: ScheduleDef; exportCs
       <button
         data-testid="schedule-delete"
         title="Smazat výkaz"
-        onClick={() => s.run('schedule.delete', { scheduleId: def.id })}
+        onClick={() =>
+          mayDelete(s, [{ ...def, kind: 'schedule' }]) && s.run('schedule.delete', { scheduleId: def.id })
+        }
       >
         <Label full="Smazat výkaz" short="Smazat" />
       </button>

@@ -4,6 +4,7 @@
 import type { Vec2 } from '@bim-light/core';
 import { f1, keyed, path, poly } from '../field-picture/drawing.ts';
 import { rem, type P2 } from '../field-picture/solids.ts';
+import { esc } from '../kit/svg-html.ts';
 
 /** Převod bodu kresby (mm) na obrázek (px). */
 export type Mapper = (a: number, b: number) => P2;
@@ -30,7 +31,7 @@ export const circle = (cls: string, p: P2, r: number, k?: string): string =>
 
 /** Tlumený popisek okolí („vně“, „uvnitř“). */
 export const caption = (p: P2, t: string, anchor: 'start' | 'end' = 'start'): string =>
-  `<text class="lb mu" font-size="10.5" x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="${anchor}" dominant-baseline="central">${t}</text>`;
+  `<text class="lb mu" font-size="10.5" x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="${anchor}" dominant-baseline="central">${esc(t)}</text>`;
 
 let seq = 0;
 /** Jméno pro šrafy a ořez jednoho obrázku (na stránce je obrázků víc). */
@@ -65,14 +66,10 @@ export interface PictureOptions {
 }
 
 export function picture(w: number, h: number, body: string, o: PictureOptions = {}): string {
-  const aria = o.label ? `role="img" aria-label="${o.label}"` : 'aria-hidden="true"';
+  const aria = o.label ? `role="img" aria-label="${esc(o.label)}"` : 'aria-hidden="true"';
   const box = `${f1(o.at?.[0] ?? 0)} ${f1(o.at?.[1] ?? 0)} ${f1(w)} ${f1(h)}`;
   return (
     `<svg class="fp-pic wp ${o.cls ?? ''}" width="${rem(w)}" height="${rem(h)}" viewBox="${box}" ` +
     `font-size="11.5" ${aria}>${body}</svg>`
   );
 }
-
-/** Text do atributu a obrázku (název typu píše uživatel). */
-export const esc = (t: string): string =>
-  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

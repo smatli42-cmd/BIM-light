@@ -16,6 +16,7 @@ import {
   type PreviewPiece,
 } from './subject.ts';
 import { num, SHAPE_NAMES } from './texts.ts';
+import { svgHtml } from '../kit/svg-html.ts';
 
 export function PieceSelect({ s, type, piece }: { s: Session; type: LabelType; piece: PreviewPiece | null }) {
   const { target } = type;
@@ -196,13 +197,13 @@ export function Paper(p: { s: Session; type: LabelType; on: PreviewOn; mode: Pre
     <div class="le-paper" ref={ref} data-testid="label-preview">
       {ready && label && (
         <>
-          <div class={`le-plan ${mode}`} dangerouslySetInnerHTML={{ __html: plan }} />
+          <div class={`le-plan ${mode}`} dangerouslySetInnerHTML={svgHtml(plan)} />
           <div
             class="le-label"
             data-testid="label-preview-label"
             data-rows={label.lines.map((l) => l.text).join(' / ')}
             data-leader={!!label.layout.leader}
-            dangerouslySetInnerHTML={{ __html: labelSvg(m, scale, label.primitives, frame) }}
+            dangerouslySetInnerHTML={svgHtml(labelSvg(m, scale, label.primitives, frame))}
           />
           <Sides on={on} frame={frame} />
           <Handle

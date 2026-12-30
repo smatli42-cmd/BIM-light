@@ -16,6 +16,7 @@ import type { IconName } from '../../icons/paths.ts';
 import { Popover } from '../../kit/Popover.tsx';
 import { AppearanceTree } from '../../materials/AppearanceTree.tsx';
 import { appearanceLook, lookThumb } from '../../surface-picture/index.ts';
+import { svgHtml } from '../../kit/svg-html.ts';
 
 /** „1 místnost“, „3 místnosti“, „6 místností“. */
 export const counted = (n: number, [one, few, many]: readonly [string, string, string]): string =>
@@ -139,7 +140,7 @@ export function ColorField(p: { testid: string; label: string; value: string; on
 }
 
 const Thumb = ({ m, a }: { m: Model; a: Appearance }) => (
-  <span class="st-thumb" dangerouslySetInnerHTML={{ __html: lookThumb(appearanceLook(m, a)) }} />
+  <span class="st-thumb" dangerouslySetInnerHTML={svgHtml(lookThumb(appearanceLook(m, a)))} />
 );
 
 /** Hledání a strom povrchů v kartě. */

@@ -8,6 +8,7 @@ import { fixture } from '../../testing/fixture.ts';
 import { pointInPolygon } from '../../selection/pick.ts';
 import { heightAtLocal } from '../height.ts';
 import { houseShape } from '../house-place.ts';
+import { groundZ } from './ground-z.ts';
 import { TERRAIN_ROLE } from './look.ts';
 
 const GEOREF = { sjtskY: 741_600, sjtskX: 1_044_000, rotationDeg: 25, elevationBpv: 250 };
@@ -260,4 +261,15 @@ describe('navrh-teren T1b 5: terén v pohledu na fasádu', () => {
         .some((p) => p.y < -1200),
     ).toBe(true);
   });
+});
+
+it('revize 2026-12-30: průběh terénu v řezu má výšku i na úplném konci čáry', () => {
+  const { f } = scene();
+  const lost = Array.from({ length: 40 }, (_, i) => {
+    const points = [vec(-9000 - i * 17.3, -7000), vec(9000 + i * 11.9, 6000 + i * 7.7)];
+    const [id] = f.run('section.create', { points });
+    const frame = effectiveFrame(f.model.sectionPresets, f.model.sections[id as string]!);
+    return groundZ(f.model, id as string, frame.length) === null;
+  });
+  expect(lost).not.toContain(true);
 });

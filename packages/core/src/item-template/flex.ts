@@ -58,7 +58,9 @@ export const caseProblems = (d: CustomTemplateDef, e: TemplateEvaluation): strin
   problemsOf(e, isStanding(d));
 
 /** Případy zkoušky: každá míra zvlášť (ostatní výchozí), pak vše na min a vše na max. */
-function casesOf(params: readonly ParamDef[]): { label: string; params: Record<string, number | string> }[] {
+export function flexCases(
+  params: readonly ParamDef[],
+): { label: string; params: Record<string, number | string> }[] {
   const out = params.flatMap((p) =>
     valuesOf(p).map(([v, tag]) => ({ label: `${p.key} = ${v} (${tag})`, params: { [p.key]: v } })),
   );
@@ -73,7 +75,7 @@ function casesOf(params: readonly ParamDef[]): { label: string; params: Record<s
 /** Zkouška rozsahů šablony. */
 export function flexTemplate(d: CustomTemplateDef, profiles: TemplateProfiles = {}): FlexResult {
   const params = d.params ?? [];
-  const cases = casesOf(params);
+  const cases = flexCases(params);
   // Výchozí hodnota každé míry je tentýž případ – složitý tvar se spočítá jednou.
   const known = new Map<string, string[]>();
   const problems = (own: FlexCase['params']): string[] => {

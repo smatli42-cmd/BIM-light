@@ -4,7 +4,6 @@ import {
   allBeams,
   allSlabs,
   allWalls,
-  computeSchedule,
   isExcluded,
   openingsOf,
   openingVoid3d,
@@ -110,6 +109,3 @@ export function volumeProblems(given: Model, read: Reader): VolumeProblem[] {
   ifc.close();
   return out;
 }
-
-/** Tabulka celého zdroje (bez seskupení) pro porovnání součtů. */
-export const wholeTable = (m: Model, source: ScheduleSource) => computeSchedule(m, wholeSchedule(source));

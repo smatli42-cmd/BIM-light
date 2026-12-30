@@ -11,7 +11,7 @@ import {
   type Primitive,
   type Vec2,
 } from '@bim-light/core';
-import { segDist } from './prims.ts';
+import { segDist } from '../screen.ts';
 import type { SectionSpace } from './space.ts';
 
 /** Popis pod kurzorem: kolečko s řádky (obdélník) nebo odkazová čára. */

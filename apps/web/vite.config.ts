@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
+import { csp } from './csp.ts';
 
 // Na GitHub Pages běží stránka v podsložce /BIM-light/; lokálně stejně (dev i preview). Náhled větve `nahled`
 // se v CI sestavuje s BIM_BASE=/BIM-light/nahled/, náhled větve nahled/<jméno> s /BIM-light/nahled/<jméno>/
@@ -13,7 +14,7 @@ export default defineConfig({
     'import.meta.env.BIM_CHANNEL': JSON.stringify(base === '/BIM-light/prace/' ? 'prace' : ''),
     'import.meta.env.BIM_BUILD': JSON.stringify((process.env['GITHUB_SHA'] ?? '').slice(0, 7)),
   },
-  plugins: [preact()],
+  plugins: [preact(), csp()],
   // Vedlejší vlákno (kresba 3D pohledu) si knihovnu odečítání těles načítá až podle potřeby – to umí jen moduly.
   worker: { format: 'es' },
   // Knihovna průniků ve verzi z modulů: balená verze pro prohlížeč nese strom úseček uvnitř a pojistka proti

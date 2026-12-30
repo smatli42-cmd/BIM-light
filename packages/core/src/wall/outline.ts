@@ -14,8 +14,6 @@ function frame(path: Path, side: WallSide) {
   return { o: path.start, t, n };
 }
 
-export const isOutlineWall = (w: Wall): boolean => !!w.outline;
-
 /** Obrys stěny v souřadnicích půdorysu (uzavřená lomená čára s oblouky). */
 export function outlineAbsolute(w: Pick<Wall, 'path' | 'side'> & { outline: WallOutline }): DraftPath {
   const f = frame(w.path, w.side);

@@ -54,6 +54,3 @@ export const IFC_CLASS: Readonly<Record<Category, string>> = {
   label: 'IfcAnnotation',
   'drawing-2d': 'IfcAnnotation',
 };
-
-/** Výchozí profese (rozhodnutí 1); uživatel může doplnit. */
-export const DEFAULT_DISCIPLINES = ['architecture', 'structure', 'electrical', 'plumbing', 'hvac'] as const;

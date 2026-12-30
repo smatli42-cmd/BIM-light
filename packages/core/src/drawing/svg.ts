@@ -95,13 +95,16 @@ function tinted({ tint = '', ...p }: ImageOf, f: Frame): string {
   );
 }
 
+/** Jen obrázek uložený v projektu: adresa webu nebo souboru z cizího projektu se nenačte (bezpečnost 2026-12-30). */
+const OWN_IMAGE = /^(data:image\/|blob:)/i;
+
 type ImageOf = Extract<Primitive, { kind: 'image' }>;
 function image(p: Extract<Primitive, { kind: 'image' }>, f: Frame): string {
   const at = (q: Vec2) => {
     const [x, y] = f.at(q).split(',').map(Number);
     return { x: x as number, y: y as number };
   };
-  const r = p.src ? imageFrame(p, at) : null;
+  const r = OWN_IMAGE.test(p.src) ? imageFrame(p, at) : null;
   if (!r) return '';
   if (p.tint) return tinted(p, f);
   const op = p.transparency > 0 ? ` opacity="${n(1 - p.transparency / 100)}"` : '';

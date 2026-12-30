@@ -1,5 +1,5 @@
 // Úvodní stránka Nápovědy v pravém panelu R6 (maketa: Průvodní lekce a Kapitoly). Kapitola se rozbalí na své
-// stránky; lekce spustí totéž co okno Průvodní lekce (LessonsDialog.tsx).
+// stránky.
 import { useState } from 'preact/hooks';
 import { pageSections, type HelpPage } from '../../help/pages.ts';
 import { LESSONS, PLANNED } from '../../lessons/catalog.ts';

@@ -3,9 +3,10 @@
 import { liningOf, type RoofRevealPlane, type WindowType } from '@bim-light/core';
 import { arc, dec1, dim, f1, hotLine, line, mm, path, poly, rad } from '../field-picture/drawing.ts';
 import type { P2 } from '../field-picture/solids.ts';
-import { caption, corners, esc, hatched, hatches, mapped, picture, pline, uid, type Hatch } from './base.ts';
+import { caption, corners, hatched, hatches, mapped, picture, pline, uid, type Hatch } from './base.ts';
 import { PREVIEW, type ViewSize } from './elev.ts';
 import { roofCut, SLOPE, type RoofCut } from './roof-frame.ts';
+import { esc } from '../kit/svg-html.ts';
 
 type Span = readonly [number, number];
 const band = (c: RoofCut, cls: string, u: Span, v: Span, k?: string, hatch?: Hatch): string => {

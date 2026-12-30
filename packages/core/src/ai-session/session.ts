@@ -41,14 +41,16 @@ export interface AiSessionOptions {
   readonly stepPrefix?: string;
 }
 
-export type AiChanges = ReturnType<AiSession['changes']>;
-
 type StairLine = { id: string; error: string } | { id: string; label: string; perFlight: number[] };
 
 const fail = (code: string, message: string): ToolReply => ({ ok: false, error: { code, message } });
 
 /** Zápis prošel, ale model zůstal stejný (např. posun stěny podél její osy) – AI to nesmí hlásit jako hotové. */
 const UNCHANGED = 'Příkaz proběhl, ale nic nezměnil – ověř současný stav dotazem a zkontroluj parametry.';
+
+const failedText = (name: string, e: unknown) =>
+  `${name} se s těmito parametry nepodařilo spočítat a model se nezměnil. Zkontroluj tvar a názvy parametrů ` +
+  `(command_find). Technický důvod: ${e instanceof Error ? e.message : String(e)}`;
 
 /** Nástroje sezení: dávka, krok zpět a obecný přístup k registru (command.find / command.run). */
 const OWN_TOOLS: readonly ToolDescription[] = [...SESSION_TOOLS, ...COMMAND_TOOLS];
@@ -146,7 +148,9 @@ export class AiSession {
     if (!this.names.has(name))
       return fail('unknown-tool', `Nástroj ${name} není v sadě (seznam nástrojů; jinak command_find)`);
     const { dryRun, ...rest } = params;
-    return this.registry.getQuery(name) ? this.query(name, params) : this.write(name, rest, dryRun === true);
+    return this.registry.getQuery(name)
+      ? this.query(name, params)
+      : this.safeWrite(name, rest, dryRun === true);
   }
 
   private query(name: string, params: Record<string, unknown>): ToolReply {
@@ -182,7 +186,20 @@ export class AiSession {
         'unknown-tool',
         `Příkaz ${name} v registru není. Podobné: ${similarNames(this.registry, name).join(', ')} (command_find)`,
       );
-    return this.write(name, args as Record<string, unknown>, dryRun === true);
+    return this.safeWrite(name, args as Record<string, unknown>, dryRun === true);
+  }
+
+  /** Parametry v povoleném, ale vadném tvaru (definice šablony) mohou výpočet shodit: AI dostane důvod česky. */
+  private safeWrite(name: string, rest: Record<string, unknown>, dryRun: boolean): ToolReply {
+    const before = this.editor.model;
+    try {
+      return this.write(name, rest, dryRun);
+    } catch (e) {
+      // Chyba až po zápisu (nálezy kontroly) se nesmí hlásit jako „model se nezměnil“.
+      if (this.editor.model !== before) throw e;
+      this.recording = null;
+      return fail('exception', failedText(name, e));
+    }
   }
 
   private write(name: string, rest: Record<string, unknown>, dryRun: boolean): ToolReply {

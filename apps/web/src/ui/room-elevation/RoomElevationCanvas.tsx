@@ -1,6 +1,7 @@
 // Plátno výkresu obkladu v pracovním okně: kresba z jádra (drawRoomElevation) přes stejné vykreslení primitiv
 // jako půdorys a řez (pera podle měřítka pohledu), kolečko přiblíží, při otevření se výkres vejde do okna.
 // Překreslí se při každé změně modelu (kresba se počítá z modelu, nic se neukládá).
+import { fitCanvas } from '../canvas-size.ts';
 import { drawRoomElevation, type Drawing, type Vec2 } from '@bim-light/core';
 import { useEffect, useRef } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';
@@ -121,15 +122,6 @@ function listenWindow(on: {
     window.removeEventListener('mousemove', on.mousemove);
     window.removeEventListener('mouseup', on.mouseup);
   };
-}
-
-/** Rozměr plátna podle rámečku a hustoty pixelů displeje. */
-function fitCanvas(canvas: HTMLCanvasElement, v: Viewport): void {
-  const ratio = window.devicePixelRatio || 1;
-  const { width, height } = canvas.getBoundingClientRect();
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  v.resize(width, height);
 }
 
 /** Bod plátna → bod v rámečku okna (místo nabídky výřezu, VO4). */

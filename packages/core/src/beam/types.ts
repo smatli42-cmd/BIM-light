@@ -138,8 +138,6 @@ export type BeamPlace =
       readonly rafterIds: readonly [Id, Id];
       readonly at: { readonly x: number; readonly y: number };
     };
-/** Druhy umístění vázaného na jiné prvky krovu (pásek, kleština, výměna) – dají se upravit parametry. */
-export const MEMBER_PLACES = ['brace', 'collar', 'trimmer'] as const;
 export type WallPlateAlign = 'outer' | 'inner' | 'center';
 export const WALL_PLATE_ALIGNS: readonly WallPlateAlign[] = ['outer', 'inner', 'center'];
 

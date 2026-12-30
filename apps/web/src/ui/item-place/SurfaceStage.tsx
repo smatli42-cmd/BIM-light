@@ -1,5 +1,6 @@
 // Velká kresba plochy s ručním umístěním: obrázek v SVG (deska čelem, řada skříní) a nad ním plátno se vstupem, náhledem
 // a kusy. Přiblížení, posun a klávesy jsou stejné jako u pohledů editoru.
+import { fitCanvas } from '../canvas-size.ts';
 import type { Id, Vec3 } from '@bim-light/core';
 import { EDITOR_SCALE } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
@@ -30,14 +31,6 @@ interface Placed {
 }
 const same = (a: Placed | null, b: Placed) => !!a && JSON.stringify(a) === JSON.stringify(b);
 
-function sizeTo(canvas: HTMLCanvasElement, v: LocalViewport) {
-  const ratio = window.devicePixelRatio || 1;
-  const { width, height } = canvas.getBoundingClientRect();
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  v.resize(width, height);
-}
-
 function attach(
   canvas: HTMLCanvasElement,
   p: { s: Session; id: Id; win: number },
@@ -67,9 +60,9 @@ function attach(
     canvas.dataset['local'] = JSON.stringify([a.x, a.y, b.x, b.y].map(Math.round));
   };
   const redraw = () => void (frame ||= requestAnimationFrame(draw));
-  const observer = new ResizeObserver(() => (sizeTo(canvas, v), (fitted = false), redraw()));
+  const observer = new ResizeObserver(() => (fitCanvas(canvas, v), (fitted = false), redraw()));
   observer.observe(canvas);
-  sizeTo(canvas, v);
+  fitCanvas(canvas, v);
   redraw();
   const offs = [
     p.s.subscribe(redraw),

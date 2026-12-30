@@ -18,7 +18,6 @@ import {
   type Path,
   type Vec2,
 } from '../geometry/index.ts';
-import type { Id } from '../ids/index.ts';
 import type { WallGeometry } from '../wall/geometry.ts';
 import type { WallFace } from '../wall/types.ts';
 import type { FaceRef } from './types.ts';
@@ -135,6 +134,3 @@ export function temporaryDimensions(
   out.push({ kind: 'length', own: { wallId: wall.wallId, face: 'ref' }, value: pathLength(wall.faces.ref) });
   return out;
 }
-
-/** Id stěny, kterou dočasná kóta posouvá (vždy vybraná stěna, základ 25). */
-export const tempMover = (t: TempDimension): Id => t.own.wallId;

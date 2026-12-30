@@ -11,6 +11,7 @@ import { SOURCE_KIND_LABEL, sourceBox, sourceInfo } from '../sheet/source.ts';
 import type { Sheet } from '../sheet/types.ts';
 import { titleTemplate } from '../sheet/title.ts';
 import { smallestFormat } from '../sheet/fit-format.ts';
+import { sheetOverflow } from '../sheet/overflow.ts';
 import { paperDrafts } from '../sheet/paper-drafts.ts';
 import type { DraftItem } from '../drafting/types.ts';
 import { organizerViews } from '../sheet/views.ts';
@@ -96,6 +97,7 @@ function sheetContent(m: Model, sheetId: Id) {
     }),
     texts: paperDrafts(m, 'sheet', s.id).map((d) => ({ id: d.id, kind: d.shape.kind, ...draftText(d) })),
     smallestFormat: smallestFormat(m, s.id),
+    overflow: sheetOverflow(m, s.id),
   };
 }
 
@@ -107,7 +109,8 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
     'id, název, měřítko; missing = pohled zmizel), střed at a obdélník na papíře (mm od levého dolního rohu), titulek ' +
     '(title = přepis kresby, titleTemplate = platný vzor, titleText = vypsaný řádek, titleRect, titlePos, ' +
     'showTitle; vzor výkresu titleTemplate), ořez crop a celý rozsah pohledu box (mm pohledu; sheet.cropDrawing). ' +
-    'texts = 2D kresba výkresu (draft.create › sheetId), smallestFormat = formát pro sheet.fitFormat.',
+    'texts = 2D kresba výkresu (draft.create › sheetId), smallestFormat = formát pro sheet.fitFormat, ' +
+    'overflow = kresby mimo rámeček (frame) nebo pod razítkem (block).',
   group: 'Výkresy',
   params: S.object({ sheetId: S.id }, ['sheetId']),
   run: (m, p) => exactDrawings(() => sheetContent(m, p.sheetId)),

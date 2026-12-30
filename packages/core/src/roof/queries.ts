@@ -44,10 +44,3 @@ export const roofTypeUsage = (model: Model, typeId: Id): number =>
 /** Typy střech, které používají danou skladbu. */
 export const roofTypeUsers = (model: Model, compositionId: Id) =>
   Object.values(model.roofTypes).filter((t) => t.compositionId === compositionId);
-
-/** Tloušťka skladby typu střechy kolmo k rovině (mm). */
-export const roofTypeThickness = (model: Model, typeId: Id): number =>
-  (model.compositions[model.roofTypes[typeId]?.compositionId ?? '']?.layers ?? []).reduce(
-    (s, l) => s + l.thickness,
-    0,
-  );
