@@ -89,7 +89,14 @@ describe(`${T}: záložka Projekt`, () => {
     undoes();
     p.click('bulk-more');
     expect(p.text('bulk-delete')).toBe('Smazat 1');
+    // Řez leží na výkresu: smazání se zeptá (zkušební stavby 9-4).
+    const asked: string[] = [];
+    window.confirm = (t) => asked.push(t ?? '') > 1;
     p.click('bulk-delete');
+    expect(p.show()).toContain(cut);
+    p.click('bulk-more');
+    p.click('bulk-delete');
+    expect(asked[0]).toContain('Na výkresu');
     expect(p.show()).not.toContain(cut);
     undoes();
   });

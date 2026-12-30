@@ -2,6 +2,7 @@
 // viewFolder.… = jeden krok Zpět; hlášky podle makety.
 import { viewSheets, type Id, type ViewRef } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { mayDelete } from '../../session/ask-on-sheets.ts';
 import { leaveViews } from '../../session/view-actions.ts';
 import { refOf } from './folder-menu.ts';
 import { canRemove, sourceOf, tellPlaced } from './item-actions.ts';
@@ -82,8 +83,16 @@ export function removeRows(s: Session, rows: Rows, ask = (t: string) => window.c
 /** Co jde z Projektu smazat: podlaží jen v Nastavení podlaží. */
 export const removable = (rows: Rows): ListItem[] => rows.filter(canRemove);
 
-export function deleteRows(s: Session, rows: Rows): boolean {
+export function deleteRows(s: Session, rows: Rows, ask?: (t: string) => boolean): boolean {
   const list = removable(rows);
+  if (
+    !mayDelete(
+      s,
+      list.map((x) => ({ ...x, name: x.full })),
+      ask,
+    )
+  )
+    return false;
   const ok = s.run('organizer.deleteViews', { sources: list.flatMap((x) => sourceOf(x) ?? []) }).ok;
   if (ok) s.toast(`Smazáno: ${list.length}.`);
   return ok;
