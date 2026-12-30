@@ -2,7 +2,7 @@ export * from './types.ts';
 export * from './library.ts';
 export * from './solve.ts';
 export * from './zones.ts';
-export { ceilingLimit } from './check-height.ts';
+export { ceilingLimit, heightRange } from './check-height.ts';
 export * from './pick.ts';
 export { drawCeilings } from './draw-view.ts';
 export * from './check.ts';

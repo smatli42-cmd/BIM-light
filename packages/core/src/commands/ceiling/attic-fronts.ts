@@ -93,6 +93,10 @@ export function withFronts(m: Model, ceilingId: Id, depth: number, ctx: CommandC
     }
   }
   if (!created.length && !atticFronts(model, ceilingId).length)
-    notes.push('Předstěna tu nepřibyla: nízké stěny ji už mají, nebo pro ni nemají místo.');
+    notes.push(
+      s && !atticShape(m, s).knees.length
+        ? 'Předstěna tu nepřibyla: střecha sahá až k podlaze, nízká stěna tu není.'
+        : 'Předstěna tu nepřibyla: nízké stěny ji už mají, nebo pro ni nemají místo.',
+    );
   return { model: marked(model, created), created, notes };
 }

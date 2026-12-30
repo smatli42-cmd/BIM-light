@@ -66,8 +66,11 @@ export const windowsOf = (m: Model, roofId: Id) =>
     .filter((o) => o.roofPlace && o.hostIds.includes(roofId))
     .map((o) => o.outline);
 
-/** Obrysy bez ostnů: u natočeného domu se hrana na hřebeni vracela po sobě a zlom se počítal dvakrát. */
-const cleaned = (polys: readonly PlanePolygon[]): PlanePolygon[] =>
+/**
+ * Obrysy bez ostnů: u natočeného domu se hrana na hřebeni vracela po sobě a zlom se počítal dvakrát, u valby vybíhal
+ * osten vodorovné části po nároží až k předstěně a pohled v řezu ho kreslil jako čáru nad střechou.
+ */
+export const cleaned = (polys: readonly PlanePolygon[]): PlanePolygon[] =>
   polys.flatMap((p) => {
     const outer = cleanRing(p.outer);
     return outer ? [{ outer, holes: p.holes.map(cleanRing).filter((h) => h !== null) }] : [];

@@ -17,7 +17,7 @@ import { ceilingHoles } from '../room/floor-openings.ts';
 import { roomShape } from '../room/shape.ts';
 import type { Room } from '../room/types.ts';
 import { facesOver, highestOver, openAt } from './above.ts';
-import { apexOf, atticGap, lowered, slopeArea, slopesUnder, type SlopePart } from './attic.ts';
+import { apexOf, atticGap, cleaned, lowered, slopeArea, slopesUnder, type SlopePart } from './attic.ts';
 import { ceilingThickness } from './library.ts';
 import { levelPlans } from './levels.ts';
 import { ringPoints } from './ring.ts';
@@ -242,9 +242,8 @@ export function solve(m: Model, c: Ceiling, keep: KeepHole = every): CeilingSolv
   };
   const regions = levels.flatMap((l): CeilingRegion[] => {
     if (!l.plan.length) return [];
-    const polygons = openAt(faces, open(l), l.bottom).filter(
-      (p) => apex === null || polygonsArea([p]) > THIN,
-    );
+    const flat = openAt(faces, open(l), l.bottom);
+    const polygons = apex === null ? flat : cleaned(flat).filter((p) => polygonsArea([p]) > THIN);
     const top = l.bottom + ceilingThickness(l.type);
     return polygons.length ? [{ levelId: l.id, polygons, bottom: l.bottom, top, type: l.type }] : [];
   });
