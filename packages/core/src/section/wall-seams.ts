@@ -102,6 +102,26 @@ function oneAbove(a: readonly ProjItem[], b: readonly ProjItem[]): boolean {
   return Math.max(...ya) <= Math.min(...yb) + EPS || Math.max(...yb) <= Math.min(...ya) + EPS;
 }
 
+/** Vodorovná spára zdí nad sebou a hloubka jejich předního líce na obou koncích. */
+interface Flat {
+  readonly seg: Seg;
+  readonly depth: number;
+}
+
+const flatOf = (seg: Seg, walls: readonly ProjItem[]): Flat => ({
+  seg,
+  depth: Math.max(...walls.flatMap((w) => seg.map((q) => w.front?.(q.x) ?? w.depth))),
+});
+
+/** Prvky za spojenou plochou: jejich hrana přesně ve výšce spáry by místo ní prosvitla (příčka, deska). */
+function hideBehind(out: Map<Id, Seg[]>, proj: readonly ProjItem[], flats: readonly Flat[]): void {
+  if (!flats.length) return;
+  for (const p of proj) {
+    const over = flats.filter((s) => p.depth > s.depth + EPS).map((s) => s.seg);
+    if (over.length) out.set(p.elementId, [...(out.get(p.elementId) ?? []), ...over]);
+  }
+}
+
 /** Společné spáry zdí v pohledu po prvcích. */
 function wallSeams(model: Model, f: SectionFrame, proj: readonly ProjItem[]): Map<Id, Seg[]> {
   const items = new Map<Id, ProjItem[]>();
@@ -112,11 +132,13 @@ function wallSeams(model: Model, f: SectionFrame, proj: readonly ProjItem[]): Ma
   // sebou zmizí i z boku, jinak by na nároží fasády zbyla čárka v tloušťce boční zdi.
   const edgeOn = (w: Line) => Math.abs(dot(norm(sub(w.path.end, w.path.start)), f.right)) <= EDGE_ON;
   const out = new Map<Id, Seg[]>();
+  const flats: Flat[] = [];
   walls.forEach((a, i) => {
     for (const b of walls.slice(i + 1)) {
       const [pa, pb] = [items.get(a.id) ?? [], items.get(b.id) ?? []];
       const stack = samePlanes(model, a, b) && (!edgeOn(a) || oneAbove(pa, pb));
       const flat = stack ? stackedSeams(pa, pb) : [];
+      flats.push(...flat.map((q) => flatOf(q, [...pa, ...pb])));
       if (flat.length) for (const id of [a.id, b.id]) out.set(id, [...(out.get(id) ?? []), ...flat]);
       for (const q of (!edgeOn(a) && jointFaces(model, a, b)) || []) {
         const u = toFrame(f, q).u;
@@ -138,6 +160,7 @@ function wallSeams(model: Model, f: SectionFrame, proj: readonly ProjItem[]): Ma
       }
     }
   });
+  hideBehind(out, proj, flats);
   return out;
 }
 

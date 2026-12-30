@@ -122,6 +122,36 @@ describe('zkušební stavby 1-10 (stěny / DP-16): zdi stejného typu nad sebou 
     expect(level.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('zkušební stavby 10: pod zmizelou čárou neprosvitne příčka ani deska uvnitř domu, deska před fasádou zůstane', () => {
+    const flat = (inside: boolean, balcony: boolean) => {
+      const f = fixture();
+      const wall = (a: [number, number], b: [number, number], base: number, type: string) =>
+        f.line(vec(...a), vec(...b), {
+          typeId: f.type(type),
+          height: { baseStoreyId: f.storeyId, baseOffset: base, top: { kind: 'height', value: 3000 } },
+        });
+      for (const base of [0, 3000]) wall([0, 0], [6000, 0], base, 'Zdivo 300');
+      if (inside) {
+        wall([1000, 2000], [3000, 2000], 0, 'Příčka 125');
+        wall([4000, 2000], [5000, 2000], 3000, 'Příčka 125');
+      }
+      const slab = (y0: number, y1: number) =>
+        f.run('slab.create', {
+          storeyId: f.storeyId,
+          typeId: Object.keys(f.model.slabTypes)[0],
+          outline: [vec(1000, y0), vec(5000, y0), vec(5000, y1), vec(1000, y1)],
+          topOffset: 3000,
+        });
+      if (inside) slab(1000, 4000);
+      if (balcony) slab(-1500, -300);
+      return view(f, 'Jižní').filter(
+        (p) => p.kind === 'line' && p.points.length === 2 && p.points.every((q) => Math.abs(q.y - 3000) < 2),
+      );
+    };
+    expect(flat(true, false)).toEqual([]);
+    expect(flat(true, true).length).toBeGreaterThan(0);
+  });
+
   it('jiná skladba nebo ustoupená zeď: čára zůstane', () => {
     expect(stacked({ upper: 'Obvodová zateplená 465' }).length).toBeGreaterThan(0);
     expect(stacked({ shift: 100 }).length).toBeGreaterThan(0);
