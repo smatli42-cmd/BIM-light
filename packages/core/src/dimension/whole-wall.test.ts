@@ -134,7 +134,8 @@ describe('nález 2026-12-30: řetěz položený blízko stěny', () => {
     expect(gap).toBeGreaterThanOrEqual(text - 0.5);
   });
 
-  it('nález 2026-12-30: obvyklá vzdálenost má celkovou délku o polovinu dál jako dosud', () => {
-    expect(lines(1200).gap).toBeCloseTo(600, 0);
+  it('nález 2026-12-30: celková délka je o polovinu vzdálenosti dál, nejméně 8 mm na papíře', () => {
+    expect(lines(1200).gap).toBeCloseTo(800, 0);
+    expect(lines(2000).gap).toBeCloseTo(1000, 0);
   });
 });
