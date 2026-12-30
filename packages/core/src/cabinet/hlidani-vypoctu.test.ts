@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { sequentialIds } from '../ids/index.ts';
+import { buildSample, findSample } from '../samples/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { cabinetParts } from './parts.ts';
 import { boardMaterialId } from './materials.ts';
@@ -134,5 +136,25 @@ describe('STAV-nabytek A4: doporučené rozpětí police podle materiálu', () =
     expect(shelfSpans(m, c).map((x) => x.boardId)).toEqual([shelf.id]);
     // Police mezi boky 1 000 mm je širší než každý z limitů.
     expect(span?.ok).toBe(false);
+  });
+});
+
+describe('výrobní seznam: každý dílec právě jednou', () => {
+  it('revize 30. 12. 2026: ukázky nábytku – pozice jdou po sobě a desky v řádcích dají všechny desky skříně', () => {
+    let mixed = 0;
+    for (const key of ['a3d', 'atyp-a1', 'atyp-a2', 'nabytek', 'kuchyn', 'linka']) {
+      const sample = findSample(key);
+      if (!sample) throw new Error(`ukázka ${key} chybí`);
+      const m = buildSample(sample, sequentialIds());
+      for (const c of Object.values(m.cabinets ?? {})) {
+        const rows = cabinetParts(m, c);
+        expect(rows.map((r) => r.position)).toEqual(rows.map((_, i) => i + 1));
+        const listed = rows.flatMap((r) => r.boardIds).filter((id) => c.boards.some((b) => b.id === id));
+        expect(new Set(listed)).toEqual(new Set(c.boards.map((b) => b.id)));
+        expect(listed).toHaveLength(c.boards.length);
+        if (rows.length > c.boards.length || c.bentBoards?.length) mixed++;
+      }
+    }
+    expect(mixed).toBeGreaterThan(0);
   });
 });

@@ -95,6 +95,8 @@ describe(`${P} – ohýbaná deska (A3d-1)`, () => {
     );
     f.run('cabinet.setBentBoard', { cabinetId: id, id: 'o1', split: 'none' });
     expect(rows().map((r) => Math.round(r.length))).toEqual([4121]);
+    // Pás s rovnými kusy není jeden oblouk: poloměr a úhel by platily jen pro jeho část.
+    expect(bentPieces(c(), c().bentBoards![0]!)).toMatchObject([{ radius: null, angle: null }]);
     // Rozhodl Code A3d 1: delší než formát desky = hláška; zadaný maxPiece rozdělí na stejné díly.
     expect(rows()[0]!.note).toContain('delší než formát desky 2800');
     f.run('cabinet.setBentBoard', { cabinetId: id, id: 'o1', maxPiece: 2800 });
@@ -143,6 +145,34 @@ describe(`${P} – ohýbaná deska (A3d-1)`, () => {
 });
 
 describe(`${P} – drobnosti výpisu z testů nábytku`, () => {
+  it(`${P}: bod na rovné čáře kus nerozdělí, zalomení ano; pozice výpisu jdou po sobě i s lištou`, () => {
+    const { f, id, c } = counter(false);
+    const pts = [vec(0, 0), vec(700, 0), vec(1500, 0), vec(1500, 900)];
+    f.run('cabinet.addBentBoard', {
+      cabinetId: id,
+      path: pts.map((p) => ({ ...p, z: 0 })),
+      height: 400,
+      name: 'lem',
+    });
+    const b = c().bentBoards!.find((x) => x.name === 'lem')!;
+    expect(bentPieces(c(), b).map((p) => [p.kind, p.length])).toEqual([
+      ['straight', 1500],
+      ['straight', 900],
+    ]);
+    const before = cabinetParts(f.model, c()).length;
+    f.run('cabinet.addProfilePart', {
+      cabinetId: id,
+      template: 'sokl-tvarovany',
+      path: [
+        { x: 0, y: 0, z: 0 },
+        { x: 1000, y: 0, z: 0 },
+      ],
+    });
+    const rows = cabinetParts(f.model, c());
+    expect(rows).toHaveLength(before + 1);
+    expect(rows.map((r) => r.position)).toEqual(rows.map((_, i) => i + 1));
+  });
+
   it(`${P}: lamely z vlastního materiálu (Dřevo) mají ve výpisu dekor Dřevo, ne dekor role`, () => {
     const { f, id, c } = counter(false);
     const wood =
