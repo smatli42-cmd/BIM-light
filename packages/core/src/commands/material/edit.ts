@@ -3,7 +3,7 @@
 import type { Id } from '../../ids/index.ts';
 import { NO_PHYSICS, type Material, type MaterialCategory } from '../../material/types.ts';
 import { mapMaterials } from '../../material/holders.ts';
-import { unusedMaterials } from '../../material/unused.ts';
+import { foundByCore, unusedMaterials } from '../../material/unused.ts';
 import { materialUsage } from '../../material/usage.ts';
 import { S } from '../schema.ts';
 import { keptTypes } from '../type-library/kept.ts';
@@ -89,7 +89,8 @@ export const materialDelete = defineCommand<{ materialId: string; replacementId?
   group: 'Materiál',
   params: S.object({ materialId: S.id, replacementId: S.id }, ['materialId']),
   run(model, p) {
-    materialOf(model, p.materialId);
+    const { name } = materialOf(model, p.materialId);
+    const alone = foundByCore(model).get(p.materialId);
     const use = materialUsage(model, p.materialId);
     let m = model;
     // Oplechování stěny a pás desky drží materiál přímo prvek, ne typ.
@@ -102,7 +103,10 @@ export const materialDelete = defineCommand<{ materialId: string; replacementId?
       m = mapMaterials(model, (id) => (id === p.materialId ? to : id));
     }
     const { [p.materialId]: _gone, ...materials } = m.materials;
-    return { model: { ...m, materials } };
+    const next = { ...m, materials };
+    if (!alone) return { model: next };
+    // Materiál, který si program hledá sám, náhrada nepřepíše (není nikde zapsaný) – uživatel se to musí dozvědět.
+    return { model: next, notes: [`Z materiálu „${name}“ byly i ${alone}; zkontroluj, z čeho jsou teď`] };
   },
 });
 

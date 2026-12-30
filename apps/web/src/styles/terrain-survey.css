@@ -115,33 +115,24 @@
 .tw-box .btn-link {
   justify-self: start;
 }
-.tw-file,
-.tw-edge {
+.tw-file {
   display: grid;
   grid-template-columns: 2.17rem minmax(0, 1fr);
   gap: 0.67rem;
   align-items: center;
 }
-.tw-edge {
-  padding: 0.33rem 0.5rem;
-}
-.tw-file .icon,
-.tw-edge .icon {
+.tw-file .icon {
   color: var(--accent);
 }
-:is(.tw-file, .tw-edge, .tw-layer) :is(b, small) {
+:is(.tw-file, .tw-layer) :is(b, small) {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:is(.tw-file, .tw-edge) b {
+.tw-file b {
   font-size: var(--fs-sm);
   font-weight: 600;
-}
-.tw-edge small {
-  color: var(--muted);
-  font-size: var(--fs-xs);
 }
 .tw-mono {
   flex: none;

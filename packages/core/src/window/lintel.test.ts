@@ -5,6 +5,8 @@ import { checkIntegrity } from '../integrity/check.ts';
 import { sectionContent } from '../section/content.ts';
 import { wallCut } from '../section/cut.ts';
 import { sectionFrame } from '../section/frame.ts';
+import { wallSection } from '../wall/queries.ts';
+import { lintelBlocks } from './lintel.ts';
 
 function setup(f: Fixture) {
   const wall = f.line({ x: 0, y: 0 }, { x: 6000, y: 0 });
@@ -101,5 +103,27 @@ describe('formulář okna-dveře q.preklad: překlad jako data typu', () => {
     expect(a0).toBeGreaterThan(0);
     expect(a1).toBeGreaterThan(0);
     expect(a1).toBeLessThan(a0 - 1000);
+  });
+
+  it('q.preklad (revize 30. 12. 2026): délka = otvor + uložení na obě strany, tloušťka = nosné jádro stěny', () => {
+    const f = fixture();
+    const typeId = f.type('Obvodová zateplená 465');
+    const wall = f.line({ x: 2000, y: 1000 }, { x: 8000, y: 1000 }, { typeId });
+    const [opening = '', windowType = ''] = f.run('window.place', {
+      ...{ wallId: wall, template: 'okno-1k', center: { x: 5000, y: 1000 } },
+    });
+    f.run('windowType.update', { typeId: windowType, lintel: { bearing: 200 } });
+    const { width } = f.model.openings[opening]!;
+    const [block, ...rest] = lintelBlocks(f.model, f.wall(wall));
+    expect(rest).toEqual([]);
+    const span = (k: 'x' | 'y') => {
+      const v = block!.footprint.map((p) => p[k]);
+      return [Math.min(...v), Math.max(...v)];
+    };
+    expect(span('x')).toEqual([5000 - width / 2 - 200, 5000 + width / 2 + 200]);
+    const core = wallSection(f.model, f.wall(wall)).layers.filter((l) => l.layer.function === 'core');
+    const ys = core.flatMap((l) => [1000 + l.from, 1000 + l.to]);
+    expect(core.length).toBeGreaterThan(0);
+    expect(span('y')).toEqual([Math.min(...ys), Math.max(...ys)]);
   });
 });

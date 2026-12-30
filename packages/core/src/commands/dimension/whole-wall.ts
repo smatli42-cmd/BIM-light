@@ -13,7 +13,7 @@ import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import { annotationLayerFor, buildDimension } from './create.ts';
-import { rowClearOfTags } from './tag-clear.ts';
+import { rowClearOfTags, totalStep } from './tag-clear.ts';
 
 /** Řada kót mezi dvojicemi hran (víc kót = jedna skupina zarovnání). */
 export function row(
@@ -75,8 +75,9 @@ export const dimensionWholeWall = defineCommand<WholeWallParams>({
     const layer = annotationLayerFor(model, p);
     const side = p.side ?? 'opp';
     const distance = p.distance ?? rowClearOfTags(model, p.wallId, side, 800, p.viewId);
+    const step = totalStep(model, distance, p.viewId);
     const rows =
-      wholeWallRows(model, p.wallId, side, distance, distance / 2, { walls: p.walls ?? false }) ??
+      wholeWallRows(model, p.wallId, side, distance, step, { walls: p.walls ?? false }) ??
       fail('invalid', 'Konce stěny nejsou kolmé na stěnu; okótujte je ručně');
     const arc = arcMeasure(model, p.wallId, side);
     const dims = [

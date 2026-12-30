@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { openingTempDimensions } from '../opening/temporary.ts';
 import { fixture, room } from '../testing/fixture.ts';
+import { viewDimensionSettings } from './look.ts';
 import { measureDimension } from './measure.ts';
+import type { LinearDimension } from './types.ts';
 
 const values = (f: ReturnType<typeof fixture>, ids: readonly string[]) =>
   ids.map((id) => Math.round(measureDimension(f.model, f.model.dimensions[id] as never)));
@@ -112,5 +114,27 @@ describe('plan-steny / Z4: kóty k otvorům', () => {
     expect(rows[0]!.slice(0, 3).reduce((a, b) => a + b, 0)).toBe(rows[0]![3]);
     expect(rows[1]).toHaveLength(1);
     expect(rows[0]!.at(-1)! + rows[1]!.at(-1)!).toBe(total);
+  });
+});
+
+describe('nález 2026-12-30: řetěz položený blízko stěny', () => {
+  const lines = (distance: number) => {
+    const f = fixture();
+    const [, top] = room(f);
+    f.run('opening.create', { wallId: top, offset: 1000, width: 900 });
+    const ids = f.run('dimension.wholeWall', { wallId: top, side: 'opp', distance, viewId: f.viewId });
+    const offsets = ids.map((id) => Math.abs((f.model.dimensions[id] as LinearDimension).offset));
+    const { scale } = f.model.views[f.viewId]!;
+    const set = viewDimensionSettings(f.model.display, f.model.views[f.viewId]!);
+    return { gap: Math.max(...offsets) - Math.min(...offsets), text: (set.textGap + set.textHeight) * scale };
+  };
+
+  it('nález 2026-12-30: čára celkové délky nevede přes čísla řetězu', () => {
+    const { gap, text } = lines(300);
+    expect(gap).toBeGreaterThanOrEqual(text - 0.5);
+  });
+
+  it('nález 2026-12-30: obvyklá vzdálenost má celkovou délku o polovinu dál jako dosud', () => {
+    expect(lines(1200).gap).toBeCloseTo(600, 0);
   });
 });

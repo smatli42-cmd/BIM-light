@@ -12,8 +12,6 @@
 }
 .appbar > .brand,
 .appbar .icon-btn,
-.appbar .tool-group > .ui-size,
-.appbar > .tool-group:has(> .ui-size),
 .appbar > .tool-group:not(:has(> :not(.icon-btn))),
 .appbar .seg {
   flex: none;

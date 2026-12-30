@@ -141,13 +141,6 @@
   align-items: center;
 }
 
-/* Dolištování: pole kolem obrázku tam, kde lišta je. */
-.cp-ar-top {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: 6.33rem;
-}
-
 /* Podrobnosti: název s vysvětlivkou, vpravo dnešní hodnota. */
 .cp-fit {
   display: flex;

@@ -34,10 +34,6 @@
   color: var(--heading);
   margin: 1.6rem 0 0.8rem;
 }
-.ig-proposal h3 {
-  font-size: var(--fs);
-  margin: 1rem 0 0.6rem;
-}
 .ig-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));

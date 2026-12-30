@@ -1,10 +1,4 @@
-/* Průvodní lekce: okno se seznamem, modrý rámeček kolem popisované části a bublina. */
-.lessons-dialog {
-  width: min(54rem, 94vw);
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
+/* Průvodní lekce: seznam, modrý rámeček kolem popisované části a bublina. */
 .lesson-list {
   display: flex;
   flex-direction: column;

@@ -46,6 +46,11 @@ function fixtureSelectHint(s: Session): string | null {
     : 'Předmět stojí volně. Ke stěně ho přisune tlačítko Uchytit ke stěně v panelu. Del ho smaže.';
 }
 
+/** Nový projekt bez jediného prvku: není na co klikat, řádek řekne, čím začít (nález 2026-12-30). */
+const emptyPlan = ({ model, view }: Session): boolean =>
+  view.kind === undefined &&
+  [model.elements, model.items, model.cabinets, model.footings].every((x) => !Object.keys(x).length);
+
 export function selectHint(s: Session): string {
   if (terrainSelected(s)) return 'Terén se vybírá klikem na vrstevnici nebo na čáru terénu. Del ho smaže.';
   const ceiling = ceilingHint(s);
@@ -69,5 +74,7 @@ export function selectHint(s: Session): string {
     return footingHint(s, s.selection.singleFooting);
   if (s.view.kind === 'foundation')
     return 'Klik vybere základ, Shift přidá. Základ jde za stěnou; šířku, osu a výšky změníš v info boxu.';
+  if (emptyPlan(s))
+    return 'Výkres je prázdný. Začni vlevo nástrojem Stěna, postup je v Nápovědě › První kroky.';
   return 'Klikni na stěnu, Shift přidá. Tažení zleva = celé, zprava = i protnuté. Ctrl+A vše, Del smaže.';
 }

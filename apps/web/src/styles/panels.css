@@ -30,19 +30,6 @@
   display: block;
   flex: none;
 }
-.hatch-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr));
-  gap: 0.8rem;
-}
-.hatch-grid figure {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: var(--fs-xs);
-  text-align: center;
-}
 .material-list {
   list-style: none;
   margin: 0.6rem 0 0;
