@@ -476,10 +476,10 @@ jsem porovnal všechny místnosti, řady kót, výkazy, počty prvků a kontrolu
 
 | Č. | Co bylo špatně | Kde je oprava |
 | --- | --- | --- |
-| 8-1 | Přepnutá sada neplatila pro podlaží, které zrovna nebylo otevřené | opraveno 2026-12-30 |
-| 8-2 | Kontrola neviděla nábytek ve zdi, když zeď měla okna: brala jen nejdelší kus zdi mezi otvory. Totéž u schodiště | opraveno 2026-12-30 |
-| 8-3 | „Zkontrolovat celý model“ psalo „Model je v pořádku“, i když na podlaží varování byla | opraveno 2026-12-30 |
-| 8-4 | Po zrušení příčky se podlaha spojené místnosti počítala ve výkazu dvakrát (77,78 místo 62,54 m²) a prostor měl barvu nadbytečné místnosti | opraveno 2026-12-30 |
+| 8-1 | Přepnutá sada neplatila pro podlaží, které zrovna nebylo otevřené | `b82137791` |
+| 8-2 | Kontrola neviděla nábytek ve zdi, když zeď měla okna: brala jen nejdelší kus zdi mezi otvory. Totéž u schodiště | `b4f5aaaa9` |
+| 8-3 | „Zkontrolovat celý model“ psalo „Model je v pořádku“, i když na podlaží varování byla | `f84e24510` |
+| 8-4 | Po zrušení příčky se podlaha spojené místnosti počítala ve výkazu dvakrát (77,78 místo 62,54 m²) a prostor měl barvu nadbytečné místnosti | `009008641`, `f939d1843` |
 
 Text „stupně 1–NaN“ v kolizi schodiště se stěnou opravila Revize novinek.
 
@@ -489,7 +489,7 @@ Text „stupně 1–NaN“ v kolizi schodiště se stěnou opravila Revize novin
   otočí řezy tolikrát, kolik je podlaží (30° místo 15°), a řez jde stěnami šikmo. Obejde se to vyjmutím značek z výběru
   přes Shift. Chování jsem neměnil.
 - **Nízká (8-6):** Ctrl+A bere jen to, co je v sadě vidět. Stropní svítidlo skryté v sadě Studie zůstalo při otočení na místě.
-- **Nízká:** řez na výkrese po vložení podlaží přerostl horní okraj listu a program na to neupozorní.
+- **Nízká:** řez na výkrese po vložení podlaží přerostl horní okraj listu a program na to neupozorní. Opraveno ve stavbě 9 (9-6).
 - **Nízká:** po smazání nadbytečné místnosti zůstane její podlaha ležet na druhé a výkaz ji zase počítá. Program při zrušení
   příčky řekne, ať se smaže i podlaha; kontrola dvě podlahy na sobě nehledá.
 
@@ -507,7 +507,8 @@ Text „stupně 1–NaN“ v kolizi schodiště se stěnou opravila Revize novin
 - Schodiště po zesílení zdi zůstalo na místě a jeho kontrola hlásí zásah 165 mm.
 - Devět kroků Zpět vrátí stav před nimi, devět Znovu dá totožný model a uložený soubor se s ním shoduje. Dřívější změny
   (výška, zeď, typ, okna) jsem přes Zpět neprošel: stránka se mezitím načetla znovu a historie tím skončila.
-- Z výkresů jsem prošel list 01 a řez A; řez B, pohledy a nový export do PDF po změnách ne.
+- Z výkresů jsem prošel list 01 a řez A; řez B, pohledy a PDF po změnách doplnila
+  stavba 9 (`2026-12-30-vykresy.md`).
 
 ### Kde to zdržovalo
 
