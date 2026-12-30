@@ -3,6 +3,7 @@
 // prvky“, součty podle druhu). Výpočet v roof-edge/report.ts.
 import { isExcluded } from '../group/excluded.ts';
 import type { Model } from '../model/types.ts';
+import { roofCoveringAreas } from '../roof-edge/covering-area.ts';
 import { ROOF_LINE_NAMES, roofLineLengths, roofPlaneAreas } from '../roof-edge/report.ts';
 import { allRoofs } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
@@ -39,6 +40,7 @@ export const ROOF_PLANES_SOURCE: ScheduleSourceDef = {
     num('slope', 'Sklon', '°', 1, false),
     num('count', 'Počet', 'ks', 0),
     num('area', 'Plocha', 'm²', 2),
+    num('covering', 'Plocha krytiny', 'm²', 2),
     num('main', 'Nad stavbou', 'm²', 2),
     num('overhang', 'Přesah', 'm²', 2),
     num('soffitEave', 'Podbití okapu', 'm²', 2),
@@ -47,9 +49,17 @@ export const ROOF_PLANES_SOURCE: ScheduleSourceDef = {
   ],
   defaultFields: ['mark', 'plane', 'slope', 'area', 'main', 'overhang', 'soffitEave', 'soffitGable'],
   rows: (m, def) =>
-    filtered(m, def).flatMap((r) =>
-      roofPlaneAreas(m, r).map((p): ScheduleRow => ({ ...common(m, r), ...p, plane: p.plane + 1, count: 1 })),
-    ),
+    filtered(m, def).flatMap((r) => {
+      // Krytina se počítá z těles, proto jen když ji výkaz ukazuje.
+      const covering = def.fields.includes('covering') ? roofCoveringAreas(m, r) : null;
+      return roofPlaneAreas(m, r).map((p): ScheduleRow => ({
+        ...common(m, r),
+        ...p,
+        ...(covering && { covering: covering.get(p.plane) ?? 0 }),
+        plane: p.plane + 1,
+        count: 1,
+      }));
+    }),
 };
 
 export const ROOF_LINES_SOURCE: ScheduleSourceDef = {

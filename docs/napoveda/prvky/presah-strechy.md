@@ -50,6 +50,8 @@ Zkus si to ve scéně [přesah střechy](ukazka:presah-strechy).
 
 - **Výkaz střech** (Obsah › Výkazy › zdroj *Roviny střech*): u každé roviny celá plocha ve sklonu, **hlavní
   plocha** nad stavbou (po hranici přesahu), **přesah** a plocha podbití okapu a štítu, vše v m².
+  Na objednávku tašek zapni v nastavení výkazu sloupec **Plocha krytiny**: rovina pokračuje kousek pod střechu vikýře,
+  krytina ne. Bez vikýře jsou obě čísla stejná.
 - **Klempířské prvky** (zdroj *Hrany střech*): délky okapů, štítů, hřebenů, nároží a úžlabí ve sklonu, seskupené
   podle druhu a prvku (žlab nebo okapnice, závětrná lišta, hřebenáč, nárožní hřebenáč, úžlabní plech).
 - **Čelní prkno a okapní žlab** jsou profil po hraně střechy (jako *Fascia* a *Gutter* v Revitu): nastavení
