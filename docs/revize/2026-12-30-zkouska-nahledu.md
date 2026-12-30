@@ -71,3 +71,49 @@ Poslední řádek není zhoršení, náhled ho jen neřeší. Horní skříňky 
 
 Jiná session v něm našla, že v ukázkovém domě celkové kóty 9 930 a 12 930 kryjí značky řezů B a G. Opraveno v náhledu
 commitem `75779836b`: řada kót bere ohled na značky řezů, které už ve výkresu jsou. Řez přidaný až potom ji neposune.
+
+## Druhé kolo: opravy a zbylé příklady
+
+P10 na `c377208c5`, P11 na `484dbd31c`, zakrývání na `e26987ae0`.
+
+| Nález | Stav |
+|---|---|
+| P10-1 volná čára nad valbou | opraveno |
+| P10-2 pole drží odmítnutou hodnotu | opraveno; hláška ale vypisuje mez „3103,388930414112“ |
+| P10-3 kóty a texty v řezu 1 : 100 | opraveno u kolínka, **trvá na dvou místech**, viz níž |
+| P10-4 hláška u předstěny bez nízké stěny | opraveno: „střecha sahá až k podlaze, nízká stěna tu není“ |
+| P11 stránka mlčí po „Hotovo.“ | opraveno podle testu session podhledy-p9, sám jsem to znovu nezkoušel |
+| Čalouněný panel po otočení | trvá, náhled zakrývání se nezměnil |
+
+Zbytek P10-3: text „h = 1 300 mm“ přeškrtává čára předstěny (líc 1 404 mm) a u střechy až k podlaze leží krajní čísla
+vodorovného řetězu přes šikminy.
+
+| Doplněný příklad | Výsledek | |
+|---|---|---|
+| Podhled ve 3D, střechy skryté | šikminy, valba, vikýř i předstěny na místě | sedí |
+| IFC, pokoj 1.01 | šikminy 29,87, strop 8,32, kolínka 10,80 m²; objem 59,698 m³; zlom ve výšce 900 | sedí |
+| Zakrývání, sada Projekt | horní skříňky čárkovaně, zakrytí stejné jako na webu | sedí |
+
+IFC jsem četl jako text, v jiném programu otevřené nebylo. Soubory vydání 1 a 2 s podhledem jsem nezkoušel.
+
+## Všechny čtyři náhledy dohromady: stavby 1 až 11
+
+Místní větev `claude/ctyri-nahledy` (`40391c15a`) proti `main` (`46fe94c2d`), ze kterého vychází. Otevřely se uložené
+soubory staveb v konečném stavu, stavby se znovu nestavěly. Porovnaly se místnosti, všechny výkazy, kontrola modelu,
+všechny půdorysy, řezy a pohledy a PDF u staveb, které mají výkres (bez 3 a 11).
+
+| Co se liší | Kde | Proč |
+|---|---|---|
+| Obvod kuchyně 15,82 → 15,80 m, součet 47,62 → 47,60 | stavba 2, výpis i PDF | oprava 2-8 v `kresba-stavby`, ručně 15,80 |
+| Čísla krátkých kót ustoupila | stavby 1, 8, 9 | `kresba-stavby`; čísla se kryjí méně často |
+| Zmizela čára v úrovni podlahy na fasádě a v řezu | stavby 1, 3, 4, 6, 7, 10 | `kresba-stavby`, zdi nad sebou jsou jedna plocha |
+| **Útržky té čáry na fasádě** | nejvíc stavba 10 | **chyba**, opraveno v `kresba-stavby` commitem `1cf8831d8` |
+
+Všechny ostatní plochy, objemy a výkazy jsou stejné a konečné míry místností odpovídají zprávám (například 58,78 m²
+ve stavbě 4, 57,332 m³ stěn ve stavbě 6, 1 678,34 m² ve stavbě 10). Stavby 5 a 11 se neliší v ničem.
+
+Útržky vznikly tak, že místo zrušené čáry prosvítaly hrany příček a desek uvnitř domu ve stejné výšce. S opravou nad
+stejnou větví zmizely a nic jiného se nezměnilo.
+
+Drobnost: ve stavbě 9 číslo 300 ustoupilo sousedním číslům a leží na písmenu řezu D. Dřív bylo nečitelné mezi kótami.
+Kóty založené před řezem se značkám nevyhýbají (stejná věc jako otevřený nález 4-13).
