@@ -102,12 +102,11 @@ opravy náhledů počty trochu posunuly.
 | kresby stavby | `claude/podhledy-p10-p11`, `zakryvani` | žádný |
 | zakrývání | `claude/podhledy-p10-p11`, `kresba-stavby` | kóta celé stěny a poloha čáry kóty |
 
-Kóta celé stěny = `commands/dimension/whole-wall.ts`: `const step = totalStep(…)` z `main`, volání `spaced` z náhledu. Test
-`dimension/whole-wall.test.ts` pak čeká celkovou kótu 800 místo 600 mm za řetězem (vzít ho z `claude/ctyri-nahledy`). Od
-vlaku 1957 je s kresbou stavby i druhý střet, `dimension/layout.ts` a `row.ts`: `anchors` zůstává v `row.ts` z náhledu a bere
-`lineBase` z `main`. Snímky
-vždy přegenerovat. Bez P10 se formát dat nemění a zůstává 196. Varianty jsou ověřené zkušebním sloučením, testy v nich
-neběžely.
+Střet s kresbou stavby se řeší stejně ve všech třech variantách: z větve `claude/ctyri-nahledy` se vezmou celé čtyři soubory
+`commands/dimension/whole-wall.ts`, `dimension/layout.ts`, `dimension/row.ts` a `dimension/whole-wall.test.ts`. Pozor na
+`row.ts`: git u něj střet nehlásí, ale bez převzetí v něm zůstane starý výpočet přes `lineAnchor` a neprojdou typy. Snímky
+vždy přegenerovat. Bez P10 se formát dat nemění a zůstává 196. Varianty jsou ověřené zkušebním sloučením, ve všech
+třech s kresbou stavby prošly typy a testy kót a zakrývání, celá sada v nich neběžela.
 
 Při prohlídce se našlo a v náhledech opravilo: celková kóta domu ležela na písmenu řezu, na fasádě zůstaly útržky čar
 (kresba stavby); čára nad valbou,
@@ -115,3 +114,8 @@ kóta kolínka přes číslo v řezu 1 : 100 a odmítnutá míra zůstávající
 Kde se v řezu 1 : 100 kóta kolínka vedle čísla nevejde, nekreslí se. Kóty 2 500 a 500
 přes střechu, které zakládal výkres podhledů, v podkroví už nevznikají; soubor, kde jsou uložené, je má dál. Zbývá: číslo
 výšky kolínka v řezu 1 : 100 může protnout vodorovná čára kót.
+
+Drobnosti P10 z nezávislé kontroly, schválení nebrání:
+
+- Smazání podhledu nechá předstěny stát, přepnutí na rovný je přitom ubere. Mají se smazat také.
+- Podhled založený rovnou pod krokvemi se po přepnutí na rovný položí 150 mm pod hřeben a zbude z něj jen část.
