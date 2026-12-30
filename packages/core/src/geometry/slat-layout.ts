@@ -2,8 +2,6 @@
 // 10): jako mřížka lehké obvodové stěny v Revitu – pevná rozteč, pevný počet, nebo největší rozteč, se
 // zarovnáním začátek / střed / konec. Polohy = středy prvků měřené po dráze od začátku; prvek šířky w leží
 // celý mezi `from` a délkou − `to`. Obecné – nezná nábytek ani profil.
-import { pointAtLength, type BulgePath } from './bulge-path.ts';
-import type { Vec2 } from './vec.ts';
 
 export const SLAT_LAYOUT_KINDS = ['pitch', 'count', 'maxPitch'] as const;
 export type SlatLayoutKind = (typeof SLAT_LAYOUT_KINDS)[number];
@@ -66,12 +64,4 @@ export function slatPositions(
   const first = from + shift + width / 2;
   const positions = Array.from({ length: n }, (_, i) => first + i * pitch);
   return { positions, pitch: n > 1 ? pitch : 0, rest: [shift, Math.max(0, left - shift)] };
-}
-
-/** Bod a tečna každého prvku na dráze. */
-export function slatFrames(
-  path: BulgePath,
-  positions: readonly number[],
-): { p: Vec2; t: Vec2; seg: number }[] {
-  return positions.map((s) => pointAtLength(path, s));
 }

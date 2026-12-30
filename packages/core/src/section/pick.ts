@@ -1,6 +1,7 @@
 // Výběr prvků v řezu a pohledu (pokyn uživatele 2026-11-27; pravidla-interakce → Výběr, Revit / Archicad):
 // bod výkresu řezu (u, z) → prvky pod ním (řezané kusy, pak pohledové plochy podle hloubky, otvor před svou
 // stěnou, trám krovu, střecha), rámeček zleva = celé prvky, zprava = i protnuté. Stejný výpočet jako kresba (cut, projection).
+import { distToSegment as segDist } from '../geometry/inside.ts';
 import type { PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -129,14 +130,6 @@ function shapesOf(model: Model, s: Section): SectionShape[] {
     out.push({ id: pr.elementId, category: cat(pr.elementId), depth: pr.depth, shapes: pr.shapes });
   // Prvek, ze kterého v řezu nic není vidět (mimo hloubku): rámeček a Ctrl+A by vybraly neviditelné.
   return out.filter((x) => x.shapes.some((sh) => sh.outer.length));
-}
-
-function segDist(p: Vec2, a: Vec2, b: Vec2): number {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const l2 = dx * dx + dy * dy || 1;
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
-  return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t);
 }
 
 const nearRing = (p: Vec2, r: readonly Vec2[], tol: number) =>

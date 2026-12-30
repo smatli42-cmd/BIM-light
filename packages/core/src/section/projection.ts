@@ -7,7 +7,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingFootprint } from '../opening/footprint.ts';
-import { openingLevels, openingsOf } from '../opening/geometry.ts';
+import { openingsOf } from '../opening/geometry.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
@@ -17,11 +17,13 @@ import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import { prismRise, prismSilhouette } from '../wall-roof/section.ts';
 import type { ViewMark } from '../window/view-marks.ts';
 import { bandEdges, mergeBodies, viewBands, type ViewBand } from './band-view.ts';
+import { cornerMarks } from './corners.ts';
 import { openingInView } from '../reveal/view.ts';
 import { cutsOpening } from '../window/section-cut.ts';
 import { cropToRange, slabPlan } from './cut.ts';
 import { ceilingProjection } from '../slab-roof/section.ts';
 import type { SectionFrame } from './frame.ts';
+import { slantedHole, type ViewHole } from './slanted-hole.ts';
 import { frontDepth, zonePlan, zoneRings, type FrontDepth } from './front.ts';
 import type { PieceFace } from './smooth-seams.ts';
 import type { PointDepth } from './surface-depth.ts';
@@ -91,12 +93,6 @@ const loops = (outlines: readonly (readonly Vec2[])[]): PlanePolygon[] =>
 
 const BIG = 1e7;
 
-/** Otvor v pohledu: díra v líci (po omítku v ostění) a část, kterou je vidět skrz stěnu až k rámu. */
-interface ViewHole {
-  readonly hole: readonly (readonly Vec2[])[];
-  readonly clear: readonly (readonly Vec2[])[];
-}
-
 /**
  * Otvory stěny v pohledu: část půdorysu otvoru v pásmu × výška otvoru – jen otvor, který prorazí přední
  * líc stěny (hlášení uživatele 2026-11-28: okno ve stěně viděné z boku prořízlo její čelo).
@@ -114,10 +110,8 @@ function openingHoles(model: Model, wall: Wall, f: SectionFrame, front: FrontDep
       return frontDepth(rings)(u) <= front(u) + FACE_TOL;
     });
     if (!spans.length) return [];
-    const { bottom, top } = openingLevels(model, o, wall);
-    const plain = spans.map(([a, b]) => rect(a, bottom, b, top));
     const seen = openingInView(model, o, wall, f);
-    if (!seen) return [{ hole: plain, clear: plain }];
+    if (!seen) return [slantedHole(model, o, wall, f, spans)];
     // Zalomený řez: úsek vidí jen svou část otvoru.
     const only = (ring: Vec2[]) =>
       spans.flatMap(([a, b]) => clipRect(planePolygon(ring), rect(a, -BIG, b, BIG)).map((s) => s.outer));
@@ -178,8 +172,11 @@ export function wallProjection(
   // Čelo ozubu a šikmina jsou plocha stěny: co je za nimi, vidět není.
   const steps = holes.some((own) => own.some((h) => h.clear !== h.hole));
   const cover = steps ? { cover: holed('clear') } : {};
-  const marks = bands.length > 1 ? { marks: bandEdges(wall, bands, shapes, f) } : {};
-  return { elementId: wall.id, depth: e.depth, shapes, ...cover, front, ...rise, ...marks };
+  const marks = [
+    ...(bands.length > 1 ? bandEdges(wall, bands, shapes, f) : []),
+    ...(wall.path.kind === 'line' ? cornerMarks(front, shapes, true) : []),
+  ];
+  return { elementId: wall.id, depth: e.depth, shapes, ...cover, front, ...rise, marks };
 }
 
 export function slabProjection(
@@ -200,5 +197,6 @@ export function slabProjection(
     ([a, b]) => slopedSlabSilhouette(model, slab, f, a, b) ?? planePolygon(rect(a, lv.bottom, b, lv.top)),
   );
   const shapes = cropToRange(body, range);
-  return shapes.length ? { elementId: slab.id, depth: e.depth, shapes, front } : null;
+  if (!shapes.length) return null;
+  return { elementId: slab.id, depth: e.depth, shapes, front, marks: cornerMarks(front, shapes) };
 }

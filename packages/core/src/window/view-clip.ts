@@ -16,6 +16,9 @@ export interface ViewBox {
 
 const BIG = 1e7;
 
+/** Pod tímto zkrácením šířky (asi 3°) je okno k pohledu bokem a nekreslí se. */
+export const EDGE_ON = 0.05;
+
 /** Vodorovná úsečka okna ve výkrese: od jednoho ostění k druhému (u po výkrese, d hloubka od počátku). */
 export type DepthLine = readonly [FramePoint, FramePoint];
 

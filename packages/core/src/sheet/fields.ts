@@ -4,7 +4,7 @@
 import { infoFieldDef, PROJECT_NAME_KEY } from '../project-info/fields.ts';
 import { customField, infoValue } from '../project-info/info.ts';
 import type { Model } from '../model/types.ts';
-import { autoNumber, foldersOf, sheetNumber, sheetOfCount } from './folders.ts';
+import { foldersOf, sheetNumber, sheetOfCount } from './folders.ts';
 import { formatLabel } from './formats.ts';
 import { sourceInfo } from './source-info.ts';
 import type { Sheet, SheetData, SheetDrawing } from './types.ts';
@@ -95,7 +95,3 @@ export function sheetFieldValue(m: Model, sheet: Sheet, key: string): string {
   if (key === PROJECT_NAME_KEY || infoFieldDef(key) || customField(m, key)) return infoValue(m, key);
   return '';
 }
-
-/** Je číslo výkresu automatické (pro „(auto)“ v panelu)? */
-export const isAutoNumber = (m: Model, sheet: Sheet): boolean =>
-  sheet.number === undefined && autoNumber(m, sheet) !== '';

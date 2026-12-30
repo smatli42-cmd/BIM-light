@@ -2,7 +2,9 @@
 // dotaz jako pro AI (sheet.exportPdf). Stav je u sezení, takže export běží dál i po zavření okna.
 import {
   orderedSheets,
+  overflowNotes,
   PDF_DEFAULTS,
+  sheetLabel,
   type Id,
   type PdfColors,
   type PdfExportPlan,
@@ -115,9 +117,17 @@ function doneText(files: readonly PdfFileOut[]): string {
     : `Uloženo ${files.length} PDF (${size})`;
 }
 
-/** Uloží hotové soubory přes Platform. */
-export async function savePdf(files: readonly PdfFileOut[]) {
-  for (const f of files) await browserPlatform.writeBytes(f.name, f.bytes);
+/** Kolik stažení po sobě prohlížeč dovolí: jedenácté během chvilky Chrome tiše zahodí. */
+const BURST = 10;
+const BURST_PAUSE = 1500;
+const wait = (ms: number) => new Promise<void>((done) => void setTimeout(done, ms));
+
+/** Uloží hotové soubory přes Platform; po každé desítce počká, aby prohlížeč žádný nezahodil. */
+export async function savePdf(files: readonly PdfFileOut[], pause = wait) {
+  for (const [i, f] of files.entries()) {
+    if (i && i % BURST === 0) await pause(BURST_PAUSE);
+    await browserPlatform.writeBytes(f.name, f.bytes);
+  }
 }
 
 function finish(s: Session, outcome: PdfOutcome | null) {
@@ -130,12 +140,20 @@ function finish(s: Session, outcome: PdfOutcome | null) {
   s.changed();
 }
 
+/** Kresby mimo rámeček nebo pod razítkem: vytisknou se neúplné, export na ně upozorní. */
+const overflowOf = (s: Session): string[] =>
+  pickedSheets(s).flatMap((id) => {
+    const sh = s.model.sheets[id];
+    return sh ? overflowNotes(s.model, id).map((t) => `${sheetLabel(s.model, sh)}: ${t}`) : [];
+  });
+
 export async function startPdfExport(s: Session): Promise<void> {
   const st = pdfState(s);
   if (st.run) return;
   const r = s.editor.query('sheet.exportPdf', { sheetIds: pickedSheets(s), ...st.choices });
   if (!r.ok) return finish(s, { ok: false, text: r.error.message, notes: [] });
   st.outcome = null;
+  const over = overflowOf(s);
   st.run = runPdfExport(s.model, r.data as PdfExportPlan, (p) => {
     st.progress = p;
     s.changed();
@@ -145,7 +163,7 @@ export async function startPdfExport(s: Session): Promise<void> {
     const files = await st.run.result;
     if (!files) return finish(s, null);
     await savePdf(files);
-    finish(s, { ok: true, text: doneText(files), notes: files.flatMap((f) => f.notes) });
+    finish(s, { ok: true, text: doneText(files), notes: [...files.flatMap((f) => f.notes), ...over] });
   } catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     finish(s, { ok: false, text: `Export PDF se nepovedl: ${why}`, notes: [] });

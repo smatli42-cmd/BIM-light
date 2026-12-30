@@ -14,8 +14,9 @@ import { Ink, layerShape } from '../layer-picture/layer-shape.ts';
 import { flag, note, wave } from '../layer-picture/notes.ts';
 import { comma, layerViews } from '../layer-picture/rows.ts';
 import type { StageSize } from '../type-editor/shell/types.ts';
-import { esc, picture, rect, uid, type Mapper } from '../window-picture/base.ts';
+import { picture, rect, uid, type Mapper } from '../window-picture/base.ts';
 import type { MaterialStack } from './material-stack.ts';
+import { esc } from '../kit/svg-html.ts';
 
 const flat: Mapper = (a, b) => [a, b];
 
@@ -128,7 +129,7 @@ export function materialThumb(m: Model, mat: Material): string {
   const fill = materialFill(mat);
   const body = layerShape(ink, part(mat.id, 'core', a, b, 'h'), flat);
   const colors = `--ld:${materialLines(mat)};--lc:${fill};--lf:${fill};--dc:${fill}`;
-  return picture(34, 34, `<g style="${colors}">${ink.defs()}${body}</g>` + rect('en0', a, b), {
+  return picture(34, 34, `<g style="${esc(colors)}">${ink.defs()}${body}</g>` + rect('en0', a, b), {
     cls: 'lp sm',
   });
 }

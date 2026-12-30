@@ -1,11 +1,11 @@
 // Uzly z uložených napojení (základ 24): konce spojené vztahy konec–konec tvoří jeden uzel (roh, přímka,
 // tři a více konců); konec na hostiteli = T; ATPATH–ATPATH = kříž. Napojení „nespojovat“ se přeskočí.
-import { endPoint, type PathEnd } from '../geometry/index.ts';
+import { type PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { WallConnection } from '../relation/types.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
-import { connectionsOf, endToType, getWall, sidesFor, typeToEnd } from '../wall/queries.ts';
+import { connectionsOf, endToType, sidesFor, typeToEnd } from '../wall/queries.ts';
 import { armKey } from './frame.ts';
 
 export interface ArmRef {
@@ -100,6 +100,3 @@ export const crossings = (model: Model, wallId: Id): WallConnection[] =>
       c.related.at === 'ATPATH' &&
       samePhase(model, wallId, sidesFor(c, wallId).other.wallId),
   );
-
-/** Bod konce (pro rámy). */
-export const armPoint = (model: Model, a: ArmRef) => endPoint(getWall(model, a.wallId).path, a.end);

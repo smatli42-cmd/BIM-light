@@ -68,17 +68,6 @@ function common(s: Session) {
   };
 }
 
-/** stair.create z bodů čáry (zalomení podle výchozího „V zalomení“). */
-export function stairLineParams(s: Session, points: readonly { x: number; y: number }[]) {
-  const d = stairDefaults(s);
-  return {
-    ...common(s),
-    points: points.map((p) => ({ x: p.x, y: p.y })),
-    lineAt: d.lineAt,
-    corners: points.slice(2).map(() => d.corner),
-  };
-}
-
 /** stair.createPreset z nástupu a směru (°). */
 export function stairPresetParams(s: Session, origin: { x: number; y: number }, direction: number) {
   const d = stairDefaults(s);

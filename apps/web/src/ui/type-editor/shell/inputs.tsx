@@ -5,6 +5,7 @@ import { useState } from 'preact/hooks';
 import { Icon } from '../../icons/Icon.tsx';
 import { Popover } from '../../kit/Popover.tsx';
 import type { FieldRef, Option } from '../../field-picture/parts.tsx';
+import { svgHtml } from '../../kit/svg-html.ts';
 
 /** Text: zapíše se po Enter nebo opuštění pole, Esc vrátí; odmítnutá hodnota se vrátí na uloženou. */
 export function TextField(p: {
@@ -126,7 +127,7 @@ export function TileButton(p: {
       title={p.title ?? p.label}
       onClick={p.onClick}
     >
-      <span class="fp-tile-pic" dangerouslySetInnerHTML={{ __html: p.svg }} />
+      <span class="fp-tile-pic" dangerouslySetInnerHTML={svgHtml(p.svg)} />
       <span class="fp-tile-name">{p.label}</span>
     </button>
   );

@@ -146,9 +146,6 @@ export function beamSolid(model: Model, b: Beam, part?: ProfilePart): BeamSolid 
   return { startRing, endRing, faces: cutFaces(box, planes), frame, axis };
 }
 
-/** Stěny tělesa (po zakončení konců). */
-export const beamFaces = (s: BeamSolid): Vec3[][] => s.faces.map((f) => [...f]);
-
 /** Trojúhelníky tělesa (3D). */
 export function beamTriangles(s: BeamSolid): [Vec3, Vec3, Vec3][] {
   return s.faces.flatMap((f) => f.slice(1, -1).map((q, i) => [f[0], q, f[i + 2]] as [Vec3, Vec3, Vec3]));

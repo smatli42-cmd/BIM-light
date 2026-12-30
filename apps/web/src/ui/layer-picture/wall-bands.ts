@@ -9,6 +9,7 @@ import { Ink, layerShape, typeOutline } from './layer-shape.ts';
 import { note } from './notes.ts';
 import { layerViews } from './rows.ts';
 import type { WallPicture } from './wall-cut.ts';
+import { esc } from '../kit/svg-html.ts';
 
 /** Klíč pásu v náhledu a v seznamu (b1 = nejnižší). */
 export const bandKey = (i: number): string => `b${i + 1}`;
@@ -43,7 +44,7 @@ function zonesOf({ type }: WallPicture): { zones: Zone[]; total: number } {
 const hot = (z: Zone, map: Mapper): string => {
   const [a, b] = [map(z.x0, z.z1), map(z.x1, z.z0)];
   const d = `M${f1(a[0])} ${f1(a[1])}H${f1(b[0])}V${f1(b[1])}H${f1(a[0])}Z`;
-  return `<g data-d="${z.k}"><path class="hz" d="${d}"/><path class="hit" d="${d}"/></g>`;
+  return `<g data-d="${esc(z.k)}"><path class="hz" d="${d}"/><path class="hit" d="${d}"/></g>`;
 };
 
 const layers = (ink: Ink, parts: readonly TypeCutPart[], map: Mapper): string =>
@@ -105,7 +106,7 @@ function ends(p: WallPicture, zones: readonly Zone[], map: Mapper): string {
 }
 
 const label = (z: Zone, x: number, y: number): string =>
-  `<text class="bnm" data-d="${z.k}" x="${f1(x)}" y="${f1(y)}" text-anchor="end" dominant-baseline="central">${z.name}</text>`;
+  `<text class="bnm" data-d="${esc(z.k)}" x="${f1(x)}" y="${f1(y)}" text-anchor="end" dominant-baseline="central">${esc(z.name)}</text>`;
 
 /** Celá výška stěny s pásy, terénem, podlahou a stropem. */
 export function wallBandsPicture(p: WallPicture, { w, h }: StageSize): string {

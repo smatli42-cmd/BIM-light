@@ -6,9 +6,6 @@ import { withAppearance } from '../appearance/project.ts';
 import { hatchCopy, libraryHatch } from './registry.ts';
 import type { Hatch } from './types.ts';
 
-/** Šrafa projektu podle id (kopie), nebo undefined. */
-export const projectHatch = (display: DisplaySettings, id: string): Hatch | undefined => display.hatches[id];
-
 /** Doplní do projektu kopie šraf z knihovny, které materiály používají a projekt ještě nemá. */
 export function withHatchesFor(display: DisplaySettings, materials: readonly Material[]): DisplaySettings {
   const add: Record<string, Hatch> = {};

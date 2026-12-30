@@ -7,6 +7,7 @@ import type { Session } from '../../session/session.ts';
 import { NumField } from '../field-picture/NumField.tsx';
 import { Row, Sub } from '../field-picture/parts.tsx';
 import { crossTile, plateTile, postTile } from './dia-cuts.ts';
+import { svgHtml } from '../kit/svg-html.ts';
 
 /** Dlaždice voleb s obrázkem. */
 function Tiles<T extends string>(p: {
@@ -29,7 +30,7 @@ function Tiles<T extends string>(p: {
             data-testid={`${p.testid}-${v}`}
             onClick={() => p.onPick(v)}
           >
-            <span class="bmp-thumb" dangerouslySetInnerHTML={{ __html: svg }} />
+            <span class="bmp-thumb" dangerouslySetInnerHTML={svgHtml(svg)} />
             <span>{label}</span>
           </button>
         ))}

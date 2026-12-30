@@ -5,17 +5,6 @@ import type { Contour, ProfileForm } from './types.ts';
 
 export const PROFILE_FORMS: readonly ProfileForm[] = ['rect', 'round', 'tube', 'rhs', 'oval', 'l', 'u', 'i'];
 
-export const PROFILE_FORM_NAMES: Readonly<Record<ProfileForm, string>> = {
-  rect: 'obdélník / plochá ocel',
-  round: 'kruh (plný)',
-  tube: 'trubka',
-  rhs: 'jekl',
-  oval: 'ovál',
-  l: 'L (úhelník)',
-  u: 'U',
-  i: 'I',
-};
-
 /** Rozměry tvaru v pořadí pro panel a AI (b šířka, h výška, d průměr, t stěna, tw stojina, tf pásnice). */
 export const PROFILE_FORM_DIMS: Readonly<Record<ProfileForm, readonly string[]>> = {
   rect: ['b', 'h'],

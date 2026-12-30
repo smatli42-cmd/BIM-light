@@ -17,6 +17,8 @@ export interface PageErrors {
 
 /** Zpráva hranice chyb v konzoli (ui/guard/Guard.tsx). */
 const GUARD_LOG = /^\[část „/;
+/** Prohlížeč něco zakázal (apps/web/csp.ts) nebo brána vynechala obrázek (ui/kit/svg-html.ts). */
+const BLOCKED_LOG = /Content Security Policy|^\[obrázek\]/;
 
 export const test = base.extend<{ pageErrors: PageErrors }>({
   pageErrors: [
@@ -25,7 +27,9 @@ export const test = base.extend<{ pageErrors: PageErrors }>({
       const allowed: RegExp[] = [];
       page.on('pageerror', (e) => seen.push(`chyba stránky: ${e.message}`));
       page.on('console', (m) => {
-        if (m.type() === 'error' && GUARD_LOG.test(m.text())) seen.push(`hranice chyb: ${m.text()}`);
+        if (m.type() !== 'error') return;
+        if (GUARD_LOG.test(m.text())) seen.push(`hranice chyb: ${m.text()}`);
+        if (BLOCKED_LOG.test(m.text())) seen.push(`zákaz cizího obsahu: ${m.text()}`);
       });
       await use({ allow: (pattern) => void allowed.push(pattern), seen });
       // Co je na stránce vidět na konci testu (hláška žije jen pár sekund, proto i posluchače výše).

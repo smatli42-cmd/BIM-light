@@ -4,7 +4,7 @@ import type { Session } from '../../session/session.ts';
 import type { FolderDrag } from './folder-drag.ts';
 import type { Defaults, ListTab } from './list-state.ts';
 import type { MenuEntry } from './menu.tsx';
-import type { ListGroup, ListItem } from './types.ts';
+import type { ListItem } from './types.ts';
 import type { PickStore } from './use-picking.ts';
 
 /** Výběr víc řádků. */
@@ -53,4 +53,3 @@ export interface ListCtx {
 
 /** Jde řádek vybrat? Skupina prvků není pohled a hromadně s ní nejde udělat nic. */
 export const canPick = (x: ListItem): boolean => x.kind !== 'groupType';
-export type GroupAction = (g: ListGroup) => preact.ComponentChildren;

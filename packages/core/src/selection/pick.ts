@@ -1,4 +1,5 @@
 // Zásah do kresby (pravidla-interakce: Výběr). Body jsou v mm modelu; tolerance = px / zvětšení.
+import { pointInPolygon } from '../geometry/inside.ts';
 import { nearestOnPath, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { viewMemo } from '../memo/model-memo.ts';
@@ -9,16 +10,7 @@ import type { View } from '../view/types.ts';
 import { allWallGeometry, type WallGeometry } from '../wall/geometry.ts';
 import { edgeAvailable, edgePath, type WallEdge } from '../wall/edges.ts';
 
-/** Leží bod uvnitř mnohoúhelníku? (paprsková metoda) */
-export function pointInPolygon(p: Vec2, poly: readonly Vec2[]): boolean {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const a = poly[i] as Vec2;
-    const b = poly[j] as Vec2;
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
-  }
-  return inside;
-}
+export { pointInPolygon };
 
 const selectableWalls = viewMemo((model, view): readonly WallGeometry[] => {
   countWork('selectableWalls');

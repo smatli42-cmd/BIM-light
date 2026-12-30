@@ -27,20 +27,6 @@ export type IntegrityKind =
   /** Neškodný zbytek: odkaz na smazaný prvek v seznamu skrytých prvků nebo přepisů pohledu. */
   | 'stale-ref';
 
-export const INTEGRITY_KINDS: readonly IntegrityKind[] = [
-  'missing-part',
-  'malformed',
-  'id-mismatch',
-  'duplicate-id',
-  'dangling-ref',
-  'wrong-kind',
-  'duplicate-generated',
-  'duplicate-tag',
-  'duplicate-member',
-  'not-a-number',
-  'stale-ref',
-];
-
 export interface IntegrityIssue {
   readonly kind: IntegrityKind;
   /** `error` = data jsou poškozená (kresba nebo výkaz může být špatně); `warning` = neškodný zbytek. */

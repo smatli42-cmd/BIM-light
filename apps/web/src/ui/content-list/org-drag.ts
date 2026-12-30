@@ -4,7 +4,7 @@
 import type { Session } from '../../session/session.ts';
 import { SOURCE_MIME } from '../sheet/organizer-actions.ts';
 import { addRows } from './bulk-actions.ts';
-import { showDrop } from './folder-drag.ts';
+import { dragFrom, showDrop } from './folder-drag.ts';
 import { sourceOf } from './item-actions.ts';
 import type { ListTab } from './list-state.ts';
 import { allItems, rowAt, type ListGroup, type ListItem } from './types.ts';
@@ -18,16 +18,16 @@ const every = (groups: readonly ListGroup[]): ListGroup[] =>
 function dragged(
   groups: readonly ListGroup[],
   picked: readonly ListItem[],
-  from: HTMLElement,
+  from: Element | null,
 ): readonly ListItem[] {
-  const key = from.closest('.cl-row')?.querySelector<HTMLElement>('[data-key]')?.dataset['key'];
+  const key = from?.closest('.cl-row')?.querySelector<HTMLElement>('[data-key]')?.dataset['key'];
   const all = every(groups);
   if (key) {
     const item = all.flatMap((g) => g.items.filter((x) => rowAt(g.key, x.key) === key))[0];
     if (!item) return [];
     return picked.some((x) => x.key === item.key) ? picked : [item];
   }
-  const piece = from.closest<HTMLElement>('.cl-head')?.dataset['piece'];
+  const piece = from?.closest<HTMLElement>('.cl-head')?.dataset['piece'];
   const g = piece && all.find((x) => x.key === piece);
   return g ? allItems(g) : [];
 }
@@ -48,7 +48,7 @@ export function orgDrag(p: {
     onDragStart: (e: DragEvent) => {
       moving = null;
       if (!e.dataTransfer || e.defaultPrevented) return;
-      const rows = dragged(p.groups, p.picked, e.target as HTMLElement);
+      const rows = dragged(p.groups, p.picked, dragFrom(e));
       const sources = rows.flatMap((x) => sourceOf(x) ?? []);
       if (!sources.length) return;
       e.dataTransfer.setData(SOURCE_MIME, JSON.stringify(sources));

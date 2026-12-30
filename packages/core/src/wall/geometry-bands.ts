@@ -29,11 +29,6 @@ export interface WallBandGeometry {
 
 const EPS = 1;
 
-/** Mění se skladba po výšce u stěny, nebo u některé napojené? (Výkaz a IFC pak počítají po úsecích.) */
-export const hasBandParts = (model: Model, wall: Wall): boolean =>
-  isStackedWall(model, wall) ||
-  joinedWalls(model, wall).some((id) => isStackedWall(model, model.elements[id] as Wall));
-
 const cache = new WeakMap<Model, Map<Id, WallBandGeometry[]>>();
 
 /** Pásy geometrie stěny zdola nahoru; bez rozdílných výšek jeden pás (−∞, +∞) s běžnou geometrií. */

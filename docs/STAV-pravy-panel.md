@@ -2,7 +2,7 @@
 
 Zadání: `navrh-revize-rozhrani.md` (5.1 F', část 6 R6, část 7), schválená
 [maketa](https://claude.ai/artifact/C9sxwSED1dQn67StPdgmWq). **Zapnuto natrvalo 28. 12. 2026** („Zapnout oboje“);
-přepínač `rozhrani-sekce` je výchozí zapnutý, starý panel (`ContentPanel.tsx`) se smaže po pár dnech používání. Formát dat beze změny. Kód: `apps/web/src/ui/side-panel/`, stav `apps/web/src/session/side-panel.ts`.
+přepínač `rozhrani-sekce` i starý panel jsou od 30. 12. 2026 z kódu pryč. Formát dat beze změny. Kód: `apps/web/src/ui/side-panel/`, stav `apps/web/src/session/side-panel.ts`.
 
 ## Akceptační list
 

@@ -29,12 +29,3 @@ export function lineOf(points: readonly Vec2[], role: string, dashed = false, cl
     source: { role },
   };
 }
-
-/** Vzdálenost bodu od úsečky (kóta, odkazová čára popisu). */
-export function segDist(p: Vec2, a: Vec2, b: Vec2): number {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const l2 = dx * dx + dy * dy || 1;
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
-  return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t);
-}

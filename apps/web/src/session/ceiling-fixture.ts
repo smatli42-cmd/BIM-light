@@ -10,13 +10,9 @@ import {
   type RowSpec,
   type Vec2,
 } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import type { Session } from './session.ts';
 
-export const fixturesOn = (): boolean => flag('podhledy-zarizeni');
-
 export function pickedFixtures(s: Session): Fixture[] | null {
-  if (!fixturesOn()) return null;
   const list = s.selection
     .of('electroIds')
     .flatMap((id) => fixtureOf(s.model, s.model.electroElements[id]) ?? []);

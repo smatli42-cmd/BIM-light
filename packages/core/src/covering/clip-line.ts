@@ -1,23 +1,15 @@
 // Ořez přímky mnohoúhelníky plochy (u, v) – spáry spárořezu jako úsečky jen uvnitř plochy (mimo otvory).
 // Průsečíky přímky se všemi hranami se seřadí a úsek mezi dvěma sousedními se vezme, když jeho střed
 // leží v ploše (obrys a ne v díře). Bez DOM (základ 9).
+import { pointInPolygon as insideRing } from '../geometry/inside.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { PlanePolygon } from './polygon.ts';
+
+export { insideRing };
 
 export interface Segment {
   readonly a: Vec2;
   readonly b: Vec2;
-}
-
-/** Leží bod uvnitř mnohoúhelníku? (paprsková metoda) */
-export function insideRing(p: Vec2, ring: readonly Vec2[]): boolean {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const a = ring[i] as Vec2;
-    const b = ring[j] as Vec2;
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
-  }
-  return inside;
 }
 
 /** Leží bod v ploše (v některém obrysu a v žádné jeho díře)? */

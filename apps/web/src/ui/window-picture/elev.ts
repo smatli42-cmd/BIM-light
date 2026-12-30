@@ -3,10 +3,11 @@
 import type { WindowType } from '@bim-light/core';
 import { line, poly } from '../field-picture/drawing.ts';
 import type { P2 } from '../field-picture/solids.ts';
-import { caption, esc, mapped, picture, rect, type Mapper } from './base.ts';
+import { caption, mapped, picture, rect, type Mapper } from './base.ts';
 import { elevationBody, type Level } from './elev-body.ts';
 import { elevationDims } from './elev-dims.ts';
 import { lintelHeight, picParts, seenOutside, sillSide } from './parts.ts';
+import { esc } from '../kit/svg-html.ts';
 
 /** Miniatura / dlaždice bez stěny a kót. */
 export function miniature(t: WindowType, w = 34, h = 34, o: { pad?: number; lvl?: Level } = {}): string {

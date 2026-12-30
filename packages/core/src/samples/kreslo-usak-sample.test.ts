@@ -5,7 +5,7 @@ import type { Vec3 } from '../covering/frame.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { checkIntegrity } from '../integrity/index.ts';
 import { evaluateTemplate } from '../item-template/evaluate-template.ts';
-import { extreme, flexTemplate } from '../item-template/flex.ts';
+import { caseProblems, extreme, flexCases } from '../item-template/flex.ts';
 import { itemOutline, itemShape } from '../item/frame.ts';
 import type { Item } from '../item/types.ts';
 import { meshProblem } from '../mesh/check.ts';
@@ -93,8 +93,14 @@ describe(`${T}: ukázka`, () => {
     }
   });
 
-  it(`${T}: míry jdou měnit v celém rozsahu`, () => {
-    expect(flexTemplate(WING_CHAIR).failed).toEqual([]);
+  // Každý případ zkoušky rozsahů (itemTemplate.flex) zvlášť: křeslo se počítá skoro půl vteřiny a případů je přes dvacet.
+  const isDefault = (c: { label: string }) => c.label.includes('(výchozí)');
+  const cases = flexCases(WING_CHAIR.params ?? []).filter(
+    // Výchozí hodnota každé míry je tentýž případ, stačí jednou.
+    (c, i, all) => !isDefault(c) || i === all.findIndex(isDefault),
+  );
+  it.each(cases)(`${T}: míry jdou měnit v celém rozsahu – $label`, ({ params }) => {
+    expect(caseProblems(WING_CHAIR, evaluateTemplate(WING_CHAIR, params))).toEqual([]);
   });
 
   it(`${T}: model je celistvý, křesla nenarážejí do sebe ani do stěn`, () => {

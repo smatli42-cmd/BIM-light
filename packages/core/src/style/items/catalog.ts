@@ -69,7 +69,6 @@ const ALL = [
 export type ItemKey = (typeof ALL)[number]['key'];
 
 export const DRAW_ITEMS: readonly DrawItem[] = ALL;
-export const DRAW_ITEM_KEYS: readonly string[] = ALL.map((i) => i.key);
 
 const byKey = new Map<string, DrawItem>(ALL.map((i) => [i.key, i]));
 /** Záznam katalogu; neznámý klíč = undefined (data ze souboru nebo od AI). */

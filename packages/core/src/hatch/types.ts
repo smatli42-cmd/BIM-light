@@ -88,7 +88,6 @@ export type HatchGroup = 'zeminy' | 'beton' | 'zdivo' | 'izolace' | 'drevo-kov-s
 
 /** Jednotky šrafy: mm na papíře (kreslicí, Revit Drafting) nebo mm skutečnosti (modelová, Revit Model). */
 export type HatchUnits = 'paper' | 'model';
-export const HATCH_UNITS: readonly HatchUnits[] = ['paper', 'model'];
 
 /**
  * Dílec modelové šrafy (prkno, dlaždice, cihla, taška): stejné rozměry jako formát dlaždice spárořezu, čáry

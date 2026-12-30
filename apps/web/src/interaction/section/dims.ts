@@ -10,7 +10,7 @@ import {
   type SectionLineSnap,
   type Vec2,
 } from '@bim-light/core';
-import { segDist } from './prims.ts';
+import { segDist } from '../screen.ts';
 import type { SectionSpace } from './space.ts';
 
 /** Dosah cíle kóty a zarovnání čáry (px). */

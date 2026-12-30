@@ -70,9 +70,6 @@ const UI_TOOLS: Record<string, (s: Session, a: Record<string, unknown>) => ToolR
   'app.osnap': liveOsnap,
 };
 
-/** Názvy nástrojů rozhraní, které stránka obsluhuje (hlídá tools/ui-commands.test.mjs). */
-export const LIVE_UI_TOOLS: readonly string[] = Object.keys(UI_TOOLS);
-
 /** Výjimka (i asynchronní) jde AI zpět jako chyba. */
 async function guarded(run: () => ToolReply | Promise<ToolReply>): Promise<ToolReply> {
   try {
