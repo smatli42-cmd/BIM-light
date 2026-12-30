@@ -82,10 +82,13 @@ export interface PalLayout {
   readonly heads: boolean;
 }
 
-/** Od nejhezčího rozvržení k nejnižšímu; poslední se použije, i kdyby nestačilo. */
+/** Nejnižší rozvržení; použije se, i kdyby nestačilo. */
+const LOWEST: PalLayout = { cols: 6, heads: false };
+
+/** Od nejhezčího rozvržení k nižším. */
 const LAYOUTS: readonly PalLayout[] = [
   ...[2, 3, 4].map((cols) => ({ cols, heads: true })),
-  ...[3, 4, 5, 6].map((cols) => ({ cols, heads: false })),
+  ...[3, 4, 5].map((cols) => ({ cols, heads: false })),
 ];
 
 /**
@@ -99,5 +102,5 @@ export function paletteLayout(
 ): PalLayout {
   const need = (l: PalLayout) =>
     height(groups, levels, l.cols) - (l.heads ? 0 : groups.length * (HEAD - GAP));
-  return LAYOUTS.find((l) => need(l) <= avail) ?? LAYOUTS.at(-1)!;
+  return LAYOUTS.find((l) => need(l) <= avail) ?? LOWEST;
 }
