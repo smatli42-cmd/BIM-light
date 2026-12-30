@@ -14,7 +14,9 @@ import type { Model } from '../model/types.ts';
 import { putElements } from '../model/update.ts';
 import { rulesFor, type ElementKind } from '../rules/cross-rules.ts';
 import { carrierIdsOf, itemOf, itemStorey, kindName, updateItems, type ModelItem } from '../rules/items.ts';
-import { nextRoomNumber } from '../room/queries.ts';
+import { copiedRoomNumber } from '../room/copied-number.ts';
+import { nextRoomNumber, storeyNumber } from '../room/queries.ts';
+import type { Room } from '../room/types.ts';
 import { allRoofs } from '../roof/queries.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { copySelection } from './registry.ts';
@@ -115,18 +117,23 @@ export function fitTops(model: Model, spans: ReadonlyMap<Id, number>, maps: Copy
 }
 
 /** Číslo kopie místnosti na cílovém podlaží; její dosavadní číslo se mezi obsazená nepočítá. */
-function ownNumber(m: Model, roomId: Id, storeyId: Id): string {
+function ownNumber(m: Model, roomId: Id, storeyId: Id, src: Room | undefined): string {
   const { [roomId]: _own, ...others } = m.rooms;
-  return nextRoomNumber({ ...m, rooms: others }, storeyId);
+  const free = { ...m, rooms: others };
+  const kept = src && copiedRoomNumber(free, src.number, storeyNumber(m, src.storeyId), storeyId);
+  return kept ?? nextRoomNumber(free, storeyId);
 }
 
 /** Po návratu na místo: místnost dostane číslo cílového podlaží, výšková kóta čte úroveň pod sebou. */
-function settle(model: Model, created: readonly Id[]): Model {
+function settle(model: Model, before: Model, created: readonly Id[], maps: CopyMaps): Model {
   let m = model;
+  const source = new Map(maps.flatMap((map) => [...map].map(([a, b]) => [b, a] as const)));
   const own = new Map(created.map((id) => [id, id]));
   for (const id of created) {
     const room = m.rooms[id];
-    if (room) m = { ...m, rooms: { ...m.rooms, [id]: { ...room, number: ownNumber(m, id, room.storeyId) } } };
+    const src = before.rooms[source.get(id) ?? ''];
+    if (room)
+      m = { ...m, rooms: { ...m.rooms, [id]: { ...room, number: ownNumber(m, id, room.storeyId, src) } } };
     const dim = m.planLevelDims[id];
     if (!dim) continue;
     const next = { ...dim, ref: copiedLevelRef(m, dim, dim.storeyId, own) };
@@ -192,7 +199,7 @@ export function copySelectionToStorey(
   const spans = spansOf(r.model, r.created);
   let m = r.model;
   for (const [to, ids] of byStorey(r, storeys, storeyId)) m = retarget(m, ids, to, new Set(copiesOf(r)));
-  m = settle(returnFromFar(fitTops(m, spans, r.maps), r.created, ctx), r.created);
+  m = settle(returnFromFar(fitTops(m, spans, r.maps), r.created, ctx), model, r.created, r.maps);
   for (const to of new Set(storeys.values())) m = relinkToStorey(m, r.created, r.maps, to);
   m = cutByStoreyRoof(m, model, r.maps);
   const walls = r.created.filter((id) => m.elements[id]?.category === 'wall');
