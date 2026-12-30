@@ -32,7 +32,7 @@ místnosti, okna, dveře, nábytek a další.
 - **„včetně bouraných“** za názvem výkazu, v okně i na výkresu, znamená, že jsou v součtu i bourané prvky. Uvidíš to
   hlavně u výkazů založených dřív: jejich čísla se nemění, dokud Stav nenastavíš.
 
-Pro AI `schedule.create` a `schedule.update` (`filter.statuses`); `schedule.table` vrací poznámku v `nameNote`.
+Pro AI `schedule.create` a `schedule.update` (ve `filter` pole `statuses`); `schedule.table` vrací poznámku v `nameNote`.
 
 ## Na výkres a do PDF
 
