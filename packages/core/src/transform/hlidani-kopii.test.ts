@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { bbox, electroFixture, primitivesOf, T as type } from '../electro/test-helpers.ts';
 import { vec } from '../geometry/index.ts';
+import { leafMembers } from '../group/members.ts';
 import type { Roof } from '../roof/types.ts';
 import { fixture } from '../testing/fixture.ts';
 
@@ -60,5 +61,22 @@ describe(T, () => {
       mirror: { a: vec(10000, 0), b: vec(10000, 1000) },
     });
     expect(z(mirrored)).toBe(3000);
+  });
+
+  it(`${T}: zrcadlená instance skupiny o výšku výš má střechu výš i po změně v první instanci`, () => {
+    const f = fixture();
+    const [roofId = ''] = f.run('roof.create', {
+      ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'gable', slope: 35, refOffset: 3000 },
+      rect: { a: vec(0, 0), b: vec(8000, 6000) },
+    });
+    const [group = ''] = f.run('group.create', { memberIds: [roofId], name: 'Střecha' });
+    const [twin = ''] = f.run('group.copy', { groupId: group, vector: { x: 0, y: 9000 } });
+    f.run('group.transform', { groupIds: [twin], mirror: { a: vec(10000, 0), b: vec(10000, 1000) } });
+    f.run('group.setOffset', { groupId: twin, z: 450 });
+    const roofs = () =>
+      [group, twin].flatMap((g) => leafMembers(f.model, g).map((id) => f.model.elements[id] as Roof));
+    expect(roofs().map((r) => r.refOffset)).toEqual([3000, 3450]);
+    f.run('roof.update', { roofIds: [roofId], refOffset: 3200 });
+    expect(roofs().map((r) => r.refOffset)).toEqual([3200, 3650]);
   });
 });

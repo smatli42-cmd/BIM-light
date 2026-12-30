@@ -107,6 +107,31 @@ describe(`${T}: kontrola`, () => {
   });
 });
 
+describe(`${T}: co je překážka před předmětem`, () => {
+  /** Volno před WC bez skříňky a se skříňkou nad podlahou `bottom`–`bottom + height` kousek před ním. */
+  const free = (bottom: number, height: number) => {
+    const c = bath(3000, false);
+    const wc = c.along('wcWall', c.top, 'left', 1500);
+    const now = () => fixtureState(c.ai.model(), must(c.ai.model().items[wc])).front?.free ?? 0;
+    const clear = now();
+    const at = { storeyId: c.storeyId, point: p(1000, 1000), elevation: bottom };
+    c.ai.call('cabinet.create', { ...at, width: 1000, depth: 600, height, back: false });
+    return { clear, now: now() };
+  };
+
+  it.each([
+    ['stupínek do 50 mm nad podlahou', -50, 100, false],
+    ['skříňka na podlaze', 0, 400, true],
+    ['skříňka ve výšce hlavy', 1500, 600, true],
+    ['skříňka nad hlavou', 1900, 600, false],
+  ])(`${T}: %s`, (_name, bottom, height, blocks) => {
+    const { clear, now } = free(bottom, height);
+    expect(clear).toBeGreaterThan(2000);
+    expect(now < clear - 500).toBe(blocks);
+    if (!blocks) expect(now).toBe(clear);
+  });
+});
+
 describe(`${T}: ukázky bez planých hlášení (všechny ukázky hlídá samples.test.ts)`, () => {
   it.each(['dum', 'koupelna', 'zarizovaci-predmety', 'docasne-koty'])(`${T}: %s`, (key) => {
     const m = buildSample(must(findSample(key)), sequentialIds());

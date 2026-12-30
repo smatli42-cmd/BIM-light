@@ -67,4 +67,14 @@ describe('základ 14: počátek spárořezu jde s místností', () => {
     expect(pieces(f.model).sort()).toEqual(want);
     expect(checkIntegrity(f.model)).toEqual([]);
   });
+
+  it('základ 14 / RD-103: otočení o obecný úhel nechá obklad stěn na svém místě, dlažba drží osy půdorysu', () => {
+    const { f, sel } = tiled();
+    const wall = (x: string) => x.startsWith('wall');
+    const want = pieces(f.model, rotationAbout(C, 37)).filter(wall).sort();
+    expect(want.length).toBeGreaterThan(10);
+    f.run('selection.transform', { ...sel, rotate: { center: C, angleDeg: 37 } });
+    expect(pieces(f.model).filter(wall).sort()).toEqual(want);
+    expect(checkIntegrity(f.model)).toEqual([]);
+  });
 });
