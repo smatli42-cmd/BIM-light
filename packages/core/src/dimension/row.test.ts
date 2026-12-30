@@ -10,6 +10,7 @@ import { drawDimension } from './draw.ts';
 import { layoutDimension } from './layout.ts';
 import { numberAt } from './row.ts';
 import { dimensionLookIn } from './look.ts';
+import { drawSectionMarks } from '../section/mark.ts';
 import { textShiftAt } from './text-shift.ts';
 import { dimensionFacts, drawView } from '../view/draw-view.ts';
 import { allWalls } from '../wall/queries.ts';
@@ -119,6 +120,47 @@ describe('zkušební stavby 1-8: řada kót celé stěny', () => {
     expect(free.step).toBeCloseTo(free.wide);
     expect(free.wide).toBeGreaterThanOrEqual(800);
     expect(total(true).step).toBeLessThan(700);
+  });
+
+  it('celková délka nejde za řetěz, když by tam padla na šipku nebo písmeno řezu; čára řezu nevadí', () => {
+    // Stejný krok od řetězu bez řezu, s řezem, který v pásu končí, a s řezem, který jím jen prochází.
+    const step = (endY: number | null) => {
+      const f = fixture();
+      const [, , wallId] = f.run('wall.rectangle', { storeyId: f.storeyId, typeId: f.type('Zdivo 300'), a: vec(0, 0), b: vec(8000, 6000) }); // prettier-ignore
+      f.run('view.setScale', { viewId: f.viewId, scale: 100 });
+      if (endY !== null) f.run('section.create', { start: vec(4000, 9000), end: vec(4000, endY) });
+      const ids = f.run('dimension.wholeWall', { wallId, viewId: f.viewId, walls: true });
+      const paper = dimensionDefaults(f.model.display.paperSizes);
+      const y = (id: string) => layoutDimension(f.model, f.model.dimensions[id]!, 100, paper)!.line[0]!.y;
+      return { step: Math.abs(y(ids.at(-1)!) - y(ids[0]!)), at: y(ids.at(-1)!) };
+    };
+    const free = step(null);
+    expect(free.step).toBeGreaterThanOrEqual(800);
+    expect(step(free.at).step).toBeLessThan(700);
+    expect(step(free.at - 3000).step).toBeCloseTo(free.step);
+  });
+
+  it('v ukázkovém domě celkové délky nekryjí šipky ani písmena řezů', () => {
+    const m = buildSample(findSample('dum')!, sequentialIds());
+    const view = Object.values(m.views).find((v) => v.name === '1.NP – Studie')!;
+    const marks = drawSectionMarks(m, view).flatMap((p) =>
+      p.kind === 'text' ? [p.at] : p.kind === 'line' && p.source.role === 'šipka řezu' ? p.points : [],
+    );
+    const totals = Object.values(m.dimensions)
+      .filter((d) => d.storeyId === view.storeyId)
+      .flatMap((d) => drawDimension(m, d, view.scale, dimensionLookIn(m.display, view, dimensionFacts(d))))
+      .flatMap((p) => (p.kind === 'text' && /^(9.930|12.930)$/.test(p.text) ? [p] : []));
+    expect(totals).toHaveLength(2);
+    for (const t of totals) {
+      const u = vec(Math.cos(t.angle), Math.sin(t.angle));
+      const [w, h] = [textWidth(t.text, t.heightMm) * 50, t.heightMm * 50];
+      const hit = marks.filter((q) => {
+        const d = vec(q.x - t.at.x, q.y - t.at.y);
+        // Písmeno značky má výšku 5 mm, od středu 2,5 mm papíru.
+        return Math.abs(dot(d, u)) < w + 250 && Math.abs(dot(d, vec(-u.y, u.x))) < h + 200;
+      });
+      expect(hit).toEqual([]);
+    }
   });
 });
 
