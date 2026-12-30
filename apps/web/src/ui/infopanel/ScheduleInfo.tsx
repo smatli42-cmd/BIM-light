@@ -41,11 +41,11 @@ export function ScheduleInfo({ s, d }: { s: Session; d: ScheduleDef }) {
         )}
         <Group s={s} k="sl" icon="contents" title="Sloupce" sum={columnsSummary(d.fields.length)}>
           <p class="ib5-cap">
-            Které údaje výkaz ukáže a v jakém pořadí – nastavuje se v okně výkazu nad tabulkou.
+            Které údaje výkaz ukáže a v jakém pořadí – nastavuje se v okně výkazu vedle tabulky.
           </p>
         </Group>
         <Group s={s} k="fi" icon="search" title="Filtr" sum={filterSummary(s, d)}>
-          <p class="ib5-cap">Podlaží, stav a typ prvku – nastavuje se v okně výkazu nad tabulkou.</p>
+          <p class="ib5-cap">Podlaží, stav a typ prvku – nastavuje se v okně výkazu vedle tabulky.</p>
         </Group>
       </Groups>
     </>

@@ -103,7 +103,7 @@ test(`${N}: nově založený výkaz má nastavení otevřené, po návratu k jin
   await openContents(page);
   await page.getByTestId('schedule-new').click();
   await page.getByTestId('cl-schedule-wall-types').click();
-  await expect(page.getByTestId('schedule-title')).toHaveText('Nový výkaz');
+  await expect(page.getByTestId('schedule-title')).toHaveText('Legenda skladeb stěn');
   await expect(page.getByTestId('schedule-settings')).toBeVisible();
   await openContents(page);
   await page.getByTestId('open-schedule-Výpis oken').click();

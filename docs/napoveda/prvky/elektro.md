@@ -67,6 +67,8 @@ má **Funkci** (nábytek, spotřebič, el. přístroj, zařizovací předmět, k
 - **Odfiltrovat přístroje v nábytku:** Nastavení zobrazení stylu Elektro (nebo jen pohledu) → položka
   **Přístroje v nábytku** vypnout. Značky v nábytku zmizí, zásuvky na stěně zůstanou – jako podkategorie
   ve Viditelnosti v Revitu.
+- **Legenda jen pro jedno podlaží:** v nastavení výkazu zaškrtni *Podlaží* – na výkresu 1.NP pak sečte jen 1.NP.
+  Stejně to jde u výkazů stěn, místností, oken a dalších prvků; nic zaškrtnuté = celý projekt.
 - Funkce **kování** nebo elektro typ „bez elektro typu“ vyřadí kus z legendy; ve výpisu kování zůstane.
 
 Vyzkoušej ve scéně [Jednotný předmět J4](ukazka:predmet-funkce).

@@ -48,13 +48,13 @@ test.describe('plan-steny / Z8: výkazy v aplikaci', () => {
     await page.getByTestId('ct-project').click();
     await page.getByTestId('schedule-new').click();
     await page.getByTestId('cl-schedule-wall-types').click();
-    await expect(page.getByTestId('schedule-title')).toHaveText('Nový výkaz');
+    await expect(page.getByTestId('schedule-title')).toHaveText('Legenda skladeb stěn');
     await expect(page.getByTestId('schedule-table')).toContainText('Zdivo 300');
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByTestId('schedule-csv').click(),
     ]);
-    expect(download.suggestedFilename()).toBe('Nový výkaz.csv');
+    expect(download.suggestedFilename()).toBe('Legenda skladeb stěn.csv');
     const text = readFileSync((await download.path())!, 'utf8');
     expect(text).toContain('Značka;Typ;Tloušťka (mm);Skladba');
     expect(text).toContain('S1;Zdivo 300;300');

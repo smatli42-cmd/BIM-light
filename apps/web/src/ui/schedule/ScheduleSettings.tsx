@@ -3,6 +3,8 @@
 import { FurnitureFilter } from './FurnitureFilter.tsx';
 import { LookSettings } from './LookSettings.tsx';
 import {
+  hasOpeningLimit,
+  hasStoreyFilter,
   SCHEDULE_SOURCE_DEFS,
   STATUS_LABELS,
   STATUSES,
@@ -41,6 +43,33 @@ function StatusFilter({ def, update }: { def: ScheduleDef; update: Update }) {
   );
 }
 
+/** Výkaz jen pro některá podlaží (legenda na výkresu 1.NP); bez volby celý projekt. */
+function StoreyFilter({ s, def, update }: { s: Session; def: ScheduleDef; update: Update }) {
+  // Výkaz k pohledu má podlaží pohledu.
+  if (!hasStoreyFilter(def.source) || def.filter.viewId) return null;
+  const picked = def.filter.storeyIds;
+  const toggle = (id: string, on: boolean) =>
+    update({ filter: { storeyIds: on ? [...picked, id] : picked.filter((x) => x !== id) } });
+  return (
+    <fieldset data-testid="schedule-storeys">
+      <legend>Podlaží (nic = všechna)</legend>
+      {Object.values(s.model.storeys)
+        .sort((a, b) => b.elevation - a.elevation)
+        .map((st) => (
+          <label key={st.id} class="check">
+            <input
+              type="checkbox"
+              data-testid={`schedule-storey-${st.id}`}
+              checked={picked.includes(st.id)}
+              onChange={(e) => toggle(st.id, e.currentTarget.checked)}
+            />
+            {st.name}
+          </label>
+        ))}
+    </fieldset>
+  );
+}
+
 function Columns({ def, update }: { def: ScheduleDef; update: Update }) {
   const source = SCHEDULE_SOURCE_DEFS[def.source];
   const toggle = (key: string, on: boolean) => {
@@ -66,10 +95,9 @@ function Columns({ def, update }: { def: ScheduleDef; update: Update }) {
   );
 }
 
-/** Legenda: jen použité typy; okna a dveře nic (plochy nepočítají); ostatní zdroje: mez odečtu otvorů. */
+/** Legenda typů: jen použité typy; zdroje s plochou po odečtu otvorů: mez odečtu; ostatní nic. */
 function SourceRule({ def, update }: { def: ScheduleDef; update: Update }) {
   const range = useRange(0, Infinity, 'm²');
-  if (SCHEDULE_SOURCE_DEFS[def.source].picture) return null;
   if (def.source === 'wall-types')
     return (
       <label class="check">
@@ -81,6 +109,7 @@ function SourceRule({ def, update }: { def: ScheduleDef; update: Update }) {
         Jen použité typy
       </label>
     );
+  if (!hasOpeningLimit(def.source)) return null;
   return (
     <label
       onInput={range.clear}
@@ -140,7 +169,10 @@ export function ScheduleSettings({ s, def }: { s: Session; def: ScheduleDef }) {
       {def.source === 'furniture' ? (
         <FurnitureFilter s={s} def={def} update={update} />
       ) : (
-        <SourceRule def={def} update={update} />
+        <>
+          <StoreyFilter s={s} def={def} update={update} />
+          <SourceRule def={def} update={update} />
+        </>
       )}
       <Columns def={def} update={update} />
     </div>

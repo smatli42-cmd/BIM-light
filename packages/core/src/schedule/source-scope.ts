@@ -1,0 +1,22 @@
+// Která nastavení výkazu na zdroj působí: okno výkazu ukazuje jen ta, která tabulku změní.
+import type { ScheduleSource } from './types.ts';
+
+/** Zdroje bez podlaží: výkresy, pozemky a situace patří celému projektu, legendu podhledů určuje pohled. */
+const WHOLE_PROJECT: ReadonlySet<ScheduleSource> = new Set([
+  'sheets',
+  'plots',
+  'site-legend',
+  'site-limits',
+  'ceiling-legend',
+]);
+/** Zdroje, které odečítají otvory z plochy. */
+const LESS_OPENINGS: ReadonlySet<ScheduleSource> = new Set([
+  'walls',
+  'wall-layers',
+  'slabs',
+  'coverings',
+  'ceilings',
+]);
+
+export const hasStoreyFilter = (source: ScheduleSource): boolean => !WHOLE_PROJECT.has(source);
+export const hasOpeningLimit = (source: ScheduleSource): boolean => LESS_OPENINGS.has(source);
