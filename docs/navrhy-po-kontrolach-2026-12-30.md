@@ -141,4 +141,4 @@ Seřazeno podle toho, kolik práce ušetří. Bez rozhodnutí zůstane všechno 
 | B5 | `2026-12-30-prenos-a-podklady.md` |
 | B6 | `2026-12-30-situace-a-most.md` |
 
-Zkoušky s čísly a rozdělení práce na čtyři balíčky se připravují zvlášť.
+Zkoušky s čísly a rozdělení práce: [akceptační listy](akceptace-po-kontrolach-2026-12-30.md).
