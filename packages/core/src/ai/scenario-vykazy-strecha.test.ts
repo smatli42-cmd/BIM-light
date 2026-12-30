@@ -29,4 +29,17 @@ describe('AI scénář: výkazy střech', () => {
     const total = must(rows.find((r) => r.kind === 'total')).cells;
     expect(Number(total['covering'])).toBeLessThan(Number(total['area']));
   });
+
+  it('návrhy 12-30 / A12: „kolik metrů oplechování má atika?“', () => {
+    const ai = open('atika');
+    const made = ai.call<string[]>('schedule.create', {
+      source: 'roof-lines',
+      name: 'Oplechování',
+      groupBy: ['kind', 'element'],
+      itemize: false,
+    });
+    const { rows } = ai.call<Table>('schedule.table', { scheduleId: must(made[0]) });
+    const row = must(rows.find((r) => r.cells['element'] === 'Oplechování atiky')).cells;
+    expect(row).toMatchObject({ kind: 'atika', count: 4, length: 40 });
+  });
 });

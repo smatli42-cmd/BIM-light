@@ -54,6 +54,8 @@ Zkus si to ve scéně [přesah střechy](ukazka:presah-strechy).
   krytina ne. Bez vikýře jsou obě čísla stejná.
 - **Klempířské prvky** (zdroj *Hrany střech*): délky okapů, štítů, hřebenů, nároží a úžlabí ve sklonu, seskupené
   podle druhu a prvku (žlab nebo okapnice, závětrná lišta, hřebenáč, nárožní hřebenáč, úžlabní plech).
+  Oplechování atiky má vlastní řádek: délka po vnitřním líci stěn, plocha ani rozvinutá šířka plechu se nepočítá.
+  Řádek se objeví i ve výkazu založeném dřív a zvětší jeho součet.
 - **Čelní prkno a okapní žlab** jsou profil po hraně střechy (jako *Fascia* a *Gutter* v Revitu): nastavení
   typu střechy, platí pro všechny jeho střechy. Prkno (výchozí dřevo 24 × 200) jde na okapy, volitelně i na štíty;
   žlab (půlkruhový nebo hranatý 100 / 125 / 150) na okapy, před prknem. V rozích valby se profily potkají na pokos.

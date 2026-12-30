@@ -30,6 +30,8 @@ export interface CopingShape {
   readonly wallTop: number;
   readonly outerTop: number;
   readonly innerTop: number;
+  /** Délka po vnitřním líci stěny (mm) – pro výkaz klempířských prvků. */
+  readonly length: number;
 }
 
 const line = (p: Vec2, d: Vec2) => ({ kind: 'line' as const, p, d });
@@ -97,6 +99,7 @@ export function copingShape(model: Model, wall: Wall): CopingShape | null {
     wallTop: top,
     outerTop: r(z(os) + COPING_SHEET),
     innerTop: r(z(is) + COPING_SHEET),
+    length: Math.hypot(inner.end.x - inner.start.x, inner.end.y - inner.start.y),
   };
 }
 

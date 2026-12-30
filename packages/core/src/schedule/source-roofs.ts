@@ -4,12 +4,13 @@
 import { isExcluded } from '../group/excluded.ts';
 import type { Model } from '../model/types.ts';
 import { roofCoveringAreas } from '../roof-edge/covering-area.ts';
+import { copingShape } from '../parapet/coping.ts';
 import { ROOF_LINE_NAMES, roofLineLengths, roofPlaneAreas } from '../roof-edge/report.ts';
 import { allRoofs } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { roofScheduleMark } from './dormer-roof-label.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
-import { STATUS_LABELS, variantLabel } from './source-walls.ts';
+import { filteredWalls, STATUS_LABELS, variantLabel } from './source-walls.ts';
 import { DEFAULT_FILTER, type ScheduleDef, type ScheduleRow } from './types.ts';
 
 function filtered(m: Model, def: ScheduleDef): Roof[] {
@@ -62,6 +63,25 @@ export const ROOF_PLANES_SOURCE: ScheduleSourceDef = {
     }),
 };
 
+/** Oplechování atiky: řádek za každou stěnu, která ho má a umí (návrhy 12-30, A12). */
+const copingRows = (m: Model, def: ScheduleDef): ScheduleRow[] =>
+  filteredWalls(m, def).flatMap((w) => {
+    const shape = copingShape(m, w);
+    if (!shape) return [];
+    return [
+      {
+        mark: m.wallTypes[w.typeId]?.mark ?? '',
+        storey: m.storeys[w.storeyId]?.name ?? '',
+        status: STATUS_LABELS[w.status],
+        variant: variantLabel(m, w),
+        kind: 'atika',
+        element: 'Oplechování atiky',
+        length: shape.length / 1000,
+        count: 1,
+      },
+    ];
+  });
+
 export const ROOF_LINES_SOURCE: ScheduleSourceDef = {
   label: 'Hrany střech',
   fields: [
@@ -74,8 +94,8 @@ export const ROOF_LINES_SOURCE: ScheduleSourceDef = {
   ],
   defaultFields: ['kind', 'element', 'count', 'length'],
   defaultSortBy: 'kind',
-  rows: (m, def) =>
-    filtered(m, def).flatMap((r) =>
+  rows: (m, def) => [
+    ...filtered(m, def).flatMap((r) =>
       roofLineLengths(m, r).map((l): ScheduleRow => ({
         ...common(m, r),
         ...l,
@@ -83,6 +103,8 @@ export const ROOF_LINES_SOURCE: ScheduleSourceDef = {
         count: 1,
       })),
     ),
+    ...copingRows(m, def),
+  ],
 };
 
 /** Výkaz střech (P3): roviny po typech s plochami po zónách a podbitím. */
