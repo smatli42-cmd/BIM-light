@@ -1,6 +1,6 @@
-# Návrh: kaslík na trám a rovný podhled pod šikminou
+# Kaslík na trám a rovný podhled pod šikminou
 
-Stav: **návrh ke schválení**, verze 2 (30. 12. 2026). Vychází z nálezu z praxe a ze dvou detailů uživatele. Obrázek je
+Stav: **schváleno uživatelem 30. 12. 2026** (verze 2), zatím nezačato. Vychází z nálezu z praxe a ze dvou detailů uživatele. Obrázek je
 překreslený schematicky, míry v příkladech jsou vymyšlené.
 
 ![Kaslík na zlomu podhledu a pod rovným podhledem](navrh-rovny-podhled-kaslik.svg)
@@ -63,7 +63,3 @@ najednou, kaslík je obejde společně. Kde trám v modelu není, zadá se osa, 
   3. místnosti, výkazy, kontrola a IFC, 4. ovládání, AI, ukázka a nápověda.
 - **Pořadí:** až po opravách napojení stropu na střechu, protože sahá do stejných míst programu.
 - **Riziko:** vodorovné vyříznutí střechy zespodu je nové. Ověří se na začátku druhé dávky.
-
-## K rozhodnutí
-
-Souhlasíš s kaslíkem podle obrázku?
