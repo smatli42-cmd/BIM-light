@@ -15,7 +15,7 @@ import { addingLevel, pickLevelTile, type LevelTile } from '../../interaction/to
 import { rowPick } from '../../session/ceiling-edge.ts';
 import { deleteLevel, openLevel } from '../../session/ceiling-level.ts';
 import { ceilingTab } from '../../session/ceiling-tab.ts';
-import { openWords, wordsOn } from '../../session/ceiling-words.ts';
+import { openWords } from '../../session/ceiling-words.ts';
 import type { Session } from '../../session/session.ts';
 import { Num } from '../cabinet-panel/fields.tsx';
 import { Act, Glyph, Grid, Note, Section, Tile } from '../cabinet-menu/parts.tsx';
@@ -81,15 +81,13 @@ export const AddLevel = ({ s, c, title }: Q & { title: string }) => (
           run={() => pickLevelTile(s, c.id, tile)}
         />
       ))}
-      {wordsOn() && (
-        <Tile
-          testid="ceiling-add-words"
-          name="Popsat slovy"
-          note="navrhne AI"
-          pic={<WordsPic />}
-          run={() => openWords(s, c.id)}
-        />
-      )}
+      <Tile
+        testid="ceiling-add-words"
+        name="Popsat slovy"
+        note="navrhne AI"
+        pic={<WordsPic />}
+        run={() => openWords(s, c.id)}
+      />
     </Grid>
   </Section>
 );

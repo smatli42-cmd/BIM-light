@@ -97,7 +97,7 @@ Vyzkoušej ho v [podkroví se třemi pokoji](ukazka:podhledy-podkrovi).
 
 ## Popsat podhled slovy
 
-Vyzkoušej to v [obýváku se stolem a linkou](ukazka:podhledy-slovy). Funkce se zatím zkouší, zapíná ji adresa s `?flags=podhledy-slovy`.
+Vyzkoušej to v [obýváku se stolem a linkou](ukazka:podhledy-slovy).
 
 1. V paletě klikni na **Podhled**, vyber obrázek **Popsat slovy** a klikni do místnosti. U hotového podhledu je tentýž
    obrázek na kartě **Přidat**.

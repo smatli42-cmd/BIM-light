@@ -67,7 +67,13 @@ test('pravidla-interakce / panel podhledu: hotový podhled se ani v nejužším 
 }) => {
   const found: string[] = [];
   const tab = (name: string) => async () => {
-    for (const close of ['ceiling-level-close', 'ceiling-edge-close', 'ceiling-fixture-close'])
+    const pages = [
+      'ceiling-level-close',
+      'ceiling-edge-close',
+      'ceiling-fixture-close',
+      'ceiling-words-back',
+    ];
+    for (const close of pages)
       if (await page.getByTestId(close).count()) await page.getByTestId(close).click();
     await page.getByTestId(`ceiling-tab-${name}`).click();
   };

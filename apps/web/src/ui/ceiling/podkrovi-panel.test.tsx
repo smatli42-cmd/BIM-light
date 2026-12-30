@@ -9,18 +9,13 @@ import {
 } from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ceilingParams, showCeiling } from '../../session/ceiling-state.ts';
 import { choosePreset, presetParams } from '../../session/ceiling-presets.ts';
 import { newAttic, setNewAttic } from '../../session/ceiling-attic.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
 
-const on = vi.hoisted(() => ({ attic: true }));
-vi.mock('../../flags.ts', async (load) => ({
-  ...(await load<object>()),
-  flag: (name: string) => name !== 'podhledy-podkrovi' || on.attic,
-}));
 installDom();
 const { CeilingPanel, ceilingPanel } = await import('./CeilingPanel.tsx');
 const P = 'navrh-podhledy P10';
@@ -95,13 +90,8 @@ describe(`${P}: panel podkroví`, () => {
     expect(type('ceiling-attic-height', '2400')).toBe('2400');
   });
 
-  it(`${P} / 8: pod rovným stropem ani bez přepínače se podkroví nenabízí`, () => {
+  it(`${P} / 8: pod rovným stropem se podkroví nenabízí`, () => {
     expect(open('podhledy-kazety').ids()).not.toContain('ceiling-attic-collar');
-    on.attic = false;
-    const p = open('podhledy-podkrovi', 'collar');
-    expect(p.ids()).not.toContain('ceiling-attic-collar');
-    expect(p.ids()).toContain('ceiling-type-PO1');
-    on.attic = true;
   });
 
   it(`${P} / 8: u nového podhledu platí obrázek jen v místnosti pod šikmou střechou`, () => {

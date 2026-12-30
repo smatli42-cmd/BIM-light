@@ -1,4 +1,4 @@
-// Popsat slovy (podhledy P11, maketa stav #ai) za přepínačem ?flags=podhledy-slovy s náhradou API: klíč z okna AI,
+// Popsat slovy (podhledy P11, maketa stav #ai) s náhradou API: klíč z okna AI,
 // věta z makety, tabulka Návrh, Vrátit a Nechat. Žádná síť ani skutečný klíč.
 import { KEY, mockApi, type Turn } from './ai-mock.ts';
 import { expect, test } from './base.ts';
@@ -11,7 +11,7 @@ const SENTENCE =
 
 const open = async (page: Page, sample: string, width = 1366) => {
   await page.setViewportSize({ width, height: 768 });
-  await page.goto(`./?ukazka=${sample}&flags=podhledy-slovy`);
+  await page.goto(`./?ukazka=${sample}`);
   await page.waitForFunction(() => !!window.__bim);
 };
 const click = async (page: Page, x: number, y: number) => {
@@ -126,12 +126,4 @@ test(`${T}: otevření jiného projektu běžící AI ukončí`, async ({ page }
   await page.getByTestId('new-project-create').click();
   await expect.poll(() => page.evaluate(() => Object.keys(window.__bim!.model().ceilings).length)).toBe(0);
   await expect.poll(() => stopped).toBe(true);
-});
-
-test(`${T}: bez přepínače dlaždice Popsat slovy není`, async ({ page }) => {
-  await page.goto('./?ukazka=podhledy');
-  await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tool-ceiling').click();
-  await expect(page.getByTestId('ceiling-preset-band')).toBeVisible();
-  await expect(page.getByTestId('ceiling-preset-words')).toHaveCount(0);
 });

@@ -27,20 +27,7 @@ export interface FeatureFlag {
 /** Nejvýš tolik přepínačů najednou (průzkum 4.4, Fowler: přepínače jsou dluh). */
 export const MAX_FLAGS = 5;
 
-export const FLAGS: readonly FeatureFlag[] = [
-  {
-    name: 'podhledy-podkrovi',
-    description: 'podhled v podkroví (P10): pod krokvemi, s kleštinami, s předstěnou; míry, zlomy a výměry',
-    owner: 'podhledy',
-    until: '2027-01-19',
-  },
-  {
-    name: 'podhledy-slovy',
-    description: 'podhled › Popsat slovy (P11): AI navrhne úrovně, hrany a kaslíky z jedné věty',
-    owner: 'podhledy',
-    until: '2027-01-15',
-  },
-];
+export const FLAGS: readonly FeatureFlag[] = [];
 
 export const FLAGS_PARAM = 'flags';
 

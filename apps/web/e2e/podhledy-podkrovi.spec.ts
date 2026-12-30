@@ -14,7 +14,7 @@ test('navrh-podhledy P10: podhled s kleštinami jedním klikem, předstěna obr�
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('./?flags=podhledy-podkrovi&ukazka=podhledy-podkrovi');
+  await page.goto('./?ukazka=podhledy-podkrovi');
   await page.waitForFunction(() => !!window.__bim);
   // Starý podhled pryč, nový se zakládá od začátku.
   await page.getByTestId('tool-ceiling').click();

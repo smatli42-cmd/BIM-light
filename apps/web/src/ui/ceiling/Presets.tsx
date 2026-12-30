@@ -9,7 +9,6 @@ import {
   ownPresetRows,
   presetChoice,
 } from '../../session/ceiling-presets.ts';
-import { wordsOn } from '../../session/ceiling-words.ts';
 import type { Session } from '../../session/session.ts';
 import { Act, Grid, Section, Tile } from '../cabinet-menu/parts.tsx';
 import { FlatPic, LedBandPic, LedIslandPic, LevelPic, WordsPic } from './pics.tsx';
@@ -57,7 +56,7 @@ export function Presets({ s }: { s: Session }) {
   return (
     <Section title="Jak má vypadat">
       <Grid>
-        {BUILT_IN.filter(([key]) => key !== 'words' || wordsOn()).map(([key, name, note]) => (
+        {BUILT_IN.map(([key, name, note]) => (
           <Tile
             key={key}
             testid={`ceiling-preset-${key}`}

@@ -16,7 +16,6 @@ import {
   type CeilingSolved,
   type CeilingSummary,
 } from '@bim-light/core';
-import { atticOn } from '../../session/ceiling-attic.ts';
 import type { Session } from '../../session/session.ts';
 import { Num, Select } from '../cabinet-panel/fields.tsx';
 import { Grid, Note, Section, Tile } from '../cabinet-menu/parts.tsx';
@@ -66,7 +65,7 @@ export const AtticTiles = (p: { value: AtticPath | null; on: (path: AtticPath | 
 /** Kudy vede vybraný podhled; mimo podkroví se nenabídne. */
 export function AtticPaths(q: Q) {
   const { room } = q.solved;
-  if (!atticOn() || !(q.c.attic || (room && atticFits(q.s.model, room)))) return null;
+  if (!(q.c.attic || (room && atticFits(q.s.model, room)))) return null;
   return <AtticTiles value={atticPath(q.s.model, q.c.id)} on={(path) => set(q, { path: path ?? 'off' })} />;
 }
 
@@ -162,7 +161,7 @@ const Joints = (q: Q) => (
 export function AtticFields(q: Q) {
   const path = atticPath(q.s.model, q.c.id);
   const a = q.sum.attic;
-  if (!atticOn() || !path || !a) return null;
+  if (!path || !a) return null;
   return (
     <>
       <Sizes {...q} a={a} path={path} />

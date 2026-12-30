@@ -98,7 +98,7 @@ papíře – vzhled se nezmění.
 2. **Kóta k prvku, který fáze pohledu nekreslí, se nekreslí** (4-8, Revit): ve výkresu bourání dřív visely kóty
    nových zdí ve vzduchu. Skrytí vrstvou nebo stylem kóty nechává – ty řídí skupina anotací (základ 28).
 
-## Náhled `kresba-stavby` (zkušební stavby 2026-12-29, čeká na schválení)
+## Kresba stavby (zkušební stavby 2026-12-29, schváleno 30. 12. 2026)
 
 1. **Čísla řady kót se nekryjí ani v půdorysu:** číslo krátké kóty (příčka 125 v 1 : 100) se zvedne nad sousední,
    případně jde pod čáru nebo vedle s čárkou – stejná funkce jako v řezu (`section-dim/spread.ts`), ČSN 01 3130.

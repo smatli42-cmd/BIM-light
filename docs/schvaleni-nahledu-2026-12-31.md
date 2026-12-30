@@ -1,22 +1,23 @@
 # Schválení čtyř náhledů (31. 12. 2026)
 
-Doporučuji schválit všechny. Stačí napsat **„náhledy ano“**, nebo „ano kromě č. …“. Jsou nezávislé, odmítnout jde kterýkoli.
-Zapnou se až po tvém ano. Odkazy vedou na zkušební adresy, tvých projektů se nedotknou.
+**Schváleno 30. 12. 2026 („Náhledy ano“), všechny čtyři jsou natrvalo ve vývojové verzi.** V pracovní verzi budou až s dalším
+vydáním. Odkazy vedou na vývojovou verzi; sloupec *Dnes* popisuje stav před schválením, který je vidět v
+[pracovní verzi](https://smatli42-cmd.github.io/BIM-light/prace/).
 
 ## 1. Podhled v podkroví
 
-[Otevřít ukázku](https://smatli42-cmd.github.io/BIM-light/nahled/podhledy-p10/?flags=podhledy-podkrovi&ukazka=podhledy-podkrovi) – tři pokoje pod střechou 40°.
+[Otevřít ukázku](https://smatli42-cmd.github.io/BIM-light/?ukazka=podhledy-podkrovi) – tři pokoje pod střechou 40°.
 
 - **Dnes:** podhled umí jen vodorovně, šikminy v podkroví nejde udělat.
 - **Nově:** *Pod krokvemi*, *S kleštinami*, *S předstěnou*. Plocha místnosti se počítá od výšky 1 300 pod podhledem.
 - **Podívej se:** v Ložnici klikni na čárkovanou čáru vedle hřebene a změň *Vodorovná část* z 2 500 na 2 400. V *Obsah › Řez B* je
   zlom místo 1 907 od stěny jen 1 788 mm.
-- **Pozor:** mění formát souboru. Projekty z vydání 1 a 2 se otevřou beze ztráty, soubor z nové verze ale starší verze neotevře.
+- **Pozor:** mění formát souboru. Projekty z vydání 1 až 3 se otevřou beze ztráty, soubor z nové verze ale starší verze neotevře.
 - **Známá drobnost:** v řezu 1 : 100 může číslo výšky kolínka protnout vodorovná čára kót. V 1 : 50 je čitelné.
 
 ## 2. Podhled popsaný slovy
 
-[Otevřít ukázku](https://smatli42-cmd.github.io/BIM-light/nahled/podhledy-p11/?flags=podhledy-slovy&ukazka=podhledy-slovy) – obývák 7,2 × 5 m s linkou a stolem.
+[Otevřít ukázku](https://smatli42-cmd.github.io/BIM-light/?ukazka=podhledy-slovy) – obývák 7,2 × 5 m s linkou a stolem.
 
 - **Dnes:** každou úroveň, pás a ostrůvek kreslíš zvlášť.
 - **Nově:** *Podhled › Popsat slovy*, jedna věta a AI navrhne celek. *Nechat*, nebo *Vrátit*.
@@ -25,9 +26,8 @@ Zapnou se až po tvém ano. Odkazy vedou na zkušební adresy, tvých projektů 
 
 ## 3. Čitelnější kóty, půdorys a fasáda
 
-[Otevřít ukázku kót](https://smatli42-cmd.github.io/BIM-light/nahled/kresba-stavby/?ukazka=slouceni-koty) ·
-[fasáda](https://smatli42-cmd.github.io/BIM-light/nahled/kresba-stavby/?ukazka=podlazi), v Obsahu *Jižní*. Pro srovnání dnešní stav:
-[kóty](https://smatli42-cmd.github.io/BIM-light/?ukazka=slouceni-koty), [fasáda](https://smatli42-cmd.github.io/BIM-light/?ukazka=podlazi).
+[Otevřít ukázku kót](https://smatli42-cmd.github.io/BIM-light/?ukazka=slouceni-koty) ·
+[fasáda](https://smatli42-cmd.github.io/BIM-light/?ukazka=podlazi), v Obsahu *Jižní*.
 
 | | Dnes | Nově |
 | --- | --- | --- |
@@ -40,8 +40,8 @@ Zapnou se až po tvém ano. Odkazy vedou na zkušební adresy, tvých projektů 
 
 ## 4. Zakrytý nábytek v půdorysu
 
-[Otevřít ukázku](https://smatli42-cmd.github.io/BIM-light/nahled/zakryvani/?ukazka=zakryvani-pudorys) – stoly, židle a kuchyňská linka.
+[Otevřít ukázku](https://smatli42-cmd.github.io/BIM-light/?ukazka=zakryvani-pudorys) – stoly, židle a kuchyňská linka.
 
 - **Dnes:** hrana do 2 mm od hrany vyššího kusu se kreslí, nebo nekreslí podle toho, jak je sestava natočená.
 - **Nově:** nekreslí se nikdy, otočená a zrcadlená sestava vypadá stejně.
-- **Podívej se:** okem skoro nic nepoznáš, na ukázce jsou obrázky stejné. Stačí schválit.
+- **Podívej se:** okem skoro nic nepoznáš, na ukázce jsou obrázky stejné.

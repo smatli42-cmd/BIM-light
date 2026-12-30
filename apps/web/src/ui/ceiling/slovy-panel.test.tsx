@@ -14,10 +14,6 @@ import { undoStep } from '../../session/history.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
 
-vi.mock('../../flags.ts', async (original) => ({
-  ...(await original<typeof import('../../flags.ts')>()),
-  flag: () => true,
-}));
 installDom();
 const { CeilingPanel, ceilingPanel } = await import('./CeilingPanel.tsx');
 const P = 'navrh-podhledy P11';

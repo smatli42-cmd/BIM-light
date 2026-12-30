@@ -198,6 +198,8 @@ Schváleno 29. 12. 2026, bez přepínače. Ukázka `?ukazka=podhledy-kazety`. M�
 
 ## P10, podkroví: akceptační list (příklady s mírami)
 
+Schváleno 30. 12. 2026, bez přepínače, formát 197. Ukázka `?ukazka=podhledy-podkrovi`.
+
 Pokoj z makety: šířka 5 200, délka 6 000, sedlová střecha 40°, viditelné kolínko 900, vodorovná část 2 500.
 
 1. **Šikminy a strop.** Podhled jde po krokvích, zlom se stropem je 1 906,8 mm od stěny (maketa 1 907) a vodorovná část je široká
@@ -214,9 +216,9 @@ Pokoj z makety: šířka 5 200, délka 6 000, sedlová střecha 40°, viditelné
    popisku šikminy, 3D a IFC desky ve sklonu.
 8. **Starší soubory** vydání 1 a 2 se otevřou beze ztráty a jejich podhledy vypadají jako dřív.
 
-## P11, popsat slovy: akceptační list (za přepínačem, čeká na schválení)
+## P11, popsat slovy: akceptační list
 
-Zkouška `?flags=podhledy-slovy&ukazka=podhledy-slovy`. Obývák 7 200 × 5 000, strop 2 800, stůl 1 800 × 900, linka 3 600. Formát dat se nemění.
+Schváleno 30. 12. 2026, bez přepínače. Ukázka `?ukazka=podhledy-slovy`. Obývák 7 200 × 5 000, strop 2 800, stůl 1 800 × 900, linka 3 600. Formát dat se nemění.
 
 1. **Věta z makety** dá základní výšku 2 650, pás 500 s LED 2 500, sníženinu 3 600 × 1 500 a ostrůvek 1 800 × 900 na 2 400
    a záclonový kaslík 200 u oken. `ceiling.check` po zápisu mlčí.
@@ -229,8 +231,8 @@ Zkouška `?flags=podhledy-slovy&ukazka=podhledy-slovy`. Obývák 7 200 × 5 000,
 
 P7 (zařízení v podhledu) schválil uživatel 28. 12. 2026 a je zapnutá natrvalo. P8 (výpis pro
 rozpočet a IFC po částech) schválil týž den a je také natrvalo. P9 (kazety, lamely, akustika)
-schválil 29. 12. 2026 a je natrvalo. P10 (podkroví) je hotové
-za přepínačem `podhledy-podkrovi`, zatím jen v náhledu. P11 (popsat slovy) je hotové za přepínačem `podhledy-slovy`, také v náhledu. Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
+schválil 29. 12. 2026 a je natrvalo. P10 (podkroví, formát 197)
+a P11 (popsat slovy) schválil 30. 12. 2026 a jsou natrvalo. Typy podhledů zatím nemají kartu v Editoru typů, jen příkazy a pole Rošt. V Obsahu má pohled na strop
 ikonu půdorysu, seznam patří Organizátoru.
 
 ## Rozhodl Code
@@ -401,7 +403,7 @@ P9, kazety, lamely a akustika (body 86–95 schválil uživatel 29. 12. 2026):
 95. **Kuchyň ukázkového domu** má podhled 2 450. Pod stropem 2 590 potřebuje rošt kazet 120 mm, takže 2 500 nevyjde a kontrola
     výšku připomene.
 
-P11, popsat slovy (čeká na uživatele, P10 má body 96–107):
+P11, popsat slovy (schváleno 30. 12. 2026; P10 má body 96–107 a 117):
 
 108. **AI běží přes klíč z okna AI**, stejný model i počet kol. Nic se neposílá samo, jen po kliknutí na Navrhnout.
 109. **Návrh se rovnou zapíše** a okno AI o potvrzení nežádá, místo toho jsou podle makety tlačítka Vrátit a Nechat.
@@ -449,7 +451,7 @@ Kontrola rozdílu (29. 12. 2026): tři chyby, tři rizika a tři drobnosti, vše
 | 12 sloupců, kraje 400 mm | stejné, ve výpisu 84 + 24 | |
 | svítidlo na středu kazety | stejné, navíc tlačítko Na střed kazety | pro kusy položené dřív |
 
-P10, podkroví (29. 12. 2026):
+P10, podkroví (schváleno 30. 12. 2026):
 
 96. **Pod krokvemi** vedou šikminy až do hřebene (podle obrázku makety). Zadaná výška vrátí vodorovnou část.
 97. **Výška vodorovné části** je bez zadání těsně pod kleštinami krovu, bez kleštin 2 500.
@@ -467,7 +469,7 @@ P10, podkroví (29. 12. 2026):
      Popis hranice 1 300 se tam zkrátí na „h = 1 300 mm“.
 106. **Předloha s úrovněmi** a podkroví se při založení vylučují, úrovně jdou přidat potom.
 107. **Druhý klik** na stisknutý obrázek podhled narovná. Obrázky se ukážou jen v místnosti pod šikmou střechou.
-108. **Podkroví pryč (kontrola 30. 12. 2026).** Smazání podhledu bere i předstěny, které založil, jedním krokem, i klávesou
+117. **Podkroví pryč (kontrola 30. 12. 2026).** Smazání podhledu bere i předstěny, které založil, jedním krokem, i klávesou
     Delete. Předstěna s otvorem, kótou nebo ruční úpravou (hloubka, výška, kraje, typ) zůstane jako obyčejná a hláška řekne
     proč; stejně při přepnutí jinam. Předměty přejdou na stěnu za ní, i to se řekne. Podhled založený pod krokvemi si
     pamatuje rovnou výšku: výchozí, sníženou, aby se vešel celý. Je-li střecha níž než 2 000, dostane výšku vodorovné části

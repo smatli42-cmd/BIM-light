@@ -1,10 +1,7 @@
 // Nový podhled v podkroví (P10): kudy povede, zvolí se obrázkem ještě před kliknutím do místnosti. Stav rozhraní mimo model.
 import { atticFits, type AtticPath, type Id } from '@bim-light/core';
-import { flag } from '../flags.ts';
 import { choosePreset, presetChoice } from './ceiling-presets.ts';
 import type { Session } from './session.ts';
-
-export const atticOn = (): boolean => flag('podhledy-podkrovi');
 
 const chosen = new WeakMap<Session, AtticPath | null>();
 
@@ -13,7 +10,7 @@ export const newAttic = (s: Session): AtticPath | null => {
   const c = presetChoice(s);
   // Vybraná předloha s úrovněmi volbu podkroví zruší.
   const flat = 'key' in c && c.key === 'flat';
-  return atticOn() && flat ? (chosen.get(s) ?? null) : null;
+  return flat ? (chosen.get(s) ?? null) : null;
 };
 
 export function setNewAttic(s: Session, path: AtticPath | null) {
@@ -25,7 +22,7 @@ export function setNewAttic(s: Session, path: AtticPath | null) {
 
 /** Je na podlaží místnost pod šikmou střechou? */
 export const atticHere = (s: Session): boolean =>
-  atticOn() && Object.values(s.model.rooms).some((r) => r.storeyId === s.storeyId && atticFits(s.model, r));
+  Object.values(s.model.rooms).some((r) => r.storeyId === s.storeyId && atticFits(s.model, r));
 
 /** Cesta pro tuhle místnost; pod rovným stropem platí zadaná výška jako jindy. */
 export function atticFor(s: Session, roomId: Id | undefined): AtticPath | null {

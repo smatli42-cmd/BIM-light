@@ -1,5 +1,7 @@
 # Souhra čtyř náhledů před schválením (29. 12. 2026)
 
+**Všechny čtyři schválil uživatel 30. 12. 2026 a jsou v `main`; zpráva zůstává jako záznam.**
+
 Zkoušeno jen místně, nic se neslučovalo do `main`. Poprvé na `main` z 29. 12. (`3bf01b7f8`), podruhé v noci na 30. 12.
 na `main` s dalšími 60 commity a s novými verzemi P11 a kresby stavby. Pořadí i konflikty níže platí pro druhou
 zkoušku. Zkoušené náhledy: `podhledy-p10` (formát 197), `podhledy-p11`,

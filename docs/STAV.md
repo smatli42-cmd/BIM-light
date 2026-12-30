@@ -45,7 +45,10 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-30.
   (`docs/STAV-zarizovaci-predmety.md`) a doplnění kreslení v půdorysu (RK7, `docs/STAV-kresba-2d.md`). Soubory z vydání 1
   otevře beze ztráty; soubor uložený ve vydání 2 vydání 1 neotevře.
 - **V `main` od 28. a 29. 12. 2026 (schváleno):** podhledy P7 zařízení, P8 výpis a IFC, P9 kazety, lamely a akustika –
-  hotové a natrvalo zapnuté (`docs/STAV-podhledy.md`). Žádný přepínač `?flags=` teď v programu není.
+  hotové a natrvalo zapnuté (`docs/STAV-podhledy.md`).
+- **V `main` od 30. 12. 2026 (schváleno týž den, „Náhledy ano“):** podhled v podkroví P10 (formát 197) a podhled popsaný slovy P11
+  (`docs/STAV-podhledy.md`), čitelnější kóty, půdorys a fasáda (`docs/STAV-koty-nastaveni.md`), přesnější zakrývání nábytku v
+  půdorysu. V pracovní verzi budou až s dalším vydáním. Žádný přepínač `?flags=` teď v programu není.
 - **Kontroly 29. a 30. 12. 2026** (bez nových funkcí, chyby opravené v `main`; otázky k rozhodnutí jsou v jednotlivých zprávách):
   [editory](revize/2026-12-29-editory.md), [kreslení](revize/2026-12-29-kresleni.md),
   [Zpět a mazání](revize/2026-12-29-nemennost.md), [novinky](revize/2026-12-29-novinky.md),
@@ -59,8 +62,7 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-30.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
-0. **Teď na řadě:** schválení čtyř náhledů a vydání 3 (viz Čeká na uživatele).
-   Odloženo, dokud uživatel neřekne: situace S5, terén T3, základy Z5, zárubně O2, pouzdra O3.
+0. Odloženo, dokud uživatel neřekne: situace S5, terén T3, základy Z5, zárubně O2, pouzdra O3.
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické
    prodloužení stěny k nosné desce; vazba střechy na obrys budovy.
 2. **Dělení ploch** – D2 (šikmé čáry a úpravy čar) i D3 (podlaha a strop) hotové a potvrzené 14. 12. 2026
@@ -72,10 +74,6 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-30.
 
 ## Čeká na uživatele
 
-- **Čtyři náhledy ke schválení**, každý zvlášť; jak jdou dohromady: [souhra náhledů](revize/2026-12-29-souhra-nahledu.md).
-  Podhledy P10 (`nahledy/podhledy-p10`, formát 197), podhledy P11 „Popsat slovy“ (`nahledy/podhledy-p11`), zakrývání
-  v půdorysu (`nahledy/zakryvani`), kresba stavby (`nahledy/kresba-stavby`).
-- **Vydání 3 pracovní verze** – podklad a doporučení: [vydání 3](revize/2026-12-29-vydani-3.md).
 - Body „Rozhodl Code (k potvrzení)“: `docs/STAV-rozhodnuti.md` a STAV oblastí (seznam v archivu, část „Čeká
   na rozhodnutí uživatele“).
 - Pozastaveno: vikýř etapy 2–4 (`docs/STAV-vikyr.md`), formulář pravidel kresby oken, stará řada schodiště S.
