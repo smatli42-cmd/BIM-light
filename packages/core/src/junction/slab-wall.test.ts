@@ -113,6 +113,17 @@ describe('napojení desky na stěnu podle priority materiálů (Archicad priorit
     expect(slabCutsByWalls(f.model, slab.id).some((c) => c.by === wall)).toBe(true);
   });
 
+  it('revize 2026-12-30 / vydání 3: obruba celá ve výšce skladby ploché střechy nezmizí, střechu ořízne', () => {
+    const f = fixture();
+    const { slab, lv } = scene(f);
+    f.run('slab.update', { slabIds: [slab.id], slabFunction: 'roof' });
+    const curb = f.line(v(2000, 1500), v(4000, 1500), { typeId: f.type('Zdivo 300') });
+    const height = { baseOffset: lv.bottom, top: { kind: 'height', value: lv.thickness } };
+    f.run('wall.setHeight', { wallIds: [curb], height });
+    expect(wallQuantities(f.model, f.wall(curb), 0).volume).toBeCloseTo((2 * 0.3 * lv.thickness) / 1000, 3);
+    expect(slabCutsByWalls(f.model, slab.id).some((c) => c.by === curb)).toBe(true);
+  });
+
   it('priorita materiálů: vnitřní nosná stěna pod stropem po obou stranách – deska prořízne jádro i obě omítky', () => {
     const f = fixture();
     const wall = f.line(v(0, 0), v(6000, 0), { typeId: f.type('Nosná zeď 330') });
