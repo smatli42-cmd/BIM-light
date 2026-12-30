@@ -4,7 +4,7 @@
 import { INFO_GROUPS, OFFICE_LOGO_KEY } from '../project-info/fields.ts';
 import { infoGroups } from '../project-info/info.ts';
 import type { Model } from '../model/types.ts';
-import { sheetFieldValue, SHEET_FIELDS } from './fields.ts';
+import { BUILDING_TITLE, sheetFieldValue, SHEET_FIELDS } from './fields.ts';
 import { czDate } from './title-block-cells.ts';
 import type { Sheet } from './types.ts';
 
@@ -69,7 +69,8 @@ export function fieldValue(m: Model, sheet: Sheet | null, key: string): string {
 /** Hodnota bez výkresu (editor razítka bez výkresu): pole projektu, pole výkresu = jeho název. */
 function previewValue(m: Model, key: string): string {
   const sheetField = SHEET_FIELDS.find((f) => f.key === key);
-  if (sheetField) return `‹${sheetField.label}›`;
+  // Stavba na výkresu nezávisí, editor ukáže rovnou hodnotu.
+  if (sheetField && key !== BUILDING_TITLE) return `‹${sheetField.label}›`;
   return sheetFieldValue(m, { folderId: null, data: {}, drawings: [] } as unknown as Sheet, key);
 }
 

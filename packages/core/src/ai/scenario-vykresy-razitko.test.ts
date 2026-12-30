@@ -21,4 +21,15 @@ describe('AI scénář: seznam výkresů a razítko', () => {
     const row = must(ai.call<Table>('schedule.table', { scheduleId }).rows[0]).cells;
     expect([row[date], row[change]]).toEqual(['15. 1. 2027', 'B']);
   });
+
+  it('návrhy 12-30 / A4: „do razítka dej název stavby“', () => {
+    const { ai, storeyId } = start();
+    ai.call('sheet.place', { source: { kind: 'storey', id: storeyId } });
+    ai.call('project.setInfo', { values: { projectName: 'Vzorovi 2027', buildingName: 'Novostavba RD' } });
+    const groups = ai.call<{ groups: { fields: { label: string; value: string }[] }[] }>('titleBlock.fields');
+    const all = (Array.isArray(groups) ? groups : groups.groups) as typeof groups.groups;
+    const value = (label: string) => all.flatMap((g) => g.fields).find((f) => f.label === label)?.value;
+    expect(value('Stavba')).toBe('Novostavba RD');
+    expect(value('Název projektu')).toBe('Vzorovi 2027');
+  });
 });

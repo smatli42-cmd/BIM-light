@@ -9,8 +9,15 @@ import { formatLabel } from './formats.ts';
 import { sourceInfo } from './source-info.ts';
 import type { Sheet, SheetData, SheetDrawing } from './types.ts';
 
+/**
+ * Stavba v razítku: Název stavby, a když není vyplněný, název projektu (návrhy 12-30, A4). Vlastní razítka uložená
+ * s polem Název projektu ukazují dál název projektu.
+ */
+export const BUILDING_TITLE = 'buildingTitle';
+
 /** Pole výkresu (skupina Výkres) – nejsou v informacích o projektu. */
 export const SHEET_FIELDS: readonly { key: string; label: string }[] = [
+  { key: BUILDING_TITLE, label: 'Stavba' },
   { key: 'sheetName', label: 'Název výkresu' },
   { key: 'sheetNumber', label: 'Číslo výkresu' },
   { key: 'sheetScale', label: 'Měřítko' },
@@ -69,6 +76,8 @@ export function sheetDataValue(m: Model, sheet: Sheet, key: keyof SheetData): st
 export function sheetFieldValue(m: Model, sheet: Sheet, key: string): string {
   const folder = sheet.folderId ? foldersOf(m)[sheet.folderId] : undefined;
   switch (key) {
+    case BUILDING_TITLE:
+      return infoValue(m, 'buildingName').trim() || infoValue(m, PROJECT_NAME_KEY);
     case 'sheetName':
       return sheetName(m, sheet);
     case 'sheetNumber':

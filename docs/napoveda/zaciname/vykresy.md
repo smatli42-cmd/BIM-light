@@ -53,6 +53,9 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 - **Razítko CZ** se vyplní samo: kancelář, hlavní projektant, stavba, investor, stupeň, část (složka), název
   a číslo výkresu, měřítko (víc měřítek = „dle výkresu“), formát, datum, „výkres X z Y“. Formát vybereš
   v info boxu › **List** (A4 až A0, skládané A4×3 až A4×6, na šířku nebo na výšku).
+- **Stavba** v razítku CZ i ve studii je *Název stavby* z Informací o projektu; není-li vyplněný, název projektu. Vlastní
+  razítko ukazuje pole, které v něm je: *Název projektu*, *Název stavby*, nebo *Stavba* (skupina Výkres), která se chová
+  jako v razítku CZ.
 - **Vlastní razítko**: v info boxu výkresu › *Razítko* vyber *Razítko CZ*, *Razítko CZ –
   studie* (úzký pruh dole) nebo vlastní razítko projektu. *Upravit razítko* otevře editor (vestavěné se nejdřív
   zkopíruje do vlastního). Vlevo nástroje Čára, Obdélník, Šrafa, Text, **Pole** (klik → *Vložit pole* po

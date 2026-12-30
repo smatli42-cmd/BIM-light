@@ -44,7 +44,7 @@ const CZ: CellBlock = {
     { row: 1, x: 135, w: 45, label: 'Číslo zakázky', field: 'jobNumber' },
     { row: 2, x: 0, w: 90, label: 'Investor', field: 'clientName' },
     { row: 2, x: 90, w: 90, label: 'Místo stavby', field: 'site' },
-    { row: 3, x: 0, w: 90, label: 'Stavba', field: 'projectName' },
+    { row: 3, x: 0, w: 90, label: 'Stavba', field: 'buildingTitle' },
     { row: 3, x: 90, w: 30, label: 'Stupeň', field: 'stage' },
     { row: 3, x: 120, w: 30, label: 'Datum', field: 'issueDate' },
     { row: 3, x: 150, w: 30, label: 'Změna', field: 'revision' },
@@ -69,7 +69,7 @@ const STUDY: CellBlock = {
   cells: [
     { row: 0, rows: 2, x: 0, w: 30, label: '', field: '' },
     { row: 0, x: 30, w: 50, label: 'Zpracovatel', field: 'officeName' },
-    { row: 0, x: 80, w: 55, label: 'Stavba', field: 'projectName' },
+    { row: 0, x: 80, w: 55, label: 'Stavba', field: 'buildingTitle' },
     { row: 0, x: 135, w: 20, label: 'Stupeň', field: 'stage' },
     { row: 0, x: 155, w: 25, label: 'Datum', field: 'issueDate' },
     { row: 1, x: 30, w: 80, label: 'Název výkresu', field: 'sheetName', big: true },
