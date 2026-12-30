@@ -141,6 +141,16 @@ describe(`${P}: Popsat slovy`, () => {
     expect(p.s.model).toBe(was);
   });
 
+  it(`${P}: odmítnutý návrh se zapsat nedá a holé Hotovo od AI ho nezamlčí`, async () => {
+    const p = open();
+    const was = p.s.model;
+    const low = { ceilingId: p.one().id, clearHeight: 1500 };
+    await p.design([{ tools: [{ name: 'ceiling_compose', input: low }] }, { text: 'Hotovo.' }]);
+    expect(p.text('ceiling-words-reply')).toMatch(/Návrh se nepovedl, podhled se nezměnil/);
+    expect(p.s.model).toBe(was);
+    expect(p.ids()).toContain('ceiling-words-go');
+  });
+
   it(`${P}: podhled upravený nebo smazaný během běhu AI se nepřepíše a uživatel se to dozví`, async () => {
     const p = open();
     const toast = vi.spyOn(p.s, 'toast');
