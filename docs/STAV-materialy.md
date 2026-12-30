@@ -86,6 +86,8 @@ Aktualizuje Claude Code. Souhrn je v `docs/STAV.md`; tady podrobnosti k materiá
 11. **`material.createMany`**: nejvýš 500 položek, vše-nebo-nic; λ ρ c μ volitelně (výchozí null).
 12. **Barva** se kontroluje i při uložení z knihovny a z kopie (`putMaterial`), včetně přepsaných 2D barev.
 13. Podbití střechy má popisek „Materiál podbití“ (dřív „Materiál“).
+14. **Materiál, který si jádro hledá samo** (beton patky schodiště, ocel tyče, dřevo krokví, ŽB překladu, SDK obložení)
+    úklid nechá. Ručně smazat jde, příkaz k tomu napíše, z čeho byl (revize 2026-12-30).
 
 ## Rozhodl Code – potvrzeno uživatelem 2026-11-28
 
