@@ -14,6 +14,7 @@ import { keepTops, splitPairs } from './keep-tops.ts';
 import { keepItemMarks } from './keep-marks.ts';
 import { anchors, contentIds, recordOf, touchedByCommand } from './content.ts';
 import { copyContentToStorey } from './storeys.ts';
+import { keepRoomNumbers } from '../room/copied-number.ts';
 import { lostAnnotations, lostAnnotationsNote, lostRailings, LOST_RAILINGS_NOTE } from './follow-notes.ts';
 import { withMemberMarks } from '../furniture-assembly/follow.ts';
 import { followSharedParts } from '../furniture-assembly/shared-follow.ts';
@@ -254,7 +255,7 @@ export function keepLabels(
   );
   const linked = relinkMounts(relinkPieces(keepItemMarks(held, prev, map, fresh), map), map);
   // Výkresy kusů instance přejdou na nové kusy i s kótami; kóta k dílci, který už není, zanikne.
-  return followCabinetAnnotations(prev, restorePieceDims(prev, linked, map));
+  return followCabinetAnnotations(prev, restorePieceDims(prev, keepRoomNumbers(linked, prev, map), map));
 }
 
 /**

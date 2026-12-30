@@ -18,6 +18,8 @@ import { copyGroupContent, translation } from './copy.ts';
 import { compose, placed, type Similarity } from './placement.ts';
 import { expandMember, leafMembers } from './members.ts';
 import { railingsOnStairs } from './stairs.ts';
+import { withCopiedNumber } from '../room/copied-number.ts';
+import type { Room } from '../room/types.ts';
 import { rulesFor } from '../rules/cross-rules.ts';
 import { selectionByKind, updateItems } from '../rules/items.ts';
 import type { Group } from './types.ts';
@@ -105,6 +107,19 @@ function withAssemblyStorey(m: Model, copies: ReadonlySet<Id>, storeyId: Id): Mo
   return { ...m, furnitureAssemblies };
 }
 
+/** Místnosti kopie dostanou čísla cílového podlaží (obsah instancí je ve stejném pořadí; zkušební stavby 10-4). */
+function numberRooms(m: Model, before: Model, groupId: Id, copies: readonly Id[]): Model {
+  const source = leafMembers(before, groupId).flatMap((id) => before.rooms[id] ?? []);
+  const rooms = copies.filter((id) => m.rooms[id]);
+  // Napřed uvolnit čísla přidělená na podlaží zdroje, jinak by je kopie brala za obsazená.
+  const free = { ...m.rooms };
+  for (const id of rooms) free[id] = { ...(free[id] as Room), number: '' };
+  return rooms.reduce(
+    (acc, id, i) => withCopiedNumber(acc, source.length === rooms.length ? source[i] : undefined, id),
+    { ...m, rooms: free },
+  );
+}
+
 /**
  * Obsah skupiny `groupId` zkopírovaný shodností `t` na podlaží `storeyId` (i přenos do propojené instance
  * na jiném podlaží). Vrací model a členy nové instance (vnořené skupiny jsou už v modelu).
@@ -125,7 +140,7 @@ export function copyContentToStorey(
   const copies = new Set(leaves);
   // Vršek, který na cílovém podlaží neplatí („podlaží + 2“ v nejvyšším patře), = stejná výška pevně (RD-50).
   const fitted = fitTops(retarget(r.model, copies, storeyId), spansOf(r.model, leaves), []);
-  const out = returnFromFar(fitted, leaves, ctx);
+  const out = numberRooms(returnFromFar(fitted, leaves, ctx), m, groupId, leaves);
   const back = translation(BACK);
   const groups = { ...out.groups };
   for (const g of fresh) groups[g.id] = { ...g, storeyId, placement: placed(back, g.placement) };
