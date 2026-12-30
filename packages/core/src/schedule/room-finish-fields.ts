@@ -1,6 +1,7 @@
 // Pole výpisu povrchových úprav místností (rozhodnutí uživatele 2026-12-08, základ 8): zdroj „místnosti“
 // dostane skladbu podlahy a nášlapnou vrstvu, sokl, úpravy stěn po zónách i s výjimkami stěn, výšku obkladu,
 // kód odstínu, výrobek a upozornění skladba × úprava. Česká DPS: výpis povrchových úprav po místnostech.
+import { decimalText } from '../geometry/round.ts';
 import { finishWarnings, type FinishWarningCode } from '../covering/finish-check.ts';
 import { finishText } from '../covering/finish.ts';
 import { floorBuildupText, floorTopText, roomFloor } from '../covering/room-finish.ts';
@@ -31,7 +32,7 @@ const WARNING_SHORT: Readonly<Record<FinishWarningCode, string>> = {
   'floor-material': 'jiný materiál než nášlapná vrstva',
 };
 
-const dec = (mm: number) => (mm / 1000).toFixed(2).replace('.', ',');
+const dec = (mm: number) => decimalText(mm / 1000, 2);
 
 /** Všechny zóny místnosti: celá místnost a výjimky stěn. */
 const allZoneLists = (r: Room): (readonly CoveringZone[])[] => [

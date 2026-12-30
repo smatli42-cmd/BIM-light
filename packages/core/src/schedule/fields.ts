@@ -1,5 +1,6 @@
 // Popis polí výkazu (základ 15b): název, jednotka, počet desetinných míst a zda se sčítá.
 // Pole popisuje zdroj; výpočet tabulky je společný pro všechny zdroje.
+import { decimalText, roundDecimals } from '../geometry/round.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { SchedulePictureSource } from './picture.ts';
@@ -74,19 +75,12 @@ export const num = (
   sum,
 });
 
-/** Zaokrouhlení čísla podle pole; půlka vždy od nuly, i když ji počítač drží o kousek menší (1,005 m → 1,01). */
-export const roundDecimals = (v: number, decimals: number) => {
-  const k = 10 ** decimals;
-  return (Math.sign(v) * Math.round(Math.abs(v) * k + 1e-6)) / k + 0;
-};
+export { roundDecimals };
 
 /** Text buňky pro zobrazení a CSV (čárka jako desetinný oddělovač). */
 export function formatCell(f: ScheduleField | undefined, v: CellValue | undefined): string {
   if (v === undefined) return '';
   if (typeof v === 'boolean') return v ? 'ano' : 'ne';
-  if (typeof v === 'number')
-    return roundDecimals(v, f?.decimals ?? 0)
-      .toFixed(f?.decimals ?? 0)
-      .replace('.', ',');
+  if (typeof v === 'number') return decimalText(v, f?.decimals ?? 0);
   return v;
 }

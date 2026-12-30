@@ -1,5 +1,6 @@
 // Výpis a legenda podhledů: tytéž řádky (ceiling/quantities.ts) s množstvím v textu na výkres (podhledy P6) i s čísly
 // ve sloupcích Plocha, Délka a Počet do tabulky pro rozpočet (P8).
+import { decimalText } from '../geometry/round.ts';
 import {
   CEILING_OPENING_LIMIT,
   ceilingQuantities,
@@ -10,14 +11,10 @@ import {
 import { solvedCeilings, type CeilingSolved } from '../ceiling/solve.ts';
 import { ceilingLegend, ceilingLegendView } from '../ceiling-sheet/legend.ts';
 import type { Model } from '../model/types.ts';
-import { num, roundDecimals, text, type ScheduleSourceDef } from './fields.ts';
+import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { TOTAL_CELL, type ScheduleDef, type ScheduleRow } from './types.ts';
 
-const fixed = (v: number) =>
-  roundDecimals(v, 2)
-    .toFixed(2)
-    .replace('.', ',')
-    .replace(/\B(?=(\d{3})+,)/g, '\u00a0');
+const fixed = (v: number) => decimalText(v, 2).replace(/\B(?=(\d{3})+,)/g, '\u00a0');
 const meters = (mm: number) => `${fixed(mm / 1000)} m`;
 const squares = (mm2: number) => `${fixed(mm2 / 1e6)} m²`;
 

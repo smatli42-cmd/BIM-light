@@ -1,5 +1,6 @@
 // Texty razítka místnosti (katalog pohledů: číslo, název, plocha). Které údaje razítko ukazuje a v jakém pořadí,
 // říká volba `fields` položky kresby `room.stamp` (stamp-look.ts). Prázdný údaj se vynechá.
+import { decimalText } from '../geometry/round.ts';
 import { finishText } from '../covering/finish.ts';
 import { roomHeights } from '../ceiling/zones.ts';
 import type { Model } from '../model/types.ts';
@@ -11,7 +12,7 @@ import type { Room } from './types.ts';
 
 export * from './stamp-fields.ts';
 
-const dec = (v: number, d: number) => v.toFixed(d).replace('.', ',');
+const dec = decimalText;
 /** Celé milimetry s mezerou po tisících („2 650“). */
 const thousands = (mm: number) => String(Math.round(mm)).replace(/\B(?=(\d{3})+$)/g, ' ');
 /** Světlá výška (návrh podhledů, rozhodnutí 2): nejmenší, u více výšek rozsah („sv. v. 2 400–2 800“). */

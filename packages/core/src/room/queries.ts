@@ -1,5 +1,6 @@
 // Dotazy nad místnostmi (bez změn dat): seznam, spočítaná geometrie s kontrolou „nadbytečná“
 // (dvě místnosti téhož stavu a varianty ve stejném uzavřeném prostoru – platí první, Revit „Redundant Room“).
+import { decimalText, roundDecimals } from '../geometry/round.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
@@ -67,14 +68,10 @@ export const roomInfo = (model: Model, r: Room): RoomGeometry =>
   storedRoom(model, r) ?? roomGeometry(model, r);
 
 /** Plocha v m² zaokrouhlená podle ČSN 73 4301 (2 desetinná místa, volitelně 1). */
-export const areaM2 = (mm2: number, decimals = 2): number => {
-  const k = 10 ** decimals;
-  return Math.round((mm2 / 1e6) * k) / k;
-};
+export const areaM2 = (mm2: number, decimals = 2): number => roundDecimals(mm2 / 1e6, decimals);
 
 /** Plocha jako text „12,34 m²“ (české desetinné místo). */
-export const areaText = (mm2: number, decimals = 2): string =>
-  `${areaM2(mm2, decimals).toFixed(decimals).replace('.', ',')} m²`;
+export const areaText = (mm2: number, decimals = 2): string => `${decimalText(mm2 / 1e6, decimals)} m²`;
 
 /** Další volné číslo místnosti: „1.01“ v 1.NP (úroveň ±0), „2.01“ ve 2.NP, „0.01“ v 1.PP. Pořadí podlaží se
  *  počítá v jeho budově (podlaží jiné budovy ho neposouvají). */
