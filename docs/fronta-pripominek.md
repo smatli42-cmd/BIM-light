@@ -3,6 +3,20 @@
 Připomínky k jiným částem programu, než na které se právě pracuje (WIP 1, `docs/pracovni-postup.md`).
 Pořadí určuje koordinátor s uživatelem; hotovou položku smaž (commit „fronta připomínek: …“).
 
+## PR3012-1 – Venkovní žaluzie u oken (2026-12-30) – nová funkce, nejdřív průzkum praxe a návrh
+
+- Uživatel doslova: „musí se vytvořit venkovní žaluzie u oken viz obrázek z projektu“. Potřebuje je ve skutečném projektu
+  (řez obvodovou stěnou s obkladem). Obrázek je z klientského výkresu, proto tu je jen popis.
+- Co detail ukazuje: žaluzie je skrytá v kastlíku nad oknem **před překladem**, za obkladem fasády. V řezu je vidět stažený
+  svazek lamel, za ním pás izolace u překladu. Obklad kastlík zakrývá a končí nad světlým otvorem. Okno je odsazené dovnitř,
+  před ním svisle vede vodicí lišta.
+- Směr řešení (k průzkumu a odsouhlasení): stínění jako volba okna (typ i jednotlivé okno), ne samostatný prvek kreslený ručně.
+  Kastlík ve stěně vyřízne izolaci a obklad nad oknem, výška kastlíku podle výšky okna a druhu lamel, poloha stažená / vytažená.
+  Projeví se v řezu, na fasádě, ve 3D, v půdorysu, ve výkazu oken a v IFC (`IfcShadingDevice`). AI totéž jedním příkazem.
+- Zjistit před návrhem: běžné výšky svazku podle výšky okna, hloubky kastlíků, značku v půdorysu, varianty (podomítkový kastlík,
+  přiznaný kastlík, roleta, screen) a co se uvádí ve výpisu.
+- Dopad: nejspíš změna formátu dat. Souvisí: `docs/STAV-okna-dvere.md`, `docs/katalog-okna-dvere.md` (stínění odložené).
+
 ## PR1209-1 – Přesah střechy v řezu vypadá jako chyba (2026-12-09) – návrh schválen, balík P4 po DS2
 
 - Uživatel doslova: „na obrázku je vidět, že to není pokračování střechy, ale nějaká chyba“ (řez střechou
