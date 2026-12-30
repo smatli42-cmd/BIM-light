@@ -4,15 +4,15 @@ import { f1, rad } from '../field-picture/drawing.ts';
 import { renderSolids } from '../field-picture/render-solids.ts';
 import { box, extrude, type P2, type P3, type Plane3, type Solid } from '../field-picture/solids.ts';
 import type { StageSize } from '../type-editor/shell/types.ts';
-import { esc } from '../window-picture/base.ts';
 import type { LayerView } from './rows.ts';
+import { esc } from '../kit/svg-html.ts';
 
 const tone = (l: LayerView) => (l.layer.function === 'core' ? 'a' : 'g');
 const mid = 'dominant-baseline="central"';
 
 /** Číslo vrstvy v kroužku. */
 const badge = (l: LayerView, [x, y]: P2): string =>
-  `<g class="nb" font-size="10.5" data-d="${l.k}"><circle cx="${f1(x)}" cy="${f1(y)}" r="9"/>` +
+  `<g class="nb" font-size="10.5" data-d="${esc(l.k)}"><circle cx="${f1(x)}" cy="${f1(y)}" r="9"/>` +
   `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" ${mid}>${l.no}</text></g>`;
 
 /** Výpis vrstev vlevo dole. */
@@ -21,8 +21,8 @@ const legend = (ls: readonly LayerView[], h: number): string =>
     .map((l, i) => {
       const y = h - 22 - (ls.length - 1 - i) * 19;
       return (
-        `<g class="fgt" font-size="12" data-d="${l.k}"><text class="n" x="18" y="${y}">${l.no}</text>` +
-        `<text x="34" y="${y}">${esc(l.name)} ${l.text}</text></g>`
+        `<g class="fgt" font-size="12" data-d="${esc(l.k)}"><text class="n" x="18" y="${y}">${l.no}</text>` +
+        `<text x="34" y="${y}">${esc(l.name)} ${esc(l.text)}</text></g>`
       );
     })
     .join('');

@@ -24,6 +24,10 @@ Chyba, která vznikala jen spojením P10 a P11, je opravená v náhledu P11 (ní
 
 Odmítne-li uživatel některý, pořadí zbylých platí dál.
 
+**Schválí-li P10 i P11**, je sloučení už připravené: místní větev `claude/podhledy-p10-p11` (session podhledů, zatím
+neodeslaná). Obsahuje oba kroky převodu formátu, s dnešním `main` nemá konflikt a řádky 1 a 2 nahradí. Schválí-li jen
+jeden, slučuje se jeho náhled podle tabulky. Celé testy této větve tahle zkouška nepouštěla.
+
 ## Konflikty
 
 - **P10 × main:** `persistence/migrations-dev.ts`. Krok `195` nechat z `main`
@@ -59,7 +63,8 @@ kresbách, ne po jednotlivých čarách, takže u těchto 48 stojí za to podív
 
 1. **P10 + P11, „Popsat slovy“ v podkroví (opraveno).** Popis neřekl nic o šikminách a podhled „pod krokvemi“, který
    se vrátil beze změny, přišel o hřeben. Oprava je v P11 (`23355b5e9`). Ověřeno po spojení na ukázce podkroví:
-   hřeben zůstane. Popis, který AI dostane, ale o šikminách dál mlčí, vidí jen výšku. Drobnost pro session podhledů.
+   hřeben zůstane.
+   Popis pro AI v náhledu P11 o šikminách mlčí; sklony, kolínko a výšku hřebene dostane až z připravené větve.
 2. **kresba-stavby + main, kóty skryté fází (opraveno).** Viditelné číslo mohlo uhnout kótě, kterou výkres fáze
    nekreslí. Oprava je v náhledu kresby stavby (`e6c2746c4`).
 

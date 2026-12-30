@@ -7,6 +7,7 @@ import { note } from '../layer-picture/notes.ts';
 import type { StageSize } from '../type-editor/shell/types.ts';
 import { clipped, picture, rect, type Mapper, uid } from '../window-picture/base.ts';
 import { layoutOf, patch, shaded, shownSize, skin, type SurfaceLook } from './look.ts';
+import { esc } from '../kit/svg-html.ts';
 
 /** Klíče měr v náhledu. */
 export const FACE_KEYS = 'col ncs';
@@ -141,7 +142,7 @@ function jointZoom(f: Frame, p: P2, id: string): string {
   ];
   const far = R * 1.5;
   const box = (x0: number, y0: number, x1: number, y1: number) =>
-    `<path style="fill:${shaded(l.color, 1)};stroke:none" d="${path([turned(x0, y0), turned(x1, y0), turned(x1, y1), turned(x0, y1)])}Z"/>`;
+    `<path style="fill:${esc(shaded(l.color, 1))};stroke:none" d="${path([turned(x0, y0), turned(x1, y0), turned(x1, y1), turned(x0, y1)])}Z"/>`;
   const h = gap / 2;
   const below =
     (l.tile?.bond ?? 'stack') === 'stack'
@@ -160,7 +161,7 @@ function jointZoom(f: Frame, p: P2, id: string): string {
     `<circle class="en0" style="stroke:var(--ink)" cx="${f1(p[0])}" cy="${f1(p[1])}" r="7"/>` +
     disc(R + 4, 'fill:var(--paper)') +
     `<clipPath id="${id}"><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${R}"/></clipPath><g clip-path="url(#${id})">` +
-    disc(R, `fill:${l.line}`, 'jcol') +
+    disc(R, `fill:${esc(l.line)}`, 'jcol') +
     box(-far, -far, -h, -h) +
     box(h, -far, far, -h) +
     below +

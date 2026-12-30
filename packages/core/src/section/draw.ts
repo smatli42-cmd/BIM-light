@@ -11,11 +11,10 @@ import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
-import { scaleHatch } from '../hatch/scale.ts';
-import type { Hatch } from '../hatch/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import type { Detail, ResolvedEffect } from '../style/types.ts';
-import { detailOf, styleOfView } from '../view/effective.ts';
+import { drawLookup } from '../view/draw-lookup.ts';
+import { detailOf } from '../view/effective.ts';
 import { annotationFacts } from './facts.ts';
 import { drawCutLines, type CutLineItem, type CutLinePiece } from '../wall/cut-lines.ts';
 import type { CutLook } from '../layered/look.ts';
@@ -61,21 +60,6 @@ import { drawSectionBeamTags } from '../beam/section-tags.ts';
 import { ceilingSeams } from '../slab-roof/section.ts';
 import type { Slab } from '../slab/types.ts';
 import { maxOf, minOf, type Vec2 } from '../geometry/index.ts';
-
-function lookup(model: Model, s: Section): DrawLookup {
-  const k = styleOfView(model.display, s).hatchScale ?? 1;
-  const scaled = new Map<string, Hatch | undefined>();
-  return {
-    material: (id) => model.materials[id],
-    hatch: (id) => {
-      if (!scaled.has(id)) {
-        const h = model.display.hatches[id];
-        scaled.set(id, h && scaleHatch(h, k));
-      }
-      return scaled.get(id);
-    },
-  };
-}
 
 /** Čáry řezu z efektu prvku podle podrobnosti – druhy bez vlastních položek; `own` = čára obrysu nábytku. */
 function effectLook(g: ResolvedEffect, detail: Detail, own?: Stroke): CutLook {
@@ -331,7 +315,7 @@ export function buildBody(input: Model, s: Section, sheet: boolean): Body {
       revealLooks(m, s),
       f,
       cutItems.flatMap((x) => x.pieces),
-      drawCut(joined, detailOf(model.display, s), lookup(model, s)),
+      drawCut(joined, detailOf(model.display, s), drawLookup(model, s)),
     ),
     // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
     ...drawFillCuts(fills),

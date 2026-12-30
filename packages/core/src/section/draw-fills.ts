@@ -57,7 +57,8 @@ export function fillItems(
       if (!e) return [];
       // Pohled na fasádu: sklo je neprůhledné, interiér se nekreslí (Archicad výchozí, česká praxe).
       const cover = s.kind === 'elevation' ? { cover: e.cover } : {};
-      return [{ elementId: o.id, depth: e.depth, shapes: e.shapes, marks: e.marks, g, prefix, ...cover }];
+      const { cover: _, ...drawn } = e;
+      return [{ elementId: o.id, ...drawn, g, prefix, ...cover }];
     }),
   );
 }

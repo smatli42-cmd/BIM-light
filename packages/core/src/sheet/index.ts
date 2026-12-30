@@ -31,6 +31,7 @@ export * from './field-text.ts';
 export * from './paper-drafts.ts';
 export { CELL_BLOCKS, cellBlock, type CellBlock } from './title-block-cells.ts';
 export * from './fit-format.ts';
+export * from './overflow.ts';
 export * from './block-dims.ts';
 export * from './block-dim-pick.ts';
 export * from './paper-align.ts';

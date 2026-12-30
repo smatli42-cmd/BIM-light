@@ -30,8 +30,6 @@ export const DRAWING_PARTS: readonly DrawingPart[] = DRAW_ITEMS.filter((i) => i.
 
 export const DRAWING_PART_KEYS = DRAWING_PARTS.map((p) => p.key);
 
-export const drawingPart = (key: string): DrawingPart | undefined => DRAWING_PARTS.find((p) => p.key === key);
-
 /** Výchozí stav položky pro podrobnost (hrubá = Studie, jinak Projekt). */
 export function partDefault(key: string, coarse: boolean): boolean {
   const def = drawItem(key);

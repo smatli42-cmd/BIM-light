@@ -251,9 +251,6 @@ export function mayHavePattern(model: Model, el: Element): boolean {
   return elementLayers(model, el).some((l) => !!model.materials[l.materialId]?.appearanceId);
 }
 
-/** Klíče ploch prvku (pro kontrolu parametrů příkazů). */
-export const faceKeys = (model: Model, el: Element): string[] => elementFaces(model, el).map((f) => f.key);
-
 /** Plocha v m² (oblast v u, v). */
 export const faceArea = (f: ElementFace): number => polygonsArea([...f.region]) / 1e6;
 
@@ -270,6 +267,3 @@ export const facePoint = (f: ElementFace, p: Vec2): Vec3 =>
     f.origin.y + p.x * f.eu.y + p.y * f.ev.y,
     f.origin.z + p.x * f.eu.z + p.y * f.ev.z,
   );
-
-/** Oblast plochy oříznutá obdélníkem (u, v) – např. část pod rovinou řezu. */
-export const faceClip = (f: ElementFace, r: readonly Vec2[]): PlanePolygon[] => clipRect([...f.region], r);

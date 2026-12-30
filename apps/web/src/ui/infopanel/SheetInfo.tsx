@@ -4,6 +4,7 @@
 import {
   CUSTOM_FORMAT,
   formatDef,
+  overflowNotes,
   SHEET_FORMATS,
   sheetFrame,
   sheetName,
@@ -70,6 +71,11 @@ function SheetGroup({ s, sh, k = 'list' }: Part) {
       >
         Nejmenší, kam se vejde
       </Button>
+      {overflowNotes(s.model, sh.id).map((t) => (
+        <p key={t} class="warn" data-testid="sheet-overflow">
+          {t}
+        </p>
+      ))}
     </Group>
   );
 }

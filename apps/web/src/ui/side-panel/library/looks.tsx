@@ -15,6 +15,7 @@ import { APPEARANCES_TAB } from '../../type-editor/appearance-tab.ts';
 import { NEW_LOOKS } from '../../type-editor/surface-types/new-look.ts';
 import { openTypeEditor } from '../../type-editor/TypeEditorDialog.tsx';
 import type { LibKind } from './types.ts';
+import { svgHtml } from '../../kit/svg-html.ts';
 
 /** Nový povrch (jen barva) a rovnou jeho úprava v Editoru typů. */
 function create(s: Session) {
@@ -42,10 +43,7 @@ export const LOOKS_KIND: LibKind = {
           ...(b.leaves.length > 1 && { sub: l.label }),
           title: `${a.name}: přetáhněte na plochu ve 3D`,
           swatch: () => (
-            <span
-              class="sd-svg"
-              dangerouslySetInnerHTML={{ __html: lookThumb(appearanceLook(s.model, a)) }}
-            />
+            <span class="sd-svg" dangerouslySetInnerHTML={svgHtml(lookThumb(appearanceLook(s.model, a)))} />
           ),
           selected: open === a.id,
           onClick: () => setOpen(a.id),

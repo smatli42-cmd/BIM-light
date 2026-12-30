@@ -58,9 +58,6 @@ export const homeSection = (model: Model, wall: Wall, u = 0): CrossSection => {
 const sectionOfBand = (type: WallType, wall: Wall, band: number, u: number): CrossSection =>
   crossSection(wall, bandOfType(type, band), u, bandOfType(type, type.bands.length - 1));
 
-/** Je stěna lichoběžníková (proměnná tloušťka)? */
-export const isTapered = (wall: Wall): boolean => !!wall.taper && wall.taper.start !== wall.taper.end;
-
 export const allConnections = (model: Model): WallConnection[] =>
   Object.values(model.relations).filter((r) => r.kind === 'wall-connection');
 

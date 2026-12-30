@@ -21,6 +21,7 @@ import {
 import { f1, path } from '../field-picture/drawing.ts';
 import type { P2 } from '../field-picture/solids.ts';
 import type { Mapper } from '../window-picture/base.ts';
+import { esc } from '../kit/svg-html.ts';
 
 export interface SurfaceLook {
   readonly color: string;
@@ -121,11 +122,11 @@ const ringsOf = (p: TilePiece, at: Mapper) =>
     .join('');
 
 const fill = (color: string, d: string, stroke = '') =>
-  `<path style="fill:${color};stroke:${stroke || 'none'}${stroke ? `;stroke-width:${MIN_JOINT}` : ''}" d="${d}"/>`;
+  `<path style="fill:${esc(color)};stroke:${esc(stroke || 'none')}${stroke ? `;stroke-width:${MIN_JOINT}` : ''}" d="${d}"/>`;
 
 const lines = (color: string, w: number, segs: readonly { a: Point; b: Point }[], at: Mapper) =>
   segs.length
-    ? `<path style="fill:none;stroke:${color};stroke-width:${f1(w)}" d="${segs
+    ? `<path style="fill:none;stroke:${esc(color)};stroke-width:${f1(w)}" d="${segs
         .map((s) => path([at(s.a.x, s.a.y), at(s.b.x, s.b.y)]))
         .join('')}"/>`
     : '';

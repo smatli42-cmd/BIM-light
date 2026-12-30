@@ -56,15 +56,6 @@ const CUTS: Readonly<Record<StairCutLine, string>> = {
 export const cutTile = (k: StairCutLine): string =>
   tile(`<path class="tp" d="M4 9H58M4 35H58M12 9V35M22 9V35M44 9V35M54 9V35"/>${CUTS[k]}`);
 
-export const EDGE_TILES = {
-  straight: tile(
-    `<path class="yi" d="M4 26h16v3H4zM17 18h16v3H17zM30 11h16v3H30zM43 4h16v3H43z"/><path class="yc" d="M8 41L55 12v7L20 41Z"/>${hot('M8 41L55 12')}`,
-  ),
-  sawtooth: tile(
-    `<path class="yc" d="M6 41V29H20V21H33V14H46V7H58V12L20 41Z"/>${hot('M6 41V29H20V21H33V14H46V7H58')}`,
-  ),
-} as const;
-
 export const SPIRAL_TILE = tile(
   '<circle class="yi" cx="31" cy="22" r="19"/><path class="ys" d="M31 22V3M31 22L44.400 8.600M31 22H50M31 22L44.400 35.400M31 22V41M31 22L17.600 35.400M31 22H12M31 22L17.600 8.600"/><circle class="yc" cx="31" cy="22" r="4"/>',
 );

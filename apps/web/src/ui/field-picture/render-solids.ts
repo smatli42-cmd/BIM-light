@@ -17,6 +17,7 @@ import {
   type P3,
   type Solid,
 } from './solids.ts';
+import { esc } from '../kit/svg-html.ts';
 
 export interface View {
   /** Azimut pozorovatele (° od +x k +y) a jeho výška (°). */
@@ -189,6 +190,6 @@ export function renderSolids(scene: readonly Solid[], o: RenderOptions): string 
   const at = fit(scene, cam, o);
   const body = withHatch(draw(pieces, at)) + (o.over?.(at) ?? '');
   const size = `width="${rem(o.w)}" height="${rem(o.h)}" viewBox="0 0 ${o.w} ${o.h}"`;
-  const aria = o.label ? `role="img" aria-label="${o.label}"` : 'aria-hidden="true"';
+  const aria = o.label ? `role="img" aria-label="${esc(o.label)}"` : 'aria-hidden="true"';
   return `<svg class="fp-pic ${o.cls ?? ''}" ${size} ${aria}>${body}</svg>`;
 }

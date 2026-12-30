@@ -13,9 +13,10 @@ import { Pick, Row, Stack } from '../field-picture/parts.tsx';
 import { cutCandidates, pickCut } from '../infobox/beam-cuts.ts';
 import { Popover } from '../kit/Popover.tsx';
 import { cutTile } from './dia-cuts.ts';
+import { svgHtml } from '../kit/svg-html.ts';
 
 const Tile = ({ kind }: { kind: BeamEndCutKind }) => (
-  <span class="bmp-thumb" dangerouslySetInnerHTML={{ __html: cutTile(kind) }} />
+  <span class="bmp-thumb" dangerouslySetInnerHTML={svgHtml(cutTile(kind))} />
 );
 
 function CutMenu(p: {

@@ -43,7 +43,6 @@ export const LAYER_REVEALS: readonly LayerReveal[] = ['wrap', 'stop'];
 
 /** Druh proměnné vrstvy: spádová (lichoběžníková stěna), vyrovnávací (jen deska). */
 export type LayerVariable = 'slope' | 'level';
-export const LAYER_VARIABLES: readonly LayerVariable[] = ['slope', 'level'];
 
 export type LayerOverhang = 'continue' | 'rafters' | 'stop';
 export const LAYER_OVERHANGS: readonly LayerOverhang[] = ['continue', 'rafters', 'stop'];

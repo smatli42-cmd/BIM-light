@@ -4,10 +4,9 @@ import type { FieldRef } from '../../field-picture/parts.tsx';
 import { Icon } from '../../icons/Icon.tsx';
 import { Popover } from '../../kit/Popover.tsx';
 import type { PieceType } from './pieces.ts';
+import { svgHtml } from '../../kit/svg-html.ts';
 
-const Thumb = ({ svg }: { svg: string }) => (
-  <span class="st-thumb" dangerouslySetInnerHTML={{ __html: svg }} />
-);
+const Thumb = ({ svg }: { svg: string }) => <span class="st-thumb" dangerouslySetInnerHTML={svgHtml(svg)} />;
 const Text = ({ t }: { t: PieceType }) => (
   <span>
     <b>

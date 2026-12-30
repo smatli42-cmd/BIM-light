@@ -72,7 +72,4 @@ export interface SurfaceDivision {
   readonly parts: readonly DivisionPart[];
 }
 
-/** Klíč plochy dělení: `wallId:strana`, později `floor` / `ceiling` (etapa D3). */
-export type DivisionKey = string;
-
 export const EMPTY_DIVISION: SurfaceDivision = { dividers: [], parts: [] };

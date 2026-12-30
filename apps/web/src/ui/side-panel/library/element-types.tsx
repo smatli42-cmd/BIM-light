@@ -15,6 +15,7 @@ import { openTypeEditor } from '../../type-editor/TypeEditorDialog.tsx';
 import { windowGroups } from '../../type-editor/window-types/type-rows.ts';
 import { Button } from '../../kit/Button.tsx';
 import type { LibKind } from './types.ts';
+import { svgHtml } from '../../kit/svg-html.ts';
 
 /** Druhy v pořadí záložek Editoru typů; Povrchy a Materiály mají v Knihovně vlastní dlaždici. */
 const SOURCES: readonly (readonly [string, (m: Model) => TypeGroup[]])[] = [
@@ -57,7 +58,7 @@ function typeLines(m: Model): readonly TypeLine[] {
 
 const openingNote = (m: Model, id: string) => (m.windowTypes[id]?.kind === 'door' ? 'dveře' : 'okno');
 
-const Thumb = ({ svg }: { svg: string }) => <span class="sd-svg" dangerouslySetInnerHTML={{ __html: svg }} />;
+const Thumb = ({ svg }: { svg: string }) => <span class="sd-svg" dangerouslySetInnerHTML={svgHtml(svg)} />;
 
 export const TYPES_KIND: LibKind = {
   id: 'types',

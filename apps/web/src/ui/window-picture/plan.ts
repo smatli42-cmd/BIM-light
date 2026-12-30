@@ -2,12 +2,13 @@
 // ostění zůstalo velké; dlaždice voleb ukazují jen levé ostění.
 import { slides, type WindowType } from '@bim-light/core';
 import { f1 } from '../field-picture/drawing.ts';
-import { caption, clipped, esc, hatches, picture, uid, type Mapper } from './base.ts';
+import { caption, clipped, hatches, picture, uid, type Mapper } from './base.ts';
 import { grow, PREVIEW, type ViewSize } from './elev.ts';
 import { isSolid, picParts } from './parts.ts';
 import { planDims } from './plan-dims.ts';
 import { planScene } from './plan-scene.ts';
 import { wallDepths, type WallDepths } from './wall-edge.ts';
+import { esc } from '../kit/svg-html.ts';
 
 /** Úsek půdorysu (mm po stěně) s vlastním posunem. */
 interface Zone {

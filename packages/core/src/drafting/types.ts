@@ -136,14 +136,6 @@ export const DRAFT_DIM_KINDS: readonly DraftDimKind[] = [
   'angle',
   'arcLength',
 ];
-export const DRAFT_DIM_NAMES: Readonly<Record<DraftDimKind, string>> = {
-  linear: 'Lineární kóta',
-  aligned: 'Zarovnaná kóta',
-  radius: 'Poloměr',
-  diameter: 'Průměr',
-  angle: 'Úhel',
-  arcLength: 'Délka oblouku',
-};
 
 /** Vazba kóty 2D: úsek položky (oblouk, čára), bod položky (úchyt), nebo bod vložení bloku. */
 export type DraftDimRef =
@@ -176,16 +168,6 @@ export type LabelMarker = 'dot' | 'arrow' | 'none';
 export const LABEL_MARKERS: readonly LabelMarker[] = ['dot', 'arrow', 'none'];
 
 export type DraftKind = DraftShape['kind'];
-export const DRAFT_KINDS: readonly DraftKind[] = [
-  'line',
-  'polyline',
-  'arc',
-  'circle',
-  'hatch',
-  'text',
-  'label',
-  'dim',
-];
 
 export const DRAFT_KIND_NAMES: Readonly<Record<DraftKind, string>> = {
   line: 'Čára',

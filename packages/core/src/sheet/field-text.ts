@@ -60,9 +60,6 @@ export function keysToLabels(m: Model, text: string): string {
   });
 }
 
-/** Má text aspoň jedno pole? */
-export const hasField = (text: string): boolean => /\{[^{}]+\}/.test(text);
-
 /** Hodnota pole do razítka: datum česky, víc řádků spojených čárkou. */
 export function fieldValue(m: Model, sheet: Sheet | null, key: string): string {
   const raw = sheet ? sheetFieldValue(m, sheet, key) : previewValue(m, key);

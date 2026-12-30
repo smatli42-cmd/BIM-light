@@ -4,9 +4,10 @@ import { BEAM_ROLES, type BeamRole } from '@bim-light/core';
 import { Popover } from '../kit/Popover.tsx';
 import { memberThumb } from './picture.ts';
 import { SHORT_NAMES } from './texts.ts';
+import { svgHtml } from '../kit/svg-html.ts';
 
 export function Thumb({ role, w, h }: { role: BeamRole; w: number; h: number }) {
-  return <span class="bmp-thumb" dangerouslySetInnerHTML={{ __html: memberThumb(role, w, h) }} />;
+  return <span class="bmp-thumb" dangerouslySetInnerHTML={svgHtml(memberThumb(role, w, h))} />;
 }
 
 export function RoleGrid(p: {

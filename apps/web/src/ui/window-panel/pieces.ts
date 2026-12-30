@@ -199,7 +199,6 @@ const FORMS = {
   roof: ['Střešní okno', 'střešní okna', 'střešních oken'],
   mixed: ['Okna a dveře', 'okna a dveře', 'oken a dveří'],
 } as const;
-export type KindName = keyof typeof FORMS;
 
 export const kindOf = (t: WindowType): NewKind => (t.roof ? 'roof' : t.kind);
 

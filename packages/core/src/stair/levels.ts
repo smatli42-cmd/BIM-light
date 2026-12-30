@@ -24,7 +24,3 @@ export function stairLandingLevel(model: Model, stairId: Id, zone: number, rough
   if (!l) return null;
   return Math.round((l.z - (rough ? landingFinish(g.type) : 0)) * 10) / 10;
 }
-
-/** Zóny podest schodiště (indexy stopy). */
-export const landingZones = (model: Model, stairId: Id): number[] =>
-  (model.stairs?.[stairId]?.footprint ?? []).flatMap((z, i) => (z.kind === 'landing' ? [i] : []));

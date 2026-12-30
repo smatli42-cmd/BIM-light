@@ -8,12 +8,6 @@ export const DEFAULT_HALFTONE: HalftoneLook = { blend: 50 };
 export const modeOf = (st: LayerState): LayerMode =>
   !st.visible ? 'hidden' : st.halftone ? 'halftone' : 'normal';
 
-export const LAYER_MODE_NAMES: Readonly<Record<LayerMode, string>> = {
-  normal: 'normální',
-  halftone: 'šedá',
-  hidden: 'skrytá',
-};
-
 /** Změna stavu z příkazu: `mode` přebije `visible`; Šedá se pamatuje i při skrytí okem. */
 export interface LayerStatePatch {
   readonly visible?: boolean;

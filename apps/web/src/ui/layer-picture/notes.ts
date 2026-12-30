@@ -2,8 +2,8 @@
 // vlnovka přerušení a tlumené popisky okolí. Klíč vrstvy l1…ln je její pořadí ve výpisu (vně → uvnitř).
 import { dim, f1, path } from '../field-picture/drawing.ts';
 import type { P2 } from '../field-picture/solids.ts';
-import { esc } from '../window-picture/base.ts';
 import type { LayerView } from './rows.ts';
+import { esc } from '../kit/svg-html.ts';
 
 export interface FlagOptions {
   readonly x: number;
@@ -29,11 +29,11 @@ export function flag(ls: readonly LayerView[], dots: readonly P2[], o: FlagOptio
     const yy = f1(y + i * dy);
     const [cx, cy] = dots[i] ?? [x, y];
     return (
-      `<g data-d="${l.k}"><circle class="fgd" cx="${f1(cx)}" cy="${f1(cy)}" r="2.3"/><g class="fgt" font-size="12">` +
+      `<g data-d="${esc(l.k)}"><circle class="fgd" cx="${f1(cx)}" cy="${f1(cy)}" r="2.3"/><g class="fgt" font-size="12">` +
       `<rect class="hit" x="${f1(x)}" y="${f1(y + (i - 0.5) * dy)}" width="${f1(w)}" height="${dy}"/>` +
       `<path class="fgl" d="M${f1(x)} ${yy}h7"/><text class="n" x="${f1(x + 12)}" y="${yy}" ${mid}>${l.no}</text>` +
       `<text x="${f1(x + 26)}" y="${yy}" ${mid}>${esc(cut(l.name, w - 72))}</text>` +
-      `<text class="t" x="${f1(x + w)}" y="${yy}" text-anchor="end" ${mid}>${l.text}</text></g></g>`
+      `<text class="t" x="${f1(x + w)}" y="${yy}" text-anchor="end" ${mid}>${esc(l.text)}</text></g></g>`
     );
   });
   const stem = `M${f1(x)} ${f1(y)}V${f1(Math.max(yb, o.vy ?? yb))}`;
@@ -100,4 +100,4 @@ export function breakEdge(a: P2, b: P2, out: P2): string {
 
 /** Tlumený popisek okolí. */
 export const note = (p: P2, t: string, anchor: 'start' | 'middle' | 'end' = 'middle'): string =>
-  `<text class="lb mu bg" font-size="10.5" x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="${anchor}" ${mid}>${t}</text>`;
+  `<text class="lb mu bg" font-size="10.5" x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="${anchor}" ${mid}>${esc(t)}</text>`;

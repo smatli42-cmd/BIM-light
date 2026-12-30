@@ -28,4 +28,11 @@ describe('navrh-situace 6.2: obrázek v pořadí podkladů', () => {
     expect(svg).toMatch(/<image [^>]*opacity="0\.6"/);
     expect(svg).toContain(src);
   });
+
+  it('bezpečnost 2026-12-30: obrázek z adresy nebo z disku se do SVG nedostane, jen uložený v projektu', () => {
+    for (const from of ['https://cizi.test/x.png', '//cizi.test/x.png', 'C:/x.png', 'file:///x.png']) {
+      const { svg } = drawingToSvg({ scale: 100, primitives: [{ ...image, src: from }] }, { pens: defaultPenTable(), widthPx: 100, box: { min: sq[0]!, max: sq[2]! } }); // prettier-ignore
+      expect(svg).not.toContain('<image');
+    }
+  });
 });

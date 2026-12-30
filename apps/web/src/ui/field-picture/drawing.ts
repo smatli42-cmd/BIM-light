@@ -2,6 +2,7 @@
 // Míra nebo hrana, která patří poli, nese data-d="<klíč pole>"; náhled ji zvýrazní, když je na poli myš nebo
 // kurzor (Preview.tsx). Barvy a tloušťky dávají třídy ve styles/field-picture.css. Obecné, bez závislosti
 // na druhu prvku. Písmo je v jednotkách obrázku (atribut SVG), aby se zvětšovalo s obrázkem.
+import { esc } from '../kit/svg-html.ts';
 import { rem, type P2 } from './solids.ts';
 
 export const f1 = (n: number): string => String(Math.round(n * 10) / 10);
@@ -17,7 +18,7 @@ export const dec1 = (v: number): string => f1(v).replace('.', ',');
 
 export const path = (pts: readonly P2[]): string => `M${pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L')}`;
 /** Klíč pole u dílu nebo míry; díl může patřit víc polím („fw fd color“). */
-export const keyed = (k?: string): string => (k ? ` data-d="${k}"` : '');
+export const keyed = (k?: string): string => (k ? ` data-d="${esc(k)}"` : '');
 export const poly = (cls: string, pts: readonly P2[], k?: string): string =>
   `<path class="${cls}"${keyed(k)} d="${path(pts)}Z"/>`;
 export const line = (cls: string, a: P2, b: P2, k?: string): string =>
@@ -32,7 +33,7 @@ export type Anchor = 'start' | 'middle' | 'end';
 export function text(p: P2, t: string, o: { anchor?: Anchor; soft?: boolean } = {}): string {
   const cls = o.soft ? 'lb mu' : 'lb';
   const size = o.soft ? ` font-size="${FONT_SMALL}"` : '';
-  return `<text class="${cls}"${size} x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="${o.anchor ?? 'start'}">${t}</text>`;
+  return `<text class="${cls}"${size} x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="${o.anchor ?? 'start'}">${esc(t)}</text>`;
 }
 
 const mid = (p: P2, anchor: Anchor, turn = '') =>
@@ -74,7 +75,7 @@ export function dim(a: P2, b: P2, label: string, o: DimOptions = {}): string {
   const ext = o.ext?.length ? `<path class="e" d="${o.ext.map((x) => path(x)).join('')}"/>` : '';
   return (
     `<g class="d${o.result ? ' res' : ''}${o.opt ? ' opt' : ''}"${keyed(o.k)}><path d="${path([a, b])}${tick(a)}${tick(b)}"/>${ext}` +
-    `<text ${mid(m, o.anchor ?? 'middle', rot)}>${label}</text></g>`
+    `<text ${mid(m, o.anchor ?? 'middle', rot)}>${esc(label)}</text></g>`
   );
 }
 
@@ -91,9 +92,9 @@ export function arc(
   const big = Math.abs(a1 - a0) > 180 ? 1 : 0;
   const t = at((a0 + a1) / 2, r + (o.gap ?? 11));
   return (
-    `<g class="d${o.opt ? ' opt' : ''}" data-d="${o.k}">` +
+    `<g class="d${o.opt ? ' opt' : ''}" data-d="${esc(o.k)}">` +
     `<path d="M${f1(s[0])} ${f1(s[1])}A${f1(r)} ${f1(r)} 0 ${big} ${a1 > a0 ? 0 : 1} ${f1(e[0])} ${f1(e[1])}"/>` +
-    `<text ${mid(t, 'middle')}>${label}</text></g>`
+    `<text ${mid(t, 'middle')}>${esc(label)}</text></g>`
   );
 }
 
@@ -106,7 +107,7 @@ export function ground(w: number, y: number): string {
 
 /** Celé schéma; bez popisku je jen ozdobou dlaždice (aria-hidden). */
 export function diagram(w: number, h: number, body: string, label?: string): string {
-  const aria = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+  const aria = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"';
   const size = `width="${rem(w)}" height="${rem(h)}" viewBox="0 0 ${w} ${h}" font-size="${FONT}"`;
   return `<svg class="fp-pic fp-dia" ${size} ${aria}>${body}</svg>`;
 }

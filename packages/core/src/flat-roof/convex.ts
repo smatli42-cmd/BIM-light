@@ -1,6 +1,8 @@
 // Pomocné výpočty spádové plochy: lineární funkce v půdorysu a řez konvexního mnohoúhelníku přímkou.
 import type { Vec2 } from '../geometry/index.ts';
 
+export { pointInPolygon as insidePolygon } from '../geometry/inside.ts';
+
 /** Lineární funkce v půdorysu: hodnota = a·x + b·y + c (mm přírůstku tloušťky). */
 export interface Lin {
   readonly a: number;
@@ -48,15 +50,4 @@ export function splitConvex(poly: readonly Vec2[], g: Lin): [Vec2[], Vec2[]] {
   });
   const ok = (r: Vec2[]) => (r.length >= 3 && Math.abs(area(r)) > 0.5 ? r : []);
   return [ok(pos), ok(neg)];
-}
-
-/** Leží bod uvnitř mnohoúhelníku? (paprsková metoda) */
-export function insidePolygon(p: Vec2, poly: readonly Vec2[]): boolean {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const a = poly[i] as Vec2;
-    const b = poly[j] as Vec2;
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
-  }
-  return inside;
 }

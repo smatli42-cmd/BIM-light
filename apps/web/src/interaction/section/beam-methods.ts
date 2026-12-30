@@ -27,11 +27,6 @@ export function inSectionParams(s: Session, sectionId: Id, a: Vec2, b?: Vec2) {
   };
 }
 
-/** Trám pod bodem výkresu řezu (nejbližší), nebo null. */
-export function beamInSectionAt(m: Model, sec: Section, p: Vec2, tol: number): Id | null {
-  return sectionPickAt(m, sec, p, tol).find((id) => m.elements[id]?.category === 'beam') ?? null;
-}
-
 /**
  * Pásek klikem v řezu: strana podle místa kliku podél vaznice (podélný řez), u příčného řezu do hloubky
  * pohledu (pásek je za rovinou řezu vidět).

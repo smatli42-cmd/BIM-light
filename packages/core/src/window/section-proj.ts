@@ -6,25 +6,28 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Opening } from '../opening/types.ts';
 import { toFrame, type SectionFrame } from '../section/frame.ts';
+import type { FrontDepth } from '../section/front.ts';
 import { frameOuter, viewedType, viewRings } from './outline.ts';
 import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
 import { sillOutlines, sillRing } from './sill.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { FillPrefix } from './fill-items.ts';
-import { allInside, clipMarks, clipShapes, viewBoxes, type DepthLine } from './view-clip.ts';
+import { allInside, clipMarks, clipShapes, EDGE_ON, viewBoxes, type DepthLine } from './view-clip.ts';
 import { viewMarks, type ViewMark } from './view-marks.ts';
 
 /** Převod roviny okna (x, z) v hloubce v do výkresu (u, z); null = okno není natočené k pohledu. */
 function mapper(p: FillPlace, f: SectionFrame, v: number): ((q: Vec2) => Vec2) | null {
   const a = toFrame(f, bodyPoint(p, 0, v));
   const b = toFrame(f, bodyPoint(p, p.width, v));
-  if (Math.abs(b.u - a.u) < 0.3 * p.width) return null;
+  if (Math.abs(b.u - a.u) < EDGE_ON * p.width) return null;
   return (q) => ({ x: toFrame(f, bodyPoint(p, q.x, v)).u, y: p.bottom + q.y });
 }
 
 export interface FillElevation {
   /** Hloubka líce rámu od roviny řezu (mm). */
   readonly depth: number;
+  /** Hloubka líce rámu v místě u, když okno stojí šikmo k pohledu. */
+  readonly front?: FrontDepth;
   readonly shapes: readonly PlanePolygon[];
   /** Celý obrys okna i se sklem (zakrývání v pohledu na fasádu). */
   readonly cover: readonly PlanePolygon[];
@@ -101,6 +104,11 @@ export function fillElevation(
   if (!view) return null;
   const map = mapper(p, f, near.v);
   if (!map) return null;
+  const [a, b] = line(near.v);
+  // Šikmo k pohledu jeden kraj okna ustupuje: zeď a ostění ho zakryjí podle hloubky v tom místě.
+  const slope = (b.d - a.d) / (b.u - a.u);
+  const at = (u: number) => view.depth + slope * (u - (a.u + b.u) / 2);
+  const front = Math.abs(b.d - a.d) > 1 ? { front: Object.assign(at, { breaks: [a.u, b.u] }) } : {};
   const v = viewedType(p.type, p.fill.mirror, p.width, p.height);
   const sills = opt.sills ? sillRings(p, f, outside) : [];
   const marks = viewMarks(p, { ...opt, outside }).map((k) => ({ ...k, points: k.points.map(map) }));
@@ -112,11 +120,12 @@ export function fillElevation(
       view.boxes,
     )
   )
-    return { depth: view.depth, shapes, cover, marks };
+    return { depth: view.depth, ...front, shapes, cover, marks };
   const cropped = clipShapes(shapes, view.boxes);
   if (!cropped.length) return null;
   return {
     depth: view.depth,
+    ...front,
     shapes: cropped,
     cover: clipShapes(cover, view.boxes),
     marks: clipMarks(marks, view.boxes),

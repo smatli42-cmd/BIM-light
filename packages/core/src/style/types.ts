@@ -229,7 +229,6 @@ export interface Style {
 
 /** Tovární předvolby stylů (základ 27): předlohy pro nový styl. */
 export type StylePresetKey = 'study' | 'project' | 'electro';
-export const STYLE_PRESET_KEYS = ['study', 'project', 'electro'] as const satisfies readonly StylePresetKey[];
 
 /** Tabulka tlouštěk čar (základ 32): pero × měřítko → mm na papíře. */
 export interface PenTable {

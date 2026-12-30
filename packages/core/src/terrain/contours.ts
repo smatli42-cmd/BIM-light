@@ -12,9 +12,6 @@ export interface Contour {
   readonly line: readonly JtskPoint[];
 }
 
-/** Rozteče, které jde zvolit (m). */
-export const CONTOUR_STEPS: readonly number[] = [0.25, 0.5, 1, 2, 5];
-
 type Corner = readonly [e: number, n: number, z: number];
 
 /** Průsečíky trojúhelníku s výškou `z`: úsečka, nebo nic. */

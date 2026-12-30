@@ -3,7 +3,7 @@
 // a styl je může přepsat (`style.lineMeanings`). Typy čar: ČSN 01 3420, ISO 128 (`docs/katalog-typu-car.md`).
 import type { Reason } from '../reason.ts';
 import type { DisplaySettings, Style } from '../types.ts';
-import { LINE_MEANING_KEYS, type LineMeaning, type LineMeaningKey, type LineMeanings } from './types.ts';
+import { type LineMeaning, type LineMeaningKey, type LineMeanings } from './types.ts';
 
 export interface LineMeaningDef {
   readonly key: LineMeaningKey;
@@ -97,8 +97,6 @@ export const LINE_MEANING_DEFS: readonly LineMeaningDef[] = [
 
 const byKey = new Map(LINE_MEANING_DEFS.map((d) => [d.key, d]));
 export const lineMeaningDef = (key: LineMeaningKey): LineMeaningDef => byKey.get(key) as LineMeaningDef;
-export const isLineMeaningKey = (k: string): k is LineMeaningKey =>
-  (LINE_MEANING_KEYS as readonly string[]).includes(k);
 
 /** Tovární tabulka významů čar (nový projekt, migrace starších projektů a balíčků). */
 export const defaultLineMeanings = (): LineMeanings =>

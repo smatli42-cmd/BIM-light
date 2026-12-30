@@ -6,7 +6,6 @@ import {
   pickFixtureTile,
   type FixtureTile,
 } from '../../interaction/tools/select/fixture-add.ts';
-import { fixturesOn } from '../../session/ceiling-fixture.ts';
 import type { Session } from '../../session/session.ts';
 import { Act, Grid, Section, Tile } from '../cabinet-menu/parts.tsx';
 
@@ -86,7 +85,6 @@ export const FixturePic = ({ kind }: { kind: FixtureKind | 'row' | null }) => (
 );
 
 export function AddFixture({ s, c }: { s: Session; c: Ceiling }) {
-  if (!fixturesOn()) return null;
   const solved = solvedCeiling(s.model, c.id);
   const old = solved ? adoptable(s.model, solved).length : 0;
   const armed = addingFixture(s);

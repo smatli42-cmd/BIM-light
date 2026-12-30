@@ -11,6 +11,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { openStorey } from '../../session/sets.ts';
 import { viewPicked } from '../../session/side-panel.ts';
+import { mayDelete } from '../../session/ask-on-sheets.ts';
 import {
   deleteView,
   duplicateRoomElevation,
@@ -92,7 +93,8 @@ export const keptReason = (x: ListItem): string =>
 /** V Pohledech řez, výkres místnosti a 3D jen odebere (v Projektu i na výkresech zůstane), jinak smaže. */
 export function removeRow(s: Session, x: ListItem, fromViews: boolean) {
   if (fromViews && x.kind !== 'view') removeFromViews(s, sourceOf(x));
-  else DELETE[x.kind]?.(s, x.id);
+  // Uložený pohled se ptá sám (session/view-actions.ts).
+  else if (x.kind === 'view' || mayDelete(s, [{ ...x, name: x.full }])) DELETE[x.kind]?.(s, x.id);
 }
 
 export function removeFromViews(s: Session, source: PlaceSource | null) {

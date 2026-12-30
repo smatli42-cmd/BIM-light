@@ -42,9 +42,3 @@ export function storeyLevel(model: Model, storeyId: Id, n: number): number | nul
   if (last && index + n === stack.length) return last.elevation + last.height;
   return null;
 }
-
-/** Nejvyšší N, které ještě má úroveň (počet podlaží nad + vršek budovy). */
-export function maxStoreysAbove(model: Model, storeyId: Id): number {
-  const { stack, index } = storeyStack(model, storeyId);
-  return stack.length - index;
-}

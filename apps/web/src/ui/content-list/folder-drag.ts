@@ -82,6 +82,12 @@ export interface FolderDrag {
   readonly picked: readonly ListItem[];
 }
 
+/** Prvek, od kterého tažení začalo: při označeném textu je cílem události samotný text (zkušební stavby 9-3). */
+export function dragFrom(e: Pick<DragEvent, 'target'>): Element | null {
+  const t = e.target as Element | Text | null;
+  return t && 'closest' in t ? t : (t?.parentElement ?? null);
+}
+
 /** Obsluha jedné skupiny; řádky a hlavička složky mají `draggable`. */
 export function groupDrag({ s, last, picked }: FolderDrag, g: ListGroup) {
   const target = (e: DragEvent): Target | null => {
@@ -93,7 +99,7 @@ export function groupDrag({ s, last, picked }: FolderDrag, g: ListGroup) {
   };
   return {
     onDragStart: (e: DragEvent) => {
-      const row = (e.target as HTMLElement).closest('.cl-row');
+      const row = dragFrom(e)?.closest('.cl-row');
       const key = row?.querySelector<HTMLElement>('[data-key]')?.dataset['key'];
       const item = g.items.find((x) => rowAt(g.key, x.key) === key);
       const all = item && picked.some((x) => x.key === item.key) ? picked : item ? [item] : [];
