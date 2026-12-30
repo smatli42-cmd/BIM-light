@@ -30,6 +30,15 @@ describe(`${K}: výběr, přesun, kopie, zrcadlení a mazání schodiště (spol
     expect(memberKind(ed.model, id)).toBe('stair');
   });
 
+  it('zkušební stavby 10-2: schodiště nad sebou – klik v horním podlaží vezme jeho schodiště, ne to zespodu', () => {
+    const { ed, run, id } = scene();
+    const [upper] = run('storey.duplicate', { storeyId: ed.model.stairs[id]!.storeyId });
+    const view = Object.values(ed.model.views).find((v) => v.storeyId === upper)!;
+    const hits = stairsAt(ed.model, view, { x: 1500, y: 900 });
+    expect(hits).toContain(id);
+    expect(ed.model.stairs[hits[0]!]?.storeyId).toBe(upper);
+  });
+
   it(`${K}: selection.move posune čáru i otvor ve stropě; selection.copy vytvoří druhé schodiště s otvorem`, () => {
     const { ed, run, id } = scene();
     const hole = stairHoles(ed.model, id)[0]!.outline[0]!;

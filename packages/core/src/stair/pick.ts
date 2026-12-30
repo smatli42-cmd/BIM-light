@@ -18,10 +18,16 @@ export function stairPlanLoops(model: Model, stair: Stair): (readonly Vec2[])[] 
   return [...g.layout.treads.map((t) => t.outline), ...g.layout.landings.map((l) => l.outline)];
 }
 
+/** Prvky podlaží pohledu před prvky zespodu: nad sebou leží ve stejném místě a klik má vzít ten zdejší. */
+export const ownStoreyFirst = <T extends { readonly storeyId: Id }>(view: View, items: readonly T[]): T[] => [
+  ...items.filter((it) => it.storeyId === view.storeyId),
+  ...items.filter((it) => it.storeyId !== view.storeyId),
+];
+
 export function stairsAt(model: Model, view: View, p: Vec2): Id[] {
   const st = categoryState(model.display, view, 'stair');
   if (!st.visible || st.locked) return [];
-  return allStairs(model)
+  return ownStoreyFirst(view, allStairs(model))
     .filter((s) => {
       if (s.variant.kind !== 'main' || !viewShows(model, view, s.id)) return false;
       const g = stairGeometry(model, s);

@@ -150,6 +150,10 @@ function addLevel(cuts: PlanCut[], c: PlanCut, bottom: number, top: number): voi
   else cuts.push({ ...c, bottom, top });
 }
 
+/** Plochá střecha leží na stěnách, které nad ni nevyčnívají (stěny pod ní); atika vyčnívá a střechu ořízne sama. */
+const coversWall = (m: Model, w: Wall, s: Slab, top: number): boolean =>
+  s.slabFunction === 'roof' && wallHeight(m, w).top <= top + 1;
+
 /** Výřezy desky a stěny s jednou skladbou (geometrie `g`). */
 function bandCuts(
   m: Model,
@@ -172,7 +176,7 @@ function bandCuts(
       .filter((l) => l.span.layer.function === 'core')
       .map((l) => priority(m, l.span.layer.materialId)),
   );
-  const wins = isStructural(s) && slabCorePriority(m, s) >= coreWall;
+  const wins = (isStructural(s) || coversWall(m, w, s, lv.top)) && slabCorePriority(m, s) >= coreWall;
   const { far } = layerSides(g.layers, plan);
   g.layers.forEach((layer, i) => {
     if (wins && !far.has(i)) {

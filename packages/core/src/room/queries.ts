@@ -1,5 +1,6 @@
 // Dotazy nad místnostmi (bez změn dat): seznam, spočítaná geometrie s kontrolou „nadbytečná“
 // (dvě místnosti téhož stavu a varianty ve stejném uzavřeném prostoru – platí první, Revit „Redundant Room“).
+import { decimalText, roundDecimals } from '../geometry/round.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
@@ -67,18 +68,24 @@ export const roomInfo = (model: Model, r: Room): RoomGeometry =>
   storedRoom(model, r) ?? roomGeometry(model, r);
 
 /** Plocha v m² zaokrouhlená podle ČSN 73 4301 (2 desetinná místa, volitelně 1). */
-export const areaM2 = (mm2: number, decimals = 2): number => {
-  const k = 10 ** decimals;
-  return Math.round((mm2 / 1e6) * k) / k;
-};
+export const areaM2 = (mm2: number, decimals = 2): number => roundDecimals(mm2 / 1e6, decimals);
 
 /** Plocha jako text „12,34 m²“ (české desetinné místo). */
-export const areaText = (mm2: number, decimals = 2): string =>
-  `${areaM2(mm2, decimals).toFixed(decimals).replace('.', ',')} m²`;
+export const areaText = (mm2: number, decimals = 2): string => `${decimalText(mm2 / 1e6, decimals)} m²`;
 
 /** Další volné číslo místnosti: „1.01“ v 1.NP (úroveň ±0), „2.01“ ve 2.NP, „0.01“ v 1.PP. Pořadí podlaží se
  *  počítá v jeho budově (podlaží jiné budovy ho neposouvají). */
 export function nextRoomNumber(model: Model, storeyId: Id): string {
+  const prefix = storeyNumber(model, storeyId);
+  const used = new Set(allRooms(model).map((r) => r.number));
+  for (let i = 1; ; i++) {
+    const n = `${prefix}.${String(i).padStart(2, '0')}`;
+    if (!used.has(n)) return n;
+  }
+}
+
+/** Číslo podlaží na začátku čísla místnosti: 1.NP = 1, 2.NP = 2, 1.PP = 0. */
+export function storeyNumber(model: Model, storeyId: Id): string {
   const buildingId = model.storeys[storeyId]?.buildingId;
   const own = Object.values(model.storeys).filter((s) => s.buildingId === buildingId);
   const storeys = own.sort((a, b) => a.elevation - b.elevation);
@@ -86,10 +93,5 @@ export function nextRoomNumber(model: Model, storeyId: Id): string {
     0,
     storeys.findIndex((s) => s.elevation >= -1),
   );
-  const prefix = String(storeys.findIndex((s) => s.id === storeyId) - ground + 1);
-  const used = new Set(allRooms(model).map((r) => r.number));
-  for (let i = 1; ; i++) {
-    const n = `${prefix}.${String(i).padStart(2, '0')}`;
-    if (!used.has(n)) return n;
-  }
+  return String(storeys.findIndex((s) => s.id === storeyId) - ground + 1);
 }

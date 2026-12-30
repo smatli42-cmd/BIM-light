@@ -156,4 +156,23 @@ describe('fronta K7-3: kopie místnosti dostane číslo svého podlaží', () =>
     expect(numbers(storeyId)).toEqual(['1.01', '1.02']);
     expect(numbers(copy!)).toEqual(['2.01', '2.02']);
   });
+
+  it('zkušební stavby 10-1: čísla podle bytů „1A.01“ mají v kopii i po vložení „2A.01“, ne pořadí', () => {
+    const f = fixture();
+    const storeyId = f.storeyId;
+    f.run('wall.rectangle', { storeyId, typeId: f.type('Zdivo 300'), a: vec(0, 0), b: vec(9000, 6000) });
+    f.line(vec(4500, 0), vec(4500, 6000));
+    f.run('room.create', { storeyId, point: vec(2000, 3000), number: '1A.01' });
+    f.run('room.create', { storeyId, point: vec(7000, 3000), number: '101' });
+    const [copy] = f.run('storey.duplicate', { storeyId });
+    const numbers = (id: string) =>
+      Object.values(f.model.rooms)
+        .filter((r) => r.storeyId === id)
+        .map((r) => r.number);
+    expect(numbers(copy!)).toEqual(['2A.01', '201']);
+    const [empty] = f.run('storey.insert', { storeyId: copy!, where: 'above' });
+    const roomIds = Object.values(f.model.rooms).flatMap((r) => (r.storeyId === storeyId ? [r.id] : []));
+    f.run('selection.copy', { roomIds, vector: { x: 0, y: 0, z: 0 }, storeyId: empty! });
+    expect(numbers(empty!)).toEqual(['3A.01', '301']);
+  });
 });

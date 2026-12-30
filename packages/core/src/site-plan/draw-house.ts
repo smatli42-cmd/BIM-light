@@ -1,4 +1,5 @@
 // Stavba v situaci a kóty odstupů od hranic řešeného pozemku (navrh-situace 6.4, 6.7).
+import { decimalText } from '../geometry/round.ts';
 import type { PlanBox } from './frame.ts';
 import { drawMarker } from '../dimension/marker.ts';
 import { readableAngle } from '../dimension/layout-text.ts';
@@ -44,7 +45,7 @@ export function house({ m, g, view, gx, text: k }: SiteCtx): Primitive[] {
 }
 
 /** „9,00“ */
-export const metres = (mm: number) => (mm / 1000).toFixed(2).replace('.', ',');
+export const metres = (mm: number) => decimalText(mm / 1000, 2);
 
 /** Místo kolem kót odstupů, kam se názvy nepíšou. */
 export function setbackBoxes({ m, g, view, gx, text: big }: SiteCtx): PlanBox[] {
