@@ -117,9 +117,17 @@ function doneText(files: readonly PdfFileOut[]): string {
     : `Uloženo ${files.length} PDF (${size})`;
 }
 
-/** Uloží hotové soubory přes Platform. */
-export async function savePdf(files: readonly PdfFileOut[]) {
-  for (const f of files) await browserPlatform.writeBytes(f.name, f.bytes);
+/** Kolik stažení po sobě prohlížeč dovolí: jedenácté během chvilky Chrome tiše zahodí. */
+const BURST = 10;
+const BURST_PAUSE = 1500;
+const wait = (ms: number) => new Promise<void>((done) => void setTimeout(done, ms));
+
+/** Uloží hotové soubory přes Platform; po každé desítce počká, aby prohlížeč žádný nezahodil. */
+export async function savePdf(files: readonly PdfFileOut[], pause = wait) {
+  for (const [i, f] of files.entries()) {
+    if (i && i % BURST === 0) await pause(BURST_PAUSE);
+    await browserPlatform.writeBytes(f.name, f.bytes);
+  }
 }
 
 function finish(s: Session, outcome: PdfOutcome | null) {

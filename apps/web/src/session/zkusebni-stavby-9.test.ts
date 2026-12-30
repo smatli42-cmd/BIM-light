@@ -1,7 +1,9 @@
 // Zkušební stavba 9: sada výkresů domu (docs/revize/2026-12-30-vykresy.md).
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { browserPlatform } from '../platform/browser.ts';
 import { mayDelete } from './ask-on-sheets.ts';
 import { deleteStorey } from '../ui/storeys/storey-actions.ts';
+import { savePdf } from './pdf-export.ts';
 import { Session } from './session.ts';
 
 const created = (r: ReturnType<Session['run']>) => {
@@ -44,5 +46,23 @@ describe('zkušební stavby 9-4: smazání řezu nebo výkazu, který je na výk
     deleteStorey(p, onSheet, answer(true));
     expect(p.model.storeys[onSheet]).toBeUndefined();
     expect(asked).toHaveLength(2);
+  });
+});
+
+describe('zkušební stavby 9-8: export každého výkresu zvlášť', () => {
+  it('po deseti souborech počká, jinak Chrome jedenáctý tiše zahodí', async () => {
+    const log: string[] = [];
+    const write = vi.spyOn(browserPlatform, 'writeBytes').mockImplementation(async (name) => {
+      log.push(name);
+    });
+    const files = Array.from({ length: 21 }, (_, i) => ({
+      name: `${i + 1}`,
+      bytes: new Uint8Array(),
+      notes: [],
+    }));
+    await savePdf(files as unknown as Parameters<typeof savePdf>[0], async () => void log.push('pauza'));
+    write.mockRestore();
+    expect(log.filter((x) => x !== 'pauza')).toHaveLength(21);
+    expect([log.indexOf('pauza'), log.lastIndexOf('pauza')]).toEqual([10, 21]);
   });
 });
