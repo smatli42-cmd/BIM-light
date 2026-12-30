@@ -1,8 +1,10 @@
 // Zákony výkazů (schválné chyby 30. 12. 2026): ať se výkaz filtruje nebo seskupí jakkoli, části dají dohromady celek.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { sequentialIds } from '../ids/index.ts';
+import { FUNCTION_RULES, typeFunction } from '../item/functions.ts';
 import { STATUSES, type Model, type Status } from '../model/types.ts';
 import { buildSample, findSample } from '../samples/index.ts';
+import { isBalconyDoor } from '../window/describe.ts';
 import { computeSchedule, SCHEDULE_SOURCE_DEFS } from './compute.ts';
 import { roundDecimals } from './fields.ts';
 import { hasStoreyFilter } from './source-scope.ts';
@@ -102,5 +104,33 @@ describe.each(SAMPLES)(`${T}: ukázka %s`, (key) => {
           sums(source, items(source, {}, { groupBy: [f.key], itemize: false })),
           `${source} podle ${f.key}`,
         ).toEqual(sums(source, items(source)));
+  });
+
+  it(`${T}: každý prvek modelu má ve výkazu svůj řádek a kus`, () => {
+    const elements = Object.values(m.elements);
+    const of = (category: string) => elements.filter((e) => e.category === category).length;
+    const kinds = (x: { fill?: { typeId: string } | null | undefined }[]) =>
+      x.flatMap((o) => (o.fill ? [m.windowTypes[o.fill.typeId]] : []));
+    const inWalls = kinds(Object.values(m.openings));
+    const inRoof = kinds(Object.values(m.slabOpenings)).length;
+    const doors = inWalls.filter((t) => t?.kind === 'door' && !isBalconyDoor(t)).length;
+    const pieces = (schedule: string) =>
+      Object.values(m.items).filter(
+        (x) => FUNCTION_RULES[typeFunction(m.itemTypes[x.typeId])].schedule === schedule,
+      ).length;
+    const want: Partial<Record<ScheduleSource, number>> = {
+      ...{ walls: of('wall'), slabs: of('slab'), rooms: Object.keys(m.rooms).length, doors },
+      windows: inWalls.length - doors + inRoof,
+      'roof-windows': inRoof,
+      stairs: Object.keys(m.stairs).length,
+      furniture: Object.keys(m.cabinets).length + pieces('furniture'),
+      ...{ appliances: pieces('appliances'), sanitary: pieces('sanitary') },
+    };
+    const got = Object.keys(want).map((source) => {
+      // Nadpis sestavy nábytku kus nemá, řádky ostatních výkazů jsou po jednom kusu.
+      const rows = items(source as ScheduleSource);
+      return [source, rows.reduce((t, r) => t + (Number(r.cells['count']) || 0), 0)];
+    });
+    expect(Object.fromEntries(got)).toEqual(want);
   });
 });
