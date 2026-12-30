@@ -5,6 +5,7 @@ import { slabCut, wallCut } from '../section/cut.ts';
 import { sectionFrame } from '../section/frame.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
+import { slabCutsByWalls, wallLayerSlabCuts } from './slab-wall.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
@@ -92,6 +93,24 @@ describe('napojení desky na stěnu podle priority materiálů (Archicad priorit
       topOffset: top,
     });
     expect(wallQuantities(f.model, f.wall(wall), 0).volume).toBeLessThan(before);
+  });
+
+  it('zkušební stavby 10-3: plochá střecha leží na zdivu pod sebou, atika ji dál ořízne', () => {
+    const f = fixture();
+    const { wall, slab } = scene(f);
+    f.run('slab.update', { slabIds: [slab.id], slabFunction: 'roof' });
+    const core = wallGeometry(f.model, f.wall(wall)).layers.findIndex(
+      (l) => l.span.layer.function === 'core',
+    );
+    const cutsBy = () => wallLayerSlabCuts(f.model, wall, core).map((c) => c.by);
+    expect(cutsBy()).toEqual([slab.id]);
+    // Stěna vytažená nad střechu = atika: zůstane celá a střechu ořízne.
+    f.run('wall.setHeight', {
+      wallIds: [wall],
+      height: { baseOffset: 0, top: { kind: 'storey', storeys: 1, offset: 600 } },
+    });
+    expect(cutsBy()).toEqual([]);
+    expect(slabCutsByWalls(f.model, slab.id).some((c) => c.by === wall)).toBe(true);
   });
 
   it('priorita materiálů: vnitřní nosná stěna pod stropem po obou stranách – deska prořízne jádro i obě omítky', () => {
