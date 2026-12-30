@@ -88,7 +88,7 @@ function followView(b: Model, after: Model, viewId: Id, newId: IdGenerator, note
   const storeyId = after.views[viewId]?.storeyId ?? '';
   let m = after;
   const main = after.sheets[sheetId] && mainSectionOf(after, after.sheets[sheetId])?.source.id;
-  if (main) m = followMainSection(b, m, main, storeyId);
+  if (main) m = followMainSection(b, m, main, storeyId, newId);
   m = followDetails(b, m, viewId, newId);
   m = followPlanDims(b, m, viewId, newId);
   const sheet = m.sheets[sheetId];

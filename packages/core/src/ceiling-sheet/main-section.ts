@@ -10,6 +10,7 @@ import { textWidth } from '../drawing/text-width.ts';
 import { dist, type Vec2 } from '../geometry/index.ts';
 import type { Id, IdGenerator } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { omitIds } from '../model/update.ts';
 import type { SectionDimension, SectionDimRef } from '../section-dim/types.ts';
 import { annotationFacts } from '../section/facts.ts';
 import { sectionFrame, toFrame } from '../section/frame.ts';
@@ -55,10 +56,13 @@ function belowMark(m: Model, section: Section, height: number): Pick<AutoDim, 't
   return over > 0 ? { textShift: -over } : {};
 }
 
-/** Výškové kóty řezu podle podhledu, kterým vede. */
+/**
+ * Výškové kóty řezu podle podhledu, kterým vede. V podkroví žádné: vlevo od stěny je střecha a výšky ukazují míry
+ * podkroví (ceiling/attic-dims.ts) se značkou podhledu.
+ */
 export function sectionAutoDims(m: Model, section: Section, storeyId: Id): AutoDim[] {
   const s = mainCeiling(m, storeyId);
-  if (!s) return [];
+  if (!s || s.slopes.length) return [];
   const ref = (level: string): SectionDimRef => ({ kind: 'ceiling', ceilingId: s.ceiling.id, level });
   const height = s.top - (s.levels.find((l) => l.id === BASE_LEVEL)?.bottom ?? s.top);
   const offset = sectionCrop(s, section).min.x + LINE * section.scale;
@@ -104,11 +108,34 @@ export function moveDims(m: Model, sectionId: Id, was: readonly AutoDim[], now: 
   return { ...m, sectionDims: { ...m.sectionDims, ...Object.fromEntries(moved.map((d) => [d.id, d])) } };
 }
 
+/** Rovný podhled se změnil na podkroví: kóty na místě od programu zmizí. Zpátky na rovný se zase založí. */
+function switchDims(
+  m: Model,
+  section: Section,
+  [was, now]: readonly [readonly AutoDim[], readonly AutoDim[]],
+  newId: IdGenerator,
+): Model {
+  const own = Object.values(m.sectionDims).filter((d) => d.sectionId === section.id);
+  if (!was.length && now.length)
+    return own.some((d) => d.a.kind === 'ceiling') ? m : addDims(m, section, now, newId);
+  if (now.length) return m;
+  const auto = (d: SectionDimension) =>
+    was.some((x) => refsOf(x) === refsOf(d) && Math.abs(x.offset - d.offset) < 0.5);
+  const gone = own.filter((d) => !d.locked && auto(d)).map((d) => d.id);
+  return gone.length ? { ...m, sectionDims: omitIds(m.sectionDims, gone) } : m;
+}
+
 const sameLine = (a: readonly Vec2[], b: readonly Vec2[]) =>
   a.length === b.length && a.every((p, i) => dist(p, b[i] as Vec2) < 1);
 
 /** Řez výkresu za podhledem: čára, dokud na ni uživatel nesáhl, a kóty. */
-export function followMainSection(b: Model, m: Model, sectionId: Id, storeyId: Id): Model {
+export function followMainSection(
+  b: Model,
+  m: Model,
+  sectionId: Id,
+  storeyId: Id,
+  newId: IdGenerator,
+): Model {
   const [was, now] = [b.sections[sectionId], m.sections[sectionId]];
   const [old, s] = [mainCeiling(b, storeyId), mainCeiling(m, storeyId)];
   if (!was || !now || !old || !s) return m;
@@ -121,5 +148,6 @@ export function followMainSection(b: Model, m: Model, sectionId: Id, storeyId: I
   const own = auto && !sameLine(now.points, line);
   const next = own ? { ...now, points: line } : now;
   const out = own ? { ...m, sections: { ...m.sections, [next.id]: next } } : m;
-  return moveDims(out, sectionId, sectionAutoDims(b, was, storeyId), sectionAutoDims(out, next, storeyId));
+  const dims = [sectionAutoDims(b, was, storeyId), sectionAutoDims(out, next, storeyId)] as const;
+  return switchDims(moveDims(out, sectionId, ...dims), next, dims, newId);
 }

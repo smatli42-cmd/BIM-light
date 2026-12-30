@@ -92,6 +92,21 @@ describe(`${P}: další pokoje`, () => {
     expect(label!.at.y + (label!.h * 100) / 2).toBeLessThan(1300);
   });
 
+  it(`${P} / 7: výkres podkroví nemá výškové kóty přes střechu; rovný podhled je má a přepnutí je ubere i vrátí`, () => {
+    const t = atticRoom();
+    const [ceilingId = ''] = t.f.run('ceiling.create', { roomId: t.roomId, clearHeight: 2500 });
+    const dims = () => Object.values(t.f.model.sectionDims).length;
+    const viewId = Object.values(t.f.model.views).find((v) => v.kind === 'ceiling')?.id;
+    t.f.run('ceiling.createSheet', { viewId });
+    expect(dims()).toBe(2);
+    t.f.run('ceiling.setAttic', { ceilingId, path: 'front' });
+    expect(dims()).toBe(0);
+    t.f.run('ceiling.createSheet', { viewId });
+    expect(dims()).toBe(0);
+    t.f.run('ceiling.setAttic', { ceilingId, path: 'off' });
+    expect(dims()).toBe(2);
+  });
+
   it(`${P} / 3: u střechy až k podlaze předstěna nepřibude a program řekne proč`, () => {
     const t = made('collar', 0);
     const r = t.f.editor.execute('ceiling.setAttic', { ceilingId: t.id, path: 'front' });
