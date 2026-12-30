@@ -1,10 +1,12 @@
 // Rozbalovací volba spodní lišty (koncepce rozhraní, část 2 G): tlačítko „popisek ›“, nad ním nabídka
 // v sekcích, zaškrtnutá položka = aktuální stav. Klik mimo nabídku nebo Esc ji zavře.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../icons/Icon.tsx';
 import { Chevron } from '../kit/Chevron.tsx';
 import type { IconName } from '../icons/paths.ts';
 import { useEsc } from '../kit/use-esc.ts';
+
+const EDGE = 8;
 
 export interface MenuItem {
   readonly label: string;
@@ -21,6 +23,16 @@ export interface MenuSection {
   readonly items: readonly MenuItem[];
 }
 
+/** Nabídka roste nahoru: v nízkém okně končí u horního okraje a zbytek se v ní posouvá. */
+function useRoomAbove(open: boolean) {
+  const pop = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = pop.current;
+    if (open && el) el.style.maxHeight = `${Math.floor(el.getBoundingClientRect().bottom - EDGE)}px`;
+  }, [open]);
+  return pop;
+}
+
 export function BarMenu(props: {
   label: string;
   title: string;
@@ -32,6 +44,7 @@ export function BarMenu(props: {
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
+  const pop = useRoomAbove(open);
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
@@ -47,7 +60,7 @@ export function BarMenu(props: {
         {props.down ? <Chevron /> : <span class="muted">›</span>}
       </button>
       {open && (
-        <div class="bar-pop" role="menu" data-testid={`${props.testid}-menu`}>
+        <div ref={pop} class="bar-pop bar-list" role="menu" data-testid={`${props.testid}-menu`}>
           {props.sections.map((sec, i) => (
             <div key={i} class="bar-sec">
               {sec.title && <div class="bar-sec-title">{sec.title}</div>}

@@ -56,17 +56,48 @@ export type Level = 0 | 1 | 2;
 const TOP = 3.75;
 const HEAD = 1.83;
 const ROW = 2.83;
+/** Mezera mezi skupinami bez nadpisů. */
+const GAP = 0.25;
 
-function groupHeight(g: PalGroup, level: Level): number {
+function groupHeight(g: PalGroup, level: Level, cols: number): number {
   const n = level === 2 ? 1 : (level ? g.tools : flatTools(g)).length;
-  return HEAD + Math.ceil(n / 2) * ROW;
+  return HEAD + Math.ceil(n / cols) * ROW;
 }
+
+/** Výška celé palety (rem) při daném sbalení a počtu sloupců. */
+const height = (groups: readonly PalGroup[], lv: readonly Level[], cols: number) =>
+  TOP + groups.reduce((n, g, i) => n + groupHeight(g, lv[i] ?? 0, cols), 0);
 
 /** Jak moc se které skupiny sbalí, aby se paleta vešla na výšku `avail` (rem) bez posouvání. */
 export function paletteLevels(groups: readonly PalGroup[], avail: number): readonly Level[] {
   const lv: Level[] = groups.map(() => 0);
-  const sum = () => TOP + groups.reduce((n, g, i) => n + groupHeight(g, lv[i] ?? 0), 0);
   for (const l of [1, 2] as const)
-    for (let i = groups.length - 1; i >= l - 1 && sum() > avail; i--) lv[i] = l;
+    for (let i = groups.length - 1; i >= l - 1 && height(groups, lv, 2) > avail; i--) lv[i] = l;
   return lv;
+}
+
+/** Sloupce ikon a zda jsou vidět nadpisy skupin. */
+export interface PalLayout {
+  readonly cols: number;
+  readonly heads: boolean;
+}
+
+/** Od nejhezčího rozvržení k nejnižšímu; poslední se použije, i kdyby nestačilo. */
+const LAYOUTS: readonly PalLayout[] = [
+  ...[2, 3, 4].map((cols) => ({ cols, heads: true })),
+  ...[3, 4, 5, 6].map((cols) => ({ cols, heads: false })),
+];
+
+/**
+ * Dva sloupce s nadpisy; v okně tak nízkém, že nestačí ani sbalení (zvětšený notebook), přibudou sloupce a pak
+ * zmizí nadpisy – všechny nástroje zůstanou v okně.
+ */
+export function paletteLayout(
+  groups: readonly PalGroup[],
+  levels: readonly Level[],
+  avail: number,
+): PalLayout {
+  const need = (l: PalLayout) =>
+    height(groups, levels, l.cols) - (l.heads ? 0 : groups.length * (HEAD - GAP));
+  return LAYOUTS.find((l) => need(l) <= avail) ?? LAYOUTS.at(-1)!;
 }
