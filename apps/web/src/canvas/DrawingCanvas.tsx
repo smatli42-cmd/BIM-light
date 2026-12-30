@@ -6,6 +6,7 @@ import { activate } from '../session/windows.ts';
 import type { Session } from '../session/session.ts';
 import { onDrawingFontLoaded } from '../render/drawing-font.ts';
 import { planKey, registerSurface } from '../ai/live/live-surfaces.ts';
+import { fitCanvas } from './canvas-size.ts';
 
 const raw = (e: MouseEvent, el: HTMLElement): RawPointer => {
   const r = el.getBoundingClientRect();
@@ -61,11 +62,7 @@ function attachCanvas(
     if (!frame) frame = requestAnimationFrame(paint);
   };
   const resize = () => {
-    const ratio = window.devicePixelRatio || 1;
-    const { width, height } = canvas.getBoundingClientRect();
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    session.windows[index]?.viewport.resize(width, height);
+    fitCanvas(canvas, session.windows[index]?.viewport);
     schedule(true);
   };
   resize();

@@ -2,7 +2,7 @@
 // editor-paint.ts); zvolený dílec je zvýrazněný.
 // Velké plátno: klik vybere část (session/cabinet-editor-pick.ts), kolečko přiblíží. Malé je jen
 // obrázek.
-import { fitCanvas } from '../canvas-size.ts';
+import { fitCanvas } from '../../canvas/canvas-size.ts';
 import { EDITOR_SCALE } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';

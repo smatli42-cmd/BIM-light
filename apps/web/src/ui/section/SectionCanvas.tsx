@@ -16,6 +16,7 @@ import { activate } from '../../session/windows.ts';
 import type { Vec2 } from '@bim-light/core';
 import { cardTimer, type CardState } from './section-card.ts';
 import { sectionPainter } from './section-paint.ts';
+import { fitCanvas } from '../../canvas/canvas-size.ts';
 
 /** Pole trackeru u kurzoru okna řezu. */
 export interface SectionTrackerState {
@@ -58,11 +59,7 @@ function attach(canvas: HTMLCanvasElement, p: CanvasProps): () => void {
     sectionId,
   );
   const resize = () => {
-    const ratio = window.devicePixelRatio || 1;
-    const { width, height } = canvas.getBoundingClientRect();
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    v.resize(width, height);
+    fitCanvas(canvas, v);
     schedule();
   };
   const card = cardTimer(

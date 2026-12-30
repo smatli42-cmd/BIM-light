@@ -6,6 +6,7 @@ import type { BlockInput } from './block-input.ts';
 import { paintBlock } from './block-paint.ts';
 import { onImageLoaded } from '../../render/image-cache.ts';
 import { wheelZoomStep } from '../../canvas/wheel.ts';
+import { fitCanvas } from '../../canvas/canvas-size.ts';
 
 type Handlers = Record<string, (e: never) => void>;
 
@@ -91,11 +92,7 @@ export function attachBlockCanvas(canvas: HTMLCanvasElement, s: Session, input: 
     if (!frame) frame = requestAnimationFrame(() => ((frame = 0), paint()));
   };
   const resize = () => {
-    const ratio = window.devicePixelRatio || 1;
-    const { width, height } = canvas.getBoundingClientRect();
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    input.v.resize(width, height);
+    fitCanvas(canvas, input.v);
     schedule();
   };
   const unlisten = listen(canvas, s, input, schedule);

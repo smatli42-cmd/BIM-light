@@ -7,6 +7,7 @@ import type { Session } from '../../session/session.ts';
 import type { Editor2DInput } from './host.ts';
 import { paintEditor2D } from './paint.ts';
 import { wheelZoomStep } from '../../canvas/wheel.ts';
+import { fitCanvas } from '../../canvas/canvas-size.ts';
 
 type Handlers = Record<string, (e: never) => void>;
 
@@ -84,11 +85,7 @@ export function attachEditor2DCanvas(canvas: HTMLCanvasElement, s: Session, h: E
     if (!frame) frame = requestAnimationFrame(() => ((frame = 0), paint()));
   };
   const resize = () => {
-    const ratio = window.devicePixelRatio || 1;
-    const { width, height } = canvas.getBoundingClientRect();
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    h.v.resize(width, height);
+    fitCanvas(canvas, h.v);
     schedule();
   };
   const unlisten = listen(canvas, s, h, schedule);

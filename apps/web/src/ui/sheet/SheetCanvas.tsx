@@ -1,6 +1,6 @@
 // Plátno výkresu (návrh výkresových listů 3.5): při otevření se list vejde do okna; překreslí se při každé
 // změně modelu (kresby jsou živé – nic se neukládá jako obrázek). Ovládání v sheet-input.ts.
-import { fitCanvas } from '../canvas-size.ts';
+import { fitCanvas } from '../../canvas/canvas-size.ts';
 import { fieldKeepsKey } from '../../keys/field.ts';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Vec2 } from '@bim-light/core';

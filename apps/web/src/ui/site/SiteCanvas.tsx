@@ -13,6 +13,7 @@ import type { Session } from '../../session/session.ts';
 import { activate } from '../../session/windows.ts';
 import type { SectionTrackerState } from '../section/SectionCanvas.tsx';
 import { sitePainter } from './site-paint.ts';
+import { fitCanvas } from '../../canvas/canvas-size.ts';
 
 /** Tisk situace má jít i bez internetu: jeho knihovny se načtou v klidu po otevření okna. */
 function warmPrint(): () => void {
@@ -44,11 +45,7 @@ function attach(canvas: HTMLCanvasElement, { s, viewId, index, onTracker }: Canv
   const controller = new Controller(s, surface);
   const paint = sitePainter(canvas, surface, () => controller.panning);
   const resize = () => {
-    const ratio = window.devicePixelRatio || 1;
-    const { width, height } = canvas.getBoundingClientRect();
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    v.resize(width, height);
+    fitCanvas(canvas, v);
     schedule();
   };
   resize();

@@ -1,7 +1,7 @@
 // Plátno výkresu obkladu v pracovním okně: kresba z jádra (drawRoomElevation) přes stejné vykreslení primitiv
 // jako půdorys a řez (pera podle měřítka pohledu), kolečko přiblíží, při otevření se výkres vejde do okna.
 // Překreslí se při každé změně modelu (kresba se počítá z modelu, nic se neukládá).
-import { fitCanvas } from '../canvas-size.ts';
+import { fitCanvas } from '../../canvas/canvas-size.ts';
 import { drawRoomElevation, type Drawing, type Vec2 } from '@bim-light/core';
 import { useEffect, useRef } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';
