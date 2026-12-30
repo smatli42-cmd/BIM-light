@@ -3,9 +3,10 @@
 // Na titulní list se umístí jako každý výkaz (kresba druhu schedule). Filtr podlaží, stavů a variant se
 // na výkresy nevztahuje (výkres je za celý projekt) – zdroj ho nečte.
 import type { Model } from '../model/types.ts';
-import { sheetName, sheetScale } from '../sheet/fields.ts';
+import { sheetDataValue, sheetName, sheetScale } from '../sheet/fields.ts';
 import { orderedFolders, sheetNumber, sheetsInFolder } from '../sheet/folders.ts';
 import { formatLabel } from '../sheet/formats.ts';
+import { czDate } from '../sheet/title-block-cells.ts';
 import type { Sheet } from '../sheet/types.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import type { ScheduleRow } from './types.ts';
@@ -26,6 +27,9 @@ function row(m: Model, sheet: Sheet, folder: string, order: number): ScheduleRow
     format: formatLabel(sheet.format),
     scale: sheetScale(m, sheet),
     folder,
+    // Stejně jako razítko: prázdný údaj výkresu bere údaj projektu (návrhy 12-30, A3).
+    issueDate: czDate(sheetDataValue(m, sheet, 'issueDate')),
+    revision: sheetDataValue(m, sheet, 'revision'),
     count: 1,
   };
 }
@@ -39,6 +43,8 @@ export const SHEETS_SOURCE: ScheduleSourceDef = {
     text('format', 'Formát'),
     text('scale', 'Měřítko'),
     text('folder', 'Část'),
+    text('issueDate', 'Datum'),
+    text('revision', 'Změna'),
     num('count', 'Počet', 'ks', 0),
   ],
   defaultFields: ['number', 'name', 'format', 'scale'],

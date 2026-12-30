@@ -90,7 +90,8 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   výkaz na výkres (nebo v okně výkazu *Umístit na výkresy*, dlouhý výkaz se rozdělí na víc listů). Je to stejná tabulka jako v okně výkazu – po změně modelu se sama přepočítá. Titulek je
   název výkazu nad tabulkou.
 - **Seznam výkresů:** nový výkaz se zdrojem *Výkresy (seznam výkresů)* – číslo, název, formát a měřítko v pořadí
-  Organizátoru. Dej ho na titulní list jako každý výkaz.
+  Organizátoru. Dej ho na titulní list jako každý výkaz. V nastavení výkazu jde přidat sloupce **Datum** a **Změna**;
+  ukazují totéž co razítko (prázdný údaj výkresu se bere z Informací o projektu).
 - **Export do PDF**: *Soubor › Exportovat PDF…* nebo tlačítko na otevřeném výkresu – [podrobně](napoveda:export-pdf).
 - **Nejmenší, kam se vejde** (info box › List): zvolí nejmenší formát (A4 → A0, pak A4×n), do kterého se
   vejdou kresby, texty a razítko. Obsah zůstane na místě vůči razítku vpravo dole.
@@ -108,7 +109,7 @@ otočení `sheet.rotateDrawing`, čára rámečku `sheet.setFrame` › *visible*
 deleteDim`, posun `selection.move › draftIds, vector`, nové razítko na výkres `titleBlock.create › sheetId`, kresba `draft.create › titleBlockId`, výběr
 `sheet.update › titleBlockId`; dotazy `titleBlock.list` a `titleBlock.fields`. Logo: `project.setInfo ›
 officeLogo` (data URL). Obsah výkresu: text `draft.create › sheetId`, výkaz `sheet.place › source { kind:
-schedule }`, seznam výkresů `schedule.create { source: sheets }`, `sheet.fitFormat`; `sheet.drawings` vrátí
+schedule }`, seznam výkresů `schedule.create { source: sheets }` (datum a změna: sloupce *issueDate* a *revision* v `schedule.update`), `sheet.fitFormat`; `sheet.drawings` vrátí
 i *texts* a *smallestFormat*.
 
 ## Zatím ne
