@@ -5,6 +5,7 @@ import { vec } from '../geometry/index.ts';
 import { gutterSection } from '../roof-edge/profiles.ts';
 import { polygonArea, signedArea } from '../slab/geometry.ts';
 import { fixture } from '../testing/fixture.ts';
+import type { Wall } from '../wall/types.ts';
 import { copingMesh, copingShape } from './coping.ts';
 import { parapetRoof } from './recipe.ts';
 import { wallCopingReport } from './report.ts';
@@ -30,6 +31,27 @@ describe(`${N}: přehled atiky a oplechování`, () => {
       expect(rest).toEqual([]);
       // Koruna +4,300, povrch u hrany +3,720 (vpusť) + spád: nejvýš +3,800 v rohu.
       expect(p).toMatchObject({ slabId: r.slabId, aboveSurface: 500 });
+    }
+  });
+
+  it(`${N} 3: plech stěny, která se potom ohne, zmizí a přehled řekne proč; rovná stěna důvod nemá`, () => {
+    const f = fixture();
+    const height = { baseStoreyId: f.storeyId, baseOffset: 0, top: { kind: 'height', value: 1000 } };
+    const path = { kind: 'line', start: vec(0, 0), end: vec(4000, 0) };
+    const [id = ''] = f.run('wall.create', {
+      storeyId: f.storeyId,
+      typeId: f.type('Zdivo 300'),
+      path,
+      height,
+    });
+    expect(wallCopingReport(f.model, f.wall(id)).problem).toBeNull();
+    f.run('wall.setCoping', { wallIds: [id], coping: {} });
+    expect(wallCopingReport(f.model, f.wall(id)).problem).toBeNull();
+    const taper = { ...f.wall(id), taper: { side: 'ref', offset: 50 } } as unknown as Wall;
+    const attached = { ...f.wall(id), roofAttach: { roofIds: ['x'], offset: 0 } } as unknown as Wall;
+    for (const w of [taper, attached]) {
+      expect(copingShape(f.model, w)).toBeNull();
+      expect(wallCopingReport(f.model, w).problem).toMatch(/jen přímá stěna s rovným vrškem/);
     }
   });
 
