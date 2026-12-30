@@ -74,19 +74,19 @@ commitem `75779836b`: řada kót bere ohled na značky řezů, které už ve vý
 
 ## Druhé kolo: opravy a zbylé příklady
 
-P10 na `c377208c5`, P11 na `484dbd31c`, zakrývání na `e26987ae0`.
+P10 na `c377208c5` a potom `d2255fbfd`, P11 na `484dbd31c`, zakrývání na `e26987ae0`.
 
 | Nález | Stav |
 |---|---|
 | P10-1 volná čára nad valbou | opraveno |
-| P10-2 pole drží odmítnutou hodnotu | opraveno; hláška ale vypisuje mez „3103,388930414112“ |
-| P10-3 kóty a texty v řezu 1 : 100 | opraveno u kolínka, **trvá na dvou místech**, viz níž |
+| P10-2 pole drží odmítnutou hodnotu | opraveno; mez „3103,388930414112“ v hlášce session podhledy-p9 zaokrouhlila v `d2255fbfd`, znovu nezkoušeno |
+| P10-3 kóty a texty v řezu 1 : 100 | opraveno napodruhé (`d2255fbfd`); zbývá řez vikýřem, viz níž |
 | P10-4 hláška u předstěny bez nízké stěny | opraveno: „střecha sahá až k podlaze, nízká stěna tu není“ |
-| P11 stránka mlčí po „Hotovo.“ | opraveno podle testu session podhledy-p9, sám jsem to znovu nezkoušel |
+| P11 stránka mlčí po „Hotovo.“ | opraveno: „Návrh se nepovedl, podhled se nezměnil.“ (test s náhradní odpovědí AI) |
 | Čalouněný panel po otočení | trvá, náhled zakrývání se nezměnil |
 
-Zbytek P10-3: text „h = 1 300 mm“ přeškrtává čára předstěny (líc 1 404 mm) a u střechy až k podlaze leží krajní čísla
-vodorovného řetězu přes šikminy.
+Nová drobnost: v řezu vikýřem 1 : 100 leží svislý řetěz 2 500 a 500 přes stěnu a stříšku vikýře. Ostatní tři řezy
+jsou čitelné.
 
 | Doplněný příklad | Výsledek | |
 |---|---|---|
