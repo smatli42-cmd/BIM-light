@@ -42,6 +42,7 @@ function open(sample: string, path?: AtticPath) {
     ids: () => ids(root),
     path: () => atticPath(s.model, id),
     text: (id2: string) => read(byId(root, id2)),
+    field: (id2: string) => byId(root, id2),
     value: (id2: string) => String((byId(root, id2) as unknown as { value: unknown }).value),
     click: (id2: string) => (act(() => fire(byId(root, id2), 'click')), show()),
   };
@@ -75,6 +76,23 @@ describe(`${P}: panel podkroví`, () => {
     p.s.undo();
     p.show();
     expect(p.path()).toBe('front');
+  });
+
+  it(`${P} / 8: míru mimo meze pole nevezme a vrátí se na platnou, do meze ji zapíše`, () => {
+    const p = open('podhledy-podkrovi', 'front');
+    const type = (id: string, text: string) => {
+      const input = p.field(id);
+      Object.assign(input, { value: text });
+      act(() => fire(input, 'blur'));
+      p.show();
+      return p.value(id);
+    };
+    const was = p.s.model;
+    expect(type('ceiling-attic-depth', '900')).toBe('600');
+    expect(type('ceiling-attic-height', '5000')).toBe('2500');
+    expect(p.s.model).toBe(was);
+    expect(type('ceiling-attic-depth', '450')).toBe('450');
+    expect(type('ceiling-attic-height', '2400')).toBe('2400');
   });
 
   it(`${P} / 8: pod rovným stropem ani bez přepínače se podkroví nenabízí`, () => {
