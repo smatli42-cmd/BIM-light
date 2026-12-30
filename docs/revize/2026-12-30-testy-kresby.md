@@ -51,7 +51,7 @@ zaoblení je tečné, díly plochy dají celek, řetěz kót dá celkovou délku
   (`commands/dimension/create.ts:155`), rozložení karet a volba formátu výkresu (`sheet/fit-format.ts`,
   `sheet/schedule-paging.ts`, `sheet/layout.ts:64`), hrany vrstev ostění ve 3D (`reveal/solid.ts`), maska zlomů
   v řezu (`reveal/section.ts:46`).
-- **Bez testu, chyba by vadila víc:** přečíslování kót po zrušení soustředného oblouku (`dimension/outline-remap.ts:47`),
+- **Bez testu, chyba by vadila víc** (doplněno 31. 12., viz `2026-12-31-testy-vystupu.md`)**:** přečíslování kót po zrušení soustředného oblouku (`dimension/outline-remap.ts:47`),
   výška přístroje v desce stolu, když je nad deskou (`electro/legend-rows.ts:61`), volný prostor před předmětem
   (`fixture/check.ts:187`), počátek spár po otočení místnosti (`transform/turn-origins.ts`), výška kopie střechy se
   zrcadlením na jiné podlaží (`transform/shapers-build.ts:176`).
