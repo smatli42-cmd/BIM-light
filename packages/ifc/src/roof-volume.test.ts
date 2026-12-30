@@ -47,7 +47,7 @@ const elements = <T>(m: Model, category: string) =>
   Object.values(m.elements).filter((e) => e.category === category) as unknown as T[];
 
 describe('navrh-stresni-okna 181 / IFC: střecha má stejná tělesa jako 3D a řez (revize 2026-12-24)', () => {
-  it.each(['vikyr', 'dum', 'editor-typu-schodiste'])(
+  it.each(['vikyr', 'dum', 'editor-typu-schodiste', 'vikyr-strecha'])(
     'RV-7: otvory a napojení šikmé střechy ubírají objem i v IFC – %s',
     async (key) => {
       const m = model(key);
