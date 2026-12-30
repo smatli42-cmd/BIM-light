@@ -81,3 +81,28 @@ Na pořadí ani na tom, které z nich uživatel schválí, tedy nezáleží.
 | P11 + zakryvani | 3834 |
 | P11 + kresba-stavby | 3854 |
 | zakryvani + kresba-stavby | 3846, navíc 317 zlatých snímků |
+
+## Připraveno ke schválení (30. 12. 2026)
+
+Místní větev `claude/ctyri-nahledy` (session podhledů, neodeslaná) má všechny čtyři náhledy nad `main` `46fe94c2d`, snímky
+přegenerované. Schválí-li uživatel všechno, stačí do ní sloučit čerstvý `main`, přegenerovat snímky, u přepínačů
+`podhledy-podkrovi` a `podhledy-slovy` použít `/zapnout-flag` a odeslat do `auto/`.
+
+Změněných kreseb je 365, z toho 48 společných pro zakrývání a kresbu stavby; žádná nečekaná.
+
+**Odmítne-li některý**, z hotové větve se nevyjímá. Založí se nová z `main` a sloučí se jen schválené:
+
+| Bez | Sloučit v pořadí | Střet v kódu |
+| --- | --- | --- |
+| P10 | `podhledy-p11`, `kresba-stavby`, `zakryvani` | jen kóta celé stěny |
+| P11 | `podhledy-p10`, `kresba-stavby`, `zakryvani` | jen kóta celé stěny |
+| kresby stavby | `claude/podhledy-p10-p11`, `zakryvani` | žádný |
+| zakrývání | `claude/podhledy-p10-p11`, `kresba-stavby` | jen kóta celé stěny |
+
+Kóta celé stěny = `commands/dimension/whole-wall.ts`: `const step = totalStep(…)` z `main`, volání `spaced` z náhledu. Snímky
+vždy přegenerovat. Bez P10 se formát dat nemění a zůstává 196. Varianty jsou ověřené zkušebním sloučením, testy v nich
+neběžely.
+
+Při prohlídce se našlo a v náhledech opravilo: celková kóta domu ležela na písmenu řezu (kresba stavby); čára nad valbou,
+kóta kolínka přes číslo v řezu 1 : 100 a odmítnutá míra zůstávající v poli (P10); mlčení po odmítnutém návrhu AI (P11).
+Kde se v řezu 1 : 100 kóta kolínka vedle čísla nevejde, nekreslí se.

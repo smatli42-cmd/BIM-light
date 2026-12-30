@@ -17,10 +17,10 @@ Co odmítne, se z balíčku jen vyřadí. Ověřeno v kódu `2a6d21e68`: žádn�
 
 | Balíček | Body | Smí měnit | Velikost |
 | --- | --- | --- | --- |
-| 1 Kreslení a ovládání | A5–A10, B3, B4, výběr z B2 | `apps/web`: `interaction/`, `keys/`, `help/`, `ui/kit/typed-number`, `ui/layout/tool-defs`, nastavení nástrojů | velký, asi 900 řádků, 4 dávky |
+| 1 Kreslení a ovládání | A5–A10, A19, B3, B4, výběr z B2 | `apps/web`: `interaction/`, `keys/`, `help/`, `ui/kit/typed-number`, `ui/layout/tool-defs`, nastavení nástrojů | velký, asi 900 řádků, 4 dávky |
 | 2 Výkresy a tisk | A1–A4 | `core`: `sheet/`, `commands/sheet/`, `schedule/source-sheets`; `apps/web`: `ui/pdf-export/`, `ui/content/`, panel výkresu | střední, asi 500 řádků, 2 dávky |
 | 3 Výkazy, IFC, kontrola | A11–A14, B1 | `core`: `schedule/` bez `source-sheets`, `roof-edge/`, `parapet/`, `check/`; `packages/ifc`; `apps/web`: `ui/schedule/`, `ui/content-list/new-schedule` | střední, asi 600 řádků, 3 dávky |
-| 4 Dům, krov, panely | A15–A18, B2, B5, B6 | `core`: nový příkaz celého domu, `commands/room/`, `roof-frame/`, `electro/`, `sun/`, `standards/`, `commands/wall-type/`; `apps/web`: panely desky, spotřebiče, schodiště, `ui/standards/`, `ui/layout/command-row-defs` | velký, asi 900 řádků, 4 dávky |
+| 4 Dům, krov, panely | A15–A18, A20, B2, B5, B6 | `core`: nový příkaz celého domu, `commands/room/`, `commands/group/`, `roof-frame/`, `electro/`, `sun/`, `standards/`, `commands/wall-type/`; `apps/web`: panely desky, spotřebiče, schodiště, `ui/standards/`, `ui/layout/command-row-defs` | velký, asi 900 řádků, 4 dávky |
 
 Společný zůstává jen registr příkazů (`commands/all.ts`) a test nástrojů AI. Přidává se tam po řádku, střet se řeší ponecháním obojího.
 Je-li sessions méně, pořadí podle užitku je 3, 1, 2, 4.
@@ -85,6 +85,11 @@ Je-li sessions méně, pořadí podle užitku je 3, 1, 2, 4.
 3. Na výkresu a v Editoru 2D stejně jako v půdorysu i řezu.
 4. Stěny dál vracejí poslední úsek. Ctrl+Y v rozkresleném tvaru nedělá nic a nic neztratí.
 5. Rozepsané číslo: Ctrl+Z ho smaže, bod nechá.
+
+**A19 Vybrat vše.** Ovládání: Ctrl+A. AI vybírá podle podlaží už dnes.
+
+1. 5.NP se schodištěm z 4.NP v půdorysu: ve výběru není ani schodiště, ani jeho zábradlí. Delete 4.NP nezmění.
+2. Klik na totéž schodiště ho vybere jako dnes. Prvky 5.NP jsou ve výběru všechny.
 
 **Výběr z B2.** Dva půdorysy, *Vybrat vše* v jednom: značky řezů a pohledů ve výběru nejsou a stavový řádek to řekne. Dům s jedním
 podlažím je bere jako dnes. Klik nebo Shift+klik na značku funguje vždy.
@@ -193,6 +198,12 @@ podlažím je bere jako dnes. Klik nebo Shift+klik na značku funguje vždy.
 1. Značka podle ČSN EN 60617, vlastní řádek legendy za č. 6, výpis počítá kusy.
 2. Dva č. 6 a jeden č. 7 v chodbě: legenda má dva řádky, počty 2 a 1. Dosavadní legendy se nemění.
 3. Tvar značky ověřit na dvou zdrojích a ukázat uživateli snímek.
+
+**A20 Zábradlí ve skupině.** Ovládání: Ctrl+G. AI: `group.create` zábradlí přijme.
+
+1. Balkon 2,6 × 1,5 m s volným zábradlím a stěnami: skupina vznikne, kopie na 3.–5.NP má zábradlí v každém patře ve správné výšce.
+2. Změna zábradlí v jednom patře se projeví ve všech, výkaz počítá čtyři kusy. Zpět je jeden krok.
+3. Zábradlí na schodišti jde dál jen se schodištěm. Rušení skupiny zábradlí nechá.
 
 **A18 Panely.** AI tyto míry už umí.
 
