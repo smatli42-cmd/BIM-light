@@ -328,6 +328,10 @@ režimech, povrchy, krov, kuchyň, po změnách) je před a po shodných na pixe
 **Rozhodl Code (k potvrzení):** zámek vrstvy ve 3D platí i pro okna a dveře (dřív šly vybrat i v zamčené vrstvě);
 zvýraznění výběru zůstane i po přepnutí režimu zobrazení.
 
+**Rozhodl Code 30. 12. 2026 (k potvrzení):** bourané je ve 3D žluté a průsvitné u všech druhů prvků; izolované okno
+nebo dveře je vidět i bez stěny (Revit); ruční rovina řezu míří na střed stavby, ne terénu; po ztrátě grafického
+kontextu se okno obnoví samo. Podrobně `revize/2026-12-30-vzhled-a-3d.md`.
+
 ## Potřebuji od hlavní session (změny jádra)
 
 1. **Exportovat `visibleWalls`** z `view/index.ts` (teď je jen interní). 3D si filtr skládá sám

@@ -94,7 +94,8 @@ export class SolidScene {
 
   private collect(p: Pass): Solid[] {
     const { view, shown } = p;
-    const walls = shown.walls.filter((w) => p.inScope(w) && viewShows(p.model, view, w.id));
+    const hosts = shown.walls.filter((w) => p.inScope(w));
+    const walls = hosts.filter((w) => viewShows(p.model, view, w.id));
     const wallSolids = walls.flatMap((w) =>
       this.parts.take(
         w.id,
@@ -103,9 +104,10 @@ export class SolidScene {
         () => wallParts(shown.model, view, w),
       ),
     );
-    const fills = walls.flatMap((w) =>
+    // Izolované okno bez stěny zůstane vidět samo, jako v půdorysu.
+    const fills = hosts.flatMap((w) =>
       openingsOn(shown.model, w.id)
-        .filter(hasFill)
+        .filter((o) => hasFill(o) && viewShows(p.model, view, o.id))
         .flatMap((o) => this.track(p, o, [p.look], (m) => openingFill3d(m, view, o), shown.model)),
     );
     const slabs = this.slabs(p, wallSolids);

@@ -74,6 +74,10 @@ function fitIds(v: Viewer, ids: readonly string[]): boolean {
   return true;
 }
 
+/** Hláška, dokud grafická karta okno nevrátí. */
+export const LOST_3D =
+  'Grafická karta přerušila kreslení 3D. Okno se obnoví samo; kdyby ne, zavři ho a znovu otevři.';
+
 export function useViewer(s: Session, canvas: { current: HTMLCanvasElement | null }) {
   const [viewer, setViewer] = useState<Viewer | null>(null);
   const [error, setError] = useState('');
@@ -91,6 +95,7 @@ export function useViewer(s: Session, canvas: { current: HTMLCanvasElement | nul
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(el);
+    v.onLost = (lost) => setError(lost ? LOST_3D : '');
     v.onBoxChange = (box) => setBox3D(s, box);
     v.onCutChange = (plane) => s.run('view3d.setCutPlane', { viewId: active3d(s).id, plane });
     const offPick = clickPick(s, v);

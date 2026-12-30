@@ -550,3 +550,7 @@ nové číslo `SCHEMA_VERSION`, otisky v `persistence/vzory/otisky-migraci.json`
 generátor čte `gx.item('…')?.options`. Katalog zatím žádnou volbu nemá a okno je nekreslí (obecný formulář, NZ2).
 
 **Pořadí pater a „proč“** jsou v `style/items/resolve.ts`; nové patro se nepřidává.
+
+**Rozhodl Code 30. 12. 2026 (k potvrzení):** barva a pero nastavené položkou povrchové šrafy mají přednost před
+povrchem (Revit V/G); vlastní kombinace vrstev pohledu zůstane i po uložení úpravy do stylu; pero nejvýš 10 mm, text
+100 mm. Podrobně `revize/2026-12-30-vzhled-a-3d.md`.

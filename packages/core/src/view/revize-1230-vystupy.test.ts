@@ -6,6 +6,7 @@ import { sequentialIds } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { itemOf } from '../rules/items.ts';
 import { buildSample, findSample } from '../samples/index.ts';
+import { computeSchedule } from '../schedule/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { DEMOLISHED_SURFACE } from '../style/presets/rules.ts';
 import { SYMBOL_MASK_ROLE } from '../symbol/types.ts';
@@ -62,5 +63,36 @@ describe(`${R}: skrytý prvek po sobě v kresbě nic nenechá`, () => {
     const layerStates = { [treeLayerIdOf(m, id)!]: { visible: false, locked: false } };
     const off = { ...s, local: { ...s.local, layerStates } };
     expect(hidden({ ...m, sections: { ...m.sections, [s.id]: off } })).toEqual([]);
+  });
+});
+
+describe(`${R}: izolace ve 3D`, () => {
+  it(`${R}: izolované okno je ve 3D vidět i bez stěny, jako v půdorysu`, () => {
+    const m = sample('dum');
+    const view = { ...Object.values(m.views3d)[0]!, storeyIds: null };
+    const id = Object.values(m.openings).find((o) => o.fill)!.id;
+    const shown = (own: object) => [...new Set(viewSolids(m, { ...view, ...own }).map((s) => s.elementId))];
+    expect(shown({ temporary: { mode: 'isolate', elementIds: [id] } })).toEqual([id]);
+    expect(shown({ temporary: { mode: 'hide', elementIds: [m.openings[id]!.hostId] } })).not.toContain(id);
+  });
+});
+
+describe(`${R}: vrstvy a výkazy`, () => {
+  it(`${R}: vypnuté vrstvy z výkazů nic neuberou`, () => {
+    const m = sample('dum');
+    const off = Object.fromEntries(
+      Object.keys(m.display.layers).map((id) => [id, { visible: false, locked: false }]),
+    );
+    const local = { layerStates: off };
+    const each = <T extends { local: object }>(rec: Readonly<Record<Id, T>>) =>
+      Object.fromEntries(
+        Object.entries(rec).map(([id, v]) => [id, { ...v, local: { ...v.local, ...local } }]),
+      );
+    const hidden = { ...m, views: each(m.views), sections: each(m.sections), views3d: each(m.views3d) };
+    const planId = Object.keys(m.views)[0]!;
+    expect(drawView(hidden, planId).primitives.length).toBeLessThan(drawView(m, planId).primitives.length);
+    const tables = (x: Model) => Object.values(x.schedules).map((d) => computeSchedule(x, d));
+    expect(tables(m).length).toBeGreaterThan(0);
+    expect(tables(hidden)).toEqual(tables(m));
   });
 });

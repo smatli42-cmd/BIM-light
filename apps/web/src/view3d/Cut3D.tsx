@@ -22,7 +22,8 @@ const kindOf = (p: CutPlane3d | null): CutKind =>
 /** Rovina řezu daného druhu pro aktuální pohled kamery a obsah scény. */
 export function cutPlaneFor(s: Session, viewer: Viewer, kind: CutKind): CutPlane3d | null {
   if (kind === 'none') return null;
-  const b = viewer.bounds();
+  // Střed stavby, ne terénu: jinak by svislá rovina dům minula.
+  const b = viewer.houseBounds();
   const c = b.isEmpty() ? new Vector3() : b.getCenter(new Vector3());
   const mm = (v: number) => Math.round(v * 1000);
   if (kind === 'horizontal') {

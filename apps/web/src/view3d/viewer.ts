@@ -53,6 +53,7 @@ export class Viewer {
   readonly gizmo: BoxGizmo;
   readonly cut: CutGizmo;
   private readonly offHandles: () => void;
+  private readonly offContext: () => void;
   private readonly sun = new SunLight();
   private look: SceneLook = { ...DEFAULT_LOOK, sunDir: { x: -0.3, y: -0.6, z: 0.75 } };
   private grid: GridHelper | null = null;
@@ -66,6 +67,8 @@ export class Viewer {
   onCutChange: (plane: CutPlane3d) => void = () => {};
   /** Procházka skončila (Esc). */
   onWalkEnd: () => void = () => {};
+  /** Grafická karta zahodila obsah okna (`true`, uspání počítače, nový ovladač), nebo je zase k dispozici. */
+  onLost: (lost: boolean) => void = () => {};
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -91,6 +94,22 @@ export class Viewer {
     this.scene.add(this.sun.group, this.root, this.overlay, this.gizmo.group, this.cut.group);
     this.scene.add(this.terrain.group);
     this.offHandles = installHandles(this);
+    this.offContext = this.watchContext();
+  }
+
+  /** Po návratu grafické karty se okno samo překreslí – kreslí jen na požádání, jinak by zůstalo prázdné. */
+  private watchContext(): () => void {
+    const lost = () => this.onLost(true);
+    const back = () => {
+      this.onLost(false);
+      this.render();
+    };
+    this.canvas.addEventListener('webglcontextlost', lost);
+    this.canvas.addEventListener('webglcontextrestored', back);
+    return () => {
+      this.canvas.removeEventListener('webglcontextlost', lost);
+      this.canvas.removeEventListener('webglcontextrestored', back);
+    };
   }
 
   /** Skupiny prvků (`userData.elementId`), povrchů a spár. */
@@ -105,6 +124,12 @@ export class Viewer {
   /** Obsah scény (m), bez pomůcek. */
   bounds(): Box3 {
     return this.content.bounds().union(this.terrain.bounds());
+  }
+
+  /** Stavba bez okolního terénu (m); bez stavby celý obsah. */
+  houseBounds(): Box3 {
+    const house = this.content.bounds();
+    return house.isEmpty() ? this.bounds() : house;
   }
 
   /** Terén pohledu; null = žádný. */
@@ -150,6 +175,7 @@ export class Viewer {
   private applyLook() {
     const c = this.cut.value;
     const clip = c && (this.liveCut || !exactCut(c)) ? [clipPlaneOf(c)] : [];
+    this.selectedMat.clippingPlanes = clip;
     this.content.setLook({ ...this.look, clip });
     this.terrain.setLook({ ...this.look, clip });
     this.updateSun();
@@ -256,12 +282,13 @@ export class Viewer {
 
   resize(width: number, height: number) {
     if (width <= 0 || height <= 0) return;
+    // Okno přetažené na jiný monitor nebo jiné zvětšení stránky: ostrost podle nového rozlišení.
+    this.renderer.setPixelRatio(window.devicePixelRatio || 1);
     this.renderer.setSize(width, height, false);
     this.rig.resize(width, height);
     this.render();
   }
 
-  /** Prvek pod bodem plátna (px), nebo null; část odříznutá rovinou řezu se nepočítá. */
   /** Prvky pod bodem od nejbližšího (Tab ve 3D – skupiny-rozbor 19). */
   pickAll(x: number, y: number): string[] {
     return [...new Set(pickHits(this, x, y).map((h) => h.id))];
@@ -283,6 +310,7 @@ export class Viewer {
     cancelAnimationFrame(this.frame);
     this.walk.stop();
     this.offHandles();
+    this.offContext();
     this.dropGrid();
     this.gizmo.dispose();
     this.cut.dispose();
