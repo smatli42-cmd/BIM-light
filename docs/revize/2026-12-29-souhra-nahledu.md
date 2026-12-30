@@ -85,7 +85,7 @@ Na pořadí ani na tom, které z nich uživatel schválí, tedy nezáleží.
 ## Připraveno ke schválení (30. 12. 2026)
 
 Místní větev `claude/ctyri-nahledy` (session podhledů, neodeslaná) má všechny čtyři náhledy nad `main` ze 30. 12., snímky
-přegenerované, commit `30a786195` (`main` po vlaku 1957). Celé testy (17 155) prošly na `436217ef5`, před posledním
+přegenerované, commit `ddc0058cb` (`main` po vlaku 1957 a oprava výkresu podkroví). Celé testy (17 155) prošly na `436217ef5`, před posledním
 sloučením `main`; po něm prošly dotčené testy (15 199), zlaté snímky, převod formátu 197 na souborech z vydání 1 i 2 a 76
 testů v prohlížeči pro podhledy, kóty a zakrývání. Schválí-li uživatel všechno, stačí do ní sloučit čerstvý `main`, přegenerovat snímky, u přepínačů
 `podhledy-podkrovi` a `podhledy-slovy` použít `/zapnout-flag` a odeslat do `auto/`.
@@ -112,5 +112,6 @@ neběžely.
 Při prohlídce se našlo a v náhledech opravilo: celková kóta domu ležela na písmenu řezu, na fasádě zůstaly útržky čar
 (kresba stavby); čára nad valbou,
 kóta kolínka přes číslo v řezu 1 : 100 a odmítnutá míra zůstávající v poli (P10); mlčení po odmítnutém návrhu AI (P11).
-Kde se v řezu 1 : 100 kóta kolínka vedle čísla nevejde, nekreslí se. Zbývá: v řezu
-vikýřem u podkroví s předstěnou leží svislý řetěz kót přes stěnu a stříšku vikýře.
+Kde se v řezu 1 : 100 kóta kolínka vedle čísla nevejde, nekreslí se. Kóty 2 500 a 500
+přes střechu, které zakládal výkres podhledů, v podkroví už nevznikají; soubor, kde jsou uložené, je má dál. Zbývá: číslo
+výšky kolínka v řezu 1 : 100 může protnout vodorovná čára kót.

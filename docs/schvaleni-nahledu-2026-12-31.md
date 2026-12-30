@@ -12,7 +12,7 @@ Zapnou se až po tvém ano. Odkazy vedou na zkušební adresy, tvých projektů 
 - **Podívej se:** v Ložnici klikni na čárkovanou čáru vedle hřebene a změň *Vodorovná část* z 2 500 na 2 400. V *Obsah › Řez B* je
   zlom místo 1 907 od stěny jen 1 788 mm.
 - **Pozor:** mění formát souboru. Projekty z vydání 1 a 2 se otevřou beze ztráty, soubor z nové verze ale starší verze neotevře.
-- **Známá drobnost:** v řezu vikýřem 1 : 100 mohou dvě svislé kóty ležet přes stěnu a stříšku vikýře. Opraví se potom.
+- **Známá drobnost:** v řezu 1 : 100 může číslo výšky kolínka protnout vodorovná čára kót. V 1 : 50 je čitelné.
 
 ## 2. Podhled popsaný slovy
 
