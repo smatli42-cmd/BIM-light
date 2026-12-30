@@ -1,8 +1,10 @@
 // Které kóty pohled kreslí a co o nich ví funkce grafiky.
-import type { ShownDims } from '../dimension/row.ts';
+import type { Placed, ShownDims } from '../dimension/row.ts';
+import { textWidth } from '../drawing/text-width.ts';
 import { isCeilingDimension, isFootingDimension, type Dimension } from '../dimension/types.ts';
 import { viewMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
+import { drawSectionMarks } from '../section/mark.ts';
 import type { ElementFacts } from '../style/conditions.ts';
 import { annotationState } from './effective.ts';
 import { viewShows } from './hidden.ts';
@@ -38,12 +40,25 @@ export const isDimensionVisible = (model: Model, view: View, d: Dimension): bool
   viewShows(model, view, d.id) &&
   !dimensionPhaseHidden(model, view, d);
 
+/** Písmena a šipky značek řezů jako obsazená místa pro čísla kót (rozměr v mm na papíře). */
+const markPlaces = (model: Model, view: View): Placed[] =>
+  drawSectionMarks(model, view).flatMap((p): Placed[] => {
+    if (p.kind === 'text') {
+      return [{ at: p.at, angle: p.angle, text: p.text, size: [textWidth(p.text, p.heightMm), p.heightMm] }];
+    }
+    const [a, b] = p.kind === 'line' && p.source.role === 'šipka řezu' ? p.points : [];
+    if (!a || !b) return [];
+    const at = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const long = Math.hypot(b.x - a.x, b.y - a.y) / view.scale;
+    return [{ at, angle: Math.atan2(b.y - a.y, b.x - a.x), text: '', size: [long, ARROW_MM] }];
+  });
+/** Šířka šipky značky řezu na papíře (mm). */
+const ARROW_MM = 2;
+
 /** Id kót, které pohled kreslí (jednou pro model a pohled); jen jim ustupují čísla v řadě (dimension/row.ts). */
-export const shownDimensions = viewMemo(
-  (model, view): ShownDims =>
-    new Set(
-      Object.values(model.dimensions)
-        .filter((d) => isDimensionVisible(model, view, d))
-        .map((d) => d.id),
-    ),
-);
+export const shownDimensions = viewMemo((model, view): ShownDims => {
+  const ids = Object.values(model.dimensions)
+    .filter((d) => isDimensionVisible(model, view, d))
+    .map((d) => d.id);
+  return Object.assign(new Set(ids), { marks: ids.length ? markPlaces(model, view) : [] });
+});

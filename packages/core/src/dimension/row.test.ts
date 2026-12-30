@@ -215,3 +215,40 @@ describe('zkušební stavby 1-8 a 4-8: číslo neustupuje kótě, kterou pohled 
     expect(moved(h)).toEqual([]);
   });
 });
+
+describe('zkušební stavby 9: číslo krátké kóty, které ustoupí, nepadne na značku řezu', () => {
+  it('pootočený dům s řezem končícím v řadě kót: číslo uhne písmenu i šipce a na jiné číslo nepadne', () => {
+    const h = house(100);
+    const { f } = h;
+    const drawn = () => {
+      const view = f.model.views[f.viewId]!;
+      return drawView(f.model, view.id).primitives.flatMap((p) => (p.kind === 'text' ? [p] : []));
+    };
+    f.run('selection.transform', { wallIds: allWalls(f.model).map((w) => w.id), rotate: { center: vec(0, 0), angleDeg: 15 } }); // prettier-ignore
+    const numbers = () => drawn().filter((t) => t.source.role === 'číslo kóty');
+    const short = h.ids.filter((id) => {
+      const paper = dimensionDefaults(f.model.display.paperSizes);
+      return layoutDimension(f.model, f.model.dimensions[id]!, 100, paper)?.moved;
+    });
+    const was = numbers().find((t) => t.source.dimensionId === short[0])!;
+    // Písmeno značky je 950 mm (9,5 mm papíru) před koncem řezu: konec se zvolí tak, aby padlo na číslo.
+    const [x, y] = [was.at.x + 950, was.at.y];
+    f.run('section.create', { start: vec(x, y), end: vec(x, y + 9000) });
+    const letter = drawn().find((t) => t.source.role !== 'číslo kóty' && dist(t.at, was.at) < 1);
+    expect(letter).toBeDefined();
+    const now = numbers();
+    const mine = now.find((t) => t.source.dimensionId === short[0])!;
+    expect(dist(mine.at, was.at)).toBeGreaterThan(300);
+    expect(clashes({ texts: () => now, scale: 100 })).toEqual([]);
+    // Jen čísla, která ustupují; číslo na svém místě uprostřed kóty zůstává.
+    const away = now
+      .filter((t) => short.includes(t.source.dimensionId!))
+      .map((t) => {
+        const [u, d] = [vec(Math.cos(t.angle), Math.sin(t.angle)), vec(t.at.x - was.at.x, t.at.y - was.at.y)];
+        const [s, n] = [Math.abs(dot(d, u)), Math.abs(dot(d, vec(-u.y, u.x)))];
+        return s >= (textWidth(t.text, t.heightMm) * 100) / 2 + 250 || n >= (t.heightMm * 100) / 2 + 250;
+      });
+    expect(away.length).toBeGreaterThan(0);
+    expect(away).not.toContain(false);
+  });
+});

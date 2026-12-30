@@ -64,14 +64,19 @@ export function rowReach(model: Model, d: LinearDimension, own: number): number 
 
 type Moves = ReadonlyMap<string, NumberMove>;
 /** Kóty, které pohled kreslí (view/dimension-visible.ts); pro model a pohled jeden a týž objekt. */
-export type ShownDims = ReadonlySet<Id>;
+export type ShownDims = ReadonlySet<Id> & {
+  /** Písmena a šipky značek řezů v pohledu: číslo, které ustoupí, nesmí ani na ně. */
+  readonly marks?: readonly Placed[];
+};
 const cache = new WeakMap<Model | ShownDims, Map<string, Moves>>();
 
 /** Text kóty na svém místě ve výkresu. */
-interface Placed {
+export interface Placed {
   readonly at: Vec2;
   readonly angle: number;
   readonly text: string;
+  /** Rozměr v mm na papíře, když to není číslo kóty (značka řezu). */
+  readonly size?: readonly [number, number];
 }
 export interface NumberAt {
   readonly d: Dimension;
@@ -123,6 +128,7 @@ export const inRow = (p: Placed, angle: number) => ({
   t: dot(p.at, leftNormal(axis(angle))),
   text: p.text,
   turn: p.angle - angle,
+  ...(p.size && { size: p.size }),
 });
 
 /**
@@ -163,7 +169,9 @@ function storeyMoves(
     if (!spreadRow(numbers, paper, scale, { fixed }).size) continue;
     const beside = all
       .filter((x) => !row.includes(x))
-      .flatMap((x) => [now.get(x.d.id) ?? x.number, ...x.below].map((p) => inRow(p, angle)));
+      .flatMap((x) => [now.get(x.d.id) ?? x.number, ...x.below])
+      .concat(shown?.marks ?? [])
+      .map((p) => inRow(p, angle));
     for (const [id, v] of spreadRow(numbers, paper, scale, { fixed, beside })) {
       out.set(id, v);
       const was = now.get(id) as Placed;
