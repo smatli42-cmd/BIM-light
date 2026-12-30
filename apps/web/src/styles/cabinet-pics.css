@@ -49,15 +49,6 @@
 .d-bok {
   fill: color-mix(in srgb, var(--ink) 3%, var(--field));
 }
-.d-top,
-.d-side {
-  stroke: var(--ds);
-  stroke-width: 1;
-  fill: color-mix(in srgb, var(--ink) 4%, var(--field));
-}
-.d-side {
-  fill: color-mix(in srgb, var(--ink) 9%, var(--field));
-}
 .d-flr {
   stroke: var(--dk);
   stroke-width: 1;
