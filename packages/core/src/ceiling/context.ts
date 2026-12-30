@@ -17,6 +17,7 @@ import { ceilingDesign } from './describe.ts';
 import { facingOf, openingsAt } from './edge-rows.ts';
 import { levelBoxCenter as center, boxOf, type LevelBox } from './level-box.ts';
 import { tablesIn } from './level-snap.ts';
+import { roomSlopes } from './room-slopes.ts';
 import { insidePolys } from './segments.ts';
 import { roomFloorLevel, roomPolys, roomStructureLevel, type CeilingSolved } from './solve.ts';
 import { wallSides, type CeilingWallSide } from './walls.ts';
@@ -106,6 +107,7 @@ export function ceilingContext(m: Model, room: Room | null, s: CeilingSolved | n
     holes: plan.flatMap((p) => p.holes.map((h) => h.map(at))),
     ...(plan.length && { box: boxRow(boxOf(plan.flatMap((p) => p.outer))) }),
     structureHeight: r(top - floor),
+    slopes: room && roomSlopes(m, room),
     walls: wallSides(m, room).map((w) => wallRow(m, w, floor)),
     furniture: furniture(m, storeyId, plan),
     ceiling: s && {

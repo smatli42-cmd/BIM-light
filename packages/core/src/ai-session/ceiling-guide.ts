@@ -31,6 +31,8 @@ export const CEILING_GUIDE = [
   'odsazený“ = floating, „šikmo“ = sloped, „oblé“ = round. „Kaslík na záclony u oken“ = windows curtain, s LED curtainLed;',
   '„stínová spára“ = walls gap; „LED u stěny“ = ledWall. Bodovky v řadě = rows, jedno svítidlo nad stolem = fixtures pendant.',
   'Koupelna = typeId po2 (deska do vlhka), ostatní skladby ceilingType.list.',
+  'V podkroví (slopes v ceiling.context není null) platí structureHeight jen v nejvyšším místě a u nízkých stěn je low. Vodorovný',
+  'podhled vznikne jen tam, kde je šikmina výš než on; úrovně, svítidla a pás po obvodu dávej jen do té části.',
   'Úrovně pojmenuj podle místa („Sníženina nad linkou“, „Ostrůvek nad stolem“). Pozdější úroveň překrývá dřívější.',
   'Úprava hotového: ceiling.context {ceilingId} dá levels ve tvaru pro ceiling.compose; i s id. Pošli je všechny:',
   'úroveň s id zůstane a změní se jen to, co přepíšeš, bez id vznikne nová a vynechaná se smaže. Jednu výšku nebo šířku změň ceiling.updateLevel.',

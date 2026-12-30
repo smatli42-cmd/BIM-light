@@ -11,7 +11,9 @@ export const ceilingContextQuery = defineQuery<{ roomId?: string; ceilingId?: st
   label: 'Podhled – okolí',
   description:
     'Okolí podhledu ceilingId, nebo místnosti roomId (mm): outline a holes = obrys místnosti od líce k líci, box = opsaný ' +
-    'obdélník (center, width ve směru x, depth ve směru y), structureHeight = strop nad podlahou, walls = líce stěn ' +
+    'obdélník (center, width ve směru x, depth ve směru y), structureHeight = strop nad podlahou, slopes = v podkroví části ' +
+    'místnosti pod šikminami (angle = sklon °, 0 = rovný strop; low a high = nejnižší a nejvyšší bod nad podlahou; center, ' +
+    'width, depth), jinak null, walls = líce stěn ' +
     '(wallId, side, facing = světová strana, from, to, length, openings = okna a dveře: kind window / door / opening, ' +
     'center, width, head = nadpraží nad podlahou), furniture = nábytek pod podhledem (kind table = stůl, assembly = ' +
     'sestava, třeba kuchyňská linka, cabinet, item; center, width, depth, top = horní hrana nad podlahou) a ceiling = ' +
