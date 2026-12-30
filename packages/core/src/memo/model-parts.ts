@@ -105,6 +105,13 @@ export const watchReads = (m: Model): Model => (watched.add(m), m);
 /** Kopie modelu, který zapisuje čtení, ho zapisuje taky. */
 export const watchLike = (from: Model, copy: Model): Model => (watched.has(from) ? watchReads(copy) : copy);
 
+/** Kopie modelu se změněnými částmi `parts`; ostatní části jen převezme, u zapisovaného modelu je nečte. */
+export function withParts(m: Model, parts: Partial<Model>): Model {
+  if (!watched.has(m)) return { ...m, ...parts };
+  const own = Object.getOwnPropertyDescriptors({ ...parts });
+  return watchReads(Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(m), ...own }) as Model);
+}
+
 interface Known {
   readonly model: Model;
   readonly parts: readonly unknown[];

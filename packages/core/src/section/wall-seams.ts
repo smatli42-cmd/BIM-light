@@ -1,6 +1,7 @@
 // Spára mezi napojenými zdmi v pohledu (fronta-nalezu-2 DP-16): dvě přímé zdi stejného typu, které na sebe
 // navazují v jedné přímce, jsou pro čtenáře výkresu jedna zeď – svislá hrana na jejich styku se nekreslí
 // (Revit / Archicad: spojené stěny stejné skladby). Kde je jedna zeď vyšší, její hrana nad druhou zůstane.
+// Totéž platí pro zdi nad sebou (zkušební stavby 1-10): fasáda přes dvě podlaží nemá čáru v úrovni podlahy.
 import type { Primitive } from '../drawing/primitives.ts';
 import { cross, dist, dot, leftNormal, mul, add, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -49,22 +50,78 @@ const edgesAt = (items: readonly ProjItem[], u: number): [number, number][] =>
       }),
     );
 
+/** Vodorovné hrany průmětu: výška a rozsah u. */
+const levels = (items: readonly ProjItem[]): [number, number, number][] =>
+  items
+    .flatMap((i) => ringsOf(i.shapes))
+    .flatMap((r) =>
+      r.flatMap((p, i): [number, number, number][] => {
+        const q = r[(i + 1) % r.length] as Vec2;
+        return Math.abs(p.y - q.y) > EPS ? [] : [[p.y, Math.min(p.x, q.x), Math.max(p.x, q.x)]];
+      }),
+    );
+
+/** Leží obě zdi stejného typu a stavu oběma líci v týchž svislých rovinách? */
+function samePlanes(model: Model, a: Line, b: Line): boolean {
+  if (a.typeId !== b.typeId || a.status !== b.status) return false;
+  const dir = (w: Line) => norm(sub(w.path.end, w.path.start));
+  if (Math.abs(cross(dir(a), dir(b))) > 1e-3) return false;
+  const n = leftNormal(dir(a));
+  // Vzdálené souběžné zdi hned pryč (stejný typ, tedy nejvýš o dvě tloušťky vedle).
+  if (Math.abs(dot(sub(b.path.start, a.path.start), n)) > 2 * wallSection(model, a).thickness) return false;
+  const planes = (w: Line) => {
+    const f = wallSection(model, w).faces;
+    const at = [f.ref, f.opp].map((o) => dot(add(w.path.start, mul(leftNormal(dir(w)), o)), n));
+    return at.sort((x, y) => x - y);
+  };
+  const pb = planes(b);
+  return planes(a).every((x, i) => Math.abs(x - (pb[i] as number)) < EPS);
+}
+
+/** Vodorovné spáry zdí nad sebou: společný úsek koruny jedné a paty druhé. */
+function stackedSeams(a: readonly ProjItem[], b: readonly ProjItem[]): Seg[] {
+  const other = levels(b);
+  return levels(a).flatMap(([v, a0, a1]) =>
+    other.flatMap(([w, b0, b1]): Seg[] => {
+      const [lo, hi] = [Math.max(a0, b0), Math.min(a1, b1)];
+      if (Math.abs(v - w) > EPS || hi - lo <= EPS) return [];
+      return [
+        [
+          { x: lo, y: v },
+          { x: hi, y: v },
+        ],
+      ];
+    }),
+  );
+}
+
+/** Stojí jedna zeď celá nad druhou? (Zdi za sebou mají z boku stejnou korunu i patu – ty zůstanou.) */
+function oneAbove(a: readonly ProjItem[], b: readonly ProjItem[]): boolean {
+  const [ya, yb] = [a, b].map((x) => x.flatMap((i) => ringsOf(i.shapes)).flatMap((r) => r.map((p) => p.y)));
+  if (!ya?.length || !yb?.length) return false;
+  return Math.max(...ya) <= Math.min(...yb) + EPS || Math.max(...yb) <= Math.min(...ya) + EPS;
+}
+
 /** Společné spáry zdí v pohledu po prvcích. */
 function wallSeams(model: Model, f: SectionFrame, proj: readonly ProjItem[]): Map<Id, Seg[]> {
   const items = new Map<Id, ProjItem[]>();
   for (const p of proj)
     if (isLine(model.elements[p.elementId])) items.set(p.elementId, [...(items.get(p.elementId) ?? []), p]);
-  // Zeď viděná z boku má styk přesně pod svým obrysem – tam se nic nevypouští.
-  const walls = [...items.keys()]
-    .map((id) => model.elements[id] as Line)
-    .filter((w) => Math.abs(dot(norm(sub(w.path.end, w.path.start)), f.right)) > EDGE_ON);
+  const walls = [...items.keys()].map((id) => model.elements[id] as Line);
+  // Zeď viděná z boku má svislý styk přesně pod svým obrysem – tam se nic nevypouští. Vodorovná spára zdí nad
+  // sebou zmizí i z boku, jinak by na nároží fasády zbyla čárka v tloušťce boční zdi.
+  const edgeOn = (w: Line) => Math.abs(dot(norm(sub(w.path.end, w.path.start)), f.right)) <= EDGE_ON;
   const out = new Map<Id, Seg[]>();
   walls.forEach((a, i) => {
     for (const b of walls.slice(i + 1)) {
-      for (const q of jointFaces(model, a, b) ?? []) {
+      const [pa, pb] = [items.get(a.id) ?? [], items.get(b.id) ?? []];
+      const stack = samePlanes(model, a, b) && (!edgeOn(a) || oneAbove(pa, pb));
+      const flat = stack ? stackedSeams(pa, pb) : [];
+      if (flat.length) for (const id of [a.id, b.id]) out.set(id, [...(out.get(id) ?? []), ...flat]);
+      for (const q of (!edgeOn(a) && jointFaces(model, a, b)) || []) {
         const u = toFrame(f, q).u;
-        const other = edgesAt(items.get(b.id) ?? [], u);
-        const segs = edgesAt(items.get(a.id) ?? [], u).flatMap(([a0, a1]) =>
+        const other = edgesAt(pb, u);
+        const segs = edgesAt(pa, u).flatMap(([a0, a1]) =>
           other.flatMap(([b0, b1]): Seg[] => {
             const [lo, hi] = [Math.max(a0, b0), Math.min(a1, b1)];
             return hi - lo > EPS

@@ -4,11 +4,9 @@ import { drawFloorParts } from '../covering/draw-floor-parts.ts';
 import { drawDimension } from '../dimension/draw.ts';
 import { dimensionProblem } from '../dimension/measure.ts';
 import { openingDimOptions } from '../dimension/opening-text.ts';
-import { isCeilingDimension, isFootingDimension, type Dimension } from '../dimension/types.ts';
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { type ElementFacts } from '../style/conditions.ts';
 import { wallCutRelation } from '../wall/cut.ts';
 import { wallRoofSplit } from '../wall-roof/plan.ts';
 import { visibleWalls } from './visible-walls.ts';
@@ -20,11 +18,10 @@ import { drawRefLine, filterLayers } from '../wall/draw-extras.ts';
 import { drawOutsideCut, type OutsideCut } from '../wall/draw-outside.ts';
 import { modelAtCut } from '../wall/band-model.ts';
 import { allWallGeometry } from '../wall/geometry.ts';
-import { annotationState } from './effective.ts';
 import { drawLookup } from './draw-lookup.ts';
 import type { View } from './types.ts';
 import { viewShows } from './hidden.ts';
-import { dimensionPhaseHidden } from './phase-hidden.ts';
+import { dimensionFacts, isDimensionVisible, shownDimensions } from './dimension-visible.ts';
 import { shownOpening } from './shown-openings.ts';
 import { hasExcluded } from '../group/excluded.ts';
 import { drawOpening } from '../opening/draw.ts';
@@ -60,34 +57,7 @@ import { drawCeilingView, drawLintel, isPassage, wallPlane } from './draw-ceilin
 import { drawFoundationPlan } from './draw-foundation.ts';
 import { drawPlanSurfacePatterns } from './surface-patterns.ts';
 
-/** Fakta o kótě pro funkci grafiky (anotace má kategorii „dimension“). */
-export function dimensionFacts(d: Dimension): ElementFacts {
-  return {
-    id: d.id,
-    category: 'dimension',
-    discipline: '',
-    status: '',
-    variant: 'main',
-    typeId: '',
-    materialIds: [],
-    layer: { kind: 'dimension' },
-    annotationLayerId: d.annotationLayerId,
-  };
-}
-
-/**
- * Je kóta v pohledu vidět? Podle skupiny anotací (zámek platí i bez ohledu na to, základ 28) a skrytí
- * v pohledu (revize 34-2: kótu jde skrýt jako každý jiný druh). Kóta k prvku skrytému fází se nekreslí.
- */
-export const isDimensionVisible = (model: Model, view: View, d: Dimension): boolean =>
-  d.storeyId === view.storeyId &&
-  // Kóty základů patří do půdorysu základů, ostatní do běžného (návrh základů 3.10).
-  isFootingDimension(d) === (view.kind === 'foundation') &&
-  // Kóty podhledu jen do pohledu na strop, ostatní kóty podlaží jsou i v něm.
-  (view.kind === 'ceiling' || !isCeilingDimension(d)) &&
-  annotationState(model.display, view, { kind: 'dimension' }, d.annotationLayerId).visible &&
-  viewShows(model, view, d.id) &&
-  !dimensionPhaseHidden(model, view, d);
+export { dimensionFacts, isDimensionVisible };
 
 function drawWalls(model: Model, view: View): Primitive[] {
   const vis = visibleWalls(model, view);
@@ -160,6 +130,7 @@ function drawTags(model: Model, view: View, log: SkipLog): Primitive[] {
 /** Trvalé kóty podlaží; kóta s neplatným odkazem (revize 28-1) se přeskočí a zapíše. */
 function drawDimensions(model: Model, view: View, log: SkipLog): Primitive[] {
   const dimOpts = openingDimOptions(model.display, view);
+  const shown = shownDimensions(model, view);
   return Object.values(model.dimensions).flatMap(
     each(log, 'dimension', (d) => {
       if (!isDimensionVisible(model, view, d)) return [];
@@ -169,7 +140,7 @@ function drawDimensions(model: Model, view: View, log: SkipLog): Primitive[] {
         return [];
       }
       const look = dimensionLookIn(model.display, view, dimensionFacts(d));
-      return drawDimension(model, d, view.scale, look, dimOpts);
+      return drawDimension(model, d, view.scale, look, dimOpts, shown);
     }),
   );
 }

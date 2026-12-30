@@ -48,6 +48,6 @@ export function textShiftAt(lay: DimensionLayout, d: Dimension, p: Vec2): number
   const [a, b] = [lay.line[0], lay.line.at(-1)];
   if (!a || !b || dist(a, b) < 1e-6) return 0;
   const dir = norm(sub(b, a));
-  const base = sub(lay.textAt, mul(dir, d.textShift ?? 0));
+  const base = sub(sub(lay.textAt, lay.moved?.along ?? { x: 0, y: 0 }), mul(dir, d.textShift ?? 0));
   return dot(sub(p, base), dir);
 }

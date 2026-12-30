@@ -7,15 +7,15 @@
 import type { Id } from '../ids/index.ts';
 import { recentModels } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
-import { removeElements, removeOpenings, removeRelations } from '../model/update.ts';
-import { rejoinOrphans } from './rejoin.ts';
+import { removeOpenings } from '../model/update.ts';
 import { openingFacts } from '../opening/draw.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
-import { allConnections, allWalls } from '../wall/queries.ts';
+import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { categoryState } from './effective.ts';
 import type { View } from './types.ts';
+import { withoutWalls } from './without-walls.ts';
 
 export interface VisibleWalls {
   /** Viditelné stěny podlaží pohledu s výslednou grafikou (efekt + položky kresby). */
@@ -56,21 +56,7 @@ export function visibleWalls(model: Model, view: View): VisibleWalls {
       shown.push({ wall: w, g });
     else hidden.add(w.id);
   }
-  const removed = allConnections(model).filter(
-    (r) => hidden.has(r.relating.wallId) || hidden.has(r.related.wallId),
-  );
-  const withWalls = hidden.size
-    ? rejoinOrphans(
-        model,
-        removeRelations(
-          removeElements(model, hidden),
-          removed.map((r) => r.id),
-        ),
-        removed,
-        hidden,
-      )
-    : model;
-  const m = withoutHiddenOpenings(withWalls, view);
+  const m = withoutHiddenOpenings(withoutWalls(model, hidden), view);
   const out = { shown, model: m, hidden };
   byModel(model).set(key, out);
   return out;

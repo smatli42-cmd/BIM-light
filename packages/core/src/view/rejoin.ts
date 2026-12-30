@@ -8,7 +8,8 @@ import { endPoint, type PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { sameNode } from '../junction/frame.ts';
 import type { Model } from '../model/types.ts';
-import { putRelations } from '../model/update.ts';
+import { withParts } from '../memo/model-parts.ts';
+import { putAll } from '../model/update.ts';
 import type { WallConnection } from '../relation/types.ts';
 import { connectionsOf, endToType, sidesFor, typeToEnd } from '../wall/queries.ts';
 
@@ -72,5 +73,5 @@ export function rejoinOrphans(
       related: { wallId: mate.wallId, at: endToType(mate.end) },
     });
   }
-  return added.length ? putRelations(copy, added) : copy;
+  return added.length ? withParts(copy, { relations: putAll(copy.relations, added) }) : copy;
 }

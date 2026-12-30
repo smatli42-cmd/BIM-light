@@ -82,7 +82,7 @@ export const MERGE_DIMS_SCENE: Sample = {
     c.run('dimension.createSet', {
       viewId: c.viewId,
       items: items.map((r) => ({ kind: 'linear', refs: r })),
-      point: vec(3000, -2000),
+      point: vec(3000, -2700),
     });
   },
 };
