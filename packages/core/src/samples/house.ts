@@ -1,6 +1,7 @@
 // Ukázkový projekt „Rodinný dům – ukázka“ (vymyšlený): co program umí, na jednom místě. 1.NP je
 // rekonstrukce stávajícího domu (stávající, bouraná a nová konstrukce, probourání, zazdívka, nika),
 // 2.NP nová nástavba; oblouková příčka, otvory, kóty celé stěny a značky typů. Jen příkazy z registru.
+import { activeAnnotationLayer } from '../view/effective.ts';
 import { wallNear } from '../cabinet/place.ts';
 import { houseAtyp } from './scenes-atyp-a2.ts';
 import { officeDesk } from './scenes-atyp-a4.ts';
@@ -71,8 +72,11 @@ function ground(c: SampleContext) {
   opening(c, bearing, 6500, 600, 1200, 900, { ...ex, kind: 'niche', depth: 150, side: 'opp' });
   // Okno koupelny s parapetem 1 500 nad rovinou řezu: kreslí se řezem ve středu své výšky (STAV-rovina-rezu).
   c.run('opening.create', { wallId: top, center: vec(9500, H), width: 800, height: 800, sill: 1500, ...ex });
+  // Pevná vzdálenost bez pohledu: řezy přibudou později a širší řada by padla na jejich šipky a písmena.
+  const plan = c.model.views[c.viewId];
+  const annotationLayerId = plan && activeAnnotationLayer(c.model, plan);
   for (const wallId of [bottom, left])
-    c.run('dimension.wholeWall', { wallId, viewId: c.viewId, walls: true });
+    c.run('dimension.wholeWall', { wallId, distance: 800, walls: true, annotationLayerId });
   c.run('wallTag.tagAll', { viewId: c.viewId });
   slabs(c, c.storeyId, 'ŽB základová deska 300', 465);
   // Typ podlahy s dlažbou (editor typů desek) – připravený v projektu pro koupelnu a kuchyni.

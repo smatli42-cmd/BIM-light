@@ -9,6 +9,7 @@ import { viewDimensionSettings } from '../../dimension/look.ts';
 import { rowIsFree } from '../../dimension/row-free.ts';
 import { faceRowPoint, wholeWallRows } from '../../dimension/whole-wall.ts';
 import type { Model } from '../../model/types.ts';
+import { drawSectionMarks } from '../../section/mark.ts';
 import { putDimensions } from '../../model/update.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import { wallOf } from '../lookup.ts';
@@ -61,7 +62,8 @@ function spaced(
   const view = viewId ? model.views[viewId] : undefined;
   if (!view || step >= ROW_STEP * view.scale) return near;
   const wide = withLineThrough(putDimensions(model, [near]), near, at(ROW_STEP * view.scale));
-  return rowIsFree(model, wide, view.scale, viewDimensionSettings(model.display, view)) ? wide : near;
+  const paper = viewDimensionSettings(model.display, view);
+  return rowIsFree(model, wide, view.scale, paper, drawSectionMarks(model, view)) ? wide : near;
 }
 
 export interface WholeWallParams {
