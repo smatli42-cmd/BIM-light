@@ -2,6 +2,7 @@
 // editor-paint.ts); zvolený dílec je zvýrazněný.
 // Velké plátno: klik vybere část (session/cabinet-editor-pick.ts), kolečko přiblíží. Malé je jen
 // obrázek.
+import { fitCanvas } from '../canvas-size.ts';
 import { EDITOR_SCALE } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Viewport } from '../../canvas/viewport.ts';
@@ -41,14 +42,6 @@ const coreLook = (s: Session, id: string, kind: EditorViewKind): Look => ({
   fit: (v) => fit(v, s.model, id, kind),
   paint: (canvas, v, ui) => paintView(canvas, s, v, id, kind, ui),
 });
-
-function fitCanvas(canvas: HTMLCanvasElement, v: Viewport) {
-  const ratio = window.devicePixelRatio || 1;
-  const { width, height } = canvas.getBoundingClientRect();
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  v.resize(width, height);
-}
 
 /** Ohlásí velký pohled spodní liště: přiblížení a celá skříň (R7). */
 const announce = (win: number, v: Viewport, redraw: () => void, refit: () => void) =>
