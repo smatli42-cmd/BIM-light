@@ -16,7 +16,7 @@ import { ANNOTATION_KINDS } from '../rules/kinds-annot.ts';
 import { isPlanCoverItem } from '../plan-cover/draw-items.ts';
 import { foreignFillItems } from '../window/fill-items.ts';
 import { itemSubject } from '../view/item-layer.ts';
-import { hiddenByLayer } from './hidden-by-layer.ts';
+import { hiddenByLayer, hiddenInView } from './hidden-by-layer.ts';
 import type { GraphicView } from '../view/types.ts';
 import { defineQuery } from './types.ts';
 
@@ -55,7 +55,10 @@ export function elementGraphicsData(m: Model, view: GraphicView, elementId: stri
   if (!it) return fail('not-found', `Prvek ${elementId} neexistuje`);
   const facts = factsOf(m, it);
   const g = resolveGraphics(m.display, view, facts);
-  const hidden = g.effect.visible === false ? null : hiddenByLayer(m, view, it, facts);
+  const hidden =
+    g.effect.visible === false
+      ? null
+      : (hiddenByLayer(m, view, it, facts) ?? hiddenInView(m, view, elementId));
   const effect = hidden ? { ...g.effect, visible: false } : g.effect;
   const why = hidden ? { ...g.why, visible: hidden } : g.why;
   // Šrafy řezu a povrchové šrafy (skupina Šrafy, H1c) platí pro každý modelový prvek.
@@ -67,7 +70,14 @@ export function elementGraphicsData(m: Model, view: GraphicView, elementId: stri
     d.group === HATCH_GROUP ? model : (d.kind === it.kind && !foreign(d.key)) || shared(d);
   const items = DRAW_ITEMS.filter((d) => own(d) && isItemKey(d.key)).map((d) => {
     const { why, ...state } = g.itemState(d.key as ItemKey);
-    return { ...state, label: d.label, group: d.group, hasLine: d.line !== undefined, why };
+    return {
+      ...state,
+      ...(hidden ? { visible: false } : {}),
+      label: d.label,
+      group: d.group,
+      hasLine: d.line !== undefined,
+      why: hidden ? { ...why, visible: hidden } : why,
+    };
   });
   return { kind: it.kind, effect, why, items };
 }
@@ -82,14 +92,17 @@ export const elementGraphics = defineQuery<{ elementId: string; viewId: string }
     'konce stěn, značka osy) a ke každé vlastnosti důvod: patro 1–6 (materiál a kategorie, styl, ' +
     'pravidla, úprava pohledu, přepis prvku, přepis v pohledu) a název pravidla nebo stylu. Pro všechny ' +
     'druhy: stěna, deska, střecha, trám, schodiště, zábradlí, otvor, místnost, elektro, kóty, značky, 2D ' +
-    'kresba, značka řezu; viewId = půdorys, pro kóty a popisy v řezu id řezu. Krov, vikýř a skupina ' +
+    'kresba, značka řezu; viewId = půdorys, řez, pohled nebo 3D pohled (kóty a popisy v řezu: id řezu). Krov, vikýř a skupina ' +
     'vlastní grafiku nemají (odpověď to řekne). items = položky kresby tohoto druhu prvku (display.items) ' +
     's hodnotou u tohoto prvku (vidět, pero, typ čáry, barva, volby) a důvodem každé vlastnosti.',
   group: 'Zobrazení',
   params: S.object({ elementId: S.id, viewId: S.id }, ['elementId', 'viewId']),
   run(m, p) {
     const view =
-      m.views[p.viewId] ?? m.sections[p.viewId] ?? fail('not-found', `Pohled ${p.viewId} neexistuje`);
+      m.views[p.viewId] ??
+      m.sections[p.viewId] ??
+      m.views3d[p.viewId] ??
+      fail('not-found', `Pohled ${p.viewId} neexistuje`);
     return elementGraphicsData(m, view, p.elementId);
   },
 });

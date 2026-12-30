@@ -8,6 +8,8 @@ import { layerForSubject } from '../style/layer-tree.ts';
 import { LEVEL_NAMES, type Reason } from '../style/reason.ts';
 import { layerState, treeLayerState } from '../view/effective.ts';
 import { itemSubject } from '../view/item-layer.ts';
+import { isHiddenInView, viewShows } from '../view/hidden.ts';
+import { tempShows } from '../view/temporary.ts';
 import type { GraphicView } from '../view/types.ts';
 
 /** Důvod skrytí vrstvou, nebo null (vrstva i skupina anotací jsou vidět). */
@@ -33,4 +35,19 @@ export function hiddenByLayer(
   const by = local ? `úpravou pohledu ${view.name}` : `stylem ${m.display.styles[view.styleId]?.name ?? '?'}`;
   const name = m.display.layers[id]?.name ?? '?';
   return { level, levelName: LEVEL_NAMES[level], source: `vrstva ${name} – skryto ${by}` };
+}
+
+/** Důvod skrytí přímo v pohledu (Skrýt v pohledu, dočasné skrytí, izolace, výkres kusu), nebo null. */
+export function hiddenInView(m: Model, view: GraphicView, id: string): Reason | null {
+  if (viewShows(m, view, id)) return null;
+  const why = isHiddenInView(m, view.hiddenElements, id)
+    ? 'prvek je skrytý v pohledu'
+    : !tempShows(m, view.temporary, id)
+      ? view.temporary?.mode === 'isolate'
+        ? 'dočasně jsou vidět jen vybrané prvky'
+        : 'prvek je dočasně skrytý'
+      : view.piece
+        ? 'pohled ukazuje jen kus nábytku'
+        : 'prvek je vyloučený ze skupiny';
+  return { level: 6, levelName: LEVEL_NAMES[6], source: `${why} (${view.name})` };
 }
