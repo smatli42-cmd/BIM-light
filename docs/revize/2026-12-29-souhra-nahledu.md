@@ -85,7 +85,7 @@ Na pořadí ani na tom, které z nich uživatel schválí, tedy nezáleží.
 ## Připraveno ke schválení (30. 12. 2026)
 
 Místní větev `claude/ctyri-nahledy` (session podhledů, neodeslaná) má všechny čtyři náhledy nad `main` ze 30. 12., snímky
-přegenerované, commit `ddc0058cb` (`main` po vlaku 1957 a oprava výkresu podkroví). Celé testy (17 155) prošly na `436217ef5`, před posledním
+přegenerované, commit `fa290dd49` (`main` po vlaku 1957 a opravy podkroví). Celé testy (17 155) prošly na `436217ef5`, před posledním
 sloučením `main`; po něm prošly dotčené testy (15 199), zlaté snímky, převod formátu 197 na souborech z vydání 1 i 2 a 76
 testů v prohlížeči pro podhledy, kóty a zakrývání. Schválí-li uživatel všechno, stačí do ní sloučit čerstvý `main`, přegenerovat snímky, u přepínačů
 `podhledy-podkrovi` a `podhledy-slovy` použít `/zapnout-flag` a odeslat do `auto/`.
@@ -115,7 +115,5 @@ Kde se v řezu 1 : 100 kóta kolínka vedle čísla nevejde, nekreslí se. Kóty
 přes střechu, které zakládal výkres podhledů, v podkroví už nevznikají; soubor, kde jsou uložené, je má dál. Zbývá: číslo
 výšky kolínka v řezu 1 : 100 může protnout vodorovná čára kót.
 
-Drobnosti P10 z nezávislé kontroly, schválení nebrání:
-
-- Smazání podhledu nechá předstěny stát, přepnutí na rovný je přitom ubere. Mají se smazat také.
-- Podhled založený rovnou pod krokvemi se po přepnutí na rovný položí 150 mm pod hřeben a zbude z něj jen část.
+Dvě drobnosti P10 z nezávislé kontroly jsou opravené: smazání podhledu bere i předstěny, které založil (upravenou ručně,
+s otvorem nebo kótou nechá a řekne proč), a podhled založený pod krokvemi má po přepnutí na rovný rozumnou výšku.
