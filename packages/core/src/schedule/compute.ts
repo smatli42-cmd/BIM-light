@@ -5,6 +5,7 @@ import { usableModel } from '../draw-guard/drawable.ts';
 import { withoutExcludedParts } from '../group/excluded.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { countsDemolished, DEMOLISHED_NOTE } from './demolished.ts';
 import { formatCell, roundDecimals, type ScheduleField, type ScheduleSourceDef } from './fields.ts';
 import { LAYERS_SOURCE } from './source-layers.ts';
 import { TYPES_SOURCE } from './source-types.ts';
@@ -86,6 +87,8 @@ export interface ScheduleTableRow {
 export interface ScheduleTable {
   readonly id: string;
   readonly name: string;
+  /** Dovětek k názvu: výkaz počítá i bourané prvky; chybí = nepočítá, nebo je jen z nich. */
+  readonly nameNote?: string;
   readonly columns: readonly ScheduleField[];
   readonly rows: readonly ScheduleTableRow[];
   /** Nadpis sloupce s obrázkem; chybí = výkaz je bez obrázku. */
@@ -205,7 +208,8 @@ export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
   const pic = pictureSettings(source, def);
   const on = !!pic?.on;
   const order = storeyOrder(m);
-  const items = withLook(m, source, on, source.rows(withoutExcludedParts(m), def))
+  const parts = withoutExcludedParts(m);
+  const items = withLook(m, source, on, source.rows(parts, def))
     .map((r) => rounded(r, source.fields))
     .sort((a, b) => sortKeys.reduce((c, k) => c || order(k, a, b), 0));
   const rows: ScheduleTableRow[] = [];
@@ -236,6 +240,7 @@ export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
   return {
     id: def.id,
     name: def.name,
+    ...(countsDemolished(parts, source, def) && { nameNote: DEMOLISHED_NOTE }),
     columns,
     rows,
     ...(pic?.on && source.picture && { picture: pictureLabel(source.picture, pic) }),

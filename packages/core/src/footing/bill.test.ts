@@ -13,7 +13,10 @@ type Cells = Record<string, string | number>;
 
 function house() {
   const ai = aiClient(buildSample(findSample('zaklady') as Sample, sequentialIds()));
-  const [id = ''] = ai.call<string[]>('schedule.create', { name: 'Výkaz základů', source: 'footings' });
+  const [id = ''] = ai.call<string[]>('schedule.create', {
+    ...{ name: 'Výkaz základů', source: 'footings' },
+    filter: { statuses: [] }, // i bourané (nový výkaz je sám nepočítá, návrhy 12-30 / B1)
+  });
   const table = () => computeSchedule(ai.model(), ai.model().schedules[id]!);
   const rows = () =>
     table()

@@ -22,6 +22,18 @@ Stejné kusy jsou na jednom řádku s počtem; jiný rozměr, parapet nebo levé
 - **Sloupce** – u dveří třeba průchod, zárubeň, práh, požární odolnost a kování; u oken parapet, zasklení, Uw
   a otevírání. Zasklení, Uw a odolnost vyplníš v Editoru typů.
 
+## Bourané prvky při přestavbě
+
+Nový výkaz počítá **stávající a nové** prvky, bourané ne. Platí to pro každý výkaz, jehož prvky mají stav: stěny,
+místnosti, okna, dveře, nábytek a další.
+
+- **Stav** v nastavení výkazu určuje, co se počítá. Zaškrtni *bourání*, když ho chceš přičíst; nic zaškrtnuté = vše.
+- **Výkaz bourání:** založ další výkaz a nech zaškrtnuté jen *bourání*.
+- **„včetně bouraných“** za názvem výkazu, v okně i na výkresu, znamená, že jsou v součtu i bourané prvky. Uvidíš to
+  hlavně u výkazů založených dřív: jejich čísla se nemění, dokud Stav nenastavíš.
+
+Pro AI `schedule.create` a `schedule.update` (`filter.statuses`); `schedule.table` vrací poznámku v `nameNote`.
+
 ## Na výkres a do PDF
 
 - **Umístit na výkresy** založí výkres s výpisem a otevře ho. Dlouhý výpis se zlomí do sloupců nebo řad karet a co se

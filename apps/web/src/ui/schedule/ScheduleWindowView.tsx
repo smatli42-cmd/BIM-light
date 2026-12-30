@@ -78,6 +78,33 @@ function Content({ s, def, t }: { s: Session; def: ScheduleDef; t: Table }) {
   return <ScheduleTable m={s.model} def={def} t={t} />;
 }
 
+/** Název výkazu, poznámka „včetně bouraných“ a druh. */
+function Title({ def, note }: { def: ScheduleDef; note: string | undefined }) {
+  const kind = SCHEDULE_SOURCE_DEFS[def.source].label;
+  return (
+    <>
+      <span class="window-tab">
+        <Icon name="table" size={16} />
+        <strong data-testid="schedule-title" title={def.name}>
+          {def.name}
+        </strong>
+      </span>
+      {note && (
+        <span
+          class="muted"
+          data-testid="schedule-name-note"
+          title="Výkaz počítá i bourané prvky. Co se počítá, zvolíš v nastavení výkazu › Stav"
+        >
+          {note}
+        </span>
+      )}
+      <span class="muted schedule-kind" title={kind}>
+        {kind}
+      </span>
+    </>
+  );
+}
+
 export function ScheduleWindowView(p: { s: Session; index: number; scheduleId: string; cls: string }) {
   const { s } = p;
   useHistoryKeys(s, p.index === s.active);
@@ -94,7 +121,6 @@ export function ScheduleWindowView(p: { s: Session; index: number; scheduleId: s
       .then(() => s.toast(`Exportováno: ${name}`, 'ok'));
   };
   const active = p.index === s.active;
-  const kind = SCHEDULE_SOURCE_DEFS[def.source].label;
   return (
     <section
       class={p.cls}
@@ -102,15 +128,7 @@ export function ScheduleWindowView(p: { s: Session; index: number; scheduleId: s
       onMouseDown={() => activate(s, p.index)}
     >
       <div class="window-head schedule-head">
-        <span class="window-tab">
-          <Icon name="table" size={16} />
-          <strong data-testid="schedule-title" title={def.name}>
-            {def.name}
-          </strong>
-        </span>
-        <span class="muted schedule-kind" title={kind}>
-          {kind}
-        </span>
+        <Title def={def} note={table.nameNote} />
         <span class="spacer" />
         <Actions s={s} def={def} exportCsv={exportCsv} />
         <IconButton

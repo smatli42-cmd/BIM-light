@@ -151,3 +151,6 @@ export const DEFAULT_FILTER: ScheduleFilter = {
   variants: 'main',
   onlyUsed: true,
 };
+
+/** Filtr nově založeného výkazu: bourané prvky se do něj samy nepočítají (návrhy 12-30, B1). */
+export const NEW_FILTER: ScheduleFilter = { ...DEFAULT_FILTER, statuses: ['existing', 'new'] };

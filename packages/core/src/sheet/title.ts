@@ -4,7 +4,9 @@
 // leží na čáře, jde přesunout tahem nezávisle na rámečku (pod / nad kresbu, k levému okraji, na střed).
 import { textWidth } from '../drawing/text-width.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { scheduleTable } from '../schedule/table.ts';
 import { frameRect, sheetFrame, type Rect } from './formats.ts';
 import { drawingRect, TITLE_GAP } from './layout.ts';
 import { sheetLook, type SheetLook } from './look.ts';
@@ -46,12 +48,21 @@ export function drawingNumbers(m: Model, sheet: Sheet): number[] {
   );
 }
 
+/** Název výkazu; „včetně bouraných“ patří do stejného řádku, aby se tabulka pod ním neposunula. */
+function scheduleName(m: Model, id: Id, name = ''): string {
+  const note = scheduleTable(m, id)?.nameNote;
+  return note ? `${name} – ${note}` : name;
+}
+
 /** Text titulku: pole nahradí hodnotami, neznámé pole zůstane, jak je; přebytečné mezery pryč. */
 export function titleText(m: Model, d: SheetDrawing, index: number, template: string): string {
   const info = sourceInfo(m, d.source);
   const values: Record<string, string> = {
     'Číslo kresby': String(index),
-    'Název pohledu': d.source.kind === 'schedule' ? (info?.name ?? '') : (info?.name ?? '').toUpperCase(),
+    'Název pohledu':
+      d.source.kind === 'schedule'
+        ? scheduleName(m, d.source.id, info?.name)
+        : (info?.name ?? '').toUpperCase(),
     Měřítko: info ? scaleLabel(info) : '',
   };
   return template.replace(/\{([^{}]+)\}/g, (all, k: string) => values[k.trim()] ?? all).trim();

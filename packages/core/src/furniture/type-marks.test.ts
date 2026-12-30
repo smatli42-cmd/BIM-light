@@ -156,7 +156,9 @@ describe(P, () => {
   it(`${P} 2: bouraná a nová stejná skříň mají ve výpisu každá svůj řádek`, () => {
     const { f, ids } = three();
     f.run('cabinet.update', { cabinetId: ids[1], status: 'demolished' });
-    const [id] = f.run('schedule.create', { source: 'furniture', name: 'Výpis nábytku' });
+    // I s bouranými (nový výkaz je sám nepočítá, návrhy 12-30 / B1).
+    const filter = { statuses: [] };
+    const [id] = f.run('schedule.create', { source: 'furniture', name: 'Výpis nábytku', filter });
     const rows = computeSchedule(f.model, f.model.schedules[id as Id]!).rows;
     const counts = rows.filter((r) => r.kind === 'item').map((r) => [r.cells.mark, r.cells.count]);
     expect(counts.sort()).toEqual([

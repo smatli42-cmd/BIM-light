@@ -1,7 +1,7 @@
 // Rozhodnutí 2026-12-24 (docs/revize/2026-12-24-k-rozhodnuti.md), body 15, 16, 25, 40 a 41.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
-import { DEFAULT_SCHEDULES } from '../schedule/defaults.ts';
+import { defaultSchedules } from '../schedule/defaults.ts';
 import { computeSchedule } from '../schedule/compute.ts';
 import { sectionGrips } from '../section/grips.ts';
 import type { Section } from '../section/types.ts';
@@ -67,7 +67,7 @@ describe(`${N} / bod 25: výkaz základů`, () => {
     const h = bareHouse();
     const def = Object.values(h.model.schedules).find((d) => d.source === 'footings')!;
     expect(def.name).toBe('Výkaz základů');
-    expect(DEFAULT_SCHEDULES).toContainEqual(def);
+    expect(Object.values(defaultSchedules())).toContainEqual(def);
     h.run('foundation.createUnderWalls', { bottom: -1300, top: { at: 'host', offset: 0 } });
     expect(computeSchedule(h.model, def).rows.length).toBeGreaterThan(0);
   });

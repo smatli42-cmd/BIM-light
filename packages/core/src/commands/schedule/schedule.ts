@@ -4,9 +4,11 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { STATUSES } from '../../model/types.ts';
 import { SCHEDULE_SOURCE_DEFS } from '../../schedule/compute.ts';
+import { hasStatusFilter } from '../../schedule/source-scope.ts';
 import { NO_DIMS, PICTURE_SCALE, pictureSettings } from '../../schedule/picture.ts';
 import {
   DEFAULT_FILTER,
+  NEW_FILTER,
   JAMB_RULES,
   SCHEDULE_FORMS,
   SCHEDULE_SOURCES,
@@ -27,7 +29,11 @@ const KEYS: JsonSchema = {
 const FILTER: JsonSchema = S.object(
   {
     storeyIds: { type: 'array', items: S.id, description: 'jen tato podlaží (prázdné = všechna)' },
-    statuses: { type: 'array', items: S.enumOf(STATUSES, 'stav'), description: 'jen tyto stavy' },
+    statuses: {
+      type: 'array',
+      items: S.enumOf(STATUSES, 'stav'),
+      description: 'jen tyto stavy (prázdné = všechny i s bouranými)',
+    },
     variants: S.enumOf(['main', 'all'], 'hlavní model, nebo i varianty'),
     onlyUsed: { type: 'boolean', description: 'legenda: jen použité typy' },
     cabinetIds: { type: 'array', items: S.id, description: 'dílce nábytku: jen tyto skříně' },
@@ -136,7 +142,7 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     'windows (výpis oken i se střešními okny a balkonovými dveřmi) a doors (výpis dveří) mají schéma prvku ' +
     '(picture) a podobu tabulka / karty (form). sanitary (zařizovací předměty): výpis a legenda = fields mark, description, ' +
     'dims, top, connections, room, count (volitelně maker, code), groupBy totéž bez count, itemize false, picture { on: true } ' +
-    '= značka. Bez sloupců dostane výchozí sloupce zdroje.',
+    '= značka. Bez sloupců dostane výchozí sloupce zdroje, bez filter.statuses počítá stávající a nové (bourané ne).',
   group: GROUP,
   params: S.object({ source: S.enumOf(SCHEDULE_SOURCES, 'zdroj řádků'), ...EDITABLE }, ['source', 'name']),
   run(model, p, ctx) {
@@ -152,7 +158,7 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
       // Výchozí seskupení zdroje (výpis nábytku) = jeden řádek za skupinu; zadané seskupení po prvcích.
       itemize: p.itemize ?? !(grouped.length && !p.groupBy),
       sortBy: p.sortBy ?? SCHEDULE_SOURCE_DEFS[p.source].defaultSortBy ?? null,
-      filter: { ...DEFAULT_FILTER, ...p.filter },
+      filter: { ...(hasStatusFilter(p.source) ? NEW_FILTER : DEFAULT_FILTER), ...p.filter },
       minOpeningArea: p.minOpeningArea ?? SCHEDULE_SOURCE_DEFS[p.source].defaultMinOpening?.(fields) ?? 0,
       ...(p.jambRule && { jambRule: p.jambRule }),
       ...(p.wastePercent !== undefined && { wastePercent: p.wastePercent }),

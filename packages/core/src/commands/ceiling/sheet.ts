@@ -10,7 +10,7 @@ import { mainCeiling } from '../../ceiling-sheet/plan-pairs.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putView } from '../../model/update.ts';
-import { DEFAULT_FILTER, type ScheduleDef } from '../../schedule/types.ts';
+import { DEFAULT_FILTER, NEW_FILTER, type ScheduleDef } from '../../schedule/types.ts';
 import type { Section } from '../../section/types.ts';
 import { folderPreset } from '../../sheet/folders.ts';
 import type { Sheet, SheetFormat, SheetSource } from '../../sheet/types.ts';
@@ -60,8 +60,13 @@ function withSection(m: Model, view: View, scale: number, newId: IdGenerator): {
 }
 
 const TABLES = [
-  { source: 'ceiling-legend', name: 'Legenda', fields: ['label'] },
-  { source: 'ceilings', name: 'Výpis podhledů', fields: ['mark', 'text', 'size', 'amount'] },
+  { source: 'ceiling-legend', name: 'Legenda', fields: ['label'], filter: DEFAULT_FILTER },
+  {
+    source: 'ceilings',
+    name: 'Výpis podhledů',
+    fields: ['mark', 'text', 'size', 'amount'],
+    filter: NEW_FILTER,
+  },
 ] as const;
 
 /** Legenda a výpis pohledu: už založené, nebo nové. */
@@ -71,7 +76,7 @@ function withTables(m: Model, view: View, newId: IdGenerator): { m: Model; ids: 
     return (
       own ?? {
         ...{ id: newId(), name: t.name, source: t.source, fields: t.fields, groupBy: [], itemize: true },
-        ...{ sortBy: 'order', filter: { ...DEFAULT_FILTER, viewId: view.id }, minOpeningArea: 0 },
+        ...{ sortBy: 'order', filter: { ...t.filter, viewId: view.id }, minOpeningArea: 0 },
       }
     );
   });

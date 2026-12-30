@@ -34,6 +34,7 @@ schodiště má plochu jen ve spodním podlaží. V podkroví končí malba a ob
   (v novém stavu se nekreslí); která vznikne, je *nový*.
   Plocha se počítá podle stavu místnosti: *stávající* a *bourání* ze stěn před přestavbou, *nový* ze stěn po ní.
   Mění-li se přestavbou velikost místnosti, označ starou jako *bourání* a založ novou.
+  Nový výpis místností bourané nepočítá, viz [bourané ve výkazech](napoveda:vypis-oken-dveri).
 - **Vlastní barva** místnosti je v info boxu vidět jako *Vlastní vzhled* s tlačítkem **Vrátit podle stylu**.
 
 ## Odkazová čára popisky

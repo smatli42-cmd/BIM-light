@@ -39,7 +39,10 @@ test.describe('plan-steny / Z8: výkazy v aplikaci', () => {
     await page.getByTestId('schedule-field-status').check();
     const def = (await model(page)).schedules['schedule-walls']!;
     expect(def.fields).toContain('status');
-    await page.getByTestId('schedule-status-existing').check();
+    // Nový projekt: stávající a nový zaškrtnuto, bourání ne (návrhy 12-30 / B1).
+    await expect(page.getByTestId('schedule-status-existing')).toBeChecked();
+    await expect(page.getByTestId('schedule-status-demolished')).not.toBeChecked();
+    await page.getByTestId('schedule-status-new').uncheck();
     await expect(page.getByTestId('schedule-dialog')).toContainText('Výkaz je prázdný');
   });
 

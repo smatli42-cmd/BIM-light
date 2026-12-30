@@ -1,7 +1,7 @@
 // Migrace projektu 13 → 14 (plán stěn Z8): typy stěn dostanou značku (S1, S2… v pořadí typů) a projekt
 // výchozí výkazy (výkaz stěn, výkaz materiálů, legenda skladeb).
 import { WINDOWS_SCHEDULE_V52 } from '../window/migrate-v51.ts';
-import { defaultSchedules } from './defaults.ts';
+import { DEFAULT_SCHEDULES } from './defaults.ts';
 
 type Obj = Record<string, unknown>;
 
@@ -18,9 +18,10 @@ const LATER: ReadonlySet<string> = new Set([
 
 const v14Schedules = () =>
   Object.fromEntries(
-    Object.entries(defaultSchedules())
-      .filter(([id]) => !LATER.has(id))
-      .map(([id, def]) => [id, id === WINDOWS_SCHEDULE_V52.id ? WINDOWS_SCHEDULE_V52 : def]),
+    DEFAULT_SCHEDULES.filter((d) => !LATER.has(d.id)).map((d) => [
+      d.id,
+      d.id === WINDOWS_SCHEDULE_V52.id ? WINDOWS_SCHEDULE_V52 : d,
+    ]),
   );
 
 export function projectV13toV14(data: Obj): Obj {

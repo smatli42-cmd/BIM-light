@@ -1,7 +1,8 @@
 // Výchozí výkazy nového projektu (plán stěn Z8): výkaz stěn, výkaz materiálů stěn, legenda skladeb
 // výkaz desek (D4), výkaz střech a klempířské prvky (STAV-strechy P3).
 // Jsou to obyčejná data – uživatel (i AI) je upraví, smaže nebo přidá další stejným mechanismem.
-import { DEFAULT_FILTER, type ScheduleDef } from './types.ts';
+import { hasStatusFilter } from './source-scope.ts';
+import { DEFAULT_FILTER, NEW_FILTER, type ScheduleDef } from './types.ts';
 import { CUT_LIST_SCHEDULE, TIMBER_SECTIONS_SCHEDULE } from './cut-list.ts';
 import { FOOTINGS_SOURCE } from './source-footings.ts';
 import { DOOR_COLUMNS, DOOR_GROUPS, WINDOW_COLUMNS, WINDOW_GROUPS } from './source-windows.ts';
@@ -238,5 +239,8 @@ export const DEFAULT_SCHEDULES: readonly ScheduleDef[] = [
   ROOF_LINES_SCHEDULE,
 ];
 
+/** Výkazy nového projektu: bez bouraných. Převody starších souborů berou definice výš, kde se počítá všechno. */
 export const defaultSchedules = (): Record<string, ScheduleDef> =>
-  Object.fromEntries(DEFAULT_SCHEDULES.map((s) => [s.id, s]));
+  Object.fromEntries(
+    DEFAULT_SCHEDULES.map((s) => [s.id, hasStatusFilter(s.source) ? { ...s, filter: NEW_FILTER } : s]),
+  );

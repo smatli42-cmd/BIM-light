@@ -45,6 +45,7 @@ export const scheduleTable = defineQuery<
   description:
     'Spočítá výkaz z aktuálního modelu: sloupce a řádky (item = prvek nebo skupina se součty, group = ' +
     'záhlaví, subtotal = mezisoučet, total = celkem). Délky v m, plochy v m², objemy v m³, tloušťky v mm. ' +
+    'nameNote „včetně bouraných“ = výkaz sečetl i bourané prvky (filter.statuses). ' +
     'format csv vrátí text CSV.',
   group: 'Výkazy',
   params: S.object({ scheduleId: S.id, format: S.enumOf(['table', 'csv'], 'tvar výsledku') }, ['scheduleId']),

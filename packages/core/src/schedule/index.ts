@@ -1,9 +1,10 @@
 export * from './types.ts';
-export { hasOpeningLimit, hasStoreyFilter } from './source-scope.ts';
+export { hasOpeningLimit, hasStatusFilter, hasStoreyFilter } from './source-scope.ts';
 export * from './fields.ts';
 export * from './picture.ts';
 export * from './quantities.ts';
 export * from './compute.ts';
+export { DEMOLISHED_NOTE } from './demolished.ts';
 export * from './table.ts';
 export * from './csv.ts';
 export * from './defaults.ts';
