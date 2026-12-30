@@ -7,6 +7,7 @@ import type { Session } from '../../session/session.ts';
 const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   overlap: '⧉',
   unconnected: '⊸',
+  detached: '⇹',
   short: '↔',
   parapet: '▔',
   fallGuard: '⚠',

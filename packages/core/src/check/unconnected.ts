@@ -18,13 +18,13 @@ const NEAR = 100;
  * Stěny, které se napojovat nemají: výškově se nepotkají (stěna vikýře na střeše nad obvodovou zdí), patří
  * stejnému generátoru (čelo a bočnice vikýře – styk řeší vikýř), nebo se nová potkává s bouranou.
  */
-function apart(m: Model, a: Wall, b: Wall): boolean {
+export function apart(m: Model, a: Wall, b: Wall): boolean {
   if (a.generator && a.generator.generatorId === b.generator?.generatorId) return true;
   return !canJoinStatus(a.status, b.status) || stacked(m, a, b);
 }
 
 /** Rovnoběžné stěny, které leží vedle sebe (dilatace, dvojitá stěna): napojit nejdou. */
-function beside(a: Body, b: Body): boolean {
+export function beside(a: Body, b: Body): boolean {
   if (!a.axis || !b.axis || Math.abs(cross(a.axis.d, b.axis.d)) > 0.02) return false;
   return Math.abs(cross(a.axis.d, sub(b.axis.p, a.axis.p))) >= (a.thickness + b.thickness) / 2 - 1;
 }

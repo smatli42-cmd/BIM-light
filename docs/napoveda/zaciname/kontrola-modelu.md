@@ -13,6 +13,10 @@ Je to jiná kontrola než **Zkontrolovat podlaží** – ta hledá chyby kreslen
 konce, velmi krátké stěny, nábytek zasahující do stěny, [chyby v základech](napoveda:zaklady)) a data modelu
 při nich zůstávají v pořádku. Když nějaká jsou, kontrola celého modelu řekne, na kterém podlaží.
 
+**Rozešlý roh:** *Stěny jsou napojené, ale nedotýkají se (500 mm)* znamená, že v datech roh je, ale v kresbě je mezera.
+Mohla vzniknout ve starší verzi programu při posunu dvou stěn najednou. Klik na řádek v *Zkontrolovat podlaží* obě stěny
+vybere. Jednu z nich posuň o 10 mm a zase zpět, roh se spojí a hlášení zmizí. Program sám nic neposouvá.
+
 ## Jak ji spustit
 
 1. Zvol nástroj **Výběr** a nic nevybírej (Esc).

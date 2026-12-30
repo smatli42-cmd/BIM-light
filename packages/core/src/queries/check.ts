@@ -37,6 +37,7 @@ export const modelCheck = defineQuery<
   label: 'Kontrola modelu',
   description:
     'Varování modelu: overlap (překrývající se stěny), unconnected (konec stěny u jiné stěny, ale nenapojený), ' +
+    'detached (napojené stěny, které se rozešly a nedotýkají se; stěnu posuň o 10 mm a zpět, roh se dotáhne), ' +
     `short (stěna kratší než minLength, výchozí ${DEFAULT_MIN_LENGTH} mm), parapet (atika ploché střechy nižší ` +
     'než vytažení hydroizolace), fallGuard (pochozí střecha bez atiky nebo zábradlí 1000 mm), odvodnění ' +
     'plochých střech jako roof.drainageCheck (drainCount, drainEdge, drainArea, slope, valley, scupper), dimText ' +

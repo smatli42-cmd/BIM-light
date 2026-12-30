@@ -12,6 +12,7 @@ import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { openingsOf } from '../opening/geometry.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { detached } from './detached.ts';
 import { unconnected } from './unconnected.ts';
 
 /**
@@ -21,6 +22,7 @@ import { unconnected } from './unconnected.ts';
 export type CheckKind =
   | 'overlap'
   | 'unconnected'
+  | 'detached'
   | 'short'
   | 'parapet'
   | 'fallGuard'
@@ -144,7 +146,7 @@ export function checkWalls(m: Model, o: CheckOptions = {}): CheckIssue[] {
     // Dvojice, která se překrývá, se nehlásí ještě jako nenapojené konce (jedna chyba = jedno varování).
     const key = (ids: readonly Id[]) => [...ids].sort().join('|');
     const seen = new Set(over.map((i) => key(i.wallIds)));
-    return [...over, ...unconnected(m, bs).filter((i) => !seen.has(key(i.wallIds)))];
+    return [...over, ...[...unconnected(m, bs), ...detached(m, bs)].filter((i) => !seen.has(key(i.wallIds)))];
   });
   return [...pairs, ...short];
 }
