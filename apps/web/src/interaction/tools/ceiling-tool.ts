@@ -4,7 +4,8 @@
 import { allRoomGeometry, ceilingsOver, roomsAt, workingViewOf, type Id } from '@bim-light/core';
 import { atticFor } from '../../session/ceiling-attic.ts';
 import { ceilingDefaults, ceilingParams, showCeiling } from '../../session/ceiling-state.ts';
-import { islandChosen, presetParams } from '../../session/ceiling-presets.ts';
+import { islandChosen, presetParams, wordsChosen } from '../../session/ceiling-presets.ts';
+import { openWords } from '../../session/ceiling-words.ts';
 import { setCeilingTab } from '../../session/ceiling-tab.ts';
 import { openCeilingView, showTwoWindows } from '../../session/ceiling-view.ts';
 import { oneStep } from '../../session/history.ts';
@@ -29,6 +30,11 @@ function createShown(s: Session, at: At, own: boolean) {
     showCeiling(s, id);
     openCeilingView(s);
     showTwoWindows(s);
+    if (wordsChosen(s)) {
+      setCeilingTab(s, 'add');
+      openWords(s, id);
+      return s.toast('Podhled je založený. Popište, co má umět.');
+    }
     // V podkroví je na řadě výška vodorovné části a předstěna, ty jsou na kartě Nastavit.
     setCeilingTab(s, attic ? 'set' : 'add');
     s.toast(

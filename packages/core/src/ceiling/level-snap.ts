@@ -7,9 +7,11 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { itemOutline } from '../item/frame.ts';
 import type { Model } from '../model/types.ts';
-import { boxOf, wallsAround, type LevelBox } from './level-box.ts';
+import { levelBoxCenter as center, boxOf, wallsAround, type LevelBox } from './level-box.ts';
 import { insidePolys } from './segments.ts';
 import type { CeilingSolved } from './solve.ts';
+
+export { center };
 
 /** Dosah přichycení a krok mimo něj (mm). */
 export const LEVEL_SNAP = { reach: 130, step: 50 } as const;
@@ -42,7 +44,6 @@ export function tablesIn(m: Model, storeyId: Id, plan: readonly PlanePolygon[]):
     .filter(({ box }) => insidePolys(center(box), plan));
 }
 
-export const center = (b: LevelBox): Vec2 => ({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 });
 export const moved = (b: LevelBox, v: Vec2): LevelBox => ({
   x0: b.x0 + v.x,
   y0: b.y0 + v.y,

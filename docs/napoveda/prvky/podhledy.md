@@ -92,6 +92,24 @@ Vyzkoušej ho v [podkroví se třemi pokoji](ukazka:podhledy-podkrovi).
 - Střešní okno má v šikmině otvor samo.
 - Druhý klik na stisknutý obrázek podhled zase narovná.
 
+## Popsat podhled slovy
+
+Vyzkoušej to v [obýváku se stolem a linkou](ukazka:podhledy-slovy). Funkce se zatím zkouší, zapíná ji adresa s `?flags=podhledy-slovy`.
+
+1. V paletě klikni na **Podhled**, vyber obrázek **Popsat slovy** a klikni do místnosti. U hotového podhledu je tentýž
+   obrázek na kartě **Přidat**.
+2. Napiš, co má podhled umět. Třeba: *Po obvodu pás 50 cm s LED světlem na strop, nad linkou níž, nad stolem ostrůvek, u oken
+   kaslík na záclony.*
+3. Klikni na **Navrhnout**. AI si přečte rozměry místnosti, okna, stoly a linku a podhled postaví ze stejných úrovní a hran,
+   jaké kreslíš ty. V panelu se ukáže tabulka s výškami a rozměry.
+4. **Nechat** návrh přijme, **Vrátit** ho odebere a text ti nechá k úpravě. Celý návrh je jeden krok Zpět.
+
+- Program k tomu potřebuje tvůj klíč z [okna AI](napoveda:okno-ai). Bez klíče stránka nabídne **Zkopírovat zadání**: vlož ho
+  AI, kterou máš připojenou přes *Soubor › Připojit AI* ([most k AI](napoveda:most-k-ai)).
+- Když AI něčemu nerozumí, zeptá se pod tabulkou a podhled nezmění. Dopiš to do textu a klikni na *Navrhnout* znovu.
+- Vlny a jiné prostorové tvary podhled zatím neumí.
+- Pro AI: `ceiling.context` čte okolí, `ceiling.compose` zapíše celý podhled najednou, návod má téma `podhledy`.
+
 ## Další ukázky
 
 Hotový stav s řezem je v ukázce [rovné podhledy](ukazka:podhledy-rovne), víc výšek v ukázce [úrovně](ukazka:podhledy-urovne).

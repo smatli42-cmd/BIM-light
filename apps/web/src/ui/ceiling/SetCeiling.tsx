@@ -12,6 +12,7 @@ import { openEdgeOf, pickedRuns } from '../../session/ceiling-edge.ts';
 import { openLevelOf } from '../../session/ceiling-level.ts';
 import { savePreset } from '../../session/ceiling-presets.ts';
 import { ceilingTab } from '../../session/ceiling-tab.ts';
+import { wordsOf } from '../../session/ceiling-words.ts';
 import type { Session } from '../../session/session.ts';
 import { Act, Section } from '../cabinet-menu/parts.tsx';
 import { AddToWhole, TabBar } from './AddTab.tsx';
@@ -24,6 +25,7 @@ import { LevelPage, LevelRows } from './Levels.tsx';
 import { AtticWholePic, WholePic } from './pics.tsx';
 import { AtticAmounts, AtticFields, AtticPaths } from './Attic.tsx';
 import { TileGrid } from './TileGrid.tsx';
+import { WordsPage } from './WordsPage.tsx';
 
 interface P {
   readonly s: Session;
@@ -185,15 +187,19 @@ const SetWhole = (q: Q) => (
   </div>
 );
 
+const Head = (p: P) => (
+  <header class="cm-hd">
+    {p.c.attic ? <AtticWholePic /> : <WholePic />}
+    <div>
+      <h2 data-testid="infobox-title">{p.c.attic ? 'Podhled v podkroví' : 'Podhled'}</h2>
+      <p data-testid="ceiling-place">{p.c.attic ? 'Drží se krokví a kleštin' : place(p)}</p>
+    </div>
+  </header>
+);
+
 const Whole = (q: Q) => (
   <>
-    <header class="cm-hd">
-      {q.c.attic ? <AtticWholePic /> : <WholePic />}
-      <div>
-        <h2 data-testid="infobox-title">{q.c.attic ? 'Podhled v podkroví' : 'Podhled'}</h2>
-        <p data-testid="ceiling-place">{q.c.attic ? 'Drží se krokví a kleštin' : place(q)}</p>
-      </div>
-    </header>
+    <Head {...q} />
     <TabBar s={q.s} />
     {ceilingTab(q.s) === 'add' ? <AddToWhole {...q} /> : <SetWhole {...q} />}
   </>
@@ -205,5 +211,13 @@ export function SetCeiling(p: P) {
   if (pick && pickedRuns(p.s, p.solved, pick).length)
     return <EdgePage s={p.s} solved={p.solved} sum={q.sum} pick={pick} />;
   const levelId = openLevelOf(p.s, p.c);
-  return levelId ? <LevelPage {...q} levelId={levelId} /> : <Whole {...q} />;
+  if (levelId) return <LevelPage {...q} levelId={levelId} />;
+  const words = wordsOf(p.s, p.c);
+  if (!words) return <Whole {...q} />;
+  return (
+    <>
+      <Head {...p} />
+      <WordsPage s={p.s} p={words} solved={p.solved} sum={q.sum} />
+    </>
+  );
 }

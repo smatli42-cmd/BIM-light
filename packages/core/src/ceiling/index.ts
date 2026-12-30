@@ -8,6 +8,7 @@ export { drawCeilings } from './draw-view.ts';
 export * from './check.ts';
 export * from './summary.ts';
 export * from './level-box.ts';
+export { ceilingDesign, type DesignRow } from './describe.ts';
 export { ceilingEdges, ceilingRuns, type CeilingEdge, type EdgeRun } from './edges.ts';
 export { ceilingBoards, ceilingFaces, edgeLines, type CeilingFace } from './edge-bodies.ts';
 export { edgeProfile, profileTemplate as edgeProfileTemplate, type EdgeProfile } from './edge-profile.ts';

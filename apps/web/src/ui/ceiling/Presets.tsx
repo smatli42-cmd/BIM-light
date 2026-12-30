@@ -9,11 +9,12 @@ import {
   ownPresetRows,
   presetChoice,
 } from '../../session/ceiling-presets.ts';
+import { wordsOn } from '../../session/ceiling-words.ts';
 import type { Session } from '../../session/session.ts';
 import { Act, Grid, Section, Tile } from '../cabinet-menu/parts.tsx';
-import { FlatPic, LedBandPic, LedIslandPic, LevelPic } from './pics.tsx';
+import { FlatPic, LedBandPic, LedIslandPic, LevelPic, WordsPic } from './pics.tsx';
 
-type Key = CeilingPresetKey | 'ledIsland';
+type Key = CeilingPresetKey | 'ledIsland' | 'words';
 
 const BUILT_IN: readonly (readonly [Key, string, string])[] = [
   ['flat', 'Rovný', 'jedna výška'],
@@ -22,6 +23,7 @@ const BUILT_IN: readonly (readonly [Key, string, string])[] = [
   ['raise', 'Zvýšený střed', 'LED kaslík'],
   ['drop', 'Nad linkou', 'sníženina'],
   ['island', 'Ostrůvek', 'nad stolem'],
+  ['words', 'Popsat slovy', 'navrhne AI'],
 ];
 
 /** Obrázek předlohy: vlastní podle své první úrovně. */
@@ -37,6 +39,8 @@ const pic = (key: Key) =>
     <FlatPic />
   ) : key === 'ledIsland' ? (
     <LedIslandPic />
+  ) : key === 'words' ? (
+    <WordsPic />
   ) : key === 'band' ? (
     <LedBandPic />
   ) : (
@@ -53,7 +57,7 @@ export function Presets({ s }: { s: Session }) {
   return (
     <Section title="Jak má vypadat">
       <Grid>
-        {BUILT_IN.map(([key, name, note]) => (
+        {BUILT_IN.filter(([key]) => key !== 'words' || wordsOn()).map(([key, name, note]) => (
           <Tile
             key={key}
             testid={`ceiling-preset-${key}`}

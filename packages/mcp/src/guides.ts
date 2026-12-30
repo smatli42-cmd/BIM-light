@@ -1,7 +1,7 @@
 // Podrobné návody pro AI po tématech – nástroj guide {topic}. Claude Code pokyny serveru uřízne na 4 096 znacích
 // (docs/STAV-ai.md, kontrola mostu 2026-12-23), proto jsou v instructions.ts jen zásady a podrobnosti se čtou, až když
-// jsou potřeba. Zásady schodiště sdílí jádro s oknem AI v aplikaci (STAIR_GUIDE, K6).
-import { STAIR_GUIDE, type ToolDescription } from '@bim-light/core';
+// jsou potřeba. Zásady schodiště sdílí jádro s oknem AI v aplikaci (STAIR_GUIDE, K6), zásady podhledu stránka Popsat slovy (CEILING_GUIDE).
+import { CEILING_GUIDE, STAIR_GUIDE, type ToolDescription } from '@bim-light/core';
 import { error, type McpResult } from './result.ts';
 
 /** Vlastní kus nábytku ze šablony (navrh-p2b-sablony 6.3, PS5) – hlídá ho ps5.test.ts. */
@@ -114,6 +114,7 @@ export const GUIDES = {
     when: 'vlastní nábytek ze šablony, madlo, podnož, čalounění',
     text: [ITEM_TEMPLATE_GUIDE, HANDLE_GUIDE, PART_GUIDE].join('\n'),
   },
+  podhledy: { when: 'zavěšený podhled z popisu', text: CEILING_GUIDE },
   pdf: { when: 'čtení výkresu PDF a kontrola modelu proti němu (nástroje pdf_*)', text: PDF_GUIDE },
   vykresy: { when: 'obrázek pohledu, listy výkresů, export do PDF', text: DRAWING_GUIDE },
   prenos: { when: 'kopie mezi projekty, šablony, převzetí nastavení, DXF', text: SHARE_GUIDE },

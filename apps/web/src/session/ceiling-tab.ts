@@ -6,7 +6,8 @@ export type CeilingTab = 'add' | 'set';
 
 const tabs = new WeakMap<Session, { readonly key: string; readonly tab: CeilingTab }>();
 
-const keyOf = (s: Session): string => {
+/** Co je právě otevřené (podhled, nebo jeho úroveň); nový klik je nový klíč. */
+export const pickedKey = (s: Session): string => {
   const id = s.selection.sole('ceilingIds') ?? '';
   const { level } = s.selection;
   // Odznačení a nový výběr téhož podhledu je nové kliknutí, platí pro něj Nastavit.
@@ -15,11 +16,11 @@ const keyOf = (s: Session): string => {
 
 export function ceilingTab(s: Session): CeilingTab {
   const t = tabs.get(s);
-  return t?.key === keyOf(s) ? t.tab : 'set';
+  return t?.key === pickedKey(s) ? t.tab : 'set';
 }
 
 /** Karta pro to, co je právě otevřené (podhled, nebo jeho úroveň). */
 export function setCeilingTab(s: Session, tab: CeilingTab) {
-  tabs.set(s, { key: keyOf(s), tab });
+  tabs.set(s, { key: pickedKey(s), tab });
   s.changed();
 }

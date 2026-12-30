@@ -1,5 +1,6 @@
 // Příkazy podhledů (návrh podhledů, etapy P1 až P4).
 import { ceilingSetAttic } from './attic.ts';
+import { ceilingCompose } from './compose.ts';
 import { ceilingCreate } from './create.ts';
 import { ceilingDelete, ceilingSetOutline, ceilingUpdate } from './edit.ts';
 import { ceilingSetEdge, ceilingSetWallEdge } from './edge.ts';
@@ -26,6 +27,7 @@ import {
 
 export const CEILING_COMMANDS = [
   ceilingCreate,
+  ceilingCompose,
   ceilingCreateIsland,
   ceilingUpdateIsland,
   ceilingUpdate,
