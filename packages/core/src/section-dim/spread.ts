@@ -58,6 +58,8 @@ export interface RowNumber {
 export type RowText = Omit<RowNumber, 'id' | 'length'> & {
   /** Natočení textu proti řadě v radiánech (kóta jiného směru); chybí = souběžný. */
   readonly turn?: number;
+  /** Rozměr podél a napříč v mm na papíře, když to není číslo kóty (písmeno a šipka řezu). */
+  readonly size?: readonly [number, number];
 };
 
 /** Posun čísla podél čáry a od ní (mm modelu). */
@@ -81,7 +83,8 @@ export function spreadRow(
   const high = (set.textHeight + CLEAR) * scale;
   const under = -(2 * set.textGap + set.textHeight) * scale;
   const box = (x: RowText): Box => {
-    const [w, h] = [((textWidth(x.text, set.textHeight) + BESIDE) * scale) / 2, high / 2];
+    const [wide, tall] = x.size ?? [textWidth(x.text, set.textHeight) + BESIDE - CLEAR, set.textHeight];
+    const [w, h] = [((wide + CLEAR) * scale) / 2, ((tall + CLEAR) * scale) / 2];
     const [cos, sin] = [Math.abs(Math.cos(x.turn ?? 0)), Math.abs(Math.sin(x.turn ?? 0))];
     return { s: x.s, t: x.t, half: cos * w + sin * h, tall: sin * w + cos * h };
   };
