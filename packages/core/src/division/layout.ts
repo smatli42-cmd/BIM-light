@@ -29,7 +29,13 @@ export function runLayout(div: SurfaceDivision, run: number, ext: RunExtent): Ru
   return { run, ext, segs, grid, owner };
 }
 
+/**
+ * Díl buňky: nejdřív díl s přesným podpisem buňky, jinak pozdější, jehož podpisu buňka vyhoví (po změně rozměrů).
+ * U šikmých čar bývá podpis jedné buňky širší než podpis sousední („d1-“ a „d1- d2-“) a zabral by i ji.
+ */
 function ownerOf(c: Cell, parts: readonly DivisionPart[], segs: ReadonlyMap<string, Seg>): string | null {
+  const exact = parts.filter((p) => p.cells.includes(c.key)).at(-1);
+  if (exact) return exact.id;
   for (let k = parts.length - 1; k >= 0; k--) {
     const p = parts[k] as DivisionPart;
     if (p.cells.some((sig) => cellMatches(c, sig, segs))) return p.id;
