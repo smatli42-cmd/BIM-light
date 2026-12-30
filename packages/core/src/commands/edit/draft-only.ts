@@ -40,7 +40,8 @@ export function mapDrafts(
   if (!copy) {
     const f = maps[0] as ShapeMap;
     for (const id of ids) {
-      const d = unlocked(draftOf(m, id));
+      // Navázaná kóta otáčí body, které ukazuje (uložené mohou být starší).
+      const d = bakeDim(model, unlocked(draftOf(m, id)));
       m = putDraft(m, { ...d, shape: f(d.shape) });
     }
     return { model: m, created };
