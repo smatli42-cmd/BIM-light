@@ -4,10 +4,13 @@ import type { Id } from '../ids/index.ts';
 import { heightAt, nearestPart } from './height.ts';
 import { boxOf, boxesMeet, type Box2, type CoverPart, type CoverPiece } from './types.ts';
 
-/** Odstup bodů po stranách čáry (mm): čára na hraně dílu není zakrytá, spára mezi díly ano. */
-const SIDE = 2;
+/**
+ * Odstup bodů po stranách čáry (mm): čára na hraně dílu není zakrytá, spára mezi díly ano. Není to celé číslo: u hrany
+ * přesně 2 mm od kraje vyššího kusu by bod ležel na jeho obrysu a rozhodlo by zaokrouhlení, tedy natočení sestavy.
+ */
+const SIDE = 1.95;
 /** Díl blíž než tohle rozhoduje o bodech vedle čáry, i když se jí nedotýká (jinak by výsledek závisel na zaokrouhlení). */
-export const NEAR = SIDE + 0.1;
+export const NEAR = SIDE + 0.15;
 /** O kolik musí být díl výš, aby zakrýval (mm) – stejně vysoké kusy se nezakrývají. */
 const HIGHER = 0.5;
 /** Kratší viditelný zbytek mezi dvěma zakrytými úseky se nekreslí (mm). */
