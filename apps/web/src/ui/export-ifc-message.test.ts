@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ifcExportMessage } from './export-ifc-message.ts';
+import { createEmptyProject, sequentialIds, type Model } from '@bim-light/core';
+import { ifcExportMessage, ifcPersonalNotice } from './export-ifc-message.ts';
 
 const skip = (kind: 'wall' | 'slab' | 'opening', reason: string) => ({ kind, id: 'x', reason });
 
@@ -45,5 +46,24 @@ describe('revize 48-1: hláška po exportu IFC', () => {
       'Exportováno 12 prvků (bez doplňků a štafáže: 1, leteckých snímků: 1), 1 vynechán: ' +
         'Terén – projekt nemá polohu v S-JTSK (dum.ifc)',
     );
+  });
+});
+
+describe('návrhy 12-30 / A14: upozornění na údaje v souboru', () => {
+  const empty = createEmptyProject(sequentialIds());
+  const withInfoValues = (m: Model, values: Record<string, string>): Model => ({
+    ...m,
+    project: { ...m.project, info: { values, custom: [] } },
+  });
+
+  it('návrhy 12-30 / A14: vyplněná adresa a stavebník jsou v okně, prázdné se neptá', () => {
+    expect(ifcPersonalNotice(empty)).toBeNull();
+    const both = { address: 'Smyšlená 12\nVymyšlenov', clientName: 'Jan Vzorový' };
+    expect(ifcPersonalNotice(withInfoValues(empty, both))).toBe(
+      'V souboru IFC budou údaje z Informací o projektu:\n\nAdresa stavby: Smyšlená 12, Vymyšlenov\n' +
+        'Stavebník: Jan Vzorový\n\nExportovat?',
+    );
+    const one = ifcPersonalNotice(withInfoValues(empty, { clientName: 'Jan Vzorový' }));
+    expect(one).not.toContain('Adresa');
   });
 });

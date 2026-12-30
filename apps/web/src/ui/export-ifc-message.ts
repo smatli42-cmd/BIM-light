@@ -1,6 +1,6 @@
 // Hláška po exportu IFC (revize 48-1): kolik prvků se zapsalo a které se vynechaly a proč. Výsledek exportu
 // jsou data z balíku IFC, tady se z nich jen skládá český text.
-import { kindName, type ElementKind } from '@bim-light/core';
+import { infoValue, kindName, type ElementKind, type Model } from '@bim-light/core';
 import type { IfcExportResult, IfcKind } from '@bim-light/ifc';
 import { countLabel } from './skipped-notice.ts';
 
@@ -17,6 +17,22 @@ const nameOf = (kind: IfcKind): string => SITE_NAMES[kind] ?? kindName(kind as E
 
 const skippedLabel = (n: number): string =>
   `${n} ${n === 1 ? 'vynechán' : n >= 2 && n <= 4 ? 'vynechány' : 'vynecháno'}`;
+
+/**
+ * Upozornění před exportem (návrhy 12-30, A14): soubor IFC se posílá dál a ponese adresu stavby a stavebníka.
+ * Nic z toho vyplněné = null, export se neptá.
+ */
+export function ifcPersonalNotice(m: Model): string | null {
+  const address = infoValue(m, 'address')
+    .split('\n')
+    .map((l) => l.trim());
+  const rows = [
+    ['Adresa stavby', address.filter(Boolean).join(', ')],
+    ['Stavebník', infoValue(m, 'clientName').trim()],
+  ].flatMap(([label, value]) => (value ? [`${label}: ${value}`] : []));
+  if (!rows.length) return null;
+  return `V souboru IFC budou údaje z Informací o projektu:\n\n${rows.join('\n')}\n\nExportovat?`;
+}
 
 /** „Exportováno 126 prvků: dum.ifc“ nebo „Exportováno 126 prvků, 2 vynechány: Stěna – …; Deska – … (dum.ifc)“. */
 export function ifcExportMessage(

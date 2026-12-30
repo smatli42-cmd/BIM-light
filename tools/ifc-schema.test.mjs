@@ -19,6 +19,15 @@ describe('základy 1: IFC podle schématu IFC4', () => {
     },
   );
 
+  it('návrhy 12-30 / A14: vpusti, adresa stavby a stavebník projdou schématem', () => {
+    const m = buildSample(findSample('odvodneni'), sequentialIds());
+    const values = { address: 'Smyšlená 12\nVymyšlenov', clientName: 'Jan Vzorový' };
+    const project = { ...m.project, info: { values, custom: [] } };
+    const { text } = exportIfcReport({ ...m, project });
+    expect(text).toContain('IFCPOSTALADDRESS');
+    expect(check.problems(parseStep(text))).toEqual([]);
+  });
+
   it('základy 1: kontrola pozná špatný výčet, chybějící hodnotu, prázdný seznam i cizí odkaz', () => {
     const lines = [
       "#1=IFCMATERIAL('Beton',$,$);",

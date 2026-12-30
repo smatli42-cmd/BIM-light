@@ -40,7 +40,8 @@ Typicky: vpusť metr od atiky – klikni na ni, na číslo k atice a napiš 1000
   (*Šipky spádu*, *Hřbety a úžlabí spádu*, *Vpusti*) – styl je vypne nebo jim dá jiné pero.
 - **Řez:** spádová vrstva má proměnnou tloušťku, vrstvy nad ní jdou šikmo. **3D** ukáže skloněný povrch.
 - **Výšková kóta** v půdorysu i v řezu ukáže výšku povrchu v kótovaném bodě.
-- **IFC:** deska je `IfcSlab` typu ROOF, vpusť `IfcWasteTerminal`.
+- **IFC:** deska je `IfcSlab` typu ROOF, vpusť `IfcWasteTerminal` druhu ROOFDRAIN ve svém podlaží: válec o světlosti DN
+  od povrchu střechy po spodek desky, s typem (V1, V2…) a stavem.
 
 ## Atika a oplechování
 

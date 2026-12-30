@@ -3,6 +3,7 @@
 import { storeysOf, type Building, type Id, type Model } from '@bim-light/core';
 import { placement, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
+import { buildingAddress, writeClient } from './project-info.ts';
 import { en, str, type Raw } from './step.ts';
 
 /** Pozemek a jeho umístění (terén a parcely se umisťují vůči němu). */
@@ -54,6 +55,7 @@ function writeSite(c: IfcContext, m: Model, project: Raw): SiteRefs {
 }
 
 function writeBuilding(c: IfcContext, m: Model, b: Building, parent: Raw, out: Map<Id, StoreyRef>): Raw {
+  const address = buildingAddress(c, m);
   const bPlace = placement(c, parent, { x: 0, y: 0, z: 0 });
   const bpv = m.project.georef.elevationBpv * 1000;
   const building = c.w.add('IfcBuilding', [
@@ -68,7 +70,7 @@ function writeBuilding(c: IfcContext, m: Model, b: Building, parent: Raw, out: M
     en('ELEMENT'),
     bpv,
     null,
-    null,
+    address,
   ]);
   const list = storeysOf(m, b.id).map((s) => {
     const sPlace = placement(c, bPlace, { x: 0, y: 0, z: s.elevation });
@@ -104,6 +106,7 @@ export function writeSpatial(c: IfcContext, m: Model): SpatialRefs {
     [c.model],
     c.units,
   ]);
+  writeClient(c, m, project);
   const site = writeSite(c, m, project);
   const storeys = new Map<Id, StoreyRef>();
   const buildings = Object.values(m.buildings).map((b) => writeBuilding(c, m, b, site.placement, storeys));

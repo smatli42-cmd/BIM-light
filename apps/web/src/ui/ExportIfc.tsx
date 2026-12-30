@@ -5,7 +5,7 @@ import { exportIfcReport } from '@bim-light/ifc';
 import type { Session } from '../session/session.ts';
 import { browserPlatform } from '../platform/browser.ts';
 import { uiPick } from '../session/selection.ts';
-import { ifcExportMessage } from './export-ifc-message.ts';
+import { ifcExportMessage, ifcPersonalNotice } from './export-ifc-message.ts';
 
 /** Bezpečný název souboru z názvu projektu. */
 const fileName = (name: string) => `${name.replace(/[\\/:*?"<>|]+/g, '_').trim() || 'projekt'}.ifc`;
@@ -15,6 +15,8 @@ const fileName = (name: string) => `${name.replace(/[\\/:*?"<>|]+/g, '_').trim()
  * vynechané prvky jde z hlášky rovnou vybrat.
  */
 export function exportIfcFile(s: Session) {
+  const notice = ifcPersonalNotice(s.model);
+  if (notice && !window.confirm(notice)) return;
   const name = fileName(s.model.project.name);
   const timestamp = new Date().toISOString().slice(0, 19);
   const r = exportIfcReport(s.model, { fileName: name, timestamp, ports: true });

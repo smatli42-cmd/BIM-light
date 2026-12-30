@@ -30,6 +30,13 @@ Info* v Archicadu ([ukázka](ukazka:informace-o-projektu)).
 - Totéž jde ze šablony: [Převzít nastavení](napoveda:prevzit-nastaveni) › Pera, čáry a obecná nastavení ›
   *Informace o projektu – kancelář a projektanti*.
 
+## Co jde do IFC
+
+**Soubor › Exportovat IFC** zapíše **adresu stavby** (*Adresa a č. p.*) k budově a **stavebníka** (*Investor /
+stavebník*) jako vlastnost projektu. Je-li něco z toho vyplněné, program před exportem údaje ukáže a zeptá se; *Zrušit*
+nic nestáhne. Nechceš-li je v souboru, pole před exportem smaž a potom dej **Zpět**. Prázdná pole a ostatní údaje
+(adresa investora, kancelář, projektanti) se do IFC nezapisují.
+
 ## Pro AI
 
 Klíče polí a hodnoty vrací dotaz `project.info` (část *info*); zapisuje `project.setInfo` (jedno i víc polí

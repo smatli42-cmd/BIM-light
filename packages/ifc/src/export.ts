@@ -37,6 +37,7 @@ import { writeStairs } from './stair.ts';
 import { writeGroups } from './group.ts';
 import { writeFurniture } from './furniture.ts';
 import { writeCeilingFixtures } from './ceiling-fixtures.ts';
+import { writeDrains } from './drain.ts';
 import { writeCeilingParts, type Rooms } from './ceiling-parts.ts';
 import { writeGraphics } from './graphics.ts';
 import { connectFootings, writeFootings } from './footing.ts';
@@ -178,6 +179,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   const stairs = writeStairs(c, m, exported(m, allStairs(m)), spatial.storeys);
   const furniture = writeFurniture(c, m, spatial.storeys);
   if (opts.ports !== false) writePorts(c, m, furniture.byId, spatial.storeys);
+  const drains = writeDrains(c, m, exported(m, Object.values(m.drains)), spatial.storeys);
   const graphics = writeGraphics(c, m, furniture.byId, spatial.storeys);
   const products = [walls, roofs, beams, railings, stairs, furniture];
   writeRelations(c, spatial, [
@@ -188,6 +190,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
     footings,
     ceilings,
     devices,
+    drains,
     graphics,
   ]);
   writeSiteContent(c, m, spatial.site);
@@ -196,7 +199,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
     c,
     m,
     new Map<Id, Raw>([
-      ...[...products, ceilings, devices].flatMap((g) => [...g.byId]),
+      ...[...products, ceilings, devices, drains].flatMap((g) => [...g.byId]),
       ...[...slabs.byId].map(([id, s]) => [id, s.entity] as const),
       // Otvor s výplní zastupuje okno / dveře, proto výplně až po otvorech (fronta 48-2).
       ...[...walls.openings].map(([id, o]) => [id, o.entity] as const),
