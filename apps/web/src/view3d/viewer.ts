@@ -318,7 +318,7 @@ export class Viewer {
     this.content.dispose();
     this.terrain.dispose();
     this.selectedMat.dispose();
-    this.rig.controls.dispose();
+    this.rig.dispose();
     this.renderer.dispose();
     // Kontext WebGL uvolnit hned – prohlížeč jich drží jen ~16 a nejstarší zahodí (3D zčerná); editor
     // skříně vytváří nový prohlížeč při každém prohození malého a velkého 3D okna.

@@ -29,7 +29,14 @@ export class CameraRig {
   readonly controls: OrbitControls;
   private aspect = 1;
 
-  constructor(canvas: HTMLCanvasElement, onChange: () => void) {
+  /** Dokument, na který OrbitControls při vzniku přihlásily klávesy. */
+  private readonly page: Node;
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    onChange: () => void,
+  ) {
+    this.page = canvas.getRootNode();
     for (const c of [this.persp, this.ortho]) c.up.set(0, 0, 1);
     this.persp.position.set(20, -26, 18);
     this.controls = new OrbitControls(this.persp, canvas);
@@ -40,6 +47,15 @@ export class CameraRig {
       this.fitNear();
       onChange();
     });
+  }
+
+  /**
+   * OrbitControls hledají dokument podle plátna. Při zavření okna už plátno na stránce není, klávesy by zůstaly
+   * přihlášené a držely by v paměti celé zavřené okno.
+   */
+  dispose() {
+    this.canvas.getRootNode = () => this.page;
+    this.controls.dispose();
   }
 
   /**
