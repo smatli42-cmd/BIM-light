@@ -26,6 +26,7 @@ import type { SectionFrame } from './frame.ts';
 import { slantedHole, type ViewHole } from './slanted-hole.ts';
 import { frontDepth, zonePlan, zoneRings, type FrontDepth } from './front.ts';
 import type { PieceFace } from './smooth-seams.ts';
+import type { BodyDepth } from './body-depth.ts';
 import type { PointDepth } from './surface-depth.ts';
 import type { SectionRange } from './types.ts';
 import { slopedSlabSilhouette } from '../flat-roof/section.ts';
@@ -39,6 +40,8 @@ export interface Projected {
   readonly front?: FrontDepth;
   /** Hloubka v bodě výkresu (šikmá rovina střechy, trám – surface-depth.ts); přednost před `front`. */
   readonly at?: PointDepth;
+  /** Hloubka po ploškách těles (rovina střechy skloněná napříč pohledem – body-depth.ts); místo `at`. */
+  readonly body?: BodyDepth;
   /** Hloubka, ve které stěna pod střechou dosáhne výšky bodu (štít viděný z boku) – occlude.ts. */
   readonly rise?: PointDepth;
   /**

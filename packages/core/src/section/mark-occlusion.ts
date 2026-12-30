@@ -5,8 +5,8 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { ProjItem } from './draw-fills.ts';
 import type { CutItem } from './items.ts';
-import { occluder, visibleParts, type Occluder } from './occlude.ts';
-import { coverRings, ringsOf } from './pieces.ts';
+import { occluder, occluderOf, visibleParts, type Occluder } from './occlude.ts';
+import { ringsOf } from './pieces.ts';
 
 /** Zakrývající plochy bez prvků `own` (skříně, jejichž značky se ořezávají). */
 export function markOccluders(
@@ -18,9 +18,7 @@ export function markOccluders(
     ...cut
       .filter((c) => !own.has(c.elementId))
       .flatMap((c) => c.pieces.map((p) => occluder(`řez:${c.elementId}`, -1, ringsOf(p.shapes)))),
-    ...proj
-      .filter((p) => !own.has(p.elementId))
-      .map((p) => occluder(p.elementId, p.depth, coverRings(p), p.front, p.at)),
+    ...proj.filter((p) => !own.has(p.elementId)).map((p) => occluderOf(p)),
   ];
 }
 

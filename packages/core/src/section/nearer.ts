@@ -1,14 +1,22 @@
 // Co zakryje pohledovou plochu (barva povrchu, povrchová šrafa). Šikmá rovina střechy má hloubku v každém
 // bodě jinou, nejbližší bod prvku tedy nestačí: krokev začíná u okapu stejně jako krytina nad ní, a přesto je
 // celá pod ní (fronta-nalezu-2 DP-18). Porovnává se hloubka v bodě jako u hran (occlude.ts, surface-depth.ts).
-import { clipRect, intersectPolys, planePolygon, rect, type PlanePolygon } from '../covering/polygon.ts';
+import {
+  clipRect,
+  difference,
+  intersectPolys,
+  planePolygon,
+  rect,
+  type PlanePolygon,
+} from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { signedArea } from '../slab/geometry.ts';
 import { coverRings, simplePieces } from './pieces.ts';
 import { FACE_TOL, type Projected } from './projection.ts';
 
 const BIG = 1e7;
 
-type Item = Pick<Projected, 'depth' | 'shapes' | 'front' | 'at' | 'rise' | 'cover'>;
+type Item = Pick<Projected, 'depth' | 'shapes' | 'front' | 'at' | 'body' | 'rise' | 'cover'>;
 
 /** Hloubka prvku v bodě výkresu; null = zná se jen nejbližší bod. */
 function depthIn(q: Item, p: Vec2): number | null {
@@ -16,6 +24,17 @@ function depthIn(q: Item, p: Vec2): number | null {
   if (!q.front) return null;
   return Math.max(q.front(p.x), q.rise ? q.rise(p) : 0);
 }
+
+/** Obdélníky obou ploch se překrývají. */
+function touch(p: Item, q: Item): boolean {
+  const [a, b] = [p.shapes, q.cover ?? q.shapes].map((s) => {
+    const pts = s.flatMap((x) => x.outer);
+    const [xs, ys] = [pts.map((v) => v.x), pts.map((v) => v.y)];
+    return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] as const;
+  }) as [Box, Box];
+  return a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
+}
+type Box = readonly [number, number, number, number];
 
 /** Část konvexně rozděleného kusu, kde je `gap` (o kolik je prvek blíž) kladné; mez se bere jako přímka. */
 function positivePart(ring: readonly Vec2[], gap: (p: Vec2) => number): Vec2[] {
@@ -58,14 +77,45 @@ function strips(pieces: readonly (readonly Vec2[])[], us: readonly number[]): (r
   });
 }
 
+/** Plošky tělesa jako samostatné plochy se svou hloubkou (rovina střechy – body-depth.ts). */
+const facesOf = (q: Item): readonly Item[] =>
+  q.body ? q.body.faces.map((x) => ({ depth: x.depth, shapes: planePolygon(x.ring), at: x.at })) : [q];
+
+/**
+ * Zaokrouhlení na 0,01 mm bez titěrných zbytků: na bodech lišících se o zlomek mikrometru se knihovna na průniky
+ * mnohoúhelníků zacyklí (ukázka Široký vikýř, řez podél čela).
+ */
+const tidy = (rings: readonly (readonly Vec2[])[]): (readonly Vec2[])[] =>
+  rings
+    .map((r) => r.map((p) => ({ x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 })))
+    .filter((r) => Math.abs(signedArea(r)) > 1);
+
 /** Smyčky ploch ostatních prvků, které zakryjí plochu `p`. */
 export function nearerRings<T extends Item>(p: T, items: readonly T[]): (readonly Vec2[])[] {
   return items.flatMap((q) => {
-    if (q === p) return [];
+    if (q === p || !touch(p, q)) return [];
+    if (!p.body) return q.body ? tidy(ringsNearer(p, facesOf(q))) : ringsNearer(p, [q]);
+    return facesOf(q).flatMap((x) => nearerThanBody(p, x));
+  });
+}
+
+/** Části plochy `q` před všemi ploškami tělesa `p`: ubere se, kde je některá ploška před ní. */
+function nearerThanBody(p: Item, q: Item): (readonly Vec2[])[] {
+  const over = tidy(intersectPolys(p.shapes, q.cover ?? q.shapes).flatMap(simplePieces));
+  if (!over.length) return [];
+  const { cover: _, ...rest } = q;
+  const part = { ...rest, shapes: over.flatMap((r) => planePolygon(r)) };
+  const front = tidy(ringsNearer(part, facesOf(p), -FACE_TOL));
+  return tidy(difference(part.shapes, front).flatMap(simplePieces));
+}
+
+/** Plochy z `items` před plochou `p` (o víc než `tol`). */
+function ringsNearer(p: Item, items: readonly Item[], tol = FACE_TOL): (readonly Vec2[])[] {
+  return items.flatMap((q) => {
     // Rovnoběžné svislé prvky mají každý jednu hloubku; šikmá nebo oblá stěna v každém místě jinou.
-    if (!p.at && !p.front?.breaks && !q.front?.breaks) return q.depth < p.depth ? coverRings(q) : [];
+    if (!p.at && !q.at && !p.front?.breaks && !q.front?.breaks) return q.depth < p.depth ? coverRings(q) : [];
     if (!q.at && !q.front) return q.depth < p.depth ? coverRings(q) : [];
-    const gap = (x: Vec2) => (depthIn(p, x) ?? p.depth) - (depthIn(q, x) ?? q.depth) - FACE_TOL;
+    const gap = (x: Vec2) => (depthIn(p, x) ?? p.depth) - (depthIn(q, x) ?? q.depth) - tol;
     const shared: readonly PlanePolygon[] = intersectPolys(p.shapes, q.cover ?? q.shapes);
     const us = p.at ? [] : [...(p.front?.breaks ?? []), ...(q.front?.breaks ?? [])];
     return strips(shared.flatMap(simplePieces), us).flatMap((r) => {

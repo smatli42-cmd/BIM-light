@@ -6,6 +6,7 @@ import { unionRings, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { toFrame, type SectionFrame, type SectionPart } from '../section/frame.ts';
+import type { DepthPoint } from '../section/body-depth.ts';
 import { solidTriangles, type RoofSolid } from './solids.ts';
 
 interface FramePoint {
@@ -41,14 +42,14 @@ function clip(poly: readonly FramePoint[], k: 'u' | 'd', lim: number, sign: 1 | 
  */
 const snap = (v: number) => Math.round(v * 1000) / 1000;
 
-/** Obrys těles v průmětu (u, z) v hloubce d0 … far a nejbližší hloubka; null = za řezem nic není. */
+/** Obrys těles v průmětu (u, z) v hloubce d0 … far, nejbližší hloubka a plošky těles; null = za řezem nic není. */
 export function solidsSilhouette(
   f: SectionFrame,
   part: SectionPart,
   solids: readonly Pick<RoofSolid, 'bottom' | 'top'>[],
-): { shapes: PlanePolygon[]; depth: number } | null {
+): { shapes: PlanePolygon[]; depth: number; faces: DepthPoint[][] } | null {
   const far = part.d0 + (Number.isFinite(f.depth) ? (f.depth as number) : 1e7);
-  const rings: Vec2[][] = [];
+  const faces: DepthPoint[][] = [];
   let depth = Infinity;
   for (const s of solids)
     for (const tri of solidTriangles(s)) {
@@ -57,9 +58,9 @@ export function solidsSilhouette(
       const near = clip(clip(inD, 'u', part.u0, 1), 'u', part.u1, -1);
       if (near.length < 3) continue;
       depth = Math.min(depth, ...near.map((p) => p.d - part.d0));
-      rings.push(near.map((p) => ({ x: snap(p.u), y: snap(p.z) })));
+      faces.push(near.map((p) => ({ x: snap(p.u), y: snap(p.z), d: p.d - part.d0 })));
     }
-  if (!rings.length) return null;
-  const shapes = unionRings(rings);
-  return shapes.length ? { shapes, depth: Math.max(0, depth) } : null;
+  if (!faces.length) return null;
+  const shapes = unionRings(faces.map((r) => r.map(({ x, y }): Vec2 => ({ x, y }))));
+  return shapes.length ? { shapes, depth: Math.max(0, depth), faces } : null;
 }

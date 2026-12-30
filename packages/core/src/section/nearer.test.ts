@@ -1,6 +1,7 @@
 // Revize 2026-12-24 (RD-14): prvek, který v části výkresu vůbec není (oblouková stěna končí), má tam hloubku Infinity.
 import { describe, expect, it } from 'vitest';
-import { rect, type PlanePolygon } from '../covering/polygon.ts';
+import { difference, planePolygon, polygonsArea, rect, type PlanePolygon } from '../covering/polygon.ts';
+import { bodyDepth } from './body-depth.ts';
 import { nearerRings } from './nearer.ts';
 
 const P = 'revize 2026-12-24 / RD-14';
@@ -17,4 +18,21 @@ describe(`${P}: co zakryje pohledovou plochu`, () => {
     expect(rings).toHaveLength(1);
     for (const p of rings.flat()) expect([Number.isFinite(p.x), Number.isFinite(p.y)]).toEqual([true, true]);
   });
+});
+
+it('chyba z praxe 2026-12-30: pás střechy daleko za řezem nezakryje výplň příčky, která je před ním', () => {
+  const box = (x0: number, x1: number, d: number) => [
+    { x: x0, y: 0, d },
+    { x: x1, y: 0, d },
+    { x: x1, y: 100, d },
+    { x: x0, y: 100, d },
+  ];
+  const ring = (x0: number, x1: number) => planePolygon(box(x0, x1, 0).map(({ x, y }) => ({ x, y })));
+  const wall = { depth: 1000, shapes: ring(0, 200), front: () => 1000 };
+  // Jedna rovina střechy: u řezu jen do x = 50, zbytek za otvorem vikýře 15 m daleko.
+  const roof = { depth: 0, shapes: ring(0, 200), body: bodyDepth([box(0, 50, 0), box(50, 200, 15000)]) };
+  const area = (p: typeof wall | typeof roof, q: typeof wall | typeof roof) =>
+    polygonsArea(difference(p.shapes, nearerRings(p, [p, q])));
+  expect(area(wall, roof)).toBeCloseTo(150 * 100, -1);
+  expect(area(roof, wall)).toBeCloseTo(50 * 100, -1);
 });

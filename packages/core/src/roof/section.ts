@@ -7,9 +7,10 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CutPiece } from '../section/cut.ts';
 import { cropToRange } from '../section/cut.ts';
-import { atFrame, toFrame, type SectionFrame } from '../section/frame.ts';
+import { atFrame, toFrame, type SectionFrame, type SectionPart } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
+import { bodyDepth, type DepthPoint } from '../section/body-depth.ts';
 import { planeDepth } from '../section/surface-depth.ts';
 import { planeZ, roofGeometry, type RoofGeometry } from './planes.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
@@ -18,6 +19,7 @@ import { roofSoffits } from '../roof-overhang/soffit.ts';
 import { roofEdgeSolids } from '../roof-edge/profiles.ts';
 import { eaveEdges } from './eave-view.ts';
 import { solidsSilhouette } from './projection.ts';
+import { triangulate } from './triangulate.ts';
 import type { Roof } from './types.ts';
 
 const BIG = 1e7;
@@ -156,6 +158,18 @@ export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: Sectio
   });
 }
 
+/** Sklon k pohledu (tangens), od kterého výška bodu určí hloubku roviny dost přesně i na jejím čele. */
+const STEEP = 0.15;
+
+/** Čela těles proříznutých rovinou řezu (hloubka 0): co je za nimi uvnitř skladby, vidět není. */
+function cutCaps(f: SectionFrame, part: SectionPart, solids: readonly RoofSolid[]): DepthPoint[][] {
+  return solids.flatMap((s) =>
+    chain(sliceSegments(f, solidTriangles(s), part.d0 + 1e-3)).flatMap((ring) =>
+      triangulate(ring).map((t) => t.map((i) => ({ ...(ring[i] as Vec2), d: 0 }))),
+    ),
+  );
+}
+
 /**
  * Roviny střechy za řezem do hloubky pohledu: průmět těles vrstev roviny (i s otvory ve střeše) na rovinu
  * výkresu (pohledové hrany, zakrývání) – jedna plocha na rovinu; projection.ts.
@@ -175,14 +189,17 @@ export function roofProjection(
   ];
   return geo.planes.flatMap((p) => {
     const own = solids.filter((s) => s.plane === p.edge);
-    const sec = 1 / p.normal.z;
     return f.parts.flatMap((part) => {
       const sil = solidsSilhouette(f, part, own);
       const shapes = sil ? cropToRange(sil.shapes, range) : [];
       if (!sil || !shapes.length) return [];
-      const at = planeDepth(f, part, (q) => planeZ(geo, p.edge, q) + top * sec);
+      // Rovina přivrácená k pohledu má hloubku horního líce; skloněná napříč pohledem, skoro vodorovná nebo viděná
+      // zevnitř až podle plošek svých těles (section/body-depth.ts).
+      const steep = -(p.normal.x * f.look.x + p.normal.y * f.look.y) / p.normal.z > STEEP;
+      const at = steep ? planeDepth(f, part, (q) => planeZ(geo, p.edge, q) + top / p.normal.z) : undefined;
+      const where = at ? { at } : { body: bodyDepth([...sil.faces, ...cutCaps(f, part, own)]) };
       const marks = eaveEdges(model, roof, p.edge, f, part, range);
-      return [{ elementId: roof.id, depth: sil.depth, shapes, plane: p.edge, marks, ...(at ? { at } : {}) }];
+      return [{ elementId: roof.id, depth: sil.depth, shapes, plane: p.edge, marks, ...where }];
     });
   });
 }

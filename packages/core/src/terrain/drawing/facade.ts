@@ -23,7 +23,7 @@ interface Front {
 /** Konstrukce, u jejichž paty čára terénu vede. */
 export function fronts(proj: readonly ProjItem[], stands: (id: string) => boolean): Front[] {
   return proj
-    .filter((p) => stands(p.elementId) && !p.at)
+    .filter((p) => stands(p.elementId) && !p.at && !p.body)
     .map((p) => {
       const pts = p.shapes.flatMap((s) => s.outer);
       const [xs, ys] = [pts.map((q) => q.x), pts.map((q) => q.y)];

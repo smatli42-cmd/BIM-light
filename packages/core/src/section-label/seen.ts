@@ -8,8 +8,8 @@ import type { ProjItem } from '../section/draw-fills.ts';
 import type { FillCutItem } from '../section/fill-cut.ts';
 import type { CutItem } from '../section/items.ts';
 import { nearestDepths } from '../section/mark-occlusion.ts';
-import { depthAt, inside, occluder, type Occluder } from '../section/occlude.ts';
-import { coverRings, ringsOf } from '../section/pieces.ts';
+import { depthAt, inside, occluder, occluderOf, type Occluder } from '../section/occlude.ts';
+import { ringsOf } from '../section/pieces.ts';
 import { boxOf, touches, union, type Box } from './box.ts';
 
 /** Čáry, které prvek nekreslí tam, kde je vidět: zakryté hrany, osy, popisky. */
@@ -52,7 +52,7 @@ export class Sight {
     const { cut, proj } = this.input;
     this.occluders ??= [
       ...cut.flatMap((c) => c.pieces.map((p) => occluder(c.elementId, -1, ringsOf(p.shapes)))),
-      ...proj.map((p) => occluder(p.elementId, p.depth, coverRings(p), p.front, p.at)),
+      ...proj.map(occluderOf),
     ].filter((o) => o.rings.length > 0);
     return this.occluders;
   }
