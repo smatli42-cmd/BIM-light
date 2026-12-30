@@ -295,3 +295,5 @@ Nahrazuje neschválený A3a (Rozhodl Code návrhu -2 bod 10): jádro profilů a 
     ho tyči (dva kroky Zpět před oknem); parametrický profil se při Upravit… převede na kreslený.
 56. **Profily se zatím nepřebírají se standardy** (Převzít nastavení / šablona): kreslený profil odkazuje na blok
     Editoru 2D, který část standardů nenese. Ukázkový dům profil nemá; ukázka je `?ukazka=ed5`.
+57. **Otočená vodorovná / svislá kóta 2D drží své číslo** (AutoCAD): po otočení o jiný úhel než 90° je z ní zarovnaná;
+    kóta šikmých bodů se přitom odpojí od kresby (revize 30. 12. 2026).

@@ -1,5 +1,6 @@
 // Hlášení, že je nad částí podhledu konstrukce níž, než podhled leží: co to je, kolik plochy a na které straně.
 // Zadanou výšku ani podhled program nemění.
+import { decimalText } from '../geometry/round.ts';
 import { polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -49,7 +50,7 @@ export function lowerPlaces(m: Model, s: CeilingSolved): LowerPlace[] {
       p.polygons.flatMap((q) => q.outer.map((at) => ({ at, z: zAt(p.face, at) }))),
     );
     const low = pts.reduce((a, b) => (b.z < a.z ? b : a));
-    const size = (area / 1e6).toFixed(2).replace('.', ',');
+    const size = decimalText(area / 1e6, 2);
     const side = sideOf(
       s,
       pts.map((p) => p.at),

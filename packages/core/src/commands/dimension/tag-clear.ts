@@ -23,6 +23,17 @@ function farthest(l: LabelLayout, face: Carrier): number {
 }
 
 /**
+ * Odstup celkové délky od řetězu: půlka vzdálenosti od stěny, ale vždy tolik, aby její čára nevedla přes čísla
+ * řetězu položeného blízko stěny (nález 2026-12-30). Bez pohledu se měřítko nezná a zůstane půlka.
+ */
+export function totalStep(model: Model, distance: number, viewId: Id | undefined): number {
+  const view = viewId ? model.views[viewId] : undefined;
+  if (!view) return distance / 2;
+  const set = viewDimensionSettings(model.display, view);
+  return Math.max(distance / 2, (set.textGap + set.textHeight) * view.scale);
+}
+
+/**
  * Výchozí vzdálenost řady od líce `side`: aspoň `distance`, a tak daleko, aby text kóty mezi lícem a čarou
  * minul kroužky popisek oken stěny v měřítku pohledu `viewId`. Bez pohledu beze změny.
  */

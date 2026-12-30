@@ -43,6 +43,35 @@ describe('skupiny-rozbor 16: kopie skupiny na jiná podlaží', () => {
     expect(f.model.groups[g2 as Id]?.typeId).toBe(f.model.groups[g as Id]?.typeId);
   });
 
+  it('zkušební stavby 10-4: místnosti kopie mají čísla svého podlaží a po změně typického podlaží si je nechají', () => {
+    const f = fixture();
+    const [s2 = ''] = f.run('storey.create', { name: '2.NP', elevation: 3000, height: 3000 });
+    const typeId = f.type('Zdivo 300');
+    const walls = f.run('wall.rectangle', {
+      storeyId: f.storeyId,
+      typeId,
+      a: { x: 0, y: 0 },
+      b: { x: 9000, y: 6000 },
+    });
+    const mid = f.line({ x: 4500, y: 0 }, { x: 4500, y: 6000 });
+    const room = (x: number, number: string) =>
+      f.run('room.create', { storeyId: f.storeyId, point: { x, y: 3000 }, number })[0] as Id;
+    const rooms = [room(2000, '1A.01'), room(7000, '1.01')];
+    const [g] = f.run('group.create', { memberIds: [...walls, mid, ...rooms], name: 'Typické podlaží' });
+    f.run('group.copyToStoreys', { groupId: g, storeyIds: [s2] });
+    const upper = () => Object.values(f.model.rooms).filter((r) => r.storeyId === s2);
+    const numbers = () => upper().map((r) => r.number);
+    expect(numbers()).toEqual(['2A.01', '2.01']);
+    f.run('room.update', { roomId: upper()[0]?.id, number: '2B.07' });
+    const moved = Object.values(f.model.elements).find(
+      (e) => e.category === 'wall' && e.storeyId === f.storeyId && e.path.start.x === 4500,
+    );
+    f.run('wall.move', { wallIds: [moved?.id], vector: { x: 300, y: 0 } });
+    expect(numbers()).toEqual(['2B.07', '2.01']);
+    const lower = Object.values(f.model.rooms).filter((r) => r.storeyId === f.storeyId);
+    expect(lower.map((r) => r.number)).toEqual(['1A.01', '1.01']);
+  });
+
   it('rozbor 16: na stejné podlaží kopie nejde', () => {
     const f = fixture();
     const [g] = f.run('group.create', { memberIds: [f.line({ x: 0, y: 0 }, { x: 4000, y: 0 })] });

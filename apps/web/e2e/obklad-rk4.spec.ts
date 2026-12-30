@@ -108,9 +108,10 @@ test('standard-rucni-kresleni 2.16: Home ukáže celý výkres obkladu i po při
   await expect
     .poll(() =>
       canvas.evaluate((c: HTMLCanvasElement) => {
-        const { width, height } = c.getBoundingClientRect();
-        const ratio = window.devicePixelRatio || 1;
-        const same = c.width === Math.round(width * ratio) && c.height === Math.round(height * ratio);
+        // Velikost plátna = pixely mezi zaokrouhlenými hranami (canvas/canvas-size.ts), jinak by se kresba rozmazala.
+        const { left, top, right, bottom } = c.getBoundingClientRect();
+        const px = (n: number) => Math.round(n * (window.devicePixelRatio || 1));
+        const same = c.width === px(right) - px(left) && c.height === px(bottom) - px(top);
         return same && window.innerWidth === 1500;
       }),
     )

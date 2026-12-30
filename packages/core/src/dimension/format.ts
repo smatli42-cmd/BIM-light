@@ -1,9 +1,10 @@
 // Text kóty podle českých zvyklostí: mm bez jednotky, desetinná čárka (katalog kreslení, část 3).
+import { roundDecimals } from '../geometry/round.ts';
 import { DEFAULT_DIMENSION_FORMAT, type DimensionFormat } from '../style/dimension-settings.ts';
 import type { Dimension } from './types.ts';
 
 export function formatLength(mm: number): string {
-  const r = Math.round(mm * 10) / 10;
+  const r = roundDecimals(mm, 1);
   return Number.isInteger(r) ? String(r) : r.toFixed(1).replace('.', ',');
 }
 
@@ -21,9 +22,8 @@ const UNIT_MM = { mm: 1, cm: 10, m: 1000 } as const;
  */
 export function formatDimension(mm: number, f: DimensionFormat = DEFAULT_DIMENSION_FORMAT): string {
   const v = mm / UNIT_MM[f.unit];
-  let s = (Math.round(v * 10 ** f.decimals) / 10 ** f.decimals).toFixed(f.decimals);
+  let s = roundDecimals(v, f.decimals).toFixed(f.decimals);
   if (!f.trailingZeros && s.includes('.')) s = s.replace(/\.?0+$/, '');
-  if (s === '-0') s = '0';
   const [int = '', dec] = s.split('.');
   const sign = int.startsWith('-') ? '-' : '';
   const digits = sign ? int.slice(1) : int;
@@ -32,7 +32,7 @@ export function formatDimension(mm: number, f: DimensionFormat = DEFAULT_DIMENSI
 }
 
 export function formatAngle(deg: number): string {
-  const r = Math.round(deg * 100) / 100;
+  const r = roundDecimals(deg, 2);
   return `${String(r).replace('.', ',')}°`;
 }
 

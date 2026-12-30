@@ -120,3 +120,37 @@ test(`${T}: kořen a prace na jedné doméně si nevidí projekty ani nastavení
   // Vše, co pracovní verze zapsala, má její jméno: v kořeni přibyl jen klíč nastavený testem.
   expect(all.keys.filter((k) => !k.startsWith('bim-light-prace'))).toEqual(['bim-light.ui']);
 });
+
+test(`${T}: bezpečný start, Obnovit rozhraní a poškozené nastavení fungují i na …/prace/`, async ({
+  page,
+}) => {
+  const put = (key: string, value: string) =>
+    page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [key, value]);
+  const get = (key: string) => page.evaluate((k) => localStorage.getItem(k), key);
+  const theme = () => page.evaluate(() => document.documentElement.dataset['theme']);
+  const dark = JSON.stringify({ v: 1, data: { theme: 'dark', paper: 'dark', size: 'large' } });
+  const banner = page.getByTestId('safe-banner');
+
+  // Dvakrát nedokončený start pracovní verze → bezpečný režim, ukázka se neotevře.
+  await open(page, 'prace/');
+  await put('bim-light-prace.start', '2');
+  await put('bim-light-prace.ui', dark);
+  await put('bim-light.ui', dark);
+  await page.goto(`${origin}prace/?ukazka=dum`);
+  await expect(banner).toHaveAttribute('data-reason', 'pady');
+  await expect(page.getByTestId('appbar')).not.toContainText('Rodinný dům');
+  expect(await theme()).toBe('light');
+  await expect.poll(() => get('bim-light-prace.start')).toBeNull();
+
+  // Obnovit výchozí rozhraní smaže jen nastavení pracovní verze, vývojové nechá.
+  await page.getByTestId('safe-reset').click();
+  await expect(banner).toHaveCount(0);
+  expect(JSON.parse((await get('bim-light-prace.ui'))!).data.theme).toBe('light');
+  expect(await get('bim-light.ui')).toBe(dark);
+
+  await put('bim-light-prace.ui', '{{{nesmysl');
+  await open(page, 'prace/');
+  await expect(page.getByTestId('appbar')).toBeVisible();
+  await expect(banner).toHaveCount(0);
+  expect(await get('bim-light-prace.ui')).toBeNull();
+});

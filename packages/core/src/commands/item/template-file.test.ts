@@ -2,10 +2,13 @@
 // použije stávající šablonu, upravený soubor se ověří a chyba je česky s cestou; nic se nespouští.
 import { describe, expect, it } from 'vitest';
 import { errors, project, type Project } from '../../clipboard/testing.ts';
-import type { Id } from '../../ids/index.ts';
+import { sequentialIds, type Id } from '../../ids/index.ts';
 import { COFFEE_TABLE } from '../../item-template/example.ts';
+import { templateFile } from '../../item-template/file.ts';
 import { SCHEMA_VERSION } from '../../model/types.ts';
+import { buildSample, findSample, type Sample } from '../../samples/index.ts';
 import { tubeTable } from '../../samples/item-template-shapes.ts';
+import { fixture } from '../../testing/fixture.ts';
 
 const P = 'navrh-p2b-sablony / PS8';
 
@@ -106,5 +109,18 @@ describe(`${P}: export a import šablony`, () => {
       /template\.onLoad: neznámé pole šablony/,
     );
     expect(importError('{ nedokončený')).toMatch(/není čitelný JSON/);
+  });
+});
+
+describe('revize 2026-12-30 / knihovna: šablona se sloučenými díly', () => {
+  it('revize 2026-12-30 / knihovna: Křeslo ušák jde vyvézt a v jiném projektu načíst beze změny', () => {
+    const from = buildSample(findSample('kreslo-usak') as Sample, sequentialIds());
+    const template = Object.values(from.itemTemplates).find((t) => t.parts.some((p) => p.join));
+    if (!template) throw new Error('ukázka nemá šablonu se sloučenými díly');
+    const file = templateFile(template, from.profiles);
+    if (!file.ok) throw new Error(file.error);
+    const f = fixture();
+    const [id = ''] = f.run('itemTemplate.import', { file: JSON.stringify(file.value) });
+    expect({ ...f.model.itemTemplates[id], id: '' }).toEqual({ ...template, id: '' });
   });
 });

@@ -9,6 +9,11 @@ skupiny: []
 **Export do PDF** uloží výkresy jako čáry, plochy a texty (ne jako obrázek), každý výkres na stránku ve skutečné
 velikosti. V PDF jde měřit, hledat text a vypínat vrstvy. Vyzkoušej [ukázku](ukazka:export-pdf).
 
+## Nejdřív výkres
+
+Do PDF jdou jen **výkresy** (listy s razítkem), ne samotný půdorys. Když projekt žádný nemá: **Obsah › Výkresy ›
+Nový výkres**, vlevo **Umístit pohled** a vybrat podlaží. Krok za krokem v [Prvních krocích](napoveda:prvni-kroky).
+
 ## Jak na to
 
 1. **Soubor › Exportovat PDF…** nabídne všechny výkresy po složkách. Totéž je v **Obsahu › Export**

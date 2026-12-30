@@ -3,6 +3,7 @@
 import type { Vec2 } from '@bim-light/core';
 import type { Viewport } from '../canvas/viewport.ts';
 import { PlaneDrag, type PlaneDragHost } from './plane-drag.ts';
+import { wheelZoomStep } from '../canvas/wheel.ts';
 
 /** Kam se ukládá běžící tah, aby ho plocha nakreslila a uměla zrušit. */
 export interface DragSlot {
@@ -29,7 +30,7 @@ export function listen(canvas: HTMLElement, on: Record<string, (e: never) => unk
 export function wheelZoom(canvas: HTMLElement, v: Viewport, redraw: () => void) {
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
-    v.zoomAt(screenAt(canvas, e), e.deltaY < 0 ? 1.15 : 1 / 1.15);
+    v.zoomAt(screenAt(canvas, e), wheelZoomStep(e));
     redraw();
   };
   canvas.addEventListener('wheel', onWheel, { passive: false });

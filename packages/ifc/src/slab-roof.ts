@@ -62,10 +62,23 @@ const same = (a: readonly BrepPoint[], b: readonly BrepPoint[]) =>
     return Math.abs(p.x - q.x) + Math.abs(p.y - q.y) + Math.abs(p.z - q.z) < 1e-3;
   });
 
+/** Jdou boky roviny od spodku po vršek rovně? Střecha vikýře v pokosu hlavní střechy má každou vrstvu jinak dlouhou. */
+function straight(own: readonly RoofSolid[]): boolean {
+  const [low, high] = [own[0]?.bottom ?? [], own.at(-1)?.top ?? []];
+  return own.slice(0, -1).every((s) =>
+    s.top.every((p, i) => {
+      const [a, b] = [low[i] as BrepPoint, high[i] as BrepPoint];
+      const t = b.z - a.z ? (p.z - a.z) / (b.z - a.z) : 0;
+      return Math.hypot(a.x + (b.x - a.x) * t - p.x, a.y + (b.y - a.y) * t - p.y) < 0.1;
+    }),
+  );
+}
+
 /** Leží vrstvy roviny přesně na sobě (žádný otvor ani napojení ji nerozřízly)? Pak je rovina jeden hranol. */
 const stacked = (own: readonly RoofSolid[], layers: number) =>
   own.length === layers &&
-  own.every((s, i) => s.layer === i && (i === 0 || same((own[i - 1] as RoofSolid).top, s.bottom)));
+  own.every((s, i) => s.layer === i && (i === 0 || same((own[i - 1] as RoofSolid).top, s.bottom))) &&
+  straight(own);
 
 /**
  * Rovina střechy zúžená stropem nebo přesahem, nebo rozříznutá otvorem (vikýř, komín, střešní okno) či

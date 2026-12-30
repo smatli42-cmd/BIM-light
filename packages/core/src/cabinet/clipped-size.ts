@@ -8,6 +8,9 @@ import type { Board, Cabinet } from './types.ts';
 
 const EPS = 0.5;
 
+/** Celé mm; přesná půlka jde vždy nahoru, i když ji natočení skříně o zlomek zmenší (stejné dílce = jeden řádek). */
+const whole = (v: number) => Math.round(v + 1e-3);
+
 /** Bod soustavy skříně v rovině dílce (u po délce, v po šířce). */
 const PLANE = {
   front: (x: number, _y: number, z: number): Vec2 => ({ x, y: z }),
@@ -22,7 +25,7 @@ function along(pts: readonly Vec2[], u: 'x' | 'y'): string {
     Math.max(...list.map((p) => p[u])) - Math.min(...list.map((p) => p[u]));
   const ends = [Math.min(...pts.map((p) => p[v])), Math.max(...pts.map((p) => p[v]))];
   const short = Math.min(...ends.map((e) => span(pts.filter((p) => Math.abs(p[v] - e) < EPS))));
-  const [long, less] = [Math.round(span(pts)), Math.round(short)];
+  const [long, less] = [whole(span(pts)), whole(short)];
   // Špička (kratší strana 0) nic neříká, šikmou hranu popíše druhý rozměr.
   return less < 1 || long - less < 1 ? `${long}` : `${long}/${less}`;
 }

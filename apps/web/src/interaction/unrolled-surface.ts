@@ -12,6 +12,8 @@ import { editKey, escapeKey } from './keyboard.ts';
 import { paintPlaneDrag } from './plane-drag-paint.ts';
 import { PlaneDrag } from './plane-drag.ts';
 import { alongDragHost, hitAlong } from './unrolled-drag.ts';
+import { wheelZoomStep } from '../canvas/wheel.ts';
+import { fitCanvas } from '../canvas/canvas-size.ts';
 
 /** Kóta úseku otevřená k přepsání: pořadí úseku a místo v okně (px). */
 export interface SegmentEdit {
@@ -64,12 +66,8 @@ export class UnrolledSurface {
   };
 
   resize = () => {
-    const ratio = window.devicePixelRatio || 1;
-    const { width, height } = this.canvas.getBoundingClientRect();
-    this.canvas.width = Math.round(width * ratio);
-    this.canvas.height = Math.round(height * ratio);
-    this.v.resize(width, height);
-    if (this.fitted || width <= 0) return this.schedule();
+    fitCanvas(this.canvas, this.v);
+    if (this.fitted || this.v.width <= 0) return this.schedule();
     this.fitted = true;
     this.fit();
   };
@@ -162,7 +160,7 @@ export class UnrolledSurface {
   wheel = (e: WheelEvent) => {
     e.preventDefault();
     this.onEdit(null);
-    this.v.zoomAt(this.at(e), e.deltaY < 0 ? 1.15 : 1 / 1.15);
+    this.v.zoomAt(this.at(e), wheelZoomStep(e));
     this.schedule();
   };
 

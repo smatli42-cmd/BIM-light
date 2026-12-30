@@ -3,16 +3,16 @@
 // spára, plocha, celé / řezané kusy a úzké řezy; pod tabulkou vysvětlivky značek. Řádek je vysoký jako
 // vzorek + mezera (`paperSizes.legendSwatch`, `legendRowGap`), text svisle na střed vzorku. Šířky sloupců
 // podle nejdelšího textu (odhad, písmo zná jen vykreslení). Čísla zarovnaná vpravo.
+import { decimalText } from '../geometry/round.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { textWidth } from '../drawing/text-width.ts';
-import { areaM2 } from '../room/queries.ts';
 import { LEGEND_PAPER } from '../style/presets/defaults.ts';
 import type { PanelCtx } from './draw-panel.ts';
 import { strokeOf } from './look.ts';
 import type { LegendRow } from './legend-rows.ts';
 import { legendSwatch } from './legend-swatch.ts';
 
-const m2 = (mm2: number) => `${areaM2(mm2).toFixed(2).replace('.', ',')} m²`;
+const m2 = (mm2: number) => `${decimalText(mm2 / 1e6, 2)} m²`;
 const num = (n: number | null) => (n === null ? '–' : String(n));
 
 interface Column {

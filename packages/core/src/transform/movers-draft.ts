@@ -73,7 +73,7 @@ export const draftShaper: Shaper = {
     putDrafts(
       model,
       ids.map((id) => {
-        const d = unlocked(draftOf(model, id));
+        const d = bakeDim(model, unlocked(draftOf(model, id)));
         if (d.owner.kind !== 'storey') return d;
         return { ...d, shape: mapShape(d.shape, (p) => mapPt(t, p), t.mirrored) };
       }),

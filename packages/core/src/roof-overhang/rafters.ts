@@ -3,6 +3,7 @@
 // po celé šířce (krokev podélně v řezu, rozhodnutí uživatele), štít = jen krajní krokev u čela přesahu
 // (pás šířky krokve), mezi ní a zdí dutina. Díly jsou konvexní (ořez poloprostory), nic se neukládá.
 import type { Id } from '../ids/index.ts';
+import { basicMaterial } from '../material/named.ts';
 import type { Model } from '../model/types.ts';
 import type { EdgeLine } from '../roof/edge-lines.ts';
 import type { RoofGeometry } from '../roof/planes.ts';
@@ -89,6 +90,5 @@ export function rafterMaterial(model: Model, layer: WallLayer | undefined): Id {
   const own = layer.overhangMaterialId;
   if (own && model.materials[own]) return own;
   if (model.materials[layer.materialId]?.category !== 'Izolace') return layer.materialId;
-  const wood = Object.values(model.materials).find((m) => m.name === 'Dřevo')?.id;
-  return wood ?? layer.materialId;
+  return basicMaterial(model, 'Dřevo', 'wood') ?? layer.materialId;
 }

@@ -6,6 +6,7 @@
 // zůstane správná i po zrcadlení. Lineární (AutoCAD DIMLINEAR, Archicad) měří vodorovně nebo svisle podle
 // polohy `at` (standard ručního kreslení 2.20). Kresba (pera, šipky, text) je v draw-dim.ts.
 import { add, dist, mul, norm, sub, type Path, type Vec2 } from '../geometry/index.ts';
+import { roundDecimals } from '../geometry/round.ts';
 import type { DraftDimKind } from './types.ts';
 
 const TAU = 2 * Math.PI;
@@ -58,7 +59,7 @@ export function dimValue(kind: DraftDimKind, pts: readonly Vec2[]): number {
 export function dimText(kind: DraftDimKind, value: number, override?: string | null): string {
   if (override) return override.split('<>').join(dimText(kind, value));
   if (!Number.isFinite(value)) return '?';
-  const n = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
+  const n = (v: number) => String(roundDecimals(v, 1)).replace('.', ',');
   if (kind === 'radius') return `R ${n(value)}`;
   if (kind === 'diameter') return `Ø ${n(value)}`;
   if (kind === 'arcLength') return `⌒ ${n(value)}`;

@@ -7,7 +7,7 @@ import { migrate } from '../persistence/migrate.ts';
 import { PROJECT_MIGRATIONS } from '../persistence/migrations.ts';
 import { PROFILE_FORM_DIMS, PROFILE_FORMS } from '../profile/param.ts';
 import type { ProfileDef, ProfileForm } from '../profile/types.ts';
-import type { CustomTemplate, CustomTemplateDef } from './custom-types.ts';
+import type { CustomTemplate, CustomTemplateDef, PartDef } from './custom-types.ts';
 import { templateProfileIds, templateProfileRefs } from './profiles-used.ts';
 
 export const TEMPLATE_FILE_FORMAT = 'bim-light/item-template';
@@ -36,39 +36,40 @@ export interface TemplateFile {
 type Read<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: string };
 const bad = <T>(error: string): Read<T> => ({ ok: false, error });
 
-/** Pole šablony a dílu, která soubor smí mít (jiná = odmítnutí, ne tiché zahození). */
-const TEMPLATE_KEYS = [
-  'name',
-  'markPrefix',
-  'ifcPredefined',
-  'function',
-  'ifcClass',
-  'mounts',
-  'seating',
-  'takes',
-  'description',
-  'params',
-  'derived',
-  'checks',
-  'roles',
-  'parts',
-];
-const PART_KEYS = [
-  'id',
-  'name',
-  'role',
-  'shape',
-  'x',
-  'y',
-  'z',
-  'dx',
-  'dy',
-  'dz',
-  'when',
-  'repeat',
-  'mirror',
-  'from',
-];
+/** Pole šablony a dílu, která soubor smí mít (jiná = odmítnutí, ne tiché zahození). Úplnost hlídá typ. */
+const TEMPLATE_KEYS = Object.keys({
+  name: 1,
+  markPrefix: 1,
+  ifcPredefined: 1,
+  function: 1,
+  ifcClass: 1,
+  mounts: 1,
+  seating: 1,
+  takes: 1,
+  description: 1,
+  params: 1,
+  derived: 1,
+  checks: 1,
+  roles: 1,
+  parts: 1,
+} satisfies Record<keyof CustomTemplateDef, 1>);
+const PART_KEYS = Object.keys({
+  id: 1,
+  name: 1,
+  role: 1,
+  shape: 1,
+  x: 1,
+  y: 1,
+  z: 1,
+  dx: 1,
+  dy: 1,
+  dz: 1,
+  when: 1,
+  repeat: 1,
+  mirror: 1,
+  from: 1,
+  join: 1,
+} satisfies Record<keyof PartDef, 1>);
 const FILE_KEYS = ['format', 'version', 'template', 'profiles'];
 
 /** Soubor ze šablony projektu; kreslený profil (blok Editoru 2D) do souboru nejde. */

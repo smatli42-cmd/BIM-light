@@ -14,7 +14,8 @@ import { fitTops, spansOf } from '../../transform/storey-copy.ts';
 import { relinkToStorey } from '../../transform/storey-relink.ts';
 import type { SelectionKey } from '../../transform/types.ts';
 import { storeyOf } from '../lookup.ts';
-import { nextRoomNumber } from '../../room/queries.ts';
+import { copiedRoomNumber, isAutoRoomNumber } from '../../room/copied-number.ts';
+import { nextRoomNumber, storeyNumber } from '../../room/queries.ts';
 import { S } from '../schema.ts';
 import { defineCommand, type CommandContext } from '../types.ts';
 import { runInsert } from './storey-insert.ts';
@@ -54,11 +55,23 @@ function keepTops(m: Model, before: Model, map: ReadonlyMap<Id, Id>): Model {
   return { ...m, elements, rooms, stairs };
 }
 
+/** Vlastní čísla podle bytů („1A.01“) si v kopii nechají tvar, vymění jen číslo podlaží (zkušební stavby 10-1). */
+function keepOwnNumbers(m: Model, before: Model, fromId: Id, storeyId: Id, map: ReadonlyMap<Id, Id>): Model {
+  const from = storeyNumber(before, fromId);
+  let out = m;
+  for (const [a, b] of map) {
+    const [src, copy] = [before.rooms[a], out.rooms[b]];
+    const number = src && copy && copiedRoomNumber(out, src.number, from, storeyId);
+    if (number) out = { ...out, rooms: { ...out.rooms, [b]: { ...copy, number } } };
+  }
+  return out;
+}
+
 /** Kopie místností s automatickým číslem („1.02“) dostanou číslo nového podlaží (fronta K7-3). */
 function renumberRooms(m: Model, created: readonly Id[], storeyId: Id): Model {
   const auto = created
     .flatMap((id) => m.rooms[id] ?? [])
-    .filter((r) => /^-?\d+\.\d+$/.test(r.number))
+    .filter((r) => isAutoRoomNumber(r.number))
     .sort((a, b) => a.number.localeCompare(b.number, 'cs', { numeric: true }));
   const rooms = { ...m.rooms };
   for (const r of auto) rooms[r.id] = { ...r, number: '' };
@@ -86,7 +99,8 @@ function copyContent(m: Model, before: Model, fromId: Id, toId: Id, ctx: Command
   const back = returnFromFar(out, r.created, ctx);
   // Vazba na prvek jiného podlaží (deska na stěnách pod ní) by kopii táhla za originálem (RD-34).
   const own = relinkToStorey(back, r.created, r.maps, toId, true);
-  return { model: renumberRooms(own, r.created, toId), created: r.created };
+  const numbered = keepOwnNumbers(own, before, fromId, toId, map);
+  return { model: renumberRooms(numbered, r.created, toId), created: r.created };
 }
 
 export const storeyDuplicate = defineCommand<{ storeyId: Id; withElements?: boolean; name?: string }>({

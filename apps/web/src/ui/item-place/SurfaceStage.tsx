@@ -1,6 +1,6 @@
 // Velká kresba plochy s ručním umístěním: obrázek v SVG (deska čelem, řada skříní) a nad ním plátno se vstupem, náhledem
 // a kusy. Přiblížení, posun a klávesy jsou stejné jako u pohledů editoru.
-import { fitCanvas } from '../canvas-size.ts';
+import { fitCanvas } from '../../canvas/canvas-size.ts';
 import type { Id, Vec3 } from '@bim-light/core';
 import { EDITOR_SCALE } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';

@@ -29,6 +29,20 @@ describe('maketa-editor-typu-ostatni / 2.1 Tepelná technika: orientační U jen
     expect(thermalOf([L('x', 50)], none, 'floor').u).toBeNull();
   });
 
+  it('plošná hmotnost = Σ tloušťka × objemová hmotnost; chybí-li u jediné vrstvy, hmotnost je prázdná', () => {
+    const eps = idOf('insulation-eps');
+    const own = {
+      ...{
+        heavy: { ...mats[eps]!, id: 'heavy', density: 2000 },
+        light: { ...mats[eps]!, id: 'light', density: 20 },
+      },
+      none: { ...mats[eps]!, id: 'none', density: null },
+    };
+    expect(thermalOf([L('heavy', 300), L('light', 150)], own, 'floor').mass).toBeCloseTo(603, 9);
+    for (const order of [['heavy', 'none'], ['none', 'heavy']]) // prettier-ignore
+      expect(thermalOf(order.map((id) => L(id, 100)), own, 'floor').mass).toBeNull(); // prettier-ignore
+  });
+
   it('stěna s více pásy: bez určení pásu se počítá horní (hlavní), jako v editoru', () => {
     const t = Object.values(f.model.wallTypes).find((x) => x.bands[0]!.layers.length > 1)!;
     const low = { ...t.bands[0]!, layers: t.bands[0]!.layers.slice(0, 1) };

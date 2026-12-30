@@ -18,7 +18,7 @@ describe('revize 54-1, 61-2: překreslení bez změny modelu nesestavuje kresbu'
     plan.controller.down({ ...at(300, 300), button: 1 });
     for (let i = 0; i < 10; i++) plan.controller.move(at(300 + i * 4, 300 + i * 2));
     plan.controller.up({ ...at(380, 340), button: 1 });
-    for (let i = 0; i < 10; i++) plan.controller.wheel(400, 400, i % 2 ? 120 : -120);
+    for (let i = 0; i < 10; i++) plan.controller.wheel(400, 400, { deltaY: i % 2 ? 120 : -120 });
     expect(drawStats(s).view - before.view).toBe(0);
     expect(plan.ctx.calls['stroke']).toBeGreaterThan(MOVES);
   });

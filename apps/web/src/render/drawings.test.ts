@@ -88,7 +88,7 @@ describe('revize 54-1, 61-2: okna po změně dostanou kresbu aktuálního modelu
     moves(a);
     activate(s, 1);
     moves(b);
-    b.controller.wheel(300, 300, -240);
+    b.controller.wheel(300, 300, { deltaY: -240 });
     activate(s, 0);
     expect(drawStats(s).view).toBe(before);
     expect(shown(s, first)).toEqual(fresh(s, first));

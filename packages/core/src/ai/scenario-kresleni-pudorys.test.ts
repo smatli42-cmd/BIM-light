@@ -175,6 +175,17 @@ describe(`${T} 2.8: Rozmístit rovnoměrně`, () => {
     expect(c.ai.raw('selection.distribute', { draftIds: full })).toMatchObject({ ok: false });
   });
 
+  it(`${T} 2.8: rovnoběžné šikmé čáry se rozmístí kolmo k sobě, ne podle spojnice středů`, () => {
+    const c = scene();
+    const ids = [0, 400, 3000].map((x, i) =>
+      c.line({ x: x + i * 200, y: 0 }, { x: x + i * 200 + 1000, y: 2000 }),
+    );
+    expect(c.ai.raw('selection.distribute', { draftIds: ids })).toMatchObject({ ok: true });
+    // Kde čára protíná vodorovnou osu; u rovnoběžek je to poměr jejich kolmých vzdáleností.
+    const off = ids.map((id) => ((s) => s.a.x - s.a.y / 2)(c.shape(id) as { a: P }));
+    expect(off).toEqual([0, expect.closeTo(1700, 6), 3400]);
+  });
+
   it(`${T} 2.8: okna ve stěně se rozmístí po stěně`, () => {
     const c = scene();
     const walls = room(c);

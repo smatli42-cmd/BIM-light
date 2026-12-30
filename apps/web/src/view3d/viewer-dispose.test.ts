@@ -61,3 +61,23 @@ describe('fronta 57-1: zavření 3D okna', () => {
     expect(drawn.frames).toBe(1);
   });
 });
+
+describe('revize 2026-12-30 / celý den: zavřené 3D okno nezůstane v paměti', () => {
+  it('po zavření nezůstane na dokumentu žádný posluchač, i když už plátno na stránce není', () => {
+    vi.stubGlobal('window', { devicePixelRatio: 1, addEventListener() {}, removeEventListener() {} });
+    vi.stubGlobal('requestAnimationFrame', () => 1);
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    const heard = new Set<unknown>();
+    const page = {
+      addEventListener: (_: string, f: unknown) => void heard.add(f),
+      removeEventListener: (_: string, f: unknown) => void heard.delete(f),
+    };
+    const el = canvas();
+    el.getRootNode = () => page as unknown as Node;
+    const v = new Viewer(el, { background: '#ffffff', selection: '#0000ff' });
+    expect(heard.size).toBe(1);
+    el.getRootNode = () => el;
+    v.dispose();
+    expect(heard.size).toBe(0);
+  });
+});

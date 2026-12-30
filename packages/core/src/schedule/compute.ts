@@ -99,6 +99,15 @@ const cmp = (a: CellValue | undefined, b: CellValue | undefined) =>
     ? a - b
     : String(a ?? '').localeCompare(String(b ?? ''), 'cs', { numeric: true });
 
+/** Podlaží se řadí podle výšky (suterén první), ne podle abecedy; neznámý název na konec. */
+function storeyOrder(m: Model): (key: string, a: ScheduleRow, b: ScheduleRow) => number {
+  const level = new Map(Object.values(m.storeys).map((s) => [s.name, s.elevation]));
+  return (key, a, b) => {
+    const at = (r: ScheduleRow) => (key === 'storey' ? (level.get(String(r[key])) ?? Infinity) : 0);
+    return at(a) === at(b) ? cmp(a[key], b[key]) : at(a) - at(b);
+  };
+}
+
 function rounded(row: ScheduleRow, fields: readonly ScheduleField[]): ScheduleRow {
   const out: Record<string, CellValue> = { ...row };
   for (const f of fields) {
@@ -195,9 +204,10 @@ export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
   // stěny, desky, střechy, trámy a schodiště proto vynechají až zdroje (`isExcluded`).
   const pic = pictureSettings(source, def);
   const on = !!pic?.on;
+  const order = storeyOrder(m);
   const items = withLook(m, source, on, source.rows(withoutExcludedParts(m), def))
     .map((r) => rounded(r, source.fields))
-    .sort((a, b) => sortKeys.reduce((c, k) => c || cmp(a[k], b[k]), 0));
+    .sort((a, b) => sortKeys.reduce((c, k) => c || order(k, a, b), 0));
   const rows: ScheduleTableRow[] = [];
   const groups = groupsOf(items, on && !def.itemize ? [...def.groupBy, LOOK_CELL] : def.groupBy);
   for (const g of groups) {

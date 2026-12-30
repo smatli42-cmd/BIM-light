@@ -155,9 +155,6 @@
   font-size: var(--le-text, var(--fs-sm));
   font-weight: var(--le-weight, 400);
 }
-.dlg .le-name > input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
-  border-radius: var(--r);
-}
 .dlg .le-step > input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']) {
   border-radius: 0;
 }

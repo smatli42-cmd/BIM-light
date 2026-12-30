@@ -66,7 +66,7 @@ describe('revize 54-2: trvalé kóty a zámky na obrazovce', SLOW, () => {
     const panned = firstDim(s);
     expect(panned.lock.x - dim.lock.x).toBeCloseTo(40, 6);
     expect(panned.lock.y - dim.lock.y).toBeCloseTo(-20, 6);
-    plan.controller.wheel(panned.lock.x, panned.lock.y, -400);
+    plan.controller.wheel(panned.lock.x, panned.lock.y, { deltaY: -400 });
     const zoomed = firstDim(s);
     expect(zoomed.textRect).not.toEqual(panned.textRect);
     expect(hitAt(s, { x: zoomed.textRect.x + 1, y: zoomed.textRect.y + 1 })).not.toBeNull();

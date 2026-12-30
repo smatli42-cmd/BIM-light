@@ -36,8 +36,16 @@ describe('výkresy V3 – kresba na výkrese', () => {
       sheetId: h.sheetId,
       shape: { kind: 'line', a: { x: 30, y: 30 }, b: { x: 90, y: 30 } },
     });
+    // Kresba jiného výkresu a půdorysu zůstane.
+    const [other] = h.run('sheet.create', { name: 'Druhý' });
+    const line = { kind: 'line', a: { x: 0, y: 0 }, b: { x: 50, y: 0 } };
+    const storeyId = Object.keys(h.editor.model.storeys)[0];
+    const kept = [{ sheetId: other }, { storeyId }].map(
+      (o) => h.run('draft.create', { ...o, shape: line })[0]!,
+    );
     h.run('sheet.delete', { sheetId: h.sheetId });
     expect(h.editor.model.drafts[id as string]).toBeUndefined();
+    for (const k of kept) expect(h.editor.model.drafts[k]).toBeDefined();
     h.editor.undo();
     expect(h.editor.model.drafts[id as string]).toBeDefined();
   });

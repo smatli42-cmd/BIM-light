@@ -1,6 +1,7 @@
 // Ohýbané desky a lamely ve výpisu dílců (atyp A3d, navrh-atyp-a3d kap. 6): každý kus ohýbané desky řádek
 // (rovný z desky role, ohýbaný z materiálu ohybu s poznámkou R / úhel / líce, „tvar dle výkresu“); lamely
 // po typech (profil × délka × počet, rozteč, běžné metry, nákup); podklad pás s plochou v m².
+import { decimalText } from '../geometry/round.ts';
 import { catalogInProject, catalogMaterial } from '../material/catalog.ts';
 import type { Model } from '../model/types.ts';
 import { profileSize } from '../profile/profile.ts';
@@ -111,7 +112,7 @@ function slatRows(m: Model, c: Cabinet, s: SlatClad, next: () => number): PartRo
     count: 1,
     clipped: false,
     boardIds: [slatSolidId(s.id, 'felt')],
-    note: `${s.backing.kind === 'felt' ? 'filc' : 'deska'} ${area.toFixed(2).replace('.', ',')} m²`,
+    note: `${s.backing.kind === 'felt' ? 'filc' : 'deska'} ${decimalText(area, 2)} m²`,
   };
   return [slats, felt];
 }

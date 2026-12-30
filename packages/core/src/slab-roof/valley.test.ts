@@ -60,6 +60,21 @@ describe('revize 12-24 RV-71: strop napojený na střechu s úžlabím', () => {
   it.each([
     ['do L', HOUSE_L, areaL],
     ['do T', HOUSE_T, areaT],
+  ] as const)('revize 12-24 RV-71: dům %s natočený o 30° má strop stejně velký', (_, house, area) => {
+    const [c, s] = [Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)];
+    const turned = house.map((p) => vec(p.x * c - p.y * s, p.x * s + p.y * c));
+    const [was, now] = [house, turned].map((o) => {
+      const x = attic([...o], 2000);
+      return ceilingMeasures(x.f.model, x.slab)!;
+    });
+    expect(now!.area / 1e6).toBeCloseTo(area(low(2000)), 1);
+    expect(now!.area / was!.area).toBeCloseTo(1, 4);
+    expect(now!.volume / was!.volume).toBeCloseTo(1, 4);
+  });
+
+  it.each([
+    ['do L', HOUSE_L, areaL],
+    ['do T', HOUSE_T, areaT],
   ] as const)('revize 12-24 RV-71: dům %s – podhled a objem podle ručního výpočtu', (_, house, area) => {
     const { f, slab, thickness } = attic(house, 2000);
     const got = ceilingMeasures(f.model, slab)!;

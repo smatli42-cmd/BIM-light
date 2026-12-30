@@ -2,6 +2,7 @@
 // Razítko = řádky textu podle položky kresby `room.stamp` (stamp-look.ts), velikost písma pevná na papíře
 // (základ 29), barva, pero a výplň vždy z funkce grafiky (základy 11, 30): výplň dá barva kategorie
 // (patro 1), styl, pravidlo nebo přepis místnosti. Neuzavřená místnost ukáže varování místo ploch.
+import { decimalText } from '../geometry/round.ts';
 import { difference, keyhole } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { textWidth } from '../drawing/text-width.ts';
@@ -144,7 +145,7 @@ function atticLines(
   out.push({
     kind: 'text',
     at: { x: m.x + n.x * k, y: m.y + n.y * k },
-    text: `h = ${(g.attic.limit / 1000).toFixed(2).replace('.', ',')}`,
+    text: `h = ${decimalText(g.attic.limit / 1000, 2)}`,
     heightMm: paper.roomText,
     angle,
     color: eff.lineColor,
