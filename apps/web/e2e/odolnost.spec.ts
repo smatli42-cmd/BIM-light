@@ -5,16 +5,20 @@ import { settingsPick } from './rozhrani-helpers.ts';
 
 const T = 'pokyn uživatele 2026-11-29 / odolnost';
 
-const stored = (page: Page, key: string) => page.evaluate((k) => localStorage.getItem(k), key);
+/** Jméno v úložišti prohlížeče; pracovní verze (…/prace/) má vlastní (platform/channel.ts). */
+const keyOn = (page: Page, key: string) =>
+  page.url().includes('/BIM-light/prace/') ? key.replace(/^bim-light/, 'bim-light-prace') : key;
+const stored = (page: Page, key: string) => page.evaluate((k) => localStorage.getItem(k), keyOn(page, key));
 const theme = (page: Page) => page.evaluate(() => document.documentElement.dataset['theme']);
 
 /** Uloží hodnoty do localStorage a znovu načte stránku na adrese `url`. */
 async function withStored(page: Page, values: Record<string, string>, url = './') {
   await page.goto('./');
   await page.waitForFunction(() => !!window.__bim);
+  const named = Object.entries(values).map(([k, x]) => [keyOn(page, k), x] as const);
   await page.evaluate((v) => {
-    for (const [k, x] of Object.entries(v)) localStorage.setItem(k, x);
-  }, values);
+    for (const [k, x] of v) localStorage.setItem(k, x);
+  }, named);
   await page.goto(url);
 }
 
