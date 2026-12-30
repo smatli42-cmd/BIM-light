@@ -24,6 +24,7 @@ import { addUsage, emptyUsage, modelById } from './ai-models.ts';
 import { aiState } from './ai-state.ts';
 import { liveBatch } from './live/live-runner.ts';
 
+const NOTHING = 'Návrh se nepovedl, podhled se nezměnil. Popis upřesněte a zkuste to znovu.';
 const STOPPED: Record<Exclude<LoopStop, 'done'>, string> = {
   rounds: 'AI došel povolený počet kol. Zkontrolujte návrh, nebo popis zkraťte.',
   aborted: 'Přerušeno, podhled se nezměnil.',
@@ -139,5 +140,8 @@ export async function designCeiling(s: Session, p: CeilingWords, deps: { send?: 
   } catch (e) {
     problem = `Návrh nejde zapsat, chyba programu (${e instanceof Error ? e.message : String(e)}).`;
   }
-  end(s, p, problem ?? (/^hotovo[.!]?$/i.test(said) ? '' : said), !!problem);
+  const done = !said || /^hotovo[.!]?$/i.test(said);
+  // AI hlásí hotovo, ale program její návrh odmítl nebo žádný neposlala: ticho by vypadalo jako úspěch.
+  if (!problem && done && !ai.writes.length) problem = NOTHING;
+  end(s, p, problem ?? (done ? '' : said), !!problem);
 }
