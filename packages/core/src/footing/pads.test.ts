@@ -5,6 +5,7 @@ import { sequentialIds } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { buildSample, findSample, type Sample } from '../samples/index.ts';
 import { aiClient } from '../testing/ai-client.ts';
+import { excavations } from './excavation.ts';
 import { groundPads } from './stair-pads.ts';
 import { footingSlabCuts, foundation, foundationBill, footingQuantities, round2 } from './index.ts';
 
@@ -168,6 +169,22 @@ describe(`${N}/6: patky schodiště`, () => {
     const rows = bill(open('zaklady-patky').model()).filter((r) => r.element.startsWith('patka schodiště'));
     expect(rows.map((r) => r.element).sort()).toEqual(['patka schodiště', 'patka schodiště pod nástupem']);
     expect(rows.find((r) => r.element.endsWith('nástupem'))!.concrete).toBeCloseTo(1.1 * 0.5 * 0.8, 4);
+  });
+
+  it(`${N}/6: výkop patky schodiště je jen v jejím podlaží a jeho objem je beton patky`, () => {
+    const m = open('zaklady-patky').model();
+    const pads = groundPads(m);
+    const stairs = new Set(pads.map((p) => p.stairId));
+    const under = (storeyId?: string) =>
+      excavations(m, storeyId).filter((e) => e.sourceIds.some((id) => stairs.has(id)));
+    const own = under(pads[0]!.storeyId);
+    expect(own).toHaveLength(pads.length);
+    expect(under()).toEqual(own);
+    for (const id of Object.keys(m.storeys).filter((s) => s !== pads[0]!.storeyId))
+      expect(under(id)).toEqual([]);
+    const rows = bill(m).filter((r) => r.element.startsWith('patka schodiště'));
+    const concrete = rows.reduce((t, r) => t + (r.concrete ?? 0), 0);
+    expect(own.reduce((t, e) => t + e.structures, 0)).toBeCloseTo(concrete, 3);
   });
 
   it(`${N}/6: pas přes patku schodiště jí uhne, beton v průniku je jednou`, () => {

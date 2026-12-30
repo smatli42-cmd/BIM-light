@@ -60,6 +60,18 @@ describe(N, () => {
       const volume = layers.reduce((t, l) => t + ifc.body(l.value).volume, 0);
       expect(volume / 1e9).toBeCloseTo(s.cover.reduce((t, b) => t + loftVolume(b), 0) / 1e9, 3);
     }
+    // Zapsaná plocha izolace × tloušťka její vrstvy = objem tělesa.
+    const all = ifc.lines(WebIFC.IFCCOVERING).filter((c) => c.PredefinedType?.value === 'INSULATION');
+    const areas = ifc
+      .lines(WebIFC.IFCQUANTITYAREA)
+      .filter((q) => q.Name?.value === 'NetArea')
+      .map((q) => (q.AreaValue as unknown as { value: number }).value * 1e6);
+    expect(areas).toHaveLength(all.length);
+    const thick = covered.flatMap((s) => (s.type.cover ?? []).map((c) => c.thickness));
+    for (const [i, c] of all.entries()) {
+      const mean = ifc.body(c.expressID).volume / areas[i]!;
+      expect(Math.min(...thick.map((t) => Math.abs(t - mean)))).toBeLessThan(0.1);
+    }
     ifc.close();
   });
 
