@@ -15,6 +15,7 @@ import { beamOf } from '../beam/shared.ts';
 import { dimensionOf, wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { withoutCeilings } from '../ceiling/attic-fronts-off.ts';
 import { draftOf } from '../draft/shared.ts';
 import { electroOf } from '../electro/shared.ts';
 import { drainOf } from '../flat-roof/drainage.ts';
@@ -63,7 +64,6 @@ type PlainPart =
   | 'items'
   | 'worktops'
   | 'footings'
-  | 'ceilings'
   | 'electroElements'
   | 'drains';
 const PLAIN: readonly (readonly [PlainPart, DeleteKey])[] = [
@@ -73,7 +73,6 @@ const PLAIN: readonly (readonly [PlainPart, DeleteKey])[] = [
   ['items', 'itemIds'],
   ['worktops', 'worktopIds'],
   ['footings', 'footingIds'],
-  ['ceilings', 'ceilingIds'],
   ['electroElements', 'electroIds'],
   ['drains', 'drainIds'],
   ['symbols', 'symbolIds'],
@@ -83,7 +82,7 @@ export const selectionDelete = defineCommand<Params>({
   name: 'selection.delete',
   label: 'Smazat vybrané',
   description:
-    'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), trámy krovu (beamIds), schodiště (stairIds), zábradlí (railingIds), skříně (cabinetIds), předměty (itemIds), pracovní desky (worktopIds), základy (footingIds), podhledy (ceilingIds), ' +
+    'Smaže vybrané stěny (i s jejich otvory, kótami a napojeními), desky (i s otvory jen v nich), střechy (roofIds), trámy krovu (beamIds), schodiště (stairIds), zábradlí (railingIds), skříně (cabinetIds), předměty (itemIds), pracovní desky (worktopIds), základy (footingIds), podhledy (ceilingIds; v podkroví i s předstěnami, které založily), ' +
     'vybrané otvory ve stěnách (openingIds) a v deskách (slabOpeningIds), místnosti (roomIds), elektro prvky (electroIds), vpusti (drainIds), řezy ' +
     '(sectionIds), výškové kóty půdorysu (planLevelDimIds), výškové kóty, kóty a popisy skladby v řezu (levelDimIds), 2D kresbu (draftIds) a kóty jedním krokem. ' +
     'Klíče jsou stejné jako u selection.move a selection.copy.',
@@ -95,9 +94,12 @@ export const selectionDelete = defineCommand<Params>({
     if (KEYS.every((k) => !of(k).length)) fail('invalid', 'Nic není vybráno');
     for (const k of Object.keys(FOUND) as DeleteKey[]) of(k).forEach((id) => FOUND[k](model, id));
     const drafts = of('draftIds');
+    // Podhled v podkroví bere předstěny s sebou, dokud stojí střecha i stěny.
+    const ceilings = withoutCeilings(model, of('ceilingIds'), of('wallIds'));
+    const base = ceilings.model;
     const m = deleteOpenings(
       removeSlabOpenings(
-        removeDimensions(removeRooms(dropRoomDims(model, of('roomIds')), of('roomIds')), of('dimensionIds')),
+        removeDimensions(removeRooms(dropRoomDims(base, of('roomIds')), of('roomIds')), of('dimensionIds')),
         of('slabOpeningIds'),
       ),
       of('openingIds').filter((id) => model.openings[id]),
@@ -105,7 +107,8 @@ export const selectionDelete = defineCommand<Params>({
     const done = deleteElements(m, [...of('wallIds'), ...of('slabIds'), ...of('roofIds'), ...of('beamIds')]);
     const lds = [...of('levelDimIds'), ...of('planLevelDimIds')];
     const out = removeSections(deleteDrafts(removeLevelDims(done, lds), drafts), of('sectionIds'));
-    return { model: PLAIN.reduce((acc, [part, key]) => omitPart(acc, part, of(key)), out) };
+    const rest = PLAIN.reduce((acc, [part, key]) => omitPart(acc, part, of(key)), out);
+    return { model: rest, notes: [...ceilings.notes] };
   },
 });
 

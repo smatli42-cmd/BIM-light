@@ -88,6 +88,9 @@ Vyzkoušej ho v [podkroví se třemi pokoji](ukazka:podhledy-podkrovi).
 4. **Zlomy** určují, jak je udělaný roh: *pružný roh*, *oblý*, nebo *stínová spára*. Ve výpisu mají délku v metrech.
 
 - Předstěna je skutečná stěna. Dají se na ni zavěsit předměty a kreslit do ní otvory.
+- Smazání podhledu smaže i předstěny, které postavil. Předstěna, kterou upravíš ručně nebo má okno či kótu, zůstane a program
+  řekne proč. Předměty z předstěny přejdou na stěnu za ní.
+- Rovný podhled se pod šikminu často celý nevejde. Program pak napíše, jak nízko je střecha.
 - Plocha místnosti se započítává od výšky 1 300 mm **pod podhledem**, ne pod krokvemi. V řezu je hranice čárkovaně.
 - Střešní okno má v šikmině otvor samo.
 - Druhý klik na stisknutý obrázek podhled zase narovná.

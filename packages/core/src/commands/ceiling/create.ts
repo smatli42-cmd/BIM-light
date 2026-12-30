@@ -5,7 +5,7 @@ import type { Ceiling, CeilingOutline } from '../../ceiling/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
-import { ATTIC_PATH_SCHEMA, setAttic, type AtticPath } from './attic.ts';
+import { ATTIC_PATH_SCHEMA, setAttic, withFlatHeight, type AtticPath } from './attic.ts';
 import { RING_SCHEMA, validRing, type RingInput } from './ring.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -129,7 +129,11 @@ export const ceilingCreate = defineCommand<Params>({
       : { model: flat, notes: lowerNotes(flat, [c.id]) };
     return {
       ...made,
-      model: withCeilingView(made.model, c.storeyId, ctx.newId),
+      model: withCeilingView(
+        p.attic === 'rafters' ? withFlatHeight(made.model, c.id) : made.model,
+        c.storeyId,
+        ctx.newId,
+      ),
       created: [c.id, ...(made.created ?? [])],
     };
   },

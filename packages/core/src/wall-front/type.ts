@@ -24,6 +24,10 @@ const layersOf = (depth: number): LibraryWallType => ({
   ],
 });
 
+/** Typ, který předstěně dal program podle hloubky. */
+export const isFrontType = (m: Model, typeId: Id): boolean =>
+  !!m.wallTypes[typeId]?.source?.itemId.startsWith(`${KEY}-`);
+
 /** Typ předstěny hloubky `depth` v projektu; založí se jen, když v něm ještě není. */
 export function frontType(m: Model, depth: number, newId: IdGenerator): { model: Model; typeId: Id } {
   const item = layersOf(depth);

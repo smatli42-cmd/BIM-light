@@ -85,8 +85,9 @@ Na pořadí ani na tom, které z nich uživatel schválí, tedy nezáleží.
 ## Připraveno ke schválení (30. 12. 2026)
 
 Místní větev `claude/ctyri-nahledy` (session podhledů, neodeslaná) má všechny čtyři náhledy nad `main` ze 30. 12., snímky
-přegenerované, commit `996db9464`. Prošly celé testy (17 144), převod formátu 197 na souborech z vydání 1 i 2 a 80 testů
-v prohlížeči pro podhledy, kóty a zakrývání. Schválí-li uživatel všechno, stačí do ní sloučit čerstvý `main`, přegenerovat snímky, u přepínačů
+přegenerované, commit `30a786195` (`main` po vlaku 1957). Celé testy (17 155) prošly na `436217ef5`, před posledním
+sloučením `main`; po něm prošly dotčené testy (15 199), zlaté snímky, převod formátu 197 na souborech z vydání 1 i 2 a 76
+testů v prohlížeči pro podhledy, kóty a zakrývání. Schválí-li uživatel všechno, stačí do ní sloučit čerstvý `main`, přegenerovat snímky, u přepínačů
 `podhledy-podkrovi` a `podhledy-slovy` použít `/zapnout-flag` a odeslat do `auto/`.
 
 Při prvním sloučení se změnilo 365 kreseb, z toho 48 společných pro zakrývání a kresbu stavby; žádná nečekaná. Pozdější
@@ -96,13 +97,15 @@ opravy náhledů počty trochu posunuly.
 
 | Bez | Sloučit v pořadí | Střet v kódu |
 | --- | --- | --- |
-| P10 | `podhledy-p11`, `kresba-stavby`, `zakryvani` | jen kóta celé stěny |
-| P11 | `podhledy-p10`, `kresba-stavby`, `zakryvani` | jen kóta celé stěny |
+| P10 | `podhledy-p11`, `kresba-stavby`, `zakryvani` | kóta celé stěny a poloha čáry kóty |
+| P11 | `podhledy-p10`, `kresba-stavby`, `zakryvani` | kóta celé stěny a poloha čáry kóty |
 | kresby stavby | `claude/podhledy-p10-p11`, `zakryvani` | žádný |
-| zakrývání | `claude/podhledy-p10-p11`, `kresba-stavby` | jen kóta celé stěny |
+| zakrývání | `claude/podhledy-p10-p11`, `kresba-stavby` | kóta celé stěny a poloha čáry kóty |
 
 Kóta celé stěny = `commands/dimension/whole-wall.ts`: `const step = totalStep(…)` z `main`, volání `spaced` z náhledu. Test
-`dimension/whole-wall.test.ts` pak čeká celkovou kótu 800 místo 600 mm za řetězem (vzít ho z `claude/ctyri-nahledy`). Snímky
+`dimension/whole-wall.test.ts` pak čeká celkovou kótu 800 místo 600 mm za řetězem (vzít ho z `claude/ctyri-nahledy`). Od
+vlaku 1957 je s kresbou stavby i druhý střet, `dimension/layout.ts` a `row.ts`: `anchors` zůstává v `row.ts` z náhledu a bere
+`lineBase` z `main`. Snímky
 vždy přegenerovat. Bez P10 se formát dat nemění a zůstává 196. Varianty jsou ověřené zkušebním sloučením, testy v nich
 neběžely.
 

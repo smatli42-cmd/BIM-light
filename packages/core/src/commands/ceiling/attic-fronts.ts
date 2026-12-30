@@ -6,14 +6,13 @@ import { lerp } from '../../ceiling/segments.ts';
 import { faceLine } from '../../fixture/face-line.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { frontDepth, hostLine, isWallFront, type FrontWall } from '../../wall-front/place.ts';
+import { frontDepth, isWallFront, type FrontWall } from '../../wall-front/place.ts';
 import { findWall } from '../../wall/queries.ts';
 import { dist } from '../../geometry/index.ts';
 import { putElements } from '../../model/update.ts';
 import type { CommandContext } from '../types.ts';
 import { wallAttachRoof } from '../wall/attach-roof.ts';
-import { wallDelete } from '../wall/connect.ts';
-import { offFront, wallFrontCreate, wallFrontUpdate } from '../wall-front/wall-front.ts';
+import { wallFrontCreate, wallFrontUpdate } from '../wall-front/wall-front.ts';
 
 /** Předstěny pod šikminami podhledu. */
 export function atticFronts(m: Model, ceilingId: Id): FrontWall[] {
@@ -32,17 +31,6 @@ export function frontsDepth(m: Model, ceilingId: Id): number | null {
   return first ? frontDepth(m, first) : null;
 }
 
-/** Předstěny pryč, předměty z nich zpátky na stěnu za nimi. */
-export function withoutFronts(m: Model, ceilingId: Id, ctx: CommandContext): Model {
-  const list = atticFronts(m, ceilingId);
-  if (!list.length) return m;
-  const off = list.reduce((now, w) => {
-    const line = hostLine(now, w.front, w.storeyId);
-    return line ? offFront(now, w, line, { lo: Infinity, hi: -Infinity }, Infinity) : now;
-  }, m);
-  return wallDelete.run(off, { wallIds: list.map((w) => w.id) }, ctx).model;
-}
-
 interface Made {
   readonly model: Model;
   readonly created: readonly Id[];
@@ -55,7 +43,7 @@ export const deepened = (m: Model, ceilingId: Id, depth: number, ctx: CommandCon
     (now, w) =>
       Math.abs(frontDepth(now, w) - depth) < 0.01
         ? now
-        : wallFrontUpdate.run(now, { wallId: w.id, depth }, ctx).model,
+        : marked(wallFrontUpdate.run(now, { wallId: w.id, depth }, ctx).model, [w.id]),
     m,
   );
 
