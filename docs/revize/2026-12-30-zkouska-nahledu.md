@@ -119,5 +119,6 @@ ve stavbě 4, 57,332 m³ stěn ve stavbě 6, 1 678,34 m² ve stavbě 10). Stavby
 stejnou větví zmizely a nic jiného se nezměnilo. **Konečný commit větve `996db9464`** (se všemi opravami včetně čalouněného
 panelu) dává u všech jedenácti staveb tentýž výsledek.
 
-Drobnost: ve stavbě 9 číslo 300 ustoupilo sousedním číslům a leží na písmenu řezu D. Dřív bylo nečitelné mezi kótami.
-Kóty založené před řezem se značkám nevyhýbají (stejná věc jako otevřený nález 4-13).
+Číslo 300 ve stavbě 9 leželo na písmenu řezu D. Opraveno v `kresba-stavby` commitem `ebe0c90aa`: číslo, které ustupuje,
+uhne i písmenu a šipce řezu. Číslo na svém místě uprostřed kóty zůstává a značka ho krýt může (stavba 1, číslo 575
+a řez B; stejná věc jako otevřený nález 4-13).
