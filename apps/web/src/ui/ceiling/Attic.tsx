@@ -6,7 +6,9 @@ import {
   atticFits,
   atticGap,
   atticPath,
+  FRONT_DEPTH,
   frontsDepth,
+  heightRange,
   type AtticPath,
   type AtticSizes,
   type Ceiling,
@@ -90,6 +92,7 @@ function Sizes(q: Q & { readonly a: AtticSizes; readonly path: AtticPath }) {
           testid="ceiling-attic-height"
           value={Math.round(sum.clearHeight)}
           of={c.id}
+          rule={(path !== 'rafters' && heightRange(q.s.model, c, 'floor')) || 'any'}
           on={(v) => set(q, { clearHeight: v })}
         />
         <Given
@@ -117,6 +120,7 @@ function Sizes(q: Q & { readonly a: AtticSizes; readonly path: AtticPath }) {
           testid="ceiling-attic-depth"
           value={Math.round(depth ?? ATTIC_DEFAULTS.depth)}
           of={c.id}
+          rule={FRONT_DEPTH}
           on={(v) => set(q, { depth: v })}
         />
       )}

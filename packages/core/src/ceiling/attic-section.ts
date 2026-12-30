@@ -2,6 +2,7 @@
 // započítané plochy, sklon a kroužky ve zlomech.
 import { clipRect, rect, type PlanePolygon } from '../covering/polygon.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
+import { textWidth } from '../drawing/text-width.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { levelTextSize } from '../level-dim/symbol.ts';
 import type { Model } from '../model/types.ts';
@@ -130,14 +131,39 @@ function angles(cuts: readonly Cut[], put: (at: Vec2, text: string) => Primitive
   });
 }
 
-/** Čárkovaná hranice započítané plochy přes místnost s popisem. */
-function limitLine(m: Model, x: ShownCeiling, f: SectionFrame, line: Line, size: number) {
+/** Kraje místnosti ve výšce `y` pod šikminami. */
+function clearAt(cuts: readonly Cut[], [u0, u1]: readonly [number, number], y: number): [number, number] {
+  const mid = (u0 + u1) / 2;
+  const at = cuts.flatMap(({ a, b }) =>
+    Math.min(a.y, b.y) < y && Math.max(a.y, b.y) > y ? [a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y)] : [],
+  );
+  return [
+    Math.max(u0, ...at.filter((u) => u > u0 && u < mid)),
+    Math.min(u1, ...at.filter((u) => u < u1 && u > mid)),
+  ];
+}
+
+/** Čárkovaná hranice započítané plochy přes místnost s popisem; kam se celý nevejde, je jen výška jako v půdorysu. */
+function limitLine(
+  m: Model,
+  x: ShownCeiling,
+  f: SectionFrame,
+  line: Line,
+  size: number,
+  cuts: readonly Cut[],
+) {
   const stroke = x.g.item('ceiling.limit')?.stroke;
   if (!stroke) return [];
   const y = x.s.floor + atticLimit(m);
-  const text = `hranice ${atticLimit(m)
+  const height = `${atticLimit(m)
     .toLocaleString('cs')
-    .replace(/\u00a0/g, ' ')} mm (započítaná plocha)`;
+    .replace(/\u00a0/g, ' ')} mm`;
+  const long = `hranice ${height} (započítaná plocha)`;
+  const label = ([a, b]: [number, number]) => ({
+    at: { x: (a + b) / 2, y: y + size * 0.8 },
+    text: textWidth(long, size) + size < b - a ? long : `h = ${height}`,
+    stroke,
+  });
   return lineIntervals(f, ringsOf(x.s.plan)).flatMap(([u0, u1]) => [
     line(
       [
@@ -148,7 +174,7 @@ function limitLine(m: Model, x: ShownCeiling, f: SectionFrame, line: Line, size:
       stroke,
       'hranice započítané plochy',
     ),
-    { at: { x: (u0 + u1) / 2, y: y + size * 0.8 }, text, stroke },
+    label(clearAt(cuts, [u0, u1], y + size * 1.3)),
   ]);
 }
 
@@ -178,7 +204,7 @@ export function drawAtticDetails(m: Model, s: Section, x: ShownCeiling, f: Secti
     ...(grid ? cuts.flatMap((c) => profiles(c, line, grid)) : []),
     ...(s.ceilingDetail
       ? []
-      : limitLine(m, x, f, line, size).map((q) =>
+      : limitLine(m, x, f, line, size, cuts).map((q) =>
           'kind' in q ? q : put(q.at, q.text, q.stroke.color, 'hranice započítané plochy'),
         )),
     ...(level ? angles(cuts, (at, text) => put(at, text, level.color, 'sklon podhledu'), size) : []),

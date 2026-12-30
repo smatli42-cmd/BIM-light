@@ -463,6 +463,8 @@ P10, podkroví (29. 12. 2026):
 103. **Zařízení na šikmině** visí v její výšce, výřez v desce se nedělá.
 104. **IFC:** šikmina je část CEILING, kolínko CLADDING.
 105. **Míry v řezu** (kolínko, zlomy) se kreslí samy v řezu po spádu, uvnitř místnosti; pod podlahou by kryly nižší podlaží.
+     Kde by čára kolínka vedla přes číslo (1 : 100), stojí blíž ke stěně a číslo ustoupí; do užšího místa se kolínko nekótuje.
+     Popis hranice 1 300 se tam zkrátí na „h = 1 300 mm“.
 106. **Předloha s úrovněmi** a podkroví se při založení vylučují, úrovně jdou přidat potom.
 107. **Druhý klik** na stisknutý obrázek podhled narovná. Obrázky se ukážou jen v místnosti pod šikmou střechou.
 
