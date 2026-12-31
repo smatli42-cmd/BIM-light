@@ -95,13 +95,31 @@ function stripsFor(model: Model, w: Wall, o: Opening, side: OpeningSide, g: Room
   return roomSpans(w, o, faces[side], out, g).map((span) => band(w, span, faces[side] + out, end));
 }
 
-/** Půdorysy ostatních stěn, které stojí v otvoru (nová zeď ve vybouraném otvoru) – podlaha pod nimi není. */
-function wallsInside(model: Model, walls: readonly Wall[], w: Wall, strip: readonly Vec2[], floorZ: number) {
+/** Leží celá část stěny `x` v proužku v jejím vlastním otvoru k podlaze? (dveře nové zdi v otvoru staré zdi) */
+function opensOver(model: Model, x: Wall, room: Room, parts: readonly PlanePolygon[]): boolean {
+  return openingsAtFloor(model, x, room).some((o) => {
+    const faces = facesAt(model, x, o);
+    const hole = band(x, { s0: o.offset, s1: o.offset + o.width }, faces.ref, faces.opp);
+    return polygonsArea(difference(parts, [hole])) <= TOUCH;
+  });
+}
+
+/**
+ * Půdorysy ostatních stěn, které stojí v otvoru (nová zeď ve vybouraném otvoru) – podlaha pod nimi není. Stěna,
+ * která má v místě proužku sama otvor, nestojí (nález z praxe 2026-12-30: podlaha zmizela ze dveří nové zdi).
+ */
+function wallsInside(model: Model, walls: readonly Wall[], w: Wall, strip: readonly Vec2[], room: Room) {
   const box = boxed(strip);
+  const floorZ = footLevel(model, room.storeyId, room.floorOffset);
   return walls
     .filter((x) => x.id !== w.id)
-    .flatMap((x) => wallFeet(model, x, floorZ).floor)
-    .filter((r) => overlaps(boxed(r), box) && polygonsArea(clipRect(planePolygon(r), strip)) > TOUCH);
+    .flatMap((x) =>
+      wallFeet(model, x, floorZ).floor.filter((r) => {
+        if (!overlaps(boxed(r), box)) return false;
+        const part = clipRect(planePolygon(r), strip);
+        return polygonsArea(part) > TOUCH && !opensOver(model, x, room, part);
+      }),
+    );
 }
 
 const openingsAtFloor = (model: Model, w: Wall, room: Room) =>
@@ -110,13 +128,12 @@ const openingsAtFloor = (model: Model, w: Wall, room: Room) =>
 /** Proužky podlahy v otvorech, které patří místnosti (strana = líc, u kterého místnost leží). */
 export function floorStrips(model: Model, room: Room, g: RoomShape): Vec2[][] {
   if (g.state !== 'ok' || !g.outline.length) return [];
-  const floorZ = footLevel(model, room.storeyId, room.floorOffset);
   const walls = boundingWalls(model, room.storeyId, room.status, room.variant);
   return walls.flatMap((w) =>
     openingsAtFloor(model, w, room)
       .flatMap((o) => (['ref', 'opp'] as const).flatMap((side) => stripsFor(model, w, o, side, g)))
       .flatMap((strip) => {
-        const filled = wallsInside(model, walls, w, strip, floorZ);
+        const filled = wallsInside(model, walls, w, strip, room);
         return filled.length ? difference(planePolygon(strip), filled).map((p) => [...p.outer]) : [strip];
       }),
   );

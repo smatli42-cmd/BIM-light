@@ -161,3 +161,10 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
 5. **Podlaha se dotykem naváže na stěny svého podlaží** (6-8). „Přednost má stěna pod deskou“ platí pro nosné desky a
    střechu, které na ní leží; podlaha je v místnosti mezi stěnami. Dřív podlaha 1.NP kreslená obdélníkem šla se
    stěnami 1.PP.
+
+## Rozhodl Code (nálezy z praxe 2026-12-30, k potvrzení)
+
+1. **Podlaha ve dveřích nové zdi, která stojí v širokém otvoru staré zdi, zůstane.** Stará zeď má v tom místě otvor,
+   nestojí tam. Od 28. 12. se počítala bez otvorů a proužek podlahy ve dveřích zmizel. Správný je tedy původní obrys.
+2. **Uložený obrys podlahy se přepočítá až s první úpravou prvků.** Změní-li se plocha, i když se stěny ani místnost
+   nezměnily (obrys spočítala jinak starší verze programu), program to řekne: „plocha 14,00 → 12,00 m²“.

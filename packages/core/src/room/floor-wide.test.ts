@@ -128,3 +128,16 @@ describe(P, () => {
     expect(strip(f, ids[0]!)).toBeCloseTo((9.6 - 3) * 0.15, 3);
   });
 });
+
+describe('nález z praxe 2026-12-30: dveře nové zdi v širokém otvoru staré zdi', () => {
+  const N = 'základ 14 / nález z praxe 2026-12-30 podlaha ve dveřích';
+
+  it(`${N}: nová zeď stojí v širokém otvoru, podlaha vede do jejích dveří`, () => {
+    const { f, ids } = setup({ partitions: [], rooms: [vec(2000, 2000)] });
+    const infill = f.line(vec(4000, 0), vec(8000, 0), { referenceLine: 'opp-face' });
+    const walled = strip(f, ids[0]!);
+    expect(walled).toBeCloseTo((9.6 - 4) * 0.15, 3);
+    f.run('opening.create', { wallId: infill, offset: 1000, width: 2000, height: 2100, sill: 0 });
+    expect(strip(f, ids[0]!)).toBeCloseTo(walled + 2 * 0.15, 3);
+  });
+});

@@ -4,7 +4,9 @@ import { fixture, type Fixture } from '../testing/fixture.ts';
 import { SLABS_SOURCE } from '../schedule/source-slabs.ts';
 import { allRoomGeometry } from '../room/queries.ts';
 import { drawView } from '../view/draw-view.ts';
+import { putElements } from '../model/update.ts';
 import { slabArea } from './geometry.ts';
+import { followSlabs } from './link.ts';
 import { getSlab } from './queries.ts';
 
 const typeNamed = (f: Fixture, name: string) =>
@@ -225,5 +227,36 @@ describe('zkušební stavby 8-4: smazaná příčka spojí dvě místnosti s pod
     rooms.forEach((roomId) => f.run('room.update', { roomId, categoryId }));
     const filled = drawView(f.model, f.viewId).primitives.filter((p) => p.source?.role === 'výplň místnosti');
     expect(new Set(filled.map((p) => p.source?.elementId))).toEqual(new Set([rooms[0]]));
+  });
+});
+
+describe('nález z praxe 2026-12-30: podlaha se změní při nesouvisející úpravě', () => {
+  const N = 'základ 14 / nález z praxe 2026-12-30';
+
+  /** Podlaha uložená se zastaralým obrysem (2 m² navíc) a po ní nesouvisející nebo související úprava. */
+  function stale(change: (f: Fixture, walls: readonly string[]) => void) {
+    const f = fixture();
+    const walls = rect(f);
+    const id = floorIn(f, roomAt(f, 2000, 1500));
+    const s = getSlab(f.model, id);
+    const old = { ...s, outline: [vec(0, 0), vec(4000, 0), vec(4000, 3500), vec(0, 3500)] };
+    const before = putElements(f.model, [old]);
+    change(f, walls);
+    const after = putElements(f.model, [old]);
+    const notes: string[] = [];
+    const m = followSlabs(before, after, notes);
+    return { notes: notes.join(' '), area: slabArea(getSlab(m, id)) / 1e6 };
+  }
+
+  it(`${N}: zastaralý obrys se přepočítá a program to řekne i s plochami`, () => {
+    const r = stale((f) => f.line(vec(9000, 0), vec(9000, 3000)));
+    expect(r.area).toBeCloseTo(12, 3);
+    expect(r.notes).toMatch(/dřívější verze programu.*plocha 14,00 → 12,00 m²/);
+  });
+
+  it(`${N}: změna stěn té místnosti upozornění nedá`, () => {
+    const r = stale((f, walls) => f.run('wall.move', { wallIds: [right(f, walls)], vector: vec(1000, 0) }));
+    expect(r.area).toBeCloseTo(15, 3);
+    expect(r.notes).toBe('');
   });
 });

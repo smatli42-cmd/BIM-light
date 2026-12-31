@@ -15,7 +15,7 @@ import { relinkByContact } from './contact-edges.ts';
 import { shapeFromEdges } from './edge-link.ts';
 import { splitDiverged } from './edge-split.ts';
 import { detachedSegments, edgeSegmentCount } from './edge-path.ts';
-import { normalizeOutline, outlineError } from './geometry.ts';
+import { normalizeOutline, outlineError, slabArea } from './geometry.ts';
 import { allSlabs, findSlab } from './queries.ts';
 import { changedWalls, linkFromWalls } from './wall-contact.ts';
 import type { Slab, SlabEdge, SlabLink } from './types.ts';
@@ -58,6 +58,24 @@ function followRoom(model: Model, s: Slab, link: SlabLink): Slab {
   if (!shape || sameShape(s, shape)) return s;
   const { holes: _old, ...rest } = s;
   return { ...rest, outline: shape.outline, ...(shape.holes.length && { holes: shape.holes }) };
+}
+
+const m2 = (mm2: number) => (mm2 / 1e6).toFixed(2).replace('.', ',');
+
+/**
+ * Upozornění: obrys podlahy se změnil, i když se místnost ani stěny kolem ní nezměnily – uložený byl ze starší verze
+ * programu, která ho počítala jinak (nález z praxe 2026-12-30).
+ */
+function recalculatedNote(before: Model, after: Model, s: Slab, next: Slab, notes?: string[]) {
+  if (!notes || !s.link || before.elements[s.id] !== s) return;
+  const now = linkedShape(before, s.link);
+  if (!now || !sameShape(next, now)) return;
+  const [was, is] = [m2(slabArea(s)), m2(slabArea(next))];
+  const number = after.rooms[s.link.roomId]?.number ?? '';
+  if (was !== is)
+    notes.push(
+      `${label(after, s)} v místnosti ${number}: obrys byl z dřívější verze programu, přepočítal se podle dnešních stěn a otvorů – plocha ${was} → ${is} m².`,
+    );
 }
 
 /** Hrany bez smazaných stěn; hrana, které nezbyla žádná stěna, se uvolní (oblouk po úsečkách). */
@@ -166,7 +184,10 @@ function followShapes(before: Model, after: Model, notes?: string[]): Model {
         `${label(after, s)}: stěna se dotkla desky – navázáno ${touch.linked} ${touch.linked === 1 ? 'hrana' : 'hran'}.`,
       );
     next = touch.slab;
-    if (next !== s && s.link) doubledNote(after, s, s.link, notes);
+    if (next !== s && s.link) {
+      doubledNote(after, s, s.link, notes);
+      recalculatedNote(before, after, s, next, notes);
+    }
     return next === s ? [] : [next];
   });
   return changed.length ? putElements(after, changed) : after;
