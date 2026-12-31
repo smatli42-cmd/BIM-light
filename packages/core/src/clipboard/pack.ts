@@ -101,7 +101,7 @@ function aloneCeiling(source: Model, items: ReadonlySet<Id>, whole: Ceiling): Ce
 function aloneBox(source: Model, items: ReadonlySet<Id>, b: BeamBox): BeamBox {
   if (b.host.kind !== 'beams' || b.host.beamIds.every((id) => items.has(id))) return b;
   const s = solvedBox(source, b.id);
-  return s ? detachedBox(s) : b;
+  return s ? detachedBox(source, s) : b;
 }
 
 /** Popisek prvku, který ve výběru není: bez něj by ukazoval do prázdna, do balíčku nejde. */

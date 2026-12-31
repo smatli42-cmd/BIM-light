@@ -11,7 +11,7 @@ Návrh `docs/navrh-rovny-podhled.md` (schválený, příklady 1–9 = akceptačn
 - **Příkazy** `beamBox.create / update / setHost / delete`, **dotaz** `beamBox.list`; `room.clearHeight` a `ceiling.quantities` kaslík
   znají, `model.check` hlásí `beamBox`.
 - **Rozhraní:** nástroj Podhled › Kaslík na trám, tlačítko *Obložit kaslíkem* v panelu trámů, panel kaslíku, výběr klikem na hranu.
-- **Testy:** `beam-box/flat`, `edit`, `fold`, `rooms`, `ai/scenario-kaslik`, `ifc/beam-box`, `beam-box-tool`, `beam-box-info`.
+- **Testy:** `beam-box/flat`, `edit`, `fold`, `rooms`, `place`, `ai/scenario-kaslik`, `ifc/beam-box`, `beam-box-tool`, `beam-box-info`.
 
 ## Rozhodl Code (k potvrzení)
 

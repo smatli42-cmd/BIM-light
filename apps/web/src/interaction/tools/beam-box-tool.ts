@@ -1,7 +1,15 @@
 // Nástroj Kaslík na trám (navrh-rovny-podhled.md): klik na trám ho obloží. Víc trámů vedle sebe se sebere se Shiftem a Enter je
 // obejde společně. Klik vedle trámu začne osu, druhý klik ji ukončí (délka a úhel číslem, Shift pravé úhly, Alt bez
 // přichycení); šířka a hloubka jsou v panelu. Příkaz je vždy beamBox.create, stejně jako u AI.
-import { beamsAt, dist, trackerPoint, type Id, type SnapResult, type Vec2 } from '@bim-light/core';
+import {
+  beamsAt,
+  dist,
+  ghostEdges,
+  trackerPoint,
+  type Id,
+  type SnapResult,
+  type Vec2,
+} from '@bim-light/core';
 import { beamBoxDefaults } from '../../session/beam-box-defaults.ts';
 import { PickCycle } from '../../session/pick-cycle.ts';
 import type { Session } from '../../session/session.ts';
@@ -131,15 +139,22 @@ export class BeamBoxTool implements Tool {
     return this.cycle.card;
   }
 
-  /** Náhled: model po příkazu, tedy přesně to, co klik udělá. */
-  private preview() {
-    if (this.start) {
-      const p = this.axis();
-      return p && this.s.editor.preview('beamBox.create', p);
+  /** Náhled: hrany kaslíku, který klik založí. Model se nemění, ať pohyb myši nepřepočítává celý dům. */
+  private ghost(): Vec2[][] {
+    const { model, storeyId } = this.s;
+    const p = this.start && this.axis();
+    if (p) {
+      const { start, end, width, depth, status } = p;
+      return ghostEdges(model, { storeyId, status, host: { kind: 'axis', start, end, width, depth } });
     }
     const id = this.hover;
     const beamIds = id && !this.beams.includes(id) ? [id] : this.beams;
-    return beamIds.length ? this.s.editor.preview('beamBox.create', { beamIds }) : null;
+    const beam = model.elements[beamIds[0] ?? ''];
+    if (this.start || !beam) return [];
+    return ghostEdges(model, {
+      ...{ storeyId: beam.storeyId, status: beam.status },
+      host: { kind: 'beams', beamIds },
+    });
   }
 
   overlay(): Overlay {
@@ -149,7 +164,7 @@ export class BeamBoxTool implements Tool {
       guides: r?.guides ?? [],
       lines: this.start && this.end ? [[this.start, this.end]] : [],
       markers: this.start ? [this.start] : [],
-      previewModel: this.preview(),
+      symbols: this.ghost(),
       ...(this.hover && { hover: [this.hover] }),
       ...(this.beams.length && { selected: this.beams }),
     };

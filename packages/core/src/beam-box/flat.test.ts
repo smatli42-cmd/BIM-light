@@ -117,5 +117,11 @@ describe('navrh-rovny-podhled 5 / kaslík v půdorysu', () => {
     if (!view) throw new Error('chybí půdorys');
     const lines = drawView(f.model, view.id).primitives.filter((p) => p.source.elementId === id);
     expect(lines.map((p) => p.kind)).toEqual(['line', 'line']);
+    const [thin] = drawView(f.model, view.id).primitives.filter((p) => p.source.elementId === beams[0]);
+    for (const p of lines) {
+      if (p.kind !== 'line' || thin?.kind !== 'line') throw new Error('kaslík i trám mají být čáry');
+      expect(p.stroke.lineType).not.toBe('solid');
+      expect(p.stroke.pen).toBeLessThanOrEqual(thin.stroke.pen);
+    }
   });
 });

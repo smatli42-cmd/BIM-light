@@ -56,7 +56,7 @@ function copies(
       const beams = b.host.kind === 'beams' ? b.host.beamIds.map((x) => ours.get(x)) : [];
       const solved = solvedBox(m, id);
       const hosted = beams.length > 0 && beams.every((x) => x !== undefined);
-      const base = hosted || b.host.kind === 'axis' ? b : solved ? detachedBox(solved) : null;
+      const base = hosted || b.host.kind === 'axis' ? b : solved ? detachedBox(m, solved) : null;
       if (!base) return;
       const own = change(base, i);
       const copy = {

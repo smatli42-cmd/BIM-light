@@ -1,10 +1,10 @@
 // Příkaz: kaslík na trám (navrh-rovny-podhled.md) kolem vybraných trámů, nebo podle osy, kde trám v modelu není.
 import { boxNotes } from '../../beam-box/check.ts';
+import { bareBox } from '../../beam-box/ghost.ts';
 import { solveBox, solvedBox } from '../../beam-box/solve.ts';
-import { BOX_GAP, BOX_WIDTH, type BeamBox, type BeamBoxHost } from '../../beam-box/types.ts';
+import { BOX_WIDTH, type BeamBoxHost } from '../../beam-box/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
-import { IFC_CLASS } from '../../model/categories.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { storeyOf } from '../lookup.ts';
 import { S } from '../schema.ts';
@@ -82,12 +82,7 @@ export const beamBoxCreate = defineCommand<Params>({
   ),
   run(model, p, ctx) {
     const { host, storeyId, status } = placeOf(model, p);
-    const bare: BeamBox = {
-      ...{ id: ctx.newId(), ifcClass: IFC_CLASS.ceiling, category: 'ceiling', discipline: 'architecture' },
-      ...{ status, variant: ctx.variant, storeyId, host },
-      gaps: { left: BOX_GAP, right: BOX_GAP, bottom: BOX_GAP },
-      faces: { left: 'auto', right: 'auto' },
-    };
+    const bare = bareBox({ id: ctx.newId(), status, variant: ctx.variant, storeyId, host });
     const { width, ...props } = p;
     const own = host.kind === 'axis' || width === undefined ? props : { ...props, width };
     let { model: m, box } = withProps(model, bare, own, ctx.newId);

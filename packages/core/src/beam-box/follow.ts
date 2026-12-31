@@ -2,13 +2,20 @@
 // nezmizí potichu s konstrukcí.
 import type { Model } from '../model/types.ts';
 import { atBox } from './hull.ts';
-import { solvedBox, type BoxSolved } from './solve.ts';
+import { solveBox, solvedBox, type BoxSolved } from './solve.ts';
 import type { BeamBox } from './types.ts';
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
-/** Kaslík s vlastní osou na místě, kde teď je. */
-export function detachedBox(b: BoxSolved): BeamBox {
+/** Kaslík s vlastní osou na místě, kde teď je; dno, které by z hloubky pod podhledem nevyšlo, si zapíše. */
+export function detachedBox(m: Model, b: BoxSolved): BeamBox {
+  const own = onAxis(b);
+  const again = solveBox(m, own);
+  if (again && Math.abs(again.bottom - b.bottom) < 0.5) return own;
+  return { ...own, bottom: round(b.bottom - (m.storeys[own.storeyId]?.elevation ?? 0)) };
+}
+
+function onAxis(b: BoxSolved): BeamBox {
   const { ends: _ends, width: _width, ...rest } = b.box;
   const [first, last] = [b.spans[0], b.spans.at(-1)];
   const x = first ? (first.left.x + first.right.x) / 2 : 0;
@@ -37,7 +44,7 @@ export function followBeamBoxes(before: Model, after: Model, notes?: string[]): 
     const was = solvedBox(before, b.id);
     if (!was) return [];
     notes?.push('Trám pod kaslíkem zmizel: kaslík zůstal na svém místě s vlastní osou.');
-    return [detachedBox(was)];
+    return [detachedBox(before, was)];
   });
   if (!next.length) return after;
   return { ...after, beamBoxes: { ...after.beamBoxes, ...Object.fromEntries(next.map((b) => [b.id, b])) } };

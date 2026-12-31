@@ -3,6 +3,7 @@
 import type { Id } from '../ids/index.ts';
 import { recentModels } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
+import { zAt } from '../wall-roof/underside.ts';
 import { atBox, boxHull, toBox, type BoxHull } from './hull.ts';
 import { plainModel } from './plain.ts';
 import { boxWalls, freeSide, inWall, sideAt, type BoxSide, type SideContext } from './sides.ts';
@@ -175,10 +176,11 @@ function lengthOf(c: SideContext, box: BeamBox, h: BoxHull, xs: readonly [number
   return { list: list.filter((s) => s >= s0 && s <= s1), caps: { start: free(s0 - 2), end: free(s1 + 2) } };
 }
 
-/** Dno bez trámu: hloubka pod podhledem, který má kaslík vedle sebe. */
-function axisBottom(m: Model, box: BeamBox, near0: BoxSurface | null, depth: number): number {
+/** Dno bez trámu: hloubka pod podhledem, který má kaslík vedle sebe; pod šikminou se měří uprostřed osy. */
+function axisBottom(m: Model, box: BeamBox, h: BoxHull, near0: BoxSurface | null, depth: number): number {
   const s = m.storeys[box.storeyId];
-  return (near0?.plane.c ?? (s ? s.elevation + s.height : 0)) - depth;
+  const mid = atBox(h.frame, (h.s0 + h.s1) / 2, (h.x0 + h.x1) / 2);
+  return (near0 ? zAt(near0.plane, mid) : s ? s.elevation + s.height : 0) - depth;
 }
 
 /** Kaslík s dopočtenými údaji i pro záznam, který v modelu ještě není (náhled nástroje). */
@@ -198,7 +200,7 @@ export function solveBox(whole: Model, box: BeamBox): BoxSolved | null {
   const [e0, e1] = [h.x0 - wrap(box.gaps.left), h.x1 + wrap(box.gaps.right)];
   const auto = {
     width: e1 - e0,
-    bottom: axis ? axisBottom(m, box, beside, axis.depth) : (h.z0 as number) - box.gaps.bottom - t,
+    bottom: axis ? axisBottom(m, box, h, beside, axis.depth) : (h.z0 as number) - box.gaps.bottom - t,
   };
   const width = box.width ?? auto.width;
   const more = (width - auto.width) / 2;

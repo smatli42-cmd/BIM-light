@@ -15,6 +15,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import { facesOver, lowParts, openAt } from './above.ts';
+import { minus } from './minus.ts';
 import {
   allCeilings,
   roomFloorLevel,
@@ -88,12 +89,13 @@ function joinZones(zones: RoomZone[], more: readonly RoomZone[]): void {
   }
 }
 
-/** Části pod kaslíky na trám. */
+/** Části pod kaslíky na trám; kde je podhled níž než dno, kaslík v místnosti vidět není. */
 function underBoxes(
   m: Model,
   r: Room,
   level: { readonly floor: number; readonly structure: number },
   polygons: readonly PlanePolygon[],
+  ceilings: readonly { readonly bottom: number; readonly plan: readonly PlanePolygon[] }[],
 ): RoomZone[] {
   if (!hasBoxes(m)) return [];
   const { floor, structure } = level;
@@ -101,7 +103,9 @@ function underBoxes(
     const height = b.bottom - floor;
     if (b.box.variant.kind !== 'main' || !sharesSpace(b.box, r) || height <= 0 || height >= structure)
       return [];
-    const own = intersectPolys(polygons, boxOutlines(b).flatMap(planePolygon));
+    const lower = ceilings.filter((l) => l.bottom < b.bottom - 0.5).flatMap((l) => l.plan);
+    const all = intersectPolys(polygons, boxOutlines(b).flatMap(planePolygon));
+    const own = lower.length ? minus(all, lower) : all;
     if (polygonsArea(own) < SLIVER) return [];
     return [{ ceilingId: null, levelId: null, boxId: b.box.id, height, polygons: own }];
   });
@@ -119,7 +123,7 @@ function compute(m: Model, r: Room): RoomHeights {
     .filter((l) => l.plan.length)
     .sort((a, b) => a.bottom - b.bottom);
   const whole = roomPolys(m, r);
-  const zones = underBoxes(m, r, { floor, structure }, whole);
+  const zones = underBoxes(m, r, { floor, structure }, whole, own);
   let rest: readonly PlanePolygon[] = zones.length ? difference(whole, outers(zones)) : whole;
   if (!whole.length) return { structure, clear: structure, highest: structure, zones: [] };
   for (const l of own) {

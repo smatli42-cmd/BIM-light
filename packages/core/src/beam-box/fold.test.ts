@@ -118,7 +118,29 @@ describe('navrh-rovny-podhled 3 / řez kaslíkem v lomu', () => {
     expect(above).toEqual([]);
   });
 
+  it('parozábrana je souvislá: na sebe navazující kusy od stropu přes čelo, dno až na šikminu', () => {
+    const m = scene().e.model;
+    const foil = solvedBoxes(m)[0]?.layers.at(-1)?.materialId;
+    const own = exactCutRows(m, sectionOf(m, 'Řez kaslíky'))
+      .flatMap((r) => r.pieces)
+      .filter((p) => p.materialId === foil && p.u1 > FROM + 300 && p.u0 < FROM + 2500)
+      .sort((a, b) => a.u0 - b.u0);
+    expect(own.length).toBeGreaterThan(2);
+    let reach = own[0]?.u1 ?? 0;
+    for (const p of own.slice(1)) {
+      expect(p.u0 - reach).toBeLessThan(0.5);
+      reach = Math.max(reach, p.u1);
+    }
+    expect(reach).toBeGreaterThan(FROM + 2500);
+  });
+
   it('konec kaslíku přesně v líci příčky: ve vatě není silná čára', () => {
+    const m = scene().e.model;
+    // Druhý kaslík opravdu končí na líci příčky (osa y 4 000, líc x 5 000 = 6 500 v řezu).
+    const ends = solvedBoxes(m)[1]!.spans.flatMap((p) => [p.s0, p.s1]);
+    const { frame } = solvedBoxes(m)[1]!.hull;
+    expect(Math.min(...ends.map((s) => frame.o.x + frame.t.x * s))).toBeCloseTo(6500 - 1500, 0);
+    expect(lines(m, 'Řez podél kaslíku', 'obrys').length).toBeGreaterThan(0);
     const outlines = lines(scene().e.model, 'Řez podél kaslíku', 'obrys');
     // Líc příčky je v řezu na 6 500; mezi stropem 3 000 a jeho vrškem 3 214 na něm obrys být nemá.
     const thick = outlines.flatMap((l) =>
