@@ -280,4 +280,7 @@ export const DEV_STEPS: Migrations = {
   // 198 → 199: místní úpravy u stylu – pohled smí mít `localByStyle` (úpravy odložené u jiných stylů); starší pohled je
   // nemá a jeho platné úpravy zůstávají v `local`.
   198: (data) => data,
+  // 199 → 200: venkovní stínění – typ okna a výplň otvoru smí mít `shading` (žaluzie, roleta i screen); starší projekt ho
+  // nemá a okna zůstávají bez stínění.
+  199: (data) => data,
 };
