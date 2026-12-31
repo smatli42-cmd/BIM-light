@@ -86,7 +86,10 @@ function flatBeyond(
   x: number,
   out: 1 | -1,
 ): { f: BoxSurface; from: number } | null {
-  const at = (d: number) => surfaceAt(c.surfaces, atBox(c.frame, s, x + out * d), c.window);
+  const at = (d: number) => {
+    const p = atBox(c.frame, s, x + out * d);
+    return inWall(c.walls, p, c.zb + 1) ? null : surfaceAt(c.surfaces, p, c.window);
+  };
   for (let d = 25; d <= 2 * REACH; d += 25) {
     const f = at(d);
     if (!f) return null;
@@ -127,11 +130,12 @@ function slopeBeyond(c: SideContext, s: number, x: number, out: 1 | -1): BoxSide
 
 /** Strana v místě `s`; null = není tu podhled ani stěna. */
 export function sideAt(c: SideContext, s: number, x: number, out: 1 | -1, mode: BeamBoxFace): BoxSide | null {
-  const f = surfaceAt(c.surfaces, atBox(c.frame, s, x + out * BESIDE), c.window);
-  if (!f) {
-    if (!inWall(c.walls, atBox(c.frame, s, x + out * BESIDE), c.zb + 1)) return null;
+  const beside = atBox(c.frame, s, x + out * BESIDE);
+  // Nad stěnou připojenou ke střeše je střecha, dno ale dojde k jejímu líci.
+  if (inWall(c.walls, beside, c.zb + 1))
     return { ...open(wallFace(c, s, x, out), c.alone, false), join: 'wall' };
-  }
+  const f = surfaceAt(c.surfaces, beside, c.window);
+  if (!f) return null;
   const slope = mode === 'yes' ? null : f.kind === 'slope' ? slopeMeets(c, s, x, out, f) : null;
   if (slope) return slope;
   if (mode === 'no') return slopeBeyond(c, s, x, out) ?? { ...open(x, c.alone, false), surface: f };

@@ -10,8 +10,10 @@ import { outwardMesh } from '../mesh/check.ts';
 import type { TriMesh } from '../mesh/types.ts';
 import type { Model } from '../model/types.ts';
 import { signedArea } from '../slab/geometry.ts';
+import { half } from './half.ts';
 import { atBox, type BoxFrame } from './hull.ts';
 import type { BoxSide } from './sides.ts';
+import { zAt } from '../wall-roof/underside.ts';
 import { solvedBox, type BoxSolved, type BoxSpan } from './solve.ts';
 
 export interface BoxBody {
@@ -46,12 +48,11 @@ export function barMesh(f: BoxFrame, { shape, s0, s1 }: Bar): TriMesh {
   return outwardMesh(facesMesh(faces));
 }
 
-/** Tangens půlky sklonu: o kolik se zlom vrstvy na šikmině posune na 1 mm tloušťky. */
-const half = (tilt: number) => Math.tan(Math.atan(tilt) / 2);
-
 /** Konec čáry vrstvy ve vzdálenosti `d` od viditelného líce na jedné straně, zvenku dovnitř. */
 function endOf(e: BoxSide, d: number, zb: number, out: 1 | -1): Vec2[] {
-  if (!e.face) return [{ x: e.x + out * d * half(e.tilt), y: zb + d }];
+  // Šikmý podhled na roštu končí svisle, vrstvy střechy v pokosu.
+  const miter = e.surface?.of === 'roof' ? half(e.tilt) : 0;
+  if (!e.face) return [{ x: e.x + out * d * miter, y: zb + d }];
   const inner = e.x - out * d;
   const foot = { x: inner, y: zb + d };
   if (e.join === 'open' || !e.surface) return [{ x: inner, y: e.top }, foot];
@@ -96,6 +97,22 @@ const outside = (p: BoxSpan, q: Vec2, t: number): boolean =>
   t > 0 &&
   ((p.left.face && Math.abs(q.x - p.left.x) < 1e-6) || (p.right.face && Math.abs(q.x - p.right.x) < 1e-6));
 
+/** Vnitřek jen pod izolací střechy: ta nad kaslíkem v lomu zůstává. */
+function underRoof(f: BoxFrame, p: BoxSpan, shape: Vec2[]): Vec2[] {
+  return [p.left, p.right].reduce((ring, { surface }) => {
+    if (surface?.of !== 'roof') return ring;
+    const mid = (p.s0 + p.s1) / 2;
+    const over = (q: Vec2) => q.y - zAt(surface.plane, atBox(f, mid, q.x)) - surface.deep;
+    return ring.flatMap((q, i) => {
+      const next = ring[(i + 1) % ring.length] as Vec2;
+      const [a, b] = [over(q), over(next)];
+      const t = a / (a - b);
+      const at = { x: q.x + (next.x - q.x) * t, y: q.y + (next.y - q.y) * t };
+      return [...(a <= 1e-6 ? [q] : []), ...((a > 1e-6 && b < -1e-6) || (a < -1e-6 && b > 1e-6) ? [at] : [])];
+    });
+  }, shape);
+}
+
 /** Čelo na konci kaslíku: deska napříč mezi boky a vrstvy podhledu nad ní. */
 function capBars(
   p: BoxSpan,
@@ -138,7 +155,7 @@ function compute(b: BoxSolved): BoxBody[] {
   if (b.fill)
     b.spans.forEach((p, i) => {
       const bar = {
-        shape: insideShape(p, zb, d),
+        shape: underRoof(b.hull.frame, p, insideShape(p, zb, d)),
         s0: p.s0 + (!i && b.caps.start ? d : 0),
         s1: p.s1 - (i === last && b.caps.end ? d : 0),
       };

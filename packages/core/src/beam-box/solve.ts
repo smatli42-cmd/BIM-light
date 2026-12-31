@@ -3,7 +3,8 @@
 import type { Id } from '../ids/index.ts';
 import { recentModels } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
-import { atBox, boxBeams, boxHull, toBox, type BoxHull } from './hull.ts';
+import { atBox, boxHull, toBox, type BoxHull } from './hull.ts';
+import { plainModel } from './plain.ts';
 import { boxWalls, freeSide, inWall, sideAt, type BoxSide, type SideContext } from './sides.ts';
 import { boxSurfaces, surfaceAt, typeLayers, type BoxLayer, type BoxSurface } from './surfaces.ts';
 import { BOX_GAP, type BeamBox } from './types.ts';
@@ -156,13 +157,21 @@ function lengthOf(c: SideContext, box: BeamBox, h: BoxHull, xs: readonly [number
   const list = stations(c, [xs[0] - 2, xs[1] + 2], a, b);
   const seen = list.slice(1).filter((s1, i) => {
     const s = (s1 + (list[i] as number)) / 2;
-    return [xs[0] - 2, xs[1] + 2].some((x) => surfaceAt(c.surfaces, atBox(c.frame, s, x), c.window));
+    return [xs[0] - 2, xs[1] + 2].some((x) => {
+      const p = atBox(c.frame, s, x);
+      return !inWall(c.walls, p, c.zb + 1) && surfaceAt(c.surfaces, p, c.window);
+    });
   });
   const [first, last] = [seen[0], seen.at(-1)];
-  const s0 = first === undefined ? a : (list[list.indexOf(first) - 1] as number);
-  const s1 = last ?? b;
   const mid = (xs[0] + xs[1]) / 2;
   const free = (s: number) => !inWall(c.walls, atBox(c.frame, s, mid), c.zb + 1);
+  // Trám uložený ve stěně: kaslík končí na jejím líci.
+  const open = (s: number, way: 1 | -1) => {
+    const on = way > 0 ? list : [...list].reverse();
+    return on.find((x) => (x - s) * way > -0.01 && free(x + 2 * way)) ?? s;
+  };
+  const s0 = open(first === undefined ? a : (list[list.indexOf(first) - 1] as number), 1);
+  const s1 = open(last ?? b, -1);
   return { list: list.filter((s) => s >= s0 && s <= s1), caps: { start: free(s0 - 2), end: free(s1 + 2) } };
 }
 
@@ -172,7 +181,9 @@ function axisBottom(m: Model, box: BeamBox, near0: BoxSurface | null, depth: num
   return (near0?.plane.c ?? (s ? s.elevation + s.height : 0)) - depth;
 }
 
-function solve(m: Model, box: BeamBox): BoxSolved | null {
+/** Kaslík s dopočtenými údaji i pro záznam, který v modelu ještě není (náhled nástroje). */
+export function solveBox(whole: Model, box: BeamBox): BoxSolved | null {
+  const m = plainModel(whole);
   const h = boxHull(m, box);
   if (!h) return null;
   const ground = m.storeys[box.storeyId]?.elevation ?? 0;
@@ -218,15 +229,9 @@ export function solvedBox(m: Model, id: Id): BoxSolved | null {
   if (!box) return null;
   const byId = known(m);
   let s = byId.get(id);
-  if (s === undefined) byId.set(id, (s = solve(m, box)));
+  if (s === undefined) byId.set(id, (s = solveBox(m, box)));
   return s;
 }
 
 export const solvedBoxes = (m: Model): BoxSolved[] =>
   Object.keys(m.beamBoxes).flatMap((id) => solvedBox(m, id) ?? []);
-
-/** Kaslík s dopočtenými údaji i pro záznam, který v modelu ještě není (náhled nástroje). */
-export const solveBox = solve;
-
-/** Leží kaslík jen na trámech, které v modelu jsou? */
-export const boxHosts = boxBeams;

@@ -1,6 +1,8 @@
 // Spodní líc střechy po rovinách (střechy S3): spodní plocha nejspodnější vrstvy skladby každé roviny
 // (roof/solids.ts) jako mnohoúhelník v půdorysu + rovina z = a·x + b·y + c. Z něj se dořezávají stěny
 // a počítá světlá výška podkroví. Jen výpočet, pamatuje se pro jeden stav modelu.
+import { plainModel } from '../beam-box/plain.ts';
+import { boxedUnderside } from '../beam-box/underside.ts';
 import { differenceNear, planePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -27,6 +29,8 @@ export interface RoofFace extends ZPlane {
 }
 
 export const zAt = (p: ZPlane, q: Vec2): number => p.a * q.x + p.b * q.y + p.c;
+/** Kolikrát je svislá míra delší než kolmá. */
+export const steepOf = (p: ZPlane): number => Math.hypot(1, p.a, p.b);
 export const flatPlane = (z: number): ZPlane => ({ a: 0, b: 0, c: z });
 
 /** Rovina mnohoúhelníku v prostoru (Newellova normála); svislá plocha → null. */
@@ -110,15 +114,17 @@ function roofFaces(given: Model, roof: Roof, side: 'bottom' | 'top', at = 0): Ro
   const key = `${roof.id}/${side}/${at}`;
   const hit = byRoof.get(key);
   if (hit) return hit;
-  const solids = roofSolids(model, roof);
+  // Líc střechy bez výřezů pro kaslíky; ty mu dají rovné plochy (beam-box/underside.ts).
+  const solids = roofSolids(plainModel(model), roof);
   const layer = side === 'bottom' ? at : Math.max(0, ...solids.map((x) => x.layer));
-  const out =
+  const raw =
     side === 'bottom' && joinedCeilings(model, roof.id).length
       ? lowestFaces(
           solids.filter((x) => x.layer >= layer),
           roof.id,
         )
       : solids.filter((x) => x.layer === layer).flatMap((s) => faceOf(roof.id, s[side], s[side]) ?? []);
+  const out = side === 'bottom' && at === 0 ? boxedUnderside(model, roof.id, raw) : raw;
   byRoof.set(key, out);
   return out;
 }

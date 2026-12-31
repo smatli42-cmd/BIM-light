@@ -4,6 +4,7 @@
 import type { PlanePolygon } from '../covering/polygon.ts';
 import { dist, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { boxAt } from '../beam-box/cuts.ts';
 import type { Model } from '../model/types.ts';
 import { chainOf, isCorner, type Chain, type RingSide } from './edge-chain.ts';
 import type { CeilingEdgeType } from './edge-types.ts';
@@ -97,6 +98,8 @@ function classified(
   if (s.room && !insidePolys(outside, near.rooms)) return none;
   // Za zlomem pokračuje podhled šikminou.
   if (s.slopes.some((p) => insidePolys(outside, p.polygons))) return none;
+  // Čelo ke kaslíku na trám má kaslík.
+  if (boxAt(m, outside, r.bottom)) return none;
   const [next] = near.regions
     .filter((x) => x.region !== r && insidePolys(outside, x.region.polygons))
     .sort((x, y) => x.region.bottom - y.region.bottom);

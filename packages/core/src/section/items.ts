@@ -3,6 +3,7 @@
 import { beamCut, beamProjection } from '../beam/section.ts';
 import { projectedFixtures } from '../ceiling-fixture/section.ts';
 import { boxCut, boxProjection } from '../beam-box/section.ts';
+import type { BoxSolved } from '../beam-box/solve.ts';
 import { suspendedCut, suspendedProjection } from '../ceiling/section.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Stroke } from '../drawing/primitives.ts';
@@ -63,6 +64,16 @@ const layeredItem = (
   pieces: readonly CutPiece[],
 ): CutItem[] => [{ elementId, g: g.effect, look: layeredLook(kind, g), pieces }];
 
+/** Kaslík na stropu z desky a na střeše pokračuje jejich obložením, čáry má jako ony. */
+function boxLook(els: SectionElements, b: BoxSolved): CutLook | null {
+  if (b.box.graphicOverride) return null;
+  const ids = b.spans.flatMap((p) => [p.left, p.right]).flatMap((e) => e.surface?.id ?? []);
+  const slab = els.slabs.find((x) => ids.includes(x.slab.id));
+  if (slab) return layeredLook('slab', slab.g);
+  const roof = els.roofs.find((x) => ids.includes(x.roof.id));
+  return roof ? layeredLook('roof', roof.g) : null;
+}
+
 /** Konstrukce proříznuté rovinou řezu. */
 function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame, log: SkipLog): CutItem[] {
   return [
@@ -122,7 +133,17 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
       each(
         log,
         'ceiling',
-        (x): CutItem[] => [{ elementId: x.s.box.id, g: x.g.effect, pieces: boxCut(m, x.s, f, s.range) }],
+        (x): CutItem[] => {
+          const look = boxLook(els, x.s);
+          return [
+            {
+              elementId: x.s.box.id,
+              g: x.g.effect,
+              ...(look && { look }),
+              pieces: boxCut(m, x.s, f, s.range),
+            },
+          ];
+        },
         (x) => x.s.box.id,
       ),
     ),

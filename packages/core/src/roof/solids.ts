@@ -3,6 +3,7 @@
 // v témže odsazení: sousední rovina (nároží, hřeben, úžlabí – spoj v ose úhlu), štít (svislá rovina za
 // přesahem) a okap podle úhlu řezu (svisle, kolmo k rovině, vodorovně v úrovni horního líce na okapu).
 import type { Id } from '../ids/index.ts';
+import { boxRoofCuts, cutRoofByBoxes } from '../beam-box/roof-cut.ts';
 import type { Model } from '../model/types.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { EdgeLine } from './edge-lines.ts';
@@ -157,6 +158,8 @@ export function roofSolids(
   const pl = new Planes(geo, roof.eaveCut, D.at(-1) ?? 0, joinFace(model, roof), over);
   // Napojený strop podkroví (slab-roof/): společné vrstvy roviny nad ním skončí v pokosu (víc těles jedné vrstvy).
   const clips = roofClips(model, roof.id);
+  // Kaslík na trám v lomu podhledu vyřízne spodní vrstvy zdola (beam-box/roof-cut.ts).
+  const boxes = boxRoofCuts(model, roof.id);
   return geo.planes.flatMap((p) => {
     const surf = D.map((d) => pl.surface(p, d));
     return layers.flatMap((l, k) =>
@@ -168,7 +171,7 @@ export function roofSolids(
         layer: k,
         bottom: surf[k] as Vec3[],
         top: surf[k + 1] as Vec3[],
-      }),
+      }).flatMap((s) => cutRoofByBoxes(boxes, s)),
     );
   });
 }

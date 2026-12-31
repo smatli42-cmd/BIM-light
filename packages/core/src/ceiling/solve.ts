@@ -8,6 +8,8 @@ import {
   unionAll,
   type PlanePolygon,
 } from '../covering/polygon.ts';
+import { boxedCeiling } from '../beam-box/cuts.ts';
+import { hasBoxes, plainModel } from '../beam-box/plain.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight } from '../model/height.ts';
@@ -266,9 +268,15 @@ export function solvedCeiling(m: Model, id: Id): CeilingSolved | null {
   cache.set(m, known);
   const hit = known.get(id);
   if (hit !== undefined) return hit;
-  const s = solve(m, c);
+  // Kaslíky na trám se počítají z podhledů, jak vyjdou samy, a teprve pak je upraví.
+  const s = hasBoxes(m) ? boxed(m, id) : solve(m, c);
   known.set(id, s);
   return s;
+}
+
+function boxed(m: Model, id: Id): CeilingSolved | null {
+  const s = solvedCeiling(plainModel(m), id);
+  return s && boxedCeiling(m, s);
 }
 
 export const solvedCeilings = (m: Model): CeilingSolved[] =>
