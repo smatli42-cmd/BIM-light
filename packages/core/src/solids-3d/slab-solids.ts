@@ -8,7 +8,7 @@ import type { Vec2 } from '../geometry/vec.ts';
 import { slabCutsByWalls } from '../junction/slab-wall.ts';
 import type { Model } from '../model/types.ts';
 import { matchedRing } from '../slab-roof/layer-body.ts';
-import { ceilingLayers, type CeilingLayer } from '../slab-roof/solids.ts';
+import { ceilingLayers, openedCeiling, type CeilingLayer } from '../slab-roof/solids.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab as SlabElement } from '../slab/types.ts';
 import { ceilingLayerMesh } from './ceiling-mesh.ts';
@@ -26,8 +26,8 @@ export function slabSolids(
   slab: SlabElement,
   holes: readonly (readonly Vec2[])[] = [],
 ): Solid[] {
-  const joined = slab.roofJoin ? joinedSolids(model, slab, [...holes, ...(slab.holes ?? [])]) : [];
-  if (joined.length) return joined;
+  const joined = slab.roofJoin ? joinedSolids(model, slab, [...holes, ...(slab.holes ?? [])]) : null;
+  if (joined) return joined;
   const sloped = slopedSolids(model, slab, [...holes, ...(slab.holes ?? [])]);
   if (sloped) return sloped;
   const type = model.slabTypes[slab.typeId];
@@ -98,10 +98,12 @@ const ring = (pts: readonly Vec3[]) => pts.flatMap((p, i) => flat([p, pts[(i + 1
 
 /**
  * Strop napojený na střechu (jádro slab-roof/): vrstvy jako obecná tělesa oříznutá pokosem; hrany = spodní
- * líc první a horní líc poslední vrstvy a svislé spoje; otvory (půdní schody) se vyříznou (ceiling-mesh.ts).
+ * líc první a horní líc poslední vrstvy a svislé spoje; otvory (půdní schody) se vyříznou (ceiling-mesh.ts, přes
+ * okraj stropu už v půdorysu – openedCeiling); null = strop napojený není.
  */
-function joinedSolids(model: Model, slab: SlabElement, holes: readonly (readonly Vec2[])[]): Solid[] {
-  const layers = ceilingLayers(model, slab);
+function joinedSolids(model: Model, slab: SlabElement, all: readonly (readonly Vec2[])[]): Solid[] | null {
+  if (!ceilingLayers(model, slab).length) return null;
+  const { layers, inner: holes } = openedCeiling(model, slab, all);
   const [first, last] = [layers[0], layers[layers.length - 1]];
   if (!first || !last) return [];
   const edges = ceilingEdges(first, last, holes);

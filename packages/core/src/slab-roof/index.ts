@@ -6,6 +6,7 @@ export { ceilingKeeps, matchedRing } from './layer-body.ts';
 export * from './stretch.ts';
 export * from './zones.ts';
 export * from './solids.ts';
+export * from './roof-clip.ts';
 export * from './section.ts';
 export * from './zone.ts';
 export * from './library.ts';

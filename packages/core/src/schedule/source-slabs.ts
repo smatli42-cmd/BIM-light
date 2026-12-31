@@ -15,7 +15,7 @@ import { slabScheduleArea, slabWallShapes } from '../slab/floor-area.ts';
 import { slabPlan } from '../slab/plan.ts';
 import { allSlabs } from '../slab/queries.ts';
 import { isStructural, type Slab } from '../slab/types.ts';
-import { openingAreaIn, slabNetArea, slabOpeningsOf } from '../slab-opening/geometry.ts';
+import { openingAreaIn, slabOpeningsOf } from '../slab-opening/geometry.ts';
 import { slabCutLevels } from '../junction/slab-cut-levels.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
@@ -91,14 +91,16 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
       const walls = slabWallShapes(m, s);
       const area = slabScheduleArea(m, s, walls);
       const holes = slabOpeningsOf(m, s.id);
+      const rings = (list: typeof holes) => list.flatMap((o) => (o.outline.length >= 3 ? [o.outline] : []));
       const minHole = def.minOpeningArea * 1e6;
-      const counted = holes.filter((o) => openingAreaIn(s, o) > minHole);
+      // Strop napojený na střechu: plocha podhledu a objem vrstev po pokosu (slab-roof/solids.ts). Otvory (půdní
+      // schody) platí i pro část prodlouženou ke střeše; z objemu vždy, přes celou tloušťku.
+      const joined = ceilingMeasures(m, s);
+      const holeArea = (o: (typeof holes)[number]) =>
+        joined ? joined.area - (ceilingMeasures(m, s, rings([o]))?.area ?? 0) : openingAreaIn(s, o);
+      const counted = holes.filter((o) => holeArea(o) > minHole);
       // Všechny výřezy najednou: kde se otvor kryje se stěnou nebo zateplením, ubere se plocha jen jednou.
-      const net = cutArea(planePolygon(s.outline), [
-        ...(s.holes ?? []),
-        ...walls,
-        ...counted.filter((o) => o.outline.length >= 3).map((o) => o.outline),
-      ]);
+      const net = cutArea(planePolygon(s.outline), [...(s.holes ?? []), ...walls, ...rings(counted)]);
       // Stěny s předností (zateplení přes čelo stropu, zdivo, kterým prochází lehký strop podkroví) desku ořízly
       // stejně jako ve 3D a IFC; skladba podlahy stěny odečítá výš, plochá střecha jde přes ně (junction/slab-wall.ts).
       const byWalls = slabCutLevels(
@@ -115,8 +117,8 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         const dz = byWalls.length > 1 ? l.z1 - l.z0 : thickness;
         return v + polygonsArea(left) * dz - footingVolumeInSlab(m, s, left, range);
       }, 0);
-      // Strop napojený na střechu: plocha podhledu a objem vrstev po pokosu (slab-roof/solids.ts).
-      const joined = ceilingMeasures(m, s);
+      const opened = joined && ceilingMeasures(m, s, rings(counted));
+      const wallArea = cutArea(planePolygon(s.outline), [...(s.holes ?? []), ...rings(counted)]) - net;
       return {
         mark: t?.mark ?? '',
         type: t?.name ?? '',
@@ -128,11 +130,10 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         thickness,
         composition: slabCompositionText(m, s),
         area: (joined?.area ?? area) / 1e6,
-        netArea: (joined ? Math.max(0, joined.area - (area - net)) : net) / 1e6,
+        netArea: (opened ? Math.max(0, opened.area - wallArea) : net) / 1e6,
         perimeter: slabPerimeter(s) / 1000,
-        // Otvory (půdní schody) z objemu napojeného stropu vždy, přes celou tloušťku.
         volume: joined
-          ? Math.max(0, joined.volume - (area - slabNetArea(m, s)) * thickness) / 1e9
+          ? (ceilingMeasures(m, s, rings(holes))?.volume ?? 0) / 1e9
           : (body + slabWedgeVolume(m, s, plan)) / 1e9,
         openings: holes.length,
         count: 1,

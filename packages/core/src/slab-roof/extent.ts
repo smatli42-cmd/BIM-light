@@ -10,6 +10,7 @@ import {
   unionRings,
   type PlanePolygon,
 } from '../covering/polygon.ts';
+import { usableModel } from '../draw-guard/drawable.ts';
 import { cleanRing, snapRing } from '../footing/rings.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -25,7 +26,6 @@ import type { Slab } from '../slab/types.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
-import { wallHeight } from '../wall-height/resolve.ts';
 import { wallFootprint } from '../wall-roof/footprint.ts';
 
 /** Část prodloužení za hranou obrysu a směr, kterým se strop prodlužuje (k okapu). */
@@ -78,7 +78,8 @@ interface PlanWall {
 /** Stěny stejné fáze: prochází výškou stropu (stěna připojená k téže střeše dojde až k ní), nebo končí pod ním. */
 const wallsBy = modelMemo(
   (slabId: Id) => slabId,
-  (model, slabId: Id): PlanWall[] => {
+  (given, slabId: Id): PlanWall[] => {
+    const model = usableModel(given);
     const slab = model.elements[slabId];
     if (slab?.category !== 'slab') return [];
     const lv = slabLevels(model, slab);
@@ -87,7 +88,7 @@ const wallsBy = modelMemo(
       const ring = ccw(wallFootprint(model, w));
       const roofId = w.roofAttach?.roofId;
       if (roofId === slab.roofJoin?.roofId) return [{ path: w.path, ring, crosses: true }];
-      const h = roofId ? resolveHeight(model, w.height) : wallHeight(model, w);
+      const h = resolveHeight(model, w.height);
       const top = roofId ? Math.max(h.top, roofTopOver(model, roofId, ring)) : h.top;
       if (h.bottom >= lv.top - 1) return [];
       return [{ path: w.path, ring, crosses: top > lv.bottom + 1 }];
@@ -111,7 +112,7 @@ function obstacles(model: Model, slab: Slab) {
   const { bottom, top } = slabLevels(model, slab);
   const walls = crossingWalls(model, slab).map((ring) => ({ ring, wall: true }));
   const slabs = allSlabs(model).flatMap((s) => {
-    if (s.id === slab.id || !canJoinStatus(s.status, slab.status)) return [];
+    if (s.id === slab.id || !model.storeys[s.storeyId] || !canJoinStatus(s.status, slab.status)) return [];
     const lv = slabLevels(model, s);
     const beside = s.slabFunction === 'ceiling' && s.storeyId === slab.storeyId;
     return beside || (lv.top > bottom + 1 && lv.bottom < top - 1)

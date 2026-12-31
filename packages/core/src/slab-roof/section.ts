@@ -16,7 +16,7 @@ import type { HalfSpace } from './joint.ts';
 import { slabRoofJoints } from './joint.ts';
 import { slabLayers } from './layers.ts';
 import { ceilingKeeps } from './layer-body.ts';
-import { ceilingSolids } from './solids.ts';
+import { openedCeiling } from './solids.ts';
 import { ceilingPlan, withoutHoles, type CeilingPlan } from './zones.ts';
 import { solidsSilhouette } from '../roof/projection.ts';
 import type { Projected } from '../section/projection.ts';
@@ -116,7 +116,8 @@ export function ceilingProjection(
   f: SectionFrame,
   range: SectionRange | null,
 ): Projected | null {
-  const solids = ceilingSolids(model, slab);
+  // Otvor přes okraj stropu je vidět i v pohledu, otvor uvnitř z boku ne.
+  const solids = openedCeiling(model, slab, slabCutRings(model, slab)).layers.flatMap((l) => l.solids);
   if (!solids.length) return null;
   const parts = f.parts.flatMap((part) => {
     const sil = solidsSilhouette(f, part, solids);
