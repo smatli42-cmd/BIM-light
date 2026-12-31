@@ -2,6 +2,7 @@
 // úprav (EDITS), jen sloučené do příbuzných skupin. Tlačítko s ▾ otevře nabídku celé skupiny; první položka
 // je nástroj tlačítka. Popis a zkratka dál z registru a tabulky kláves (describeTool, základ 15).
 import type { ToolId } from '../../interaction/types.ts';
+import type { WholeHouseMode } from '../../session/whole-house.ts';
 import type { IconName } from '../icons/paths.ts';
 
 export interface RowItem {
@@ -14,6 +15,8 @@ export interface RowButton extends RowItem {
   /** Nabídka ▾ (první položka = nástroj tlačítka). */
   readonly menu?: readonly RowItem[];
   readonly menuHead?: string;
+  /** Poslední položka nabídky *Celý dům…* – jde i bez výběru a otevře okno s čísly (návrhy 30. 12., B2). */
+  readonly whole?: WholeHouseMode;
 }
 
 export interface RowGroup {
@@ -28,7 +31,13 @@ export const ROW_GROUPS: readonly RowGroup[] = [
     id: 'transform',
     needsSelection: true,
     buttons: [
-      { tool: 'move', icon: 'move', label: 'Přesunout' },
+      {
+        tool: 'move',
+        icon: 'move',
+        label: 'Přesunout',
+        menu: [{ tool: 'move', icon: 'move', label: 'Přesunout vybrané' }],
+        whole: 'move',
+      },
       { tool: 'copy', icon: 'copy', label: 'Kopírovat' },
       {
         tool: 'rotate',
@@ -38,6 +47,7 @@ export const ROW_GROUPS: readonly RowGroup[] = [
           { tool: 'rotate', icon: 'rotate', label: 'Otočit' },
           { tool: 'draftRotate', icon: 'cad-rotate', label: 'Otočit podle úsečky' },
         ],
+        whole: 'turn',
       },
       { tool: 'mirror', icon: 'mirror', label: 'Zrcadlit' },
       {

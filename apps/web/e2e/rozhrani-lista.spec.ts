@@ -116,8 +116,13 @@ test(`${T}: řádek příkazů s popisky – bez výběru šedne Přesunout, ná
   page,
 }) => {
   await start(page);
-  await expect(page.getByTestId('cmd-move')).toBeDisabled();
+  // Přesunout ▾ jde otevřít i bez výběru kvůli položce Celý dům (návrhy 30. 12., B2).
+  await expect(page.getByTestId('cmd-copy')).toBeDisabled();
   await expect(page.getByTestId('cmd-move')).toContainText('Přesunout');
+  await page.getByTestId('cmd-move').click();
+  await expect(page.getByTestId('cmd-item-move')).toBeDisabled();
+  await expect(page.getByTestId('cmd-item-house-move')).toBeEnabled();
+  await page.keyboard.press('Escape');
   // Úpravy 2D kresby si vybírají samy (pokyn uživatele 2026-12-15): Otočit ▾ › Otočit podle úsečky jde i bez výběru.
   await page.getByTestId('cmd-rotate').click();
   await expect(page.getByTestId('cmd-item-rotate')).toBeDisabled();

@@ -12,6 +12,7 @@ import { RoofFrameDialog } from './roof-frame/RoofFrameDialog.tsx';
 import { ScaleDialog } from './ScaleDialog.tsx';
 import { RoomNumbersDialog } from './storeys/RoomNumbersDialog.tsx';
 import { StoreySettingsDialog } from './storeys/StoreySettingsDialog.tsx';
+import { WholeHouseDialog } from './layout/WholeHouseDialog.tsx';
 import { TypeEditorDialog } from './type-editor/TypeEditorDialog.tsx';
 import { useSession } from './use-session.ts';
 import { PdfExportDialog } from './pdf-export/PdfExportDialog.tsx';
@@ -55,6 +56,9 @@ export function FloatingDialogs({ s }: { s: Session }) {
       <Guard name="Nastavení podlaží" floating>
         <StoreySettingsDialog s={s} />
         <RoomNumbersDialog s={s} />
+      </Guard>
+      <Guard name="Celý dům" floating>
+        <WholeHouseDialog s={s} />
       </Guard>
       <Guard name="Krov" floating>
         <RoofFrameDialog s={s} />

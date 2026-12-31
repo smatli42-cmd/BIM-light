@@ -7,6 +7,7 @@ import { DRAFT_EDIT_TOOLS } from '../../interaction/tools/draft-edit/toolset.ts'
 import type { ToolId } from '../../interaction/types.ts';
 import { keyLabel, toolShortcut } from '../../keys/key-table.ts';
 import type { Session } from '../../session/session.ts';
+import { openWholeHouse, type WholeHouseMode } from '../../session/whole-house.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { NOT_IN_3D, TOOLS_3D } from '../../view3d/tool-3d.ts';
 import { useOverflow } from '../bottom/overflow.ts';
@@ -33,15 +34,40 @@ function tip(s: Session, it: RowItem): string {
   return d.description ? `${head}\n${d.description}` : head;
 }
 
-function offReason(s: Session, g: RowGroup, tool: ToolId): string | null {
+/** V editorech je místo řádku příkazů paleta. */
+function editorReason(s: Session): string | null {
   if (editedCabinet(s)) return 'v editoru skříně jsou nástroje v paletě vlevo';
   if (editedTemplate(s)) return 'v editoru šablony jsou nástroje v paletě vlevo';
   if (editedAssembly(s)) return 'v editoru nábytku jsou nástroje v paletě vlevo';
+  return null;
+}
+
+function offReason(s: Session, g: RowGroup, tool: ToolId): string | null {
+  const editor = editorReason(s);
+  if (editor) return editor;
   if (is3DFocused(s) && !TOOLS_3D.has(tool)) return NOT_IN_3D;
   // Úpravy 2D kresby si vybírají samy až po spuštění, jako v AutoCADu (pokyn uživatele 2026-12-15).
   if (g.needsSelection && !tool.startsWith('draft') && s.selection.ids().length === 0)
     return 'nejdřív vyberte prvky';
   return null;
+}
+
+/** Celý dům: bez výběru, okno s čísly. */
+function WholeItem(p: { s: Session; mode: WholeHouseMode; close: () => void }) {
+  const off = editorReason(p.s);
+  const what = p.mode === 'turn' ? 'Otočí' : 'Posune';
+  return (
+    <>
+      <MenuSep />
+      <MenuItem
+        testid={`cmd-item-house-${p.mode}`}
+        label="Celý dům…"
+        title={off ? `Celý dům – ${off}` : `${what} všechna podlaží najednou, nic není třeba vybírat`}
+        disabled={!!off}
+        onClick={() => (p.close(), openWholeHouse(p.s, p.mode))}
+      />
+    </>
+  );
 }
 
 function RowMenu(p: { s: Session; g: RowGroup; b: RowButton; close: () => void }) {
@@ -65,6 +91,7 @@ function RowMenu(p: { s: Session; g: RowGroup; b: RowButton; close: () => void }
           />
         );
       })}
+      {b.whole && <WholeItem s={s} mode={b.whole} close={p.close} />}
     </>
   );
 }
@@ -73,7 +100,7 @@ function RowBtn({ s, g, b }: { s: Session; g: RowGroup; b: RowButton }) {
   const tools = b.menu ? b.menu.map((m) => m.tool) : [b.tool];
   const pressed = tools.includes(s.tool.id);
   const reasons = (b.menu ?? [b]).map((m) => offReason(s, g, m.tool));
-  const off = reasons.every(Boolean) ? reasons[0] : null;
+  const off = reasons.every(Boolean) && (!b.whole || editorReason(s)) ? reasons[0] : null;
   const title = off ? `${b.label} – ${off}` : tip(s, b);
   const face = (
     <>

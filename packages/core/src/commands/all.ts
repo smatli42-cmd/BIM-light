@@ -76,6 +76,7 @@ import { wallSplit } from './wall/split.ts';
 import { wallMatchProperties } from './wall/match.ts';
 import { wallDemolishPart } from './wall/demolish.ts';
 import { wallDeleteNode } from './wall/merge.ts';
+import { buildingTransform } from './edit/building.ts';
 import { selectionDelete } from './edit/delete.ts';
 import { elementExtend, elementTrim } from './edit/extend-trim.ts';
 import { elementSetEdgeLevel } from './edit/edge-level.ts';
@@ -176,6 +177,7 @@ export const CORE_COMMANDS = [
   wallMatchProperties,
   wallDemolishPart,
   wallDeleteNode,
+  buildingTransform,
   selectionDelete,
   elementExtend,
   elementTrim,

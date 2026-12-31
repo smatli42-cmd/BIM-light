@@ -69,6 +69,7 @@
   "block.setBase",
   "block.setDimValue",
   "block.update",
+  "building.transform",
   "cabinet.addAccessory",
   "cabinet.addBentBoard",
   "cabinet.addBoard",

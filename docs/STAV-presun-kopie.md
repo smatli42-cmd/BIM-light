@@ -48,6 +48,16 @@ Zadání: `docs/pravidla-interakce-bim-light.md`, sekce „Přesun a kopie s pom
 7. **Radiální pole** zůstává jen pro stěny (lineární pole jde pro všechny prvky).
 8. Zadání zmiňuje „pole nápovědy (základ 36)“ – základ 36 v dokumentech není; nápovědou je popis příkazu
    v registru (`description`, ukazuje se v propisce, Ctrl+K a AI). Opravit číslo, pokud byl myšlen jiný základ.
+9. **Celý dům** (návrhy 30. 12., B2; `building.transform`, `transform/whole-building.ts`): otočí a posune všechno, co
+   patří domu – i skryté a zamčené (zámek zůstane), umístění skupin, řezy, výřezy půdorysů, kotvy kreseb na
+   výkresech, ořez a kamery 3D. Stojí `site`, poloha projektu, situace a kresba v řezu (má vlastní souřadnice).
+   Pohledy kolem domu se po otočení zamknou u svých fasád (obálka je umí jen rovnoběžné s osami) a dostanou jméno
+   podle nového směru; při posunu dál sledují obálku. Výřez po otočení = nejmenší rovný obdélník, který původní
+   pokryje. **Spáry dlažby** se nenatočí (směr patří typu povrchu, který mají i stěny) a program to napíše; vlastní
+   směr podlahy v místnosti by byl nový údaj v datech. Trámy, které počítá krov, se po −15° liší do 0,05 mm
+   (generátor zaokrouhluje na setiny). Tlačítko Přesunout má nově nabídku jako Otočit; klávesa M spouští přesun hned.
+10. **Opraveno s tím:** kóta k rohu desky se s deskou otočí (dřív po otočení ukázala jiné číslo) a krov nepřidá
+    krokev kvůli zaokrouhlení obrysu do 0,5 mm.
 
 ## Otevřené
 

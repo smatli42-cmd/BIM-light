@@ -73,7 +73,11 @@ export function ownRows(copies: readonly Dimension[], newId: IdGenerator): Dimen
 function carried(m: Model, d: Dimension, sel: SelectionIds): boolean {
   if (d.kind === 'angular') return false;
   const r = d.kind === 'length' ? d.ref : d.refs[0];
-  const own = isOutlineRef(r) ? r.ownerId : r.wallId;
+  return ownerMoves(m, isOutlineRef(r) ? r.ownerId : r.wallId, sel);
+}
+
+/** Je kótovaný prvek (nebo deska jeho otvoru) ve výběru? */
+export function ownerMoves(m: Model, own: Id, sel: SelectionIds): boolean {
   const hosts = m.slabOpenings[own]?.hostIds ?? [];
   return [own, ...hosts].some((id) => Object.values(sel).some((ids) => ids.includes(id)));
 }

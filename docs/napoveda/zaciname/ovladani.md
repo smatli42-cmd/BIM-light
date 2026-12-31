@@ -92,6 +92,12 @@ a úhel radiálního **Pole (P)**.
 **Přesunout (M)** a **Kopírovat (K)** přichytávají stejně: bod odkud i bod kam se chytí ke středu výběru,
 ke středům prvků, k jejich rohům, koncům a středům hran.
 
+**Celý dům** otočíš nebo posuneš bez vybírání: **Otočit ▾ › Celý dům…** (úhel a střed otáčení, výchozí je střed
+domu) a **Přesunout ▾ › Celý dům…** (o kolik doprava a nahoru). Vezme všechna podlaží i se skrytými a zamčenými
+prvky, řezy, pohledy kolem domu, kóty a 2D kresbu; míry, výkazy a objemy se nezmění. **Terén, pozemky, sítě
+a natočení projektu zůstanou na místě.** Spáry dlažby drží směr z typu povrchu, ty natočíš v povrchu. Jeden krok
+Zpět všechno vrátí.
+
 <!-- generuje: klavesy Celá aplikace, Výkres -->
 
 ## Editory

@@ -45,7 +45,8 @@ export function rafterPositions(
   const a = ref[0] + w / 2;
   const b = ref[1] - w / 2;
   if (b - a < 1) return [{ s: (ref[0] + ref[1]) / 2, id: '0' }];
-  const n = Math.max(1, Math.ceil((b - a) / spacing - 1e-6));
+  // Obrys střechy je zaokrouhlený (vikýř na 0,1 mm): přesah délky do půl milimetru nesmí přidat krokev.
+  const n = Math.max(1, Math.ceil((b - a - 0.5) / spacing));
   const step = (b - a) / n;
   const out: RafterPos[] = Array.from({ length: n + 1 }, (_, k) => ({ s: a + k * step, id: `${k}` }));
   const lo = ext[0] + w / 2;

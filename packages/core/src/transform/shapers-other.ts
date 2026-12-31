@@ -26,13 +26,15 @@ import { nextRoomNumber } from '../room/queries.ts';
 import { carriedLevel, drawnLevel } from '../level-dim/anchor.ts';
 import { copiedLevelRef, type PlanLevelDimension } from '../level-dim/plan.ts';
 import { mirroredDim, mirrorOutlineDims } from '../dimension/outline-follow.ts';
-import type { Dimension } from '../dimension/types.ts';
+import { isOutlineRef, type Dimension, type DimRef } from '../dimension/types.ts';
 import type { ElectroElement } from '../electro/types.ts';
 import type { Opening } from '../opening/types.ts';
 import type { Room } from '../room/types.ts';
-import { mappedDim, ownRows } from './movers-annot.ts';
-import { mapAngle, mapDir, mapOutline, mapPt, type Shaper, type Similarity } from './similar.ts';
+import { mappedDim, ownerMoves, ownRows } from './movers-annot.ts';
+import { mapAngle, mapDir, mapOutline, mapPt, wrapDeg, type Shaper, type Similarity } from './similar.ts';
 import { has, type SelectionIds } from './types.ts';
+
+const RAD = Math.PI / 180;
 
 const freeOpenings = (m: Model, ids: readonly Id[], sel: SelectionIds) =>
   ids.filter((id) => !has(sel.wallIds, openingOf(m, id).hostId));
@@ -103,7 +105,7 @@ export const slabOpeningShaper: Shaper = {
 function shapedElectro(m: Model, el: ElectroElement, t: Similarity, wallId?: Id): ElectroElement {
   const h = el.host;
   if (h.kind === 'free')
-    return { ...el, host: { ...h, point: mapPt(t, h.point), angle: mapAngle(t, h.angle) } };
+    return { ...el, host: { ...h, point: mapPt(t, h.point), angle: wrapDeg(mapAngle(t, h.angle)) } };
   if (wallId) return { ...el, host: { ...h, wallId } };
   const st = stationAt(wallOf(m, h.wallId).path, h.offset);
   const next = {
@@ -180,12 +182,24 @@ export const roomShaper: Shaper = {
 const shapedDim = (d: Dimension, t: Similarity): Dimension =>
   t.mirrored && d.kind === 'length' ? { ...d, offset: -d.offset } : d;
 
+/** Kóta k rohu desky měří ve směru `dir` v osách půdorysu – otočí se s deskou, jinak by ukázala jiné číslo. */
+function turnedDirs(d: Dimension, t: Similarity, moves: (ownerId: Id) => boolean): Dimension {
+  if (d.kind !== 'linear') return d;
+  const turned = (r: DimRef): DimRef =>
+    isOutlineRef(r) && r.dir !== undefined && moves(r.ownerId)
+      ? { ...r, dir: mapAngle(t, r.dir / RAD) * RAD }
+      : r;
+  return { ...d, refs: [turned(d.refs[0]), turned(d.refs[1])] };
+}
+
 export const dimensionShaper: Shaper = {
   key: 'dimensionIds',
-  transform: (model, ids, t) =>
+  transform: (model, ids, t, _ctx, sel) =>
     putDimensions(
       model,
-      ids.map((id) => shapedDim(dimensionOf(model, id), t)),
+      ids.map((id) =>
+        turnedDirs(shapedDim(dimensionOf(model, id), t), t, (own) => ownerMoves(model, own, sel)),
+      ),
     ),
   copy(model, ids, ts, ctx, maps) {
     const copies = ts.flatMap((t, i) =>
@@ -194,7 +208,9 @@ export const dimensionShaper: Shaper = {
           const c = mappedDim(dimensionOf(model, id), maps[i] as Map<Id, Id>, ctx.newId());
           if (c) maps[i]?.set(id, c.id);
           // Kopie zrcadlené desky má obrys v opačném pořadí (revize 28-2).
-          return c ? [shapedDim(t.mirrored ? mirroredDim(model, c, () => true) : c, t)] : [];
+          if (!c) return [];
+          const shaped = shapedDim(t.mirrored ? mirroredDim(model, c, () => true) : c, t);
+          return [turnedDirs(shaped, t, () => true)];
         }),
         ctx.newId,
       ),

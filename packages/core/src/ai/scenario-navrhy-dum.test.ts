@@ -11,4 +11,14 @@ describe('AI scénář: návrhy 12-30, balíček 4', () => {
     const rows = c.ai.call<{ number: string }[]>('room.list', { storeyId: c.storeyId });
     expect(rows.map((r) => r.number)).toEqual(['101']);
   });
+
+  it('návrhy 12-30 / B2: celý dům se otočí bez výběru a plocha místnosti zůstane', () => {
+    const c = start();
+    room(c);
+    c.ai.call('room.create', { storeyId: c.storeyId, point: { x: 1000, y: 2000 } });
+    c.ai.call('building.transform', { angleDeg: 15, center: { x: 0, y: 0 } });
+    const [r] = c.ai.call<{ area: number; outline: { x: number; y: number }[] }[]>('room.list', {});
+    expect(r?.area).toBe(24);
+    expect(r?.outline.some((p) => Math.hypot(p.x - 5795.6, p.y - 1552.9) < 1)).toBe(true);
+  });
 });
