@@ -31,13 +31,17 @@ export function HiddenLinesList({ s, viewId }: { s: Session; viewId: Id }) {
               {hiddenLineLabel(s, r)}
               {STATES[r.state] && <em> ({STATES[r.state]})</em>}
             </span>
-            <button data-testid="hidden-line-back" onClick={() => unhideLines(s, viewId, [r.line.id])}>
+            <button
+              class="btn"
+              data-testid="hidden-line-back"
+              onClick={() => unhideLines(s, viewId, [r.line.id])}
+            >
               {r.state === 'shown' ? 'Zapomenout' : 'Vrátit'}
             </button>
           </li>
         ))}
       </ul>
-      <button data-testid="hidden-lines-back-all" onClick={() => unhideLines(s, viewId)}>
+      <button class="btn" data-testid="hidden-lines-back-all" onClick={() => unhideLines(s, viewId)}>
         Vrátit všechny
       </button>
     </div>

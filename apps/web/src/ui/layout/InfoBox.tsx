@@ -19,6 +19,7 @@ import { editHeading } from '../group-edit/MemberList.tsx';
 function heading(s: Session): { title: string; sub: string } {
   const edit = editHeading(s);
   if (edit) return edit;
+  if (s.tool.id === 'hideLine') return { title: toolLabel(s), sub: 'jen v tomto výkresu' };
   const sel = selectionHeading(s);
   if ((!sel && s.tool.id !== 'select') || isCreateTool(s.tool.id))
     return { title: toolLabel(s), sub: 'Výchozí nastavení nových prvků' };

@@ -23,11 +23,11 @@ export function HideLineInfo({ s }: { s: Session }) {
   };
   return (
     <Section
-      title="Skrýt čáru"
+      title="Co skrýt"
       info="Čára zmizí jen z tohoto výkresu – na obrazovce, na listu i v PDF. Model, výkazy, plochy ani ostatní výkresy se nezmění. Skryté čáry jsou při nástroji vidět čárkovaně a kliknutím se vrátí."
       testid="hide-line-info"
     >
-      <Select label="Skrýt" testid="hide-line-extent" value={st.extent} options={EXTENTS} on={pick} />
+      <Select label="Rozsah" testid="hide-line-extent" value={st.extent} options={EXTENTS} on={pick} />
       <p class="muted" data-testid="hide-line-hint">
         {s.tool.hint()}
       </p>

@@ -158,6 +158,21 @@ function partsAlong(path: readonly Seg[], edges: readonly Edge[]): HiddenLinePar
 export const pathLength = (points: readonly Vec2[]): number =>
   points.slice(1).reduce((n, b, i) => n + segLength([points[i] as Vec2, b]), 0);
 
+/** Hrany v obálce čáry – dál od ní nic neprotíná ani nekreslí totéž (oblouk má desítky úseček). */
+function aroundPath(path: readonly Seg[], edges: readonly Edge[]): readonly Edge[] {
+  const all = path.flat();
+  const [xs, ys] = [all.map((q) => q.x), all.map((q) => q.y)];
+  const [x0, x1] = [Math.min(...xs) - CRUMB, Math.max(...xs) + CRUMB];
+  const [y0, y1] = [Math.min(...ys) - CRUMB, Math.max(...ys) + CRUMB];
+  return edges.filter(
+    ({ seg: [a, b] }) =>
+      Math.max(a.x, b.x) >= x0 &&
+      Math.min(a.x, b.x) <= x1 &&
+      Math.max(a.y, b.y) >= y0 &&
+      Math.min(a.y, b.y) <= y1,
+  );
+}
+
 /** Celá čára, na které hrana leží. */
 function wholeLine(edge: Edge, edges: readonly Edge[], at: Vec2): readonly Seg[] {
   const own = edges.filter((e) => e.elementId === edge.elementId).map((e) => e.seg);
@@ -202,7 +217,8 @@ export function pickLine(edges: readonly Edge[], at: Vec2, o: PickOptions): Line
   let path = lineUnder(edges, at, o);
   if (!path) return null;
   const q = along(path, at);
-  if (o.extent === 'crossings') path = clipped(path, ...between(path, edges, q));
+  const near = aroundPath(path, edges);
+  if (o.extent === 'crossings') path = clipped(path, ...between(path, near, q));
   if (o.extent === 'points' && o.to) {
     const t = along(path, o.to);
     path = clipped(path, Math.min(q, t), Math.max(q, t));
@@ -210,6 +226,6 @@ export function pickLine(edges: readonly Edge[], at: Vec2, o: PickOptions): Line
   const first = path[0];
   if (!first) return null;
   const points = [first[0], ...path.map((s) => s[1])];
-  const parts = partsAlong(path, edges);
+  const parts = partsAlong(path, near);
   return parts.length ? { points, length: pathLength(points), parts } : null;
 }
