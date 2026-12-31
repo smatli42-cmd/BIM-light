@@ -65,6 +65,14 @@ ručně, ruční úprava = zámek (u nás základ 16).
 - Testy `roof-frame/lying.test.ts`, `samples/krov-vazby-sample.test.ts`, AI `ai/scenario-s4c.test.ts`, e2e
   `krov-vazby.spec.ts`; nápověda `docs/napoveda/prvky/krov.md`.
 
+### Kleštiny u otvorů, 2026-12-31 (návrhy 30. 12., A16; `roof-frame/collar-holes.ts`)
+
+Pár, jehož konec padne do otvoru v protější rovině (i s výměnou), generátor vynechá. Otevření souboru nic nemění; počet
+vynechaných párů řekne hláška příkazu, který krov přepočítal. Kontrola modelu `collarInHole` najde kleštiny v otvoru
+(zamčené i dosud nepřepočítané). **Rozhodl Code:** platí i pro střešní okno; kde kleština končí na dolním nebo horním
+kusu přerušené krokve, zůstane (je se k čemu připojit). Stejně zůstane pár u celé krajní
+krokve vedle otvoru.
+
 ### Pásek zadaný výškou napojení na sloupek od podlahy a úhlem, 2026-11-30 (pokyn uživatele; scéna `?ukazka=krov-pasek-vyska`)
 
 Pokyn: „rozměry pásku budou určovány výškou spodní hrany pásku napojené na sloupek od podlahy a úhlem“.

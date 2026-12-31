@@ -31,6 +31,7 @@ export type CheckKind =
   | 'roofWindowGap'
   | 'roofWindowPlane'
   | 'dormerPlace'
+  | 'collarInHole'
   | DrainageCheckKind
   | CabinetClashKind
   | FootingCheckKind

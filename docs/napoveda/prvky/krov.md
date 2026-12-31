@@ -69,6 +69,10 @@ Půdní vestavba se zachovaným krovem: krov nevykresluješ trám po trámu, ale
 
 Vyzkoušej na [stávajícím krovu podle zaměření](ukazka:krov-vazby) a [ležaté stolici](ukazka:krov-lezata).
 
+**Kleštiny u vikýře.** Krokev, kterou vikýř nebo střešní okno přeruší, v otvoru není, proto se pár kleštin, který by
+k ní vedl, vynechá celý; pod vikýřem mezi dvěma celými krokvemi kleština zůstane. V dosavadním projektu se to změní až
+přepočtem krovu a program napíše, kolik párů ubylo. Zamčená kleština zůstane a **Kontrola** na ni upozorní.
+
 ## Výstupy pro tesaře – kusovník a výkresy krovu
 
 - **Pozice** prvku: stejné prvky (role, průřez, materiál, délka řeziva na 10 mm, stav) mají stejné číslo;

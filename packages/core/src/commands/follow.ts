@@ -27,6 +27,7 @@ import { followMounts } from '../item/mount-follow.ts';
 import type { Model } from '../model/types.ts';
 import { followOpenings } from '../opening/follow.ts';
 import { followRailings } from '../railing/follow.ts';
+import { collarNotes } from '../roof-frame/collar-holes.ts';
 import { followRoofFrames } from '../roof-frame/follow.ts';
 import { followRoofWindows } from '../roof-window/follow.ts';
 import { followSlabs } from '../slab/link.ts';
@@ -47,7 +48,7 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
   const own: string[] = [];
   // Předstěna za svou stěnou jako první: otvory, předměty i místnosti pak vidí hotové stěny.
   const m = followOnce(b, followTurned(b, followFronts(b, after, own)), ctx, own);
-  if (notes) own.push(...roofPlaceNotes(b, m));
+  if (notes) own.push(...roofPlaceNotes(b, m), ...collarNotes(b, m));
   notes?.push(...own.filter((n, i) => own.indexOf(n) === i && !notes.includes(n)));
   return m;
 }

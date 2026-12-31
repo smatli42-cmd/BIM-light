@@ -23,6 +23,7 @@ const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   roofWindowGap: '◫',
   roofWindowPlane: '◫',
   dormerPlace: '⌂',
+  collarInHole: '⌂',
   furnitureWall: '▣',
   furnitureClash: '▣',
   partClash: '▣',

@@ -2,9 +2,11 @@
 // `collarHeight` nad podlažím, po půdorysné přímce krokve přes hřeben k protější rovině. Konce leží na
 // horním líci krokví (rovina střechy posunutá o výšku krokve) a jsou seříznuté rovnoběžně se střechou.
 // Kleštiny jsou párové po obou bocích krokve, vazný trám je jeden v ose krokve. Stejná přímka z protější
-// roviny se nevytvoří dvakrát.
+// roviny se nevytvoří dvakrát. Pár, který by u protější roviny končil v otvoru, se vynechá celý.
 import { dot, type Vec2 } from '../geometry/index.ts';
 import type { EdgeLine } from '../roof/edge-lines.ts';
+import { rafterCutAt } from './collar-holes.ts';
+import { planeHoles } from './trimmers.ts';
 import { MIN_MEMBER } from './types.ts';
 import type { CommonRafter } from './rafters.ts';
 import { insidePoly, section, type FrameCtx, type MemberSpec } from './spec.ts';
@@ -28,7 +30,12 @@ interface Span {
 }
 
 /** Půdorysné konce kleštiny u krokve `r` (null = protější rovina ve výšce není). */
-function span(ctx: FrameCtx, r: CommonRafter, z: number, h: number): Span | null {
+function span(
+  ctx: FrameCtx,
+  r: CommonRafter,
+  z: number,
+  { width: w, height: h }: { width: number; height: number },
+): Span | null {
   const { e, n } = { e: r.edge, n: r.edge.n };
   const base = { x: e.d.x * r.s, y: e.d.y * r.s };
   const ti = reach(ctx, e, base, n, z, h);
@@ -40,6 +47,8 @@ function span(ctx: FrameCtx, r: CommonRafter, z: number, h: number): Span | null
   if (tj === null || tj - ti < MIN_MEMBER) return null;
   const b = { x: base.x + n.x * tj, y: base.y + n.y * tj };
   if (!insidePoly(b, pj.polygon)) return null;
+  // Protější krokev přerušil otvor (vikýř, okno): kleština by visela ve vzduchu (návrhy A16).
+  if (rafterCutAt(planeHoles(ctx, pj, ej), ej, b, w)) return null;
   const a = { x: base.x + n.x * ti, y: base.y + n.y * ti };
   return { a, b, angleA: 90 - Math.atan(e.tan) * DEG, angleB: -(90 - Math.atan(ej.tan) * DEG) };
 }
@@ -53,7 +62,7 @@ export function collarMembers(ctx: FrameCtx, common: readonly CommonRafter[]): M
   const seen = new Set<string>();
   const out: MemberSpec[] = [];
   for (const r of common) {
-    const sp = span(ctx, r, z, rw.height);
+    const sp = span(ctx, r, z, rw);
     if (!sp) continue;
     const mid = `${Math.round((sp.a.x + sp.b.x) / 20)}:${Math.round((sp.a.y + sp.b.y) / 20)}`;
     if (seen.has(mid)) continue;
