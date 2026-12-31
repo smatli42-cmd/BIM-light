@@ -107,11 +107,11 @@ function lowestFaces(solids: readonly RoofSolid[], roofId: Id): RoofFace[] {
 const cache = new WeakMap<Model, Map<string, RoofFace[]>>();
 
 /** Líc střechy po rovinách: spodní líc vrstvy `at` (výchozí nejspodnější), nebo horní líc nejvyšší vrstvy. */
-function roofFaces(given: Model, roof: Roof, side: 'bottom' | 'top', at = 0): RoofFace[] {
+function roofFaces(given: Model, roof: Roof, side: 'bottom' | 'top', at = 0, boxes = true): RoofFace[] {
   const model = builtModel(given);
   let byRoof = cache.get(model);
   if (!byRoof) cache.set(model, (byRoof = new Map()));
-  const key = `${roof.id}/${side}/${at}`;
+  const key = `${roof.id}/${side}/${at}/${boxes}`;
   const hit = byRoof.get(key);
   if (hit) return hit;
   // Líc střechy bez výřezů pro kaslíky; ty mu dají rovné plochy (beam-box/underside.ts).
@@ -124,13 +124,17 @@ function roofFaces(given: Model, roof: Roof, side: 'bottom' | 'top', at = 0): Ro
           roof.id,
         )
       : solids.filter((x) => x.layer === layer).flatMap((s) => faceOf(roof.id, s[side], s[side]) ?? []);
-  const out = side === 'bottom' && at === 0 ? boxedUnderside(model, roof.id, raw) : raw;
+  const out = side === 'bottom' && at === 0 ? boxedUnderside(model, roof.id, raw, boxes) : raw;
   byRoof.set(key, out);
   return out;
 }
 
 /** Spodní líc střechy po rovinách (mnohoúhelníky se v půdorysu nepřekrývají). */
 export const roofUnderside = (model: Model, roof: Roof): RoofFace[] => roofFaces(model, roof, 'bottom');
+
+/** Spodní líc pro stěny: dna kaslíků v něm nejsou, stěna má pro ně otvor (beam-box/underside.ts, `boxGaps`). */
+export const roofUndersideForWalls = (model: Model, roof: Roof): RoofFace[] =>
+  roofFaces(model, roof, 'bottom', 0, false);
 
 /**
  * Spodní líc vrstvy `layer` (napojení obvodové stěny – roof-overhang/walls.ts: vrstvy pod ní končí na

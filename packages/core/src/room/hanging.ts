@@ -64,6 +64,8 @@ function splitFeet(model: Model, w: Wall, floorZ: number, shape: Model): WallFee
   const floor: (readonly Vec2[])[] = [];
   const hanging: Prism[] = [];
   for (const p of prisms) {
+    // Zdivo nad trámem má pod sebou totéž zdivo, které k podlaze dosahuje.
+    if (p.raised) continue;
     const all = planePolygon(p.polygon);
     const over = p.base ? aboveLevel(all, p.base, limit) : p.bottom > limit ? all : [];
     hanging.push(...over.map((q) => ({ ...p, polygon: q.outer })));

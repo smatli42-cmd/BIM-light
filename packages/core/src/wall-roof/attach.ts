@@ -1,6 +1,7 @@
 // Vazba vršku stěny na střechu (střechy S3; Revit „Připojit vršek“ ke střeše, Archicad „oříznout ke
 // střeše“): uložený vztah `wall.roofAttach`, tvar vršku se vždy počítá ze spodního líce střechy. Posun nebo
 // změna sklonu střechy stěnu přepočítá; smazání střechy vazbu zruší (vršek se vrátí na výšku stěny).
+import { boxGaps } from '../beam-box/underside.ts';
 import { dist, pointAt, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight } from '../model/height.ts';
@@ -15,6 +16,7 @@ import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallTop } from '../wall-height/base-slab.ts';
 import { beamStops, type TopStop } from './beam-stops.ts';
+import type { WallGap } from './stop-columns.ts';
 import { onBase, prismTopRange, roofPrisms, type Prism } from './prisms.ts';
 import { roofTopsideOf, roofUnderside, zAt, type RoofFace } from './underside.ts';
 import { wallRoofFaces } from './faces.ts';
@@ -36,8 +38,8 @@ function attachedPrisms(
 ): Prism[] {
   const faces = wallRoofFaces(model, wall) ?? [];
   const offset = wall.roofAttach?.offset ?? 0;
-  const stops = wallStops(model, wall, faces, offset);
-  const prisms = roofPrisms(faces, polygons, bottom, flatTop, offset, stops);
+  const gaps = [...wallStops(model, wall, faces, offset), ...wallBoxGaps(model, wall, faces)];
+  const prisms = roofPrisms(faces, polygons, bottom, flatTop, offset, gaps);
   if (!wall.roofBase) return prisms;
   return onBase(prisms, roofTopsideOf(model, wall.roofBase.roofId), wall.roofBase.offset);
 }
@@ -72,6 +74,16 @@ export function wallLayerPrisms(
 ): Prism[] | null {
   if (!wall.roofAttach && !wall.roofBase) return null;
   return attachedPrisms(model, wall, polygons, bottom, flatTop);
+}
+
+const boxCache = new WeakMap<readonly RoofFace[], WallGap[]>();
+
+/** Otvory pro kaslíky ve stěně pod střechou (líce střechy jsou pro stavbu stejné, pamatují se s nimi). */
+function wallBoxGaps(model: Model, wall: Wall, faces: readonly RoofFace[]): WallGap[] {
+  if (!wall.roofAttach || !faces.length) return [];
+  let gaps = boxCache.get(faces);
+  if (!gaps) boxCache.set(faces, (gaps = boxGaps(builtModel(model), wall.roofAttach.roofId, faces)));
+  return gaps;
 }
 
 const stopCache = new WeakMap<Model, Map<string, TopStop[]>>();

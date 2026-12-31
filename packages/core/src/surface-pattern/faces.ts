@@ -122,7 +122,8 @@ function wallSide(b: FaceBand, key: 'ref' | 'opp', all: FaceBand, z0: number): D
   const prisms = wallLayerPrisms(model, wall, b.outlines, b.roofed.bottom, b.roofed.flatTop);
   const behind = add(origin, { x: out.x * (shift - 1), y: out.y * (shift - 1) });
   const cut = prisms && prismCut(prisms, faceFrame(behind, eu, out, Math.max(...us) - umin));
-  const under = cut?.map((q) => ({ outer: q.outer.map((p) => ({ x: p.x, y: p.y - z0 })), holes: [] }));
+  const down = (r: readonly Vec2[]) => r.map((p) => ({ x: p.x, y: p.y - z0 }));
+  const under = cut?.map((q) => ({ outer: down(q.outer), holes: q.holes.map(down) }));
   const region = difference(under ? clipRect(under, zone) : [{ outer: zone, holes: [] }], holes);
   return {
     key,

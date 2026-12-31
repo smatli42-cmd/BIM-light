@@ -4,7 +4,7 @@ import type { Model } from '../model/types.ts';
 import { findRoof } from '../roof/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { roofWallJunction } from '../roof-overhang/walls.ts';
-import { roofLayerUnderside, roofUnderside, type RoofFace } from './underside.ts';
+import { roofLayerUnderside, roofUndersideForWalls, type RoofFace } from './underside.ts';
 
 /** Plochy líce střechy, ke které je stěna připojená (bez vazby null). */
 export function wallRoofFaces(model: Model, wall: Wall): RoofFace[] | null {
@@ -12,5 +12,7 @@ export function wallRoofFaces(model: Model, wall: Wall): RoofFace[] | null {
   const roof = findRoof(model, wall.roofAttach.roofId);
   if (!roof) return [];
   const j = roofWallJunction(model, roof);
-  return j?.walls.has(wall.id) ? roofLayerUnderside(model, roof, j.first) : roofUnderside(model, roof);
+  return j?.walls.has(wall.id)
+    ? roofLayerUnderside(model, roof, j.first)
+    : roofUndersideForWalls(model, roof);
 }

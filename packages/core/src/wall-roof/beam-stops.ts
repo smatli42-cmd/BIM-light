@@ -6,11 +6,18 @@
 // (uživatel 2026-12-22 „Ano, dotáhnout“, DP-16; do té doby byla rovná celá tloušťka).
 // Pozednice, která končí o líc štítu (plate-ends.ts, 2026-11-29), zastaví korunu i v rohu pod štítem, tam
 // v celé tloušťce (nad korunou v rohu pokračuje štít); trám,
-// který napříč stěnou jen končí (pozednice s přesahem do štítu), stěnu neprořízne – leží v kapse.
+// který napříč stěnou jen končí (pozednice s přesahem do štítu), stěnu neprořízne – leží v kapse. Trám, který stěnou
+// prochází, má v ní otvor jen ve svém průřezu a zdivo nad ním pokračuje (nález z praxe 31. 12. 2026).
 import { beamSection, beamSolid, hull2 } from '../beam/geometry.ts';
 import { allBeams } from '../beam/queries.ts';
 import type { Beam } from '../beam/types.ts';
-import { clipRect, planePolygon, polygonsArea } from '../covering/polygon.ts';
+import {
+  clipRect,
+  differenceNear,
+  planePolygon,
+  polygonsArea,
+  type PlanePolygon,
+} from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
@@ -19,12 +26,11 @@ import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { wallSection } from '../wall/queries.ts';
 import { plateEnd } from './plate-ends.ts';
+import type { WallGap } from './stop-columns.ts';
 import { zAt, type RoofFace } from './underside.ts';
 
 /** Půdorys trámu, pod kterým má stěna vršek ve výšce `z` (spodní líc trámu, mm nad ±0). */
-export interface TopStop {
-  readonly polygon: readonly Vec2[];
-  readonly z: number;
+export interface TopStop extends WallGap {
   /** Vyšší stěny (štíty), o jejichž líc trám končí – v rohu s nimi má stěna korunu ve výšce `z`. */
   readonly gables: readonly Id[];
 }
@@ -97,12 +103,18 @@ function alongStop(model: Model, b: Beam, stop: FlatBeam, line: WallLine): TopSt
   });
   // Trám a rohy zvlášť: pásy se trámu dotýkají jen hranou a jejich sjednocení je u natočeného domu nespolehlivé.
   const gables = corners.map((c) => c.id);
-  return [stop.polygon, ...corners.map((c) => c.band)].map((polygon) => ({ polygon, z: stop.z, gables }));
+  return [stop.polygon, ...corners.map((c) => c.band)].map((polygon) => ({
+    polygon,
+    z: stop.z,
+    over: Infinity,
+    gables,
+  }));
 }
 
 interface FlatBeam {
   readonly polygon: readonly Vec2[];
   readonly z: number;
+  readonly top: number;
   readonly axis: readonly [Vec2, Vec2];
   readonly width: number;
   readonly box: Box;
@@ -126,8 +138,11 @@ function flatBeam(model: Model, b: Beam): FlatBeam | null {
   const pts = s.faces.flat();
   const polygon = hull2(pts);
   const width = beamSection(model, b).width;
-  const z = Math.min(...pts.map((p) => p.z));
-  return polygon.length >= 3 ? { polygon, z, axis: [s.axis.a, s.axis.b], width, box: boxOf(polygon) } : null;
+  const zs = pts.map((p) => p.z);
+  const [z, top] = [Math.min(...zs), Math.max(...zs)];
+  return polygon.length >= 3
+    ? { polygon, z, top, axis: [s.axis.a, s.axis.b], width, box: boxOf(polygon) }
+    : null;
 }
 
 interface KnownBeam {
@@ -174,6 +189,27 @@ function topAt(faces: readonly RoofFace[], q: Vec2, offset: number, flatTop: num
   return f ? zAt(f, q) + offset : flatTop;
 }
 
+/** Nižší zbytek zdiva nad trámem se nezdí: trám leží na koruně stěny (mm). */
+const LEAST_OVER = 100;
+
+/** Kam nad trám napříč stěnou zdivo nesahá: jeho vršek, nebo všude, když je hned pod střechou. */
+function overBeam(
+  overlap: readonly PlanePolygon[],
+  faces: readonly RoofFace[],
+  top: number,
+  range: { flatTop: number; offset: number },
+): number {
+  const under = faces.flatMap((f) =>
+    clipRect(overlap, f.polygon).flatMap((p) => p.outer.map((q) => zAt(f, q) + range.offset)),
+  );
+  const rest = differenceNear(
+    overlap,
+    faces.map((f) => f.polygon),
+  );
+  const highest = Math.max(...under, ...(polygonsArea(rest) > MIN_AREA ? [range.flatTop] : []));
+  return highest - top < LEAST_OVER ? Infinity : top;
+}
+
 /** Zarážky vršku stěny o trámy, které na ní leží (jen stejné podlaží budovy a hlavní model). */
 export function beamStops(
   model: Model,
@@ -203,7 +239,9 @@ export function beamStops(
     out.push(
       ...(line && along
         ? alongStop(model, b, stop, line)
-        : [{ polygon: stop.polygon, z: stop.z, gables: [] }]),
+        : [
+            { polygon: stop.polygon, z: stop.z, over: overBeam(overlap, faces, stop.top, range), gables: [] },
+          ]),
     );
   }
   return out;

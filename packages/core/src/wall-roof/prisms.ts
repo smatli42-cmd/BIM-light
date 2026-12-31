@@ -7,13 +7,12 @@ import {
   difference,
   differenceNear,
   planePolygon,
-  polygonsArea,
   union,
   type PlanePolygon,
 } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
-import type { TopStop } from './beam-stops.ts';
+import { stopColumns, type WallGap } from './stop-columns.ts';
 import { flatPlane, zAt, type RoofFace, type ZPlane } from './underside.ts';
 
 export interface Prism {
@@ -24,6 +23,8 @@ export interface Prism {
   readonly top: ZPlane;
   /** Šikmý spodek (stěna stojí na horním líci střechy – vikýř); chybí = rovný spodek `bottom`. */
   readonly base?: ZPlane;
+  /** Zdivo nad otvorem pro trám nebo kaslík: pod ním je v témže místě další hranol. */
+  readonly raised?: true;
 }
 
 /** Výška spodku hranolu v bodě půdorysu. */
@@ -107,29 +108,10 @@ export function onBase(prisms: readonly Prism[], baseFaces: readonly RoofFace[],
   return out;
 }
 
-/** Proužky půdorysu užší než tohle (mm) jsou jen nepřesnost výpočtu (líc trámu v líci stěny nebo vrstvy). */
-const SLIVER = 0.5;
-
-const perimeter = (r: readonly Vec2[]): number =>
-  r.reduce((s, p, i) => {
-    const q = r[(i + 1) % r.length] as Vec2;
-    return s + Math.hypot(q.x - p.x, q.y - p.y);
-  }, 0);
-
-const isSliver = (p: PlanePolygon): boolean => (2 * polygonsArea([p])) / perimeter(p.outer) <= SLIVER;
-
-/** Kousky ploch po ořezu trámem bez proužků u jeho líce; vrstva sama tak tenká (fólie) zůstane. */
-const pieces = (base: readonly PlanePolygon[], cut: (p: PlanePolygon) => PlanePolygon[]): PlanePolygon[] =>
-  base.flatMap((p) => (isSliver(p) ? cut(p) : cut(p).filter((x) => !isSliver(x))));
-const withoutStop = (base: readonly PlanePolygon[], stop: readonly Vec2[]): PlanePolygon[] =>
-  pieces(base, (p) => difference([p], [stop]));
-const underStop = (base: readonly PlanePolygon[], stop: readonly Vec2[]): PlanePolygon[] =>
-  pieces(base, (p) => clipRect([p], stop));
-
 /**
- * Hranoly z půdorysu `polygons` (spodek `bottom`): pod trámem, který na stěně leží (`stops`), vršek =
- * spodní líc trámu; pod plochami střechy vršek = rovina + `offset`, mimo střechu vršek `flatTop`. Části,
- * kde by vršek byl pod spodkem, vypadnou.
+ * Hranoly z půdorysu `polygons` (spodek `bottom`): pod trámem nebo kaslíkem (`gaps`) vršek = jeho spodní líc, nad ním
+ * zdivo pokračuje od horního líce (`raised`), když ho trám nedrží jako koruna; pod plochami střechy vršek = rovina +
+ * `offset`, mimo střechu `flatTop`. Části, kde by vršek byl pod spodkem, vypadnou.
  */
 export function roofPrisms(
   faces: readonly RoofFace[],
@@ -137,20 +119,32 @@ export function roofPrisms(
   bottom: number,
   flatTop: number,
   offset: number,
-  stops: readonly TopStop[] = [],
+  gaps: readonly WallGap[] = [],
 ): Prism[] {
   const loops = polygons.filter((p) => p.length >= 3);
   const first = loops[0];
   if (!first) return [];
-  let base = union(planePolygon(first), loops.slice(1));
+  const base = union(planePolygon(first), loops.slice(1));
+  return stopColumns(base, gaps, bottom).flatMap((c) =>
+    c.free.flatMap(({ from, to }) => {
+      const made =
+        to === null
+          ? underRoof(faces, c.base, from, flatTop, offset)
+          : outer(c.base).map((polygon) => ({ polygon, bottom: from, top: flatPlane(to) }));
+      return from > bottom ? made.map((p) => ({ ...p, raised: true as const })) : made;
+    }),
+  );
+}
+
+/** Hranoly od spodku ke střeše, mimo ni k rovnému vršku. */
+function underRoof(
+  faces: readonly RoofFace[],
+  base: readonly PlanePolygon[],
+  bottom: number,
+  flatTop: number,
+  offset: number,
+): Prism[] {
   const out: Prism[] = [];
-  for (const st of stops) {
-    // Pás, který začíná až nad spodkem trámu (3D), v místě trámu chybí celý.
-    const top = flatPlane(st.z);
-    if (st.z > bottom + EPS)
-      for (const polygon of outer(underStop(base, st.polygon))) out.push({ polygon, bottom, top });
-    base = withoutStop(base, st.polygon);
-  }
   for (const f of faces) {
     const top = { a: f.a, b: f.b, c: f.c + offset };
     const under = aboveLevel(clipRect(base, f.polygon), top, bottom + EPS);
@@ -203,6 +197,8 @@ export function prismsAtLevel(
   const below: Vec2[][] = [];
   const over: Vec2[][] = [];
   for (const p of prisms) {
+    // Zdivo nad trámem: pod rovinou řezu i nad ní ho v témže místě zastupuje zdivo pod ním.
+    if (p.raised && p.bottom > level) continue;
     const poly = planePolygon(p.polygon);
     const all = aboveLevel(poly, p.top, level);
     const high = p.base ? aboveLevel(poly, p.base, level) : p.bottom > level ? all : [];
@@ -218,7 +214,12 @@ export function prismsAtLevel(
       ).map((o) => [...o]),
     );
   }
-  return { above, below, over };
+  if (!prisms.some((p) => p.raised)) return { above, below, over };
+  return {
+    above,
+    below: below.flatMap((b) => outer(difference(planePolygon(b), above)).map((o) => [...o])),
+    over,
+  };
 }
 
 /**
@@ -229,6 +230,7 @@ export function capPrisms(prisms: readonly Prism[], z1: number): { flat: Vec2[][
   const flat: Vec2[][] = [];
   const sloped: Prism[] = [];
   for (const p of prisms) {
+    if (p.raised && p.bottom >= z1) continue;
     const poly = planePolygon(p.polygon);
     const up = aboveLevel(poly, p.top, z1);
     // Šikmý spodek (vikýř): nad stropem pásu zůstane hranol se šikmým spodkem a rovným vrškem. Kde je už spodek nad
@@ -237,7 +239,8 @@ export function capPrisms(prisms: readonly Prism[], z1: number): { flat: Vec2[][
       const top = flatPlane(z1);
       for (const polygon of outer(aboveLevel(up, minus(top, p.base), EPS)))
         sloped.push({ ...p, polygon, top });
-    } else flat.push(...outer(up).map((o) => [...o]));
+    } else if (p.raised) for (const polygon of outer(up)) sloped.push({ ...p, polygon, top: flatPlane(z1) });
+    else flat.push(...outer(up).map((o) => [...o]));
     const rest = difference(
       poly,
       up.map((u) => u.outer),

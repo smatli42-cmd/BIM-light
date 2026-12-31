@@ -17,8 +17,8 @@ const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
 const ringPts = (r: readonly (readonly number[])[]): Vec2[] =>
   r.slice(0, -1).map(([x, y]) => ({ x: x as number, y: y as number }));
 
-const key = (a: Vec2, b: Vec2) => {
-  const k = (p: Vec2) => `${Math.round(p.x)},${Math.round(p.y)}`;
+const key = (a: Vec3, b: Vec3) => {
+  const k = (p: Vec3) => `${Math.round(p.x)},${Math.round(p.y)},${Math.round(p.z)}`;
   return [k(a), k(b)].sort().join('|');
 };
 
@@ -27,7 +27,7 @@ function topEdges(prisms: readonly Prism[]): number[] {
   return [
     ...rimEdges(prisms, (p, q) => zAt(p.top, q)),
     ...rimEdges(
-      prisms.filter((p) => p.base),
+      prisms.filter((p) => p.base || p.raised),
       baseAt,
     ),
   ];
@@ -35,21 +35,18 @@ function topEdges(prisms: readonly Prism[]): number[] {
 
 function rimEdges(prisms: readonly Prism[], z: (p: Prism, q: Vec2) => number): number[] {
   const count = new Map<string, number>();
-  const segs: [Vec2, Vec2, Prism][] = [];
+  const segs: [Vec3, Vec3][] = [];
   for (const p of prisms)
-    p.polygon.forEach((a, i) => {
-      const b = p.polygon[(i + 1) % p.polygon.length] as Vec2;
+    p.polygon.forEach((q, i) => {
+      const r = p.polygon[(i + 1) % p.polygon.length] as Vec2;
+      const [a, b] = [
+        { ...q, z: z(p, q) },
+        { ...r, z: z(p, r) },
+      ];
       count.set(key(a, b), (count.get(key(a, b)) ?? 0) + 1);
-      segs.push([a, b, p]);
+      segs.push([a, b]);
     });
-  return segs
-    .filter(([a, b]) => count.get(key(a, b)) === 1)
-    .flatMap(([a, b, p]) =>
-      flat([
-        { ...a, z: z(p, a) },
-        { ...b, z: z(p, b) },
-      ]),
-    );
+  return segs.filter(([a, b]) => count.get(key(a, b)) === 1).flatMap(flat);
 }
 
 type Point = readonly [number, number, number];

@@ -1,15 +1,16 @@
-// Spodní líc střechy s kaslíky (stěny pod ním a výška místnosti): pod kaslíkem jeho dno, u podhledu protaženého ke kaslíku
-// spodek izolace nad ním. Kaslík příčku nepřeruší: ta pod ním skončí.
+// Spodní líc střechy s kaslíky (výška místnosti): pod kaslíkem jeho dno, u podhledu protaženého ke kaslíku spodek izolace
+// nad ním. Stěna má pro kaslík otvor jen v jeho průřezu a nad ním pokračuje (nález z praxe 31. 12. 2026).
 import type { Vec2 } from '../geometry/index.ts';
 import { clipRect, difference } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
+import type { WallGap } from '../wall-roof/stop-columns.ts';
 import { flatPlane, zAt, type RoofFace, type ZPlane } from '../wall-roof/underside.ts';
 import { boxOutlines } from './outline.ts';
 import { hasBoxes } from './plain.ts';
 import { ccwRing } from './ring.ts';
-import { solvedBoxes } from './solve.ts';
+import { solvedBoxes, type BoxSolved, type BoxSpan } from './solve.ts';
 import { spanRing } from './strips.ts';
 
 interface Flat {
@@ -29,23 +30,48 @@ const above = (ring: readonly Vec2[], p: ZPlane, z: number): Vec2[] =>
     return a > 0 ? [q, ...cut] : cut;
   });
 
-function flatsUnder(m: Model, roofId: Id): Flat[] {
+function boxesUnder(m: Model, roofId: Id): BoxSolved[] {
   const status = m.elements[roofId]?.status;
-  return solvedBoxes(m)
-    .filter((b) => b.box.variant.kind === 'main' && status && canJoinStatus(b.box.status, status))
-    .flatMap((b) => [
-      ...boxOutlines(b).map((r) => ({ ring: ccwRing(r), z: b.bottom, lowers: true as const })),
-      ...b.spans.flatMap((p) =>
-        [p.left, p.right].flatMap((e) =>
-          e.from === null || !e.face ? [] : [{ ring: spanRing(b, p, e.from, e.x), z: e.top + b.thickness }],
-        ),
-      ),
-    ]);
+  return solvedBoxes(m).filter(
+    (b) => b.box.variant.kind === 'main' && status && canJoinStatus(b.box.status, status),
+  );
 }
 
-/** Líce střechy upravené kaslíky; bez nich beze změny. */
-export function boxedUnderside(m: Model, roofId: Id, faces: RoofFace[]): RoofFace[] {
-  const flats = hasBoxes(m) ? flatsUnder(m, roofId) : [];
+/** Otvory pro kaslíky ve stěně pod střechou s líci `faces`: od dna po podhled, ke kterému dojdou čela. */
+export function boxGaps(m: Model, roofId: Id, faces: readonly RoofFace[]): WallGap[] {
+  if (!hasBoxes(m)) return [];
+  return boxesUnder(m, roofId).flatMap((b) =>
+    boxOutlines(b).flatMap((r, i) => {
+      const p = b.spans[i] as BoxSpan;
+      const over = Math.max(p.left.top, p.right.top, b.bottom + b.thickness);
+      return faces.flatMap((f) => {
+        const ring = above(ccwRing(r), f, b.bottom);
+        if (ring.length < 3) return [];
+        return clipRect([{ outer: f.polygon, holes: [] }], ring).map((q): WallGap => ({
+          polygon: q.outer,
+          z: b.bottom,
+          over,
+        }));
+      });
+    }),
+  );
+}
+
+/** Rovné části líce: `whole` = i dna kaslíků, jinak jen protažené podhledy. */
+function flatsUnder(m: Model, roofId: Id, whole: boolean): Flat[] {
+  return boxesUnder(m, roofId).flatMap((b) => [
+    ...(whole ? boxOutlines(b) : []).map((r) => ({ ring: ccwRing(r), z: b.bottom, lowers: true as const })),
+    ...b.spans.flatMap((p) =>
+      [p.left, p.right].flatMap((e) =>
+        e.from === null || !e.face ? [] : [{ ring: spanRing(b, p, e.from, e.x), z: e.top + b.thickness }],
+      ),
+    ),
+  ]);
+}
+
+/** Líce střechy upravené kaslíky (`whole` = i jejich dny); bez nich beze změny. */
+export function boxedUnderside(m: Model, roofId: Id, faces: RoofFace[], whole: boolean): RoofFace[] {
+  const flats = hasBoxes(m) ? flatsUnder(m, roofId, whole) : [];
   if (!flats.length) return faces;
   return faces.flatMap((f) => {
     const own = [{ outer: f.polygon, holes: [] }];
