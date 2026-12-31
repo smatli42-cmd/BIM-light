@@ -37,12 +37,13 @@ export const beamBoxUpdate = defineCommand<BoxProps & { beamBoxIds: Id[] }>({
   name: 'beamBox.update',
   label: 'Upravit kaslík na trám',
   description:
-    'Změní kaslíky na trám: mezery, šířku, dno, skladbu, desky, parozábranu, čela a konce. Co není zadané, zůstane; ' +
+    'Změní kaslíky na trám: mezery, šířku, dno, skladbu, desky, parozábranu, čela, co k nim dojde v šikmině, a konce. Co není zadané, zůstane; ' +
     '"auto" vrátí hodnotu podle trámu nebo podhledu. Ručně zadaná hodnota zůstane i po posunu trámu.',
   group: GROUP,
   examples: [
     { beamBoxIds: ['BEAM_BOX_ID'], gapLeft: 10, gapRight: 40, gapBottom: 25 },
     { beamBoxIds: ['BEAM_BOX_ID'], width: 300, bottom: 'auto' },
+    { beamBoxIds: ['BEAM_BOX_ID'], upToLeft: 'slope' },
   ],
   params: S.object({ beamBoxIds: BOX_IDS, ...BOX_SCHEMA }, ['beamBoxIds']),
   run(model, p, ctx) {

@@ -52,6 +52,23 @@ které se upravuje, tu stranu zvýrazní ve všech pohledech (`beam-box/plates.t
 4. Vrstva *Podhledy* vznikne i s prvním kaslíkem. V souborech z vydání 4 se doplní při první úpravě.
 5. Příčka, která sahá do stropu, kaslík nezmění.
 
+## K čelu dojde strop, nebo šikmina (2026-12-31, ke schválení za `?flags=kaslik-sikmina&ukazka=kaslik-sikmina`)
+
+- **Data** (formát 203): kaslík smí mít `upTo` (`left` / `right`: `slope`). Zapisuje se jen odchylka, výchozí je rovný strop.
+- **Příkaz** `beamBox.update` a `create`: `upToLeft`, `upToRight` = `ceiling` / `slope`; `beamBox.list` vrací `upTo`. Příkaz platí i
+  bez přepínače, ten schovává jen pole v panelu.
+- **Testy:** `beam-box/up-to-slope`, `ai/scenario-kaslik`, `ifc/beam-box`, `beam-box/up-to` (panel).
+
+Rozhodl Code:
+
+1. Pole je v panelu jen u boku, od kterého šikmina stoupá. Kde šikmina klesá nebo je rovný strop, není co volit.
+2. Výška schodu se nezadává: vyjde z místa trámu, mezery a obložení. Jiný schod udělá šířka kaslíku nebo dno.
+3. Bez schodu není volba a k čelu dojde rovný strop: šikmina se zvedá podél kaslíku (čelo by mělo po délce různou výšku), nebo je
+   dno výš než šikmina u jeho hrany.
+4. Konec kaslíku pod samotnou šikminou má čelo jen po její obložení, izolace střechy nad ním zůstane celá.
+5. Kaslík v podhledu na roštu, který má jen šikminy (trám v hřebeni), z nich odebere desky pod sebou. Dřív tam zůstávaly dvakrát;
+   platí i bez volby.
+
 ## Otevřené
 
 - Různá šířka kaslíku v části délky (přidaná ocel jen na kusu trámu). Dnes má trám jeden kaslík s jednou šířkou.

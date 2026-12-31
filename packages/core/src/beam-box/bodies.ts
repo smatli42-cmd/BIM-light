@@ -56,7 +56,10 @@ function endOf(e: BoxSide, d: number, zb: number, out: 1 | -1): Vec2[] {
   const inner = e.x - out * d;
   const foot = { x: inner, y: zb + d };
   if (e.join === 'open' || !e.surface) return [{ x: inner, y: e.top }, foot];
-  return [{ x: e.x, y: e.top + d }, { x: inner, y: e.top + d }, foot];
+  // Vrstva šikminy je od jejího líce kolmo, na čelo navazuje tam, kde se jejich čáry protnou.
+  const { rise = 0 } = e;
+  const up = d * Math.hypot(1, rise);
+  return [{ x: e.x, y: e.top + up }, { x: inner, y: e.top + up - rise * d }, foot];
 }
 
 /** Čára průřezu ve vzdálenosti `d` od viditelného líce, zleva doprava. */
@@ -104,21 +107,39 @@ const outside = (p: BoxSpan, q: Vec2, t: number): boolean =>
   t > 0 &&
   ((p.left.face && Math.abs(q.x - p.left.x) < 1e-6) || (p.right.face && Math.abs(q.x - p.right.x) < 1e-6));
 
+/** Část průřezu, kde je `over` nejvýš 0 (lineární v průřezu). */
+const clipBy = (ring: readonly Vec2[], over: (q: Vec2) => number): Vec2[] =>
+  ring.flatMap((q, i) => {
+    const next = ring[(i + 1) % ring.length] as Vec2;
+    const [a, b] = [over(q), over(next)];
+    const t = a / (a - b);
+    const at = { x: q.x + (next.x - q.x) * t, y: q.y + (next.y - q.y) * t };
+    return [...(a <= 1e-6 ? [q] : []), ...((a > 1e-6 && b < -1e-6) || (a < -1e-6 && b > 1e-6) ? [at] : [])];
+  });
+
 /** Vnitřek jen pod izolací střechy: ta nad kaslíkem v lomu zůstává. */
 function underRoof(f: BoxFrame, p: BoxSpan, shape: Vec2[]): Vec2[] {
   return [p.left, p.right].reduce((ring, e) => {
     const { surface } = e;
-    if (!surface || (surface.of !== 'roof' && !onSlope(e))) return ring;
+    if (!surface || (surface.of !== 'roof' && e.join !== 'slope')) return ring;
     const mid = (p.s0 + p.s1) / 2;
-    const over = (q: Vec2) => q.y - zAt(surface.plane, atBox(f, mid, q.x)) - surface.deep;
-    return ring.flatMap((q, i) => {
-      const next = ring[(i + 1) % ring.length] as Vec2;
-      const [a, b] = [over(q), over(next)];
-      const t = a / (a - b);
-      const at = { x: q.x + (next.x - q.x) * t, y: q.y + (next.y - q.y) * t };
-      return [...(a <= 1e-6 ? [q] : []), ...((a > 1e-6 && b < -1e-6) || (a < -1e-6 && b > 1e-6) ? [at] : [])];
-    });
+    return clipBy(ring, (q) => q.y - zAt(surface.plane, atBox(f, mid, q.x)) - surface.deep);
   }, shape);
+}
+
+/** Strany, kde k čelu dojde stoupající šikmina, když rovný strop není ani na druhé: líc podél ní ve výšce od `x`. */
+function stepLines(p: BoxSpan): ((x: number, d: number) => number)[] {
+  if ([p.left, p.right].some((e) => e.join === 'flat')) return [];
+  return (
+    [
+      [p.left, -1],
+      [p.right, 1],
+    ] as const
+  ).flatMap(([e, out]) => {
+    const { rise } = e;
+    if (e.join !== 'slope' || !e.face || rise === undefined) return [];
+    return [(x: number, d: number) => e.top + d * Math.hypot(1, rise) + rise * out * (x - e.x)];
+  });
 }
 
 /** Čelo na konci kaslíku: deska napříč mezi boky a vrstvy podhledu nad ní. */
@@ -136,6 +157,24 @@ function capBars(
     s1: Math.max(s + into * a, s + into * b),
   });
   const inner = (e: BoxSide, out: 1 | -1) => (e.face ? e.x - out * d1 : e.x);
+  const steps = stepLines(p);
+  if (steps.length) {
+    // Konec pod samotnou šikminou: deska čela i vrstvy nad ní jdou s jejími vrstvami.
+    const high = Math.max(...steps.flatMap((z) => [z(p.left.x, d1), z(p.right.x, d1)]));
+    const under = steps.reduce(
+      (ring, z) => clipBy(ring, (q) => q.y - z(q.x, d1)),
+      box(inner(p.left, -1), zb + d1, inner(p.right, 1), high),
+    );
+    const over = steps.reduce(
+      (ring, z) =>
+        clipBy(
+          clipBy(ring, (q) => q.y - z(q.x, d1)),
+          (q) => z(q.x, d0) - q.y,
+        ),
+      box(p.left.x, zb + d0, p.right.x, high),
+    );
+    return [{ shape: under, ...at(d0, d1) }, ...(d0 < 1e-6 ? [] : [{ shape: over, ...at(0, d0) }])];
+  }
   const plate = { shape: box(inner(p.left, -1), zb + d1, inner(p.right, 1), top + d1), ...at(d0, d1) };
   return d0 < 1e-6 ? [plate] : [plate, { shape: box(p.left.x, top + d0, p.right.x, top + d1), ...at(0, d0) }];
 }

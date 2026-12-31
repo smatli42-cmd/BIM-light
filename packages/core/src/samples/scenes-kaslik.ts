@@ -10,6 +10,8 @@ const SLOPE = 22;
 /** Světlá výška rovného stropu a místo, kde ho střecha protne sama (od okapu). */
 const CLEAR = 3000;
 const FOLD = 1500;
+/** Výška vztažné roviny střechy, při které šikmina protne strop v místě FOLD. */
+const REF = 2409;
 
 function beam(
   c: SampleContext,
@@ -40,6 +42,36 @@ function shell(c: SampleContext): Id[] {
   return [...outer, ...inner].filter((id) => c.model.elements[id]?.category === 'wall');
 }
 
+/** Podkroví: zdi, střecha 22°, rovný strop v každé místnosti a místnosti. */
+function attic(c: SampleContext): void {
+  const walls = shell(c);
+  const roofTypeId = Object.values(c.model.roofTypes).find((t) => t.mark === 'R1')?.id ?? '';
+  const [roofId = ''] = c.run('roof.create', {
+    ...{ storeyId: c.storeyId, typeId: roofTypeId, shape: 'gable', slope: SLOPE },
+    ...{ rect: { a: vec(0, 0), b: vec(10000, 8000) }, refOffset: REF },
+  });
+  // Strop v každé místnosti zvlášť, ke střeše ho prodlouží napojení.
+  for (const [x0, x1] of [
+    [0, 4850],
+    [5000, 10000],
+  ] as const) {
+    const [slabId = ''] = c.run('slab.create', {
+      ...{ storeyId: c.storeyId, typeId: CEILING_TYPE_ID, topOffset: CLEAR + 214 },
+      rect: { a: vec(x0, 3000), b: vec(x1, 5000) },
+    });
+    c.run('slab.joinRoof', { slabId, roofId });
+  }
+  c.run('wall.attachRoof', { wallIds: walls });
+  // Popisky mimo kaslíky a čáry řezů.
+  for (const [name, x, stampAt] of [
+    ['Pokoj', 2500, vec(2500, 6000)],
+    ['Ložnice', 7500, vec(8750, 6000)],
+  ] as const) {
+    const [roomId] = c.run('room.create', { storeyId: c.storeyId, point: vec(x, 4000), name });
+    c.run('room.update', { roomId, stampAt });
+  }
+}
+
 export const BEAM_BOX_SCENE: Sample = {
   key: 'kaslik',
   title: 'Kaslík na trám: v lomu podhledu a šikminy a pod rovným podhledem',
@@ -51,32 +83,7 @@ export const BEAM_BOX_SCENE: Sample = {
     'Zkus: 1) Obsah → Řezy → Řez kaslíky: sádrokarton i parozábrana jsou jedna čára. 2) Klik na kaslík → Vlastnosti: ' +
     'mezery, šířka, dno, skladba, čela. 3) Posuň trám – kaslík jde s ním. 4) Přidej &3d: krytina je celá.',
   build(c) {
-    const walls = shell(c);
-    const roofTypeId = Object.values(c.model.roofTypes).find((t) => t.mark === 'R1')?.id ?? '';
-    const [roofId = ''] = c.run('roof.create', {
-      ...{ storeyId: c.storeyId, typeId: roofTypeId, shape: 'gable', slope: SLOPE },
-      ...{ rect: { a: vec(0, 0), b: vec(10000, 8000) }, refOffset: REF },
-    });
-    // Strop v každé místnosti zvlášť, ke střeše ho prodlouží napojení.
-    for (const [x0, x1] of [
-      [0, 4850],
-      [5000, 10000],
-    ] as const) {
-      const [slabId = ''] = c.run('slab.create', {
-        ...{ storeyId: c.storeyId, typeId: CEILING_TYPE_ID, topOffset: CLEAR + 214 },
-        rect: { a: vec(x0, 3000), b: vec(x1, 5000) },
-      });
-      c.run('slab.joinRoof', { slabId, roofId });
-    }
-    c.run('wall.attachRoof', { wallIds: walls });
-    // Popisky mimo kaslíky a čáry řezů.
-    for (const [name, x, stampAt] of [
-      ['Pokoj', 2500, vec(2500, 6000)],
-      ['Ložnice', 7500, vec(8750, 6000)],
-    ] as const) {
-      const [roomId] = c.run('room.create', { storeyId: c.storeyId, point: vec(x, 4000), name });
-      c.run('room.update', { roomId, stampAt });
-    }
+    attic(c);
     // Dno kaslíku je mezera 10 + sádrokarton 13 + parozábrana 1 pod trámem.
     const a = beam(c, [150, 200], CLEAR - 175 + 24, FOLD - 350, [-150, 10150]);
     const middle = beam(c, [150, 240], CLEAR - 150, 4000, [5000, 10150]);
@@ -95,5 +102,30 @@ export const BEAM_BOX_SCENE: Sample = {
     });
   },
 };
-/** Výška vztažné roviny střechy, při které šikmina protne strop v místě FOLD. */
-const REF = 2409;
+
+export const BEAM_BOX_SLOPE_SCENE: Sample = {
+  key: 'kaslik-sikmina',
+  title: 'Kaslík na trám v šikmině: k čelu dojde rovný strop, nebo šikmina',
+  kind: 'scena',
+  date: '2026-12-31',
+  description:
+    'Podkroví se střechou 22° a dvěma stejnými trámy v šikmině. U okapu dole dojde ke kaslíku rovný strop, u okapu ' +
+    'nahoře šikmina a kaslík z ní vystoupí jen jako schod 74 mm. Zkus: 1) Obsah → Řezy → Řez kaslíky: obě řešení proti ' +
+    'sobě. 2) Klik na kaslík → Čela a konce → K čelu dojde: přepni rovný strop a šikminu. 3) Zpět vrátí obojí. ' +
+    '4) Přidej &3d: krytina je celá.',
+  build(c) {
+    attic(c);
+    const bottom = CLEAR - 175 + 24;
+    const [low, high] = [FOLD - 350, 8000 - FOLD + 350].map((y) =>
+      beam(c, [150, 200], bottom, y, [-150, 10150]),
+    );
+    c.run('beamBox.create', { beamIds: [low] });
+    const [id] = c.run('beamBox.create', { beamIds: [high] });
+    // Trám jde ve směru +X, od okapu ke hřebeni je to vpravo.
+    c.run('beamBox.update', { beamBoxIds: [id], upToRight: 'slope' });
+    const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
+    c.run('section.create', {
+      ...{ start: vec(7500, -1500), end: vec(7500, 9500), styleId, name: 'Řez kaslíky' },
+    });
+  },
+};

@@ -27,6 +27,10 @@ export const FACE_MODES = ['auto', 'yes', 'no'] as const;
 /** Čelo na boku: podle sousedního podhledu, vždy, nebo nikdy. */
 export type BeamBoxFace = (typeof FACE_MODES)[number];
 
+export const UP_TO_MODES = ['ceiling', 'slope'] as const;
+/** Co dojde k čelu v šikmině, která od kaslíku stoupá: rovný strop protažený z místa, kde šikminu protne, nebo šikmina. */
+export type BeamBoxUpTo = (typeof UP_TO_MODES)[number];
+
 export interface BeamBox extends Omit<ElementBase, 'typeId'> {
   readonly category: 'ceiling';
   readonly host: BeamBoxHost;
@@ -42,6 +46,8 @@ export interface BeamBox extends Omit<ElementBase, 'typeId'> {
   /** Parozábrana za deskami: vlastní materiál, nebo žádná; chybí = jako sousední podhled. */
   readonly vapour?: false | { readonly materialId: Id; readonly thickness: number };
   readonly faces: { readonly left: BeamBoxFace; readonly right: BeamBoxFace };
+  /** Strany, kde k čelu dojde šikmina a kaslík z ní vystoupí jen jako schod; chybí = rovný strop. */
+  readonly upTo?: { readonly left?: 'slope'; readonly right?: 'slope' };
   /** Odsazení konců od konců trámu (mm, kladné = kratší); chybí = podle trámu a stěn. */
   readonly ends?: { readonly start?: number; readonly end?: number };
 }

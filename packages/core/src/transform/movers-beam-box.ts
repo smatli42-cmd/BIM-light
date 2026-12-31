@@ -31,6 +31,9 @@ const swapped = (b: BeamBox): BeamBox => ({
   ...b,
   gaps: { ...b.gaps, left: b.gaps.right, right: b.gaps.left },
   faces: { left: b.faces.right, right: b.faces.left },
+  ...(b.upTo && {
+    upTo: { ...(b.upTo.right && { left: 'slope' }), ...(b.upTo.left && { right: 'slope' }) },
+  }),
 });
 
 /** Kaslíky trámů zrcadlených na místě: strany zůstanou na svých bocích trámu. */

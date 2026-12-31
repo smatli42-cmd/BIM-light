@@ -35,6 +35,7 @@ function row(m: Model, s: BoxSolved) {
     layersFrom: box.typeId || box.boards || box.vapour !== undefined ? 'ručně' : 'podhled',
     left: side('left'),
     right: side('right'),
+    upTo: { left: box.upTo?.left ?? 'ceiling', right: box.upTo?.right ?? 'ceiling' },
     issues: boxIssues(m, s).map((i) => i.message),
   };
 }
@@ -45,7 +46,7 @@ export const beamBoxListQuery = defineQuery<{ storeyId?: Id; beamBoxId?: Id }, R
   group: 'Podhledy',
   description:
     'Kaslíky kolem trámů pod podhledem: vnější šířka, dno nad podlahou podlaží a kolik je pod trámem, mezery, délka, vrstvy, na co ' +
-    'navazuje levá a pravá strana ve směru osy trámu, a upozornění. widthFrom / bottomFrom / layersFrom říká, co je zadané ručně.',
+    'navazuje levá a pravá strana ve směru osy trámu, co dojde k čelu v šikmině (upTo: ceiling = rovný strop, slope = šikmina), a upozornění. widthFrom / bottomFrom / layersFrom říká, co je zadané ručně.',
   params: S.object({ storeyId: S.id, beamBoxId: S.id }, []),
   run(m, p) {
     if (p.beamBoxId && !m.beamBoxes[p.beamBoxId]) fail('not-found', `Kaslík ${p.beamBoxId} neexistuje`);

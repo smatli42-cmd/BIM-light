@@ -288,4 +288,7 @@ export const DEV_STEPS: Migrations = {
   200: (data) => data,
   // 201 → 202: skryté čáry – půdorys a řez smí mít `hiddenLines`; starší výkres je nemá a kreslí všechny čáry.
   201: (data) => data,
+  // 202 → 203: kaslík na trám smí mít `upTo` (k čelu dojde šikmina místo rovného stropu); starší kaslíky ho nemají a rovný
+  // strop se k nim protahuje dál.
+  202: (data) => data,
 };

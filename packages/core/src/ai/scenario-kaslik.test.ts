@@ -51,4 +51,31 @@ describe('AI scénář: kaslík na trám', () => {
     ai.call('beamBox.update', { beamBoxIds: [beamBoxId], bottom: 'auto' });
     expect(box().bottom).toBeCloseTo(2417.5, 1);
   });
+
+  it('zkouška podkroví 31. 12.: k čelu v šikmině dojde šikmina místo rovného stropu, jedním příkazem a zpět', () => {
+    const { ai, storeyId } = start();
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    ai.call('wall.rectangle', { storeyId, typeId, a: { x: 0, y: 0 }, b: { x: 8000, y: 6000 } });
+    ai.call('roof.create', {
+      ...{ storeyId, typeId: 'roof-type-tiles-240', shape: 'gable', slope: 30, refOffset: 2000 },
+      rect: { a: { x: 0, y: 0 }, b: { x: 8000, y: 6000 } },
+    });
+    const [roomId] = ai.call<string[]>('room.create', { storeyId, point: { x: 4000, y: 3000 } });
+    ai.call('ceiling.create', { roomId, clearHeight: 2800, attic: 'collar' });
+    const [t] = ai.call<string[]>('beamType.create', { name: 'V šikmině', width: 100, height: 160 });
+    const [beam] = ai.call<string[]>('beam.create', {
+      ...{ storeyId, role: 'beam', typeId: t, vAlign: 'bottom' },
+      ...{ start: { x: 0, y: 800, z: 2100 }, end: { x: 8000, y: 800, z: 2100 } },
+    });
+    const [beamBoxId] = ai.call<string[]>('beamBox.create', { beamIds: [beam] });
+    const box = () => must(ai.call<(Row & { upTo: unknown })[]>('beamBox.list', { beamBoxId })[0]);
+    expect(box()).toMatchObject({
+      left: ['rovný podhled, čelo'],
+      upTo: { left: 'ceiling', right: 'ceiling' },
+    });
+    ai.call('beamBox.update', { beamBoxIds: [beamBoxId], upToLeft: 'slope' });
+    expect(box()).toMatchObject({ left: ['šikmina, čelo'], upTo: { left: 'slope', right: 'ceiling' } });
+    ai.call('beamBox.update', { beamBoxIds: [beamBoxId], upToLeft: 'ceiling' });
+    expect(box().left).toEqual(['rovný podhled, čelo']);
+  });
 });

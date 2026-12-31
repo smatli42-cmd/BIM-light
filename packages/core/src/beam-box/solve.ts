@@ -109,6 +109,7 @@ const sameSide = (a: BoxSide, b: BoxSide): boolean =>
   near(a.x, b.x) &&
   near(a.top, b.top) &&
   near(a.tilt, b.tilt) &&
+  near(a.rise ?? 0, b.rise ?? 0) &&
   near(a.from ?? 0, b.from ?? 0) &&
   a.surface?.id === b.surface?.id;
 
@@ -248,15 +249,17 @@ export function solveBox(whole: Model, box: BeamBox): BoxSolved | null {
     alone: Math.max(h.z1 ?? zb + (axis?.depth ?? 0), zb + t),
   };
   const { list, caps } = lengthOf(c, box, h, xs, t);
-  const along = (x: number, out: 1 | -1, mode: BeamBox['faces']['left']) =>
-    filled(
+  const along = (x: number, out: 1 | -1, key: 'left' | 'right') => {
+    const wish = { face: box.faces[key], upTo: box.upTo?.[key] ?? 'ceiling' } as const;
+    return filled(
       list.slice(1).map((s1, i) => {
         const s0 = list[i] as number;
-        return { s0, s1, side: sideAt(c, (s0 + s1) / 2, x, out, mode) };
+        return { s0, s1, side: sideAt(c, (s0 + s1) / 2, x, out, wish) };
       }),
-      freeSide(x, c.alone, mode),
+      freeSide(x, c.alone, wish.face),
     );
-  const spans = joinSides(along(xs[0], -1, box.faces.left), along(xs[1], 1, box.faces.right));
+  };
+  const spans = joinSides(along(xs[0], -1, 'left'), along(xs[1], 1, 'right'));
   const fill = spans.length ? (beside?.fill ?? null) : null;
   return { box, hull: h, layers, thickness: t, fill, bottom: zb, width, spans, caps, auto };
 }

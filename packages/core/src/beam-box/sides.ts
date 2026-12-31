@@ -10,7 +10,7 @@ import { wallFootprint } from '../wall-roof/footprint.ts';
 import { zAt } from '../wall-roof/underside.ts';
 import { atBox, type BoxFrame } from './hull.ts';
 import { surfaceAt, type BoxSurface } from './surfaces.ts';
-import type { BeamBoxFace } from './types.ts';
+import type { BeamBoxFace, BeamBoxUpTo } from './types.ts';
 
 export interface BoxSide {
   /** Na co strana navazuje: rovný podhled, šikmina, líc stěny, nebo nic. */
@@ -25,6 +25,10 @@ export interface BoxSide {
   readonly from: number | null;
   /** Sklon navazující šikminy od kaslíku dolů (tangens); 0 = nenavazuje na šikminu. */
   readonly tilt: number;
+  /** Sklon šikminy, která od čela stoupá (tangens); chybí = k čelu dojde rovný podhled nebo nic. */
+  readonly rise?: number;
+  /** Jde tu volit, jestli k čelu dojde rovný strop, nebo šikmina? */
+  readonly choice?: true;
 }
 
 interface PlanWall {
@@ -107,10 +111,9 @@ function flatBeyond(
 
 /** Šikmina klesající od kaslíku: kde ji dno ve výšce `zb` protne. */
 function slopeMeets(c: SideContext, s: number, x: number, out: 1 | -1, f: BoxSurface): BoxSide | null {
-  const { r, t } = c.frame;
+  const { r } = c.frame;
   const fall = -out * (f.plane.a * r.x + f.plane.b * r.y);
-  const along = f.plane.a * t.x + f.plane.b * t.y;
-  if (fall < LEVEL || Math.abs(along) > 0.01) return null;
+  if (fall < LEVEL || !level(c, f)) return null;
   const at = x + (out * (zAt(f.plane, atBox(c.frame, s, x)) - c.zb)) / fall;
   if (Math.abs(at - x) > REACH) return null;
   const there = surfaceAt(c.surfaces, atBox(c.frame, s, at + out * BESIDE), [c.window[0] - 50, c.window[1]]);
@@ -128,8 +131,33 @@ function slopeBeyond(c: SideContext, s: number, x: number, out: 1 | -1): BoxSide
   return null;
 }
 
+/** Jde šikmina podél kaslíku vodorovně? Jinak by čelo mělo po délce různou výšku. */
+const level = ({ frame: { t } }: SideContext, f: BoxSurface): boolean =>
+  Math.abs(f.plane.a * t.x + f.plane.b * t.y) <= 0.01;
+
+/** Čelo až k šikmině, která od kaslíku stoupá. */
+function slopeFace(c: SideContext, s: number, x: number, out: 1 | -1, f: BoxSurface): BoxSide {
+  const { r } = c.frame;
+  const rise = out * (f.plane.a * r.x + f.plane.b * r.y);
+  const top = zAt(f.plane, atBox(c.frame, s, x));
+  return { join: 'slope', face: true, x, top, surface: f, from: null, tilt: 0, rise };
+}
+
+/** Vystoupí kaslík ze šikminy jako schod? Šikmina od něj stoupá, podél něj je vodorovná a u hrany je výš než dno. */
+function steps(c: SideContext, s: number, x: number, out: 1 | -1, f: BoxSurface): boolean {
+  const { top, rise = 0 } = slopeFace(c, s, x, out, f);
+  return level(c, f) && rise > LEVEL && top > c.zb + 0.5;
+}
+
+/** Jak má strana vypadat: čelo a co k němu dojde v šikmině. */
+export interface SideWish {
+  readonly face: BeamBoxFace;
+  readonly upTo: BeamBoxUpTo;
+}
+
 /** Strana v místě `s`; null = není tu podhled ani stěna. */
-export function sideAt(c: SideContext, s: number, x: number, out: 1 | -1, mode: BeamBoxFace): BoxSide | null {
+export function sideAt(c: SideContext, s: number, x: number, out: 1 | -1, wish: SideWish): BoxSide | null {
+  const mode = wish.face;
   const beside = atBox(c.frame, s, x + out * BESIDE);
   // Nad stěnou připojenou ke střeše je střecha, dno ale dojde k jejímu líci.
   if (inWall(c.walls, beside, c.zb + 1))
@@ -140,13 +168,13 @@ export function sideAt(c: SideContext, s: number, x: number, out: 1 | -1, mode: 
   if (slope) return slope;
   if (mode === 'no') return slopeBeyond(c, s, x, out) ?? { ...open(x, c.alone, false), surface: f };
   const flat = f.kind === 'flat' ? { f, from: null } : flatBeyond(c, s, x, out);
-  if (!flat) {
-    const top = zAt(f.plane, atBox(c.frame, s, x));
-    return { join: 'slope', face: true, x, top, surface: f, from: null, tilt: 0 };
-  }
+  if (!flat) return slopeFace(c, s, x, out, f);
+  const choice = f.kind === 'slope' && steps(c, s, x, out, f) ? ({ choice: true } as const) : {};
+  if (choice.choice && wish.upTo === 'slope') return { ...slopeFace(c, s, x, out, f), ...choice };
   const top = zAt(flat.f.plane, atBox(c.frame, s, x));
   // Podhled ve výšce dna: dno na něj navazuje rovnou.
-  return { join: 'flat', face: top > c.zb + 0.5, x, top, surface: flat.f, from: flat.from, tilt: 0 };
+  const own = { x, top, surface: flat.f, from: flat.from, tilt: 0, ...choice };
+  return { join: 'flat', face: top > c.zb + 0.5, ...own };
 }
 
 export const freeSide = (x: number, top: number, mode: BeamBoxFace): BoxSide => open(x, top, mode !== 'no');

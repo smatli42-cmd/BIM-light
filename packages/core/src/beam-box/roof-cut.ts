@@ -57,8 +57,7 @@ function spanCuts(b: BoxSolved, p: BoxSpan, clad: { count: number; deep: number 
   const [f, zb, t] = [b.hull.frame, b.bottom, b.thickness];
   const length = [along(f, p.s0), flip(along(f, p.s1))];
   const onSlope = (e: BoxSide) => e.join === 'slope' && !e.face;
-  const flats = SIDES.map((k) => p[k]).filter((e) => e.join === 'flat' && e.face);
-  const top = Math.max(zb, ...flats.map((e) => e.top));
+  const top = Math.max(zb, ...SIDES.map((k) => p[k]).flatMap((e) => (e.face && e.surface ? [e.top] : [])));
   /** Mez kaslíku na straně: pokos se šikminou, jinak hrana posunutá o `by` dovnitř. */
   const edge = (k: Side, at: (e: BoxSide) => number) => {
     const e = p[k];
@@ -98,9 +97,11 @@ function capCuts(b: BoxSolved, core: number, clad: number): Shape[] {
       below(Math.max(p.left.top, p.right.top) + t),
     ],
   });
+  // Pod samotnou šikminou sahá čelo jen k jejímu obložení, izolace nad ním zůstane.
+  const flat = (p: BoxSpan | undefined) => p && SIDES.some((k) => p[k].join !== 'slope');
   return [
-    ...(caps.start && first ? [cap(first, first.s0, first.s0 + t)] : []),
-    ...(caps.end && last ? [cap(last, last.s1 - t, last.s1)] : []),
+    ...(caps.start && first && flat(first) ? [cap(first, first.s0, first.s0 + t)] : []),
+    ...(caps.end && last && flat(last) ? [cap(last, last.s1 - t, last.s1)] : []),
   ];
 }
 

@@ -5,8 +5,10 @@ import {
   BOX_WIDTH,
   FACE_MODES,
   MAX_BOX_GAP,
+  UP_TO_MODES,
   type BeamBox,
   type BeamBoxFace,
+  type BeamBoxUpTo,
 } from '../../beam-box/types.ts';
 import type { Beam } from '../../beam/types.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
@@ -36,6 +38,8 @@ export interface BoxProps {
   vapour?: OrAuto<boolean>;
   faceLeft?: BeamBoxFace;
   faceRight?: BeamBoxFace;
+  upToLeft?: BeamBoxUpTo;
+  upToRight?: BeamBoxUpTo;
   startOffset?: OrAuto<number>;
   endOffset?: OrAuto<number>;
 }
@@ -49,6 +53,13 @@ const face = (side: string) =>
   S.enumOf(
     FACE_MODES,
     `čelo ${side} ve směru osy trámu: auto = podle sousedního podhledu (u šikminy žádné), yes, no`,
+  );
+
+const upTo = (side: string) =>
+  S.enumOf(
+    UP_TO_MODES,
+    `co dojde k čelu ${side} v šikmině, která od kaslíku stoupá: ceiling = rovný strop se ke kaslíku protáhne (výchozí), ` +
+      'slope = šikmina pokračuje až k čelu a kaslík z ní vystoupí jen jako schod',
   );
 
 export const BOX_SCHEMA = {
@@ -87,6 +98,8 @@ export const BOX_SCHEMA = {
   },
   faceLeft: face('vlevo'),
   faceRight: face('vpravo'),
+  upToLeft: upTo('vlevo'),
+  upToRight: upTo('vpravo'),
   startOffset: {
     description: 'odsazení začátku kaslíku od začátku trámu (mm, kladné = kratší); auto = podle trámu a stěn',
     oneOf: [{ type: 'number' as const }, auto],
@@ -175,7 +188,17 @@ export function withProps(
     const v = vapourOf(model, newId);
     [model, box] = [v.model, { ...box, vapour: v.vapour ?? false }];
   }
-  return { model, box: withEnds(box, p) };
+  return { model, box: withUpTo(withEnds(box, p), p) };
+}
+
+/** Zapisuje se jen odchylka od výchozího rovného stropu. */
+function withUpTo(b: BeamBox, p: BoxProps): BeamBox {
+  if (!p.upToLeft && !p.upToRight) return b;
+  const left = (p.upToLeft ?? b.upTo?.left) === 'slope';
+  const right = (p.upToRight ?? b.upTo?.right) === 'slope';
+  const rest = without(b, 'upTo');
+  if (!left && !right) return rest;
+  return { ...rest, upTo: { ...(left && { left: 'slope' }), ...(right && { right: 'slope' }) } };
 }
 
 function withEnds(b: BeamBox, p: BoxProps): BeamBox {

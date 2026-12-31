@@ -135,6 +135,9 @@ ho v ukázce [kaslík na trám](ukazka:kaslik).
 - **Skladba** je z podhledu vedle: sádrokarton a parozábrana. Nad trámem deska není.
 - **V lomu rovného stropu a šikminy** má kaslík jen jedno čelo. Rovný strop se k němu protáhne a šikmina začne až od dna.
   Střecha se upraví jen zdola, krytina a fasáda zůstanou celé.
+- **K čelu dojde** (*Čela a konce*) volíš u boku v šikmině, která od kaslíku stoupá: *rovný strop* se ke kaslíku protáhne, nebo
+  *šikmina* pokračuje až k čelu a kaslík z ní vystoupí jen jako schod. Obojí je v ukázce
+  [kaslík v šikmině](ukazka:kaslik-sikmina).
 - **Vlevo a Vpravo** v panelu je při otevřeném řezu stejně jako v něm, jinak ve směru osy trámu. Strana, na jejímž poli máš
   myš, se na výkrese zvýrazní.
 - **Příčky** kaslík nepřeruší, jeden vede přes víc místností.

@@ -1,7 +1,8 @@
 // Strany kaslíku v panelu: odsazení od trámu, čela a konce.
-import { MAX_BOX_GAP, type BeamBoxFace, type BoxSideKey } from '@bim-light/core';
+import { MAX_BOX_GAP, type BeamBoxFace, type BeamBoxUpTo, type BoxSideKey } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { flag } from '../../flags.ts';
 import { hotFocus, seenSides, setHotSide } from '../../session/box-side.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
@@ -11,6 +12,7 @@ import { AutoNumber, same, type Part } from './box-fields.tsx';
 
 const GAP_FIELD = { left: 'gapLeft', right: 'gapRight', bottom: 'gapBottom' } as const;
 const FACE_FIELD = { left: 'faceLeft', right: 'faceRight' } as const;
+const UP_TO_FIELD = { left: 'upToLeft', right: 'upToRight' } as const;
 
 /** Popis stran: podle otevřeného řezu, jinak podle osy trámu. */
 const meaning = (seen: unknown) =>
@@ -94,6 +96,29 @@ const FACES: [BeamBoxFace, string][] = [
   ['no', 'ne'],
 ];
 
+const UP_TO: [BeamBoxUpTo, string][] = [
+  ['ceiling', 'rovný strop'],
+  ['slope', 'šikmina'],
+];
+
+/** Co dojde k čelu; jen u boku v šikmině, která od kaslíku stoupá. */
+function UpTo(p: Part & { side: 'left' | 'right'; at: 'left' | 'right'; label: string }) {
+  const { s, list, side } = p;
+  const offered = list.every((b) => b.box.upTo?.[side] || b.spans.some((x) => x[side].choice));
+  if (!flag('kaslik-sikmina') || !offered) return null;
+  return (
+    <SideField s={s} side={side}>
+      <Select
+        label={p.label}
+        testid={`beambox-upto-${p.at}`}
+        value={same(list.map((b) => b.box.upTo?.[side] ?? 'ceiling')) ?? ''}
+        options={UP_TO}
+        on={(v) => v && p.set({ [UP_TO_FIELD[side]]: v })}
+      />
+    </SideField>
+  );
+}
+
 export function Ends({ s, list, set }: Part) {
   const seen = seenSides(s, list);
   const [first, second] = seen ?? ['left', 'right'];
@@ -121,7 +146,9 @@ export function Ends({ s, list, set }: Part) {
   return (
     <Section title="Čela a konce" info={`${meaning(seen)} Kladné odsazení konce kaslík zkrátí.`}>
       {face(first, 'left', 'Čelo vlevo')}
+      <UpTo {...{ s, list, set }} side={first} at="left" label="K čelu vlevo dojde" />
       {face(second, 'right', 'Čelo vpravo')}
+      <UpTo {...{ s, list, set }} side={second} at="right" label="K čelu vpravo dojde" />
       {end('start', 'Od začátku trámu (mm)')}
       {end('end', 'Od konce trámu (mm)')}
     </Section>

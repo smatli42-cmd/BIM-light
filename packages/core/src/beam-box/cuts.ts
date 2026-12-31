@@ -40,6 +40,18 @@ const boxesAt = (m: Model, z: number, status: Status): PlanePolygon[] =>
     .flatMap(boxOutlines)
     .map((r) => ({ outer: ccwRing(r), holes: [] }));
 
+/** Půdorysy kaslíků, ke kterým dojde šikmina podhledu `id`: pod kaslíkem její desky nejsou. */
+const boxesOnSlope = (m: Model, id: string): PlanePolygon[] =>
+  solvedBoxes(m)
+    .filter((b) => b.box.variant.kind === 'main')
+    .flatMap((b) =>
+      boxOutlines(b).filter((_, i) => {
+        const p = b.spans[i];
+        return [p?.left, p?.right].some((e) => e?.join === 'slope' && e.surface?.id === id);
+      }),
+    )
+    .map((r) => ({ outer: ccwRing(r), holes: [] }));
+
 /** Leží bod na kaslíku, který zasahuje do podhledu ve výšce `z`? */
 export const boxAt = (m: Model, p: Vec2, z: number): boolean =>
   hasBoxes(m) &&
@@ -71,6 +83,7 @@ export function boxedCeiling(m: Model, s: CeilingSolved): CeilingSolved {
     );
     return polygons.length ? [{ ...r, polygons }] : [];
   });
+  gone.push(...(s.slopes.length ? boxesOnSlope(m, s.ceiling.id) : []));
   if (!gone.length) return s;
   const slopes = s.slopes.flatMap((p) => {
     const polygons = real(gone.reduce((a, g) => minus(a, [g]), [...p.polygons]));
