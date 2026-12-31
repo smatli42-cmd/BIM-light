@@ -1,7 +1,6 @@
 // Tělesa napojeného stropu a ořez střechy (pokyn uživatele 2026-12-01, vzor Archicad). Strop: obrys se
 // prodlouží po spádu napojených rovin (hrana nejblíž okapu se posune za okap), každá vrstva je hranol od
-// spodního po horní líc oříznutý pokosem (joint.ts). Střecha: společné vrstvy roviny se oříznou pokosem,
-// nad stropem zůstanou jen zbylé vrstvy. Čte 3D, řez, výkazy i IFC – jeden výpočet.
+// spodního po horní líc oříznutý pokosem (joint.ts). Ořez střechy nad stropem je v roof-clip.ts. Čte 3D, řez, výkazy i IFC – jeden výpočet.
 import type { Vec3 } from '../covering/frame.ts';
 import { intersectPolys, planePolygon, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
@@ -10,9 +9,8 @@ import { readValue } from '../memo/read-value.ts';
 import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
-import { clipPrismAll, type LayerPrism } from './clip.ts';
 import { splitLayer, wholeLayer, type LayerPart } from './layer-body.ts';
-import { slabRoofJoints, type HalfSpace } from './joint.ts';
+import { slabRoofJoints } from './joint.ts';
 import { slabLayers } from './layers.ts';
 import { ceilingPlan } from './zones.ts';
 
@@ -70,26 +68,6 @@ function compute(model: Model, slab: Slab): CeilingLayer[] {
 /** Tělesa vrstev napojeného stropu (odspodu); prázdné = strop není napojený. */
 export const ceilingSolids = (model: Model, slab: Slab): CeilingSolid[] =>
   ceilingLayers(model, slab).flatMap((l) => l.solids);
-
-/** Ořez střechy napojenými stropy: rovina → poloprostor, který si nechají její společné vrstvy. */
-export function roofClips(model: Model, roofId: Id): { plane: number; shared: number; keep: HalfSpace }[] {
-  return joinedCeilings(model, roofId).flatMap((s) =>
-    slabRoofJoints(model, s).flatMap((j) =>
-      j.roofKeep ? [{ plane: j.plane, shared: j.shared, keep: j.roofKeep }] : [],
-    ),
-  );
-}
-
-/** Ořízne společné vrstvy tělesa roviny střechy (roof/solids.ts) – vrátí null, když vrstva nad stropem zmizí. */
-export function clipRoofSolid<T extends LayerPrism & { plane: number; layer: number }>(
-  clips: ReturnType<typeof roofClips>,
-  s: T,
-): T | null {
-  const hs = clips.filter((c) => c.plane === s.plane && s.layer < c.shared).map((c) => c.keep);
-  if (!hs.length) return s;
-  const p = clipPrismAll(s, hs);
-  return p ? { ...s, ...p } : null;
-}
 
 const area2 = (pts: readonly Vec3[]) =>
   Math.abs(

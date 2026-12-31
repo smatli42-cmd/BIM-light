@@ -64,6 +64,12 @@ const cutEdges = (list: readonly RoofSolid[]) =>
     }),
   );
 
+/** Roviny s vrstvou z více těles. */
+const splitPlanes = (whole: readonly RoofSolid[]) =>
+  whole
+    .filter((p, i) => whole.findIndex((q) => q.plane === p.plane && q.layer === p.layer) !== i)
+    .map((p) => p.plane);
+
 /** Hrany čelního prkna a žlabu (STAV-strechy P3): obrys čel a podélné hrany v rozích (u žlabu okraje). */
 function profileEdges(s: EdgeProfileSolid): number[] {
   const n = s.bottom.length;
@@ -83,8 +89,9 @@ export function roofSolids3d(model: Model, roof: Roof): Solid[] {
   const profiles = roofEdgeSolids(model, roof);
   const last = Math.max(0, ...whole.map((p) => p.layer));
   const geo = roofGeometry(model, roof);
-  // Rovina s přesahem oříznutým o nižší krytinu (roof/overlap-cut.ts) má hrany podle oříznutých těles.
-  const lifted = overlapPlanes(geo, whole);
+  // Rovina s přesahem oříznutým o nižší krytinu (roof/overlap-cut.ts) a rovina, kterou jen zčásti ořezává napojený
+  // strop (slab-roof/roof-clip.ts), má hrany podle oříznutých těles.
+  const lifted = new Set([...overlapPlanes(geo, whole), ...splitPlanes(whole)]);
   const plain = whole.filter((p) => !lifted.has(p.plane));
   const trimmed = overhangClips(model, roof, geo, roofLayers(model, roof)).length > 0;
   const edges = trimmed

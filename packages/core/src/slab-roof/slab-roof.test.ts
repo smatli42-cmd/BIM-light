@@ -59,7 +59,8 @@ describe('pokyn uživatele 2026-12-01 / strop podkroví napojený na střechu', 
     const top = (layer: number) =>
       Math.max(
         ...roofSolids(m, roof)
-          .filter((s) => s.layer === layer)
+          // Přesah štítu leží mimo strop a skladbu má celou (nálezy z praxe 30. 12. 2026).
+          .filter((s) => s.layer === layer && (layer > 2 || s.top.some((p) => p.x > 1 && p.x < 9999)))
           .flatMap((s) => s.top.map((p) => p.z)),
       );
     for (const layer of [0, 1, 2]) expect(top(layer)).toBeLessThanOrEqual(5200.1);

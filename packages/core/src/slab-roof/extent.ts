@@ -1,6 +1,7 @@
 // Kam až smí prodloužení napojeného stropu (nálezy ze skutečného projektu 30. 12. 2026): za hranou obrysu ho zastaví
 // líc stěny, která prochází jeho výškou, sousední strop a obrys střechy. Co je za překážkou po spádu (ve „stínu“),
 // strop nepokryje. Průsečík se střechou počítá dál pokos (joint.ts); tady jde jen o půdorys.
+import { insideRing } from '../covering/clip-line.ts';
 import {
   difference,
   intersectPolys,
@@ -11,7 +12,13 @@ import {
 } from '../covering/polygon.ts';
 import { cleanRing, snapRing } from '../footing/rings.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
+import { readValue } from '../memo/read-value.ts';
+import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
+import { planeZ, roofGeometry } from '../roof/planes.ts';
+import { findRoof } from '../roof/queries.ts';
 import { signedArea, slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
@@ -49,21 +56,60 @@ function along(ring: readonly Vec2[], down: Vec2): boolean {
   return Math.abs(a * down.x + b * down.y) > ALONG * Math.hypot(a, b);
 }
 
-/** Prochází stěna výškou stropu (z0–z1)? Stěna připojená k téže střeše dojde až k ní, tedy ano. */
-function crosses(model: Model, w: Wall, slab: Slab, [z0, z1]: readonly [number, number]): boolean {
-  if (w.roofAttach?.roofId === slab.roofJoin?.roofId) return true;
-  const h = wallHeight(model, w);
-  return h.top > z0 + 1 && h.bottom < z1 - 1;
+/** Nejvyšší bod roviny jiné střechy nad stěnou – z rovin, ne z těles: ta závisí zase na stropech pod ní. */
+function roofTopOver(model: Model, roofId: Id, ring: readonly Vec2[]): number {
+  const roof = findRoof(model, roofId);
+  if (!roof) return Number.NEGATIVE_INFINITY;
+  const geo = roofGeometry(model, roof);
+  return Math.max(
+    ...ring.flatMap((q) =>
+      geo.planes.filter((p) => insideRing(q, p.polygon)).map((p) => planeZ(geo, p.edge, q)),
+    ),
+    Number.NEGATIVE_INFINITY,
+  );
 }
+
+interface PlanWall {
+  readonly path: Wall['path'];
+  readonly ring: readonly Vec2[];
+  readonly crosses: boolean;
+}
+
+/** Stěny stejné fáze: prochází výškou stropu (stěna připojená k téže střeše dojde až k ní), nebo končí pod ním. */
+const wallsBy = modelMemo(
+  (slabId: Id) => slabId,
+  (model, slabId: Id): PlanWall[] => {
+    const slab = model.elements[slabId];
+    if (slab?.category !== 'slab') return [];
+    const lv = slabLevels(model, slab);
+    return allWalls(model).flatMap((w) => {
+      if (!canJoinStatus(w.status, slab.status)) return [];
+      const ring = ccw(wallFootprint(model, w));
+      const roofId = w.roofAttach?.roofId;
+      if (roofId === slab.roofJoin?.roofId) return [{ path: w.path, ring, crosses: true }];
+      const h = roofId ? resolveHeight(model, w.height) : wallHeight(model, w);
+      const top = roofId ? Math.max(h.top, roofTopOver(model, roofId, ring)) : h.top;
+      if (h.bottom >= lv.top - 1) return [];
+      return [{ path: w.path, ring, crosses: top > lv.bottom + 1 }];
+    });
+  },
+  40,
+);
+
+const planWalls = (model: Model, slab: Slab): readonly PlanWall[] =>
+  readValue(model, `ceilingWalls/${slab.id}`, (m) => wallsBy(m, slab.id));
+
+/** Půdorysy stěn, které procházejí výškou stropu. */
+export const crossingWalls = (model: Model, slab: Slab): (readonly Vec2[])[] =>
+  planWalls(model, slab).flatMap((w) => (w.crosses ? [w.ring] : []));
+
+/** Stěny, které končí pod stropem. */
+export const lowWalls = (model: Model, slab: Slab) => planWalls(model, slab).filter((w) => !w.crosses);
 
 /** Překážky v půdorysu: stěny procházející výškou stropu a ostatní stropy. */
 function obstacles(model: Model, slab: Slab) {
   const { bottom, top } = slabLevels(model, slab);
-  const walls = allWalls(model).flatMap((w) =>
-    canJoinStatus(w.status, slab.status) && crosses(model, w, slab, [bottom, top])
-      ? [{ ring: ccw(wallFootprint(model, w)), wall: true }]
-      : [],
-  );
+  const walls = crossingWalls(model, slab).map((ring) => ({ ring, wall: true }));
   const slabs = allSlabs(model).flatMap((s) => {
     if (s.id === slab.id || !canJoinStatus(s.status, slab.status)) return [];
     const lv = slabLevels(model, s);

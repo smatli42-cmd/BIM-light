@@ -83,6 +83,11 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
   const last = Math.max(0, ...solids.map((s) => s.layer));
   const surface = (p: RoofPlane, layer: number, side: 'top' | 'bottom') =>
     solids.find((s) => s.plane === p.edge && s.layer === layer)?.[side] ?? p.polygon;
+  // Spodní líc rozdělí napojený strop: nad ním společné vrstvy nejsou, vedle něj ano (slab-roof/roof-clip.ts).
+  const lower = (p: RoofPlane) => {
+    const own = solids.filter((s) => s.plane === p.edge && s.layer === 0).map((s) => s.bottom);
+    return own.length ? own : [p.polygon];
+  };
   const cut = (model.storeys[roof.storeyId]?.elevation ?? 0) + cutPlane;
   const line = (a: Vec2, b: Vec2, s: Stroke, role: string): Primitive => ({
     kind: 'line',
@@ -109,7 +114,7 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
     const gone = [...holes, ...endedAreas(pairs, p.edge, surface(p, last, 'top'))];
     const faces: [readonly Vec2[], number][] = [
       [surface(p, last, 'top'), offsets.at(-1) ?? 0],
-      [surface(p, 0, 'bottom'), offsets[0] ?? 0],
+      ...lower(p).map((poly): [readonly Vec2[], number] => [poly, offsets[0] ?? 0]),
     ];
     for (const [poly, d] of faces)
       for (const [a0, b0] of contour(geo, p, poly, cut - d * sec))

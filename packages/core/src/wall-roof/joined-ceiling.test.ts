@@ -1,7 +1,5 @@
 // Štít nad stropem napojeným na střechu (ukázka domu s podkrovím, fronta-nalezu-2 DP-4).
 import { describe, expect, it } from 'vitest';
-import { roofLayerOffsets, roofLayers } from '../roof/queries.ts';
-import type { Roof } from '../roof/types.ts';
 import { fixture } from '../testing/fixture.ts';
 import { vec } from '../geometry/index.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
@@ -24,7 +22,7 @@ function attic(join: boolean) {
   });
   if (join) f.run('slab.joinRoof', { slabId, roofId });
   f.run('wall.attachRoof', { wallIds: [gable], roofId });
-  return { f, gable, roof: f.model.elements[roofId] as Roof };
+  return { f, gable };
 }
 
 /** Rozměry půdorysu ploch. */
@@ -35,15 +33,12 @@ function facesBox(faces: readonly { readonly polygon: readonly { x: number; y: n
 }
 
 describe('fronta-nalezu-2 / DP-4: štít po napojení stropu na střechu', () => {
-  it('štít dojde nad stropem k nejnižší vrstvě, která tam zůstala (ne vodorovně u podhledu)', () => {
+  it('štít mimo obrys stropu dojde k celé skladbě střechy jako bez napojení (ne vodorovně u podhledu)', () => {
+    // Od nálezů z praxe 30. 12. 2026 se střecha odřízne jen nad stropem; štít leží vedle něj.
     const plain = attic(false);
-    const { f, gable, roof } = attic(true);
+    const { f, gable } = attic(true);
     const top = wallHeight(f.model, f.wall(gable)).top;
-    const before = wallHeight(plain.f.model, plain.f.wall(plain.gable)).top;
-    // Společné vrstvy nad stropem zmizely: vrchol štítu je o jejich tloušťku (svisle) výš, ne níž.
-    const D = roofLayerOffsets(roofLayers(f.model, roof));
-    expect(top).toBeGreaterThan(before);
-    expect(top - before).toBeLessThan((D.at(-1) ?? 0) * Math.SQRT2);
+    expect(top).toBeCloseTo(wallHeight(plain.f.model, plain.f.wall(plain.gable)).top, 1);
   });
 
   it('vršek štítu nemá díru ani plochý kus: nikde neklesne pod střechu bez napojení', () => {

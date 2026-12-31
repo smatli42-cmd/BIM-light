@@ -7,6 +7,7 @@ import type { Model } from '../model/types.ts';
 import { planeZ, roofGeometry } from '../roof/planes.ts';
 import { findRoof, roofLayerOffsets, roofLayers } from '../roof/queries.ts';
 import { slabRoofJoints } from './joint.ts';
+import { overCeiling, roofClips } from './roof-clip.ts';
 import { joinedCeilings } from './solids.ts';
 import { overhangLayerStart } from '../roof-overhang/zone.ts';
 
@@ -17,10 +18,11 @@ export function roofLayerStart(model: Model, roofId: Id, plane: number, q: Vec2)
   // Přesah střechy (roof-overhang/): za lícem zdi jen vrstvy, které do přesahu pokračují.
   const over = overhangLayerStart(model, roof, roofGeometry(model, roof), plane, q);
   if (over) return over;
-  const joints = joinedCeilings(model, roofId)
-    .flatMap((s) => slabRoofJoints(model, s))
-    .filter((j) => j.plane === plane && j.shared > 0);
-  if (!joints.length) return 0;
+  const joints = joinedCeilings(model, roofId).flatMap((s) =>
+    slabRoofJoints(model, s).filter((j) => j.plane === plane && j.shared > 0),
+  );
+  if (!joints.length || !roofClips(model, roofId).some((c) => c.plane === plane && overCeiling(c, q)))
+    return 0;
   const geo = roofGeometry(model, roof);
   const p = geo.planes.find((x) => x.edge === plane);
   if (!p) return 0;
