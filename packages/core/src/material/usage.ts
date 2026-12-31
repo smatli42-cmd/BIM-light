@@ -40,6 +40,7 @@ export function materialUsage(model: Model, materialId: Id): MaterialUsage {
     Object.values(model.cabinets ?? {}).filter((c) => cabinetMaterialIds(c, model).includes(materialId))
       .length +
     Object.values(model.worktops ?? {}).filter((w) => w.materialId === materialId).length +
+    Object.values(model.openings).filter((o) => held.has(o.id)).length +
     Object.values(model.footings).filter((x) => held.has(x.typeId)).length +
     Object.values(model.ceilings).filter((x) => ceilingTypeIds(x).some((id) => held.has(id))).length +
     Object.values(model.beamBoxes).filter((x) => held.has(x.id) || (x.typeId && held.has(x.typeId))).length +

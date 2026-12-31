@@ -7,6 +7,7 @@ import type { LibraryRef } from '../model/types.ts';
 import type { GridNode } from '../panel-grid/types.ts';
 import type { OpeningSide } from '../opening/types.ts';
 import type { WindowHardware } from './hardware.ts';
+import type { ShadingOptions, WindowShading } from './shading/types.ts';
 
 export type WindowKind = 'window' | 'door';
 
@@ -158,6 +159,8 @@ export interface WindowType {
   readonly frameless?: boolean;
   /** Překlad nad otvorem (řez); chybí = bez překladu (typy z doby před 2026-12-07). */
   readonly lintel?: WindowLintel;
+  /** Venkovní stínění (žaluzie, roleta, screen); chybí = bez stínění. */
+  readonly shading?: WindowShading;
   /**
    * Střešní okno (návrh střešních oken 3.1): okno osazené kolmo do roviny střechy; chybí = okno ve stěně.
    * Rozměr typu zůstává stavební otvor (jako u ostatních oken), rám = otvor − 2 × spára.
@@ -230,6 +233,8 @@ export interface OpeningFill {
   readonly labelTypes?: Readonly<Partial<Record<LabelSpot, Id>>>;
   /** Odkazová čára kolečka jen u tohoto kusu: true = automaticky, false = nikdy; chybí = podle typu. */
   readonly tagLeader?: boolean;
+  /** Stínění jen u tohoto kusu (co chybí, platí z typu); null = kus stínění nemá, chybí = podle typu. */
+  readonly shading?: ShadingOptions | null;
 }
 
 export const STRAIGHT: Reveal = {

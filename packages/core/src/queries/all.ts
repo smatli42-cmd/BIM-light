@@ -23,7 +23,7 @@ import { hatchList, materialLibrary, materialList } from './materials.ts';
 import { materialPriorities } from './priorities.ts';
 import { openingList } from './openings.ts';
 import { openingRevealQuery } from './opening-reveal.ts';
-import { windowList, windowTemplateList, windowTypeList } from './windows.ts';
+import { windowFacade, windowList, windowTemplateList, windowTypeList } from './windows.ts';
 import { roofWindowList } from './roof-windows.ts';
 import { projectInfo, projectInfoStandard } from './project.ts';
 import { pieceDrawingList } from './piece-drawings.ts';
@@ -179,6 +179,7 @@ export const CORE_QUERIES = [
   openingList,
   openingRevealQuery,
   windowList,
+  windowFacade,
   roofWindowList,
   windowTypeList,
   windowTemplateList,

@@ -55,6 +55,8 @@ export interface RevealSide {
   readonly insulation: SideTop;
   /** Povrch zalomit i dole (otvor s parapetem bez parapetní desky). */
   readonly bottom: boolean;
+  /** Povrch se nahoře nezalomí: nad oknem je kastlík stínění (window/shading). */
+  readonly flatTop?: boolean;
 }
 
 export interface RevealInput {
@@ -155,7 +157,7 @@ function stackSide(
     } else if (p.bent.has(l.index)) {
       const a = l.hi - l.lo;
       const bottom = depth.bottom + (p.side.bottom ? a : 0);
-      wrapTo(l, 'finish', deepen({ side: a, top: a }, bottom));
+      wrapTo(l, 'finish', deepen({ side: a, top: p.side.flatTop ? 0 : a }, bottom));
     }
     own.set(l.index, depth);
   }

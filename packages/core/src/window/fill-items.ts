@@ -1,6 +1,7 @@
 // Položky kresby společné oknům a dveřím (NZ3, akceptační list 2 a 5–6): stejné části mají okno i dveře, ale
 // každé svůj klíč (`window.*` / `door.*`) jako kategorie Okna a Dveře v Revitu – skrytí kování dveří neskryje
 // kování oken. Generátor volí předponu podle druhu typu (`fillPrefix`).
+import { shadingItems } from './shading/draw-items.ts';
 import { ALWAYS, FROM, type ItemDetail, type ItemValue } from '../style/items/types.ts';
 
 export type FillPrefix = 'window' | 'door';
@@ -47,6 +48,7 @@ export function fillItems<P extends FillPrefix>(p: P, group: string, it: string,
     ...planFillItems(p, group, it, noun),
     ...revealItems(p, group, noun),
     ...viewFillItems(p, group, noun),
+    ...shadingItems(p, group, noun),
   ] as const;
 }
 

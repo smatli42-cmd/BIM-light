@@ -15,6 +15,8 @@ import { ROOF_WINDOW_TEMPLATES, WINDOW_TEMPLATES } from '../window/library.ts';
 import { hardwareText } from '../window/hardware.ts';
 import { fillPlace } from '../window/place.ts';
 import { sillAboveStorey } from '../opening/geometry.ts';
+import { shadingSummary } from '../window/shading/describe.ts';
+import { facadeWindows } from '../window/shading/facade.ts';
 import { sillShapeOf, sillSideOf } from '../window/sill.ts';
 import { allTags } from '../window/tags.ts';
 import { DEFAULT_INSULATION_OVERLAP, insulationOverlaps } from '../opening/insulation-overlap.ts';
@@ -98,6 +100,7 @@ export function typeSummary(m: Model, t: WindowType) {
     door: t.door,
     railing: t.railing,
     lintel: t.lintel ?? null,
+    shading: t.shading ?? null,
     hardware: t.hardware,
     hardwareText: hardwareText(t.hardware),
     props: t.props,
@@ -118,7 +121,7 @@ export const windowTypeList = defineQuery<{ kind?: 'window' | 'door' }, unknown>
     'Typy oken a dveří v projektu: značka, název, druh, rozměr otvoru a rámu, spára, parapet, tvar, rám, ' +
     'osazení, ostění, přetažení zateplení přes rám (insulationOverlap), zateplení v ostění (insulationReveal), ' +
     'obojí nahoře zvlášť (insulationOverlapTop, insulationRevealTop; null = stejné jako na stranách), ' +
-    'napojení vrstev stěny (revealWrap vně / uvnitř: wall / none), parapety, překlad (lintel: on, height, bearing, materialId; null = bez), dveře, zábradlí, kování (hardware + text), vlastnosti, otevírání textem, mřížka polí (grid) a pole ' +
+    'napojení vrstev stěny (revealWrap vně / uvnitř: wall / none), parapety, překlad (lintel: on, height, bearing, materialId; null = bez), venkovní stínění (shading; null = bez), dveře, zábradlí, kování (hardware + text), vlastnosti, otevírání textem, mřížka polí (grid) a pole ' +
     's cestami (path pro windowType.setPanel / splitPanel), počet instancí.',
   group: 'Okno',
   params: S.object({ kind: S.enumOf(['window', 'door'], 'jen okna / dveře') }, []),
@@ -137,7 +140,9 @@ export const windowList = defineQuery<{ storeyId?: string; typeId?: string }, un
     'po stěně), šířka × výška, parapet, strana otvírání (openSide), zrcadlení, L / P (ČSN EN 12519), ' +
     'hloubka rámu od vnějšího líce (frameDepth), tloušťka stěny, označení v popisce (tag: O01, D01…), ' +
     'přetažení zateplení přes rám na stranách a nahoře (insulationOverlap, insulationOverlapTop, mm) a u obloukové stěny tvar parapetů (sillShape: ' +
-    'straight = rovný, wall = podle stěny).',
+    'straight = rovný, wall = podle stěny). Venkovní stínění (shading, null = bez): lamela kind, provedení mount, ' +
+    'šířka žaluzie width, světlá výška pod kastlíkem clearHeight, svazek stack, kastlík boxHeight × boxLength, izolace ' +
+    'za ním insulationBehind, own = úprava jen tohoto kusu, warnings = upozornění.',
   group: 'Okno',
   params: S.object({ storeyId: S.id, typeId: S.id }, []),
   run: (m, p) => {
@@ -174,9 +179,21 @@ export const windowList = defineQuery<{ storeyId?: string; typeId?: string }, un
             ...(pl.wall.path.kind === 'arc'
               ? { sillShape: { inner: sillShapeOf(pl.fill, 'inner'), outer: sillShapeOf(pl.fill, 'outer') } }
               : {}),
+            shading: shadingSummary(m, o),
             status: o.status,
           },
         ];
       });
   },
+});
+
+export const windowFacade = defineQuery<{ openingId: string }, unknown>({
+  name: 'window.facade',
+  label: 'Okna fasády',
+  description:
+    'Okna stejné fasády jako zadané okno: obvodové stěny stejného směru ve všech podlažích budovy (ids), a okna, ' +
+    'která stínění mít nemůžou, s důvodem (skipped). Stínění jim dá window.setShading s facadeOf.',
+  group: 'Okno',
+  params: S.object({ openingId: S.id }, ['openingId']),
+  run: (m, p) => facadeWindows(m, p.openingId),
 });

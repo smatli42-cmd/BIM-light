@@ -18,6 +18,7 @@ import type { Wall } from '../wall/types.ts';
 import { isShaped, profileOf, type Profile } from '../window/cut.ts';
 import { fillPlace, type FillPlace } from '../window/place.ts';
 import { STRAIGHT, type WindowType } from '../window/types.ts';
+import { shadingBox, type ShadingBox } from '../window/shading/box.ts';
 import { hiddenReveal } from './hidden.ts';
 import { revealStack, type Inset, type RevealKind, type RevealSide, type RevealStack } from './stack.ts';
 
@@ -46,6 +47,8 @@ export interface OpeningReveal {
   readonly faces: readonly [number, number];
   /** Tvar otvoru zmenšený o vrstvy v ostění. */
   readonly profile: (inset: Inset) => Profile;
+  /** Kastlík venkovního stínění; null = okno bez stínění. */
+  readonly shading: ShadingBox | null;
 }
 
 /** Zástupný typ prázdného otvoru: obdélník s rovným ostěním bez rámu. */
@@ -132,7 +135,7 @@ const last = new WeakMap<Opening, OpeningReveal>();
 function kept(o: Opening, next: OpeningReveal | null): OpeningReveal | null {
   if (!next) return null;
   const old = last.get(o);
-  const data = (r: OpeningReveal) => [r.place, r.layers, r.stack];
+  const data = (r: OpeningReveal) => [r.place, r.layers, r.stack, r.shading];
   if (old && sameData(data(old), data(next))) return old;
   last.set(o, next);
   return next;
@@ -148,21 +151,26 @@ function build(model: Model, o: Opening, wall: Wall): OpeningReveal | null {
   );
   const [ext, int] = [sideOf(model, place, 'exterior'), sideOf(model, place, 'interior')];
   const outsideLow = place.inward > 0;
-  const stack = revealStack({
-    layers,
-    half: place.width / 2,
-    frame: o.fill ? frameFaces(place) : undefined,
-    wrap: model.wallTypes[wall.typeId]?.wrapOpenings,
-    low: outsideLow ? ext : int,
-    high: outsideLow ? int : ext,
-  });
+  const stackWith = (flatTop: boolean) => {
+    const out = flatTop ? { ...ext, flatTop } : ext;
+    return revealStack({
+      layers,
+      half: place.width / 2,
+      frame: o.fill ? frameFaces(place) : undefined,
+      wrap: model.wallTypes[wall.typeId]?.wrapOpenings,
+      low: outsideLow ? out : int,
+      high: outsideLow ? int : out,
+    });
+  };
   const depthOf = (lo: number, hi: number): [number, number] => {
     const [a, b] = [(lo - place.vExt) * place.inward, (hi - place.vExt) * place.inward];
     return a <= b ? [a, b] : [b, a];
   };
   const range = (i: number) => depthOf(layers[i]?.lo ?? 0, layers[i]?.hi ?? 0);
   const ends = layers.flatMap((_, i) => range(i));
-  const profiles = new Map<string, Profile>();
+  const profile = profilesOf(place);
+  const shading = shadingBox({ model, place, layers, range, stack: stackWith, profile });
+  const stack = shading?.cuts ? loweredCover(stackWith(true), shading, range) : stackWith(false);
   return {
     place,
     shaped: isShaped(place),
@@ -174,11 +182,26 @@ function build(model: Model, o: Opening, wall: Wall): OpeningReveal | null {
     }),
     range,
     faces: ends.length ? [Math.min(...ends), Math.max(...ends)] : [0, place.thickness],
-    profile: (inset) => {
-      const key = `${inset.side}|${inset.top}|${inset.bottom}`;
-      let pr = profiles.get(key);
-      if (!pr) profiles.set(key, (pr = profileOf(place, inset)));
-      return pr;
-    },
+    profile,
+    shading,
   };
+}
+
+/** Tvary otvoru zmenšené o vrstvy; stejný odstup se počítá jednou. */
+function profilesOf(place: FillPlace): (inset: Inset) => Profile {
+  const profiles = new Map<string, Profile>();
+  return (inset) => {
+    const key = `${inset.side}|${inset.top}|${inset.bottom}`;
+    let pr = profiles.get(key);
+    if (!pr) profiles.set(key, (pr = profileOf(place, inset)));
+    return pr;
+  };
+}
+
+/** Obklad nebo omítka před kastlíkem stažené níž než kastlík (nastavení stínění). */
+function loweredCover(s: RevealStack, b: ShadingBox, range: OpeningReveal['range']): RevealStack {
+  const drop = b.values.coverDrop;
+  if (drop <= 0) return s;
+  const before = (i: number) => range(i)[1] <= b.depth[0] + 1e-6;
+  return { ...s, own: s.own.map((o, i) => (before(i) ? { ...o, top: o.top + drop } : o)) };
 }

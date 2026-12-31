@@ -1,0 +1,68 @@
+// Příkaz window.setShading a data stínění (docs/navrh-venkovni-zaluzie.md): komu jde dát, co se uloží a co přežije.
+import { describe, expect, it } from 'vitest';
+import { checkIntegrity } from '../../integrity/check.ts';
+import { materialHolders } from '../../material/holders.ts';
+import { parseProject, serializeProject } from '../../persistence/index.ts';
+import { shadingSetup } from '../../testing/shading-fixture.ts';
+import { shadingSummary } from '../../window/shading/describe.ts';
+
+const T = 'návrh venkovních žaluzií';
+
+describe(`${T}: příkaz window.setShading`, () => {
+  it(`${T} / Rozhodl Code: kulaté a obloukové okno a oblouková stěna stínění nedostanou`, () => {
+    for (const shape of [{ kind: 'round' }, { kind: 'arch' }, { kind: 'slope', rise: 300 }]) {
+      const s = shadingSetup();
+      s.f.run('windowType.update', { typeId: s.t, shape });
+      expect(() => s.shade({ kind: 'Z-90' }), shape.kind).toThrow(/není obdélníkové/);
+      expect(() => s.f.run('window.setShading', { typeId: s.t, shading: { kind: 'Z-90' } })).toThrow();
+    }
+  });
+
+  it(`${T} / kus přepíše jen svou hodnotu, ostatní dál jdou z typu; null ji vrátí`, () => {
+    const s = shadingSetup();
+    s.f.run('window.setShading', { typeId: s.t, shading: { kind: 'Z-90', offset: 10 } });
+    s.shade({ kind: 'C-80' });
+    expect(s.op().fill?.shading).toEqual({ kind: 'C-80' });
+    expect(s.box().depth[0]).toBe(30);
+    s.f.run('window.setShading', { typeId: s.t, shading: { offset: 0 } });
+    expect(s.box().depth[0]).toBe(20);
+    s.f.run('window.setShading', { openingIds: [s.id], shading: { kind: 'Z-70' } });
+    expect(shadingSummary(s.f.model, s.op())).toMatchObject({ kind: 'Z-70', own: true });
+  });
+
+  it(`${T} / záměna typu okna stínění kusu nesmaže`, () => {
+    const s = shadingSetup();
+    s.shade({ kind: 'Z-90' });
+    const [other] = s.f.run('windowType.create', { template: 'okno-2k' });
+    s.f.run('opening.setFill', { openingIds: [s.id], typeId: other });
+    expect(s.op().fill?.shading).toEqual({ kind: 'Z-90' });
+  });
+
+  it(`${T} / materiál izolace za kastlíkem je hlídaný odkaz: drží materiál a celistvost ho kontroluje`, () => {
+    const s = shadingSetup();
+    const materialId = Object.values(s.f.model.materials).find((m) => m.category === 'Kov')!.id;
+    s.shade({ kind: 'Z-90', materialId });
+    expect(materialHolders(s.f.model, materialId)).toContainEqual({ part: 'openings', id: s.id });
+    expect(checkIntegrity(s.f.model)).toEqual([]);
+    const { [materialId]: _gone, ...materials } = s.f.model.materials;
+    expect(checkIntegrity({ ...s.f.model, materials }).map((x) => x.field)).toContain(
+      'fill.shading.materialId',
+    );
+  });
+
+  it(`${T} / formát: stínění typu i kusu přežije uložení a otevření`, () => {
+    const s = shadingSetup();
+    s.f.run('window.setShading', { typeId: s.t, shading: { kind: 'C-80', drawn: 30 } });
+    s.shade({ boxHeight: 300, rails: 'recessed' });
+    const read = parseProject(serializeProject(s.f.model));
+    if (!read.ok) throw new Error('projekt se neotevřel');
+    const back = read.model;
+    expect(back.openings[s.id]).toEqual(s.op());
+    expect(back.windowTypes[s.t]).toEqual(s.f.model.windowTypes[s.t]);
+  });
+
+  it(`${T} / roleta a screen se zatím odmítnou s vysvětlením`, () => {
+    const s = shadingSetup();
+    expect(() => s.shade({ kind: 'roller' })).toThrow(/zatím nejsou hotové/);
+  });
+});

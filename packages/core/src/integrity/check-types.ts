@@ -90,6 +90,7 @@ function checkStairAndRailingTypes(r: Report): void {
   each(r, 'windowTypes', (t, o) => {
     r.ref(o, 'lintel.materialId', 'materials', t.lintel?.materialId);
     r.ref(o, 'roof.lining.materialId', 'materials', t.roof?.lining?.materialId);
+    r.ref(o, 'shading.materialId', 'materials', t.shading?.materialId);
   });
 }
 

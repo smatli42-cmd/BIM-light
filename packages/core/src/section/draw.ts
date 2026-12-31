@@ -22,6 +22,7 @@ import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
 import { drawMarks, type ProjItem } from './draw-fills.ts';
 import { drawFillCuts, fillCutOccluders, type FillCutItem } from './fill-cut.ts';
+import { drawShadingCuts, shadingOccluders } from './shading-cut.ts';
 import { sectionMemo } from './drawn-model.ts';
 import { sectionItems, type CutItem } from './items.ts';
 import { drawDrainAxes, visibleAxes } from '../item/drain-axis.ts';
@@ -283,7 +284,7 @@ export function buildBody(input: Model, s: Section, sheet: boolean): Body {
   const f = effectiveFrame(model.sectionPresets, s);
   const els = sectionElements(model, s);
   const m = els.model;
-  const { cut: cutItems, proj, fills } = sectionItems(m, s, els, f, log);
+  const { cut: cutItems, proj, fills, shading } = sectionItems(m, s, els, f, log);
   // Terén (terrain/drawing): zemina zakryje, co je za ní; bez terénu se nic nemění.
   const ground = s.piece
     ? { cut: cutItems, covers: cutItems, occluders: [], proj, primitives: [] }
@@ -306,7 +307,7 @@ export function buildBody(input: Model, s: Section, sheet: boolean): Body {
             ground.proj,
             ground.cut,
             ceilingSeamsOf(m, els.slabs, f),
-            [...fillCutOccluders(fills), ...ground.occluders],
+            [...fillCutOccluders(fills), ...shadingOccluders(shading), ...ground.occluders],
             stairHiddenIds(m, s),
           ),
         ),
@@ -322,6 +323,7 @@ export function buildBody(input: Model, s: Section, sheet: boolean): Body {
     ),
     // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
     ...drawFillCuts(fills),
+    ...drawShadingCuts(shading, f),
     ...group(log, 'item', () => visibleAxes(drawDrainAxes(m, s, f), cutItems, proj)),
     ...beamCutCrosses(model, joined),
     ...stairSteelFills(model, joined),

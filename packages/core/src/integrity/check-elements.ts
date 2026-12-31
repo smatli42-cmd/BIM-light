@@ -112,6 +112,7 @@ export function checkElements(r: Report): void {
     checkPlaced(r, o, op);
     r.element(o, 'hostId', req(op.hostId), 'wall');
     if (op.fill) r.ref(o, 'fill.typeId', 'windowTypes', req(op.fill.typeId));
+    r.ref(o, 'fill.shading.materialId', 'materials', op.fill?.shading?.materialId);
     for (const [spot, id] of Object.entries(op.fill?.labelTypes ?? {}))
       if (!labelTypesOf(r.model.display)[id])
         r.add('dangling-ref', o, `fill.labelTypes.${spot}`, `${who(o)}: typ popisky ${id} v projektu není`);

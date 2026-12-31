@@ -6,6 +6,7 @@ import { FLOOR_SPLITS, PLAN_DISPLAYS } from '../../opening/types.ts';
 import { REVEAL_WRAPS } from '../../window/types.ts';
 import { EFFECT_SCHEMA } from '../../style/package-schema.ts';
 import { S, type JsonSchema } from '../schema.ts';
+import { SHADING_FIELDS } from '../window/shading.ts';
 import type { WallSpec } from './instantiate.ts';
 
 const mm = (what: string) => S.number(what, { exclusiveMinimum: 0 });
@@ -36,6 +37,7 @@ const FILL = S.object(
     insulationReveal: S.number('tloušťka izolace v ostění (mm)'),
     insulationRevealTop: S.number('tloušťka izolace v ostění nahoře (mm)'),
     revealWrap: S.object({ exterior: REVEAL_WRAP, interior: REVEAL_WRAP }, []),
+    shading: { oneOf: [S.object(SHADING_FIELDS, []), { type: 'null' }] },
     tag: { type: 'string' },
     tagOffset: S.point,
     labelTypes: S.object({ 'window.tag': S.id, 'door.label': S.id, 'door.tag': S.id }, []),

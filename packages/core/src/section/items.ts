@@ -20,6 +20,7 @@ import type { ResolvedEffect } from '../style/types.ts';
 import type { CutPiece } from './cut.ts';
 import { fillItems, type ProjItem } from './draw-fills.ts';
 import { fillCutItems, fillFarItems, type FillCutItem } from './fill-cut.ts';
+import { shadingCutItems, type ShadingCutItem } from './shading-cut.ts';
 import type { SectionFrame } from './frame.ts';
 import { slabProjection, wallProjection } from './projection.ts';
 import { sectionRoofWindows } from './roof-windows.ts';
@@ -243,7 +244,7 @@ export function sectionItems(
   els: SectionElements,
   f: SectionFrame,
   log: SkipLog,
-): { cut: CutItem[]; proj: ProjItem[]; fills: FillCutItem[] } {
+): { cut: CutItem[]; proj: ProjItem[]; fills: FillCutItem[]; shading: ShadingCutItem[] } {
   let stairs: ReturnType<typeof sectionStairs> = { cut: [], proj: [] };
   try {
     stairs = sectionStairs(m, s, f);
@@ -253,9 +254,11 @@ export function sectionItems(
   const roofWins = sectionRoofWindows(m, s, f, log);
   const cut = s.kind === 'section' ? [...cutItemsOf(m, s, els, f, log), ...stairs.cut, ...roofWins.cut] : [];
   const fills = fillCutItems(m, s, els.walls, f, log);
+  const shading = shadingCutItems(m, s, els.walls, f, log);
   return {
     cut: cut.filter((c) => c.pieces.length),
     proj: [...projItemsOf(m, s, els, f, log), ...fillFarItems(fills), ...stairs.proj, ...roofWins.proj],
     fills,
+    shading,
   };
 }

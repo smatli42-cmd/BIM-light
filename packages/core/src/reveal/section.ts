@@ -10,6 +10,7 @@ import { openingLevels, openingsOf } from '../opening/geometry.ts';
 import { atFrame, lineIntervals, type SectionFrame } from '../section/frame.ts';
 import type { Wall } from '../wall/types.ts';
 import type { Profile } from '../window/cut.ts';
+import { boxInSection, rearInSection } from '../window/shading/section.ts';
 import { planRing, type FillPlace } from '../window/place.ts';
 import { openingReveal, type OpeningReveal } from './build.ts';
 import { placeOf } from './place-of.ts';
@@ -141,11 +142,17 @@ function wrapsOf(r: OpeningReveal, layer: number, f: SectionFrame): WrapInSectio
     });
 }
 
+/** Výřez kastlíku stínění; přiznaný kastlík stěnu neřeže. */
+const boxHole = (r: OpeningReveal, f: SectionFrame): Vec2[][] =>
+  r.shading?.cuts ? boxInSection(r.place, r.shading, f) : [];
+
 /** Otvory stěny v rovině řezu pro jednotlivé vrstvy skladby. */
 export interface OpeningsInSection {
   /** Díry ve vrstvě: světlost zmenšená o to, co vrstva v ostění zakrývá. */
   readonly holes: (layer: number) => Vec2[][];
   readonly wraps: (layer: number) => WrapInSection[];
+  /** Izolace jiného materiálu za kastlíkem stínění. */
+  readonly rear: ReturnType<typeof rearInSection>;
   /** Je v rovině otvor s vrstvami v ostění (kousky mohou být i tam, kde rovina vrstvu stěny neprotíná)? */
   readonly wrapped: boolean;
 }
@@ -169,11 +176,12 @@ export function clearInSection(
 ): PlanePolygon[] {
   const r = openingReveal(model, o, wall);
   if (!r) return filled(niche(model, wall, f, o));
-  const own = filled(
-    r.layers.flatMap((_, i) =>
+  const own = filled([
+    ...r.layers.flatMap((_, i) =>
       holeInSection(r.place, r.profile(r.stack.own[i] ?? NO_INSET), f, ...r.range(i)),
     ),
-  );
+    ...boxHole(r, f),
+  ]);
   const wraps = r.layers.flatMap((l) => wrapsOf(r, l.index, f)).flatMap((w) => w.shapes);
   return difference(
     own,
@@ -189,9 +197,12 @@ export function openingsInSection(model: Model, wall: Wall, f: SectionFrame): Op
     if (!r) niches.push(...niche(model, wall, f, o));
     else if (lineIntervals(f, [openingFootprint(model, o, wall)]).length || r.shaped) reveals.push(r);
   }
+  // Kastlík stínění leží celý před nosnou stěnou, stejný výřez tedy platí pro všechny vrstvy.
+  const boxes = reveals.flatMap((r) => boxHole(r, f));
   return {
-    holes: (layer) => [...reveals.flatMap((r) => revealCuts(r, f).hole(layer)), ...niches],
+    holes: (layer) => [...reveals.flatMap((r) => revealCuts(r, f).hole(layer)), ...boxes, ...niches],
     wraps: (layer) => reveals.flatMap((r) => revealCuts(r, f).wraps(layer)),
+    rear: reveals.flatMap((r) => (r.shading ? rearInSection(r.place, r.shading, f) : [])),
     wrapped: reveals.length > 0,
   };
 }

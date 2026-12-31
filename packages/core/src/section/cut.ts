@@ -70,8 +70,15 @@ export const horizontal = (u0: number, u1: number, z: number, thickness: number)
   extend: 0,
 });
 
+/** Obdélník jiného materiálu ve vrstvě: překlad, nebo izolace za kastlíkem stínění (`upright` = šrafa přes šířku). */
+interface Insert {
+  readonly r: Vec2[];
+  readonly materialId: Id;
+  readonly upright?: true;
+}
+
 /** Překlady nad otvory stěny v řezu: obdélník (u, z) a materiál (window/lintel.ts). */
-function lintelRects(model: Model, wall: Wall, f: SectionFrame): { r: Vec2[]; materialId: Id }[] {
+function lintelRects(model: Model, wall: Wall, f: SectionFrame): Insert[] {
   return lintelBlocks(model, wall).flatMap((b) =>
     lineIntervals(f, [b.footprint]).map(([u0, u1]) => ({
       r: rect(u0, b.bottom, u1, b.top),
@@ -99,7 +106,7 @@ function splitLintels(
   };
 }
 
-type Lintels = ReturnType<typeof lintelRects>;
+type Lintels = readonly Insert[];
 
 /** Průřezy překladů v jedné vrstvě stěny jako kousky řezu. */
 function lintelPieces(
@@ -115,7 +122,9 @@ function lintelPieces(
     if (!shapes.length) return [];
     const zs = (lintels[x.k]?.r ?? []).map((q) => q.y);
     const [lb, lt] = [Math.min(...zs), Math.max(...zs)];
-    const band = horizontal(u0, u1, lb, lt - lb);
+    const us = (lintels[x.k]?.r ?? []).map((q) => q.x);
+    const [ua, ub] = [Math.min(...us), Math.max(...us)];
+    const band = lintels[x.k]?.upright ? vertical(ua, lb, lt, ub - ua) : horizontal(u0, u1, lb, lt - lb);
     const piece = { elementId, materialId: x.materialId, core: fn === 'core', fn, shapes, band };
     return [{ layer: LINTEL + x.k, piece }];
   });
@@ -135,7 +144,10 @@ function bandCut(
   const intervals = g.layers.map((layer) => lineIntervals(f, layer.polygons));
   const openings = openingsInSection(b.model, b.wall, f);
   if (!openings.wrapped && intervals.every((x) => !x.length)) return [];
-  const lintels = lintelRects(model, wall, f);
+  const lintels = [
+    ...lintelRects(model, wall, f),
+    ...openings.rear.map((x) => ({ ...x, upright: true as const })),
+  ];
   const h = wallHeight(model, wall);
   return g.layers.flatMap((layer, i) => {
     const holes = openings.holes(i);

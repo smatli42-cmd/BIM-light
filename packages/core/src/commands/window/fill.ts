@@ -146,6 +146,8 @@ function filled(m: Model, o: Opening, t: WindowType, fill: Partial<OpeningFill>)
       tag: same?.tag ? same.tag : nextTag(m, t.kind),
       ...(same?.labelTypes ? { labelTypes: same.labelTypes } : {}),
       ...(same?.tagLeader !== undefined ? { tagLeader: same.tagLeader } : {}),
+      // Stínění kusu patří místu na fasádě, záměna typu ho nesmaže.
+      ...(same?.shading !== undefined ? { shading: same.shading } : {}),
     },
   };
 }

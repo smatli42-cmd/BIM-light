@@ -38,6 +38,7 @@ type Part =
   | 'stairTypes'
   | 'railingTypes'
   | 'windowTypes'
+  | 'openings'
   | 'cabinets'
   | 'cabinetTypes'
   | 'frontStyles'
@@ -85,9 +86,16 @@ const HOLDERS: Holders = {
     keep(t, { topRail: one(t.topRail, f), posts: one(t.posts, f), infill: one(t.infill, f) }),
   // Překlad okna / dveří (window/lintel.ts) a obložení ostění střešního okna (roof-window/lining.ts).
   windowTypes: (t, f) => {
-    const a = t.lintel ? keep(t, { lintel: one(t.lintel, f) }) : t;
+    const l = t.lintel ? keep(t, { lintel: one(t.lintel, f) }) : t;
+    // Izolace za kastlíkem stínění (window/shading).
+    const a = l.shading ? keep(l, { shading: one(l.shading, f) }) : l;
     const lining = a.roof?.lining;
     return a.roof && lining ? keep(a, { roof: keep(a.roof, { lining: one(lining, f) }) }) : a;
+  },
+  // Stínění jen u jednoho kusu okna.
+  openings: (o, f) => {
+    const s = o.fill?.shading;
+    return o.fill && s ? keep(o, { fill: keep(o.fill, { shading: one(s, f) }) }) : o;
   },
   // Skříň a typ skříně drží materiál samy (role a dílce, nábytek N1).
   cabinets: (c, f) => cabinetMaterials(c, f),
