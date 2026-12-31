@@ -1,5 +1,6 @@
 // Okna jedné fasády (návrh venkovních žaluzií, příklad 6): okna obvodových stěn stejného směru ve všech podlažích
 // budovy. Bere je „Použít na › okna této fasády“, příkaz window.setShading (facadeOf) i dotaz window.facade.
+import { wallDrawProblem } from '../../draw-guard/drawable.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
@@ -16,6 +17,7 @@ const SAME = 0.99985;
 
 /** Směr od líce stěny ven v místě okna. */
 function outwardOf(m: Model, o: Opening): Vec2 | null {
+  if (wallDrawProblem(m, getWall(m, o.hostId)) !== null) return null;
   const p = fillPlace(m, o);
   if (!p || p.thickness < 1e-6) return null;
   const [a, b] = [planPoint(p, p.width / 2, 0), planPoint(p, p.width / 2, p.thickness)];

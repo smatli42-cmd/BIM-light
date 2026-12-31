@@ -1,4 +1,5 @@
 // Stínění slovy a čísly: dotaz window.list, Vlastnosti a výpis (návrh venkovních žaluzií, Na co program upozorní).
+import { wallDrawProblem } from '../../draw-guard/drawable.ts';
 import { decimalText } from '../../geometry/round.ts';
 import type { Model } from '../../model/types.ts';
 import type { Opening } from '../../opening/types.ts';
@@ -52,10 +53,11 @@ const TEXTS: Readonly<Record<ShadingProblem['kind'], (by: number, b: ShadingBox)
 
 export const shadingProblemTexts = (b: ShadingBox): string[] => b.problems.map((p) => TEXTS[p.kind](p.by, b));
 
-/** Kastlík okna ve stěně, nebo null (bez stínění). */
+/** Kastlík okna ve stěně, nebo null (bez stínění, nebo stěnu nejde nakreslit). */
 export function shadingOf(model: Model, o: Opening): ShadingBox | null {
   if (!shadingSetting(model, o)) return null;
-  return openingReveal(model, o, getWall(model, o.hostId))?.shading ?? null;
+  const wall = getWall(model, o.hostId);
+  return wallDrawProblem(model, wall) === null ? (openingReveal(model, o, wall)?.shading ?? null) : null;
 }
 
 /** Všechna upozornění ke stínění okna: kastlík sám, meze výroby a do čeho naráží. */

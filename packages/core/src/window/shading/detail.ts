@@ -1,5 +1,6 @@
 // Detail kastlíku pro obrázek ve Vlastnostech (návrh venkovních žaluzií, Co nastavíš): stejná čísla jako řez, jen
 // bez kresby – vrstvy před nosnou stěnou podle druhu, kastlík a rám. Hloubky od vnějšího líce, výšky nad spodkem otvoru.
+import { wallDrawProblem } from '../../draw-guard/drawable.ts';
 import type { Model } from '../../model/types.ts';
 import type { Opening } from '../../opening/types.ts';
 import { openingReveal } from '../../reveal/build.ts';
@@ -22,7 +23,9 @@ export interface ShadingDetail {
 const isGap = (thickness: number, stops: boolean) => stops && thickness >= 15;
 
 export function shadingDetail(model: Model, o: Opening): ShadingDetail | null {
-  const r = openingReveal(model, o, getWall(model, o.hostId));
+  const wall = getWall(model, o.hostId);
+  // Stěna bez typu (jen ze souboru) nemá skladbu, kastlík nejde spočítat.
+  const r = wallDrawProblem(model, wall) === null ? openingReveal(model, o, wall) : null;
   if (!r?.shading) return null;
   const layers = r.layers.map((l, i): ShadingDetailLayer => {
     const depth = r.range(i);
