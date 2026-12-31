@@ -1,7 +1,7 @@
 // Nástroj Elektro v info boxu (návrh elektro K2 3.3, E2a): typ ze seznamu po skupinách (přístroje, zařízení,
 // svítidla, rozvaděče – jako knihovna v Arditu), výška osazení (prázdné = výška typu) a označení nových
 // prvků. Mimo sadu Elektro nabídne přepnutí okna na ni.
-import { ELECTRO_FAMILIES, type ElectroFamily } from '@bim-light/core';
+import { ELECTRO_FAMILIES, offeredElectroTypes, withElectroType, type ElectroFamily } from '@bim-light/core';
 import { electroDefaults, electroTypeFor } from '../../session/electro-defaults.ts';
 import { currentSet, switchSet } from '../../session/sets.ts';
 import type { Session } from '../../session/session.ts';
@@ -27,7 +27,7 @@ export const FAMILY_NAMES: Readonly<Record<ElectroFamily, string>> = {
 
 function TypePick({ s }: { s: Session }) {
   const d = electroDefaults(s);
-  const types = Object.values(s.model.electroTypes);
+  const types = offeredElectroTypes(s.model);
   return (
     <label>
       Typ
@@ -75,7 +75,7 @@ const MarkField = ({ value, on }: { value: string; on: (mark: string) => void })
 export function NewElectroInfo({ s }: { s: Session }) {
   const d = electroDefaults(s);
   const id = electroTypeFor(s);
-  const type = id ? s.model.electroTypes[id] : undefined;
+  const type = id ? withElectroType(s.model, id).electroTypes[id] : undefined;
   const set = (p: Partial<typeof d>) => {
     Object.assign(d, p);
     s.changed();

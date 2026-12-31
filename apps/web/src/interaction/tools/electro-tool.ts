@@ -2,7 +2,13 @@
 // počítá jádro (electro.placeAt – stejný výsledek pro myš i AI): typ na stěnu na bližší líc do 300 mm,
 // mezerník přehodí stranu; typ na strop k bodu, u středu místnosti se přichytí, Shift = volný bod.
 // Klik vloží (electro.create), nástroj zůstane zapnutý (řetězové vkládání), Esc ukončí.
-import { electroPlaceAt, formatLength, type ElectroPlacement, type Model } from '@bim-light/core';
+import {
+  electroPlaceAt,
+  formatLength,
+  withElectroType,
+  type ElectroPlacement,
+  type Model,
+} from '@bim-light/core';
 import { electroDefaults, electroTypeFor } from '../../session/electro-defaults.ts';
 import type { Session } from '../../session/session.ts';
 import { newElementTempViews } from '../element-temp.ts';
@@ -27,7 +33,7 @@ export class ElectroTool implements Tool {
 
   private type() {
     const id = electroTypeFor(this.s);
-    return id ? this.s.model.electroTypes[id] : undefined;
+    return id ? withElectroType(this.s.model, id).electroTypes[id] : undefined;
   }
 
   private place(p: PointerInfo): ElectroPlacement | null {

@@ -15,6 +15,7 @@ export const SLOT_GLYPHS = [
   'tv',
   'switch1',
   'switch6',
+  'switch7',
   'switch5',
   'dimmer',
   'blind',

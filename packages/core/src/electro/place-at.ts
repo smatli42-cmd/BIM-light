@@ -11,6 +11,7 @@ import { pointInPolygon } from '../selection/pick.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
 import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
+import { withElectroType } from './later-types.ts';
 import { electroAboveFront } from '../wall-front/electro.ts';
 import { electroFrame } from './place.ts';
 import type { ElectroElement } from './types.ts';
@@ -134,12 +135,13 @@ function onCeiling(m: Model, storeyId: Id, p: Vec2, free: boolean): ElectroPlace
 
 /** Místo vložení prvku typu `typeId` klikem do bodu `p` podlaží `storeyId`. */
 export function electroPlaceAt(
-  m: Model,
+  model: Model,
   storeyId: Id,
   typeId: Id,
   p: Vec2,
   o: PlaceOptions = {},
 ): ElectroPlacement {
+  const m = withElectroType(model, typeId);
   const t = m.electroTypes[typeId];
   if (!t) return { ok: false, hint: `Typ elektro ${typeId} neexistuje` };
   if (t.mount !== 'wall') return onCeiling(m, storeyId, p, !!o.free);

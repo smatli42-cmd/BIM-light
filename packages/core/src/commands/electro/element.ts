@@ -1,6 +1,7 @@
 // Příkazy elektro prvku (koncepce 3): vložení na líc stěny nebo do bodu (strop, místnost) a úprava
 // vlastností (Ardit: Osazení, Rámeček, Značka v půdorysu, Rozvaděč). Každý je jeden krok Zpět.
 import type { ElectroElement, ElectroType } from '../../electro/types.ts';
+import { withElectroType } from '../../electro/later-types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { electroAboveFront } from '../../wall-front/electro.ts';
@@ -92,7 +93,8 @@ export const electroCreate = defineCommand<Props & { typeId: Id; storeyId?: Id }
     },
     ['typeId'],
   ),
-  run(model, p, ctx) {
+  run(input, p, ctx) {
+    const model = withElectroType(input, p.typeId);
     const t = electroTypeOf(model, p.typeId);
     checkSlots(t, p.slots);
     if (t.family === 'ceiling') fail('invalid', `${t.name} patří do podhledu, vloží ji ceiling.addFixture`);
@@ -126,7 +128,8 @@ export const electroUpdate = defineCommand<Props & { elementId: Id; typeId?: Id 
   params: S.object({ elementId: S.id, typeId: S.id, ...PLACEMENT_PROPS, status: STATUS, ...NULLABLE }, [
     'elementId',
   ]),
-  run(model, p) {
+  run(input, p) {
+    const model = p.typeId ? withElectroType(input, p.typeId) : input;
     const before = electroOf(model, p.elementId);
     const t = electroTypeOf(model, p.typeId ?? before.typeId);
     let el: ElectroElement = { ...before, typeId: t.id, ifcClass: t.ifcClass };

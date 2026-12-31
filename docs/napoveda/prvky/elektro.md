@@ -20,6 +20,7 @@ obývák a ložnice s jednou zásuvkou, vypínačem a svítidlem.
    **Přepnout na Elektro**.
 2. V info boxu vyber **typ** – seznam je po skupinách Přístroje, Zařízení, Svítidla, Rozvaděče a Zařízení v podhledu. U typu na stěnu
    můžeš předem změnit **výšku** nad podlahou a **označení** (Z1, S1…).
+   Pro ovládání ze tří a více míst je v Přístrojích **Přepínač č. 7** (křížový); má vlastní řádek legendy.
 3. **Zásuvka, vypínač:** klikni do 300 mm od líce stěny – prvek se přichytí na bližší líc. **Mezerník**
    přehodí stranu stěny (platí i pro další kusy, dokud ho nestiskneš znovu). Mimo stěnu (i v prodloužení
    stěny za jejím koncem) se nevloží nic a program napíše „Klikni na stěnu“.

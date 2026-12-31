@@ -1,6 +1,7 @@
 // Příkazy elektro typů (koncepce 3: knihovna + vlastní značky, i přes AI): nový typ, kopie, úprava
 // (změna typu se projeví u všech instancí), smazání nepoužitého typu.
 import { GLYPHS } from '../../electro/glyphs.ts';
+import { withElectroType } from '../../electro/later-types.ts';
 import { DEFAULT_BOARD } from '../../electro/place.ts';
 import {
   BOARD_KINDS,
@@ -153,7 +154,8 @@ export const electroTypeDuplicate = defineCommand<{ typeId: Id; name: string }>(
   description: 'Zkopíruje elektro typ pod novým názvem (vlastní typ projektu, bez odkazu na knihovnu).',
   group: GROUP,
   params: S.object({ typeId: S.id, name: { type: 'string' } }, ['typeId', 'name']),
-  run(model, p, ctx) {
+  run(input, p, ctx) {
+    const model = withElectroType(input, p.typeId);
     const { source: _source, ...rest } = electroTypeOf(model, p.typeId);
     const t: ElectroType = { ...rest, id: ctx.newId(), name: p.name };
     checkType(model, t);
@@ -169,8 +171,9 @@ export const electroTypeUpdate = defineCommand<TypeProps & { typeId: Id }>({
     'Změna platí pro všechny prvky tohoto typu (popisek výšky se přepočítá vůči nové výchozí výšce).',
   group: GROUP,
   params: S.object({ typeId: S.id, ...TYPE_PROPS }, ['typeId']),
-  run(model, p) {
+  run(input, p) {
     const { typeId, ...props } = p;
+    const model = withElectroType(input, typeId);
     const old = electroTypeOf(model, typeId);
     const t: ElectroType = { ...old, ...propsOf(props, old.board) };
     checkType(model, t);

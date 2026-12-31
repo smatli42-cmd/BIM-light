@@ -12,6 +12,7 @@ const ARDIT = [
   'Trojzásuvka',
   'Spínač č. 1',
   'Přepínač č. 6',
+  'Přepínač č. 7',
   'Přepínač č. 5',
   'Přepínač č. 6 + zásuvka',
   'Přepínač č. 6 + č. 5 + zásuvka',

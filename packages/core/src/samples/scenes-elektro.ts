@@ -96,7 +96,7 @@ export const ELECTRO_SCENES: readonly Sample[] = [
     description:
       'Pohled je ve stylu Elektro (přepínač nahoře): stavba šedě, značky barevně po skupinách (zásuvky ' +
       'červeně, spínače a svítidla oranžově, data modře, zabezpečení tyrkysově, řízení vínově, TV fialově, stínění zeleně). Dole tabulka všech ' +
-      '44 typů: vlevo v pořadí a skupinách legendy uživatele (tvary z legendy, k porovnání), vpravo typy mimo legendu. V místnosti: dvojzásuvky nad linkou (výška se nepíše – je ' +
+      '45 typů: vlevo v pořadí a skupinách legendy uživatele (tvary z legendy, k porovnání), vpravo typy mimo legendu. V místnosti: dvojzásuvky nad linkou (výška se nepíše – je ' +
       'výchozí), obyčejná dvojzásuvka zvednutá na +1150 (popisek výšky), rámeček Z2, D1, T1 se 4 sloty, ' +
       'spínače, svítidla, rozvaděč RH ve skutečné velikosti, termostat odsazený s odkazovou čarou. Zkus: ' +
       'přepnout na Studii nebo Projekt (elektro zmizí), měřítko 1:100 (značky stejně velké na papíře), ' +

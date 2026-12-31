@@ -61,4 +61,14 @@ describe('AI scénář: návrhy 12-30, balíček 4', () => {
     c.ai.call('view3d.setSun', { viewId: views()[0]?.id, sun });
     expect(views()[0]).toMatchObject({ sunAzimuth: 177.9, sunGridAzimuth: 185.7 });
   });
+
+  it('návrhy 12-30 / A17: AI najde v knihovně křížový přepínač, vloží ho a výpis ho ukáže', () => {
+    const c = start();
+    const [wallId] = room(c);
+    const types = c.ai.call<{ id: string; description: string }[]>('electroType.list', {});
+    const typeId = types.find((t) => /křížový/.test(t.description))?.id;
+    c.ai.call('electro.create', { typeId, wallId, point: { x: 100, y: 1000 } });
+    const list = c.ai.call<{ typeName: string; slots: string[] }[]>('electro.list', {});
+    expect(list).toMatchObject([{ typeName: 'Přepínač č. 7', slots: ['switch7'] }]);
+  });
 });

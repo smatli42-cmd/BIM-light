@@ -1,13 +1,19 @@
 // Funkce typu předmětu a elektro typ (navrh-jednotny-predmet J4): funkce řídí IFC třídu, výkaz a legendu
 // elektro (tabulka v jádře). El. přístroj s elektro typem má ve stylu Elektro ČSN značku a je v legendě.
-import { FUNCTION_RULES, ITEM_FUNCTIONS, typeFunction, type ItemType } from '@bim-light/core';
+import {
+  FUNCTION_RULES,
+  ITEM_FUNCTIONS,
+  offeredElectroTypes,
+  typeFunction,
+  type ItemType,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Select } from '../cabinet-panel/fields.tsx';
 
 export function ItemFunctionFields({ s, type }: { s: Session; type: ItemType }) {
   const fn = typeFunction(type);
   const set = (p: Record<string, unknown>) => s.run('itemType.update', { typeId: type.id, ...p });
-  const electro = Object.values(s.model.electroTypes).filter((t) => t.family !== 'ceiling');
+  const electro = offeredElectroTypes(s.model).filter((t) => t.family !== 'ceiling');
   return (
     <>
       <Select

@@ -77,6 +77,12 @@ Popis prvků, značek, skupin a výšek je v `docs/katalog-elektro.md`. Zadání
    - Mimo styl Elektro nástroj nabídne v info boxu tlačítko „Přepnout na Elektro“ (Ardit přepíná sám).
    - Formát dat beze změny (`SCHEMA_VERSION` stejné); přepínač pojmenován podle zadání `elektro-e2a`.
 
+13. **Přepínač křížový č. 7 (návrhy 30. 12. / A17), 2026-12-31.** Tvar podle IEC 60617 S00472 (kroužek a čtyři
+   ramena s praporky ven), ověřený na české příručce Grafické značky na schématech a na značce „Kreuzschaltung“
+   pro instalační plány; kreslí se ze souřadnic č. 6 legendy, aby obě značky ladily. Legenda uživatele ho nemá.
+   - **Projekt založený dřív** typ nabídne hned za č. 6 a zapíše si ho až s prvním použitím (`later-types.ts`);
+     formát dat se nemění a dosavadní legendy zůstávají. Smazané starší typy se samy nevracejí.
+
 ## Další krok
 
 1. **E2a schváleno a zapnuto** (ukázka `elektro-vkladani`); dál E2b podle

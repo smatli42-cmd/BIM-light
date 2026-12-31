@@ -2,6 +2,7 @@
 // podle role a označení. Změna rozměru kusu typ nemění (rozhodnutí uživatele 2026-12-12 „Ano, u kusu“).
 import { partUses, usesText } from '../../cabinet/part-uses.ts';
 import type { Id } from '../../ids/index.ts';
+import { withElectroType } from '../../electro/later-types.ts';
 import { electroTypeId } from '../../electro/library-item.ts';
 import {
   FUNCTION_RULES,
@@ -181,7 +182,8 @@ export const itemTypeUpdate = defineCommand<{
     },
     ['typeId'],
   ),
-  run(model, p) {
+  run(input, p) {
+    const model = p.electroTypeId ? withElectroType(input, p.electroTypeId) : input;
     const t = itemTypeOf(model, p.typeId);
     const roles = typeTemplate(model, t).roles.map((r) => r.key);
     for (const [k, v] of Object.entries(p.materials ?? {})) {

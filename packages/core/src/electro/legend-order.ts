@@ -1,4 +1,5 @@
 // Řádky legendy uživatele (Corel SVG 2026-11-27) v pořadí: klíč typu knihovny a text sloupce „Popis“.
+// Přepínač č. 7 v legendě není, přibyl za č. 6 (návrhy 30. 12., A17).
 // Popis typu = text legendy (budoucí legenda z modelu, základ 8); pořadí slouží ukázce a testům.
 
 export const LEGEND_ROWS: readonly (readonly [key: string, text: string])[] = [
@@ -10,6 +11,7 @@ export const LEGEND_ROWS: readonly (readonly [key: string, text: string])[] = [
   ['fan', 'Ventilátor'],
   ['switch1', 'Spínač jednopólový (č. 1)'],
   ['switch6', 'Přepínač střídavý (č. 6)'],
+  ['switch7', 'Přepínač křížový (č. 7)'],
   ['switch5', 'Přepínač sériový (č. 5)'],
   ['dimmer', 'Stmívač'],
   ['lamp', 'Svítidlo stropní'],

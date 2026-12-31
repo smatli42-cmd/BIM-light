@@ -35,6 +35,7 @@ export const SLOT_GROUP: Readonly<Record<string, string>> = {
   tv: G.av,
   switch1: G.lighting,
   switch6: G.lighting,
+  switch7: G.lighting,
   switch5: G.lighting,
   dimmer: G.lighting,
   blind: G.shading,

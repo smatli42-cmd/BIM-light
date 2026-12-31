@@ -1,6 +1,6 @@
 // Výchozí nastavení nového elektro prvku (nástroj Elektro, E2a): typ, výška (null = výchozí výška typu)
 // a označení. Stav rozhraní mimo model, jeden na session.
-import type { Id } from '@bim-light/core';
+import { withElectroType, type Id } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 export interface ElectroDefaults {
@@ -23,6 +23,6 @@ export function electroDefaults(s: Session): ElectroDefaults {
 /** Typ nového prvku: zvolený, jinak první typ projektu (zásuvka z knihovny). */
 export function electroTypeFor(s: Session): Id | null {
   const d = electroDefaults(s);
-  if (d.typeId && s.model.electroTypes[d.typeId]) return d.typeId;
+  if (d.typeId && withElectroType(s.model, d.typeId).electroTypes[d.typeId]) return d.typeId;
   return Object.keys(s.model.electroTypes)[0] ?? null;
 }

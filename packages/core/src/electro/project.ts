@@ -3,6 +3,7 @@
 import type { DisplaySettings } from '../style/types.ts';
 import { withElectroDisplay } from './display.ts';
 import { defaultElectroGroups } from './groups.ts';
+import { libraryTypesV2 } from './later-types.ts';
 import { electroLibraryTypes } from './library.ts';
 
 export const emptyElectroData = () => ({
@@ -18,7 +19,7 @@ export function projectV36toV37(data: Obj): Obj {
   return {
     ...data,
     electroGroups: data['electroGroups'] ?? defaultElectroGroups(),
-    electroTypes: data['electroTypes'] ?? electroLibraryTypes(),
+    electroTypes: data['electroTypes'] ?? libraryTypesV2(),
     electroElements: data['electroElements'] ?? {},
     ...(display ? { display: withElectroDisplay(display, true) } : {}),
   };

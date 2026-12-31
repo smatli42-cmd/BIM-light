@@ -17,6 +17,8 @@ const EXPECTED: Record<string, [w: number, h: number, kinds: string]> = {
   fan: [408, 238, 'circle 2, line 1'],
   switch1: [398.4, 459.95, 'circle 1, line 1'],
   switch6: [380.6, 460, 'circle 1, line 2'],
+  // V legendě uživatele není: č. 6 doplněné o zrcadlová ramena (návrhy 12-30 / A17).
+  switch7: [380.6, 460, 'circle 1, line 4'],
   switch5: [460, 358.3, 'circle 1, line 2'],
   dimmer: [412.2, 459.95, 'circle 1, line 2'],
   lamp: [374, 374, 'circle 1, line 2'],

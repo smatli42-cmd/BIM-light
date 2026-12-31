@@ -37,6 +37,7 @@ export const DEVICE_ITEMS: readonly ElectroLibraryItem[] = [
   ),
   glyphItem('switch1', 'Spínač č. 1', 'Spínač jednopólový (řazení 1)', sw('TOGGLESWITCH', ['switch1'])),
   glyphItem('switch6', 'Přepínač č. 6', 'Přepínač střídavý (řazení 6)', sw('TOGGLESWITCH', ['switch6'])),
+  glyphItem('switch7', 'Přepínač č. 7', 'Přepínač křížový (řazení 7)', sw('TOGGLESWITCH', ['switch7'])),
   glyphItem('switch5', 'Přepínač č. 5', 'Přepínač sériový (řazení 5)', sw('TOGGLESWITCH', ['switch5'])),
   glyphItem(
     'switch6-socket',

@@ -7,6 +7,7 @@ import {
   findSample,
   sequentialIds,
   type ElectroElement,
+  type Model,
   type Vec2,
 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
@@ -14,8 +15,9 @@ import { Session } from '../../session/session.ts';
 import { electroDefaults } from '../../session/electro-defaults.ts';
 import { at, attachPlan } from '../../testing/house-session.ts';
 
-function setup(key = 'elektro-vkladani') {
-  const s = new Session(buildSample(findSample(key)!, sequentialIds()));
+function setup(from: string | Model = 'elektro-vkladani') {
+  const model = typeof from === 'string' ? buildSample(findSample(from)!, sequentialIds()) : from;
+  const s = new Session(model);
   const plan = attachPlan(s);
   const px = (w: Vec2, o = {}) => ({ ...at(s.viewport.toScreen(w).x, s.viewport.toScreen(w).y), ...o });
   const click = (w: Vec2, o = {}) => {
@@ -55,6 +57,22 @@ describe('návrh elektro K2 3.3: nástroj Elektro (E2a)', () => {
     expect(height()).not.toBe(1250);
     electroDefaults(s).height = 1250;
     expect(height()).toBe(1250);
+  });
+
+  it('návrhy 12-30 / A17: v projektu bez přepínače č. 7 ho nástroj ukáže v náhledu a klikem vloží', () => {
+    const model = buildSample(findSample('elektro-vkladani')!, sequentialIds());
+    const { 'et-switch7': _new, ...electroTypes } = model.electroTypes;
+    const { s, plan, px, click, els } = setup({ ...model, electroTypes });
+    s.setTool('electro');
+    electroDefaults(s).typeId = 'et-switch7';
+    plan.controller.move(px({ x: 3000, y: 4850 }));
+    expect(Object.values(s.tool.overlay().previewModel?.electroElements ?? {}).at(-1)?.typeId).toBe(
+      'et-switch7',
+    );
+    expect(s.model.electroTypes['et-switch7']).toBeUndefined();
+    click({ x: 3000, y: 4850 });
+    expect(els().at(-1)?.typeId).toBe('et-switch7');
+    expect(s.model.electroTypes['et-switch7']?.name).toBe('Přepínač č. 7');
   });
 
   it('návrh elektro K2 3.3 / 2: typ na stěnu mimo stěnu nevloží nic a ukáže hlášku', () => {

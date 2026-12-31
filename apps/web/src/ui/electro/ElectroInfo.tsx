@@ -1,7 +1,13 @@
 // Vybraný elektro prvek v info boxu (návrh elektro K2 3.4, E2a): typ (jen typy se stejným osazením),
 // osazení (poloha podél stěny, strana, výška), označení, velikost značky a délka liniového svítidla.
 // Každá změna = electro.update (jeden krok Zpět); prázdná výška = výška typu.
-import { electroHeight, electroSymbolSize, lengthOf, type ElectroElement } from '@bim-light/core';
+import {
+  electroHeight,
+  electroSymbolSize,
+  lengthOf,
+  offeredElectroTypes,
+  type ElectroElement,
+} from '@bim-light/core';
 import { oneStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
@@ -18,7 +24,7 @@ const SIDES = [
 
 function TypeField({ s, el, update }: { s: Session; el: ElectroElement; update: Update }) {
   const mount = s.model.electroTypes[el.typeId]?.mount;
-  const types = Object.values(s.model.electroTypes).filter(
+  const types = offeredElectroTypes(s.model).filter(
     (t) => t.mount === mount && (t.family !== 'ceiling' || t.id === el.typeId),
   );
   return (

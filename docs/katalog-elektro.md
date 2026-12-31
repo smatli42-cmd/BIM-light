@@ -63,8 +63,8 @@ uživatele mají přednost: spínače a přepínače, stmívač, ovladač stín�
 kontakt 2000, ventilátor 2200, siréna a kamera nástěnná 2500, venkovní svítidlo 2300, wallbox 1200.
 Popis typu (sloupec legendy „Popis“) je text legendy, např. „El. zásuvka“, „Kabelový vývod 3f“.
 
-**Přístroje (21):** Zásuvka 300, Dvojzásuvka 300, Trojzásuvka 300, Spínač č. 1 1050, Přepínač č. 6 1050,
-Přepínač č. 5 1050, Přepínač č. 6 + zásuvka 1050, Přepínač č. 6 + č. 5 + zásuvka 1050, Datová zásuvka 300,
+**Přístroje (22):** Zásuvka 300, Dvojzásuvka 300, Trojzásuvka 300, Spínač č. 1 1050, Přepínač č. 6 1050,
+Přepínač č. 7 (křížový) 1050, Přepínač č. 5 1050, Přepínač č. 6 + zásuvka 1050, Přepínač č. 6 + č. 5 + zásuvka 1050, Datová zásuvka 300,
 Zásuvka + datová 300, Anténní zásuvka 300, Ovladač stínění 1050, Zásuvka nad linkou 1150, Dvojzásuvka nad
 linkou 1150, Stmívač 1050, Vývod 1f 300, Vývod 3f 300, Videotelefon 1400, Termostat 1500, Wallbox 1200,
 Ventilátor 2200.

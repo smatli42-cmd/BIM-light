@@ -1,6 +1,6 @@
 // Typ elektro značky v kartě u výběru typu: kopie (vlastní typ projektu), u vlastního typu název, popis do legendy,
 // výchozí výška a smazání. Typ z knihovny se nemění, jen kopíruje. Příkazy electroType.duplicate / update / delete.
-import { uniqueName, type ElectroType, type Id } from '@bim-light/core';
+import { uniqueName, withElectroType, type ElectroType, type Id } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Button } from '../kit/Button.tsx';
 import { Chevron } from '../kit/Chevron.tsx';
@@ -72,7 +72,7 @@ export function ElectroTypeCard(p: {
   onCopy: (copy: () => Id | null) => void;
 }) {
   const { s } = p;
-  const t = s.model.electroTypes[p.typeId];
+  const t = withElectroType(s.model, p.typeId).electroTypes[p.typeId];
   if (!t) return null;
   const copy = () => {
     const taken = Object.values(s.model.electroTypes).map((x) => x.name);

@@ -6,6 +6,7 @@ import { heightLabel } from '../electro/draw.ts';
 import { electroFrame, electroHeight, slotsOf } from '../electro/place.ts';
 import { electroRoom } from '../electro/room.ts';
 import { electroPlaceAt, type ElectroPlacement } from '../electro/place-at.ts';
+import { offeredElectroTypes } from '../electro/later-types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { ElectroHost, ElectroType } from '../electro/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -81,7 +82,8 @@ export const electroTypeList = defineQuery<
   description:
     'Typy elektro značek projektu (knihovna ČSN EN 60617 + vlastní): id, název, popis, druh (device / equipment / ' +
     'light / board), skupina legendy a její barva (groupColor), třída IFC, osazení, výchozí výška (null = strop), značka, rozměry rozvaděče ' +
-    'a počet použití (elektro prvky + předměty s tímto elektro typem, J4).',
+    'a počet použití (elektro prvky + předměty s tímto elektro typem, J4). Nabídne i typ, který do knihovny přibyl po založení projektu: do ' +
+    'projektu se zapíše, jakmile ho použije electro.create, electro.update, electroType.duplicate nebo itemType.update.',
   group: 'Elektro',
   params: S.object({}, []),
   run(m) {
@@ -91,7 +93,7 @@ export const electroTypeList = defineQuery<
       const id = m.itemTypes[it.typeId]?.electroTypeId;
       if (id) used.set(id, (used.get(id) ?? 0) + 1);
     }
-    return Object.values(m.electroTypes).map((t) => ({
+    return offeredElectroTypes(m).map((t) => ({
       ...t,
       used: used.get(t.id) ?? 0,
       groupName: m.electroGroups[t.groupId]?.name ?? '',
