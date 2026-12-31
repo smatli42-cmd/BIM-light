@@ -55,6 +55,8 @@
   "beam.trimToElement",
   "beam.trimmer",
   "beam.update",
+  "beamBox.create",
+  "beamBox.update",
   "beamType.create",
   "beamType.delete",
   "beamType.duplicate",
