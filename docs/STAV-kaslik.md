@@ -23,3 +23,4 @@ Návrh `docs/navrh-rovny-podhled.md` (schválený, příklady 1–9 = akceptačn
 6. Kaslík, který drží trám, nejde posunout sám; posouvá se s trámem. Kaslík podle osy posunout jde.
 7. V IFC je kaslík `IfcCovering` MOLDING v podlaží (jde přes víc místností), se skladbou, délkou a plochou.
 8. Kreslený kaslík bez trámu má výchozí šířku 250 a hloubku 200 mm.
+9. Kaslík není členem skupiny, stejně jako podhled: jde za trámem, který ve skupině je. Kopie skupiny ho nezaloží.

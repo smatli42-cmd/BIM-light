@@ -91,7 +91,10 @@ describe('revize 04-3: prvky nakreslené v úpravách skupiny podle registru dru
     // Značka 2D (Z1) členem skupiny zatím není (STAV-kresba-2d, Rozhodl Code Z1).
     // Základ jde za svou stěnou, i když je ve skupině; členem sám zatím není (STAV-zaklady, Rozhodl Code 20).
     // Podhled přes místnost jde za ní; členem zatím není (STAV-podhledy, Rozhodl Code).
-    expect(UNGROUPED_KEYS).toEqual(['footingIds', 'ceilingIds', 'sectionIds', 'draftIds', 'symbolIds']);
+    // Kaslík jde za svým trámem, i když je ve skupině; členem sám zatím není (STAV-kaslik, Rozhodl Code 9).
+    expect(UNGROUPED_KEYS).toEqual([
+      ...['footingIds', 'ceilingIds', 'beamBoxIds', 'sectionIds', 'draftIds', 'symbolIds'],
+    ]);
     // Volné zábradlí je členem samo (návrhy 12-30 / A20), na schodišti jde se schodištěm.
     expect(rulesFor('railing').groupMember).toBe('railing');
     expect(UNGROUPED_KEYS).not.toContain('railingIds');
