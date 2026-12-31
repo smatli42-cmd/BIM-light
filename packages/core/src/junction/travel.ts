@@ -25,6 +25,12 @@ export function crossOrder(a: Arm, other: Frame): CrossOrder {
   return { order, far: up ? other.hi : other.lo };
 }
 
+/** Offset bližšího líce druhé stěny (na ten konec narazí nejdřív). */
+export function nearFace(a: Arm, other: Frame): number {
+  const { order, far } = crossOrder(a, other);
+  return order[0]?.near ?? far;
+}
+
 /** Polorovina „zastav na offsetu `o` druhé stěny“ (zůstává strana k tělu ramene). */
 export const stopAt = (a: Arm, other: Frame, o: number): Cut => boundary(other, o, a.out);
 

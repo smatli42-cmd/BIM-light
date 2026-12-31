@@ -2,7 +2,6 @@
 // hostitel v T, kříž, dvojice v uzlu, otvory v rovině řezu – Z4) + kousky navíc (zahnutá omítka).
 // Kousky jedné vrstvy se slijí. Pás vrstvy (přímka, oblouk, lichoběžník) je v band.ts.
 import { arcData, mul, pathLength, type Path, type PathEnd, type Vec2 } from '../geometry/index.ts';
-import type { Id } from '../ids/index.ts';
 import { stationAt } from '../opening/along.ts';
 import type { Model } from '../model/types.ts';
 import { openingGaps } from '../opening/jamb.ts';
@@ -19,6 +18,7 @@ import { unionLoops } from './chain.ts';
 import { neighbours, subEdges } from './edges.ts';
 import { clipAll, halfPlane, MIN_AREA, signedArea, type Cut } from './half-plane.ts';
 import { crossings, throughNodes } from './nodes.ts';
+import { NOTHING_ABSENT, type Absence } from './absence.ts';
 import { endResultWithout } from './absent.ts';
 import { neighbourBands } from './joined.ts';
 import { crossNode, crossOther, teeNode } from './solve.ts';
@@ -106,14 +106,14 @@ function layerPieces(
 }
 
 /** Výsledky uzlů, ze kterých stěna čerpá (identita = klíč mezipaměti stěny). */
-function sources(model: Model, wall: Wall, absent: ReadonlySet<Id>) {
+function sources(model: Model, wall: Wall, absent: Absence) {
   const start = endResultWithout(model, wall.id, 'start', absent);
   const end = endResultWithout(model, wall.id, 'end', absent);
   const nodes: NodeResult[] = [start.node, end.node];
   for (const n of throughNodes(model, wall.id))
-    if (n.kind !== 'tee' || !absent.has(n.arm.wallId)) nodes.push(teeNode(model, n));
+    if (n.kind !== 'tee' || !absent.ids.has(n.arm.wallId)) nodes.push(teeNode(model, n));
   for (const c of crossings(model, wall.id))
-    if (!absent.has(crossOther(c, wall.id))) nodes.push(crossNode(model, c));
+    if (!absent.ids.has(crossOther(c, wall.id))) nodes.push(crossNode(model, c));
   return { start: start.end, end: end.end, nodes: [...new Set(nodes)] };
 }
 
@@ -161,8 +161,6 @@ function build(
 
 const cache = new Map<string, { deps: readonly unknown[]; result: WallJunction }>();
 
-const NONE: ReadonlySet<Id> = new Set();
-
 /**
  * Napojení jedné stěny (z mezipaměti, když se vstupy nezměnily). `cutPlane` = rovina řezu pohledu nad
  * podlažím: otvory, které ji protínají, stěnu přeruší (Z4). `absent` = stěny, které v dané výšce nejsou
@@ -172,13 +170,13 @@ export function wallJunction(
   model: Model,
   wall: Wall,
   cutPlane = DEFAULT_CUT_HEIGHT,
-  absent: ReadonlySet<Id> = NONE,
+  absent: Absence = NOTHING_ABSENT,
 ): WallJunction {
   if (wall.outline) return outlineJunction(model, wall, cutPlane, absent);
   const src = sources(model, wall, absent);
   const openings = cuttingOpenings(model, wall, cutPlane);
   // Stěny z obrysu s vyšší prioritou vyříznou překryv (junction/outline.ts).
-  const outs = outlineWallsNear(model, wall, absent);
+  const outs = outlineWallsNear(model, wall, absent.ids);
   const deps: unknown[] = [
     wall,
     model.wallTypes[wall.typeId],
@@ -191,7 +189,7 @@ export function wallJunction(
     ...outs.map((o) => model.wallTypes[o.typeId]),
   ];
   if (openings.length) deps.push(model.storeys, model.windowTypes, ...openings);
-  const key = `${wall.id}|${cutPlane}|${[...absent].sort().join(',')}${bandKey(wall)}${neighbourBands(model, wall)}`;
+  const key = `${wall.id}|${cutPlane}|${absent.key}${bandKey(wall)}${neighbourBands(model, wall)}`;
   const hit = cache.get(key);
   if (hit && hit.deps.length === deps.length && hit.deps.every((d, i) => d === deps[i])) return hit.result;
   if (cache.size > 20000) cache.clear();
@@ -204,7 +202,7 @@ export function wallJunction(
 }
 
 /** Stěna z obrysu: obrys minus sousední stěny podle priority (mezipaměť podle sousedů). */
-function outlineJunction(model: Model, wall: Wall, cutPlane: number, absent: ReadonlySet<Id>): WallJunction {
+function outlineJunction(model: Model, wall: Wall, cutPlane: number, absent: Absence): WallJunction {
   const near = allWalls(model).filter((w) => w.id !== wall.id && w.storeyId === wall.storeyId);
   const layersOf = (w: Wall) => wallJunction(model, w, cutPlane, absent).layers;
   const deps: unknown[] = [
@@ -215,11 +213,11 @@ function outlineJunction(model: Model, wall: Wall, cutPlane: number, absent: Rea
     ...near,
     ...near.map((w) => model.wallTypes[w.typeId]),
   ];
-  for (const w of near) if (!w.outline && !absent.has(w.id)) deps.push(layersOf(w));
-  const key = `${wall.id}|${cutPlane}|${[...absent].sort().join(',')}${bandKey(wall, ...near)}`;
+  for (const w of near) if (!w.outline && !absent.ids.has(w.id)) deps.push(layersOf(w));
+  const key = `${wall.id}|${cutPlane}|${absent.key}${bandKey(wall, ...near)}`;
   const hit = cache.get(key);
   if (hit && hit.deps.length === deps.length && hit.deps.every((d, i) => d === deps[i])) return hit.result;
-  const result = outlineShape(model, wall, absent, layersOf);
+  const result = outlineShape(model, wall, absent.ids, layersOf);
   cache.set(key, { deps, result });
   return result;
 }

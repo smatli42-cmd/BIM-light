@@ -3,6 +3,7 @@
 // napojení a priorit materiálů.
 import { offsetPath, type Path, type PathEnd, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import type { Absence } from '../junction/absence.ts';
 import { signedArea } from '../junction/half-plane.ts';
 import { trimPath } from '../junction/trim.ts';
 import type { EndJoin, LayerEnd } from '../junction/types.ts';
@@ -70,16 +71,11 @@ const built = modelMemo(
  * Geometrie stěny; `cutPlane` = rovina řezu pohledu nad podlažím (otvory v ní stěnu přeruší, Z4);
  * `absent` = napojené stěny, které ve zkoumané výšce nejsou (geometry-bands.ts).
  */
-export function wallGeometry(
-  given: Model,
-  wall: Wall,
-  cutPlane?: number,
-  absent?: ReadonlySet<Id>,
-): WallGeometry {
+export function wallGeometry(given: Model, wall: Wall, cutPlane?: number, absent?: Absence): WallGeometry {
   // Kóta nebo nábytek tvar stěny nemění: platí výsledek předchozího modelu (built-model.ts, fronta 11-2).
   const input = builtModel(given);
   // Bez některých sousedů (`absent`): nižší napojená stěna v půdorysu, výškové pásy řezu.
-  const key = absent?.size ? `${cutPlane ?? ''}|${[...absent].sort().join('|')}` : cutPlane;
+  const key = absent?.ids.size ? `${cutPlane ?? ''}|${absent.key}` : cutPlane;
   const ofModel = built(input);
   let ofWall = ofModel.get(wall);
   if (!ofWall) ofModel.set(wall, (ofWall = new Map()));
@@ -90,7 +86,7 @@ export function wallGeometry(
   return g;
 }
 
-function buildGeometry(input: Model, wall: Wall, cutPlane?: number, absent?: ReadonlySet<Id>): WallGeometry {
+function buildGeometry(input: Model, wall: Wall, cutPlane?: number, absent?: Absence): WallGeometry {
   countWork('wallBuild');
   // Napojená stěna, kterou nejde spočítat (revize 67-1), z napojení vypadne – jinak by shodila i tuto stěnu.
   const model = usableModel(input);

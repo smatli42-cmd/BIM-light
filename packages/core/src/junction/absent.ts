@@ -1,42 +1,68 @@
 // Napojení ve výšce, kde jedna ze stěn už není (hlášení uživatele 2026-11-29, bod C): nad korunou nižší
 // stěny se uzel spočítá bez ní. Zůstane-li konec sám, jde celou tloušťkou až na vzdálený (vnější) líc
 // chybějící stěny – žádná šikmá plocha pokosu ve vzduchu (Revit / Archicad: štít nad nižší okapovou zdí).
-import type { PathEnd } from '../geometry/index.ts';
+// Stojí-li nad ní jiná stěna, končí u jejího líce; pokračovala-li chybějící stěna v přímce, končí v uzlu
+// (docs/STAV-napojeni.md body 15 a 16).
+import { dot, leftNormal, mul, sub, type PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { bandKey } from '../wall/band-mark.ts';
 import { getWall } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
+import type { Absence } from './absence.ts';
 import { solveCorner } from './corner.ts';
 import { cornerStyleOf } from './corner-style.ts';
 import { armKey, armOf, frameNear, reachOf, type Arm, type Frame } from './frame.ts';
+import { halfPlane, type Cut } from './half-plane.ts';
 import { isCollinear, solveMulti, solveStraight } from './multi.ts';
 import { endNode, type ArmRef } from './nodes.ts';
 import { endResult } from './solve.ts';
-import { crossOrder, stopAt } from './travel.ts';
-import { sameCut, type NodeResult } from './types.ts';
+import { crossOrder, nearFace, stopAt } from './travel.ts';
+import { sameCut, type EndJoin, type NodeResult } from './types.ts';
+
+/** Zalomení, pod kterým stěna na chybějící navazuje (cos 45°): vzdálený líc by ležel daleko za uzlem. */
+const ONWARD = Math.SQRT1_2;
+
+const alone = (j: Arm, join: EndJoin, cut: Cut, reach: number): NodeResult => ({
+  ends: new Map([[armKey(j.wall.id, j.end), { join, layers: sameCut([cut], reach, j.layers.length) }]]),
+  gaps: new Map(),
+});
 
 /** Konec celou tloušťkou na vzdálený líc stěny `other`. */
-function fullEnd(j: Arm, other: Frame): NodeResult {
-  const cut = stopAt(j, other, crossOrder(j, other).far);
-  const end = { join: 'corner' as const, layers: sameCut([cut], reachOf([j, other]), j.layers.length) };
-  return { ends: new Map([[armKey(j.wall.id, j.end), end]]), gaps: new Map() };
+const fullEnd = (j: Arm, other: Frame): NodeResult =>
+  alone(j, 'corner', stopAt(j, other, crossOrder(j, other).far), reachOf([j, other]));
+
+/** Konec u bližšího líce stěny, která nad chybějící stojí. */
+const standingEnd = (j: Arm, other: Frame): NodeResult =>
+  alone(j, 'corner', stopAt(j, other, nearFace(j, other)), reachOf([j, other]));
+
+/** Kolmý konec v uzlu; při zalomení o kousek dál, aby dokryl vnější roh (tloušťka × tg půlky odchylky). */
+function onwardEnd(j: Arm, gone: Arm): NodeResult {
+  const n = dot(j.normal, gone.out);
+  const past = Math.max(0, -n * j.lo, -n * j.hi) / (1 - dot(j.out, gone.out));
+  const cut = halfPlane(sub(j.origin, mul(j.out, past)), leftNormal(j.out), j.out);
+  return alone(j, 'straight', cut, reachOf([j]));
 }
 
-function withoutAbsent(model: Model, wallId: Id, end: PathEnd, absent: ReadonlySet<Id>): NodeResult | null {
+function withoutAbsent(model: Model, wallId: Id, end: PathEnd, absent: Absence): NodeResult | null {
+  const { ids } = absent;
   const node = endNode(model, wallId, end);
   const arm = (r: ArmRef) => armOf(model, getWall(model, r.wallId), r.end);
+  const above = absent.standing[end];
+  const last = (j: Arm, gone: Frame) =>
+    above ? standingEnd(j, frameNear(model, getWall(model, above), j.origin)) : fullEnd(j, gone);
   if (node.kind === 'tee') {
-    if (!absent.has(node.hostId)) return null;
+    if (!ids.has(node.hostId)) return null;
     const j = arm(node.arm);
-    return fullEnd(j, frameNear(model, getWall(model, node.hostId), j.origin));
+    return last(j, frameNear(model, getWall(model, node.hostId), j.origin));
   }
-  if (node.kind !== 'group' || !node.arms.some((a) => absent.has(a.wallId))) return null;
-  const rest = node.arms.filter((a) => !absent.has(a.wallId)).map(arm);
+  if (node.kind !== 'group' || !node.arms.some((a) => ids.has(a.wallId))) return null;
+  const rest = node.arms.filter((a) => !ids.has(a.wallId)).map(arm);
   const [a, b] = rest;
   if (rest.length === 1 && a) {
-    const gone = node.arms.find((x) => absent.has(x.wallId)) as ArmRef;
-    return fullEnd(a, arm(gone));
+    const gone = node.arms.filter((x) => ids.has(x.wallId)).map(arm);
+    const onward = gone.find((g) => dot(a.out, g.out) < -ONWARD);
+    return onward ? onwardEnd(a, onward) : last(a, gone[0] as Arm);
   }
   if (rest.length > 2 || !a || !b) return solveMulti(rest);
   if (isCollinear(a, b)) return solveStraight(a, b);
@@ -49,12 +75,16 @@ function withoutAbsent(model: Model, wallId: Id, end: PathEnd, absent: ReadonlyS
 const cache = new Map<string, { deps: readonly unknown[]; result: NodeResult | null }>();
 
 /** Jako endResult, ale stěny `absent` v uzlu nejsou (nad jejich korunou / pod spodkem). */
-export function endResultWithout(model: Model, wallId: Id, end: PathEnd, absent: ReadonlySet<Id>) {
+export function endResultWithout(model: Model, wallId: Id, end: PathEnd, absent: Absence) {
   const base = endResult(model, wallId, end);
-  if (!absent.size) return base;
-  const walls = [wallId, ...absent].map((id) => model.elements[id] as Wall | undefined);
-  const key = `${armKey(wallId, end)}#${[...absent].sort().join(',')}${bandKey(...walls)}`;
-  const deps = [base.node, ...[...absent].map((id) => model.elements[id])];
+  if (!absent.ids.size) return base;
+  const above = absent.standing[end];
+  const others = [...absent.ids, ...(above ? [above] : [])].map(
+    (id) => model.elements[id] as Wall | undefined,
+  );
+  const key = `${armKey(wallId, end)}#${absent.key}${bandKey(model.elements[wallId] as Wall, ...others)}`;
+  const type = above ? model.wallTypes[(model.elements[above] as Wall).typeId] : undefined;
+  const deps = [base.node, type, ...others];
   let hit = cache.get(key);
   if (!hit || hit.deps.length !== deps.length || !hit.deps.every((d, i) => d === deps[i])) {
     if (cache.size > 20000) cache.clear();

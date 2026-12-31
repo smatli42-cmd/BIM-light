@@ -73,6 +73,15 @@ Aktualizuje Claude Code. Souhrn je v `docs/STAV.md`; pravidlo v `docs/katalog-kr
     nad okapovou zdí nebo stěna nad nadezdívkou jde v půdorysu celá, stejně jako v řezu a 3D. Výška napojené
     stěny podle bodu 6. Obrys stěny pod řezem se uvnitř proříznutých stěn nekreslí. Stěny, které jsou v rovině
     řezu obě, se kreslí jako dosud.
+15. **Díly v jedné přímce** (nález ze skutečného projektu 2026-12-31): pokračuje-li nižší stěna ve směru vyšší (rozdělená
+    stěna, zalomení do 45°), končí vyšší i nad její korunou kolmo v uzlu; při zalomení o kousek dál, aby dokryla vnější
+    roh (tloušťka × tg půlky odchylky). Dřív šla na „vzdálený líc“, tedy podél celého druhého dílu. Jako Revit: rozdělená
+    stěna končí v místě dělení.
+16. **Nad nižší napojenou stěnou stojí jiná** (zeď vikýře, zeď patra; týž nález): konec tam dojde jen k jejímu bližšímu
+    líci, i když s ní napojený není. Rozhoduje osa stěny – zeď, která ji v tloušťce nižší stěny nekříží (nebo je s ní
+    souběžná do 15°), ji nezastaví. Vrstvy se do sebe neprolínají a vyšší zeď zůstane celá; kdo chce napojení po vrstvách,
+    přepojí stěnu na ni. Platí stejně pro řez, 3D, půdorys, výkaz a IFC. Testy `wall/geometry-bands-ends.test.ts`,
+    `packages/ifc/src/wall-ends.test.ts`.
 
 ## Otevřené
 

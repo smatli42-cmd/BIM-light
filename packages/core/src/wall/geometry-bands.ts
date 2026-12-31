@@ -1,6 +1,7 @@
 // Geometrie stěny po výškových pásech napojení (hlášení uživatele 2026-11-29, bod C): napojení platí jen ve
 // výšce, kde jsou obě stěny. Hranice pásů = koruny a spodky napojených stěn uvnitř výšky stěny; v každém pásu
-// se napojení spočítá bez stěn, které tam nejsou (junction/absent.ts). Čte 3D a řez; půdorys kreslí spodní
+// se napojení spočítá bez stěn, které tam nejsou (junction/absent.ts); stojí-li tam místo nich jiná stěna, konec
+// dojde k jejímu líci (standing.ts). Čte 3D a řez; půdorys kreslí spodní
 // pás (tam se stěny potkávají). Hranice jsou i mezi výškovými pásy skladby stěny a jejích sousedů (základ 10,
 // band-model.ts): v každém úseku má každá stěna jednu skladbu. Jen výpočet, nic se neukládá (základ 4).
 import type { Id } from '../ids/index.ts';
@@ -11,6 +12,7 @@ import { wallHeight } from '../wall-height/resolve.ts';
 import { crownAtGable } from '../wall-roof/attach.ts';
 import { bandIndexAtLevel, isStackedWall, modelAtLevel, wallAtBand } from './band-model.ts';
 import { wallGeometry, type WallGeometry } from './geometry.ts';
+import { absenceAt, standersAt } from './standing.ts';
 import type { Wall } from './types.ts';
 
 export interface WallBandGeometry {
@@ -29,19 +31,10 @@ export interface WallBandGeometry {
 
 const EPS = 1;
 
-const cache = new WeakMap<Model, Map<Id, WallBandGeometry[]>>();
-
-/** Pásy geometrie stěny zdola nahoru; bez rozdílných výšek jeden pás (−∞, +∞) s běžnou geometrií. */
-export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] {
-  let byWall = cache.get(model);
-  if (!byWall) cache.set(model, (byWall = new Map()));
-  const hit = byWall.get(wall.id);
-  if (hit) return hit;
+/** Výšky napojených stěn a stěn, které u konců stojí nad nimi, a z nich hranice pásů. */
+function limitsOf(model: Model, wall: Wall) {
   const own = wallHeight(model, wall);
   const joined = joinedWalls(model, wall);
-  const stacked = [wall, ...joined.map((id) => model.elements[id] as Wall)].filter((w) =>
-    isStackedWall(model, w),
-  );
   const ranges = joined.map((id) => {
     const other = model.elements[id] as Wall;
     const h = wallHeight(model, other);
@@ -51,33 +44,55 @@ export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] 
     const carried = gap > EPS && gap <= MAX_BUILDUP && standsOnWall(model, other);
     return { id, bottom: carried ? own.bottom : h.bottom, top: crownAtGable(model, other, wall.id) ?? h.top };
   });
+  const short = ranges.filter((r) => r.bottom > own.bottom + EPS || r.top < own.top - EPS).map((r) => r.id);
+  const standers = standersAt(model, wall, new Set(short), joined);
+  const near = [...new Set([...joined, ...standers.map((s) => s.id)])].map(
+    (id) => model.elements[id] as Wall,
+  );
+  const stacked = [wall, ...near].filter((w) => isStackedWall(model, w));
   const zs = [
     ...new Set(
       [
+        ...standers.flatMap((s) => [s.bottom, s.top]),
         ...ranges.flatMap((r) => [r.bottom, r.top]),
         ...stacked.flatMap((w) => wallHeight(model, w).bands.map((b) => b.top)),
       ].filter((z) => z > own.bottom + EPS && z < own.top - EPS),
     ),
   ].sort((a, b) => a - b);
+  return { own, ranges, standers, stacked, zs };
+}
+
+const cache = new WeakMap<Model, Map<Id, WallBandGeometry[]>>();
+
+/** Pásy geometrie stěny zdola nahoru; bez rozdílných výšek jeden pás (−∞, +∞) s běžnou geometrií. */
+export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] {
+  let byWall = cache.get(model);
+  if (!byWall) cache.set(model, (byWall = new Map()));
+  const hit = byWall.get(wall.id);
+  if (hit) return hit;
+  const { own, ranges, standers, stacked, zs } = limitsOf(model, wall);
   const bounds = [Number.NEGATIVE_INFINITY, ...zs, Number.POSITIVE_INFINITY];
   const out: WallBandGeometry[] = [];
   let before = '';
+  let key = '';
   for (let i = 0; i + 1 < bounds.length; i++) {
     const [lo, hi] = [bounds[i] as number, bounds[i + 1] as number];
     const mid = (Math.max(lo, own.bottom) + Math.min(hi, own.top)) / 2;
-    const absent = ranges.filter((r) => r.bottom > mid || r.top < mid).map((r) => r.id);
+    const missing = ranges.filter((r) => r.bottom > mid || r.top < mid).map((r) => r.id);
+    const absent = absenceAt(missing, standers, mid);
     const prev = out[out.length - 1];
     const bands = stacked.map((w) => bandIndexAtLevel(model, w, mid)).join();
-    if (prev && prev.absent.join() === absent.join() && before === bands) {
+    if (prev && key === absent.key && before === bands) {
       out[out.length - 1] = { ...prev, top: hi };
       continue;
     }
     before = bands;
+    key = absent.key;
     const band = bandIndexAtLevel(model, wall, mid);
     const at = modelAtLevel(model, mid);
     const w = wallAtBand(model, wall, band);
-    const geometry = wallGeometry(at, w, Number.NEGATIVE_INFINITY, new Set(absent));
-    out.push({ bottom: lo, top: hi, absent, geometry, band, model: at, wall: w });
+    const geometry = wallGeometry(at, w, Number.NEGATIVE_INFINITY, absent);
+    out.push({ bottom: lo, top: hi, absent: missing, geometry, band, model: at, wall: w });
   }
   byWall.set(wall.id, out);
   return out;
