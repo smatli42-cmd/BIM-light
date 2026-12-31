@@ -17,6 +17,7 @@ import {
 import { meshFaceSet } from './brep.ts';
 import { placement, placement3, point2, type IfcContext } from './context.ts';
 import { derivedGlobalId, modelGlobalId } from './guid.ts';
+import { writeShadingVoid } from './shading.ts';
 import { en, str, type Raw } from './step.ts';
 
 const OVER = 1;
@@ -93,6 +94,7 @@ export function writeOpenings(
         en(niche ? 'RECESS' : 'OPENING'),
       ]);
       c.w.add('IfcRelVoidsElement', [str(derivedGlobalId(`${o.id}/voids`)), null, null, null, wall, entity]);
+      writeShadingVoid(c, m, o, wall, { placement: wallPlacement, to, bottom: wallHeight(m, w).bottom });
       written.set(o.id, { entity, placement: wallPlacement, to });
     });
 }

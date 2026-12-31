@@ -24,6 +24,7 @@ import { long, num, text, type ScheduleSourceDef } from './fields.ts';
 import { revealArea, revealAreas } from '../reveal/area.ts';
 import { DOOR_PICTURE, WINDOW_PICTURE } from '../window/schedule-picture.ts';
 import { groupNameOf } from './source-groups.ts';
+import { shadingCell } from './source-shading.ts';
 import { ROOF_FIELDS, roofWindowRows } from './source-roof-windows.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import { ELEMENT_CELL, RANK_CELL, type ScheduleDef, type ScheduleRow } from './types.ts';
@@ -112,6 +113,7 @@ const TAIL = [
   text('security', 'Bezpečnost'),
   text('acoustic', 'Akustika'),
   text('lintel', 'Překlad'),
+  text('shading', 'Stínění'),
   text('product', 'Výrobek'),
   long('note', 'Poznámka', 40),
   text('group', 'Skupina'),
@@ -220,6 +222,7 @@ function rowOf(m: Model, o: Opening | undefined, tags: ReturnType<typeof allTags
     product: t.props.product,
     hardware: hardwareText(t.hardware),
     lintel: t.props.lintel,
+    shading: shadingCell(m, o),
     glazing: t.props.glazing,
     thermal: t.props.thermal,
     fire: t.props.fire,

@@ -5,6 +5,7 @@ import { FUNCTION_RULES, typeFunction } from '../item/functions.ts';
 import { STATUSES, type Model, type Status } from '../model/types.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { isBalconyDoor } from '../window/describe.ts';
+import { shadingOf } from '../window/shading/describe.ts';
 import { computeSchedule, SCHEDULE_SOURCE_DEFS } from './compute.ts';
 import { roundDecimals } from './fields.ts';
 import { hasStoreyFilter } from './source-scope.ts';
@@ -13,7 +14,14 @@ import { DEFAULT_FILTER, SCHEDULE_SOURCES, type ScheduleDef, type ScheduleFilter
 import type { ScheduleSource } from './types.ts';
 
 const T = 'základ 8 / součet částí = celek';
-const SAMPLES = ['dum-podkrovi', 'linka-spotrebice', 'zaklady-odskoky', 'podhledy-urovne', 'schodiste-z3'];
+const SAMPLES = [
+  'zaluzie',
+  'dum-podkrovi',
+  'linka-spotrebice',
+  'zaklady-odskoky',
+  'podhledy-urovne',
+  'schodiste-z3',
+];
 
 /** Stav a varianta prvků napřeskáčku, ať má filtr co vybírat. */
 function mixed(m: Model): Model {
@@ -122,6 +130,7 @@ describe.each(SAMPLES)(`${T}: ukázka %s`, (key) => {
       ...{ walls: of('wall'), slabs: of('slab'), rooms: Object.keys(m.rooms).length, doors },
       windows: inWalls.length - doors + inRoof,
       'roof-windows': inRoof,
+      shading: Object.values(m.openings).filter((o) => shadingOf(m, o)).length,
       stairs: Object.keys(m.stairs).length,
       furniture: Object.keys(m.cabinets).length + pieces('furniture'),
       ...{ appliances: pieces('appliances'), sanitary: pieces('sanitary') },

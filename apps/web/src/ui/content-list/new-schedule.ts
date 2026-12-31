@@ -33,6 +33,7 @@ const NAMES: Record<ScheduleSource, string> = {
   windows: 'Výpis oken',
   doors: 'Výpis dveří',
   'roof-windows': 'Výpis střešních oken',
+  shading: 'Výpis stínění',
   furniture: 'Výpis nábytku',
   footings: 'Výkaz základů',
   'site-limits': 'Ochrany a omezení v místě',

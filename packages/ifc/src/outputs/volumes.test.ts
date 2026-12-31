@@ -22,7 +22,15 @@ beforeAll(async () => {
   read = await ifcReader();
 });
 
-const SAMPLES = ['dum', 'vikyr', 'napojeni-sten', 'strecha-podlazi', 'steny-pasy', 'plocha-strecha-p4'];
+const SAMPLES = [
+  'dum',
+  'vikyr',
+  'napojeni-sten',
+  'strecha-podlazi',
+  'steny-pasy',
+  'plocha-strecha-p4',
+  'zaluzie',
+];
 
 describe('základy 8: výkaz se rovná geometrii', () => {
   it.each(SAMPLES)('základy 8: objem stěn, desek a trámů ve výkazu = IFC = 3D – %s', (key) => {

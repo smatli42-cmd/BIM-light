@@ -51,5 +51,12 @@ describe(`AI scénář: ${N}`, () => {
     expect([...facade.ids].sort()).toEqual([a, b].sort());
     c.ai.call('window.setShading', { facadeOf: a, shading: { kind: 'Z-90', boxDepth: 100, frontBoard: 10 } });
     expect([row(a)?.kind, row(b)?.kind]).toEqual(['Z-90', 'Z-90']);
+
+    // Roleta místo žaluzie a výpis, podle kterého se objedná.
+    c.ai.call('window.setShading', { openingIds: [b], shading: { kind: 'roller' } });
+    const [scheduleId] = c.ai.call<string[]>('schedule.create', { name: 'Výpis stínění', source: 'shading' });
+    const table = JSON.stringify(c.ai.call('schedule.table', { scheduleId }));
+    expect(table).toContain('žaluzie Z-90');
+    expect(table).toContain('roleta');
   });
 });

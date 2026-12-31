@@ -63,14 +63,20 @@ a nakreslí je v řezu, půdorysu, pohledu i ve 3D. Nosnou stěnu ani překlad n
 
 - **Zapnutí:** vyber okno → *Vlastnosti › Stínění* → žaluzie *Z-90*, *C-80* nebo *Z-70* (tvar a šířka lamely). Ještě před volbou je pod
   polem napsané, jak kastlík vyjde.
+- **Předokenní roleta a screen** (stínicí látka) jsou ve stejném seznamu. Roleta má čtvercovou schránku podle výšky okna, screen
+  má vždy 110 mm.
 - **Celá fasáda:** *Použít na › Okna této fasády*. Najetím na tlačítko se okna předem zvýrazní; jsou to okna obvodových stěn stejného směru
   ve všech podlažích. *Celý typ* uloží nastavení do typu okna.
 - **Provedení** se volí podle stěny: *za obkladem*, *pod omítkou*, a kde zateplení není, *přiznaný* v ostění – tam světlá výška okna
   klesne a program napíše o kolik.
 - **Stažení** v procentech ukáže žaluzii v řezu, na pohledu a ve 3D; vytažená je schovaná a na pohledu jsou vidět jen lišty.
 - **Míry kastlíku…** jsou výška, hloubka, desky, odsazení a izolace za kastlíkem. Prázdné pole = spočítaná hodnota.
-- V půdorysu je nad oknem obrys kastlíku a zkratka **VŽ**. Čáry i zkratku vypneš v *Nastavení zobrazení*.
+- V půdorysu je nad oknem obrys kastlíku a zkratka **VŽ** (roleta **VR**, screen **VS**). Čáry i zkratku vypneš v *Nastavení zobrazení*.
 - Kulaté, obloukové a střešní okno ani okno v obloukové stěně žaluzii mít nemůže.
+- **Upozornění** nahoře v panelu: kastlík naráží na jiné okno, balkon nebo střechu, za kastlíkem zbývá málo izolace, žaluzie je mimo
+  vyráběné rozměry nebo je na kliku moc velká.
+- **Výpis stínění:** *Obsah › Výkazy › + › Stínění oken* sečte stejné kusy s objednací mírou (šířka × výška i se svazkem). Výpis oken má
+  sloupec *Stínění*, který si přidáš v nastavení výkazu. Export IFC zapíše stínění jako *IfcShadingDevice*.
 - Pro AI `window.setShading` (okna, typ, nebo fasáda) a dotaz `window.facade`. Vyzkoušej na [ukázce žaluzií](ukazka:zaluzie).
 
 ## Editor typů s velkým náhledem

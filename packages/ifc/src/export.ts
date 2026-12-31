@@ -27,6 +27,7 @@ import { writeSlabs } from './slab.ts';
 import { writeSlabOpenings } from './slab-opening.ts';
 import type { WrittenOpenings } from './opening.ts';
 import { writeReveals } from './reveal.ts';
+import { writeShading } from './shading.ts';
 import { writeWindows } from './window.ts';
 import { writeRoofWindows } from './roof-window.ts';
 import { writeSpaces } from './space.ts';
@@ -176,6 +177,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
   const beams = writeBeams(c, m, exported(m, allBeams(m)), spatial.storeys);
   connectFootings(c, m, new Map([...walls.byId, ...beams.byId]), footings.byId);
   const windows = writeWindows(c, m, walls.openings);
+  const shading = writeShading(c, m, walls.openings, spatial.storeys);
   const roofWindows = writeRoofWindows(c, m, roofs.byId, spatial.storeys);
   const railings = writeRailings(c, m, exported(m, allRailings(m)), spatial.storeys);
   const stairs = writeStairs(c, m, exported(m, allStairs(m)), spatial.storeys);
@@ -189,6 +191,7 @@ export function exportIfcReport(model: Model, opts: IfcExportOptions = {}): IfcE
     slabs,
     windows,
     roofWindows,
+    shading,
     footings,
     ceilings,
     beamBoxes,

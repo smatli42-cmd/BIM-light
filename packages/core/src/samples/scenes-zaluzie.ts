@@ -115,6 +115,11 @@ export const SHADING_SCENE: Sample = {
     c.run('section.create', { start: vec(11500, 2000), end: vec(19500, 2000), styleId });
     for (const x of Object.values(c.model.sections))
       if (x.kind === 'elevation') c.run('section.update', { sectionId: x.id, styleId });
+
+    // Výpis až za řezy: jejich čísla, a s nimi otisk kresby, zůstanou stejná.
+    c.run('schedule.create', { name: 'Výpis stínění', source: 'shading' });
+    const list = Object.values(c.model.schedules).find((x) => x.source === 'windows');
+    if (list) c.run('schedule.update', { scheduleId: list.id, fields: [...list.fields, 'shading'] });
   },
 };
 

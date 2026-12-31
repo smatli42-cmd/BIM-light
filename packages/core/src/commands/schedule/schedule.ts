@@ -140,7 +140,7 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     'podhledů podle pohledu na strop filter.viewId) / site-legend (legenda situace podle viditelných ' +
     'podkladů, filtr viewId) / site-limits (ochrany a omezení v místě se zdroji a dnem), sloupce, seskupení, řazení, filtr a pravidlo odečtu otvorů. ' +
     'windows (výpis oken i se střešními okny a balkonovými dveřmi) a doors (výpis dveří) mají schéma prvku ' +
-    '(picture) a podobu tabulka / karty (form). sanitary (zařizovací předměty): výpis a legenda = fields mark, description, ' +
+    '(picture) a podobu tabulka / karty (form). shading (výpis stínění oken: druh, objednací míra, kastlík, lišty, barva, ovládání; stejné kusy sečte). sanitary (zařizovací předměty): výpis a legenda = fields mark, description, ' +
     'dims, top, connections, room, count (volitelně maker, code), groupBy totéž bez count, itemize false, picture { on: true } ' +
     '= značka. Bez sloupců dostane výchozí sloupce zdroje, bez filter.statuses počítá stávající a nové (bourané ne).',
   group: GROUP,

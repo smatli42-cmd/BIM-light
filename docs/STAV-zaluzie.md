@@ -28,3 +28,16 @@ a `window.facade`.
    materiálu za kastlíkem výkaz do vrstvy stěny nepočítá.
 9. **Fasáda** = okna obvodových stěn stejného směru (do 1°) ve všech podlažích budovy, i když neleží v jedné rovině.
    Berou se i balkonové dveře a HS portál, vchodové dveře ne. Nastavení dostanou jednotlivé kusy, ne typ.
+10. **„Celý typ“** uloží nastavení do typu a úpravy jednotlivých kusů zruší, ať je celý typ opravdu stejný.
+11. **Barva bez kódu odstínu** se vypisuje svým zápisem (#rrggbb); starý kód RAL by jinak zůstal u jiné barvy.
+12. **Roleta a screen:** schránka stojí na spodní hraně kastlíku a je čtvercová. Roleta má na pohledu spáry po 40 mm, látka jen spodní
+    lištu. Přiznaný kastlík rolety je sám schránkou, proto se schránka uvnitř nekreslí podruhé.
+13. **Meze výroby** (šířka, plocha, klika) hlídá program jen u žaluzií, protože u rolet a screenů je návrh neuvádí. Mimo meze jen upozorní.
+14. **Kastlík naráží:** na jiný otvor téže stěny, na desku před nosnou stěnou a na vršek stěny nebo střechu. Jen upozornění, nic se neposune.
+15. **Výpis stínění a sloupec Stínění** se v nových projektech nezakládají samy, ať se bez přepínače nic nezmění. Jsou v ukázce.
+16. **Ukázkový dům žaluzie nemá**, protože by se změnil i bez zapnutého přepínače. Ukazuje je scéna `zaluzie`.
+17. **IFC:** žaluzie `JALOUSIE`, roleta `SHUTTER`, screen `USERDEFINED`. Výřez kastlíku je ve stěně druhý `IfcOpeningElement`.
+18. **Celá fasáda** dostane i výchozí hodnoty (stažení, lišty, barva). Jen míry kastlíku, které má cílový typ zadané ručně, platí dál,
+    protože patří jeho skladbě.
+19. **Známá mez:** když rovina půdorysu protne přímo kastlík (velmi nízké okno), půdorys nakreslí jeho obrys, ale izolaci pod ním
+    nevyřízne. Řez, 3D i výkaz ji vyříznutou mají.

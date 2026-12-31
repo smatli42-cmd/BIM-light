@@ -283,4 +283,7 @@ export const DEV_STEPS: Migrations = {
   // 199 → 200: venkovní stínění – typ okna a výplň otvoru smí mít `shading` (žaluzie, roleta i screen); starší projekt ho
   // nemá a okna zůstávají bez stínění.
   199: (data) => data,
+  // 200 → 201: výpis venkovního stínění – výkaz nový zdroj `shading` a sloupec `shading` ve výpisu oken; starší projekt je
+  // nemá a jeho výkazy zůstávají beze změny.
+  200: (data) => data,
 };
