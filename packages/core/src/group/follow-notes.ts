@@ -34,6 +34,15 @@ export function lostAnnotationsNote(n: number): string {
 
 export const LOST_RAILINGS_NOTE = 'Zábradlí v přepsané instanci skupiny zaniklo (Zpět ho vrátí).';
 
-/** Zaniklo přenosem některé zábradlí (hostované na prvku, který přenos nahradil)? */
-export const lostRailings = (before: Model, after: Model): boolean =>
-  Object.keys(before.railings ?? {}).some((id) => !after.railings?.[id]);
+const memberIds = (m: Model) => new Set(Object.values(m.groups).flatMap((g) => g.memberIds));
+
+/**
+ * Zaniklo přenosem některé zábradlí (hostované na prvku, který přenos nahradil)? Zábradlí, které je samo členem
+ * skupiny, a zábradlí nahrazeného schodiště dostaly nástupce s novým id – ta nezanikla (A20).
+ */
+export function lostRailings(before: Model, after: Model): boolean {
+  const [was, now] = [memberIds(before), memberIds(after)];
+  const gone = Object.keys(before.railings).filter((id) => !after.railings[id] && !was.has(id));
+  const heirs = Object.keys(after.railings).filter((id) => !before.railings[id] && !now.has(id));
+  return gone.length > heirs.length;
+}

@@ -53,7 +53,8 @@ describe('návrhy 12-30 / A20: zábradlí ve skupině', () => {
       });
     const want = storeys.map((id, i) => [id, 0, 1500, 3000 * (i + 1)]);
     expect(levels()).toEqual(want);
-    f.run('railing.update', { railingId: railing, height: 1150 });
+    const r = f.editor.execute('railing.update', { railingId: railing, height: 1150 });
+    expect(r.ok && (r.notes ?? [])).toEqual([]);
     expect(railings().map((r) => r.height)).toEqual([1150, 1150, 1150, 1150]);
     expect([...levels()].sort()).toEqual([...want].sort());
     expect(checkIntegrity(f.model)).toEqual([]);
@@ -93,7 +94,8 @@ describe('návrhy 12-30 / A20: zábradlí ve skupině', () => {
     f.run('group.copy', { groupId: g, vector: { x: 0, y: 9000 } });
     const hosts = Object.values(f.model.railings).map((r) => (r.segments[0] as { slabId: Id }).slabId);
     expect(new Set(hosts).size).toBe(2);
-    f.run('group.setMembers', { groupId: g, remove: [a] });
+    const out = f.editor.execute('group.setMembers', { groupId: g, remove: [a] });
+    expect(out.ok && out.notes?.join()).toContain('odešlo s prvkem');
     expect(leafMembers(f.model, g)).toEqual([b]);
     expect(f.model.railings[railing]).toBeDefined();
     expect(checkIntegrity(f.model)).toEqual([]);
@@ -107,5 +109,24 @@ describe('návrhy 12-30 / A20: zábradlí ve skupině', () => {
     const own = onEdge(f, a);
     onEdge(f, b);
     expect(drawnSince(base, f.model, g)).toEqual([own]);
+  });
+
+  it('návrhy 12-30 / A20: zábradlí na schodišti jde jen s ním, i když je schodiště ve vnořené skupině', () => {
+    const { f, walls } = balcony();
+    const stair = f.run('stair.createPreset', {
+      storeyId: f.storeyId,
+      shape: 'straight',
+      origin: vec(9000, 0),
+    })[0] as Id;
+    const rail = f.run('railing.createOnStair', { stairId: stair, side: 'left' })[0] as Id;
+    const [inner = ''] = f.run('group.create', { memberIds: [stair] });
+    const [outer = ''] = f.run('group.create', { memberIds: [inner, ...walls, rail] });
+    expect(f.model.groups[outer]?.memberIds).not.toContain(rail);
+    // Kopie má schodiště i se zábradlím; změna schodiště se přenese a nic falešně nehlásí.
+    f.run('group.copy', { groupId: outer, vector: vec(0, 9000) });
+    expect(Object.keys(f.model.railings)).toHaveLength(3);
+    const r = f.editor.execute('stair.update', { stairId: stair, width: 1000 });
+    expect(r.ok && (r.notes ?? []).filter((n) => n.includes('Zábradlí'))).toEqual([]);
+    expect(Object.keys(f.model.railings)).toHaveLength(3);
   });
 });

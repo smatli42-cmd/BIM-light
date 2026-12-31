@@ -4,7 +4,7 @@ import { groupOf, isMemberId, leafMembers, topGroupOf } from '../../group/member
 import { pieceAssembly } from '../../furniture-assembly/members.ts';
 import { deleteMembers } from '../../group/delete.ts';
 import { outsideDims } from '../../group/dims.ts';
-import { ownedByStairs } from '../../group/stairs.ts';
+import { ownedByStairs, railingHosts, stairsAmong } from '../../group/stairs.ts';
 import { assertRailingHosts } from './create.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -75,7 +75,7 @@ export const groupSetMembers = defineCommand<{ groupId: Id; add?: Id[]; remove?:
       if (id === g.id) fail('invalid', 'Skupina nemůže být sama v sobě');
     }
     // Zábradlí jen na schodišti a otvor, který schodiště vyřízlo, patří schodišti – samy členy nejsou.
-    const owned = ownedByStairs(model, new Set([...kept, ...add].filter((id) => model.stairs[id])));
+    const owned = ownedByStairs(model, stairsAmong(model, [...kept, ...add]));
     const memberIds = [...kept, ...add.filter((id) => !owned.has(id))];
     assertRailingHosts(
       model,
@@ -85,7 +85,13 @@ export const groupSetMembers = defineCommand<{ groupId: Id; add?: Id[]; remove?:
     const outside = new Set(outsideDims(model, memberIds));
     const inside = memberIds.filter((id) => !outside.has(id));
     if (!inside.length) fail('invalid', 'Skupina musí mít aspoň jeden prvek (zrušte ji)');
-    return { model: putGroups(model, [{ ...g, memberIds: inside }]) };
+    // Zábradlí odchází se svým schodištěm nebo deskou (úklid skupin); řekne se to hned.
+    const now = new Set(inside.flatMap((id) => (model.groups[id] ? leafMembers(model, id) : [id])));
+    const left = inside.some((id) => railingHosts(model, id).some((h) => !now.has(h)));
+    return {
+      model: putGroups(model, [{ ...g, memberIds: inside }]),
+      ...(left ? { notes: ['Zábradlí ze skupiny odešlo s prvkem, na kterém stojí.'] } : {}),
+    };
   },
 });
 

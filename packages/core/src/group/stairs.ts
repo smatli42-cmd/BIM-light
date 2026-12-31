@@ -5,6 +5,7 @@ import type { Model } from '../model/types.ts';
 import { omitIds } from '../model/update.ts';
 import { followRailings } from '../railing/follow.ts';
 import type { Railing } from '../railing/types.ts';
+import { leafMembers } from './members.ts';
 import { dropOrphanStairHoles, isStairHole } from '../stair/follow.ts';
 
 /** Zábradlí, jejichž všechny úseky vedou po daných schodištích. */
@@ -14,6 +15,10 @@ export function railingsOnStairs(m: Model, stairIds: ReadonlySet<Id>): Railing[]
     (r) => r.segments.length > 0 && r.segments.every((s) => s.kind === 'stair' && stairIds.has(s.stairId)),
   );
 }
+
+/** Schodiště mezi zadanými prvky, i uvnitř zadaných skupin. */
+export const stairsAmong = (m: Model, ids: readonly Id[]): Set<Id> =>
+  new Set(ids.flatMap((id) => (m.groups[id] ? leafMembers(m, id) : [id])).filter((id) => m.stairs[id]));
 
 /** Id zábradlí a otvorů ve stropě, které patří daným schodištím. */
 export function ownedByStairs(m: Model, stairIds: ReadonlySet<Id>): Set<Id> {

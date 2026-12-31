@@ -6,7 +6,7 @@ import { anchors } from '../../group/follow.ts';
 import { outsideDims } from '../../group/dims.ts';
 import { expandMember, isMemberId, leafMembers, topGroupOf } from '../../group/members.ts';
 import { pieceAssembly } from '../../furniture-assembly/members.ts';
-import { ownedByStairs, railingHosts } from '../../group/stairs.ts';
+import { ownedByStairs, railingHosts, stairsAmong } from '../../group/stairs.ts';
 import { withWorktops } from '../../group/worktops.ts';
 import { ORIGIN_PLACEMENT, type Group } from '../../group/types.ts';
 import { wholeKind } from '../../furniture-assembly/whole-kind.ts';
@@ -28,7 +28,7 @@ function pickOf(m: Model, id: Id): Id {
  */
 function normalize(m: Model, input: readonly Id[]): Id[] {
   // Zábradlí na vybraných schodištích a otvor ve stropě, který schodiště vyřízlo, patří schodišti (revize 08-1).
-  const owned = ownedByStairs(m, new Set(input.filter((id) => m.stairs[id])));
+  const owned = ownedByStairs(m, stairsAmong(m, input));
   const ids = withWorktops(m, input).filter((id) => !owned.has(id));
   const out: Id[] = [];
   for (const id of ids) {
