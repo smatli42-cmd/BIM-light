@@ -1,5 +1,6 @@
 // Stránky nápovědy (návrh nápovědy 4.2, 6.3): markdown v repu `docs/napoveda/`, přibalený do aplikace
 // při buildu (funguje offline). Hlavička stránky říká, ke kterým nástrojům, skupinám příkazů a prvkům patří.
+import { fold } from '../ui/content-list/search.ts';
 import { parseMarkdown, plainText, splitFrontMatter, type Block, type FrontMatter } from './markdown.ts';
 
 export interface HelpPage {
@@ -64,11 +65,46 @@ export function pageSections(pages: readonly HelpPage[] = HELP_PAGES): [string, 
   return [...map.entries()];
 }
 
-/** Hledání ve stránkách: název má přednost před textem. */
+/** Koncovky, kterými se liší „stěna, stěny, stěnu“ nebo „kreslit, kreslení“ (bez háčků, delší první). */
+const ENDING = /(ovani|eni|ani|ovat|ich|ach|ami|emi|ou|it|et|at|ym|em|[aeiouy])$/;
+
+/** Základ slova: bez háčků a koncovky; z krátkého zbydou aspoň tři písmena, aby nenašlo všechno. */
+export function stem(word: string): string {
+  const w = fold(word);
+  const s = w.replace(ENDING, '');
+  return s.length >= 3 ? s : w;
+}
+
+interface Folded {
+  readonly title: string;
+  readonly text: string;
+}
+const folded = new WeakMap<HelpPage, Folded>();
+const foldedOf = (p: HelpPage): Folded => {
+  const known = folded.get(p) ?? { title: fold(p.title), text: fold(p.text) };
+  folded.set(p, known);
+  return known;
+};
+
+/** Jak dobře stránka odpovídá: celá fráze před rozházenými slovy, název před textem; null = neodpovídá. */
+function rank({ title, text }: Folded, phrase: string, stems: readonly string[]): number | null {
+  const all = (t: string) => stems.every((x) => t.includes(x));
+  if (title.includes(phrase)) return 0;
+  if (all(title)) return 1;
+  if (text.includes(phrase)) return 2;
+  return all(`${title} ${text}`) ? 3 : null;
+}
+
+/** Hledání ve stránkách bez háčků, v jakémkoli pořadí a tvaru slov (návrhy 12-30 A10). */
 export function searchPages(q: string, pages: readonly HelpPage[] = HELP_PAGES): HelpPage[] {
-  const s = q.trim().toLowerCase();
-  if (!s) return [];
-  const inTitle = pages.filter((p) => p.title.toLowerCase().includes(s));
-  const inText = pages.filter((p) => !inTitle.includes(p) && p.text.toLowerCase().includes(s));
-  return [...inTitle, ...inText];
+  const phrase = fold(q.trim());
+  if (!phrase) return [];
+  const stems = phrase.split(/\s+/).map(stem);
+  return pages
+    .flatMap((p) => {
+      const r = rank(foldedOf(p), phrase, stems);
+      return r === null ? [] : [{ p, r }];
+    })
+    .sort((a, b) => a.r - b.r)
+    .map((x) => x.p);
 }

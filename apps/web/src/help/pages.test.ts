@@ -80,6 +80,55 @@ describe(`${T}: stránky nápovědy z docs/napoveda`, () => {
     expect(searchPages('  ')).toEqual([]);
   });
 
+  it('návrhy 12-30 / A10: slova v jakémkoli pořadí a tvaru, i bez háčků', () => {
+    const ids = (q: string) => searchPages(q).map((p) => p.id);
+    expect(ids('kreslit stěnu')).toContain('prvni-kroky');
+    expect(ids('stěny kreslení')).toContain('prvni-kroky');
+    expect([...ids('stena')].sort()).toEqual([...ids('stěna')].sort());
+    expect(ids('okna')).toEqual(expect.arrayContaining(ids('okno')));
+    expect(ids('xyzq')).toEqual([]);
+  });
+
+  it('návrhy 12-30 / A10: název před textem, celá fráze před rozházenými slovy', () => {
+    const page = (id: string, title: string, text: string) =>
+      makePage(`${id}.md`, `---\nnazev: ${title}\n---\n${text}`);
+    const pages = [
+      page('slova', 'Jiné', 'Stěny se dají kreslit.'),
+      page('fraze', 'Další', 'Jak kreslit stěny.'),
+      page('nazev', 'Stěny a kreslení', 'nic'),
+      page('nazev-fraze', 'Kreslit stěny', 'nic'),
+    ];
+    expect(searchPages('kreslit stěny', pages).map((p) => p.id)).toEqual([
+      'nazev-fraze',
+      'nazev',
+      'fraze',
+      'slova',
+    ]);
+  });
+
+  it('návrhy 12-30 / A10: co našlo dřívější hledání, najde i nové', () => {
+    for (const q of [
+      'klávesy',
+      'nakreslit stěnu',
+      'první kroky',
+      'vytisknout',
+      'okn',
+      'řez',
+      'S-JTSK',
+      'Ctrl+Z',
+    ]) {
+      const s = q.toLowerCase();
+      const old = HELP_PAGES.filter((p) => `${p.title}\n${p.text}`.toLowerCase().includes(s)).map(
+        (p) => p.id,
+      );
+      expect(old.length, q).toBeGreaterThan(0);
+      expect(
+        searchPages(q).map((p) => p.id),
+        q,
+      ).toEqual(expect.arrayContaining(old));
+    }
+  });
+
   it('nález 2026-12-30: nový uživatel najde první kroky hledáním i na rozcestníku', () => {
     for (const q of ['nakreslit stěnu', 'první kroky', 'vytisknout'])
       expect(
