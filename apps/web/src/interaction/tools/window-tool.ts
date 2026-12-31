@@ -17,6 +17,7 @@ import {
   type OpeningSide,
   type WindowKind,
 } from '@bim-light/core';
+import { missedWall } from './missed-wall.ts';
 import { refusedField } from './opening-refusal.ts';
 import type { Session } from '../../session/session.ts';
 import { SNAP_PX } from '../../session/session.ts';
@@ -87,7 +88,7 @@ export class WindowTool implements Tool {
   down(p: PointerInfo) {
     if (p.button !== 0) return;
     this.at = this.place(p);
-    if (!this.at) return;
+    if (!this.at) return missedWall(this.s, NAMES[this.kind]);
     const chosen = placedChoice(this.s, this.kind);
     const r = this.s.run('window.place', this.params(this.at));
     // Šablona se zkopírovala do projektu jako typ: další kliky vkládají ten typ.

@@ -13,6 +13,7 @@ import {
   type Opening,
 } from '@bim-light/core';
 import { modelStep } from '../../session/snap-cache.ts';
+import { missedWall } from './missed-wall.ts';
 import { refusedField } from './opening-refusal.ts';
 import type { Session } from '../../session/session.ts';
 import { SNAP_PX } from '../../session/session.ts';
@@ -62,7 +63,8 @@ export class OpeningTool implements Tool {
   down(p: PointerInfo) {
     if (p.button !== 0) return;
     this.at = this.place(p);
-    if (this.at) this.s.run('opening.create', this.params(this.at));
+    if (!this.at) return missedWall(this.s, 'otvor');
+    this.s.run('opening.create', this.params(this.at));
   }
 
   move(p: PointerInfo) {
