@@ -21,7 +21,7 @@ import { clipPrismExact, type LayerPrism } from './clip.ts';
 import { crossingWalls, lowWalls } from './extent.ts';
 import { slabRoofJoints, type HalfSpace, type RoofJoint } from './joint.ts';
 import { sharedLayerCount, slabLayers } from './layers.ts';
-import { joinedCeilings } from './solids.ts';
+import { ceilingLayers, joinedCeilings } from './solids.ts';
 import { ceilingPlan } from './zones.ts';
 
 export interface RoofClip {
@@ -96,7 +96,8 @@ function mainCeilings(model: Model, roofId: Id): RoofClip[] {
     if (!joints.length) return [];
     const layers = slabLayers(model, slab).slice(0, shared);
     const zoneZ = slabLevels(model, slab).bottom + layers.reduce((a, l) => a + l.thickness, 0);
-    const over = ceilingPlan(model, slab, joints).zones.flatMap((z) => z.polygons.flatMap(convexParts));
+    // Skutečný líc stropu; jeho obrys prodloužený k okapu sahá i tam, kde pod vikýřem žádný strop není.
+    const over = (ceilingLayers(model, slab)[0]?.bottom ?? []).flatMap(convexParts);
     return planes.map((plane) => ({
       main: true as const,
       plane,
