@@ -149,3 +149,17 @@ viděl náhled `nahledy/obsah-slozky` (`a974e0d16`).
 9. **Výběr** má každá záložka panelu svůj, hromadná úprava v Pohledech nezasáhne řádky zaškrtnuté v Projektu.
 10. **Při hledání a filtru** vezme tažení jen řádky, které jsou vidět, i u celého kusu.
 11. **Nový výkaz, kopie a pohled z okna** Organizátor nezavřou, objeví se v seznamu; otevřené jsou pod oknem.
+
+## Rámeček uloženého pohledu (pokyn uživatele 31. 12. 2026, přepínač `ramecek-pohledu`)
+
+Okno s pohledem z Obsah ▸ Pohledy má světlý rámeček a štítek, pracovní okno nic. Všechny druhy oken rozlišuje jedno
+místo `session/saved-window.ts`; ukázka `?ukazka=ramecek-pohledu&flags=ramecek-pohledu`.
+
+**Rozhodl Code (k potvrzení):**
+
+1. **Řez zařazený do Pohledů bez kopie** je v obou seznamech tentýž, rámeček proto má, ať se otevře odkudkoli.
+2. **Klik na štítek** vrací pracovní okno jen u půdorysu; řez, fasáda, výkres místnosti, 3D, základy, strop a situace
+   pracovní okno nemají, štítek je tam jen text.
+3. **Úprava skupiny** má vlastní rámeček, uložený pohled v ní ustoupí. Při dočasném skrytí zmizí jen rámeček, štítek zůstane.
+4. **Štítek** je pod popiskem okna; nevejde-li se do úzkého okna, zkrátí se nejdřív věta, pak název (celé v bublině).
+5. **Dvě okna pod sebou** (strop a řez): je-li některé z nich pohled z Pohledů, rámeček má také, mění se v něm ten pohled.

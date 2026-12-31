@@ -38,6 +38,8 @@ import { cssVar, useViewer } from './use-viewer.ts';
 /** Šedá okolí při úpravě skupiny (maketa menu skupiny A); bez přepínače průsvitné jako dosud. */
 const editGrey = () => cssVar('--edit-rest') || '#dcdfe4';
 import type { Viewer } from './viewer.ts';
+import { SavedFrame, SavedTag } from '../ui/SavedFrame.tsx';
+import { framedView } from '../session/saved-window.ts';
 import { TempFrame } from '../ui/TempFrame.tsx';
 import { beam3DEscape } from './beam-3d.ts';
 import { currentTab } from '../session/tabs.ts';
@@ -243,6 +245,7 @@ export function View3DWindow({ s }: { s: Session }) {
   usePickable(viewer, st.reveal ? v.hiddenElements : null);
   useSelected(s, viewer, solids);
   useHotSide(s, viewer);
+  const saved = framedView(s, { kind: '3d', id: v.id });
   const cam = useCameraUi(s, viewer);
   const hover = useHover3D(s, viewer);
   const title = isFoundationOnly(s)
@@ -266,7 +269,9 @@ export function View3DWindow({ s }: { s: Session }) {
               ? 'Procházka: W A S D pohyb, Q / E dolů / nahoru, tažení rozhlížení, Esc konec'
               : 'Levé tlačítko otáčí, pravé posouvá, kolečko přibližuje'}
           </span>
+          <SavedTag s={s} index={s.active} saved={saved} />
         </span>
+        <SavedFrame saved={saved} />
         <canvas ref={canvas} class="drawing" data-testid="canvas-3d" style={{ cursor: cursor3D(s) }} />
         {hover && <ElementCard s={s} id={hover.id} at={hover.at} order={hover.order} />}
         <AppearanceDrop s={s} viewer={viewer} />

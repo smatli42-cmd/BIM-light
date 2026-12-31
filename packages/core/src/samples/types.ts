@@ -32,5 +32,7 @@ export interface Sample {
   readonly kind: 'projekt' | 'scena';
   /** Datum přidání (scény se řadí od nejnovější). */
   readonly date: string;
+  /** Uložený pohled (název), který se otevře ve druhém okně vedle pracovního. */
+  readonly beside?: string;
   build(c: SampleContext): void;
 }

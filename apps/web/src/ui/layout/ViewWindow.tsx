@@ -29,6 +29,8 @@ import { SheetWindowView } from '../sheet/SheetWindowView.tsx';
 import { RoomElevationWindowView } from '../room-elevation/RoomElevationWindowView.tsx';
 import { ScheduleWindowView } from '../schedule/ScheduleWindowView.tsx';
 import { SectionWindowView } from '../section/SectionWindowView.tsx';
+import { SavedFrame, SavedTag } from '../SavedFrame.tsx';
+import { framedView } from '../../session/saved-window.ts';
 import { TempFrame } from '../TempFrame.tsx';
 import { HiddenLinesNotice } from '../HiddenLines.tsx';
 import { SkippedNotice } from '../SkippedNotice.tsx';
@@ -73,6 +75,7 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
   const active = index === s.active;
   const v = s.model.views[s.windows[index]?.viewId ?? ''] ?? s.view;
   const editing = groupUi(s).edit?.groupId;
+  const saved = framedView(s, { kind: 'plan', id: v.id });
   return (
     <section class={cls} data-testid={active ? 'window' : 'window-passive'}>
       <main class={editing ? 'workspace group-editing' : 'workspace'}>
@@ -83,7 +86,9 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
               Úprava skupiny: {groupName(s, editing)}
             </span>
           )}
+          <SavedTag s={s} index={index} saved={saved} />
         </span>
+        <SavedFrame saved={saved} />
         <DrawingCanvas session={s} controller={controller} index={index} />
         <TempFrame s={s} viewId={v.id} temp={v.temporary} />
         <SkippedNotice s={s} target="view" id={v.id} />

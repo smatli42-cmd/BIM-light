@@ -27,7 +27,14 @@ export interface FeatureFlag {
 /** Nejvýš tolik přepínačů najednou (průzkum 4.4, Fowler: přepínače jsou dluh). */
 export const MAX_FLAGS = 5;
 
-export const FLAGS: readonly FeatureFlag[] = [];
+export const FLAGS: readonly FeatureFlag[] = [
+  {
+    name: 'ramecek-pohledu',
+    description: 'světlý rámeček a štítek okna s uloženým pohledem',
+    owner: 'Rámeček pohledu (docs/STAV-obsah.md)',
+    until: '2027-01-14',
+  },
+];
 
 export const FLAGS_PARAM = 'flags';
 

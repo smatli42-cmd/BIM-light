@@ -2,6 +2,7 @@
 // postaví jádro příkazy (buildSample); prohlížeč jen přečte adresu.
 import { buildSample, createGlobalId, findSample, type Model } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { setLayout, setWindowView } from '../../session/windows.ts';
 import { leaveProject } from '../project/leave.ts';
 
 export const SAMPLE_PARAM = 'ukazka';
@@ -29,6 +30,15 @@ export function sampleFromUrl(search: string, find = findSample, build = buildSa
     const why = e instanceof Error ? e.message : String(e);
     return { key, problem: `Ukázku „${key}“ se nepodařilo postavit (${why}), otevřel se prázdný projekt.` };
   }
+}
+
+/** Ukázka s dvěma okny: vedle pracovního okna otevře uložený pohled, který si recept řekl. */
+export function openBeside(s: Session, key: string) {
+  const name = findSample(key)?.beside;
+  const v = name && Object.values(s.model.views).find((x) => x.saved && x.name === name);
+  if (!v) return;
+  setLayout(s, 2);
+  setWindowView(s, 1, v.id);
 }
 
 /** Otevře ukázku (null = prázdný projekt). Rozpracovaný projekt se nejdřív uloží do prohlížeče (zůstane

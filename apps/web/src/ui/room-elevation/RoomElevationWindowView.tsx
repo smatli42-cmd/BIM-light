@@ -7,6 +7,8 @@ import { openRoomElevation } from '../../session/section-windows.ts';
 import { activate } from '../../session/windows.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { ScaleSelect } from '../ViewControls.tsx';
+import { SavedFrame, SavedTag } from '../SavedFrame.tsx';
+import { framedView } from '../../session/saved-window.ts';
 import { CanvasOverlays } from '../Overlays.tsx';
 import { RoomElevationCanvas } from './RoomElevationCanvas.tsx';
 import { FaceMissingBar } from './FaceMissingBar.tsx';
@@ -110,6 +112,7 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
   const upd = (patch: Record<string, unknown>) =>
     s.run('roomElevation.update', { roomElevationId: e.id, ...patch });
   const room = s.model.rooms[e.roomId];
+  const saved = framedView(s, { kind: 'roomElevation', id: e.id });
   const detail = e.local.detail ?? s.model.display.styles[e.styleId]?.detail ?? 'medium';
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
@@ -140,7 +143,9 @@ export function RoomElevationWindowView(p: { s: Session; index: number; e: RoomE
         <main class="workspace">
           <span class="view-label" data-testid={`elevation-label${suffix}`}>
             Výkres obkladu · {e.name} · 1:{e.scale}
+            <SavedTag s={s} index={index} saved={saved} />
           </span>
+          <SavedFrame saved={saved} />
           <FaceMissingBar s={s} e={e} />
           <RoomElevationCanvas s={s} id={e.id} index={index} />
           {!suffix && <ActiveOverlays s={s} id={e.id} />}

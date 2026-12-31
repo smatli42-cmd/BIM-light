@@ -132,6 +132,7 @@ export * as scenes_prevzit from './scenes-prevzit.ts';
 export * as scenes_priority from './scenes-priority.ts';
 export * as scenes_pult_dve_vysky from './scenes-pult-dve-vysky.ts';
 export * as scenes_pult_knihovna from './scenes-pult-knihovna.ts';
+export * as scenes_ramecek_pohledu from './scenes-ramecek-pohledu.ts';
 export * as scenes_registr_druhu from './scenes-registr-druhu.ts';
 export * as scenes_rez_nabytku from './scenes-rez-nabytku.ts';
 export * as scenes_rez_okna from './scenes-rez-okna.ts';

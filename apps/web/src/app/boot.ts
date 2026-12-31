@@ -17,7 +17,7 @@ import { watchGroups } from '../session/group-watch.ts';
 import { Session } from '../session/session.ts';
 import { installGlobalErrors } from '../ui/guard/global-errors.ts';
 import { applyPanelSizes, applyWindowSplit } from '../ui/panel-sizes.ts';
-import { sampleFromUrl, SAMPLE_PARAM } from '../ui/samples/open.ts';
+import { openBeside, sampleFromUrl, SAMPLE_PARAM } from '../ui/samples/open.ts';
 import { applyTheme } from '../ui/theme.ts';
 import { installTestHook } from './test-hook.ts';
 import { setLiveSession, watchLive } from '../ai/live/live-link.ts';
@@ -88,6 +88,7 @@ export function startApp(): Boot {
     opened.model && opened.key ? { sample: opened.key } : {},
     opened.model ? 'house' : null,
   );
+  if (opened.model && opened.key) openBeside(b.session, opened.key);
   if (opened.problem) b.session.toast(opened.problem, 'bad');
   return safe && key ? { ...b, skipped: [`ukázka „${key}“`] } : b;
 }

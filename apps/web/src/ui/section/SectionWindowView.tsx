@@ -8,6 +8,8 @@ import { useState } from 'preact/hooks';
 import type { CardState } from './section-card.ts';
 import { ElementCard } from '../HoverCard.tsx';
 import { CanvasOverlays } from '../Overlays.tsx';
+import { SavedFrame, SavedTag } from '../SavedFrame.tsx';
+import { framedView } from '../../session/saved-window.ts';
 import { TempFrame } from '../TempFrame.tsx';
 import { HiddenLinesNotice } from '../HiddenLines.tsx';
 import { SkippedNotice } from '../SkippedNotice.tsx';
@@ -34,13 +36,16 @@ function SectionWorkspace(p: { s: Session; index: number; sec: Section; suffix: 
   const { s, index, sec, suffix } = p;
   const [card, setCard] = useState<CardState>(null);
   const [tracker, setTracker] = useState<SectionTrackerState | null>(null);
+  const saved = framedView(s, { kind: 'section', id: sec.id });
   return (
     <main class="workspace">
       <span class="view-label" data-testid={`section-label${suffix}`}>
         {stackedFocus(s, index, sec.id)
           ? `${sec.name}, horní část`
           : `${sec.kind === 'section' ? 'Řez' : 'Pohled'} · ${sec.name} · 1:${sec.scale}`}
+        <SavedTag s={s} index={index} saved={saved} />
       </span>
+      <SavedFrame saved={saved} />
       <SectionCanvas s={s} sectionId={sec.id} index={index} onCard={setCard} onTracker={setTracker} />
       <TempFrame s={s} viewId={sec.id} temp={sec.temporary} />
       <SkippedNotice s={s} target="section" id={sec.id} />

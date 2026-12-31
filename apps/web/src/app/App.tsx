@@ -135,6 +135,16 @@ export function App() {
   return <Shell key={boot.id} boot={boot} />;
 }
 
+/** Ukázka se dvěma okny (`beside`): každé okno se přiblíží na svůj výkres. */
+function zoomSample(s: Session) {
+  const { active } = s;
+  s.windows.forEach((_, i) => {
+    s.active = i;
+    zoomTo(s, false);
+  });
+  s.active = active;
+}
+
 function Shell({ boot }: { boot: Boot }) {
   const { session, controller, fit, skipped } = boot;
   onNumberRefused((text) => session.toast(text, 'bad'));
@@ -146,7 +156,7 @@ function Shell({ boot }: { boot: Boot }) {
     if (!fit || viewKept(session)) return;
     requestAnimationFrame(() => {
       if (fit === 'drawing') zoomOpened(session);
-      else zoomTo(session, false);
+      else zoomSample(session);
       session.changed();
     });
   }, []);

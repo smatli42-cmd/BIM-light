@@ -7,6 +7,8 @@ import { is3DFocused } from '../../view3d/state.ts';
 import { Toasts } from '../Overlays.tsx';
 import type { SectionTrackerState } from '../section/SectionCanvas.tsx';
 import { TrackerBox } from '../section/SectionWindowView.tsx';
+import { SavedFrame, SavedTag } from '../SavedFrame.tsx';
+import { framedView } from '../../session/saved-window.ts';
 import { SkippedNotice } from '../SkippedNotice.tsx';
 import { NetworkPopover, NetworkWarning } from './NetworkNotes.tsx';
 import { PlotTable } from './plot-table.tsx';
@@ -28,13 +30,16 @@ export function SiteWindowView(p: { s: Session; index: number; v: View; cls: str
   const suffix = index === s.active ? '' : '-passive';
   const empty = !viewBackdrops(s.model, v).some((b) => b.visible);
   const turn = northAngle(planFrame(s.model.project.georef, planOf(v)));
+  const saved = framedView(s, { kind: 'site', id: v.id });
   const table = siteUi(s).tableOf === v.id;
   return (
     <section class={p.cls} data-testid={`window${suffix}`}>
       <main class={`workspace${table ? ' sp-split' : ''}`}>
         <span class="view-label" data-testid={`site-label${suffix}`}>
           {v.name} · {table ? 'Pozemky' : `1 : ${v.scale}`}
+          <SavedTag s={s} index={index} saved={saved} />
         </span>
+        <SavedFrame saved={saved} />
         <SiteCanvas s={s} viewId={v.id} index={index} onTracker={setTracker} />
         <svg
           class="sp-corner"

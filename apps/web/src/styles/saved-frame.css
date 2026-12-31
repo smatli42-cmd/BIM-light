@@ -1,0 +1,71 @@
+/* Uložený pohled v okně: světlý rámeček plochy a štítek za popiskem okna (jen obrazovka). */
+.saved-frame {
+  position: absolute;
+  inset: 0;
+  border: 5px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+/* Dočasné skrytí a zobrazení skrytých prvků mají vlastní rámeček; štítek pohledu zůstává. */
+.workspace:has(> .temp-frame, > .reveal-frame) > .saved-frame {
+  display: none;
+}
+.view-label:has(> .saved-tag) {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  max-width: calc(100% - 2.4rem);
+  left: 1.2rem;
+  top: 1rem;
+  padding: 0.2rem 0.3rem 0.2rem 0.8rem;
+}
+/* Vpravo nahoře je štítek dočasného skrytí se Zobrazit vše: popisek jde pod něj. */
+.workspace:has(> .temp-frame) > .view-label:has(> .saved-tag) {
+  top: 4.4rem;
+}
+/* Popisek má víc řádků, hláška o chybějící ploše jde dolů. */
+.view-label:has(> .saved-tag) ~ .face-missing {
+  top: auto;
+  bottom: 5rem;
+}
+/* Nevejde-li se ani tak, ustoupí nejdřív věta a až pak název; celé znění je v bublině. */
+.saved-tag {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.2rem 0.8rem;
+  font: inherit;
+  color: var(--ink);
+  white-space: pre;
+  background: var(--accent-soft);
+  border: 0;
+  border-radius: var(--r-xs);
+  pointer-events: none;
+}
+.saved-tag > * {
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.saved-tag > .saved-tag-more {
+  flex-shrink: 1;
+}
+.saved-tag b {
+  font-weight: 600;
+}
+button.saved-tag {
+  pointer-events: auto;
+  cursor: pointer;
+}
+button.saved-tag:hover {
+  background: color-mix(in srgb, var(--accent) 22%, var(--accent-soft));
+}
+/* Popisek 3D má za názvem nápovědu, řádky láme sám. */
+.view-label-3d:has(> .saved-tag) {
+  flex-flow: row wrap;
+  gap: 0.2rem 0.6rem;
+}
