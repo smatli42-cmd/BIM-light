@@ -49,6 +49,8 @@ které se upravuje, tu stranu zvýrazní ve všech pohledech (`beam-box/plates.t
 2. Kde kaslík míjí konec příčné zdi a rovný strop se k němu protahuje jen z jedné strany, dojde strop přes celou
    tloušťku zdi až k druhému stropu.
 3. Strop napojený na střechu s malým sklonem má ve 3D, ve výkazu a v IFC svislé čelo stejně vysoké jako v řezu.
+4. Vrstva *Podhledy* vznikne i s prvním kaslíkem. V souborech z vydání 4 se doplní při první úpravě.
+5. Příčka, která sahá do stropu, kaslík nezmění.
 
 ## Otevřené
 

@@ -1,6 +1,7 @@
 // Kaslík jde za trámem sám (počítá se z něj). Když trámy zmizí, zůstane na svém místě s vlastní osou, ať obložení
 // nezmizí potichu s konstrukcí.
 import type { Model } from '../model/types.ts';
+import { withCeilingLayer } from '../style/presets/ceiling-layer.ts';
 import { atBox } from './hull.ts';
 import { solveBox, solvedBox, type BoxSolved } from './solve.ts';
 import type { BeamBox } from './types.ts';
@@ -35,6 +36,17 @@ function onAxis(b: BoxSolved): BeamBox {
 }
 
 export function followBeamBoxes(before: Model, after: Model, notes?: string[]): Model {
+  return withBoxLayer(followHosts(before, after, notes));
+}
+
+/** Kaslík patří do vrstvy Podhledy: přijde s ním, i když projekt žádný podhled nemá (starší soubor při první úpravě). */
+function withBoxLayer(m: Model): Model {
+  if (!Object.keys(m.beamBoxes).length) return m;
+  const display = withCeilingLayer(m.display);
+  return display === m.display ? m : { ...m, display };
+}
+
+function followHosts(before: Model, after: Model, notes?: string[]): Model {
   if (after.beamBoxes === before.beamBoxes && after.elements === before.elements) return after;
   const next = Object.values(after.beamBoxes).flatMap((b): BeamBox[] => {
     if (b.host.kind !== 'beams') return [];

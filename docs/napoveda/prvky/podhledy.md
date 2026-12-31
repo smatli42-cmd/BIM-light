@@ -140,6 +140,8 @@ ho v ukázce [kaslík na trám](ukazka:kaslik).
 - **Příčky** kaslík nepřeruší, jeden vede přes víc místností.
 - **Místnost** má stejnou plochu a pod kaslíkem nižší světlou výšku. Ve výpisu podhledů má kaslík vlastní řádek s délkou a
   plochou.
+- **Skrýt kaslík** jde v jednom půdorysu přes *Skrýt v pohledu* (oddíl Zobrazení v panelu), všechny najednou vrstvou
+  *Podhledy* v panelu Vrstvy.
 - **Kontrola** upozorní na krokev nebo kleštinu, která zasahuje do kaslíku nebo pod rovný strop u něj, a napíše o kolik.
 
 **Místo kaslíku složeného z desek:** smaž desky, ze kterých je složený, a otvor ve střeše, který kvůli němu vznikl. Rovný strop
