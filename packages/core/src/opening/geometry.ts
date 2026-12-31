@@ -3,6 +3,8 @@ import { pathLength } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
+import { wallHeight } from '../wall-height/resolve.ts';
+import { wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import type { Opening } from './types.ts';
 
@@ -36,8 +38,23 @@ export const openingSpan = (o: Opening): { s0: number; s1: number } => ({
 
 /** Spodní a horní hrana otvoru nad ±0,000 (mm). */
 export function openingLevels(model: Model, o: Opening, host: Wall): { bottom: number; top: number } {
-  const base = resolveHeight(model, host.height).bottom + o.sill;
-  return { bottom: base, top: base + o.height };
+  const h = resolveHeight(model, host.height);
+  const base = h.bottom + o.sill;
+  const top = base + o.height;
+  return { bottom: base, top: top > h.top - 1 && fullHeight(o, host) ? eavesTop(model, host, top) : top };
+}
+
+const fullHeight = (o: Opening, host: Wall) => o.kind === 'through' && !o.fill && !!host.roofAttach;
+
+/**
+ * Prázdný otvor přes celou výšku stěny u okapu (přerušení nadezdívky pod čelem vikýře) jde až ke skutečnému vršku pod
+ * střechou: šikmina je na vnitřním líci výš než zadaná výška stěny a nad otvorem by zbyl klín zdiva. Štít, který
+ * střecha zvedá mnohem výš, takhle otevřít nejde.
+ */
+function eavesTop(model: Model, host: Wall, top: number): number {
+  const h = wallHeight(model, host);
+  const rise = (h.roofTop?.max ?? h.flatTop) - h.flatTop;
+  return rise > 0 && rise < 2 * wallSection(model, host).thickness ? Math.max(top, h.top) : top;
 }
 
 /** Kde otvor leží vůči rovině řezu podlaží: protíná ji, je celý nad, nebo celý pod (výpočet v plan-cut.ts). */

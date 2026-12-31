@@ -65,14 +65,15 @@ function voidPlace(model: Model, o: Opening, wall: Wall): FillPlace {
   const [vExt, open] = [opp, ref];
   const inward = open >= vExt ? 1 : -1;
   const thickness = Math.abs(open - vExt);
+  const { bottom, top } = openingLevels(model, o, wall);
   return {
     opening: o,
     fill: { typeId: '', openSide: 'ref', mirror: false },
     type: VOID_TYPE,
     wall,
     width: o.width,
-    height: o.height,
-    bottom: openingLevels(model, o, wall).bottom,
+    height: top - bottom,
+    bottom,
     aboveFloor: sillAboveStorey(model, o, wall),
     thickness,
     vExt,

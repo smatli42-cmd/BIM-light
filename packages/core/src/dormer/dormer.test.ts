@@ -6,6 +6,8 @@ import { createEmptyProject } from '../model/create.ts';
 import { roofSolids, roofSolidsCut } from '../roof/solids.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { openingLevels } from '../opening/geometry.ts';
+import { wallSolids } from '../solids-3d/solids.ts';
 import type { Wall } from '../wall/types.ts';
 import type { Element, Model } from '../model/types.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
@@ -155,5 +157,38 @@ describe(`${P}: scéna vikyr`, () => {
     expect(frames).toHaveLength(1);
     expect(roles('wallplate').filter((b) => b.generator?.key?.startsWith('w0.')).length).toBe(2);
     expect(back?.settings.front).toBe('roof');
+  });
+});
+
+describe('zkouška podkroví 31. 12. / 1: nadezdívka pod čelem vikýře v líci fasády', () => {
+  it('stěna připojená ke střeše je na vnitřním líci výš, otvor jde až ke střeše a klín nezbude', () => {
+    const { e, roofId, create } = setup();
+    const run = (name: string, p: Record<string, unknown>) => {
+      const r = e.execute(name, p);
+      if (!r.ok) throw new Error(r.error.message);
+      return r.created[0] as string;
+    };
+    const storeyId = Object.keys(e.model.storeys)[0];
+    const wallId = run('wall.create', {
+      ...{ storeyId, typeId: Object.keys(e.model.wallTypes)[0] },
+      ...{ path: { kind: 'line', start: { x: 0, y: 0 }, end: { x: 10000, y: 0 } } },
+      height: { baseStoreyId: storeyId, baseOffset: 0, top: { kind: 'height', value: 800 } },
+    });
+    run('wall.attachRoof', { wallIds: [wallId], roofId });
+    create({ front: 'facade', eaveDistance: 0, frontHeight: 2900, roofTo: 'slope', slope: 10 });
+    const wall = e.model.elements[wallId] as Wall;
+    const gap = Object.values(e.model.openings).find((o) => o.hostId === wallId);
+    if (!gap) throw new Error('chybí přerušení nadezdívky');
+    const h = wallHeight(e.model, wall);
+    expect(h.top).toBeGreaterThan(900);
+    expect(openingLevels(e.model, gap, wall).top).toBeCloseTo(h.top, 1);
+    // V šířce čela ze stěny nic nezbylo (dřív trojúhelník nad otvorem).
+    const [a, b] = [gap.offset + 1, gap.offset + gap.width - 1];
+    const xs = wallSolids(e.model, wall).flatMap((s) => [
+      ...(s.mesh ?? []).filter((_, i) => i % 3 === 0),
+      ...s.slabs.flatMap((q) => q.shape.flat(2).map((v) => v[0])),
+    ]);
+    expect(xs.length).toBeGreaterThan(0);
+    expect(xs.filter((x) => x > a && x < b)).toEqual([]);
   });
 });

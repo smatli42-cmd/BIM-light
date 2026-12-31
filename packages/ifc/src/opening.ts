@@ -56,9 +56,10 @@ function body(c: IfcContext, m: Model, o: Opening, wall: Wall, to: (p: Vec2) => 
   const loop = c.w.add('IfcPolyline', [[...refs, refs[0] as Raw]]);
   const profile = c.w.add('IfcArbitraryClosedProfileDef', [en('AREA'), null, loop]);
   // Stěna na skladbě podlahy sahá níž, až k nosné desce: parapet se měří od paty stěny, z od skutečného spodku.
-  const at = placement3(c, openingLevels(m, o, wall).bottom - wallHeight(m, wall).bottom);
+  const lv = openingLevels(m, o, wall);
+  const at = placement3(c, lv.bottom - wallHeight(m, wall).bottom);
   const up = c.w.add('IfcDirection', [[0, 0, 1]]);
-  const solid = c.w.add('IfcExtrudedAreaSolid', [profile, at, up, o.height]);
+  const solid = c.w.add('IfcExtrudedAreaSolid', [profile, at, up, lv.top - lv.bottom]);
   const rep = c.w.add('IfcShapeRepresentation', [c.body, str('Body'), str('SweptSolid'), [solid]]);
   return c.w.add('IfcProductDefinitionShape', [null, null, [rep]]);
 }
