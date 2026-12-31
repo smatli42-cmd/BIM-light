@@ -10,7 +10,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
-import { openingsOf } from '../opening/geometry.ts';
+import { openingLevels, openingsOf } from '../opening/geometry.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { detached } from './detached.ts';
 import { unconnected } from './unconnected.ts';
@@ -114,12 +114,38 @@ const cutByDormer = (m: Model, front: Wall, wall: Wall) =>
   !!front.generator &&
   openingsOf(m, wall.id).some((o) => o.generator?.generatorId === front.generator?.generatorId);
 
+/**
+ * Stojí zeď `a` celá v otvoru zdi `b` (nová zeď s dveřmi v širokém otvoru staré zdi, čelo odpojeného vikýře ve
+ * výřezu nadezdívky)? Tělesa se pak nepotkají (zkouška podkroví 31. 12. 2026).
+ */
+function insideOpening(m: Model, a: Body, b: Body): boolean {
+  const { axis } = a;
+  if (!axis || !b.axis) return false;
+  const [ha, hb] = [wallHeight(m, a.wall), wallHeight(m, b.wall)];
+  const bottom = Math.max(ha.bottom, hb.bottom);
+  const top = Math.min(ha.top, hb.top);
+  const path = b.wall.path;
+  if (path.kind !== 'line') return false;
+  const d = norm(sub(path.end, path.start));
+  const at = [axis.p, add(axis.p, mul(axis.d, axis.len))].map((p) => dot(sub(p, path.start), d));
+  // Část zdi, která druhou zeď přesahuje, se s ní nepotká.
+  const s0 = Math.max(0, Math.min(...at));
+  const s1 = Math.min(b.axis.len, Math.max(...at));
+  return openingsOf(m, b.wall.id).some((o) => {
+    if (o.kind !== 'through') return false;
+    const lv = openingLevels(m, o, b.wall);
+    const long = o.offset <= s0 + 1 && o.offset + o.width >= s1 - 1;
+    return long && lv.bottom <= bottom + 1 && lv.top >= top - 1;
+  });
+}
+
 function overlaps(m: Model, bodies: readonly Body[]): CheckIssue[] {
   const out: CheckIssue[] = [];
   bodies.forEach((a, i) =>
     bodies.slice(i + 1).forEach((b) => {
       const at = !swap(a.wall, b.wall) && overlap(a, b);
       if (!at || stacked(m, a.wall, b.wall)) return;
+      if (insideOpening(m, a, b) || insideOpening(m, b, a)) return;
       if (!cutByDormer(m, a.wall, b.wall) && !cutByDormer(m, b.wall, a.wall))
         out.push({ kind: 'overlap', wallIds: [a.wall.id, b.wall.id], at, message: 'Stěny se překrývají' });
     }),

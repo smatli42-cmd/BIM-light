@@ -35,6 +35,26 @@ describe('plan-steny / Z10: kontroly modelu (varují, nebrání)', () => {
     expect(kinds(f)).toContain('overlap');
   });
 
+  it('zkouška podkroví 31. 12. 2026: nová zeď v otvoru staré zdi není překryv, delší nebo vyšší ano', () => {
+    const f = fixture();
+    const old = f.line(vec(0, 0), vec(8000, 0), { referenceLine: 'axis' });
+    f.run('opening.create', { wallId: old, offset: 2000, width: 4000, height: 2300, sill: 0 });
+    const typeId = f.type('Příčka 125');
+    const infill = f.line(vec(2000, 0), vec(6000, 0), { typeId, referenceLine: 'axis' });
+    const height = (value: number) =>
+      f.run('wall.setHeight', {
+        wallIds: [infill],
+        height: { baseOffset: 0, top: { kind: 'height', value } },
+      });
+    height(2300);
+    expect(kinds(f)).not.toContain('overlap');
+    height(2500);
+    expect(kinds(f)).toContain('overlap');
+    height(2300);
+    f.run('opening.update', { openingIds: Object.keys(f.model.openings), width: 3500 });
+    expect(kinds(f)).toContain('overlap');
+  });
+
   it('stěny vedle sebe (líc na líci) se nepřekrývají', () => {
     const f = fixture();
     f.line(vec(0, 0), vec(4000, 0));
