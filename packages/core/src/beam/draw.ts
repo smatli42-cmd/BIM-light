@@ -8,6 +8,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
+import type { ResolvedEffect } from '../style/types.ts';
 import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
@@ -15,7 +16,7 @@ import { beamPartSolids, beamSection, beamSolid, clippedPoints, hull2, type Beam
 import { isSteelProfile } from './profile.ts';
 import { union } from '../covering/polygon.ts';
 import { allBeams } from './queries.ts';
-import { isLevelMember, isTransverse, steelFill } from './csn.ts';
+import { hasCrossMark, isLevelMember, isTransverse, steelFill } from './csn.ts';
 import type { Beam } from './types.ts';
 import { beamTagPrims, tagLook, type TagPlace } from './tags.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
@@ -63,6 +64,7 @@ export function drawBeam(
   cutPlane: number,
   gx: ElementGraphics,
   look: DrawLookup,
+  wallFill: () => ResolvedEffect,
 ): Primitive[] {
   const g = gx.effect;
   if (!g.visible) return [];
@@ -81,10 +83,13 @@ export function drawBeam(
   if (parts.cut.length >= 3 && isSteelProfile(type?.profile)) {
     out.push(...steelPlanCut(model, b, z, gx, look));
   } else if (parts.cut.length >= 3) {
+    const materialId = type?.materialId ?? '';
     const across = isTransverse(s.frame.a, { x: 0, y: 0, z: 1 });
-    if (gx.item(across ? 'beam.hatchCross' : 'beam.hatch'))
-      out.push(...materialHatch(type?.materialId ?? '', parts.cut, g, look, b.id));
-    const cross = across ? gx.item('beam.cross') : null;
+    const marked = across && hasCrossMark(type, look.material(materialId));
+    if (gx.item(marked ? 'beam.hatchCross' : 'beam.hatch'))
+      out.push(...materialHatch(materialId, parts.cut, g, look, b.id));
+    else if (across && !marked) out.push(...plainFill(b, parts.cut, wallFill()));
+    const cross = marked ? gx.item('beam.cross') : null;
     if (cross)
       for (const [p, q] of sectionCross(parts.cut))
         out.push(line(b, [p, q], false, cross.stroke, 'kříž průřezu'));
@@ -97,6 +102,13 @@ export function drawBeam(
     if (Math.hypot(q.x - p.x, q.y - p.y) > 1) out.push(line(b, [p, q], false, axis.stroke, 'osa trámu'));
   }
   return out;
+}
+
+/** Výplň průřezu bez šrafy (hrubá podrobnost), jako má řezaná stěna (barvu dává styl, Studie šedou). */
+function plainFill(b: Beam, polygon: readonly Vec2[], g: ResolvedEffect): Primitive[] {
+  if (g.fillColor === null) return [];
+  const source = { elementId: b.id, role: 'výplň řezu' };
+  return [{ kind: 'fill', polygon, color: g.fillColor, transparency: g.transparency, source }];
 }
 
 /** Ocelový profil proříznutý rovinou půdorysu (sloup z IPE, jekl): obrys profilu, vyčernění nebo šrafa. */
@@ -124,8 +136,14 @@ export function drawBeams(model: Model, view: View, look: DrawLookup, log?: Skip
     .filter((b) => b.storeyId === view.storeyId && b.variant.kind === 'main')
     .flatMap(
       each(log, 'beam', (b) => {
-        const g = resolveGraphics(model.display, view, elementFacts(model, b));
-        const drawn = drawBeam(model, b, view.cutPlane, g, look);
+        const facts = elementFacts(model, b);
+        const g = resolveGraphics(model.display, view, facts);
+        // Sloup z betonu má v hrubé podrobnosti výplň nosné stěny; vlastní výplň trámu má přednost.
+        const wallFill = () =>
+          g.effect.fillColor !== null
+            ? g.effect
+            : resolveGraphics(model.display, view, { ...facts, category: 'wall' }).effect;
+        const drawn = drawBeam(model, b, view.cutPlane, g, look, wallFill);
         if (g.effect.visible) places.push(planTagPlace(b, g));
         return drawn;
       }),

@@ -317,4 +317,7 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
 
 1. **Kříž jen u dřeva** (kategorie materiálu Dřevo). Plný průřez z betonu, oceli nebo jiného materiálu má v řezu šrafu a výplň
    materiálu od střední podrobnosti, stejně jako stěny a desky; v hrubé jen obrys. Ocelové profily se kreslí jako dřív.
-2. **Půdorys se nezměnil** (zadání): svislý betonový sloup proříznutý rovinou půdorysu má dál kříž.
+2. **Sloup v půdorysu stejně** (doplněno týž den na pokyn koordinátora): betonový nebo plný ocelový sloup má od střední
+   podrobnosti šrafu a výplň materiálu, kříž jen dřevěný.
+3. **Hrubá podrobnost:** sloup v půdorysu má výplň jako nosná stěna, tedy ve Studii šedou, v Projektu žádnou. Barva jde ze stylu
+   přes funkci grafiky, vlastní výplň sloupu má přednost. Trám v řezu má v hrubé dál jen obrys.

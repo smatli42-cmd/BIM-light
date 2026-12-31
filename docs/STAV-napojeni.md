@@ -86,4 +86,6 @@ Aktualizuje Claude Code. Souhrn je v `docs/STAV.md`; pravidlo v `docs/katalog-kr
 ## Otevřené
 
 - Styl u stěn v přímce a v T (Ardit nabízí i tam) – jen když o to uživatel požádá.
+- **Mezera 41 mm mezi příčkou a čelem vikýře** pod korunou nízké zdi, kde je nadezdívka pod vikýřem přerušená: příčka tam nedojde
+  k čelu. Je to starší chování, nad nízkou zdí už příčka končí správně (bod 16). Neopravuje se (koordinátor 31. 12. 2026).
 - Přesah pozednice v info boxu trámu (dnes okno krovu a příkaz).

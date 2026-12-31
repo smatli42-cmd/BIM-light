@@ -17,7 +17,7 @@ export const isTransverse = (axis: Vec3, planeNormal: Vec3): boolean =>
   Math.abs(axis.x * planeNormal.x + axis.y * planeNormal.y + axis.z * planeNormal.z) > 0.7;
 
 /**
- * Má trám v řezu vlastní značku příčného řezu? Kříž patří jen dřevu a vyčernění ocelovému profilu; plný průřez
+ * Má trám v řezu a sloup v půdorysu vlastní značku příčného řezu? Kříž patří jen dřevu a vyčernění ocelovému profilu; plný průřez
  * z betonu, oceli nebo jiného materiálu se kreslí šrafou a výplní materiálu jako ostatní konstrukce.
  */
 export const hasCrossMark = (type: BeamType | undefined, material: Material | undefined): boolean =>

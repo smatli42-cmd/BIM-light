@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Primitive } from '../drawing/primitives.ts';
 import { drawSection } from '../section/draw.ts';
 import { beamProject } from '../testing/beam-fixture.ts';
+import { drawView } from '../view/draw-view.ts';
 
 const R = 'STAV-krov / materiál trámu v řezu';
 type Fixture = ReturnType<typeof beamProject>;
@@ -96,5 +97,80 @@ describe(R, () => {
       Math.round(Math.max(...polygon.map((p) => p[k])) - Math.min(...polygon.map((p) => p[k])));
     expect([size('x'), size('y')]).toEqual([300, 250]);
     expect(role(ps, 'kříž průřezu')).toHaveLength(0);
+  });
+});
+
+/** Svislý sloup 300 × 300 v půdorysu, vedle něj nosná stěna k porovnání. */
+function cutPost(category: string, name: RegExp, type: Record<string, unknown> = {}) {
+  const f = beamProject();
+  const material = materialOf(f, category, name);
+  const [typeId] = f.run('beamType.create', { width: 300, height: 300, materialId: material.id, ...type });
+  const id = f.beam({ role: 'post', typeId, start: { x: 0, y: 0, z: 0 }, end: { x: 0, y: 0, z: 2600 } });
+  const [wall] = f.run('wall.create', {
+    storeyId: f.storeyId,
+    typeId: Object.values(f.ed.model.wallTypes)[0]?.id,
+    path: { kind: 'line', start: { x: 3000, y: 0 }, end: { x: 3000, y: 4000 } },
+  });
+  const draw = (detail: Detail, style = 'Studie') => {
+    const styleId = Object.values(f.ed.model.display.styles).find((x) => x.name === style)?.id;
+    f.run('view.setStyle', { viewId: f.viewId, styleId });
+    f.run('view.setDetail', { viewId: f.viewId, detail });
+    const all = drawView(f.ed.model, f.viewId).primitives;
+    const own = (e: string | undefined) => all.filter((p) => p.source.elementId === e);
+    return { post: own(id), wall: own(wall) };
+  };
+  return { f, id, material, draw };
+}
+
+const fills = (ps: readonly Primitive[]) => ps.flatMap((p) => (p.kind === 'fill' ? [p.color] : []));
+
+describe('STAV-krov / materiál sloupu v půdorysu', () => {
+  it.each([
+    ['železobeton', 'Beton a potěry', /elezobeton/],
+    ['plná ocel', 'Kov', /ocel/i],
+  ] as const)('%s: šrafa a výplň materiálu od střední podrobnosti, nikdy kříž', (_n, category, name) => {
+    const { draw, material } = cutPost(category, name);
+    for (const detail of ['medium', 'fine'] as const) {
+      const { post } = draw(detail, 'Projekt');
+      expect(role(post, 'kříž průřezu')).toHaveLength(0);
+      expect(hatches(post)).toHaveLength(1);
+      expect(hatches(post)[0]).toMatchObject({
+        hatch: { id: material.hatchId },
+        fillColor: expect.any(String),
+      });
+      expect(role(post, 'trám v řezu')).toHaveLength(1);
+    }
+  });
+
+  it('hrubá podrobnost: výplň jako nosná stěna – ve Studii šedá, v Projektu žádná', () => {
+    const { draw } = cutPost('Beton a potěry', /elezobeton/);
+    const study = draw('coarse');
+    expect(fills(study.wall)).toHaveLength(1);
+    expect(fills(study.post)).toEqual(fills(study.wall));
+    const project = draw('coarse', 'Projekt');
+    expect(fills(project.wall)).toHaveLength(0);
+    expect(fills(project.post)).toHaveLength(0);
+    for (const { post } of [study, project]) {
+      expect(hatches(post)).toHaveLength(0);
+      expect(role(post, 'kříž průřezu')).toHaveLength(0);
+      expect(role(post, 'trám v řezu')).toHaveLength(1);
+    }
+  });
+
+  it('základ 11: vlastní výplň sloupu (přepis prvku) má v hrubé podrobnosti přednost před výplní stěny', () => {
+    const { f, id } = cutPost('Beton a potěry', /elezobeton/);
+    const m = f.ed.model;
+    const own = { ...f.get(id), graphicOverride: { fillColor: '#ff0000' } };
+    const prims = drawView({ ...m, elements: { ...m.elements, [id]: own } }, f.viewId).primitives;
+    expect(fills(prims.filter((p) => p.source.elementId === id))).toEqual(['#ff0000']);
+  });
+
+  it('dřevěný sloupek a ocelový profil zůstávají bez výplně stěny: kříž, vyčernění', () => {
+    const wood = cutPost('Dřevo', /C24/).draw('coarse').post;
+    expect(role(wood, 'kříž průřezu')).toHaveLength(2);
+    expect(fills(wood)).toHaveLength(0);
+    const steel = cutPost('Kov', /ocel/i, { profile: { kind: 'rhs', t: 10 } }).draw('coarse').post;
+    expect(role(steel, 'ocel v řezu').length).toBeGreaterThan(0);
+    expect(role(steel, 'výplň řezu')).toHaveLength(0);
   });
 });

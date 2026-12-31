@@ -95,7 +95,8 @@ Vyzkoušej na [kusovníku a výkresech krovu](ukazka:krov-kusovnik).
   a výplň konstrukce trám obtéká, trám má vlastní obrys perem řezu a v hrubé a střední podrobnosti křížek
   (příčný řez dřevem podle ČSN), v jemné šrafu dřeva.
 - **Trám z jiného materiálu** (betonový věnec, plná ocel) kříž nemá: od střední podrobnosti má v řezu šrafu a výplň
-  svého materiálu jako stěna nebo deska. Ocelové profily se v hrubé a střední podrobnosti vyčerní.
+  svého materiálu jako stěna nebo deska. Stejně se kreslí **betonový sloup v půdorysu**, ve Studii
+  je šedý jako stěny. Ocelové profily se v hrubé a střední podrobnosti vyčerní.
 - **Trám × stěna:** zeď připojená ke střeše končí pod pozednicí jen v šířce trámu, vedle něj jde až k šikmině.
 - **Trám × trám:** prvek, na kterém jiný leží, ho ořízne – pozednice, vaznice a vazný trám mají přednost před
   sloupkem, nárožní krokví, krokví a ztužením (osedlání krokve na pozednici). Ocel × dřevo rozhoduje
