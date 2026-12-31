@@ -118,6 +118,16 @@ interface Piece {
   readonly side: BoxSide | null;
 }
 
+/**
+ * Kde se v mezeře (tloušťce příčky) strana vymění. Dva rovné podhledy stejně vysoko, z nichž jeden se ke kaslíku
+ * protahuje: jde až k druhému, zeď může končit dřív než protažený kus a zbyla by tam díra.
+ */
+function switchAt(s0: number, s1: number, a: BoxSide, b: BoxSide): number {
+  const level = a.join === 'flat' && b.join === 'flat' && Math.abs(a.top - b.top) < 0.5;
+  if (!level || (a.from === null) === (b.from === null)) return (s0 + s1) / 2;
+  return a.from === null ? s0 : s1;
+}
+
 /** Strana po délce: krátká mezera (příčka) převezme sousedy, delší jde bez podhledu. */
 function filled(list: readonly Piece[], bare: BoxSide): { s0: number; s1: number; side: BoxSide }[] {
   const solid = (p: Piece) => p.side && p.side.join !== 'wall';
@@ -140,7 +150,7 @@ function filled(list: readonly Piece[], bare: BoxSide): { s0: number; s1: number
     const [before, after] = [list[i - 1]?.side, list[k]?.side];
     const end = (list[k - 1] as Piece).s1;
     if (end - p.s0 <= GAP && (before || after)) {
-      const mid = before && after ? (p.s0 + end) / 2 : before ? end : p.s0;
+      const mid = before && after ? switchAt(p.s0, end, before, after) : before ? end : p.s0;
       if (before) add(p.s0, mid, before);
       if (after) add(mid, end, after);
     } else for (const q of list.slice(i, k)) add(q.s0, q.s1, q.side ?? bare);
