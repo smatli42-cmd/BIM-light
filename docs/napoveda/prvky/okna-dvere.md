@@ -56,6 +56,23 @@ Volby jsou v panelu vybraného okna nebo dveří ve skupině **Podlaha a tvar ot
 - Pro AI: `windowType.splitPanel` › `bar: 0` (štulp), `windowType.update` › `frameless`. Vyzkoušej na
   [ukázce značek oken](ukazka:okna-znacky).
 
+## Venkovní žaluzie
+
+Žaluzie se v bednění (*kastlíku*) schová do zateplení nad oknem. Program podle výšky okna sám spočítá svazek, kastlík i výřez v izolaci
+a nakreslí je v řezu, půdorysu, pohledu i ve 3D. Nosnou stěnu ani překlad neřeže. Funkce je zatím za přepínačem `?flags=zaluzie`.
+
+- **Zapnutí:** vyber okno → *Vlastnosti › Stínění* → žaluzie *Z-90*, *C-80* nebo *Z-70* (tvar a šířka lamely). Ještě před volbou je pod
+  polem napsané, jak kastlík vyjde.
+- **Celá fasáda:** *Použít na › Okna této fasády*. Najetím na tlačítko se okna předem zvýrazní; jsou to okna obvodových stěn stejného směru
+  ve všech podlažích. *Celý typ* uloží nastavení do typu okna.
+- **Provedení** se volí podle stěny: *za obkladem*, *pod omítkou*, a kde zateplení není, *přiznaný* v ostění – tam světlá výška okna
+  klesne a program napíše o kolik.
+- **Stažení** v procentech ukáže žaluzii v řezu, na pohledu a ve 3D; vytažená je schovaná a na pohledu jsou vidět jen lišty.
+- **Míry kastlíku…** jsou výška, hloubka, desky, odsazení a izolace za kastlíkem. Prázdné pole = spočítaná hodnota.
+- V půdorysu je nad oknem obrys kastlíku a zkratka **VŽ**. Čáry i zkratku vypneš v *Nastavení zobrazení*.
+- Kulaté, obloukové a střešní okno ani okno v obloukové stěně žaluzii mít nemůže.
+- Pro AI `window.setShading` (okna, typ, nebo fasáda) a dotaz `window.facade`. Vyzkoušej na [ukázce žaluzií](ukazka:zaluzie).
+
 ## Editor typů s velkým náhledem
 
 Otevřeš ho v panelu vpravo: **Knihovna › Typy › Otevřít Editor typů** (dole).

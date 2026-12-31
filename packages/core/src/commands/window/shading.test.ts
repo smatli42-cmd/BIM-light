@@ -30,6 +30,31 @@ describe(`${T}: příkaz window.setShading`, () => {
     expect(shadingSummary(s.f.model, s.op())).toMatchObject({ kind: 'Z-70', own: true });
   });
 
+  it(`${T} / Použít na celý typ: typeId s byType dá nastavení typu a kusy zapomenou své; samotné byType typ nechá`, () => {
+    const s = shadingSetup();
+    s.shade({ kind: 'C-80', drawn: 40 });
+    s.f.run('window.setShading', { typeId: s.t, shading: { kind: 'C-80' }, byType: true });
+    expect(s.op().fill && 'shading' in s.op().fill!).toBe(false);
+    expect(s.box().values).toMatchObject({ kind: 'C-80', drawn: 0 });
+    s.shade({ drawn: 10 });
+    s.f.run('window.setShading', { typeId: s.t, byType: true });
+    expect(s.box().values).toMatchObject({ kind: 'C-80', drawn: 0 });
+  });
+
+  it(`${T} / barva bez kódu odstínu: starý kód neplatí, ani ten z typu`, () => {
+    const s = shadingSetup();
+    s.f.run('window.setShading', {
+      typeId: s.t,
+      shading: { kind: 'Z-90', color: '#383e42', colorRef: 'RAL 7016' },
+    });
+    expect(s.box().values.colorRef).toBe('RAL 7016');
+    s.shade({ color: '#112233' });
+    expect(s.box().values.colorRef).toBe('#112233');
+    s.shade({ colorRef: 'NCS S 7000-N' });
+    s.shade({ color: '#223344' });
+    expect(s.box().values.colorRef).toBe('#223344');
+  });
+
   it(`${T} / záměna typu okna stínění kusu nesmaže`, () => {
     const s = shadingSetup();
     s.shade({ kind: 'Z-90' });
@@ -59,6 +84,12 @@ describe(`${T}: příkaz window.setShading`, () => {
     const back = read.model;
     expect(back.openings[s.id]).toEqual(s.op());
     expect(back.windowTypes[s.t]).toEqual(s.f.model.windowTypes[s.t]);
+  });
+
+  it(`${T} / byType u kusů a zároveň nové hodnoty: příkaz odmítne, místo aby hodnoty zahodil`, () => {
+    const s = shadingSetup();
+    const p = { openingIds: [s.id], byType: true, shading: { kind: 'Z-90' } };
+    expect(() => s.f.run('window.setShading', p)).toThrow(/byType/);
   });
 
   it(`${T} / roleta a screen se zatím odmítnou s vysvětlením`, () => {

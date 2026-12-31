@@ -25,3 +25,23 @@ export * from './label-sample.ts';
 export { DEFAULT_LINTEL, lintelOf, lintelBlocks, lintelMaterial, type LintelBlock } from './lintel.ts';
 export { fillSectionCut, crossesWall, type FillSectionCut, type FillSlice } from './section-cut.ts';
 export { REVEAL_DEFAULTS, revealPatched } from './reveal.ts';
+export {
+  SHADING_CONTROLS,
+  SHADING_DEFAULTS,
+  SHADING_MOUNTS,
+  SHADING_RAILS,
+  type ShadingKind,
+  type ShadingMount,
+  type ShadingOptions,
+  type WindowShading,
+} from './shading/types.ts';
+export type { ShadingBox } from './shading/box.ts';
+export { shadingBar, shadingSetting, shadingValues } from './shading/setting.ts';
+export {
+  SHADING_KIND_NAMES,
+  SHADING_MOUNT_NAMES,
+  shadingOf,
+  shadingProblemTexts,
+} from './shading/describe.ts';
+export { facadeWindows } from './shading/facade.ts';
+export { shadingDetail, type ShadingDetail } from './shading/detail.ts';

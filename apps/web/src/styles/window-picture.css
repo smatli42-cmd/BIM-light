@@ -236,3 +236,16 @@
 .wp.sm .la {
   stroke-width: 1.2;
 }
+
+/* Obrázek kastlíku v sekci Stínění a tlačítko fasády, které okna předem zvýrazní. */
+.shading-pic {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--paper);
+  overflow: hidden;
+}
+.shading-apply {
+  display: block;
+}

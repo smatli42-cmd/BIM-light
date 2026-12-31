@@ -46,5 +46,10 @@ describe(`AI scénář: ${N}`, () => {
     expect([row(a)?.kind, row(b)?.kind]).toEqual(['Z-90', 'Z-90']);
     c.ai.call('window.setShading', { typeId: type, shading: null });
     expect([row(a), row(b)]).toEqual([null, null]);
+
+    const facade = c.ai.call<{ ids: string[] }>('window.facade', { openingId: a });
+    expect([...facade.ids].sort()).toEqual([a, b].sort());
+    c.ai.call('window.setShading', { facadeOf: a, shading: { kind: 'Z-90', boxDepth: 100, frontBoard: 10 } });
+    expect([row(a)?.kind, row(b)?.kind]).toEqual(['Z-90', 'Z-90']);
   });
 });

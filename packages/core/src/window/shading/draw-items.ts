@@ -20,8 +20,9 @@ export function shadingItems<P extends FillPrefix>(p: P, group: string, noun: st
       },
       defaults: {
         coarse: { visible: false, options: { mark: true } },
-        medium: { visible: true, options: { mark: true } },
-        fine: { visible: true, options: { mark: true } },
+        // Kastlík je úzký: silná čára „nad rovinou řezu“ by ho v půdorysu slila.
+        medium: { visible: true, pen: 3, options: { mark: true } },
+        fine: { visible: true, pen: 3, options: { mark: true } },
       },
     },
     {

@@ -12,14 +12,23 @@ export function shadingSetting(model: Model, o: Pick<Opening, 'fill'>): WindowSh
   const type = model.windowTypes[o.fill.typeId]?.shading;
   if (!own) return type ?? null;
   const kind = own.kind ?? type?.kind;
-  return kind ? { ...type, ...own, kind } : null;
+  if (!kind) return null;
+  const { colorRef, ...rest } = { ...type, ...own, kind };
+  // Vlastní barva kusu bez kódu: kód typu k ní nepatří.
+  const code = own.color && !own.colorRef ? undefined : colorRef;
+  return code ? { ...rest, colorRef: code } : rest;
 }
 
 type Defaults = keyof typeof SHADING_DEFAULTS;
 /** Nastavení s doplněnými výchozími hodnotami. */
 export type ShadingValues = WindowShading & Required<Pick<ShadingOptions, Defaults>>;
 
-export const shadingValues = (s: WindowShading): ShadingValues => ({ ...SHADING_DEFAULTS, ...s });
+/** Barva zadaná bez kódu odstínu se ve výpisu píše svým číslem. */
+export const shadingValues = (s: WindowShading): ShadingValues => ({
+  ...SHADING_DEFAULTS,
+  ...(s.color ? { colorRef: s.color } : {}),
+  ...s,
+});
 
 /** Proč okno stínění mít nemůže, nebo null (návrh: kulatá, oblouková a šikmá okna, střešní, oblouková stěna). */
 export function shadingBar(t: WindowType, arcWall: boolean): string | null {

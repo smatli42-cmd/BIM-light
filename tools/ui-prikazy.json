@@ -801,6 +801,7 @@
   "wallType.splitBand",
   "wallType.updateLayer",
   "window.place",
+  "window.setShading",
   "windowType.copyGrid",
   "windowType.create",
   "windowType.delete",

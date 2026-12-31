@@ -4,6 +4,7 @@
 import { draftGrips, sameData, type Drawing, type Vec2 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { stackedFocus } from '../../session/ceiling-view.ts';
+import { facadeLit } from '../../session/facade-lit.ts';
 import { drawsInSection, type SectionSurface } from '../../interaction/section/surface.ts';
 import type { SectionOverlay } from '../../interaction/section/prims.ts';
 import { storeyLevels } from '../../interaction/section/select/storey-level.ts';
@@ -40,7 +41,7 @@ function count(canvas: HTMLCanvasElement, d: Drawing) {
 
 /** Výběr a předzvýraznění jako v půdorysu: čáry vybraných prvků barvou výběru, prvek pod kurzorem světle. */
 function drawHighlight(r: RenderContext, c: SectionPaintCtx, d: Drawing, o: SectionOverlay) {
-  const hover = new Set(c.surface.cursor.inside ? (o.hover ?? []) : []);
+  const hover = new Set([...facadeLit(c.s), ...(c.surface.cursor.inside ? (o.hover ?? []) : [])]);
   const chosen = new Set(o.selected ?? []);
   for (const p of d.primitives) {
     const id = p.source.dimensionId ?? p.source.elementId;

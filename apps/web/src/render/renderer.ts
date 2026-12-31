@@ -36,6 +36,7 @@ import {
 import { drawLock, drawTempDim } from './overlay-dims.ts';
 import { assemblyExtras, outlined } from './outlines.ts';
 import { drawMarked, type Mark } from './highlight.ts';
+import { facadeLit } from '../session/facade-lit.ts';
 import { markedSelection, markOf, markOwner } from './marks.ts';
 import { draftGripViews } from '../interaction/tools/select/draft-modes.ts';
 
@@ -92,6 +93,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   drawHoveredAlong(ctx, s);
   drawWallOutlines(ctx, s, [...outlined(sel), ...assemblyExtras(model, sel)], SELECT, 2, model);
   drawHotSidePlan(ctx, s);
+  drawWallOutlines(ctx, s, facadeLit(s), AUX, 3, model);
   drawRoofLabels(ctx, s, model);
   drawFrameLocks(ctx, s, model);
   for (const d of o.draftDims ?? []) {

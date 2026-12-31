@@ -61,7 +61,9 @@ interface SetShading {
 
 /** Nastavení po úpravě; `null` u hodnoty = zpět na výchozí (u kusu podle typu). */
 function patched(old: ShadingOptions, p: Patch): ShadingOptions {
-  const next = Object.entries({ ...old, ...p }).filter(([, v]) => v !== null && v !== undefined);
+  // Nová barva bez kódu odstínu: starý kód už neplatí.
+  const code = p.color && p.colorRef === undefined ? { colorRef: null } : {};
+  const next = Object.entries({ ...old, ...p, ...code }).filter(([, v]) => v !== null && v !== undefined);
   return Object.fromEntries(next) as ShadingOptions;
 }
 
@@ -70,7 +72,20 @@ function checkMaterial(m: Model, p: Patch | null | undefined): void {
   if (p?.kind && !isBlind(p.kind)) fail('invalid', 'Roleta a screen zatím nejsou hotové, zadej žaluzii');
 }
 
-function withType(m: Model, typeId: Id, p: SetShading): Model {
+/** Kusy typu zapomenou vlastní úpravy stínění (typeId s byType). */
+function withoutOwn(m: Model, typeId: Id): Model {
+  const own = windowTypeInstanceIds(m, typeId).flatMap((id) => {
+    const o = m.openings[id];
+    if (!o?.fill || o.fill.shading === undefined) return [];
+    const { shading: _own, ...fill } = o.fill;
+    return [{ ...o, fill }];
+  });
+  return own.length ? putOpenings(m, own) : m;
+}
+
+function withType(old0: Model, typeId: Id, p: SetShading): Model {
+  const m = p.byType ? withoutOwn(old0, typeId) : old0;
+  if (p.shading === undefined) return m;
   const { shading: old, ...rest } = typeOf(m, typeId);
   if (!p.shading) return putType(m, rest);
   const bar = shadingBar(rest, false);
@@ -145,7 +160,7 @@ export const windowSetShading = defineCommand<SetShading>({
     'je okno facadeOf (stejný směr, všechna podlaží; předem je vypíše window.facade). shading = co se mění ' +
     '(kind lamela, mount provedení, míry kastlíku, rails lišty, drawn stažení, barva, ovládání); nový kus bez kind ' +
     'dostane Z-90, hodnota null = výchozí, u kusu podle typu. shading: null stínění odebere, byType: true zruší ' +
-    'úpravy kusu. Výšku svazku, kastlík, šířku žaluzie a výřez v izolaci program spočítá sám (window.list shading). ' +
+    'úpravy kusu (s typeId u všech kusů typu). Výšku svazku, kastlík, šířku žaluzie a výřez v izolaci program spočítá sám (window.list shading). ' +
     'Nosnou stěnu ani překlad neřeže; kde se kastlík nevejde, příkaz odmítne. Jen obdélníková okna v přímé stěně.',
   group: 'Okno',
   params: S.object(
@@ -162,6 +177,8 @@ export const windowSetShading = defineCommand<SetShading>({
     if ([p.openingIds, p.typeId, p.facadeOf].filter(Boolean).length !== 1)
       return fail('invalid', 'Zadej okna (openingIds), typ (typeId), nebo okno fasády (facadeOf)');
     if (p.shading === undefined && !p.byType) return fail('invalid', 'Zadej stínění (shading)');
+    if (p.byType && p.shading && !p.typeId)
+      return fail('invalid', 'byType u kusů zruší jejich úpravy; nové hodnoty (shading) pošli zvlášť');
     checkMaterial(model, p.shading);
     if (p.facadeOf) return onFacade(model, p.facadeOf, p);
     const next = p.typeId
