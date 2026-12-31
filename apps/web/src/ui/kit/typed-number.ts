@@ -1,9 +1,7 @@
 // Číslo napsané do pole panelu. Co číslem není („abc“, „10+5“, prázdno), se nezapíše, pole ukáže původní hodnotu
 // a hláška řekne proč – ne že se napsané potichu ztratí (kontrola panelu 2026-12-29).
 import { numberText, parseNumber } from '@bim-light/core';
-
-/** Víc než 10 km (v mm) ani deset milionů kusů v projektu být nemůže – je to překlep. */
-const LARGEST = 1e7;
+import { LARGEST } from '../../session/typed-check.ts';
 
 const notice = { say: (_text: string): void => undefined };
 

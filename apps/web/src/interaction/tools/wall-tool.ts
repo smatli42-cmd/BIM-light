@@ -14,6 +14,7 @@ import { newTaperParams } from '../../session/new-wall-taper.ts';
 import { LENGTH_ANGLE } from '../../session/typed-check.ts';
 import { taperFields, taperGhost } from './taper-helpers.ts';
 import { chainBack, chainLinks, snapLabel, syncChain, type Chain } from './wall-chain.ts';
+import { offerLonger, shortTyped } from './wall-short.ts';
 import { endDirection, nextSegment, segmentPath, type Segment } from './wall-segment.ts';
 
 export class WallTool implements Tool {
@@ -124,34 +125,50 @@ export class WallTool implements Tool {
     if (!c || dist(path.start, path.end) < 1) return;
     syncChain(s, c);
     const closing = c.count >= 2 && dist(path.end, c.first) < 1 && c.firstWallId !== null;
-    const before = s.editor.mark();
-    const r = s.run('wall.create', {
+    const typed = this.seg === 'line' ? shortTyped(s) : null;
+    const params = {
       storeyId: s.storeyId,
       typeId: s.wallTypeId,
-      path,
       side: s.wallSide,
       referenceLine: s.wallRefLine,
       status: s.options.newStatus,
-      connections: chainLinks(this.s, c, path, closing),
       ...newWallParams(s),
       ...(this.seg === 'line' ? newTaperParams(s) : {}),
       autoCross: true,
-    });
-    if (!r.ok) return;
-    const id = r.created[0] as Id;
+    };
+    if (!this.build(c, path, params, closing)) return;
+    // Další Enter bez pohybu myši nesmí tutéž stěnu poslat podruhé.
+    this.path = null;
+    this.through = null;
+    clearTyped(s.typed);
+    const [step, wallId] = [c.stack.at(-1), c.lastWallId];
+    if (typed !== null && step && wallId)
+      offerLonger(s, {
+        ...{ chain: c, step, wallId, path, typed, storeyId: params.storeyId },
+        redraw: (to) => {
+          const ok = this.build(c, to, params, false);
+          if (this.last) this.move(this.last);
+          return ok;
+        },
+      });
+    if (closing) s.toast('Obrys uzavřen.');
+    if (closing || this.single) this.endChain();
+  }
+
+  /** Stěna řetězu jedním příkazem a posun řetězu na její konec; false = příkaz neprošel. */
+  private build(c: Chain, path: Path, params: object, closing: boolean): boolean {
+    const s = this.s;
+    const before = s.editor.mark();
+    const r = s.run('wall.create', { ...params, path, connections: chainLinks(s, c, path, closing) });
+    if (!r.ok) return false;
     const after = s.editor.mark();
     c.stack.push({ pt: c.pt, prevDir: c.prevDir, lastWallId: c.lastWallId, before, after });
     c.prevDir = endDirection(path);
     c.pt = path.end;
     c.count++;
-    // Další Enter bez pohybu myši nesmí tutéž stěnu poslat podruhé.
-    this.path = null;
-    c.lastWallId = id;
-    c.firstWallId ??= id;
-    this.through = null;
-    clearTyped(s.typed);
-    if (closing) s.toast('Obrys uzavřen.');
-    if (closing || this.single) this.endChain();
+    c.lastWallId = r.created[0] as Id;
+    c.firstWallId ??= c.lastWallId;
+    return true;
   }
 
   private endChain() {

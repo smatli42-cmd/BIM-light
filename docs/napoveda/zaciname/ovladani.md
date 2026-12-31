@@ -76,6 +76,8 @@ který si nástroj pamatuje po okně. Když jsi ve 3D zvolil jiný nástroj (Tr�
 - Klávesy jdou vždy do výkresu, výkres si bere fokus při najetí myší.
 - Během kreslení se **čísla píšou rovnou** do trackeru u kurzoru (délka, úhel, ΔX / ΔY); **Tab** přepne pole,
   **Enter** potvrdí.
+- **Míry jsou v milimetrech.** Napíšeš-li stěně délku kratší než 50 (třeba `4`), stěna vznikne a hláška nabídne
+  *Změnit na 4 000*.
 - **Ctrl+Z** vrátí poslední změnu, **Ctrl+Y** ji zopakuje – co vrátí v úpravách skupiny, v dialogu
   a při kreslení, je na stránce [Zpět a Znovu](napoveda:zpet-znovu).
 - **C** přepíná, ke kterému bodu se kurzor přichytí, když je jich víc.

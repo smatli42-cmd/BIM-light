@@ -13,10 +13,14 @@ export interface TypedField {
   readonly rule: NumberRule;
 }
 
+/** Víc než 10 km (v mm) ani deset milionů kusů v projektu být nemůže – je to překlep. */
+export const LARGEST = 1e7;
+
 /** Co s číslem je; null = platí. */
 function wrong(v: number, rule: NumberRule): string | null {
   if (!Number.isFinite(v)) return 'opravte číslo';
   if (typeof rule === 'object') return v > rule.max ? `napište nejvýš ${rule.max}` : wrong(v, rule.min);
+  if (Math.abs(v) > LARGEST) return 'příliš velké číslo, opravte ho';
   if (typeof rule === 'number')
     return v >= rule ? null : rule ? `napište nejméně ${rule}` : 'napište nulu nebo kladné číslo';
   if (rule === 'positive') return v > 0 ? null : 'napište číslo větší než nula';
