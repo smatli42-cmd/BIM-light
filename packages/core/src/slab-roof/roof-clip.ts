@@ -21,6 +21,7 @@ import { clipPrismExact, type LayerPrism } from './clip.ts';
 import { crossingWalls, lowWalls } from './extent.ts';
 import { slabRoofJoints, type HalfSpace, type RoofJoint } from './joint.ts';
 import { sharedLayerCount, slabLayers } from './layers.ts';
+import { openToRoof } from './shaft-walls.ts';
 import { ceilingLayers, joinedCeilings } from './solids.ts';
 import { ceilingPlan } from './zones.ts';
 
@@ -118,9 +119,12 @@ const compute = modelMemo(
       return plan ? [{ slab, joints, polygons: plan.zones.flatMap((z) => z.polygons) }] : [];
     });
     const all = list.flatMap((c) => c.polygons);
+    const roof = findRoof(model, roofId);
+    const ids = list.map((c) => c.slab.id);
+    const open = roof ? openToRoof(model, roof, all, ids) : [];
     const own = list.flatMap(({ slab, joints, polygons }) => {
       const heads = list.length > 1 ? partitionHeads(model, slab, all) : [];
-      const over = [...polygons, ...heads].flatMap(convexParts);
+      const over = difference([...polygons, ...heads], open).flatMap(convexParts);
       return joints.map((j: RoofJoint) => ({
         plane: j.plane,
         shared: j.shared,

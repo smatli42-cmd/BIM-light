@@ -441,8 +441,11 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
    Vikýř s vlastní výškou čela se tím neposouvá.
 2. **Zesílení nosné vrstvy zvedá krytinu dál** (Revit i Archicad); program řekne o kolik a jak ji vrátit čárou.
 
-## Rozhodl Code (příčka ve stropu podkroví 2026-12-31, k potvrzení)
+## Rozhodl Code (příčka a zeď u stropu podkroví 2026-12-31, k potvrzení)
 
 1. Příčka vyřízne strop jen do své výšky, vata nad ní pokračuje v celku. Rozhoduje pořadí spojování materiálů.
 2. Platí jen pro funkci *Strop podkroví*. Desku s funkcí *Nosná* stěna přeruší celou a kaslík se jí nedrží.
 3. Příčka v šikmině střechu nevyřízne, musí se ke střeše připojit.
+4. **Zeď na kraji stropu (2026-12-31):** zeď připojená ke střeše, vedle které strop aspoň z jedné strany není, má nad
+   sebou celou skladbu střechy v celé tloušťce, i v rohu dvou zdí. Totéž platí nad otvorem ve stropu, kolem kterého jdou
+   ke střeše zdi aspoň ze dvou stran (schodiště). Příčka uprostřed jednoho stropu jde dál až k vrstvám nad ním.
