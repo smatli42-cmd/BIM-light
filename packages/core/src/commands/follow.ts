@@ -24,6 +24,7 @@ import { pruneLabelOffsets } from '../section-label/offsets.ts';
 import { followGroups } from '../group/follow.ts';
 import { rivalSources } from '../group/rival-sources.ts';
 import { followInTurn } from '../group/in-turn.ts';
+import { followHiddenLines } from '../line-hide/follow.ts';
 import { followMounts } from '../item/mount-follow.ts';
 import type { Model } from '../model/types.ts';
 import { followOpenings } from '../opening/follow.ts';
@@ -124,10 +125,10 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   const pieces = followPieces(b, followPanelMarks(b, followTypeMarks(b, done)), notes);
   // Řady kót zůstanou v jedné čáře – až když všechno kótované stojí.
   const drawn = followDimRows(b, followCeilingSheets(b, pieces, id, notes));
-  return followViewFolders(
+  // Skryté čáry výkresů úplně nakonec: prvky i čáry řezů už stojí.
+  return followHiddenLines(
     b,
-    pruneLabelOffsets(followLabels(cut, followFixtureTags(b, drawn))),
-    id,
-    ctx.unfiled,
+    followViewFolders(b, pruneLabelOffsets(followLabels(cut, followFixtureTags(b, drawn))), id, ctx.unfiled),
+    notes,
   );
 }

@@ -113,6 +113,7 @@ export * from './constraints/index.ts';
 export * from './rules/index.ts';
 export * from './style/index.ts';
 export * from './view/index.ts';
+export * from './line-hide/index.ts';
 export * from './view-folder/index.ts';
 export * from './drawing/index.ts';
 export * from './draw-cache/index.ts';

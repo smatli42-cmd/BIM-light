@@ -2,6 +2,7 @@
 import type { PieceRef } from '../piece-drawing/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import type { HiddenLine } from '../line-hide/types.ts';
 import type { CategoryGraphics, Detail, GraphicEffect, LayerState } from '../style/types.ts';
 import type { ItemValues } from '../style/items/types.ts';
 import type { SitePlan } from '../site-plan/types.ts';
@@ -96,6 +97,8 @@ export interface View {
    * Pohled si je pamatuje; nepovinné (starší projekty bez migrace). Jen zobrazení.
    */
   readonly hiddenElements?: readonly Id[];
+  /** Čáry prvků skryté jen v tomto výkresu (view.hideLine, line-hide/); chybí = žádné. */
+  readonly hiddenLines?: readonly HiddenLine[];
   /**
    * Zámek „přesně podle stylu“ (návrh šablon a pohledů 3.4): místní úpravy vzhledu jsou zakázané. Skrytí
    * prvků ho neblokuje. Chybí = odemčeno (výchozí).

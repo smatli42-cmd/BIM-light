@@ -3,6 +3,7 @@
 // (rozvinutý pohled, návrh výkresu interiéru 4.7), výkaz / legenda (tabulka, V3). Kresba se počítá jednou na
 // model (mezipaměť podle modelu).
 import type { Drawing } from '../drawing/primitives.ts';
+import { fullDrawing } from '../line-hide/apply.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { drawRoomElevation } from '../room-elevation/draw.ts';
@@ -75,7 +76,7 @@ export const sourceFailed = (m: Model, s: SheetSource): boolean =>
 const boxMemo = modelMemo(
   drawKey,
   (m: Model, kind: DirectKind, id: string, layout?: ScheduleLayout) => {
-    const d = memo(m, kind, id, layout);
+    const d = fullDrawing(memo(m, kind, id, layout));
     return kind === 'view' && !m.views[id]?.kind ? planEnvelope(d) : envelope(d);
   },
   24,

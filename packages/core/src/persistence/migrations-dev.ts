@@ -286,4 +286,6 @@ export const DEV_STEPS: Migrations = {
   // 200 → 201: výpis venkovního stínění – výkaz nový zdroj `shading` a sloupec `shading` ve výpisu oken; starší projekt je
   // nemá a jeho výkazy zůstávají beze změny.
   200: (data) => data,
+  // 201 → 202: skryté čáry – půdorys a řez smí mít `hiddenLines`; starší výkres je nemá a kreslí všechny čáry.
+  201: (data) => data,
 };

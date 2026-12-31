@@ -4,6 +4,7 @@
 // rovinou nad čárou, pohled (fasáda) nic neprořízne a kreslí jen pohledové hrany. Nic se neukládá jako kresba.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import type { HiddenLine } from '../line-hide/types.ts';
 import type { LabelOffsets } from '../section-label/types.ts';
 import type { PieceViewRef } from '../piece-drawing/types.ts';
 import type { SectionPurpose } from '../style/types.ts';
@@ -70,6 +71,8 @@ export interface Section extends GraphicView {
   readonly storeyLevelExtents?: Readonly<Record<Id, StoreyLevelExtent>>;
   /** Popisky oken, dveří a stěn posunuté v tomto výkrese (navrh-editor-popisek P5); chybí = výchozí místa. */
   readonly labelOffsets?: LabelOffsets;
+  /** Čáry prvků skryté jen v tomto řezu nebo pohledu (view.hideLine, line-hide/); chybí = žádné. */
+  readonly hiddenLines?: readonly HiddenLine[];
   /** Pohled výkresu kusu: ukazuje jen kus a čáru dopočítá přepočet (piece-drawing/); chybí = řez modelem. */
   readonly piece?: PieceViewRef;
   /** Detail kaslíku na výkrese podhledů (P6): čáru a rozsah dopočítá přepočet (ceiling-sheet/); chybí = běžný řez. */

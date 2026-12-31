@@ -3,7 +3,8 @@
 import { VIEW_PARTS } from '../view-folder/folders.ts';
 import type { Id } from '../ids/index.ts';
 import { PHASE_ALL } from '../view/effective.ts';
-import type { GraphicView, ViewLocalOverrides } from '../view/types.ts';
+import type { Section } from '../section/types.ts';
+import type { GraphicView, View, ViewLocalOverrides } from '../view/types.ts';
 import { req } from './check-elements.ts';
 import { DISPLAY_PARTS, type DisplayPart } from './names.ts';
 import { each, who, type Owner, type Report } from './report.ts';
@@ -35,6 +36,10 @@ function checkGraphicView(r: Report, o: Owner, v: GraphicView, anyId: ReadonlySe
   for (const id of v.hiddenElements ?? []) r.stale(o, 'hiddenElements', id, anyId);
   for (const id of v.temporary?.elementIds ?? []) r.stale(o, 'temporary.elementIds', id, anyId);
 }
+
+/** Skryté čáry výkresu: prvek, kterému čára patří. */
+const checkHiddenLines = (r: Report, o: Owner, v: View | Section, anyId: ReadonlySet<Id>) =>
+  v.hiddenLines?.flatMap((l) => l.parts).forEach((p) => r.stale(o, 'hiddenLines', p.elementId, anyId));
 
 function eachDisplay<T>(r: Report, part: DisplayPart, check: (rec: T, o: Owner) => void): void {
   const recs = (r.model.display as unknown as Record<string, Record<Id, T>>)[part] ?? {};
@@ -78,6 +83,7 @@ export function checkViews(r: Report, anyId: ReadonlySet<Id>): void {
     r.ref(o, 'storeyId', 'storeys', req(v.storeyId));
     r.display(o, 'activeAnnotationLayerId', 'layers', v.activeAnnotationLayerId);
     checkGraphicView(r, o, v, anyId);
+    checkHiddenLines(r, o, v, anyId);
   });
   each(r, 'views3d', (v, o) => {
     v.storeyIds?.forEach((id, i) => r.ref(o, `storeyIds[${i}]`, 'storeys', id));
@@ -87,6 +93,7 @@ export function checkViews(r: Report, anyId: ReadonlySet<Id>): void {
     r.ref(o, 'presetId', 'sectionPresets', s.presetId);
     r.display(o, 'annotationLayerId', 'layers', req(s.annotationLayerId));
     checkGraphicView(r, o, s, anyId);
+    checkHiddenLines(r, o, s, anyId);
   });
   each(r, 'roomElevations', (e, o) => {
     r.ref(o, 'roomId', 'rooms', req(e.roomId));

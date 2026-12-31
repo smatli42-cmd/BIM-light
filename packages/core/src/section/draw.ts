@@ -54,6 +54,7 @@ import { drawStairSectionLabels, stairHiddenIds } from '../stair/section-labels.
 import { drawCabinetSectionMarks } from './furniture.ts';
 import { drawCabinetSectionDims } from '../cabinet/section-dims.ts';
 import { hiddenOnce } from './hidden-once.ts';
+import { withoutHiddenLines } from '../line-hide/apply.ts';
 import { hiddenByOwnCut } from './hidden-parts.ts';
 import { drawingTerrain } from '../terrain/drawing/index.ts';
 import { viewDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
@@ -373,5 +374,5 @@ function buildSection(input: Model, sectionId: Id) {
     primitives: withDrawingFont(hiddenOnce(els.model, primitives, s.scale), font),
     skipped: log.items,
   };
-  return { ...labeling, drawing };
+  return { ...labeling, drawing: withoutHiddenLines(drawing, s.hiddenLines) };
 }

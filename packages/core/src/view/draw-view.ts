@@ -6,6 +6,7 @@ import { dimensionProblem } from '../dimension/measure.ts';
 import { openingDimOptions } from '../dimension/opening-text.ts';
 import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
+import { withoutHiddenLines } from '../line-hide/apply.ts';
 import type { Model } from '../model/types.ts';
 import { wallCutRelation } from '../wall/cut.ts';
 import { wallRoofSplit } from '../wall-roof/plan.ts';
@@ -178,7 +179,8 @@ export function drawView(input: Model, viewId: Id, screen?: SiteScreen): Drawing
   const finish = (out: Primitive[]): Drawing => {
     const font = viewDrawingFont(model.display, view);
     const primitives = withDrawingFont(withoutHidden(model, view, out), font);
-    return { scale: view.scale, primitives, skipped: log.items };
+    const all = { scale: view.scale, primitives, skipped: log.items };
+    return withoutHiddenLines(all, view.hiddenLines);
   };
   if (view.kind === 'site') return finish(drawSitePlan(model, view, log, screen));
   if (view.kind === 'ceiling')

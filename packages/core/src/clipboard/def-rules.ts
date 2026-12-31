@@ -38,8 +38,8 @@ export interface SlotRule {
   readonly compare?: (rec: Def) => Record<string, unknown>;
 }
 
-/** Vazby pohledu na prvky projektu: skryté prvky, přepisy prvků, dočasné skrytí, výkres podhledů. */
-const VIEW_KEEP = ['elementOverrides', 'hiddenElements', 'temporary', 'ceilingSheet'] as const;
+/** Vazby pohledu na prvky projektu: skryté prvky a čáry, přepisy prvků, dočasné skrytí, výkres podhledů. */
+const VIEW_KEEP = ['elementOverrides', 'hiddenElements', 'hiddenLines', 'temporary', 'ceilingSheet'] as const;
 /** Situace navíc: výřez, podklady a posunutá čísla patří pozemku projektu. */
 const SITE_KEEP = [...VIEW_KEEP, 'sitePlan', 'crop'] as const;
 

@@ -7,6 +7,7 @@ import type { Id } from '../ids/index.ts';
 import { elevationText } from '../level-dim/value.ts';
 import type { Model } from '../model/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
+import { fullDrawing } from '../line-hide/apply.ts';
 import { drawSection } from './draw.ts';
 import { annotationFacts } from './facts.ts';
 
@@ -29,7 +30,7 @@ export interface StoreyLevel {
 
 /** Vodorovný rozsah kresby řezu (mm modelu) bez textů; null = prázdná kresba. */
 function drawingSpan(model: Model, sectionId: Id): { u0: number; u1: number } | null {
-  const xs = drawSection(model, sectionId).primitives.flatMap((p) =>
+  const xs = fullDrawing(drawSection(model, sectionId)).primitives.flatMap((p) =>
     p.kind === 'line' ? p.points.map((q) => q.x) : p.kind === 'text' ? [] : p.polygon.map((q) => q.x),
   );
   return xs.length ? { u0: minOf(xs), u1: maxOf(xs) } : null;
