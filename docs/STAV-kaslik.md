@@ -34,3 +34,9 @@ Návrh `docs/navrh-rovny-podhled.md` (schválený, příklady 1–9 = akceptačn
 3. Nad stropem napojeným na hlavní střechu nemá zateplení ani střecha vikýře, jen krytinu s podkladem.
 4. Zkrácený otvor pod odpojeným vikýřem: krytina hlavní střechy dojde ke spodnímu líci vikýře. Nad zatepleným stropem
    pod vikýř nepokračuje.
+
+## Strany v panelu (2026-12-31, připomínka koordinátora)
+
+V datech a příkazech jsou strany podle osy trámu. Panel je při otevřeném řezu napříč ukáže tak, jak jsou vidět v řezu;
+v řezu podél trámu, v půdorysu, ve 3D a u výběru kaslíků opačného směru platí osa. Pole strany, na kterém je myš nebo
+které se upravuje, tu stranu zvýrazní ve všech pohledech (`beam-box/plates.ts`, `session/box-side.ts`).

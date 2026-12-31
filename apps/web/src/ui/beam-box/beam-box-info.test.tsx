@@ -1,8 +1,11 @@
 // Panel kaslíku na trám: hodnota podle trámu × ručně zadaná, odsazení jedním číslem i po stranách, obložení, čela.
-import { sequentialIds, solvedBox, createEmptyProject } from '@bim-light/core';
+import { sequentialIds, solvedBox, createEmptyProject, vec } from '@bim-light/core';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { describe, expect, it } from 'vitest';
+import { hotInSection } from '../../render/box-side.ts';
+import { hotRings } from '../../session/box-side.ts';
+import { openSection } from '../../session/section-windows.ts';
 import { Session } from '../../session/session.ts';
 import { byId, El, fire, ids, installDom, must } from '../../testing/tiny-dom.ts';
 
@@ -56,6 +59,17 @@ function open() {
     set: (t: string, v: string) => change(t, v, 'input', 'blur'),
     pick: (t: string, v: string) => change(t, v, 'change'),
     box: () => must(solvedBox(s.model, id)),
+    /** Otevře řez přes kaslík; `along` = podél trámu (trám jde ve směru +Y). */
+    section: (direction: 'left' | 'right', along = false) => {
+      const [start, end] = along ? [vec(3000, -500), vec(3000, 4500)] : [vec(-500, 2000), vec(6500, 2000)];
+      const sectionId = run('section.create', { start, end, direction });
+      openSection(s, sectionId);
+      s.selection.only('beamBoxIds', [id]);
+      show();
+      return must(s.model.sections[sectionId]);
+    },
+    hover: (t: string, on: boolean) =>
+      act(() => fire(must(must(byId(root, t).parentNode).parentNode), on ? 'mouseenter' : 'mouseleave')),
   };
 }
 
@@ -93,5 +107,50 @@ describe(N, () => {
     expect(p.box().spans.at(-1)?.s1).toBe(3500);
     p.s.undo();
     expect(p.box().spans.at(-1)?.s1).toBe(4000);
+  });
+
+  // Trám jde ve směru +Y: vpravo podle osy je +X.
+  const VIEWS = [
+    ['left', { left: 20, right: 40 }],
+    ['right', { left: 40, right: 20 }],
+  ] as const;
+  for (const [direction, gaps] of VIEWS)
+    it(`koordinátor 31. 12. / strany podle řezu: pohled ${direction} – Vpravo mění stranu, která je v řezu vpravo`, () => {
+      const p = open();
+      p.set('beambox-gap', '20');
+      p.click('beambox-gap-split');
+      const section = p.section(direction);
+      p.set('beambox-gap-right', '40');
+      expect(p.box().box.gaps).toEqual({ ...gaps, bottom: 20 });
+      expect(p.value('beambox-gap-right')).toBe('40');
+      p.pick('beambox-face-right', 'no');
+      expect(p.box().box.faces[direction === 'left' ? 'right' : 'left']).toBe('no');
+      // Zvýrazní se strana, která je v řezu opravdu vpravo od osy trámu.
+      p.hover('beambox-gap-right', true);
+      const us = hotInSection(p.s, section)
+        .flat()
+        .map((q) => q.x);
+      expect(Math.min(...us)).toBeGreaterThan(3500);
+      p.hover('beambox-gap-right', false);
+      expect(hotRings(p.s)).toEqual([]);
+    });
+
+  it('koordinátor 31. 12. / strany podle řezu: v řezu podél trámu a v půdorysu platí osa a pole zvýrazní svou stranu', () => {
+    const p = open();
+    p.click('beambox-gap-split');
+    p.set('beambox-gap-right', '40');
+    expect(p.box().box.gaps.right).toBe(40);
+    p.section('left', true);
+    p.set('beambox-gap-right', '30');
+    expect(p.box().box.gaps.right).toBe(30);
+    const xs = () =>
+      hotRings(p.s)
+        .flat()
+        .map((q) => q.x);
+    p.hover('beambox-gap-right', true);
+    expect(Math.min(...xs())).toBeGreaterThan(3075);
+    p.hover('beambox-gap-right', false);
+    p.hover('beambox-gap-left', true);
+    expect(Math.max(...xs())).toBeLessThan(2925);
   });
 });

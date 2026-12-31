@@ -1,28 +1,53 @@
 // Strany kaslíku v panelu: odsazení od trámu, čela a konce.
-import { MAX_BOX_GAP, type BeamBoxFace } from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import { MAX_BOX_GAP, type BeamBoxFace, type BoxSideKey } from '@bim-light/core';
+import type { ComponentChildren } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { hotFocus, seenSides, setHotSide } from '../../session/box-side.ts';
+import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { Select } from '../infobox/beam-fields.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { AutoNumber, same, type Part } from './box-fields.tsx';
 
-const GAPS = [
-  ['left', 'gapLeft', 'Vlevo'],
-  ['right', 'gapRight', 'Vpravo'],
-  ['bottom', 'gapBottom', 'Dole'],
-] as const;
+const GAP_FIELD = { left: 'gapLeft', right: 'gapRight', bottom: 'gapBottom' } as const;
+const FACE_FIELD = { left: 'faceLeft', right: 'faceRight' } as const;
+
+/** Popis stran: podle otevřeného řezu, jinak podle osy trámu. */
+const meaning = (seen: unknown) =>
+  seen ? 'Vlevo a vpravo je, jak je vidět v otevřeném řezu.' : 'Vlevo a vpravo je ve směru osy trámu.';
+
+/** Pole jedné strany: pod myší a při úpravě se ta strana kaslíku na výkrese zvýrazní. */
+function SideField(p: { s: Session; side: BoxSideKey; children: ComponentChildren }) {
+  const { s, side } = p;
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => () => (['hover', 'focus'] as const).forEach((w) => setHotSide(s, w, null)), [side]);
+  // Zapsaná hodnota pole vymění a prohlížeč odchod z něj neohlásí.
+  useEffect(() => {
+    if (hotFocus(s) === side && !box.current?.contains(document.activeElement)) setHotSide(s, 'focus', null);
+  });
+  return (
+    <div
+      ref={box}
+      onMouseEnter={() => setHotSide(s, 'hover', side)}
+      onMouseLeave={() => setHotSide(s, 'hover', null)}
+      onFocusIn={() => setHotSide(s, 'focus', side)}
+      onFocusOut={() => setHotSide(s, 'focus', null)}
+    >
+      {p.children}
+    </div>
+  );
+}
 
 /** Odsazení od trámu: jedno číslo pro všechny strany, dokud je uživatel nerozdělí. */
-export function Gaps({ list, set }: Part) {
+export function Gaps({ s, list, set }: Part) {
+  const seen = seenSides(s, list);
+  const [first, second] = seen ?? ['left', 'right'];
   const equal = list.every(({ box: { gaps: g } }) => g.left === g.right && g.left === g.bottom);
   const [split, setSplit] = useState(false);
   const rule = { min: 0, max: MAX_BOX_GAP };
   if (!list.every((b) => b.box.host.kind === 'beams')) return null;
   return (
-    <Section
-      title="Odsazení od trámu"
-      info="Mezera mezi trámem a obložením. Vlevo a vpravo je ve směru osy trámu."
-    >
+    <Section title="Odsazení od trámu" info={`Mezera mezi trámem a obložením. ${meaning(seen)}`}>
       {equal && !split ? (
         <label>
           Všechny strany (mm)
@@ -34,16 +59,24 @@ export function Gaps({ list, set }: Part) {
           />
         </label>
       ) : (
-        GAPS.map(([key, field, label]) => (
-          <label key={key}>
-            {label} (mm)
-            <NumberInput
-              testid={`beambox-gap-${key}`}
-              value={same(list.map((b) => b.box.gaps[key]))}
-              rule={rule}
-              onSet={(v) => set({ [field]: v })}
-            />
-          </label>
+        (
+          [
+            [first, 'left', 'Vlevo'],
+            [second, 'right', 'Vpravo'],
+            ['bottom', 'bottom', 'Dole'],
+          ] as const
+        ).map(([side, at, label]) => (
+          <SideField key={side} s={s} side={side}>
+            <label>
+              {label} (mm)
+              <NumberInput
+                testid={`beambox-gap-${at}`}
+                value={same(list.map((b) => b.box.gaps[side]))}
+                rule={rule}
+                onSet={(v) => set({ [GAP_FIELD[side]]: v })}
+              />
+            </label>
+          </SideField>
         ))
       )}
       {equal && (
@@ -61,15 +94,19 @@ const FACES: [BeamBoxFace, string][] = [
   ['no', 'ne'],
 ];
 
-export function Ends({ list, set }: Part) {
-  const face = (key: 'left' | 'right', label: string) => (
-    <Select
-      label={label}
-      testid={`beambox-face-${key}`}
-      value={same(list.map((b) => b.box.faces[key])) ?? ''}
-      options={FACES}
-      on={(v) => v && set({ [key === 'left' ? 'faceLeft' : 'faceRight']: v })}
-    />
+export function Ends({ s, list, set }: Part) {
+  const seen = seenSides(s, list);
+  const [first, second] = seen ?? ['left', 'right'];
+  const face = (side: 'left' | 'right', at: 'left' | 'right', label: string) => (
+    <SideField key={side} s={s} side={side}>
+      <Select
+        label={label}
+        testid={`beambox-face-${at}`}
+        value={same(list.map((b) => b.box.faces[side])) ?? ''}
+        options={FACES}
+        on={(v) => v && set({ [FACE_FIELD[side]]: v })}
+      />
+    </SideField>
   );
   const end = (key: 'start' | 'end', label: string) => (
     <AutoNumber
@@ -82,12 +119,9 @@ export function Ends({ list, set }: Part) {
     />
   );
   return (
-    <Section
-      title="Čela a konce"
-      info="Vlevo a vpravo je ve směru osy trámu. Kladné odsazení konce kaslík zkrátí."
-    >
-      {face('left', 'Čelo vlevo')}
-      {face('right', 'Čelo vpravo')}
+    <Section title="Čela a konce" info={`${meaning(seen)} Kladné odsazení konce kaslík zkrátí.`}>
+      {face(first, 'left', 'Čelo vlevo')}
+      {face(second, 'right', 'Čelo vpravo')}
       {end('start', 'Od začátku trámu (mm)')}
       {end('end', 'Od konce trámu (mm)')}
     </Section>

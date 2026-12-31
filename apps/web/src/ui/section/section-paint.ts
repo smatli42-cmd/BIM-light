@@ -7,6 +7,7 @@ import { stackedFocus } from '../../session/ceiling-view.ts';
 import { drawsInSection, type SectionSurface } from '../../interaction/section/surface.ts';
 import type { SectionOverlay } from '../../interaction/section/prims.ts';
 import { storeyLevels } from '../../interaction/section/select/storey-level.ts';
+import { drawHotSideSection } from '../../render/box-side.ts';
 import { drawEditPreview } from '../../render/draft-edit-overlay.ts';
 import { sectionDrawing } from '../../render/drawings.ts';
 import { CUT_ARROW, drawMarked } from '../../render/highlight.ts';
@@ -15,6 +16,7 @@ import { PAPER_BG } from '../../render/paper.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import { drawEdited } from '../../render/screen-layers.ts';
 import { paintLevel } from '../../render/storey-level.ts';
+import { hotSide } from '../../session/box-side.ts';
 import { editedIds } from '../../session/groups.ts';
 import { hoveredShapes } from '../../session/footing-detail.ts';
 import type { Session } from '../../session/session.ts';
@@ -119,7 +121,7 @@ function passiveSignature(c: SectionPaintCtx, id: string, o: SectionOverlay): re
     ...[s.model, sectionDrawing(s, s.model, id), s.selection.version, surface.tool, surface.cursor.inside],
     ...[v.s, v.ox, v.oy, v.width, v.height],
     ...[s.paper, s.screen.trueWeight, globalThis.devicePixelRatio || 1],
-    { o, edited: edited && [...edited], layer: hoveredShapes(s, id) },
+    { o, edited: edited && [...edited], layer: hoveredShapes(s, id), side: hotSide(s) },
   ];
 }
 
@@ -174,6 +176,7 @@ export function sectionPainter(c: SectionPaintCtx, ctx: CanvasRenderingContext2D
     else drawDrawing(r, d);
     drawHighlight(r, c, d, o);
     drawLayer(r, c, id);
+    drawHotSideSection(ctx, v, s, id);
     drawTool(r, c, o);
   };
 }

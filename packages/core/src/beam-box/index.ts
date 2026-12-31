@@ -5,6 +5,7 @@ export type { BoxSide } from './sides.ts';
 export type { BoxLayer, BoxSurface } from './surfaces.ts';
 export { boxBodies, type BoxBody } from './bodies.ts';
 export { boxEdges, boxOutlines } from './outline.ts';
+export { boxSidePlates, sidesInSection, type BoxPlate, type BoxSideKey } from './plates.ts';
 export { ghostEdges } from './ghost.ts';
 export { beamBoxesAt, beamBoxOutlines, beamBoxesOver } from './pick.ts';
 export { beamBoxFacts, shownBoxes, type ShownBox } from './facts.ts';

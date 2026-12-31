@@ -261,7 +261,7 @@ export const facePlace = (f: ElementFace, pattern: Pick<SurfacePattern, 'angle'>
 });
 
 /** Bod plochy (u, v) v prostoru. */
-export const facePoint = (f: ElementFace, p: Vec2): Vec3 =>
+export const facePoint = (f: Pick<ElementFace, 'origin' | 'eu' | 'ev'>, p: Vec2): Vec3 =>
   v3(
     f.origin.x + p.x * f.eu.x + p.y * f.ev.x,
     f.origin.y + p.x * f.eu.y + p.y * f.ev.y,

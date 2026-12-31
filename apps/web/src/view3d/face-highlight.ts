@@ -19,12 +19,15 @@ import type { Viewer } from './viewer.ts';
 /** Odsazení zvýraznění před líc (mm), ať se nepere s plochou sítě. */
 const LIFT = 6;
 
-const lifted = (f: ElementFace, p: Vec2): number[] => {
+/** Plocha v prostoru: líc prvku nebo strana kaslíku. */
+type Plate = Pick<ElementFace, 'origin' | 'eu' | 'ev' | 'n' | 'region'>;
+
+const lifted = (f: Plate, p: Vec2): number[] => {
   const q = facePoint(f, p);
   return [(q.x + f.n.x * LIFT) * MM, (q.y + f.n.y * LIFT) * MM, (q.z + f.n.z * LIFT) * MM];
 };
 
-function fill(f: ElementFace): number[] {
+function fill(f: Plate): number[] {
   return f.region.flatMap((r) => {
     const outer = r.outer.map((p) => new Vector2(p.x, p.y));
     const holes = r.holes.map((h) => h.map((p) => new Vector2(p.x, p.y)));
@@ -35,7 +38,7 @@ function fill(f: ElementFace): number[] {
   });
 }
 
-function outline(f: ElementFace): number[] {
+function outline(f: Plate): number[] {
   return f.region.flatMap((r) =>
     [r.outer, ...r.holes].flatMap((ring) =>
       ring.flatMap((p, i) => [...lifted(f, p), ...lifted(f, ring[(i + 1) % ring.length] ?? p)]),
@@ -56,12 +59,18 @@ export function clearFaces(v: Viewer) {
   v.overlay.clear();
 }
 
-/** Ukáže zvýraznění ploch (prázdné pole = schovat) barvou `color`. */
-export function showFaces(v: Viewer, faces: readonly ElementFace[], color: string) {
+/** Ukáže zvýraznění ploch (prázdné pole = schovat) barvou `color`; `through` = i za jinými prvky. */
+export function showFaces(v: Viewer, faces: readonly Plate[], color: string, through = false) {
   clearFaces(v);
   for (const f of faces) {
-    const tint = new MeshBasicMaterial({ color, transparent: true, opacity: 0.3, depthWrite: false });
-    const line = new LineBasicMaterial({ color });
+    const tint = new MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false,
+      depthTest: !through,
+    });
+    const line = new LineBasicMaterial({ color, depthTest: !through });
     const mesh = new Mesh(geometry(fill(f)), tint);
     const edges = new LineSegments(geometry(outline(f)), line);
     edges.renderOrder = 10;

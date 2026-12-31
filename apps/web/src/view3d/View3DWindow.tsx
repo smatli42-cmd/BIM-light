@@ -30,6 +30,7 @@ import {
   view3d,
 } from './state.ts';
 import { Toolbar3D, type CameraUi } from './Toolbar3D.tsx';
+import { useHotSide } from './use-hot-side.ts';
 import { useHover3D } from './use-hover-3d.ts';
 import { AppearanceDrop } from './use-appearance-drop.tsx';
 import { cssVar, useViewer } from './use-viewer.ts';
@@ -241,6 +242,7 @@ export function View3DWindow({ s }: { s: Session }) {
   useSavedCamera(s, viewer);
   usePickable(viewer, st.reveal ? v.hiddenElements : null);
   useSelected(s, viewer, solids);
+  useHotSide(s, viewer);
   const cam = useCameraUi(s, viewer);
   const hover = useHover3D(s, viewer);
   const title = isFoundationOnly(s)

@@ -1,4 +1,5 @@
 // Jeden snímek výkresu: kresba pohledu z jádra (základ 4), výběr, náhledy a pomocné značky.
+import { drawHotSidePlan } from './box-side.ts';
 import { drawHoveredAlong, drawIssueMarks } from './footing-marks.ts';
 import { drawRoofLabels } from './roof-labels.ts';
 import { drawFrameLocks } from './frame-locks.ts';
@@ -90,6 +91,7 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
   drawIssueMarks(ctx, s);
   drawHoveredAlong(ctx, s);
   drawWallOutlines(ctx, s, [...outlined(sel), ...assemblyExtras(model, sel)], SELECT, 2, model);
+  drawHotSidePlan(ctx, s);
   drawRoofLabels(ctx, s, model);
   drawFrameLocks(ctx, s, model);
   for (const d of o.draftDims ?? []) {
