@@ -2,12 +2,13 @@
 // Zpět / Znovu … Nastavení ▾. Sady (styly) a jejich nastavení jsou v jedné nabídce, motiv, podklad a velikost
 // rozhraní v Nastavení (skupina Program).
 import { CORE_NAME, isViewModified, styleOfView, switcherStyles } from '@bim-light/core';
-import { canRedo, canUndo, oneStep } from '../../session/history.ts';
+import { canRedo, canUndo, oneStep, undoFloor } from '../../session/history.ts';
 import { setLook } from '../../session/look.ts';
 import { openPriorities } from '../../session/priorities-dialog.ts';
 import { isDirty, projectTitle } from '../../session/project.ts';
 import { windowSection, windowSite } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
+import { canUndoStroke } from '../../session/stroke.ts';
 import { currentSet, switchSet } from '../../session/sets.ts';
 import { UI_SIZES } from '../../session/ui-scale.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
@@ -235,7 +236,7 @@ export function TopBar({ s }: { s: Session }) {
           label="Zpět"
           shortcut="Ctrl+Z"
           testid="undo"
-          disabled={!canUndo(s)}
+          disabled={!canUndo(s) && !canUndoStroke(s, undoFloor(s))}
           onClick={() => s.undo()}
         />
         <IconButton

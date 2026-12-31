@@ -27,6 +27,8 @@ import { planSpace, type CommandSpace } from './space.ts';
 export abstract class PointCommand implements Tool {
   abstract readonly id: ToolId;
   protected points: Vec2[] = [];
+  /** Model při posledním bodu; změnil-li se (hotová kopie), Zpět vrací tu změnu. */
+  private base: object | null = null;
   protected cur: Vec2 | null = null;
   protected snapRes: SnapResult | null = null;
   protected last: PointerInfo | null = null;
@@ -170,6 +172,10 @@ export abstract class PointCommand implements Tool {
     return false;
   }
 
+  drawing(): boolean {
+    return this.points.length > 0 && this.base === this.s.model;
+  }
+
   escape(): boolean {
     if (!this.points.length) return false;
     this.points = [];
@@ -179,6 +185,7 @@ export abstract class PointCommand implements Tool {
 
   protected next(p: Vec2) {
     this.points.push(p);
+    this.base = this.s.model;
     clearTyped(this.s.typed);
   }
 

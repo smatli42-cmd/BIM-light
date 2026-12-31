@@ -12,7 +12,7 @@ import {
   type Vec2,
   wallsAt,
 } from '@bim-light/core';
-import type { Overlay } from '../../types.ts';
+import type { KeyInfo, Overlay } from '../../types.ts';
 import { clearTyped } from '../../../session/ui-state.ts';
 import type { TypedField } from '../../../session/typed-check.ts';
 import { PointCommand } from './base.ts';
@@ -77,6 +77,14 @@ export class DemolishTool extends PointCommand {
     const to = this.end(p);
     if (!to) return void this.s.toast('Úsek přesahuje konec stěny – napiš menší délku.', 'bad');
     if (this.s.run('wall.demolishPart', { wallId: w.id, from: this.first.at, to }).ok) this.escape();
+  }
+
+  override drawing = () => !!this.first;
+
+  /** Backspace mimo psaní vrátí začátek úseku (standard ručního kreslení 2.12). */
+  override key(k: KeyInfo): boolean {
+    if (k.key === 'Backspace' && this.s.typed.len === '') return this.escape();
+    return super.key(k);
   }
 
   override escape(): boolean {

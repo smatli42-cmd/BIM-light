@@ -86,6 +86,8 @@ export class DrainageLineTool implements Tool {
     return false;
   }
 
+  drawing = () => !!this.first;
+
   escape(): boolean {
     if (!this.first) return false;
     this.first = null;

@@ -31,6 +31,8 @@ export class SectionBeamTool implements SectionTool {
   readonly id = 'beam';
   private readonly s: Session;
   private first: Vec2 | null = null;
+  /** Model při prvním kliku; po hotovém trámu Zpět vrací trám, ne navázaný začátek. */
+  private from: object | null = null;
   private cur: Vec2 | null = null;
   private snap: SectionSnapResult | null = null;
   private last: PointerInfo | null = null;
@@ -97,6 +99,7 @@ export class SectionBeamTool implements SectionTool {
     if (!q) return;
     if (!this.first) {
       this.first = q;
+      this.from = this.s.model;
       return clearTyped(this.s.typed);
     }
     if (dist(this.first, q) < MIN_LENGTH) return;
@@ -117,6 +120,8 @@ export class SectionBeamTool implements SectionTool {
     if (this.last) this.move(this.last);
     return true;
   }
+
+  drawing = () => !!this.first && this.from === this.s.model;
 
   escape(): boolean {
     if (this.braces.escape()) return true;

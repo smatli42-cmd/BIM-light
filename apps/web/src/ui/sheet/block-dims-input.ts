@@ -18,7 +18,9 @@ import {
   type SnapResult,
   type Vec2,
 } from '@bim-light/core';
+import { undoFloor } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
+import { touchStroke } from '../../session/stroke.ts';
 import { SNAP_PX } from '../../session/session.ts';
 import { snapLabel } from '../../interaction/tools/wall-chain.ts';
 import { paperSnap, type PaperRect } from './paper-snap.ts';
@@ -95,6 +97,15 @@ export class BlockDims {
     this.picks.pop();
   }
 
+  drawing = () => this.picks.length > 0;
+
+  /** Zpět při rozdělané kótě ubere bod (session/stroke.ts). */
+  key(k: { readonly key: string }): boolean {
+    if (k.key !== 'Backspace' || !this.picks.length) return false;
+    this.back();
+    return true;
+  }
+
   private get block() {
     return frameOf(this.s, this.frame);
   }
@@ -120,6 +131,7 @@ export class BlockDims {
 
   /** Klik nástroje Kóta: na kótě bez rozdělané kóty ji vybere, jinak bod nebo umístění. */
   down(p: Vec2) {
+    touchStroke(this.s, this, () => this, undoFloor(this.s));
     const d = this.draft();
     if (d) {
       runFrameDim(this.s, this.frame, 'add', { ...d });

@@ -50,6 +50,7 @@ export class DraftTool implements Tool {
   dblclick = () => this.engine.finish();
   key = (k: KeyInfo) => this.engine.key(k);
   escape = () => this.engine.escape();
+  drawing = () => this.engine.drawing();
   tracker = (): TrackerField[] | null => this.engine.tracker();
 
   /** Plovoucí nabídka druhu úseku (řetězová čára, šrafa mnohoúhelníkem) – jako u Stěny. */

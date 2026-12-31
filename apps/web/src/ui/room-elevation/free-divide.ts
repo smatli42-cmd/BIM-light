@@ -109,6 +109,8 @@ export class FreeDivide {
     return this.engine.key(k);
   }
 
+  drawing = () => this.active;
+
   cancel(): boolean {
     const was = this.active;
     this.engine.escape();

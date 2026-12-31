@@ -114,6 +114,8 @@ export class SectionTagTool implements SectionTool {
   }
 
   /** Esc: ubere poslední bod, pak zruší rozkreslený popis. */
+  drawing = () => !!this.draw;
+
   escape(): boolean {
     if (!this.draw) return false;
     if (!this.draw.pts.pop()) this.draw = null;

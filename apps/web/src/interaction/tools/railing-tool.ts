@@ -120,6 +120,8 @@ export class RailingTool implements Tool {
     return false;
   }
 
+  drawing = () => this.pts.length > 0 || !!this.edge;
+
   escape(): boolean {
     if (!this.pts.length && !this.edge) return false;
     this.pts = [];

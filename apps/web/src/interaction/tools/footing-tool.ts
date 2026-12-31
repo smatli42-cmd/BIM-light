@@ -109,6 +109,7 @@ export class FootingTool implements Tool {
   segmentMenu = () => this.line.menu();
   setSegment = (seg: Segment) => this.line.setSegment(seg);
   history = (dir: 'undo' | 'redo'): boolean => dir === 'undo' && this.line.back();
+  drawing = () => this.line.drawing;
 
   typedFields = () => this.line.typedFields();
 

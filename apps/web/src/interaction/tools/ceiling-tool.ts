@@ -112,6 +112,7 @@ export class CeilingTool implements Tool {
   dblclick = () => this.own?.finish();
   key = (k: KeyInfo): boolean => (this.island ?? this.own)?.key(k) ?? false;
   escape = (): boolean => (this.island ?? this.own)?.escape() ?? false;
+  drawing = (): boolean => this.own?.drawing ?? false;
   tracker = () => (this.island ?? this.own)?.tracker() ?? null;
   segmentMenu = () => this.own?.menu() ?? null;
   setSegment = (seg: Segment) => this.own?.setSegment(seg);

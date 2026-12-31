@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import type { Vec2 } from '@bim-light/core';
 import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import type { Session } from '../../session/session.ts';
+import { dropStroke } from '../../session/stroke.ts';
 import { activate } from '../../session/windows.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { SheetDrafts } from './sheet-drafts.ts';
@@ -187,6 +188,7 @@ function attach(
   return () => {
     cancelAnimationFrame(frame);
     observer.disconnect();
+    dropStroke(s, drafts.draft);
     offs.forEach((f) => f());
   };
 }

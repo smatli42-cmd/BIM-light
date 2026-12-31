@@ -216,6 +216,8 @@ export class SlabTool implements Tool {
     return false;
   }
 
+  drawing = () => this.pts.length > 0;
+
   escape(): boolean {
     if (!this.pts.length) return false;
     this.reset();

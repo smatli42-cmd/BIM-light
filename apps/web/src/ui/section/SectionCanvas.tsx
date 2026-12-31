@@ -12,6 +12,7 @@ import { sectionNeedsPaint } from '../../render/window-paint.ts';
 import { hoverLayerAt } from '../../session/footing-detail.ts';
 import { onHistoryStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
+import { dropStroke } from '../../session/stroke.ts';
 import { activate } from '../../session/windows.ts';
 import type { Vec2 } from '@bim-light/core';
 import { cardTimer, type CardState } from './section-card.ts';
@@ -86,7 +87,7 @@ function attach(canvas: HTMLCanvasElement, p: CanvasProps): () => void {
     }),
     onHistoryStep(s, () => surface.modelChanged()),
     attachSurface(s, index, surface),
-    () => (cancelAnimationFrame(frame), observer.disconnect()),
+    () => (cancelAnimationFrame(frame), observer.disconnect(), dropStroke(s, surface)),
   ];
   return () => offs.forEach((off) => off());
 }

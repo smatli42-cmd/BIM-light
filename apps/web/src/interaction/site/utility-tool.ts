@@ -69,6 +69,7 @@ export class UtilityTool implements Tool {
   move = (p: PointerInfo) => this.engine.move(p.world, p.shift, p.alt);
   up() {}
   dblclick = () => this.engine.finish();
+  drawing = () => this.engine.drawing();
 
   /** Trasa jsou jen úsečky, oblouk (M) nemá; Delete a šipky patří stavbě v jiném okně. */
   key(k: KeyInfo): boolean {

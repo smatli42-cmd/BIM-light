@@ -26,6 +26,8 @@ import { snapLabel } from './wall-chain.ts';
 export class BeamTool implements Tool {
   readonly id = 'beam';
   private start: Vec2 | null = null;
+  /** Model při prvním kliku; po hotovém trámu Zpět vrací trám, ne navázaný začátek. */
+  private from: object | null = null;
   private end: Vec2 | null = null;
   private snapRes: SnapResult | null = null;
   private last: PointerInfo | null = null;
@@ -69,6 +71,7 @@ export class BeamTool implements Tool {
     if (!e) return;
     if (!this.start) {
       this.start = e;
+      this.from = this.s.model;
       clearTyped(this.s.typed);
       return;
     }
@@ -108,6 +111,8 @@ export class BeamTool implements Tool {
     }
     return false;
   }
+
+  drawing = () => !!this.start && this.from === this.s.model;
 
   escape(): boolean {
     if (!this.start) return false;

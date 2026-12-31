@@ -197,6 +197,11 @@ export interface Tool {
    */
   history?(dir: 'undo' | 'redo'): boolean;
   /**
+   * Je rozkreslený tvar, který ještě není v projektu? Zpět z něj pak ubírá body přes Backspace, a když ho nástroj
+   * nebere, přes Esc (session/stroke.ts, standard ručního kreslení 2.12).
+   */
+  drawing?(): boolean;
+  /**
    * Model se změnil mimo nástroj (Zpět / Znovu): nástroj zruší rozdělanou operaci. Bez metody se nástroj
    * vytvoří znovu (výchozí chování – nic rozdělaného nezůstane).
    */

@@ -196,6 +196,8 @@ export class DimensionTool implements Tool {
     return !!before;
   }
 
+  drawing = () => (this.wallMode ? this.whole.active : !!this.prev);
+
   escape(): boolean {
     if (this.wallMode) return this.whole.escape();
     if (!this.prev) return false;

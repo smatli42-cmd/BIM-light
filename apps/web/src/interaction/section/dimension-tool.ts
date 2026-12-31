@@ -150,6 +150,8 @@ export class SectionDimensionTool implements SectionTool {
   };
   tracker = () => null;
 
+  drawing = () => this.chain.length > 0;
+
   escape(): boolean {
     return !!this.chain.pop();
   }

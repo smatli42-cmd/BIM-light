@@ -49,6 +49,7 @@ export class DraftEditTool implements Tool {
   up = () => this.engine.up();
   key = (k: KeyInfo) => this.engine.key(k);
   escape = () => this.engine.escape();
+  drawing = () => this.engine.drawing();
   tracker = (): TrackerField[] | null => this.engine.tracker();
 
   overlay(): Overlay {

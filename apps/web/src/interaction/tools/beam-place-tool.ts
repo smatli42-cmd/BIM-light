@@ -147,6 +147,8 @@ export class BeamPlaceTool implements Tool {
     return true;
   }
 
+  drawing = () => !!this.first;
+
   escape(): boolean {
     this.cycle.reset();
     if (!this.first) return false;

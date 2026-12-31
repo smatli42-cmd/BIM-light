@@ -23,7 +23,9 @@ import { paperDraftHost, paperEditHost } from './paper-draft-hosts.ts';
 import type { KeyInfo } from '../../interaction/types.ts';
 import { boxOpOf } from '../../interaction/tools/select/box-op.ts';
 import type { RenderContext } from '../../render/primitives.ts';
+import { undoFloor } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
+import { touchStroke, type Stroke } from '../../session/stroke.ts';
 import { drawPaperDraftOverlay } from './paper-draft-overlay.ts';
 import {
   gripFrom,
@@ -122,6 +124,11 @@ export class PaperDraft {
     return this.engine;
   }
 
+  /** Rozkreslený tvar plochy (Zpět z něj ubírá body – session/stroke.ts). */
+  get stroke(): Stroke | null {
+    return this.tool ?? this.edit.tool;
+  }
+
   /** Které položky jde vybrat a upravit (okno Editoru 2D: hladina skrytá / zamčená, ED2b). */
   keep: (d: DraftItem) => boolean = () => true;
   /** Skryté položky (Editor 2D: skrytá hladina) – kurzor se na ně nepřichytí. */
@@ -144,6 +151,7 @@ export class PaperDraft {
    * klik přidá / ubere jednu položku. True = zpracováno.
    */
   down(p: Vec2, button: number, shift: boolean, alt: boolean, ctrl = false): boolean {
+    touchStroke(this.s, this, () => this.stroke, undoFloor(this.s));
     const t = this.tool;
     if (t) return (t.down(p, button, shift, alt), this.s.changed(), true);
     if (this.edit.down(p, button, shift, alt)) return true;

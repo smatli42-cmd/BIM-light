@@ -148,6 +148,8 @@ export class SectionTool implements Tool {
     return k.key === 'Backspace' && this.escape();
   }
 
+  drawing = () => this.pts.length > 0;
+
   escape(): boolean {
     if (this.side) this.side = false;
     else if (this.pts.length) this.pts.pop();

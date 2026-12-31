@@ -57,6 +57,8 @@ export class AngleTool implements Tool {
     return k.key === 'Backspace' && this.escape();
   }
 
+  drawing = () => !!this.first;
+
   escape(): boolean {
     if (!this.first) return false;
     this.first = null;

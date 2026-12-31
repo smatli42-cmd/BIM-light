@@ -217,6 +217,9 @@ export class ArcWallTool implements Tool {
     return false;
   }
 
+  /** Začátek navázaný na hotový oblouk ještě není nový tvar: Zpět vrátí ten oblouk. */
+  drawing = () => !!this.st && (!!this.st.end || !this.st.lastWallId);
+
   escape(): boolean {
     if (!this.st) return false;
     this.endChain();

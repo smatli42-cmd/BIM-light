@@ -169,10 +169,14 @@ export class WallTool implements Tool {
     clearTyped(this.s.typed);
   }
 
-  /** Zpět uprostřed řetězu = krok zpět v řetězu (revize 50-2); jinak obecné Zpět a řetěz skončí. */
+  drawing = () => !!this.chain;
+
+  /** Zpět v řetězu: bod oblouku, pak poslední stěna (revize 50-2), nakonec první bod (návrhy 12-30 B4). */
   history(dir: 'undo' | 'redo'): boolean {
-    if (dir !== 'undo' || !this.chain?.stack.length) return false;
-    this.back();
+    if (dir !== 'undo' || !this.chain) return false;
+    if (this.through) this.through = null;
+    else if (this.chain.stack.length) this.back();
+    else this.endChain();
     return true;
   }
 

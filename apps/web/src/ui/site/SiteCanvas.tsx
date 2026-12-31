@@ -10,6 +10,7 @@ import { onDrawingFontLoaded } from '../../render/drawing-font.ts';
 import { onImageLoaded } from '../../render/image-cache.ts';
 import { sectionNeedsPaint } from '../../render/window-paint.ts';
 import type { Session } from '../../session/session.ts';
+import { dropStroke } from '../../session/stroke.ts';
 import { activate } from '../../session/windows.ts';
 import type { SectionTrackerState } from '../section/SectionCanvas.tsx';
 import { sitePainter } from './site-paint.ts';
@@ -60,7 +61,7 @@ function attach(canvas: HTMLCanvasElement, { s, viewId, index, onTracker }: Canv
     attachSite(s, index, surface),
     warmPrint(),
     registerSurface(s, planKey(index), { kind: '2d', draw: now }),
-    () => (cancelAnimationFrame(frame), observer.disconnect()),
+    () => (cancelAnimationFrame(frame), observer.disconnect(), dropStroke(s, surface)),
   ];
   return () => offs.forEach((off) => off());
 }

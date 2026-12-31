@@ -73,6 +73,7 @@ export class OutlineWallTool implements Tool {
   dblclick = () => this.engine.finish();
   key = (k: KeyInfo) => this.engine.key(k);
   escape = () => this.engine.escape();
+  drawing = () => this.engine.drawing();
   tracker = (): TrackerField[] | null => this.engine.tracker();
   segmentMenu = () => this.engine.menu();
   setSegment = (seg: Segment) => this.engine.setSegment(seg);

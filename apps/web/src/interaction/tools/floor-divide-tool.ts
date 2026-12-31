@@ -119,6 +119,8 @@ export class FloorDivideTool implements Tool {
     return this.dir === 'free' ? this.engine.key(k) : false;
   }
 
+  drawing = () => this.dir === 'free' && this.engine.drawing();
+
   escape(): boolean {
     if (this.dir !== 'free' || !this.engine.points.length) return false;
     this.engine.escape();

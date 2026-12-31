@@ -155,6 +155,10 @@ výchozí a jdou změnit v nastavení (jedna hodnota pro celý program, ne pro p
 | Mezerník | strana / směr (u stěny strana tloušťky) |
 | Ctrl+Z / Ctrl+Y | Zpět / Znovu – celý tah nebo celý tvar je jeden krok |
 
+**Ctrl+Z při kreslení** (schváleno 30. 12. 2026): dokud je na ploše rozkreslený tvar, smaže rozepsané číslo, jinak
+ubere poslední bod a projekt nechá být. Teprve bez rozkresleného tvaru vrací kroky projektu. Ctrl+Y v rozkresleném
+tvaru nedělá nic.
+
 Klávesy berou výkres, když je nad ním myš (katalog kreslení 2.9). Každá změna modelu je jeden příkaz
 z registru (základ 6), takže stejný výsledek dá AI jedním příkazem.
 

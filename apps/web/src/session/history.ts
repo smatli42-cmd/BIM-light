@@ -2,7 +2,7 @@
 // i dialogy volají `s.undo()` / `s.redo()`; přímé `editor.undo()` z rozhraní hlídá ESLint. Pravidla jsou tady:
 // – hranice (revize 04-1, 62-1): režim Upravit skupinu a dialogy (Editor okna, Priority spojování) si při
 //   otevření zapamatují značku v historii; Zpět se na ní zastaví a Znovu nevrátí krok vrácený před ní;
-// – rozdělaný nástroj (revize 50-2, 50-3): nástroj může krok vyřídit sám (řetěz stěn: krok zpět v řetězu),
+// – rozdělaný nástroj (revize 50-2, 50-3; návrhy 12-30 B4): rozkreslený tvar ubere poslední bod (stroke.ts),
 //   jinak se po změně modelu dozví, že se model změnil mimo něj, a rozdělanou operaci ukončí.
 // Cvičná lekce má vlastní historii (při startu se historie projektu odloží a po lekci vrátí), takže Zpět
 // během lekce na kroky projektu nedosáhne.
@@ -10,6 +10,7 @@ import type { HistoryMark } from '@bim-light/core';
 import { NEEDS_SELECTION } from '../interaction/tools/index.ts';
 import { blockedByLock } from './edit-lock.ts';
 import type { Session } from './session.ts';
+import { undoInStroke } from './stroke.ts';
 
 interface Scope {
   readonly key: string;
@@ -97,12 +98,13 @@ export function oneStep(s: Session, label: string, run: () => void) {
 function step(s: Session, dir: 'undo' | 'redo'): boolean {
   // AI upravuje projekt v dávce (most naživo, RC 2): Zpět vrátí celou dávku až po jejím konci (Přerušit).
   if (blockedByLock(s)) return false;
-  // Nástroj s rozdělanou operací může krok vyřídit sám (řetěz stěn smaže svou poslední stěnu příkazem).
-  if (s.tool.history?.(dir)) {
-    s.changed();
-    return true;
-  }
   const floor = undoFloor(s);
+  // Rozkreslený tvar má přednost: ubere bod nebo číslo, řetěz stěn svou poslední stěnu (stroke.ts).
+  if (undoInStroke(s, floor, dir)) {
+    s.changed();
+    // Znovu tvar jen podrží, nic nevrátilo.
+    return dir === 'undo';
+  }
   const done = dir === 'undo' ? s.editor.undo(floor) : s.editor.redo(floor);
   if (done) historyChanged(s);
   return done;

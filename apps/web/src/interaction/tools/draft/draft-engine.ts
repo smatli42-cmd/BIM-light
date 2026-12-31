@@ -342,9 +342,13 @@ export class DraftEngine {
     return false;
   }
 
+  drawing(): boolean {
+    return this.points.length > 0;
+  }
+
   private back() {
     if (this.through) this.through = null;
-    else if (this.chain && this.points.length > 1) {
+    else if (this.points.length > 1) {
       this.points.pop();
       this.bulges.pop();
       this.dirs.pop();

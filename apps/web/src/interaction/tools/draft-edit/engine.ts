@@ -26,6 +26,8 @@ export class DraftEditEngine {
   /** Výběr potvrzený (úpravy, které chtějí výběr předem). */
   private selDone: boolean;
   private last: { p: Vec2; shift: boolean; alt: boolean } | null = null;
+  /** Body, které po provedení zůstaly pro další kus (op.keep): Zpět pak vrací hotovou úpravu, ne je. */
+  private kept = 0;
   private cache: { key: string; model: Model | null } | null = null;
 
   constructor(
@@ -192,6 +194,7 @@ export class DraftEditEngine {
       });
     }
     this.inputs = this.inputs.slice(0, this.op.keep ?? 0);
+    this.kept = this.inputs.length;
     this.cache = null;
     // Položka pod kurzorem mohla zmizet (Oříznout): další Enter platí pro to, co tam je teď.
     this.hover = this.last && this.host.pick(this.last.p);
@@ -217,9 +220,15 @@ export class DraftEditEngine {
     return false;
   }
 
+  /** Jsou zadané body, které ještě nejsou v projektu? */
+  drawing(): boolean {
+    return this.inputs.length > this.kept;
+  }
+
   /** Backspace mimo psaní ubere poslední zadaný bod (standard ručního kreslení 2.12). */
   private back(): boolean {
     this.inputs = this.inputs.slice(0, -1);
+    this.kept = Math.min(this.kept, this.inputs.length);
     this.cache = null;
     return this.refresh();
   }
@@ -264,6 +273,7 @@ export class DraftEditEngine {
     if (this.pick.escape()) return true;
     if (!this.inputs.length) return false;
     this.inputs = [];
+    this.kept = 0;
     clearTyped(this.s.typed);
     this.cache = null;
     return true;

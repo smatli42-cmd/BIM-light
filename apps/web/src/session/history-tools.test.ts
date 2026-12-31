@@ -53,7 +53,7 @@ describe('revize kódu 50-2, 50-3: Zpět / Znovu a rozdělaný nástroj', () => 
     expect(rels).toHaveLength(1);
   });
 
-  it('revize 50-2: Ctrl+Z na začátku řetězu vrátí krok historie a řetěz ukončí', () => {
+  it('revize 50-2: Ctrl+Z na začátku řetězu ubere první bod, projekt vrátí až další (návrhy 12-30 B4)', () => {
     const s = new Session();
     const c = new Controller(s);
     wall(s, 5000);
@@ -63,13 +63,15 @@ describe('revize kódu 50-2, 50-3: Zpět / Znovu a rozdělaný nástroj', () => 
     expect(s.tool.tracker()).not.toBeNull();
     const tool = s.tool;
     c.key(key('z', true));
-    expect(count(s)).toBe(0);
-    expect(s.tool).not.toBe(tool);
-    expect(s.tool.id).toBe('wall');
+    expect(count(s)).toBe(1);
+    expect(s.tool).toBe(tool);
     expect(s.tool.tracker()).toBeNull();
+    c.key(key('z', true));
+    expect(count(s)).toBe(0);
+    expect(s.tool.id).toBe('wall');
   });
 
-  it('revize 50-2: Zpět při rozdělaném obrysu desky operaci ukončí (výchozí chování nástroje)', () => {
+  it('revize 50-2: Zpět při rozdělaném obrysu desky ubere bod a pak vrátí krok projektu (návrhy 12-30 B4)', () => {
     const s = new Session();
     const c = new Controller(s);
     wall(s, 5000);
@@ -80,9 +82,12 @@ describe('revize kódu 50-2, 50-3: Zpět / Znovu a rozdělaný nástroj', () => 
     expect(tool.escape()).toBe(true);
     click(c, 100, 400);
     expect(s.undo()).toBe(true);
-    expect(s.tool).not.toBe(tool);
-    expect(s.tool.id).toBe('slab');
+    expect(s.tool).toBe(tool);
+    expect(count(s)).toBe(1);
     expect(s.tool.escape()).toBe(false);
+    expect(s.undo()).toBe(true);
+    expect(count(s)).toBe(0);
+    expect(s.tool.id).toBe('slab');
   });
 
   it('revize 50-2: Zpět v nástroji Výběr nechá výběr prvků, které zůstaly', () => {

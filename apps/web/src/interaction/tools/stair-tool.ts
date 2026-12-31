@@ -167,6 +167,8 @@ export class StairTool implements Tool {
     return false;
   }
 
+  drawing = () => this.started;
+
   escape(): boolean {
     if (!this.started) return false;
     this.origin = null;

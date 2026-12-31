@@ -31,12 +31,17 @@ Zpět dál – nejdřív vrátí změny z dialogu, pak starší kroky.
 
 ## Při kreslení a rozdělaném příkazu
 
-- **Řetěz stěn:** Ctrl+Z dělá totéž co **Backspace** – vrátí poslední stěnu řetězu a řetěz pokračuje z konce
-  předchozí stěny. Znovu takto vrácenou stěnu nevrací (řetěz by o ní nevěděl) – nakresli ji znovu klikem.
-  Když v řetězu žádná stěna není (jen první bod), Zpět vrátí poslední krok projektu a řetěz ukončí.
-- **Ostatní nástroje** (obrys desky, střecha, schodiště, kóta, přesun, kopie, spojení trámů…): Zpět nebo
-  Znovu vrátí krok a **rozdělanou operaci zruší** – nástroj zůstane zvolený a začneš prvním klikem znovu.
-  Je to proto, že rozdělaná operace si pamatuje prvky, které po kroku zpět už nemusí existovat.
+Dokud je na výkrese rozkreslený tvar, **Ctrl+Z ubírá z něj** a projekt nechá být. Platí v půdorysu, v řezu, na výkresu
+i v Editoru 2D:
+
+- **Rozepsané číslo** smaže a bod nechá.
+- **Poslední bod** ubere jako **Backspace** (čára, šrafa, deska, řez, zábradlí, kóta, přesun…). Šestý bod vedle: jednou
+  Ctrl+Z, zůstane pět bodů a kreslíš dál.
+- **Řetěz stěn** vrátí poslední stěnu a pokračuje z konce předchozí, nakonec ubere i první bod.
+- Teprve **bez rozkresleného tvaru** vrátí poslední krok projektu. Nástroj zůstane zvolený.
+- **Ctrl+Y** v rozkresleném tvaru nedělá nic. Ubraný bod nebo stěnu nakresli znovu klikem.
+
+Hotová kopie nebo hotový trám už jsou kroky projektu, i když nástroj čeká na další klik: Ctrl+Z vrátí je.
 
 ## Při psaní do pole v panelu
 
@@ -49,7 +54,7 @@ na kroky tvého projektu nedosáhne. Po skončení lekce se vrátí tvůj projek
 
 ## Typický postup
 
-1. Spletl ses při kreslení řetězu stěn: **Backspace** (nebo Ctrl+Z) vrátí poslední stěnu, klikni ji znovu.
+1. Spletl ses při kreslení řetězu stěn: **Ctrl+Z** (nebo Backspace) vrátí poslední stěnu, klikni ji znovu.
 2. Zkoušíš úpravu ve skupině a nelíbí se ti: **Zrušit** v pruhu Upravit skupinu – nic se nezmění.
 3. Změnil jsi tloušťku více stěn a chceš zpět: jedno **Ctrl+Z**.
 

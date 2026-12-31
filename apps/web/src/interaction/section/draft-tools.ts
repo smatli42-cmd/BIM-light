@@ -23,6 +23,7 @@ export class SectionDraftTool implements SectionTool {
   dblclick = () => this.engine.finish();
   key = (k: KeyInfo) => this.engine.key(k);
   escape = () => this.engine.escape();
+  drawing = () => this.engine.drawing();
   tracker = () => this.engine.tracker();
 
   overlay(): SectionOverlay {
@@ -54,6 +55,7 @@ export class SectionEditTool implements SectionTool {
   up = () => void this.edit.up();
   key = (k: KeyInfo) => this.edit.key(k);
   escape = () => this.edit.tool?.escape() ?? false;
+  drawing = () => this.edit.tool?.drawing() ?? false;
   tracker = () => this.edit.tracker();
   overlay = (): SectionOverlay => ({});
 }

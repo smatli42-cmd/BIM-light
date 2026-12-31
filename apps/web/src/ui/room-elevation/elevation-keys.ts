@@ -6,6 +6,7 @@ import { fieldKeepsKey } from '../../keys/field.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import type { Vec2 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { strokeStep } from '../../session/stroke.ts';
 import type { ElevationInput } from './elevation-input.ts';
 import { ELEVATION_LOCK_KEY, ELEVATION_TOOL_KEYS } from '../../keys/key-table.ts';
 import {
@@ -30,9 +31,12 @@ import {
 function undoKey(s: Session, index: number, e: KeyboardEvent, input: ElevationInput): boolean {
   if (s.active !== index || fieldKeepsKey(e)) return false;
   if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key)) return false;
+  const dir = e.key.toLowerCase() === 'z' && !e.shiftKey ? 'undo' : 'redo';
+  // Šikmá čára: Zpět ubere číslo nebo první bod (standard 2.12).
+  if (input.regions.freeOn && strokeStep(s, input.regions.free, dir)) return (s.changed(), true);
   // Tah drží polohu z doby před Zpět – potvrzení by vrácený krok obnovilo.
   input.dropDrag();
-  if (e.key.toLowerCase() === 'z' && !e.shiftKey) s.undo();
+  if (dir === 'undo') s.undo();
   else s.redo();
   s.changed();
   return true;
