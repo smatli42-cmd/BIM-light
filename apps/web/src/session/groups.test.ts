@@ -53,7 +53,7 @@ describe('revize 04-3: nakreslené v úpravách skupiny se stane členem pro vš
     expect(s.model.groups[groupId]?.memberIds).toEqual([a, b]);
   });
 
-  it('revize 04-3: Zrušit úpravy schodiště zahodí; volné zábradlí a 2D kresba členem nebudou', () => {
+  it('revize 04-3: Zrušit úpravy schodiště zahodí; 2D kresba členem nebude, volné zábradlí ano (návrhy A20)', () => {
     const { s, a, b, groupId } = grouped();
     startEdit(s, groupId);
     const [stair] = make(s, 'stair.createPreset', stairParams(s)) as [Id];
@@ -65,7 +65,7 @@ describe('revize 04-3: nakreslené v úpravách skupiny se stane členem pro vš
     const line = { kind: 'line', a: pt(500, 4000), b: pt(2500, 4000) };
     const [draft] = make(s, 'draft.create', { storeyId: s.storeyId, shape: line }) as [Id];
     finishEdit(s, true);
-    expect(s.model.groups[groupId]?.memberIds).toEqual([a, b]);
+    expect(s.model.groups[groupId]?.memberIds).toEqual([a, b, railing]);
     expect(s.model.railings[railing]).toBeTruthy();
     expect(s.model.drafts[draft]).toBeTruthy();
   });

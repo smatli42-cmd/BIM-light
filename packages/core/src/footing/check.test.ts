@@ -138,7 +138,12 @@ describe('fronta-nalezu-2 VO2612-1: základ bez výšky pod tlustou deskou', () 
     for (const typeId of new Set(
       Object.values(m.elements).flatMap((e) => (e.category === 'slab' ? [e.typeId] : [])),
     ))
-      h.ai.call('slabType.addLayer', { typeId, layer: { materialId, thickness, function: 'finish' } });
+      // Jedna vrstva jde zadat nejvýš 10 000 mm (návrhy 12-30 / A18).
+      for (let half = 0; half < 2; half++)
+        h.ai.call('slabType.addLayer', {
+          typeId,
+          layer: { materialId, thickness: thickness / 2, function: 'finish' },
+        });
   }
 
   it(`${V}: pás bez výšky se hlásí s důvodem a radou, jiné hlášení o něm ani o stěně nad ním není`, () => {

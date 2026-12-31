@@ -162,7 +162,9 @@ describe(`AI scénář: ${P}`, () => {
     const [group] = c.ai.call<string[]>('group.create', { memberIds: walls, name: 'Jádro' });
     c.ai.call('group.setMembers', { groupId: group, add: [c.stair] });
     expect(c.ai.call<{ groupId: string }>('group.of', { id: c.stair }).groupId).toBe(group);
-    expect(c.ai.raw('group.setMembers', { groupId: group, add: [c.railing] }).error?.code).toBe('not-found');
+    // Zábradlí na schodišti zůstane schodišti, samostatný člen z něj nebude (návrhy 12-30 / A20).
+    c.ai.call('group.setMembers', { groupId: group, add: [c.railing] });
+    expect(c.ai.model().groups[group ?? '']?.memberIds).not.toContain(c.railing);
     // Kóta v řezu jde skrýt i odkrýt (fronta K5-5).
     const [section] = c.ai.call<string[]>('section.create', {
       start: { x: -1000, y: 2000 },

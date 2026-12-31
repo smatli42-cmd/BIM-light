@@ -1,6 +1,6 @@
 // Kleština u otvoru ve střeše (návrhy 30. 12., A16): krokev, kterou vikýř přerušil, v otvoru není, takže se
 // k ní kleština nemá jak připojit. Generátor celý pár vynechá; zamčenou nechá a kontrola modelu na ni upozorní.
-import type { Beam } from '../beam/types.ts';
+import type { Beam, BeamPoint } from '../beam/types.ts';
 import type { CheckIssue } from '../check/walls.ts';
 import { dot, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -20,24 +20,43 @@ export function rafterCutAt(holes: readonly PlaneHole[], e: EdgeLine, q: Vec2, w
   return holesAt(holes, dot(e.d, q), w).some((h) => t > h.t0 - w && t < h.t1 + w);
 }
 
-/** Končí trám v otvoru roviny p? Kleština leží vedle krokve, proto se počítá jen vnitřek otvoru. */
-function endsInHole(ctx: FrameCtx, p: RoofPlane, q: Vec2, w: number): boolean {
+/** Průřez krokve: konec kleštiny se posuzuje jen v tloušťce krokví. */
+interface RafterSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * Končí trám v otvoru roviny p, dál než `side` od jeho bočních hran? Konec hluboko pod krokvemi (spodní kleština
+ * plné vazby u sloupku) ke krokvi nepatří a otvor nad ním nevadí.
+ */
+function endsInHole(ctx: FrameCtx, p: RoofPlane, q: BeamPoint, r: RafterSize, side: number): boolean {
+  const w = r.width;
   const e = ctx.g.edges[p.edge];
   if (!e || !insidePoly(q, p.polygon)) return false;
   const [s, t] = [dot(e.d, q), dot(e.n, q)];
-  return planeHoles(ctx, p, e).some((h) => s > h.s0 + 1 && s < h.s1 - 1 && t > h.t0 - w && t < h.t1 + w);
+  const depth = r.height * Math.sqrt(1 + e.tan * e.tan);
+  const top = ctx.g.refZ + e.lift + depth + (t - e.c) * e.tan;
+  if (q.z < top - 2 * depth) return false;
+  return planeHoles(ctx, p, e).some(
+    (h) => s > h.s0 + side && s < h.s1 - side && t > h.t0 - w && t < h.t1 + w,
+  );
 }
 
-/** Kleštiny `beams` krovu, které v modelu `m` končí v otvoru střechy. */
-function stranded(m: Model, f: RoofFrame, beams: readonly Beam[]): Beam[] {
+/**
+ * Kleštiny `beams` krovu, které v modelu `m` končí v otvoru střechy. `beside`: kleština přiložená k celé krokvi na
+ * kraji otvoru leží svou šířkou v otvoru, ale má se k čemu připojit – nepočítá se.
+ */
+function stranded(m: Model, f: RoofFrame, beams: readonly Beam[], beside = false): Beam[] {
   const roof = findRoof(m, f.roofId);
   if (!roof || !beams.length) return [];
   const s = knownSettings(m, f.settings);
   const ctx: FrameCtx = { model: m, roof, g: roofGeometry(m, roof), s, fixed: fixedTypes(m, roof.id) };
-  const w = section(ctx, s.rafterTypeId).width;
-  return beams.filter((b) =>
-    [b.start, b.end].some((q) => ctx.g.planes.some((p) => endsInHole(ctx, p, q, w))),
-  );
+  const rafter = section(ctx, s.rafterTypeId);
+  return beams.filter((b) => {
+    const side = beside ? section(ctx, b.typeId).width + 1 : 1;
+    return [b.start, b.end].some((q) => ctx.g.planes.some((p) => endsInHole(ctx, p, q, rafter, side)));
+  });
 }
 
 const collars = (m: Model, f: RoofFrame) => frameBeams(m, f.id).filter((b) => b.role === 'collar');
@@ -56,7 +75,7 @@ const pairs = (beams: readonly Beam[]): Beam[][] => {
 export function checkCollars(m: Model, storeyId?: Id): CheckIssue[] {
   return Object.values(m.roofFrames ?? {}).flatMap((f) => {
     if (storeyId && m.elements[f.roofId]?.storeyId !== storeyId) return [];
-    return pairs(stranded(m, f, collars(m, f))).map((pair) => {
+    return pairs(stranded(m, f, collars(m, f), true)).map((pair) => {
       const [{ start, end }] = pair as [Beam, ...Beam[]];
       return {
         kind: 'collarInHole' as const,

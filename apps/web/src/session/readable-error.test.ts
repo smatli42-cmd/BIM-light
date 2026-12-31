@@ -20,6 +20,8 @@ it('základ 15 / kontrola panelu: meze parametru se řeknou popiskem místo tech
     'params.zones: neodpovídá žádné z povolených podob (nejblíž: params.zones[0].top: neodpovídá žádné z ' +
     'povolených podob (nejblíž: params.zones[0].top: nejméně 0))';
   expect(say(nested)).toBe('Horní hrana: musí být nejméně 0');
+  // Mez od pěti míst má mezeru po tisících (návrhy 12-30 / A18).
+  expect(say('params.width: nejvýš 10 000')).toBe('Šířka ramene: musí být nejvýš 10 000');
   expect(say('params.width: má být integer, je number')).toBe('Šířka ramene: musí být celé číslo');
   expect(say('params.width: neodpovídá žádné z povolených podob')).toBe(
     'Šířka ramene: tuto hodnotu nejde použít',

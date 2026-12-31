@@ -2,9 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Beam } from '../beam/types.ts';
 import { vec } from '../geometry/index.ts';
-import type { Id } from '../ids/index.ts';
 import { roofHoles } from '../roof/holes.ts';
 import { checkCollars } from './collar-holes.ts';
+import { sequentialIds, type Id } from '../ids/index.ts';
+import { buildSample, findSample } from '../samples/index.ts';
 import { fixture } from '../testing/fixture.ts';
 import { pointInPolygon } from '../geometry/inside.ts';
 
@@ -78,6 +79,14 @@ describe(T, () => {
     for (const b of mid) expect(h.f.model.elements[b.id]).toBeDefined();
     expect(h.inHole().length).toBeGreaterThan(0);
     expect(h.issues().length).toBeGreaterThan(0);
+  });
+
+  it(`${T}: spodní kleština plné vazby u sloupku pod vikýřem není nález (ukázka krov-pohled-zakryt)`, () => {
+    const sample = findSample('krov-pohled-zakryt');
+    if (!sample) throw new Error('ukázka chybí');
+    const m = buildSample(sample, sequentialIds());
+    expect(Object.values(m.elements).some((e) => e.category === 'beam' && e.role === 'collar')).toBe(true);
+    expect(checkCollars(m)).toEqual([]);
   });
 
   it(`${T} 4: hláška řekne, kolik párů ubylo`, () => {

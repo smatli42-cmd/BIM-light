@@ -33,7 +33,7 @@ function cause(problem: string): string {
 
 const PLAIN: readonly (readonly [RegExp, string])[] = [
   [/^víc než (-?[\d.]+)$/, 'musí být víc než $1'],
-  [/^(nejméně|nejvýš) (-?[\d.]+)$/, 'musí být $1 $2'],
+  [/^(nejméně|nejvýš) (-?\d[\d .]*)$/, 'musí být $1 $2'],
   [/^má být integer, je number$/, 'musí být celé číslo'],
   [/^neodpovídá žádné z povolených podob$/, 'tuto hodnotu nejde použít'],
   [/^(nesmí být prázdné|musí být konečné číslo|hodnoty se nesmí opakovat)$/, '$1'],
