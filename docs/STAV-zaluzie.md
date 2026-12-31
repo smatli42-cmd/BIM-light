@@ -1,0 +1,30 @@
+# Stav: venkovní žaluzie u oken
+
+Zadání a příklady: `docs/navrh-venkovni-zaluzie.md` (schváleno 31. 12. 2026). Přepínač `?flags=zaluzie`, ukázka
+`?ukazka=zaluzie`. Kód: `packages/core/src/window/shading/`, příkaz `window.setShading`, dotazy `window.list` (shading)
+a `window.facade`.
+
+## Jak to drží pohromadě
+
+- Ukládá se jen nastavení: `shading` u typu okna, úprava kusu v `fill.shading`. Míry počítá `box.ts` v rámci ostění
+  (`reveal/build.ts`), takže řez, půdorys, pohled, 3D i výkaz berou stejná čísla.
+- Kresba se řídí položkami `window.shadingPlan`, `shadingBox`, `shadingBlind` a `shadingRails` (u dveří `door.*`).
+
+## Rozhodl Code (změnitelné)
+
+1. **Kus přepisuje typ po jednotlivých hodnotách.** Prázdná hodnota = podle typu, `shading: null` = tento kus stínění nemá.
+   Úprava kusu přežije záměnu typu okna.
+2. **Provedení podle skladby:** před nosnou stěnou není izolace → přiznaný; vrstvy na líci jsou jen omítky nebo povrchové
+   úpravy → pod omítkou; jinak za obkladem. Lícová cihla před izolací se bere jako obklad.
+3. **Nad oknem s kastlíkem se obklad ani omítka nezalamuje** k rámu, kastlík je tam místo ní. Spodní hrana kastlíku je
+   spodní hrana zateplení přes rám.
+4. **Kastlík, který se nevejde, se nekreslí ani neřeže.** Příkaz ho odmítne a nabídne přiznaný. Když se nevejde až po
+   změně stěny, okno zůstane a program na to upozorní.
+5. **Skrytý kastlík** (styl pohledu) nechá výřez v izolaci – patří stavbě, ne kresbě.
+6. **Nízký ručně zadaný kastlík:** svazek dosedá na jeho spodní hranu a co se nevejde, vyčnívá dolů.
+7. **Zkratka v půdorysu** (VŽ žaluzie, VR roleta, VS screen) stojí před lícem u konce kastlíku, osa okna patří kroužku
+   s označením. Jde vypnout u položky kresby.
+8. **Výkaz vrstev stěn** odečte jen objem, který kastlík zabral. Plocha izolace ani obkladu se nemění. Izolaci jiného
+   materiálu za kastlíkem výkaz do vrstvy stěny nepočítá.
+9. **Fasáda** = okna obvodových stěn stejného směru (do 1°) ve všech podlažích budovy, i když neleží v jedné rovině.
+   Berou se i balkonové dveře a HS portál, vchodové dveře ne. Nastavení dostanou jednotlivé kusy, ne typ.
