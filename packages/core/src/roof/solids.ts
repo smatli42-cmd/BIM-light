@@ -22,6 +22,7 @@ import { dot3, solve, type Plane3 } from './plane3.ts';
 import type { Roof } from './types.ts';
 import { clipRoofSolid, roofClips } from '../slab-roof/roof-clip.ts';
 import { trimOverhang } from '../roof-overhang/clips.ts';
+import { planeOf } from '../wall-roof/underside.ts';
 
 export interface RoofSolid {
   readonly elementId: Id;
@@ -162,6 +163,7 @@ export function roofSolids(
   const boxes = boxRoofCuts(model, roof.id);
   return geo.planes.flatMap((p) => {
     const surf = D.map((d) => pl.surface(p, d));
+    const face = boxes.length ? planeOf(surf[0] as Vec3[]) : null;
     return layers.flatMap((l, k) =>
       clipRoofSolid(clips, {
         elementId: roof.id,
@@ -171,7 +173,7 @@ export function roofSolids(
         layer: k,
         bottom: surf[k] as Vec3[],
         top: surf[k + 1] as Vec3[],
-      }).flatMap((s) => cutRoofByBoxes(boxes, s)),
+      }).flatMap((s) => cutRoofByBoxes(boxes, s, face)),
     );
   });
 }

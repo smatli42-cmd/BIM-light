@@ -9,7 +9,7 @@ import type { Model } from '../model/types.ts';
 import { roofLayers } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
-import { steepOf } from '../wall-roof/underside.ts';
+import { steepOf, type ZPlane } from '../wall-roof/underside.ts';
 import { half } from './half.ts';
 import type { BoxFrame } from './hull.ts';
 import { hasBoxes } from './plain.ts';
@@ -22,7 +22,11 @@ interface RoofCut {
   readonly from: number;
   readonly to: number;
   readonly inside: readonly HalfSpace[];
+  /** Dno kaslíku a tloušťka obložení: kde je líc střechy pod dnem, kaslík leží nad ním a nic neřeže. */
+  readonly bottom: number;
+  readonly deep: number;
 }
+type Shape = Omit<RoofCut, 'bottom' | 'deep'>;
 
 const flip = (h: HalfSpace): HalfSpace => ({ n: { x: -h.n.x, y: -h.n.y, z: -h.n.z }, k: -h.k });
 const below = (z: number): HalfSpace => ({ n: { x: 0, y: 0, z: -1 }, k: -z });
@@ -49,7 +53,7 @@ const OUT = { left: -1, right: 1 } as const;
 type Side = keyof typeof OUT;
 const SIDES: readonly Side[] = ['left', 'right'];
 
-function spanCuts(b: BoxSolved, p: BoxSpan, clad: { count: number; deep: number }, core: number): RoofCut[] {
+function spanCuts(b: BoxSolved, p: BoxSpan, clad: { count: number; deep: number }, core: number): Shape[] {
   const [f, zb, t] = [b.hull.frame, b.bottom, b.thickness];
   const length = [along(f, p.s0), flip(along(f, p.s1))];
   const onSlope = (e: BoxSide) => e.join === 'slope' && !e.face;
@@ -63,7 +67,7 @@ function spanCuts(b: BoxSolved, p: BoxSpan, clad: { count: number; deep: number 
   const inner = (k: Side) => (e: BoxSide) => e.x - OUT[k] * (e.face ? t : 0);
   // Obložení střechy končí ve zlomu šikmo, jeho zbytek za ním zmizí taky.
   const whole = SIDES.map((k) => edge(k, (e) => (e.from === null ? e.x : e.from + OUT[k] * BACK)));
-  const out: RoofCut[] = [
+  const out: Shape[] = [
     // Obložení střechy: všude, kde ho nahradí kaslík a protažený podhled.
     { from: 0, to: clad.count, inside: [...length, ...whole, below(top + clad.deep + 1)] },
     // Místo pro desku dna.
@@ -83,11 +87,11 @@ function spanCuts(b: BoxSolved, p: BoxSpan, clad: { count: number; deep: number 
 }
 
 /** Čelo na konci kaslíku. */
-function capCuts(b: BoxSolved, core: number, clad: number): RoofCut[] {
+function capCuts(b: BoxSolved, core: number, clad: number): Shape[] {
   const { hull, thickness: t, spans, caps } = b;
   const f = hull.frame;
   const [first, last] = [spans[0], spans.at(-1)];
-  const cap = (p: BoxSpan, s0: number, s1: number): RoofCut => ({
+  const cap = (p: BoxSpan, s0: number, s1: number): Shape => ({
     ...{ from: clad, to: core },
     inside: [
       ...[along(f, s0), flip(along(f, s1)), across(f, p.left.x, 1), across(f, p.right.x, -1)],
@@ -115,7 +119,11 @@ const compute = modelMemo(
       .flatMap((b) => {
         const own = b.spans.flatMap((p) => [p.left, p.right]).find((e) => e.surface?.id === roofId);
         const deep = thick * (own?.surface ? steepOf(own.surface.plane) : 1);
-        return [...b.spans.flatMap((p) => spanCuts(b, p, { count, deep }, core)), ...capCuts(b, core, count)];
+        const cuts = [
+          ...b.spans.flatMap((p) => spanCuts(b, p, { count, deep }, core)),
+          ...capCuts(b, core, count),
+        ];
+        return cuts.map((c): RoofCut => ({ ...c, bottom: b.bottom, deep }));
       })
       .filter((c) => c.to > c.from);
   },
@@ -142,13 +150,24 @@ function carved<T extends LayerPrism>(s: T, hs: readonly HalfSpace[]): T[] {
   return kept;
 }
 
+/** Půdorys, kde je spodní líc střechy výš než dno kaslíku; prázdné = všude (vodorovná střecha). */
+function overBox(p: ZPlane, c: RoofCut): HalfSpace[] {
+  // Pokos dna se šikminou sahá o tloušťku obložení níž.
+  const least = c.bottom - c.deep - 1;
+  return Math.hypot(p.a, p.b) < 1e-3 ? [] : [{ n: { x: p.a, y: p.b, z: 0 }, k: least - p.c }];
+}
+
 /** Tělesa vrstvy střechy bez místa pro kaslíky a protažený podhled. */
 export const cutRoofByBoxes = <T extends LayerPrism & { readonly layer: number }>(
   cuts: readonly RoofCut[],
   s: T,
+  face: ZPlane | null,
 ): T[] =>
   cuts
     .filter((c) => s.layer >= c.from && s.layer < c.to)
-    .reduce<T[]>((list, c) => list.flatMap((x) => carved(x, c.inside)), [s]);
+    .reduce<T[]>(
+      (list, c) => list.flatMap((x) => carved(x, [...c.inside, ...(face ? overBox(face, c) : [])])),
+      [s],
+    );
 
 export const roofHasBoxes = (m: Model, roof: Roof): boolean => boxRoofCuts(m, roof.id).length > 0;

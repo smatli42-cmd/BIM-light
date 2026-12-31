@@ -87,10 +87,17 @@ const roofOf = (e: BoxSide, zb: number, t: number) => (e.face ? e.top + (e.surfa
 /** Průřez vnitřku kaslíku nad obložením. */
 export function insideShape(p: BoxSpan, zb: number, t: number): Vec2[] {
   const line = boxLine(p, zb, t);
-  return tidy(
-    line.filter((q, i) => !((i === 0 || i === line.length - 1) && line.length > 2 && outside(p, q, t))),
+  const own = line.filter(
+    (q, i) => !((i === 0 || i === line.length - 1) && line.length > 2 && outside(p, q, t)),
   );
+  // U šikminy sahá vnitřek až k izolaci střechy (underRoof), ne jen po spojnici horní hrany čela s patou.
+  const [foot, head] = [own[0], own.at(-1)];
+  if (foot && onSlope(p.left) && p.right.face) own.unshift({ x: foot.x, y: roofOf(p.right, zb, t) });
+  if (head && onSlope(p.right) && p.left.face) own.push({ x: head.x, y: roofOf(p.left, zb, t) });
+  return tidy(own);
 }
+
+const onSlope = (e: BoxSide): boolean => e.join === 'slope' && !e.face;
 
 /** Krajní bod čáry na hraně kaslíku (patří podhledu, ne vnitřku). */
 const outside = (p: BoxSpan, q: Vec2, t: number): boolean =>
@@ -99,8 +106,9 @@ const outside = (p: BoxSpan, q: Vec2, t: number): boolean =>
 
 /** Vnitřek jen pod izolací střechy: ta nad kaslíkem v lomu zůstává. */
 function underRoof(f: BoxFrame, p: BoxSpan, shape: Vec2[]): Vec2[] {
-  return [p.left, p.right].reduce((ring, { surface }) => {
-    if (surface?.of !== 'roof') return ring;
+  return [p.left, p.right].reduce((ring, e) => {
+    const { surface } = e;
+    if (!surface || (surface.of !== 'roof' && !onSlope(e))) return ring;
     const mid = (p.s0 + p.s1) / 2;
     const over = (q: Vec2) => q.y - zAt(surface.plane, atBox(f, mid, q.x)) - surface.deep;
     return ring.flatMap((q, i) => {

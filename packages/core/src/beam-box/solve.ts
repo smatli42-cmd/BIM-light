@@ -1,5 +1,7 @@
 // Spočítaný kaslík (navrh-rovny-podhled.md): rozměr z obalu trámů, mezery a obložení, po délce úseky se stejnými
 // stranami. Jediné místo, odkud ho bere kresba, řez, 3D, výkaz i IFC (`bodies.ts`).
+import { insidePolys } from '../ceiling/segments.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { recentModels } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
@@ -86,7 +88,18 @@ function stations(c: SideContext, xs: readonly number[], s0: number, s1: number)
       });
     });
   });
-  return [s0, ...out, s1].sort((a, b) => a - b).filter((s, i, l) => !i || s - (l[i - 1] as number) > 0.05);
+  // Kde šikmina klesající po délce klesne pod dno: dál už je kaslík nad střechou.
+  const sunk = c.surfaces.flatMap(({ plane, polygons }) => {
+    const fall = plane.a * c.frame.t.x + plane.b * c.frame.t.y;
+    if (Math.abs(fall) < 1e-3) return [];
+    return xs.flatMap((x) => {
+      const s = (c.zb - zAt(plane, atBox(c.frame, 0, x))) / fall;
+      return s > s0 + 0.5 && s < s1 - 0.5 && insidePolys(atBox(c.frame, s, x), polygons) ? [s] : [];
+    });
+  });
+  return [s0, ...out, ...sunk, s1]
+    .sort((a, b) => a - b)
+    .filter((s, i, l) => !i || s - (l[i - 1] as number) > 0.05);
 }
 
 const near = (a: number, b: number) => Math.abs(a - b) < 0.05;
@@ -147,6 +160,12 @@ function joinSides(l: ReturnType<typeof filled>, r: ReturnType<typeof filled>): 
   });
 }
 
+/** Protíná tu dno šikminu? */
+const sunkAt = (c: SideContext, p: Vec2): boolean =>
+  c.surfaces.some(
+    (f) => f.kind === 'slope' && Math.abs(zAt(f.plane, p) - c.zb) < 2 && insidePolys(p, f.polygons),
+  );
+
 /** Rozsah po délce: od prvního po poslední místo s podhledem; konec mimo stěnu se zavře čelem. */
 function lengthOf(c: SideContext, box: BeamBox, h: BoxHull, xs: readonly [number, number], t: number) {
   const over = box.host.kind === 'axis' ? 0 : BOX_GAP + t;
@@ -156,13 +175,18 @@ function lengthOf(c: SideContext, box: BeamBox, h: BoxHull, xs: readonly [number
     end === undefined ? h.s1 + over : h.s1 - end,
   ];
   const list = stations(c, [xs[0] - 2, xs[1] + 2], a, b);
-  const seen = list.slice(1).filter((s1, i) => {
-    const s = (s1 + (list[i] as number)) / 2;
-    return [xs[0] - 2, xs[1] + 2].some((x) => {
-      const p = atBox(c.frame, s, x);
-      return !inWall(c.walls, p, c.zb + 1) && surfaceAt(c.surfaces, p, c.window);
+  const under = (least: number) =>
+    list.slice(1).filter((s1, i) => {
+      const s = (s1 + (list[i] as number)) / 2;
+      return [xs[0] - 2, xs[1] + 2].some((x) => {
+        const p = atBox(c.frame, s, x);
+        const f = inWall(c.walls, p, c.zb + 1) ? null : surfaceAt(c.surfaces, p, c.window);
+        return !!f && zAt(f.plane, p) > least;
+      });
     });
-  });
+  // Jen kde je dno pod podhledem; kaslík celý nad ním aspoň po jeho délce.
+  const visible = under(c.zb - 0.5);
+  const seen = visible.length ? visible : under(-Infinity);
   const [first, last] = [seen[0], seen.at(-1)];
   const mid = (xs[0] + xs[1]) / 2;
   const free = (s: number) => !inWall(c.walls, atBox(c.frame, s, mid), c.zb + 1);
@@ -173,7 +197,10 @@ function lengthOf(c: SideContext, box: BeamBox, h: BoxHull, xs: readonly [number
   };
   const s0 = open(first === undefined ? a : (list[list.indexOf(first) - 1] as number), 1);
   const s1 = open(last ?? b, -1);
-  return { list: list.filter((s) => s >= s0 && s <= s1), caps: { start: free(s0 - 2), end: free(s1 + 2) } };
+  // Konec, který zajel do šikminy, čelo nemá.
+  const cap = (s: number, way: 1 | -1) =>
+    free(s + 2 * way) && !(visible.length && xs.some((x) => sunkAt(c, atBox(c.frame, s, x))));
+  return { list: list.filter((s) => s >= s0 && s <= s1), caps: { start: cap(s0, -1), end: cap(s1, 1) } };
 }
 
 /** Dno bez trámu: hloubka pod podhledem, který má kaslík vedle sebe; pod šikminou se měří uprostřed osy. */
