@@ -1,7 +1,14 @@
 // Info box výkazu (revize rozhraní R5, maketa var. A): okno výkazu je aktivní → hlavička výkazu a skupiny
 // Sloupce a Filtr se souhrnem. Sloupce a filtr se nastavují dál v okně výkazu (u tabulky, kde je výsledek
 // vidět); info box říká, co výkaz ukazuje (Rozhodl Code R5).
-import { NO_DIMS, pictureSettings, SCHEDULE_SOURCE_DEFS, type ScheduleDef } from '@bim-light/core';
+import {
+  NO_DIMS,
+  pictureSettings,
+  SCHEDULE_SOURCE_DEFS,
+  STATUS_LABELS,
+  STATUSES,
+  type ScheduleDef,
+} from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { Group, Groups, InfoHead } from './parts.tsx';
 
@@ -16,7 +23,8 @@ export function filterSummary(s: Session, d: ScheduleDef): string {
   const f = d.filter;
   const storeys = f.storeyIds.map((id) => s.model.storeys[id]?.name).filter(Boolean);
   const where = storeys.length ? storeys.join(', ') : 'celá budova';
-  return f.statuses.length ? `${where}, jen ${f.statuses.join(', ')}` : where;
+  const states = STATUSES.filter((st) => f.statuses.includes(st)).map((st) => STATUS_LABELS[st]);
+  return states.length ? `${where}, jen ${states.join(', ')}` : where;
 }
 
 /** „tabulka, obrázek 1:50 s kótami“, „karty bez obrázku“. */

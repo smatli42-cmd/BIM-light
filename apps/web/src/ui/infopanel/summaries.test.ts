@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatLabel } from './format-label.ts';
-import { columnsSummary } from './ScheduleInfo.tsx';
+import { columnsSummary, filterSummary } from './ScheduleInfo.tsx';
 import { drawingsSummary } from './sheet-groups.tsx';
 import { frameSummary } from './SheetInfo.tsx';
 
@@ -20,5 +20,13 @@ describe('navrh-revize-rozhrani R5: souhrny skupin info boxu (maketa vlastnosti 
     expect(drawingsSummary(5)).toBe('5 kreseb');
     expect(columnsSummary(1)).toBe('1 sloupec');
     expect(columnsSummary(6)).toBe('6 sloupců');
+  });
+  it('filtr výkazu: stav prvků česky a v pořadí jako v nastavení („jen stávající, nový“)', () => {
+    const session = { model: { storeys: { a: { name: '1.NP' } } } } as never;
+    const sum = (statuses: string[], storeyIds: string[] = []) =>
+      filterSummary(session, { filter: { statuses, storeyIds } } as never);
+    expect(sum(['existing', 'new'])).toBe('celá budova, jen stávající, nový');
+    expect(sum(['new', 'demolished'], ['a'])).toBe('1.NP, jen bourání, nový');
+    expect(sum([])).toBe('celá budova');
   });
 });
