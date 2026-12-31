@@ -18,6 +18,7 @@ export const RELEASES: readonly Release[] = [
   { number: 2, date: '2026-12-29', schema: 195, display: 18 },
   { number: 3, date: '2026-12-30', schema: 196, display: 18 },
   { number: 4, date: '2026-12-31', schema: 200, display: 18 },
+  { number: 5, date: '2027-01-01', schema: 203, display: 18 },
 ];
 
 /** Označení pracovní verze v programu: „Pracovní verze 1 · 30. 12. 2026“. */
