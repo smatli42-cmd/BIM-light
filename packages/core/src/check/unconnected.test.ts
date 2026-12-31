@@ -40,11 +40,19 @@ describe('revize 12-29 / kontrola stěn: planá hlášení', () => {
     expect(sample(key)).toEqual([]);
   });
 
-  it('jiná stěna přes zeď s vikýřem se hlásí dál', () => {
+  // Výřez pod čelem jde až k vršku zdi: zeď přesně v něm se s ní nepotká, o 500 mm delší už ano.
+  it.each([
+    ['delší než výřez', 500, true],
+    ['přesně ve výřezu', 0, false],
+  ])('jiná stěna přes zeď s vikýřem se hlásí dál: %s', (_name, longer, reported) => {
     const m = buildSample(findSample('vikyr-siroky')!, sequentialIds());
     const front = Object.values(m.elements).find((w) => 'generator' in w && w.generator?.key === 'front')!;
     const { generator: _, ...plain } = front as typeof front & { generator?: unknown };
-    const bad = { ...m, elements: { ...m.elements, [front.id]: plain as typeof front } };
-    expect(checkWalls(bad).map((i) => i.kind)).toContain('overlap');
+    if (plain.category !== 'wall' || plain.path.kind !== 'line')
+      throw new Error('Čelo vikýře je rovná stěna');
+    const { start, end } = plain.path;
+    const path = { ...plain.path, start: vec(start.x - longer, start.y), end: vec(end.x + longer, end.y) };
+    const other = { ...m, elements: { ...m.elements, [front.id]: { ...plain, path } as typeof front } };
+    expect(checkWalls(other).some((i) => i.kind === 'overlap')).toBe(reported);
   });
 });
