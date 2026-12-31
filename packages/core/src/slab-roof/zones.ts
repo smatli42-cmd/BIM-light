@@ -14,9 +14,13 @@ import {
 import { ringLength, snapRing } from '../footing/rings.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { triangulateShape } from '../geometry/triangulate-rings.ts';
+import type { Id } from '../ids/index.ts';
+import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
-import { signedArea } from '../slab/geometry.ts';
+import { signedArea, slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
+import { clipPrismAll } from './clip.ts';
+import { blockedParts, reaches, withoutBlocked, type Stretch } from './extent.ts';
 import type { RoofJoint } from './joint.ts';
 import { stretchedOutline } from './stretch.ts';
 import { planeZ, roofGeometry, type RoofGeometry, type RoofPlane } from '../roof/planes.ts';
@@ -66,7 +70,10 @@ function reachOf(a: Vec2, b: Vec2, joints: readonly RoofJoint[]): number {
 }
 
 /** Obrys prodloužený k okapům po hranách (křídla do L mají okap i uvnitř rohu, kam celý obrys nesahá). */
-function reached(outline: readonly Vec2[], joints: readonly RoofJoint[]): PlanePolygon[] {
+function reached(
+  outline: readonly Vec2[],
+  joints: readonly RoofJoint[],
+): { area: PlanePolygon[]; parts: Stretch[] } {
   const pts = signedArea(outline) < 0 ? [...outline].reverse() : outline;
   const n = pts.length;
   const at = (i: number) => pts[(i + n) % n] as Vec2;
@@ -83,9 +90,58 @@ function reached(outline: readonly Vec2[], joints: readonly RoofJoint[]): PlaneP
     const before = move[(i + n - 1) % n];
     return [p, by(p, before), by(p, before, move[i]), by(p, move[i])];
   });
-  return unionRings(
+  const area = unionRings(
     [pts, ...strips, ...corners].map((r) => snapRing(signedArea(r) < 0 ? [...r].reverse() : r)),
   );
+  const parts = pts.flatMap((p, i): Stretch[] => {
+    const down = outward(p, at(i + 1));
+    const long = Math.hypot(move[i]?.x ?? 0, move[i]?.y ?? 0) > 1;
+    return long
+      ? [strips[i], corners[i], corners[(i + 1) % n]].map((ring) => ({ ring: ring ?? [], down }))
+      : [];
+  });
+  return { area, parts: parts.filter((q) => Math.abs(signedArea(q.ring)) > 1) };
+}
+
+/** Část konvexního i nekonvexního obrysu, kde je g ≥ 0. */
+function clip(ring: readonly Vec2[], g: (p: Vec2) => number): Vec2[] {
+  return ring.flatMap((p, i) => {
+    const q = ring[(i + 1) % ring.length] as Vec2;
+    const [a, b] = [g(p), g(q)];
+    const t = a / (a - b);
+    const cut = a >= 0 !== b >= 0 ? [{ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }] : [];
+    return a >= 0 ? [p, ...cut] : cut;
+  });
+}
+
+/** Celý obrys prodloužený ke střeše: jen po stěnu, sousední strop a obrys střechy (extent.ts). */
+function wholeOutline(
+  model: Model,
+  slab: Slab,
+  joints: readonly RoofJoint[],
+  roof: readonly (readonly Vec2[])[],
+): readonly Vec2[] {
+  const full = stretchedOutline(slab.outline, joints);
+  const parts = joints.map((j): Stretch => {
+    const max = Math.max(...slab.outline.map((p) => p.x * j.down.x + p.y * j.down.y));
+    return { ring: clip(full, (p) => p.x * j.down.x + p.y * j.down.y - max), down: j.down };
+  });
+  const blocked = blockedParts(
+    model,
+    slab,
+    parts.filter((p) => p.ring.length >= 3),
+    roof,
+  );
+  // Skutečné líce stropu po pokosu: když překážka leží až za nimi, prodloužení platí beze změny.
+  const { bottom, top } = slabLevels(model, slab);
+  const at = (z: number) => full.map((p) => ({ ...p, z }));
+  const body = clipPrismAll(
+    { bottom: at(bottom), top: at(top) },
+    joints.map((j) => j.slabKeep),
+  );
+  const faces = body ? [body.bottom, body.top].flatMap(planePolygon) : [];
+  if (!faces.some((p) => reaches([p], blocked))) return full;
+  return withoutBlocked(planePolygon(full), blocked, slab.outline)[0]?.outer ?? slab.outline;
 }
 
 /** Daleko za střechou (mm). */
@@ -145,11 +201,21 @@ function outside(outline: readonly PlanePolygon[], regions: readonly Region[]): 
   ];
 }
 
+/** Půdorys stropu pro uložený prvek modelu jen jednou (kreslí ho řez, 3D, střecha i výkaz). */
+export const ceilingPlan = (model: Model, slab: Slab, joints: readonly RoofJoint[]): CeilingPlan =>
+  model.elements[slab.id] === slab ? planById(model, slab.id, joints) : computePlan(model, slab, joints);
+
+const planById = modelMemo(
+  (id: Id, _joints: readonly RoofJoint[]) => id,
+  (model, id, joints) => computePlan(model, model.elements[id] as Slab, joints),
+  40,
+);
+
 /** Rozdělení půdorysu stropu podle rovin; bez úžlabí jediná část ořezaná všemi rovinami. */
-export function ceilingPlan(model: Model, slab: Slab, joints: readonly RoofJoint[]): CeilingPlan {
-  const whole = (): CeilingPlan => ({
+function computePlan(model: Model, slab: Slab, joints: readonly RoofJoint[]): CeilingPlan {
+  const whole = (outline: readonly Vec2[] = slab.outline): CeilingPlan => ({
     split: false,
-    zones: [{ polygons: [{ outer: stretchedOutline(slab.outline, joints), holes: [] }], joints }],
+    zones: [{ polygons: [{ outer: outline, holes: [] }], joints }],
   });
   const roof = findRoof(model, slab.roofJoin?.roofId);
   if (!joints.length || !roof) return whole();
@@ -163,8 +229,12 @@ export function ceilingPlan(model: Model, slab: Slab, joints: readonly RoofJoint
     joints.filter((j) => j.plane === r.edge || convexWith(geo, r.edge, j.plane, area));
   const outline = planePolygon(slab.outline);
   const own = regions.map((r) => intersectPolys(outline, planePolygon(r.outline)));
-  if (regions.every((r, i) => cutting(r, own[i] ?? []).length === joints.length)) return whole();
-  const area = reached(slab.outline, joints);
+  const roofPlan = regions.map((r) => r.outline);
+  if (regions.every((r, i) => cutting(r, own[i] ?? []).length === joints.length))
+    return whole(wholeOutline(model, slab, joints, roofPlan));
+  const wide = reached(slab.outline, joints);
+  const blocked = blockedParts(model, slab, wide.parts, roofPlan);
+  const area = reaches(wide.area, blocked) ? withoutBlocked(wide.area, blocked, slab.outline) : wide.area;
   const joined = new Set(joints.map((j) => j.plane));
   const under = regions.map((r, i): CeilingZone => {
     const polygons = joined.has(r.edge) ? intersectPolys(area, planePolygon(r.outline)) : (own[i] ?? []);
