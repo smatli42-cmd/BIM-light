@@ -1,6 +1,6 @@
 // Těleso jedné vrstvy napojeného stropu mezi výškami z0 a z1. Celý strop (bez úžlabí) je jeden hranol oříznutý
-// všemi rovinami. Strop rozdělený podle rovin (zones.ts): v každé výšce je líc sjednocením částí; když mají spodní
-// a horní líc stejné hrany, je vrstva zase jeden hranol beze spár, jinak se složí z dílků.
+// všemi rovinami. Strop rozdělený podle rovin (zones.ts): v každé výšce je líc sjednocením částí; když mezi spodním
+// a horním lícem běží boky rovně, je vrstva jeden hranol beze spár, jinak hranoly nad sebou (stacked-body.ts), nebo dílky.
 import type { Vec3 } from '../covering/frame.ts';
 import { insidePolygons } from '../covering/clip-line.ts';
 import { intersectPolys, unionRings, unionAll, type PlanePolygon } from '../covering/polygon.ts';
@@ -10,6 +10,7 @@ import { triangulateShape } from '../geometry/triangulate-rings.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { clipPrismExactAll, type LayerPrism } from './clip.ts';
 import type { HalfSpace, RoofJoint } from './joint.ts';
+import { breaks, stackedBody } from './stacked-body.ts';
 import type { CeilingZone } from './zones.ts';
 
 export interface LayerPart extends LayerPrism {
@@ -79,40 +80,18 @@ function faceAt(zones: readonly CeilingZone[], layer: number, z: number): PlaneP
   return unionAll(solid, holed).map((p) => ({ outer: cleanRing(p.outer), holes: p.holes.map(cleanRing) }));
 }
 
-/** Horní obrys pootočený tak, aby hrana k spodního a horního líce byla rovnoběžná; null = líce mají jiný tvar. */
-export function matchedRing(bottom: readonly Vec2[], top: readonly Vec2[]): Vec2[] | null {
-  const n = bottom.length;
-  if (top.length !== n) return null;
-  const turned = (s: number) => bottom.map((_, i) => top[(i + s) % n] as Vec2);
-  const apart = (r: readonly Vec2[]) =>
-    r.reduce((d, p, i) => d + Math.hypot(p.x - (bottom[i] as Vec2).x, p.y - (bottom[i] as Vec2).y), 0);
-  const best = bottom.map((_, s) => turned(s)).reduce((a, b) => (apart(b) < apart(a) ? b : a));
-  const dir = (r: readonly Vec2[], i: number) => {
-    const [a, b] = [r[i] as Vec2, r[(i + 1) % n] as Vec2];
-    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-    return { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
-  };
-  const parallel = bottom.every((_, i) => {
-    const [a, b] = [dir(bottom, i), dir(best, i)];
-    return a.x * b.x + a.y * b.y > 0.99999;
-  });
-  return parallel ? best : null;
-}
-
 /** Vrstva stropu rozděleného podle rovin. */
 export function splitLayer(zones: readonly CeilingZone[], layer: number, z0: number, z1: number): LayerBody {
   const bottom = faceAt(zones, layer, z0);
   const top = faceAt(zones, layer, z1);
-  const simple = bottom.length === top.length && [...bottom, ...top].every((p) => !p.holes.length);
-  const left = top.map((p) => p.outer);
-  const pairs = simple
-    ? bottom.map((b): LayerPart | null => {
-        const i = left.findIndex((t) => matchedRing(b.outer, t));
-        const t = i < 0 ? null : matchedRing(b.outer, left.splice(i, 1)[0] ?? []);
-        return t && { bottom: at(b.outer, z0), top: at(t, z1) };
-      })
-    : [null];
-  if (!pairs.includes(null)) return { bottom, top, parts: pairs as LayerPart[] };
+  const corners = () =>
+    zones.map(({ polygons, joints }) => ({
+      corners: polygons.flatMap((p) => [p.outer, ...p.holes].flat()),
+      keeps: ceilingKeeps(joints, layer),
+    }));
+  const face = (z: number) => (z === z0 ? bottom : z === z1 ? top : faceAt(zones, layer, z));
+  const parts = stackedBody(face, z0, z1, () => breaks(corners(), z0, z1));
+  if (parts) return { bottom, top, parts };
   return { bottom, top, parts: pieces(zones, layer, z0, z1) };
 }
 

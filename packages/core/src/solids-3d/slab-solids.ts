@@ -2,15 +2,14 @@
 // samostatné těleso s barvou svého materiálu, vrstvy jdou od spodního líce nahoru (skladba desky je od spodu),
 // horní líc = úroveň podlaží + odsazení (slabLevels z jádra). Půdorys = obrys desky minus otvory v desce
 // (D3, svislý řez přes celou tloušťku).
-import type { Vec3 } from '../covering/frame.ts';
 import { slopedSlabMeshes } from '../flat-roof/solid.ts';
 import type { Vec2 } from '../geometry/vec.ts';
 import { slabCutsByWalls } from '../junction/slab-wall.ts';
 import type { Model } from '../model/types.ts';
-import { matchedRing } from '../slab-roof/layer-body.ts';
-import { ceilingLayers, isLayeredCeiling, openedCeiling, type CeilingLayer } from '../slab-roof/solids.ts';
+import { ceilingLayers, isLayeredCeiling, openedCeiling } from '../slab-roof/solids.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab as SlabElement } from '../slab/types.ts';
+import { ceilingEdges } from './ceiling-edges.ts';
 import { ceilingLayerMesh } from './ceiling-mesh.ts';
 import { footingCutters, type TaperCutter } from './footing-solids.ts';
 import { loftEdges, loftMesh } from './loft-mesh.ts';
@@ -93,11 +92,6 @@ function slopedSolids(model: Model, slab: SlabElement, holes: readonly (readonly
   );
 }
 
-const flat = (pts: readonly Vec3[]) => pts.flatMap((p) => [p.x, p.y, p.z]);
-
-/** Obvod plochy jako úsečky. */
-const ring = (pts: readonly Vec3[]) => pts.flatMap((p, i) => flat([p, pts[(i + 1) % pts.length] as Vec3]));
-
 /**
  * Strop napojený na střechu (jádro slab-roof/): vrstvy jako obecná tělesa oříznutá pokosem; hrany = spodní
  * líc první a horní líc poslední vrstvy a svislé spoje; otvory (půdní schody) se vyříznou (ceiling-mesh.ts, přes
@@ -108,7 +102,7 @@ function joinedSolids(model: Model, slab: SlabElement, all: readonly (readonly V
   const { layers, inner: holes } = openedCeiling(model, slab, all);
   const [first, last] = [layers[0], layers[layers.length - 1]];
   if (!first || !last) return [];
-  const edges = ceilingEdges(first, last, holes);
+  const edges = ceilingEdges(layers, first, last, holes);
   return layers
     .flatMap((l) => l.solids)
     .map((p, i) => {
@@ -123,28 +117,4 @@ function joinedSolids(model: Model, slab: SlabElement, all: readonly (readonly V
         ...(i === 0 && { edges }),
       };
     });
-}
-
-/** Hrany napojeného stropu: obrys spodního a horního líce, svislé spoje rohů a otvory. */
-function ceilingEdges(first: CeilingLayer, last: CeilingLayer, holes: readonly (readonly Vec2[])[]) {
-  const [z0, z1] = [first.z0, last.z1];
-  const at = (pts: readonly Vec2[], z: number) => ring(pts.map((q) => ({ x: q.x, y: q.y, z })));
-  const loops = (face: CeilingLayer['bottom'], z: number) =>
-    face.flatMap((p) => [p.outer, ...p.holes]).flatMap((r) => at(r, z));
-  const [low, high] = [first.bottom[0]?.outer ?? [], last.top[0]?.outer ?? []];
-  const upper = matchedRing(low, high) ?? high;
-  const joined = first.bottom.length === 1 && last.top.length === 1 && low.length === high.length;
-  return [
-    ...loops(first.bottom, z0),
-    ...loops(last.top, z1),
-    ...holes.flatMap((h) => [...at(h, z0), ...at(h, z1)]),
-    ...(joined
-      ? low.flatMap((p, i) =>
-          flat([
-            { ...p, z: z0 },
-            { ...(upper[i] as Vec2), z: z1 },
-          ]),
-        )
-      : []),
-  ];
 }

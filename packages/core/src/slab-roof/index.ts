@@ -2,7 +2,7 @@
 export * from './joint.ts';
 export * from './layers.ts';
 export * from './clip.ts';
-export { ceilingKeeps, matchedRing } from './layer-body.ts';
+export { ceilingKeeps } from './layer-body.ts';
 export * from './stretch.ts';
 export * from './zones.ts';
 export * from './solids.ts';
