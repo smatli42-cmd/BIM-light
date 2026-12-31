@@ -63,8 +63,9 @@ je v líci nosné stěny.
 5. **Okno zvýšené na 1 600:** svazek 225 a kastlík 260 se přepočítají samy.
 6. **Fasáda:** 6 pravoúhlých oken ve dvou podlažích a jedno kulaté: žaluzii dostane 6, kulaté program vynechá a řekne to. Zpět je jeden krok.
 7. **Pohled:** vytažená žaluzie není vidět, jen lišty. Stažená z 50 % zakryje horních 735 mm.
-8. **Zděná stěna bez zateplení a obkladu:** kastlík nemá kam zajít, nabídne se přiznaný v ostění pod nadpražím. Rám 150 za lícem, omítka 15:
-   žaluzie 1 485, svazek 205, kastlík 230 (bez horní desky), světlá výška okna klesne na **1 255**. Program to napíše předem.
+8. **Zděná stěna bez zateplení a obkladu:** kastlík nemá kam zajít, nabídne se přiznaný v ostění pod nadpražím. Rám 150 za lícem,
+   omítka 15. Výška žaluzie 1 500 − 15 = 1 485 (omítka je jen nahoře), šířka 1 500 − 2 × 15 = 1 470. Svazek 205, kastlík 230 (bez
+   horní desky), světlá výška okna klesne z 1 485 na **1 255**. Program to napíše předem.
 9. **Výkaz:** izolace stěny u okna z příkladu 1 ubude o 1,43 × 0,25 × 0,09 = **0,032 m³**, plocha obkladu se nezmění.
 10. **AI:** totéž jedním příkazem `window.setShading` (okna, typ nebo fasáda) se stejným výsledkem.
 
