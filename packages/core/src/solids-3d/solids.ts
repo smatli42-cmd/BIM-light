@@ -76,7 +76,7 @@ function fillerSolids(
   return fillers.flatMap((f, i) => {
     const layer = g.layers[f.layer];
     if (!layer) return [];
-    const materialId = layer.span.layer.materialId ?? null;
+    const materialId = f.materialId ?? layer.span.layer.materialId ?? null;
     const mat = materialId ? model.materials[materialId] : undefined;
     return [
       {

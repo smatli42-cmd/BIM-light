@@ -15,6 +15,7 @@ import { fillElevation, fillViewOptions } from '../window/section-proj.ts';
 import type { SectionFrame } from './frame.ts';
 import { visibleParts, type Occluder } from './occlude.ts';
 import type { Projected } from './projection.ts';
+import { shadingViewItems } from './shading-view.ts';
 import type { Section } from './types.ts';
 
 type ElementEdge =
@@ -25,7 +26,8 @@ type ElementEdge =
   | 'footing.view'
   | 'ceiling.view'
   | 'stair.view'
-  | 'railing.view';
+  | 'railing.view'
+  | `${FillPrefix}.shading${'Box' | 'Blind' | 'Rails'}`;
 
 export interface ProjItem extends Projected {
   /** Položka kresby hran (stěna, deska, střecha, trám, díl nábytku); chybí = pero pohledu z efektu. */
@@ -58,7 +60,7 @@ export function fillItems(
       // Pohled na fasádu: sklo je neprůhledné, interiér se nekreslí (Archicad výchozí, česká praxe).
       const cover = s.kind === 'elevation' ? { cover: e.cover } : {};
       const { cover: _, ...drawn } = e;
-      return [{ elementId: o.id, ...drawn, g, prefix, ...cover }];
+      return [{ elementId: o.id, ...drawn, g, prefix, ...cover }, ...shadingViewItems(m, o, f, g, prefix)];
     }),
   );
 }

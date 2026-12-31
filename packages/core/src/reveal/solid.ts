@@ -11,7 +11,7 @@ import type { Wall } from '../wall/types.ts';
 import type { FillCutter } from '../window/cut.ts';
 import { shapedCuts3d, type EdgeMask, type WallFiller } from '../window/cut-3d.ts';
 import { planPoint, planRing, type FillPlace } from '../window/place.ts';
-import { isCorner, outward } from '../window/solid-geom.ts';
+import { isCorner, outward, prism } from '../window/solid-geom.ts';
 import { openingReveal, type OpeningReveal, type RevealPart } from './build.ts';
 import { aroundOpening, placeOf } from './place-of.ts';
 import { depthSteps, ringAt } from './ring.ts';
@@ -191,9 +191,43 @@ function boxCutter(p: FillPlace, inset: Inset, over: readonly [number, number]):
   };
 }
 
+/** Výřez kastlíku stínění ve vrstvách před nosnou stěnou a izolace jiného materiálu za ním. */
+function boxCuts(r: OpeningReveal, c: RevealCuts3d): RevealCuts3d {
+  const b = r.shading;
+  if (!b?.cuts) return c;
+  const p = r.place;
+  const { materialId } = b.values;
+  const [x0, x1] = b.length;
+  const back = materialId && b.rear > 1e-3 ? b.core : b.depth[1];
+  const ring = [x0, x1].map((x) => ({ x, y: b.depth[0] }));
+  const footprint = planRing(p, [...ring, { x: x1, y: back }, { x: x0, y: back }]);
+  const cut: FillCutter = { footprint, bottom: p.bottom + b.bottom, top: p.bottom + b.top };
+  const touched = (i: number) => r.range(i)[0] < back - 1e-3 && r.range(i)[1] > b.depth[0] + 1e-3;
+  const behind = r.layers.findIndex((_, i) => touched(i) && r.range(i)[1] > back - 1e-3);
+  const layer = r.layers[behind]?.index;
+  const outline = [b.bottom, b.top].flatMap((y, k) => (k ? [x1, x0] : [x0, x1]).map((x) => ({ x, y })));
+  const rear =
+    materialId && layer !== undefined && back > b.depth[1]
+      ? [{ layer, materialId, ...prism(p, outline, b.depth[1], back) }]
+      : [];
+  return {
+    ...c,
+    cutters: (i) => {
+      const own = c.cutters(i);
+      return touched(r.layers.findIndex((l) => l.index === i)) ? [...own, cut] : own;
+    },
+    fillers: [...c.fillers, ...rear],
+  };
+}
+
 /** Výřez otvoru a výplně z materiálu vrstev pro 3D tělesa stěny. */
 export function openingCuts3d(model: Model, o: Opening, wall: Wall): RevealCuts3d {
   const r = openingReveal(model, o, wall);
+  const c = revealCuts3d(model, o, wall, r);
+  return r ? boxCuts(r, c) : c;
+}
+
+function revealCuts3d(model: Model, o: Opening, wall: Wall, r: OpeningReveal | null): RevealCuts3d {
   if (!r) {
     const cut = [{ footprint: openingFootprint(model, o, wall), ...openingLevels(model, o, wall) }];
     return { cutters: () => cut, fillers: [] };

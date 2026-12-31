@@ -14,6 +14,7 @@ import type { SlabOpening } from '../slab-opening/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import type { GraphicView } from '../view/types.ts';
 import { fillSolidsWithHardware } from '../window/hardware-solids.ts';
+import { shadingSolids } from '../window/shading/solids.ts';
 import type { FillPart } from '../window/solids.ts';
 import { withNormals } from './item-mesh.ts';
 import type { Solid } from './solids.ts';
@@ -47,7 +48,8 @@ export const hasFill = (o: Opening): boolean => !!o.fill && o.variant.kind === '
 export function openingFill3d(model: Model, view: GraphicView, o: Opening): Solid[] {
   const g = resolveGraphics(model.display, view, openingFacts(model, o)).effect;
   if (!g.visible || !openingLayerState(model, view, o).visible) return [];
-  return withLook(partSolids(o.id, fillSolidsWithHardware(model, o)), lookOf(g));
+  const parts = [...fillSolidsWithHardware(model, o), ...shadingSolids(model, o).map((x) => x.part)];
+  return withLook(partSolids(o.id, parts), lookOf(g));
 }
 
 /** Střešní okna ve střeše `roof`. */

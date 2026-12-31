@@ -15,7 +15,7 @@ type MarkBody = Pick<FillBody, 'type' | 'width' | 'height' | 'fill'>;
 
 export interface ViewMark {
   /** `hrana tvaru` = vyznačená hrana sítě předmětu (section/mesh-section.ts). */
-  readonly role: 'otvírání' | 'kování' | 'hrana tvaru';
+  readonly role: 'otvírání' | 'kování' | 'hrana tvaru' | 'lamela žaluzie';
   readonly points: readonly Vec2[];
   readonly closed: boolean;
   /** Čárkovaně (otvírání od pozorovatele). */

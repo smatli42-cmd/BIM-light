@@ -20,6 +20,7 @@ import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import { prismVolume } from '../wall-roof/prisms.ts';
 import { fracAt } from '../wall/taper.ts';
 import { wallSection } from '../wall/queries.ts';
+import { boxVolumeIn } from '../window/shading/quantity.ts';
 
 export interface LayerQuantity {
   readonly span: LayerSpan;
@@ -194,9 +195,10 @@ function layerIn(m: Model, w: Wall, p: Part, f: WallFacts, i: number) {
       : roofed - (Number.isFinite(p.top) && r.top < f.h.top ? (above(r.top) ?? 0) : 0);
   const deduct = f.deducted.reduce((s, o) => s + hole(o), 0) * widthAt(w, mid);
   const slabs = slabVolume(p.model, p.wall, i, l.polygons, r, through, p.band, m);
+  const boxes = through.reduce((s, o) => s + boxVolumeIn(p.model, p.wall, o, i, [r.bottom, r.top]), 0);
   return {
     area: Math.max(0, (t > 0 ? gross / t : 0) - deduct),
-    volume: Math.max(0, gross - holes * widthAt(w, mid) - niches - slabs),
+    volume: Math.max(0, gross - holes * widthAt(w, mid) - niches - slabs - boxes),
   };
 }
 

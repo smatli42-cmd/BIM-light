@@ -12,7 +12,15 @@ import { bodyPoint, fillPlace, type FillPlace } from './place.ts';
 import { sillOutlines, sillRing } from './sill.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import type { FillPrefix } from './fill-items.ts';
-import { allInside, clipMarks, clipShapes, EDGE_ON, viewBoxes, type DepthLine } from './view-clip.ts';
+import {
+  allInside,
+  clipMarks,
+  clipShapes,
+  EDGE_ON,
+  viewBoxes,
+  type DepthLine,
+  type ViewBox,
+} from './view-clip.ts';
 import { viewMarks, type ViewMark } from './view-marks.ts';
 
 /** Převod roviny okna (x, z) v hloubce v do výkresu (u, z); null = okno není natočené k pohledu. */
@@ -81,6 +89,33 @@ function sillRings(p: FillPlace, f: SectionFrame, outside: boolean): Vec2[][] {
     });
 }
 
+/** Svislá rovina okna v hloubce `v` na výkrese: kde je vidět, jak daleko za řezem a převod bodů (x, z). */
+export interface PlaneInView {
+  readonly boxes: readonly ViewBox[];
+  readonly depth: number;
+  /** Hloubka v místě u, když okno stojí šikmo k pohledu. */
+  readonly front?: FrontDepth;
+  readonly map: (q: Vec2) => Vec2;
+}
+
+/** `face` = hloubka líce stěny na straně pohledu; null = není vidět nebo stojí bokem. */
+export function planeInView(p: FillPlace, f: SectionFrame, v: number, face: number): PlaneInView | null {
+  const line = (d: number): DepthLine => [
+    toFrame(f, bodyPoint(p, 0, d)),
+    toFrame(f, bodyPoint(p, p.width, d)),
+  ];
+  // Zalomený řez: každý úsek vidí jen své pásmo; okno se ořízne na výkres jako jeho stěna.
+  const view = viewBoxes(f, line(v), line(face));
+  const map = view && mapper(p, f, v);
+  if (!map) return null;
+  const [a, b] = line(v);
+  // Šikmo k pohledu jeden kraj okna ustupuje: zeď a ostění ho zakryjí podle hloubky v tom místě.
+  const slope = (b.d - a.d) / (b.u - a.u);
+  const at = (u: number) => view.depth + slope * (u - (a.u + b.u) / 2);
+  const front = Math.abs(b.d - a.d) > 1 ? { front: Object.assign(at, { breaks: [a.u, b.u] }) } : {};
+  return { boxes: view.boxes, depth: view.depth, ...front, map };
+}
+
 /** Pohledové plochy okna: rám, sloupky, křídla a sklo; k tomu parapet, značky otevírání a kování podle stylu. */
 export function fillElevation(
   model: Model,
@@ -94,21 +129,11 @@ export function fillElevation(
   const near = [p.frameDepth, p.frameDepth + p.type.frame.depth]
     .map((v) => ({ v, ...toFrame(f, bodyPoint(p, p.width / 2, v)) }))
     .sort((a, b) => a.d - b.d)[0] as { v: number; u: number; d: number };
-  // Zalomený řez: každý úsek vidí jen své pásmo; okno se ořízne na výkres jako jeho stěna.
   const outside = near.v === p.frameDepth;
-  const line = (v: number): DepthLine => [
-    toFrame(f, bodyPoint(p, 0, v)),
-    toFrame(f, bodyPoint(p, p.width, v)),
-  ];
-  const view = viewBoxes(f, line(near.v), line(outside ? 0 : p.thickness));
+  const view = planeInView(p, f, near.v, outside ? 0 : p.thickness);
   if (!view) return null;
-  const map = mapper(p, f, near.v);
-  if (!map) return null;
-  const [a, b] = line(near.v);
-  // Šikmo k pohledu jeden kraj okna ustupuje: zeď a ostění ho zakryjí podle hloubky v tom místě.
-  const slope = (b.d - a.d) / (b.u - a.u);
-  const at = (u: number) => view.depth + slope * (u - (a.u + b.u) / 2);
-  const front = Math.abs(b.d - a.d) > 1 ? { front: Object.assign(at, { breaks: [a.u, b.u] }) } : {};
+  const { map } = view;
+  const front = view.front ? { front: view.front } : {};
   const v = viewedType(p.type, p.fill.mirror, p.width, p.height);
   const sills = opt.sills ? sillRings(p, f, outside) : [];
   const marks = viewMarks(p, { ...opt, outside }).map((k) => ({ ...k, points: k.points.map(map) }));

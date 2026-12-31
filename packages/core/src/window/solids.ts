@@ -13,7 +13,8 @@ export { FILL_COLORS, GLASS_OPACITY, type FillPartRole } from './prisms.ts';
 export { OUTER_SILL, SILL_EXT } from './sill.ts';
 
 export interface FillPart {
-  readonly role: FillPartRole;
+  /** `shading` = venkovní stínění (window/shading/solids.ts). */
+  readonly role: FillPartRole | 'shading';
   readonly color: string;
   readonly opacity: number;
   /** Trojúhelníky [x, y, z, …] (mm). */
@@ -62,6 +63,6 @@ export function fillSolidsAt(p: FillPlace): FillPart[] {
     ),
   );
   // Pořadí jako dřív: rám, sloupky, pole, parapety, práh, zábradlí.
-  const tail = (r: FillPartRole) => r === 'threshold' || r === 'railing';
+  const tail = (r: FillPart['role']) => r === 'threshold' || r === 'railing';
   return [...parts.filter((x) => !tail(x.role)), ...sills, ...parts.filter((x) => tail(x.role))];
 }

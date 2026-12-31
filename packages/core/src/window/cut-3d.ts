@@ -4,6 +4,7 @@
 // vytažené po hloubce vrstvy. Líc výplně je tak přesná křivka, ne schody po pásech. Půdorys a řez
 // zůstávají na pásech (cut.ts). Počítá se z modelu (základ 4), aplikace jen vykreslí.
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import { aroundOpening, placeOf } from '../reveal/place-of.ts';
 import { arcStep } from '../opening/jamb-map.ts';
 import { bandCutters, bandLevels, type FillCutter, type Profile } from './cut.ts';
@@ -18,6 +19,8 @@ export interface WallFiller {
   readonly edges: number[];
   /** Zalomený kousek vrstvy v ostění (omítka / zateplení, reveal/solid.ts); chybí = kout otvoru. */
   readonly reveal?: 'finish' | 'insulation';
+  /** Jiný materiál než má vrstva (izolace za kastlíkem stínění). */
+  readonly materialId?: Id;
 }
 
 /** Skryje hrany stěny v bodech, kde vrátí true ([x, y, z] v mm). */

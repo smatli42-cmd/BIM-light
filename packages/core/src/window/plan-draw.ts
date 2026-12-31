@@ -15,6 +15,7 @@ import { drawOpeningLabel } from './plan-tags.ts';
 import { box, DEFAULT_SWING, line, panelMarks, type Ctx, type DoorSwing } from './plan-marks.ts';
 import { fillPrefix } from './fill-items.ts';
 import { windowSymbol } from './plan-symbol.ts';
+import { shadingPlan } from './shading/plan.ts';
 import { openingPlanCut } from '../opening/plan-cut.ts';
 import type { View } from '../view/types.ts';
 import { findWall } from '../wall/queries.ts';
@@ -105,6 +106,8 @@ export function drawFillPlan(
   // Rám dosedá přímo na ostění, spára se nekreslí (pokyn uživatele 2026-11-30).
   const rail = gr.item(`${pre}.railing`);
   if (rail) out.push(...railing(c, p.frameDepth, rail.stroke));
+  const text = model.display.paperSizes.labelText;
+  out.push(...shadingPlan(model, o, c, gr, pre, { scale: opt.scale, cutZ: level, text }));
   out.push(...labels(model, o, c, opt.scale, gr));
   return out;
 }

@@ -106,15 +106,14 @@ function meshVolume(m: readonly number[]): number {
   return v / 6;
 }
 
+/** Objem tělesa ze sítě nebo z pásů (mm³). */
+export const solidVolume = (x: ReturnType<typeof wallSolids>[number]): number =>
+  x.mesh ? meshVolume(x.mesh) : x.slabs.reduce((a, b) => a + shapeArea(b.shape) * (b.z1 - b.z0), 0);
+
 /** Objem vrstvy `materialId` ve 3D (mm³). */
 export function volume(s: ReturnType<typeof setup>, i: number): number {
   const mat = layersOf(s.f, s.typeId)[i]?.materialId;
   return wallSolids(s.f.model, s.f.wall(s.w))
     .filter((x) => x.materialId === mat)
-    .reduce(
-      (sum, x) =>
-        sum +
-        (x.mesh ? meshVolume(x.mesh) : x.slabs.reduce((a, b) => a + shapeArea(b.shape) * (b.z1 - b.z0), 0)),
-      0,
-    );
+    .reduce((sum, x) => sum + solidVolume(x), 0);
 }
