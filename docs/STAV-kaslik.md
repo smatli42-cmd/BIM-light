@@ -24,3 +24,13 @@ Návrh `docs/navrh-rovny-podhled.md` (schválený, příklady 1–9 = akceptačn
 7. V IFC je kaslík `IfcCovering` MOLDING v podlaží (jde přes víc místností), se skladbou, délkou a plochou.
 8. Kreslený kaslík bez trámu má výchozí šířku 250 a hloubku 200 mm.
 9. Kaslík není členem skupiny, stejně jako podhled: jde za trámem, který ve skupině je. Kopie skupiny ho nezaloží.
+10. Kaslík působí jen tam, kde je jeho dno pod střechou. Kde trám zajede do šikminy, kaslík na ní skončí bez čela.
+
+## Opravy podle zkoušky podkroví (2026-12-31, k potvrzení)
+
+1. Nadezdívka pod čelem vikýře se přeruší až ke střeše (výška otvoru v panelu zůstává podle zadané výšky stěny). Štít,
+   který střecha zvedá víc než o dvě tloušťky stěny, se takhle neotevře.
+2. Dva stropy vedle sebe se k téže střeše prodlouží každý svým pruhem po spádu; za roh k sousedovi nejdou.
+3. Nad stropem napojeným na hlavní střechu nemá zateplení ani střecha vikýře, jen krytinu s podkladem.
+4. Zkrácený otvor pod odpojeným vikýřem: krytina hlavní střechy dojde ke spodnímu líci vikýře. Nad zatepleným stropem
+   pod vikýř nepokračuje.

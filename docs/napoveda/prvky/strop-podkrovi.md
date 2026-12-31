@@ -29,7 +29,8 @@ nebo skladby střechy se vše přepočítá samo.
    i 3D. Nebo vyber strop → info box › **Napojení na střechu** › *Napojit na střechu*.
 4. Zrušit napojení: info box stropu › *Zrušit napojení* – strop má zase nakreslený obrys, střecha celou skladbu.
 
-Strop se napojí na všechny šikmé roviny, nad kterými leží (sedlová střecha obě, valbová všechny čtyři).
+Strop se napojí na všechny šikmé roviny, nad kterými leží (sedlová střecha obě, valbová všechny čtyři). Dva stropy
+vedle sebe se ke střeše prodlouží každý svým pruhem a nepřekryjí se. Nad stropem nemá zateplení ani střecha vikýře.
 V půdorysu se kreslí nakreslený obrys (ten upravuješ úchyty); prodloužení ke střeše je vidět v řezu, 3D,
 výkazu a IFC.
 
