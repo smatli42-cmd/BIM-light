@@ -140,4 +140,14 @@ describe('nález z praxe 2026-12-30: dveře nové zdi v širokém otvoru staré 
     f.run('opening.create', { wallId: infill, offset: 1000, width: 2000, height: 2100, sill: 0 });
     expect(strip(f, ids[0]!)).toBeCloseTo(walled + 2 * 0.15, 3);
   });
+
+  it(`${N}: tenčí zeď zapuštěná v otvoru – podlaha vede do dveří, i když zabírají jen její část`, () => {
+    const { f, ids } = setup({ partitions: [], rooms: [vec(2000, 2000)] });
+    // Příčka 100 osou 150 mm za lícem: v polovině otvoru (150) zabere 50 mm.
+    const typeId = f.type('Příčka 100');
+    const infill = f.line(vec(1200, -150), vec(10800, -150), { typeId, referenceLine: 'axis' });
+    expect(strip(f, ids[0]!)).toBeCloseTo(9.6 * 0.1, 3);
+    f.run('opening.create', { wallId: infill, offset: 4000, width: 900, height: 2100, sill: 0 });
+    expect(strip(f, ids[0]!)).toBeCloseTo(9.6 * 0.1 + 0.9 * 0.05, 3);
+  });
 });

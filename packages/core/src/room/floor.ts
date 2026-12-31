@@ -95,31 +95,28 @@ function stripsFor(model: Model, w: Wall, o: Opening, side: OpeningSide, g: Room
   return roomSpans(w, o, faces[side], out, g).map((span) => band(w, span, faces[side] + out, end));
 }
 
-/** Leží celá část stěny `x` v proužku v jejím vlastním otvoru k podlaze? (dveře nové zdi v otvoru staré zdi) */
-function opensOver(model: Model, x: Wall, room: Room, parts: readonly PlanePolygon[]): boolean {
-  return openingsAtFloor(model, x, room).some((o) => {
+/** Půdorys stěny bez jejích vlastních otvorů k podlaze (dveře nové zdi v otvoru staré zdi). */
+function standing(model: Model, x: Wall, room: Room, ring: readonly Vec2[]): (readonly Vec2[])[] {
+  const holes = openingsAtFloor(model, x, room).map((o) => {
     const faces = facesAt(model, x, o);
-    const hole = band(x, { s0: o.offset, s1: o.offset + o.width }, faces.ref, faces.opp);
-    return polygonsArea(difference(parts, [hole])) <= TOUCH;
+    return band(x, { s0: o.offset, s1: o.offset + o.width }, faces.ref, faces.opp);
   });
+  return holes.length ? difference(planePolygon(ring), holes).map((p) => p.outer) : [ring];
 }
 
 /**
- * Půdorysy ostatních stěn, které stojí v otvoru (nová zeď ve vybouraném otvoru) – podlaha pod nimi není. Stěna,
- * která má v místě proužku sama otvor, nestojí (nález z praxe 2026-12-30: podlaha zmizela ze dveří nové zdi).
+ * Půdorysy ostatních stěn, které stojí v otvoru (nová zeď ve vybouraném otvoru) – podlaha pod nimi není. Kde má
+ * taková stěna sama otvor, nestojí (nález z praxe 2026-12-30: podlaha zmizela ze dveří nové zdi).
  */
 function wallsInside(model: Model, walls: readonly Wall[], w: Wall, strip: readonly Vec2[], room: Room) {
   const box = boxed(strip);
   const floorZ = footLevel(model, room.storeyId, room.floorOffset);
   return walls
     .filter((x) => x.id !== w.id)
-    .flatMap((x) =>
-      wallFeet(model, x, floorZ).floor.filter((r) => {
-        if (!overlaps(boxed(r), box)) return false;
-        const part = clipRect(planePolygon(r), strip);
-        return polygonsArea(part) > TOUCH && !opensOver(model, x, room, part);
-      }),
-    );
+    .flatMap((x) => wallFeet(model, x, floorZ).floor.map((ring) => ({ x, ring })))
+    .filter(({ ring }) => overlaps(boxed(ring), box))
+    .flatMap(({ x, ring }) => standing(model, x, room, ring))
+    .filter((r) => polygonsArea(clipRect(planePolygon(r), strip)) > TOUCH);
 }
 
 const openingsAtFloor = (model: Model, w: Wall, room: Room) =>
