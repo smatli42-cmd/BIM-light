@@ -13,7 +13,7 @@ const REGISTRY = createCoreRegistry();
 const SOURCES = Object.keys(SCHEDULE_SOURCE_DEFS) as ScheduleSource[];
 
 /** Záznamy, na kterých stojí stavba (anotace a pohledy mají vlastní pravidla). */
-const PARTS = ['elements', 'openings', 'slabOpenings', 'drains', 'rooms', 'relations', 'stairs', 'railings', 'footings', 'ceilings', 'dormers', 'cabinets', 'items', 'worktops', 'electroElements', 'groups', 'roofFrames'] as const; // prettier-ignore
+const PARTS = ['elements', 'openings', 'slabOpenings', 'drains', 'rooms', 'relations', 'stairs', 'railings', 'footings', 'ceilings', 'beamBoxes', 'dormers', 'cabinets', 'items', 'worktops', 'electroElements', 'groups', 'roofFrames'] as const; // prettier-ignore
 
 /** Výkaz všeho: všechna pole, po kusech, bez řazení a filtru. */
 const whole = (source: ScheduleSource): ScheduleDef => ({

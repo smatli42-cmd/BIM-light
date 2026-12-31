@@ -13,6 +13,7 @@ import { atFrame, lineIntervals, type SectionFrame } from '../section/frame.ts';
 import type { Projected } from '../section/projection.ts';
 import type { Section, SectionRange } from '../section/types.ts';
 import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
+import { withoutBoxes } from '../beam-box/cuts.ts';
 import { ceilingBoards } from './edge-bodies.ts';
 import { cutAttic, drawAtticDetails } from './attic-section.ts';
 import { cutEdges, drawEdgeParts } from './edge-section.ts';
@@ -26,6 +27,9 @@ import type { ShownCeiling } from './shown.ts';
 import { drawSheetParts } from './sheet-parts.ts';
 import { mergedRegions, type CeilingRegion, type CeilingSolved } from './solve.ts';
 import type { CeilingGridKind } from './types.ts';
+
+/** Plochy podhledu bez kaslíků na trám: nad nimi rošt ani závěsy nejsou. */
+const openRegions = (m: Model, s: CeilingSolved) => withoutBoxes(m, s.regions, s.ceiling.status);
 
 const spans = (r: CeilingRegion, f: SectionFrame) => lineIntervals(f, ringsOf(r.polygons));
 
@@ -99,13 +103,13 @@ const inRange = (z0: number, z1: number, r: SectionRange | null): [number, numbe
 };
 
 /** Profily roštu protnuté řezem: u kazet T profil v každé spáře a závěs po jejich rozteči, jinak jen znázorněné. */
-function gridPlaces(x: ShownCeiling, f: SectionFrame) {
+function gridPlaces(m: Model, x: ShownCeiling, f: SectionFrame) {
   const spread = (r: CeilingRegion) =>
     spans(r, f)
       .flatMap(([u0, u1]) => stations(u0, u1, r.type.grid.hangerSpacing))
       .map((u) => ({ u, hung: true }));
   const [tiled, plain] = [true, false].map((on) =>
-    x.s.regions.filter((r) => on === (r.type.grid.kind === 'tee' && r.type.panel?.kind === 'tile')),
+    openRegions(m, x.s).filter((r) => on === (r.type.grid.kind === 'tee' && r.type.panel?.kind === 'tile')),
   ) as [CeilingRegion[], CeilingRegion[]];
   return [
     ...mergedRegions(plain).map((r) => ({ r, at: spread(r) })),
@@ -130,7 +134,7 @@ function drawGrid(m: Model, s: Section, x: ShownCeiling, f: SectionFrame): Primi
     source: { elementId: id, role },
   });
   const d0 = (u: number) => f.parts.find((p) => u >= p.u0 && u <= p.u1)?.d0 ?? 0;
-  return gridPlaces(x, f).flatMap(({ r, at }) =>
+  return gridPlaces(m, x, f).flatMap(({ r, at }) =>
     at.flatMap(({ u, hung }) => {
       const top = hangLevel(m, x.s, atFrame(f, u, d0(u)));
       const boxes = profile(r.type.grid.kind, u, r.type.grid.kind === 'tee' ? r.bottom : r.top);
@@ -186,7 +190,7 @@ function drawLevel(m: Model, s: Section, x: ShownCeiling, f: SectionFrame, mask:
   if (!stroke) return [];
   const heightMm = levelTextSize(m.display.paperSizes);
   const source = { elementId: x.s.ceiling.id, role: 'výška podhledu' };
-  const pieces = mergedRegions(x.s.regions).flatMap((r) => spans(r, f).map((span) => ({ r, span })));
+  const pieces = mergedRegions(openRegions(m, x.s)).flatMap((r) => spans(r, f).map((span) => ({ r, span })));
   const behind = facesBehind(m, s, x, f);
   const h = heightMm * 1.8 * s.scale;
   const shown = (y: number) => !s.range || (y - h / 2 >= s.range.bottom && y + h / 2 <= s.range.top);

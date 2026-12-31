@@ -1,0 +1,180 @@
+// Tělesa kaslíku: průřez každé vrstvy tažený po délce úseku. Vrstvy jdou od viditelného líce dovnitř stejně jako
+// v podhledu, takže sádrokarton i fólie z podhledu do kaslíku přechází bez přerušení. Řez, 3D, IFC i výkaz berou totéž.
+import type { Vec3 } from '../covering/frame.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import { triangulateShape } from '../geometry/triangulate-rings.ts';
+import type { Id } from '../ids/index.ts';
+import { recentModels } from '../memo/model-memo.ts';
+import { facesMesh } from '../mesh/crease.ts';
+import { outwardMesh } from '../mesh/check.ts';
+import type { TriMesh } from '../mesh/types.ts';
+import type { Model } from '../model/types.ts';
+import { signedArea } from '../slab/geometry.ts';
+import { atBox, type BoxFrame } from './hull.ts';
+import type { BoxSide } from './sides.ts';
+import { solvedBox, type BoxSolved, type BoxSpan } from './solve.ts';
+
+export interface BoxBody {
+  /** Pořadí vrstvy obložení; izolace v kaslíku je za poslední. */
+  readonly layer: number;
+  readonly materialId: Id;
+  readonly fill: boolean;
+  readonly mesh: TriMesh;
+}
+
+/** Průřez (x napříč, y výška) a rozsah po délce. */
+interface Bar {
+  readonly shape: readonly Vec2[];
+  readonly s0: number;
+  readonly s1: number;
+}
+
+/** Těleso průřezu taženého po délce. */
+export function barMesh(f: BoxFrame, { shape, s0, s1 }: Bar): TriMesh {
+  const at = (p: Vec2, s: number): Vec3 => ({ ...atBox(f, s, p.x), z: p.y });
+  const pts = signedArea(shape) < 0 ? [...shape].reverse() : shape;
+  const faces: Vec3[][] = pts.map((p, i) => {
+    const q = pts[(i + 1) % pts.length] as Vec2;
+    return [at(p, s0), at(p, s1), at(q, s1), at(q, s0)];
+  });
+  for (const t of triangulateShape(pts)) {
+    const tri = t.map((i) => pts[i] as Vec2);
+    const own = signedArea(tri) < 0 ? tri.reverse() : tri;
+    faces.push(own.map((p) => at(p, s0)));
+    faces.push([...own].reverse().map((p) => at(p, s1)));
+  }
+  return outwardMesh(facesMesh(faces));
+}
+
+/** Tangens půlky sklonu: o kolik se zlom vrstvy na šikmině posune na 1 mm tloušťky. */
+const half = (tilt: number) => Math.tan(Math.atan(tilt) / 2);
+
+/** Konec čáry vrstvy ve vzdálenosti `d` od viditelného líce na jedné straně, zvenku dovnitř. */
+function endOf(e: BoxSide, d: number, zb: number, out: 1 | -1): Vec2[] {
+  if (!e.face) return [{ x: e.x + out * d * half(e.tilt), y: zb + d }];
+  const inner = e.x - out * d;
+  const foot = { x: inner, y: zb + d };
+  if (e.join === 'open' || !e.surface) return [{ x: inner, y: e.top }, foot];
+  return [{ x: e.x, y: e.top + d }, { x: inner, y: e.top + d }, foot];
+}
+
+/** Čára průřezu ve vzdálenosti `d` od viditelného líce, zleva doprava. */
+export const boxLine = (p: BoxSpan, zb: number, d: number): Vec2[] => [
+  ...endOf(p.left, d, zb, -1),
+  ...endOf(p.right, d, zb, 1).reverse(),
+];
+
+const tidy = (ring: readonly Vec2[]): Vec2[] =>
+  ring.filter((p, i) => {
+    const q = ring[(i + 1) % ring.length] as Vec2;
+    return Math.hypot(p.x - q.x, p.y - q.y) > 1e-6;
+  });
+
+const strip = (p: BoxSpan, zb: number, d0: number, d1: number): Vec2[] =>
+  tidy([...boxLine(p, zb, d0), ...boxLine(p, zb, d1).reverse()]);
+
+const box = (x0: number, y0: number, x1: number, y1: number): Vec2[] => [
+  { x: x0, y: y0 },
+  { x: x1, y: y0 },
+  { x: x1, y: y1 },
+  { x: x0, y: y1 },
+];
+
+/** Výška, kam sahá vyplněný vnitřek u strany. */
+const roofOf = (e: BoxSide, zb: number, t: number) => (e.face ? e.top + (e.surface ? t : 0) : zb + t);
+
+/** Průřez vnitřku kaslíku nad obložením. */
+export function insideShape(p: BoxSpan, zb: number, t: number): Vec2[] {
+  const line = boxLine(p, zb, t);
+  return tidy(
+    line.filter((q, i) => !((i === 0 || i === line.length - 1) && line.length > 2 && outside(p, q, t))),
+  );
+}
+
+/** Krajní bod čáry na hraně kaslíku (patří podhledu, ne vnitřku). */
+const outside = (p: BoxSpan, q: Vec2, t: number): boolean =>
+  t > 0 &&
+  ((p.left.face && Math.abs(q.x - p.left.x) < 1e-6) || (p.right.face && Math.abs(q.x - p.right.x) < 1e-6));
+
+/** Čelo na konci kaslíku: deska napříč mezi boky a vrstvy podhledu nad ní. */
+function capBars(
+  p: BoxSpan,
+  zb: number,
+  [d0, d1]: readonly [number, number],
+  s: number,
+  into: 1 | -1,
+): Bar[] {
+  const top = Math.max(p.left.face ? p.left.top : zb, p.right.face ? p.right.top : zb);
+  if (top - zb < 1) return [];
+  const at = (a: number, b: number) => ({
+    s0: Math.min(s + into * a, s + into * b),
+    s1: Math.max(s + into * a, s + into * b),
+  });
+  const inner = (e: BoxSide, out: 1 | -1) => (e.face ? e.x - out * d1 : e.x);
+  const plate = { shape: box(inner(p.left, -1), zb + d1, inner(p.right, 1), top + d1), ...at(d0, d1) };
+  return d0 < 1e-6 ? [plate] : [plate, { shape: box(p.left.x, top + d0, p.right.x, top + d1), ...at(0, d0) }];
+}
+
+function compute(b: BoxSolved): BoxBody[] {
+  const out: BoxBody[] = [];
+  const zb = b.bottom;
+  const last = b.spans.length - 1;
+  let d = 0;
+  b.layers.forEach((l, layer) => {
+    const [d0, d1] = [d, (d += l.thickness)];
+    const bars = b.spans.flatMap((p, i): Bar[] => {
+      const [head, tail] = [!i && b.caps.start, i === last && b.caps.end];
+      const own = { shape: strip(p, zb, d0, d1), s0: p.s0 + (head ? d0 : 0), s1: p.s1 - (tail ? d0 : 0) };
+      return [
+        own,
+        ...(head ? capBars(p, zb, [d0, d1], p.s0, 1) : []),
+        ...(tail ? capBars(p, zb, [d0, d1], p.s1, -1) : []),
+      ];
+    });
+    for (const bar of bars)
+      if (bar.shape.length > 2 && bar.s1 - bar.s0 > 0.01)
+        out.push({ layer, materialId: l.materialId, fill: false, mesh: barMesh(b.hull.frame, bar) });
+  });
+  if (b.fill)
+    b.spans.forEach((p, i) => {
+      const bar = {
+        shape: insideShape(p, zb, d),
+        s0: p.s0 + (!i && b.caps.start ? d : 0),
+        s1: p.s1 - (i === last && b.caps.end ? d : 0),
+      };
+      if (
+        bar.shape.length > 2 &&
+        bar.s1 - bar.s0 > 0.01 &&
+        Math.max(roofOf(p.left, zb, d), roofOf(p.right, zb, d)) > zb + d + 1
+      )
+        out.push({
+          layer: b.layers.length,
+          materialId: b.fill as Id,
+          fill: true,
+          mesh: barMesh(b.hull.frame, bar),
+        });
+    });
+  return out;
+}
+
+const known = recentModels<readonly BoxBody[]>();
+
+export function boxBodies(m: Model, b: BoxSolved): readonly BoxBody[] {
+  if (solvedBox(m, b.box.id) !== b) return compute(b);
+  const byId = known(m);
+  let list = byId.get(b.box.id);
+  if (!list) byId.set(b.box.id, (list = compute(b)));
+  return list;
+}
+
+/** Celý kaslík jako plné těleso (průmět za řezem): zakryje, co je v něm. */
+export const boxShell = (b: BoxSolved): TriMesh[] =>
+  b.spans.map((p) => barMesh(b.hull.frame, { shape: tidy(shellShape(p, b.bottom)), s0: p.s0, s1: p.s1 }));
+
+function shellShape(p: BoxSpan, zb: number): Vec2[] {
+  const line = boxLine(p, zb, 0);
+  // Bez čel je kaslík jen deska dna.
+  return p.left.face || p.right.face ? line : [...line, ...boxLine(p, zb, 10).reverse()];
+}
+
+export const spanLength = (b: BoxSolved): number => b.spans.reduce((a, p) => a + p.s1 - p.s0, 0);

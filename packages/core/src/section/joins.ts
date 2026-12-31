@@ -23,9 +23,14 @@ function kindOf(model: Model, id: Id): ElementKind | null {
   if (model.railings?.[id]) return 'railing';
   if (model.footings[id]) return 'footing';
   if (model.ceilings[id]) return 'ceiling';
+  if (model.beamBoxes[id]) return 'beamBox';
   const cat = model.elements[id]?.category;
   return cat === 'wall' || cat === 'slab' || cat === 'roof' || cat === 'beam' ? cat : null;
 }
+
+export const statusOf = (model: Model, id: Id): Status =>
+  (model.footings[id] ?? model.ceilings[id] ?? model.beamBoxes[id] ?? model.elements[id])?.status ??
+  'existing';
 
 interface Ranked {
   readonly item: number;
@@ -55,7 +60,7 @@ const ranked = (model: Model, item: number, id: Id, join: SectionJoin, p: CutPie
   join,
   rank: joinRank(model, p.materialId),
   material: p.materialId,
-  status: (model.footings[id] ?? model.ceilings[id] ?? model.elements[id])?.status ?? 'existing',
+  status: statusOf(model, id),
   rings: p.shapes.map((s) => s.outer),
 });
 
@@ -75,7 +80,7 @@ export const mergesFlat = (
   b: { readonly kind: ElementKind | null; readonly material: Id },
 ): boolean => a.material === b.material && isFlat(a.kind) && isFlat(b.kind);
 
-const isFlat = (k: ElementKind | null) => k === 'slab' || k === 'roof';
+const isFlat = (k: ElementKind | null) => k === 'slab' || k === 'roof' || k === 'beamBox';
 
 /** Druh každé položky řezu. */
 export const kindsOf = (model: Model, items: readonly JoinCutItem[]): (ElementKind | null)[] =>

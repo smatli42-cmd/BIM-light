@@ -25,6 +25,7 @@ export const SELECTION_KEYS = [
   'worktopIds',
   'footingIds',
   'ceilingIds',
+  'beamBoxIds',
   'slabOpeningIds',
   'drainIds',
   'roomIds',

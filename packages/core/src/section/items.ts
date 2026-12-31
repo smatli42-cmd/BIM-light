@@ -2,6 +2,7 @@
 // ní, prvek po prvku. Vadný prvek kresbu nezruší (revize 34-1) – přeskočí se a zapíše do záznamníku.
 import { beamCut, beamProjection } from '../beam/section.ts';
 import { projectedFixtures } from '../ceiling-fixture/section.ts';
+import { boxCut, boxProjection } from '../beam-box/section.ts';
 import { suspendedCut, suspendedProjection } from '../ceiling/section.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import type { Stroke } from '../drawing/primitives.ts';
@@ -117,6 +118,14 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
         (x) => x.s.ceiling.id,
       ),
     ),
+    ...els.boxes.flatMap(
+      each(
+        log,
+        'ceiling',
+        (x): CutItem[] => [{ elementId: x.s.box.id, g: x.g.effect, pieces: boxCut(m, x.s, f, s.range) }],
+        (x) => x.s.box.id,
+      ),
+    ),
   ];
 }
 
@@ -191,6 +200,15 @@ function projItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame
         (x): ProjItem[] =>
           suspendedProjection(m, x.s, f, s.range).map((p) => ({ ...p, g: x.g, edge: 'ceiling.view' })),
         (x) => x.s.ceiling.id,
+      ),
+    ),
+    ...els.boxes.flatMap(
+      each(
+        log,
+        'ceiling',
+        (x): ProjItem[] =>
+          boxProjection(m, x.s, f, s.range).map((p) => ({ ...p, g: x.g, edge: 'ceiling.view' })),
+        (x) => x.s.box.id,
       ),
     ),
     ...projectedFixtures(m, s, f).map((p): ProjItem => ({ ...p, edge: 'ceiling.view' })),

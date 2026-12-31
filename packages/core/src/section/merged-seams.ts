@@ -9,7 +9,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { ElementKind } from '../rules/cross-rules.ts';
 import type { JoinCutItem } from './beam-joins.ts';
-import { kindsOf, mergesFlat, sectionJoinsOf } from './joins.ts';
+import { kindsOf, mergesFlat, sectionJoinsOf, statusOf } from './joins.ts';
 import { simplePieces } from './pieces.ts';
 
 type Seg = readonly [Vec2, Vec2];
@@ -33,7 +33,7 @@ function withoutEdge(model: Model, items: readonly JoinCutItem[]) {
     if (onRoof(p, q) || onRoof(q, p)) return true;
     if (p.material !== q.material) return false;
     // Stávající a nová deska se nespojí (dělicí čára etap zůstane).
-    const status = (x: SeamPiece) => element(x)?.status ?? 'existing';
+    const status = (x: SeamPiece) => statusOf(model, items[x.item]?.elementId ?? '');
     return p.resolve || q.resolve || (mergesFlat(p, q) && status(p) === status(q));
   };
 }

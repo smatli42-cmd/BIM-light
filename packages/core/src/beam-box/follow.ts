@@ -1,0 +1,44 @@
+// Kaslík jde za trámem sám (počítá se z něj). Když trámy zmizí, zůstane na svém místě s vlastní osou, ať obložení
+// nezmizí potichu s konstrukcí.
+import type { Model } from '../model/types.ts';
+import { atBox } from './hull.ts';
+import { solvedBox, type BoxSolved } from './solve.ts';
+import type { BeamBox } from './types.ts';
+
+const round = (v: number) => Math.round(v * 100) / 100;
+
+/** Kaslík s vlastní osou na místě, kde teď je. */
+export function detachedBox(b: BoxSolved): BeamBox {
+  const { ends: _ends, width: _width, ...rest } = b.box;
+  const [first, last] = [b.spans[0], b.spans.at(-1)];
+  const x = first ? (first.left.x + first.right.x) / 2 : 0;
+  const at = (s: number) => {
+    const p = atBox(b.hull.frame, s, x);
+    return { x: round(p.x), y: round(p.y) };
+  };
+  const top = b.spans.flatMap((p) => [p.left, p.right].flatMap((e) => (e.face && e.surface ? [e.top] : [])));
+  const depth = round((top.length ? Math.max(...top) : b.bottom + b.thickness) - b.bottom);
+  return {
+    ...rest,
+    host: {
+      ...{ kind: 'axis', width: round(first ? first.right.x - first.left.x : b.width), depth },
+      ...{ start: at(first?.s0 ?? b.hull.s0), end: at(last?.s1 ?? b.hull.s1) },
+    },
+  };
+}
+
+export function followBeamBoxes(before: Model, after: Model, notes?: string[]): Model {
+  if (after.beamBoxes === before.beamBoxes && after.elements === before.elements) return after;
+  const next = Object.values(after.beamBoxes).flatMap((b): BeamBox[] => {
+    if (b.host.kind !== 'beams') return [];
+    const beamIds = b.host.beamIds.filter((id) => after.elements[id]?.category === 'beam');
+    if (beamIds.length === b.host.beamIds.length) return [];
+    if (beamIds.length) return [{ ...b, host: { kind: 'beams', beamIds } }];
+    const was = solvedBox(before, b.id);
+    if (!was) return [];
+    notes?.push('Trám pod kaslíkem zmizel: kaslík zůstal na svém místě s vlastní osou.');
+    return [detachedBox(was)];
+  });
+  if (!next.length) return after;
+  return { ...after, beamBoxes: { ...after.beamBoxes, ...Object.fromEntries(next.map((b) => [b.id, b])) } };
+}

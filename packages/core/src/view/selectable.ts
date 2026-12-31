@@ -33,6 +33,7 @@ function inFoundationPlan(model: Model, view: View, it: ModelItem): boolean {
 /** Pohled na strop ukáže podhledy, stěny s otvory, kóty, 2D kresbu a značky řezů (návrh podhledů, kap. 5). */
 const ON_CEILING: ReadonlySet<ModelItem['kind']> = new Set([
   'ceiling',
+  'beamBox',
   'wall',
   'opening',
   'dimension',

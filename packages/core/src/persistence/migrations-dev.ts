@@ -275,4 +275,6 @@ export const DEV_STEPS: Migrations = {
   195: (data) => keepSheetNames(perforatedCeilings(data)),
   // 196 → 197: podhled v podkroví P10 – podhled smí mít `attic` (vede po šikminách); starší ho nemá a zůstává vodorovný.
   196: (data) => data,
+  // 197 → 198: kaslík na trám – nová část `beamBoxes`; starší projekt kaslíky nemá.
+  197: (data) => ({ ...data, beamBoxes: data['beamBoxes'] ?? {} }),
 };

@@ -164,6 +164,7 @@ const emptyParts = () => ({
   footings: {},
   footingTypes: {},
   ceilings: {},
+  beamBoxes: {},
   ceilingTypes: {},
   ceilingEdgeTypes: {},
   ceilingPresets: {},

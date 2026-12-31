@@ -157,6 +157,16 @@ export const BUILD_KINDS = {
     selectionKey: 'ceilingIds',
     viewHide: 'self',
   },
+  /** Kaslík na trám: rozměr se počítá z trámů, které obchází, jde za nimi (movers-beam-box.ts). */
+  beamBox: {
+    ...PLAIN_RULES,
+    sectionJoin: { order: 2, resolve: false },
+    part: 'beamBoxes',
+    category: 'ceiling',
+    home: 'storey',
+    selectionKey: 'beamBoxIds',
+    viewHide: 'self',
+  },
   /** Krov (S4b): nastavení generátoru na střeše; kreslí, vybírají a posouvají se jeho trámy, ne on. */
   roofFrame: {
     ...PLAIN_RULES,

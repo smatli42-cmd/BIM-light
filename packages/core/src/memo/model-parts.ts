@@ -64,6 +64,7 @@ export const ROOM_PARTS: readonly Key[] = [
   'roomCategories',
   'coveringTypes',
   'ceilings',
+  'beamBoxes',
   'ceilingTypes',
   // Zařízení v podhledu (P7) dělá otvor v desce; ostatní elektro prvky těleso nemají.
   'electroElements',

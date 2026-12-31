@@ -12,6 +12,7 @@ import { ELEMENT_DISTANCE_COMMANDS } from './edit/element-distance.ts';
 import { ATYP_LIBRARY_COMMANDS } from './furniture/atyp-library.ts';
 import { ITEM_COMMANDS } from './item/all.ts';
 import { FOOTING_COMMANDS } from './footing/all.ts';
+import { BEAM_BOX_COMMANDS } from './beam-box/all.ts';
 import { CEILING_COMMANDS } from './ceiling/all.ts';
 import { WORKTOP_COMMANDS } from './worktop/all.ts';
 import { PIECE_DRAWING_COMMANDS } from './piece-drawing/all.ts';
@@ -212,6 +213,7 @@ export const CORE_COMMANDS = [
   ...WORKTOP_COMMANDS,
   ...FOOTING_COMMANDS,
   ...CEILING_COMMANDS,
+  ...BEAM_BOX_COMMANDS,
   ...ASSEMBLY_COMMANDS,
   ...PIECE_DRAWING_COMMANDS,
   ...CUTOUT_COMMANDS,

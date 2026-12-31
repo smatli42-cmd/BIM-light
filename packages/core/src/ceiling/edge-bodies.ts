@@ -16,6 +16,7 @@ import { ceilingRuns, SAME, type EdgeRun } from './edges.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { ceilingThickness } from './library.ts';
 import { minus } from './minus.ts';
+import { withoutBoxes } from '../beam-box/cuts.ts';
 import { panelGrid, slats } from './panel-grid.ts';
 import { boardCutouts } from '../ceiling-fixture/place.ts';
 import { solvedCeiling, solvedCeilings, type CeilingRegion, type CeilingSolved } from './solve.ts';
@@ -158,12 +159,12 @@ export const ceilingBoards = (m: Model, s: CeilingSolved): CeilingRegion[] =>
     return grid ? { ...r, polygons: slats(grid, r.polygons) } : r;
   });
 
-/** Plochy desek ve skutečné velikosti: vyšší deska sahá nad kaslík, u šikmého čela začíná až za ním; bez otvorů pro zařízení. */
+/** Plochy desek ve skutečné velikosti: vyšší deska sahá nad kaslík, u šikmého čela začíná až za ním; bez otvorů pro zařízení a kaslíků na trám. */
 export function boardAreas(m: Model, s: CeilingSolved): CeilingRegion[] {
   const all = solvedCeilings(m)
     .filter((x) => x.ceiling.storeyId === s.ceiling.storeyId)
     .flatMap((x) => profiledRuns(m, x === s || x.ceiling.id !== s.ceiling.id ? x : s));
-  return s.regions.flatMap((r) => {
+  const areas = s.regions.flatMap((r) => {
     let polygons: readonly PlanePolygon[] = r.polygons;
     for (const { run, profile, low } of all) {
       if (low === r && profile.lo < 0) polygons = minus(polygons, chainStrip(run.chain, profile.lo, 0));
@@ -176,6 +177,7 @@ export function boardAreas(m: Model, s: CeilingSolved): CeilingRegion[] {
     polygons = minus(polygons, boardCutouts(m, s.ceiling.id, r.levelId));
     return polygons.length ? [{ ...r, polygons }] : [];
   });
+  return withoutBoxes(m, areas, s.ceiling.status);
 }
 
 /** Čáry hrany v půdorysu: obrys, krček (rub kaslíku) a LED pásek, soustředné s obrysem. */

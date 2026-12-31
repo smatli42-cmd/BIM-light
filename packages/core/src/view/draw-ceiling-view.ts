@@ -1,5 +1,6 @@
 // Druh pohledu „pohled na strop“ (návrh podhledů, kap. 5; Revit Reflected Ceiling Plan): podhledy podlaží mezi stěnami,
 // nadpraží dveří, kóty, 2D kresba a značky řezů. Nábytek, podlahy a razítka místností v něm nejsou.
+import { drawBeamBoxes } from '../beam-box/draw-view.ts';
 import { drawCeilingPlan } from '../ceiling/draw-plan.ts';
 import { solvedCeilings } from '../ceiling/solve.ts';
 import { drawDetailMarks } from '../ceiling-sheet/detail-marks.ts';
@@ -49,6 +50,7 @@ export function drawCeilingView(m: Model, view: View, log: SkipLog, plan: PlanPa
     ...group(log, 'wall', () => plan.drawWalls(m, view)),
     ...group(log, 'opening', () => plan.drawOpenings(m, view, log)),
     ...over,
+    ...group(log, 'ceiling', () => drawBeamBoxes(m, view, log)),
     ...group(log, 'dimension', () => plan.drawDimensions(m, view, log)),
     ...group(log, 'section', () => drawSectionMarks(m, view, log)),
     ...group(log, 'section', () => drawDetailMarks(m, view, over)),

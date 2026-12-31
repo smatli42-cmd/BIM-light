@@ -1,0 +1,232 @@
+// Spočítaný kaslík (navrh-rovny-podhled.md): rozměr z obalu trámů, mezery a obložení, po délce úseky se stejnými
+// stranami. Jediné místo, odkud ho bere kresba, řez, 3D, výkaz i IFC (`bodies.ts`).
+import type { Id } from '../ids/index.ts';
+import { recentModels } from '../memo/model-memo.ts';
+import type { Model } from '../model/types.ts';
+import { atBox, boxBeams, boxHull, toBox, type BoxHull } from './hull.ts';
+import { boxWalls, freeSide, inWall, sideAt, type BoxSide, type SideContext } from './sides.ts';
+import { boxSurfaces, surfaceAt, typeLayers, type BoxLayer, type BoxSurface } from './surfaces.ts';
+import { BOX_GAP, type BeamBox } from './types.ts';
+
+/** Úsek kaslíku po délce osy se stejnými stranami. */
+export interface BoxSpan {
+  readonly s0: number;
+  readonly s1: number;
+  readonly left: BoxSide;
+  readonly right: BoxSide;
+}
+
+export interface BoxSolved {
+  readonly box: BeamBox;
+  readonly hull: BoxHull;
+  /** Obložení od viditelného líce a jeho tloušťka; izolace, která místo nad ním vyplní. */
+  readonly layers: readonly BoxLayer[];
+  readonly thickness: number;
+  readonly fill: Id | null;
+  /** Dno (viditelný líc) nad ±0,000 a vnější šířka podle trámu a zadání. */
+  readonly bottom: number;
+  readonly width: number;
+  readonly spans: readonly BoxSpan[];
+  /** Zavřené čelo na začátku a na konci (konec v místnosti, ne ve stěně). */
+  readonly caps: { readonly start: boolean; readonly end: boolean };
+  /** Rozměr podle trámu bez ručních změn (panel: návrat k „podle trámu“). */
+  readonly auto: { readonly width: number; readonly bottom: number | null };
+}
+
+/** O kolik níž a výš než trám se podhled hledá (mm). */
+const [BELOW, ABOVE] = [300, 1200] as const;
+/** Kratší úsek bez podhledu je příčka: kaslík přes ni jde stejně jako vedle ní (mm). */
+const GAP = 1200;
+
+/** Skladba obložení: vlastní typ, jinak podle souseda, s vlastními deskami a parozábranou. */
+function claddingFor(m: Model, box: BeamBox, near: BoxSurface | null): BoxLayer[] {
+  const own = box.typeId ? m.ceilingTypes[box.typeId] : undefined;
+  const any = Object.values(m.ceilingTypes)[0];
+  const base = own ? typeLayers(m, own) : (near?.layers ?? (any ? typeLayers(m, any) : []));
+  const boards = base.filter((l) => l.kind === 'board');
+  const [visible] = boards;
+  const { boards: b, vapour } = box;
+  const plates: readonly BoxLayer[] =
+    b && visible ? Array.from({ length: b.count }, () => ({ ...visible, thickness: b.thickness })) : boards;
+  const foils = (own ? (near?.layers ?? []) : base).filter((l) => l.kind === 'vapour');
+  const foil: readonly BoxLayer[] =
+    vapour === undefined ? foils : vapour ? [{ ...vapour, kind: 'vapour' }] : [];
+  return [...plates, ...foil];
+}
+
+/** Podhled vedle trámu, od kterého se bere skladba: první, na který se po délce narazí. */
+function neighbour(m: Model, h: BoxHull, list: readonly BoxSurface[], window: readonly [number, number]) {
+  const n = Math.max(4, Math.ceil((h.s1 - h.s0) / 200));
+  let slope: BoxSurface | null = null;
+  for (let i = 0; i < n; i++)
+    for (const x of [h.x0 - 100, h.x1 + 100]) {
+      const f = surfaceAt(list, atBox(h.frame, h.s0 + ((i + 0.5) * (h.s1 - h.s0)) / n, x), window);
+      if (f?.kind === 'flat') return f;
+      slope ??= f;
+    }
+  return slope;
+}
+
+/** Místa po délce, kde se strany mění: hrany podhledů a stěn protnuté podél boků kaslíku. */
+function stations(c: SideContext, xs: readonly number[], s0: number, s1: number): number[] {
+  const rings = [
+    ...c.surfaces.flatMap((f) => f.polygons.flatMap((p) => [p.outer, ...p.holes])),
+    ...c.walls.map((w) => w.ring),
+  ];
+  const out = rings.flatMap((ring) => {
+    const pts = ring.map((p) => toBox(c.frame, p));
+    return pts.flatMap((p, i) => {
+      const q = pts[(i + 1) % pts.length] ?? p;
+      return xs.flatMap((x) => {
+        if (p.x > x === q.x > x) return [];
+        const s = p.s + ((q.s - p.s) * (x - p.x)) / (q.x - p.x);
+        return s > s0 + 0.5 && s < s1 - 0.5 ? [s] : [];
+      });
+    });
+  });
+  return [s0, ...out, s1].sort((a, b) => a - b).filter((s, i, l) => !i || s - (l[i - 1] as number) > 0.05);
+}
+
+const near = (a: number, b: number) => Math.abs(a - b) < 0.05;
+const sameSide = (a: BoxSide, b: BoxSide): boolean =>
+  a.join === b.join &&
+  a.face === b.face &&
+  near(a.x, b.x) &&
+  near(a.top, b.top) &&
+  near(a.tilt, b.tilt) &&
+  near(a.from ?? 0, b.from ?? 0) &&
+  a.surface?.id === b.surface?.id;
+
+interface Piece {
+  readonly s0: number;
+  readonly s1: number;
+  readonly side: BoxSide | null;
+}
+
+/** Strana po délce: krátká mezera (příčka) převezme sousedy, delší jde bez podhledu. */
+function filled(list: readonly Piece[], bare: BoxSide): { s0: number; s1: number; side: BoxSide }[] {
+  const solid = (p: Piece) => p.side && p.side.join !== 'wall';
+  const out: { s0: number; s1: number; side: BoxSide }[] = [];
+  const add = (s0: number, s1: number, side: BoxSide) => {
+    const last = out.at(-1);
+    if (s1 - s0 < 0.01) return;
+    if (last && sameSide(last.side, side)) out[out.length - 1] = { ...last, s1 };
+    else out.push({ s0, s1, side });
+  };
+  for (let i = 0; i < list.length;) {
+    const p = list[i] as Piece;
+    if (solid(p)) {
+      add(p.s0, p.s1, p.side as BoxSide);
+      i++;
+      continue;
+    }
+    let k = i;
+    while (k < list.length && !solid(list[k] as Piece)) k++;
+    const [before, after] = [list[i - 1]?.side, list[k]?.side];
+    const end = (list[k - 1] as Piece).s1;
+    if (end - p.s0 <= GAP && (before || after)) {
+      const mid = before && after ? (p.s0 + end) / 2 : before ? end : p.s0;
+      if (before) add(p.s0, mid, before);
+      if (after) add(mid, end, after);
+    } else for (const q of list.slice(i, k)) add(q.s0, q.s1, q.side ?? bare);
+    i = k;
+  }
+  return out;
+}
+
+/** Úseky levé a pravé strany dohromady. */
+function joinSides(l: ReturnType<typeof filled>, r: ReturnType<typeof filled>): BoxSpan[] {
+  const cuts = [...new Set([...l, ...r].flatMap((p) => [p.s0, p.s1]))].sort((a, b) => a - b);
+  return cuts.slice(1).flatMap((s1, i): BoxSpan[] => {
+    const s0 = cuts[i] as number;
+    const at = (list: typeof l) => list.find((p) => p.s0 <= s0 + 0.001 && p.s1 >= s1 - 0.001)?.side;
+    const [left, right] = [at(l), at(r)];
+    return left && right && s1 - s0 > 0.01 ? [{ s0, s1, left, right }] : [];
+  });
+}
+
+/** Rozsah po délce: od prvního po poslední místo s podhledem; konec mimo stěnu se zavře čelem. */
+function lengthOf(c: SideContext, box: BeamBox, h: BoxHull, xs: readonly [number, number], t: number) {
+  const over = box.host.kind === 'axis' ? 0 : BOX_GAP + t;
+  const { start, end } = box.ends ?? {};
+  const [a, b] = [
+    start === undefined ? h.s0 - over : h.s0 + start,
+    end === undefined ? h.s1 + over : h.s1 - end,
+  ];
+  const list = stations(c, [xs[0] - 2, xs[1] + 2], a, b);
+  const seen = list.slice(1).filter((s1, i) => {
+    const s = (s1 + (list[i] as number)) / 2;
+    return [xs[0] - 2, xs[1] + 2].some((x) => surfaceAt(c.surfaces, atBox(c.frame, s, x), c.window));
+  });
+  const [first, last] = [seen[0], seen.at(-1)];
+  const s0 = first === undefined ? a : (list[list.indexOf(first) - 1] as number);
+  const s1 = last ?? b;
+  const mid = (xs[0] + xs[1]) / 2;
+  const free = (s: number) => !inWall(c.walls, atBox(c.frame, s, mid), c.zb + 1);
+  return { list: list.filter((s) => s >= s0 && s <= s1), caps: { start: free(s0 - 2), end: free(s1 + 2) } };
+}
+
+/** Dno bez trámu: hloubka pod podhledem, který má kaslík vedle sebe. */
+function axisBottom(m: Model, box: BeamBox, near0: BoxSurface | null, depth: number): number {
+  const s = m.storeys[box.storeyId];
+  return (near0?.plane.c ?? (s ? s.elevation + s.height : 0)) - depth;
+}
+
+function solve(m: Model, box: BeamBox): BoxSolved | null {
+  const h = boxHull(m, box);
+  if (!h) return null;
+  const ground = m.storeys[box.storeyId]?.elevation ?? 0;
+  const surfaces = boxSurfaces(m, box.status);
+  const window: [number, number] =
+    h.z0 === null ? [ground + 1500, ground + 6000] : [h.z0 - BELOW, (h.z1 ?? h.z0) + ABOVE];
+  const beside = neighbour(m, h, surfaces, window);
+  const layers = claddingFor(m, box, beside);
+  const t = layers.reduce((a, l) => a + l.thickness, 0);
+  const axis = box.host.kind === 'axis' ? box.host : null;
+  const wrap = (gap: number) => (axis ? 0 : gap + t);
+  const [e0, e1] = [h.x0 - wrap(box.gaps.left), h.x1 + wrap(box.gaps.right)];
+  const auto = {
+    width: e1 - e0,
+    bottom: axis ? axisBottom(m, box, beside, axis.depth) : (h.z0 as number) - box.gaps.bottom - t,
+  };
+  const width = box.width ?? auto.width;
+  const more = (width - auto.width) / 2;
+  const xs: [number, number] = [e0 - more, e1 + more];
+  const zb = box.bottom === undefined ? auto.bottom : ground + box.bottom;
+  const c: SideContext = {
+    ...{ frame: h.frame, surfaces, walls: boxWalls(m, box.status), zb, window },
+    alone: Math.max(h.z1 ?? zb + (axis?.depth ?? 0), zb + t),
+  };
+  const { list, caps } = lengthOf(c, box, h, xs, t);
+  const along = (x: number, out: 1 | -1, mode: BeamBox['faces']['left']) =>
+    filled(
+      list.slice(1).map((s1, i) => {
+        const s0 = list[i] as number;
+        return { s0, s1, side: sideAt(c, (s0 + s1) / 2, x, out, mode) };
+      }),
+      freeSide(x, c.alone, mode),
+    );
+  const spans = joinSides(along(xs[0], -1, box.faces.left), along(xs[1], 1, box.faces.right));
+  const fill = spans.length ? (beside?.fill ?? null) : null;
+  return { box, hull: h, layers, thickness: t, fill, bottom: zb, width, spans, caps, auto };
+}
+
+const known = recentModels<BoxSolved | null>();
+
+export function solvedBox(m: Model, id: Id): BoxSolved | null {
+  const box = m.beamBoxes[id];
+  if (!box) return null;
+  const byId = known(m);
+  let s = byId.get(id);
+  if (s === undefined) byId.set(id, (s = solve(m, box)));
+  return s;
+}
+
+export const solvedBoxes = (m: Model): BoxSolved[] =>
+  Object.keys(m.beamBoxes).flatMap((id) => solvedBox(m, id) ?? []);
+
+/** Kaslík s dopočtenými údaji i pro záznam, který v modelu ještě není (náhled nástroje). */
+export const solveBox = solve;
+
+/** Leží kaslík jen na trámech, které v modelu jsou? */
+export const boxHosts = boxBeams;

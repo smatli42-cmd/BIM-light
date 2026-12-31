@@ -1,0 +1,59 @@
+// Dotaz na kaslíky na trám: rozměr, skladba, navázání na podhled a upozornění. Stejný výpočet jako kresba a řez.
+import { boxIssues } from '../beam-box/check.ts';
+import { solvedBox, type BoxSolved } from '../beam-box/solve.ts';
+import { S } from '../commands/schema.ts';
+import { fail } from '../commands/types.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
+import { defineQuery } from './types.ts';
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+const JOINS = { flat: 'rovný podhled', slope: 'šikmina', wall: 'stěna', open: 'bez podhledu' } as const;
+
+function row(m: Model, s: BoxSolved) {
+  const { box, hull } = s;
+  const base = m.storeys[box.storeyId]?.elevation ?? 0;
+  const side = (key: 'left' | 'right') => [
+    ...new Set(s.spans.map((p) => `${JOINS[p[key].join]}${p[key].face ? ', čelo' : ''}`)),
+  ];
+  return {
+    id: box.id,
+    storeyId: box.storeyId,
+    status: box.status,
+    beamIds: box.host.kind === 'beams' ? box.host.beamIds : [],
+    width: r1(s.width),
+    widthFrom: box.width === undefined && box.host.kind === 'beams' ? 'trám' : 'ručně',
+    bottom: r1(s.bottom - base),
+    bottomFrom: box.bottom === undefined ? 'trám' : 'ručně',
+    underBeam: hull.z0 === null ? null : r1(hull.z0 - s.bottom),
+    gaps: box.gaps,
+    length: r1(s.spans.reduce((a, p) => a + p.s1 - p.s0, 0)),
+    layers: s.layers.map((l) => ({
+      material: m.materials[l.materialId]?.name ?? '',
+      thickness: l.thickness,
+    })),
+    layersFrom: box.typeId || box.boards || box.vapour !== undefined ? 'ručně' : 'podhled',
+    left: side('left'),
+    right: side('right'),
+    issues: boxIssues(m, s).map((i) => i.message),
+  };
+}
+
+export const beamBoxListQuery = defineQuery<{ storeyId?: Id; beamBoxId?: Id }, ReturnType<typeof row>[]>({
+  name: 'beamBox.list',
+  label: 'Kaslíky na trám',
+  group: 'Podhledy',
+  description:
+    'Kaslíky kolem trámů pod podhledem: vnější šířka, dno nad podlahou podlaží a kolik je pod trámem, mezery, délka, vrstvy, na co ' +
+    'navazuje levá a pravá strana ve směru osy trámu, a upozornění. widthFrom / bottomFrom / layersFrom říká, co je zadané ručně.',
+  params: S.object({ storeyId: S.id, beamBoxId: S.id }, []),
+  run(m, p) {
+    if (p.beamBoxId && !m.beamBoxes[p.beamBoxId]) fail('not-found', `Kaslík ${p.beamBoxId} neexistuje`);
+    return Object.values(m.beamBoxes)
+      .filter((b) => (!p.storeyId || b.storeyId === p.storeyId) && (!p.beamBoxId || b.id === p.beamBoxId))
+      .flatMap((b) => {
+        const s = solvedBox(m, b.id);
+        return s ? [row(m, s)] : [];
+      });
+  },
+});

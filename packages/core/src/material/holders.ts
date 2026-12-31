@@ -45,6 +45,7 @@ type Part =
   | 'worktops'
   | 'footingTypes'
   | 'ceilingTypes'
+  | 'beamBoxes'
   | 'elements';
 type Rec<K extends Part> = Model[K][Id];
 type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> };
@@ -113,6 +114,8 @@ const HOLDERS: Holders = {
     const list = t.layers.map((l) => one(l, f));
     return list.every((l, i) => l === t.layers[i]) ? t : { ...t, layers: list };
   },
+  // Kaslík na trám s vlastní parozábranou.
+  beamBoxes: (b, f) => (b.vapour ? keep(b, { vapour: one(b.vapour, f) }) : b),
   // Oplechování koruny stěny (atika, STAV-plocha-strecha P2) a kačírkový pás desky (P4); ostatní prvky
   // drží materiál přes typ.
   elements: (e, f) =>

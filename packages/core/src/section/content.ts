@@ -2,6 +2,7 @@
 // a materiály vrstev) a které jsou vidět za ní do hloubky pohledu (nejbližší hloubka). Stejný výpočet jako
 // kresba (cut.ts, projection.ts) – AI vidí totéž co výkres.
 import { maxOf, minOf } from '../geometry/index.ts';
+import { boxCut, boxProjection } from '../beam-box/section.ts';
 import { suspendedCut, suspendedProjection } from '../ceiling/section.ts';
 import { footingCut } from '../footing/section.ts';
 import type { Id } from '../ids/index.ts';
@@ -174,6 +175,11 @@ export function exactCutRows(model: Model, s: Section): CutRow[] {
       cat: 'ceiling',
       pieces: suspendedCut(m, x.s, f, s.range),
     })),
+    ...els.boxes.map((x) => ({
+      elementId: x.s.box.id,
+      cat: 'ceiling',
+      pieces: boxCut(m, x.s, f, s.range),
+    })),
     ...sectionFurniture(m, s).map((x) => ({ elementId: x.id, cat: 'furniture', pieces: x.cut })),
   ]).flatMap((it) => cutRow(it.elementId, it.cat, it.pieces));
 }
@@ -190,6 +196,7 @@ export function exactSeenRows(model: Model, s: Section): SeenRow[] {
     ...els.ceilings.flatMap((x) =>
       merged('ceiling', x.s.ceiling.id, suspendedProjection(m, x.s, f, s.range)),
     ),
+    ...els.boxes.flatMap((x) => merged('ceiling', x.s.box.id, boxProjection(m, x.s, f, s.range))),
     ...els.beams.flatMap(({ beam }) => merged('beam', beam.id, beamProjection(m, beam, f, s.range))),
     ...sectionFurniture(m, s).flatMap((x) => merged('furniture', x.id, x.proj)),
   ].sort((a, b) => a.depth - b.depth);

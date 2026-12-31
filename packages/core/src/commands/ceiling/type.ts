@@ -14,6 +14,7 @@ import {
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
+import { putBoxes } from '../beam-box/shared.ts';
 import { S } from '../schema.ts';
 import { keptTypes } from '../type-library/kept.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -110,6 +111,8 @@ interface Fields {
 
 const usedBy = (m: Model, typeId: Id): Ceiling[] =>
   Object.values(m.ceilings).filter((c) => ceilingTypeIds(c).includes(typeId));
+
+const boxesOf = (m: Model, typeId: Id) => Object.values(m.beamBoxes).filter((b) => b.typeId === typeId);
 
 /** Podhled i jeho úrovně přejdou z typu na jiný. */
 function retyped(c: Ceiling, from: Id, to: Id): Ceiling {
@@ -227,12 +230,19 @@ export const ceilingTypeDelete = defineCommand<{ typeId: Id; replacementId?: Id 
   run(model, p) {
     const t = ceilingTypeOf(model, p.typeId);
     const used = usedBy(model, t.id);
-    if (used.length && !p.replacementId)
-      fail('invalid', `Typ „${t.name}“ používá ${used.length} podhledů; zvol náhradu`);
+    const boxes = boxesOf(model, t.id);
+    if (used.length + boxes.length && !p.replacementId)
+      fail(
+        'invalid',
+        `Typ „${t.name}“ používá ${used.length + boxes.length} podhledů a kaslíků; zvol náhradu`,
+      );
     if (p.replacementId === t.id) fail('invalid', 'Náhrada musí být jiný typ');
     const to = p.replacementId ? ceilingTypeOf(model, p.replacementId).id : t.id;
     const m = putCeilings(
-      model,
+      putBoxes(
+        model,
+        boxes.map((b) => ({ ...b, typeId: to })),
+      ),
       used.map((c) => retyped(c, t.id, to)),
     );
     return { model: { ...m, ceilingTypes: omitIds(m.ceilingTypes, [t.id]) } };
@@ -243,10 +253,13 @@ export const ceilingTypePurgeUnused = defineCommand<Record<string, never>>({
   name: 'ceilingType.purgeUnused',
   label: 'Vyčistit nepoužité typy podhledů',
   description:
-    'Smaže typy podhledů, které nepoužívá žádný podhled (jako Purge v Revitu). Jeden typ v projektu vždy zůstane.',
+    'Smaže typy podhledů, které nepoužívá žádný podhled ani kaslík (jako Purge v Revitu). Jeden typ v projektu vždy zůstane.',
   group: GROUP,
   params: S.object({}, []),
   run: (m) => ({
-    model: { ...m, ceilingTypes: keptTypes(m.ceilingTypes, (id) => usedBy(m, id).length > 0) },
+    model: {
+      ...m,
+      ceilingTypes: keptTypes(m.ceilingTypes, (id) => usedBy(m, id).length + boxesOf(m, id).length > 0),
+    },
   }),
 });

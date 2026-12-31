@@ -12,6 +12,7 @@ import type { DraftItem } from '../drafting/types.ts';
 import type { ElectroElement } from '../electro/types.ts';
 import type { Drain } from '../flat-roof/types.ts';
 import type { Footing } from '../footing/types.ts';
+import type { BeamBox } from '../beam-box/types.ts';
 import type { Ceiling } from '../ceiling/types.ts';
 import type { Group } from '../group/types.ts';
 import type { Id } from '../ids/index.ts';
@@ -48,6 +49,7 @@ export interface KindRecords {
   worktop: Worktop;
   footing: Footing;
   ceiling: Ceiling;
+  beamBox: BeamBox;
   roofFrame: RoofFrame;
   dormer: Dormer;
   opening: Opening;

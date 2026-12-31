@@ -19,7 +19,9 @@ import type { Slab } from '../slab/types.ts';
 import { splitLayer, wholeLayer, type LayerPart } from './layer-body.ts';
 import { slabRoofJoints } from './joint.ts';
 import { slabLayers } from './layers.ts';
-import { ceilingPlan, withoutHoles } from './zones.ts';
+import { ceilingPlan, withoutHoles, type CeilingPlan } from './zones.ts';
+import { slabBoxCut } from '../beam-box/cuts.ts';
+import { slabPlan } from '../slab/plan.ts';
 
 export interface CeilingSolid extends LayerPart {
   readonly elementId: Id;
@@ -46,24 +48,54 @@ export interface CeilingLayer {
   readonly solids: readonly CeilingSolid[];
 }
 
-/** Vrstvy napojeného stropu odspodu; prázdné = strop není napojený. */
+/** Strop, který má vlastní tělesa vrstev: napojený na střechu, nebo s kaslíkem na trám ve spodních vrstvách. */
+export const isLayeredCeiling = (model: Model, slab: Slab): boolean =>
+  !!slab.roofJoin || slabBoxCut(model, slab) !== null;
+
+/** Vrstvy napojeného stropu odspodu; prázdné = strop není napojený a kaslík do něj nezasahuje. */
 export const ceilingLayers = (model: Model, slab: Slab): readonly CeilingLayer[] =>
   model.elements[slab.id] === slab ? byId(model, slab.id) : compute(model, slab);
+
+/** Vrstvy napojeného stropu, jak vyjdou bez kaslíků (z nich se kaslík sám počítá). */
+export const plainCeilingLayers = (model: Model, slab: Slab): readonly CeilingLayer[] =>
+  plainById(model, slab.id);
 
 const byId = modelMemo(
   (id: Id) => id,
   (model, id: Id) => compute(model, model.elements[id] as Slab),
 );
+const plainById = modelMemo(
+  (id: Id) => id,
+  (model, id: Id) => compute(model, model.elements[id] as Slab, [], false),
+);
 
-function compute(model: Model, slab: Slab, cuts: readonly (readonly Vec2[])[] = []): CeilingLayer[] {
+/** Půdorys po vrstvách: kaslík nahradí jen obložení, izolace nad ním zůstane. */
+export function layerPlans(model: Model, slab: Slab, boxes = true): ((layer: number) => CeilingPlan) | null {
   const joints = slabRoofJoints(model, slab);
-  if (!joints.length) return [];
-  const whole = ceilingPlan(model, slab, joints);
-  const plan = cuts.length ? { split: true, zones: whole.zones.map((z) => withoutHoles(z, cuts)) } : whole;
+  const box = boxes ? slabBoxCut(model, slab) : null;
+  if (!joints.length && !box) return null;
+  const whole: CeilingPlan = joints.length
+    ? ceilingPlan(model, slab, joints)
+    : { split: true, zones: [{ polygons: slabPlan(model, slab), joints }] };
+  if (!box) return () => whole;
+  const cut = { split: true, zones: whole.zones.map((z) => withoutHoles(z, box.rings)) };
+  return (layer) => (layer < box.layers ? cut : whole);
+}
+
+function compute(
+  model: Model,
+  slab: Slab,
+  cuts: readonly (readonly Vec2[])[] = [],
+  boxes = true,
+): CeilingLayer[] {
+  const planOf = layerPlans(model, slab, boxes);
+  if (!planOf) return [];
   let z = slabLevels(model, slab).bottom;
   return slabLayers(model, slab).flatMap((l, layer): CeilingLayer[] => {
     const z0 = z;
     z += l.thickness;
+    const whole = planOf(layer);
+    const plan = cuts.length ? { split: true, zones: whole.zones.map((x) => withoutHoles(x, cuts)) } : whole;
     const body = plan.split ? splitLayer(plan.zones, layer, z0, z) : wholeLayer(plan.zones[0], layer, z0, z);
     if (!body?.parts.length) return [];
     const own = { elementId: slab.id, materialId: l.materialId, core: l.function === 'core', layer };

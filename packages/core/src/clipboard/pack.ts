@@ -2,6 +2,9 @@
 // ruční výčet: prvky jsou z registru druhů (`rules/`), definice dohledá kontrola celistvosti – nad balíčkem
 // hlásí každý odkaz „do prázdna“ (typ, skladba, materiál, sada pravidel, skupina anotací…) a ten se doplní ze
 // zdrojového projektu, dokud balíček není celistvý. Šrafy jsou v nastavení zobrazení (i s kopií z knihovny).
+import { detachedBox } from '../beam-box/follow.ts';
+import { solvedBox } from '../beam-box/solve.ts';
+import type { BeamBox } from '../beam-box/types.ts';
 import { ownOutline } from '../ceiling/follow.ts';
 import type { Ceiling } from '../ceiling/types.ts';
 import { fail } from '../commands/types.ts';
@@ -94,6 +97,13 @@ function aloneCeiling(source: Model, items: ReadonlySet<Id>, whole: Ceiling): Ce
   return outline ? { ...c, outline } : c;
 }
 
+/** Kaslík bez svých trámů ve výběru jde do balíčku s vlastní osou. */
+function aloneBox(source: Model, items: ReadonlySet<Id>, b: BeamBox): BeamBox {
+  if (b.host.kind !== 'beams' || b.host.beamIds.every((id) => items.has(id))) return b;
+  const s = solvedBox(source, b.id);
+  return s ? detachedBox(s) : b;
+}
+
 /** Popisek prvku, který ve výběru není: bez něj by ukazoval do prázdna, do balíčku nejde. */
 const lostLabel = (it: ModelItem, items: ReadonlySet<Id>): boolean =>
   it.kind === 'draft' &&
@@ -111,6 +121,7 @@ function ownDimension(items: ReadonlySet<Id>, d: Dimension): Dimension {
 function packed(source: Model, items: ReadonlySet<Id>, it: ModelItem): ModelItem['record'] {
   if (it.kind === 'dimension') return ownDimension(items, it.record);
   if (it.kind === 'footing') return aloneFooting(source, items, it.record);
+  if (it.kind === 'beamBox') return aloneBox(source, items, it.record);
   return it.kind === 'ceiling' ? aloneCeiling(source, items, it.record) : it.record;
 }
 

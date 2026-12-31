@@ -24,6 +24,7 @@ import type { GraphicView } from '../view/types.ts';
 import { worktopFacts } from '../worktop/draw-view.ts';
 import type { Worktop } from '../worktop/types.ts';
 import { beamSolids3d } from './beam-solids.ts';
+import { beamBoxSolids3d, shownBoxBodies, type ShownBoxBody } from './beam-box-solids.ts';
 import { ceilingSolids3d, shownCeilingBodies, type ShownCeilingBody } from './ceiling-solids.ts';
 import { cabinetSolids3d, shownCabinets } from './cabinet-solids.ts';
 import { fixtureSolids3d, shownFixtureBodies, type ShownFixtureBody } from './fixture-solids.ts';
@@ -105,6 +106,13 @@ export const FIXED_KINDS: readonly SolidKind[] = [
     seen: [],
     shown: shownCeilingBodies,
     build: (m, _, c) => ceilingSolids3d(m, c),
+  }),
+  // Kaslík na trám: tělesa z okolních podhledů počítá beam-box/, sem jdou hotová.
+  kind<ShownBoxBody>({
+    kind: 'beamBox',
+    seen: [],
+    shown: shownBoxBodies,
+    build: (m, _, b) => beamBoxSolids3d(m, b),
   }),
 ];
 

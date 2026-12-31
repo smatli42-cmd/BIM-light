@@ -33,6 +33,7 @@ import { drawSlabs } from '../slab/draw-view.ts';
 import { drawCoping } from '../parapet/draw.ts';
 import { drawRoofs } from '../roof/draw.ts';
 import { drawBeams } from '../beam/draw.ts';
+import { drawBeamBoxes } from '../beam-box/draw-view.ts';
 import { drawCeilings } from '../ceiling/draw-view.ts';
 import { drawSlabOpenings } from '../slab-opening/draw-view.ts';
 import { drawRooms } from '../room/draw-view.ts';
@@ -211,6 +212,7 @@ export function drawView(input: Model, viewId: Id, screen?: SiteScreen): Drawing
     ),
     ...part('opening', () => drawOpenings(model, view, log)),
     ...part('ceiling', () => drawCeilings(model, view, log)),
+    ...part('ceiling', () => drawBeamBoxes(model, view, log)),
     ...part('roof', () => drawRoofs(model, view, log)),
     ...part('beam', () => drawBeams(model, view, drawLookup(model, view), log)),
     ...part('electro', () => drawElectro(model, view, log)),

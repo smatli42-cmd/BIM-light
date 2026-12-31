@@ -26,7 +26,6 @@ function shape(c: IfcContext, items: Raw[], type = 'Brep'): Raw {
 
 /** Tělo napojeného stropu (vrstvy po pokosu); null = strop napojený není. `z0` = výška umístění. */
 export function joinedSlabBody(c: IfcContext, m: Model, s: Slab, z0: number): Raw | null {
-  if (!s.roofJoin) return null;
   const solids = ceilingSolids(m, s);
   if (!solids.length) return null;
   const f = shift(z0);

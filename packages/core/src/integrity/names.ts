@@ -34,6 +34,7 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   footings: ['Základ', 'základ'],
   footingTypes: ['Typ základu', 'typ základu'],
   ceilings: ['Podhled', 'podhled'],
+  beamBoxes: ['Kaslík na trám', 'kaslík na trám'],
   ceilingTypes: ['Typ podhledu', 'typ podhledu'],
   ceilingEdgeTypes: ['Druh hrany podhledu', 'druh hrany podhledu'],
   ceilingPresets: ['Předloha podhledu', 'předloha podhledu'],

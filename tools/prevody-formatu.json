@@ -13,5 +13,10 @@
     "verze": 189,
     "cesta": "atypCategories",
     "duvod": "doplněno: vlastní kategorie Moje atypy nese projekt; starší soubor je má prázdné"
+  },
+  {
+    "verze": 198,
+    "cesta": "beamBoxes",
+    "duvod": "doplněno: kaslíky na trám; starší soubor je má prázdné"
   }
 ]

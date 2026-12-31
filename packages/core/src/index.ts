@@ -70,6 +70,7 @@ export * from './atyp-library/index.ts';
 export * from './worktop/index.ts';
 export * from './footing/index.ts';
 export * from './ceiling/index.ts';
+export * from './beam-box/index.ts';
 export * from './ceiling-fixture/index.ts';
 export * from './ceiling-sheet/index.ts';
 export * from './appliance/index.ts';

@@ -178,6 +178,13 @@ export function checkHosted(r: Report): void {
     });
     if (c.outline.kind === 'room') r.ref(o, 'outline.roomId', 'rooms', req(c.outline.roomId));
   });
+  each(r, 'beamBoxes', (b, o) => {
+    checkPlaced(r, o, b);
+    r.ref(o, 'typeId', 'ceilingTypes', b.typeId);
+    if (b.vapour) r.ref(o, 'vapour.materialId', 'materials', b.vapour.materialId);
+    if (b.host.kind === 'beams')
+      b.host.beamIds.forEach((id, i) => r.element(o, `host.beamIds[${i}]`, req(id), 'beam'));
+  });
   each(r, 'items', (it, o) => {
     checkPlaced(r, o, it);
     r.ref(o, 'typeId', 'itemTypes', req(it.typeId));

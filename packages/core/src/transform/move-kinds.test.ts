@@ -1,6 +1,7 @@
 // Přesun a kopie pro každý druh výběru (nález 07-6): na scéně kinds-scene je od každého druhu jeden kus,
 // takže nový druh v registru posunovačů bez funkčního posunu nebo kopie test chytí.
 import { describe, expect, it } from 'vitest';
+import { solvedBox } from '../beam-box/solve.ts';
 import type { Id } from '../ids/index.ts';
 import { rulesFor, ELEMENT_KINDS } from '../rules/cross-rules.ts';
 import { ALL_CATEGORIES, boxSelect } from '../selection/box.ts';
@@ -33,7 +34,7 @@ describe(`${R}: každý druh`, () => {
   // Otvor jede jen po své stěně, ostatní šikmo (posun stěny podél sebe by ji nezměnil).
   const vectorFor = (key: SelectionKey) => (key === 'openingIds' ? { x: 200, y: 0 } : { x: 200, y: 300 });
 
-  it.each(SELECTION_KEYS.filter((k) => k !== 'worktopIds' && k !== 'slabIds'))(
+  it.each(SELECTION_KEYS.filter((k) => k !== 'worktopIds' && k !== 'slabIds' && k !== 'beamBoxIds'))(
     `${R}: %s – posun prvek změní`,
     (key) => {
       const f = kindsScene();
@@ -58,6 +59,18 @@ describe(`${R}: každý druh`, () => {
       .map((e) => e.id);
     f.run('selection.move', { slabIds, wallIds, vector: { x: 200, y: 300 } });
     expect(outline()).not.toBe(before);
+  });
+
+  it(`${R}: kaslík na trám se sám neposune, s trámem ano (navrh-rovny-podhled / co bude nové)`, () => {
+    const f = kindsScene();
+    const beamBoxIds = [pick(f, 'beamBoxIds')];
+    const host = f.model.beamBoxes[beamBoxIds[0] as Id]?.host;
+    const beamIds = host?.kind === 'beams' ? host.beamIds : [];
+    const at = () => solvedBox(f.model, beamBoxIds[0] as Id)?.hull.frame.o.y ?? 0;
+    const before = at();
+    expect(() => f.run('selection.move', { beamBoxIds, vector: { x: 200, y: 300 } })).toThrow(/drží trám/);
+    f.run('selection.move', { beamBoxIds, beamIds, vector: { x: 0, y: 300 } });
+    expect(at() - before).toBeCloseTo(300, 3);
   });
 
   // Pracovní deska a kóta se kopírují jen s tím, na čem visí; řez se nekopíruje.

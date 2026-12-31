@@ -30,7 +30,7 @@ export function kindsScene() {
   f.run('room.create', { storeyId, point: vec(4500, 3000) });
   const roofType = Object.values(f.model.roofTypes)[0]?.id;
   f.run('roof.create', { storeyId, typeId: roofType, rect: { a: vec(0, 0), b: vec(9000, 6000) } });
-  f.run('beam.create', {
+  const [beamId] = f.run('beam.create', {
     storeyId,
     role: 'purlin',
     start: { x: 0, y: 3000, z: 2500 },
@@ -63,5 +63,6 @@ export function kindsScene() {
   f.run('footing.create', { wallId: walls[1] });
   const own = [vec(3000, 1000), vec(5000, 1000), vec(5000, 2500), vec(3000, 2500)];
   f.run('ceiling.create', { storeyId, points: own });
+  f.run('beamBox.create', { beamIds: [beamId] });
   return Object.assign(f, { section: section as Id });
 }

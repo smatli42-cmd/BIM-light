@@ -30,6 +30,7 @@ import { railingShaper } from './movers-railing.ts';
 import { cabinetShaper } from './movers-cabinet.ts';
 import { worktopShaper } from './movers-worktop.ts';
 import { footingShaper } from './movers-footing.ts';
+import { beamBoxShaper, mirroredBoxes } from './movers-beam-box.ts';
 import { ceilingShaper, turnLevels } from './movers-ceiling.ts';
 import { itemShaper } from './movers-item.ts';
 import { drainShaper } from './movers-drain.ts';
@@ -59,6 +60,7 @@ export const SHAPERS: readonly Shaper[] = [
   electroShaper,
   roomShaper,
   ceilingShaper,
+  beamBoxShaper,
   dimensionShaper,
   planLevelDimShaper,
   sectionShaper,
@@ -87,7 +89,8 @@ export function transformSelection(
   }, start);
   const wallOf = (id: Id) => (has(sel.wallIds, id) ? id : null);
   const rooms = idsOf(sel, 'roomIds').map((id) => ({ from: id, to: id, wallOf }));
-  const turned = turnLevels(model, turnedSurfaces(model, out, t, rooms), t, sel);
+  const boxes = mirroredBoxes(out, t, idsOf(sel, 'beamIds'));
+  const turned = turnLevels(model, turnedSurfaces(model, boxes, t, rooms), t, sel);
   const done = mirrorAssemblies(model, turned, t, idsOf(sel, 'cabinetIds'));
   return t.mirrored ? done : markTurned(model, done);
 }

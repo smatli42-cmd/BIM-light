@@ -4,6 +4,7 @@ import { cabinetFacts } from '../cabinet/draw-view.ts';
 import { itemFacts } from '../item/draw-view.ts';
 import { worktopFacts } from '../worktop/draw-view.ts';
 import { footingFacts } from '../footing/facts.ts';
+import { beamBoxFacts } from '../beam-box/facts.ts';
 import { ceilingFacts } from '../ceiling/facts.ts';
 import { draftFacts } from '../drafting/draw.ts';
 import { electroFacts } from '../electro/facts.ts';
@@ -41,6 +42,7 @@ const FACTS: { readonly [K in ElementKind]: FactsOf<K> } = {
   worktop: (_m, w) => worktopFacts(w),
   footing: footingFacts,
   ceiling: ceilingFacts,
+  beamBox: beamBoxFacts,
   roofFrame: null,
   dormer: null,
   opening: (m, o) => openingFacts(m, o),

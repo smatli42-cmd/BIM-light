@@ -4,6 +4,7 @@
 import { followBeamCuts, followBeamPlaces } from '../beam/follow.ts';
 import { followCabinetAnnotations } from '../cabinet/follow-annotations.ts';
 import { followCeilingSheets } from '../ceiling-sheet/follow.ts';
+import { followBeamBoxes } from '../beam-box/follow.ts';
 import { followCeilings } from '../ceiling/follow.ts';
 import { followCutouts } from '../cutout/follow.ts';
 import { followDimRows } from '../dimension/follow-rows.ts';
@@ -113,7 +114,7 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   );
   // Základy až po stěnách a deskách (návrh základů, kap. 8); stěnami nehýbou.
   // Podhled zmizelé místnosti zůstane s vlastním obrysem (návrh podhledů, kap. 3).
-  const done = followCeilings(b, followFootings(b, done0, notes), notes);
+  const done = followBeamBoxes(b, followCeilings(b, followFootings(b, done0, notes), notes), notes);
   // Stejné skříně mají stejné označení – až když jsou skříně i vložené spotřebiče hotové.
   // Výkresy kusů až po označení: čáry pohledů a názvy jdou za hotovým kusem.
   // Posuny popisek smazaných oken, dveří a stěn v řezech zmizí s nimi.

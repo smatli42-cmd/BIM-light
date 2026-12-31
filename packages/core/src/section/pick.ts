@@ -22,6 +22,7 @@ import type { Section } from './types.ts';
 import { sectionElements } from './visible.ts';
 import type { Wall } from '../wall/types.ts';
 import { beamCut, beamProjection } from '../beam/section.ts';
+import { boxCut, boxProjection } from '../beam-box/section.ts';
 import { suspendedCut, suspendedProjection } from '../ceiling/section.ts';
 import { cutFixtures, projectedFixtures } from '../ceiling-fixture/section.ts';
 import { footingCut } from '../footing/section.ts';
@@ -100,6 +101,13 @@ function shapesOf(model: Model, s: Section): SectionShape[] {
     const cut = s.kind === 'section' ? suspendedCut(m, c, f, s.range).flatMap((p) => p.shapes) : [];
     if (cut.length) out.push({ id, category: 'ceiling', depth: -1, shapes: cut });
     for (const pr of suspendedProjection(m, c, f, s.range))
+      out.push({ id, category: 'ceiling', depth: pr.depth, shapes: pr.shapes });
+  }
+  for (const { s: b } of els.boxes) {
+    const { id } = b.box;
+    const cut = s.kind === 'section' ? boxCut(m, b, f, s.range).flatMap((p) => p.shapes) : [];
+    if (cut.length) out.push({ id, category: 'ceiling', depth: -1, shapes: cut });
+    for (const pr of boxProjection(m, b, f, s.range))
       out.push({ id, category: 'ceiling', depth: pr.depth, shapes: pr.shapes });
   }
   // Zařízení v podhledu leží před deskou, ve které jsou.

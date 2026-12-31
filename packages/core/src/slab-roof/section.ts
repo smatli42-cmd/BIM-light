@@ -16,7 +16,7 @@ import type { HalfSpace } from './joint.ts';
 import { slabRoofJoints } from './joint.ts';
 import { slabLayers } from './layers.ts';
 import { ceilingKeeps } from './layer-body.ts';
-import { openedCeiling } from './solids.ts';
+import { layerPlans, openedCeiling } from './solids.ts';
 import { ceilingPlan, withoutHoles, type CeilingPlan } from './zones.ts';
 import { solidsSilhouette } from '../roof/projection.ts';
 import { bodyDepth } from '../section/body-depth.ts';
@@ -81,15 +81,15 @@ export function ceilingCut(
   f: SectionFrame,
   range: SectionRange | null,
 ): CutPiece[] | null {
-  const joints = slabRoofJoints(model, slab);
-  if (!joints.length) return null;
-  const whole = ceilingPlan(model, slab, joints);
+  const planOf = layerPlans(model, slab);
+  if (!planOf) return null;
   const holes = slabCutRings(model, slab);
-  const plan = { ...whole, zones: whole.zones.map((z) => withoutHoles(z, holes)) };
   let z = slabLevels(model, slab).bottom;
   return slabLayers(model, slab).flatMap((layer, i) => {
     const z0 = z;
     z += layer.thickness;
+    const whole = planOf(i);
+    const plan = { ...whole, zones: whole.zones.map((x) => withoutHoles(x, holes)) };
     return f.parts.flatMap((part) =>
       layerShapes(plan, i, [z0, z], f, part).flatMap(({ u0, u1, outer }) => {
         const shapes = cropToRange(outer, range);

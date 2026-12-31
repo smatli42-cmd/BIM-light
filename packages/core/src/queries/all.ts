@@ -108,6 +108,7 @@ import { drawingRender } from './drawing-render.ts';
 import { projectSummary } from './project-summary.ts';
 import { stairList, stairRulesList, stairSolve, stairTypeList } from './stairs.ts';
 import { railingList, railingProfileList, railingRulesList, railingTypeList } from './railings.ts';
+import { beamBoxListQuery } from './beam-boxes.ts';
 import { CEILING_QUERIES } from './ceilings.ts';
 import { FOUNDATION_QUERIES } from './foundation.ts';
 import { assemblyList } from './assemblies.ts';
@@ -221,6 +222,7 @@ export const CORE_QUERIES = [
   ...FURNITURE_QUERIES,
   ...FOUNDATION_QUERIES,
   ...CEILING_QUERIES,
+  beamBoxListQuery,
   assemblyList,
   cutoutGapsQuery,
   roofFramePreview,

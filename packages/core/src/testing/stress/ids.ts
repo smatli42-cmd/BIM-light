@@ -18,6 +18,7 @@ const elements = (m: Model, category: string) =>
 const PICKABLE = [
   ...['elements', 'openings', 'stairs', 'railings', 'cabinets', 'items', 'worktops', 'footings', 'rooms'],
   'ceilings',
+  'beamBoxes',
   ...['electroElements', 'slabOpenings', 'drains', 'groups', 'furnitureAssemblies', 'symbols', 'drafts'],
   ...['dimensions', 'planLevelDims', 'sections', 'wallTags'],
 ] as readonly (keyof Model)[];

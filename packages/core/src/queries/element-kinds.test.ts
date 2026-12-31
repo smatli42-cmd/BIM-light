@@ -33,11 +33,14 @@ function viewOf(it: ModelItem): Id {
     ) ?? Object.values(m.views)[0]!;
   return itemSection(it) ?? plan.id;
 }
+/** Druhy za přepínačem `?flags=`: do ukázkového domu přijdou až se zapnutím (kaslik). */
+const FLAGGED: ReadonlySet<ElementKind> = new Set(['beamBox']);
 const KINDS_WITHOUT_GRAPHICS = ['roofFrame', 'dormer', 'group'];
 
 describe('revize 41-2: dotazy element.* znají všechny druhy prvků', () => {
   it('revize 41-2: ukázkový dům má od každého druhu z registru aspoň jeden prvek', () => {
-    for (const kind of ELEMENT_KINDS) expect(some(kind).length, kind).toBeGreaterThan(0);
+    for (const kind of ELEMENT_KINDS.filter((k) => !FLAGGED.has(k)))
+      expect(some(kind).length, kind).toBeGreaterThan(0);
   });
 
   it('revize 41-2: element.info vrátí kartu pro každý druh (i schodiště, zábradlí, krov, kótu, 2D kresbu)', () => {

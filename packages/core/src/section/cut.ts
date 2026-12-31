@@ -221,6 +221,7 @@ import { slabCutLevels } from '../junction/slab-cut-levels.ts';
 import { wallLayerSlabCuts } from '../junction/slab-wall.ts';
 import { piecesByLevels } from './slab-levels.ts';
 import { ceilingCut } from '../slab-roof/section.ts';
+import { isLayeredCeiling } from '../slab-roof/solids.ts';
 import { slopedSlabCut, type SlopedLayerCut } from '../flat-roof/section.ts';
 import { copingCut, upturnCut, type ParapetCut } from '../parapet/section.ts';
 import { keptLayers, type LayerScope } from '../layered/scope.ts';
@@ -256,7 +257,7 @@ export { slabPlan };
 /** Řezané vrstvy desky (skladba odspodu, horní líc = úroveň podlaží + odsazení). */
 export function slabCut(model: Model, slab: Slab, f: SectionFrame, range: SectionRange | null): CutPiece[] {
   // Strop napojený na střechu: vrstvy oříznuté pokosem (slab-roof/section.ts).
-  const joined = slab.roofJoin ? ceilingCut(model, slab, f, range) : null;
+  const joined = isLayeredCeiling(model, slab) ? ceilingCut(model, slab, f, range) : null;
   if (joined) return joined;
   const type = model.slabTypes[slab.typeId];
   const comp = type ? model.compositions[type.compositionId] : undefined;

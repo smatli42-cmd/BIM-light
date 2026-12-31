@@ -22,6 +22,7 @@ import { openingInView } from '../reveal/view.ts';
 import { cutsOpening } from '../window/section-cut.ts';
 import { cropToRange, slabPlan } from './cut.ts';
 import { ceilingProjection } from '../slab-roof/section.ts';
+import { isLayeredCeiling } from '../slab-roof/solids.ts';
 import type { SectionFrame } from './frame.ts';
 import { slantedHole, type ViewHole } from './slanted-hole.ts';
 import { frontDepth, zonePlan, zoneRings, type FrontDepth } from './front.ts';
@@ -189,7 +190,7 @@ export function slabProjection(
   range: SectionRange | null,
 ): Projected | null {
   // Strop napojený na střechu: průmět těles po pokosu (slab-roof/section.ts).
-  const joined = slab.roofJoin ? ceilingProjection(model, slab, f, range) : null;
+  const joined = isLayeredCeiling(model, slab) ? ceilingProjection(model, slab, f, range) : null;
   if (joined) return joined;
   const plan = slabPlan(model, slab);
   const e = extentInZone(f, plan);

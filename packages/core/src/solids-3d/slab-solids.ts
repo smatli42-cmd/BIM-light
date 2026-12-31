@@ -8,7 +8,7 @@ import type { Vec2 } from '../geometry/vec.ts';
 import { slabCutsByWalls } from '../junction/slab-wall.ts';
 import type { Model } from '../model/types.ts';
 import { matchedRing } from '../slab-roof/layer-body.ts';
-import { ceilingLayers, openedCeiling, type CeilingLayer } from '../slab-roof/solids.ts';
+import { ceilingLayers, isLayeredCeiling, openedCeiling, type CeilingLayer } from '../slab-roof/solids.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab as SlabElement } from '../slab/types.ts';
 import { ceilingLayerMesh } from './ceiling-mesh.ts';
@@ -26,7 +26,9 @@ export function slabSolids(
   slab: SlabElement,
   holes: readonly (readonly Vec2[])[] = [],
 ): Solid[] {
-  const joined = slab.roofJoin ? joinedSolids(model, slab, [...holes, ...(slab.holes ?? [])]) : null;
+  const joined = isLayeredCeiling(model, slab)
+    ? joinedSolids(model, slab, [...holes, ...(slab.holes ?? [])])
+    : null;
   if (joined) return joined;
   const sloped = slopedSolids(model, slab, [...holes, ...(slab.holes ?? [])]);
   if (sloped) return sloped;
