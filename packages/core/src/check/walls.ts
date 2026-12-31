@@ -37,7 +37,8 @@ export type CheckKind =
   | FootingCheckKind
   | FixtureCheckKind
   | 'seatingClash'
-  | 'panelClash';
+  | 'panelClash'
+  | 'beamBox';
 
 export interface CheckIssue {
   readonly kind: CheckKind;

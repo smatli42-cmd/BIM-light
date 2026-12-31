@@ -1,5 +1,7 @@
 // Výpis a legenda podhledů: tytéž řádky (ceiling/quantities.ts) s množstvím v textu na výkres (podhledy P6) i s čísly
 // ve sloupcích Plocha, Délka a Počet do tabulky pro rozpočet (P8).
+import { boxRooms, wholeBoxes, type BoxPart } from '../beam-box/quantities.ts';
+import { solvedBoxes, type BoxSolved } from '../beam-box/solve.ts';
 import { decimalText } from '../geometry/round.ts';
 import {
   CEILING_OPENING_LIMIT,
@@ -10,7 +12,8 @@ import {
 } from '../ceiling/quantities.ts';
 import { solvedCeilings, type CeilingSolved } from '../ceiling/solve.ts';
 import { ceilingLegend, ceilingLegendView } from '../ceiling-sheet/legend.ts';
-import type { Model } from '../model/types.ts';
+import type { Id } from '../ids/index.ts';
+import type { Model, Status, VariantRef } from '../model/types.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { TOTAL_CELL, type ScheduleDef, type ScheduleRow } from './types.ts';
 
@@ -18,15 +21,30 @@ const fixed = (v: number) => decimalText(v, 2).replace(/\B(?=(\d{3})+,)/g, '\u00
 const meters = (mm: number) => `${fixed(mm / 1000)} m`;
 const squares = (mm2: number) => `${fixed(mm2 / 1e6)} m²`;
 
-function chosen(m: Model, def: ScheduleDef): CeilingSolved[] {
+interface Placed {
+  readonly storeyId: Id;
+  readonly status: Status;
+  readonly variant: VariantRef;
+}
+
+function passes(m: Model, def: ScheduleDef): (x: Placed) => boolean {
   const storey = m.views[def.filter.viewId ?? '']?.storeyId;
   const storeys = storey ? [storey] : def.filter.storeyIds;
-  return solvedCeilings(m).filter(
-    (s) =>
-      (def.filter.variants === 'all' || s.ceiling.variant.kind === 'main') &&
-      (!storeys.length || storeys.includes(s.ceiling.storeyId)) &&
-      (!def.filter.statuses.length || def.filter.statuses.includes(s.ceiling.status)),
-  );
+  return (x) =>
+    (def.filter.variants === 'all' || x.variant.kind === 'main') &&
+    (!storeys.length || storeys.includes(x.storeyId)) &&
+    (!def.filter.statuses.length || def.filter.statuses.includes(x.status));
+}
+
+function chosen(m: Model, def: ScheduleDef): CeilingSolved[] {
+  const ok = passes(m, def);
+  return solvedCeilings(m).filter((s) => ok(s.ceiling));
+}
+
+/** Kaslíky na trám ve výpisu: jsou v něm i tam, kde podhled není. */
+function chosenBoxes(m: Model, def: ScheduleDef): BoxSolved[] {
+  const ok = passes(m, def);
+  return solvedBoxes(m).filter((b) => ok(b.box));
 }
 
 /** Sloupce s čísly; výpis s nimi má navíc napojení na stěny a součty čel a kusů. */
@@ -50,21 +68,46 @@ function cells(q: CeilingQuantity): Omit<ScheduleRow, 'order'> {
   };
 }
 
-const roomName = ({ room }: CeilingSolved) =>
-  room ? `${room.number} ${room.name}`.trim() : 'Mimo místnosti';
+const OUTSIDE = 'Mimo místnosti';
+const roomName = ({ room }: Pick<CeilingSolved, 'room'>) =>
+  room ? `${room.number} ${room.name}`.trim() : OUTSIDE;
 
-/** Podhledy po místnostech, když je výpis podle místnosti dělí; jinak všechny dohromady. */
-function byRoom(def: ScheduleDef, list: readonly CeilingSolved[]): [string, CeilingSolved[]][] {
-  if (![...def.fields, ...def.groupBy].includes('room')) return [['', [...list]]];
-  const names = [...new Set(list.map(roomName))].sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
-  return names.map((n) => [n, list.filter((s) => roomName(s) === n)]);
+interface RoomPart {
+  readonly room: string;
+  readonly list: readonly CeilingSolved[];
+  readonly boxes: readonly BoxPart[];
+}
+
+/** Podhledy a kaslíky po místnostech, když je výpis podle místnosti dělí; jinak všechny dohromady. */
+function byRoom(m: Model, def: ScheduleDef): RoomPart[] {
+  const list = chosen(m, def);
+  const solved = chosenBoxes(m, def);
+  if (![...def.fields, ...def.groupBy].includes('room'))
+    return [{ room: '', list, boxes: wholeBoxes(solved) }];
+  const parts = solved.flatMap((b) => {
+    const shares = boxRooms(m, b);
+    if (!shares.length) return [{ room: OUTSIDE, solved: b, share: 1 }];
+    return shares.map((x) => ({
+      room: roomName({ room: m.rooms[x.roomId] ?? null }),
+      solved: b,
+      share: x.share,
+    }));
+  });
+  const names = [...new Set([...list.map(roomName), ...parts.map((p) => p.room)])];
+  return names
+    .sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }))
+    .map((n) => ({
+      room: n,
+      list: list.filter((s) => roomName(s) === n),
+      boxes: parts.filter((p) => p.room === n),
+    }));
 }
 
 function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
   const full = hasNumbers(def.fields);
-  return byRoom(def, chosen(m, def))
-    .flatMap(([room, list]) =>
-      (full ? ceilingQuantities : sheetQuantities)(m, list, def.minOpeningArea).map((q) => ({
+  return byRoom(m, def)
+    .flatMap(({ room, list, boxes }) =>
+      (full ? ceilingQuantities : sheetQuantities)(m, list, def.minOpeningArea, boxes).map((q) => ({
         ...cells(q),
         room,
       })),

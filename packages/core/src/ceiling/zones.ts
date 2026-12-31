@@ -1,6 +1,16 @@
 // Světlá výška místnosti (návrh podhledů P2): místnost se rozdělí na části podle podhledu nad nimi, zbytek jde ke
 // konstrukci. Z částí se počítá nejmenší výška, objem, započítaná plocha pod šikminou i povrchy stěn a stropu.
-import { difference, intersectPolys, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
+// Pod kaslíkem na trám je část s výškou jeho dna (navrh-rovny-podhled.md, příklad 7); plocha místnosti se nemění.
+import { boxOutlines } from '../beam-box/outline.ts';
+import { hasBoxes } from '../beam-box/plain.ts';
+import { solvedBoxes } from '../beam-box/solve.ts';
+import {
+  difference,
+  intersectPolys,
+  planePolygon,
+  polygonsArea,
+  type PlanePolygon,
+} from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
@@ -22,6 +32,8 @@ export interface RoomZone {
   readonly levelId: Id | null;
   /** Stropní deska, která je v tomto místě níž než podhled. */
   readonly slabId?: Id;
+  /** Kaslík na trám, pod kterým část je. */
+  readonly boxId?: Id;
   /** Světlá výška nad čistou podlahou (mm). */
   readonly height: number;
   readonly polygons: readonly PlanePolygon[];
@@ -76,6 +88,27 @@ function joinZones(zones: RoomZone[], more: readonly RoomZone[]): void {
   }
 }
 
+/** Části pod kaslíky na trám. */
+function underBoxes(
+  m: Model,
+  r: Room,
+  level: { readonly floor: number; readonly structure: number },
+  polygons: readonly PlanePolygon[],
+): RoomZone[] {
+  if (!hasBoxes(m)) return [];
+  const { floor, structure } = level;
+  return solvedBoxes(m).flatMap((b): RoomZone[] => {
+    const height = b.bottom - floor;
+    if (b.box.variant.kind !== 'main' || !sharesSpace(b.box, r) || height <= 0 || height >= structure)
+      return [];
+    const own = intersectPolys(polygons, boxOutlines(b).flatMap(planePolygon));
+    if (polygonsArea(own) < SLIVER) return [];
+    return [{ ceilingId: null, levelId: null, boxId: b.box.id, height, polygons: own }];
+  });
+}
+
+const outers = (zones: readonly RoomZone[]) => zones.flatMap((z) => z.polygons.map((p) => p.outer));
+
 function compute(m: Model, r: Room): RoomHeights {
   const floor = roomFloorLevel(m, r);
   const structure = roomStructureLevel(m, r) - floor;
@@ -85,15 +118,10 @@ function compute(m: Model, r: Room): RoomHeights {
     .flatMap((s) => s.levels.map((l) => ({ ...l, ceilingId: s.ceiling.id, top: s.top - floor, s })))
     .filter((l) => l.plan.length)
     .sort((a, b) => a.bottom - b.bottom);
-  let rest: readonly PlanePolygon[] = roomPolys(m, r);
-  if (!own.length || !rest.length)
-    return {
-      structure,
-      clear: structure,
-      highest: structure,
-      zones: rest.length ? [{ ceilingId: null, levelId: null, height: structure, polygons: rest }] : [],
-    };
-  const zones: RoomZone[] = [];
+  const whole = roomPolys(m, r);
+  const zones = underBoxes(m, r, { floor, structure }, whole);
+  let rest: readonly PlanePolygon[] = zones.length ? difference(whole, outers(zones)) : whole;
+  if (!whole.length) return { structure, clear: structure, highest: structure, zones: [] };
   for (const l of own) {
     const part = intersectPolys(rest, l.plan);
     if (polygonsArea(part) < SLIVER) continue;

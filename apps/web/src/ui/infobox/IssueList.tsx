@@ -29,6 +29,7 @@ const ICON: Readonly<Record<CheckIssue['kind'], string>> = {
   partClash: '▣',
   seatingClash: '▣',
   panelClash: '▣',
+  beamBox: '▭',
   fixtureWall: '▣',
   fixtureDoor: '◩',
   fixtureClash: '▣',

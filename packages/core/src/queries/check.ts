@@ -1,5 +1,6 @@
 // Dotaz pro AI a panel Kontrola (plán stěn Z10): varování modelu – překrývající se stěny, nenapojené
 // konce u jiné stěny, příliš krátké stěny. Nic nemění; varují, nebrání.
+import { checkBoxes } from '../beam-box/check.ts';
 import { checkWalls, DEFAULT_MIN_LENGTH, type CheckIssue } from '../check/walls.ts';
 import { checkParapets } from '../parapet/check.ts';
 import { checkFoundation } from '../footing/check.ts';
@@ -53,7 +54,7 @@ export const modelCheck = defineQuery<
     '(spára mělčí než mez), footingOffset (pas mimo stěnu; meze project.setFoundationRules), footingBuried (základ celý v jiném, nemá tvar), footingFlat (základ nemá výšku – horní líc pod tlustou deskou není nad spárou), footingOpening (prostup u spáry, rohu nebo odskoku), ' +
     'footingStep (odskok vyšší než beton pasu), zařizovací předměty (wallIds = [předmět, stěna, dveře nebo druhý kus]): ' +
     'fixtureWall (zasahuje do stěny), fixtureDoor (v průchodu dveří nebo v dráze křídla), fixtureClash (překrývá jiný kus), ' +
-    'fixtureAxis (osa WC nebo umyvadla blízko boční stěny), fixtureFront (málo volna vpředu; meze fixtureLimits). Každé má ' +
+    'fixtureAxis (osa WC nebo umyvadla blízko boční stěny), fixtureFront (málo volna vpředu; meze fixtureLimits), beamBox (kaslík na trám: nenavazuje podhled, trám nebo krokev ho prorazí; wallIds = [kaslík, trám]). Každé má ' +
     'stěny, místo (mm) a text; fix = {command, params} oprava jedním příkazem. ' +
     'Volitelně jen podlaží storeyId.',
   group: 'Kontrola',
@@ -96,6 +97,12 @@ export const modelCheck = defineQuery<
     ...panelClashes(m, { storeyId: p.storeyId }).map((x) => ({
       kind: x.kind,
       wallIds: [x.itemId, x.otherId],
+      at: x.at,
+      message: x.message,
+    })),
+    ...checkBoxes(m, p.storeyId).map((x) => ({
+      kind: 'beamBox' as const,
+      wallIds: [x.boxId, ...(x.beamIds ?? [])],
       at: x.at,
       message: x.message,
     })),

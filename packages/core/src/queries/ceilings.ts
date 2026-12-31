@@ -224,7 +224,7 @@ const clear = defineQuery<{ roomId: string }, unknown>({
   description:
     'Výšky místnosti v mm: clearHeight = nejmenší světlá výška (k podhledu, bez něj ke konstrukci), ' +
     'structureHeight = ke konstrukci (spodní líc desky, nebo zadaný vršek), volume = objem pod podhledem (m³), ' +
-    'zones = části místnosti se stejnou výškou (ceilingId a levelId, null = holý strop; height mm; area m²).',
+    'zones = části místnosti se stejnou výškou (ceilingId a levelId, null = holý strop; beamBoxId = pod kaslíkem na trám; height mm; area m²).',
   group: 'Podhledy',
   params: S.object({ roomId: S.id }, ['roomId']),
   run(m, p) {
@@ -237,6 +237,7 @@ const clear = defineQuery<{ roomId: string }, unknown>({
       zones: h.zones.map((z) => ({
         ceilingId: z.ceilingId,
         levelId: z.levelId,
+        ...(z.boxId && { beamBoxId: z.boxId }),
         height: r1(z.height),
         area: areaM2(polygonsArea(z.polygons)),
       })),

@@ -8,3 +8,4 @@ export { boxEdges, boxOutlines } from './outline.ts';
 export { beamBoxesAt, beamBoxOutlines, beamBoxesOver } from './pick.ts';
 export { beamBoxFacts, shownBoxes, type ShownBox } from './facts.ts';
 export { boxIssues, type BoxIssue } from './check.ts';
+export { boxMeasure, boxRooms, type BoxMeasure } from './quantities.ts';
