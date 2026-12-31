@@ -321,3 +321,13 @@ Nalezeno při stavbě `?ukazka=dum-podkrovi`; opraveno 2026-12-22, obejití v uk
 | ZN2812-3 | nízký | D | **Opraveno 2026-12-28** (`assembly-editor/assembly-dims.tsx` a na výkresu kusu `cabinet/assembly-dims.ts`, testy vedle). Editor sestavy: když se horní řada liší šířkou od spodní, chybí u ní celková kóta šířky. |
 | ZN2812-4 | nízký | A | **Opraveno 2026-12-28** (`ceiling/section.ts` rámeček pod plochy za řezem s odkazovou čárou, `ceiling-sheet/main-section.ts` posun čísla, test `ceiling-sheet/sheet.test.ts`; listy založené dřív si polohu čísla nechají). Výkres podhledu na list, řez 1 : 50: kóta „150“ mezi podhledem a stropem leží přes výškovou značku „+3,000“ a rámeček „+2,850“ přes čáru pásu. Vyvolání: místnost 4 200 × 3 000, strop 3 000, předloha *Pás s LED*, *Výkres na list*. |
 | ZN2812-5 | nízký | A | **Opraveno 2026-12-28** (`appliance/problems.ts` heightFix, test `appliance/linka.test.ts`: *Snížit* / *Zvýšit linku na 900*). Linka vysoká 920 mm: myčka hlásí niku 882 mm místo 815–875 mm, ale na rozdíl od ostatních hlášek nenabídne opravu (vyšší sokl nebo nižší linka). |
+
+## Rychlost příkazů (měření 2026-12-31)
+
+Na ukázkovém domě a domě s podkrovím je běžný příkaz pod 100 ms. Přes 300 ms trvá jen ten, který poprvé po změně
+potřebuje kresbu pohledu nebo řezu (*Popsat vše* v pohledu, vložení pohledu na list, *Skrýt čáru*).
+
+| ID | Dopad | Kat. | Co a kde |
+|---|---|---|---|
+| RP3112-1 | nízký | B | První kresba fasády nebo řezu domu trvá 0,5–2 s. Čas je rozprostřený: průniky ploch asi 30 % (`section/nearer.ts`, `covering/robust-clip.ts`), kusy nábytku asi 15 % (`section/furniture.ts`), zakrývání hran asi 25 % (`section/occlude.ts`). Další zrychlení by chtělo jiný postup, ne drobnou opravu. |
+| RP3112-2 | nízký | B | Pas po vlastní obloukové čáře nemá mez úhlu, stěna ji má (350°). Příkazem jde zadat vyboulení 6000, tedy poloměr v kilometrech; příkaz už je rychlý, ale půdorys takového pasu se kreslí asi 10 s (`footing/plan-lines.ts`, každá hrana × všechny hrany). Návrh: stejná mez jako u stěny – mění chování, čeká na rozhodnutí. |
