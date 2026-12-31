@@ -30,6 +30,17 @@ export function newsOf(preview: StandardsPreview): Pick<Choice, 'picked' | 'auto
   return { picked: parts, auto: modes };
 }
 
+/**
+ * Předvolené režimy po ruční změně výběru: „přepsat“ platí, jen dokud jsou v části vybrané samé změny šablony.
+ * Přibere-li uživatel i to, co změnil projekt, platí zase výchozí režim části a nic svého si nepřepíše omylem.
+ */
+export function autoOf(preview: StandardsPreview, picked: Picked): Modes {
+  const news = newsOf(preview);
+  const safe = ([part]: [string, unknown]) =>
+    (picked[part] ?? []).every((id) => news.picked[part]?.includes(id));
+  return Object.fromEntries(Object.entries(news.auto).filter(safe));
+}
+
 /** Výběr po otevření zdroje: šablona projektu předvolí své změny, jiný zdroj nic. */
 export function startChoice(s: Session, direction: Direction, file: unknown): Choice {
   const first = previewOf(s, direction, file, NOTHING);

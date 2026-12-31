@@ -51,4 +51,32 @@ describe('navrh-sablony-pohledy / část 5.3: revize 2026-12-30', () => {
     expect(after.changes.map((c) => c.state)).toEqual(['both-changed']);
     expect(errors(p.model)).toEqual([]);
   });
+
+  it('návrhy 12-30 / B5: závislost nového typu nepřepíše vlastní materiál projektu stejného názvu', () => {
+    const tpl = project(1);
+    const p = fromTemplate(templateFile(tpl), 2);
+    const [changed = ''] = Object.keys(p.model.materials);
+    const add = (x: typeof p, category: string) => {
+      const hatchId = Object.values(x.model.materials)[0]?.hatchId;
+      return x.run('material.create', {
+        name: 'Tepelná omítka',
+        color: '#cccccc',
+        category,
+        hatchId,
+      })[0] as string;
+    };
+    const own = add(p, 'Omítky');
+    const theirs = add(tpl, 'Izolace');
+    const layers = [{ materialId: theirs, thickness: 100, function: 'core' }];
+    tpl.run('wallType.create', { name: 'Nová stěna', layers });
+    tpl.run('material.update', { materialId: changed, name: 'Beton šablony' });
+    const v2 = templateFile(tpl, 'TPL', 2);
+    const s = p.query<Status>('project.templateStatus', { template: v2 });
+    expect(s.modes).toMatchObject({ materials: 'overwrite' });
+    const before = p.model.materials[own];
+    p.run('project.applyStandards', { source: v2, parts: s.update, modes: s.modes });
+    expect(p.model.materials[own]).toBe(before);
+    expect(Object.values(p.model.wallTypes).some((t) => t.name === 'Nová stěna')).toBe(true);
+    expect(errors(p.model)).toEqual([]);
+  });
 });

@@ -11,7 +11,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { Session } from '../../session/session.ts';
 import { ANY_CHANGE, pickByState, summaryText } from './selection.ts';
-import { NOTHING, paramsOf, previewOf, startChoice, type Choice } from './standards-state.ts';
+import { autoOf, NOTHING, paramsOf, previewOf, startChoice, type Choice } from './standards-state.ts';
 
 const T = 'návrhy 12-30 / B5';
 
@@ -88,6 +88,11 @@ describe(T, () => {
     expect(picked(c)).toEqual([typeId]);
     must(s, 'project.applyStandards', { source: v2, ...paramsOf(c) });
     expect([layerOf(s, typeId), layerOf(s, other)]).toEqual([200, 88]);
+    // Zaškrtne-li uživatel celou část, předvolené „přepsat“ skončí a vlastní úprava zůstane; po odškrtnutí platí zas.
+    s.editor.undo();
+    const p = data(s, v2, NOTHING);
+    expect(autoOf(p, { wallTypes: [typeId, other] })).not.toHaveProperty('wallTypes');
+    expect(autoOf(p, { wallTypes: [typeId] })).toMatchObject({ wallTypes: 'overwrite' });
     // Rychlá volba „Vše, co se liší“ typy nepřepisuje, jako dosud.
     const all = { ...NOTHING, picked: pickByState(data(s, v2, NOTHING), ANY_CHANGE) };
     expect(data(s, v2, all).counts.overwrite).toBe(0);

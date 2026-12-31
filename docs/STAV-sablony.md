@@ -75,6 +75,7 @@ Starší etapy SP3 a SP4: `STAV-zobrazeni.md`; návrh `navrh-sablony-pohledy.md`
 
 - **SB16** Okno *Převzít nastavení* u šablony projektu předvolí *přepsat* v části, kde se položka změnila jen v šabloně.
   Výběr i režim počítá `templateUpdate` (jádro), stejně jako `project.templateStatus`. Co změnil projekt nebo obě strany,
-  vybrané není a zůstane; zaškrtneš-li to v téže části ručně, řádek předem píše „přepíše se ⚠ změní …“.
+  vybrané není a zůstane; zaškrtneš-li to v téže části ručně, platí pro část zase výchozí režim (*jen nové*).
 - **SB17** Rychlé volby *Vše, co se liší*, *Jen nové* a *Nic* předvolený režim zruší (platí výchozí režim části, jako
   dosud). Ručně zvolený režim části má přednost vždy.
+- **SB18** Závislost vybrané položky nepřepíše ani vlastní položku projektu stejného názvu, která ze šablony nepochází.

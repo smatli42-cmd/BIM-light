@@ -10,6 +10,7 @@ import { Button } from '../kit/Button.tsx';
 import { summaryText } from './selection.ts';
 import { saveIntoTemplate } from './sources.ts';
 import {
+  autoOf,
   linkOf,
   paramsOf,
   previewOf,
@@ -43,12 +44,12 @@ function Selection(p: {
       <StandardsTree
         preview={p.preview}
         picked={choice.picked}
-        setPicked={(picked) => set({ picked })}
+        setPicked={(picked) => set({ picked, auto: p.from && p.linked ? autoOf(p.preview, picked) : {} })}
         setMode={(part, mode) => set({ modes: { ...choice.modes, [part]: mode } })}
         target={p.from ? 'projekt' : 'šablona'}
         hideSame={hideSame}
       />
-      <ModeRow mode={choice.mode} set={(mode) => set({ mode, modes: {}, auto: {} })} />
+      <ModeRow mode={choice.mode} set={(mode) => set({ mode, modes: {} })} />
       <p class="standards-summary" data-testid="standards-summary">
         {summaryText(p.preview)}
       </p>
