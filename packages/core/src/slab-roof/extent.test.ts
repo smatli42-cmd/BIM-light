@@ -85,6 +85,24 @@ describe('nálezy z praxe 30. 12. 2026 / slab.joinRoof: kde napojený strop skon
     expect(ceilingMeasures(f.model, slabOf(f, id))!.area / 1e6).toBeCloseTo(2 * 4 + 4 * 5.5, 2);
   });
 
+  it('zkouška podkroví 31. 12. / 2: dva stropy vedle sebe se na nároží valby nepřekryjí, dohromady dají jeden', () => {
+    const plan = (cuts: readonly number[]) => {
+      const f = fixture();
+      const [roofId = ''] = f.run('roof.create', {
+        ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'hip', slope: 25, refOffset: 1000 },
+        ...{ rect: { a: vec(0, 0), b: vec(12000, 9000) }, overhang: 500 },
+      });
+      const ys = [2500, ...cuts, 6800];
+      const ids = ys.slice(1).map((y, i) => ceiling(f, vec(3000, ys[i] as number), vec(9000, y), 1900));
+      ids.forEach((slabId) => f.run('slab.joinRoof', { slabId, roofId }));
+      return ids.map((id) => ceilingMeasures(f.model, slabOf(f, id))!);
+    };
+    const sum = (list: ReturnType<typeof plan>, k: 'area' | 'volume') => list.reduce((s, m) => s + m[k], 0);
+    const [one, two] = [plan([]), plan([5200])];
+    expect(sum(two, 'area') / 1e6).toBeCloseTo(sum(one, 'area') / 1e6, 1);
+    expect(sum(two, 'volume') / 1e9).toBeCloseTo(sum(one, 'volume') / 1e9, 1);
+  });
+
   it('stěna kolmá k okapu (dělicí příčka pod střechu) strop nezkrátí', () => {
     const { f, roofId } = shed(20);
     const id = ceiling(f, vec(0, 2000), vec(6000, 5000), 2700);

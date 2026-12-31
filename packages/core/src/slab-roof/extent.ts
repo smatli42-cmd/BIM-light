@@ -137,6 +137,26 @@ function shadow(polys: readonly PlanePolygon[], down: Vec2): PlanePolygon[] {
   );
 }
 
+/**
+ * Prodloužení, které patří sousednímu stropu: dva stropy vedle sebe se k téže rovině prodlouží každý svým pruhem po
+ * spádu. Bez toho by strop napojený k více okapům (valba) obešel souseda za rohem a oba by se tam překryly.
+ */
+function besideParts(model: Model, slab: Slab, downs: readonly Vec2[]): PlanePolygon[] {
+  const near = allSlabs(model).filter(
+    (s) =>
+      s.id !== slab.id &&
+      s.slabFunction === 'ceiling' &&
+      s.storeyId === slab.storeyId &&
+      s.roofJoin?.roofId === slab.roofJoin?.roofId &&
+      canJoinStatus(s.status, slab.status),
+  );
+  if (!near.length) return [];
+  return downs.flatMap((down) => {
+    const own = shadow(planePolygon(slab.outline), down).map((p) => p.outer);
+    return near.flatMap((s) => difference(shadow(planePolygon(s.outline), down), own));
+  });
+}
+
 /** Části prodloužení, kam strop nesmí: za překážkou a mimo střechu. */
 export function blockedParts(
   model: Model,
@@ -147,8 +167,11 @@ export function blockedParts(
   const own = [slab.outline];
   const strips = parts.map((p) => ({ down: p.down, area: difference(planePolygon(p.ring), own) }));
   const list = obstacles(model, slab);
+  const downs = parts.flatMap((p, i) => (parts.findIndex((q) => q.down === p.down) === i ? [p.down] : []));
+  const beside = besideParts(model, slab, downs);
   return strips.flatMap(({ down, area }) => [
     ...difference(area, roof),
+    ...(beside.length ? intersectPolys(area, beside) : []),
     ...list.flatMap(({ ring, wall }) => {
       if (wall && along(ring, down)) return [];
       const hit = intersectPolys(area, planePolygon(ring));
