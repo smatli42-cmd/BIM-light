@@ -17,7 +17,8 @@ balkonu.
 1. Nejrychleji: u schodiště nastav *Zábradlí po nakreslení* (vlevo / vpravo / obě strany) – zábradlí se
    vytvoří se schodištěm.
 2. Nástroj **Zábradlí** v paletě vlevo (*Shift+R*), v info boxu zvol trasu:
-   - **Volně** – kliky body trasy, Enter / dvojklik dokončí, Backspace ubere bod;
+   - **Volně** – kliky body trasy, nebo směr myší, délka a Enter (`2500` Enter, dolů `1200` Enter; *Tab* = úhel).
+     Enter bez čísla / dvojklik trasu dokončí, Backspace ubere číslici, pak bod;
    - **Na schodiště** – klik do schodiště u strany, kam zábradlí patří;
    - **Po hraně desky** – klik na první a poslední hranu desky (Enter = jen jedna hrana).
 3. Výšku madla nech prázdnou – spočítá se podle normy; vyplň ji jen, když chceš jinou.
