@@ -2,7 +2,8 @@
 // hranice vrstev mezi různými materiály, hranice nosného jádra, dělicí čára stejného materiálu. Společné pro
 // půdorys stěn i řez (stěny, desky, střechy po vrstvách). Čáry dodají položky kresby prvku (layered/look.ts),
 // vypnutá položka = nic; co se při které podrobnosti kreslí, je v katalogu položek.
-import type { Primitive, Stroke } from '../drawing/primitives.ts';
+import { setEdgeOwners } from '../drawing/edge-owners.ts';
+import type { Primitive, PrimitiveSource, Stroke } from '../drawing/primitives.ts';
 import { chain } from '../junction/chain.ts';
 import { neighbours, subEdges, type SubEdge } from '../junction/edges.ts';
 import type { Vec2 } from '../geometry/index.ts';
@@ -58,6 +59,9 @@ function lineOf(items: readonly CutLineItem[], p: CutLinePiece, q: CutLinePiece 
   return core ? edge('hranice jádra', core) : edge('hranice vrstvy', a.layer ?? b.layer);
 }
 
+/** Hrana ke kreslení; `beside` = prvek z druhé strany (spára patří oběma). */
+type SharedEdge = SubEdge & { readonly beside: number | null };
+
 /** Čáry všech prvků najednou. */
 export function drawCutLines(items: readonly CutLineItem[], pieces: readonly CutLinePiece[]): Primitive[] {
   const set = subEdges(pieces.map((p) => p.polygon));
@@ -67,7 +71,7 @@ export function drawCutLines(items: readonly CutLineItem[], pieces: readonly Cut
       onCap(set.points[e.ia] as Vec2, set.points[e.ib] as Vec2, c),
     );
   // Čáry se stejným perem, barvou a typem se skládají přes prvky: roh je jedna souvislá čára.
-  const groups = new Map<string, { stroke: Stroke; role: Role; edges: SubEdge[] }>();
+  const groups = new Map<string, { stroke: Stroke; role: Role; edges: SharedEdge[] }>();
   set.edges.forEach((e, i) => {
     const j = nb[i] ?? -1;
     const other = j >= 0 ? (set.edges[j] as SubEdge).owner : -1;
@@ -78,15 +82,24 @@ export function drawCutLines(items: readonly CutLineItem[], pieces: readonly Cut
     const { role, stroke } = line;
     const k = `${role}|${stroke.pen}|${stroke.color}|${stroke.lineType}`;
     const grp = groups.get(k) ?? { stroke, role, edges: [] };
-    grp.edges.push(e);
+    grp.edges.push({ ...e, beside: q?.item ?? null });
     groups.set(k, grp);
   });
   const out: Primitive[] = [];
   for (const { stroke, role, edges } of groups.values()) {
     for (const run of chain(set, edges)) {
-      const owner = pieces[(edges[run.first] as SubEdge).owner] as CutLinePiece;
-      const elementId = (items[owner.item] as CutLineItem).elementId;
-      out.push({ kind: 'line', points: run.points, closed: run.closed, stroke, source: { elementId, role } });
+      const idOf = (item: number) => (items[item] as CutLineItem).elementId;
+      const mine = (e: SharedEdge) => idOf((pieces[e.owner] as CutLinePiece).item);
+      const source: PrimitiveSource = { elementId: mine(edges[run.first] as SharedEdge), role };
+      setEdgeOwners(
+        source,
+        run.edges.map((i) => {
+          const e = edges[i] as SharedEdge;
+          const ids = [mine(e), ...(e.beside === null ? [] : [idOf(e.beside)])];
+          return { a: set.points[e.ia] as Vec2, b: set.points[e.ib] as Vec2, elementIds: [...new Set(ids)] };
+        }),
+      );
+      out.push({ kind: 'line', points: run.points, closed: run.closed, stroke, source });
     }
   }
   return out;

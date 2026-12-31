@@ -9,7 +9,7 @@ import { slotOf } from '../item/mount-types.ts';
 import type { Model } from '../model/types.ts';
 
 type Line = Extract<Primitive, { kind: 'line' }>;
-type Seg = readonly [Vec2, Vec2];
+export type Seg = readonly [Vec2, Vec2];
 
 /** Totožné čáry se liší nejvýš o tolik (mm); zbytek kratší než 1 mm se nekreslí. */
 const SAME = 0.2;
@@ -24,7 +24,7 @@ const isHidden = (p: Primitive): p is Line =>
 const isSolid = (p: Primitive): p is Line =>
   p.kind === 'line' && p.stroke.lineType === 'solid' && p.source.role === 'pohledová hrana';
 
-const segsOf = (p: Line): Seg[] =>
+export const segsOf = (p: Line): Seg[] =>
   p.points.flatMap((a, i): Seg[] => {
     const b = p.points[i + 1] ?? (p.closed ? p.points[0] : undefined);
     return b && Math.hypot(b.x - a.x, b.y - a.y) > 1e-6 ? [[a, b]] : [];
@@ -32,7 +32,7 @@ const segsOf = (p: Line): Seg[] =>
 const lengthOf = (p: Line) => segsOf(p).reduce((s, [a, b]) => s + Math.hypot(b.x - a.x, b.y - a.y), 0);
 
 /** Úsek první úsečky, podél kterého jde `o` ve vzdálenosti od `near` do `far`, v mm od začátku; null = nejde. */
-function shared([a, b]: Seg, o: Seg, near = 0, far = SAME): [number, number] | null {
+export function shared([a, b]: Seg, o: Seg, near = 0, far = SAME): [number, number] | null {
   const len = Math.hypot(b.x - a.x, b.y - a.y);
   const [dx, dy] = [(b.x - a.x) / len, (b.y - a.y) / len];
   const [p, q] = o.map((v) => ({

@@ -7,6 +7,8 @@ export interface Run {
   readonly closed: boolean;
   /** Index první hrany běhu v předaném seznamu (kvůli zdroji čáry). */
   readonly first: number;
+  /** Indexy všech hran běhu (komu patří které úseky). */
+  readonly edges: readonly number[];
 }
 
 /** Vynechá body, které leží v přímce se sousedy (zbytky po dělení hran). */
@@ -41,16 +43,18 @@ export function chain(set: EdgeSet, picked: readonly SubEdge[]): Run[] {
   const runs: Run[] = [];
   const walk = (first: number) => {
     const ids = [(picked[first] as SubEdge).ia];
+    const edges: number[] = [];
     let cur: number | undefined = first;
     while (cur !== undefined && !used.has(cur)) {
       used.add(cur);
+      edges.push(cur);
       const e = picked[cur] as SubEdge;
       ids.push(e.ib);
       cur = (from.get(e.ib) ?? []).find((j) => !used.has(j));
     }
     const closed = ids.length > 3 && ids[0] === ids[ids.length - 1];
     const pts = (closed ? ids.slice(0, -1) : ids).map((i) => set.points[i] as Vec2);
-    runs.push({ points: simplify(pts, closed), closed, first });
+    runs.push({ points: simplify(pts, closed), closed, first, edges });
   };
   // Nejdřív otevřené čáry (začínají v bodě bez příchozí hrany), pak smyčky.
   picked.forEach((e, i) => {
