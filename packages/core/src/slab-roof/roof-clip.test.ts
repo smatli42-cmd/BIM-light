@@ -2,6 +2,8 @@
 // 30. 12. 2026): nad stěnou a nad místností bez stropu zůstane celá skladba a stěna k ní dosáhne.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
+import { roofProjection } from '../roof/section.ts';
+import { effectiveFrame } from '../section/frame.ts';
 import { roofSolids } from '../roof/solids.ts';
 import type { Roof } from '../roof/types.ts';
 import { roofSolids3d } from '../solids-3d/roof-solids.ts';
@@ -83,6 +85,16 @@ describe('nálezy z praxe 30. 12. 2026 / slab.joinRoof: střecha se odřízne je
     const { f, roofId } = gable();
     ceiling(f, roofId, 0, 10000);
     expect(roofSolids(f.model, roofOf(f, roofId))).toHaveLength(14);
+  });
+
+  it('pohled na štít: styk vrstev nad stropem nekreslí druhou čáru (průmět roviny nemá díry)', () => {
+    const { f, roofId } = gable();
+    ceiling(f, roofId, 300, 9700);
+    const [id = ''] = f.run('section.create', { start: vec(12000, -1000), end: vec(12000, 9000) });
+    const frame = effectiveFrame(f.model.sectionPresets, f.model.sections[id]!);
+    const shapes = roofProjection(f.model, roofOf(f, roofId), frame, null).flatMap((p) => p.shapes);
+    expect(shapes.length).toBeGreaterThan(0);
+    expect(shapes.flatMap((s) => s.holes)).toEqual([]);
   });
 
   it('3D: hrany rozdělené roviny vedou jen po jejím povrchu', () => {

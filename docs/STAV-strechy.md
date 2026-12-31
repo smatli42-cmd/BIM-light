@@ -316,8 +316,10 @@ Krov (S4) je v `docs/STAV-krov.md`.
      plynule. Vrstvy stropu nad společnými se navíc oříznou horním lícem společných vrstev střechy.
   4. Prodloužení: vrcholy obrysu stropu nejdál po spádu napojené roviny se posunou za okap, pokos pak strop
      ořízne. V půdorysu se kreslí nakreslený (editovatelný) obrys; prodloužení je v řezu, 3D, výkazu a IFC.
+     Od 31. 12. 2026 jen po líc stěny procházející výškou stropu, po sousední strop a po obrys střechy
+     (`slab-roof/extent.ts`); otvor ve stropu platí i pro prodlouženou část.
   5. Výchozí roviny = šikmé roviny, nad kterými strop leží (sedlová obě, valbová čtyři). Zúžení skladby platí
-     v celé rovině střechy nad výškou vnějšího koutu (i mimo půdorys stropu).
+     od 31. 12. 2026 jen v půdorysu stropu (`roof-clip.ts`); hlava příčky mezi dvěma stropy se bere jako strop.
   6. Výchozí horní hrana nového stropu = výška podlaží (Revit Ceiling: odsazení od podlaží).
   7. Výkaz: plocha napojeného stropu = spodní líc (podhled), objem = vrstvy po pokosu. Priority spojování
      (kontrola „izolace nad nosnou vrstvou“) strop podkroví nekontrolují – má skladbu střechy.
@@ -399,8 +401,7 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 
 ## Otevřené
 
-- Napojený strop: strop jen na jednu střechu; zúžení skladby
-  střechy omezit na půdorys stropu (L-střecha s podkrovím jen v části).
+- Napojený strop: strop jen na jednu střechu.
 
 - Změna domovského podlaží zatím jen u střechy; desky, trámy, stěny a místnosti ji nemají (stejný nedostatek –
   řešit obecně jako `element.setStorey` se stejnou volbou zachovat výšku / odsazení).

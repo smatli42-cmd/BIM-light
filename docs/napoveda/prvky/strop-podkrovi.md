@@ -33,6 +33,10 @@ Strop se napojí na všechny šikmé roviny, nad kterými leží (sedlová stře
 V půdorysu se kreslí nakreslený obrys (ten upravuješ úchyty); prodloužení ke střeše je vidět v řezu, 3D,
 výkazu a IFC.
 
+Prodloužení skončí nejdál na líci stěny, která prochází výškou stropu, na sousedním stropě nebo na obrysu
+střechy. Střecha přijde o společné vrstvy jen nad stropem: nad stěnou vedle něj zůstane celá skladba a připojená
+stěna k ní dosáhne. Otvor ve stropu platí i pro prodlouženou část.
+
 ## Typický postup – podkroví se stropem pod hřebenem
 
 1. Podlaží podkroví, sedlová střecha R1 (viz [Podlaží](napoveda:podlazi)).

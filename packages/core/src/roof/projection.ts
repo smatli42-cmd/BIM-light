@@ -4,6 +4,7 @@
 // střecha za řezem nenakreslila vůbec a krokve pod ní by „visely“ ve vzduchu. Jen výpočet.
 import { unionRings, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec3 } from '../covering/frame.ts';
+import { isSlit } from '../footing/rings.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { toFrame, type SectionFrame, type SectionPart } from '../section/frame.ts';
 import type { DepthPoint } from '../section/body-depth.ts';
@@ -61,6 +62,10 @@ export function solidsSilhouette(
       faces.push(near.map((p) => ({ x: snap(p.u), y: snap(p.z), d: p.d - part.d0 })));
     }
   if (!faces.length) return null;
-  const shapes = unionRings(faces.map((r) => r.map(({ x, y }): Vec2 => ({ x, y }))));
+  // Díra bez šířky je jen zaokrouhlení na styku dvou vrstev – kreslila by se jako druhá čára.
+  const shapes = unionRings(faces.map((r) => r.map(({ x, y }): Vec2 => ({ x, y })))).map((p) => ({
+    outer: p.outer,
+    holes: p.holes.filter((h) => !isSlit(h)),
+  }));
   return shapes.length ? { shapes, depth: Math.max(0, depth), faces } : null;
 }
