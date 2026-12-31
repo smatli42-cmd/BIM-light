@@ -7,6 +7,7 @@ import { openFixtures } from '../../session/fixtures.ts';
 import { openNewFurniture } from '../../session/new-furniture.ts';
 import type { Session } from '../../session/session.ts';
 import { is3DFocused } from '../../view3d/state.ts';
+import { NOT_IN_3D } from '../../view3d/tool-3d.ts';
 import { openOrganizer, pick } from '../sheet/organizer-actions.ts';
 import { WallTypePick } from '../layout/QuickPick.tsx';
 import { useSession } from '../use-session.ts';
@@ -15,6 +16,29 @@ import { setEntries } from './main-entries.ts';
 import { MODEL_SET, SHEET_SET } from './main-sets.ts';
 import { terrainSelected } from '../../session/terrain-ui.ts';
 import { openTerrain } from '../terrain/open.ts';
+
+/** Nástroj Kóta se zvoleným způsobem: jednotlivé líce, nebo celá stěna (návrhy 12-30 A7). */
+function pickDimension(s: Session, pick: 'faces' | 'wall') {
+  // Rozdělanou kótu stejným způsobem volba nezahodí.
+  if (s.tool.id === 'dimension' && s.options.dimPick === pick) return;
+  s.options.dimPick = pick;
+  s.setTool('dimension');
+  s.changed();
+}
+
+/** Položka nabídky Celá stěna. */
+export const dimensionEntry = (s: Session, pick: 'wall'): Omit<PalEntry, 'icon'> => ({
+  hint: is3DFocused(s) ? NOT_IN_3D : 'Řetěz celé stěny i s otvory: klik na stěnu, druhý klik ho položí',
+  pressed: s.tool.id === 'dimension' && s.options.dimPick === pick,
+  disabled: is3DFocused(s),
+  run: () => pickDimension(s, pick),
+});
+
+/** Položka Kóta v téže nabídce; klik na samotnou ikonu nechá naposledy zvolený způsob. */
+export const dimensionChoice = (s: Session): Pick<PalEntry, 'pressed' | 'choose'> => ({
+  pressed: s.tool.id === 'dimension' && s.options.dimPick === 'faces',
+  choose: () => pickDimension(s, 'faces'),
+});
 
 export function MainPalette({ s }: { s: Session }) {
   useSession(s);
@@ -40,6 +64,7 @@ export function MainPalette({ s }: { s: Session }) {
     },
     'place-view': organizer,
     'place-table': organizer,
+    'dim-wall': dimensionEntry(s, 'wall'),
     terrain: {
       hint: s.model.site?.terrain ? 'Vybere terén' : 'Vloží terén, parcely a letecký snímek z ČÚZK',
       pressed: terrainSelected(s),
@@ -53,6 +78,8 @@ export function MainPalette({ s }: { s: Session }) {
       hint: 'Skříně, stoly, sezení, pulty a vlastní kusy obrázkem',
       run: () => openNewFurniture(s),
     });
+  const dimension = tools.get('tool-dimension');
+  if (dimension) tools.set('tool-dimension', { ...dimension, ...dimensionChoice(s) });
   const fixture = tools.get('tool-fixture');
   if (fixture)
     tools.set('tool-fixture', {

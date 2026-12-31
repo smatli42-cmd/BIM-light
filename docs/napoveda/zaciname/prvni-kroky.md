@@ -34,7 +34,7 @@ kolem dokola nejsou spojené. Víc je na stránce [Místnosti](napoveda:mistnost
 
 1. V části **Dokumentovat** klikni na **Kóta**.
 2. Klikni na jeden líc stěny, na druhý líc a potom na místo, kde má kóta ležet.
-3. Celou stěnu i s okny najednou: v nastavení vlevo zapni **Celou stěnu (řetěz)**, klikni na stěnu a potom na místo
+3. Celou stěnu i s okny najednou: v nabídce **Kóta** zvol **Celá stěna**, klikni na stěnu a potom na místo
    řetězu.
 
 ## Vytisknout do PDF

@@ -92,6 +92,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   section: ['prvky', 'Paleta C – Řez; záložka a seznam řezů'],
   elevation: ['prvky', 'Metoda Pohled (info box Řez); záložka pohledu'],
   dimension: ['prvky', 'Paleta C – Kóta'],
+  'dim-wall': ['prvky', 'Paleta C – nabídka Kóta, Celá stěna'],
   angle: ['prvky', 'Paleta C – Úhel'],
   'level-dim': ['prvky', 'Paleta C – Výšková kóta'],
   'member-joint': ['panely', 'Panel trámů – sekce Pásek, Kleštiny'],

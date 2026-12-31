@@ -216,6 +216,7 @@
   "dimension.delete",
   "dimension.equalize",
   "dimension.flipSide",
+  "dimension.openings",
   "dimension.place",
   "dimension.setAlignGroup",
   "dimension.setLocked",

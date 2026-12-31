@@ -1,6 +1,6 @@
 // Volby kót a stěn, které dřív byly jen na pravém tlačítku (kontrola-menu 3): řádek běžných tlačítek.
 import { useMemo } from 'preact/hooks';
-import type { Wall } from '@bim-light/core';
+import type { Id, Wall } from '@bim-light/core';
 import { dimItems } from '../../interaction/tools/select/dim-items.ts';
 import { arcDimItems, straightenItems, wholeWallItems } from '../../interaction/tools/select/wall-items.ts';
 import type { Session } from '../../session/session.ts';
@@ -32,6 +32,24 @@ export function SelectedDimItems({ s }: { s: Session }) {
 export function inPlan(s: Session): boolean {
   const w = s.windows[s.active];
   return !is3DFocused(s) && (!w || currentTab(s, w).kind === 'plan');
+}
+
+/** Vybrané otvory: šířkové kóty, otvory jedné stěny v jedné řadě (návrhy 12-30 A7; příkaz dimension.openings). */
+export function dimensionOpenings(s: Session, openingIds: readonly Id[]) {
+  s.run('dimension.openings', { openingIds, viewId: s.viewId });
+}
+
+export function OpeningDimButton({ s, ids }: { s: Session; ids: readonly Id[] }) {
+  if (!ids.length || !inPlan(s)) return null;
+  return (
+    <Button
+      testid="openings-dim"
+      title="Kóta šířky každého vybraného otvoru; otvory jedné stěny v jedné řadě"
+      onClick={() => dimensionOpenings(s, ids)}
+    >
+      Okótovat otvory
+    </Button>
+  );
 }
 
 /** Vybraná stěna: okótovat celou, u obloukové vyrovnat a kóta poloměru a tětivy. */

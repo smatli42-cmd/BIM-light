@@ -99,6 +99,8 @@ const OWN_ICONS = {
   // Otvor: půdorys stěny – dva šrafované kusy stěny, mezi nimi prázdný otvor.
   opening: ['M2 9h7v6H2z', 'M15 9h7v6h-7z', 'M2 13l4-4', 'M4 15l5-5', 'M15 13l4-4', 'M17 15l5-5'],
   dimension: ['M4 7v10', 'M20 7v10', 'M4 12h16', 'M6 14l-2-2 2-2', 'M18 10l2 2-2 2'],
+  // Celá stěna: řada tří kót nad stěnou
+  'dim-wall': ['M4 5v8', 'M10 6v6', 'M15 6v6', 'M20 5v8', 'M4 9h16', 'M4 17h16v3H4z'],
   angle: ['M4 20L20 20', 'M4 20L16 6', 'M10 20a6 6 0 0 0-1.6-4.1'],
   // Druh úseku řetězu (plovoucí nabídka I)
   'seg-line': ['M5 19L19 5', 'c:5,19,1.2', 'c:19,5,1.2'],

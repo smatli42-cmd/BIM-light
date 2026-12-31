@@ -8,6 +8,7 @@ import { panelStore } from '../field-picture/panel-memory.ts';
 import { Btn, Strip } from '../field-picture/parts.tsx';
 import { Preview } from '../field-picture/Preview.tsx';
 import { BackToGroup } from '../group-edit/MemberList.tsx';
+import { dimensionOpenings, inPlan } from '../infobox/DimItems.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { TileButton } from '../type-editor/shell/inputs.tsx';
 import { Head, Sections, type PanelSection } from './parts.tsx';
@@ -82,6 +83,15 @@ function Foot({ s, list }: { s: Session; list: readonly Piece[] }) {
   const roof = !!list[0]?.roof;
   return (
     <div class="fp-foot">
+      {!roof && inPlan(s) && (
+        <Btn
+          testid="openings-dim"
+          title="Kóta šířky každého vybraného otvoru; otvory jedné stěny v jedné řadě"
+          onClick={() => dimensionOpenings(s, ids)}
+        >
+          Okótovat otvory
+        </Btn>
+      )}
       {!roof && (
         <Btn testid="window-remove-fill" onClick={() => s.run('opening.removeFill', { openingIds: ids })}>
           Jen otvor (odebrat výplň)

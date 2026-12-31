@@ -77,6 +77,14 @@ export const FOUNDATION_WALLS: PalTool = {
   action: 'foundation-walls',
 };
 
+/** Celá stěna (návrhy 12-30 A7): nástroj Kóta rovnou s volbou „Celou stěnu“; jen v nabídce. */
+export const DIM_WALL: PalTool = {
+  id: 'pal-dim-wall',
+  label: 'Celá stěna',
+  icon: 'dim-wall',
+  action: 'dim-wall',
+};
+
 const MODEL_GROUP: PalGroup = {
   id: 'model',
   name: 'Modelovat',
@@ -127,6 +135,7 @@ const DOC_GROUP: PalGroup = {
       // Kóty 2D ze seznamu PALETTE, které maketa nevypsala, jsou v nabídce Kóty – žádný nástroj nezmizí.
       withMenu(
         t('dimension', 'Kóta', 'dimension'),
+        DIM_WALL,
         t('draftDimAligned', 'Zarovnaná kóta 2D', 'cad-dim-aligned'),
         t('draftDimAngle', 'Úhel 2D', 'cad-dim-angle'),
         t('draftDimValue', 'Přepsat hodnotu kóty', 'cad-dim-value'),

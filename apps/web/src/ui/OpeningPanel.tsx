@@ -10,6 +10,7 @@ import {
 import type { Session } from '../session/session.ts';
 import type { OpeningDefaults } from '../session/opening-defaults.ts';
 import { SchemaForm } from './SchemaForm.tsx';
+import { OpeningDimButton } from './infobox/DimItems.tsx';
 import { NewStatusField } from './infobox/NewStatus.tsx';
 import { OpeningHost, SlabHoleMethod } from './infobox/SlabOpeningInfo.tsx';
 import { WindowInfo } from './infobox/WindowInfo.tsx';
@@ -215,6 +216,7 @@ function SelectedOpenings({ s }: { s: Session }) {
           {w}
         </p>
       ))}
+      <OpeningDimButton s={s} ids={ids} />
       <button onClick={() => s.run('opening.delete', { openingIds: ids })}>
         Smazat <kbd>Del</kbd>
       </button>

@@ -31,6 +31,8 @@ export interface PalEntry {
   /** Stav (úchytka čela), ne zapnutý nástroj – zvýrazní se jen v nabídce. */
   readonly state?: boolean | undefined;
   readonly run: (e: MouseEvent) => void;
+  /** Volba v nabídce, když má udělat víc než klik na ikonu (Kóta: zpět na jednotlivé líce). */
+  readonly choose?: (() => void) | undefined;
   /** Obal tlačítka (rychlá volba typu stěny podržením). */
   readonly wrap?: ((button: VNode) => VNode) | undefined;
 }
@@ -91,7 +93,8 @@ function FamilyMenu(p: {
                 onClick={(e) => {
                   p.close();
                   // Nástroj zapnul už klik na ikonu; volba v nabídce ho nesmí zase vypnout.
-                  if (!(x.id === p.arm && t.pressed)) t.run(e);
+                  if (t.choose) t.choose();
+                  else if (!(x.id === p.arm && t.pressed)) t.run(e);
                 }}
               />
             )
