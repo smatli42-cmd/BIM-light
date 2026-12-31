@@ -12,7 +12,7 @@ import { dimensionPhaseHidden } from './phase-hidden.ts';
 import type { View } from './types.ts';
 
 /** Fakta o kótě pro funkci grafiky (anotace má kategorii „dimension“). */
-export function dimensionFacts(d: Dimension): ElementFacts {
+export function dimensionFacts(d: Pick<Dimension, 'id' | 'annotationLayerId'>): ElementFacts {
   return {
     id: d.id,
     category: 'dimension',

@@ -1,5 +1,5 @@
 // Společné typy interakce aplikace (základ 20: přichytávání, tracker, kóty a výběr jsou jedna služba).
-import type { Dimension, DimRef, Id, Model, Vec2 } from '@bim-light/core';
+import type { Dimension, DimRef, FreeDimension, Id, Model, Vec2 } from '@bim-light/core';
 import type { TypedField } from '../session/typed-check.ts';
 import type { TempDimView } from './temp-layout.ts';
 
@@ -151,6 +151,12 @@ export interface Overlay {
   readonly markers?: readonly Vec2[];
   /** Kóty nesené na myši (ještě nejsou v modelu). */
   readonly draftDims?: readonly Dimension[];
+  /** Živá kóta od prvního kliku ke kurzoru (druhý cíl ještě není). */
+  readonly freeDim?: FreeDimension | null;
+  /** Místa platných kliků (plná tečka barvou výběru, mm). */
+  readonly picks?: readonly Vec2[];
+  /** Co je pod kurzorem, ale další klik to nevezme (čárkovaně barvou varování, mm). */
+  readonly barred?: readonly (readonly Vec2[])[];
   /** Kóty, které se právě táhnou (kreslí se jen jejich náhled). */
   readonly hiddenDims?: readonly Id[];
   /** Zvýrazněný líc (nástroj Kóta, Zarovnat), i hrana desky (D4). */

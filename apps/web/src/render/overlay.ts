@@ -117,6 +117,27 @@ function drawNotes(ctx: Ctx, v: Viewport, notes: NonNullable<Overlay['notes']>) 
   ctx.restore();
 }
 
+/** Místa platných kliků plnou tečkou, co klik nevezme čárkovaně barvou varování. */
+function drawPicks(ctx: Ctx, v: Viewport, o: Overlay) {
+  if (!o.picks?.length && !o.barred?.length) return;
+  ctx.save();
+  ctx.fillStyle = SELECT;
+  for (const m of o.picks ?? []) {
+    const p = v.toScreen(m);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = WARN;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([6, 4]);
+  for (const g of o.barred ?? []) {
+    poly(ctx, v, g, false);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** Náhled, pomocné čáry a zadané body – půdorys i okno řezu. */
 export function drawMarks(ctx: Ctx, v: Viewport, o: Overlay) {
   ctx.strokeStyle = AUX;
@@ -160,6 +181,7 @@ export function drawMarks(ctx: Ctx, v: Viewport, o: Overlay) {
     ctx.stroke();
   }
   drawGuideLines(ctx, (p) => v.toScreen(p), o.guides ?? []);
+  drawPicks(ctx, v, o);
   ctx.strokeStyle = AUX;
   for (const [a, b] of o.lines ?? []) seg(ctx, v.toScreen(a), v.toScreen(b));
   for (const m of o.markers ?? []) {

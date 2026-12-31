@@ -119,6 +119,21 @@ function dimAxisOf(a: BlockDimPick, b: BlockDimPick, cur: Vec2): Axis | null {
   return Math.abs(b.at.x - a.at.x) >= Math.abs(b.at.y - a.at.y) ? 'x' : 'y';
 }
 
+/** Náhled kóty rámu, jejíž druhý bod teprve vzniká (bez odkazů na kresbu). */
+export interface FramePreview {
+  readonly orientation: BlockDim['orientation'];
+  readonly points: readonly [Vec2, Vec2];
+}
+
+/** Živá kóta od bodu `a` k bodu `b` (kurzor nebo bod pod ním) s čárou u kurzoru; null = body splývají. */
+export function framePreview(a: BlockDimPick, b: BlockDimPick, cur: Vec2): FramePreview | null {
+  const known = b.refs.length > 0;
+  const axis = dimAxisOf(a, known ? b : { ...b, refs: [{ kind: 'base' }] }, cur);
+  if (!axis || Math.abs(a.at[axis] - b.at[axis]) < 1e-6) return null;
+  const at = (p: Vec2): Vec2 => (axis === 'x' ? { x: p.x, y: cur.y } : { x: cur.x, y: p.y });
+  return { orientation: axis === 'x' ? 'horizontal' : 'vertical', points: [at(a.at), at(b.at)] };
+}
+
 /** Kóta ze dvou bodů a polohy kurzoru (poloha kótovací čáry); null = body se ke kótě nehodí. */
 export function blockDimFromPicks(a: BlockDimPick, b: BlockDimPick, cur: Vec2): Omit<BlockDim, 'id'> | null {
   const axis = dimAxisOf(a, b, cur);

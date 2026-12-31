@@ -1,5 +1,6 @@
 // Kóta 2D v motoru úprav (standard ručního kreslení 2.20; kontrola rozdílu): klik na úchyt je bod, od kterého
 // vede gumová čára a Shift (standard 2.2), i když krok kóty nese položku pod kurzorem.
+import { dimValue } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import type { DraftEditEngine } from './engine.ts';
 
@@ -22,6 +23,25 @@ describe(`${T}: kóta v motoru úprav`, () => {
     const engine = (h.draft.edit as unknown as { engine: DraftEditEngine }).engine;
     expect(engine.inputs).toHaveLength(1);
     expect(engine.lastPoint()).toEqual({ x: 10, y: 0 });
+  });
+
+  it('zpetna-vazba 2026-12-31: kóta 2D od prvního bodu jde ke kurzoru; do kresby se nic nezapíše', () => {
+    const s = new Session();
+    const blockId = newSymbol(s) ?? '';
+    s.run('draft.create', { blockId, shape: { kind: 'line', a: { x: 10, y: 0 }, b: { x: 10, y: 30 } } });
+    const h = new Editor2DInput(s, blockId);
+    h.v.zoomToBox(-5, -5, 55, 35);
+    s.setTool('draftDimAligned');
+    h.down(h.v.toScreen({ x: 10, y: 0 }), 0, false, false);
+    h.up();
+    h.move(h.v.toScreen({ x: 42, y: 9 }), false, true);
+    const engine = (h.draft.edit as unknown as { engine: DraftEditEngine }).engine;
+    const dims = (m: typeof s.model | null) =>
+      Object.values(m?.drafts ?? {}).flatMap((d) => (d.shape.kind === 'dim' ? [d.shape] : []));
+    const [live] = dims(engine.preview());
+    expect(live && Math.round(dimValue(live.dim, live.points))).toBe(32);
+    expect(dims(s.model)).toEqual([]);
+    expect(engine.inputs).toHaveLength(1);
   });
 
   it('standard-rucni-kresleni 2.21: dvojklik na kótu v okně Editoru 2D otevře pole okna; číslo posune čáru', () => {

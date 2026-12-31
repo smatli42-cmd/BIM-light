@@ -77,6 +77,23 @@ describe('editor razítka V3b – opravy z kontroly rozdílu', () => {
     expect(input.dims.picks[0]?.at).toEqual({ x: 20, y: 22 });
   });
 
+  it('zpetna-vazba 2026-12-31: od prvního bodu jde živá kóta ke kurzoru, nad druhým bodem ukáže budoucí míru', () => {
+    const { s, blockId, input, scr } = setup();
+    input.mode = 'dim';
+    const wide = () => {
+      const [a, b] = input.dims.live()?.points ?? [];
+      return a && b ? Math.round(Math.abs(b.x - a.x)) : null;
+    };
+    input.move(scr({ x: 40, y: 0 }), false, false);
+    expect(wide()).toBeNull();
+    input.dims.down({ x: 40, y: 0 });
+    input.move(scr({ x: 65, y: 14 }), false, false);
+    expect(wide()).toBe(25);
+    input.move(scr({ x: 0.5, y: 14 }), false, false);
+    expect(wide()).toBe(40);
+    expect(s.model.titleBlocks[blockId]?.dims ?? {}).toEqual({});
+  });
+
   it(`${T}: značka nad čarou ukazuje její bližší konec – tam se kóta naváže`, () => {
     const { s, blockId, input, scr } = setup();
     input.mode = 'dim';

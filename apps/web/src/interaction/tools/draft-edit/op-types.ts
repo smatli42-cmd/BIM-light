@@ -52,6 +52,10 @@ export interface EditOp {
   steps(v: OpView): readonly EditStep[];
   /** Příkaz pro náhled a provedení; `next` = kandidát posledního kroku (kurzor). */
   command(v: OpView, next: EditInput): EditCmd | null;
+  /**
+   * Náhled mezikroku (kóta 2D od prvního kliku): příkaz, který se jen ukáže; klik pokračuje dalším krokem.
+   */
+  peek?(v: OpView, next: EditInput): EditCmd | null;
   /** Popisky polí trackeru pro aktuální krok (nejvýš 2); null = nic se nepíše. */
   fields?(v: OpView): readonly string[] | null;
   /** Která čísla pole berou (katalog-kresleni 2.5); neuvedené = kladné. */

@@ -33,6 +33,14 @@ export const DIM_RADIUS = onArc('radius', 'Kóta poloměru');
 export const DIM_DIAMETER = onArc('diameter', 'Kóta průměru');
 export const DIM_ARC = onArc('arcLength', 'Délka oblouku');
 
+const angleCmd = (v: OpView, a: EditInput, b: EditInput, at: Vec2) =>
+  a.id && b.id
+    ? {
+        name: 'draft.dimension',
+        params: { ...look(v), dim: 'angle', of: [a.id, b.id], near: [xy(a.point), xy(b.point)], at: xy(at) },
+      }
+    : null;
+
 export const DIM_ANGLE: EditOp = {
   steps: () => [
     pick('Kóta úhlu: klikni na první čáru'),
@@ -41,17 +49,12 @@ export const DIM_ANGLE: EditOp = {
   ],
   command(v, next) {
     const [a, b] = v.inputs;
-    if (!a?.id || !b?.id) return null;
-    return {
-      name: 'draft.dimension',
-      params: {
-        ...look(v),
-        dim: 'angle',
-        of: [a.id, b.id],
-        near: [xy(a.point), xy(b.point)],
-        at: xy(next.point),
-      },
-    };
+    return a && b ? angleCmd(v, a, b, next.point) : null;
+  },
+  /** Nad druhou čárou je vidět budoucí úhel (pokyn uživatele 2026-12-31). */
+  peek(v, next) {
+    const [a, b] = v.inputs;
+    return a && !b && next.id !== a.id ? angleCmd(v, a, next, next.point) : null;
   },
 };
 
@@ -61,6 +64,16 @@ const onLine = (v: OpView, i: EditInput | undefined) => {
   return !!d && !!i && !!pickedEdge(d, i.point);
 };
 const pickOf = (i: EditInput) => ({ point: xy(i.point), ...(i.id && { id: i.id }) });
+
+const alignedCmd = (v: OpView, picks: readonly EditInput[], at: Vec2) => ({
+  name: 'draft.dimension',
+  params: {
+    ...v.create(),
+    dim: v.opt.has('Z') ? 'aligned' : 'linear',
+    picks: picks.map(pickOf),
+    at: xy(at),
+  },
+});
 
 /**
  * Kóta (AutoCAD DIM / DIMLINEAR, Archicad; standard 2.20): klik na úchyt = bod, na čáru = čára. Po čáře klik
@@ -83,11 +96,12 @@ export const DIM_ALIGNED: EditOp = {
   command(v, next) {
     const [a, b] = v.inputs;
     if (!a) return null;
-    const picks = b ? [pickOf(a), pickOf(b)] : [pickOf(a)];
-    return {
-      name: 'draft.dimension',
-      params: { ...v.create(), dim: v.opt.has('Z') ? 'aligned' : 'linear', picks, at: xy(next.point) },
-    };
+    return alignedCmd(v, b ? [a, b] : [a], next.point);
+  },
+  /** Od prvního kliku jde kóta ke kurzoru, nad druhým bodem ukáže budoucí míru (pokyn uživatele 2026-12-31). */
+  peek(v, next) {
+    const [a, b] = v.inputs;
+    return a && !b ? alignedCmd(v, [a, next], next.point) : null;
   },
 };
 

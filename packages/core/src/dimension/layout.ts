@@ -25,7 +25,7 @@ import type { Model } from '../model/types.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
 import { arcLine, measuredFace } from './arc-dim.ts';
 import { readableAngle, textOffset, textPlace } from './layout-text.ts';
-import { angleGeometry, dimensionProblem, facePath, isArcPath } from './measure.ts';
+import { angleGeometry, dimensionProblem, facePath, isArcPath, type AngleGeometry } from './measure.ts';
 import {
   isRadial,
   type AngularDimension,
@@ -55,7 +55,7 @@ export { readableAngle } from './layout-text.ts';
  * Odkazová čára od prvku (s mezerou) ke kótovací čáře a kus za ni; s pevnou délkou (Revit „Fixed to
  * Dimension Line“) začíná nejvýš `fixed` před kótovací čarou.
  */
-function extension(
+export function extension(
   from: Vec2,
   to: Vec2,
   gap: number,
@@ -69,7 +69,7 @@ function extension(
   return [start, add(to, mul(d, over))];
 }
 
-function straight(
+export function straight(
   a: Vec2,
   b: Vec2,
   ext: [Vec2, Vec2][],
@@ -176,14 +176,23 @@ function angularLayout(
   paper: DimensionSettings,
 ): DimensionLayout | null {
   const g = angleGeometry(model, d.wallIds);
-  if (!g) return null;
+  return g && angleLayout(g, d.radius, k, paper);
+}
+
+/** Oblouk úhlové kóty mezi dvěma směry z vrcholu. */
+export function angleLayout(
+  g: Pick<AngleGeometry, 'vertex' | 'dirs'>,
+  radius: number,
+  k: number,
+  paper: DimensionSettings,
+): DimensionLayout {
   const [da, db] = g.dirs;
-  const a0 = add(g.vertex, mul(da, d.radius));
+  const a0 = add(g.vertex, mul(da, radius));
   const sweep = Math.atan2(da.x * db.y - da.y * db.x, da.x * db.x + da.y * db.y);
   const n = 24;
   const line = Array.from({ length: n + 1 }, (_, i) => rotate(a0, g.vertex, (sweep * i) / n));
   const bis = norm(add(da, db));
-  const textAt = add(g.vertex, mul(bis, d.radius + textOffset(paper) * k));
+  const textAt = add(g.vertex, mul(bis, radius + textOffset(paper) * k));
   const tangent = (p: Vec2) => leftNormal(norm(sub(p, g.vertex)));
   const first = line[0] ?? a0;
   const last = line[n] ?? a0;

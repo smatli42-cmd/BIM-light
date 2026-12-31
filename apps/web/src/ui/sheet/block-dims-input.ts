@@ -14,7 +14,9 @@ import {
   frameOwner,
   type BlockDim,
   type BlockDimPick,
+  framePreview,
   type DimFrame,
+  type FramePreview,
   type SnapResult,
   type Vec2,
 } from '@bim-light/core';
@@ -129,6 +131,20 @@ export class BlockDims {
     return a && b && this.cur ? blockDimFromPicks(a, b, this.cur) : null;
   }
 
+  /** Živá kóta od prvního bodu ke kurzoru nebo k bodu pod ním (pokyn uživatele 2026-12-31). */
+  live(): FramePreview | null {
+    const [a, b] = this.picks;
+    if (!a || b || !this.cur) return null;
+    const to = this.hover ? this.anchored(this.hover) : { refs: [], at: this.cur };
+    return framePreview(this.anchored(a), to, this.cur);
+  }
+
+  /** Bod tam, kam se kóta doopravdy naváže (u čáry její bližší konec). */
+  private anchored(p: BlockDimPick): BlockDimPick {
+    const [b, ref] = [this.block, p.refs[0]];
+    return { ...p, at: (b && ref && blockRefPoint(this.s.model, b, ref)) ?? p.at };
+  }
+
   /** Klik nástroje Kóta: na kótě bez rozdělané kóty ji vybere, jinak bod nebo umístění. */
   down(p: Vec2) {
     touchStroke(this.s, this, () => this, undoFloor(this.s));
@@ -151,7 +167,7 @@ export class BlockDims {
     const b = this.block;
     if (!h || !b) return null;
     const ref = h.refs[0];
-    const at = (ref && blockRefPoint(this.s.model, b, ref)) ?? h.at;
+    const { at } = this.anchored(h);
     const snap = this.snapRes;
     if (snap?.snap && Math.hypot(snap.point.x - at.x, snap.point.y - at.y) < 1e-6)
       return { point: at, label: snapLabel(snap) };

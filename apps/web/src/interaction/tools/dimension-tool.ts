@@ -1,5 +1,6 @@
 // Nástroj Kóta (pravidla-interakce, kóty 2, 3, 7, 11; základ 25): klikají se líce, každý jen jednou;
 // od druhého líce vzniká řada kót, která se celá nese na myši. Klik do prázdna řadu usadí a ukončí,
+// Od prvního kliku jde z vybraného líce živá kóta ke kurzoru (dimension-live.ts, pokyn uživatele 2026-12-31).
 // Shift+klik líc přeskočí úsek, Esc řadu nechá na místě. Kóty vzniknou až kliknutím (jeden krok Undo).
 // Desky D4: kótovat jde i hrany a rohy obrysu desky a otvoru v desce. 2D kresba (připomínka uživatele
 // 2026-12-01): body a hrany čar jako u desky; klik na úsek a do volna = délka (u oblouku poloměr / průměr).
@@ -10,6 +11,7 @@ import {
   type DimRef,
   type FaceHit,
   type FaceRef,
+  type Vec2,
   findWall,
   isOutlineRef,
   pickOutlineRef,
@@ -18,6 +20,7 @@ import {
   selectableWallGeometry,
 } from '@bim-light/core';
 import { FACE_PX, type Session } from '../../session/session.ts';
+import { faceLine, liveDimension, NO_LIVE, spotOn } from './dimension-live.ts';
 import { WholeWallPick } from './whole-wall-pick.ts';
 import { commitDrafts, draftOf, placeDrafts, type DraftItem, type Placed } from '../placing.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
@@ -63,6 +66,10 @@ export class DimensionTool implements Tool {
   readonly id = 'dimension';
   private prev: DimRef | null = null;
   private used: DimRef[] = [];
+  /** Místa kliknutí na vybraných lících. */
+  private spots: Vec2[] = [];
+  private live = NO_LIVE;
+  private last: PointerInfo | null = null;
   private items: DraftItem[] = [];
   private placed: Placed | null = null;
   /** Poloměr / průměr: první klik na oblouk, druhý do volna (hlášení uživatele 2026-11-26). */
@@ -85,6 +92,7 @@ export class DimensionTool implements Tool {
     if (this.wallMode) return this.whole.hint();
     if (!this.prev)
       return 'Klikni na první líc, čelo volného konce, hranu otvoru, hranu či roh desky, nebo 2D čáru či její bod.';
+    if (this.live.barred) return 'Tento líc s vybraným kótovat nejde: není rovnoběžný.';
     if (this.radial && !this.items.length)
       return 'Klik do volna = poloměr / průměr (volba v info boxu); druhý líc nebo hrana = vzdálenost.';
     if (!this.items.length) return 'Klikni na druhý rovnoběžný líc (u obloukové stěny hranu přes stěnu).';
@@ -105,11 +113,23 @@ export class DimensionTool implements Tool {
 
   move(p: PointerInfo) {
     if (this.wallMode) return this.whole.move(p);
+    this.last = p;
     this.hover = this.face(p);
+    this.follow(p);
     if (this.radial && !this.items.length)
       this.placed = placeDrafts(this.s, [draftOf(this.radial, 0, this.s.storeyId)], p.world, true);
     if (this.items.length && this.placed)
       this.placed = placeDrafts(this.s, this.placed.drafts, p.world, p.alt);
+  }
+
+  /** Líc pod kurzorem, který v řadě ještě není. */
+  private get target(): DimRef | null {
+    const ref = this.hover && refOf(this.hover);
+    return ref && !this.used.some((u) => same(u, ref)) ? ref : null;
+  }
+
+  private follow(p: PointerInfo) {
+    this.live = this.prev ? liveDimension(this.s, this.prev, this.target, p.world) : NO_LIVE;
   }
 
   down(p: PointerInfo) {
@@ -134,13 +154,13 @@ export class DimensionTool implements Tool {
       this.remember();
       this.prev = ref;
       this.used = [ref];
+      this.spots = [spotOn(this.s, ref, p.world)];
       this.radial = radialOf(this.s, ref);
       return;
     }
     if (p.shift && this.items.length) {
       this.remember();
-      this.prev = ref;
-      this.used = [...this.used, ref];
+      this.take(ref, p);
       return;
     }
     this.add(ref, p);
@@ -159,10 +179,17 @@ export class DimensionTool implements Tool {
     this.remember();
     this.radial = null;
     this.items = [...this.items, { kind: 'linear', ownerRef: 1, ...pair }];
-    this.prev = ref;
-    this.used = [...this.used, ref];
+    this.take(ref, p);
     const drafts = this.items.map((it, i) => draftOf(it, i, this.s.storeyId));
     this.placed = placeDrafts(this.s, drafts, p.world, true);
+  }
+
+  /** Další vybraný líc řady. */
+  private take(ref: DimRef, p: PointerInfo) {
+    this.prev = ref;
+    this.used = [...this.used, ref];
+    this.spots = [...this.spots, spotOn(this.s, ref, p.world)];
+    this.live = NO_LIVE;
   }
 
   private finish(p: PointerInfo | null) {
@@ -172,8 +199,8 @@ export class DimensionTool implements Tool {
   }
 
   private remember() {
-    const { prev, used, items, placed, radial } = this;
-    this.back.push({ prev, used, items, placed, radial });
+    const { prev, used, spots, items, placed, radial } = this;
+    this.back.push({ prev, used, spots, items, placed, radial });
   }
 
   private reset() {
@@ -181,6 +208,8 @@ export class DimensionTool implements Tool {
     this.radial = null;
     this.prev = null;
     this.used = [];
+    this.spots = [];
+    this.live = NO_LIVE;
     this.items = [];
     this.placed = null;
   }
@@ -193,6 +222,7 @@ export class DimensionTool implements Tool {
     if (k.key === 'Enter' && this.items.length) return (this.finish(null), true);
     const before = k.key === 'Backspace' ? this.back.pop() : undefined;
     if (before) Object.assign(this, before);
+    if (before && this.last) this.follow(this.last);
     return !!before;
   }
 
@@ -207,13 +237,24 @@ export class DimensionTool implements Tool {
 
   overlay(): Overlay {
     if (this.wallMode) return this.whole.overlay();
-    const faces = [...this.used];
-    if (this.hover) faces.push(refOf(this.hover));
-    const pl = this.placed;
+    const { live, target } = this;
+    const row = this.items.length > 0;
+    // Pod kurzorem jen líc, který klik vezme; vybrané líce jsou silnou čarou a tečkou v místě kliknutí.
+    const faces = target && !live.barred ? [target] : [];
     const markers = faces.flatMap((f) =>
       isOutlineRef(f) && f.vertex !== undefined ? [cornerAt(this.s, f)] : [],
     );
-    return { faces, markers, draftDims: pl?.drafts ?? [], guides: pl?.guide ? [pl.guide] : [] };
+    const pl = row ? this.placed : (live.pair ?? this.placed);
+    return {
+      faces,
+      markers,
+      strong: this.used.flatMap((f) => faceLine(this.s, f)),
+      picks: this.spots,
+      barred: live.barred ? faceLine(this.s, live.barred) : [],
+      freeDim: row || pl ? null : live.free,
+      draftDims: pl?.drafts ?? [],
+      guides: pl?.guide ? [pl.guide] : [],
+    };
   }
 
   tracker(): TrackerField[] | null {

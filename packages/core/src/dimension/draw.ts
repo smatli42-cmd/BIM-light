@@ -25,7 +25,22 @@ export function drawDimension(
   const { set } = look;
   const lay = layoutDimension(model, d, scale, set, shown);
   if (!lay) return [];
-  const src = (role: string) => ({ dimensionId: d.id, role });
+  const value = measureDimension(model, d);
+  const below = lay.belowAt ? openingDimBelow(model, d, value, opts, set) : [];
+  return paintDimensionLayout(d.id, lay, dimensionText(d, value, set), look, scale, below);
+}
+
+/** Kresba rozložené kóty: čáry, značky, číslo a řádky `below` pod čarou. */
+export function paintDimensionLayout(
+  id: string,
+  lay: DimensionLayout,
+  number: string,
+  look: DimensionLook,
+  scale: number,
+  below: readonly string[] = [],
+): Primitive[] {
+  const { set } = look;
+  const src = (role: string) => ({ dimensionId: id, role });
   const line = (points: readonly Vec2[], role: string, stroke: Stroke | null): Primitive[] =>
     stroke ? [{ kind: 'line', points, closed: false, stroke, source: src(role) }] : [];
   const out = line(lay.line, 'kótovací čára', look.line);
@@ -45,7 +60,6 @@ export function drawDimension(
     );
   if (look.text === null) return out;
   const color = look.text;
-  const value = measureDimension(model, d);
   const text = (at: Vec2, t: string, role: string): Primitive => ({
     kind: 'text',
     at,
@@ -57,10 +71,9 @@ export function drawDimension(
     color,
     source: src(role),
   });
-  out.push(text(lay.textAt, dimensionText(d, value, set), 'číslo kóty'));
+  out.push(text(lay.textAt, number, 'číslo kóty'));
   // Kóta otvoru (ČSN 01 3420): pod čarou výška otvoru a v závorce parapet.
   const at = lay.belowAt;
-  const below = at ? openingDimBelow(model, d, value, opts, set) : [];
   if (at)
     below.forEach((t, i) => out.push(text(lineBelow(lay, at, i, set.textHeight * scale), t, 'výška otvoru')));
   return out;

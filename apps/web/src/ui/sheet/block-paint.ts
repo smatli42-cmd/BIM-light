@@ -12,9 +12,10 @@ import {
   titleBlockLogo,
   type Primitive,
 } from '@bim-light/core';
+import { paintDimDraft } from './dim-draft-paint.ts';
 import type { Session } from '../../session/session.ts';
 import { PAPER_BG } from '../../render/paper.ts';
-import { AUX, drawSnapMarker } from '../../render/overlay.ts';
+import { AUX } from '../../render/overlay.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
 import type { BlockInput } from './block-input.ts';
 import { paintImages } from './paper-images.ts';
@@ -97,18 +98,7 @@ function paintDims(r: RenderContext, s: Session, input: BlockInput) {
       else drawPrimitive(r, p, AUX);
     }
   }
-  const preview = input.mode === 'dim' ? input.dims.draft() : null;
-  if (preview)
-    for (const p of drawBlockDim(s.model, b, { ...preview, id: 'náhled' })) drawPrimitive(r, p, AUX);
-  r.ctx.fillStyle = AUX;
-  for (const k of input.dims.picks) {
-    const q = input.v.toScreen(k.at);
-    r.ctx.beginPath();
-    r.ctx.arc(q.x, q.y, 4, 0, Math.PI * 2);
-    r.ctx.fill();
-  }
-  const mark = input.mode === 'dim' ? input.dims.hoverMark() : null;
-  if (mark) drawSnapMarker(r.ctx, input.v.toScreen(mark.point), mark.label);
+  if (input.mode === 'dim') paintDimDraft(r, s, b, input.dims);
 }
 
 /** Celý editor razítka na plátno. */

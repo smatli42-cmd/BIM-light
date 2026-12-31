@@ -6,6 +6,7 @@ import { drawFrameLocks } from './frame-locks.ts';
 import {
   dimensionFacts,
   drawDimension,
+  drawFreeDimension,
   openingDimOptions,
   type Model,
   type Primitive,
@@ -101,6 +102,14 @@ export function render(ctx: CanvasRenderingContext2D, s: Session) {
     const look = dimensionLookIn(s.model.display, s.view, dimensionFacts(d));
     const opts = openingDimOptions(s.model.display, s.view);
     for (const p of drawDimension(s.model, d, s.view.scale, look, opts)) drawPrimitive(r, p, AUX);
+  }
+  if (o.freeDim) {
+    const look = dimensionLookIn(
+      s.model.display,
+      s.view,
+      dimensionFacts({ id: 'náhled', annotationLayerId: '' }),
+    );
+    for (const p of drawFreeDimension(s.model, o.freeDim, s.view.scale, look)) drawPrimitive(r, p, AUX);
   }
   for (const t of o.tempDims ?? []) drawTempDim(ctx, t);
   if (s.tool.id === 'select') {

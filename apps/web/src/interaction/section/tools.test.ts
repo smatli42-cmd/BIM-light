@@ -144,6 +144,24 @@ describe(K, () => {
     expect(s.tool.id).toBe('select');
   });
 
+  it('zpetna-vazba 2026-12-31: Kóta v řezu – od prvního cíle jde živá kóta, nad dalším skutečná míra, jiný směr je označený', () => {
+    const { s, d } = room();
+    s.setTool('dimension');
+    const o = () => d.overlay();
+    const numbers = () => (o().prims ?? []).flatMap((p) => (p.kind === 'text' ? [p.text] : []));
+    d.click(5850, 0);
+    d.move(7000, 1500);
+    expect(numbers().map((t) => t.replace(/\D/g, ''))).toEqual(['1500']);
+    expect(o()).toMatchObject({ strong: [{}], picks: [{ y: 0 }] });
+    d.move(5850, 2736);
+    expect(numbers().map((t) => t.replace(/\D/g, ''))).toEqual(['2740']);
+    d.move(5700, 1000);
+    expect(o().barred).toHaveLength(1);
+    expect(d.runs).toEqual([]);
+    d.key('Escape');
+    expect(o()).toMatchObject({ strong: [], picks: [] });
+  });
+
   it('standard-rucni-kresleni 2.12: Kóta v řezu – Enter usadí řetěz u kurzoru, s jedním cílem nic', () => {
     const { s, d } = room();
     s.setTool('dimension');

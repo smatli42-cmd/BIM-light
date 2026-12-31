@@ -1,6 +1,12 @@
 // Nástroj Kóta myší a klávesnicí (docs/pravidla-interakce-bim-light.md, kóty 2, 3, 7, 11; fronta 51-2): řada líců,
 // klik do prázdna, Shift, Esc a Zpět.
-import type { Dimension } from '@bim-light/core';
+import {
+  dimensionFacts,
+  dimensionLookIn,
+  drawDimension,
+  drawFreeDimension,
+  type Dimension,
+} from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { toolBench } from '../../testing/tool-bench.ts';
 
@@ -75,12 +81,105 @@ describe('standard-rucni-kresleni 2.12: klávesy v nástroji Kóta', () => {
   });
 });
 
+const Z = 'zpetna-vazba 2026-12-31';
+describe(`${Z}: kóta se kreslí od prvního kliku`, () => {
+  /** Čísla, která živá kóta právě ukazuje. */
+  const shown = (b: ReturnType<typeof bench>) => {
+    const { s } = b;
+    const o = s.tool.overlay();
+    const look = dimensionLookIn(s.model.display, s.view, dimensionFacts({ id: 'x', annotationLayerId: '' }));
+    const prims = [
+      ...(o.freeDim ? drawFreeDimension(s.model, o.freeDim, s.view.scale, look) : []),
+      ...(o.draftDims ?? []).flatMap((d) => drawDimension(s.model, d, s.view.scale, look)),
+    ];
+    return prims.flatMap((p) => (p.kind === 'text' ? [p.text.replace(/\s/g, '')] : []));
+  };
+
+  it(`${Z}: po prvním kliku jde kóta z líce ke kurzoru, číslo se mění s myší a v modelu nic není`, () => {
+    const b = bench();
+    const before = b.s.model;
+    b.click(0, 1000);
+    b.move(1200, 1500);
+    expect(shown(b)).toEqual(['1200']);
+    b.move(1850, 2500);
+    expect(shown(b)).toEqual(['1850']);
+    expect(b.s.model).toBe(before);
+    b.key('Escape');
+    expect(shown(b)).toEqual([]);
+    expect(b.s.model).toBe(before);
+  });
+
+  it(`${Z}: vybraný líc je označený trvale a jinak než líc pod myší`, () => {
+    const b = bench();
+    b.move(0, 1000);
+    expect(b.s.tool.overlay()).toMatchObject({ faces: [{ wallId: b.ids[0] }], strong: [], picks: [] });
+    b.click(0, 1000);
+    b.move(1200, 1500);
+    const o = b.s.tool.overlay();
+    expect(o.faces).toEqual([]);
+    expect(o.strong).toHaveLength(1);
+    expect(o.picks?.map((p) => [Math.round(p.x), Math.round(p.y)])).toEqual([[0, 1000]]);
+    b.key('Backspace');
+    expect(b.s.tool.overlay()).toMatchObject({ strong: [], picks: [], freeDim: null });
+  });
+
+  it(`${Z}: nad druhým rovnoběžným lícem kóta přiskočí na něj a ukáže skutečnou míru; klik ji převezme`, () => {
+    const b = bench();
+    b.click(0, 1000);
+    b.move(3060, 1500);
+    expect(shown(b)).toEqual(['3000']);
+    expect(b.s.tool.overlay().faces).toMatchObject([{ wallId: b.ids[1] }]);
+    b.click(3060, 1500);
+    b.click(1500, 5000);
+    expect(b.values()).toEqual([3000]);
+  });
+
+  it(`${Z}: líc, který kótovat nejde, je označený předem a nápověda řekne proč`, () => {
+    const b = bench();
+    b.wall({ x: 6000, y: 6000 }, { x: 10_000, y: 6000 });
+    b.click(0, 1000);
+    b.move(8000, 6000);
+    const o = b.s.tool.overlay();
+    expect(o.barred).toHaveLength(1);
+    expect(o.faces).toEqual([]);
+    expect(b.s.tool.hint()).toContain('kótovat nejde');
+    b.move(3000, 1000);
+    expect(b.s.tool.overlay().barred).toEqual([]);
+  });
+
+  it(`${Z}: u oblouku zůstává poloměr, nad druhým soustředným lícem je vidět vzdálenost`, () => {
+    const b = toolBench();
+    const path = { kind: 'arc', start: { x: 0, y: 0 }, end: { x: 4000, y: 0 }, bulge: 1 };
+    const r = b.s.run('wall.create', { storeyId: b.s.storeyId, typeId: b.s.wallTypeId, path });
+    expect(r.ok).toBe(true);
+    b.s.setTool('dimension');
+    const y = -2000;
+    b.click(2000, y);
+    b.move(2000, -500);
+    expect(b.s.tool.overlay()).toMatchObject({ freeDim: null, draftDims: [{ kind: 'length' }] });
+  });
+
+  it(`${Z}: Úhel – od první stěny jde živý úhel, nad druhou budoucí kóta, rovnoběžná je označená`, () => {
+    const b = bench();
+    b.wall({ x: 0, y: 4500 }, { x: 8000, y: 4500 });
+    b.s.setTool('angle');
+    b.click(0, 1000);
+    b.move(1500, 1500);
+    expect(b.s.tool.overlay()).toMatchObject({ selected: [b.ids[0]], freeDim: { kind: 'angular' } });
+    b.move(3000, 1000);
+    expect(b.s.tool.overlay().barred).toHaveLength(1);
+    b.move(7000, 4500);
+    expect(shown(b)).toEqual(['90°']);
+    expect(b.dims()).toEqual([]);
+  });
+});
+
 describe(`${T} 7: řada kót`, () => {
   it(`${T} 2, 7: líce se klikají po jednom, řada se nese na myši a vznikne až klikem do prázdna`, () => {
     const b = bench();
     const before = b.s.model;
     b.click(0, 1000);
-    expect(b.s.tool.overlay().faces).toHaveLength(2);
+    expect(b.s.tool.overlay().strong).toHaveLength(1);
     b.click(3000, 1000);
     b.click(5000, 1000);
     b.move(4000, 5000);

@@ -12,6 +12,7 @@ import { shapeVertices } from '../drafting/transform.ts';
 import { drawSectionDim } from '../section-dim/draw.ts';
 import { paperDimensionLook } from '../dimension/look.ts';
 import { sheetLook } from './look.ts';
+import type { FramePreview } from './block-dim-pick.ts';
 import type { BlockDim, BlockDimRef, TitleBlock } from './types.ts';
 
 /** Osa, kterou kóta měří: vodorovná x, svislá y. */
@@ -109,7 +110,14 @@ export function pruneBlockDims(m: Model): Model {
 /** Kresba jedné kóty razítka / bloku (i náhled nové kóty v editoru); neplatný odkaz = nic. */
 export function drawBlockDim(m: Model, b: DimFrame, d: BlockDim): Primitive[] {
   const pts = blockDimPoints(m, b, d);
-  if (!pts) return [];
+  return pts ? drawFrameDim(m, d, pts) : [];
+}
+
+/** Kresba živé kóty rámu, která ještě nemá druhý bod. */
+export const drawFramePreview = (m: Model, p: FramePreview): Primitive[] =>
+  drawFrameDim(m, { id: 'náhled', orientation: p.orientation }, [...p.points]);
+
+function drawFrameDim(m: Model, d: Pick<BlockDim, 'id' | 'orientation'>, pts: [Vec2, Vec2]): Primitive[] {
   const look = sheetLook(m.display);
   const g = { ...m.display.baseGraphics, projectionPen: look.g.gridPen };
   return drawSectionDim(d, pts, paperDimensionLook(m.display.paperSizes, g), 1);

@@ -73,19 +73,20 @@ export function UserDimLines(p: {
   );
 }
 
-/** Živý náhled: spojnice k myši po prvním bodu, kótovací čára s odsazením po druhém; značka přichycení. */
+/** Živý náhled: kóta k myši po prvním bodu, kótovací čára s odsazením po druhém; značka přichycení. */
 function DimPreview(p: { pts: readonly Vec2[]; hover: PlaneDragStep | null; at: Place }) {
   const h = p.hover;
   if (!h) return null;
   const X = (x: number) => p.at.x + x * p.at.k;
   const Y = (y: number) => p.at.y - y * p.at.k;
-  const [a, b] = p.pts;
-  const two = a && b && { horizontal: dimHorizontal(p.pts), points: p.pts, offset: dimOffset(p.pts, h.at) };
+  // Od prvního bodu jde kóta ke kurzoru i s číslem (pokyn uživatele 2026-12-31).
+  const pts = p.pts.length === 1 ? [...p.pts, h.at] : p.pts;
+  const [a, b] = pts;
+  const two = a && b && { horizontal: dimHorizontal(pts), points: pts, offset: dimOffset(pts, h.at) };
   const l = two && line(two, p.at);
   const D = l?.h ? DimH : DimV;
   return (
     <g data-testid="asm-udim-preview">
-      {a && !b && <line x1={X(a.x)} y1={Y(a.y)} x2={X(h.at.x)} y2={Y(h.at.y)} class="d-tdim" />}
       {l && <D a={l.a} b={l.b} at={l.at} from={l.from} c="d-dt d-tdim" />}
       {l && a && b && (
         <text x={l.tx} y={l.ty} class="d-tdt" data-testid="asm-udim-live">

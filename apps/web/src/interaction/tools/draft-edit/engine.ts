@@ -130,6 +130,12 @@ export class DraftEditEngine {
     return this.isLast || this.endsWith(n) ? this.op.command(this.view(), n) : null;
   }
 
+  /** Náhled mezikroku (op.peek); příkaz se neprovede, ani když se ukáže. */
+  private peek(): EditCmd | null {
+    const n = this.next;
+    return n && this.step && this.inputs.length ? (this.op.peek?.(this.view(), n) ?? null) : null;
+  }
+
   /** Dokončí klik `n` úpravu dřív (kroky po něm dojdou – kóta jedné čáry klikem mimo, standard 2.20)? */
   private endsWith(n: EditInput): boolean {
     this.inputs.push(n);
@@ -140,7 +146,7 @@ export class DraftEditEngine {
 
   /** Model po úpravě (náhled z jádra, jen když se příkaz změní). */
   preview(): Model | null {
-    const c = this.pending();
+    const c = this.pending() ?? this.peek();
     if (!c) return null;
     const key = JSON.stringify(c);
     if (this.cache?.key !== key || !this.cache.model) {

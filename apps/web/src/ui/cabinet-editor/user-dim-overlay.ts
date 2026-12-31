@@ -50,7 +50,9 @@ function circle(ctx: CanvasRenderingContext2D, p: Vec2, r: number) {
 /** Rozdělaný řetěz: body, od dvou bodů úseky s čárou u kurzoru, jinak gumová čára ke kurzoru. */
 function paintDraft(ctx: CanvasRenderingContext2D, v: Viewport, pts: readonly Vec2[], hover: Vec2 | null) {
   dimStyle(ctx, SELECT);
-  if (pts.length >= 2 && hover) chain(pts, hover).forEach((d) => paintDim(ctx, v, d));
+  // Od prvního bodu jde kóta ke kurzoru i s číslem (pokyn uživatele 2026-12-31).
+  const all = pts.length === 1 && hover ? [...pts, hover] : pts;
+  if (all.length >= 2 && hover) chain(all, hover).forEach((d) => paintDim(ctx, v, d));
   const line = [...pts, ...(hover && pts.length < 2 ? [hover] : [])].map((p) => v.toScreen(p));
   ctx.lineWidth = 1.5;
   ctx.beginPath();

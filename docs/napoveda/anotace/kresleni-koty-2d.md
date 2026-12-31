@@ -39,7 +39,7 @@ kolem kliku. Uzavřené tvary uvnitř zůstanou bez šrafy (**ostrůvky**), **I*
 
 ## Kóty 2D
 
-- **Kóta (DAL)** – jako AutoCAD DIM: klik na **úchyt** (konec, střed) je bod, klik jinam **na čáru** je celá
+- **Kóta (DAL)** – od prvního kliku jde kóta za myší. Jinak jako AutoCAD DIM: klik na **úchyt** (konec, střed) je bod, klik jinam **na čáru** je celá
   čára.
   - Čára a pak klik do volna = délka čáry (oblouk = délka oblouku, kružnice = průměr).
   - **Dvě rovnoběžné čáry** = jejich kolmá vzdálenost; kótovací čára vede místem kurzoru. Bod a čára = kolmá

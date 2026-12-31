@@ -9,6 +9,7 @@ import { PAPER_BG } from '../../render/paper.ts';
 import { drawGrid } from '../../render/grid.ts';
 import { AUX, drawSnapMarker } from '../../render/overlay.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from '../../render/primitives.ts';
+import { paintDimDraft } from '../../ui/sheet/dim-draft-paint.ts';
 import type { Session } from '../../session/session.ts';
 import { outlineUnderlay } from '../../session/part-outline.ts';
 import type { Editor2DInput } from './host.ts';
@@ -45,18 +46,7 @@ function paintDims(r: RenderContext, s: Session, h: Editor2DInput) {
       else drawPrimitive(r, p, AUX);
     }
   }
-  const preview = h.mode === 'dim' ? h.dims.draft() : null;
-  if (preview)
-    for (const p of drawBlockDim(s.model, b, { ...preview, id: 'náhled' })) drawPrimitive(r, p, AUX);
-  r.ctx.fillStyle = AUX;
-  for (const k of h.dims.picks) {
-    const q = h.v.toScreen(k.at);
-    r.ctx.beginPath();
-    r.ctx.arc(q.x, q.y, 4, 0, Math.PI * 2);
-    r.ctx.fill();
-  }
-  const mark = h.mode === 'dim' ? h.dims.hoverMark() : null;
-  if (mark) drawSnapMarker(r.ctx, h.v.toScreen(mark.point), mark.label);
+  if (h.mode === 'dim') paintDimDraft(r, s, b, h.dims);
 }
 
 /** Místa chyb obrysu profilu (ED5): červený kroužek, jen obrazovka. */
