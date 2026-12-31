@@ -68,7 +68,9 @@ export type WorkKind =
   /** Přepočet krovu jedné střechy (generátor trámů). */
   | 'roofFrame'
   /** Pole mřížky prohledané při hledání bodů na hraně (napojení stěn a pasů). */
-  | 'edgeCells';
+  | 'edgeCells'
+  /** Ploška tělesa zkoušená při hledání hloubky v bodě výkresu (zakrývání v řezu a pohledu). */
+  | 'depthFace';
 
 const counts: Record<WorkKind, number> = {
   wallGeometry: 0,
@@ -105,6 +107,7 @@ const counts: Record<WorkKind, number> = {
   roofFrame: 0,
   roofSlope: 0,
   edgeCells: 0,
+  depthFace: 0,
 };
 
 /** Zapíše vykonanou práci (běžně jednu). */

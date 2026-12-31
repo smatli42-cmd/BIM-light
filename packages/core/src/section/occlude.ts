@@ -54,36 +54,34 @@ const rises = (o: Occluder, e: Drawn) => !!o.rise && !!o.front && !o.at && !!e.a
  */
 const CONTACT = { attached: 60, loose: 300 };
 
-/** O kolik je `o` v bodě před `e`, když má aspoň jeden z nich hloubku po ploškách. */
-function bodyGap(o: Occluder, e: Drawn, p: Vec2): number {
+/** O kolik je `o` v bodě před `e` (hloubka `dE`), když má aspoň jeden z nich hloubku po ploškách. */
+function bodyGap(o: Occluder, e: Drawn, p: Vec2, dE = depthAt(e, p)): number {
   const to = (x: Drawn, d: number) => (x.rise && x.front ? Math.max(d, x.rise(p)) : d);
-  const dE = depthAt(e, p);
   // Průřez (hloubka −1), trám a prvek s jednou hloubkou zakryjí i hranu těsně za sebou.
   const tol = o.body || o.front || o.elementId === e.elementId ? FACE_TOL : 0;
   return (Number.isFinite(dE) ? to(e, dE) : e.depth) - to(o, depthAt(o, p)) - tol;
 }
 
 /** Hrany plošek, na kterých se hloubka láme nebo skáče. */
-const breaks = (a: Vec2, b: Vec2, x: Drawn) =>
-  x.body
-    ? crossings(
-        a,
-        b,
-        x.body.faces.map((k) => k.ring),
-      )
-    : [];
+const breaks = (a: Vec2, b: Vec2, x: Drawn) => (x.body ? crossings(a, b, x.body.ringsNear(a, b)) : []);
 
 /** Mezi zlomy je hloubka lineární: kde v úseku t0–t1 projde úsečka plochou prvku s hloubkou po ploškách. */
 function bodyPierces(at: (t: number) => Vec2, ts: readonly number[], e: Drawn, near: readonly Occluder[]) {
   const pairs = near.filter((o) => e.body || o.body);
+  if (!pairs.length) return [];
+  // Hloubka kresleného prvku na krajích úseků je pro všechny plochy stejná.
+  const spans = ts.slice(1).flatMap((t1, i) => {
+    const t0 = ts[i] as number;
+    if (t1 - t0 < 1e-9) return [];
+    const eps = (t1 - t0) * 1e-3;
+    const [a, b] = [at(t0 + eps), at(t1 - eps)];
+    return [{ a, b, da: depthAt(e, a), db: depthAt(e, b), from: t0 + eps, length: t1 - t0 - 2 * eps }];
+  });
   return pairs.flatMap((o) =>
-    ts.slice(1).flatMap((t1, i) => {
-      const t0 = ts[i] as number;
-      const eps = (t1 - t0) * 1e-3;
-      if (t1 - t0 < 1e-9) return [];
-      const [ga, gb] = [bodyGap(o, e, at(t0 + eps)), bodyGap(o, e, at(t1 - eps))];
+    spans.flatMap(({ a, b, da, db, from, length }) => {
+      const [ga, gb] = [bodyGap(o, e, a, da), bodyGap(o, e, b, db)];
       if (ga > 0 === gb > 0 || !Number.isFinite(ga - gb)) return [];
-      return [t0 + eps + ((t1 - t0 - 2 * eps) * ga) / (ga - gb)];
+      return [from + (length * ga) / (ga - gb)];
     }),
   );
 }

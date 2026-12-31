@@ -1,7 +1,9 @@
 // Hloubka tělesa po ploškách (chyba z praxe 2026-12-30): rovina střechy skloněná napříč pohledem je v průmětu jen pás
 // a výška v něm hloubku neurčí. Začíná u řezu, ale za otvorem vikýře pokračuje o mnoho metrů dál – nejbližší bod
 // celé roviny proto pro zakrývání nestačí. Hloubka v bodě výkresu = nejbližší z plošek těles na paprsku pohledu.
+import { boxBins, type Box2 } from '../geometry/box-bins.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { countWork } from '../memo/work-counts.ts';
 
 /** Bod plošky v průmětu: x = u, y = z, d = hloubka za rovinou úseku. */
 export interface DepthPoint extends Vec2 {
@@ -18,6 +20,8 @@ export interface BodyFace {
 
 export interface BodyDepth {
   readonly faces: readonly BodyFace[];
+  /** Obrysy plošek, kterých se úsečka a–b může dotknout. */
+  readonly ringsNear: (a: Vec2, b: Vec2) => (readonly Vec2[])[];
   /** Hloubka nejbližší plošky v bodě (Infinity = těleso tu není). */
   readonly at: (p: Vec2) => number;
 }
@@ -27,8 +31,14 @@ const EDGE = 0.5;
 /** Užší ploška (mm) je viděná z boku: v průmětu je čarou a nic nezakrývá. */
 const THIN = 0.01;
 
+/** Ploška s obdélníkem zvětšeným o toleranci; `has` = leží bod v plošce? */
+interface Face extends BodyFace {
+  readonly box: Box2;
+  readonly has: (p: Vec2) => boolean;
+}
+
 /** Konvexní ploška z průmětu; null = viděná z boku. */
-function faceOf(pts: readonly DepthPoint[]): (BodyFace & { has: (p: Vec2) => boolean }) | null {
+function faceOf(pts: readonly DepthPoint[]): Face | null {
   const [a] = pts;
   if (!a) return null;
   // Největší trojúhelník z prvního vrcholu dá rovinu plošky nejpřesněji.
@@ -54,6 +64,7 @@ function faceOf(pts: readonly DepthPoint[]): (BodyFace & { has: (p: Vec2) => boo
   return {
     ring: pts.map(({ x, y }) => ({ x, y })),
     depth: near,
+    box: { min: { x: x0 - EDGE, y: y0 - EDGE }, max: { x: x1 + EDGE, y: y1 + EDGE } },
     at: (p) => {
       const v = ((p.x - a.x) * (c.y - a.y) - (c.x - a.x) * (p.y - a.y)) / det;
       const w = ((b.x - a.x) * (p.y - a.y) - (p.x - a.x) * (b.y - a.y)) / det;
@@ -71,8 +82,30 @@ function faceOf(pts: readonly DepthPoint[]): (BodyFace & { has: (p: Vec2) => boo
 /** Hloubka tělesa z průmětu jeho (konvexních) plošek. */
 export function bodyDepth(polys: readonly (readonly DepthPoint[])[]): BodyDepth {
   const faces = polys.flatMap((p) => faceOf(p) ?? []);
+  // Skladba střechy má stovky plošek a řez se ptá statisíckrát: jen plošky z pole, ve kterém bod leží.
+  let find: ((p: Vec2) => readonly Face[]) | null = null;
   return {
     faces,
-    at: (p) => faces.reduce((d, x) => (x.depth < d && x.has(p) ? Math.min(d, x.at(p)) : d), Infinity),
+    ringsNear: (a, b) => {
+      const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+      const [y0, y1] = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+      const meets = ({ box: { min, max } }: Face) => min.x <= x1 && max.x >= x0 && min.y <= y1 && max.y >= y0;
+      return faces.filter(meets).map((x) => x.ring);
+    },
+    at: (p) => {
+      find ??= boxBins(
+        [...faces].sort((x, y) => x.depth - y.depth),
+        (x) => x.box,
+      );
+      const near = find(p);
+      countWork('depthFace', near.length);
+      let d = Infinity;
+      for (const x of near) {
+        // Seřazené od nejbližší: žádná další už blíž být nemůže.
+        if (x.depth >= d) break;
+        if (x.has(p)) d = Math.min(d, x.at(p));
+      }
+      return d;
+    },
   };
 }
