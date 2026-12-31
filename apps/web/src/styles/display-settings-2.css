@@ -166,7 +166,7 @@
   gap: 0.2rem;
   margin-left: auto;
 }
-.ds-style-field input[type='number'] {
+.ds-style-field input:is([type='number'], [data-math]) {
   width: 4.5em;
 }
 

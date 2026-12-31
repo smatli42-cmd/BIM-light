@@ -55,6 +55,8 @@ export function Input({ value, empty, mixed, focusOnOpen, onChange, ...rest }: I
     <input
       {...(rest as JSX.IntrinsicElements['input'])}
       {...(mixed && { placeholder: MIXED })}
+      // Nepřečtený výpočet se vrací na platnou hodnotu (keys/field-math.ts).
+      data-shown={rest.type === 'number' ? text : undefined}
       ref={el}
       onChange={(e) => {
         if (typing.current) return;

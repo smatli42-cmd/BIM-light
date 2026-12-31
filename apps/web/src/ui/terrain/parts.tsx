@@ -1,4 +1,5 @@
 // Drobné prvky průvodce a info boxu terénu podle makety: poznámka s ikonou, zaškrtávač, hodnota, číslo s jednotkou.
+import { calcNumber } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { Icon } from '../icons/Icon.tsx';
@@ -48,13 +49,10 @@ export function Value(p: { label: string; testid?: string; children: ComponentCh
 export const cz = (v: number, d: number) =>
   v.toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-/** „250,2“ nebo „250.2“ → číslo; jiný text null. */
+/** „250,2“ nebo „250.2“ → číslo, „250+1,5“ → výsledek; jiný text null. */
 export function readNumber(text: string): number | null {
-  const t = text
-    .replace(/[\s\u00a0]/g, '')
-    .replace(',', '.')
-    .replace('−', '-');
-  return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+  const v = calcNumber(text);
+  return Number.isFinite(v) ? v : null;
 }
 
 /** Metry na tři místa (nebo `digits`); potvrdí Enter nebo opuštění pole, nesmysl vrátí původní hodnotu. */

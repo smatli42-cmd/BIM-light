@@ -1,6 +1,6 @@
-// Číslo napsané do pole panelu. Co číslem není („abc“, „10+5“, prázdno), se nezapíše, pole ukáže původní hodnotu
-// a hláška řekne proč – ne že se napsané potichu ztratí (kontrola panelu 2026-12-29).
-import { numberText, parseNumber } from '@bim-light/core';
+// Číslo napsané do pole panelu. Co číslem není („abc“, „5+“, prázdno), se nezapíše, pole ukáže původní hodnotu
+// a hláška řekne proč (výpočet 1200+300 se spočítá, návrhy 12-30 A9) – ne že se napsané potichu ztratí (kontrola panelu 2026-12-29).
+import { numberText, calcNumber } from '@bim-light/core';
 import { LARGEST } from '../../session/typed-check.ts';
 
 const notice = { say: (_text: string): void => undefined };
@@ -37,8 +37,8 @@ function outside(v: number, r: NumberLimits): string | null {
 
 /** Číslo z pole; NaN = nevzato a důvod už je ohlášený. */
 export function typedNumber(text: string, rule: NumberRule = 'any'): number {
-  const t = text.trim().replace('−', '-');
-  const v = parseNumber(t);
+  const t = text.trim();
+  const v = calcNumber(t);
   const why = !t
     ? 'Pole nejde nechat prázdné.'
     : !Number.isFinite(v)

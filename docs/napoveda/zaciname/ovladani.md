@@ -74,6 +74,8 @@ který si nástroj pamatuje po okně. Když jsi ve 3D zvolil jiný nástroj (Tr�
 ## Klávesnice první
 
 - Klávesy jdou vždy do výkresu, výkres si bere fokus při najetí myší.
+- Do číselného pole panelu, okna i kóty jde napsat **výpočet**: `1200+300`, `3000/4`, `2*(600+18)`. Enter zapíše
+  výsledek; co spočítat nejde (`10/0`, `5+`), se odmítne a zůstane původní číslo.
 - Během kreslení se **čísla píšou rovnou** do trackeru u kurzoru (délka, úhel, ΔX / ΔY); **Tab** přepne pole,
   **Enter** potvrdí.
 - **Míry jsou v milimetrech.** Napíšeš-li stěně délku kratší než 50 (třeba `4`), stěna vznikne a hláška nabídne

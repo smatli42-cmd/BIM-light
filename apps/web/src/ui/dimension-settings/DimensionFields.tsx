@@ -6,7 +6,7 @@ import {
   MARKER_LABELS,
   dimensionFieldLabel,
   dimensionFieldRange,
-  parseNumber,
+  calcNumber,
   type DimensionForm,
 } from '@bim-light/core';
 import { DimensionLook } from './DimensionLook.tsx';
@@ -40,7 +40,7 @@ function Num({ k, dim, onSet }: { k: NumKey; dim: Dim; onSet: OnSet }) {
         defaultValue={value === null ? '' : String(value).replace('.', ',')}
         inputMode="decimal"
         onChange={(e) => {
-          const v = parseNumber(e.currentTarget.value);
+          const v = calcNumber(e.currentTarget.value);
           if (range.fits(v)) onSet({ [k]: k === 'decimals' ? Math.round(v) : v });
           else e.currentTarget.value = value === null ? '' : String(value).replace('.', ',');
         }}

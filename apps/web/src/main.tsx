@@ -5,6 +5,7 @@ import { IconGallery } from './gallery/IconGallery.tsx';
 import { HELP_WINDOW_PARAM, pageFromUrl } from './help/help-state.ts';
 import { HelpWindow } from './ui/help/HelpPanel.tsx';
 import { watchDecimalComma } from './keys/decimal-comma.ts';
+import { watchFieldMath } from './keys/field-math.ts';
 import { watchFields } from './keys/field.ts';
 import { beginStart, startFinished } from './platform/safe-start.ts';
 import './styles/fonts.css';
@@ -72,6 +73,7 @@ import './styles/side-panel.css';
 beginStart(location.search);
 watchFields(document);
 watchDecimalComma(document);
+watchFieldMath(document);
 const root = document.getElementById('app');
 // Galerie napojení stěn (plán stěn Z2): adresa …/BIM-light/#galerie; galerie ikon (koncepce rozhraní 6): #ikony.
 // Samostatné okno nápovědy (návrh nápovědy N1): …/BIM-light/?napoveda=klavesy&okno.

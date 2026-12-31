@@ -9,7 +9,7 @@ import {
   type Id,
   leftNormal,
   measureDimension,
-  parseNumber,
+  calcNumber,
   tangentAt,
 } from '@bim-light/core';
 import type { Session } from '../session/session.ts';
@@ -25,7 +25,7 @@ export const changedOnly =
 
 /** Číslo napsané do pole kóty; null = nejde použít (prázdné = beze změny, jinak hláška proč). */
 export function dimNumber(s: Pick<Session, 'toast'>, text: string, zero = false): number | null {
-  const v = parseNumber(text);
+  const v = calcNumber(text);
   if (v > 0 || (zero && v === 0)) return v;
   if (text.trim() !== '') s.toast('Hodnota kóty musí být číslo větší než 0.', 'bad');
   return null;

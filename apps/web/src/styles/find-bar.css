@@ -220,6 +220,6 @@
   justify-content: space-between;
   gap: 1.2rem;
 }
-.panel .scale-row input[type='number'] {
+.panel .scale-row input:is([type='number'], [data-math]) {
   width: 11rem;
 }

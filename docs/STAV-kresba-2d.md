@@ -115,6 +115,9 @@ Kód: `element-dims/draft.ts`, `element-dims/roof.ts`, `distribute/`, `snap/text
     - *Nabídka Kóta:* položka *Kóta* vrátí jednotlivé líce, *Celá stěna* řetěz; klik na ikonu nechá poslední způsob.
     - *Stav podle pohledu:* stávající stav je fáze, která skrývá nové a bourané nijak neřeší. V okně řezu platí fáze
       řezu. Základy stav při kreslení zatím neberou, zůstávají nové.
+    - *Výpočet v poli:* platí i v kótách a v editoru nábytku. Čísla psaná u kurzoru při kreslení zůstávají bez
+      výpočtu, `-` a `*` tam mají jiný význam. Pole se šipkami se při výpočtu na chvíli přepne na text.
+    - *Hledání v nápovědě:* slova se porovnávají bez háčků a koncovek, stačí všechna slova kdekoli na stránce.
 
 ## Otevřené
 

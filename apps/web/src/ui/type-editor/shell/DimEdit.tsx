@@ -1,6 +1,6 @@
 // Přepis kóty přímo v náhledu (docs/maketa-editor-typu.md, pravidlo 2): vstup u kóty, obrázek i pole vpravo se
 // mění při psaní, Enter nebo opuštění hodnotu zapíše stejným příkazem jako pole, Esc ji vrátí.
-import { parseNumber } from '@bim-light/core';
+import { calcNumber } from '@bim-light/core';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { fieldText } from '../../field-picture/NumField.tsx';
 import { stepValue } from '../../field-picture/number-step.ts';
@@ -22,7 +22,7 @@ function useDimText(p: EditProps) {
   useEffect(() => () => p.onDraft(f.id, null), []);
   const edit = (t: string) => {
     setText(t);
-    const v = parseNumber(t);
+    const v = calcNumber(t);
     p.onDraft(f.id, Number.isFinite(v) ? v : null);
   };
   const finish = (write: boolean) => {
@@ -42,7 +42,7 @@ function useDimText(p: EditProps) {
     }
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
-    const typed = parseNumber(text);
+    const typed = calcNumber(text);
     const from = Number.isFinite(typed) ? typed : f.value;
     const mod = { shift: e.shiftKey, alt: e.altKey };
     edit(fieldText(stepValue(from, e.key === 'ArrowUp' ? 1 : -1, f.unit, mod), f.unit));

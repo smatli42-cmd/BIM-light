@@ -53,7 +53,7 @@
   flex: 1;
   min-width: 0;
 }
-.dialog.panel label.backup-row > input[type='number'] {
+.dialog.panel label.backup-row > input:is([type='number'], [data-math]) {
   width: 8rem;
   min-width: 0;
   flex: none;

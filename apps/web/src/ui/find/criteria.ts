@@ -1,5 +1,5 @@
 // Stav formuláře Najít a vybrat → kritéria dotazu jádra `element.find` (koncepce rozhraní, část 2 B).
-import type { FindCategory, FindCriteria, Id, Range } from '@bim-light/core';
+import { calcNumber, type FindCategory, type FindCriteria, type Id, type Range } from '@bim-light/core';
 
 export interface FindForm {
   categories: FindCategory[];
@@ -28,8 +28,8 @@ export const EMPTY_FORM: FindForm = {
 };
 
 const num = (t: string): number | undefined => {
-  const v = Number(t.replace(',', '.'));
-  return t.trim() !== '' && Number.isFinite(v) ? v : undefined;
+  const v = calcNumber(t);
+  return Number.isFinite(v) ? v : undefined;
 };
 
 function range([a, b]: [string, string]): Range | undefined {

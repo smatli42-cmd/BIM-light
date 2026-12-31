@@ -1,7 +1,7 @@
 // Prvky nad plátnem editoru razítka (pokyn uživatele 2026-12-13): tracker u kurzoru (souřadnice x, y v mm,
 // při kreslení délka a úhel – číslo z klávesnice zadá přesnou délku) a pole pro nové číslo kóty razítka
 // (dvojklik na kótu; Enter = titleBlock.setDimValue, Esc zavře), jako tracker a pole kóty v půdorysu.
-import type { Vec2 } from '@bim-light/core';
+import { calcNumber, type Vec2 } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { TrackerField } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
@@ -67,7 +67,7 @@ export function BlockDimEdit(p: {
   const ed = p.edit;
   if (!ed) return null;
   const commit = (text: string) => {
-    const value = Number(text.replace(',', '.').trim());
+    const value = calcNumber(text);
     p.close();
     if (Number.isFinite(value) && value > 0) runFrameDim(p.s, p.frame, 'set', { dimId: ed.dimId, value });
   };

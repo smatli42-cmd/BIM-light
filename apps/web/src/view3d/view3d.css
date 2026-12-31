@@ -92,7 +92,7 @@
   justify-content: space-between;
   gap: 0.6rem;
 }
-.sun-pop input[type='number'] {
+.sun-pop input:is([type='number'], [data-math]) {
   width: 8rem;
 }
 .sun-at {

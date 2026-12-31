@@ -7,7 +7,7 @@ import {
   formatLength,
   moveDividerParams,
   panelBoundaries,
-  parseNumber,
+  calcNumber,
   toDrawing,
   type ElevationDividerHit,
   type Model,
@@ -150,7 +150,7 @@ export function editElevationDim(s: Session, d: ElevationDim, at: Vec2) {
     at,
     value: shown,
     commit: changedOnly(shown, (text) => {
-      const v = parseNumber(text);
+      const v = calcNumber(text);
       if (!(v > 0)) return s.toast('Míra musí být větší než 0 mm', 'bad');
       const b = line.panel.box;
       const to = pos(v);

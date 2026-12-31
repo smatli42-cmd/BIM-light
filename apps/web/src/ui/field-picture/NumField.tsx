@@ -1,6 +1,6 @@
 // Číselné pole panelu s jednotkou (maketa panelu trámů, pravidla 2 a 11): při psaní a šipkách se hned
 // překresluje obrázek (rozepsaná hodnota), Enter nebo opuštění pole ji potvrdí (jeden krok Zpět), Esc vrátí.
-import { parseNumber } from '@bim-light/core';
+import { calcNumber } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import { mm } from './drawing.ts';
 import { useScope } from './FieldScope.tsx';
@@ -43,7 +43,7 @@ export function NumField(p: NumFieldProps) {
   const shown = p.value === null || p.empty?.on ? '' : fieldText(p.value, unit);
   const edit = (t: string | null) => {
     setText(t);
-    const v = t === null ? Number.NaN : parseNumber(t);
+    const v = t === null ? Number.NaN : calcNumber(t);
     setDraft(p.testid, Number.isFinite(v) ? v : null);
   };
   // Pole zmizelo rozepsané (sbalená sekce): obrázek se vrátí ke skutečné hodnotě.
@@ -65,7 +65,7 @@ export function NumField(p: NumFieldProps) {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
     // Různé hodnoty nemají z čeho vyjít: šipka by všem vybraným zapsala krok od nuly.
-    const typed = parseNumber(text ?? shown);
+    const typed = calcNumber(text ?? shown);
     const now = Number.isFinite(typed) ? typed : p.value;
     if (now === null) return;
     const mod = { shift: e.shiftKey, alt: e.altKey };
