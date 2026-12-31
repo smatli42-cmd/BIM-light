@@ -137,6 +137,8 @@ export class Router {
   private async run(mcpName: string, args: Record<string, unknown>): Promise<McpResult> {
     const t = this.bridge.tool(mcpName);
     if (!t) return this.bridge.callTool(mcpName, args);
+    // Návod má most u sebe a stránka ho nezná (nález z praxe 31. 12. 2026).
+    if (t.name === GUIDE_TOOL) return this.bridge.callTool(mcpName, args);
     if (t.name === QUERY_TOOL) return this.bridge.queryProblem(args) ?? this.run(RUN_TOOL, args);
     if (t.name === 'pdf.compare' || t.name === 'pdf.overlay') return this.compare(t.name, args);
     // Výkres PDF čte most sám, ať je připojený program, nebo soubor (navrh-pdf-podklad 5).

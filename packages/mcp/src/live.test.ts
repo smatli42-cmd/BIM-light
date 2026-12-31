@@ -5,6 +5,7 @@ import {
   buildSample,
   createCoreRegistry,
   Editor,
+  LIVE_PAGE_TOOLS,
   LIVE_PROTOCOL_VERSION,
   parseBridgeMessage,
   findSample,
@@ -15,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Bridge, type McpResult } from './bridge.ts';
+import { GUIDES } from './guides.ts';
 import { LivePages, type PageSocket } from './live-pages.ts';
 import { Router } from './router.ts';
 
@@ -103,6 +105,26 @@ describe(`${P} / M1 – most s falešnou stránkou`, () => {
     const old = fakePage(pages, { protocol: 99 });
     expect(JSON.parse(old.inbox[0] ?? '')).toMatchObject({ type: 'refuse' });
     expect(pages.list()).toHaveLength(1);
+  });
+
+  it('nález z praxe 31. 12.: guide jde i v připojeném programu a stránka dostane jen nástroje, které zná', async () => {
+    const { pages, router } = setup();
+    const page = fakePage(pages);
+    await router.callTool('app_use');
+    const r = await router.callTool('guide', { topic: 'podhledy' });
+    expect(r.isError).toBeFalsy();
+    expect(r.content[0]).toEqual({ type: 'text', text: GUIDES.podhledy.text });
+    expect(router.mode).toBe('app');
+    // Ostatní nástroje s jejich příkladem; internet, PDF a soubory na disku obsluhuje most jinde.
+    const bridge = new Bridge();
+    const own = router.listTools().filter((t) => !/^(site|pdf|project|template|clipboard)_/.test(t.name));
+    for (const t of own) await router.callTool(t.name, { ...bridge.tool(t.name)?.examples?.[0] });
+    const sent = page.inbox.flatMap((x) => {
+      const m = parseBridgeMessage(x);
+      return m?.type === 'call' ? [m.tool] : [];
+    });
+    expect(sent.length).toBeGreaterThan(10);
+    expect(sent.filter((x) => !LIVE_PAGE_TOOLS.has(x))).toEqual([]);
   });
 
   it(`${P} / část 3, RC 5: app_list, jediná stránka se vybere sama, zápis jde do programu`, async () => {
