@@ -123,7 +123,16 @@ export class FootingLine {
     clearTyped(this.s.typed);
   }
 
-  /** Vrátí poslední úsek (Backspace, Ctrl+Z); bez úseku řetěz skončí. */
+  /** Zpět v řetězu: bod oblouku, pak poslední úsek, nakonec první bod (návrhy 12-30 B4). */
+  undo(): boolean {
+    if (!this.chain) return false;
+    if (this.through) this.through = null;
+    else if (this.chain.steps.length) this.back();
+    else this.end();
+    return true;
+  }
+
+  /** Vrátí poslední úsek (Backspace, Ctrl+Z). */
   back(): boolean {
     const step = this.chain?.steps.at(-1);
     if (!this.chain || !step) return false;

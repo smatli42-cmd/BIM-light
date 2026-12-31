@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { attachEditor2DCanvas } from '../../interaction/editor2d/canvas.ts';
 import { Editor2DInput } from '../../interaction/editor2d/host.ts';
 import type { Session } from '../../session/session.ts';
+import { dropStroke } from '../../session/stroke.ts';
 import type { DimEdit } from '../sheet/BlockOverlays.tsx';
 
 export function useEditorInput(s: Session, blockId: string, setDim: (d: DimEdit) => void) {
@@ -17,7 +18,7 @@ export function useEditorInput(s: Session, blockId: string, setDim: (d: DimEdit)
     h.onDimEdit = (screen, dimId, value) => setDim({ screen, dimId, value });
     const off = attachEditor2DCanvas(canvas, s, h);
     canvas.focus();
-    return () => (off(), s.setTool('select'));
+    return () => (off(), dropStroke(s, h.dims), s.setTool('select'));
   }, [s, h]);
   return { ref, h };
 }

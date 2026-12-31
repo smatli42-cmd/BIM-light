@@ -18,7 +18,9 @@ import { DraftEngine, type DraftHost, type DraftSnap } from '../../interaction/t
 import type { KeyInfo, TrackerField } from '../../interaction/types.ts';
 import { divideHint } from './region-hints.ts';
 import { actionDone } from '../../session/elevation-tools.ts';
+import { undoFloor } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
+import { touchStroke } from '../../session/stroke.ts';
 
 const SNAP_PX = 10;
 const STEP = 15;
@@ -93,6 +95,7 @@ export class FreeDivide {
   }
 
   down(world: Vec2, alt: boolean, shift: boolean) {
+    touchStroke(this.s, this, () => this, undoFloor(this.s));
     this.shift = shift;
     if (!this.engine.points.length) this.panel = editPanelAt(this.s.model, this.id, world, true);
     if (!this.panel) return;

@@ -115,6 +115,8 @@ export class SymbolTool implements Tool {
     return false;
   }
 
+  drawing = () => !!this.base;
+
   escape(): boolean {
     if (!this.base) return false;
     this.base = null;

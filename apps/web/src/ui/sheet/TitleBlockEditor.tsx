@@ -8,6 +8,7 @@ import { SurfaceFields } from '../Overlays.tsx';
 import { fieldCatalog, type Sheet, type Vec2 } from '@bim-light/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
+import { dropStroke } from '../../session/stroke.ts';
 import { attachBlockCanvas } from './block-canvas.ts';
 import { BlockInput } from './block-input.ts';
 import { BlockDimEdit, BlockTracker, type DimEdit } from './BlockOverlays.tsx';
@@ -68,7 +69,7 @@ function useBlockInput(
     setInput(i);
     attachBlockInput(s, i);
     const off = attachBlockCanvas(canvas, s, i);
-    return () => (off(), attachBlockInput(s, null), s.setTool('select'));
+    return () => (off(), dropStroke(s, i.dims), attachBlockInput(s, null), s.setTool('select'));
   }, [s, blockId]);
   return { ref, input };
 }

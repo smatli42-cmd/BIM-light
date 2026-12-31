@@ -53,6 +53,8 @@ export class LevelDimTool implements Tool {
     return false;
   }
 
+  drawing = () => !!this.point;
+
   escape(): boolean {
     if (!this.point) return false;
     this.point = null;

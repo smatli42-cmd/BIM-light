@@ -10,8 +10,9 @@ import { SheetInput } from '../ui/sheet/sheet-input.ts';
 import { PaperViewport } from '../ui/sheet/sheet-render.ts';
 import { newSymbol } from './editor2d.ts';
 import { railingDefaults } from './railing-defaults.ts';
-import { sectionDefaults } from './section-defaults.ts';
+import { levelDimDefaults, sectionDefaults } from './section-defaults.ts';
 import { Session } from './session.ts';
+import { dropStroke, touchStroke } from './stroke.ts';
 
 const B4 = 'návrhy 12-30 / B4';
 const SIX: readonly Vec2[] = [
@@ -101,6 +102,64 @@ describe(`${B4}: Ctrl+Z při kreslení`, () => {
     expect(walls()).toHaveLength(2);
     key('z', { ctrl: true });
     expect(walls()).toHaveLength(1);
+  });
+
+  it(`${B4}: základový pas – úseky, pak první bod, pak krok projektu`, () => {
+    const { s, click, key } = toolBench();
+    s.setTool('footing');
+    const { model } = s;
+    const count = () => Object.keys(s.model.footings).length;
+    for (const x of [0, 3000, 6000]) click(x, 0);
+    expect(count()).toBe(2);
+    for (const left of [1, 0, 0]) {
+      expect(s.tool.drawing?.()).toBe(true);
+      key('z', { ctrl: true });
+      expect(count()).toBe(left);
+    }
+    expect(s.tool.drawing?.()).toBe(false);
+    expect(s.tool.id).toBe('footing');
+    expect(Object.keys(s.model.elements)).toEqual(Object.keys(model.elements));
+  });
+
+  it(`${B4}: výšková kóta s odkazovou čarou – Ctrl+Z zruší první bod, projekt nechá`, () => {
+    const { s, click, key, wall } = toolBench();
+    wall({ x: 0, y: 7000 }, { x: 100, y: 7000 });
+    levelDimDefaults(s).leader = true;
+    s.setTool('levelDim');
+    const { model } = s;
+    click(1000, 1000);
+    expect(s.tool.overlay().markers).toHaveLength(1);
+    key('z', { ctrl: true });
+    expect(s.tool.overlay().markers).toEqual([]);
+    expect(s.model).toBe(model);
+    key('z', { ctrl: true });
+    expect(s.model).not.toBe(model);
+  });
+
+  it(`${B4}: klik do jiného okna, kde se nekreslí, rozkreslenou desku nezahodí`, () => {
+    const { s, points } = six('draftPolyline');
+    const { model } = s;
+    const other = {};
+    touchStroke(s, other, () => ({ key: () => false }), null);
+    s.undo();
+    expect(points()).toBe(5);
+    expect(s.model).toBe(model);
+    dropStroke(s, other);
+    s.undo();
+    expect(points()).toBe(4);
+  });
+
+  it(`${B4}: zavřené okno (editor razítka) po sobě neviditelné body nenechá`, () => {
+    const { s, wall } = toolBench();
+    wall({ x: 0, y: 7000 }, { x: 100, y: 7000 });
+    const { model } = s;
+    const dims = {};
+    touchStroke(s, dims, () => ({ drawing: () => true, key: () => true }), null);
+    s.undo();
+    expect(s.model).toBe(model);
+    dropStroke(s, dims);
+    s.undo();
+    expect(s.model).not.toBe(model);
   });
 
   it(`${B4}: tlačítko Zpět bere tvar na ploše, kde se kreslí (okno řezu)`, () => {
