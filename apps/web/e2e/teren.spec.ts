@@ -3,6 +3,9 @@
 import { expect, test, type Page } from './base.ts';
 import { fakeNet } from './teren-helpers.ts';
 
+/** Rok stažení: program zapisuje den v pásmu Praha (ui/terrain/open.ts), 2026 natvrdo po Novém roce spadlo. */
+const year = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }).slice(0, 4);
+
 const terrain = (page: Page) => page.evaluate(() => window.__bim3d?.terrain() ?? null);
 
 async function openWizard(page: Page) {
@@ -30,12 +33,12 @@ test('navrh-teren T1a 1, 6, 7: vložit terén, info box, ±0,000, výběr, Del a
   expect(asked).toEqual([]);
   await insertTerrain(page);
   await expect(page.getByTestId('terrain-dialog')).toHaveCount(0);
-  await expect(page.getByText('vybraný · ČÚZK, orientační, 2026')).toBeVisible();
+  await expect(page.getByText(`vybraný · ČÚZK, orientační, ${year()}`)).toBeVisible();
 
   // Letecký snímek ukáže i uvedení zdroje.
   await expect(page.getByTestId('terrain-credit')).toHaveCount(0);
   await page.getByTestId('terrain-photo').check();
-  await expect(page.getByTestId('terrain-credit')).toHaveText('Ortofoto © ČÚZK, 2026, CC BY 4.0');
+  await expect(page.getByTestId('terrain-credit')).toHaveText(`Ortofoto © ČÚZK, ${year()}, CC BY 4.0`);
   await expect.poll(async () => (await terrain(page))?.photo).toBe(true);
 
   // ±0,000 o půl metru výš: terén klesne o 500 mm, dům stojí.
