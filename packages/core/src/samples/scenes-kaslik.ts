@@ -69,8 +69,14 @@ export const BEAM_BOX_SCENE: Sample = {
       c.run('slab.joinRoof', { slabId, roofId });
     }
     c.run('wall.attachRoof', { wallIds: walls });
-    c.run('room.create', { storeyId: c.storeyId, point: vec(2500, 4000), name: 'Pokoj' });
-    c.run('room.create', { storeyId: c.storeyId, point: vec(7500, 4000), name: 'Ložnice' });
+    // Popisky mimo kaslíky a čáry řezů.
+    for (const [name, x, stampAt] of [
+      ['Pokoj', 2500, vec(2500, 6000)],
+      ['Ložnice', 7500, vec(8750, 6000)],
+    ] as const) {
+      const [roomId] = c.run('room.create', { storeyId: c.storeyId, point: vec(x, 4000), name });
+      c.run('room.update', { roomId, stampAt });
+    }
     // Dno kaslíku je mezera 10 + sádrokarton 13 + parozábrana 1 pod trámem.
     const a = beam(c, [150, 200], CLEAR - 175 + 24, FOLD - 350, [-150, 10150]);
     const middle = beam(c, [150, 240], CLEAR - 150, 4000, [5000, 10150]);
