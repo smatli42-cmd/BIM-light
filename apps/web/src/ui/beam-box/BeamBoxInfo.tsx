@@ -1,57 +1,12 @@
 // Info box kaslíku na trám (docs/navrh-rovny-podhled.md): rozměr podle trámu nebo ručně, odsazení po stranách, obložení,
 // čela a konce. Každá změna je příkaz beamBox.update, stejně jako u AI.
-import {
-  boxIssues,
-  BOX_BOARDS,
-  BOX_WIDTH,
-  MAX_BOX_GAP,
-  solvedBox,
-  type BeamBoxFace,
-  type BoxSolved,
-} from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import { boxIssues, BOX_BOARDS, BOX_WIDTH, solvedBox, type BoxSolved } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
-import type { NumberRule } from '../kit/typed-number.ts';
 import { mm, Row, Select } from '../infobox/beam-fields.tsx';
 import { Section } from '../infobox/Section.tsx';
-
-type Set = (p: Record<string, unknown>) => void;
-type Part = { s: Session; list: readonly BoxSolved[]; set: Set };
-
-/** Společná hodnota; undefined = vybrané kaslíky se liší. */
-const same = <T,>(xs: readonly T[]): T | undefined => (xs.every((x) => x === xs[0]) ? xs[0] : undefined);
-const tenth = (v: number) => Math.round(v * 10) / 10;
-
-/** Číslo, které program počítá sám, dokud ho uživatel nepřepíše; ruční jde jedním klikem vrátit. */
-function AutoNumber(p: {
-  label: string;
-  testid: string;
-  value: number | undefined;
-  manual: boolean;
-  auto: string;
-  rule?: NumberRule;
-  on: (v: number | 'auto') => void;
-}) {
-  return (
-    <>
-      <label>
-        {p.label}
-        <NumberInput testid={p.testid} value={p.value} rule={p.rule} onSet={p.on} />
-      </label>
-      {p.manual ? (
-        <div class="ib-row">
-          <span class="muted">zadáno ručně</span>
-          <button class="ib-small" data-testid={`${p.testid}-auto`} onClick={() => p.on('auto')}>
-            Vrátit {p.auto}
-          </button>
-        </div>
-      ) : (
-        <Row label="" value={p.auto} testid={`${p.testid}-from`} />
-      )}
-    </>
-  );
-}
+import { AutoNumber, same, tenth, type Part } from './box-fields.tsx';
+import { Ends, Gaps } from './BoxSides.tsx';
 
 function Size({ s, list, set }: Part) {
   const base = (b: BoxSolved) => s.model.storeys[b.box.storeyId]?.elevation ?? 0;
@@ -99,55 +54,6 @@ function Size({ s, list, set }: Part) {
         value={`${mm(list.reduce((a, b) => a + b.spans.reduce((x, p) => x + p.s1 - p.s0, 0), 0))} mm`}
         testid="beambox-length"
       />
-    </Section>
-  );
-}
-
-const GAPS = [
-  ['left', 'gapLeft', 'Vlevo'],
-  ['right', 'gapRight', 'Vpravo'],
-  ['bottom', 'gapBottom', 'Dole'],
-] as const;
-
-/** Odsazení od trámu: jedno číslo pro všechny strany, dokud je uživatel nerozdělí. */
-function Gaps({ list, set }: Part) {
-  const equal = list.every(({ box: { gaps: g } }) => g.left === g.right && g.left === g.bottom);
-  const [split, setSplit] = useState(false);
-  const rule = { min: 0, max: MAX_BOX_GAP };
-  if (!list.every((b) => b.box.host.kind === 'beams')) return null;
-  return (
-    <Section
-      title="Odsazení od trámu"
-      info="Mezera mezi trámem a obložením. Vlevo a vpravo je ve směru osy trámu."
-    >
-      {equal && !split ? (
-        <label>
-          Všechny strany (mm)
-          <NumberInput
-            testid="beambox-gap"
-            value={same(list.map((b) => b.box.gaps.left))}
-            rule={rule}
-            onSet={(gap) => set({ gap })}
-          />
-        </label>
-      ) : (
-        GAPS.map(([key, field, label]) => (
-          <label key={key}>
-            {label} (mm)
-            <NumberInput
-              testid={`beambox-gap-${key}`}
-              value={same(list.map((b) => b.box.gaps[key]))}
-              rule={rule}
-              onSet={(v) => set({ [field]: v })}
-            />
-          </label>
-        ))
-      )}
-      {equal && (
-        <button class="ib-small" data-testid="beambox-gap-split" onClick={() => setSplit(!split)}>
-          {split ? 'Všechny strany stejně' : 'Každá strana zvlášť'}
-        </button>
-      )}
     </Section>
   );
 }
@@ -209,45 +115,6 @@ function Cladding({ s, list, set }: Part) {
         options={VAPOUR}
         on={(v) => v && set({ vapour: v === 'auto' ? 'auto' : v === 'yes' })}
       />
-    </Section>
-  );
-}
-
-const FACES: [BeamBoxFace, string][] = [
-  ['auto', 'podle podhledu'],
-  ['yes', 'ano'],
-  ['no', 'ne'],
-];
-
-function Ends({ list, set }: Part) {
-  const face = (key: 'left' | 'right', label: string) => (
-    <Select
-      label={label}
-      testid={`beambox-face-${key}`}
-      value={same(list.map((b) => b.box.faces[key])) ?? ''}
-      options={FACES}
-      on={(v) => v && set({ [key === 'left' ? 'faceLeft' : 'faceRight']: v })}
-    />
-  );
-  const end = (key: 'start' | 'end', label: string) => (
-    <AutoNumber
-      label={label}
-      testid={`beambox-${key}`}
-      value={same(list.map((b) => b.box.ends?.[key] ?? 0))}
-      manual={list.some((b) => b.box.ends?.[key] !== undefined)}
-      auto="podle trámu a stěn"
-      on={(v) => set({ [`${key}Offset`]: v })}
-    />
-  );
-  return (
-    <Section
-      title="Čela a konce"
-      info="Vlevo a vpravo je ve směru osy trámu. Kladné odsazení konce kaslík zkrátí."
-    >
-      {face('left', 'Čelo vlevo')}
-      {face('right', 'Čelo vpravo')}
-      {end('start', 'Od začátku trámu (mm)')}
-      {end('end', 'Od konce trámu (mm)')}
     </Section>
   );
 }
