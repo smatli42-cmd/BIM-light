@@ -6,7 +6,7 @@
 import {
   drawSectionDimRow,
   levelTargetAt,
-  levelTargets,
+  sectionDimLevels,
   sideTargets,
   type LevelTarget,
   type Model,
@@ -71,8 +71,7 @@ export class SectionDimensionTool implements SectionTool {
     const { s, sec, sectionId } = this.sp;
     const model = s.model;
     if (this.cache?.model === model) return this.cache;
-    // Čára terénu není hrana prvku: délková kóta se jí nedrží.
-    const levels = levelTargets(model, sectionId).filter((t) => t.ref.kind !== 'ground');
+    const levels = sectionDimLevels(model, sectionId);
     const sides = sec ? sideTargets(model, sec) : [];
     const ofSide = (t: (typeof sides)[number]): Target => ({
       ref: t.ref,

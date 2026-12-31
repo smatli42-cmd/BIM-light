@@ -1,4 +1,5 @@
 // Nástroje v okně řezu a pohledu (revize 61-3; pravidla-interakce: přesun a kopie 1–5, trám a kóty v řezu).
+import { levelTargets } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { driveSection, sampleSession, sectionNamed } from '../../testing/section-driver.ts';
 import { room } from './scene.ts';
@@ -160,6 +161,22 @@ describe(K, () => {
     expect(d.runs).toEqual([]);
     d.key('Escape');
     expect(o()).toMatchObject({ strong: [], picks: [] });
+  });
+
+  it('hlášení 2026-12-31 / kóta v řezu na vrstvách: hranice vrstev střechy se nenabídne, výšková kóta na ni jde', () => {
+    const s = sampleSession('strechy');
+    const cut = (x: { kind: string; piece?: unknown }) => x.kind === 'section' && !x.piece;
+    const sec = Object.values(s.model.sections).find(cut)!;
+    const layer = levelTargets(s.model, sec.id).find((t) => t.ref.kind === 'layer' && t.zAt)!;
+    const u = layer.u0 + 1500;
+    const d = driveSection(s, sec.id);
+    s.setTool('dimension');
+    d.click(u, layer.z);
+    d.click(u, layer.zAt!(u)!);
+    expect(d.overlay().picks ?? []).toEqual([]);
+    s.setTool('levelDim');
+    d.click(u, layer.zAt!(u)!);
+    expect(d.runs).toMatchObject([{ name: 'levelDim.create', params: { ref: { kind: 'layer' } } }]);
   });
 
   it('standard-rucni-kresleni 2.12: Kóta v řezu – Enter usadí řetěz u kurzoru, s jedním cílem nic', () => {

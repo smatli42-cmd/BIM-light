@@ -108,3 +108,10 @@ papíře – vzhled se nezmění.
    Kótě, kterou pohled nekreslí (skrytá fáze, skupina anotací, skrytí v pohledu), číslo neustupuje.
 2. **Okótovat celou stěnu:** nová celková délka je aspoň 8 mm papíru za řetězem (ČSN 7 mm, o 1 víc kvůli výšce otvorů
    pod čarou), jen když je tam volno; jinak dosavadní polovina vzdálenosti kliknutí. Uložené kóty se neposouvají.
+
+## Otevřené
+
+1. **Délková kóta na hranice vrstev v řezu** (deska uvnitř skladby, šikmá střecha včetně líců): nástroj Kóta je od
+   31. 12. 2026 nenabízí, protože je kóta neumí uložit (`section-dim/targets.ts`); totéž značky terénu RT / UT.
+   Kótování vrstev by chtělo změnu formátu dat; u šikmé střechy i místo na výkrese, kde se výška bere. Výšková kóta
+   na ně jde dál.

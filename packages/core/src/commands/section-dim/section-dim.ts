@@ -86,7 +86,7 @@ export const sectionDimCreate = defineCommand<{
     '(vodorovná kóta po výkrese); chain = další odkazy téhož směru → řetězová kóta (a–b, b–chain[0], …) ' +
     'jedním krokem Zpět; offset = poloha kótovací čáry (u svislé u v mm po výkrese, u vodorovné z v mm), ' +
     'nebo alignWith = id rovnoběžné kóty téhož řezu, na jejíž přímku se čára zarovná (kóty 3). ' +
-    'Hodnota se počítá z modelu (dotaz sectionDim.list), cíle viz levelDim.targets a sectionDim.sides.',
+    'Hodnota se počítá z modelu (dotaz sectionDim.list), cíle viz levelDim.targets (kromě layer, terrainMark a ground) a sectionDim.sides.',
   group: 'Kóta',
   params: S.object(
     {
