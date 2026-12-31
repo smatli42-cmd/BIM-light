@@ -108,7 +108,9 @@ describe(P, () => {
   });
 
   it(`${P}: stejné semínko dá stejný průběh, otisk nálezu nezávisí na id`, () => {
-    const run = () => stressRun({ base: house().model, corpus: new Map(), seed: 7, steps: 15 });
+    // Jen příkazy stěn a podlaží: nový příkaz jinde v registru by posloupnost posunul třeba na drahý výpočet.
+    const only = (name: string) => /^(wall|storey)\./.test(name);
+    const run = () => stressRun({ base: house().model, corpus: new Map(), seed: 7, steps: 15, only });
     expect(run().steps).toEqual(run().steps);
     const a = signature({ kind: 'x', message: 'Stěna 020000000000007m000001: 12,5 mm' });
     expect(a).toBe(signature({ kind: 'x', message: 'Stěna 020000000000003G000004: 7,1 mm' }));
