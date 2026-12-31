@@ -168,3 +168,10 @@ vazba na místnost / stěny 2026-11-27) jsou v `docs/STAV-archiv-2.md`.
    nestojí tam. Od 28. 12. se počítala bez otvorů a proužek podlahy ve dveřích zmizel. Správný je tedy původní obrys.
 2. **Uložený obrys podlahy se přepočítá až s první úpravou prvků.** Změní-li se plocha, i když se stěny ani místnost
    nezměnily (obrys spočítala jinak starší verze programu), program to řekne: „plocha 14,00 → 12,00 m²“.
+
+## Rozhodl Code (návrhy 30. 12., A18, 31. 12. 2026)
+
+1. Prázdná *Horní hrana* nové desky = podle funkce typu (jako dosud výchozí stav); číslo platí i pro další desky, dokud
+   pole nevymažeš.
+2. Vrstva skladby jde zadat nejvýš 10 000 mm (stěna, deska, střecha i jejich hromadné zadání). Hlídá to jen zadání;
+   soubor s větší vrstvou se otevře beze změny.

@@ -164,8 +164,8 @@ nebo dáš podestu. Zábradlí sleduje okraj a stoupá s kosými stupni. Ukázka
 **Zabíhavá zóna ve stopě po zónách.** Schodiště nakreslené nástrojem má zabíhavé stupně v jedné zóně se dvěma
 okraji, které můžou mít různý počet lomů (zkosený vnější roh, U bez zrcadla, lom pod libovolným úhlem).
 Výstupní čára je vnější okraj posunutý o normovou vzdálenost, v každém rohu oblouk; **b se měří po tětivě**
-(rovná vzdálenost dvou sousedních bodů na výstupní čáře). Polohu čáry (od levého či pravého okraje, od osy)
-zatím mění jen AI (`stair.setDivision`). **Typický postup:** v nástroji Schodiště zvol *V zalomení: Zabíhavé stupně*
+(rovná vzdálenost dvou sousedních bodů na výstupní čáře). Polohu čáry (*podle normy*,
+od levého či pravého okraje, od osy) změníš v info boxu v sekci *Dělení stupňů* (AI: `stair.setDivision`). **Typický postup:** v nástroji Schodiště zvol *V zalomení: Zabíhavé stupně*
 a nakresli L nebo U (rovná mezipodesta zůstane podestou). U hotového schodiště přepneš v sekci *Stopa* každý
 lom zvlášť (*Lom 1: Podesta / Zabíhavé stupně*) – ramena a podesta se sloučí v jednu zónu, nebo zóna rozdělí
 v ohybu; jeden krok Zpět. Když je kosý stupeň užší než 130 mm, *Kontrola ČSN* nabídne opravy: podestu v lomu,

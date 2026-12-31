@@ -2,10 +2,46 @@
 // a špendlíky – počet výšek ramene a výška podesty nad nástupem. Pole se generují z popisu parametrů příkazu
 // stair.setDivision (STAIR_PIN_FIELDS, základ 15); prázdné pole = dopočítat. Stopa se nemění – co nevyjde,
 // ukáže Kontrola s nabídkou oprav.
-import { STAIR_PIN_FIELDS, stairGeometry, stepsLabel, type Stair } from '@bim-light/core';
+import { STAIR_PIN_FIELDS, stairGeometry, stepsLabel, type Stair, type StairWalkline } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { SchemaForm } from '../SchemaForm.tsx';
+import { NumberInput } from '../NumberInput.tsx';
+import { Pick } from './StairFields.tsx';
 import { Section } from '../infobox/Section.tsx';
+
+const WALKLINE = [
+  ['norm', 'podle normy'],
+  ['left', 'od levého okraje'],
+  ['right', 'od pravého okraje'],
+  ['axis', 'od osy (+ doleva)'],
+] as const;
+
+/** Poloha výstupní čáry v rameni; stejné zadání jako AI (stair.setDivision walkline). */
+function Walkline({ st, on }: { st: Stair; on: (w: StairWalkline) => void }) {
+  const w = st.division.walkline;
+  const from = w === 'norm' ? 'norm' : w.from;
+  const pick = (v: string) => {
+    if (v === 'norm') return on('norm');
+    // Nová volba začne obvyklými 300 mm od okraje; v úzkém rameni osou.
+    const offset = v === 'axis' ? 0 : Math.min(300, st.width / 2);
+    on({ from: v as 'left' | 'right' | 'axis', offset });
+  };
+  return (
+    <>
+      <Pick label="Poloha výstupní čáry" testid="stair-walk-from" value={from} items={WALKLINE} on={pick} />
+      {w !== 'norm' && (
+        <label>
+          Vzdálenost (mm)
+          <NumberInput
+            testid="stair-walk-offset"
+            value={w.offset}
+            onSet={(offset) => on({ from: w.from, offset })}
+          />
+        </label>
+      )}
+    </>
+  );
+}
 
 const mm = (v: number) => String(Math.round(v));
 
@@ -31,6 +67,7 @@ export function StairDivisionSection({ s, st }: { s: Session; st: Stair }) {
         Výšek: {sk.flights.map((f) => f.risers).join(' + ')}
         {sk.flights.length > 1 ? ` = ${sk.risers}` : ''}
       </p>
+      <Walkline st={st} on={(walkline) => pin({ walkline })} />
       {sk.flights.map((f) => {
         const zone = st.footprint[f.zone];
         return (

@@ -37,10 +37,14 @@ function typeOf(v: unknown): JsonType {
 const typeMatches = (want: JsonType, got: JsonType) =>
   want === got || (want === 'number' && got === 'integer');
 
+/** Číslo v hlášce: 10 000, od pěti míst s mezerou po tisících. */
+const thousands = (v: number) =>
+  Number.isInteger(v) && v >= 1e4 ? String(v).replace(/\B(?=(\d{3})+$)/g, ' ') : String(v);
+
 function checkNumber(s: JsonSchema, v: number, at: string, out: string[]) {
   if (!Number.isFinite(v)) out.push(`${at}: musí být konečné číslo`);
   if (s.minimum !== undefined && v < s.minimum) out.push(`${at}: nejméně ${s.minimum}`);
-  if (s.maximum !== undefined && v > s.maximum) out.push(`${at}: nejvýš ${s.maximum}`);
+  if (s.maximum !== undefined && v > s.maximum) out.push(`${at}: nejvýš ${thousands(s.maximum)}`);
   if (s.exclusiveMinimum !== undefined && v <= s.exclusiveMinimum)
     out.push(`${at}: víc než ${s.exclusiveMinimum}`);
 }

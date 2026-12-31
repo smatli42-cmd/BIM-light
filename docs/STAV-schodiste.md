@@ -407,7 +407,7 @@ V `docs/STAV-schodiste-rozhodnuti.md` (přesunuto 2026-12-07, číslování pokr
 - Screenshoty Arditu ještě chybí: půdorys schodiště 1:100 / 1:50 a řez (pro S2), zábradlí na hraně desky (S3).
 - Úchop šířky ramene a šipka „+/− stupeň“ na konci ramene; barvy fází schodiště ve 3D.
 - Zábradlí – zbývá: úchopy vnitřních bodů trasy, úsek na stěně, *Ohraničuje místnosti*, spojení madla v zalomení (Ardit),
-  Editor typů › Zábradlí a 3D náhled typu, zábradlí ve skupinách, výkaz zábradlí (S5b), madlo na stěně.
+  Editor typů › Zábradlí a 3D náhled typu, výkaz zábradlí (S5b), madlo na stěně.
 - Ověřit hodnoty ČSN 74 3305 (volná hloubka, výšky, koule, přesah madla) v textu normy (uživatel).
 - Ocelové schodiště – zbývá: rozměry patek v datech (dnes pevné), sloupek pod ramenem s šikmým kotvením, kotvení
   podesty do zdi, stupně konzolového do zdi (fronta), ocelové schodiště v `dum` s balkonem.

@@ -4,6 +4,7 @@
 import {
   areaText,
   defaultTopOffset,
+  numberText,
   SLAB_FUNCTIONS,
   formatLength,
   slabArea,
@@ -17,6 +18,7 @@ import { NumberInput } from '../NumberInput.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { NewStatusField } from './NewStatus.tsx';
 import { StatusSelect } from './StatusSelect.tsx';
+import { OptNum } from '../stair/StairFields.tsx';
 import { Section } from './Section.tsx';
 import { SlabLinkSection } from './SlabLinkSection.tsx';
 import { SlabMethodSection } from './SlabMethodSection.tsx';
@@ -91,8 +93,7 @@ export function NewSlabInfo({ s }: { s: Session }) {
   const d = s.slab;
   const set = (fn: () => void) => (fn(), s.changed());
   const type = s.model.slabTypes[d.typeId];
-  const top =
-    d.topOffset ?? (type ? defaultTopOffset(type.slabFunction, s.model.storeys[s.storeyId]?.height) : 0);
+  const auto = type ? defaultTopOffset(type.slabFunction, s.model.storeys[s.storeyId]?.height) : 0;
   return (
     <>
       <SlabTypeSelect
@@ -104,10 +105,13 @@ export function NewSlabInfo({ s }: { s: Session }) {
       <SlabMethodSection s={s} />
       <Construction s={s} typeId={d.typeId} />
       <Section title="Umístění" info="Horní líc desky nad úrovní podlaží (čistá podlaha). Záporně = pod.">
-        <label>
-          Horní hrana k podlaží (mm)
-          <NumberInput testid="new-slab-top" value={top} onSet={(v) => set(() => (d.topOffset = v))} />
-        </label>
+        <OptNum
+          label="Horní hrana k podlaží (mm; prázdné = podle funkce)"
+          testid="new-slab-top"
+          value={d.topOffset}
+          placeholder={`podle funkce: ${numberText(auto)}`}
+          on={(v) => set(() => (d.topOffset = v))}
+        />
         <NewStatusField s={s} />
       </Section>
     </>

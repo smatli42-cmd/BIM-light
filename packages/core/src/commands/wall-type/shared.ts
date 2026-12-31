@@ -21,10 +21,13 @@ import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
 
+/** Nejtlustší vrstva, kterou jde zadat (mm); větší číslo je překlep. Uložený soubor se tím neomezuje. */
+export const MAX_LAYER = 10000;
+
 /** Vlastnosti vrstvy (popis parametrů, základ 15b). */
 export const LAYER_FIELDS: Record<string, JsonSchema> = {
   materialId: { type: 'string', description: 'materiál (id z material.list)' },
-  thickness: S.number('tloušťka vrstvy (mm)', { exclusiveMinimum: 0 }),
+  thickness: S.number('tloušťka vrstvy (mm)', { exclusiveMinimum: 0, maximum: MAX_LAYER }),
   function: S.enumOf(LAYER_FUNCTIONS, 'funkce: core = jádro, insulation = izolace, finish = povrch'),
   extendTop: S.number('prodloužení nahoře (mm)'),
   extendBottom: S.number('prodloužení dole (mm)'),

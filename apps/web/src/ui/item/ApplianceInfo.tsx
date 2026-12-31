@@ -9,6 +9,8 @@ import {
   CONNECTION_NAMES,
   slotOf,
   type ApplianceConnection,
+  type ApplianceNiche,
+  type ApplianceSpec,
   type Item,
   type ItemType,
 } from '@bim-light/core';
@@ -16,6 +18,14 @@ import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Seg } from '../stair/StairFields.tsx';
 import { Txt } from '../cabinet/fields.tsx';
+import { NumberInput } from '../NumberInput.tsx';
+
+/** Výchozí nika = běžná vestavná trouba 60 cm. */
+const NEW_NICHE: ApplianceNiche = {
+  width: { min: 560, max: 568 },
+  height: { min: 585, max: 595 },
+  depth: 550,
+};
 
 export function ApplianceFactsSection({ s, it }: { s: Session; it: Item }) {
   const f = allApplianceFacts(s.model).find((x) => x.id === it.id);
@@ -46,14 +56,57 @@ export function ApplianceFactsSection({ s, it }: { s: Session; it: Item }) {
   );
 }
 
+/** Vestavná nika: světlá šířka a výška od – do, nejmenší hloubka; opačné meze příkaz odmítne. */
+function Niche({ a, on }: { a: ApplianceSpec; on: (n: ApplianceNiche | null) => void }) {
+  const n = a.niche;
+  if (!n)
+    return (
+      <button data-testid="appliance-niche-add" onClick={() => on(NEW_NICHE)}>
+        Zadat vestavnou niku
+      </button>
+    );
+  const range = (key: 'width' | 'height', label: string) => (
+    <label>
+      {label} od – do (mm)
+      <span class="cp-row2">
+        {(['min', 'max'] as const).map((end) => (
+          <NumberInput
+            key={end}
+            testid={`appliance-niche-${key}-${end}`}
+            value={n[key][end]}
+            rule={{ min: 0 }}
+            onSet={(v) => on({ ...n, [key]: { ...n[key], [end]: v } })}
+          />
+        ))}
+      </span>
+    </label>
+  );
+  return (
+    <div data-testid="appliance-niche">
+      {range('width', 'Nika – šířka')}
+      {range('height', 'Nika – výška')}
+      <label>
+        Nika – hloubka aspoň (mm)
+        <NumberInput
+          testid="appliance-niche-depth"
+          value={n.depth}
+          rule={{ min: 0 }}
+          onSet={(depth) => on({ ...n, depth })}
+        />
+      </label>
+      <button data-testid="appliance-niche-remove" onClick={() => on(null)}>
+        Bez niky
+      </button>
+    </div>
+  );
+}
+
 export function ApplianceTypeSection({ s, type }: { s: Session; type: ItemType }) {
   const a = type.appliance;
   if (!a) return null;
   const set = (p: Record<string, unknown>) => s.run('appliance.setType', { typeId: type.id, ...p });
   const toggle = (c: ApplianceConnection, on: boolean) =>
     set({ connections: on ? [...a.connections, c] : a.connections.filter((x) => x !== c) });
-  const n = a.niche;
-  const niche = n ? `${n.width.min}–${n.width.max} × ${n.height.min}–${n.height.max} × ${n.depth}` : '–';
   return (
     <Section title="Údaje spotřebiče" info="Platí pro všechny kusy typu (výkaz Spotřebiče, kontrola niky).">
       <Txt
@@ -64,9 +117,7 @@ export function ApplianceTypeSection({ s, type }: { s: Session; type: ItemType }
       />
       <Txt label="Výrobce" testid="appliance-maker" value={a.maker} on={(v) => set({ maker: v })} />
       <Txt label="Kód" testid="appliance-code" value={a.code} on={(v) => set({ code: v })} />
-      <div class="muted" data-testid="appliance-niche">
-        Nika š × v × h: {niche} mm
-      </div>
+      <Niche a={a} on={(niche) => set({ niche })} />
       <label>
         Čelo
         <Seg
