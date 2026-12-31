@@ -13,6 +13,7 @@ import type { IconName } from '../icons/paths.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { common, draftBeam, sectionView, trussView } from './beam-view.ts';
 import { BeamsHead, roleCounts, Strips } from './Header.tsx';
+import { BoxFoot } from './BoxFoot.tsx';
 import { beamLayers } from './layers.tsx';
 import { RoleGrid } from './RoleGrid.tsx';
 import {
@@ -209,6 +210,7 @@ export function SelectedBeamsPanel({ s, beams, drafts, array, setArray }: PanelP
             {body}
           </Fold>
         ))}
+        <BoxFoot s={s} beams={beams} />
         <DeleteFoot s={s} beams={beams} />
       </div>
     </>

@@ -47,6 +47,7 @@ import { CeilingTool } from './ceiling-tool.ts';
 import { RoofBuildingTool } from './roof-building-tool.ts';
 import { roofDefaults } from '../../session/roof-defaults.ts';
 import { SlabRoomTool } from './slab-room-tool.ts';
+import { BeamBoxTool } from './beam-box-tool.ts';
 import { BeamTool } from './beam-tool.ts';
 import { BeamPlaceTool } from './beam-place-tool.ts';
 import { beamMethod } from '../../session/beam-place-defaults.ts';
@@ -98,6 +99,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
         ? new SlabRoomTool(s)
         : new SlabTool(s),
   ceiling: (s) => new CeilingTool(s),
+  beamBox: (s) => new BeamBoxTool(s),
   footing: (s) => new FootingTool(s),
   footingPad: (s) => new FootingPadTool(s),
   footingOpening: (s) => new FootingOpeningTool(s),

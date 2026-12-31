@@ -93,6 +93,7 @@ const OTHER_ICONS: Partial<Record<string, IconName>> = {
   cabinet: 'cabinet',
   footing: 'footing',
   ceiling: 'ceiling',
+  beamBox: 'ceiling',
   dimension: 'dimension',
   planLevelDim: 'dimension',
   section: 'section',
@@ -106,6 +107,18 @@ function otherCard(i: Extract<ElementInfo, { kind: 'other' }>): Card {
   if (i.typeName) rows.push(['Typ', i.typeName]);
   if (i.sectionName) rows.push(['Řez', i.sectionName]);
   rows.push(['Vrstva', i.layerName]);
+  if (i.box) {
+    const { width, bottom, length } = i.box;
+    rows.unshift(['Délka', mm(length)]);
+    return {
+      icon: 'ceiling',
+      title: i.name,
+      sub: `${i.name} · ${where}`,
+      head: `${mm(width)} · ${mm(bottom)}`,
+      note: 'šířka · dno nad podlahou',
+      rows,
+    };
+  }
   return {
     icon: OTHER_ICONS[i.elementKind] ?? 'slab',
     title: i.name,

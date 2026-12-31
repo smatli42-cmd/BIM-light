@@ -1,0 +1,54 @@
+// AI scénář kaslíku na trám (navrh-rovny-podhled.md, příklad 9): kaslík pod rovným podhledem jen JSON voláními nástrojů,
+// jedním příkazem se stejným výsledkem jako myší; Zpět je vždy jeden krok.
+import { describe, expect, it } from 'vitest';
+import { must, start } from './scenario-helpers.ts';
+
+interface Row {
+  id: string;
+  width: number;
+  bottom: number;
+  left: string[];
+  right: string[];
+  issues: string[];
+}
+
+describe('AI scénář: kaslík na trám', () => {
+  it('navrh-rovny-podhled 9: jeden příkaz obloží trám s ocelovými profily, kaslík jde s trámem, výkaz ho má', () => {
+    const { ai, storeyId } = start();
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    ai.call('wall.rectangle', { storeyId, typeId, a: { x: 0, y: 0 }, b: { x: 5000, y: 4000 } });
+    const [roomId] = ai.call<string[]>('room.create', { storeyId, point: { x: 2500, y: 1000 } });
+    ai.call('ceiling.create', { roomId, clearHeight: 2600 });
+    const beam = (name: string, width: number, y: number) => {
+      const [t] = ai.call<string[]>('beamType.create', { name, width, height: 200 });
+      const at = { storeyId, role: 'beam', typeId: t, vAlign: 'bottom' };
+      const [id] = ai.call<string[]>('beam.create', {
+        ...{ ...at, start: { x: 0, y, z: 2450 }, end: { x: 5000, y, z: 2450 } },
+      });
+      return must(id);
+    };
+    const beamIds = [beam('Trám', 150, 2000), beam('U levý', 55, 1897.5), beam('U pravý', 55, 2102.5)];
+    const [beamBoxId] = ai.call<string[]>('beamBox.create', {
+      beamIds,
+      boards: { count: 1, thickness: 12.5 },
+    });
+    const box = () => must(ai.call<Row[]>('beamBox.list', { beamBoxId })[0]);
+    // Trám 150 a dva profily 55 = 260, mezera 10 a deska 12,5 na každé straně.
+    expect(box()).toMatchObject({ width: 305, bottom: 2427.5, issues: [] });
+    expect(box().left).toEqual(['rovný podhled, čelo']);
+    expect(box().right).toEqual(['rovný podhled, čelo']);
+
+    const clear = ai.call<{ clearHeight: number }>('room.clearHeight', { roomId });
+    expect(clear.clearHeight).toBeCloseTo(box().bottom, 0);
+    const rows = ai.call<{ kind: string; text: string }[]>('ceiling.quantities', {});
+    expect(rows.filter((r) => r.kind === 'box').map((r) => r.text)).toEqual(['Kaslík na trám, šířka 305']);
+
+    ai.call('beam.move', { beamIds, vector: { x: 0, y: 0, z: -20 } });
+    expect(box().bottom).toBeCloseTo(2407.5, 1);
+    ai.call('beamBox.update', { beamBoxIds: [beamBoxId], bottom: 2400 });
+    ai.call('beam.move', { beamIds, vector: { x: 0, y: 0, z: 10 } });
+    expect(box().bottom).toBe(2400);
+    ai.call('beamBox.update', { beamBoxIds: [beamBoxId], bottom: 'auto' });
+    expect(box().bottom).toBeCloseTo(2417.5, 1);
+  });
+});

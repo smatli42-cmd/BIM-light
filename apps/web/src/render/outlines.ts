@@ -2,6 +2,7 @@
 // (revize 04-3, kolo 5c): druhy jsou z registru jádra; test úplnosti hlídá, že každý druh, který jde vybrat
 // a není anotace, obrys má. Anotace (kóty, 2D kresba) se zvýrazňují barvou své kresby v renderer.ts.
 import {
+  beamBoxOutlines,
   beamOutline,
   boardBox,
   boxOutline,
@@ -80,6 +81,8 @@ export const OUTLINES: { readonly [K in ElementKind]?: Outliner<K> } = {
   drain: (m, d, _w, view) => closed([drainOutline(m, d, view.scale)]),
   // Podhled (P1) = jeho plocha v půdorysu.
   ceiling: (m, c) => closed(ceilingOutlines(m, c.id)),
+  // Kaslík na trám = obrys jeho dna.
+  beamBox: (m, b) => closed(beamBoxOutlines(m, b.id)),
   // Základ (Z1) = obrysy jeho částí v půdorysu základů.
   footing: (m, f) => closed(footingOutlines(m, f.id)),
   opening: (m, o) => [[openingOutline(m, o), true]],

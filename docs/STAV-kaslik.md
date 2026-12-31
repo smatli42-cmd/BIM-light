@@ -1,0 +1,25 @@
+# Stav – kaslík na trám
+
+Návrh `docs/navrh-rovny-podhled.md` (schválený, příklady 1–9 = akceptační list). Přepínač `?flags=kaslik`, ukázka `kaslik`.
+Čeká na schválení uživatelem = zapnutí přepínače.
+
+## Hotovo (2026-12-31)
+
+- **Data** (formát 198): `beamBoxes` – trámy nebo osa, mezery, ručně zadaná šířka a dno, skladba, čela, konce. Tvar se neukládá.
+- **Jeden výpočet** `beam-box/solve.ts` a tělesa `bodies.ts`; berou z nich půdorys, řez, 3D, výkaz i IFC. Aby se nezacyklil, počítá
+  se z modelu bez kaslíků (`plain.ts`) a kaslík pak podhled, strop a střechu upraví (`cuts.ts`, `roof-cut.ts`, `underside.ts`).
+- **Příkazy** `beamBox.create / update / setHost / delete`, **dotaz** `beamBox.list`; `room.clearHeight` a `ceiling.quantities` kaslík
+  znají, `model.check` hlásí `beamBox`.
+- **Rozhraní:** nástroj Podhled › Kaslík na trám, tlačítko *Obložit kaslíkem* v panelu trámů, panel kaslíku, výběr klikem na hranu.
+- **Testy:** `beam-box/flat`, `edit`, `fold`, `rooms`, `ai/scenario-kaslik`, `ifc/beam-box`, `beam-box-tool`, `beam-box-info`.
+
+## Rozhodl Code (k potvrzení)
+
+1. Výřez střechy zdola vzniká jen s kaslíkem, samostatně se nezakládá.
+2. Kaslík navazuje na podhled na roštu i na strop z desky s izolací.
+3. Dosavadní pruhy a kaslíky z desek se samy nepřevádějí; postup výměny je v nápovědě podhledů.
+4. Vrstvy střechy se nad kaslíkem odeberou jen po nosnou vrstvu. Krokev program neřeže, jen napíše, o kolik zasahuje.
+5. Kaslík přes víc místností se ve výpisu po místnostech dělí podle toho, kolik ho v které je.
+6. Kaslík, který drží trám, nejde posunout sám; posouvá se s trámem. Kaslík podle osy posunout jde.
+7. V IFC je kaslík `IfcCovering` MOLDING v podlaží (jde přes víc místností), se skladbou, délkou a plochou.
+8. Kreslený kaslík bez trámu má výchozí šířku 250 a hloubku 200 mm.

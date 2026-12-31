@@ -51,6 +51,7 @@ export type ToolId =
   | 'arc'
   | 'slab'
   | 'ceiling'
+  | 'beamBox'
   | 'footing'
   | 'footingPad'
   | 'footingOpening'

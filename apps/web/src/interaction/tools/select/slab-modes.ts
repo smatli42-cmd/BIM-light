@@ -20,6 +20,7 @@ import { ClickOrDrag, typedText } from './click-or-drag.ts';
 import { setSlabEdge } from '../../../session/slab-edge.ts';
 import { pickRoofEdge } from './roof-edge.ts';
 import { CABINET_OPS } from './cabinet-ops.ts';
+import { BEAM_BOX_OPS } from './beam-box-ops.ts';
 import { CEILING_OPS } from './ceiling-ops.ts';
 import { LEVEL_OPS } from './level-ops.ts';
 import { ITEM_OPS } from './item-ops.ts';
@@ -46,6 +47,7 @@ export type OutlineKind =
   | 'symbol'
   | 'footing'
   | 'ceiling'
+  | 'beamBox'
   | 'ceilingLevel';
 
 /** Co se s deskou a otvorem dělá jinak: výběr, příkazy posunu a bodu obrysu, obrys. */
@@ -119,6 +121,7 @@ const OPS = {
   drain: DRAIN_OPS,
   footing: FOOTING_OPS,
   ceiling: CEILING_OPS,
+  beamBox: BEAM_BOX_OPS,
   ceilingLevel: LEVEL_OPS,
 } as const;
 

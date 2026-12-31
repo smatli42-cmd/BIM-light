@@ -4,6 +4,7 @@
 import { NewSymbolInfo } from './NewSymbolInfo.tsx';
 import { NewFootingInfo } from '../footing/NewFootingInfo.tsx';
 import { NewOpeningInfo } from '../footing/OpeningsSection.tsx';
+import { NewBeamBoxInfo } from '../beam-box/NewBeamBoxInfo.tsx';
 import { NewPadInfo } from '../footing/NewPadInfo.tsx';
 import { NewElectroInfo } from '../electro/NewElectroInfo.tsx';
 import { NewDormerInfo } from '../dormer/DormerInfo.tsx';
@@ -62,6 +63,7 @@ export const CREATE_TOOLS: readonly ToolId[] = [
   ...WALL_TOOLS,
   'slab',
   'ceiling',
+  'beamBox',
   'footing',
   'footingPad',
   'footingOpening',
@@ -101,6 +103,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (groupUi(s).edit && id === 'select') return <EditModeInfo s={s} />;
   if (WALL_TOOLS.includes(id)) return <NewWallInfo s={s} />;
   if (id === 'slab') return <NewSlabInfo s={s} />;
+  if (id === 'beamBox') return <NewBeamBoxInfo s={s} />;
   if (id === 'footing') return <NewFootingInfo s={s} />;
   if (id === 'footingPad') return <NewPadInfo s={s} />;
   if (id === 'footingOpening') return <NewOpeningInfo s={s} />;

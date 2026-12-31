@@ -3,7 +3,7 @@ id: podhledy
 nazev: Podhledy
 oddil: Prvky stavby
 poradi: 34
-nastroje: [ceiling]
+nastroje: [ceiling, beamBox]
 skupiny: [Podhledy]
 ---
 **Podhled** je snížený strop zavěšený pod nosnou deskou: deska (sádrokarton, kazety, lamely) na roštu z profilů. V BIM-light
@@ -118,6 +118,29 @@ Vyzkoušej to v [obýváku se stolem a linkou](ukazka:podhledy-slovy).
 Hotový stav s řezem je v ukázce [rovné podhledy](ukazka:podhledy-rovne), víc výšek v ukázce [úrovně](ukazka:podhledy-urovne).
 Kaslíky se světlem a záclonami má ukázka [LED a záclonový kaslík](ukazka:podhledy-hrany), výkres stropu
 [pohled na strop](ukazka:podhledy-strop).
+
+## Kaslík na trám
+
+Kaslík obloží trám, který visí pod podhledem: čelo, dno a čelo z jedné souvislé desky. Funkce je zkušební, zapne ji adresa
+s `?flags=kaslik`. Vyzkoušej ji v ukázce [kaslík na trám](ukazka:kaslik).
+
+1. V paletě klikni na **Podhled › Kaslík na trám** a pak na trám. Hotovo, jedno Zpět ho odebere.
+2. Dřevěný trám s ocelovými profily po stranách: **Shift**+klik na každý z nich a **Enter**. Kaslík je obejde společně.
+   Totéž udělá *Obložit kaslíkem* v panelu vybraných trámů.
+3. Kde trám v modelu není, klikni na začátek a konec osy. Šířku a hloubku zadáš v panelu.
+
+- **Rozměr** se počítá z trámu, mezery (10 mm) a obložení a jde s ním. Šířku i dno můžeš přepsat; *Vrátit podle trámu* je zase
+  spočítá.
+- **Skladba** je z podhledu vedle: sádrokarton a parozábrana. Nad trámem deska není.
+- **V lomu rovného stropu a šikminy** má kaslík jen jedno čelo. Rovný strop se k němu protáhne a šikmina začne až od dna.
+  Střecha se upraví jen zdola, krytina a fasáda zůstanou celé.
+- **Příčky** kaslík nepřeruší, jeden vede přes víc místností.
+- **Místnost** má stejnou plochu a pod kaslíkem nižší světlou výšku. Ve výpisu podhledů má kaslík vlastní řádek s délkou a
+  plochou.
+- **Kontrola** upozorní na krokev nebo kleštinu, která zasahuje do kaslíku nebo pod rovný strop u něj, a napíše o kolik.
+
+**Místo kaslíku složeného z desek:** smaž desky, ze kterých je složený, a otvor ve střeše, který kvůli němu vznikl. Rovný strop
+nech končit tam, kde sám protne šikminu, a klikni kaslíkem na trám.
 
 ## Předlohy, karty Přidat a Nastavit, Dvě okna
 

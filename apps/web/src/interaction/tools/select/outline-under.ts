@@ -1,6 +1,8 @@
 // Prvek s obrysem pod kurzorem v půdorysu (zábradlí, schodiště, skříň, otvor v desce, deska, střecha) – pořadí
 // zkoušení při výběru; vyčleněno ze slab-modes.ts (velikost souboru, základ 33).
 import {
+  beamBoxesAt,
+  beamBoxesOver,
   findSlab,
   slabEdgeIndexAt,
   ceilingEdgesAt,
@@ -39,10 +41,15 @@ export function outlineUnder(s: Session, p: PointerInfo): { kind: OutlineKind; i
   if (railing) return { kind: 'railing', id: railing };
   const stair = stairsAt(s.model, s.view, p.world)[0];
   if (stair) return { kind: 'stair', id: stair };
+  // Kaslík na trám se chytá za hrany dna jako podhled.
+  const box = beamBoxesAt(s.model, s.view, p.world, s.viewport.px(4))[0];
+  if (box) return { kind: 'beamBox', id: box };
   // Podhled nemá v půdorysu plochu: chytá se za čáry, které kreslí (okraj, rub kaslíku, LED), i nad nábytkem.
   const ceiling = ceilingEdgesAt(s.model, s.view, p.world, s.viewport.px(4))[0];
   if (ceiling) return { kind: 'ceiling', id: ceiling };
-  // V pohledu na strop má podhled i viditelnou plochu.
+  // V pohledu na strop má podhled i kaslík viditelnou plochu.
+  const bottom = s.view.kind === 'ceiling' ? beamBoxesOver(s.model, s.view, p.world)[0] : undefined;
+  if (bottom) return { kind: 'beamBox', id: bottom };
   const board = s.view.kind === 'ceiling' ? ceilingsOver(s.model, s.view, p.world)[0] : undefined;
   if (board) return { kind: 'ceiling', id: board };
   // Nábytek a předměty stojí na desce – zkouší se před ní; co leží nahoře (umyvadlo v desce), má přednost.
