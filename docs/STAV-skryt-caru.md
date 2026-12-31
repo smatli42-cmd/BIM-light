@@ -1,6 +1,7 @@
 # Stav – Skrýt čáru ve výkresu
 
-Funkce za přepínačem `?flags=skryt-caru`, ukázka `?ukazka=skryt-caru`. Schválil uživatel 31. 12. 2026 („Ano, udělej“):
+**Schváleno a zapnuto natrvalo 31. 12. 2026** („Schvaluji“, předal koordinátor), přepínač je smazaný; platí pro vývojovou
+verzi. Ukázka `?ukazka=skryt-caru`. Zadání schválil uživatel týž den („Ano, udělej“):
 klik na čáru ve výkresu ji skryje jen v tom jednom výkresu (půdorys, řez, pohled), model, výkazy, plochy, IFC ani
 ostatní výkresy se nezmění a skryté čáry jde kdykoli zobrazit a vrátit. Vzor je nástroj Linework v Revitu.
 
@@ -57,10 +58,10 @@ Místnost 4000 × 3000 mm uvnitř, zdi 300 mm (vnější roh −300, −300), p�
     a štítek to hlásí: jiná čára než ta, na kterou se kliklo, nikdy nezmizí.
 13. **Záznam, který po změně nesedí,** zůstane v seznamu, dokud ho uživatel nevrátí (*Zapomenout*). Vrátí-li se čára na své
     místo, je zase skrytá. Smazání prvku a otočení řezu záznam zruší a program to napíše.
-14. **Ovládání:** nástroj je v liště úprav vedle Měřit a běží, dokud ho neukončí Esc nebo pravé tlačítko. Výchozí je celá čára,
+14. **Ovládání:** nástroj je v liště úprav vedle Měřit (na užším okně pod ⋯) a běží, dokud ho neukončí Esc nebo pravé tlačítko. Výchozí je celá čára,
     Shift = mezi průsečíky, úsek mezi dvěma body se volí v info boxu. Klik na skrytou čáru ji vrátí; leží-li blíž
     viditelná, skryje se ta.
-15. **Štítek „Skryté čáry: N“** je v okně vždy, když výkres skryté čáry má, i bez přepínače: projekt nesmí nic tajit.
+15. **Štítek „Skryté čáry: N“** je v okně vždy, když výkres skryté čáry má: projekt nesmí nic tajit.
     Zobrazení skrytých je volba okna, do projektu se neukládá a na list ani do PDF nejde.
 16. **Ukázkový dům** skrytou čáru nemá, stačí vlastní ukázka (dům se teď nevylepšuje).
 17. **Posun podél čáry:** posune-li se zeď podél své osy a příčka, která její líc dělí, zůstane stát, je skrytý jen nejdelší souvislý

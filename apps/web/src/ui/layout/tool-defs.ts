@@ -1,7 +1,6 @@
 // Nástroje palety (C) a úpravy lišty příkazů (B): ikona, popisek a zkratka. Bublina má větu z tool-hints.ts,
 // jinak popis z registru příkazů jádra (základ 15), odkud je i zkratka; klávesa je z tabulky kláves
 // (keys/key-table.ts). Nástroje bez vlastního příkazu mají popisek tady.
-import { flag } from '../../flags.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import type { IconName } from '../icons/paths.ts';
@@ -133,7 +132,7 @@ export const EDITS: readonly (readonly ToolDef[])[] = [
     { tool: 'join', icon: 'beam-join', label: 'Spojit prvky' },
     { tool: 'split', icon: 'split', command: 'wall.split' },
     { tool: 'demolish', icon: 'demolish', command: 'wall.demolishPart' },
-    ...(flag('skryt-caru') ? [HIDE_LINE] : []),
+    HIDE_LINE,
   ],
   // Úpravy 2D kresby (ED1, ED3 Přesunout / Kopírovat / Zrcadlit): stejná sada jako v řezu, na výkrese
   // a v razítku (DraftEditBar); kreslení a kóty ED3 / ED4 jsou v paletě.

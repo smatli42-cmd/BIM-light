@@ -39,7 +39,7 @@ const count = (page: Page, id: string) =>
 test(`${T} 1, 3, 7: klik na čáru mezi podlažími ji na pohledu skryje, štítek ji ukáže a vrátí`, async ({
   page,
 }) => {
-  await start(page, 'ukazka=skryt-caru&flags=skryt-caru');
+  await start(page, 'ukazka=skryt-caru');
   const id = await openSection(page, 'Východní');
   await shot(page, '1-pred');
   await page.getByTestId('cmd-hideLine').click();
@@ -66,12 +66,21 @@ test(`${T} 1, 3, 7: klik na čáru mezi podlažími ji na pohledu skryje, štít
   expect(await count(page, id)).toBe(1);
 });
 
-test(`${T}: bez přepínače nástroj v liště není, štítek skrytých čar ano`, async ({ page }) => {
+test(`${T} 14, 15: nástroj je v liště, na užším okně pod třemi tečkami; štítek ukáže skryté čáry výkresu`, async ({
+  page,
+}) => {
   await start(page, 'ukazka=skryt-caru');
   await openSection(page, 'Jižní');
   await expect(page.getByTestId('hidden-lines-count')).toHaveText('Skryté čáry: 1');
-  await expect(page.getByTestId('cmd-draftMeasure')).toBeVisible();
+  await expect(page.getByTestId('cmd-hideLine')).toBeVisible();
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 1000, height: size.height });
   await expect(page.getByTestId('cmd-hideLine')).toHaveCount(0);
+  await page.getByTestId('cmd-more').click();
+  await page.getByText('Skrýt čáru', { exact: true }).click();
+  await expect(page.getByTestId('hide-line-info')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize(size);
   // Výkres má oba pohledy: Jižní bez čáry mezi podlažími, Východní s ní.
   await page.getByTestId('ct-sheets').click();
   await page.locator('[data-testid^="sheet-row-"]').first().dblclick();

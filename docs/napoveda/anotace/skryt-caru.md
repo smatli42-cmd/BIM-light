@@ -12,7 +12,8 @@ výkazy, plochy, IFC, 3D ani ostatní výkresy zůstanou stejné. Čára chybí 
 
 ## Jak na to
 
-1. Otevři půdorys, řez nebo pohled a v liště nahoře klikni na **Skrýt čáru**.
+1. Otevři půdorys, řez nebo pohled a v liště nahoře klikni na **Skrýt čáru** (vedle *Měřit*).
+   Na užším okně je schovaná pod třemi tečkami **⋯** na konci lišty.
 2. Najeď na čáru – ta, která zmizí, se zvýrazní modře. **Klikni.** Nástroj běží dál, můžeš skrýt další.
 3. **Esc** nástroj ukončí, **Zpět** vrátí poslední skrytou čáru.
 
