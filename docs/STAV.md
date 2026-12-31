@@ -47,14 +47,18 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-31.
 - **Vydání 3 pracovní verze (30. 12. 2026, formát 196, schválil uživatel):** podhledy P7–P9, oprava bezpečnosti a opravy
   z kontrol 29. a 30. 12.; [co je nového](revize/2026-12-31-vydani-3-co-je-noveho.md). Soubory z vydání 1 a 2 otevře beze
   ztráty; soubor uložený ve vydání 3 vydání 2 neotevře. Týž večer doplněná oprava: řez nekreslí vzdálenou střechu přes stěny.
+- **Vydání 4 pracovní verze (31. 12. 2026, formát 200, schválil uživatel):** kaslík na trám (`docs/STAV-kaslik.md`), strop napojený
+  na střechu, opravy z podkroví ([zkouška](revize/2026-12-31-zkouska-podkrovi.md)) a všechny návrhy po kontrolách;
+  [co je nového](revize/2026-12-31-vydani-4-co-je-noveho.md). Soubory z vydání 1 až 3 otevře beze ztráty; soubor uložený ve
+  vydání 4 vydání 3 neotevře. Venkovní žaluzie jsou v něm jen vypnuté.
 - **V `main` od 28. a 29. 12. 2026 (schváleno):** podhledy P7 zařízení, P8 výpis a IFC, P9 kazety, lamely a akustika –
   hotové a natrvalo zapnuté (`docs/STAV-podhledy.md`).
 - **V `main` od 30. 12. 2026 (schváleno týž den, „Náhledy ano“):** podhled v podkroví P10 (formát 197) a podhled popsaný slovy P11
   (`docs/STAV-podhledy.md`), čitelnější kóty, půdorys a fasáda (`docs/STAV-koty-nastaveni.md`), přesnější zakrývání nábytku v
-  půdorysu. V pracovní verzi budou až s dalším vydáním. Žádný přepínač `?flags=` teď v programu není.
+  půdorysu. Přepínač `?flags=` má teď jen `zaluzie`.
 - **Návrhy po kontrolách schválené 30. 12. 2026 („A ano, B ano“):** hotové výkazy, IFC a kontrola (B1, A11–A14), seznam výkresů
-  a název stavby v razítku (A3, A4), výkres z exportu a kopie výkresu (A1, A2). Zbývají balíčky 1 a 4
-  ([akceptační listy](akceptace-po-kontrolach-2026-12-30.md)).
+  a název stavby v razítku (A3, A4), výkres z exportu a kopie výkresu (A1, A2), balíčky 1 a 4;
+  vše je ve vydání 4 ([akceptační listy](akceptace-po-kontrolach-2026-12-30.md)).
 - **Kontroly 29. a 30. 12. 2026** (bez nových funkcí, chyby opravené v `main`; otázky k rozhodnutí jsou v jednotlivých zprávách):
   [editory](revize/2026-12-29-editory.md), [kreslení](revize/2026-12-29-kresleni.md),
   [Zpět a mazání](revize/2026-12-29-nemennost.md), [novinky](revize/2026-12-29-novinky.md),
@@ -68,9 +72,9 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-31.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
-0. **Teď na řadě (od 31. 12. 2026):** nálezy ze skutečného projektu – napojení stropu na střechu, potom kaslík na trám
-   ([schválený návrh](navrh-rovny-podhled.md)); podlaha a plochy místností, místní úprava řezu, spodní vrstva střechy; balíčky 1 a 4
-   návrhů po kontrolách; průzkum a návrh venkovních žaluzií (PR3012-1 v `docs/fronta-pripominek.md`).
+0. **Teď na řadě (od 31. 12. 2026 večer):** venkovní žaluzie ([schválený návrh](navrh-venkovni-zaluzie.md), dávka 4 = formát 201),
+   potom Skrýt čáru ve výkresu (schváleno 31. 12. 2026, formát 202). K zařazení ze zkoušky podkroví: objem místnosti se stropem
+   jen nad její částí, přitahování směru u dlouhých hran, stav nových základů podle fáze pohledu.
    Odloženo, dokud uživatel neřekne: situace S5, terén T3, základy Z5, zárubně O2, pouzdra O3.
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické
    prodloužení stěny k nosné desce; vazba střechy na obrys budovy.
