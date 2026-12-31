@@ -48,12 +48,23 @@ Přepínač **Sloupce** nahoře určuje, kam se zapisuje:
 - **Styly** – úprava platí ve všech pohledech a řezech s tím stylem.
 - **Tento pohled** – místní úprava aktivního pohledu. Hlavička sloupce ukáže **● upraveno oproti stylu (N)**;
   nabídka ⋯ má *Vrátit položky k stylu* a *Uložit jako nový styl…* (styl i s úpravou, pohled ho začne
-  používat).
+  používat). Platí pro půdorys, řez i pohled na fasádu.
 - **Podrobnosti** – tovární hodnoty hrubé, střední a jemné podrobnosti: předloha, ze které styl vychází. Zatím
   jen ke čtení; upravuje se styl.
 
 Zaškrtávátka v panelu **Vrstvy** (kování, parapety, popisky oken…) jsou rychlá volba pro tento pohled. Zapisují
 do stejného místa jako sloupec *Tento pohled*.
+
+## Stejné zobrazení na jiném výkresu a v jiném projektu
+
+1. Otevři půdorys, řez nebo pohled na fasádu a nastav ho přesně, jak chceš (vrstvy, kóty, čáry, fáze).
+2. **Sloupce › Tento pohled**, nabídka **⋯**, **Uložit jako nový styl…** a napiš název. U řezu a fasády je stejné
+   tlačítko i v info boxu pod výběrem *Sada*, jakmile má okno místní úpravu.
+3. V jiném výkresu vyber nový styl v **Sada**. Bude vypadat stejně; původní styl a ostatní pohledy se nezmění.
+4. V jiném projektu ho převezmi přes **Soubor › Převzít nastavení…**; kombinace vrstev a pravidla jdou s ním.
+
+**Do stylu se neukládá** měřítko, výřez, hloubka řezu, skryté prvky, skryté čáry a vzhled jednoho prvku nastavený
+*Jen tento pohled*. Patří k výkresu a zůstanou u něj.
 
 ## Vzhled jen vybrané stěny
 
@@ -159,7 +170,8 @@ Dotaz `display.items` vrátí položky a významy čar s hodnotou, příznakem *
 pohled; s `detail` tovární hodnoty podrobnosti; bez parametrů celý katalog. `display.compare` vrátí jen rozdíly
 mezi styly a `display.preview` náhled skupiny jako obrázek (SVG) ve stylu, pohledu nebo podrobnosti.
 Zápis: `display.setItems`, `display.setLineMeanings`, návrat `display.resetItems` (s `allStyles` ve všech
-stylech najednou), nový styl `style.create`. Proč je čára u konkrétního
+stylech najednou), nový styl `style.create`, z pohledu,
+řezu nebo fasády i s úpravami `style.saveFromView`. Proč je čára u konkrétního
 prvku taková, řekne `element.graphics` (část `items`). Starší `style.setParts` a `view.setParts` fungují dál.
 
 **Typický postup:** ve Studii mají být čáry nad řezem tenké → skupina *Významy čar* → buňka *Nad rovinou

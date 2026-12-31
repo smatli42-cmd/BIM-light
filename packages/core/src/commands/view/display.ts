@@ -6,73 +6,79 @@ import { mergeDisplay, type ImportMode } from '../../style/package-merge.ts';
 import { parseDisplayPackage } from '../../style/package.ts';
 import { withItems } from '../../style/items/store.ts';
 import { withPenWidth } from '../../style/pens.ts';
-import type { Style } from '../../style/types.ts';
-import { detailOf, layerState, PHASE_ALL } from '../../view/effective.ts';
+import type { Category } from '../../model/categories.ts';
+import type { CategoryGraphics, DisplaySettings, GraphicEffect, Style } from '../../style/types.ts';
+import { detailOf, layerState, phaseFilterOf } from '../../view/effective.ts';
+import type { GraphicView } from '../../view/types.ts';
 import { styleOf, viewOf } from '../lookup.ts';
+import { putSection } from '../section/section.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { HATCH_SCALE_MAX, HATCH_SCALE_MIN } from '../../hatch/scale.ts';
 import { nextOrder } from './style-manage.ts';
 import { styleName } from './style-name.ts';
 
+/** Grafika kategorií stylu s místní úpravou pohledu; co úprava nemění, zůstane ze stylu. */
+function mergedCategories(style: Style, local: CategoryGraphics = {}): CategoryGraphics {
+  const own = Object.entries(local) as [Category, GraphicEffect][];
+  const merged = own.map(([cat, g]) => [cat, { ...style.categoryGraphics[cat], ...g }]);
+  return { ...style.categoryGraphics, ...Object.fromEntries(merged) };
+}
+
+/** Nový styl z účinného stavu pohledu (půdorys, řez, pohled na fasádu) a nastavení zobrazení, kde už je. */
+function styleFromView(d: DisplaySettings, view: GraphicView, style: Style, name: string, newId: () => Id) {
+  const states = Object.fromEntries(Object.keys(d.layers).map((id) => [id, layerState(d, view, id)]));
+  const combo = { id: newId(), name, states };
+  // Pravidla pohledu jdou do vlastní kombinace přepisů nového stylu (před pravidla stylu).
+  const baseCombo = view.local.overrideCombinationId ?? style.overrideCombinationId;
+  const viewRules = view.local.ruleIds ?? [];
+  const comboRules = d.overrideCombinations[baseCombo]?.ruleIds ?? [];
+  const ruleIds = [...viewRules, ...comboRules.filter((r) => !viewRules.includes(r))];
+  const rules = viewRules.length ? { id: newId(), name, ruleIds } : null;
+  const { source: _s, ...base } = withItems(style, view.local.items ?? {});
+  const next: Style = {
+    ...base,
+    id: newId(),
+    name,
+    // Nový styl je v přepínači sad poslední a vidět, i když vznikl ze stylu jen pro výkresy (jako style.create).
+    order: nextOrder(d),
+    hidden: false,
+    layerCombinationId: combo.id,
+    detail: detailOf(d, view),
+    overrideCombinationId: rules?.id ?? baseCombo,
+    phaseFilterId: phaseFilterOf(d, view),
+    categoryGraphics: mergedCategories(style, view.local.categoryGraphics),
+  };
+  const display: DisplaySettings = {
+    ...d,
+    layerCombinations: { ...d.layerCombinations, [combo.id]: combo },
+    overrideCombinations: rules ? { ...d.overrideCombinations, [rules.id]: rules } : d.overrideCombinations,
+    styles: { ...d.styles, [next.id]: next },
+  };
+  return { display, styleId: next.id, created: [next.id, combo.id, ...(rules ? [rules.id] : [])] };
+}
+
 export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
   name: 'style.saveFromView',
   label: 'Uložit jako styl',
   description:
     'Uloží aktuální stav pohledu (styl + místní úpravy včetně pravidel pohledu a filtru rekonstrukce) jako ' +
-    'nový styl a pohled ho začne používat (bude „beze změn“).',
+    'nový styl a pohled ho začne používat (bude „beze změn“). viewId = půdorys, řez nebo pohled na fasádu. ' +
+    'Měřítko, skryté prvky a skryté čáry zůstanou u pohledu.',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, name: { type: 'string' } }, ['viewId', 'name']),
   run(model, p, ctx) {
     const d = model.display;
-    const view = viewOf(model, p.viewId);
-    const style = styleOf(model, view.styleId);
+    const sec = model.sections[p.viewId];
+    const view = sec ?? viewOf(model, p.viewId);
     const name = styleName(d, p.name);
-    const states = Object.fromEntries(Object.keys(d.layers).map((id) => [id, layerState(d, view, id)]));
-    const combo = { id: ctx.newId(), name, states };
-    // Pravidla pohledu jdou do vlastní kombinace přepisů nového stylu (před pravidla stylu).
-    const baseCombo = view.local.overrideCombinationId ?? style.overrideCombinationId;
-    const viewRules = view.local.ruleIds ?? [];
-    const rules = viewRules.length
-      ? {
-          id: ctx.newId(),
-          name,
-          ruleIds: [
-            ...viewRules,
-            ...(d.overrideCombinations[baseCombo]?.ruleIds ?? []).filter((r) => !viewRules.includes(r)),
-          ],
-        }
-      : null;
-    const phase =
-      view.phaseFilterId === PHASE_ALL ? null : (view.phaseFilterId ?? style.phaseFilterId ?? null);
-    const { source: _s, ...base } = withItems(style, view.local.items ?? {});
-    const next: Style = {
-      ...base,
-      id: ctx.newId(),
-      name,
-      // Nový styl je v přepínači sad poslední a vidět, i když vznikl ze stylu jen pro výkresy (jako style.create).
-      order: nextOrder(d),
-      hidden: false,
-      layerCombinationId: combo.id,
-      detail: detailOf(d, view),
-      overrideCombinationId: rules?.id ?? baseCombo,
-      phaseFilterId: phase,
-      categoryGraphics: { ...style.categoryGraphics, ...view.local.categoryGraphics },
+    const made = styleFromView(d, view, styleOf(model, view.styleId), name, () => ctx.newId());
+    const m = setDisplay(model, made.display);
+    const clean = { styleId: made.styleId, layerCombinationId: null, local: {}, phaseFilterId: null };
+    return {
+      model: sec ? putSection(m, { ...sec, ...clean }) : putView(m, { ...viewOf(model, p.viewId), ...clean }),
+      created: made.created,
     };
-    const display = {
-      ...d,
-      layerCombinations: { ...d.layerCombinations, [combo.id]: combo },
-      overrideCombinations: rules ? { ...d.overrideCombinations, [rules.id]: rules } : d.overrideCombinations,
-      styles: { ...d.styles, [next.id]: next },
-    };
-    const m = putView(setDisplay(model, display), {
-      ...view,
-      styleId: next.id,
-      layerCombinationId: null,
-      local: {},
-      phaseFilterId: null,
-    });
-    return { model: m, created: [next.id, combo.id, ...(rules ? [rules.id] : [])] };
   },
 });
 

@@ -70,6 +70,10 @@ V info boxu je v části **Úpravy pohledu** výčet úprav otevřeného pohledu
 stylu…** všechny (změní se i ostatní pohledy stylu – program řekne kolik); **Uložit jako nový styl…** založí
 styl z pohledu. Vše, co pohled nemá upravené, sleduje styl. Skryté prvky (Skrýt v pohledu) mezi úpravy nepatří.
 
+Řez a pohled na fasádu mají **Uložit jako nový styl…** v info boxu pod výběrem *Sada*, když se liší od stylu. Měřítko,
+skryté prvky a skryté čáry se do stylu neukládají, zůstanou u výkresu. Jak styl použít jinde:
+[Nastavení zobrazení](napoveda:nastaveni-zobrazeni).
+
 ## Pravidla jen pro tento pohled
 
 *Pravidla pohledu* pod výčtem: zaškrtni pravidlo projektu, nebo vyber vrstvu a barvu a **+ Pravidlo jen zde**
@@ -95,7 +99,7 @@ a zámek](ukazka:pohledy-upravy). Související: [Styly a sady](napoveda:styly-s
 AI dělá totéž příkazy: nový pohled z okna `organizer.addView` s `copy: true` (půdorys, řez / pohled i výkres
 místnosti, stejný druh jako zdroj), Duplikovat `view.save`, `view.rename`, `view.delete`, otevřít
 pohled nástrojem `app_view`; úpravy `view.setRules`, `rule.create`, `view.resetOverrides`, `view.copyOverrides`,
-`style.applyViewOverrides`, `view.setLock` (s `onConflict`), `view.setFolder`, `view.setMany`. Složky pro všechny druhy pohledů: přehled
+`style.applyViewOverrides`, `style.saveFromView` (i řez a fasáda), `view.setLock` (s `onConflict`), `view.setFolder`, `view.setMany`. Složky pro všechny druhy pohledů: přehled
 `viewFolder.list`, založit, přejmenovat, posunout a zrušit `viewFolder.create`, `viewFolder.update`,
 `viewFolder.delete`; pohledy do složky na dané místo `viewFolder.place`. Hromadně: `organizer.addViews`,
 `organizer.placeViews`, `organizer.updateViews`, `organizer.removeViews`, `organizer.deleteViews`. Seznam pohledů

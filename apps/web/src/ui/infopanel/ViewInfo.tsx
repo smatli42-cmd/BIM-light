@@ -1,7 +1,7 @@
 // Info box pohledu (revize rozhraní R5, maketa var. A): nástroj Výběr a nic nevybráno → nastavení okna, kde
 // se pracuje (půdorys, uložený pohled, řez, 3D), ve skupinách Pohled, Vrstvy a kóty, Co jde vybrat, Popsat
 // najednou a Kontrola. Každá volba jen volá příkaz z registru (stejný jako v liště okna).
-import { switcherStyles, type GraphicView, type Id } from '@bim-light/core';
+import { switcherStyles, viewDiff, type GraphicView, type Id } from '@bim-light/core';
 import { windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { currentSet, openStorey, switchSet } from '../../session/sets.ts';
@@ -13,7 +13,7 @@ import { phaseChoice, phaseFilters, phaseTarget } from '../bottom/phase.tsx';
 import { PieceCutGroup } from '../piece-drawing/PieceCutFields.tsx';
 import { TempSection } from '../infobox/TempSection.tsx';
 import { ScaleSelect } from '../ScaleSelect.tsx';
-import { newViewFromWindow } from '../../session/view-actions.ts';
+import { newViewFromWindow, saveViewAsStyle } from '../../session/view-actions.ts';
 import { FoundationGroup, Storeys3dRow } from '../footing/FoundationGroup.tsx';
 import { FootingDetailGroup, FootingLabelGroup } from '../footing/DrawingGroups.tsx';
 import { RulesGroup } from '../footing/RulesGroup.tsx';
@@ -93,6 +93,22 @@ function SetRow({ s, kind }: { s: Session; kind: Kind }) {
   );
 }
 
+/** Řez a pohled na fasádu s místními úpravami: uložit je jako nový styl (půdorys to má v Úpravách pohledu). */
+function SaveStyleButton({ s }: { s: Session }) {
+  const sec = windowSection(s, s.active);
+  const n = sec ? viewDiff(s.model.display, sec).length : 0;
+  if (!sec || !n) return null;
+  return (
+    <Button
+      testid="ib-save-style"
+      title={`Styl i s místními úpravami (${n}) pod novým názvem; toto okno ho začne používat`}
+      onClick={() => saveViewAsStyle(s, sec)}
+    >
+      Uložit jako nový styl…
+    </Button>
+  );
+}
+
 function ScaleRow({ s, kind }: { s: Session; kind: Kind }) {
   const sec = kind === 'section' ? windowSection(s, s.active) : null;
   if (kind === '3d') return null;
@@ -158,6 +174,7 @@ function ViewGroup({ s, kind }: { s: Session; kind: Kind }) {
   return (
     <Group s={s} k="pohled" icon="eye" title="Pohled" sum={`${set}${scale}`}>
       <SetRow s={s} kind={kind} />
+      {kind === 'section' && <SaveStyleButton s={s} />}
       {kind === '3d' && <Storeys3dRow s={s} />}
       <ScaleRow s={s} kind={kind} />
       {kind === 'plan' && s.view.kind !== 'foundation' && s.view.kind !== 'ceiling' && <CutRow s={s} />}

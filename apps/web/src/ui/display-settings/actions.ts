@@ -88,17 +88,13 @@ export function columnActions(col: Column): ColumnAction[] {
     ];
   if (t.kind !== 'view') return [];
   return [
-    ...(t.plan
-      ? [
-          {
-            id: 'save-as',
-            label: 'Uložit jako nový styl…',
-            title: 'Styl pohledu i s místní úpravou; pohled ho začne používat',
-            ask: 'name' as const,
-            run: (s: Session, name: string) => s.run('style.saveFromView', { viewId: t.viewId, name }),
-          },
-        ]
-      : []),
+    {
+      id: 'save-as',
+      label: 'Uložit jako nový styl…',
+      title: 'Styl pohledu i s místní úpravou; pohled ho začne používat',
+      ask: 'name',
+      run: (s, name) => s.run('style.saveFromView', { viewId: t.viewId, name }),
+    },
     {
       id: 'reset',
       label: 'Vrátit položky k stylu',

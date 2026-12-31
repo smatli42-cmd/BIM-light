@@ -59,6 +59,20 @@ describe('návrh nastavení zobrazení 4: sloupce a hlavičky okna (NZ2)', () =>
     expect(columnActions(col()).map((a) => a.id)).toEqual(['save-as', 'reset']);
   });
 
+  it('zadání 2026-12-31 / styl z řezu 4: řez i pohled na fasádu mají v nabídce Uložit jako nový styl', () => {
+    const p = project();
+    const line = { start: { x: 0, y: 0 }, end: { x: 5000, y: 0 } };
+    for (const kind of ['section', 'elevation']) p.run('section.create', { ...line, kind });
+    for (const { id, name } of Object.values(p.ed.model.sections)) {
+      p.run('display.setItems', { viewId: id, items: { 'section.levelLine': { visible: false } } });
+      const col = () => displayTable(p.ed.model, p.ed.model.sections[id]!, 'view', 'Stěny').columns[0]!;
+      const save = columnActions(col()).find((a) => a.id === 'save-as')!;
+      save.run({ run: p.run } as never, `Styl ${name}`);
+      expect(col().info).toContain(`styl Styl ${name}`);
+      expect(col().changes).toEqual({ items: 0, other: false, total: 0 });
+    }
+  });
+
   it('návrh 4: buňka nese barvu, uloženou barvu a důvod barvy (patro 2 styl)', () => {
     const p = project();
     p.run('display.setItems', {

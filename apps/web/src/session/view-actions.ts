@@ -1,6 +1,6 @@
 // Akce uloženého pohledu (návrh ovládání pohledů, body 1–3; vzor prohlížeč projektu Revitu): nový pohled z okna,
 // Duplikovat, Smazat. Model mění jen příkazy jádra (view.save, view.delete); otevření je stav obrazovky.
-import { viewSheets, workingViewOf, type Id } from '@bim-light/core';
+import { viewSheets, workingViewOf, type GraphicView, type Id } from '@bim-light/core';
 import type { Session } from './session.ts';
 import { currentTab, showPlanTab } from './tabs.ts';
 import { is3DFocused, newView3dFromWindow } from '../view3d/state.ts';
@@ -19,6 +19,13 @@ export function takeRename(s: Session, id: Id): boolean {
   if (renaming !== id) return false;
   renaming = null;
   return true;
+}
+
+/** Uložit jako nový styl… (půdorys, řez, pohled na fasádu): zeptá se na název; pohled styl začne používat. */
+export function saveViewAsStyle(s: Session, v: GraphicView & { readonly id: Id }) {
+  const style = s.model.display.styles[v.styleId]?.name ?? '';
+  const name = window.prompt('Název nového stylu', `${style} – ${v.name}`)?.trim();
+  if (name) s.run('style.saveFromView', { viewId: v.id, name });
 }
 
 /** Duplikovat: kopie pohledu (podlaží, styl, měřítko, úpravy) „<název> (2)“; otevře se a název jde přepsat. */

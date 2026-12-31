@@ -22,7 +22,7 @@ export type TableView = GraphicView & { readonly id: string };
 export type ColumnTarget =
   | { readonly kind: 'project' }
   | { readonly kind: 'style'; readonly styleId: string }
-  | { readonly kind: 'view'; readonly viewId: string; readonly styleId: string; readonly plan: boolean }
+  | { readonly kind: 'view'; readonly viewId: string; readonly styleId: string }
   | { readonly kind: 'detail'; readonly detail: ItemDetail };
 
 export interface Column {
@@ -81,7 +81,7 @@ export function viewColumn(model: Model, view: TableView): Column {
       ? `${view.name} je zamčený na styl ${style.name} – odemkněte ho (${unlockPlace()}), nebo upravte styl`
       : `${view.name} · styl ${style.name} + místní úprava`,
     info: [view.name, `styl ${style.name}`, ...(locked ? ['🔒 přesně podle stylu'] : [])],
-    target: { kind: 'view', viewId: view.id, styleId: style.id, plan: !!model.views[view.id] },
+    target: { kind: 'view', viewId: view.id, styleId: style.id },
     editable: !locked,
     locked,
     changes: {

@@ -50,3 +50,48 @@ test('základ 26: Sada v okně řezu (dřív výběr stylu v záhlaví) – Stud
   await expect.poll(() => hatches(page)).toBeGreaterThan(10);
   await expect(page.getByTestId('section-label')).toBeVisible();
 });
+
+test('zadání 2026-12-31 / styl z řezu 1, 2, 4: Uložit jako nový styl v info boxu řezu a v nabídce ⋯ u fasády', async ({
+  page,
+}) => {
+  /** Místní úprava otevřeného řezu nebo fasády, jeho styl a název. */
+  const change = (kind: string) =>
+    page.evaluate((k) => {
+      const sec = Object.values(window.__bim!.model().sections).find((x) =>
+        k === 'section' ? x.name === 'Řez A' : x.kind === k,
+      )!;
+      window.__bim!.run('display.setItems', {
+        viewId: sec.id,
+        items: { 'section.levelLine': { visible: false } },
+      });
+      return { id: sec.id, name: sec.name };
+    }, kind);
+  const state = (id: string) =>
+    page.evaluate((i) => {
+      const m = window.__bim!.model();
+      const sec = m.sections[i]!;
+      return [m.display.styles[sec.styleId]!.name, sec.local];
+    }, id);
+
+  await expect(page.getByTestId('ib-save-style')).toHaveCount(0);
+  const cut = await change('section');
+  page.once('dialog', (d) => d.accept('Řezy DPS'));
+  await page.getByTestId('ib-save-style').click();
+  await expect(page.getByTestId('ib-save-style')).toHaveCount(0);
+  await expect(page.getByTestId('set-name')).toHaveText('Řezy DPS');
+  expect(await state(cut.id)).toEqual(['Řezy DPS', {}]);
+
+  const front = await change('elevation');
+  await page.getByTestId(`open-section-${front.name}`).click();
+  await expect(page.getByTestId('section-label')).toContainText(front.name);
+  await expect(page.getByTestId('ib-save-style')).toBeVisible();
+  await page.getByTestId('view-more').click();
+  await page.getByTestId('display-settings-open').click();
+  await page.getByTestId('ds-group-Stěny').click();
+  await page.getByTestId('ds-mode-view').check();
+  await page.getByTestId('ds-col-more-Tento pohled').click();
+  page.once('dialog', (d) => d.accept('Fasády DPS'));
+  await page.getByTestId('ds-col-action-save-as').click();
+  await expect(page.getByTestId('ds-view-changed')).toHaveCount(0);
+  expect(await state(front.id)).toEqual(['Fasády DPS', {}]);
+});

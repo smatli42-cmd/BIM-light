@@ -4,6 +4,7 @@
 import { viewDiff, type View, type ViewDiffEntry } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
+import { saveViewAsStyle } from '../../session/view-actions.ts';
 import { ViewRules } from './ViewRules.tsx';
 
 const othersOf = (s: Session, v: View) =>
@@ -84,10 +85,6 @@ function Lock({ s, v, n }: { s: Session; v: View; n: number }) {
 export function ViewChanges({ s, v }: { s: Session; v: View }) {
   const entries = viewDiff(s.model.display, v);
   const style = s.model.display.styles[v.styleId]?.name ?? '';
-  const saveAs = () => {
-    const name = window.prompt('Název nového stylu', `${style} – ${v.name}`)?.trim();
-    if (name) s.run('style.saveFromView', { viewId: v.id, name });
-  };
   return (
     <div class="view-changes" data-testid="view-changes">
       <p>
@@ -117,7 +114,7 @@ export function ViewChanges({ s, v }: { s: Session; v: View }) {
             <button data-testid="view-to-style" onClick={() => toStyle(s, v)}>
               Uložit do stylu {style}…
             </button>
-            <button data-testid="view-save-as-style" onClick={saveAs}>
+            <button data-testid="view-save-as-style" onClick={() => saveViewAsStyle(s, v)}>
               Uložit jako nový styl…
             </button>
           </div>
