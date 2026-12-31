@@ -19,7 +19,9 @@ import { drawView } from '../view/draw-view.ts';
 import { createCoreRegistry } from './all.ts';
 import { Editor } from './editor.ts';
 
+/** Nejméně pokusů; když jich projde málo (každý nový příkaz výběr posune), zkouší se dál, nejvýš trojnásobek. */
 const TRIES = 90;
+const ENOUGH = 20;
 const SAMPLE_KEYS = ['dum', 'vikyr-typ', 'schodiste-u', 'docasne-koty-prvky', 'stresni-okna'];
 
 const registry = createCoreRegistry();
@@ -57,7 +59,7 @@ describe('základ 6: příkaz s libovolnými parametry nepoškodí model', () =>
       const known = new Set([...broken(start), ...skipped(start)]);
       const problems: string[] = [];
       let done = 0;
-      for (let i = 0; i < TRIES; i++) {
+      for (let i = 0; i < TRIES || (done <= ENOUGH && i < 3 * TRIES); i++) {
         const c = attempt(e, r);
         if (!c) continue;
         const was = e.model;
@@ -75,7 +77,7 @@ describe('základ 6: příkaz s libovolnými parametry nepoškodí model', () =>
           }
       }
       expect(problems).toEqual([]);
-      expect(done).toBeGreaterThan(20);
+      expect(done).toBeGreaterThan(ENOUGH);
       const file = parseProject(serializeProject(e.model));
       expect(file.ok && sameContent(file.model, e.model)).toBe(true);
       while (e.undo());
