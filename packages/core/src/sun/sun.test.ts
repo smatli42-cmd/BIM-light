@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { fixture } from '../testing/fixture.ts';
 import { sjtskToLatLon } from './krovak.ts';
-import { localToUtc, sunAngles, sunDirection } from './position.ts';
+import type { Model } from '../model/types.ts';
+import type { Sun3d } from '../view-3d/types.ts';
+import { localToUtc, sunAngles, sunDirection, sunGridAzimuth, sunOf } from './position.ts';
 
 describe('3D náhled / slunce a stíny: poloha slunce z data, času a místa stavby', () => {
   it('základ 17: S-JTSK → zeměpisné souřadnice (Praha, Brno)', () => {
@@ -60,5 +62,54 @@ describe('3D náhled / slunce a stíny: poloha slunce z data, času a místa sta
     };
     const t = sunDirection(turned, sun);
     expect([t.x, t.y].map((v) => Math.round(v * 1000) / 1000)).toEqual([1, 0]);
+  });
+
+  const at = (y: number, x: number, rotationDeg = 0) => {
+    const f = fixture();
+    f.run('project.setGeoreference', { sjtskY: y, sjtskX: x, rotationDeg, elevationBpv: 200 });
+    return f.model;
+  };
+  const june: Sun3d = {
+    shadows: true,
+    mode: 'time',
+    azimuth: 135,
+    altitude: 45,
+    date: '2026-06-21',
+    time: '13:00',
+  };
+  const heading = (m: Model, sun: Sun3d) => {
+    const d = sunDirection(m, sun);
+    return ((Math.atan2(d.x, d.y) * 180) / Math.PI + 360) % 360;
+  };
+
+  it('návrhy 12-30 / B6 1–2: slunce podle data je od skutečného severu, do sítě se otočí (Praha, Ostrava)', () => {
+    for (const [y, x, real, grid] of [
+      [742000, 1043000, 177.9, 185.7],
+      [470000, 1102000, 185.9, 190.7],
+    ] as const) {
+      const m = at(y, x);
+      expect(sunOf(m, june).azimuth).toBeCloseTo(real, 0);
+      expect(Math.abs(sunOf(m, june).azimuth - real)).toBeLessThan(0.1);
+      expect(Math.abs(sunGridAzimuth(m, june) - grid)).toBeLessThan(0.1);
+      expect(heading(m, june)).toBeCloseTo(sunGridAzimuth(m, june), 6);
+      expect((Math.asin(sunDirection(m, june).z) * 180) / Math.PI).toBeCloseTo(sunOf(m, june).altitude, 6);
+      // Natočený dům: slunce se v osách domu otočí o jeho natočení.
+      expect(heading(at(y, x, 30), june)).toBeCloseTo(sunGridAzimuth(m, june) - 30, 6);
+    }
+  });
+
+  it('návrhy 12-30 / B6 3: ruční azimut a projekt bez polohy beze změny', () => {
+    expect(heading(at(742000, 1043000), { ...june, mode: 'manual' })).toBeCloseTo(135, 6);
+    const m = fixture().model;
+    expect(heading(m, june)).toBeCloseTo(sunOf(m, june).azimuth, 6);
+  });
+
+  it('návrhy 12-30 / B6: dotaz view3d.list vrací azimut od skutečného severu i v síti, jako okno', () => {
+    const f = fixture();
+    f.run('project.setGeoreference', { sjtskY: 742000, sjtskX: 1043000, rotationDeg: 0, elevationBpv: 200 });
+    const viewId = Object.keys(f.model.views3d)[0] ?? '';
+    f.run('view3d.setSun', { viewId, sun: june });
+    const r = f.editor.query('view3d.list', {});
+    expect(r.ok && (r.data as unknown[])[0]).toMatchObject({ sunAzimuth: 177.9, sunGridAzimuth: 185.7 });
   });
 });

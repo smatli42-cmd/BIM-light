@@ -73,7 +73,9 @@ Náhled `nahledy/teren-t2`, ukázka `?ukazka=teren-hrany`, nápověda *Terén*.
 4. **Dva kroky, Odkud a Poloha.** Prostřední *Co jsem přečetl* patří k DXF (T1c). Volby *Ze zaměření* a *Ručně* se
    neukazují, stejně jako *Pokračovat bez výšek*; bez výšek terén nevznikne.
 5. **Parcely nebo snímek smí selhat**, terén vznikne i bez nich a okno to řekne.
-6. **Natočení** se měří od severu souřadnicové sítě S-JTSK, odchylka od zeměpisného severu se neřeší.
+6. **Natočení** se měří od severu souřadnicové sítě S-JTSK, odchylka od zeměpisného severu se neřeší. Výjimka
+   (schválil uživatel 30. 12. 2026, návrhy B6): slunce 3D pohledu podle data a času vychází ze skutečného severu a
+   o odchylku sítě v místě stavby se otočí. Severka, situace, terén, `TrueNorth` a ručně zadaný azimut zůstávají v síti.
 7. **Věta o zdroji** je u snímku ve 3D, v info boxu a ve výkresech situace. Půdorys a řez ji nemají.
 8. **Klik ve 3D** vybere terén, jen když je blíž než prvek stavby. Kreslicí nástroje ho neberou. Vybraný terén se
    nezvýrazňuje, stejně jako v maketě.

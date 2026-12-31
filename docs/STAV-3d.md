@@ -273,7 +273,7 @@ PR: https://github.com/smatli42-cmd/BIM-light/pull/1 – sloučen do `main` 2026
 - **Lišta 3D (krok 5):** Ctrl+Y pro Řez (jako Ardit) se nepoužije – v BIM-light je Ctrl+Y Znovu.
   Režim Skica bere stíny podle nastavení slunce (nezapíná je sám). Bílý model a skica mají mírný vlastní jas,
   aby plochy na slunci byly skoro bílé. Natočení georeference = úhel osy Y projektu od severu po směru
-  hodin (od azimutu slunce se odečítá). Bez georeference (S-JTSK 0, 0) se slunce počítá pro střed ČR.
+  hodin (od azimutu slunce se odečítá; slunce podle data se napřed převede ze skutečného severu na sever sítě S-JTSK). Bez georeference (S-JTSK 0, 0) se slunce počítá pro střed ČR.
   Mřížka je ve výšce aktivního podlaží (2 mm pod ním, aby podlaha neblikala). Otáčet / posouvat a procházka
   jsou ovládání kamery, ne data pohledu. Ukázkový dům (`house.ts`) beze změny – nastavení je ve scéně
   `3d-lista` (dům se pak nemusí měnit kvůli e2e testům výchozího 3D).

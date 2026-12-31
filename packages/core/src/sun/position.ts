@@ -2,7 +2,7 @@
 // Místní čas = středoevropský (SEČ, v létě SELČ: poslední neděle v březnu až poslední neděle v říjnu).
 import type { Model } from '../model/types.ts';
 import type { Point3, Sun3d } from '../view-3d/types.ts';
-import { sjtskToLatLon, type LatLon } from './krovak.ts';
+import { gridConvergence, sjtskToLatLon, type LatLon } from './krovak.ts';
 
 /** Střed ČR – když projekt nemá georeferenci (S-JTSK 0, 0). */
 export const CZ_CENTER: LatLon = { lat: 49.8, lon: 15.5 };
@@ -48,10 +48,24 @@ export function sunAngles(utcMs: number, at: LatLon): SunAngles {
   return { azimuth: (((az / RAD) % 360) + 360) % 360, altitude: alt / RAD };
 }
 
+/** Poloha stavby v S-JTSK; projekt bez polohy = null. */
+const siteOf = ({ project: { georef: g } }: Model) =>
+  g.sjtskX && g.sjtskY ? { y: g.sjtskY, x: g.sjtskX } : null;
+
 /** Místo stavby z georeference (S-JTSK), jinak střed ČR. */
 export function siteLatLon(model: Model): LatLon {
-  const g = model.project.georef;
-  return g.sjtskX && g.sjtskY ? sjtskToLatLon(g.sjtskY, g.sjtskX) : CZ_CENTER;
+  const at = siteOf(model);
+  return at ? sjtskToLatLon(at.y, at.x) : CZ_CENTER;
+}
+
+/**
+ * Azimut slunce od severu sítě S-JTSK, od kterého se měří natočení domu: spočtený azimut je od skutečného
+ * severu, přičte se sbíhání poledníků v místě stavby (Praha 7,8°, Ostrava 4,9°). Ruční azimut platí, jak je zadaný.
+ */
+export function sunGridAzimuth(model: Model, sun: Sun3d): number {
+  const { azimuth } = sunOf(model, sun);
+  const at = sun.mode === 'time' ? siteOf(model) : null;
+  return at ? (azimuth + gridConvergence(at.y, at.x)) % 360 : azimuth;
 }
 
 /** Azimut a výška slunce 3D pohledu (ručně, nebo podle data a času v místě stavby). */
@@ -62,11 +76,11 @@ export function sunOf(model: Model, sun: Sun3d): SunAngles {
 
 /**
  * Jednotkový směr ke slunci v osách modelu. Natočení georeference = úhel osy Y projektu od severu
- * po směru hodinových ručiček, proto se od azimutu odečte.
+ * sítě S-JTSK po směru hodinových ručiček, proto se od azimutu v síti odečte.
  */
 export function sunDirection(model: Model, sun: Sun3d): Point3 {
-  const { azimuth, altitude } = sunOf(model, sun);
-  const a = (azimuth - model.project.georef.rotationDeg) * RAD;
+  const { altitude } = sunOf(model, sun);
+  const a = (sunGridAzimuth(model, sun) - model.project.georef.rotationDeg) * RAD;
   const h = altitude * RAD;
   return { x: Math.sin(a) * Math.cos(h), y: Math.cos(a) * Math.cos(h), z: Math.sin(h) };
 }

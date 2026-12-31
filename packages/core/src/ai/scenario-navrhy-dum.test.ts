@@ -47,4 +47,18 @@ describe('AI scénář: návrhy 12-30, balíček 4', () => {
     const list = c.ai.call<{ storeyId: string }[]>('railing.list', {});
     expect(list.map((r) => r.storeyId)).toEqual([c.storeyId, upper]);
   });
+
+  it('návrhy 12-30 / B6: slunce podle data čte AI od skutečného severu i v síti S-JTSK', () => {
+    const c = start();
+    c.ai.call('project.setGeoreference', {
+      sjtskY: 742000,
+      sjtskX: 1043000,
+      rotationDeg: 0,
+      elevationBpv: 200,
+    });
+    const views = () => c.ai.call<{ id: string }[]>('view3d.list', {});
+    const sun = { shadows: true, mode: 'time', date: '2026-06-21', time: '13:00' };
+    c.ai.call('view3d.setSun', { viewId: views()[0]?.id, sun });
+    expect(views()[0]).toMatchObject({ sunAzimuth: 177.9, sunGridAzimuth: 185.7 });
+  });
 });

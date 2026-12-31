@@ -1,6 +1,6 @@
 // Slunce a stíny 3D pohledu (jako v Arditu): stíny zapnout / vypnout, poloha ručně (azimut, výška), nebo
 // podle data a místního času v místě stavby (georeference; jádro: sunOf). Mění se příkazem view3d.setSun.
-import { sunOf, type Sun3d } from '@bim-light/core';
+import { sunGridAzimuth, sunOf, type Sun3d } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { Input } from '../ui/kit/Input.tsx';
@@ -65,6 +65,7 @@ function SunPanel({ s }: { s: Session }) {
   const sun = v.sun;
   const set: SetSun = (patch) => s.run('view3d.setSun', { viewId: v.id, sun: patch });
   const at = sunOf(s.model, sun);
+  const grid = sunGridAzimuth(s.model, sun);
   return (
     <div class="sun-pop" data-testid="view3d-sun-panel">
       <label>
@@ -86,7 +87,8 @@ function SunPanel({ s }: { s: Session }) {
       </select>
       {sun.mode === 'manual' ? <ManualSun sun={sun} set={set} /> : <TimeSun sun={sun} set={set} />}
       <span class="sun-at" data-testid="view3d-sun-at">
-        Slunce: azimut {deg(at.azimuth)}, výška {deg(at.altitude)}
+        Slunce: azimut {deg(at.azimuth)}
+        {deg(grid) === deg(at.azimuth) ? '' : ` (v síti S-JTSK ${deg(grid)})`}, výška {deg(at.altitude)}
         {at.altitude <= 0 ? ' (pod obzorem)' : ''}
       </span>
     </div>

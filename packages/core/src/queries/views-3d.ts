@@ -1,7 +1,7 @@
 // Dotaz na 3D pohledy pro AI a 3D okno: název, styl, filtr rekonstrukce, podlaží, ořezový kvádr.
 import { S } from '../commands/schema.ts';
 import { showsTileJoints3d } from '../covering/draw-joints.ts';
-import { sunOf } from '../sun/position.ts';
+import { sunGridAzimuth, sunOf } from '../sun/position.ts';
 import { showsSurfacePatterns3d } from '../surface-pattern/element-3d.ts';
 import { layerState } from '../view/effective.ts';
 import { hatchNodeId, type HatchPart } from '../view/hatch-layers.ts';
@@ -24,7 +24,8 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
   description:
     '3D pohledy projektu: id, název, styl (id a název), filtr rekonstrukce, zobrazená podlaží (null = ' +
     'všechna), ořezový kvádr (mm, null = vypnutý), projekce, režim zobrazení, slunce (s vypočtenou ' +
-    'polohou sunAzimuth / sunAltitude), rovina řezu (cutSectionId = řez projektu, jehož rovinou je oříznutý, ' +
+    'polohou sunAzimuth / sunAltitude; sunAzimuth je od skutečného severu, sunGridAzimuth od severu sítě S-JTSK, ' +
+    'od kterého se měří natočení projektu a ruční azimut), rovina řezu (cutSectionId = řez projektu, jehož rovinou je oříznutý, ' +
     'null = ruční / bez řezu), mřížka, spárořez (tileJoints: zobrazený, ' +
     'tileJointsSet: místní stav vrstvy Šrafy › Spárořez v pohledu, null = podle kombinace stylu), povrchové ' +
     'šrafy (surfacePatterns: zobrazené, surfacePatternsSet: místní stav vrstvy Šrafy › Povrchové šrafy, null = ' +
@@ -48,6 +49,7 @@ export const view3dList = defineQuery<Record<string, never>, unknown>({
       renderMode: v.renderMode,
       sun: v.sun,
       sunAzimuth: Math.round(sunOf(m, v.sun).azimuth * 10) / 10,
+      sunGridAzimuth: Math.round(sunGridAzimuth(m, v.sun) * 10) / 10,
       sunAltitude: Math.round(sunOf(m, v.sun).altitude * 10) / 10,
       cutPlane: v.cutPlane,
       cutSectionId: view3dCutSectionId(m, v),

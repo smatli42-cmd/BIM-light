@@ -107,6 +107,9 @@ Program kreslí terén takový, jaký je teď. Upravený terén a výkopy přijd
 v S-JTSK s výškou Bpv. Jiný program tak model posadí na správné místo. Terén v souboru nemá otvor pro dům, je to rostlý
 terén. Letecké snímky a vlastníci pozemků se neexportují.
 
+**Slunce ve 3D** nastavené podle data a času počítá se skutečným severem v místě stavby. Sever mapy S-JTSK je od něj
+odchýlený (v Praze skoro o 8°, v Ostravě o 5°), panel proto ukazuje oba azimuty. Ručně zadaný azimut se měří od severu mapy.
+
 ## Časté potíže
 
 - **Služba neodpověděla.** Program to zkusí dvakrát po 20 s a pak to ohlásí. Projekt zůstane beze změny, stačí
