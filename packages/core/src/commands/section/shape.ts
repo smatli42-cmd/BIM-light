@@ -140,7 +140,7 @@ export function newSection(
   m: Model,
   id: Id,
   kind: SectionKind,
-  p: SectionShape & { name?: string },
+  p: SectionShape & { name?: string; phaseFilterId?: Id | null },
 ): Section {
   const styleId = p.styleId ?? Object.values(m.views)[0]?.styleId ?? '';
   const style = styleOf(m, styleId);
@@ -162,7 +162,7 @@ export function newSection(
     styleId,
     local: {},
     elementOverrides: {},
-    phaseFilterId: null,
+    phaseFilterId: p.phaseFilterId ?? null,
     annotationLayerId: p.annotationLayerId ?? defaultLayer(m, style.defaultAnnotationLayerId),
     ...(p.purpose && p.purpose !== 'building' ? { purpose: p.purpose } : {}),
   });

@@ -12,6 +12,7 @@ import {
 } from '@bim-light/core';
 import { is3DFocused } from '../view3d/state.ts';
 import { ceilingTab, setCeilingTab } from './ceiling-tab.ts';
+import { phaseForSection } from './new-status.ts';
 import type { Session } from './session.ts';
 import { activeTabOf } from './section-windows.ts';
 import { currentTab, showPlanTab } from './tabs.ts';
@@ -86,7 +87,7 @@ function sectionFor(s: Session, c: CeilingSolved): Id | null {
   const old = sectionThrough(s.model, c, levelId);
   if (old) return old.id;
   const [start, end] = ceilingSectionLine(c, levelId);
-  const r = s.run('section.create', { start, end });
+  const r = s.run('section.create', { start, end, ...phaseForSection(s) });
   return (r.ok && r.created[0]) || null;
 }
 

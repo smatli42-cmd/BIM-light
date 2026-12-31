@@ -25,7 +25,8 @@ sloupce. Nabídka stylu má:
   a Nábytku dělá stav vrstev **Šedá** v kombinaci vrstev ([Vrstvy](napoveda:vrstvy)).
 - **Filtr rekonstrukce** – výchozí fáze pohledů stylu (např. *bourací práce*). Pohled ji smí přepsat
   přes *Zobrazení ⋯ › Fáze (rekonstrukce)* nebo polem **Fáze** v info boxu; volba *Vše* platí i proti stylu.
-  Prvky, které fáze nekreslí, zmizí i se svými kótami.
+  Prvky, které fáze nekreslí, zmizí i se svými kótami. Ve fázi *stávající stav* mají nové prvky rovnou stav
+  stávající (**Stav nových prvků** › *podle pohledu*). Řez založený z půdorysu převezme jeho fázi.
 - **Výchozí měřítko**, **Šrafy ×** (měřítko šraf) a **Kóty do** (skupina pro nové kóty).
   Měřítko jde vybrat z obvyklých (1:1 … 1:500, i 1:25) nebo zadat **Vlastní…** jako 1 : N (celé číslo,
   třeba 15 nebo 75) – totéž platí pro měřítko v ovládání pohledu, řezu i rozvinu.

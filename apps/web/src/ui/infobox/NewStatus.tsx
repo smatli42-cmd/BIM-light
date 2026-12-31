@@ -1,7 +1,8 @@
 // Stav nových prvků (fáze, jako paleta Rekonstrukce v Archicadu; pokyn uživatele 2026-11-26): nejdřív
-// „Stávající“ a kreslí se zaměření, pak „Nový“ a kreslí se návrh. Platí pro stěny i otvory; je to volba
+// „Stávající“ a kreslí se zaměření, pak „Nový“ a kreslí se návrh. Výchozí je podle pohledu (B3). Platí pro stěny i otvory; je to volba
 // nástroje (ne data modelu), nový prvek ji dostane do svého příkazu.
-import type { Status } from '@bim-light/core';
+import { newStatusIn, type Status } from '@bim-light/core';
+import { drawnView, newStatusChoice, pickNewStatus, type NewStatusChoice } from '../../session/new-status.ts';
 import type { Session } from '../../session/session.ts';
 
 export const STATUS_LABELS: [Status, string][] = [
@@ -10,19 +11,27 @@ export const STATUS_LABELS: [Status, string][] = [
   ['new', 'Nový'],
 ];
 
+/** Volby pro nový prvek: podle pohledu (s tím, co to teď znamená) a tři stavy. */
+export function newStatusOptions(
+  s: Session,
+  labels: readonly (readonly [string, string])[] = STATUS_LABELS,
+): [NewStatusChoice, string][] {
+  const byView = newStatusIn(s.model, drawnView(s));
+  const now = labels.find(([v]) => v === byView)?.[1].toLowerCase() ?? '';
+  const own = labels.map(([v, label]): [NewStatusChoice, string] => [v as Status, label]);
+  return [['view', `podle pohledu (${now})`], ...own];
+}
+
 export function NewStatusField({ s }: { s: Session }) {
   return (
     <label>
       Stav nových prvků (fáze)
       <select
         data-testid="new-status"
-        value={s.options.newStatus}
-        onChange={(e) => {
-          s.options.newStatus = e.currentTarget.value as Status;
-          s.changed();
-        }}
+        value={newStatusChoice(s)}
+        onChange={(e) => pickNewStatus(s, e.currentTarget.value as NewStatusChoice)}
       >
-        {STATUS_LABELS.map(([v, label]) => (
+        {newStatusOptions(s).map(([v, label]) => (
           <option key={v} value={v}>
             {label}
           </option>

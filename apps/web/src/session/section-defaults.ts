@@ -1,6 +1,7 @@
 // Výchozí nastavení nového řezu (nástroj Řez; info box podle Arditu „Řez – výchozí nastavení nových prvků“):
 // styl řezu, vrstva značky, geometrická metoda (rovný / zalomený), hloubka a vzdálená oblast. Jen stav rozhraní.
 import { purposeForStyle, type Id, type LevelMarker, type SectionPurpose } from '@bim-light/core';
+import { phaseForSection } from './new-status.ts';
 import type { Session } from './session.ts';
 
 /** Rovný řez, zalomený řez, nebo pohled (fasáda: rovná čára, nic neprořízne). */
@@ -63,6 +64,7 @@ export function sectionCreateParams(s: Session) {
     ...(preset ? { presetId: preset } : { depth: d.depth, farClip: d.farClip }),
     ...(d.layerId && s.model.display.layers[d.layerId] ? { annotationLayerId: d.layerId } : {}),
     purpose: sectionPurposeFor(s),
+    ...phaseForSection(s),
   };
 }
 

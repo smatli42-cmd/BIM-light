@@ -25,6 +25,7 @@ import type { Tool, ToolId } from '../interaction/types.ts';
 import { methodOfTool, wallToolFor, type WallMethod } from '../interaction/tools/wall-method.ts';
 import { ChangeHub, type ChangeKind, type ChangeListener } from './notify.ts';
 import { readableError, readableNote } from './readable-error.ts';
+import { newStatusByView } from './new-status.ts';
 import { phaseNote } from './phase-note.ts';
 import { checkStack, fallbackView } from './windows.ts';
 import { oneStep, redoStep, restartTool, undoStep } from './history.ts';
@@ -123,6 +124,7 @@ export class Session {
     this.viewId = Object.keys(m.views)[0] as Id;
     this.wallTypeId = Object.values(m.wallTypes)[0]?.id ?? '';
     this.slab = newSlabDefaults(m);
+    newStatusByView(this);
     this.tool = createTool('select', this);
     const ui = loadUi();
     this.theme = ui.theme;

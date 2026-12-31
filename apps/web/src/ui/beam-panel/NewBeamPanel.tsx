@@ -1,15 +1,10 @@
 // Panel nástroje Trám (maketa panelu trámů, varianta A, okna A4 a A7): náhled s čísly kliků, dvanáct dlaždic
 // prvků, typ, metoda umístění, výška a poloha a stav nových prvků. Stav nástroje je v session/beam-*-defaults.
-import {
-  BEAM_H_ALIGNS,
-  DEFAULT_V_ALIGN,
-  type BeamHAlign,
-  type BeamVAlign,
-  type Status,
-} from '@bim-light/core';
+import { BEAM_H_ALIGNS, DEFAULT_V_ALIGN, type BeamHAlign, type BeamVAlign } from '@bim-light/core';
 import { beamDefaults, beamTypeOfDefaults } from '../../session/beam-defaults.ts';
 import { beamMethod, beamPlaceDefaults } from '../../session/beam-place-defaults.ts';
 import { pickBeamRole, pickBeamType } from '../../session/beam-role.ts';
+import { newStatusChoice, pickNewStatus, type NewStatusChoice } from '../../session/new-status.ts';
 import type { Session } from '../../session/session.ts';
 import { mm } from '../field-picture/drawing.ts';
 import { NumField } from '../field-picture/NumField.tsx';
@@ -18,7 +13,7 @@ import { Preview } from '../field-picture/Preview.tsx';
 import type { Drafts } from '../field-picture/FieldScope.tsx';
 import { panelStore } from '../field-picture/panel-memory.ts';
 import { typeOptions } from '../infobox/beam-fields.tsx';
-import { STATUS_LABELS } from '../infobox/NewStatus.tsx';
+import { newStatusOptions } from '../infobox/NewStatus.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { Head } from './Header.tsx';
 import { newBeamLayers } from './layers.tsx';
@@ -59,12 +54,7 @@ export function NewBeamPanel({ s, drafts }: { s: Session; drafts: Drafts }) {
         <Fold {...fold('pos')} icon="tpl-measure" title="Výška a poloha" sum={positionSummary(s)}>
           <NewPosition s={s} />
         </Fold>
-        <Fold
-          {...fold('state')}
-          icon="status-tag"
-          title="Stav nových prvků"
-          sum={statusText(s.options.newStatus)}
-        >
+        <Fold {...fold('state')} icon="status-tag" title="Stav nových prvků" sum={statusText(s)}>
           <NewStatusRow s={s} />
         </Fold>
       </div>
@@ -88,14 +78,14 @@ const NewStatusRow = ({ s }: { s: Session }) => (
   <Row label="Stav" k="status">
     <Pick
       testid="new-status"
-      value={s.options.newStatus}
-      options={STATUS_LABELS}
-      onPick={(v) => ((s.options.newStatus = v as Status), s.changed())}
+      value={newStatusChoice(s)}
+      options={newStatusOptions(s)}
+      onPick={(v) => pickNewStatus(s, v as NewStatusChoice)}
     />
   </Row>
 );
 
-const statusText = (v: Status) => STATUS_LABELS.find(([k]) => k === v)?.[1] ?? '';
+const statusText = (s: Session) => newStatusOptions(s).find(([k]) => k === newStatusChoice(s))?.[1] ?? '';
 
 function NewType({ s }: { s: Session }) {
   const d = beamDefaults(s);

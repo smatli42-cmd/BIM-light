@@ -1,14 +1,10 @@
 // Info panel nástroje Okno, Dveře a Střešní okno: co se vloží (docs/maketa-editor-typu.md, pravidlo 7) – typ nebo
 // šablona, parapet a stav nových kusů, náhled a souhrn typu. Šablona se do projektu zkopíruje prvním vložením.
-import {
-  ROOF_WINDOW_TEMPLATES,
-  typeOfTemplate,
-  type Status,
-  type WindowKind,
-  type WindowType,
-} from '@bim-light/core';
+import { ROOF_WINDOW_TEMPLATES, typeOfTemplate, type WindowKind, type WindowType } from '@bim-light/core';
 import { roofWindowDefaults, roofWindowTypeValue } from '../../session/roof-window-defaults.ts';
+import { newStatusChoice, pickNewStatus, type NewStatusChoice } from '../../session/new-status.ts';
 import type { Session } from '../../session/session.ts';
+import { newStatusOptions } from '../infobox/NewStatus.tsx';
 import { placedChoice, windowUi } from '../../session/window-state.ts';
 import type { Drafts } from '../field-picture/FieldScope.tsx';
 import { NumField } from '../field-picture/NumField.tsx';
@@ -87,9 +83,9 @@ const StatusRow = ({ s }: { s: Session }) => (
   <Row label="Stav">
     <Pick
       testid="new-status"
-      value={s.options.newStatus}
-      options={STATUS}
-      onPick={(v) => ((s.options.newStatus = v as Status), s.changed())}
+      value={newStatusChoice(s)}
+      options={newStatusOptions(s, STATUS)}
+      onPick={(v) => pickNewStatus(s, v as NewStatusChoice)}
     />
   </Row>
 );

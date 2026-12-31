@@ -106,6 +106,15 @@ Kód: `element-dims/draft.ts`, `element-dims/roof.ts`, `distribute/`, `snap/text
 19. **Shift a modré číslo (2026-12-28, platí hned):** se Shiftem nebo Ctrl se modré číslo přeskočí a do výběru se
     přidá (ubere) prvek pod ním – půdorys, editor skříně i sestavy; výkres obkladu to uměl. Není-li pod číslem
     nic, platí číslo dál. Automatické kóty editoru skříně se s Ctrl / Shift dál vybírají samy (víc kót najednou).
+20. **Kreslení po kontrolách, balíček 1 (2026-12-31, platí hned):**
+    - *Ctrl+Z:* řídí ho plocha, kde se naposledy kliklo. Nekreslí-li se tam, ubírá se dál z tvaru rozkresleného jinde.
+      Hotová kopie nebo trám jsou kroky projektu a vrátí se jako dřív.
+    - *Krátká stěna:* nové nakreslení starou stěnu nahradí (jeden krok Zpět). Když se mezitím kreslilo dál, je změna
+      délky vlastní krok.
+    - *Příliš velké číslo* (nad 10 km) odmítají všechny nástroje, ne jen Stěna.
+    - *Nabídka Kóta:* položka *Kóta* vrátí jednotlivé líce, *Celá stěna* řetěz; klik na ikonu nechá poslední způsob.
+    - *Stav podle pohledu:* stávající stav je fáze, která skrývá nové a bourané nijak neřeší. V okně řezu platí fáze
+      řezu. Základy stav při kreslení zatím neberou, zůstávají nové.
 
 ## Otevřené
 

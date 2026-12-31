@@ -43,7 +43,7 @@ export const TOOL_OPTIONS = {
   /** Změnit velikost (Ctrl+K): měřítko v % a zda se mění i šířka otvorů. */
   scalePercent: 100,
   scaleOpenings: false,
-  /** Stav nových prvků (fáze, jako v Archicadu): stávající = zaměření, nový = návrh. */
+  /** Stav nových prvků (fáze): výchozí podle pohledu, ruční volba do jeho přepnutí (session/new-status.ts). */
   newStatus: 'new' as Status,
   /** Rozdělit s mezerou (plán stěn Z9, Split with Gap): mezera v mm, 0 = rozdělit bez mezery. */
   splitGap: 0,

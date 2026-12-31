@@ -17,7 +17,9 @@ export const sectionOf = (m: Model, id: Id): Section =>
   m.sections[id] ?? fail('not-found', `Řez ${id} neexistuje`);
 export const putSection = (m: Model, s: Section): Model => ({ ...m, sections: { ...m.sections, [s.id]: s } });
 
-export const sectionCreate = defineCommand<SectionShape & { name?: string; kind?: SectionKind }>({
+type CreateParams = SectionShape & { name?: string; kind?: SectionKind; phaseFilterId?: Id | null };
+
+export const sectionCreate = defineCommand<CreateParams>({
   name: 'section.create',
   label: 'Řez',
   description:
@@ -28,7 +30,8 @@ export const sectionCreate = defineCommand<SectionShape & { name?: string; kind?
     'rozsah výšky (null = celá budova), scale = měřítko (výchozí 100), mark = písmeno (výchozí další A, B…), ' +
     'name = název (výchozí „Řez A“). Značka řezu se kreslí v půdorysech protnutých podlaží. kind = ' +
     'elevation vytvoří jeden pohled (fasádu): jen rovná čára, nic neprořízne, označení další číslo 1, 2…, ' +
-    'název podle světové strany fasády (Pohled jižní…).',
+    'název podle světové strany fasády (Pohled jižní…). phaseFilterId = filtr rekonstrukce jako v section.update ' +
+    '(výchozí null = podle stylu).',
   group: 'Řezy a pohledy',
   icon: 'section',
   params: S.object(
@@ -36,11 +39,13 @@ export const sectionCreate = defineCommand<SectionShape & { name?: string; kind?
       ...SECTION_PROPS,
       name: { type: 'string' },
       kind: S.enumOf(SECTION_KINDS, 'section = řez (výchozí), elevation = pohled (fasáda)'),
+      phaseFilterId: { oneOf: [S.id, { type: 'null' }] },
     },
     [],
   ),
   run(model, p, ctx) {
     const { kind = 'section', ...shape } = p;
+    checkPhaseFilter(model, p.phaseFilterId);
     const s = newSection(model, ctx.newId(), kind, shape);
     return { model: putSection(model, s), created: [s.id] };
   },
