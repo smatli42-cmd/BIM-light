@@ -58,6 +58,7 @@ import { drawingTerrain } from '../terrain/drawing/index.ts';
 import { viewDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
 import { ceilingSeams } from '../slab-roof/section.ts';
+import { withoutRoofSeams } from '../roof/plane-seams.ts';
 import type { Slab } from '../slab/types.ts';
 import { maxOf, minOf, type Vec2 } from '../geometry/index.ts';
 
@@ -297,12 +298,17 @@ export function buildBody(input: Model, s: Section, sheet: boolean): Body {
         m,
         f,
         proj,
-        drawProjection(
-          ground.proj,
-          ground.cut,
-          ceilingSeamsOf(m, els.slabs, f),
-          [...fillCutOccluders(fills), ...ground.occluders],
-          stairHiddenIds(m, s),
+        withoutRoofSeams(
+          m,
+          f,
+          proj,
+          drawProjection(
+            ground.proj,
+            ground.cut,
+            ceilingSeamsOf(m, els.slabs, f),
+            [...fillCutOccluders(fills), ...ground.occluders],
+            stairHiddenIds(m, s),
+          ),
         ),
       ),
       mergedSeams(m, joined),
