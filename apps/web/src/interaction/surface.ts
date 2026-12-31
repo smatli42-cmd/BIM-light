@@ -7,7 +7,7 @@ import { drawingPoints, foundationPoints } from '../render/drawing-points.ts';
 import type { ChangeKind } from '../session/notify.ts';
 import type { Session } from '../session/session.ts';
 import { joinMarkerAt, toggleJoin } from './join-markers.ts';
-import { boxPick } from './tools/select/box-pick.ts';
+import { selectAllInPlan } from './tools/select/box-pick.ts';
 import type { PointerInfo, Tool, ToolId } from './types.ts';
 
 export interface SurfaceCursor {
@@ -97,7 +97,7 @@ export function planSurface(s: Session): Surface {
     offers: () => true,
     zoomTo: (onlySelection) => zoomPlan(s, onlySelection),
     // Stejné druhy jako rámeček (revize 50-5).
-    selectAll: () => s.selection.setKinds(boxPick(s, null, false)),
+    selectAll: () => selectAllInPlan(s),
     nudge: (v) => v,
   };
 }

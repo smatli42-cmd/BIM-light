@@ -24,7 +24,7 @@ export const selectionBox = defineQuery<Params, unknown>({
   description:
     'Co vybere rámeček v půdorysu (viewId): protilehlé rohy a, b v mm; crossing false (výchozí, tažení zleva ' +
     'doprava) = jen prvky celé uvnitř, true (zprava doleva) = i protnuté. Bez a, b vrátí vše, co jde v pohledu ' +
-    'vybrat (Ctrl+A). Vybírá jen to, co jde vybrat myší: prvky podlaží pohledu, neskryté, s viditelnou ' +
+    'vybrat (Ctrl+A), ale jen z podlaží pohledu, a u domu s více podlažími bez značek řezů. Vybírá jen to, co jde vybrat myší: prvky podlaží pohledu, neskryté, s viditelnou ' +
     'a nezamčenou vrstvou. filter vypíná kategorie (walls = stěny a otvory, slabs = desky a otvory v nich, ' +
     'rooms, dimensions = kóty a výškové kóty, beams). Vrací selection = id po klíčích výběru (wallIds, ' +
     'openingIds, slabIds, roofIds, beamIds, stairIds, railingIds, slabOpeningIds, roomIds, electroIds, ' +

@@ -1,8 +1,10 @@
 // Výběr rámečkem, Shift + rámeček a Ctrl+A pro všechny druhy z registru (revize 52-1, 50-5, 07-4).
-import { buildSample, findSample, selectAll, sequentialIds, type Id, type Vec2 } from '@bim-light/core';
+import { boxSelect, buildSample, findSample, sequentialIds, type Id, type Vec2 } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { Session } from '../session/session.ts';
+import { openStorey } from '../session/sets.ts';
 import { at, attachPlan } from '../testing/house-session.ts';
+import { selectHint } from './tools/select/select-hint.ts';
 
 type Plan = ReturnType<typeof attachPlan>;
 
@@ -73,7 +75,7 @@ describe('revize 52-1 / 50-5: rámeček a Ctrl+A vybírají všechny druhy z reg
 
   it('Rozhodl Code 5b: rámeček bere jen to, co jde vybrat i klikem – elektro ano (E2a), značky pohledů ne', () => {
     const { s, plan } = scene();
-    const core = selectAll(s.model, s.view);
+    const core = boxSelect(s.model, s.view, { x0: -1e6, y0: -1e6, x1: 1e6, y1: 1e6 }, false);
     expect(core.electroIds).toHaveLength(1);
     expect(core.sectionIds).toHaveLength(4);
     drag(s, plan, ...ALL);
@@ -86,9 +88,56 @@ describe('revize 52-1 / 50-5: rámeček a Ctrl+A vybírají všechny druhy z reg
         { x: 4000, y: 7000 },
       ],
     });
-    key(plan, 'a', true);
+    drag(
+      s,
+      plan,
+      ...([
+        { x: -9000, y: -9000 },
+        { x: 20000, y: 20000 },
+      ] as const),
+    );
     expect(s.selection.sections).toHaveLength(1);
     expect(s.selection.stairs).toHaveLength(1);
+  });
+
+  it('návrhy 12-30 / výběr z B2: Ctrl+A u dvou podlaží nechá značky řezů a řekne to, Shift+klik řez přidá', () => {
+    const { s, plan } = scene();
+    const points = [
+      { x: 4000, y: -1000 },
+      { x: 4000, y: 7000 },
+    ];
+    const r = s.run('section.create', { points });
+    expect(r.ok).toBe(true);
+    const cut = Object.values(s.model.sections).find((x) => x.kind === 'section')!.id;
+    key(plan, 'a', true);
+    expect(s.selection.sections).toEqual([]);
+    expect(s.selection.stairs).toHaveLength(1);
+    expect(selectHint(s)).toContain('kromě značek řezů a pohledů');
+    const p = { ...at(s.viewport.toScreen(points[0]!).x, s.viewport.toScreen(points[0]!).y), shift: true };
+    plan.controller.move(p);
+    plan.controller.down(p);
+    plan.controller.up(p);
+    expect(s.selection.sections).toEqual([cut]);
+    expect(s.selection.stairs).toHaveLength(1);
+    expect(selectHint(s) ?? '').not.toContain('kromě značek');
+  });
+
+  it('návrhy 12-30 / A19: Ctrl+A a Delete v horním podlaží nechá schodiště zdola, klik ho vybere', () => {
+    const { s, plan, stair } = scene();
+    s.run('storey.duplicate', { storeyId: s.storeyId, name: 'Kopie' });
+    const up = Object.values(s.model.storeys).find((x) => x.name === 'Kopie')!.id;
+    openStorey(s, up);
+    const lower = () => Object.values(s.model.railings).filter((x) => x.storeyId !== up).length;
+    const railings = lower();
+    drag(s, plan, { x: -9000, y: -9000 }, { x: 20000, y: 20000 });
+    expect(s.selection.stairs).toContain(stair);
+    key(plan, 'a', true);
+    expect(s.selection.stairs).toHaveLength(1);
+    expect(s.selection.stairs).not.toContain(stair);
+    expect(s.selection.walls).toHaveLength(4);
+    key(plan, 'Delete');
+    expect(s.model.stairs[stair]).toBeDefined();
+    expect(lower()).toBe(railings);
   });
 
   it('revize 07-4: filtr kategorií vypne stěny, nové druhy se vybírají dál; Izolovat popisy nechá jen kóty', () => {

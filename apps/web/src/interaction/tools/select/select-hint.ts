@@ -8,6 +8,7 @@ import { ownLevelPage } from '../../../session/ceiling-level.ts';
 import { terrainSelected } from '../../../session/terrain-ui.ts';
 import type { Session } from '../../../session/session.ts';
 import { is3DFocused, isFoundationOnly } from '../../../view3d/state.ts';
+import { marksHint } from './box-pick.ts';
 import { floorOrigin } from './tile-origin-mode.ts';
 
 const ofPads = (n: number) => (n === 2 ? 'obě patky' : `všech ${n} patek`);
@@ -53,6 +54,8 @@ const emptyPlan = ({ model, view }: Session): boolean =>
 
 export function selectHint(s: Session): string {
   if (terrainSelected(s)) return 'Terén se vybírá klikem na vrstevnici nebo na čáru terénu. Del ho smaže.';
+  const marks = marksHint(s);
+  if (marks) return marks;
   const ceiling = ceilingHint(s);
   if (ceiling) return ceiling;
   if (s.selection.singleOpening)

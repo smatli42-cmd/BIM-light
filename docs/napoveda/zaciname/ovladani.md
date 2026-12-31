@@ -30,8 +30,11 @@ poradi: 2
   i 2D kresbu. Co je skryté (vrstva, skrytí v pohledu, jiný styl pohledu), se nevybere.
 - **Shift + rámeček** přidá k tomu, co už je vybrané – nic se neubere. Stejně **Shift+klik** přidá nebo ubere
   jeden prvek.
-- **Ctrl+A** vybere vše, co jde v pohledu vybrat – totéž co rámeček přes celý výkres. **Delete** pak smaže
-  celý výběr najednou a **Ctrl+Z** ho jedním krokem vrátí.
+- **Ctrl+A** vybere vše, co jde v pohledu vybrat a **patří otevřenému podlaží**. Schodiště z podlaží pod ním, které
+  je v půdorysu vidět, nevezme; vybereš ho klikem. **Delete** pak smaže celý výběr najednou a **Ctrl+Z** ho jedním
+  krokem vrátí.
+- U domu s **více podlažími** nechá Ctrl+A stát i značky řezů a pohledů, protože patří celému domu. Stavový řádek to
+  napíše. Značku řezu přidá **Shift+klik**. Dům s jedním podlažím bere značky řezů také.
 - **Filtr výběru** (stěny, desky, místnosti, kóty) vypne celou kategorii pro klik i rámeček; druhy bez
   přepínače (schodiště, zábradlí, střechy, 2D kresba, řezy) se vybírají vždy.
 - V režimu **Izolovat popisy** jde vybrat jen kóty. Značky pohledů zatím vybrat nejdou.
