@@ -23,11 +23,15 @@ export function shortHoleEdge(model: Model, dormer: Roof, j: RoofJoinPair): numb
   const end = j.edge.k * (e.n.x * j.edge.n.x + e.n.y * j.edge.n.y);
   const along = (ps: readonly Vec2[]) => ps.map((p) => e.d.x * p.x + e.d.y * p.y);
   const own = along(dormer.outline);
-  const mid = (Math.min(...own) + Math.max(...own)) / 2;
+  const [s0, s1] = [Math.min(...own), Math.max(...own)];
+  const front = Math.min(...dormer.outline.map((p) => e.n.x * p.x + e.n.y * p.y));
   const far = roofHoles(model, link.roofId).flatMap((h) => {
     const s = along(h);
     const v = h.map((p) => e.n.x * p.x + e.n.y * p.y);
-    return Math.min(...s) < mid && Math.max(...s) > mid && Math.min(...v) < end ? [Math.max(...v)] : [];
+    // Otvor vikýře zabírá většinu jeho šířky a sahá pod něj; komín ani střešní okno vedle to není.
+    const wide = Math.min(...s, s1) < s1 ? Math.min(Math.max(...s), s1) - Math.max(Math.min(...s), s0) : 0;
+    const top = Math.max(...v);
+    return wide > (s1 - s0) / 2 && top > front + 1 && Math.min(...v) < end ? [top] : [];
   });
   const edge = far.length ? Math.max(...far) : end;
   return edge < end - 1 ? edge : null;

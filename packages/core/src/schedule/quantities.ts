@@ -138,15 +138,14 @@ function roofedVolume(m: Model, w: Wall, polys: Rings, bottom: number, flatTop: 
   return prisms ? prisms.reduce((s, p) => s + prismVolume(p), 0) : null;
 }
 
-/** Jaká část otvoru leží ve stěně: pod střechou jen to, co je pod její rovinou (otvor až pod střechu i víc než 1). */
+/** Jaká část otvoru (0–1) leží ve stěně: pod střechou jen to, co je pod její rovinou. */
 function openingShare(m: Model, w: Wall, o: Opening, h: WallHeight, outlines: Rings): number {
   const lv = openingLevels(m, o, w);
   if (!h.roofTop || lv.top <= h.roofTop.min) return 1;
   const polys = inside(outlines, openingFootprint(m, o, w));
-  const full = polys.reduce((s, p) => s + Math.abs(signedArea(p)), 0) * o.height;
+  const full = polys.reduce((s, p) => s + Math.abs(signedArea(p)), 0) * (lv.top - lv.bottom);
   const above = (z: number) => roofedVolume(m, w, polys, z, h.flatTop) ?? 0;
-  const most = (lv.top - lv.bottom) / o.height;
-  return full > 0 ? Math.min(most, Math.max(0, (above(lv.bottom) - above(lv.top)) / full)) : 0;
+  return full > 0 ? Math.min(1, Math.max(0, (above(lv.bottom) - above(lv.top)) / full)) : 0;
 }
 
 /** Úsek stěny s jednou skladbou a jedněmi sousedy: model a stěna v jeho úrovni, geometrie, pás a výška. */

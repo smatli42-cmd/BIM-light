@@ -137,11 +137,18 @@ function shadow(polys: readonly PlanePolygon[], down: Vec2): PlanePolygon[] {
   );
 }
 
+/** Napojená rovina střechy: směr po spádu a půdorys. */
+export interface DownPlane {
+  readonly plane: number;
+  readonly down: Vec2;
+  readonly region: readonly Vec2[];
+}
+
 /**
  * Prodloužení, které patří sousednímu stropu: dva stropy vedle sebe se k téže rovině prodlouží každý svým pruhem po
  * spádu. Bez toho by strop napojený k více okapům (valba) obešel souseda za rohem a oba by se tam překryly.
  */
-function besideParts(model: Model, slab: Slab, downs: readonly Vec2[]): PlanePolygon[] {
+function besideParts(model: Model, slab: Slab, planes: readonly DownPlane[]): PlanePolygon[] {
   const near = allSlabs(model).filter(
     (s) =>
       s.id !== slab.id &&
@@ -151,9 +158,14 @@ function besideParts(model: Model, slab: Slab, downs: readonly Vec2[]): PlanePol
       canJoinStatus(s.status, slab.status),
   );
   if (!near.length) return [];
-  return downs.flatMap((down) => {
+  return planes.flatMap(({ plane, down, region }) => {
+    const beside = near.filter((s) => s.roofJoin?.planes.includes(plane));
+    if (!beside.length) return [];
     const own = shadow(planePolygon(slab.outline), down).map((p) => p.outer);
-    return near.flatMap((s) => difference(shadow(planePolygon(s.outline), down), own));
+    // Jen v té rovině, která tímto směrem opravdu klesá: za nárožím už patří pruh jinému směru.
+    return beside.flatMap((s) =>
+      intersectPolys(difference(shadow(planePolygon(s.outline), down), own), planePolygon(ccw(region))),
+    );
   });
 }
 
@@ -163,12 +175,12 @@ export function blockedParts(
   slab: Slab,
   parts: readonly Stretch[],
   roof: readonly (readonly Vec2[])[],
+  planes: readonly DownPlane[],
 ): PlanePolygon[] {
   const own = [slab.outline];
   const strips = parts.map((p) => ({ down: p.down, area: difference(planePolygon(p.ring), own) }));
   const list = obstacles(model, slab);
-  const downs = parts.flatMap((p, i) => (parts.findIndex((q) => q.down === p.down) === i ? [p.down] : []));
-  const beside = besideParts(model, slab, downs);
+  const beside = besideParts(model, slab, planes);
   return strips.flatMap(({ down, area }) => [
     ...difference(area, roof),
     ...(beside.length ? intersectPolys(area, beside) : []),

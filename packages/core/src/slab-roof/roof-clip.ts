@@ -16,6 +16,7 @@ import { findRoof } from '../roof/queries.ts';
 import { cutRoofSolids } from '../roof/holes.ts';
 import { signedArea, slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
+import { canJoinStatus } from '../wall/auto-connect.ts';
 import { clipPrismExact, type LayerPrism } from './clip.ts';
 import { crossingWalls, lowWalls } from './extent.ts';
 import { slabRoofJoints, type HalfSpace, type RoofJoint } from './joint.ts';
@@ -32,6 +33,8 @@ export interface RoofClip {
   readonly zoneZ: number;
   /** Půdorys stropu po konvexních kusech. */
   readonly over: readonly (readonly Vec2[])[];
+  /** Strop je napojený na hlavní střechu, tahle střecha je vikýř na ní. */
+  readonly main?: true;
 }
 
 /** Užší zbytek na kraji stropu je jen chyba výpočtu nebo nedotažený obrys (mm). */
@@ -83,7 +86,11 @@ function mainCeilings(model: Model, roofId: Id): RoofClip[] {
   const mainId = mainOf(model, roofId);
   if (!roof || !mainId || mainId === roofId) return [];
   const planes = roofGeometry(model, roof).planes.map((p) => p.edge);
-  return joinedCeilings(model, mainId).flatMap((slab) => {
+  // Strop jiného podlaží je pod místností, kterou vikýř zatepluje; bouraný strop nový vikýř nemění.
+  const near = joinedCeilings(model, mainId).filter(
+    (s) => s.storeyId === roof.storeyId && canJoinStatus(s.status, roof.status),
+  );
+  return near.flatMap((slab) => {
     const shared = sharedLayerCount(model, slab, roof);
     const joints = shared ? slabRoofJoints(model, slab) : [];
     if (!joints.length) return [];
@@ -91,6 +98,7 @@ function mainCeilings(model: Model, roofId: Id): RoofClip[] {
     const zoneZ = slabLevels(model, slab).bottom + layers.reduce((a, l) => a + l.thickness, 0);
     const over = ceilingPlan(model, slab, joints).zones.flatMap((z) => z.polygons.flatMap(convexParts));
     return planes.map((plane) => ({
+      main: true as const,
       plane,
       shared,
       zoneZ,

@@ -131,6 +131,7 @@ function wholeOutline(
     slab,
     parts.filter((p) => p.ring.length >= 3),
     roof,
+    joints,
   );
   // Skutečné líce stropu po pokosu: když překážka leží až za nimi, prodloužení platí beze změny.
   const { bottom, top } = slabLevels(model, slab);
@@ -233,7 +234,7 @@ function computePlan(model: Model, slab: Slab, joints: readonly RoofJoint[]): Ce
   if (regions.every((r, i) => cutting(r, own[i] ?? []).length === joints.length))
     return whole(wholeOutline(model, slab, joints, roofPlan));
   const wide = reached(slab.outline, joints);
-  const blocked = blockedParts(model, slab, wide.parts, roofPlan);
+  const blocked = blockedParts(model, slab, wide.parts, roofPlan, joints);
   const area = reaches(wide.area, blocked) ? withoutBlocked(wide.area, blocked, slab.outline) : wide.area;
   const joined = new Set(joints.map((j) => j.plane));
   const under = regions.map((r, i): CeilingZone => {

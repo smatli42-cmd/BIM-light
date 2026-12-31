@@ -5,7 +5,9 @@ import { difference, polygonsArea, rect, unionAll, type PlanePolygon } from '../
 import { effectiveFrame } from '../section/frame.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import { fixture } from '../testing/fixture.ts';
+import { roofUnderside } from '../wall-roof/underside.ts';
 import { roofCut } from './section.ts';
+import { roofSolidsCut } from './solids.ts';
 import type { Roof } from './types.ts';
 
 /** Sedlová střecha 30° s vikýřem 5°, odpojeným; `shift` = o kolik se horní hrana otvoru posune k hřebeni (mm). */
@@ -48,7 +50,7 @@ function scene(shift: number, ceiling: number | null = null) {
       (a, p) => unionAll(a, [...p.shapes]),
       [],
     );
-  return { f, main: cut(roofId), dormer: cut(dormerId), edge: top + 2000, dormerId, roofId };
+  return { f, main: cut(roofId), dormer: cut(dormerId), edge: top + 2000, dormerId };
 }
 const inBand = (ps: PlanePolygon[], u0: number, u1: number) =>
   polygonsArea(ps) - polygonsArea(difference(ps, [rect(u0, -1e5, u1, 1e5)]));
@@ -89,6 +91,36 @@ describe('zkouška podkroví 31. 12. / 3: zkrácený otvor pod odpojeným viký�
       // Mezera jen dokud je spodek vikýře nad krytinou hlavní střechy.
       if (u > edge - 300) expect(gap).toBeLessThan(0.5);
     }
+  });
+
+  it('úzký otvor (komín) pod vikýřem se za jeho otvor nebere: vikýř nepřijde o spodní vrstvy', () => {
+    const inner = (narrow: boolean) => {
+      const { f, dormerId } = scene(0);
+      const hole = Object.values(f.model.slabOpenings)[0] as SlabOpening;
+      const low = Math.min(...hole.outline.map((p) => p.y));
+      const outline = [
+        { x: 4800, y: low },
+        { x: 5200, y: low },
+        { x: 5200, y: low + 400 },
+        { x: 4800, y: low + 400 },
+      ];
+      if (narrow) f.run('slabOpening.setOutline', { openingId: hole.id, outline });
+      else f.run('selection.delete', { slabOpeningIds: [hole.id] });
+      return roofSolidsCut(f.model, f.model.elements[dormerId] as Roof)
+        .filter((s) => s.layer === 0)
+        .reduce((a, s) => a + polygonsArea([{ outer: s.bottom, holes: [] }]), 0);
+    };
+    expect(inner(true)).toBeCloseTo(inner(false), 0);
+  });
+
+  it('spodní líc vikýře nad stropem je souvislý: bočnice má pod čím skončit', () => {
+    const area = (s: ReturnType<typeof scene>) =>
+      roofUnderside(s.f.model, s.f.model.elements[s.dormerId] as Roof).reduce(
+        (a, r) => a + polygonsArea([{ outer: r.polygon, holes: [] }]),
+        0,
+      );
+    const free = scene(-400);
+    expect(area(scene(-400, free.edge - 2400)) / area(free)).toBeGreaterThan(0.99);
   });
 
   it('nad stropem napojeným na hlavní střechu nemá zateplení ani střecha vikýře', () => {

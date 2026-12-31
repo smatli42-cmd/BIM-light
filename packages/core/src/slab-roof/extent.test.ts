@@ -103,6 +103,22 @@ describe('nálezy z praxe 30. 12. 2026 / slab.joinRoof: kde napojený strop skon
     expect(sum(two, 'volume') / 1e9).toBeCloseTo(sum(one, 'volume') / 1e9, 1);
   });
 
+  it('zkouška podkroví 31. 12. / 2: strop vedle užšího souseda dojde i k druhé šikmině, díra nezůstane', () => {
+    const f = fixture();
+    const [roofId = ''] = f.run('roof.create', {
+      ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'hip', slope: 25, refOffset: 1000 },
+      ...{ rect: { a: vec(0, 0), b: vec(16000, 10000) }, overhang: 500 },
+    });
+    // Levý strop začíná blíž okapu než pravý: jeho pruh k boku nesmí pravému vzít pruh k okapu.
+    const left = ceiling(f, vec(4500, 3000), vec(7000, 7000), 1900);
+    const right = ceiling(f, vec(7000, 4500), vec(11500, 7000), 1900);
+    f.run('slab.joinRoof', { slabId: right, roofId });
+    const alone = minY(f, right);
+    f.run('slab.joinRoof', { slabId: left, roofId });
+    expect(alone).toBeLessThan(3000);
+    expect(minY(f, right)).toBeCloseTo(alone, 1);
+  });
+
   it('stěna kolmá k okapu (dělicí příčka pod střechu) strop nezkrátí', () => {
     const { f, roofId } = shed(20);
     const id = ceiling(f, vec(0, 2000), vec(6000, 5000), 2700);

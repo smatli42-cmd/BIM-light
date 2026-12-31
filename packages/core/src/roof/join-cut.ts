@@ -5,12 +5,12 @@
 import type { Vec3 } from '../covering/frame.ts';
 import type { Model } from '../model/types.ts';
 import type { EdgeLine } from './edge-lines.ts';
-import { clipSolid } from './holes.ts';
+import { clipSolid, cutRoofSolids } from './holes.ts';
 import { shortHoleEdge } from './join-hole.ts';
 import { faceAt, joinedTo, mainMiter, roofJoinPair, type RoofJoinPair } from './join.ts';
 import { dot3, meetLine, planeThrough, type Plane3 } from './plane3.ts';
 import { clipPrismExact } from '../slab-roof/clip.ts';
-import { overCeiling, roofClips } from '../slab-roof/roof-clip.ts';
+import { roofClips } from '../slab-roof/roof-clip.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import type { RoofSolid } from './solids.ts';
 import type { Roof } from './types.ts';
@@ -114,14 +114,13 @@ function cutBeforeJoin(model: Model, j: RoofJoinPair, dormer: Roof, z: Zone) {
   const edge = shortHoleEdge(model, dormer, j);
   if (edge === null) return (b: Body): Body[] => [b];
   const band: Zone = { ...z, vEdge: edge - z.e.c, vEnd: z.vEdge };
-  const [s, v] = [(z.s0 + z.s1) / 2, (edge + z.e.c + z.vEdge) / 2];
-  const mid = { x: z.e.d.x * s + z.e.n.x * v, y: z.e.d.y * s + z.e.n.y * v };
-  const attic = roofClips(model, dormer.joinRoof?.roofId ?? '').some((c) => overCeiling(c, mid));
+  const attic = roofClips(model, dormer.id).flatMap((c) => (c.main ? c.over : []));
   const { n, k } = faceAt(j.dormer, j.dormer.bottom);
   const under = { n: { x: -n.x, y: -n.y, z: -n.z }, k: -k };
   return (b: Body): Body[] => {
     const { inside, rest } = split(b, band);
-    return [...rest, ...(inside && !attic ? clipPrismExact(inside, under) : [])];
+    const kept = inside ? cutRoofSolids([inside], attic) : [];
+    return [...rest, ...kept.flatMap((b) => clipPrismExact(b, under))];
   };
 }
 

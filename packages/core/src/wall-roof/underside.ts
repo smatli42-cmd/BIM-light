@@ -10,7 +10,7 @@ import type { Model } from '../model/types.ts';
 import { builtModel } from '../wall/built-model.ts';
 import type { Vec3 } from '../roof/skeleton.ts';
 import { roofSolids, type RoofSolid } from '../roof/solids.ts';
-import { joinedCeilings } from '../slab-roof/solids.ts';
+import { roofClips } from '../slab-roof/roof-clip.ts';
 import { allRoofs, findRoof } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { signedArea } from '../slab/geometry.ts';
@@ -118,7 +118,7 @@ function roofFaces(given: Model, roof: Roof, side: 'bottom' | 'top', at = 0): Ro
   const solids = roofSolids(plainModel(model), roof);
   const layer = side === 'bottom' ? at : Math.max(0, ...solids.map((x) => x.layer));
   const raw =
-    side === 'bottom' && joinedCeilings(model, roof.id).length
+    side === 'bottom' && roofClips(model, roof.id).length
       ? lowestFaces(
           solids.filter((x) => x.layer >= layer),
           roof.id,
