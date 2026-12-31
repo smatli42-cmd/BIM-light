@@ -1,7 +1,7 @@
 # Stav: venkovní žaluzie u oken
 
-Zadání a příklady: `docs/navrh-venkovni-zaluzie.md` (schváleno 31. 12. 2026). Přepínač `?flags=zaluzie`, ukázka
-`?ukazka=zaluzie`. Kód: `packages/core/src/window/shading/`, příkaz `window.setShading`, dotazy `window.list` (shading)
+Zadání a příklady: `docs/navrh-venkovni-zaluzie.md` (návrh i hotová funkce schváleny 31. 12. 2026). **Zapnuto natrvalo**,
+přepínač smazaný; ukázka `?ukazka=zaluzie`. Kód: `packages/core/src/window/shading/`, příkaz `window.setShading`, dotazy `window.list` (shading)
 a `window.facade`.
 
 ## Jak to drží pohromadě
@@ -34,8 +34,9 @@ a `window.facade`.
     lištu. Přiznaný kastlík rolety je sám schránkou, proto se schránka uvnitř nekreslí podruhé.
 13. **Meze výroby** (šířka, plocha, klika) hlídá program jen u žaluzií, protože u rolet a screenů je návrh neuvádí. Mimo meze jen upozorní.
 14. **Kastlík naráží:** na jiný otvor téže stěny, na desku před nosnou stěnou a na vršek stěny nebo střechu. Jen upozornění, nic se neposune.
-15. **Výpis stínění a sloupec Stínění** se v nových projektech nezakládají samy, ať se bez přepínače nic nezmění. Jsou v ukázce.
-16. **Ukázkový dům žaluzie nemá**, protože by se změnil i bez zapnutého přepínače. Ukazuje je scéna `zaluzie`.
+15. **Výpis stínění a sloupec Stínění** se v nových projektech nezakládají samy, přidávají se přes *+* u Výkazů a v nastavení
+    výpisu oken. Jsou v ukázce.
+16. **Ukázkový dům žaluzie nemá**, ať jeho výkresy zůstanou stejné. Ukazuje je scéna `zaluzie`.
 17. **IFC:** žaluzie `JALOUSIE`, roleta `SHUTTER`, screen `USERDEFINED`. Výřez kastlíku je ve stěně druhý `IfcOpeningElement`.
 18. **Celá fasáda** dostane i výchozí hodnoty (stažení, lišty, barva). Jen míry kastlíku, které má cílový typ zadané ručně, platí dál,
     protože patří jeho skladbě.

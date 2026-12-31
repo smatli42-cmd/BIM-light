@@ -1,6 +1,6 @@
 # Venkovní žaluzie u oken
 
-Stav: **schváleno uživatelem 31. 12. 2026** (PR3012-1), programuje se po dávkách za `?flags=zaluzie`. Vychází z detailu uživatele a z listů výrobců. Obrázek je
+Stav: **schváleno uživatelem 31. 12. 2026** (PR3012-1), hotovo a zapnuto natrvalo. Vychází z detailu uživatele a z listů výrobců. Obrázek je
 schematický, míry v příkladech jsou vymyšlené.
 
 ![Kastlík za obkladem, podomítkový kastlík, půdorys a fasáda](navrh-venkovni-zaluzie.svg)

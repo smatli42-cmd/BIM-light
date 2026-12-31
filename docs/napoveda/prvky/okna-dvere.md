@@ -59,7 +59,7 @@ Volby jsou v panelu vybraného okna nebo dveří ve skupině **Podlaha a tvar ot
 ## Venkovní žaluzie
 
 Žaluzie se v bednění (*kastlíku*) schová do zateplení nad oknem. Program podle výšky okna sám spočítá svazek, kastlík i výřez v izolaci
-a nakreslí je v řezu, půdorysu, pohledu i ve 3D. Nosnou stěnu ani překlad neřeže. Funkce je zatím za přepínačem `?flags=zaluzie`.
+a nakreslí je v řezu, půdorysu, pohledu i ve 3D. Nosnou stěnu ani překlad neřeže.
 
 - **Zapnutí:** vyber okno → *Vlastnosti › Stínění* → žaluzie *Z-90*, *C-80* nebo *Z-70* (tvar a šířka lamely). Ještě před volbou je pod
   polem napsané, jak kastlík vyjde.

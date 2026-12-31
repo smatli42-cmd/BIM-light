@@ -29,12 +29,6 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
-    name: 'zaluzie',
-    description: 'Venkovní stínění oken: sekce Stínění ve Vlastnostech okna',
-    owner: 'žaluzie',
-    until: '2027-01-21',
-  },
-  {
     name: 'skryt-caru',
     description: 'nástroj Skrýt čáru ve výkresu',
     owner: 'Skrýt čáru (docs/STAV-skryt-caru.md)',

@@ -16,7 +16,6 @@ import { pieceSection } from './PieceSection.tsx';
 import { common, piecesText, shownType, titleOf, typeCounts, typeLine, type Piece } from './pieces.ts';
 import { revealSection } from './RevealSection.tsx';
 import { shadingSection } from './ShadingSection.tsx';
-import { flag } from '../../flags.ts';
 import { hostSection, tagSection, viewSection } from './sections-more.tsx';
 import { typeSection } from './TypeSection.tsx';
 import { panelLayers, thumb } from './views.ts';
@@ -67,8 +66,7 @@ function sections(s: Session, list: readonly Piece[], ops: Opening[]): PanelSect
   const host = ops.length ? hostSection(s, list, ops) : null;
   return [
     pieceSection(s, list),
-    ...(ops.length ? [revealSection(s, list)] : []),
-    ...(ops.length && flag('zaluzie') ? [shadingSection(s, ops)] : []),
+    ...(ops.length ? [revealSection(s, list), shadingSection(s, ops)] : []),
     type
       ? typeSection(s, type, {
           label: list.length === 1 ? 'Kopie typu pro tento kus' : `Kopie typu pro ${piecesText(list.length)}`,

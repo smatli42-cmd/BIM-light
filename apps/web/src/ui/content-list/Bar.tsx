@@ -1,7 +1,6 @@
 // Lišta seznamu Obsahu v jednom řádku (navrh-obsah 2.2, maketa lista()): hledání, v Pohledech dělení a filtr,
 // Sbalit / Rozbalit vše, Vybrat a +. V úzkém panelu se Vybrat a Sbalit schovají, jsou i v nabídce dělení.
 import { orderedStyles, SCHEDULE_SOURCE_DEFS, SCHEDULE_SOURCES, type Id } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { newViewFromWindow } from '../../session/view-actions.ts';
 import { newSchedule } from './new-schedule.ts';
@@ -149,7 +148,7 @@ export const newEntries = (s: Session, blank: () => void, folder: () => void): M
 
 /** + u Výkazů: zdroj nového výkazu. */
 export function NewSchedule({ c }: { c: ListCtx }) {
-  const items = SCHEDULE_SOURCES.filter((k) => k !== 'shading' || flag('zaluzie')).map((k) => ({
+  const items = SCHEDULE_SOURCES.map((k) => ({
     ...{ label: SCHEDULE_SOURCE_DEFS[k].label, testid: `cl-schedule-${k}` },
     run: () => newSchedule(c.s, k),
   }));

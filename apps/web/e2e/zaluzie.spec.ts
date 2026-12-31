@@ -1,12 +1,12 @@
-// Venkovní žaluzie ve Vlastnostech okna (docs/navrh-venkovni-zaluzie.md, scéna zaluzie, přepínač zaluzie): fasáda na čtyři
+// Venkovní žaluzie ve Vlastnostech okna (docs/navrh-venkovni-zaluzie.md, scéna zaluzie): fasáda na čtyři
 // kliknutí, přiznaný kastlík s vypočtenou světlou výškou předem a celý typ.
 import { expect, test, type Page } from './base.ts';
 
 const N = 'návrh venkovních žaluzií';
 
-async function open(page: Page, flags = 'flags=zaluzie&') {
+async function open(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto(`./?${flags}ukazka=zaluzie`);
+  await page.goto('./?ukazka=zaluzie');
   await page.waitForFunction(() => !!window.__bim);
 }
 /** Vybere první okno typu `name`; `shaded` = jen se stíněním, nebo jen bez něj. */
@@ -56,9 +56,12 @@ test(`${N} / příklad 8: zděná stěna – předem řekne, že světlá výšk
   );
 });
 
-test(`${N} / bez přepínače sekce Stínění ve Vlastnostech není`, async ({ page }) => {
-  await open(page, '');
-  await pick(page, 'Okno 1500 × 1500', true);
-  await expect(page.getByTestId('fp-sec-reveal-head')).toBeVisible();
-  await expect(page.getByTestId('fp-sec-shading-head')).toHaveCount(0);
+test(`${N} / výpis stínění: nový výkaz se zdrojem Stínění oken jde založit z Obsahu`, async ({ page }) => {
+  await open(page);
+  await page.getByTestId('schedule-new').click();
+  await page.getByTestId('cl-schedule-shading').click();
+  const sources = await page.evaluate(
+    () => Object.values(window.__bim!.model().schedules).filter((d) => d.source === 'shading').length,
+  );
+  expect(sources).toBe(2);
 });
