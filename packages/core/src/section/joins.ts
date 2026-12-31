@@ -2,9 +2,9 @@
 // materiálů, Revit Join Geometry): jedna funkce pro všechny prvky. Napřed trámy podle svých pravidel
 // (beam-joins.ts, výsledek beze změny), pak překryvy kusů různých prvků podle priorit spojování materiálů:
 // vyšší úroveň (`joinRank`) ořízne nižší, při stejné úrovni rozhodne pořadí druhu z tabulky druhů prvků
-// (sloupec `sectionJoin`, základ 7), pak id. Řeší se jen páry, kde aspoň jeden druh má `resolve` (schodiště) –
-// stěny a desky mezi sebou spojuje už geometrie napojení. Stejný materiál po oříznutí na sebe jen doléhá
-// a cut-lines ho nakreslí bez dělicí čáry.
+// (sloupec `sectionJoin`, základ 7), pak id. Řeší se páry, kde aspoň jeden druh má `resolve` (schodiště), a desky
+// a střechy ze stejného materiálu (`mergesFlat`); stěny a desky mezi sebou spojuje už geometrie napojení. Stejný
+// materiál po oříznutí na sebe jen doléhá a cut-lines ho nakreslí bez dělicí čáry.
 import { polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -33,6 +33,7 @@ interface Ranked {
   readonly kind: ElementKind | null;
   readonly join: SectionJoin;
   readonly rank: number;
+  readonly material: Id;
   readonly status: Status;
   readonly rings: readonly (readonly Vec2[])[];
 }
@@ -53,6 +54,7 @@ const ranked = (model: Model, item: number, id: Id, join: SectionJoin, p: CutPie
   kind: kindOf(model, id),
   join,
   rank: joinRank(model, p.materialId),
+  material: p.materialId,
   status: (model.footings[id] ?? model.ceilings[id] ?? model.elements[id])?.status ?? 'existing',
   rings: p.shapes.map((s) => s.outer),
 });
@@ -64,10 +66,25 @@ export const sectionJoinsOf = (model: Model, items: readonly JoinCutItem[]): (Se
     return kind ? rulesFor(kind).sectionJoin : null;
   });
 
-/** Překryvy kusů různých prvků podle priorit spojování (jen páry s druhem `resolve`). */
+/**
+ * Desky a střechy: stejný materiál dvou prvků (vata stropu a vata střechy, dva stropy na sraz) je v řezu jedna
+ * plocha i tam, kde se prvky překrývají (Archicad – stejný stavební materiál; nálezy z praxe 30. 12. 2026).
+ */
+export const mergesFlat = (
+  a: { readonly kind: ElementKind | null; readonly material: Id },
+  b: { readonly kind: ElementKind | null; readonly material: Id },
+): boolean => a.material === b.material && isFlat(a.kind) && isFlat(b.kind);
+
+const isFlat = (k: ElementKind | null) => k === 'slab' || k === 'roof';
+
+/** Druh každé položky řezu. */
+export const kindsOf = (model: Model, items: readonly JoinCutItem[]): (ElementKind | null)[] =>
+  items.map((it) => kindOf(model, it.elementId));
+
+/** Překryvy kusů různých prvků podle priorit spojování (páry s druhem `resolve`, stejný materiál desek a střech). */
 export function joinPriorityCuts<T extends JoinCutItem>(model: Model, items: readonly T[]): T[] {
   const joins = sectionJoinsOf(model, items);
-  if (!joins.some((j) => j?.resolve)) return [...items];
+  if (!joins.some((j) => j?.resolve) && kindsOf(model, items).filter(isFlat).length < 2) return [...items];
   // Pořadí každého kusu se spočítá jednou (výkon: kusy × kusy jen při porovnání).
   const ranks = items.map((it, i) => {
     const join = joins[i];
@@ -79,7 +96,9 @@ export function joinPriorityCuts<T extends JoinCutItem>(model: Model, items: rea
     if (!join) return it;
     const pieces = it.pieces.flatMap((p, k) => {
       const me = ranks[i]?.[k] as Ranked;
-      const cutters = all.filter((q) => q.item !== i && (q.join.resolve || join.resolve) && wins(q, me));
+      const meets = (q: Ranked) =>
+        q.join.resolve || join.resolve || (mergesFlat(q, me) && q.status === me.status);
+      const cutters = all.filter((q) => q.item !== i && meets(q) && wins(q, me));
       if (!cutters.length) return [p];
       const cut = minus(
         [p],

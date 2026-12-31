@@ -14,7 +14,7 @@ import type { Model } from '../model/types.ts';
 import { cutRoofSolids } from '../roof/holes.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
-import { clipPrismAll, type LayerPrism } from './clip.ts';
+import { clipPrismExact, type LayerPrism } from './clip.ts';
 import { crossingWalls, lowWalls } from './extent.ts';
 import { slabRoofJoints, type HalfSpace, type RoofJoint } from './joint.ts';
 import { joinedCeilings } from './solids.ts';
@@ -100,12 +100,14 @@ const wide = (p: PlanePolygon) => Math.abs(signedArea(p.outer)) > (ringLength(p.
 
 /** Těleso vrstvy po ořezu jedním stropem: část pod pokosem a to, co leží mimo půdorys stropu. */
 function clipOne<T extends LayerPrism>(s: T, c: RoofClip): T[] {
-  const gone = clipPrismAll(s, [away(c.keep)]);
-  if (!gone) return [s];
-  const kept = clipPrismAll(s, [c.keep]);
-  const below = kept ? [{ ...s, ...kept }] : [];
-  const free = [gone.bottom, gone.top].some((r) => difference(planePolygon(ccw(r)), c.over).some(wide));
-  return free ? [...below, ...cutRoofSolids([{ ...s, ...gone }], c.over)] : below;
+  const gone = clipPrismExact(s, away(c.keep));
+  if (!gone.length) return [s];
+  const below = clipPrismExact(s, c.keep).map((p) => ({ ...s, ...p }));
+  const free = gone
+    .flatMap((g) => [g.bottom, g.top])
+    .some((r) => difference(planePolygon(ccw(r)), c.over).some(wide));
+  const above = gone.map((g) => ({ ...s, ...g }));
+  return free ? [...below, ...cutRoofSolids(above, c.over)] : below;
 }
 
 /** Ořízne společné vrstvy tělesa roviny střechy (roof/solids.ts); prázdné = vrstva nad stropem zmizí. */

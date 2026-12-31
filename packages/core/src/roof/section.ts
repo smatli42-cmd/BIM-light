@@ -1,7 +1,8 @@
 // Střecha v řezu a pohledu (rozhodnutí 19, S1): tělesa vrstev (solids.ts) proříznutá svislou rovinou řezu
 // = plochy (u, z) po vrstvách se šrafou materiálu; roviny za řezem do hloubky pohledu = horní líc promítnutý
 // na rovinu výkresu (pohledové hrany, zakrývání). Jen výpočet, nic se neukládá.
-import { clipRect, planePolygon, rect, unionAll, type PlanePolygon } from '../covering/polygon.ts';
+import { joinPieces } from '../covering/join-pieces.ts';
+import { clipRect, rect, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
@@ -133,11 +134,9 @@ export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: Sectio
     const s = pieces[0] as RoofSolid;
     const plane = geo.planes.find((p) => p.edge === s.plane);
     return f.parts.flatMap((part) => {
-      const all = pieces
-        .map((x) =>
-          chain(sliceSegments(f, solidTriangles(x), part.d0 + 1e-3)).flatMap((l) => planePolygon(l)),
-        )
-        .reduce<PlanePolygon[]>((a, b) => unionAll(a, b), []);
+      const all = joinPieces(
+        pieces.flatMap((x) => chain(sliceSegments(f, solidTriangles(x), part.d0 + 1e-3))),
+      );
       const shapes = cropToRange(clipRect(all, rect(part.u0, -BIG, part.u1, BIG)), range);
       if (!shapes.length || !plane) return [];
       const band =

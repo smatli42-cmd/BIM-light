@@ -1,32 +1,64 @@
 // Spáry spojeného materiálu v řezu (navrh-schodiste-materialy-rez 3.2, MS1): kde na sebe doléhají kusy stejného
 // materiálu dvou prvků (ŽB těleso schodiště a ŽB deska), cut-lines dělicí čáru nekreslí. Pohledová nebo
 // zakrytá hrana tělesa za rovinou, která leží přesně na té spáře, by tam čáru vrátila – proto se z ní ta část
-// vypustí. Jen skupiny s druhem `resolve` (schodiště), ostatní kresba se nemění.
+// vypustí. Jen skupiny s druhem `resolve` (schodiště) a desky se střechami mezi sebou, ostatní kresba se nemění.
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { neighbours, subEdges } from '../junction/edges.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import type { ElementKind } from '../rules/cross-rules.ts';
 import type { JoinCutItem } from './beam-joins.ts';
-import { sectionJoinsOf } from './joins.ts';
+import { kindsOf, mergesFlat, sectionJoinsOf } from './joins.ts';
 import { simplePieces } from './pieces.ts';
 
 type Seg = readonly [Vec2, Vec2];
 
-/** Dílčí hrany, kde se dotýkají kusy stejného materiálu různých prvků (aspoň jeden druh s `resolve`). */
+interface SeamPiece {
+  readonly item: number;
+  readonly material: Id;
+  readonly kind: ElementKind | null;
+  readonly resolve: boolean;
+}
+
+/** Dotyk dvou kusů různých prvků, na kterém pohledová hrana nemá být. */
+function withoutEdge(model: Model, items: readonly JoinCutItem[]) {
+  const element = (p: SeamPiece) => model.elements[items[p.item]?.elementId ?? ''];
+  // Napojený strop × jeho střecha: hranici různých materiálů kreslí řez sám (podle podrobnosti).
+  const onRoof = (p: SeamPiece, q: SeamPiece) => {
+    const el = element(p);
+    return el?.category === 'slab' && !!el.roofJoin && el.roofJoin.roofId === items[q.item]?.elementId;
+  };
+  return (p: SeamPiece, q: SeamPiece): boolean => {
+    if (onRoof(p, q) || onRoof(q, p)) return true;
+    if (p.material !== q.material) return false;
+    // Stávající a nová deska se nespojí (dělicí čára etap zůstane).
+    const status = (x: SeamPiece) => element(x)?.status ?? 'existing';
+    return p.resolve || q.resolve || (mergesFlat(p, q) && status(p) === status(q));
+  };
+}
+
+/** Dílčí hrany, kde se dotýkají kusy stejného materiálu různých prvků (druh s `resolve`, desky a střechy). */
 export function mergedSeams(model: Model, items: readonly JoinCutItem[]): Seg[] {
   const joins = sectionJoinsOf(model, items);
+  const kinds = kindsOf(model, items);
   const polys = items.flatMap((it, item) => {
     const join = joins[item];
     if (!join) return [];
     return it.pieces.flatMap((p) =>
-      p.shapes
-        .flatMap(simplePieces)
-        .map((poly) => ({ poly, item, mat: p.materialId, resolve: join.resolve })),
+      p.shapes.flatMap(simplePieces).map((poly) => ({
+        poly,
+        item,
+        material: p.materialId,
+        kind: kinds[item] ?? null,
+        resolve: join.resolve,
+      })),
     );
   });
-  if (!polys.some((p) => p.resolve)) return [];
+  if (!polys.some((p) => p.resolve || p.kind === 'slab' || p.kind === 'roof')) return [];
   const set = subEdges(polys.map((p) => p.poly));
   const nb = neighbours(set);
+  const plain = withoutEdge(model, items);
   const out: Seg[] = [];
   set.edges.forEach((e, i) => {
     const j = nb[i] ?? -1;
@@ -34,8 +66,8 @@ export function mergedSeams(model: Model, items: readonly JoinCutItem[]): Seg[] 
     const other = set.edges[j]?.owner ?? -1;
     const p = polys[e.owner];
     const q = polys[other];
-    if (!p || !q || e.owner > other || p.item === q.item || p.mat !== q.mat || !(p.resolve || q.resolve))
-      return;
+    if (!p || !q || e.owner > other || p.item === q.item) return;
+    if (!plain(p, q)) return;
     out.push([set.points[e.ia] as Vec2, set.points[e.ib] as Vec2]);
   });
   return out;

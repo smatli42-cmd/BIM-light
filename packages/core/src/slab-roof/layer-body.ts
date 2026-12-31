@@ -8,7 +8,7 @@ import { cleanRing, snapRing } from '../footing/rings.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { triangulateShape } from '../geometry/triangulate-rings.ts';
 import { signedArea } from '../slab/geometry.ts';
-import { clipPrismAll, clipPrismExact, type LayerPrism } from './clip.ts';
+import { clipPrismExactAll, type LayerPrism } from './clip.ts';
 import type { HalfSpace, RoofJoint } from './joint.ts';
 import type { CeilingZone } from './zones.ts';
 
@@ -41,8 +41,14 @@ export function wholeLayer(
 ): LayerBody | null {
   const outline = zone?.polygons[0]?.outer;
   if (!zone || !outline) return null;
-  const p = clipPrismAll({ bottom: at(outline, z0), top: at(outline, z1) }, ceilingKeeps(zone.joints, layer));
-  return p && { bottom: plain(p.bottom), top: plain(p.top), parts: [p] };
+  const parts = clipPrismExactAll(
+    { bottom: at(outline, z0), top: at(outline, z1) },
+    ceilingKeeps(zone.joints, layer),
+  );
+  const [p] = parts;
+  // Rovina protne vrstvu po výšce (malý sklon): dílky se složí stejně jako u stropu rozděleného podle rovin.
+  if (parts.length > 1) return splitLayer([zone], layer, z0, z1);
+  return p ? { bottom: plain(p.bottom), top: plain(p.top), parts: [p] } : null;
 }
 
 const FAR = 1e6;
@@ -128,12 +134,11 @@ function pieces(zones: readonly CeilingZone[], layer: number, z0: number, z1: nu
       return triangulateShape(p.outer, p.holes).flatMap((t) => {
         const cw = t.map((i) => pts[i] as Vec2);
         const tri = signedArea(cw) < 0 ? cw.reverse() : cw;
-        return ceilingKeeps(joints, layer)
-          .reduce<LayerPrism[]>(
-            (ps, h) => ps.flatMap((q) => clipPrismExact(q, h)),
-            [{ bottom: at(tri, z0), top: at(tri, z1) }],
-          )
-          .map((part) => ({ ...part, inner: innerSides(part, middle(part)) }));
+        const prism = { bottom: at(tri, z0), top: at(tri, z1) };
+        return clipPrismExactAll(prism, ceilingKeeps(joints, layer)).map((part) => ({
+          ...part,
+          inner: innerSides(part, middle(part)),
+        }));
       });
     }),
   );

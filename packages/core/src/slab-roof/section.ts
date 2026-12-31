@@ -19,6 +19,7 @@ import { ceilingKeeps } from './layer-body.ts';
 import { openedCeiling } from './solids.ts';
 import { ceilingPlan, withoutHoles, type CeilingPlan } from './zones.ts';
 import { solidsSilhouette } from '../roof/projection.ts';
+import { bodyDepth } from '../section/body-depth.ts';
 import type { Projected } from '../section/projection.ts';
 
 /** Poloprostor jako funkce (u, z) v úseku s hloubkou d0: lineární, ≥ 0 = uvnitř. */
@@ -122,13 +123,15 @@ export function ceilingProjection(
   const parts = f.parts.flatMap((part) => {
     const sil = solidsSilhouette(f, part, solids);
     const shapes = sil ? cropToRange(sil.shapes, range) : [];
-    return sil && shapes.length ? [{ shapes, depth: sil.depth }] : [];
+    return sil && shapes.length ? [{ shapes, depth: sil.depth, faces: sil.faces }] : [];
   });
   if (!parts.length) return null;
   return {
     elementId: slab.id,
     depth: Math.min(...parts.map((p) => p.depth)),
     shapes: parts.flatMap((p) => p.shapes),
+    // Šikmý konec pod střechou je dál než čelo: hloubku určí plošky těles, jinak by strop prosvítal před krytinou.
+    body: bodyDepth(parts.flatMap((p) => p.faces)),
   };
 }
 

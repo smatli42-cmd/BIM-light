@@ -67,3 +67,7 @@ export function clipPrismExact(s: LayerPrism, h: HalfSpace): LayerPrism[] {
     });
   return cuts.slice(1).flatMap((t, i) => clipPrism({ bottom: at(cuts[i] ?? 0), top: at(t) }, h) ?? []);
 }
+
+/** Přesný ořez několika poloprostory za sebou; prázdné = celé venku. */
+export const clipPrismExactAll = (s: LayerPrism, hs: readonly HalfSpace[]): LayerPrism[] =>
+  hs.reduce<LayerPrism[]>((ps, h) => ps.flatMap((p) => clipPrismExact(p, h)), [s]);

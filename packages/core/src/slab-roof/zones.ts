@@ -19,7 +19,7 @@ import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { signedArea, slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
-import { clipPrismAll } from './clip.ts';
+import { clipPrismExactAll } from './clip.ts';
 import { blockedParts, reaches, withoutBlocked, type Stretch } from './extent.ts';
 import type { RoofJoint } from './joint.ts';
 import { stretchedOutline } from './stretch.ts';
@@ -135,11 +135,11 @@ function wholeOutline(
   // Skutečné líce stropu po pokosu: když překážka leží až za nimi, prodloužení platí beze změny.
   const { bottom, top } = slabLevels(model, slab);
   const at = (z: number) => full.map((p) => ({ ...p, z }));
-  const body = clipPrismAll(
+  const body = clipPrismExactAll(
     { bottom: at(bottom), top: at(top) },
     joints.map((j) => j.slabKeep),
   );
-  const faces = body ? [body.bottom, body.top].flatMap(planePolygon) : [];
+  const faces = body.flatMap((p) => [p.bottom, p.top]).flatMap(planePolygon);
   if (!faces.some((p) => reaches([p], blocked))) return full;
   return withoutBlocked(planePolygon(full), blocked, slab.outline)[0]?.outer ?? slab.outline;
 }
