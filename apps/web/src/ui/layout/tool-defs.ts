@@ -1,7 +1,6 @@
 // Nástroje palety (C) a úpravy lišty příkazů (B): ikona, popisek a zkratka. Bublina má větu z tool-hints.ts,
 // jinak popis z registru příkazů jádra (základ 15), odkud je i zkratka; klávesa je z tabulky kláves
 // (keys/key-table.ts). Nástroje bez vlastního příkazu mají popisek tady.
-import { flag } from '../../flags.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import type { IconName } from '../icons/paths.ts';
@@ -61,7 +60,8 @@ export const PALETTE: readonly (readonly ToolDef[])[] = [
     // Základy Z1: pas pod stěnou.
     // Podhled P1 (schváleno uživatelem 2026-12-27).
     { tool: 'ceiling', icon: 'ceiling', command: 'ceiling.create' },
-    ...(flag('kaslik') ? [{ tool: 'beamBox', icon: 'ceiling', command: 'beamBox.create' } as const] : []),
+    // Kaslík na trám (schváleno uživatelem 2026-12-31).
+    { tool: 'beamBox', icon: 'ceiling', command: 'beamBox.create' },
     { tool: 'footing', icon: 'footing', label: 'Základy – pas', command: 'footing.create' },
     { tool: 'footingPad', icon: 'footing-pad', label: 'Základy – patka', command: 'footing.create' },
     {

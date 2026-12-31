@@ -14,7 +14,7 @@ test('navrh-podhledy P1: klik do místnosti založí podhled, panel mu změní v
     page.evaluate(() =>
       Object.values((window.__bim!.model() as unknown as Ceilings).ceilings).map((c) => c.height),
     );
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   await expect(page.getByTestId('ceiling-clear')).toHaveValue('2650');
   await expect(page.getByTestId('ceiling-drop')).toHaveValue('150');
   const at = await px(page, 5000, 1500);
@@ -40,7 +40,7 @@ test('navrh-podhledy P3: ostrůvek z dlaždice, tah ke stěně a smazání, čel
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('./?ukazka=podhledy');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   const room = await px(page, 5000, 1500);
   await page.mouse.click(room.x, room.y);
   await page.getByTestId('ceiling-add-island').click();
@@ -102,7 +102,7 @@ test('navrh-podhledy P4: ostrůvku se číslem zaoblí rohy a dostane LED kaslí
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('./?ukazka=podhledy');
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   const room = await px(page, 5000, 1500);
   await page.mouse.click(room.x, room.y);
   await page.getByTestId('ceiling-add-island').click();

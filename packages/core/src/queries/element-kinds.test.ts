@@ -5,10 +5,17 @@ import { describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { sequentialIds, type Id } from '../ids/index.ts';
+import type { Model } from '../model/types.ts';
 import { ELEMENT_KINDS, rulesFor, type ElementKind } from '../rules/cross-rules.ts';
 import { itemSection, itemsOfKind, itemStorey, type ModelItem } from '../rules/items.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 
+/** Osa kaslíku napříč koupelnou, která má podhled. */
+function underCeiling(m: Model) {
+  const { seed, storeyId } = Object.values(m.rooms).find((r) => r.name === 'Koupelna')!;
+  const [start, end] = [-300, 300].map((d) => ({ x: seed.x, y: seed.y + d }));
+  return { storeyId, start, end, width: 200, depth: 150 };
+}
 const house = (() => {
   let e: Editor | undefined;
   return () => {
@@ -17,6 +24,8 @@ const house = (() => {
     e = new Editor(buildSample(findSample('dum')!, newId), { registry: createCoreRegistry(), newId });
     // Základy ukázkový dům zatím nemá (jsou za přepínačem), pro test se založí.
     e.execute('foundation.createUnderWalls', { slab: false });
+    // Kaslík taky ne: pod podhledem koupelny podle osy.
+    e.execute('beamBox.create', underCeiling(e.model));
     return e;
   };
 })();
@@ -33,14 +42,11 @@ function viewOf(it: ModelItem): Id {
     ) ?? Object.values(m.views)[0]!;
   return itemSection(it) ?? plan.id;
 }
-/** Druhy za přepínačem `?flags=`: do ukázkového domu přijdou až se zapnutím (kaslik). */
-const FLAGGED: ReadonlySet<ElementKind> = new Set(['beamBox']);
 const KINDS_WITHOUT_GRAPHICS = ['roofFrame', 'dormer', 'group'];
 
 describe('revize 41-2: dotazy element.* znají všechny druhy prvků', () => {
   it('revize 41-2: ukázkový dům má od každého druhu z registru aspoň jeden prvek', () => {
-    for (const kind of ELEMENT_KINDS.filter((k) => !FLAGGED.has(k)))
-      expect(some(kind).length, kind).toBeGreaterThan(0);
+    for (const kind of ELEMENT_KINDS) expect(some(kind).length, kind).toBeGreaterThan(0);
   });
 
   it('revize 41-2: element.info vrátí kartu pro každý druh (i schodiště, zábradlí, krov, kótu, 2D kresbu)', () => {

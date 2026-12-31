@@ -1,7 +1,7 @@
 # Stav – kaslík na trám
 
-Návrh `docs/navrh-rovny-podhled.md` (schválený, příklady 1–9 = akceptační list). Přepínač `?flags=kaslik`, ukázka `kaslik`.
-Čeká na schválení uživatelem = zapnutí přepínače.
+Návrh `docs/navrh-rovny-podhled.md` (schválený, příklady 1–9 = akceptační list). Ukázka `kaslik`.
+Schválil uživatel 31. 12. 2026 (sdělil koordinátor), přepínač `kaslik` smazaný, funkce je natrvalo.
 
 ## Hotovo (2026-12-31)
 
@@ -25,6 +25,7 @@ Návrh `docs/navrh-rovny-podhled.md` (schválený, příklady 1–9 = akceptačn
 8. Kreslený kaslík bez trámu má výchozí šířku 250 a hloubku 200 mm.
 9. Kaslík není členem skupiny, stejně jako podhled: jde za trámem, který ve skupině je. Kopie skupiny ho nezaloží.
 10. Kaslík působí jen tam, kde je jeho dno pod střechou. Kde trám zajede do šikminy, kaslík na ní skončí bez čela.
+11. Podhled v paletě zapne první klik jako dřív, nabídku s kaslíkem otevře až druhý; jinak by zakryla panel podhledu.
 
 ## Opravy podle zkoušky podkroví (2026-12-31, k potvrzení)
 

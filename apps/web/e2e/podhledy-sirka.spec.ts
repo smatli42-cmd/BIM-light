@@ -21,7 +21,7 @@ const wide = (page: Page) =>
 const open = async (page: Page, sample: string) => {
   await page.goto(`./?ukazka=${sample}`);
   await page.waitForFunction(() => !!window.__bim);
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
 };
 const click = async (page: Page, x: number, y: number) => {
   const p = await px(page, x, y);

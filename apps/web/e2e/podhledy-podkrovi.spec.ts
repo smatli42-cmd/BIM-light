@@ -17,11 +17,11 @@ test('navrh-podhledy P10: podhled s kleštinami jedním klikem, předstěna obr�
   await page.goto('./?ukazka=podhledy-podkrovi');
   await page.waitForFunction(() => !!window.__bim);
   // Starý podhled pryč, nový se zakládá od začátku.
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   await click(page, 2600, 6100);
   await expect(page.getByTestId('infobox-title')).toHaveText('Podhled v podkroví');
   await page.keyboard.press('Delete');
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   await page.getByTestId('ceiling-attic-collar').click();
   await click(page, 2600, 6100);
   // Kleštiny ukázky mají spodek 2 640, rošt a deska 39,5: podhled se bez zadání vejde těsně pod ně.

@@ -11,7 +11,7 @@ const click = async (page: Page, x: number, y: number) => {
 };
 /** Vybere kazety klikem nástroje Podhled do místnosti a otevře kartu panelu. */
 const tiles = async (page: Page, tab: 'add' | 'set') => {
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   await click(page, 3600, 1900);
   await page.getByTestId(`ceiling-tab-${tab}`).click();
 };

@@ -13,7 +13,7 @@ test('navrh-podhledy P8: Otevřít výpis, změna meze otvorů, CSV a export IFC
   expect(text.match(/=IFCCOVERING\(.*\.MOLDING\./g)?.length).toBeGreaterThan(2);
   expect(text.match(/=IFCLIGHTFIXTURE\(/g)).toHaveLength(9);
 
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   const p = await px(page, 5000, 1500);
   await page.mouse.click(p.x, p.y);
   await page.getByTestId('ceiling-tab-set').click();

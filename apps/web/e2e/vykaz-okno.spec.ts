@@ -77,7 +77,7 @@ for (const [width, narrow] of [
 
 test(`${N}: výpis podhledů – na 1366 × 768 nastavení nezakrývá sloupce`, async ({ page }) => {
   await start(page, 'ukazka=podhledy-zarizeni', 1366);
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   const p = await px(page, 5000, 1500);
   await page.mouse.click(p.x, p.y);
   await page.getByTestId('ceiling-tab-set').click();

@@ -21,7 +21,7 @@ test('navrh-podhledy P5: obývák z makety nejvýš na 25 kliknutí, jedno Zpět
     await page.mouse.move(p.x, p.y);
     await page.mouse.click(p.x, p.y);
   };
-  await tap('tool-ceiling');
+  await tap('pal-ceiling');
   await tap('ceiling-preset-band');
   await click(5000, 1500);
   await expect(page.locator('.windows.stacked')).toBeVisible();
@@ -79,7 +79,7 @@ test('náčrt ostrůvku 27. 12. 2026: ostrůvek s LED na tři kliknutí a šest 
 }) => {
   await open(page, 'podhledy');
   const value = (k: string) => page.getByTestId(`ceiling-island-${k}`);
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   await page.getByTestId('ceiling-preset-ledIsland').click();
   const p = await px(page, 4000, 2500);
   await page.mouse.move(p.x, p.y);
@@ -98,7 +98,7 @@ test('standard-rucni-kresleni 2.4 / podhled: šířka a hloubka vlastního obrys
   page,
 }) => {
   await open(page, 'podhledy');
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   await page.getByTestId('ceiling-place-own').click();
   const [a, b] = [await px(page, 2000, 1500), await px(page, 3000, 2500)];
   await page.mouse.move(a.x, a.y);
@@ -112,4 +112,16 @@ test('standard-rucni-kresleni 2.4 / podhled: šířka a hloubka vlastního obrys
   await page.getByTestId('ceiling-level-base').click();
   await expect(page.getByTestId('ceiling-level-width')).toHaveValue('2000');
   await expect(page.getByTestId('ceiling-level-depth')).toHaveValue('1700');
+});
+
+test('zapnuto kaslik: první klik na Podhled jen zapne nástroj, druhý nabídne i Kaslík na trám', async ({
+  page,
+}) => {
+  await page.goto('./?ukazka=kaslik');
+  await page.waitForFunction(() => !!window.__bim);
+  await page.getByTestId('pal-ceiling').click();
+  await expect(page.getByTestId('tool-beamBox')).toHaveCount(0);
+  await page.getByTestId('pal-ceiling').click();
+  await page.getByTestId('tool-beamBox').click();
+  await expect(page.getByTestId('infobox-title')).toHaveText('Kaslík na trám');
 });

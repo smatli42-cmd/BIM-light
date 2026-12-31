@@ -25,7 +25,7 @@ test('navrh-podhledy P7: od prázdné místnosti k řadě bodovek na 4 kliknutí
   page,
 }) => {
   await open(page, 'podhledy');
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   await click(page, 5000, 1500);
   await page.getByTestId('ceiling-add-row').click();
   await click(page, 5000, 800);
@@ -38,7 +38,7 @@ test('navrh-podhledy P7: rozteč, od stěny, počet a druhá řada se dopočíta
   page,
 }) => {
   await open(page, 'podhledy-bodovky');
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   await click(page, 1000, 1500);
   await page.getByTestId('ceiling-tab-add').click();
   await page.getByTestId('ceiling-add-row').click();

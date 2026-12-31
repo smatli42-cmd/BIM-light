@@ -1,11 +1,9 @@
 // Kaslík vybraných trámů: založit jedním klikem, nebo vybrat ten, který na nich už je (navrh-rovny-podhled.md).
 import type { Beam } from '@bim-light/core';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Btn } from '../field-picture/parts.tsx';
 
 export function BoxFoot({ s, beams }: { s: Session; beams: readonly Beam[] }) {
-  if (!flag('kaslik')) return null;
   const ids = beams.map((b) => b.id);
   const own = Object.values(s.model.beamBoxes).filter(
     ({ host }) => host.kind === 'beams' && host.beamIds.some((id) => ids.includes(id)),

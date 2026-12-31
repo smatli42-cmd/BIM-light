@@ -121,10 +121,11 @@ Kaslíky se světlem a záclonami má ukázka [LED a záclonový kaslík](ukazka
 
 ## Kaslík na trám
 
-Kaslík obloží trám, který visí pod podhledem: čelo, dno a čelo z jedné souvislé desky. Funkce je zkušební, zapne ji adresa
-s `?flags=kaslik`. Vyzkoušej ji v ukázce [kaslík na trám](ukazka:kaslik).
+Kaslík obloží trám, který visí pod podhledem: čelo, dno a čelo z jedné souvislé desky. Vyzkoušej
+ho v ukázce [kaslík na trám](ukazka:kaslik).
 
-1. V paletě klikni na **Podhled › Kaslík na trám** a pak na trám. Hotovo, jedno Zpět ho odebere.
+1. V paletě klikni na **Podhled**, dalším klikem otevři nabídku a vyber **Kaslík na trám**. Pak klikni na trám. Hotovo, jedno
+   Zpět ho odebere.
 2. Dřevěný trám s ocelovými profily po stranách: **Shift**+klik na každý z nich a **Enter**. Kaslík je obejde společně.
    Totéž udělá *Obložit kaslíkem* v panelu vybraných trámů.
 3. Kde trám v modelu není, klikni na začátek a konec osy. Šířku a hloubku zadáš v panelu.

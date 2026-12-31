@@ -61,7 +61,7 @@ test(`${T}: věta z makety navrhne podhled, Vrátit ho odebere a Nechat nechá j
 }) => {
   const seen = await design(page);
   await open(page, 'podhledy-slovy');
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   await page.getByTestId('ceiling-preset-words').click();
   await click(page, 6000, 1500);
   await page.getByTestId('ceiling-words-text').fill(SENTENCE);
@@ -96,7 +96,7 @@ test(`${T}: dlaždice u nového podhledu založí rovný podhled a otevře strá
   page,
 }) => {
   await open(page, 'podhledy', 900);
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   await page.getByTestId('ceiling-preset-words').click();
   await click(page, 5000, 1500);
   await expect(page.getByTestId('ceiling-words')).toBeVisible();
@@ -114,7 +114,7 @@ test(`${T}: otevření jiného projektu běžící AI ukončí`, async ({ page }
   page.on('requestfailed', (r) => (stopped ||= r.method() === 'POST'));
   await mockApi(page, () => new Promise(() => undefined));
   await open(page, 'podhledy-slovy');
-  await page.getByTestId('tool-ceiling').click();
+  await page.getByTestId('pal-ceiling').click();
   await page.getByTestId('ceiling-preset-words').click();
   await click(page, 6000, 1500);
   await page.getByTestId('ceiling-words-text').fill(SENTENCE);
