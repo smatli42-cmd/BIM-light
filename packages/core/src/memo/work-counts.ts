@@ -66,7 +66,9 @@ export type WorkKind =
   /** Hrana tělesa zkoušená, jestli se na ní povrch láme (hrany ve 3D). */
   | 'solidEdge'
   /** Přepočet krovu jedné střechy (generátor trámů). */
-  | 'roofFrame';
+  | 'roofFrame'
+  /** Pole mřížky prohledané při hledání bodů na hraně (napojení stěn a pasů). */
+  | 'edgeCells';
 
 const counts: Record<WorkKind, number> = {
   wallGeometry: 0,
@@ -102,11 +104,12 @@ const counts: Record<WorkKind, number> = {
   solidEdge: 0,
   roofFrame: 0,
   roofSlope: 0,
+  edgeCells: 0,
 };
 
-/** Zapíše jednu vykonanou práci. */
-export function countWork(kind: WorkKind): void {
-  counts[kind]++;
+/** Zapíše vykonanou práci (běžně jednu). */
+export function countWork(kind: WorkKind, by = 1): void {
+  counts[kind] += by;
 }
 
 /** Stav počítadel (kopie) – test si ho vezme před a po a porovná rozdíl. */

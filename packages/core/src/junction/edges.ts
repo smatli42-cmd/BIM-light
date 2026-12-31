@@ -2,6 +2,7 @@
 // v cizích bodech, které na nich leží (T-vrchol). Pak má každá dílčí hrana nejvýš jednoho souseda
 // se stejnými koncovými body – podle něj se rozhodne, jestli je to obrys, hranice vrstev, nebo nic.
 import { dist, dot, sub, type Vec2 } from '../geometry/index.ts';
+import { PointGrid } from '../geometry/point-grid.ts';
 import { signedArea } from './half-plane.ts';
 
 /** Tolerance svaření bodů (mm). */
@@ -37,34 +38,6 @@ class Welder {
     this.grid.set(cx, own);
     own.set(cy, [...(own.get(cy) ?? []), i]);
     return i;
-  }
-}
-
-/** Víc polí mřížky už se pro jednu hranu neprochází. */
-const MANY_CELLS = 10_000;
-
-/** Mřížka bodů pro rychlé hledání bodů ležících na hraně. */
-class PointGrid {
-  private readonly cells = new Map<string, number[]>();
-  constructor(
-    private readonly pts: readonly Vec2[],
-    private readonly size = 500,
-  ) {
-    pts.forEach((p, i) => {
-      const k = `${Math.floor(p.x / size)},${Math.floor(p.y / size)}`;
-      this.cells.set(k, [...(this.cells.get(k) ?? []), i]);
-    });
-  }
-  near(a: Vec2, b: Vec2): number[] {
-    const cell = (v: number) => Math.floor(v / this.size);
-    const [x0, x1] = [cell(Math.min(a.x, b.x) - WELD), cell(Math.max(a.x, b.x) + WELD)];
-    const [y0, y1] = [cell(Math.min(a.y, b.y) - WELD), cell(Math.max(a.y, b.y) + WELD)];
-    // Obří hrana (tloušťka stěny omylem v kilometrech) by prošla miliony prázdných polí – rychlejší jsou body.
-    if ((x1 - x0 + 1) * (y1 - y0 + 1) > MANY_CELLS) return this.pts.map((_, i) => i);
-    const out: number[] = [];
-    for (let x = x0; x <= x1; x++)
-      for (let y = y0; y <= y1; y++) out.push(...(this.cells.get(`${x},${y}`) ?? []));
-    return out;
   }
 }
 
