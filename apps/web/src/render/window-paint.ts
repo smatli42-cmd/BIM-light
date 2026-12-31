@@ -4,6 +4,7 @@
 // jen tehdy, když se změnilo něco, co do něj vstupuje (podpis níže). Stejné funkce používá aplikace
 // (DrawingCanvas, SectionCanvas) i plátna bez prohlížeče v testech (testing/house-session.ts).
 import type { ChangeKind } from '../session/notify.ts';
+import { showsHiddenLines } from '../session/hide-line.ts';
 import type { Session } from '../session/session.ts';
 import { viewDrawing } from './drawings.ts';
 import { render, renderPassive } from './renderer.ts';
@@ -22,6 +23,7 @@ function passiveSignature(s: Session, index: number): readonly unknown[] {
     ...[v.s, v.ox, v.oy, v.width, v.height],
     s.paper,
     s.screen.trueWeight,
+    showsHiddenLines(s, view.id),
     s.model.display.penTable,
     view.scale,
     globalThis.devicePixelRatio || 1,

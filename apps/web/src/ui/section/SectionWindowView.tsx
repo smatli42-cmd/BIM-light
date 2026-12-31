@@ -9,6 +9,7 @@ import type { CardState } from './section-card.ts';
 import { ElementCard } from '../HoverCard.tsx';
 import { CanvasOverlays } from '../Overlays.tsx';
 import { TempFrame } from '../TempFrame.tsx';
+import { HiddenLinesNotice } from '../HiddenLines.tsx';
 import { SkippedNotice } from '../SkippedNotice.tsx';
 
 /** Tracker u kurzoru (stejná pole jako v půdorysu); má ho i okno situace. */
@@ -43,6 +44,7 @@ function SectionWorkspace(p: { s: Session; index: number; sec: Section; suffix: 
       <SectionCanvas s={s} sectionId={sec.id} index={index} onCard={setCard} onTracker={setTracker} />
       <TempFrame s={s} viewId={sec.id} temp={sec.temporary} />
       <SkippedNotice s={s} target="section" id={sec.id} />
+      <HiddenLinesNotice s={s} viewId={sec.id} />
       {tracker && <TrackerBox t={tracker} />}
       {card && <ElementCard s={s} id={card.id} at={card.at} order={card.order} />}
       {!suffix && <CanvasOverlays session={s} surface={`section:${sec.id}`} />}

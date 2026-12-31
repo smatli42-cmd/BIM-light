@@ -21,7 +21,7 @@ import { drawPickedEdge, drawSlabMarks } from './slab-marks.ts';
 import { drawGrid } from './grid.ts';
 import { PAPER_BG } from './paper.ts';
 import { drawDrawing, drawPrimitive, type RenderContext } from './primitives.ts';
-import { drawMain, drawRevealed, drawTrace } from './screen-layers.ts';
+import { drawHiddenLines, drawMain, drawRevealed, drawTrace } from './screen-layers.ts';
 import { viewDrawing } from './drawings.ts';
 import { windowFlipGrips } from '../interaction/tools/select/window-flip.ts';
 import {
@@ -66,6 +66,7 @@ function drawModel(
   // Zvýraznění pod kurzorem a výběr: barva + ztluštění (standard ručního kreslení 2.14).
   for (const [p, m] of marked) drawMarked(r, p, m);
   drawRevealed(r, s, model, drawing);
+  drawHiddenLines(r, s, s.viewId);
 }
 
 export function render(ctx: CanvasRenderingContext2D, s: Session) {
@@ -133,6 +134,7 @@ export function renderPassive(ctx: CanvasRenderingContext2D, s: Session, index: 
     hairline: !s.screen.trueWeight,
   };
   drawDrawing(r, viewDrawing(s, s.model, view.id));
+  drawHiddenLines(r, s, view.id);
   // Vedle rozvinutého pasu je v půdorysu dál vidět, o který pas a odskok jde.
   if (windowFooting(s, s.active)) {
     const plan = { view, viewport: w.viewport };

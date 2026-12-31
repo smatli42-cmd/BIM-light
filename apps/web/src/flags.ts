@@ -34,6 +34,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'žaluzie',
     until: '2027-01-21',
   },
+  {
+    name: 'skryt-caru',
+    description: 'nástroj Skrýt čáru ve výkresu',
+    owner: 'Skrýt čáru (docs/STAV-skryt-caru.md)',
+    until: '2027-01-14',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

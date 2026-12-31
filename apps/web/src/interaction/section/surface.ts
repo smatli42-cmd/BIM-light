@@ -12,6 +12,7 @@ import type { Surface, SurfaceCursor } from '../surface.ts';
 import { isDraftTool } from '../tools/draft/draft-kinds.ts';
 import { isDraftEditTool } from '../tools/draft-edit/toolset.ts';
 import { ArrayTool } from '../tools/commands/array-tool.ts';
+import { HideLineTool } from '../tools/hide-line-tool.ts';
 import { ZoomWindowTool } from '../tools/commands/edit-tools.ts';
 import { CopyTool, MoveTool } from '../tools/commands/move-copy-tools.ts';
 import type { Tool, ToolId } from '../types.ts';
@@ -37,6 +38,7 @@ const TOOLS: Readonly<Partial<Record<ToolId, (sp: SectionSpace) => SectionTool>>
   array: (sp) => new ArrayTool(sp.s, sectionCommandSpace(sp)),
   beam: (sp) => new SectionBeamTool(sp),
   join: (sp) => new SectionJoinTool(sp),
+  hideLine: (sp) => new HideLineTool(sp.s, { viewId: () => sp.sectionId, px: (n) => sp.px(n) }),
   dimension: (sp) => new SectionDimensionTool(sp),
   levelDim: (sp) => new SectionLevelDimTool(sp),
   compositionTag: (sp) => new SectionTagTool(sp),

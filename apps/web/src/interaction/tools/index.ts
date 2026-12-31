@@ -51,6 +51,7 @@ import { BeamBoxTool } from './beam-box-tool.ts';
 import { BeamTool } from './beam-tool.ts';
 import { BeamPlaceTool } from './beam-place-tool.ts';
 import { beamMethod } from '../../session/beam-place-defaults.ts';
+import { HideLineTool } from './hide-line-tool.ts';
 import { JoinTool } from './join-tool.ts';
 import { SlabWallsTool } from './slab-walls-tool.ts';
 import { SelectTool } from './select/select-tool.ts';
@@ -117,6 +118,7 @@ const FACTORIES: Record<ToolId, (s: Session) => Tool> = {
   electro: (s) => new ElectroTool(s),
   beam: (s) => (beamMethod(s, 'plan') === 'line' ? new BeamTool(s) : new BeamPlaceTool(s)),
   join: (s) => new JoinTool(s),
+  hideLine: (s) => new HideLineTool(s),
   room: (s) => new RoomTool(s),
   section: (s) => new SectionTool(s),
   levelDim: (s) => new LevelDimTool(s),

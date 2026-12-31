@@ -12,7 +12,8 @@ import {
 import type { Session } from '../session/session.ts';
 import { TRACE_LOOK } from '../session/screen.ts';
 import { drawDrawing, type RenderContext } from './primitives.ts';
-import { drawWallOutlines } from './overlay.ts';
+import { drawWallOutlines, poly } from './overlay.ts';
+import { hiddenLinesIn, showsHiddenLines } from '../session/hide-line.ts';
 import { viewDrawing } from './drawings.ts';
 import { editedIds } from '../session/groups.ts';
 
@@ -61,6 +62,21 @@ export function drawMain(r: RenderContext, s: Session, d: Drawing) {
   drawDrawing(r, { ...d, primitives: model });
   r.ctx.restore();
   drawDrawing(r, { ...d, primitives: d.primitives.filter((p) => p.source.dimensionId) });
+}
+
+/** Skryté čáry výkresu purpurově a čárkovaně (nástroj Skrýt čáru, Odhalit, štítek okna) – půdorys i řez. */
+export function drawHiddenLines(r: RenderContext, s: Session, viewId: string) {
+  if (!showsHiddenLines(s, viewId)) return;
+  r.ctx.save();
+  r.ctx.setLineDash([6, 3]);
+  r.ctx.strokeStyle = REVEAL;
+  r.ctx.lineWidth = 2;
+  for (const { line } of hiddenLinesIn(s, viewId))
+    for (const part of line.parts) {
+      poly(r.ctx, r.v, part.points, false);
+      r.ctx.stroke();
+    }
+  r.ctx.restore();
 }
 
 /** Odhalit: stěny podlaží, které kresba skryla (vrstvou, pravidlem), purpurovým obrysem. */

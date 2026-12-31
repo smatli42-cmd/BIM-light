@@ -20,7 +20,9 @@ import { paintLevel } from '../../render/storey-level.ts';
 import { hotSide } from '../../session/box-side.ts';
 import { editedIds } from '../../session/groups.ts';
 import { hoveredShapes } from '../../session/footing-detail.ts';
+import { showsHiddenLines } from '../../session/hide-line.ts';
 import type { Session } from '../../session/session.ts';
+import { drawHiddenLines } from '../../render/screen-layers.ts';
 
 /** Co potřebuje vykreslení: sezení, výřez, plocha interakce a jestli se výkres právě posouvá. */
 export interface SectionPaintCtx {
@@ -121,7 +123,7 @@ function passiveSignature(c: SectionPaintCtx, id: string, o: SectionOverlay): re
   return [
     ...[s.model, sectionDrawing(s, s.model, id), s.selection.version, surface.tool, surface.cursor.inside],
     ...[v.s, v.ox, v.oy, v.width, v.height],
-    ...[s.paper, s.screen.trueWeight, globalThis.devicePixelRatio || 1],
+    ...[s.paper, s.screen.trueWeight, showsHiddenLines(s, id), globalThis.devicePixelRatio || 1],
     { o, edited: edited && [...edited], layer: hoveredShapes(s, id), side: hotSide(s) },
   ];
 }
@@ -175,6 +177,7 @@ export function sectionPainter(c: SectionPaintCtx, ctx: CanvasRenderingContext2D
     const edited = editedIds(s);
     if (edited) drawEdited(r, d, edited);
     else drawDrawing(r, d);
+    drawHiddenLines(r, s, id);
     drawHighlight(r, c, d, o);
     drawLayer(r, c, id);
     drawHotSideSection(ctx, v, s, id);

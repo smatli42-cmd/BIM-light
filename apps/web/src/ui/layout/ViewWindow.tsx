@@ -30,6 +30,7 @@ import { RoomElevationWindowView } from '../room-elevation/RoomElevationWindowVi
 import { ScheduleWindowView } from '../schedule/ScheduleWindowView.tsx';
 import { SectionWindowView } from '../section/SectionWindowView.tsx';
 import { TempFrame } from '../TempFrame.tsx';
+import { HiddenLinesNotice } from '../HiddenLines.tsx';
 import { SkippedNotice } from '../SkippedNotice.tsx';
 
 function viewLabel(s: Session, v: View): string {
@@ -86,6 +87,7 @@ function PlanWindow(p: { s: Session; controller: Controller; index: number; cls:
         <DrawingCanvas session={s} controller={controller} index={index} />
         <TempFrame s={s} viewId={v.id} temp={v.temporary} />
         <SkippedNotice s={s} target="view" id={v.id} />
+        <HiddenLinesNotice s={s} viewId={v.id} />
         {active && <CanvasOverlays session={s} surface={`storey:${v.storeyId}`} />}
       </main>
     </section>

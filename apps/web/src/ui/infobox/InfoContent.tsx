@@ -20,6 +20,7 @@ import { ModelCheckSection } from './ModelCheck.tsx';
 import { NewWallInfo } from './WallInfo.tsx';
 import { NewSlabInfo } from './SlabInfo.tsx';
 import { NewRoofInfo } from './RoofNewInfo.tsx';
+import { HideLineInfo } from './HideLineInfo.tsx';
 import { JoinInfo } from './JoinInfo.tsx';
 import { NewRoomPanel } from './RoomInfo.tsx';
 import { NewSectionInfo } from './SectionInfo.tsx';
@@ -84,7 +85,7 @@ export const CREATE_TOOLS: readonly ToolId[] = [
 export const isCreateTool = (id: ToolId) => CREATE_TOOLS.includes(id);
 
 /** Nástroje, které mají svůj info box i nad výběrem. */
-const OWN_INFO: readonly ToolId[] = [...COMMANDS, 'opening', 'window', 'door', 'join', 'atyp'];
+const OWN_INFO: readonly ToolId[] = [...COMMANDS, 'opening', 'window', 'door', 'join', 'hideLine', 'atyp'];
 /** Ukazuje info box vlastnosti výběru (a ne nastavení nástroje)? */
 export const showsSelection = (s: Session): boolean =>
   !s.selection.empty && !isCreateTool(s.tool.id) && !OWN_INFO.includes(s.tool.id);
@@ -95,6 +96,7 @@ export function InfoContent({ s }: { s: Session }) {
   if (COMMANDS.includes(id)) return <CommandOptions s={s} />;
   if (id === 'opening') return <OpeningPanel s={s} />;
   if (id === 'join') return <JoinInfo s={s} />;
+  if (id === 'hideLine') return <HideLineInfo s={s} />;
   if (id === 'dimension' && !any) return <DimensionOptions s={s} />;
   if (id === 'symbol' && !any) return <NewSymbolInfo s={s} />;
   // Kreslicí nástroj ukáže svoje nastavení i při výběru (hlášení uživatele 2026-11-28: po Střeše klik na

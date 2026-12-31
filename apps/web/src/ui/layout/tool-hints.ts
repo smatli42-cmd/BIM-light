@@ -5,6 +5,7 @@ import type { ToolId } from '../../interaction/types.ts';
 export const TOOL_HINTS: Partial<Record<ToolId, string>> = {
   slab: 'Strop, podlaha nebo jiná vodorovná deska: obrys nakreslete, nebo ho vezměte podle stěn.',
   ceiling: 'Zavěšený podhled přes celou místnost nebo v nakresleném obrysu.',
+  hideLine: 'Čára zmizí jen z tohoto výkresu; model, výkazy ani ostatní výkresy se nezmění.',
   beamBox: 'Obloží trám, který visí pod podhledem: klikněte na něj.',
   footing: 'Základový pas pod stěnou nebo volně nakreslený.',
   footingPad: 'Základová patka pod sloupem nebo v bodě.',

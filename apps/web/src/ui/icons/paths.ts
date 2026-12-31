@@ -76,6 +76,14 @@ const OWN_ICONS = {
   // Elektro (E2a, zatím): značka zásuvky na líci stěny – půlkruh, líc a přívod; podobu dodá Fable.
   electro: ['M3 20h18', 'M6 20a6 6 0 0 1 12 0', 'M12 14V4', 'M9 4h6'],
   // Spojit prvky: dva trámy dotažené do rohu s pokosem (vlastní kresba).
+  'hide-line': [
+    'M3 18h5',
+    'M16 18h5',
+    'M11 18h.01',
+    'M13.5 18h.01',
+    'M4 9s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z',
+    'M6 3l12 12',
+  ],
   'beam-join': ['M3 20V9l5-5', 'M8 4h13', 'M3 9l5-5', 'M8 4v5H3', 'M14 9l3 3-3 3'],
   // Trám krovu: příčná vazba – krokve přesahují kleštinu, sloupek pod vrcholem.
   beam: ['M2 18L12 6l10 12', 'M5 14.4h14', 'M12 6v8.4'],

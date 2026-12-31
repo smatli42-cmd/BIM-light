@@ -121,7 +121,9 @@ export type ToolId =
   // Nový kus nábytku z přehledu s obrázky (menu nábytku E4).
   | 'newFurniture'
   // Zařizovací předmět ke stěně s mírou na osu (navrh-zarizovaci-predmety Z1).
-  | 'fixture';
+  | 'fixture'
+  // Skrýt čáru jen v tomto výkresu (Linework, docs/STAV-skryt-caru.md).
+  | 'hideLine';
 
 /** Co nástroj kreslí přes výkres (světle modré pomocné značky, katalog kreslení 2). */
 export interface Overlay {

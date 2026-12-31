@@ -1,6 +1,7 @@
 // Řádek příkazů s popisky (revize rozhraní R4, schválená varianta B): stejné nástroje jako původní lišta
 // úprav (EDITS), jen sloučené do příbuzných skupin. Tlačítko s ▾ otevře nabídku celé skupiny; první položka
 // je nástroj tlačítka. Popis a zkratka dál z registru a tabulky kláves (describeTool, základ 15).
+import { flag } from '../../flags.ts';
 import type { ToolId } from '../../interaction/types.ts';
 import type { WholeHouseMode } from '../../session/whole-house.ts';
 import type { IconName } from '../icons/paths.ts';
@@ -126,6 +127,7 @@ export const ROW_GROUPS: readonly RowGroup[] = [
     buttons: [
       { tool: 'draftMatch', icon: 'cad-match', label: 'Vlastnosti' },
       { tool: 'draftMeasure', icon: 'cad-measure', label: 'Měřit' },
+      ...(flag('skryt-caru') ? [{ tool: 'hideLine', icon: 'hide-line', label: 'Skrýt čáru' } as const] : []),
     ],
   },
 ];

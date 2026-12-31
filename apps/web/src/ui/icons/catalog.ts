@@ -157,6 +157,7 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   'beam-piece': ['prvky', 'Editor typů, Trámy – Výchozí prvek krovu'],
   'rail-post': ['prvky', 'Editor typů, Zábradlí – Sloupky a kotvení'],
   handrail: ['prvky', 'Editor typů, Zábradlí – Madlo'],
+  'hide-line': ['upravy', 'Lišta B – Skrýt čáru'],
   'beam-join': ['upravy', 'Lišta B – Spojit prvky'],
   split: ['upravy', 'Lišta B – Rozdělit'],
   stulp: ['prvky', 'Editor typů – Štulp (dvě křídla bez sloupku)'],
