@@ -515,6 +515,7 @@
   "roomElevation.setLayerStates",
   "roomElevation.update",
   "rule.create",
+  "rule.delete",
   "schedule.create",
   "schedule.delete",
   "schedule.update",

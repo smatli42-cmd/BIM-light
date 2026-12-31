@@ -298,3 +298,11 @@ před převodem, sjednocené chování drží `unified.test.ts`. Kde se řez li�
 4. Výšková kóta v půdorysu bere desku jen pod rovinou řezu pohledu (výchozí 1 000 mm nad podlahou), podhled nad ní ne (DP-13).
 5. Střecha zakryje stěnu, trám, šrafu i barvu jen tam, kde je v daném bodě opravdu blíž: krokve pod krytinou nejsou
    vidět, čelo vikýře má obrys a v řezu je pod střechou vidět koruna zdi (DP-18).
+
+## Rozhodl Code (nálezy z praxe 2026-12-30, k potvrzení)
+
+1. **Přepnutí stylu řezu a půdorysu dál ruší místní úpravy, ale program je vyjmenuje.** Zapamatování u stylu
+   potřebuje nové pole ve formátu dat. Návrh: `localByStyle` (styl → místní úpravy) u půdorysu, řezu, 3D pohledu a pohledu
+   místnosti. Přepnutí stylu úpravy odloží, návrat je vrátí, „Vrátit styl“ smaže jen ty u aktivního stylu.
+2. **Pravidla grafiky** (`view.setRules`) platí i v řezu, pohledu na fasádu a ve 3D. `rule.delete` smaže pravidlo
+   všude, kde se používá; pravidlo filtru rekonstrukce smazat nejde.

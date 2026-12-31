@@ -9,6 +9,7 @@ import { S } from '../schema.ts';
 import { rebaseAnnotations } from '../../section/rebase.ts';
 import { withMark } from '../../section/marks.ts';
 import { checkPhaseFilter } from '../view/phase.ts';
+import { droppedLocalNotes } from '../view/dropped-local.ts';
 import { defineCommand, fail } from '../types.ts';
 import { checkSection, newSection, pointsFrom, SECTION_PROPS, type SectionShape } from './shape.ts';
 
@@ -53,7 +54,7 @@ export const sectionUpdate = defineCommand<UpdateParams>({
   description:
     'Změní řez nebo pohled: čáru (points, nebo jen krajní body start / end), směr pohledu, hloubku, ' +
     'vzdálenou oblast, styl řezu (presetId), vrstvu značky, rozsah výšky, měřítko, styl zobrazení (místní ' +
-    'úpravy se zruší), označení, filtr rekonstrukce (phaseFilterId, null = podle stylu, "all" = vše). Chybějící parametr zůstane.',
+    'úpravy se zruší a program je vyjmenuje), označení, filtr rekonstrukce (phaseFilterId, null = podle stylu, "all" = vše). Chybějící parametr zůstane.',
   group: 'Řezy a pohledy',
   params: S.object(
     { sectionId: S.id, ...SECTION_PROPS, phaseFilterId: { oneOf: [S.id, { type: 'null' }] } },
@@ -74,7 +75,8 @@ export const sectionUpdate = defineCommand<UpdateParams>({
       ...(restyled ? { local: {} } : {}),
     };
     const done = checkSection(model, p.mark ? withMark(next, p.mark.trim()) : next);
-    return { model: rebaseAnnotations(putSection(model, done), s, done) };
+    const notes = restyled ? droppedLocalNotes(model, s) : [];
+    return { model: rebaseAnnotations(putSection(model, done), s, done), ...(notes.length && { notes }) };
   },
 });
 

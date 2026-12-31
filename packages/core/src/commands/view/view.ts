@@ -13,6 +13,7 @@ import { freeViewName } from '../../view/working.ts';
 import { editableViewOf, storeyOf, styleOf, viewOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { droppedLocalNotes } from './dropped-local.ts';
 import { LAYER_STATES_SCHEMA, withLayerStates } from './layer-states.ts';
 
 const SCALE = S.number('jmenovatel měřítka (50 = 1:50)', { exclusiveMinimum: 0 });
@@ -87,13 +88,16 @@ export const viewSetStyle = defineCommand<{ viewId: Id; styleId: Id }>({
   params: S.object({ viewId: S.id, styleId: S.id }, ['viewId', 'styleId']),
   run(model, p) {
     styleOf(model, p.styleId);
-    return change(model, p.viewId, (v) => ({
+    const was = viewOf(model, p.viewId);
+    const notes = was.styleId === p.styleId ? [] : droppedLocalNotes(model, was);
+    const done = change(model, p.viewId, (v) => ({
       ...v,
       styleId: p.styleId,
       local: {},
       activeAnnotationLayerId: null,
       layerCombinationId: null,
     }));
+    return notes.length ? { ...done, notes } : done;
   },
 });
 

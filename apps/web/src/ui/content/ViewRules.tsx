@@ -45,6 +45,10 @@ function NewRule({ s, v }: { s: Session; v: View }) {
   );
 }
 
+/** Pravidlo předvolby fáze smazat nejde (rule.delete ho odmítne). */
+const inPhase = (s: Session, id: Id) =>
+  Object.values(s.model.display.overrideCombinations).some((c) => c.phase && c.ruleIds.includes(id));
+
 export function ViewRules({ s, v }: { s: Session; v: View }) {
   const rules = Object.values(s.model.display.rules);
   const on = v.local.ruleIds ?? [];
@@ -63,6 +67,18 @@ export function ViewRules({ s, v }: { s: Session; v: View }) {
               onChange={(e) => set(r.id, e.currentTarget.checked)}
             />
             {r.name}
+            {!inPhase(s, r.id) && (
+              <button
+                title="Smazat pravidlo z projektu (i z ostatních pohledů)"
+                data-testid={`view-rule-delete-${r.name}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  s.run('rule.delete', { ruleId: r.id });
+                }}
+              >
+                ✕
+              </button>
+            )}
           </label>
         ))}
         <NewRule s={s} v={v} />

@@ -70,7 +70,10 @@ styl z pohledu. Vše, co pohled nemá upravené, sleduje styl. Skryté prvky (Sk
 
 *Pravidla pohledu* pod výčtem: zaškrtni pravidlo projektu, nebo vyber vrstvu a barvu a **+ Pravidlo jen zde**
 (např. trámy červeně jen v pohledu stropů). Mají přednost před pravidly stylu; info box (*proč*) u prvku napíše
-*pravidlo pohledu …*.
+*pravidlo pohledu …*. **✕** smaže pravidlo z celého projektu, i z ostatních pohledů. V řezu, pohledu na fasádu a 3D pravidla
+nastaví AI.
+
+Přepnutí stylu místní úpravy pohledu i řezu zruší a program vypíše, které to byly.
 
 ## Zámek „Přesně podle stylu“
 

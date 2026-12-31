@@ -10,6 +10,7 @@ import type { GraphicEffect, Predicate, Rule } from '../../style/types.ts';
 import { viewDiff } from '../../view/diff.ts';
 import { fileByName } from '../view-folder/place.ts';
 import { styleOf, viewOf } from '../lookup.ts';
+import { ruleDelete } from './rule-delete.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -139,4 +140,4 @@ export const ruleCreate = defineCommand<{ name: string; conditions: Predicate[];
   },
 });
 
-export const VIEW_FOLDER_COMMANDS = [viewSetFolder, viewSetMany, ruleCreate] as const;
+export const VIEW_FOLDER_COMMANDS = [viewSetFolder, viewSetMany, ruleCreate, ruleDelete] as const;

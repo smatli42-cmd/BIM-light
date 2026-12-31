@@ -5,8 +5,10 @@ import type { Model } from '../../model/types.ts';
 import { putView, setDisplay } from '../../model/update.ts';
 import { viewDiff } from '../../view/diff.ts';
 import { copyEntries, entriesToStyle, pickEntries, removeEntries } from '../../view/overrides.ts';
-import type { View } from '../../view/types.ts';
+import type { View, ViewLocalOverrides } from '../../view/types.ts';
 import { editableViewOf, viewOf } from '../lookup.ts';
+import { putSection } from '../section/section.ts';
+import { putView3d } from '../view-3d/view-3d.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
@@ -59,21 +61,29 @@ export const viewCopyOverrides = defineCommand<{ fromViewId: Id; toViewIds: Id[]
   },
 });
 
+/** Pohled s pravidly `ruleIds`; bez pravidel pole v úpravách nezůstane. */
+function withRules<T extends { readonly local: ViewLocalOverrides }>(v: T, ruleIds: readonly Id[]): T {
+  const { ruleIds: _old, ...local } = v.local;
+  return { ...v, local: ruleIds.length ? { ...local, ruleIds } : local };
+}
+
 export const viewSetRules = defineCommand<{ viewId: Id; ruleIds: Id[] }>({
   name: 'view.setRules',
   label: 'Pravidla pohledu',
   description:
     'Nastaví pravidla grafiky jen pro tento pohled (seřazený seznam id pravidel, první má přednost; prázdný = ' +
     'žádná). Platí v patře pravidel před kombinací přepisů stylu, filtr rekonstrukce má dál přednost. Nové ' +
-    'pravidlo: rule.create.',
+    'pravidlo: rule.create, smazání: rule.delete. viewId může být i řez, pohled na fasádu nebo 3D pohled.',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, ruleIds: { type: 'array', items: S.id } }, ['viewId', 'ruleIds']),
   run(model, p) {
-    const v = editableViewOf(model, p.viewId);
     for (const id of p.ruleIds) if (!model.display.rules[id]) fail('not-found', `Pravidlo ${id} neexistuje`);
-    const { ruleIds: _old, ...local } = v.local;
     const ruleIds = [...new Set(p.ruleIds)];
-    return { model: putView(model, { ...v, local: ruleIds.length ? { ...local, ruleIds } : local }) };
+    const sec = model.sections[p.viewId];
+    if (sec) return { model: putSection(model, withRules(sec, ruleIds)) };
+    const v3 = model.views3d[p.viewId];
+    if (v3) return { model: putView3d(model, withRules(v3, ruleIds)) };
+    return { model: putView(model, withRules(editableViewOf(model, p.viewId), ruleIds)) };
   },
 });
 
