@@ -413,6 +413,8 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
 - `stair.context` bez `region` vrátí celé podlaží (fronta K0-2).
 - `stair.context` zatím neříká, kde je nástup / výstup vůči dveřím (průchodná výška nad dveřmi až v K3).
 - Okno AI: ukládat rozhovor s projektem? (teď platí do zavření stránky); streamování textu odpovědi.
+- `most-samo.spec.ts` na vytíženém počítači kolísá (2026-12-31): požadavku vyprší 60 s, na čistém `main` 2 z 12 běhů,
+  s opravou snímků 3 z 12; jednou se stránka ohlásila jako `app-2` místo `app-1` (jen s opravou, příčina neověřena).
 - Běh okna AI se skutečným klíčem (uživatel) – výsledek do tabulky Běhy s AI.
 - Další nástroje mostu podle etap K1–K3 (štítky, vazby k hraně, kontrola kolizí); obrázek 3D až s 3D v jádře.
 
