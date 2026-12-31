@@ -10,6 +10,7 @@ import {
 } from '@bim-light/core';
 import { openPieceDrawing } from '../../session/piece-drawing.ts';
 import { openSheet, windowSheet } from '../../session/section-windows.ts';
+import { openRoomNumbers } from '../../session/room-numbers.ts';
 import { viewPicked } from '../../session/side-panel.ts';
 import type { Session } from '../../session/session.ts';
 import { placeGroupType } from './group-types.ts';
@@ -146,6 +147,11 @@ export function rowMenu(c: RowMenuCtx, x: ListItem): MenuEntry[] {
             label: 'Nastavení podlaží…',
             testid: 'cl-storey',
             run: () => (openStoreySettings(s, x.id), c.opened?.()),
+          },
+          {
+            label: 'Přečíslovat místnosti…',
+            testid: 'cl-renumber',
+            run: () => (openRoomNumbers(s, x.id), c.opened?.()),
           },
         ]
       : []),

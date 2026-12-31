@@ -1,6 +1,7 @@
 export * from './types.ts';
 export * from './geometry.ts';
 export * from './queries.ts';
+export * from './renumber.ts';
 export * from './bounding.ts';
 export * from './arrangement.ts';
 export * from './draw.ts';

@@ -500,6 +500,7 @@
   "room.delete",
   "room.moveTagLeaderPoint",
   "room.removeTagLeaderElbow",
+  "room.renumber",
   "room.setTagLeader",
   "room.update",
   "roomCategory.create",

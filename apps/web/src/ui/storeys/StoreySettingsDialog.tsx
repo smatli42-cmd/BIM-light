@@ -5,6 +5,7 @@
 import { storeyRows, type StoreyRow } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { useUndoScope } from '../kit/use-undo-scope.ts';
+import { openRoomNumbers } from '../../session/room-numbers.ts';
 import { openStorey } from '../../session/sets.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { useSession } from '../use-session.ts';
@@ -48,6 +49,13 @@ function Actions({ s, id }: { s: Session; id: string }) {
         onClick={() => deleteStorey(s, id)}
       >
         Smazat
+      </button>
+      <button
+        data-testid="storey-renumber"
+        title="Čísla místností podlaží v řadě po řádcích zleva shora"
+        onClick={() => openRoomNumbers(s, id)}
+      >
+        Přečíslovat místnosti…
       </button>
       <StoreyFurnitureLabels s={s} storeyId={id} />
       <span class="spacer" />

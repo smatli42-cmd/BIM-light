@@ -4,6 +4,7 @@
 // povrchy (CoveringSection), zadávané údaje (RoomFields) a obsah razítka stylu (RoomStamp).
 import { areaText, roomHeights, roomInfo, type Room, type RoomGeometry } from '@bim-light/core';
 import { showCeiling } from '../../session/ceiling-state.ts';
+import { openRoomNumbers } from '../../session/room-numbers.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { NewStatusField } from './NewStatus.tsx';
@@ -130,6 +131,13 @@ function OneRoom({ s, r }: { s: Session; r: Room }) {
       <RoomFixtures s={s} r={r} />
       <OwnLookNote s={s} ids={[r.id]} />
       <TextField label="Číslo" testid="room-number" value={r.number} onSet={(v) => set({ number: v })} />
+      <button
+        data-testid="room-renumber"
+        title="Čísla všech místností tohoto podlaží v řadě po řádcích zleva shora"
+        onClick={() => openRoomNumbers(s, r.storeyId)}
+      >
+        Přečíslovat…
+      </button>
       <TextField label="Název" testid="room-name" value={r.name} onSet={(v) => set({ name: v })} />
       {STATE[g.state] && (
         <p class="bad" data-testid="room-warning">

@@ -64,6 +64,9 @@ nebyl, rozhraní je podle Archicadu (Nastavení podlaží) a Revitu (Levels). Sc
    i výchozí kresba řezu (úrovně z ní zmizí) – to přepínač neschová.
 10. **Přejmenování podlaží a okna (2026-12-22, fronta 01-14, vzor Revit „přejmenovat odpovídající pohledy“):**
     s podlažím se přejmenují všechna jeho okna pojmenovaná po něm („1.NP – …“), i uložená; ostatní názvy zůstanou.
+- **Přečíslovat místnosti** (návrhy 30. 12., A15; `room.renumber`): řádek tvoří místnosti, které začínají nad
+  polovinou nejvyšší z nich; pořadí nový stav → varianty → bourané, aby řada nového stavu neměla mezery. Číslo
+  obsazené na jiném podlaží se přeskočí. Výkres místnosti nazvaný číslem se přejmenuje, vlastní název zůstane.
 
 ## Otevřené
 

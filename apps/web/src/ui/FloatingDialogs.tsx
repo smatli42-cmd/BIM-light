@@ -10,6 +10,7 @@ import { GroupDialogs } from './GroupDialogs.tsx';
 import { PrioritiesDialog } from './priorities/PrioritiesDialog.tsx';
 import { RoofFrameDialog } from './roof-frame/RoofFrameDialog.tsx';
 import { ScaleDialog } from './ScaleDialog.tsx';
+import { RoomNumbersDialog } from './storeys/RoomNumbersDialog.tsx';
 import { StoreySettingsDialog } from './storeys/StoreySettingsDialog.tsx';
 import { TypeEditorDialog } from './type-editor/TypeEditorDialog.tsx';
 import { useSession } from './use-session.ts';
@@ -53,6 +54,7 @@ export function FloatingDialogs({ s }: { s: Session }) {
       </Guard>
       <Guard name="Nastavení podlaží" floating>
         <StoreySettingsDialog s={s} />
+        <RoomNumbersDialog s={s} />
       </Guard>
       <Guard name="Krov" floating>
         <RoofFrameDialog s={s} />
