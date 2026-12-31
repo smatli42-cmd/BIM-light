@@ -8,8 +8,22 @@ import { atFrame, lineIntervals, toFrame, type SectionFrame } from '../section/f
 import { baseAt, type Prism } from './prisms.ts';
 import { zAt } from './underside.ts';
 
+/** Místa po délce výkresu, která se liší jen šumem výpočtu (mm), se srovnají; jinak by mezi hranoly zůstal šev. */
+const NOISE = 1e-6;
+
+function aligned(rings: readonly Vec2[][]): Vec2[][] {
+  const xs = [...new Set(rings.flat().map((p) => p.x))].sort((a, b) => a - b);
+  const to = new Map<number, number>();
+  let kept = -Infinity;
+  for (const x of xs) {
+    if (x - kept > NOISE) kept = x;
+    else to.set(x, kept);
+  }
+  return to.size ? rings.map((r) => r.map((p) => ({ x: to.get(p.x) ?? p.x, y: p.y }))) : [...rings];
+}
+
 const unite = (rings: Vec2[][]): PlanePolygon[] => {
-  const [first, ...rest] = rings;
+  const [first, ...rest] = aligned(rings);
   return first ? union([{ outer: first, holes: [] }], rest) : [];
 };
 
