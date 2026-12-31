@@ -53,6 +53,7 @@ test(`${T} 1, 3, 7: klik na čáru mezi podlažími ji na pohledu skryje, štít
   await shot(page, '3-skryta-s-nastrojem');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('hidden-lines-count')).toHaveText('Skryté čáry: 1');
+  await page.getByTestId('infobox').hover({ position: { x: 5, y: 5 } });
   await shot(page, '4-po');
   await page.getByTestId('hidden-lines-show').click();
   await page.getByTestId('hidden-lines-count').click();
