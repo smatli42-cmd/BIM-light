@@ -111,6 +111,7 @@ export const ACTION_WORDS: readonly (readonly [string, readonly string[]])[] = [
   ['vymaz', ['delete', 'remove']],
   ['zrus', ['delete', 'remove']],
   ['zarovn', ['align']],
+  ['skry', ['hide', 'unhide', 'hidden']],
   ['rozdel', ['split', 'divide', 'break']],
   ['spoj', ['connect', 'join', 'merge']],
   ['slouc', ['merge', 'join']],

@@ -39,6 +39,7 @@ import { dimensionCreateSet, dimensionFlipSide, dimensionPlace } from './dimensi
 import { CORE_QUERIES } from '../queries/all.ts';
 import { CommandRegistry } from './registry.ts';
 import { TEMPORARY_COMMANDS } from './view/temporary.ts';
+import { HIDDEN_LINE_COMMANDS } from './view/hidden-lines.ts';
 import { HIDDEN_COMMANDS } from './view/hidden.ts';
 import { wallConnect, wallDelete, wallDisconnect } from './wall/connect.ts';
 import { wallCross, wallSetJoin } from './wall/join.ts';
@@ -234,6 +235,7 @@ export const CORE_COMMANDS = [
   ...SURFACE_COMMANDS,
   ...TEMPORARY_COMMANDS,
   ...HIDDEN_COMMANDS,
+  ...HIDDEN_LINE_COMMANDS,
   ...SECTION_COMMANDS,
   ...ELECTRO_COMMANDS,
   ...WINDOW_COMMANDS,

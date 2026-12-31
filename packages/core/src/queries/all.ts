@@ -42,6 +42,7 @@ import { displayCompare, displayItems } from './display-items.ts';
 import { displayPreviewQuery } from './display-preview.ts';
 import { viewTemporary } from './temporary.ts';
 import { viewHidden } from './hidden.ts';
+import { viewHiddenLines, viewLineAt } from './hidden-lines.ts';
 import { wallGet, wallList } from './walls.ts';
 import { wallJoinStyles } from './wall-joins.ts';
 import { wallFindSame } from './wall-same.ts';
@@ -144,6 +145,8 @@ export const CORE_QUERIES = [
   sectionMoveVectorQuery,
   viewTemporary,
   viewHidden,
+  viewHiddenLines,
+  viewLineAt,
   projectInfo,
   projectInfoStandard,
   sheetList,
