@@ -11,12 +11,15 @@ import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import { readValue } from '../memo/read-value.ts';
 import type { Model } from '../model/types.ts';
+import { roofGeometry } from '../roof/planes.ts';
+import { findRoof } from '../roof/queries.ts';
 import { cutRoofSolids } from '../roof/holes.ts';
-import { signedArea } from '../slab/geometry.ts';
+import { signedArea, slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { clipPrismExact, type LayerPrism } from './clip.ts';
 import { crossingWalls, lowWalls } from './extent.ts';
 import { slabRoofJoints, type HalfSpace, type RoofJoint } from './joint.ts';
+import { sharedLayerCount, slabLayers } from './layers.ts';
 import { joinedCeilings } from './solids.ts';
 import { ceilingPlan } from './zones.ts';
 
@@ -25,6 +28,8 @@ export interface RoofClip {
   readonly shared: number;
   /** Co si nechají společné vrstvy nad stropem. */
   readonly keep: HalfSpace;
+  /** Výška, nad kterou má střecha nad stropem jen zbylé vrstvy (joint.ts). */
+  readonly zoneZ: number;
   /** Půdorys stropu po konvexních kusech. */
   readonly over: readonly (readonly Vec2[])[];
 }
@@ -66,6 +71,35 @@ function partitionHeads(model: Model, slab: Slab, ceilings: readonly PlanePolygo
   return heads.length ? difference(heads, crossingWalls(model, slab)) : [];
 }
 
+/** Hlavní střecha, na kterou je střecha vikýře napojená. */
+const mainOf = (model: Model, roofId: Id): Id | undefined => findRoof(model, roofId)?.joinRoof?.roofId;
+
+/**
+ * Střecha vikýře nad stropem napojeným na hlavní střechu (zkouška podkroví 31. 12. / 3): strop zatepluje i tady, takže
+ * nad ním nemá společné vrstvy ani vikýř – jinak by ve studené půdě visel kus izolace bez návaznosti.
+ */
+function mainCeilings(model: Model, roofId: Id): RoofClip[] {
+  const roof = findRoof(model, roofId);
+  const mainId = mainOf(model, roofId);
+  if (!roof || !mainId || mainId === roofId) return [];
+  const planes = roofGeometry(model, roof).planes.map((p) => p.edge);
+  return joinedCeilings(model, mainId).flatMap((slab) => {
+    const shared = sharedLayerCount(model, slab, roof);
+    const joints = shared ? slabRoofJoints(model, slab) : [];
+    if (!joints.length) return [];
+    const layers = slabLayers(model, slab).slice(0, shared);
+    const zoneZ = slabLevels(model, slab).bottom + layers.reduce((a, l) => a + l.thickness, 0);
+    const over = ceilingPlan(model, slab, joints).zones.flatMap((z) => z.polygons.flatMap(convexParts));
+    return planes.map((plane) => ({
+      plane,
+      shared,
+      zoneZ,
+      over,
+      keep: { n: { x: 0, y: 0, z: -1 }, k: -zoneZ },
+    }));
+  });
+}
+
 const compute = modelMemo(
   (roofId: Id) => roofId,
   (model, roofId: Id): RoofClip[] => {
@@ -75,23 +109,25 @@ const compute = modelMemo(
       return plan ? [{ slab, joints, polygons: plan.zones.flatMap((z) => z.polygons) }] : [];
     });
     const all = list.flatMap((c) => c.polygons);
-    return list.flatMap(({ slab, joints, polygons }) => {
+    const own = list.flatMap(({ slab, joints, polygons }) => {
       const heads = list.length > 1 ? partitionHeads(model, slab, all) : [];
       const over = [...polygons, ...heads].flatMap(convexParts);
       return joints.map((j: RoofJoint) => ({
         plane: j.plane,
         shared: j.shared,
         keep: j.roofKeep as HalfSpace,
+        zoneZ: j.zoneZ,
         over,
       }));
     });
+    return [...own, ...mainCeilings(model, roofId)];
   },
   40,
 );
 
 /** Ořez střechy napojenými stropy po rovinách. */
 export const roofClips = (model: Model, roofId: Id): readonly RoofClip[] =>
-  joinedCeilings(model, roofId).length
+  [roofId, mainOf(model, roofId)].some((id) => id && joinedCeilings(model, id).length)
     ? readValue(model, `roofClips/${roofId}`, (m) => compute(m, roofId))
     : [];
 

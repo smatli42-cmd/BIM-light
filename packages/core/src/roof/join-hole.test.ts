@@ -9,7 +9,7 @@ import { roofCut } from './section.ts';
 import type { Roof } from './types.ts';
 
 /** Sedlová střecha 30° s vikýřem 5°, odpojeným; `shift` = o kolik se horní hrana otvoru posune k hřebeni (mm). */
-function scene(shift: number) {
+function scene(shift: number, ceiling: number | null = null) {
   const f = fixture();
   const [roofId = ''] = f.run('roof.create', {
     ...{ storeyId: f.storeyId, typeId: 'roof-type-tiles-240', shape: 'gable', slope: 30, refOffset: 800 },
@@ -25,6 +25,19 @@ function scene(shift: number) {
   const top = Math.max(...hole.outline.map((p) => p.y));
   const outline = hole.outline.map((p) => (p.y > top - 1 ? { x: p.x, y: p.y + shift } : p));
   if (shift) f.run('slabOpening.setOutline', { openingId: hole.id, outline });
+  if (ceiling !== null) {
+    const y = ceiling;
+    const [slabId = ''] = f.run('slab.create', {
+      ...{
+        storeyId: f.storeyId,
+        typeId: 'slab-type-ceiling-attic',
+        slabFunction: 'ceiling',
+        topOffset: 2500,
+      },
+      rect: { a: { x: 3000, y }, b: { x: 7000, y: 6000 } },
+    });
+    f.run('slab.joinRoof', { slabId, roofId, planes: [0] });
+  }
   const [sectionId = ''] = f.run('section.create', {
     start: { x: 5000, y: -2000 },
     end: { x: 5000, y: 13000 },
@@ -59,6 +72,34 @@ describe('nálezy z praxe 30. 12. 2026 / odpojený vikýř: styk s hlavní stře
       const both = polygonsArea(main) + polygonsArea(dormer) - polygonsArea(unionAll(main, dormer));
       expect(both).toBeLessThan(500);
     }
+  });
+});
+
+describe('zkouška podkroví 31. 12. / 3: zkrácený otvor pod odpojeným vikýřem', () => {
+  it('vikýř leží na hlavní střeše, krytina pod ním končí na jeho spodním líci', () => {
+    const { main, dormer, edge } = scene(-400);
+    const both = polygonsArea(main) + polygonsArea(dormer) - polygonsArea(unionAll(main, dormer));
+    expect(both).toBeLessThan(500);
+    for (const u of [edge - 380, edge - 200, edge - 20]) {
+      const at = (ps: PlanePolygon[]) => ps.flatMap((p) => polygonSpans(p, u));
+      const [low, high] = [at(main), at(dormer)];
+      expect([low.length, high.length]).toEqual([1, 1]);
+      const gap = (high[0]?.[0] ?? 0) - (low[0]?.[1] ?? 0);
+      expect(gap).toBeGreaterThan(-0.5);
+      // Mezera jen dokud je spodek vikýře nad krytinou hlavní střechy.
+      if (u > edge - 300) expect(gap).toBeLessThan(0.5);
+    }
+  });
+
+  it('nad stropem napojeným na hlavní střechu nemá zateplení ani střecha vikýře', () => {
+    const thick = (s: ReturnType<typeof scene>, u: number) => inBand(s.dormer, u - 1, u + 1) / 2;
+    const free = scene(-400);
+    const y = free.edge - 2400;
+    const above = scene(-400, y);
+    const upper = thick(above, free.edge - 100);
+    expect(thick(free, free.edge - 100)).toBeGreaterThan(upper + 100);
+    // Zbylé vrstvy (krytina a podklad) pokračují.
+    expect(upper).toBeGreaterThan(50);
   });
 });
 

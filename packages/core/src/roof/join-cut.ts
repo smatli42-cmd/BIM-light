@@ -6,8 +6,11 @@ import type { Vec3 } from '../covering/frame.ts';
 import type { Model } from '../model/types.ts';
 import type { EdgeLine } from './edge-lines.ts';
 import { clipSolid } from './holes.ts';
+import { shortHoleEdge } from './join-hole.ts';
 import { faceAt, joinedTo, mainMiter, roofJoinPair, type RoofJoinPair } from './join.ts';
 import { dot3, meetLine, planeThrough, type Plane3 } from './plane3.ts';
+import { clipPrismExact } from '../slab-roof/clip.ts';
+import { overCeiling, roofClips } from '../slab-roof/roof-clip.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import type { RoofSolid } from './solids.ts';
 import type { Roof } from './types.ts';
@@ -66,6 +69,8 @@ interface Zone {
   readonly s0: number;
   readonly s1: number;
   readonly vEdge: number;
+  /** Horní konec pásu; chybí = až k hřebeni. */
+  readonly vEnd?: number;
 }
 
 /** Pás hlavní střechy pod střechou vikýře: šířka střechy vikýře s přesahy, od svislé hrany otvoru dál. */
@@ -91,13 +96,33 @@ function split(b: Body, z: Zone): { inside: Body | null; rest: Body[] } {
   const flip = (k: { n: { x: number; y: number }; c: number }) => cut({ x: -k.n.x, y: -k.n.y }, -k.c);
   const rest: Body[] = [];
   let cur: Body = b;
-  for (const k of [lo, hi, up]) {
+  const down = z.vEnd === undefined ? [] : [flip(cut(z.e.n, z.e.c + z.vEnd))];
+  for (const k of [lo, hi, up, ...down]) {
     const out = clipSolid(cur.bottom, cur.top, flip(k));
     if (out.bottom.length >= 3) rest.push(out);
     cur = clipSolid(cur.bottom, cur.top, k);
     if (cur.bottom.length < 3) return { inside: null, rest };
   }
   return { inside: cur, rest };
+}
+
+/**
+ * Vrstvy hlavní střechy nad nosnou mezi hranou zkráceného otvoru (odpojený vikýř) a zlomem: dojdou ke spodnímu líci
+ * vikýře; nad zatepleným stropem, kde z obou střech zbyly jen horní vrstvy, pokračují vikýřem a tady nejsou.
+ */
+function cutBeforeJoin(model: Model, j: RoofJoinPair, dormer: Roof, z: Zone) {
+  const edge = shortHoleEdge(model, dormer, j);
+  if (edge === null) return (b: Body): Body[] => [b];
+  const band: Zone = { ...z, vEdge: edge - z.e.c, vEnd: z.vEdge };
+  const [s, v] = [(z.s0 + z.s1) / 2, (edge + z.e.c + z.vEdge) / 2];
+  const mid = { x: z.e.d.x * s + z.e.n.x * v, y: z.e.d.y * s + z.e.n.y * v };
+  const attic = roofClips(model, dormer.joinRoof?.roofId ?? '').some((c) => overCeiling(c, mid));
+  const { n, k } = faceAt(j.dormer, j.dormer.bottom);
+  const under = { n: { x: -n.x, y: -n.y, z: -n.z }, k: -k };
+  return (b: Body): Body[] => {
+    const { inside, rest } = split(b, band);
+    return [...rest, ...(inside && !attic ? clipPrismExact(inside, under) : [])];
+  };
 }
 
 /** Tělesa hlavní střechy s pokosem horních vrstev ve zlomu se střechami vikýřů. */
@@ -108,13 +133,16 @@ export function cutAtJoins<T extends RoofSolid>(model: Model, roof: Roof, solids
     const j = roofJoinPair(model, dormer);
     if (!j || j.under !== null) continue;
     const z = zoneOf(j, dormer);
+    const before = cutBeforeJoin(model, j, dormer, z);
     out = out.flatMap((s) => {
       const a = D[s.layer] ?? 0;
       if (s.plane !== j.main.plane || a < j.main.core1 - 1e-6) return [s];
       const miter = mainMiter(j, a, D[s.layer + 1] ?? a);
-      const parts = split(s, z);
-      const kept = parts.inside && miter ? clipByPlane(parts.inside, miter) : parts.inside;
-      return [...parts.rest, ...(kept ? [kept] : [])].map((p) => ({ ...s, ...p }));
+      return before(s).flatMap((b) => {
+        const parts = split(b, z);
+        const kept = parts.inside && miter ? clipByPlane(parts.inside, miter) : parts.inside;
+        return [...parts.rest, ...(kept ? [kept] : [])].map((p) => ({ ...s, ...p }));
+      });
     });
   }
   return out;
