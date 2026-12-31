@@ -8,7 +8,6 @@ import { openingReveal } from '../../reveal/build.ts';
 import { getWall } from '../../wall/queries.ts';
 import { windowTypeInstanceIds } from '../../window/describe.ts';
 import { facadeWindows } from '../../window/shading/facade.ts';
-import { isBlind } from '../../window/shading/library.ts';
 import { shadingBar, shadingSetting } from '../../window/shading/setting.ts';
 import {
   SHADING_CONTROLS,
@@ -69,7 +68,6 @@ function patched(old: ShadingOptions, p: Patch): ShadingOptions {
 
 function checkMaterial(m: Model, p: Patch | null | undefined): void {
   if (p?.materialId && !m.materials[p.materialId]) fail('not-found', `Materiál ${p.materialId} neexistuje`);
-  if (p?.kind && !isBlind(p.kind)) fail('invalid', 'Roleta a screen zatím nejsou hotové, zadej žaluzii');
 }
 
 /** Kusy typu zapomenou vlastní úpravy stínění (typeId s byType). */
@@ -156,9 +154,9 @@ export const windowSetShading = defineCommand<SetShading>({
   name: 'window.setShading',
   label: 'Venkovní stínění',
   description:
-    'Venkovní žaluzie u oken a dveří: vybrané kusy (openingIds), celý typ (typeId), nebo okna celé fasády, na které ' +
+    'Venkovní žaluzie, roleta nebo screen u oken a dveří: vybrané kusy (openingIds), celý typ (typeId), nebo okna celé fasády, na které ' +
     'je okno facadeOf (stejný směr, všechna podlaží; předem je vypíše window.facade). shading = co se mění ' +
-    '(kind lamela, mount provedení, míry kastlíku, rails lišty, drawn stažení, barva, ovládání); nový kus bez kind ' +
+    '(kind druh a lamela, mount provedení, míry kastlíku, rails lišty, drawn stažení, barva, ovládání); nový kus bez kind ' +
     'dostane Z-90, hodnota null = výchozí, u kusu podle typu. shading: null stínění odebere, byType: true zruší ' +
     'úpravy kusu (s typeId u všech kusů typu). Výšku svazku, kastlík, šířku žaluzie a výřez v izolaci program spočítá sám (window.list shading). ' +
     'Nosnou stěnu ani překlad neřeže; kde se kastlík nevejde, příkaz odmítne. Jen obdélníková okna v přímé stěně.',

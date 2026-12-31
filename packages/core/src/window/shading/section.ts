@@ -73,12 +73,27 @@ function shapesAcross(p: FillPlace, b: ShadingBox, f: SectionFrame, [ua, ub]: re
   const blind = blindParts(b);
   const [r0, r1] = railDepth(b);
   // Lišta stojí za rovinou řezu na ostění; stažená žaluzie ji zakryje.
-  const under = Math.min(b.bottom, blind?.bottom ?? b.bottom);
+  const under = Math.min(b.bottom, blind.bottom);
   if (under > 0) out.push(rect('rail', { v0: r0, v1: r1, z0: 0, z1: under }));
-  if (!blind) return out;
   out.push(
     ...[blind.head, blind.bundle, blind.bar].filter((r) => r.z1 - r.z0 > 0.5).map((r) => rect('blind', r)),
   );
+  if (blind.curtain)
+    out.push({
+      role: 'blind',
+      closed: false,
+      points: [at(b.axis, blind.curtain.z1), at(b.axis, blind.curtain.z0)],
+    });
+  const { roll } = blind;
+  if (roll)
+    out.push({
+      role: 'blind',
+      closed: true,
+      points: Array.from({ length: 24 }, (_, i) => {
+        const a = (i * Math.PI) / 12;
+        return at(roll.v + roll.r * Math.cos(a), roll.z + roll.r * Math.sin(a));
+      }),
+    });
   const [dv, dz] = [(Math.cos(blind.tilt) * blind.slat) / 2, (Math.sin(blind.tilt) * blind.slat) / 2];
   for (const z of blind.slats)
     out.push({

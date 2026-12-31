@@ -1,7 +1,9 @@
 // Hodnoty sekce Stínění (docs/navrh-venkovni-zaluzie.md): co mají vybraná okna společného a nastavení, které se
 // přenese na fasádu nebo na celý typ.
 import {
+  SHADING_CONTROL_NAMES,
   SHADING_DEFAULTS,
+  SHADING_RAIL_NAMES,
   SHADING_KIND_NAMES,
   SHADING_MOUNT_NAMES,
   shadingDetail,
@@ -21,16 +23,11 @@ export const KINDS: readonly Option[] = [
   ['Z-90', 'žaluzie Z-90'],
   ['C-80', 'žaluzie C-80'],
   ['Z-70', 'žaluzie Z-70'],
+  ['roller', 'předokenní roleta'],
+  ['screen', 'screen (látka)'],
 ];
-export const RAILS: readonly Option[] = [
-  ['surface', 'přiznané'],
-  ['recessed', 'zapuštěné'],
-  ['cable', 'lanko'],
-];
-export const CONTROLS: readonly Option[] = [
-  ['motor', 'motor'],
-  ['crank', 'klika'],
-];
+export const RAILS: readonly Option[] = Object.entries(SHADING_RAIL_NAMES);
+export const CONTROLS: readonly Option[] = Object.entries(SHADING_CONTROL_NAMES);
 
 /** Odstíny lamel; hex je přibližný převod RAL. */
 export const COLORS: readonly (readonly [hex: string, code: string, name: string])[] = [

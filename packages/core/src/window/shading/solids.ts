@@ -64,9 +64,10 @@ function slat(axis: number, z: number, width: number, tilt: number): Profile2 {
 
 function blindSolids(p: FillPlace, b: ShadingBox): SolidGeom[] {
   const d = blindParts(b);
-  if (!d) return [];
   const span = slatSpan(b);
-  const blocks = [d.head, d.bundle, d.bar].filter((r) => r.z1 - r.z0 > 0.5);
+  const blocks = [d.head, d.bundle, d.bar, ...(d.curtain ? [d.curtain] : [])].filter(
+    (r) => r.z1 - r.z0 > 0.5,
+  );
   return [
     ...blocks.map((r) => along(p, rect(r), span)),
     ...d.slats.map((z) => along(p, slat(b.axis, z, d.slat, d.tilt), span)),
@@ -84,6 +85,16 @@ function railSolids(p: FillPlace, b: ShadingBox): SolidGeom[] {
       ? [[left[0], left[1] + 1] as const, [right[0] - 1, right[1]] as const]
       : [...railSpans(b)];
   return b.bottom > 0.5 ? spans.map((s) => along(p, rect({ v0, v1, z0: 0, z1: b.bottom }), s)) : [];
+}
+
+/** Výřez kastlíku ve stěně jako jedno těleso (IFC: IfcOpeningElement); přiznaný kastlík stěnu neřeže. */
+export function shadingVoid(model: Model, o: Opening): readonly number[] | null {
+  if (!shadingSetting(model, o)) return null;
+  const r = openingReveal(model, o, getWall(model, o.hostId));
+  const b = r?.shading;
+  if (!r || !b?.cuts) return null;
+  const [v0, v1] = b.depth;
+  return along(r.place, rect({ v0, v1, z0: b.bottom, z1: b.top }), b.length).mesh;
 }
 
 export type ShadingPartRole = 'box' | 'blind' | 'rail';

@@ -7,6 +7,7 @@ import { wallGeometry } from '../wall/geometry.ts';
 import { getWall } from '../wall/queries.ts';
 import { lengthAt } from './along.ts';
 import { openingSpan } from './geometry.ts';
+import { shadingWarnings } from '../window/shading/describe.ts';
 import { NEAR_CORNER, type Opening } from './types.ts';
 
 /** Nejkratší pilířek u napojených konců (mm, záporný = otvor zasahuje za líc), nebo null. */
@@ -31,7 +32,10 @@ export function openingWarnings(model: Model, o: Opening): string[] {
   // Stěna bez typu (jen ze souboru) nemá tvar, vzdálenost od rohu nejde změřit – řekne se proč.
   const broken = wallDrawProblem(model, getWall(model, o.hostId));
   if (broken !== null) return [`Otvor je ve stěně, kterou nejde nakreslit: ${broken}`];
-  const pier = cornerPier(model, o);
+  return [...pierWarnings(cornerPier(model, o)), ...shadingWarnings(model, o)];
+}
+
+function pierWarnings(pier: number | null): string[] {
   if (pier === null || pier >= NEAR_CORNER) return [];
   if (pier < 0.5) return ['Otvor zasahuje do napojené stěny'];
   return [`Otvor je těsně u rohu (pilířek ${Math.round(pier)} mm)`];

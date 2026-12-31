@@ -85,10 +85,10 @@ export function shadingPlan(
     for (const [x0, x1] of railSpans(b)) out.push(box(c, x0, x1, v0, v1, 'vodicí lišta stínění', items.rail));
   }
   const blind = blindParts(b);
-  if (items.blind && blind && blind.bottom < opt.cutZ) {
+  if (items.blind && blind.bottom < opt.cutZ) {
     const deep = (Math.cos(blind.tilt) * blind.slat) / 2;
     const [x0, x1] = slatSpan(b);
-    for (const v of [b.axis - deep, b.axis + deep])
+    for (const v of blind.curtain ? [b.axis] : [b.axis - deep, b.axis + deep])
       out.push(
         line(
           c,

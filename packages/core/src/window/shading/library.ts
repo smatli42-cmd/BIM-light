@@ -53,6 +53,12 @@ export const ROLLER_BOXES: readonly StackRow[] = [
   [4250, 205],
 ];
 
+/** Lamela rolety: tloušťka a rozteč vodorovných spár (mm); látka screenu nemá spáry. */
+export const ROLLER_SLAT = { thickness: 9, pitch: 40 } as const;
+/** Hřídel, na který se roleta nebo látka navíjí, a spodní lišta [hloubka, výška] (mm). */
+export const SHAFT = 40;
+export const ROLL_BAR = [14, 40] as const;
+
 /** Box screenu (mm), výška i hloubka. */
 export const SCREEN_BOX = 110;
 
@@ -74,5 +80,5 @@ export const RAIL_CASE = [23, 25] as const;
 /** Barva desek kastlíku ve 3D (izolační deska). */
 export const BOARD_COLOR = '#c9bfa5';
 
-/** Vyráběné rozměry: šířka od–do, výška do (mm), klika do (m²). */
-export const LIMITS = { minWidth: 600, maxWidth: 6000, maxHeight: 4000, crankArea: 8 } as const;
+/** Vyráběné rozměry žaluzie: šířka od–do (mm), klika do (m²); výšku hlídá tabulka svazků. */
+export const LIMITS = { minWidth: 600, maxWidth: 6000, crankArea: 8 } as const;

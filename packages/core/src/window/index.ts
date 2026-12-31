@@ -38,10 +38,14 @@ export {
 export type { ShadingBox } from './shading/box.ts';
 export { shadingBar, shadingSetting, shadingValues } from './shading/setting.ts';
 export {
+  SHADING_CONTROL_NAMES,
   SHADING_KIND_NAMES,
+  SHADING_RAIL_NAMES,
+  shadingWarnings,
   SHADING_MOUNT_NAMES,
   shadingOf,
   shadingProblemTexts,
 } from './shading/describe.ts';
 export { facadeWindows } from './shading/facade.ts';
+export { shadingSolids, shadingVoid } from './shading/solids.ts';
 export { shadingDetail, type ShadingDetail } from './shading/detail.ts';

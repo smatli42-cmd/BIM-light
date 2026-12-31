@@ -48,6 +48,8 @@ const materialOf = (f: F, category: string) =>
 export interface ShadingSetup {
   readonly layers?: readonly LayerOf[];
   readonly width?: number;
+  /** Začátek okna od začátku stěny (mm), než dostane šířku. */
+  readonly offset?: number;
   readonly height?: number;
   /** Osazení rámu od líce nosné stěny (+ dovnitř). */
   readonly frame?: number;
@@ -76,7 +78,12 @@ export function shadingSetup(o: ShadingSetup = {}) {
   });
   const path = { kind: 'line', start: vec(0, 0), end: vec(8000, 0) };
   const w = must(f.run('wall.create', { storeyId: f.storeyId, typeId, path })[0]);
-  const [id, t] = f.run('window.place', { wallId: w, template: 'okno-1k', offset: 2500, sill: 100 });
+  const [id, t] = f.run('window.place', {
+    wallId: w,
+    template: 'okno-1k',
+    offset: o.offset ?? 2500,
+    sill: 100,
+  });
   const size = { width: o.width ?? 1500, height: o.height ?? 1500 };
   f.run('windowType.update', {
     typeId: t,

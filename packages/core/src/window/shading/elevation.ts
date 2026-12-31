@@ -52,9 +52,9 @@ export function shadingFaces(b: ShadingBox): ShadingFace[] {
   if (b.mount === 'exposed') add('box', rect(...b.length, b.bottom, b.top));
   const blind = blindParts(b);
   const [x0, x1] = slatSpan(b);
-  const low = Math.min(b.bottom, blind?.bottom ?? b.bottom);
-  if (blind && b.bottom - low > 0.5) {
-    const seen = [...blind.slats, blind.bar.z1].filter((z) => z < b.bottom - 0.5 && z > low + 0.5);
+  const low = Math.min(b.bottom, blind.bottom);
+  if (b.bottom - low > 0.5) {
+    const seen = blind.seams.filter((z) => z < b.bottom - 0.5 && z > low + 0.5);
     const line = (z: number): Vec2[] => [
       { x: x0, y: z },
       { x: x1, y: z },

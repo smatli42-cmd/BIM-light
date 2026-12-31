@@ -7,15 +7,18 @@ import type { FrameLayer } from '../../junction/frame.ts';
 import { NO_INSET, type Inset, type RevealStack } from '../../reveal/stack.ts';
 import type { Profile } from '../cut.ts';
 import type { FillPlace } from '../place.ts';
-import { MIN_REAR } from './library.ts';
+import { BLINDS, isBlind, LIMITS, MIN_REAR } from './library.ts';
 import { shadingBar, shadingSetting, shadingValues, type ShadingValues } from './setting.ts';
 import { boxHeight, innerDepth, stackSize } from './size.ts';
 import type { ShadingMount } from './types.ts';
 import { shadingZone } from './zone.ts';
 
-/** Co s kastlíkem nejde: `room` = nevejde se (chybí `by` mm), `rear` = málo izolace, `stack` = svazek vyčnívá. */
+/**
+ * Co s kastlíkem nejde: `room` = nevejde se (chybí `by` mm), `rear` = málo izolace, `stack` = svazek vyčnívá,
+ * `frame` = rám zasahuje do lamel; `size` / `width` / `area` / `crank` = mimo vyráběné rozměry.
+ */
 export interface ShadingProblem {
-  readonly kind: 'room' | 'rear' | 'stack' | 'frame' | 'size';
+  readonly kind: 'room' | 'rear' | 'stack' | 'frame' | 'size' | 'width' | 'area' | 'crank';
   readonly by: number;
 }
 
@@ -28,6 +31,8 @@ export interface ShadingBox {
   readonly clear: number;
   readonly before: number;
   readonly stack: number;
+  /** Objednací míra: šířka × výška i se svazkem. */
+  readonly size: { readonly width: number; readonly height: number };
   /** Výška kastlíku a ta, kterou by měl podle svazku. */
   readonly height: number;
   readonly autoHeight: number;
@@ -95,6 +100,19 @@ function depths(s: ShadingValues, mount: ShadingMount, cover: number, inner: num
   return { front, depth: [from, from + front + inner] as const, axis: from + front + inner / 2 };
 }
 
+/** Meze výroby žaluzií podle katalogu; roletu a screen hlídá jen výška schránky. */
+function limitsOf(b: Omit<ShadingBox, 'problems'>): ShadingProblem[] {
+  const { kind, control } = b.values;
+  if (!isBlind(kind)) return [];
+  const { width, height } = b.size;
+  const area = (width * height) / 1e6;
+  const out: ShadingProblem[] = [];
+  if (width < LIMITS.minWidth || width > LIMITS.maxWidth) out.push({ kind: 'width', by: width });
+  if (area > BLINDS[kind].maxArea) out.push({ kind: 'area', by: area });
+  else if (control === 'crank' && area > LIMITS.crankArea) out.push({ kind: 'crank', by: area });
+  return out;
+}
+
 function problemsOf(b: Omit<ShadingBox, 'problems'>, over: boolean, frame: number): ShadingProblem[] {
   const out: ShadingProblem[] = [];
   const add = (kind: ShadingProblem['kind'], by: number) => by > 1e-6 && out.push({ kind, by });
@@ -105,7 +123,7 @@ function problemsOf(b: Omit<ShadingBox, 'problems'>, over: boolean, frame: numbe
   add('stack', b.stack + b.board - b.height);
   add('frame', b.depth[1] - frame);
   if (over) add('size', 1);
-  return out;
+  return [...out, ...limitsOf(b)];
 }
 
 export function shadingBox(i: ShadingInput): ShadingBox | null {
@@ -127,6 +145,7 @@ export function shadingBox(i: ShadingInput): ShadingBox | null {
   const box = {
     ...{ values, mount, auto: zone.mount, stack, height, autoHeight, bottom, board, rear, ...d },
     ...{ clear: bottom, before: c.z1, top: bottom + height, core: zone.core },
+    size: { width: c.x1 - c.x0, height: exposed ? c.z1 : bottom + stack },
     blind: [c.x0, c.x1] as const,
     length: [c.x0 - side, c.x1 + side] as const,
     cuts: !exposed && rear > -1e-6,

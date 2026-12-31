@@ -91,9 +91,4 @@ describe(`${T}: příkaz window.setShading`, () => {
     const p = { openingIds: [s.id], byType: true, shading: { kind: 'Z-90' } };
     expect(() => s.f.run('window.setShading', p)).toThrow(/byType/);
   });
-
-  it(`${T} / roleta a screen se zatím odmítnou s vysvětlením`, () => {
-    const s = shadingSetup();
-    expect(() => s.shade({ kind: 'roller' })).toThrow(/zatím nejsou hotové/);
-  });
 });

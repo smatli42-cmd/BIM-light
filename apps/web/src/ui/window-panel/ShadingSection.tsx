@@ -3,7 +3,6 @@
 import {
   SHADING_MOUNT_NAMES,
   shadingDetail,
-  shadingProblemTexts,
   type Id,
   type Opening,
   type ShadingOptions,
@@ -14,7 +13,7 @@ import { lightFacade } from '../../session/facade-lit.ts';
 import type { Session } from '../../session/session.ts';
 import { mm } from '../field-picture/drawing.ts';
 import { NumField } from '../field-picture/NumField.tsx';
-import { Btn, LinkBtn, Pick, Row, Stack, Strip, Value } from '../field-picture/parts.tsx';
+import { Btn, LinkBtn, Pick, Row, Stack, Value } from '../field-picture/parts.tsx';
 import { Figure } from '../field-picture/Preview.tsx';
 import { useActiveField } from '../field-picture/FieldScope.tsx';
 import { ColorPick } from '../type-editor/shell/inputs.tsx';
@@ -116,12 +115,7 @@ function Result({ x }: { x: Shown }) {
       <p class="fp-note" data-testid="shading-effect">
         {effect(d)}
       </p>
-      {shadingProblemTexts(b).map((w) => (
-        <Strip key={w} icon="tpl-warn" kind="warn" testid="shading-warning">
-          {w}
-        </Strip>
-      ))}
-      <Value label="Šířka žaluzie" testid="shading-width">
+      <Value label="Šířka stínění" testid="shading-width">
         {mm(b.blind[1] - b.blind[0])}
       </Value>
       <Value label="Kastlík výška × délka" k="shheight" testid="shading-box">
