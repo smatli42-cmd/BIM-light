@@ -55,8 +55,9 @@ Zadání: `docs/pravidla-interakce-bim-light.md`, sekce „Přesun a kopie s pom
    podle nového směru; při posunu dál sledují obálku. Výřez po otočení = nejmenší rovný obdélník, který původní
    pokryje. **Spáry dlažby** se nenatočí (směr patří typu povrchu, který mají i stěny) a program to napíše; vlastní
    směr podlahy v místnosti by byl nový údaj v datech. Trámy, které počítá krov, se po −15° liší do 0,05 mm
-   (generátor zaokrouhluje na setiny). Tlačítko Přesunout má nově nabídku jako Otočit; klávesa M spouští přesun hned.
-10. **Opraveno s tím:** kóta k rohu desky se s deskou otočí (dřív po otočení ukázala jiné číslo) a krov nepřidá
+   (generátor zaokrouhluje na setiny). Přesunout spouští nástroj klikem jako dřív, *Celý dům* je na šipce ▾ vedle.
+10. **Opraveno s tím:** kóta k rohu desky se s deskou otočí (dřív po otočení ukázala jiné číslo). Otočení, po kterém souměrná deska padne sama na sebe
+    (180°), nepřehodí zábradlí a kóty na protější hranu – i u otočení výběru. Krov nepřidá
     krokev kvůli zaokrouhlení obrysu do 0,5 mm.
 
 ## Otevřené

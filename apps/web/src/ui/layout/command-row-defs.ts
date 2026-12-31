@@ -15,7 +15,10 @@ export interface RowButton extends RowItem {
   /** Nabídka ▾ (první položka = nástroj tlačítka). */
   readonly menu?: readonly RowItem[];
   readonly menuHead?: string;
-  /** Poslední položka nabídky *Celý dům…* – jde i bez výběru a otevře okno s čísly (návrhy 30. 12., B2). */
+  /**
+   * Položka *Celý dům…* – jde i bez výběru a otevře okno s čísly (návrhy 30. 12., B2). Tlačítko bez vlastní
+   * nabídky spouští nástroj rovnou a položku má na šipce ▾ vedle.
+   */
   readonly whole?: WholeHouseMode;
 }
 
@@ -35,7 +38,6 @@ export const ROW_GROUPS: readonly RowGroup[] = [
         tool: 'move',
         icon: 'move',
         label: 'Přesunout',
-        menu: [{ tool: 'move', icon: 'move', label: 'Přesunout vybrané' }],
         whole: 'move',
       },
       { tool: 'copy', icon: 'copy', label: 'Kopírovat' },

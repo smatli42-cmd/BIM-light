@@ -53,15 +53,15 @@ function offReason(s: Session, g: RowGroup, tool: ToolId): string | null {
 }
 
 /** Celý dům: bez výběru, okno s čísly. */
-function WholeItem(p: { s: Session; mode: WholeHouseMode; close: () => void }) {
+function WholeItem(p: { s: Session; mode: WholeHouseMode; full?: boolean; close: () => void }) {
   const off = editorReason(p.s);
   const what = p.mode === 'turn' ? 'Otočí' : 'Posune';
   return (
     <>
-      <MenuSep />
+      {!p.full && <MenuSep />}
       <MenuItem
         testid={`cmd-item-house-${p.mode}`}
-        label="Celý dům…"
+        label={p.full ? `${p.mode === 'turn' ? 'Otočit' : 'Přesunout'} celý dům…` : 'Celý dům…'}
         title={off ? `Celý dům – ${off}` : `${what} všechna podlaží najednou, nic není třeba vybírat`}
         disabled={!!off}
         onClick={() => (p.close(), openWholeHouse(p.s, p.mode))}
@@ -70,7 +70,7 @@ function WholeItem(p: { s: Session; mode: WholeHouseMode; close: () => void }) {
   );
 }
 
-function RowMenu(p: { s: Session; g: RowGroup; b: RowButton; close: () => void }) {
+function RowMenu(p: { s: Session; g: RowGroup; b: RowButton; full?: boolean; close: () => void }) {
   const { s, g, b } = p;
   return (
     <>
@@ -91,7 +91,7 @@ function RowMenu(p: { s: Session; g: RowGroup; b: RowButton; close: () => void }
           />
         );
       })}
-      {b.whole && <WholeItem s={s} mode={b.whole} close={p.close} />}
+      {b.whole && <WholeItem s={s} mode={b.whole} full={!!p.full} close={p.close} />}
     </>
   );
 }
@@ -100,7 +100,8 @@ function RowBtn({ s, g, b }: { s: Session; g: RowGroup; b: RowButton }) {
   const tools = b.menu ? b.menu.map((m) => m.tool) : [b.tool];
   const pressed = tools.includes(s.tool.id);
   const reasons = (b.menu ?? [b]).map((m) => offReason(s, g, m.tool));
-  const off = reasons.every(Boolean) && (!b.whole || editorReason(s)) ? reasons[0] : null;
+  const open = b.menu && b.whole && !editorReason(s);
+  const off = reasons.every(Boolean) && !open ? reasons[0] : null;
   const title = off ? `${b.label} – ${off}` : tip(s, b);
   const face = (
     <>
@@ -124,7 +125,7 @@ function RowBtn({ s, g, b }: { s: Session; g: RowGroup; b: RowButton }) {
         {(close) => <RowMenu s={s} g={g} b={b} close={close} />}
       </Dropdown>
     );
-  return (
+  const button = (
     <button
       type="button"
       class="cr-btn"
@@ -136,6 +137,22 @@ function RowBtn({ s, g, b }: { s: Session; g: RowGroup; b: RowButton }) {
     >
       {face}
     </button>
+  );
+  if (!b.whole) return button;
+  const mode = b.whole;
+  return (
+    <>
+      {button}
+      <Dropdown
+        class="cr-btn cr-arrow"
+        testid={`cmd-${b.tool}-menu`}
+        title={`${b.label} – další`}
+        disabled={!!editorReason(s)}
+        button={<span>▾</span>}
+      >
+        {(close) => <WholeItem s={s} mode={mode} full close={close} />}
+      </Dropdown>
+    </>
   );
 }
 
@@ -153,7 +170,7 @@ function More({ s, groups }: { s: Session; groups: readonly RowGroup[] }) {
         groups.map((g, i) => [
           i > 0 && <MenuSep key={`sep-${g.id}`} />,
           ...g.buttons.map((b) => (
-            <RowMenu key={b.tool} s={s} g={g} b={b.menu ? b : { ...b, menu: [b] }} close={close} />
+            <RowMenu key={b.tool} s={s} g={g} b={b.menu ? b : { ...b, menu: [b] }} full close={close} />
           )),
         ])
       }

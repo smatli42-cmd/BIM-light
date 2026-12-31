@@ -36,6 +36,7 @@ import { followTurned } from '../wall-turn/follow.ts';
 import { roofPlaceNotes } from '../check/roof-place.ts';
 import { followElevations } from './section/auto.ts';
 import { followTerrainLevels } from '../level-dim/terrain-section.ts';
+import { withTurnedOutlines } from '../transform/turned-outlines.ts';
 import type { CommandContext } from './types.ts';
 
 /**
@@ -53,6 +54,7 @@ export function followAll(b: Model, after: Model, ctx: CommandContext, notes?: s
 
 function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]): Model {
   const id = ctx.newId;
+  const base = withTurnedOutlines(b, after);
   const framed = followRoofFrames(
     b,
     followBeamPlaces(
@@ -61,11 +63,11 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
         b,
         // Zábradlí po hranách desky až po přepočtu desek: přečíslování hran podle nového obrysu (R1204-1).
         followRailings(
-          b,
+          base,
           // Otvory schodišť až po deskách: podlaha podle místnosti se teprve teď posunula (RD-89).
           followStairs(
             b,
-            followSlabs(b, followOpenings(b, followRoofWindows(b, followDormers(b, after, id))), notes),
+            followSlabs(b, followOpenings(b, followRoofWindows(b, followDormers(b, after, id))), notes, base),
             id,
             notes,
           ),

@@ -37,6 +37,7 @@ import { draftShaper } from './movers-draft.ts';
 import { symbolShaper } from './movers-symbol.ts';
 import { relinkCopies } from './relink-copies.ts';
 import { turnDivisions, type TurnedRoom } from './turn-divisions.ts';
+import { markTurned } from './turned-outlines.ts';
 import { turnOrigins } from './turn-origins.ts';
 import { withManualBeams } from './with-frames.ts';
 import { has, type CopyMaps, type SelectionIds, type SelectionKey } from './types.ts';
@@ -87,7 +88,8 @@ export function transformSelection(
   const wallOf = (id: Id) => (has(sel.wallIds, id) ? id : null);
   const rooms = idsOf(sel, 'roomIds').map((id) => ({ from: id, to: id, wallOf }));
   const turned = turnLevels(model, turnedSurfaces(model, out, t, rooms), t, sel);
-  return mirrorAssemblies(model, turned, t, idsOf(sel, 'cabinetIds'));
+  const done = mirrorAssemblies(model, turned, t, idsOf(sel, 'cabinetIds'));
+  return t.mirrored ? done : markTurned(model, done);
 }
 
 /** Dělení ploch a počátky spárořezu zobrazených místností. */

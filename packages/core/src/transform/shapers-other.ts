@@ -29,6 +29,7 @@ import { mirroredDim, mirrorOutlineDims } from '../dimension/outline-follow.ts';
 import { isOutlineRef, type Dimension, type DimRef } from '../dimension/types.ts';
 import type { ElectroElement } from '../electro/types.ts';
 import type { Opening } from '../opening/types.ts';
+import { followsWalls } from '../slab/edge-path.ts';
 import type { Room } from '../room/types.ts';
 import { mappedDim, ownerMoves, ownRows } from './movers-annot.ts';
 import { mapAngle, mapDir, mapOutline, mapPt, wrapDeg, type Shaper, type Similarity } from './similar.ts';
@@ -192,13 +193,24 @@ function turnedDirs(d: Dimension, t: Similarity, moves: (ownerId: Id) => boolean
   return { ...d, refs: [turned(d.refs[0]), turned(d.refs[1])] };
 }
 
+/** Otočí se kótovaný prvek s výběrem? Deska, která drží stěny nebo místnost mimo výběr, stojí. */
+function ownerTurns(m: Model, own: Id, sel: SelectionIds): boolean {
+  const walls = new Set(sel.wallIds ?? []);
+  const slabs = m.slabOpenings[own]?.hostIds ?? (m.elements[own]?.category === 'slab' ? [own] : []);
+  const stands = (id: Id) => {
+    const s = m.elements[id];
+    return s?.category === 'slab' && followsWalls(s, walls) && !followsMovedRoom(m, id, sel);
+  };
+  return ownerMoves(m, own, sel) && !(slabs.length && slabs.every(stands));
+}
+
 export const dimensionShaper: Shaper = {
   key: 'dimensionIds',
   transform: (model, ids, t, _ctx, sel) =>
     putDimensions(
       model,
       ids.map((id) =>
-        turnedDirs(shapedDim(dimensionOf(model, id), t), t, (own) => ownerMoves(model, own, sel)),
+        turnedDirs(shapedDim(dimensionOf(model, id), t), t, (own) => ownerTurns(model, own, sel)),
       ),
     ),
   copy(model, ids, ts, ctx, maps) {

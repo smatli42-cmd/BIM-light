@@ -118,6 +118,36 @@ describe(T, () => {
     near(after.views3d['v3']!.camera!.target, -5, 5);
   });
 
+  it(`${T} 3: souměrná deska otočená o 180° nepřehodí zábradlí ani kótu na protější hranu`, () => {
+    const f = fixture();
+    const wall = f.line(vec(0, -2000), vec(10000, -2000));
+    const slabId = f.run('slab.create', {
+      storeyId: f.storeyId,
+      typeId: Object.keys(f.model.slabTypes)[0],
+      rect: { a: vec(0, 0), b: vec(10000, 8000) },
+    })[0]!;
+    const seg = { kind: 'slab-edge', slabId, from: 0, to: 1 };
+    const railing = f.run('railing.create', { storeyId: f.storeyId, segments: [seg] })[0]!;
+    const refs = [
+      { wallId: wall, face: 'ref' },
+      { outline: 'slab', ownerId: slabId, edge: 0 },
+    ];
+    const dim = f.run('dimension.create', { kind: 'linear', viewId: f.viewId, refs, offset: 500 })[0]!;
+    const value = () => measureDimension(f.model, f.model.dimensions[dim]!);
+    const was = value();
+    f.run('building.transform', { angleDeg: 180, center: vec(5000, 4000) });
+    expect(f.model.railings[railing]?.segments).toEqual([seg]);
+    expect(value()).toEqual(was);
+    f.run('selection.transform', {
+      wallIds: [wall],
+      slabIds: [slabId],
+      dimensionIds: [dim],
+      rotate: { center: vec(5000, 4000), angleDeg: 180 },
+    });
+    expect(f.model.railings[railing]?.segments).toEqual([seg]);
+    expect(value()).toEqual(was);
+  });
+
   it(`${T}: nulové zadání a prázdný projekt se odmítnou`, () => {
     expect(() => house().f.run('building.transform', { angleDeg: 360 })).toThrow(/nulový/);
     expect(() => fixture().run('building.transform', TURN)).toThrow(/žádný prvek/);

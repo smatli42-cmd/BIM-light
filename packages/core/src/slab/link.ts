@@ -154,10 +154,11 @@ function lostContactNote(before: Model, after: Model, s: Slab, notes?: string[])
 
 /**
  * Přepočítá obrysy vázaných desek po příkazu (jako otvor jde se stěnou, `followOpenings`) a kóty k hranám
- * desek, otvorů v deskách a 2D kresby převede na nová čísla hran (dimension/outline-follow.ts).
+ * desek, otvorů v deskách a 2D kresby převede na nová čísla hran (dimension/outline-follow.ts). `base` = model
+ * před příkazem s obrysy, které příkaz jen otočil, už v nové poloze (transform/turned-outlines.ts).
  */
-export const followSlabs = (before: Model, after: Model, notes?: string[]): Model =>
-  followOutlineDims(before, followShapes(before, after, notes), notes);
+export const followSlabs = (before: Model, after: Model, notes?: string[], base = before): Model =>
+  followOutlineDims(base, followShapes(before, after, notes), notes);
 
 /** Upozornění: spojením místností je místnost podlahy nadbytečná, dvě podlahy leží na sobě. */
 function doubledNote(m: Model, s: Slab, link: SlabLink, notes?: string[]) {
