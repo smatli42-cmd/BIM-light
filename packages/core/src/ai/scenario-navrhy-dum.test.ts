@@ -71,4 +71,23 @@ describe('AI scénář: návrhy 12-30, balíček 4', () => {
     const list = c.ai.call<{ typeName: string; slots: string[] }[]>('electro.list', {});
     expect(list).toMatchObject([{ typeName: 'Přepínač č. 7', slots: ['switch7'] }]);
   });
+
+  it('STAV-rezy / místní úpravy u stylu: AI přepne styl tam a zpět a skrytá vrstva zůstane skrytá', () => {
+    const c = start();
+    interface Info {
+      style: { id: string };
+      overridesInStyles: string[];
+      layers: { id: string; visible: boolean }[];
+    }
+    const info = () => c.ai.call<Info>('view.info', { viewId: c.viewId });
+    const layerId = info().layers.find((l) => l.visible)?.id;
+    const shown = () => info().layers.find((l) => l.id === layerId)?.visible;
+    const own = info().style.id;
+    const styles = c.ai.call<{ styles: { id: string }[] }>('style.summary', {}).styles;
+    c.ai.call('view.setLayerState', { viewId: c.viewId, layerId, visible: false });
+    c.ai.call('view.setStyle', { viewId: c.viewId, styleId: styles.find((s) => s.id !== own)?.id });
+    expect(info().overridesInStyles).toEqual([own]);
+    c.ai.call('view.setStyle', { viewId: c.viewId, styleId: own });
+    expect([shown(), info().overridesInStyles]).toEqual([false, []]);
+  });
 });

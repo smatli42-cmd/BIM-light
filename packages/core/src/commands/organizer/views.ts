@@ -89,7 +89,7 @@ export const organizerUpdateViews = defineCommand<{ views: ViewRef[] } & Patch>(
   label: 'Upravit vybrané pohledy',
   description:
     'Hromadně změní pohledům kteréhokoli druhu měřítko (scale; perspektiva ho nemá a zůstane) nebo styl (styleId; ' +
-    'místní úpravy se zruší). reset = vrátit úpravy ke stylu a locked = zámek podle stylu platí jen pro uložené ' +
+    'místní úpravy zůstanou u původního stylu a vrátí se s ním). reset = vrátit úpravy ke stylu a locked = zámek podle stylu platí jen pro uložené ' +
     'půdorysy a situace, ostatní druhy se vynechají (zamknout jde jen pohled bez úprav, jinak i reset: true). Jeden krok Zpět.',
   group: GROUP,
   params: S.object(

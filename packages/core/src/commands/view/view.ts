@@ -8,12 +8,13 @@ import { patchLayerState } from '../../style/layer-mode.ts';
 import { LAYER_MODES, type Detail, type LayerMode } from '../../style/types.ts';
 import { layerState } from '../../view/effective.ts';
 import type { LayerStatesPatch } from '../../view/layer-panel.ts';
+import { withoutLocal, withStyle } from '../../view/by-style.ts';
 import type { View } from '../../view/types.ts';
 import { freeViewName } from '../../view/working.ts';
 import { editableViewOf, storeyOf, styleOf, viewOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { droppedLocalNotes } from './dropped-local.ts';
+import { styleNotes } from './style-notes.ts';
 import { LAYER_STATES_SCHEMA, withLayerStates } from './layer-states.ts';
 
 const SCALE = S.number('jmenovatel měřítka (50 = 1:50)', { exclusiveMinimum: 0 });
@@ -82,22 +83,21 @@ export const viewSetStyle = defineCommand<{ viewId: Id; styleId: Id }>({
   name: 'view.setStyle',
   label: 'Přepnout styl',
   description:
-    'Přepne styl pohledu jedním klikem. Místní úpravy se zruší, aktivní skupina anotací i kombinace ' +
+    'Přepne styl pohledu jedním klikem. Místní úpravy zůstanou u stylu, ze kterého se odchází, a s návratem na ' +
+    'něj se vrátí; stejný styl znovu je zruší. Aktivní skupina anotací i kombinace ' +
     'vrstev budou podle stylu (výchozí kombinace stylu).',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, styleId: S.id }, ['viewId', 'styleId']),
   run(model, p) {
     styleOf(model, p.styleId);
     const was = viewOf(model, p.viewId);
-    const notes = was.styleId === p.styleId ? [] : droppedLocalNotes(model, was);
-    const done = change(model, p.viewId, (v) => ({
-      ...v,
-      styleId: p.styleId,
-      local: {},
+    const next: View = {
+      ...withStyle(was, p.styleId),
       activeAnnotationLayerId: null,
       layerCombinationId: null,
-    }));
-    return notes.length ? { ...done, notes } : done;
+    };
+    const notes = styleNotes(model, was, next);
+    return { model: putView(model, next), ...(notes.length && { notes }) };
   },
 });
 
@@ -167,7 +167,7 @@ export const viewResetToStyle = defineCommand<{ viewId: Id }>({
     'pohled bude přesně podle stylu. Jednu úpravu vrátí view.resetOverrides.',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id }, ['viewId']),
-  run: (model, p) => change(model, p.viewId, (v) => ({ ...v, local: {}, phaseFilterId: null })),
+  run: (model, p) => change(model, p.viewId, (v) => ({ ...withoutLocal(v), phaseFilterId: null })),
 });
 
 export const viewSetActiveAnnotationLayer = defineCommand<{ viewId: Id; layerId: Id | null }>({

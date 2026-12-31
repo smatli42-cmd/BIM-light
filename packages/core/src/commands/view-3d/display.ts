@@ -3,10 +3,12 @@ import type { Id } from '../../ids/index.ts';
 import { patchLayerState } from '../../style/layer-mode.ts';
 import type { LayerMode } from '../../style/types.ts';
 import { layerState } from '../../view/effective.ts';
+import { withStyle } from '../../view/by-style.ts';
 import type { LayerStatesPatch } from '../../view/layer-panel.ts';
 import { styleOf } from '../lookup.ts';
 import { checkPhaseFilter } from '../view/phase.ts';
 import { checkedLayerPatch, LAYER_STATES_SCHEMA, withLayerStates } from '../view/layer-states.ts';
+import { styleNotes } from '../view/style-notes.ts';
 import { LAYER_MODE_SCHEMA } from '../view/view.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
@@ -15,12 +17,16 @@ import { putView3d, view3dOf } from './view-3d.ts';
 export const view3dSetStyle = defineCommand<{ viewId: Id; styleId: Id }>({
   name: 'view3d.setStyle',
   label: 'Styl 3D pohledu',
-  description: 'Přepne styl 3D pohledu; místní úpravy (vrstvy) se zruší.',
+  description:
+    'Přepne styl 3D pohledu; místní úpravy (vrstvy) zůstanou u původního stylu a vrátí se s ním, stejný styl znovu je zruší.',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, styleId: S.id }, ['viewId', 'styleId']),
   run(model, p) {
     styleOf(model, p.styleId);
-    return { model: putView3d(model, { ...view3dOf(model, p.viewId), styleId: p.styleId, local: {} }) };
+    const was = view3dOf(model, p.viewId);
+    const next = withStyle(was, p.styleId);
+    const notes = styleNotes(model, was, next);
+    return { model: putView3d(model, next), ...(notes.length && { notes }) };
   },
 });
 

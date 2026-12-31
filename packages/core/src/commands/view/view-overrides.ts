@@ -3,6 +3,7 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putView, setDisplay } from '../../model/update.ts';
+import { unlocked, withoutLocal } from '../../view/by-style.ts';
 import { viewDiff } from '../../view/diff.ts';
 import { copyEntries, entriesToStyle, pickEntries, removeEntries } from '../../view/overrides.ts';
 import type { View, ViewLocalOverrides } from '../../view/types.ts';
@@ -109,7 +110,8 @@ export const viewSetLock = defineCommand<{ viewId: Id; locked: boolean; onConfli
   label: 'Zamknout pohled na styl',
   description:
     'Zámek „přesně podle stylu“: zamčený pohled nepřijme místní úpravu vzhledu (skrytí prvků ano). Má-li ' +
-    'pohled úpravy, je třeba onConflict: reset = vrátit k stylu, toStyle = uložit je do stylu.',
+    'pohled úpravy, je třeba onConflict: reset = vrátit k stylu, toStyle = uložit je do stylu. Odemčení vrátí ' +
+    'úpravy odložené u stylu, na který se zamčený pohled přepnul.',
   group: 'Zobrazení',
   params: S.object(
     {
@@ -121,7 +123,7 @@ export const viewSetLock = defineCommand<{ viewId: Id; locked: boolean; onConfli
   ),
   run(model, p) {
     const v = viewOf(model, p.viewId);
-    if (!p.locked) return { model: putView(model, { ...v, locked: false }) };
+    if (!p.locked) return { model: putView(model, unlocked({ ...v, locked: false })) };
     if (!v.saved) fail('invalid', 'Zamknout jde jen uložený pohled, ne pracovní okno podlaží');
     const n = viewDiff(model.display, v).length;
     if (n && !p.onConflict)
@@ -137,7 +139,7 @@ export const viewSetLock = defineCommand<{ viewId: Id; locked: boolean; onConfli
           'vrstev), nebo je vraťte',
       );
     // Zamčený pohled sleduje styl přesně: i úpravy shodné se stylem (dnes bez účinku) se zahodí.
-    return { model: putView(m, { ...viewOf(m, v.id), local: {}, phaseFilterId: null, locked: true }) };
+    return { model: putView(m, { ...withoutLocal(viewOf(m, v.id)), phaseFilterId: null, locked: true }) };
   },
 });
 

@@ -156,6 +156,12 @@ function withoutContent(slot: string, rec: Def, storeys: ReadonlyMap<Id, Id>): D
   return rec;
 }
 
+/** Pohled jen se svým stylem: styly s odloženými úpravami (view/by-style.ts) by se jinak přenesly a přepsaly místní. */
+function shownLook(v: Def): Def {
+  const { localByStyle: _other, ...rest } = v;
+  return rest as Def;
+}
+
 /** Balíček převzetí: vybrané položky zdroje (bez vazeb na prvky) a vše, na co odkazují. */
 export function packStandards(from: Model, target: Model, parts?: StandardsSelection): StandardsPackage {
   const source = withOwnLabelTypes(from);
@@ -185,7 +191,7 @@ export function packStandards(from: Model, target: Model, parts?: StandardsSelec
         continue;
       }
       const view = slot === 'views' || slot === 'views3d';
-      const rec = withoutContent(slot, view ? cleanView(raw as never) : raw, storeys);
+      const rec = withoutContent(slot, view ? shownLook(cleanView(raw as never)) : raw, storeys);
       m = putDef(m, slot, rec);
       picked.add(`${slot}/${rec.id}`);
     }

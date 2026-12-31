@@ -17,7 +17,7 @@ export const viewInfo = defineQuery<{ viewId: string }, unknown>({
   name: 'view.info',
   label: 'Zobrazení pohledu',
   description:
-    'Vrátí pohled: podlaží, styl, zda má místní úpravy („upraveno“), podrobnost, měřítko, aktivní skupinu ' +
+    'Vrátí pohled: podlaží, styl, zda má místní úpravy („upraveno“), styly, u kterých má odložené úpravy (overridesInStyles, vrátí se s view.setStyle), podrobnost, měřítko, aktivní skupinu ' +
     'anotací (kam jdou nové kóty), stav každé vrstvy (viditelná / zamčená, druh kategorie / anotace), ' +
     'použitou kombinaci grafických přepisů a dostupné (overrideCombinations), filtr rekonstrukce ' +
     '(phaseFilterId: null = podle stylu, "all" = vše; účinný v phaseFilter) a dostupné předvolby fází (phaseFilters).',
@@ -34,6 +34,7 @@ export const viewInfo = defineQuery<{ viewId: string }, unknown>({
       modified: isViewModified(v) || viewDiff(d, v).length > 0,
       overrides: viewDiff(d, v).length,
       locked: v.locked === true,
+      overridesInStyles: Object.keys(v.localByStyle ?? {}),
       folder: viewFolderName(m, v.id) || null,
       ruleIds: v.local.ruleIds ?? [],
       detail: detailOf(d, v),

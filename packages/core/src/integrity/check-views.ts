@@ -3,10 +3,17 @@
 import { VIEW_PARTS } from '../view-folder/folders.ts';
 import type { Id } from '../ids/index.ts';
 import { PHASE_ALL } from '../view/effective.ts';
-import type { GraphicView } from '../view/types.ts';
+import type { GraphicView, ViewLocalOverrides } from '../view/types.ts';
 import { req } from './check-elements.ts';
 import { DISPLAY_PARTS, type DisplayPart } from './names.ts';
 import { each, who, type Owner, type Report } from './report.ts';
+
+/** Místní úpravy pohledu: platné, nebo odložené u jiného stylu. */
+function checkLocal(r: Report, o: Owner, at: string, l: ViewLocalOverrides | undefined): void {
+  r.display(o, `${at}.overrideCombinationId`, 'overrideCombinations', l?.overrideCombinationId);
+  for (const id of Object.keys(l?.layerStates ?? {})) r.display(o, `${at}.layerStates`, 'layers', id);
+  l?.ruleIds?.forEach((id, i) => r.display(o, `${at}.ruleIds[${i}]`, 'rules', id));
+}
 
 /** Společná grafická část půdorysu, 3D pohledu a řezu. */
 function checkGraphicView(r: Report, o: Owner, v: GraphicView, anyId: ReadonlySet<Id>): void {
@@ -17,10 +24,12 @@ function checkGraphicView(r: Report, o: Owner, v: GraphicView, anyId: ReadonlySe
     'overrideCombinations',
     v.phaseFilterId === PHASE_ALL ? null : v.phaseFilterId,
   );
-  r.display(o, 'local.overrideCombinationId', 'overrideCombinations', v.local?.overrideCombinationId);
   r.display(o, 'layerCombinationId', 'layerCombinations', v.layerCombinationId);
-  for (const id of Object.keys(v.local?.layerStates ?? {})) r.display(o, 'local.layerStates', 'layers', id);
-  v.local?.ruleIds?.forEach((id, i) => r.display(o, `local.ruleIds[${i}]`, 'rules', id));
+  checkLocal(r, o, 'local', v.local);
+  for (const [styleId, local] of Object.entries(v.localByStyle ?? {})) {
+    r.display(o, 'localByStyle', 'styles', styleId);
+    checkLocal(r, o, `localByStyle.${styleId}`, local);
+  }
   for (const id of Object.keys(v.elementOverrides ?? {})) r.stale(o, 'elementOverrides', id, anyId);
   r.ref(o, 'piece.drawingId', 'pieceDrawings', v.piece?.drawingId);
   for (const id of v.hiddenElements ?? []) r.stale(o, 'hiddenElements', id, anyId);

@@ -2,22 +2,25 @@
 // kombinace přepisů a místní úpravy půdorysů, řezů, 3D pohledů a pohledů místností. Pravidla fází smazat nejdou.
 import type { Id } from '../../ids/index.ts';
 import { omitIds, setDisplay } from '../../model/update.ts';
-import type { ViewLocalOverrides } from '../../view/types.ts';
+import { allLocals, mapLocals } from '../../view/by-style.ts';
+import type { GraphicView, ViewLocalOverrides } from '../../view/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
-type WithLocal = { readonly local: ViewLocalOverrides };
+const uses = (v: GraphicView, id: Id) => allLocals(v).some((l) => l.ruleIds?.includes(id));
 
-/** Pohledy bez pravidla `id`; pohled, který ho nemá, zůstane týž objekt. */
-function dropRule<T extends WithLocal>(rec: Readonly<Record<Id, T>>, id: Id): Readonly<Record<Id, T>> {
-  if (!Object.values(rec).some((v) => v.local.ruleIds?.includes(id))) return rec;
+function dropFrom(l: ViewLocalOverrides, id: Id): ViewLocalOverrides {
+  if (!l.ruleIds?.includes(id)) return l;
+  const { ruleIds, ...local } = l;
+  const left = ruleIds.filter((r) => r !== id);
+  return left.length ? { ...local, ruleIds: left } : local;
+}
+
+/** Pohledy bez pravidla `id` (i v úpravách odložených u jiného stylu); pohled, který ho nemá, zůstane týž objekt. */
+function dropRule<T extends GraphicView>(rec: Readonly<Record<Id, T>>, id: Id): Readonly<Record<Id, T>> {
+  if (!Object.values(rec).some((v) => uses(v, id))) return rec;
   return Object.fromEntries(
-    Object.entries(rec).map(([key, v]) => {
-      if (!v.local.ruleIds?.includes(id)) return [key, v];
-      const { ruleIds, ...local } = v.local;
-      const left = ruleIds.filter((r) => r !== id);
-      return [key, { ...v, local: left.length ? { ...local, ruleIds: left } : local }];
-    }),
+    Object.entries(rec).map(([key, v]) => [key, uses(v, id) ? mapLocals(v, (l) => dropFrom(l, id)) : v]),
   );
 }
 

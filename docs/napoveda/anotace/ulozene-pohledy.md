@@ -73,7 +73,9 @@ styl z pohledu. Vše, co pohled nemá upravené, sleduje styl. Skryté prvky (Sk
 *pravidlo pohledu …*. **✕** smaže pravidlo z celého projektu, i z ostatních pohledů. V řezu, pohledu na fasádu a 3D pravidla
 nastaví AI.
 
-Přepnutí stylu místní úpravy pohledu i řezu zruší a program vypíše, které to byly.
+Místní úpravy si pohled, řez, 3D pohled i pohled místnosti **pamatuje u každého stylu zvlášť**: přepnutím stylu zmizí,
+návratem na původní styl se vrátí a program pokaždé vypíše, které to jsou. **Vrátit vše k stylu** smaže jen úpravy
+u právě nastaveného stylu.
 
 ## Zámek „Přesně podle stylu“
 

@@ -18,6 +18,8 @@ import {
 import type { Detail } from '../../style/types.ts';
 import { styleOf } from '../lookup.ts';
 import { checkPhaseFilter } from '../view/phase.ts';
+import { styleNotes } from '../view/style-notes.ts';
+import { withStyle } from '../../view/by-style.ts';
 import { roomOf } from '../room/room.ts';
 import { drawingStyleId } from '../../style/drawing-style.ts';
 import { S } from '../schema.ts';
@@ -189,7 +191,7 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
     if (p.name !== undefined && !name) fail('invalid', 'Název nesmí být prázdný');
     const restyled = p.styleId !== undefined && p.styleId !== e.styleId;
     const face = p.wallId === undefined ? e.face : faceOf(model, e.roomId, wallOf(p)).face;
-    const { hidden: _old, fixtures: drawn, ...rest } = e;
+    const { hidden: _old, fixtures: drawn, ...rest } = restyled ? withStyle(e, p.styleId ?? e.styleId) : e;
     const fixtures = p.fixtures ?? drawn ?? 'none';
     // Jiná stěna = jiné výřezy: dřívější skryté se zahodí, není-li nový seznam.
     const kept = face === e.face ? e.hidden : undefined;
@@ -201,13 +203,12 @@ export const roomElevationUpdate = defineCommand<UpdateParams>({
       face,
       ...(name && { name }),
       ...(p.scale !== undefined && { scale: p.scale }),
-      ...(p.styleId !== undefined && { styleId: p.styleId }),
       ...(p.phaseFilterId !== undefined && { phaseFilterId: p.phaseFilterId }),
       ...(p.narrowCuts !== undefined && { narrowCuts: p.narrowCuts }),
-      ...(restyled && { local: {} }),
     };
-    if (p.detail) return { model: put(model, { ...next, local: { ...next.local, detail: p.detail } }) };
-    return { model: put(model, next) };
+    const notes = styleNotes(model, e, next);
+    const done = p.detail ? { ...next, local: { ...next.local, detail: p.detail } } : next;
+    return { model: put(model, done), ...(notes.length && { notes }) };
   },
 });
 

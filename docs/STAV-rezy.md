@@ -301,8 +301,10 @@ před převodem, sjednocené chování drží `unified.test.ts`. Kde se řez li�
 
 ## Rozhodl Code (nálezy z praxe 2026-12-30, k potvrzení)
 
-1. **Přepnutí stylu řezu a půdorysu dál ruší místní úpravy, ale program je vyjmenuje.** Zapamatování u stylu
-   potřebuje nové pole ve formátu dat. Návrh: `localByStyle` (styl → místní úpravy) u půdorysu, řezu, 3D pohledu a pohledu
-   místnosti. Přepnutí stylu úpravy odloží, návrat je vrátí, „Vrátit styl“ smaže jen ty u aktivního stylu.
+1. **Místní úpravy se pamatují u stylu** (`localByStyle`, `view/by-style.ts`; schváleno 2026-12-31) u půdorysu, řezu,
+   3D pohledu a pohledu místnosti. Přepnutí stylu úpravy odloží, návrat je vrátí (program je vyjmenuje), „Vrátit styl“
+   smaže jen ty u aktivního stylu. Rozhodl Code: kombinace vrstev, skupina anotací a filtr rekonstrukce se k stylu
+   nepamatují (kombinace je na stylech nezávislá); zamčený pohled je vrátí až po odemčení; smazání stylu nebo pravidla
+   je odebere i z odložených; kopie pohledu a „Načíst nastavení okna“ je berou s sebou, převzetí nastavení mezi projekty ne.
 2. **Pravidla grafiky** (`view.setRules`) platí i v řezu, pohledu na fasádu a ve 3D. `rule.delete` smaže pravidlo
    všude, kde se používá; pravidlo filtru rekonstrukce smazat nejde.

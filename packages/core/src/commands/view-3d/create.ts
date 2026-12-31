@@ -2,6 +2,7 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
+import { carriedTo } from '../../view/by-style.ts';
 import { tempIsolate } from '../../view/temporary.ts';
 import { hideableIds } from '../../view/hidden.ts';
 import { newView3d, type Box3, type View3d } from '../../view-3d/types.ts';
@@ -30,7 +31,8 @@ function baseView(m: Model, p: Params, id: Id): View3d {
   const from = p.fromViewId ? view3dOf(m, p.fromViewId) : null;
   if (from) {
     const name = p.name?.trim() || uniqueName(names, from.name.replace(/ \(\d+\)$/, ''));
-    return { ...from, id, name, styleId: p.styleId ?? from.styleId };
+    const styled = p.styleId && p.styleId !== from.styleId ? carriedTo(from, p.styleId) : from;
+    return { ...styled, id, name };
   }
   const styleId = p.styleId ?? Object.values(m.views)[0]?.styleId ?? '';
   return newView3d(id, p.name?.trim() || `3D ${names.length + 1}`, styleId);

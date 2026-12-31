@@ -34,6 +34,7 @@ export type GraphicView = Pick<
   | 'temporary'
   | 'hiddenElements'
   | 'layerCombinationId'
+  | 'localByStyle'
 > & {
   /** Pohled výkresu kusu nábytku: ukazuje jen kus (piece-drawing/scope.ts). */
   readonly piece?: PieceRef;
@@ -58,6 +59,11 @@ export interface View {
   readonly scale: number;
   readonly styleId: Id;
   readonly local: ViewLocalOverrides;
+  /**
+   * Místní úpravy odložené u jiných stylů (styl → úpravy, view/by-style.ts): vrátí se, až se pohled přepne zpět.
+   * Chybí = žádné.
+   */
+  readonly localByStyle?: Readonly<Record<Id, ViewLocalOverrides>>;
   /** Aktivní skupina anotací; null = výchozí podle stylu. */
   readonly activeAnnotationLayerId: Id | null;
   /** Rovina řezu půdorysu nad úrovní podlaží (mm, výchozí 1000; plán stěn Z4, Z6). */

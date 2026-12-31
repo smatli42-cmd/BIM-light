@@ -6,6 +6,8 @@ import type { Model } from '../../model/types.ts';
 import { omitIds, setDisplay } from '../../model/update.ts';
 import { renumberStyles } from '../../style/sets.ts';
 import type { DisplaySettings, Style } from '../../style/types.ts';
+import { allLocals, withoutStyle } from '../../view/by-style.ts';
+import type { GraphicView } from '../../view/types.ts';
 import { styleOf } from '../lookup.ts';
 import { dropComboRefs } from './combo-refs.ts';
 import { S } from '../schema.ts';
@@ -107,13 +109,13 @@ export const styleDuplicate = defineCommand<{ styleId: Id; name?: string; shareC
 /** Pohledy všeho druhu se stylem `from` přejdou na styl `to` i se svými místními úpravami a na výchozí
  *  kombinaci vrstev nového stylu (jako view.setStyle). */
 function reassign(model: Model, from: Id, to: Id): Model {
-  const swap = <T extends { styleId: Id; layerCombinationId?: Id | null }>(
-    rec: Readonly<Record<Id, T>>,
-  ): Record<Id, T> =>
+  const swap = <T extends GraphicView>(rec: Readonly<Record<Id, T>>): Record<Id, T> =>
     Object.fromEntries(
       Object.entries(rec).map(([id, v]) => [
         id,
-        v.styleId === from ? { ...v, styleId: to, layerCombinationId: null } : v,
+        v.styleId === from
+          ? { ...withoutStyle(v, from, to), layerCombinationId: null }
+          : withoutStyle(v, from, to),
       ]),
     );
   return {
@@ -128,7 +130,7 @@ function reassign(model: Model, from: Id, to: Id): Model {
 /** Kombinace přepisů používá ještě pohled (místní úprava nebo filtr rekonstrukce)? */
 function overrideUsedByViews(m: Model, id: Id): boolean {
   const all = [m.views, m.views3d, m.sections, m.roomElevations].flatMap((r) => Object.values(r));
-  return all.some((v) => v.local.overrideCombinationId === id || v.phaseFilterId === id);
+  return all.some((v) => v.phaseFilterId === id || allLocals(v).some((l) => l.overrideCombinationId === id));
 }
 
 export const styleDelete = defineCommand<{ styleId: Id; replaceWith: Id; purgeCombinations?: boolean }>({

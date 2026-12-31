@@ -15,6 +15,7 @@ const settingsOf = (v: View) => ({
   layerCombinationId: v.layerCombinationId ?? null,
   scale: v.scale,
   local: v.local,
+  ...(v.localByStyle && { localByStyle: v.localByStyle }),
   activeAnnotationLayerId: v.activeAnnotationLayerId,
   cutPlane: v.cutPlane,
   phaseFilterId: v.phaseFilterId,
@@ -55,7 +56,8 @@ export const viewLoadSettings = defineCommand<{ viewId: Id; fromViewId: Id }>({
     const v = editableViewOf(model, p.viewId);
     if ((v.kind === 'site') !== (viewOf(model, p.fromViewId).kind === 'site'))
       fail('invalid', 'Situace má jiné souřadnice než půdorys – nastavení mezi nimi přenést nejde');
-    return { model: putView(model, { ...v, ...settingsOf(viewOf(model, p.fromViewId)) }) };
+    const { localByStyle: _own, ...bare } = v;
+    return { model: putView(model, { ...bare, ...settingsOf(viewOf(model, p.fromViewId)) }) };
   },
 });
 

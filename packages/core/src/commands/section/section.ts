@@ -9,7 +9,8 @@ import { S } from '../schema.ts';
 import { rebaseAnnotations } from '../../section/rebase.ts';
 import { withMark } from '../../section/marks.ts';
 import { checkPhaseFilter } from '../view/phase.ts';
-import { droppedLocalNotes } from '../view/dropped-local.ts';
+import { withStyle } from '../../view/by-style.ts';
+import { styleNotes } from '../view/style-notes.ts';
 import { defineCommand, fail } from '../types.ts';
 import { checkSection, newSection, pointsFrom, SECTION_PROPS, type SectionShape } from './shape.ts';
 
@@ -59,7 +60,7 @@ export const sectionUpdate = defineCommand<UpdateParams>({
   description:
     'Změní řez nebo pohled: čáru (points, nebo jen krajní body start / end), směr pohledu, hloubku, ' +
     'vzdálenou oblast, styl řezu (presetId), vrstvu značky, rozsah výšky, měřítko, styl zobrazení (místní ' +
-    'úpravy se zruší a program je vyjmenuje), označení, filtr rekonstrukce (phaseFilterId, null = podle stylu, "all" = vše). Chybějící parametr zůstane.',
+    'úpravy zůstanou u původního stylu a vrátí se s ním), označení, filtr rekonstrukce (phaseFilterId, null = podle stylu, "all" = vše). Chybějící parametr zůstane.',
   group: 'Řezy a pohledy',
   params: S.object(
     { sectionId: S.id, ...SECTION_PROPS, phaseFilterId: { oneOf: [S.id, { type: 'null' }] } },
@@ -73,14 +74,13 @@ export const sectionUpdate = defineCommand<UpdateParams>({
     const { sectionId: _id, start: _s, end: _e, points: _p, ...patch } = p;
     const restyled = p.styleId !== undefined && p.styleId !== s.styleId;
     const next: Section = {
-      ...s,
+      ...(restyled ? withStyle(s, p.styleId ?? s.styleId) : s),
       ...patch,
       mark: s.mark,
       points: pointsFrom(p, s.points),
-      ...(restyled ? { local: {} } : {}),
     };
     const done = checkSection(model, p.mark ? withMark(next, p.mark.trim()) : next);
-    const notes = restyled ? droppedLocalNotes(model, s) : [];
+    const notes = styleNotes(model, s, done);
     return { model: rebaseAnnotations(putSection(model, done), s, done), ...(notes.length && { notes }) };
   },
 });

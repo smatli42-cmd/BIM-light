@@ -71,7 +71,7 @@ describe(`${P}: pravidla grafiky v řezu`, () => {
   });
 });
 
-describe(`${P}: přepnutí stylu řekne, které místní úpravy zrušilo`, () => {
+describe(`${P}: přepnutí stylu řekne, které místní úpravy odložilo`, () => {
   it(`${P}: řez – vyjmenuje úpravy; bez úprav a při stejném stylu mlčí`, () => {
     const { f, sectionId } = setup();
     const other = styles(f).find((s) => s.id !== f.model.sections[sectionId]!.styleId)!.id;
@@ -81,8 +81,9 @@ describe(`${P}: přepnutí stylu řekne, které místní úpravy zrušilo`, () =
     f.run('display.setItems', { viewId: sectionId, items: { 'wall.above': { visible: false } } });
     expect(notes(f, 'section.update', { sectionId, styleId: back, scale: 50 })).toBe('');
     expect(notes(f, 'section.update', { sectionId, styleId: other })).toMatch(
-      /zrušilo místní úpravy zobrazení/,
+      /místní úpravy .* zůstaly u stylu/,
     );
+    expect(notes(f, 'section.update', { sectionId, styleId: back })).toMatch(/se vrátily jeho místní úpravy/);
   });
 
   it(`${P}: půdorys – totéž`, () => {
@@ -90,6 +91,6 @@ describe(`${P}: přepnutí stylu řekne, které místní úpravy zrušilo`, () =
     const viewId = view(f).id;
     const other = styles(f).find((s) => s.id !== view(f).styleId)!.id;
     f.run('display.setItems', { viewId, items: { 'wall.above': { visible: false } } });
-    expect(notes(f, 'view.setStyle', { viewId, styleId: other })).toMatch(/zrušilo místní úpravy zobrazení/);
+    expect(notes(f, 'view.setStyle', { viewId, styleId: other })).toMatch(/místní úpravy .* zůstaly u stylu/);
   });
 });

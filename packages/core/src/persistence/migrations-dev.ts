@@ -277,4 +277,7 @@ export const DEV_STEPS: Migrations = {
   196: (data) => data,
   // 197 → 198: kaslík na trám – nová část `beamBoxes`; starší projekt kaslíky nemá.
   197: (data) => ({ ...data, beamBoxes: data['beamBoxes'] ?? {} }),
+  // 198 → 199: místní úpravy u stylu – pohled smí mít `localByStyle` (úpravy odložené u jiných stylů); starší pohled je
+  // nemá a jeho platné úpravy zůstávají v `local`.
+  198: (data) => data,
 };

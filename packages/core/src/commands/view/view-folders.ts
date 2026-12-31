@@ -7,6 +7,7 @@ import { CATEGORIES } from '../../model/categories.ts';
 import { EFFECT_SCHEMA } from '../../style/package-schema.ts';
 import { RULE_PROPERTIES } from '../../style/conditions.ts';
 import type { GraphicEffect, Predicate, Rule } from '../../style/types.ts';
+import { unlocked, withoutLocal, withStyle } from '../../view/by-style.ts';
 import { viewDiff } from '../../view/diff.ts';
 import { fileByName } from '../view-folder/place.ts';
 import { styleOf, viewOf } from '../lookup.ts';
@@ -42,7 +43,7 @@ export const viewSetMany = defineCommand<{
   name: 'view.setMany',
   label: 'Upravit vybrané pohledy',
   description:
-    'Hromadně změní vybraným pohledům styl (místní úpravy se zruší jako u view.setStyle), měřítko, složku nebo ' +
+    'Hromadně změní vybraným pohledům styl (místní úpravy zůstanou u původního stylu jako u view.setStyle), měřítko, složku nebo ' +
     'zámek; reset vrátí všechny úpravy k stylu. Zamknout jde jen pohled bez úprav (jinak reset: true, nebo ' +
     'view.setLock s onConflict). Jeden krok Zpět.',
   group: 'Zobrazení',
@@ -64,21 +65,21 @@ export const viewSetMany = defineCommand<{
       let v = viewOf(m, id);
       if (p.styleId && p.styleId !== v.styleId)
         v = {
-          ...v,
-          styleId: p.styleId,
+          ...withStyle(v, p.styleId),
           layerCombinationId: null,
-          local: {},
           phaseFilterId: null,
           activeAnnotationLayerId: null,
         };
-      if (p.reset) v = { ...v, local: {}, phaseFilterId: null };
+      if (p.reset) v = { ...withoutLocal(v), phaseFilterId: null };
       if (p.scale !== undefined) v = { ...v, scale: p.scale };
       if (p.locked !== undefined) {
         if (p.locked && !v.saved) fail('invalid', 'Zamknout jde jen uložený pohled');
         if (p.locked && viewDiff(m.display, v).length)
           fail('invalid', `Pohled ${v.name} má úpravy oproti stylu – použij view.setLock s onConflict`);
         // Zamčený pohled sleduje styl přesně: zbytky úprav shodných se stylem se zahodí (jako view.setLock).
-        v = p.locked ? { ...v, local: {}, phaseFilterId: null, locked: true } : { ...v, locked: false };
+        v = p.locked
+          ? { ...withoutLocal(v), phaseFilterId: null, locked: true }
+          : unlocked({ ...v, locked: false });
       }
       m = putView(m, v);
     }
