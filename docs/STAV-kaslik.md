@@ -41,3 +41,15 @@ Schválil uživatel 31. 12. 2026 (sdělil koordinátor), přepínač `kaslik` sm
 V datech a příkazech jsou strany podle osy trámu. Panel je při otevřeném řezu napříč ukáže tak, jak jsou vidět v řezu;
 v řezu podél trámu, v půdorysu, ve 3D a u výběru kaslíků opačného směru platí osa. Pole strany, na kterém je myš nebo
 které se upravuje, tu stranu zvýrazní ve všech pohledech (`beam-box/plates.ts`, `session/box-side.ts`).
+
+## Opravy podle vydání 4 (2026-12-31, k potvrzení)
+
+1. Trám nebo kaslík skrz zeď pod střechou v ní nechá otvor jen ve svém průřezu, zdivo nad ním pokračuje až ke střeše.
+   Když by nad ním zbylo méně než 100 mm, leží trám na koruně zdi a nic se nad ním nekreslí.
+2. Kde kaslík míjí konec příčné zdi a rovný strop se k němu protahuje jen z jedné strany, dojde strop přes celou
+   tloušťku zdi až k druhému stropu.
+3. Strop napojený na střechu s malým sklonem má ve 3D, ve výkazu a v IFC svislé čelo stejně vysoké jako v řezu.
+
+## Otevřené
+
+- Různá šířka kaslíku v části délky (přidaná ocel jen na kusu trámu). Dnes má trám jeden kaslík s jednou šířkou.
