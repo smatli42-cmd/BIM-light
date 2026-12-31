@@ -72,7 +72,8 @@ test('navrh-povrchove-srafy 4.7: tažení povrchu na plochu ve 3D – zvýrazně
   await page.getByTestId('canvas-3d').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await faces(page, id)).find((f) => f.key === key)).toEqual(before);
-  expect(await page.evaluate((i) => window.__bim3d!.paintColors(i), id)).not.toContain(brick);
+  // 3D se překreslí až po změně modelu.
+  await expect.poll(() => page.evaluate((i) => window.__bim3d!.paintColors(i), id)).not.toContain(brick);
 });
 
 test('Rozhodl Code 21: tažení se Shiftem na rovinu střechy přetře i druhou rovinu se stejným povrchem', async ({

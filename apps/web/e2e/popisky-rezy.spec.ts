@@ -92,7 +92,11 @@ test(`${P}/5 / dvojklik přepíše označení okna v pohledu a skříně v řezu
   await rename(page, await at(page, (await labelOf(page, 'O02', 'Jižní')).at), 'O22');
   await expect.poll(async () => !!(await labelOf(page, 'O22', 'Jižní'))).toBe(true);
   expect(await labelOf(page, 'O22')).toBeTruthy();
+  // Popisky dá model hned, plátno až po překreslení: do té doby by se klikalo podle měřítka předchozího pohledu.
+  const canvas = page.getByTestId('section-canvas');
+  const old = (await canvas.getAttribute('data-view'))!;
   await page.getByTestId('open-section-Řez A').click();
+  await expect(canvas).not.toHaveAttribute('data-view', old);
   await expect.poll(async () => (await labels(page, 'Řez A')).length).toBeGreaterThan(3);
   await rename(page, await at(page, (await labelOf(page, 'A03', 'Řez A')).at), 'K7');
   await expect.poll(async () => !!(await labelOf(page, 'K7', 'Řez A'))).toBe(true);
