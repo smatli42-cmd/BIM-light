@@ -11,7 +11,8 @@ Soubory z vydání 1 až 3 se otevřou samy, nic se v nich neztratí.
 - **Podhled v podkroví** vede po krokvích, s vodorovnou částí pod kleštinami nebo s předstěnou. Smazání podhledu vezme
   i předstěny, které postavil.
 - **Podhled popsaný slovy:** napíšeš, co chceš, a AI ho navrhne. Potřebuje tvůj klíč, nebo si zkopíruješ zadání.
-- **Kaslík na trám** jako jeden prvek, pod rovným stropem i na zlomu se šikminou. Jde s trámem. (podmíněně)
+- **Kaslík na trám** jako jeden prvek, pod rovným stropem i na zlomu se šikminou. Jde s trámem. (podmíněně, zatím za
+  přepínačem)
 - **Strop napojený na šikmou střechu** končí u stěny, sousedního stropu nebo na okraji střechy. Otvor ve stropu platí i pro
   část, která se ke střeše prodloužila.
 - **PDF bez výkresu:** projekt, který výkres nemá, si ho založí z toho, co je v okně.
@@ -51,6 +52,7 @@ Až po první úpravě stěn na podlaží:
 
 - **Dva napojené stropy vedle sebe bez zdi mezi nimi** se u valby můžou překrýt a výkaz počítá roh dvakrát. Zeď mezi nimi
   připoj ke střeše. (platí, dokud se to neopraví)
+- **Řez podkrovím:** na rovné příčce v pozadí může být svislá čára od zlomu stropu k podlaze. (platí, dokud se to neopraví)
 - **Zkrácený otvor vikýře:** v úžlabí zůstane pruh bednění kreslený přes vatu. (platí, dokud se to neopraví)
 - **Vikýř v líci fasády:** nad parapetem oken je v řezu a ve 3D vidět klín nadezdívky. Je i ve vydání 3. (platí, dokud se
   to neopraví)

@@ -50,6 +50,8 @@ Předáno session se střechou:
 3. **Pruh střechy ve vatě vikýře** po zkrácení otvoru; vata vikýře navíc zůstává nad zatepleným stropem.
 4. **Kaslík na zlomu:** úzký prázdný klín mezi vatou kaslíku a šikminou.
 5. **Kaslík na trámu vedeném nad střechu** vyřízne střechu a krajním místnostem přidá 0,10 m².
+6. **Svislá čára na rovné příčce v řezu**, od zlomu stropu a šikminy až k podlaze (řez x 12 000, y 10 126). Je i bez kaslíku;
+   ve vydání 3 ve stejném řezu není, je to tedy nová chyba.
 
 Opraveno v této zkoušce:
 - podlaha ve dveřích tenčí zdi v otvoru staré zdi,
@@ -84,13 +86,13 @@ Ručně přibude polovina dveří, 0,9 × 0,0625 = 0,056 m². Jiná opožděná 
 
 Soubor z vydání 3 otevřený v programu přes Soubor › Otevřít, bez chyb v konzoli. Funguje: výběr stropu přes Tab, zrušení
 a obnovení napojení na střechu tlačítkem, příčka dvěma kliky (rozdělí místnost), dveře do ní klikem, tažení rohu stropu
-a Zpět. Řezy, fasáda, 3D a kaslík se zkoušely jen příkazy a obrázky z jádra, ne myší.
+a Zpět. Řezy, fasáda a 3D se zkoušely jen příkazy a obrázky z jádra, ne myší.
 
 Poznatek: roh dlouhého stropu nejde bez Altu posunout o málo. Směr se přitáhne k vodorovné do 4° (standard ručního
 kreslení), u hrany 13,4 m je to až 940 mm; tah o 500 mm se vrátil na původní místo. Je to podle pravidla, ne chyba;
 návrh: přitahovat jen, když je kurzor od přímky blíž než pár bodů obrazovky.
 
-## Kaslík na trám (`?flags=kaslik`, větev `auto/kaslik-1`)
+## Kaslík na trám (`?flags=kaslik`)
 
 Trám 120/160, horní polovina ve stropu. Ručně: šířka 120 + 2 × 10 + 2 × 13 = 166, dno 2 520 − 10 − 13 = 2 497.
 
@@ -103,5 +105,8 @@ Trám 120/160, horní polovina ve stropu. Ručně: šířka 120 + 2 × 10 + 2 ×
 | posun trámu o 150 k okapu | kaslík jde s ním | ano |
 | smazání | vše jako předtím | čísla shodná |
 | nahrazení výřezů a desek kaslíkem | jako čistý kaslík | řez shodný bajt po bajtu |
+
+V prohlížeči na `main`: výběr trámu, tlačítko *Obložit kaslíkem*, pod rovným stropem i na zlomu 166 / 2 497; odsazení 40 v panelu
+dá šířku 226 (ručně 120 + 80 + 26); Zpět vrátí jeden krok. Ostatní řádky tabulky jsou zkoušené příkazy.
 
 Otvor přímo ve střeše příkazem založit nejde, zkoušelo se tedy obejití z desek a otvorů ve stropu.
