@@ -205,6 +205,24 @@ describe(`${P} / M1 – spojení stránky s mostem`, () => {
     expect(s.toasts.at(-1)?.text).toBe('AI připojena (Claude Code · prevzit-sp4).');
   });
 
+  it('nález z praxe 2026-12-31 / most: volání, na které už most nečeká, stránka nepočítá ani nezapíše', async () => {
+    const s = hall();
+    FakeSocket.bridges.add(17322);
+    await connectAi(s);
+    const bridge = FakeSocket.last as FakeSocket;
+    const [late, soon] = [Date.now() - 1, Date.now() + 60_000];
+    bridge.receive({ type: 'call', id: 1, tool: 'stair.createPreset', args: preset(s), until: late });
+    bridge.receive({ type: 'call', id: 2, tool: 'project.summary', args: {}, until: late });
+    expect(Object.keys(s.model.stairs)).toHaveLength(0);
+    // Totéž za rozpracovaným app_view: zameškané volání se přeskočí, další jde dál.
+    bridge.receive({ type: 'call', id: 3, tool: 'app.view', args: { zoomTo: 'all' }, until: soon });
+    bridge.receive({ type: 'call', id: 4, tool: 'stair.createPreset', args: preset(s), until: late });
+    bridge.receive({ type: 'call', id: 5, tool: 'stair.createPreset', args: preset(s), until: soon });
+    await vi.waitFor(() => expect(Object.keys(s.model.stairs)).toHaveLength(1));
+    const replies = bridge.sent.map((t) => JSON.parse(t)).filter((m) => m.type === 'reply');
+    expect(replies.map((r) => r.id)).toEqual([3, 5]);
+  });
+
   it(`${P} / M2: volání jdou v pořadí od mostu – zápis počká, až dokončí app_view (kontrola M2)`, async () => {
     const s = hall();
     FakeSocket.bridges.add(17322);

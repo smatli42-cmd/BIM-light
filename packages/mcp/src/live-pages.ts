@@ -69,6 +69,10 @@ const DISCONNECTED: ToolReply = {
   },
 };
 
+const TIMEOUT =
+  'Stránka BIM-light neodpověděla včas (nejspíš počítá něco delšího). ' +
+  'Zápis se přesto mohl provést – než ho zopakuješ, přečti si app_state.';
+
 /** Název a GlobalId projektu ze zprávy stránky (GlobalId jen od novější stránky). */
 const projectOf = (m: { projectName: string; projectId?: string | undefined }) => ({
   projectName: m.projectName,
@@ -241,19 +245,17 @@ export class LivePages {
     const page = this.pages.get(appId);
     if (!page) return Promise.resolve(DISCONNECTED);
     const id = ++this.callSeq;
+    const ms = timeoutMs ?? this.options.timeoutMs ?? 60_000;
     return new Promise((resolve) => {
-      const timer = setTimeout(
-        () => {
-          page.pending.delete(id);
-          resolve({ ok: false, error: { code: 'timeout', message: 'Stránka BIM-light neodpověděla včas.' } });
-        },
-        timeoutMs ?? this.options.timeoutMs ?? 60_000,
-      );
+      const timer = setTimeout(() => {
+        page.pending.delete(id);
+        resolve({ ok: false, error: { code: 'timeout', message: TIMEOUT } });
+      }, ms);
       page.pending.set(id, (r) => {
         clearTimeout(timer);
         resolve(r);
       });
-      page.socket.send(JSON.stringify({ type: 'call', id, tool, args }));
+      page.socket.send(JSON.stringify({ type: 'call', id, tool, args, until: Date.now() + ms }));
     });
   }
 

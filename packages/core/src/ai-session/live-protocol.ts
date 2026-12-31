@@ -103,6 +103,12 @@ export interface LiveCall {
   readonly id: number;
   readonly tool: string;
   readonly args: Record<string, unknown>;
+  /**
+   * Do kdy most na odpověď čeká (ms, hodiny téhož počítače). Volání, které do té doby nezačalo, stránka zahodí: AI už
+   * dostala `timeout` a zkouší to znovu – jinak by se zameškané výpočty hromadily a zápis proběhl dvakrát.
+   * Starší most pole neposílá.
+   */
+  readonly until?: number;
 }
 
 /**
@@ -143,6 +149,7 @@ const bool = (o: Obj, k: string) => typeof o[k] === 'boolean';
 const isError = (v: unknown) => isObj(v) && str(v, 'code') && str(v, 'message');
 /** Nepovinný text: chybí, nebo je to text (starší most složku a čas neposílá). */
 const optStr = (o: Obj, k: string) => o[k] === undefined || str(o, k);
+const optNum = (o: Obj, k: string) => o[k] === undefined || num(o, k);
 const optBool = (o: Obj, k: string) => o[k] === undefined || bool(o, k);
 
 function parse(raw: string): Obj | null {
@@ -190,7 +197,7 @@ export function parseBridgeMessage(raw: string): BridgeMessage | null {
     optBool(o, 'calling');
   if (o['type'] === 'welcome' && num(o, 'protocol') && who) return o as unknown as LiveWelcome;
   if (o['type'] === 'refuse' && str(o, 'message')) return o as unknown as LiveRefuse;
-  if (o['type'] === 'call' && num(o, 'id') && str(o, 'tool') && isObj(o['args']))
+  if (o['type'] === 'call' && num(o, 'id') && str(o, 'tool') && isObj(o['args']) && optNum(o, 'until'))
     return o as unknown as LiveCall;
   return null;
 }

@@ -174,6 +174,8 @@ function onCall(raw: string) {
   };
   const run = (): Promise<void> | undefined => {
     if (ws !== socket || !current) return undefined;
+    // Na odpověď už nikdo nečeká (AI dostala timeout): nepočítat ani nezapisovat.
+    if (m.until !== undefined && Date.now() > m.until) return undefined;
     // Načtení souboru po project_save mostu (není nástroj sady pro AI, starší stránka ho nezná).
     const r =
       m.tool === LIVE_RELOAD_TOOL ? liveReload(current, m.args) : runLiveCall(current, m.tool, m.args);
