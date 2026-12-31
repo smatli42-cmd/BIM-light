@@ -5,6 +5,7 @@
 //   omítku) ve své výšce; vrstvy za vnějším lícem jádra (zateplení, vnější omítka) jdou přes čelo desky souvisle
 //   a desku samy ořízne (deska končí na vnějším líci jádra).
 // - Deska s nižší prioritou (dřevo na ŽB stěně) a podlaha (skladba podlahy) do stěny nezasahují – stěna je ořízne.
+// - Strop podkroví se stěnou porovná po vrstvách a výřez má jen do její výšky (ceiling-wall.ts).
 // Stejný materiál (beton × beton) se v řezu slije bez čáry. Nic se neukládá, počítá se z modelu.
 // Fáze: zbouraný a nový prvek spolu nikdy nestojí, proto se nenapojují (hlášení uživatele 2026-11-27).
 import { clipRect, planePolygon, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
@@ -15,7 +16,6 @@ import { modelMemo } from '../memo/model-memo.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { boxed, type Boxed } from '../room/boxed.ts';
-import { slabPlan } from '../slab/plan.ts';
 import { simplePieces } from '../section/pieces.ts';
 import { signedArea, slabLevels } from '../slab/geometry.ts';
 import { allSlabs } from '../slab/queries.ts';
@@ -27,6 +27,7 @@ import { canJoinStatus } from '../wall/auto-connect.ts';
 import { allWalls } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { ceilingWallCuts, jointPlan, type CutSink } from './ceiling-wall.ts';
 
 /** Výřez: jednoduchý mnohoúhelník v půdorysu a výškový rozsah (mm nad ±0,000). */
 export interface PlanCut {
@@ -95,7 +96,7 @@ function slabFacts(m: Model, s: Slab) {
   return {
     s,
     levels: () => (levels ??= slabLevels(m, s)),
-    plan: () => (plan ??= withBox(slabPlan(m, s))),
+    plan: () => (plan ??= withBox(jointPlan(m, s))),
   };
 }
 const withBox = (polys: PlanePolygon[]) => ({ polys, box: boxed(polys.flatMap((p) => p.outer)) });
@@ -118,16 +119,19 @@ function pairCuts(
   // výšce (fronta R1225-2); nad korunou a pod patou stěny platí krajní pás.
   if (!isStackedWall(m, w)) {
     const g = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
-    return bandCuts(m, w, slab, g, { wall: (i, c) => addTo(out.wall, i, c), slab: (c) => out.slab.push(c) });
+    return bandCuts(m, w, slab, g, 0, {
+      wall: (i, c) => addTo(out.wall, i, c),
+      slab: (c) => out.slab.push(c),
+    });
   }
   const seen = new Set<number>();
   for (const b of wallGeometryBands(m, w)) {
     if (b.bottom >= lv.top || b.top <= lv.bottom) continue;
     const first = !seen.has(b.band);
     seen.add(b.band);
-    bandCuts(m, w, slab, b.geometry, {
+    bandCuts(m, w, slab, b.geometry, b.band, {
       wall: (i, c) => first && addTo(out.wall, bandLayer(i, b.band), c),
-      slab: (c) => addLevel(out.slab, c, Math.max(b.bottom, lv.bottom), Math.min(b.top, lv.top)),
+      slab: (c) => addLevel(out.slab, c, Math.max(b.bottom, c.bottom), Math.min(b.top, c.top)),
     });
   }
 }
@@ -143,6 +147,7 @@ const sameFootprint = (a: readonly Vec2[], b: readonly Vec2[]): boolean =>
 
 /** Přidá výřez desky ve výšce `bottom`–`top`; navazuje-li na stejný výřez pod ním, jen ho prodlouží. */
 function addLevel(cuts: PlanCut[], c: PlanCut, bottom: number, top: number): void {
+  if (top <= bottom) return;
   const i = cuts.findIndex(
     (x) => x.by === c.by && x.top === bottom && sameFootprint(x.footprint, c.footprint),
   );
@@ -166,7 +171,8 @@ function bandCuts(
   w: Wall,
   slab: ReturnType<typeof slabFacts>,
   g: WallGeometry,
-  out: { wall: (layer: number, cuts: readonly PlanCut[]) => unknown; slab: (cut: PlanCut) => unknown },
+  band: number,
+  out: CutSink,
 ) {
   const { s } = slab;
   const lv = slab.levels();
@@ -182,6 +188,8 @@ function bandCuts(
       .filter((l) => l.span.layer.function === 'core')
       .map((l) => priority(m, l.span.layer.materialId)),
   );
+  if (s.slabFunction === 'ceiling')
+    return ceilingWallCuts(m, { wall: w, geometry: g, band, core: coreWall }, s, plan, out);
   const wins = (isStructural(s) || coversWall(m, w, s, lv)) && slabCorePriority(m, s) >= coreWall;
   const { far } = layerSides(g.layers, plan);
   g.layers.forEach((layer, i) => {

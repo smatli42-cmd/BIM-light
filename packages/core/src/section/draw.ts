@@ -59,7 +59,7 @@ import { hiddenByOwnCut } from './hidden-parts.ts';
 import { drawingTerrain } from '../terrain/drawing/index.ts';
 import { viewDrawingFont, withDrawingFont } from '../style/drawing-font.ts';
 import { drawSectionBeamTags } from '../beam/section-tags.ts';
-import { ceilingSeams } from '../slab-roof/section.ts';
+import { ceilingSeams, ceilingWallSeams } from '../slab-roof/section.ts';
 import { withoutRoofSeams } from '../roof/plane-seams.ts';
 import type { Slab } from '../slab/types.ts';
 import { maxOf, minOf, type Vec2 } from '../geometry/index.ts';
@@ -145,7 +145,10 @@ export function drawProjectionFills(items: readonly ProjItem[], cut: readonly Cu
 /** Pohledové hrany se zakrytím bližšími plochami. */
 /** Spáry pokosů napojených stropů (slab-roof/section.ts). */
 const ceilingSeamsOf = (m: Model, slabs: readonly { slab: Slab }[], f: SectionFrame) =>
-  slabs.flatMap(({ slab }) => (slab.roofJoin ? ceilingSeams(m, slab, f) : []));
+  slabs.flatMap(({ slab }) => [
+    ...(slab.roofJoin ? ceilingSeams(m, slab, f) : []),
+    ...ceilingWallSeams(m, slab, f),
+  ]);
 
 export function drawProjection(
   items: readonly ProjItem[],

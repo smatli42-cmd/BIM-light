@@ -12,11 +12,13 @@ import type { SectionRange } from '../section/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { slabCutRings } from '../slab/plan.ts';
 import type { Slab } from '../slab/types.ts';
+import { slabCutsByWalls } from '../junction/slab-wall.ts';
+import { cutLevels, type CutLevel } from './cut-levels.ts';
 import type { HalfSpace } from './joint.ts';
 import { slabRoofJoints } from './joint.ts';
 import { slabLayers } from './layers.ts';
 import { ceilingKeeps } from './layer-body.ts';
-import { layerPlans, openedCeiling } from './solids.ts';
+import { isLayeredCeiling, layerPlans, openedCeiling } from './solids.ts';
 import { ceilingPlan, withoutHoles, type CeilingPlan } from './zones.ts';
 import { solidsSilhouette } from '../roof/projection.ts';
 import { bodyDepth } from '../section/body-depth.ts';
@@ -52,11 +54,14 @@ function clip(poly: readonly Vec2[], g: (q: Vec2) => number): Vec2[] {
 function layerShapes(
   plan: CeilingPlan,
   layer: number,
-  [z0, z1]: readonly [number, number],
+  levels: readonly CutLevel[],
   f: SectionFrame,
   part: SectionPart,
 ): { u0: number; u1: number; outer: PlanePolygon[] }[] {
-  const cut = plan.zones.flatMap((zone) => {
+  const whole = levels.flatMap(({ from, to, rings }) =>
+    plan.zones.map((z) => ({ zone: rings.length ? withoutHoles(z, rings) : z, z0: from, z1: to })),
+  );
+  const cut = whole.flatMap(({ zone, z0, z1 }) => {
     const keeps = ceilingKeeps(zone.joints, layer);
     const rings = zone.polygons.flatMap((p) => [p.outer, ...p.holes]);
     return lineIntervals({ ...f, parts: [part] }, rings).flatMap(([u0, u1]) => {
@@ -67,7 +72,8 @@ function layerShapes(
       return poly.length < 3 ? [] : [{ u0, u1, poly }];
     });
   });
-  if (!plan.split) return cut.map(({ u0, u1, poly }) => ({ u0, u1, outer: planePolygon(poly) }));
+  if (!plan.split && levels.length === 1 && !levels[0]?.rings.length)
+    return cut.map(({ u0, u1, poly }) => ({ u0, u1, outer: planePolygon(poly) }));
   return unionRings(cut.map((c) => snapRing(c.poly))).map((p) => {
     const us = p.outer.map((q) => q.x);
     return { u0: Math.min(...us), u1: Math.max(...us), outer: [p] };
@@ -84,6 +90,7 @@ export function ceilingCut(
   const planOf = layerPlans(model, slab);
   if (!planOf) return null;
   const holes = slabCutRings(model, slab);
+  const walls = slabCutsByWalls(model, slab.id);
   let z = slabLevels(model, slab).bottom;
   return slabLayers(model, slab).flatMap((layer, i) => {
     const z0 = z;
@@ -91,7 +98,7 @@ export function ceilingCut(
     const whole = planOf(i);
     const plan = { ...whole, zones: whole.zones.map((x) => withoutHoles(x, holes)) };
     return f.parts.flatMap((part) =>
-      layerShapes(plan, i, [z0, z], f, part).flatMap(({ u0, u1, outer }) => {
+      layerShapes(plan, i, cutLevels(walls, z0, z), f, part).flatMap(({ u0, u1, outer }) => {
         const shapes = cropToRange(outer, range);
         if (!shapes.length) return [];
         return [
@@ -117,6 +124,7 @@ export function ceilingProjection(
   f: SectionFrame,
   range: SectionRange | null,
 ): Projected | null {
+  // Výřez stěny z boku vidět není (vyplňuje ho stěna sama).
   // Otvor přes okraj stropu je vidět i v pohledu, otvor uvnitř z boku ne.
   const solids = openedCeiling(model, slab, slabCutRings(model, slab)).layers.flatMap((l) => l.solids);
   if (!solids.length) return null;
@@ -133,6 +141,37 @@ export function ceilingProjection(
     // Šikmý konec pod střechou je dál než čelo: hloubku určí plošky těles, jinak by strop prosvítal před krytinou.
     body: bodyDepth(parts.flatMap((p) => p.faces)),
   };
+}
+
+/** Úzký pás podél úsečky p–q (na koncích delší o `over`), který zakryje pohledové hrany na spáře. */
+function strip(a: Vec2, b: Vec2, over = 0): Vec2[] {
+  const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const e = { x: ((b.x - a.x) / l) * over, y: ((b.y - a.y) / l) * over };
+  const [p, q] = [
+    { x: a.x - e.x, y: a.y - e.y },
+    { x: b.x + e.x, y: b.y + e.y },
+  ];
+  const n = { x: ((q.y - p.y) / l) * 0.6, y: (-(q.x - p.x) / l) * 0.6 };
+  return [
+    { x: p.x - n.x, y: p.y - n.y },
+    { x: p.x + n.x, y: p.y + n.y },
+    { x: q.x + n.x, y: q.y + n.y },
+    { x: q.x - n.x, y: q.y - n.y },
+  ];
+}
+
+/** Spáry stropu po vrstvách se stěnou, která do něj sahá: boky a vršek stěny kreslí jen hranice vrstev. */
+export function ceilingWallSeams(model: Model, slab: Slab, f: SectionFrame): Vec2[][] {
+  if (!isLayeredCeiling(model, slab)) return [];
+  return slabCutsByWalls(model, slab.id).flatMap((c) =>
+    f.parts.flatMap((part) =>
+      lineIntervals({ ...f, parts: [part] }, [c.footprint]).flatMap(([a, b]) => [
+        strip({ x: a, y: c.bottom }, { x: a, y: c.top }, 1),
+        strip({ x: b, y: c.bottom }, { x: b, y: c.top }, 1),
+        strip({ x: a, y: c.top }, { x: b, y: c.top }, 1),
+      ]),
+    ),
+  );
 }
 
 /**
@@ -159,16 +198,7 @@ export function ceilingSeams(model: Model, slab: Slab, f: SectionFrame): Vec2[][
             { x: uAt(j.zoneZ), y: j.zoneZ },
           ];
           if (split && !insideRing(atFrame(f, (p.x + q.x) / 2, part.d0), j.region)) return [];
-          const l = Math.hypot(q.x - p.x, q.y - p.y) || 1;
-          const n = { x: ((q.y - p.y) / l) * 0.6, y: (-(q.x - p.x) / l) * 0.6 };
-          return [
-            [
-              { x: p.x - n.x, y: p.y - n.y },
-              { x: p.x + n.x, y: p.y + n.y },
-              { x: q.x + n.x, y: q.y + n.y },
-              { x: q.x - n.x, y: q.y - n.y },
-            ],
-          ];
+          return [strip(p, q)];
         }),
   );
 }

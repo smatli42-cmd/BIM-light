@@ -2,11 +2,13 @@
 // zúžil, jako IfcFacetedBrep po vrstvách (stejná tělesa jako 3D a řez, jádro slab-roof/). Skladba typu
 // zůstává IfcMaterialLayerSet; zóny se zúženou skladbou jsou vidět v geometrii vrstev.
 import {
-  ceilingSolids,
+  isExcluded,
+  openedCeiling,
   overhangClips,
   roofClips,
   roofGeometry,
   roofLayers,
+  slabCutsByWalls,
   type Model,
   type Roof,
   type RoofSolid,
@@ -26,23 +28,26 @@ function shape(c: IfcContext, items: Raw[], type = 'Brep'): Raw {
 
 /** Tělo napojeného stropu (vrstvy po pokosu); null = strop napojený není. `z0` = výška umístění. */
 export function joinedSlabBody(c: IfcContext, m: Model, s: Slab, z0: number): Raw | null {
-  const solids = ceilingSolids(m, s);
+  // Stěny, které do stropu sahají, z něj vyřízly svůj kus (stejně jako ve 3D a výkazu, junction/ceiling-wall.ts).
+  const walls = slabCutsByWalls(m, s.id).filter((x) => !isExcluded(m, x.by));
+  const { layers } = openedCeiling(m, s, [], walls);
+  const solids = layers.flatMap((l) => l.solids);
   if (!solids.length) return null;
   const f = shift(z0);
   const islands = s.holes ?? [];
   // Ostrov (šachta v místnosti) vyřízne stejná síť jako ve 3D.
-  if (islands.length)
+  if (islands.length || walls.length)
     return shape(
       c,
       // Dílky jedné vrstvy jsou jedna síť – mezi nimi v šachtě nezůstane plocha.
-      [...new Set(solids.map((x) => x.layer))].map((layer) => {
-        const own = solids.filter((x) => x.layer === layer);
-        return meshFaceSet(
+      // Vrstva rozdělená stěnou po výšce má síť pro každou výšku.
+      layers.map(({ solids: own }) =>
+        meshFaceSet(
           c,
           own.flatMap((x) => ceilingLayerMesh(x.bottom, x.top, islands, x.inner)),
           z0,
-        );
-      }),
+        ),
+      ),
       'Tessellation',
     );
   return shape(

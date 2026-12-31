@@ -99,10 +99,11 @@ function slopedSolids(model: Model, slab: SlabElement, holes: readonly (readonly
  */
 function joinedSolids(model: Model, slab: SlabElement, all: readonly (readonly Vec2[])[]): Solid[] | null {
   if (!ceilingLayers(model, slab).length) return null;
-  const { layers, inner: holes } = openedCeiling(model, slab, all);
+  const whole = openedCeiling(model, slab, all);
+  const { layers, inner: holes } = openedCeiling(model, slab, all, slabCutsByWalls(model, slab.id));
   const [first, last] = [layers[0], layers[layers.length - 1]];
   if (!first || !last) return [];
-  const edges = ceilingEdges(layers, first, last, holes);
+  const edges = ceilingEdges(whole.layers, layers, holes);
   return layers
     .flatMap((l) => l.solids)
     .map((p, i) => {

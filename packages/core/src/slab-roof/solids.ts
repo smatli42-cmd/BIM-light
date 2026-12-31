@@ -16,6 +16,8 @@ import { readValue } from '../memo/read-value.ts';
 import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
+import { cutLevels } from './cut-levels.ts';
+import type { PlanCut } from '../junction/slab-wall.ts';
 import { splitLayer, wholeLayer, type LayerPart } from './layer-body.ts';
 import { slabRoofJoints } from './joint.ts';
 import { slabLayers } from './layers.ts';
@@ -82,7 +84,13 @@ export function layerPlans(model: Model, slab: Slab): ((layer: number) => Ceilin
   return (layer) => (layer < box.layers ? cut : whole);
 }
 
-function compute(model: Model, slab: Slab, cuts: readonly (readonly Vec2[])[] = []): CeilingLayer[] {
+/** Vrstvy stropu bez otvorů `cuts` a bez výřezů stěn (ty platí jen ve své výšce, vrstva se po výšce rozdělí). */
+function compute(
+  model: Model,
+  slab: Slab,
+  cuts: readonly (readonly Vec2[])[] = [],
+  walls: readonly PlanCut[] = [],
+): CeilingLayer[] {
   const planOf = layerPlans(model, slab);
   if (!planOf) return [];
   let z = slabLevels(model, slab).bottom;
@@ -90,13 +98,19 @@ function compute(model: Model, slab: Slab, cuts: readonly (readonly Vec2[])[] = 
     const z0 = z;
     z += l.thickness;
     const whole = planOf(layer);
-    const plan = cuts.length ? { split: true, zones: whole.zones.map((x) => withoutHoles(x, cuts)) } : whole;
-    const body = plan.split ? splitLayer(plan.zones, layer, z0, z) : wholeLayer(plan.zones[0], layer, z0, z);
-    if (!body?.parts.length) return [];
     const own = { elementId: slab.id, materialId: l.materialId, core: l.function === 'core', layer };
-    return [
-      { z0, z1: z, bottom: body.bottom, top: body.top, solids: body.parts.map((p) => ({ ...p, ...own })) },
-    ];
+    return cutLevels(walls, z0, z).flatMap(({ from, to, rings }) => {
+      const gone = [...cuts, ...rings];
+      const plan = gone.length
+        ? { split: true, zones: whole.zones.map((x) => withoutHoles(x, gone)) }
+        : whole;
+      const body = plan.split
+        ? splitLayer(plan.zones, layer, from, to)
+        : wholeLayer(plan.zones[0], layer, from, to);
+      if (!body?.parts.length) return [];
+      const solids = body.parts.map((p) => ({ ...p, ...own }));
+      return [{ z0: from, z1: to, bottom: body.bottom, top: body.top, solids }];
+    });
   });
 }
 
@@ -122,16 +136,17 @@ export function openedCeiling(
   model: Model,
   slab: Slab,
   holes: readonly (readonly Vec2[])[],
+  walls: readonly PlanCut[] = [],
 ): { layers: readonly CeilingLayer[]; inner: readonly (readonly Vec2[])[] } {
   const layers = ceilingLayers(model, slab);
   const edge = holes.filter((h) => overEdge(layers, h));
-  if (!edge.length) return { layers, inner: holes };
-  return { layers: compute(model, slab, edge), inner: holes.filter((h) => !edge.includes(h)) };
+  if (!edge.length && !walls.length) return { layers, inner: holes };
+  return { layers: compute(model, slab, edge, walls), inner: holes.filter((h) => !edge.includes(h)) };
 }
 
-/** Tělesa vrstev napojeného stropu (odspodu); prázdné = strop není napojený. */
-export const ceilingSolids = (model: Model, slab: Slab): CeilingSolid[] =>
-  ceilingLayers(model, slab).flatMap((l) => l.solids);
+/** Tělesa vrstev napojeného stropu (odspodu) bez výřezů stěn `walls`; prázdné = strop není napojený. */
+export const ceilingSolids = (model: Model, slab: Slab, walls: readonly PlanCut[] = []): CeilingSolid[] =>
+  openedCeiling(model, slab, [], walls).layers.flatMap((l) => l.solids);
 
 const area2 = (pts: readonly Vec3[]) =>
   Math.abs(
@@ -142,21 +157,25 @@ const area2 = (pts: readonly Vec3[]) =>
   ) / 2;
 
 /**
- * Výkaz napojeného stropu bez ostrovů a otvorů `holes`: plocha spodního líce (podhled, mm²) a objem vrstev (mm³);
+ * Výkaz napojeného stropu bez ostrovů a otvorů `holes`: plocha spodního líce (podhled, mm²) a objem vrstev (mm³) bez
+ * výřezů stěn `walls` (plochu stěny nemění, stejně jako u desky, která na střechu napojená není);
  * null = nenapojený.
  */
 export function ceilingMeasures(
   model: Model,
   slab: Slab,
   holes: readonly (readonly Vec2[])[] = [],
+  walls: readonly PlanCut[] = [],
 ): { area: number; volume: number } | null {
   const whole = ceilingLayers(model, slab)[0];
   if (!whole) return null;
-  const { layers, inner } = openedCeiling(model, slab, [...(slab.holes ?? []), ...holes]);
+  const all = [...(slab.holes ?? []), ...holes];
+  const { layers, inner } = openedCeiling(model, slab, all);
+  const body = walls.length ? openedCeiling(model, slab, all, walls).layers : layers;
   const cuts = inner.flatMap(planePolygon);
   const net = (pts: readonly Vec3[]) =>
     area2(pts) - (cuts.length ? polygonsArea(intersectPolys(planePolygon(pts), cuts)) : 0);
-  const volume = layers
+  const volume = body
     .flatMap((l) => l.solids)
     .reduce(
       (v, s) => v + ((net(s.bottom) + net(s.top)) / 2) * Math.abs((s.top[0]?.z ?? 0) - (s.bottom[0]?.z ?? 0)),

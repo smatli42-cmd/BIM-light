@@ -50,12 +50,14 @@ function bends(layers: readonly CeilingLayer[]): number[] {
   );
 }
 
+/** Hrany stropu `layers`; `shown` = jeho vrstvy s výřezy stěn, které mění obrys spodního a horního líce. */
 export function ceilingEdges(
   layers: readonly CeilingLayer[],
-  first: CeilingLayer,
-  last: CeilingLayer,
+  shown: readonly CeilingLayer[],
   holes: readonly (readonly Vec2[])[],
 ): number[] {
+  const [first, last] = [layers[0], layers.at(-1)];
+  if (!first || !last) return [];
   const [z0, z1] = [first.z0, last.z1];
   const at = (pts: readonly Vec2[], z: number) => ring(pts.map((q) => ({ x: q.x, y: q.y, z })));
   const loops = (face: CeilingLayer['bottom'], z: number) =>
@@ -72,8 +74,8 @@ export function ceilingEdges(
       ]),
     );
   return [
-    ...loops(first.bottom, z0),
-    ...loops(last.top, z1),
+    ...loops(shown[0]?.bottom ?? [], shown[0]?.z0 ?? z0),
+    ...loops(shown.at(-1)?.top ?? [], shown.at(-1)?.z1 ?? z1),
     ...holes.flatMap((h) => [...at(h, z0), ...at(h, z1)]),
     ...(!straight ? bends(layers) : joined ? corners() : []),
   ];

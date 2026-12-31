@@ -17,6 +17,7 @@ import { allSlabs } from '../slab/queries.ts';
 import { isStructural, type Slab } from '../slab/types.ts';
 import { openingAreaIn, slabOpeningsOf } from '../slab-opening/geometry.ts';
 import { slabCutLevels } from '../junction/slab-cut-levels.ts';
+import { slabCutsByWalls } from '../junction/slab-wall.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import type { ScheduleDef } from './types.ts';
@@ -109,6 +110,7 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         (c) => (isStructural(s) || s.slabFunction === 'ceiling') && !isExcluded(m, c.by),
       );
       const plan = slabPlan(m, s);
+      const cutBy = joined ? slabCutsByWalls(m, s.id).filter((c) => !isExcluded(m, c.by)) : [];
       const body = byWalls.reduce((v, l) => {
         const cuts = [...walls, ...l.footprints];
         const left = cuts.length ? difference(plan, cuts) : plan;
@@ -133,7 +135,7 @@ export const SLABS_SOURCE: ScheduleSourceDef = {
         netArea: (opened ? Math.max(0, opened.area - wallArea) : net) / 1e6,
         perimeter: slabPerimeter(s) / 1000,
         volume: joined
-          ? (ceilingMeasures(m, s, rings(holes))?.volume ?? 0) / 1e9
+          ? (ceilingMeasures(m, s, rings(holes), cutBy)?.volume ?? 0) / 1e9
           : (body + slabWedgeVolume(m, s, plan)) / 1e9,
         openings: holes.length,
         count: 1,
