@@ -1,9 +1,9 @@
 // Ovládací řádky dialogu Převzít nastavení: výběr zdroje (šablona, projekt v prohlížeči, soubor), rychlé volby
 // výběru podle stavu a společný režim při stejném názvu.
 import type { CollisionMode, StandardsPreview } from '@bim-light/core';
-import { ANY_CHANGE, pickByState, TEMPLATE_NEWS, type Picked } from './selection.ts';
+import { ANY_CHANGE, pickByState, type Picked } from './selection.ts';
 import type { SourceOption } from './sources.ts';
-import type { Direction } from './standards-state.ts';
+import { newsOf, type Direction, type Modes } from './standards-state.ts';
 import { MODE_LABELS } from './StandardsTree.tsx';
 
 export function SourceRow(p: {
@@ -45,7 +45,7 @@ export function SourceRow(p: {
 export function QuickPicks(p: {
   preview: StandardsPreview;
   linked: boolean;
-  set: (picked: Picked) => void;
+  set: (picked: Picked, auto?: Modes) => void;
   hideSame: boolean;
   setHideSame: (v: boolean) => void;
 }) {
@@ -61,7 +61,10 @@ export function QuickPicks(p: {
       {p.linked && (
         <button
           data-testid="standards-pick-template"
-          onClick={() => p.set(pickByState(p.preview, TEMPLATE_NEWS))}
+          onClick={() => {
+            const news = newsOf(p.preview);
+            p.set(news.picked, news.auto);
+          }}
         >
           Jen změny šablony
         </button>

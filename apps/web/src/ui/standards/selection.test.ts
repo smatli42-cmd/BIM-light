@@ -1,6 +1,6 @@
 // Výběr v dialogu Převzít nastavení (návrh šablon a pohledů 5.1, 5.3): zaškrtnutí části a položky, rychlé volby
 // podle stavu a slovní popis toho, co se stane (⚠ počet prvků u přepsaného typu).
-import type { StandardsPreview, StandardsPreviewPart } from '@bim-light/core';
+import { TEMPLATE_NEWS, type StandardsPreview, type StandardsPreviewPart } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import {
   actionText,
@@ -8,7 +8,6 @@ import {
   partsParam,
   pickByState,
   summaryText,
-  TEMPLATE_NEWS,
   toggleItem,
   togglePart,
 } from './selection.ts';

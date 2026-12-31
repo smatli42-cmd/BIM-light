@@ -36,7 +36,7 @@ function Selection(p: {
       <QuickPicks
         preview={p.preview}
         linked={p.from && p.linked}
-        set={(picked) => set({ picked })}
+        set={(picked, auto = {}) => set({ picked, auto })}
         hideSame={hideSame}
         setHideSame={setHideSame}
       />
@@ -48,7 +48,7 @@ function Selection(p: {
         target={p.from ? 'projekt' : 'šablona'}
         hideSame={hideSame}
       />
-      <ModeRow mode={choice.mode} set={(mode) => set({ mode, modes: {} })} />
+      <ModeRow mode={choice.mode} set={(mode) => set({ mode, modes: {}, auto: {} })} />
       <p class="standards-summary" data-testid="standards-summary">
         {summaryText(p.preview)}
       </p>

@@ -33,7 +33,7 @@ function reportOf(source: StandardsSource, t: Transfer): StandardsReport {
     items: t.items,
     skipped: t.skipped,
     counts,
-    elementsChanged: over.reduce((n, i) => n + (i.elements ?? 0), 0),
+    elementsChanged: t.elementsChanged,
     viewsChanged: over.reduce((n, i) => n + (i.views ?? 0), 0),
     sheetsChanged: over.reduce((n, i) => n + (i.sheets ?? 0), 0),
   };

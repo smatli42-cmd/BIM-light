@@ -41,8 +41,6 @@ export function pickByState(preview: StandardsPreview, states: readonly Standard
   return out;
 }
 
-/** Stavy, které má smysl převzít ze šablony projektu samy: novinky a změny jen na straně šablony. */
-export const TEMPLATE_NEWS: readonly StandardsState[] = ['new', 'template-changed'];
 export const ANY_CHANGE: readonly StandardsState[] = [
   'new',
   'differs',

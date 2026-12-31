@@ -69,7 +69,8 @@ Projekt si pamatuje, ze které šablony a verze vznikl (nebo ze které naposledy
 její tehdejší obsah. Když je šablona novější, nabídka Soubor to u *Převzít nastavení…* napíše („šablona má
 změny od verze 3“) a dialog **předvybere jen položky, které se změnily v šabloně**. Co jsi mezitím změnil
 v projektu, má stav *změna v projektu* a zůstává; položka změněná na obou stranách je označená *změněno na
-obou stranách* a ve výchozím stavu se nepřebírá. Samo se nikdy nic neaktualizuje.
+obou stranách* a ve výchozím stavu se nepřebírá. U předvybraných typů a knihoven je rovnou nastavené *přepsat*
+a okno píše, kolika prvků se to dotkne; bez potvrzení se nic nestane. Samo se nikdy nic neaktualizuje.
 
 ## Co je dobré vědět
 

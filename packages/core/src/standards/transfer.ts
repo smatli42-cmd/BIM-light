@@ -54,6 +54,8 @@ export interface Transfer {
   /** Otisky cíle po převzetí: klíč část/id položky zdroje → otisk položky v cíli (jen převzaté a shodné). */
   readonly prints: Readonly<Record<string, string>>;
   readonly uses: readonly DefinitionUse[];
+  /** Kolik prvků cíle se dotkne přepsání (bez opakování). */
+  readonly elementsChanged: number;
 }
 
 /** Stav položky zdroje proti cíli; `base` = otisk z posledního převzetí ze šablony. */
@@ -172,10 +174,12 @@ function itemsOf(
   uses: readonly DefinitionUse[],
   picked: ReadonlySet<string>,
   base: TransferOptions['base'],
-): StandardsItem[] {
+): { items: StandardsItem[]; elementsChanged: number } {
   const differing = uses.filter((u) => u.ours !== undefined && u.ours !== u.theirs);
   const usage = usageCounts(before, new Map(differing.map((u) => [u.targetId, u.part])));
-  return uses.map((u) => {
+  const over = uses.filter((u) => u.action === 'overwrite' && u.ours !== u.theirs);
+  const touched = new Set(over.flatMap((u) => usage.get(u.targetId)?.users ?? []));
+  const items = uses.map((u): StandardsItem => {
     const used = u.ours !== undefined && u.ours !== u.theirs ? usage.get(u.targetId) : undefined;
     return {
       part: partOfSlot(u.part).key,
@@ -191,6 +195,7 @@ function itemsOf(
       ...(used?.sheets ? { sheets: used.sheets } : {}),
     };
   });
+  return { items, elementsChanged: touched.size };
 }
 
 /** Sloučí vybrané položky modelu `source` do `target`; nic jiného v cíli nemění. */
@@ -233,10 +238,18 @@ export function transferStandards(
   for (const g of globals.filter((x) => !EARLIER.has(x.key) && x.key !== INFO_FIELDS_ITEM))
     m = step(m, g, remapIds(g.get(source), ids), run);
   if (o.check !== false) guard(target, m);
-  const items = [...itemsOf(target, r.uses, pkg.picked, o.base), ...run.steps.map((s) => s.item)];
+  const defs = itemsOf(target, r.uses, pkg.picked, o.base);
+  const items = [...defs.items, ...run.steps.map((s) => s.item)];
   const prints: Record<string, string> = {};
   for (const u of r.uses)
     if (actionOf(u) !== 'skip' && u.theirs) prints[fingerprintKey(u.part, u.sourceId)] = u.theirs;
   for (const s of run.steps) prints[fingerprintKey(GLOBALS_PART, s.item.id)] = s.print;
-  return { model: m, items, skipped: pkg.skipped, prints, uses: r.uses };
+  return {
+    model: m,
+    items,
+    skipped: pkg.skipped,
+    prints,
+    uses: r.uses,
+    elementsChanged: defs.elementsChanged,
+  };
 }

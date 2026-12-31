@@ -17,6 +17,8 @@ const LIBRARY_SLOTS = STANDARDS_PARTS.filter(
 
 export interface Usage {
   readonly elements: number;
+  /** Které prvky to jsou (pořadí v modelu) – součet přes víc definic počítá každý jen jednou. */
+  readonly users?: readonly number[];
   readonly views: number;
   /** Výkresy s tímto razítkem nebo v této složce výkresů. */
   readonly sheets?: number;
@@ -61,7 +63,8 @@ export function usageCounts(m: Model, ids: ReadonlyMap<Id, string>): Map<Id, Usa
       out.set(id, { elements: 0, views: 0, sheets });
     } else if (LIBRARY_SLOTS.includes(slot)) {
       const reach = dependents(refs, id);
-      out.set(id, { elements: itemRefs.filter((r) => r.some((x) => reach.has(x))).length, views: 0 });
+      const users = itemRefs.flatMap((r, i) => (r.some((x) => reach.has(x)) ? [i] : []));
+      out.set(id, { elements: users.length, views: 0, users });
     }
   }
   return out;

@@ -13,9 +13,9 @@ import {
 import { S } from '../commands/schema.ts';
 import { createGlobalId } from '../ids/index.ts';
 import { isLinked, mergeIntoTemplate } from '../standards/apply.ts';
-import { partOf } from '../standards/parts.ts';
 import { previewMerge, previewStandards } from '../standards/preview.ts';
 import { readStandardsSource, readTemplateParam, sourceOfTemplate } from '../standards/source.ts';
+import { templateUpdate } from '../standards/update.ts';
 import { summarizeTemplate } from '../template/summary.ts';
 import { defineQuery } from './types.ts';
 
@@ -87,13 +87,7 @@ export const projectTemplateStatus = defineQuery<{ template?: unknown }, unknown
     const changes = items
       .filter((i) => i.state !== 'same')
       .map(({ part, id, name, state }) => ({ part, id, name, state }));
-    const update: Record<string, string[]> = {};
-    const modes: Record<string, 'overwrite'> = {};
-    for (const c of changes) {
-      if (c.state !== 'new' && c.state !== 'template-changed') continue;
-      (update[c.part] ??= []).push(c.id);
-      if (c.state === 'template-changed' && partOf(c.part)?.slot) modes[c.part] = 'overwrite';
-    }
+    const { parts: update, modes } = templateUpdate(r);
     return {
       templateRef,
       template: { id: t.id, name: t.name, version: t.version },

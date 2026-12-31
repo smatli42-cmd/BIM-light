@@ -69,4 +69,12 @@ Starší etapy SP3 a SP4: `STAV-zobrazeni.md`; návrh `navrh-sablony-pohledy.md`
 - **SB14** Položka, která jde do projektu jen jako závislost (kombinace vrstev stylu), nepřepíše to, co si projekt od
   posledního převzetí změnil sám. Výslovně vybraná se přepíše jako dřív.
 - **SB15** `project.templateStatus` vrací k výběru `update` i `modes`: bez nich zůstala změna materiálu a typu v šabloně
-  nepřevzatá (výchozí *jen nové*). Výchozí režim v okně se nemění, čeká na rozhodnutí uživatele.
+  nepřevzatá (výchozí *jen nové*). Okno se s dotazem srovnalo, viz SB16.
+
+## Návrhy 30. 12. (B5, schváleno uživatelem 2026-12-30; hotovo 31. 12. 2026)
+
+- **SB16** Okno *Převzít nastavení* u šablony projektu předvolí *přepsat* v části, kde se položka změnila jen v šabloně.
+  Výběr i režim počítá `templateUpdate` (jádro), stejně jako `project.templateStatus`. Co změnil projekt nebo obě strany,
+  vybrané není a zůstane; zaškrtneš-li to v téže části ručně, řádek předem píše „přepíše se ⚠ změní …“.
+- **SB17** Rychlé volby *Vše, co se liší*, *Jen nové* a *Nic* předvolený režim zruší (platí výchozí režim části, jako
+  dosud). Ručně zvolený režim části má přednost vždy.

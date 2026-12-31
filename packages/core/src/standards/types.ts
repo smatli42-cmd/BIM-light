@@ -74,7 +74,7 @@ export interface StandardsReport {
   /** Co se nepřevzalo a proč (pohled k podlaží, které v projektu není). */
   readonly skipped: readonly StandardsSkipped[];
   readonly counts: Readonly<Record<StandardsAction, number>>;
-  /** Prvky, které změní přepsané typy, skladby a materiály (součet bez opakování není – jen upozornění). */
+  /** Prvky, které změní přepsané typy, skladby a materiály; prvek dotčený víckrát (typ i skladba) jednou. */
   readonly elementsChanged: number;
   /** Pohledy, které změní přepsané styly. */
   readonly viewsChanged: number;

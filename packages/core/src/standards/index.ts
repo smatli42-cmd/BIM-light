@@ -7,4 +7,5 @@ export { transferStandards, stateOf } from './transfer.ts';
 export * from './apply.ts';
 export * from './source.ts';
 export * from './preview.ts';
+export * from './update.ts';
 export { originPrints } from './prints.ts';

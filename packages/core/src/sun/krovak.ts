@@ -40,3 +40,13 @@ export function sjtskToLatLon(y: number, x: number): LatLon {
   const deg = 180 / Math.PI;
   return { lat: Math.asin(sinB) * deg, lon: dLon * deg };
 }
+
+/**
+ * Sbíhání poledníků: o kolik ° je sever sítě S-JTSK (osa −X) natočený od zeměpisného severu proti směru
+ * hodinových ručiček. Azimut v síti = azimut od skutečného severu + tato hodnota. Měří se krokem 100 m k severu sítě.
+ */
+export function gridConvergence(y: number, x: number): number {
+  const [a, b] = [sjtskToLatLon(y, x + 50), sjtskToLatLon(y, x - 50)];
+  const east = (b.lon - a.lon) * Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180);
+  return (-Math.atan2(east, b.lat - a.lat) * 180) / Math.PI;
+}

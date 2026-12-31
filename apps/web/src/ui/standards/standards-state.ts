@@ -1,9 +1,9 @@
 // Stav dialogu Převzít nastavení / Uložit do šablony: nabídka zdrojů, načtený zdroj, výběr a režimy; náhled od
 // jádra se stejnými parametry, jaké pak dostane příkaz (project.applyStandards) nebo uložení do šablony.
-import type { CollisionMode, StandardsPreview } from '@bim-light/core';
+import { templateUpdate, type CollisionMode, type StandardsPreview } from '@bim-light/core';
 import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
-import { partsParam, pickByState, TEMPLATE_NEWS, type Picked } from './selection.ts';
+import { partsParam, type Picked } from './selection.ts';
 import {
   loadSource,
   loadSourceFile,
@@ -19,13 +19,28 @@ export interface Choice {
   readonly picked: Picked;
   readonly mode: CollisionMode | '';
   readonly modes: Modes;
+  /** Režimy předvolené se změnami šablony (typ změněný jen v šabloně se přepíše); ruční volba má přednost. */
+  readonly auto: Modes;
 }
-export const NOTHING: Choice = { picked: {}, mode: '', modes: {} };
+export const NOTHING: Choice = { picked: {}, mode: '', modes: {}, auto: {} };
+
+/** Výběr „jen změny šablony“ i s režimem, který je opravdu převezme (stejně jako project.templateStatus). */
+export function newsOf(preview: StandardsPreview): Pick<Choice, 'picked' | 'auto'> {
+  const { parts, modes } = templateUpdate(preview);
+  return { picked: parts, auto: modes };
+}
+
+/** Výběr po otevření zdroje: šablona projektu předvolí své změny, jiný zdroj nic. */
+export function startChoice(s: Session, direction: Direction, file: unknown): Choice {
+  const first = previewOf(s, direction, file, NOTHING);
+  const auto = direction === 'from' && first.ok && linkOf(s, file).linked;
+  return auto ? { ...NOTHING, ...newsOf(first.data) } : NOTHING;
+}
 
 export const paramsOf = (c: Choice) => ({
   parts: partsParam(c.picked),
   ...(c.mode ? { mode: c.mode } : {}),
-  modes: c.modes,
+  modes: { ...(c.mode ? {} : c.auto), ...c.modes },
 });
 
 export type PreviewResult = { ok: true; data: StandardsPreview } | { ok: false; error: string };
@@ -64,9 +79,7 @@ export function useStandards(s: Session, direction: Direction) {
     setKey(k);
     setSource(loaded);
     setError('');
-    const first = previewOf(s, direction, loaded.file, NOTHING);
-    const auto = direction === 'from' && first.ok && linkOf(s, loaded.file).linked;
-    setChoice(auto ? { ...NOTHING, picked: pickByState(first.data, TEMPLATE_NEWS) } : NOTHING);
+    setChoice(startChoice(s, direction, loaded.file));
   }
   function pick(k: string, all = options) {
     const option = all?.find((o) => o.key === k);
