@@ -23,7 +23,7 @@ nahoře (Studie / Projekt / Elektro…). Uložené pohledy se sadou nemění.
    Okno s pohledem z **Obsah ▸ Pohledy** (i kopie řezu, fasády, výkresu místnosti a 3D) má dokola **světlý
    rámeček** a štítek *Uložený pohled „…“ – zobrazení se mění jen tady*; pracovní okno nic. U půdorysu klik na štítek
    vrátí pracovní okno. Rámeček je jen na obrazovce, do PDF ani na výkres nejde. Vyzkoušej ve scéně
-   [Rámeček uloženého pohledu](ukazka:ramecek-pohledu); zatím se zapíná adresou `?flags=ramecek-pohledu`.
+   [Rámeček uloženého pohledu](ukazka:ramecek-pohledu).
 3. **Zpět ke kreslení:** v info boxu klikni na **← Pracovní okno 1.NP**, nebo na podlaží v Obsah ▸ Projekt, nebo na
    sadu nahoře (vždy otevře pracovní okno). Záložka pracovního okna má jen název podlaží.
 4. **Otevřít pohled znovu:** v Obsah ▸ Pohledy na něj **jednou klikni**.

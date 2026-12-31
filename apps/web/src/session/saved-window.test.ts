@@ -1,16 +1,11 @@
 // Rámeček uloženého pohledu (pokyn uživatele 2026-12-31): jedno místo pozná uložený pohled ve všech druzích oken
 // a shoduje se se seznamem Obsah › Pohledy.
 import { buildSample, createGlobalId, findSample, organizerViews, type Sample } from '@bim-light/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { openBeside } from '../ui/samples/open.ts';
 import { groupUi } from './groups.ts';
+import { framedView, leaveSavedView, savedWindowOf } from './saved-window.ts';
 import { Session } from './session.ts';
-
-vi.mock('../flags.ts', async (real) => ({
-  ...(await real<typeof import('../flags.ts')>()),
-  flag: () => true,
-}));
-const { framedView, leaveSavedView, savedWindowOf } = await import('./saved-window.ts');
 
 const T = 'pokyn uživatele 2026-12-31 / rámeček pohledu';
 const session = (key: string) => {

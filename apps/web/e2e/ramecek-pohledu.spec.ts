@@ -1,12 +1,12 @@
-// Prohlížečový test: rámeček uloženého pohledu (pokyn uživatele 2026-12-31; ukázka ?ukazka=ramecek-pohledu, přepínač
-// ramecek-pohledu). Dvě okna vedle sebe, každé podle svého obsahu; štítek se nepřekryje s popiskem ani v úzkém okně.
+// Prohlížečový test: rámeček uloženého pohledu (pokyn uživatele 2026-12-31; ukázka ?ukazka=ramecek-pohledu).
+// Dvě okna vedle sebe, každé podle svého obsahu; štítek se nepřekryje s popiskem ani v úzkém okně.
 import { expect, test, type Page } from './base.ts';
 
 const T = 'pokyn uživatele 2026-12-31 / rámeček pohledu';
 
-async function open(page: Page, width: number, flags = '&flags=ramecek-pohledu') {
+async function open(page: Page, width: number) {
   await page.setViewportSize({ width, height: 800 });
-  await page.goto(`./?ukazka=ramecek-pohledu${flags}`);
+  await page.goto('./?ukazka=ramecek-pohledu');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
 }
 
@@ -44,9 +44,7 @@ for (const width of [1100, 1700])
     await expect(areas).toHaveCount(2);
   });
 
-test(`${T}: rámeček má i kopie řezu a 3D pohled z Pohledů, řez z Projektu a okno bez přepínače ne`, async ({
-  page,
-}) => {
+test(`${T}: rámeček má i kopie řezu a 3D pohled z Pohledů, řez z Projektu ne`, async ({ page }) => {
   await open(page, 1500);
   await page.getByTestId('ct-views').click();
   await page.getByText('Řez A (2)', { exact: true }).first().click();
@@ -56,10 +54,6 @@ test(`${T}: rámeček má i kopie řezu a 3D pohled z Pohledů, řez z Projektu 
   await page.getByTestId('ct-project').click();
   await page.getByText('Řez A', { exact: true }).first().click();
   await expect(page.locator('.view-label', { hasText: 'Řez A' }).getByTestId('saved-tag')).toHaveCount(0);
-
-  await open(page, 1500, '');
-  await expect(page.locator('main.workspace')).toHaveCount(2);
-  await expect(page.getByTestId('saved-frame')).toHaveCount(0);
 });
 
 test(`${T}: štítek pohledu a štítek dočasného skrytí se v úzkém okně nepřekryjí, Zobrazit vše jde kliknout`, async ({

@@ -47,7 +47,7 @@ async function openSite(page: Page) {
   await page.goto('./?ukazka=situace');
   await page.getByTestId('ct-views').click();
   await page.getByTestId('saved-view').click();
-  await expect(page.getByTestId('site-label')).toHaveText('Situace · 1 : 200');
+  await expect(page.getByTestId('site-label')).toContainText('Situace · 1 : 200');
 }
 
 test('navrh-situace S1 3, 5, 8: číslo táhnu a vrátím, snímek zeslabím, pozemek označím', async ({ page }) => {
@@ -84,7 +84,7 @@ test('navrh-situace S1 1, 2, 7, 9: nová situace, výřez bez dotazu, výpadek s
   const asked = await fakeNet(page, state);
   await openSite(page);
   await newView(page, 'site');
-  await expect(page.getByTestId('site-label')).toHaveText('Situace (2) · 1 : 200');
+  await expect(page.getByTestId('site-label')).toContainText('Situace (2) · 1 : 200');
   await page.getByTestId('site-add').click();
   await page.getByTestId('add-sheet-c2').click();
   const frame = (await page.getByTestId('add-frame').boundingBox())!;
@@ -101,7 +101,7 @@ test('navrh-situace S1 1, 2, 7, 9: nová situace, výřez bez dotazu, výpadek s
   state.noPhoto = false;
   await page.getByTestId('add-retry-photo').click();
   await expect(page.getByTestId('add-dialog')).toHaveCount(0);
-  await expect(page.getByTestId('site-label')).toHaveText('Situace (2) · 1 : 500');
+  await expect(page.getByTestId('site-label')).toContainText('Situace (2) · 1 : 500');
 });
 
 test('navrh-situace S1 6: bez internetu se situace vytiskne do PDF i se snímkem', async ({
@@ -160,7 +160,7 @@ test('navrh-situace S2 4: tabulka pozemků – klik na řádek, vlastník jen ru
   await openSheets(page, 'Koordinační situace');
   await page.getByTestId('ib-group-sit-pozemky-head').click();
   await page.getByTestId('plot-table-open').click();
-  await expect(page.getByTestId('site-label')).toHaveText('Koordinační situace · Pozemky');
+  await expect(page.getByTestId('site-label')).toContainText('Koordinační situace · Pozemky');
   const table = page.getByTestId('plot-table');
   await expect(table).toContainText('stavba SO 01');
   await expect(table).not.toContainText('Vlastník');

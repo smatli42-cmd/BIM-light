@@ -150,12 +150,12 @@ viděl náhled `nahledy/obsah-slozky` (`a974e0d16`).
 10. **Při hledání a filtru** vezme tažení jen řádky, které jsou vidět, i u celého kusu.
 11. **Nový výkaz, kopie a pohled z okna** Organizátor nezavřou, objeví se v seznamu; otevřené jsou pod oknem.
 
-## Rámeček uloženého pohledu (pokyn uživatele 31. 12. 2026, přepínač `ramecek-pohledu`)
+## Rámeček uloženého pohledu (pokyn uživatele 31. 12. 2026, schváleno a zapnuto 31. 12. 2026)
 
 Okno s pohledem z Obsah ▸ Pohledy má světlý rámeček a štítek, pracovní okno nic. Všechny druhy oken rozlišuje jedno
-místo `session/saved-window.ts`; ukázka `?ukazka=ramecek-pohledu&flags=ramecek-pohledu`.
+místo `session/saved-window.ts`; ukázka `?ukazka=ramecek-pohledu`.
 
-**Rozhodl Code (k potvrzení):**
+**Rozhodl Code (potvrdil uživatel 31. 12. 2026):**
 
 1. **Řez zařazený do Pohledů bez kopie** je v obou seznamech tentýž, rámeček proto má, ať se otevře odkudkoli.
 2. **Klik na štítek** vrací pracovní okno jen u půdorysu; řez, fasáda, výkres místnosti, 3D, základy, strop a situace
