@@ -60,6 +60,8 @@ export function anchors(m: Model, id: Id): Vec3[] {
   if (el) return el.outline.map(flat);
   const stair = m.stairs[id];
   if (stair) return stair.points.map(flat);
+  const railing = m.railings[id];
+  if (railing) return railing.segments.flatMap((s) => (s.kind === 'free' ? s.points.map(flat) : []));
   const room = m.rooms[id];
   if (room) return [flat(room.seed)];
   const hole = m.slabOpenings[id];

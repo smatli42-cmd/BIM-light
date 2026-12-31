@@ -183,7 +183,7 @@ export function finishEdit(s: Session, ok: boolean) {
   if (!e || blockedByLock(s)) return;
   // Co se v režimu úprav nakreslilo, patří skupině (Revit; skupiny-rozbor 10). Druhy bere jádro z registru
   // (revize 04-3): i schodiště – jeho zábradlí a otvor ve stropě jdou s ním.
-  const fresh = ok && s.model.groups[e.groupId] ? drawnSince(e.base, s.model) : [];
+  const fresh = ok && s.model.groups[e.groupId] ? drawnSince(e.base, s.model, e.groupId) : [];
   if (fresh.length) s.run('group.setMembers', { groupId: e.groupId, add: fresh });
   groupUi(s).edit = null;
   if (ok) s.editor.squash(e.start, 'Upravit skupinu');
@@ -208,7 +208,7 @@ export function editMembers(s: Session, add: boolean) {
 export function editedIds(s: Session): ReadonlySet<Id> | null {
   const e = groupUi(s).edit;
   if (!e) return null;
-  const drawn = drawnSince(e.base, s.model).flatMap((id) =>
+  const drawn = drawnSince(e.base, s.model, e.groupId).flatMap((id) =>
     s.model.groups[id] ? pickable(s.model, id) : [id],
   );
   const ids = new Set([...pickable(s.model, e.groupId), ...drawn]);

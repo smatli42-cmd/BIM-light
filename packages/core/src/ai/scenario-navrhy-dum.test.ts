@@ -21,4 +21,30 @@ describe('AI scénář: návrhy 12-30, balíček 4', () => {
     expect(r?.area).toBe(24);
     expect(r?.outline.some((p) => Math.hypot(p.x - 5795.6, p.y - 1552.9) < 1)).toBe(true);
   });
+
+  it('návrhy 12-30 / A20: volné zábradlí jde do skupiny a kopie na další podlaží ho má', () => {
+    const c = start();
+    const [upper] = c.ai.call<string[]>('storey.create', {
+      name: '3.NP',
+      elevation: 6000,
+      height: 3000,
+    });
+    const segments = [
+      {
+        kind: 'free',
+        points: [
+          { x: 0, y: 0 },
+          { x: 2600, y: 0 },
+        ],
+      },
+    ];
+    const [railing] = c.ai.call<string[]>('railing.create', {
+      storeyId: c.storeyId,
+      segments,
+    });
+    const [groupId] = c.ai.call<string[]>('group.create', { memberIds: [railing] });
+    c.ai.call('group.copyToStoreys', { groupId, storeyIds: [upper] });
+    const list = c.ai.call<{ storeyId: string }[]>('railing.list', {});
+    expect(list.map((r) => r.storeyId)).toEqual([c.storeyId, upper]);
+  });
 });

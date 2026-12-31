@@ -16,6 +16,7 @@ export const MEMBER_KINDS: readonly MemberKind[] = [
   'roof',
   'beam',
   'stair',
+  'railing',
   'cabinet',
   'worktop',
   'item',
@@ -28,7 +29,7 @@ export const MEMBER_KINDS: readonly MemberKind[] = [
   'group',
 ];
 
-/** Druh člena podle id; null = prvek neexistuje, nebo členem skupiny být nemůže (zábradlí, 2D kresba…). */
+/** Druh člena podle id; null = prvek neexistuje, nebo členem skupiny být nemůže (2D kresba, řez…). */
 export function memberKind(m: Model, id: Id): MemberKind | null {
   const it = itemOf(m, id);
   return it ? rulesFor(it.kind).groupMember : null;

@@ -59,7 +59,7 @@ describe('revize 04-3: prvky nakreslené v úpravách skupiny podle registru dru
       viewId: f.viewId,
     });
     // Zábradlí a 2D kresba členem skupiny být nemohou (registr: groupMember null).
-    f.run('railing.create', {
+    const [railing] = f.run('railing.create', {
       storeyId: f.storeyId,
       segments: [{ kind: 'free', points: [vec(2000, 4000), vec(4000, 4000)] }],
     });
@@ -69,7 +69,7 @@ describe('revize 04-3: prvky nakreslené v úpravách skupiny podle registru dru
     });
     // Otvor do stěny, která už ve skupině je, patří skupině své stěny – znovu se nepřidává.
     f.run('opening.create', { wallId: a, offset: 1000, width: 900, height: 2100, sill: 0 });
-    expect(drawnSince(base, f.model).sort()).toEqual([wall, level, dim].sort());
+    expect(drawnSince(base, f.model).sort()).toEqual([wall, level, dim, railing].sort());
   });
 
   it('revize 04-3: skupina vytvořená v úpravách se vnoří celá, její prvky zvlášť ne', () => {
@@ -92,8 +92,8 @@ describe('revize 04-3: prvky nakreslené v úpravách skupiny podle registru dru
     // Základ jde za svou stěnou, i když je ve skupině; členem sám zatím není (STAV-zaklady, Rozhodl Code 20).
     // Podhled přes místnost jde za ní; členem zatím není (STAV-podhledy, Rozhodl Code).
     expect(UNGROUPED_KEYS).toEqual(['footingIds', 'ceilingIds', 'sectionIds', 'draftIds', 'symbolIds']);
-    // Zábradlí členem samo není, ale jde se schodištěm (sloupec `hosts`), takže ho skupiny znají.
-    expect(rulesFor('railing').groupMember).toBeNull();
+    // Volné zábradlí je členem samo (návrhy 12-30 / A20), na schodišti jde se schodištěm.
+    expect(rulesFor('railing').groupMember).toBe('railing');
     expect(UNGROUPED_KEYS).not.toContain('railingIds');
     // Každý druh, který členem být může a jde vybrat, má klíč mimo tento seznam.
     for (const k of ELEMENT_KINDS) {

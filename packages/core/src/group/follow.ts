@@ -29,10 +29,16 @@ import {
   leafMembers,
   memberKind,
   nestedGroups,
+  topGroupOf,
 } from './members.ts';
+import { railingHosts } from './stairs.ts';
 import { relative } from './placement.ts';
 import { sameContent } from './same-content.ts';
 import type { Group } from './types.ts';
+
+/** Zábradlí, jehož schodiště nebo deska už ve skupině není, v ní nezůstane (v kopii by nemělo na čem stát). */
+const lostHost = (m: Model, id: Id): boolean =>
+  !!m.railings[id] && railingHosts(m, id).some((h) => topGroupOf(m, h) !== topGroupOf(m, id));
 
 /** Odebere neexistující členy, prázdné skupiny a nepoužité typy skupin. */
 export function pruneGroups(m: Model): Model {
@@ -44,7 +50,9 @@ export function pruneGroups(m: Model): Model {
     const next: Record<Id, Group> = {};
     for (const g of Object.values(groups)) {
       // Vnořená skupina, která v tomto úklidu zanikla, už členem není (v `m` ještě stojí – RD-109).
-      const memberIds = g.memberIds.filter((id) => (m.groups[id] ? !!groups[id] : isMemberId(m, id)));
+      const memberIds = g.memberIds.filter((id) =>
+        m.groups[id] ? !!groups[id] : isMemberId(m, id) && !lostHost(m, id),
+      );
       if (!memberIds.length) {
         again = true;
         continue;

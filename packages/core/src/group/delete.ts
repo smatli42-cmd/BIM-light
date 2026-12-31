@@ -17,6 +17,7 @@ export function deleteMembers(model: Model, ids: readonly Id[]): Model {
     removeDimensions(removeRooms(dropRoomDims(m, k.room), k.room), k.dimension),
     k.slabOpening,
   );
+  m = { ...m, railings: omitIds(m.railings, k.railing) };
   m = deleteStairs(deleteElements(m, [...k.wall, ...k.slab, ...k.roof, ...k.beam]), k.stair);
   const out: Model = {
     ...m,

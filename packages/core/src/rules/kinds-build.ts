@@ -90,6 +90,7 @@ export const BUILD_KINDS = {
     home: 'storey',
     typePart: 'railingTypes',
     selectionKey: 'railingIds',
+    groupMember: 'railing',
     viewHide: 'self',
   },
   /** Skříň na míru (návrh nábytku N1): sestava dílců v lokální soustavě; volně osazená, bez hostitele. */

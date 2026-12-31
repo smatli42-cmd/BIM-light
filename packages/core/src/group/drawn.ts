@@ -7,8 +7,8 @@ import type { Model } from '../model/types.ts';
 import { CROSS_RULES, ELEMENT_KINDS, type ElementKind } from '../rules/cross-rules.ts';
 import { itemOf } from '../rules/items.ts';
 import { PICK_KEYS, pickKeyOfKind, type PickKey } from '../selection/keys.ts';
-import { topGroupOf } from './members.ts';
-import { ownedByStairs } from './stairs.ts';
+import { leafMembers, topGroupOf } from './members.ts';
+import { ownedByStairs, railingHosts } from './stairs.ts';
 
 const isMember = (kind: ElementKind): boolean => CROSS_RULES[kind].groupMember !== null;
 
@@ -24,9 +24,10 @@ type Records = Readonly<Record<Id, unknown>>;
 /**
  * Prvky, které v modelu `now` přibyly oproti `base` a mohou být členem skupiny (registr, sloupec
  * `groupMember`) – bez prvků, které už ve skupině jsou (kopie v jiných instancích, prvky nové vnořené skupiny),
- * a bez toho, co patří schodišti (otvor ve stropě; zábradlí členem být nemůže, jde se schodištěm samo).
+ * a bez toho, co patří schodišti (otvor ve stropě, zábradlí na schodišti). Zábradlí na desce nebo schodišti,
+ * které nejsou nové ani ve skupině `groupId`, se nepřidá.
  */
-export function drawnSince(base: Model, now: Model): Id[] {
+export function drawnSince(base: Model, now: Model, groupId?: Id): Id[] {
   const fresh = DRAWN_PARTS.flatMap((part) => {
     const before = base[part] as Records;
     const after = now[part] as Records;
@@ -34,13 +35,15 @@ export function drawnSince(base: Model, now: Model): Id[] {
   });
   if (!fresh.length) return fresh;
   const owned = ownedByStairs(now, new Set(Object.keys(now.stairs)));
+  const near = new Set([...fresh, ...(groupId ? leafMembers(now, groupId) : [])]);
   return fresh.filter((id) => {
     const it = itemOf(now, id);
+    if (railingHosts(now, id).some((h) => !near.has(h))) return false;
     return !!it && DRAWN_KINDS.includes(it.kind) && !owned.has(id) && !topGroupOf(now, id);
   });
 }
 
-/** Zná skupina tento druh? Je členem sám, nebo jde se svým hostitelem, který členem je (zábradlí se schodištěm). */
+/** Zná skupina tento druh? Je členem sám, nebo jde se svým hostitelem, který členem je (otvor se stěnou). */
 const groupsKnow = (kind: ElementKind): boolean =>
   isMember(kind) || ELEMENT_KINDS.some((h) => isMember(h) && CROSS_RULES[h].hosts.includes(kind));
 

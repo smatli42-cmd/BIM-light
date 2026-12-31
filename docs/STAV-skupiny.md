@@ -47,6 +47,9 @@ Zadání: úkol K2 koordinátora 2026-11-29 (fáze A i B hotové), pravidla v `d
    samostatné otvory zůstávají jen v originálu (doplní služba K1).
 7. Počátek skupiny = střed obálky prvků (pro otáčení ve fázi B).
 8. Seskupit skupinu, která už je celá jedna skupina, je odmítnuto; prvek jiné skupiny do skupiny přidat nejde.
+9. **Zábradlí ve skupině** (návrhy 30. 12., A20): volné zábradlí je běžný člen. Zábradlí po hraně desky nebo
+   s úsekem na schodišti jde do skupiny jen s nimi (jinak hláška), jen na schodišti jde se schodištěm samo. Odebere-li
+   se ze skupiny deska, zábradlí na ní z ní vypadne také; v modelu zůstane.
 
 ## Hotovo – fáze B (2026-11-29, po K1)
 

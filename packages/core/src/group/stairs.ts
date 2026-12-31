@@ -24,6 +24,12 @@ export function ownedByStairs(m: Model, stairIds: ReadonlySet<Id>): Set<Id> {
   return out;
 }
 
+/** Schodiště a desky, na kterých úseky zábradlí leží (volná čára hostitele nemá). */
+export const railingHosts = (m: Model, id: Id): Id[] =>
+  (m.railings[id]?.segments ?? []).flatMap((s) =>
+    s.kind === 'stair' ? [s.stairId] : s.kind === 'slab-edge' ? [s.slabId] : [],
+  );
+
 /** Smaže schodiště, jejich zábradlí a odemčené otvory ve stropě (zamčený otvor zůstane jako běžný otvor). */
 export function deleteStairs(m: Model, ids: readonly Id[]): Model {
   if (!ids.length) return m;

@@ -4,6 +4,8 @@ import { groupOf, isMemberId, leafMembers, topGroupOf } from '../../group/member
 import { pieceAssembly } from '../../furniture-assembly/members.ts';
 import { deleteMembers } from '../../group/delete.ts';
 import { outsideDims } from '../../group/dims.ts';
+import { ownedByStairs } from '../../group/stairs.ts';
+import { assertRailingHosts } from './create.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { assertFreeName, cleanName, groupRec, groupTypeOf, IDS, nextGroupName, putGroups } from './shared.ts';
@@ -72,7 +74,13 @@ export const groupSetMembers = defineCommand<{ groupId: Id; add?: Id[]; remove?:
       if (owner && owner !== g.id) fail('invalid', 'Prvek je v jiné skupině');
       if (id === g.id) fail('invalid', 'Skupina nemůže být sama v sobě');
     }
-    const memberIds = [...kept, ...add];
+    // Zábradlí jen na schodišti a otvor, který schodiště vyřízlo, patří schodišti – samy členy nejsou.
+    const owned = ownedByStairs(model, new Set([...kept, ...add].filter((id) => model.stairs[id])));
+    const memberIds = [...kept, ...add.filter((id) => !owned.has(id))];
+    assertRailingHosts(
+      model,
+      memberIds.filter((id) => !kept.includes(id) || !model.railings[id]),
+    );
     // Kóta, která by po změně vedla i ven ze skupiny, ze skupiny vypadne (skupiny-rozbor chyba 3).
     const outside = new Set(outsideDims(model, memberIds));
     const inside = memberIds.filter((id) => !outside.has(id));

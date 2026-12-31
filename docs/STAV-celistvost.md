@@ -43,7 +43,7 @@ Všechny nálezy z kola 2 při ověření proti dnešnímu kódu platily (každ�
 1. **Kontrola nic neopravuje** a model nemění (vzor Revit Audit bez opravy). Zbytky v pohledech (skrytí nebo
    přepis grafiky už smazaného prvku) jsou jen **varování**.
 2. **Zábradlí na schodišti a otvor ve stropě patří schodišti** (jako otvor své stěně): do skupiny jde jen
-   schodiště, zábradlí a otvor jdou s ním; samotné zábradlí ze schodiště do skupiny nejde (hláška).
+   schodiště, zábradlí a otvor jdou s ním; samotné zábradlí ze schodiště do skupiny nejde (hláška). Volné zábradlí je od 31. 12. 2026 členem samo (A20).
 3. Po přenosu změny mezi propojenými skupinami se otvory schodišť přepočítají znovu (bez zamknutí).
 4. **Zakončení trámu** k prvku nebo střeše, které zanikly, se zruší (čelo zůstane kolmé – tak se kreslilo i dřív).
 5. **Smazání podlaží:** 3D pohled smazané podlaží vypustí z výběru (pohled jen s ním ukáže zase všechna podlaží),

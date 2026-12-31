@@ -6,7 +6,7 @@ import { anchors } from '../../group/follow.ts';
 import { outsideDims } from '../../group/dims.ts';
 import { expandMember, isMemberId, leafMembers, topGroupOf } from '../../group/members.ts';
 import { pieceAssembly } from '../../furniture-assembly/members.ts';
-import { ownedByStairs } from '../../group/stairs.ts';
+import { ownedByStairs, railingHosts } from '../../group/stairs.ts';
 import { withWorktops } from '../../group/worktops.ts';
 import { ORIGIN_PLACEMENT, type Group } from '../../group/types.ts';
 import { wholeKind } from '../../furniture-assembly/whole-kind.ts';
@@ -32,7 +32,6 @@ function normalize(m: Model, input: readonly Id[]): Id[] {
   const ids = withWorktops(m, input).filter((id) => !owned.has(id));
   const out: Id[] = [];
   for (const id of ids) {
-    if (m.railings[id]) fail('invalid', 'Zábradlí jde do skupiny jen se schodištěm, na kterém je');
     if (!isMemberId(m, id)) {
       if (itemOf(m, id)) fail('invalid', `Prvek ${id} do skupiny nejde – tento druh nemůže být jejím členem`);
       fail('not-found', `Prvek ${id} neexistuje`);
@@ -40,10 +39,22 @@ function normalize(m: Model, input: readonly Id[]): Id[] {
     const pick = pickOf(m, id);
     if (!out.includes(pick)) out.push(pick);
   }
+  assertRailingHosts(m, out);
   const hosts = new Set(out);
   const inner = out.filter((id) => !(m.openings[id] && hosts.has(m.openings[id]?.hostId ?? '')));
   const outside = new Set(outsideDims(m, inner));
   return inner.filter((id) => !outside.has(id));
+}
+
+/** Zábradlí na schodišti nebo hraně desky jde do skupiny jen s nimi – v kopii by nemělo na čem stát (návrhy A20). */
+export function assertRailingHosts(m: Model, ids: readonly Id[]) {
+  const inside = new Set(ids.flatMap((id) => (m.groups[id] ? leafMembers(m, id) : [id])));
+  for (const id of ids) {
+    const host = railingHosts(m, id).find((h) => !inside.has(h));
+    if (!host) continue;
+    const what = m.stairs[host] ? 'se schodištěm, na kterém je' : 's deskou, po jejíž hraně vede';
+    fail('invalid', `Zábradlí jde do skupiny jen ${what}`);
+  }
 }
 
 function storeyOf(m: Model, ids: readonly Id[]): Id {
@@ -51,6 +62,7 @@ function storeyOf(m: Model, ids: readonly Id[]): Id {
     const rec = (m.elements[id] ??
       m.groups[id] ??
       m.stairs[id] ??
+      m.railings[id] ??
       m.rooms[id] ??
       m.dimensions[id] ??
       m.furnitureAssemblies[id] ??
@@ -90,9 +102,9 @@ export const groupCreate = defineCommand<{ memberIds: Id[]; name?: string }>({
   name: 'group.create',
   label: 'Seskupit',
   description:
-    'Seskupí prvky (stěny, desky, střechy, trámy, schodiště, otvory, kóty, místnosti i jiné skupiny) do nové ' +
+    'Seskupí prvky (stěny, desky, střechy, trámy, schodiště, zábradlí, otvory, kóty, místnosti i jiné skupiny) do nové ' +
     'skupiny s názvem (např. „Plná vazba V1“). Vznikne typ skupiny a jeho první instance. Zábradlí na ' +
-    'schodišti a otvor ve stropě, který schodiště vyřízlo, jdou se schodištěm samy; pracovní deska jde se ' +
+    'schodišti a otvor ve stropě, který schodiště vyřízlo, jdou se schodištěm samy; zábradlí po hraně desky jen s tou deskou; pracovní deska jde se ' +
     'svými skříňkami (vybraná deska přibere skříňky, všechny skříňky pod deskou přiberou desku). Prvek, který už je ve ' +
     'skupině, se vezme celou skupinou (vnořená skupina); kus sestavy nábytku celou sestavou (id sestavy jde ' +
     'i přímo, sestava je pak členem skupiny). Kóta, která vede i na prvek mimo skupinu, se do ' +

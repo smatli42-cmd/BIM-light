@@ -64,6 +64,7 @@ export type MemberKind =
   | 'roof'
   | 'beam'
   | 'stair'
+  | 'railing'
   | 'cabinet'
   | 'worktop'
   | 'item'

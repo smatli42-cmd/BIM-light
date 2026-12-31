@@ -27,6 +27,10 @@ desku zrcadlíš), zábradlí zůstane na hranách, kde bylo; bod přidaný uvni
 hrana se zábradlím z obrysu zmizí, úsek zábradlí zanikne a program to řekne hláškou (Zpět ho vrátí).
 Vyzkoušej ve scéně [Zábradlí na hraně desky](ukazka:zabradli-hrana-desky).
 
+**Zábradlí ve skupině.** Balkon s volným zábradlím a stěnami označ a dej **Ctrl+G**; kopie na další podlaží má
+zábradlí ve stejné výšce nad svou podlahou a změna v jednom patře se projeví ve všech. Zábradlí po hraně desky vezmi
+do skupiny i s deskou; zábradlí na schodišti jde se schodištěm samo.
+
 ## Přesná poloha volného zábradlí: dočasné kóty
 
 Vybrané volné zábradlí ukáže odstup **osy** svého nejdelšího úseku od stěny, hrany desky nebo otvoru.
