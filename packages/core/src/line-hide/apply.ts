@@ -15,15 +15,46 @@ import {
   type Line,
   type Span,
 } from './edges.ts';
-import type { HiddenLine } from './types.ts';
+import type { HiddenLine, HiddenLinePart } from './types.ts';
 
 type ByElement = ReadonlyMap<Id, readonly Seg[]>;
 
-function hiddenSegs(hidden: readonly HiddenLine[]): ByElement {
+/** Nejdelší souvislý kus dílu, který prvek v kresbě kreslí (posunutý díl mohl přesáhnout za souseda). */
+function longestRun(part: HiddenLinePart, lines: readonly Line[]): Seg[] {
+  const path = pathSegs(part.points);
+  let start = 0;
+  const starts = path.map((s) => (start += segLength(s)) - segLength(s));
+  const drawn = lines.flatMap((p) => {
+    const segs = segsOf(p);
+    return ownedParts(p)
+      .filter((o) => o.elementIds.includes(part.elementId))
+      .map((o): Seg => {
+        const seg = segs[o.index] as Seg;
+        return [pointAt(seg, o.span[0]), pointAt(seg, o.span[1])];
+      });
+  });
+  const spans = path.flatMap((s, i) =>
+    drawn.flatMap((e): Span[] => {
+      const on = shared(s, e);
+      return on ? [[(starts[i] as number) + on[0], (starts[i] as number) + on[1]]] : [];
+    }),
+  );
+  const [first, ...more] = mergeSpans(spans);
+  if (!first) return path;
+  const [from, to] = more.reduce((best, x) => (x[1] - x[0] > best[1] - best[0] ? x : best), first);
+  return path.flatMap((s, i): Seg[] => {
+    const at = starts[i] as number;
+    const [a, b] = [Math.max(0, from - at), Math.min(segLength(s), to - at)];
+    return b > a ? [[pointAt(s, a), pointAt(s, b)]] : [];
+  });
+}
+
+function hiddenSegs(hidden: readonly HiddenLine[], d: Drawing): ByElement {
+  const lines = hidden.some((h) => h.parts.some((p) => p.slid)) ? d.primitives.filter(isEdgeLine) : [];
   const out = new Map<Id, Seg[]>();
   for (const part of hidden.flatMap((h) => h.parts)) {
     const list = out.get(part.elementId) ?? [];
-    list.push(...pathSegs(part.points));
+    list.push(...(part.slid ? longestRun(part, lines) : pathSegs(part.points)));
     out.set(part.elementId, list);
   }
   return out;
@@ -109,7 +140,7 @@ export const fullDrawing = (d: Drawing): Drawing => FULL.get(d) ?? d;
 /** Kresba bez skrytých čar výkresu; bez nich tatáž kresba. */
 export function withoutHiddenLines(d: Drawing, hidden: readonly HiddenLine[] | undefined): Drawing {
   if (!hidden?.length) return d;
-  const segs = hiddenSegs(hidden);
+  const segs = hiddenSegs(hidden, d);
   const out = { ...d, primitives: d.primitives.flatMap((p) => withoutSpans(p, segs)) };
   FULL.set(out, d);
   return out;

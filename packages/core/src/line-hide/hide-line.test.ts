@@ -8,6 +8,8 @@ import { sectionStoreyLevels } from '../section/storey-levels.ts';
 import { sourceBox, sourceDrawing } from '../sheet/source.ts';
 import type { Fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
+import type { Primitive } from '../drawing/primitives.ts';
+import { isEdgeLine } from './edges.ts';
 import { hiddenLineInfos } from './drawing.ts';
 import { crossSection, drawnOn, lineScene, notLines } from './testing.ts';
 
@@ -65,6 +67,15 @@ describe('Skrýt čáru v půdorysu', () => {
       [0, 1875],
       [2500, 4000],
     ]);
+  });
+
+  it(`${R}, rozhodl 7: popiska ani značka prvku skrýt nejde`, () => {
+    const source = { elementId: 'w', role: '' };
+    const line = (role: string) =>
+      isEdgeLine({ kind: 'line', points: [], source: { ...source, role } } as unknown as Primitive);
+    for (const role of ['popiska okna', 'popiska dveří', 'značka typu', 'popisek prostupu', 'značka elektro'])
+      expect([role, line(role)]).toEqual([role, false]);
+    for (const role of ['obrys', 'pohledová hrana', 'rám']) expect([role, line(role)]).toEqual([role, true]);
   });
 
   it(`${R} 7: vrátit jde jednu i všechny a každý krok vrátí i Zpět`, () => {

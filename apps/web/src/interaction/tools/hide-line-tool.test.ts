@@ -86,6 +86,16 @@ describe('Nástroj Skrýt čáru v půdorysu', () => {
     expect(t.s.tool.id).toBe('select');
   });
 
+  it(`${R} 4: druhý klik do prvního bodu nic neskryje, řekne proč a začátek úseku nechá`, () => {
+    const t = plan();
+    hideLineState(t.s).extent = 'points';
+    t.click(1000, 6300, { alt: true });
+    t.click(1000, 6300, { alt: true });
+    expect(t.lines()).toHaveLength(0);
+    expect(t.s.tool.drawing?.()).toBe(true);
+    expect(t.s.toasts.at(-1)?.text).toContain('Úsek nemá délku');
+  });
+
   it(`${R} 4: konec úseku se přichytí ke konci čáry`, () => {
     const t = plan();
     hideLineState(t.s).extent = 'points';

@@ -139,7 +139,10 @@ export class HideLineTool implements Tool {
     else if (pick && !this.from && this.extent(p) === 'points') {
       this.from = this.onLine(this.stop(p), pick);
       return;
-    } else if (this.from ? pick : true) this.s.run('view.hideLine', this.params(p));
+    } else if (this.from && !pick) {
+      this.s.toast('Úsek nemá délku. Klikněte na čáru dál od začátku úseku.', 'bad');
+      return;
+    } else this.s.run('view.hideLine', this.params(p));
     this.reset();
   }
 

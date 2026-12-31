@@ -10,6 +10,7 @@ import type { Section } from '../section/types.ts';
 import { MOVERS } from '../transform/registry.ts';
 import type { Vec3 } from '../transform/types.ts';
 import type { View } from '../view/types.ts';
+import { pathSegs, SAME, segLength } from './edges.ts';
 import type { HiddenLine, HiddenLinePart } from './types.ts';
 
 const SAME_SPOT = 0.01;
@@ -62,6 +63,10 @@ function sectionShiftOf(before: Model, after: Model, was: Section, now: Section,
   };
 }
 
+/** Posune se díl i podél své čáry? */
+const slides = (p: HiddenLinePart, v: Vec2): boolean =>
+  pathSegs(p.points).some((s) => Math.abs(dot(v, sub(s[1], s[0]))) > SAME * segLength(s));
+
 function movedLine(line: HiddenLine, m: Model, shift: Shift): HiddenLine | null {
   let same = true;
   const parts = line.parts.flatMap((p): HiddenLinePart[] => {
@@ -72,7 +77,8 @@ function movedLine(line: HiddenLine, m: Model, shift: Shift): HiddenLine | null 
     const v = shift(p.elementId);
     if (Math.hypot(v.x, v.y) < 1e-6) return [p];
     same = false;
-    return [{ ...p, points: p.points.map((q) => ({ x: q.x + v.x, y: q.y + v.y })) }];
+    const points = p.points.map((q) => ({ x: q.x + v.x, y: q.y + v.y }));
+    return [{ ...p, points, ...(slides(p, v) && { slid: true as const }) }];
   });
   if (same) return line;
   return parts.length ? { ...line, parts } : null;

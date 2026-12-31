@@ -1,6 +1,6 @@
 // Model pro výběr a přichytávání v řezu (fronta 32-2): kóta, popiska ani jiný pohled plochy prvků v řezu nemění,
 // takže po takovém příkazu platí plochy a hrany předchozího modelu. Co se nečte, hlídá shapes-memo.test.ts.
-import { modelMemo } from '../memo/model-memo.ts';
+import { MODEL_MEMO_LIMIT, modelMemo } from '../memo/model-memo.ts';
 import { DRAWN_PARTS, sameParts } from '../memo/model-parts.ts';
 import { countWork, type WorkKind } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
@@ -9,10 +9,11 @@ import type { Section } from './types.ts';
 /** Model se stejnými prvky, typy a nastavením kresby – liší se nejvýš kótami, popisky, kresbou a pohledy. */
 export const drawnModel = sameParts(DRAWN_PARTS);
 
-/** Naposledy počítané řezy bez skrytých čar (id → pár posledních podob: model, náhled nástroje, jiný projekt). */
+/** Naposledy počítané řezy bez skrytých čar (id → poslední podoby: krok Zpět, náhled nástroje, jiný projekt). */
 const bare = new Map<string, readonly Section[]>();
 const BARE_LIMIT = 100;
-const BARE_SHAPES = 4;
+/** Stejně jako hotových staveb řezu (sectionMemo). */
+const BARE_SHAPES = MODEL_MEMO_LIMIT;
 
 const sameFields = (a: Section, b: Section): boolean => {
   const [x, y] = [a, b] as unknown as [Record<string, unknown>, Record<string, unknown>];
@@ -24,11 +25,12 @@ const sameFields = (a: Section, b: Section): boolean => {
 function withoutLines(s: Section): Section {
   const { hiddenLines, ...rest } = s;
   const known = bare.get(s.id) ?? [];
-  const hit = known.find((x) => sameFields(x, rest));
-  if (hit) return hit;
-  const next = hiddenLines ? rest : s;
+  const [last] = known;
+  if (last && sameFields(last, rest)) return last;
+  // Naposledy použitá podoba je první, ať ji jiné podoby téhož řezu nevytlačí.
+  const next = known.find((x) => sameFields(x, rest)) ?? (hiddenLines ? rest : s);
   bare.delete(s.id);
-  bare.set(s.id, [next, ...known].slice(0, BARE_SHAPES));
+  bare.set(s.id, [next, ...known.filter((x) => x !== next)].slice(0, BARE_SHAPES));
   if (bare.size > BARE_LIMIT) bare.delete(bare.keys().next().value as string);
   return next;
 }

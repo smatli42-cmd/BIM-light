@@ -25,6 +25,22 @@ describe('Skrytá čára po změně modelu', () => {
     expect(states(f)).toEqual(['hidden']);
   });
 
+  it(`${R}, rozhodl 17: zeď posunutá podél osy neskryje kus líce za příčkou, na který se nekliklo`, () => {
+    const { f } = lineScene();
+    const id = free(f);
+    f.line({ x: 12000, y: 0 }, { x: 12000, y: -2000 }, { typeId: f.type('Příčka 125'), autoConnect: true });
+    const own = () => drawnOn(plan(f), 'y', 0).filter(([from]) => from > 9000);
+    const [left, right] = own();
+    expect([left?.[0], right?.[1]]).toEqual([10000, 13000]);
+    hide(f, f.viewId, 11000, 0);
+    expect(own()).toEqual([right]);
+    f.run('selection.move', { wallIds: [id], vector: { x: 500, y: 0, z: 0 } });
+    expect(f.wall(id).path.start.x).toBe(10500);
+    // Za příčkou se líc kreslí dál celý a výkres řekne, že je část skryté čáry zase vidět.
+    expect(own()).toEqual([[right?.[0], 13500]]);
+    expect(states(f)).toEqual(['shown']);
+  });
+
   it(`${R} 6: změna tloušťky – líc leží jinde, čára se kreslí a výkres to hlásí; Zpět skrytí vrátí`, () => {
     const { f } = lineScene();
     const id = free(f);

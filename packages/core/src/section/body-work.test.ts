@@ -84,23 +84,6 @@ describe(`${P}: po kótě se stavba řezu nepočítá`, () => {
   );
 });
 
-describe(`${P}: skrytá čára`, () => {
-  it(`${P}: skrytí a vrácení čáry v řezu nechá stavbu být (STAV-skryt-caru)`, () => {
-    const h = houseEditor();
-    const first = checked(h.editor.model, h.sectionId);
-    const edge = drawSection(h.editor.model, h.sectionId).primitives.find((p) => p.source.role === 'obrys')!;
-    const [a, b] = edge.kind === 'line' ? edge.points : [];
-    const at = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
-    const from = workCounts();
-    expect(h.editor.execute('view.hideLine', { viewId: h.sectionId, at }).ok).toBe(true);
-    drawSection(h.editor.model, h.sectionId);
-    expect(workSince(from).sectionBody).toBe(0);
-    expect(checked(h.editor.model, h.sectionId)).not.toEqual(first);
-    expect(h.editor.execute('view.unhideLines', { viewId: h.sectionId }).ok).toBe(true);
-    expect(checked(h.editor.model, h.sectionId)).toEqual(first);
-  });
-});
-
 describe(`${P}: výkres podhledů`, () => {
   it(`${P}: řez nakreslený před výkresem podhledů dostane záclonu a svit hned, po Zpět o ně přijde`, () => {
     const registry = createCoreRegistry();
@@ -186,5 +169,28 @@ describe(`${P}: po změně prvku`, () => {
       expect(next, name).not.toEqual(last);
       last = next;
     }
+  });
+});
+
+describe(`${P}: skrytá čára`, () => {
+  it(`${P}: skrytí a vrácení čáry v řezu nechá stavbu být (STAV-skryt-caru)`, () => {
+    const { editor: house, sectionId } = houseEditor();
+    // Vlastní kopie domu: společný model mohly předchozí testy z mezipaměti vytlačit.
+    const editor = new Editor(fresh(house.model), {
+      registry: createCoreRegistry(),
+      newId: sequentialIds(9),
+    });
+    const h = { editor, sectionId };
+    const first = checked(h.editor.model, h.sectionId);
+    const edge = drawSection(h.editor.model, h.sectionId).primitives.find((p) => p.source.role === 'obrys')!;
+    const [a, b] = edge.kind === 'line' ? edge.points : [];
+    const at = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
+    const from = workCounts();
+    expect(h.editor.execute('view.hideLine', { viewId: h.sectionId, at }).ok).toBe(true);
+    drawSection(h.editor.model, h.sectionId);
+    expect(workSince(from).sectionBody).toBe(0);
+    expect(checked(h.editor.model, h.sectionId)).not.toEqual(first);
+    expect(h.editor.execute('view.unhideLines', { viewId: h.sectionId }).ok).toBe(true);
+    expect(checked(h.editor.model, h.sectionId)).toEqual(first);
   });
 });

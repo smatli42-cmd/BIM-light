@@ -17,8 +17,8 @@ export const SAME = 0.2;
 /** Kratší zbytek čáry se nekreslí ani nehlásí (mm). */
 export const CRUMB = 1;
 
-/** Čáry, které nejsou hranou prvku: vzory povrchu, odkazy popisek a kóty. */
-const NOT_EDGE = /^(povrchová šrafa|spárořez|rastr podhledu|odkaz)|kóta/;
+/** Čáry, které nejsou hranou prvku: vzory povrchu, kóty, značky a popisky i s rámečkem a odkazem. */
+const NOT_EDGE = /^(povrchová šrafa|spárořez|rastr podhledu|odkaz|značka|výška podhledu)|kóta|popisk|popisek/;
 
 export const isEdgeLine = (p: Primitive): p is Line =>
   p.kind === 'line' && !!p.source.elementId && !p.source.dimensionId && !NOT_EDGE.test(p.source.role);

@@ -9,6 +9,11 @@ export interface HiddenLinePart {
   /** Druh čáry při skrytí (obrys, pohledová hrana…) – jen pro název a hlášení, nerozhoduje o skrytí. */
   readonly role: string;
   readonly points: readonly Vec2[];
+  /**
+   * Prvek se posunul podél čáry a sousedé, kteří ji dělí, mohli zůstat stát: skrytý zůstane jen nejdelší souvislý
+   * kus, ostatní se kreslí (nikdy nezmizí kus, na který se nekliklo). Chybí = neposunul se.
+   */
+  readonly slid?: true;
 }
 
 /** Jedna skrytá čára: díl za každý prvek, který v tom místě čáru kreslí. */

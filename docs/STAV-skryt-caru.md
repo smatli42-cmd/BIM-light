@@ -63,6 +63,8 @@ Místnost 4000 × 3000 mm uvnitř, zdi 300 mm (vnější roh −300, −300), p�
 15. **Štítek „Skryté čáry: N“** je v okně vždy, když výkres skryté čáry má, i bez přepínače: projekt nesmí nic tajit.
     Zobrazení skrytých je volba okna, do projektu se neukládá a na list ani do PDF nejde.
 16. **Ukázkový dům** skrytou čáru nemá, stačí vlastní ukázka (dům se teď nevylepšuje).
+17. **Posun podél čáry:** posune-li se zeď podél své osy a příčka, která její líc dělí, zůstane stát, je skrytý jen nejdelší souvislý
+    kus. Zbytek za příčkou se kreslí a štítek to hlásí, protože na něj uživatel neklikl.
 
 ## Formát dat
 
