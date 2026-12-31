@@ -20,8 +20,8 @@ export const BEAM_ITEMS = [
     group: 'Krov',
     label: 'Výplň a šrafa podélného řezu trámu',
     description:
-      'Půdorys a řez: výplň a šrafa materiálu trámu proříznutého podél osy (krokev ve své rovině); tovární ' +
-      'od střední podrobnosti.',
+      'Půdorys a řez: výplň a šrafa materiálu trámu proříznutého podél osy (krokev ve své rovině), v řezu ' +
+      'i napříč, když není ze dřeva (betonový věnec); tovární od střední podrobnosti.',
     views: ['plan', 'section'],
     defaults: FROM.medium,
     alsoIn: ['Šrafy'],
@@ -32,7 +32,7 @@ export const BEAM_ITEMS = [
     group: 'Krov',
     label: 'Výplň a šrafa příčného řezu trámu',
     description:
-      'Půdorys a řez: výplň a šrafa materiálu trámu proříznutého napříč (sloupek v půdorysu) a ocelového ' +
+      'Půdorys a řez: výplň a šrafa materiálu dřeva proříznutého napříč (sloupek v půdorysu) a ocelového ' +
       'profilu; tovární jen jemná podrobnost, jinak kříž nebo vyčernění.',
     views: ['plan', 'section'],
     defaults: FROM.fine,

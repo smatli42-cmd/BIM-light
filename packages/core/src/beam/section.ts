@@ -6,7 +6,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { sectionCross } from './draw.ts';
-import { isTransverse, steelFill } from './csn.ts';
+import { hasCrossMark, isTransverse, steelFill } from './csn.ts';
 import type { ElementGraphics } from '../style/graphics.ts';
 import { clipRect, planePolygon, rect, union } from '../covering/polygon.ts';
 import type { Model } from '../model/types.ts';
@@ -30,7 +30,9 @@ const onDrawing = (f: SectionFrame, ps: readonly Vec3[]) =>
 export function beamCut(model: Model, beam: Beam, f: SectionFrame, range: SectionRange | null): CutPiece[] {
   const solids = beamPartSolids(model, beam);
   const s = solids[0] as BeamSolid;
-  const materialId = beamSection(model, beam).type?.materialId ?? '';
+  const { type } = beamSection(model, beam);
+  const materialId = type?.materialId ?? '';
+  const marked = hasCrossMark(type, model.materials[materialId]);
   return f.parts.flatMap((part) => {
     const d = depthOf(f, part);
     // Průřez profilu = sjednocení řezů jeho konvexních částí (jekl s dírou, I, U, L – beam/profile.ts).
@@ -55,7 +57,7 @@ export function beamCut(model: Model, beam: Beam, f: SectionFrame, range: Sectio
         elementId: beam.id,
         materialId,
         core: true,
-        crossCut: isTransverse(s.frame.a, { x: f.look.x, y: f.look.y, z: 0 }),
+        crossCut: marked && isTransverse(s.frame.a, { x: f.look.x, y: f.look.y, z: 0 }),
         shapes,
         band: {
           path: { kind: 'line', start: { x: u0, y: z0 }, end: { x: u1, y: z0 } },

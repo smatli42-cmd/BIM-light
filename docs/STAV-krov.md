@@ -312,3 +312,9 @@ Zadání v `docs/rozhodnuti-prvky-stavby.md` › 11 › Ruční kreslení prvků
 1. Dvě střešní okna v sousedních polích mají mezi sebou **jednu společnou krokev** uprostřed mezery, když se do ní dvě
    nevejdou (tesařská praxe: krokev mezi okny nese obě výměny) – DP-8.
 2. Volba „Krokev v přesahu štítu“ vypnutá: přesah nese laťování, první krokev je u líce štítu (DP-9).
+
+## Rozhodl Code (materiál trámu v řezu 2026-12-31, k potvrzení)
+
+1. **Kříž jen u dřeva** (kategorie materiálu Dřevo). Plný průřez z betonu, oceli nebo jiného materiálu má v řezu šrafu a výplň
+   materiálu od střední podrobnosti, stejně jako stěny a desky; v hrubé jen obrys. Ocelové profily se kreslí jako dřív.
+2. **Půdorys se nezměnil** (zadání): svislý betonový sloup proříznutý rovinou půdorysu má dál kříž.
