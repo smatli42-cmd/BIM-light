@@ -134,5 +134,5 @@ export const [roofTypeAddLayer, roofTypeRemoveLayer, roofTypeMoveLayer, roofType
     compositionOf: compositionOfType,
     effect:
       'Referenční rovina (spodní líc nosné vrstvy, krokve) i referenční čára střechy zůstanou; vrstvy pod ' +
-      'nosnou rostou dolů, nad ní nahoru.',
+      'nosnou rostou dolů, nad ní nahoru. Stane-li se nosnou jiná vrstva, čára se posune a krytina zůstane na místě.',
   });

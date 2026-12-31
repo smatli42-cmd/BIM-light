@@ -20,6 +20,8 @@ náhled** a vpravo sekce; zavřené ukazují souhrn. Vyzkoušej na [ukázce typ�
   a výkaz *Typy stěn* je počítají obráceně, od vnitřní nebo spodní strany (vrstva 0 je uvnitř / dole).
 - **Klikni na číslo vrstvy** (nebo na vrstvu v řezu): pod řádkem se ukáže posun, *Rozdělit*, *Kopie*, *Smazat*,
   funkce a další podrobnosti. **Tažením za číslo** vrstvu přesuneš. *Přidat vrstvu* ji dá pod vybranou.
+- **Střecha se měří od spodku nosné vrstvy.** Smažeš-li vrstvu pod ní, krytina zůstane na místě. Zesílíš-li nosnou
+  vrstvu, krytina se zvedne a program napíše, o kolik snížit referenční čáru, aby zůstala.
 - **Skladbu sdílí víc typů?** Věta pod seznamem to řekne; *Jen pro …* dá typu vlastní kopii.
 - **Nový ▾** ukáže vzory jako obrázky. **⋯** typ smaže – použitý nejdřív nahradíš jiným – nebo vyčistí všechny
   nepoužité typy. *Upravit jen kopii…* změní jen kusy, které máš v modelu vybrané.

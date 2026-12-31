@@ -433,3 +433,9 @@ Potvrzeno uživatelem 2026-11-28 (střechy ponechat): všechna rozhodnutí níž
 ## Rozhodl Code (ukázka dům s podkrovím 2026-12-22, k potvrzení)
 
 1. Popis střešního okna jde posunout myší i příkazem `opening.setTagOffset` a kreslí se nad stěnami (DP-14).
+
+## Rozhodl Code (nálezy z praxe 2026-12-30, k potvrzení)
+
+1. **Smazání, přesun nebo změna funkce vrstvy krytinu nepohne.** Stane-li se nosnou jiná vrstva, posune se ref. čára.
+   Vikýř s vlastní výškou čela se tím neposouvá.
+2. **Zesílení nosné vrstvy zvedá krytinu dál** (Revit i Archicad); program řekne o kolik a jak ji vrátit čárou.

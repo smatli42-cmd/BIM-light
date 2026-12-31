@@ -7,6 +7,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import type { WallLayer } from '../../wall-type/types.ts';
 import { wallTypeErrors } from '../../wall-type/validate.ts';
+import { keepOuterShape, type LayerChange } from '../roof/keep-outer.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import {
@@ -55,8 +56,11 @@ export interface LayerTarget {
 const { extendTop: _t, extendBottom: _b, reveal: _r, ...FIELDS } = LAYER_FIELDS;
 type LayerFields = Pick<LayerPatch, 'materialId' | 'thickness' | 'function' | 'variable'>;
 
-const put = (t: LayerTarget, m: Model, typeId: Id, layers: readonly WallLayer[]) =>
-  putCompositionLayers(m, t.compositionOf(m, typeId), layers);
+/** Uloží vrstvy; střechy se stejnou skladbou si podle druhu úpravy podrží vnější tvar (roof/keep-outer.ts). */
+function put(t: LayerTarget, m: Model, typeId: Id, layers: readonly WallLayer[], change: LayerChange) {
+  const c = t.compositionOf(m, typeId);
+  return keepOuterShape(putCompositionLayers(m, c, layers), c.id, c.layers, change);
+}
 
 /** Přidání a smazání vrstvy. */
 function addRemove(t: LayerTarget) {
@@ -72,7 +76,7 @@ function addRemove(t: LayerTarget) {
     run(model, p) {
       const layers = layersOf(model, p.typeId);
       const at = Math.min(p.index ?? layers.length, layers.length);
-      return { model: put(t, model, p.typeId, insertLayer(layers, at, p.layer)) };
+      return put(t, model, p.typeId, insertLayer(layers, at, p.layer), { kind: 'add', index: at });
     },
   });
   const remove = defineCommand<{ typeId: Id; layerIndex: number }>({
@@ -84,14 +88,8 @@ function addRemove(t: LayerTarget) {
     run(model, p) {
       const layers = layersOf(model, p.typeId);
       layerAt(layers, p.layerIndex);
-      return {
-        model: put(
-          t,
-          model,
-          p.typeId,
-          layers.filter((_, i) => i !== p.layerIndex),
-        ),
-      };
+      const left = layers.filter((_, i) => i !== p.layerIndex);
+      return put(t, model, p.typeId, left, { kind: 'remove', index: p.layerIndex });
     },
   });
   return [add, remove] as const;
@@ -112,7 +110,7 @@ function moveUpdate(t: LayerTarget) {
       layerAt(layers, p.to);
       layers.splice(p.from, 1);
       layers.splice(p.to, 0, moved);
-      return { model: put(t, model, p.typeId, layers) };
+      return put(t, model, p.typeId, layers, { kind: 'move' });
     },
   });
   const update = defineCommand<LayerFields & { typeId: Id; layerIndex: number }>({
@@ -128,7 +126,8 @@ function moveUpdate(t: LayerTarget) {
       const layers = layersOf(model, typeId);
       layerAt(layers, layerIndex);
       // Spádová i vyrovnávací vrstva je ve skladbě jen jedna (plocha-strecha P1, P4).
-      return { model: put(t, model, typeId, patchLayer(layers, layerIndex, fields)) };
+      const next = patchLayer(layers, layerIndex, fields);
+      return put(t, model, typeId, next, { kind: 'update', index: layerIndex });
     },
   });
   return [move, update] as const;
