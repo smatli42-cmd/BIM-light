@@ -386,6 +386,8 @@ Návrh `docs/navrh-most-nazivo.md` (schválen uživatelem 2026-12-08 i s Rozhodl
 33. `preserveDrawingBuffer` z 3D okna odstraněn (byl tam trvale, nic jiného ho nepotřebovalo); snímek volá
     `renderNow` a čte plátno ve stejné úloze. Celé e2e prošlo beze změny.
 34. Snímek má bílý podklad tam, kde je plátno průhledné; `maxSize` 200–1 600 px.
+34a. (2026-12-31) Snímek i `app_view` umí řez. Na skryté záložce se nečeká časovačem (`platform/hidden-tab.ts`). Volání
+    nese `until`: co do vypršení času nezačalo, stránka zahodí, ať se zápis neprovede dvakrát.
 35. Chyby se zapisují jen během připojení (při připojení se vynulují): posledních 20, zpráva zkrácená na
     400 znaků, celkový počet `errorCount`; hranice chyb zapisuje sama (její výpis do konzole se nezdvojí).
 36. `app_view` dělá kroky v pořadí viewId → storey → mode → zoomTo; `storey` přijme id i název (bez ohledu na

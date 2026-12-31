@@ -3,15 +3,17 @@
 // model ani Zpět ne. Postup app_view: pohled (viewId), podlaží (storey), 2D / 3D (mode), přiblížení (zoomTo).
 import type { Id, ToolReply } from '@bim-light/core';
 import { boundsOf } from '@bim-light/core';
+import { pause } from '../../platform/hidden-tab.ts';
 import { drawingPoints, foundationPoints } from '../../render/drawing-points.ts';
+import { activeSection } from '../../interaction/section/surface.ts';
 import { activeSite } from '../../interaction/site/surface.ts';
 import { selectIds } from '../../session/groups.ts';
-import { windowSite } from '../../session/section-windows.ts';
+import { openSection, windowSection, windowSite } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { openInActive } from '../../session/windows.ts';
 import { active3d, open3DView, view3d } from '../../view3d/state.ts';
 import { in3D, viewOf } from './live-state.ts';
-import { waitSurface } from './live-surfaces.ts';
+import { planKey, waitSurface } from './live-surfaces.ts';
 
 const fail = (code: string, message: string): ToolReply => ({ ok: false, error: { code, message } });
 
@@ -39,13 +41,25 @@ function zoom2D(s: Session, zoomTo: 'all' | readonly string[]): ToolReply | null
 
 /** Přiblížení v okně Situace: celý výřez, nebo stavba; plocha se po přepnutí okna může ještě stavět. */
 async function zoomSite(s: Session, viewId: Id, onlyHouse: boolean): Promise<ToolReply | null> {
-  for (const end = Date.now() + 1500; Date.now() < end; await new Promise((r) => setTimeout(r, 16))) {
+  for (const end = Date.now() + 1500; Date.now() < end; await pause(16)) {
     const surface = activeSite(s);
     if (surface?.viewId !== viewId) continue;
     surface.zoomTo(onlyHouse);
     return null;
   }
   return fail('not-in-view', 'Okno Situace se nevykreslilo.');
+}
+
+/** Přiblížení v okně řezu: celá kresba, nebo prvky. */
+async function zoomSection(s: Session, id: Id, zoomTo: 'all' | readonly string[]): Promise<ToolReply | null> {
+  s.changed();
+  const canvas = await waitSurface(s, planKey(s.active), id);
+  const surface = activeSection(s);
+  if (!canvas || !surface) return fail('not-in-view', 'Okno řezu se nevykreslilo.');
+  // První vykreslení přibližuje na celek – musí proběhnout před přiblížením na prvky.
+  canvas.draw();
+  if (surface.zoomToIds(zoomTo === 'all' ? null : new Set(zoomTo))) return null;
+  return fail('not-in-view', 'Prvky v tomto řezu nejsou vidět.');
 }
 
 /** Přiblížení ve 3D: celý obsah (jako při otevření), nebo prvky (scéna se může ještě stavět – zkusí znovu). */
@@ -60,12 +74,14 @@ async function zoom3D(s: Session, zoomTo: 'all' | readonly string[]): Promise<To
     if (f?.fit?.(zoomTo)) return null;
     if (Date.now() > end)
       return fail('not-in-view', 'Prvky nejsou ve 3D pohledu (skryté, nebo jiné podlaží).');
-    await new Promise((r) => setTimeout(r, 50));
+    await pause(50);
   }
 }
 
 async function zoom(s: Session, zoomTo: 'all' | readonly string[]): Promise<ToolReply | null> {
   if (in3D(s)) return zoom3D(s, zoomTo);
+  const sec = windowSection(s, s.active);
+  if (sec) return zoomSection(s, sec.id, zoomTo);
   const site = windowSite(s, s.active);
   return site ? zoomSite(s, site.id, zoomTo !== 'all') : zoom2D(s, zoomTo);
 }
@@ -78,6 +94,7 @@ export async function liveView(s: Session, args: Record<string, unknown>): Promi
   if (typeof viewId === 'string') {
     if (s.model.views3d[viewId]) open3DView(s, viewId);
     else if (s.model.views[viewId]) openInActive(s, viewId);
+    else if (s.model.sections[viewId]) openSection(s, viewId);
     else return fail('unknown-view', `Pohled ${viewId} neexistuje (app_state › windows)`);
   }
   if (typeof storey === 'string') {

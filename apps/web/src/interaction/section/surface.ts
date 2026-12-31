@@ -121,22 +121,28 @@ export class SectionSurface implements Surface {
 
   /** Celá kresba i s modrými úrovněmi podlaží, nebo jen kresba vybraných prvků. */
   zoomTo(onlySelection: boolean) {
+    const { selection } = this.space.s;
+    this.zoomToIds(onlySelection ? { has: (id) => selection.has(id) } : null);
+  }
+
+  /** Přiblíží na prvky `ids` (null = celá kresba s úrovněmi podlaží); false = v řezu není co ukázat. */
+  zoomToIds(ids: { has(id: Id): boolean } | null): boolean {
     const { s, sectionId } = this.space;
-    if (!this.space.sec) return;
+    if (!this.space.sec) return false;
     const { primitives } = sectionDrawing(s, s.model, sectionId);
     const chosen = (p: Primitive) => {
       const id = p.source.dimensionId ?? p.source.elementId;
-      return !!id && s.selection.has(id);
+      return !!id && !!ids?.has(id);
     };
-    const all = onlySelection ? [] : storeyLevels(this.space);
+    const all = ids ? [] : storeyLevels(this.space);
     const levels = all.flatMap((l) => [
       { x: l.x0, y: l.z },
       { x: l.x1, y: l.z },
     ]);
-    const pts = onlySelection
+    const pts = ids
       ? primitives.filter(chosen).flatMap(pointsOf)
       : [...primitives.flatMap(pointsOf), ...levels];
-    if (!pts.length) return;
+    if (!pts.length) return false;
     const b = boundsOf(pts);
     this.viewport.zoomToBox(
       b.x0,
@@ -147,6 +153,7 @@ export class SectionSurface implements Surface {
       Math.max(MARGIN, ...all.map((l) => headWidth(l) + 8)),
     );
     this.tellZoom();
+    return true;
   }
 
   selectAll() {

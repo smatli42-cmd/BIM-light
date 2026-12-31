@@ -2,6 +2,7 @@
 // převádí události prohlížeče pro Controller nad plochou řezu (interaction/section/surface.ts) a překresluje.
 // Při otevření se kresba vejde do okna; překreslí se při každé změně modelu (řez se počítá z modelu).
 import { useEffect, useRef } from 'preact/hooks';
+import { planKey, registerSurface } from '../../ai/live/live-surfaces.ts';
 import { Viewport } from '../../canvas/viewport.ts';
 import { canvasEvents } from '../../interaction/canvas-events.ts';
 import { Controller } from '../../interaction/controller.ts';
@@ -63,6 +64,12 @@ function attach(canvas: HTMLCanvasElement, p: CanvasProps): () => void {
     fitCanvas(canvas, v);
     schedule();
   };
+  const now = () => {
+    cancelAnimationFrame(frame);
+    [frame, forced] = [0, false];
+    paint(true);
+    return canvas;
+  };
   const card = cardTimer(
     s,
     () => surface.tool.hoverId?.() ?? null,
@@ -87,6 +94,8 @@ function attach(canvas: HTMLCanvasElement, p: CanvasProps): () => void {
     }),
     onHistoryStep(s, () => surface.modelChanged()),
     attachSurface(s, index, surface),
+    // Snímek pro AI (most naživo M2): překreslit hned a přečíst ve stejném snímku.
+    registerSurface(s, planKey(index), { kind: '2d', sectionId, draw: now }),
     () => (cancelAnimationFrame(frame), observer.disconnect(), dropStroke(s, surface)),
   ];
   return () => offs.forEach((off) => off());

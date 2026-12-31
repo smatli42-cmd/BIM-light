@@ -151,6 +151,19 @@ test(`${N2}: výběr → snímek půdorysu → podlaží a 3D → snímek 3D →
     expect(d).toMatchObject(await expectedSize(page, 'canvas-3d', 1600));
     expect(d.colors).toBeGreaterThan(2);
 
+    // Řez: app_view ho otevře (i místo 3D) a snímek ukáže jeho plátno; hned další řez nevezme plátno předchozího.
+    for (const { id, name } of await page.evaluate(() =>
+      Object.values(window.__bim!.model().sections).slice(0, 2),
+    )) {
+      const open = json(
+        await client.callTool({ name: 'app_view', arguments: { viewId: id, zoomTo: 'all' } }),
+      );
+      expect(open.view).toMatchObject({ id, name, mode: '2d', storey: null });
+      const cut = await client.callTool({ name: 'app_capture', arguments: {} });
+      expect(json(cut)).toMatchObject({ kind: '2d', view: { id, name }, scale: expect.any(Number) });
+      expect((await picture(page, cut)).colors).toBeGreaterThan(2);
+    }
+
     // Chyba programu od připojení se objeví v app_state; pohled ani výběr model nezměnily.
     await page.evaluate(() => console.error('Zkušební chyba pro AI'));
     const state = json(await client.callTool({ name: 'app_state', arguments: {} }));

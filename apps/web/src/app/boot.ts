@@ -7,6 +7,7 @@ import { Controller } from '../interaction/controller.ts';
 import { isStoredSafeMode } from '../platform/stored.ts';
 import { watchSolidKernel } from '../platform/solid-kernel.ts';
 import { onPartOffline, reportPart } from '../platform/program-part.ts';
+import { runEffectsWhenHidden } from '../platform/hidden-tab.ts';
 import { watchView3dDrawings } from '../platform/view3d-drawer.ts';
 import { holdOnly } from '../platform/project-locks.ts';
 import { browserArchive } from '../platform/project-platform.ts';
@@ -74,6 +75,7 @@ function boot(model: Model | undefined, init: ProjectInit, fit: Fit, skipped: st
 
 /** První start: ukázka z adresy, v bezpečném režimu prázdný projekt (základ 35b). */
 export function startApp(): Boot {
+  runEffectsWhenHidden();
   onPartOffline((text) => current?.toast(text, 'bad'));
   prepareSolidKernel();
   watchView3dDrawings(() => current?.changed());

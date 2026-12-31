@@ -4,7 +4,7 @@
 import type { LiveAppState } from '@bim-light/core';
 import { foreignChange, shownChange } from '../../session/changed-file.ts';
 import { isDirty, projectState } from '../../session/project.ts';
-import { shownView, windowSite } from '../../session/section-windows.ts';
+import { shownView, windowSection, windowSite } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { active3d, is3DFocused, view3d } from '../../view3d/state.ts';
 import { aiState } from '../ai-state.ts';
@@ -15,11 +15,11 @@ const UNDO_SHOWN = 10;
 /** Pracuje se ve 3D okně (klik do něj, nebo 3D nahradilo jediné okno)? */
 export const in3D = (s: Session): boolean => is3DFocused(s) || (view3d(s).open && view3d(s).solo);
 
-/** Aktivní pohled: půdorys aktivního okna a otevřený 3D pohled; mode = kde se pracuje (app_view). */
+/** Aktivní pohled: půdorys nebo řez aktivního okna a otevřený 3D pohled; mode = kde se pracuje (app_view). */
 export function viewOf(s: Session): LiveAppState['view'] {
-  const v = shownView(s);
+  const v = windowSection(s, s.active) ?? shownView(s);
   if (!v) return null;
-  const storey = s.model.storeys[v.storeyId];
+  const storey = 'storeyId' in v ? s.model.storeys[v.storeyId] : null;
   const v3 = view3d(s).open ? active3d(s) : null;
   return {
     id: v.id,
@@ -59,8 +59,8 @@ export function liveAppState(s: Session, batch: string | null): LiveAppState {
     },
     view: viewOf(s),
     windows: s.windows.map((w, i) => {
-      const viewId = windowSite(s, i)?.id ?? w.viewId;
-      return { viewId, name: s.model.views[viewId]?.name ?? '', active: i === s.active };
+      const v = windowSection(s, i) ?? windowSite(s, i) ?? s.model.views[w.viewId];
+      return { viewId: v?.id ?? w.viewId, name: v?.name ?? '', active: i === s.active };
     }),
     selection,
     tool: s.tool.id,

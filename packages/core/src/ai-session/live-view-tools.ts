@@ -22,7 +22,7 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
     description:
       'Snímek plátna programu, jak ho vidí uživatel (PNG): kresba pohledu, výběr, úchopy, kóty, 3D. Po každém ' +
       'zápisu si výsledek prohlédni a porovnej se zadáním; čísla ber dál z stair_get / stair_check. target: ' +
-      'active (kde se pracuje), plan (půdorys aktivního okna), 3d (3D okno – musí být otevřené, app_view mode 3d), ' +
+      'active (kde se pracuje, i otevřený řez), plan (aktivní 2D okno), 3d (3D okno – musí být otevřené, app_view mode 3d), ' +
       'nebo id pohledu. Vrací obrázek a popis (pohled, podlaží, měřítko, velikost).',
     inputSchema: {
       type: 'object',
@@ -49,7 +49,10 @@ export const LIVE_VIEW_TOOLS: readonly ToolDescription[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        viewId: { type: 'string', description: 'id půdorysného nebo 3D pohledu (app_state › windows)' },
+        viewId: {
+          type: 'string',
+          description: 'id půdorysu, řezu / pohledu fasády (section.list) nebo 3D pohledu',
+        },
         storey: { type: 'string', description: 'id nebo název podlaží – otevře jeho půdorys' },
         mode: { type: 'string', enum: ['2d', '3d'] },
         zoomTo: {
@@ -153,11 +156,11 @@ export interface LiveCapture {
   readonly png: string;
   readonly width: number;
   readonly height: number;
-  /** Co snímek ukazuje: 2D půdorys, nebo 3D okno. */
+  /** Co snímek ukazuje: 2D půdorys nebo řez, nebo 3D okno. */
   readonly kind: '2d' | '3d';
   readonly view: { readonly id: string; readonly name: string };
   readonly storey: string | null;
-  /** Měřítko půdorysu (1:n); ve 3D null. */
+  /** Měřítko půdorysu nebo řezu (1:n); ve 3D null. */
   readonly scale: number | null;
   readonly selection: number;
 }

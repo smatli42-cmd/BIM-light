@@ -3,7 +3,7 @@
 // snímku. Delší strana nejvýš 1 600 px (jako kresba v okně AI, ai/svg-png.ts). Pohled se tu nemění – když
 // cíl není vidět, AI dostane radu app_view.
 import { CAPTURE_MAX_PX, type LiveCapture, type ToolReply } from '@bim-light/core';
-import { windowSite } from '../../session/section-windows.ts';
+import { windowSection, windowSite } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { active3d, view3d } from '../../view3d/state.ts';
 import { in3D } from './live-state.ts';
@@ -17,14 +17,15 @@ export function captureSize(width: number, height: number, max: number): { w: nu
   return { w: Math.max(1, Math.round(width * k)), h: Math.max(1, Math.round(height * k)) };
 }
 
-/** Půdorys nebo situace, kterou okno ukazuje. */
-const viewIn = (s: Session, i: number) => windowSite(s, i) ?? s.model.views[s.windows[i]?.viewId ?? ''];
+/** Řez, situace nebo půdorys, který okno ukazuje. */
+const viewIn = (s: Session, i: number) =>
+  windowSection(s, i) ?? windowSite(s, i) ?? s.model.views[s.windows[i]?.viewId ?? ''];
 
 type Target = { key: string; kind: '2d' | '3d'; index: number } | { error: ToolReply };
 
 const NO_3D = fail('no-3d', 'Okno 3D není otevřené – nejdřív app_view {"mode": "3d"}.');
 
-/** Které plátno snímat: active / plan / 3d / id pohledu (půdorysného nebo 3D). */
+/** Které plátno snímat: active / plan / 3d / id pohledu (půdorys, řez, 3D). */
 function resolve(s: Session, target: string): Target {
   const solo3d = view3d(s).open && view3d(s).solo;
   const plan = (index: number): Target => ({ key: planKey(index), kind: '2d', index });
@@ -39,7 +40,7 @@ function resolve(s: Session, target: string): Target {
     if (active3d(s).id !== target) return { error: hint(`3D okno ukazuje jiný 3D pohled než ${target}`) };
     return { key: '3d', kind: '3d', index: -1 };
   }
-  if (s.model.views[target]) {
+  if (s.model.views[target] ?? s.model.sections[target]) {
     const i = s.windows.findIndex((_, k) => viewIn(s, k)?.id === target);
     if (i < 0 || solo3d) return { error: hint(`Pohled ${target} není otevřený v žádném okně`) };
     return plan(i);
@@ -73,7 +74,7 @@ function caption(
     return { kind, view: { id: v.id, name: v.name }, storey: null, scale: null, selection };
   }
   const v = viewIn(s, index);
-  const storey = v ? (s.model.storeys[v.storeyId]?.name ?? null) : null;
+  const storey = v && 'storeyId' in v ? (s.model.storeys[v.storeyId]?.name ?? null) : null;
   return { kind, view: { id: v?.id ?? '', name: v?.name ?? '' }, storey, scale: v?.scale ?? null, selection };
 }
 
@@ -83,7 +84,7 @@ export async function liveCapture(s: Session, args: Record<string, unknown>): Pr
   const max = Math.max(200, Math.min(CAPTURE_MAX_PX, Math.round(asked)));
   const t = resolve(s, target);
   if ('error' in t) return t.error;
-  const surface = await waitSurface(s, t.key);
+  const surface = await waitSurface(s, t.key, t.kind === '2d' ? windowSection(s, t.index)?.id : undefined);
   if (!surface) return fail('no-canvas', 'Plátno pohledu se nevykreslilo (okno je zavřené nebo skryté).');
   const canvas = surface.draw();
   if (!canvas.width || !canvas.height)

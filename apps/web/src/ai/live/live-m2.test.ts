@@ -41,6 +41,22 @@ describe(`${P} – pohled a výběr pro AI`, () => {
     expect(view3d(s).open).toBe(false);
   });
 
+  it('nález z praxe 2026-12-31 / most: app_view otevře i řez a app_state ho ohlásí jako pohled, kde se pracuje', async () => {
+    const s = app();
+    const sec = Object.values(s.model.sections)[0];
+    const view = { id: sec?.id, name: sec?.name, storey: null, scale: sec?.scale, mode: '2d' };
+    expect(await runLiveCall(s, 'app.view', { viewId: sec?.id })).toMatchObject({ ok: true, data: { view } });
+    expect(runLiveTool(s, 'app.state', {}).data).toMatchObject({
+      view,
+      windows: [{ viewId: sec?.id, name: sec?.name, active: true }],
+    });
+    // Půdorys pod řezem teď vidět není.
+    const plan = s.view.id;
+    expect((await runLiveCall(s, 'app.capture', { target: plan })).error?.code).toBe('not-shown');
+    await runLiveCall(s, 'app.view', { viewId: plan });
+    expect(runLiveTool(s, 'app.state', {}).data).toMatchObject({ view: { id: plan } });
+  });
+
   it(`${P}: app_view zoomTo na prvky přiblíží výřez; prvek jiného podlaží = not-in-view`, async () => {
     const s = app();
     const wall = Object.values(s.model.elements)

@@ -80,10 +80,11 @@ programu (projekt, pohled, výběr, nástroj, kroky Zpět a chyby programu od p�
 Jako MCP pro 3ds Max: po každém zápisu si AI udělá **snímek plátna** a podívá se, jestli výsledek odpovídá
 zadání; když ne, opraví ho (nejvýš tři kola, pak se zeptá tebe). Snímek vidíš i ty v Claude Code.
 
-- `app_capture` – snímek toho, co vidíš: půdorys aktivního okna s výběrem, úchopy a kótami, nebo 3D okno
+- `app_capture` – snímek toho, co vidíš: půdorys nebo řez v aktivním okně s výběrem, úchopy a kótami, nebo 3D okno
   (delší strana nejvýš 1 600 px). Když cíl není vidět (3D zavřené), AI dostane radu, jak ho ukázat.
 - `app_view` – AI přepne pohled, podlaží, 2D / 3D a přiblíží na prvek, aby si ho prohlédla. Mění jen to, co
   program ukazuje – model ani Zpět ne. Můžeš si to pak přepnout zpět jako obvykle.
+  Snímky jdou i ze záložky, která je zrovna schovaná za jiným oknem.
 - `app_selection` – AI vybere prvky, o kterých mluví (jako klik myší); vidíš je zvýrazněné.
 - `app_state › errors` – chyby programu od připojení (pád části rozhraní, chyba v konzoli); AI pozná, že
   program něco nezvládl, i když kresba vypadá dobře.
