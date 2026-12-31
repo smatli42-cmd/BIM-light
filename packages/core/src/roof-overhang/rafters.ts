@@ -30,8 +30,14 @@ function gableStrip(e: EdgeLine, width: number): HalfSpace {
  * Díly krokví v přesahu roviny `plane`: okap = vně hrany i a uvnitř okapových hran před ní (disjunktní
  * konvexní kusy, roh patří okapu), štít = vně štítu, uvnitř všech okapů a v pásu šířky krokve u čela.
  */
-export function rafterPieces(geo: RoofGeometry, plane: number, offset: number, width: number): RafterPiece[] {
-  const { eave, gable } = overhangEdges(geo, plane);
+export function rafterPieces(
+  geo: RoofGeometry,
+  plane: number,
+  offset: number,
+  width: number,
+  joined?: number,
+): RafterPiece[] {
+  const { eave, gable } = overhangEdges(geo, plane, joined);
   const edge = (i: number) => geo.edges[i] as EdgeLine;
   const inside = (is: readonly number[]) => is.map((i) => insideEdge(edge(i), offset));
   const eaves = eave.map((i, k) => ({

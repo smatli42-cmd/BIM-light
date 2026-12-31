@@ -34,7 +34,13 @@ function ridgeDormer(drop = 0) {
   return { m, main, roof, g, sv, edge: d.edge };
 }
 
-const near = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 1;
+const apart = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+/** Leží bod na obvodu plochy (vrchol nebo hrana, do 1 mm)? */
+const onRing = (p: Vec3, ring: readonly Vec3[]) =>
+  ring.some((a, i) => {
+    const b = ring[(i + 1) % ring.length] as Vec3;
+    return apart(p, a) + apart(p, b) - apart(a, b) < 1e-3 || apart(p, a) < 1;
+  });
 
 describe(`${H}: střecha vikýře začíná na hřebeni jako druhá rovina téže střechy`, () => {
   it(`${H}: pod střechou vikýře mezi zlomem a hřebenem nezůstane kus roviny hlavní střechy (žádný klín)`, () => {
@@ -54,14 +60,16 @@ describe(`${H}: střecha vikýře začíná na hřebeni jako druhá rovina též
   it(`${H}: každá vrstva vikýře se v hřebeni potká pokosem se stejnou vrstvou protější roviny`, () => {
     const { m, main, roof, edge } = ridgeDormer();
     const back = roofSolidsCut(m, main).filter((x) => x.plane !== edge);
-    const own = roofSolidsCut(m, roof);
+    // Díly krokví v přesahu (roof-overhang/rafters.ts) k hřebeni nesahají.
+    const own = roofSolidsCut(m, roof).filter((x) => !x.rafter);
     expect(own.length).toBeGreaterThan(0);
     for (const s of own) {
       const pts = [...s.bottom, ...s.top];
       const shared = back
         .filter((b) => b.layer === s.layer)
-        .map((b) => pts.filter((p) => [...b.bottom, ...b.top].some((q) => near(p, q))).length);
-      // Společná pokosová plocha = 4 vrcholy (dva na spodním a dva na horním líci).
+        .map((b) => pts.filter((p) => [b.bottom, b.top].some((ring) => onRing(p, ring))).length);
+      // Společná pokosová plocha = 4 vrcholy (dva na spodním a dva na horním líci); vrstvy pod krokvemi končí u bočnic,
+      // jejich vrcholy proto leží na hraně širší protější vrstvy.
       expect(Math.max(0, ...shared), `vrstva ${s.layer}`).toBeGreaterThanOrEqual(4);
     }
   });

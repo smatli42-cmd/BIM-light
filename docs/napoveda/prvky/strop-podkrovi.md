@@ -35,7 +35,8 @@ výkazu a IFC.
 
 Prodloužení skončí nejdál na líci stěny, která prochází výškou stropu, na sousedním stropě nebo na obrysu
 střechy. Střecha přijde o společné vrstvy jen nad stropem: nad stěnou vedle něj zůstane celá skladba a připojená
-stěna k ní dosáhne. Otvor ve stropu platí i pro prodlouženou část.
+stěna k ní dosáhne. Otvor ve stropu platí i pro prodlouženou část. Dva stropy stejné skladby na sraz a stejný
+materiál stropu a střechy jsou v řezu jedna plocha bez dělicí čáry.
 
 ## Typický postup – podkroví se stropem pod hřebenem
 

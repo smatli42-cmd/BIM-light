@@ -108,11 +108,9 @@ export function roofPlaneAreas(
     const holes = [...open, ...windows, ...endedAreas(pairs, p.edge, p.polygon)];
     const sloped = (plan: number) => plan / p.normal.z / 1e6;
     const area = p.area / 1e6 - sloped(holeArea(p.polygon, holes));
-    const { eave, gable } = overhangEdges(geo, p.edge);
-    const keep = roof.joinRoof
-      ? []
-      : [...eave, ...gable].flatMap((i) => (geo.edges[i] ? [insideEdge(geo.edges[i], offset)] : []));
-    const strips = roof.joinRoof ? [] : overhangStrips(geo, p.edge);
+    const { eave, gable } = overhangEdges(geo, p.edge, roof.joinRoof?.edge);
+    const keep = [...eave, ...gable].flatMap((i) => (geo.edges[i] ? [insideEdge(geo.edges[i], offset)] : []));
+    const strips = overhangStrips(geo, p.edge);
     const body = slideStrips(
       p.polygon,
       stripCuts(geo, strips, (_, e) => insideEdge(e, offset).k),

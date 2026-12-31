@@ -22,7 +22,8 @@ se počítají najednou: **čelní stěna**, dvě **bočnice** (trojúhelníky m
 **Střecha vikýře** dobíhá výchozím nastavením **na hřeben**: horní líc vzadu leží přesně na hřebeni hlavní
 střechy a sklon se dopočítá z výšky čela (*Pod hřebenem o* ji sníží). Volba *Zadaným sklonem* nechá sklon
 na tobě – střecha vikýře pak končí v ploše hlavní střechy. V obou případech se vrstvy střechy vikýře
-seříznou horním lícem hlavní střechy (žádný klín ani překryv v řezu ani ve 3D).
+seříznou horním lícem hlavní střechy (žádný klín ani překryv v řezu ani ve 3D). Přesah vikýře se chová jako přesah
+hlavní střechy (viz [Přesah střechy](napoveda:presah-strechy)): krokve v něm jsou dřevo, podhled končí u stěny.
 
 Výška čela se měří od spodku čela (horní líc hlavní střechy, u fasády spodek stěny) ke spodnímu líci krokví
 vikýře. Když se vikýř do roviny střechy nevejde (je moc vysoký nebo blízko hřebene), nástroj ho nevloží

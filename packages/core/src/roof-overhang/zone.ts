@@ -37,9 +37,8 @@ export function overhangZone(
   plane: number,
   q: Vec2,
 ): OverhangZone | null {
-  if (roof.joinRoof) return null;
   const offset = overhangOffset(model, roof);
-  const { eave, gable } = overhangEdges(geo, plane);
+  const { eave, gable } = overhangEdges(geo, plane, roof.joinRoof?.edge);
   const below = (h: HalfSpace) => h.n.x * q.x + h.n.y * q.y < h.k - 0.5;
   const out = (is: readonly number[]) =>
     is.some((i) => {

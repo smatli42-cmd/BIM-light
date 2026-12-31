@@ -26,9 +26,14 @@ const cross = (a: EdgeLine, b: EdgeLine) => a.d.x * b.d.y - a.d.y * b.d.x;
 
 /**
  * Hrany obrysu, za kterými má rovina přesah: vlastní hrana (okap), sousední hrany v konvexních rozích
- * (roh valby – přesah za sousední zdí) a štíty, na které rovina naráží. Úžlabí (vnitřní roh) se nebere.
+ * (roh valby – přesah za sousední zdí) a štíty, na které rovina naráží. Úžlabí (vnitřní roh) ani hrana `joined`,
+ * kterou je střecha napojená na jinou (vikýř), se nebere.
  */
-export function overhangEdges(geo: RoofGeometry, plane: number): { eave: number[]; gable: number[] } {
+export function overhangEdges(
+  geo: RoofGeometry,
+  plane: number,
+  joined?: number,
+): { eave: number[]; gable: number[] } {
   // eave[0] = vlastní hrana roviny, další = sousední okapy v konvexních rozích.
   const p = geo.planes.find((q) => q.edge === plane);
   const own = geo.edges[plane];
@@ -46,5 +51,9 @@ export function overhangEdges(geo: RoofGeometry, plane: number): { eave: number[
     const g = b.kind === 'gable' && !b.abut ? geo.edges[b.edge] : undefined;
     return b.kind === 'gable' && g && !crossed(own, g) ? [b.edge] : [];
   });
-  return { eave: [plane, ...side], gable: [...new Set(gable)].filter((g) => !side.includes(g)) };
+  const free = (i: number) => i !== joined;
+  return {
+    eave: [plane, ...side].filter(free),
+    gable: [...new Set(gable)].filter((g) => !side.includes(g) && free(g)),
+  };
 }

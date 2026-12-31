@@ -41,8 +41,8 @@ const layersWith = (model: Model, layers: readonly WallLayer[], b: LayerOverhang
   new Set(layers.flatMap((_, i) => (layerOverhang(layers, i, model.materials) === b ? [i] : [])));
 
 /**
- * Ořez vrstev „končí u stěny“ a „jen krokve“ po rovinách. Střecha napojená na jinou střechu (vikýř) zatím přesah po zónách
- * nemá – Rozhodl Code (STAV-strechy).
+ * Ořez vrstev „končí u stěny“ a „jen krokve“ po rovinách. U střechy napojené na jinou střechu (vikýř) platí na všech
+ * hranách kromě napojené.
  */
 export function overhangClips(
   model: Model,
@@ -50,20 +50,20 @@ export function overhangClips(
   geo: RoofGeometry,
   layers: readonly WallLayer[],
 ): OverhangClip[] {
-  if (roof.joinRoof) return [];
   const stop = layersWith(model, layers, 'stop');
   const rafters = layersWith(model, layers, 'rafters');
   if ((!stop.size && !rafters.size) || stop.size === layers.length) return [];
   const offset = overhangOffset(model, roof);
+  const joined = roof.joinRoof?.edge;
   const width = rafterWidth(model, roof);
   const j = roofWallJunction(model, roof);
   const inner = new Set(j ? layers.flatMap((_, i) => (i < j.first ? [i] : [])) : []);
   return geo.planes.map((p) => {
-    const { eave, gable } = overhangEdges(geo, p.edge);
+    const { eave, gable } = overhangEdges(geo, p.edge, joined);
     const edges = [...eave, ...gable].flatMap((i) => (geo.edges[i] ? [[i, geo.edges[i]] as const] : []));
     const keep = edges.map(([, e]) => insideEdge(e, offset));
     const wallKeep = edges.map(([i, e]) => wallFace(e, offset, j?.inner.get(i)));
-    const pieces = rafters.size ? rafterPieces(geo, p.edge, offset, width) : [];
+    const pieces = rafters.size ? rafterPieces(geo, p.edge, offset, width, joined) : [];
     const band = overhangStrips(geo, p.edge);
     const strips = stripCuts(geo, band, (_, e) => insideEdge(e, offset).k);
     const wallStrips = stripCuts(geo, band, (i, e) => wallFace(e, offset, j?.inner.get(i)).k);

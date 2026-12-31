@@ -8,6 +8,7 @@ import type { Model } from '../model/types.ts';
 import { cutRoofSolids, roofHoles } from '../roof/holes.ts';
 import { cutPairs } from '../roof/overlap-cut.ts';
 import { overlapPairs } from '../roof/overlap-zones.ts';
+import { faceAt, roofJoinPair } from '../roof/join.ts';
 import { roofGeometry, type RoofGeometry, type RoofPlane } from '../roof/planes.ts';
 import { roofPlaneSurfaces, type RoofSolid } from '../roof/solids.ts';
 import type { Roof, Soffit } from '../roof/types.ts';
@@ -55,30 +56,32 @@ function slabOf(model: Model, roof: Roof, geo: RoofGeometry, p: RoofPlane, s: So
   return bottom && top ? { bottom, top } : null;
 }
 
-/** Tělesa podbití střechy (okap a štít); prázdné = typ podbití nemá nebo střecha je vikýř. */
+/** Tělesa podbití střechy (okap a štít); prázdné = typ podbití nemá. U vikýře jen nad krytinou hlavní střechy. */
 export function roofSoffits(
   model: Model,
   roof: Roof,
   geo: RoofGeometry = roofGeometry(model, roof),
 ): SoffitSolid[] {
   const o = model.roofTypes[roof.typeId]?.overhang;
-  if (!o || roof.joinRoof || (!o.eave && !o.gable)) return [];
+  if (!o || (!o.eave && !o.gable)) return [];
   const offset = overhangOffset(model, roof);
+  const j = roofJoinPair(model, roof);
+  const above = j ? [faceAt(j.under === null ? j.main : { ...j.main, plane: j.under }, j.main.top)] : [];
   const all = geo.planes.flatMap((p) => {
-    const { eave, gable } = overhangEdges(geo, p.edge);
-    const own = geo.edges[eave[0] ?? -1];
+    const { eave, gable } = overhangEdges(geo, p.edge, roof.joinRoof?.edge);
+    const own = geo.edges[p.edge];
     if (!own) return [];
     const out: SoffitSolid[] = [];
-    if (o.eave) {
+    if (o.eave && eave.includes(p.edge)) {
       const slab = slabOf(model, roof, geo, p, o.eave, o.eave.placement === 'horizontal');
-      if (slab) out.push(...solid(roof, p, o.eave, 'eave', slab, [outsideEdge(own, offset)]));
+      if (slab) out.push(...solid(roof, p, o.eave, 'eave', slab, [outsideEdge(own, offset), ...above]));
     }
     const strips = overhangStrips(geo, p.edge).map((s) => [s.edge, [s.above]] as const);
     if (o.gable)
       for (const [g, part] of [...gable.map((i) => [i, []] as const), ...strips]) {
         const e = geo.edges[g];
         const slab = e ? slabOf(model, roof, geo, p, o.gable, false) : null;
-        const keep = e ? [outsideEdge(e, offset), insideEdge(own, offset), ...part] : [];
+        const keep = e ? [outsideEdge(e, offset), insideEdge(own, offset), ...part, ...above] : [];
         if (slab) out.push(...solid(roof, p, o.gable, 'gable', slab, keep));
       }
     return out;

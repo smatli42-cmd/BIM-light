@@ -31,6 +31,7 @@ Krov (S4) je v `docs/STAV-krov.md`.
 - Otvor v napojeném stropu (schváleno uživatelem 2026-12-01): ve 3D se vyřízne přes všechny vrstvy
   (`view3d/ceiling-mesh.ts`), v řezu mezera, ve výkazu plocha bez otvorů a objem bez otvoru, v IFC
   `IfcOpeningElement`; ve scéně `strop-strecha` otvor pro půdní schody 1200 × 700.
+- Stejný materiál desek a střech stejného stavu je v řezu jedna plocha i při překryvu (31. 12. 2026, `section/joins.ts`).
 
 ### Vršek stěny – názvy podlaží, Ke střeše vždy, panel nástroje Stěna, 2026-11-29 (připomínka uživatele; scéna `?ukazka=strecha-podlazi`)
 
@@ -44,7 +45,6 @@ Krov (S4) je v `docs/STAV-krov.md`.
   K desce / Ke střeše = nový parametr **`attachTop`** (`slab` / `roof`) – připojí se stěny, nad kterými
   deska / střecha je, ostatní mají výšku podlaží nad (`commands/wall/attach-new.ts`). Platí pro stěnu,
   oblouk, obdélník i stěnu z hrany.
-- Jiné seznamy „Podlaží + n“ v programu nejsou (desky, trámy, místnosti mají výšku číslem).
 - Testy `wall-height/top-choices.test.ts`, AI `ai/scenario-wall-top.test.ts`, e2e `vyska.spec.ts`,
   `strechy-3d-odpojeni.spec.ts` (znovu Ke střeše), `strecha-podlazi.spec.ts` (panel nástroje Stěna).
 
@@ -264,7 +264,7 @@ Krov (S4) je v `docs/STAV-krov.md`.
   4. Štít má stejné vrstvy v přesahu jako okap (jedna volba u vrstvy). Roh přesahu patří podbití okapu.
   5. Ořez platí pro výstupy (řez, 3D, IFC, popis skladby); geometrie rovin, napojení stěn ke střeše a půdorys
      střechy berou celé vrstvy. Zakrývání v pohledu za řezem bere obálku střechy (přesah uzavírá podbití).
-  6. Střecha napojená na jinou střechu (vikýř) zatím přesah po zónách nemá (souběh se session vikýř).
+  6. Střecha napojená na jinou (vikýř, i odpojený) má přesah po zónách na všech hranách kromě napojené (31. 12.).
   7. Úžlabí (vnitřní roh obrysu) se jako hranice přesahu nebere; v konvexních rozích valby hranici dělají
      obě sousední zdi.
 - **P3 přesahu – výkaz střech, klempíř, čelní prkno a žlab (2026-12-17, zadání koordinátora; přepínač

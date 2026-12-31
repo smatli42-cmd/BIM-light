@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { difference, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import { sequentialIds } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { roofLayers } from '../roof/queries.ts';
+import { layerOverhang } from '../roof-overhang/clips.ts';
 import { roofCut, roofProjection } from '../roof/section.ts';
 import { roofSolidsCut, solidTriangles } from '../roof/solids.ts';
 import type { Roof } from '../roof/types.ts';
@@ -51,10 +53,19 @@ describe(`${H}: střecha vikýře a hlavní střecha (scéna vikyr-strecha)`, ()
     expect(topZ(m, slope)).toBeLessThan(topZ(m, main) - 500);
   });
 
-  it(`${H} / šipka 4: okap střechy vikýře – všechny vrstvy dojdou až na přesah (nic useknutého)`, () => {
+  // Nálezy z praxe 30. 12. 2026: přesah vikýře jako u hlavní střechy – krokve jako dřevo, vrstvy pod nimi u stěny.
+  it(`${H} / šipka 4: okap střechy vikýře – krokve a všechny vrstvy nad nimi dojdou až na přesah (nic useknutého)`, () => {
     const { m, dormers, f, s } = scene('vikyr-strecha', 'Řez vikýři');
     for (const d of dormers) {
-      const ends = roofCut(m, d, f, s.range).map((p) => {
+      const layers = roofLayers(m, d);
+      const over = (i: number) => layerOverhang(layers, i, m.materials) !== 'stop';
+      const parts = roofCut(m, d, f, s.range).filter((p) => p.layer !== undefined && over(p.layer));
+      expect(parts.some((p) => p.part === 'rafter')).toBe(true);
+      // Krokve: uvnitř izolace, v přesahu dřevo – rozhoduje konec celé vrstvy.
+      const byLayer = [...new Set(parts.map((p) => p.layer))].map((l) => ({
+        shapes: parts.filter((p) => p.layer === l).flatMap((p) => p.shapes),
+      }));
+      const ends = byLayer.map((p) => {
         const us = p.shapes.flatMap((x) => x.outer.map((q) => q.x));
         return [Math.min(...us), Math.max(...us)];
       });
