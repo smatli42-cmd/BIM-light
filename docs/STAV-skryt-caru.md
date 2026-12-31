@@ -68,5 +68,5 @@ Místnost 4000 × 3000 mm uvnitř, zdi 300 mm (vnější roh −300, −300), p�
 
 ## Formát dat
 
-Číslo 202 (nové nepovinné pole `hiddenLines` u pohledu a řezu); 201 patří žaluziím. Do odeslání žaluzií je krok 200 jen
-zástupný, po přenesení na `main` se vezme jejich krok a otisky převodů se zapíšou znovu.
+Číslo 202: nové nepovinné pole `hiddenLines` u pohledu a řezu. Starší soubor ho nemá a kreslí všechny čáry, převod nic nemění
+(201 je výpis stínění).
