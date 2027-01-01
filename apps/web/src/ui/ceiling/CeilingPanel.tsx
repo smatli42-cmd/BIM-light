@@ -1,6 +1,13 @@
 // Panel podhledu místo info boxu (docs/navrh-podhledy.md 5): nástroj Podhled, jeden vybraný podhled, nebo víc podhledů
 // najednou. Stejné díly jako schválený levý panel nábytku.
-import { solvedCeiling, type Ceiling, type CeilingSolved, type Fixture } from '@bim-light/core';
+import {
+  dormerOf,
+  dormerPart,
+  solvedCeiling,
+  type Ceiling,
+  type CeilingSolved,
+  type Fixture,
+} from '@bim-light/core';
 import { deleteCeilings } from '../../session/ceiling-state.ts';
 import { openEdgeOf } from '../../session/ceiling-edge.ts';
 import { openLevelPage } from '../../session/ceiling-level.ts';
@@ -99,9 +106,30 @@ function pageKey(s: Session, shown: Shown): string {
   return edge.kind === 'wall' ? edge.wallId : `${edge.a}|${edge.b}`;
 }
 
+/** Rovný podhled vikýře: výšku a zapnutí má vikýř, odsud na něj jde přejít. */
+function DormerLink({ s, shown }: { s: Session; shown: Shown }) {
+  const own = Array.isArray(shown) && shown.length === 1 ? (shown[0] as { id: string }) : undefined;
+  const d = own && dormerOf(s.model, own.id);
+  const part = d && (dormerPart(s.model, d, 'front') ?? dormerPart(s.model, d, 'roof'));
+  if (!part) return null;
+  const key = part.category === 'wall' ? 'wallIds' : 'roofIds';
+  return (
+    <p class="muted" data-testid="ceiling-dormer">
+      Podhled patří vikýři, světlou výšku nastavíš u něj.{' '}
+      <button
+        data-testid="ceiling-dormer-open"
+        onClick={() => (s.selection.only(key, [part.id]), s.changed())}
+      >
+        Nastavení vikýře
+      </button>
+    </p>
+  );
+}
+
 export const CeilingPanel = ({ s, shown }: { s: Session; shown: Shown }) => (
   <aside key={pageKey(s, shown)} class="infobox panel cab-editor-props cab-r7-panel" data-testid="infobox">
     <div class="cm cp cl" data-testid="ceiling-panel">
+      <DormerLink s={s} shown={shown} />
       <Body s={s} shown={shown} />
     </div>
   </aside>

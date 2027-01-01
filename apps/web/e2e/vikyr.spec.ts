@@ -134,7 +134,9 @@ test('návrh podkroví 4 / vikýř: rovný podhled v info boxu, hloubka, čelo a
     .toBe(2);
   const ceilings = () => page.evaluate(() => Object.keys(window.__bim?.model().ceilings ?? {}).length);
   await page.getByTestId('tool-select').click();
+  // Klik doprostřed vikýře trefí jeho podhled, odkaz v panelu vede na vikýř.
   await clickAt(page, 2600, 2000);
+  await page.getByTestId('ceiling-dormer-open').click();
   await expect(page.getByTestId('dormer-info')).toBeVisible();
   const sizes = page.getByTestId('dormer-ceiling-sizes');
   await expect(sizes).toContainText('hluboký 1851 mm, čelo vzadu 161 mm');
