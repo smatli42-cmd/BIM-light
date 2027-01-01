@@ -7,6 +7,7 @@ import { wallQuantities } from '../schedule/quantities.ts';
 import { exactCutRows } from '../section/content.ts';
 import { wallCut } from '../section/cut.ts';
 import { sectionFrame } from '../section/frame.ts';
+import { drawSection } from '../section/index.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import { wallSolids } from '../solids-3d/index.ts';
 import { fixture } from '../testing/fixture.ts';
@@ -131,4 +132,39 @@ describe('nálezy z praxe 31. 12. / kaslík u konce boční zdi vikýře', () =>
       });
     },
   );
+});
+
+describe('nálezy z praxe 1. 1. 2027 / řez těsně za bokem vikýře', () => {
+  /** Silné čáry (obrys řezu) kolem trámu v řezu v místě `x`, bez čar zdí. */
+  const strong = (f: ReturnType<typeof fixture>, x: number) => {
+    const [id = ''] = f.run('section.create', { start: vec(x, 0), end: vec(x, 6000) });
+    const out = new Set<string>();
+    for (const p of drawSection(f.model, id).primitives) {
+      if (p.kind !== 'line' || p.source?.role !== 'obrys') continue;
+      if (f.model.elements[p.source.elementId ?? '']?.category === 'wall') continue;
+      p.points.slice(1).forEach((b, i) => {
+        const ends = [p.points[i]!, b];
+        if (ends.some((q) => q.x < 1000 || q.x > 1500 || q.y > CEILING + 190)) return;
+        out.add(
+          ends
+            .map((q) => `${Math.round(q.x)},${Math.round(q.y)}`)
+            .sort()
+            .join(' '),
+        );
+      });
+    }
+    return [...out].sort();
+  };
+
+  it.each([0, THICK])('u konce úseku kaslíku nezbydou čáry desek a fólie navíc (otvor %i)', (hole) => {
+    const { f } = corner(hole, 1100);
+    const [b] = solvedBoxes(f.model);
+    const ends = b!.spans.map((s) => s.s1 + b!.hull.frame.o.x);
+    expect(ends.length).toBeGreaterThan(2);
+    for (const end of ends) {
+      const far = strong(f, end - 60);
+      for (const d of [3, 8, 25])
+        expect({ end, d, lines: strong(f, end - d) }).toEqual({ end, d, lines: far });
+    }
+  });
 });

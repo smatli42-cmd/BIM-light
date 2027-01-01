@@ -10,23 +10,53 @@ import { at } from './types.ts';
 const MIN_AREA = 1;
 /** Odchylka bodu od přímky sousedů (mm). */
 const STRAIGHT = 0.006;
+/** Bod přesně na hraně, jen s chybou výpočtu (mm). */
+const EXACT = 1e-6;
+/** Bod takhle blízko rohu (mm) by ho při vypouštění zastoupil. */
+const BESIDE = 0.1;
 
 /** Leží b na úsečce a–c (rovně dál, ne zpět)? */
-function straight(a: Vec2, b: Vec2, c: Vec2): boolean {
+function straight(a: Vec2, b: Vec2, c: Vec2, tol = STRAIGHT): boolean {
   const [dx, dy] = [c.x - a.x, c.y - a.y];
   const l = Math.hypot(dx, dy);
-  if (l < STRAIGHT) return Math.hypot(b.x - a.x, b.y - a.y) < STRAIGHT;
+  if (l < tol) return Math.hypot(b.x - a.x, b.y - a.y) < tol;
   const ahead = (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y) >= 0;
-  return ahead && Math.abs((b.x - a.x) * dy - (b.y - a.y) * dx) / l <= STRAIGHT;
+  return ahead && Math.abs((b.x - a.x) * dy - (b.y - a.y) * dx) / l <= tol;
+}
+
+/** Zahýbá obrys v bodě `b` ostře (přes 30°)? Oblouk z krátkých úseček ne. */
+function turns(a: Vec2, b: Vec2, c: Vec2): boolean {
+  const [u, v] = [
+    { x: b.x - a.x, y: b.y - a.y },
+    { x: c.x - b.x, y: c.y - b.y },
+  ];
+  return u.x * v.x + u.y * v.y < Math.cos(Math.PI / 6) * Math.hypot(u.x, u.y) * Math.hypot(v.x, v.y);
+}
+
+/**
+ * Bez bodů, které leží přesně na hraně těsně vedle ostrého rohu: řez tam protne úhlopříčku trojúhelníků rovného boku.
+ * Při vypouštění bodů v přímce by zůstal takový bod a zmizel by roh (fólie kaslíku, nález z praxe 1. 1. 2027).
+ */
+function withoutBeside(r: readonly Vec2[]): readonly Vec2[] {
+  const point = (i: number) => at(r, (i + r.length) % r.length);
+  const out = r.filter((p, i) => {
+    const corner = [-1, 1].some((k) => {
+      const q = point(i + k);
+      return Math.hypot(p.x - q.x, p.y - q.y) < BESIDE && turns(p, q, point(i + 2 * k));
+    });
+    return !(corner && straight(point(i - 1), p, point(i + 1), EXACT));
+  });
+  return out.length < 3 ? r : out;
 }
 
 /** Smyčka bez opakovaných bodů a bodů v přímce (proti poslednímu ponechanému – oblouk se nenarovná). */
 export function withoutStraight(loop: readonly Vec2[]): Vec2[] {
-  const r = loop.filter((p, i) => {
+  const distinct = loop.filter((p, i) => {
     const q = at(loop, (i + loop.length - 1) % loop.length);
     return Math.hypot(p.x - q.x, p.y - q.y) > 1e-6;
   });
-  if (r.length < 3) return r;
+  if (distinct.length < 3) return distinct;
+  const r = withoutBeside(distinct);
   // Obchůzka začíná v krajním bodě (jistý roh), aby předchůdce každého bodu byl opravdu ponechaný bod – shluk
   // bodů v rohu (zaoblení stažené skoro na ostro) by jinak zahodil celý obrys.
   const first = r.reduce(

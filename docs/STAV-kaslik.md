@@ -80,6 +80,8 @@ Rozhodl Code (potvrdil uživatel 1. 1. 2027):
    spojování jako strop. Platí pro obě volby čela. Za kaslíkem v šikmině střechu dál neřeže, tam se ke střeše připojí.
 4. Zeď připojená ke střeše, která pod okraj rovného stropu zasáhne o méně než svou tloušťku, končí celá u podhledu šikminy.
    Delší část pod stropem jde jako dřív až k vrstvám nad ním.
+5. Krátké silné čáry desek a fólie v řezu do 50 mm od místa, kde se mění bok kaslíku (bok vikýře, konec trámu), byly chybou
+   kresby řezu: řez sítí vynechal roh fólie. Tvar tělesa, 3D, výkaz ani IFC se nemění.
 
 ## Otevřené
 
