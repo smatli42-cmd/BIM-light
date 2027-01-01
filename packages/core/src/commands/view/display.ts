@@ -9,6 +9,7 @@ import { withPenWidth } from '../../style/pens.ts';
 import type { Category } from '../../model/categories.ts';
 import type { CategoryGraphics, DisplaySettings, GraphicEffect, Style } from '../../style/types.ts';
 import { detailOf, layerState, phaseFilterOf } from '../../view/effective.ts';
+import { hatchNodeId } from '../../view/hatch-layers.ts';
 import type { GraphicView } from '../../view/types.ts';
 import { styleOf, viewOf } from '../lookup.ts';
 import { putSection } from '../section/section.ts';
@@ -27,7 +28,14 @@ function mergedCategories(style: Style, local: CategoryGraphics = {}): CategoryG
 
 /** Nový styl z účinného stavu pohledu (půdorys, řez, pohled na fasádu) a nastavení zobrazení, kde už je. */
 function styleFromView(d: DisplaySettings, view: GraphicView, style: Style, name: string, newId: () => Id) {
-  const states = Object.fromEntries(Object.keys(d.layers).map((id) => [id, layerState(d, view, id)]));
+  const joints = view.local.detail === 'coarse' ? hatchNodeId(d, 'finish') : null;
+  const states = Object.fromEntries(
+    Object.keys(d.layers).map((id) => {
+      const st = layerState(d, view, id);
+      // Spárořez vypíná hrubá podrobnost zvolená ve výkresu, ne ta ze stylu: ve stylu ho drží skrytý vrstva.
+      return [id, id === joints ? { ...st, visible: false } : st];
+    }),
+  );
   const combo = { id: newId(), name, states };
   // Pravidla pohledu jdou do vlastní kombinace přepisů nového stylu (před pravidla stylu).
   const baseCombo = view.local.overrideCombinationId ?? style.overrideCombinationId;

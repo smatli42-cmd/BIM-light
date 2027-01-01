@@ -73,6 +73,15 @@ describe(`${P}: Šrafy › Spárořez`, () => {
     expect(e.plan()).toEqual([]);
   });
 
+  it(`${P}: hrubá podrobnost okna spáry vypne a Uložit jako nový styl je nevrátí`, () => {
+    const e = editor();
+    e.run('view.setDetail', { viewId: e.viewId, detail: 'coarse' });
+    const before = drawView(e.ed.model, e.viewId).primitives;
+    expect(joints(before)).toEqual([]);
+    e.run('style.saveFromView', { viewId: e.viewId, name: 'Hrubý' });
+    expect(drawView(e.ed.model, e.viewId).primitives).toEqual(before);
+  });
+
   it(`${P}: kombinace „Bez šraf“ skryje šrafy řezu, povrchové i úpravy povrchů`, () => {
     const e = editor();
     const combo = Object.values(e.ed.model.display.layerCombinations).find((c) => c.name === 'Bez šraf');
