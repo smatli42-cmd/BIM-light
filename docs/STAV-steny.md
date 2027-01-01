@@ -372,7 +372,7 @@ Stěny Z1:
    pozednice po délce opravdu leží, u konce zdi i v rohu; přerušená pozednice (vikýř) nechá zeď mezi kusy jako bez ní.
    Štít v rohu dojde vedle izolace okapové zdi také pod bednění, aby mezi nimi nezůstala díra. Výplň se počítá do objemu
    zdi a ve výkazu má vlastní řádek. Přenést vlastnosti (pipeta) bere i tuto volbu.
-10. Věnec na zdi (1. 1. 2027, [návrh](navrh-podkrovi-detaily.md) 5, `ring-beam/level.ts`, formát 207, scéna
+11. Věnec na zdi (potvrdil uživatel 1. 1. 2027 „Schvaluji obojí“, [návrh](navrh-podkrovi-detaily.md) 5, `ring-beam/level.ts`, formát 207, scéna
    `?ukazka=venec`): vlastnost zdi, ne typu. Ukládá se jen výška a zvolený materiál; poloha se počítá jako pás výšek,
    ve kterém má nosná vrstva materiál věnce, takže ho stejně čte řez, půdorys, pohled, 3D, výkaz i IFC. U štítu je věnec
    ve výšce okapové zdi, aby obíhal dům v jedné rovině, zdivo štítu pokračuje nad ním. Délka se měří po ose nosné vrstvy

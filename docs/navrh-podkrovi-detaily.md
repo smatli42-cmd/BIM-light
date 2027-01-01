@@ -1,6 +1,6 @@
 # Detaily podkroví: pozednice, věnec, okap a podhled vikýře, kaslík
 
-Stav: **návrh z 1. 1. 2027.** Kapitola 1 (zeď pod pozednicí) je hotová a schválená uživatelem 1. 1. 2027. Obrázky jsou vlastní schémata, míry
+Stav: **návrh z 1. 1. 2027.** Kapitoly 1 (zeď pod pozednicí) a 5 (věnec) jsou hotové a schválené uživatelem 1. 1. 2027. Obrázky jsou vlastní schémata, míry
 v příkladech jsou vymyšlené.
 
 ## Shrnutí na jednu obrazovku
@@ -209,6 +209,7 @@ vyjde, dno druhého kaslíku ale přepiš ručně na stejnou výšku. V místě 
 ## Rozhodl Code (změnitelné)
 
 1. Věnec je vlastnost **zdi**, ne jejího typu. Stejné zdivo bývá jednou pod věncem a jednou pod deskou a typů by bylo dvakrát tolik.
+   *Potvrdil uživatel 1. 1. 2027.*
 2. Výplň kolem pozednice je z materiálu izolace zdi; nemá-li zeď izolaci, minerální vata. *Potvrdil uživatel 1. 1. 2027.*
 3. Pozednice je trám s rolí *Pozednice* v ploše nosné vrstvy. Ostatní trámy zeď zastaví jen ve své šířce jako dnes.
    *Potvrdil uživatel 1. 1. 2027.*
