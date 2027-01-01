@@ -6,7 +6,7 @@ import { Editor } from '../commands/editor.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { levelTargets } from '../level-dim/index.ts';
 import { buildSample, findSample } from '../samples/index.ts';
-import { sectionDimLevels, sideTargets, type SectionDimRef } from './index.ts';
+import { layerDimTargets, sectionDimLevels, sideTargets, type SectionDimRef } from './index.ts';
 
 const T = 'hlášení 2026-12-31 / kóta v řezu na vrstvách';
 const registry = createCoreRegistry();
@@ -40,7 +40,7 @@ describe(T, () => {
     },
   );
 
-  it(`${T}: horní a spodní líc desky s vrstvami jde kótovat dál, vnitřní hranice ne`, () => {
+  it(`${T}: horní a spodní líc desky nabízejí úrovně, vnitřní hranice cíle vrstev (sectionDim.layers)`, () => {
     const { model, list } = sections('dum-podkrovi');
     const s = list.find((x) => levelTargets(model, x.id).some((t) => t.ref.kind === 'layer'))!;
     const layer = levelTargets(model, s.id).find(
@@ -56,6 +56,8 @@ describe(T, () => {
         { kind: 'edge', elementId: id, edge: 'bottom' },
       ]),
     );
+    // Úrovně vrstvu dál nenabízejí, její čáru dává layer-lines.ts (koty v řezu 2027-01-01).
     expect(own.some((r) => r.kind === 'layer')).toBe(false);
+    expect(layerDimTargets(model, s).some((t) => t.ref.elementId === id)).toBe(true);
   });
 });

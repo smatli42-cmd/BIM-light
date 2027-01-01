@@ -8,7 +8,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import type { SectionDimension, SectionDimRef } from '../../section-dim/types.ts';
-import { sectionDimValue, sectionRefCoord } from '../../section-dim/value.ts';
+import { sectionDimValue, sectionRefCoord } from '../../section-dim/points.ts';
 import type { Section } from '../../section/types.ts';
 import { movedBeams } from '../beam/edit.ts';
 import { beamOf } from '../beam/shared.ts';
@@ -60,7 +60,7 @@ export const sectionDimSetValue = defineCommand<{ dimId: Id; value: number; move
     const beam = beamOf(model, moverOf(model, d, p.moveRef));
     const delta = p.value - now;
     const vertical = d.orientation === 'vertical';
-    const dir = vertical ? null : uDir(model, s, sectionRefCoord(model, s, d.a) ?? 0);
+    const dir = vertical ? null : uDir(model, s, sectionRefCoord(model, s, d.a, d.orientation) ?? 0);
     const tries = [delta, -delta].map((k) => {
       const v = dir ? { x: dir.x * k, y: dir.y * k } : { x: 0, y: 0, z: k };
       try {

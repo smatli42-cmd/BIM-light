@@ -4,7 +4,7 @@ import { flat, living } from '../ceiling/testing.ts';
 import { checkIntegrity } from '../integrity/index.ts';
 import { dimensionLine } from '../dimension/align.ts';
 import { measureDimension } from '../dimension/measure.ts';
-import { sectionDimValue } from '../section-dim/value.ts';
+import { sectionDimValue } from '../section-dim/points.ts';
 import { scheduleTable } from '../schedule/table.ts';
 import { crowded } from '../sheet/layout.ts';
 import type { Sheet } from '../sheet/types.ts';

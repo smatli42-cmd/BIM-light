@@ -7,6 +7,27 @@ import type { Model } from '../model/types.ts';
 import { annotationFacts } from '../section/facts.ts';
 import type { Section } from '../section/types.ts';
 import { drawSectionDim } from './draw.ts';
+import type { SectionDimOrientation } from './types.ts';
+
+/** Náhled úseků daných body kótovací čáry (směr `orientation`), číslo jako u hotové kóty. */
+export function drawSectionDimParts(
+  model: Model,
+  s: Section,
+  orientation: SectionDimOrientation,
+  parts: readonly (readonly [Vec2, Vec2])[],
+): Primitive[] {
+  const look = dimensionLookIn(
+    model.display,
+    s,
+    annotationFacts('náhled', 'dimension', { kind: 'sectionDim' }, ''),
+  );
+  if (!look.visible) return [];
+  return parts.flatMap(([a, b]) =>
+    Math.hypot(b.x - a.x, b.y - a.y) < 0.5
+      ? []
+      : drawSectionDim({ id: 'náhled', orientation }, [a, b], look, s.scale),
+  );
+}
 
 /** Úseky mezi souřadnicemi `ats` (u svislé výšky, u vodorovné u) s kótovací čárou v `offset`. */
 export function drawSectionDimRow(
@@ -16,18 +37,8 @@ export function drawSectionDimRow(
   ats: readonly number[],
   offset: number,
 ): Primitive[] {
-  const look = dimensionLookIn(
-    model.display,
-    s,
-    annotationFacts('náhled', 'dimension', { kind: 'sectionDim' }, ''),
-  );
-  if (!look.visible) return [];
   const at = (v: number): Vec2 => (vertical ? { x: offset, y: v } : { x: v, y: offset });
   const order = [...ats].sort((a, b) => a - b);
-  return order.slice(1).flatMap((b, i) => {
-    const a = order[i] as number;
-    if (b - a < 0.5) return [];
-    const orientation = vertical ? 'vertical' : 'horizontal';
-    return drawSectionDim({ id: 'náhled', orientation }, [at(a), at(b)], look, s.scale);
-  });
+  const parts = order.slice(1).map((b, i) => [at(order[i] as number), at(b)] as const);
+  return drawSectionDimParts(model, s, vertical ? 'vertical' : 'horizontal', parts);
 }

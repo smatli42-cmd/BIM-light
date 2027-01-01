@@ -211,6 +211,34 @@ describe('AI scénář: řezy a pohledy', () => {
     expect(must(rows.find((r) => r.id === h)).value).toBeGreaterThan(2000);
   });
 
+  it('koty v řezu 2027-01-01 / 8: AI najde vrstvy šikmé střechy a okótuje tloušťku kolmo a výšku nad podlahou', () => {
+    const c = start();
+    const types = c.ai.call<{ id: string; name: string }[]>('roofType.list');
+    const [roof] = c.ai.call<string[]>('roof.create', {
+      ...{ storeyId: c.storeyId, typeId: must(types[0]).id, shape: 'gable', slope: 40, refOffset: 1000 },
+      rect: { a: { x: 0, y: 0 }, b: { x: 8000, y: 7000 } },
+    });
+    const [sec] = c.ai.call<string[]>('section.create', {
+      start: { x: 4000, y: -2000 },
+      end: { x: 4000, y: 9000 },
+    });
+    type Target = { ref: { boundary: number; spot: { x: number; y: number } }; directions: string[] };
+    const all = c.ai.call<Target[]>('sectionDim.layers', { sectionId: sec, elementId: roof });
+    const side = all.filter((t) => t.ref.spot.x < 5500);
+    const face = (k: number) => must(side.find((t) => t.ref.boundary === k)).ref;
+    const under = face(Math.max(...side.map((t) => t.ref.boundary)));
+    expect(must(side[0]).directions[0]).toBe('aligned');
+    const dim = (params: object) =>
+      must(c.ai.call<string[]>('sectionDim.create', { sectionId: sec, ...params })[0]);
+    const thick = dim({ a: face(0), b: under, offset: 3000 });
+    const height = dim({ a: { kind: 'storey', storeyId: c.storeyId }, b: under, offset: 3200 });
+    type Row = { id: string; value: number; orientation: string };
+    const rows = c.ai.call<Row[]>('sectionDim.list', { sectionId: sec });
+    expect(rows.find((r) => r.id === thick)).toMatchObject({ orientation: 'aligned' });
+    expect(rows.find((r) => r.id === height)).toMatchObject({ orientation: 'vertical' });
+    expect(must(rows.find((r) => r.id === height)).value).toBeCloseTo(under.spot.y, 0);
+  });
+
   it('uložení stropu (priorita materiálů): strop v řezu, zateplení obvodové stěny jde přes čelo desky', () => {
     const c = start();
     const types = c.ai.call<{ id: string; name: string }[]>('wallType.list');

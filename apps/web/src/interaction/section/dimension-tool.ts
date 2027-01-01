@@ -2,119 +2,93 @@
 // (podlaží, horní / spodní hrana či osa prvku nebo dílce) nebo bok, další kliky na cíle stejného směru tvoří
 // řetěz (pokyn uživatele 2026-12-12, jako v půdorysu); klik do volna řetěz usadí, Esc vrátí poslední cíl.
 // Od prvního kliku jde z cíle živá kóta ke kurzoru, nad dalším cílem budoucí míra (pokyn uživatele 2026-12-31).
-// Úroveň = svislá kóta výšek, bok = vodorovná kóta po výkrese. Jen příkaz sectionDim.create.
+// Úroveň a vrstva desky = svislá kóta výšek, bok a vrstva stěny = vodorovná kóta po výkrese, rovnoběžné šikmé čáry
+// střechy = kolmo k nim (Tab nebo panel: svisle, vodorovně). Jen příkaz sectionDim.create.
 import {
-  drawSectionDimRow,
+  drawSectionDimParts,
   levelTargetAt,
-  sectionDimLevels,
-  sideTargets,
-  type LevelTarget,
-  type Model,
   type Primitive,
-  type SectionDimRef,
+  type SectionDimOrientation,
   type SectionLineSnap,
   type Vec2,
 } from '@bim-light/core';
+import { SLOPE_DIM_DIRS } from '../../session/opening-defaults.ts';
 import type { KeyInfo, PointerInfo } from '../types.ts';
-import { alignDimLine, DIM_SNAP_PX } from './dims.ts';
+import * as dc from './dim-chain.ts';
+import type { DimTarget, DimTargets } from './dim-chain.ts';
+import { DIM_SNAP_PX } from './dims.ts';
 import { lineOf, type SectionOverlay, type SectionTool } from './prims.ts';
 import type { SectionSpace } from './space.ts';
 
-/** Bez konce: úroveň podlaží jde přes celý výkres. */
-const BIG = 1e9;
 /** Délka zvýrazněného cíle na každou stranu od kurzoru (px). */
 const MARK_PX = 300;
 
-/** Cíl kóty: odkaz, směr kóty a souřadnice (z u úrovně, u u boku). */
-interface Target {
-  readonly ref: SectionDimRef;
-  /** Klíč odkazu (porovnání v řetězu bez převodu při každém pohybu myši). */
-  readonly key: string;
-  readonly vertical: boolean;
-  readonly at: number;
-  /** Rozsah, kde cíl leží (u úrovně u, u boku z) – pro zvýraznění. */
-  readonly from: number;
-  readonly to: number;
-}
-
-const ofLevel = (t: LevelTarget): Target => ({
-  ref: t.ref,
-  key: JSON.stringify(t.ref),
-  vertical: true,
-  at: t.z,
-  from: Number.isFinite(t.u0) ? t.u0 : -BIG,
-  to: Number.isFinite(t.u1) ? t.u1 : BIG,
-});
-
 export class SectionDimensionTool implements SectionTool {
   readonly id = 'dimension';
-  private chain: Target[] = [];
-  private hover: Target | null = null;
+  private chain: DimTarget[] = [];
+  private hover: DimTarget | null = null;
   private mouse: Vec2 | null = null;
-  /** Cíl jiného směru pod kurzorem po prvním kliku: kótovat s prvním nejde. */
-  private barred: Target | null = null;
+  /** Cíl, který s prvním klikem kótovat nejde (jiný směr). */
+  private barred: DimTarget | null = null;
   private spots: Vec2[] = [];
   /** Poloha usazované čáry po zarovnání na kótu poblíž (kóty 3). */
   private line: SectionLineSnap | null = null;
-  private cache: { model: Model; levels: LevelTarget[]; targets: Target[] } | null = null;
+  private cache: DimTargets | null = null;
 
   constructor(private readonly sp: SectionSpace) {}
 
   hint(): string {
+    const tab = this.chain.some(dc.isSloped) ? ' Tab mění směr (kolmo / svisle / vodorovně).' : '';
     if (this.barred) return 'Tento cíl s vybraným kótovat nejde: má jiný směr.';
-    if (this.chain.length > 1) return 'Klikni na další cíl, nebo do volna = poloha kóty. Esc vrátí cíl.';
-    if (this.chain.length) return 'Klikni na druhou úroveň nebo bok stejného směru. Esc vrátí cíl.';
-    return 'Klikni na úroveň (podlaží, hrana prvku) nebo na bok prvku. Esc ukončí.';
+    if (this.chain.length > 1)
+      return `Klikni na další cíl, nebo do volna = poloha kóty.${tab} Esc vrátí cíl.`;
+    if (this.chain.length)
+      return `Klikni na druhou úroveň, bok nebo vrstvu stejného směru.${tab} Esc vrátí cíl.`;
+    return 'Klikni na úroveň (podlaží, hrana prvku), bok prvku, hranici vrstev nebo šikmý líc. Esc ukončí.';
   }
 
-  private data() {
-    const { s, sec, sectionId } = this.sp;
-    const model = s.model;
-    if (this.cache?.model === model) return this.cache;
-    const levels = sectionDimLevels(model, sectionId);
-    const sides = sec ? sideTargets(model, sec) : [];
-    const ofSide = (t: (typeof sides)[number]): Target => ({
-      ref: t.ref,
-      key: JSON.stringify(t.ref),
-      vertical: false,
-      at: t.u,
-      from: t.z0,
-      to: t.z1,
+  private data(): DimTargets {
+    if (this.cache?.model !== this.sp.s.model) this.cache = dc.dimTargets(this.sp);
+    return this.cache as DimTargets;
+  }
+
+  /** Nejbližší cíl do 8 px; po prvním kliku jen takový, se kterým jde řetěz měřit. */
+  private targetAt(p: Vec2): DimTarget | null {
+    const locked = this.chain.length > 1 ? dc.chainDirection(this.sp, this.chain) : null;
+    const best = this.nearest(p, (t) => {
+      if (!this.chain.length) return true;
+      const o = dc.chainDirection(this.sp, [...this.chain, t]);
+      return !!o && (!locked || o === locked);
     });
-    return (this.cache = { model, levels, targets: [...sides.map(ofSide), ...levels.map(ofLevel)] });
-  }
-
-  /** Nejbližší cíl do 8 px; po prvním kliku jen stejného směru. */
-  private targetAt(p: Vec2): Target | null {
-    const first = this.chain[0];
-    const best = this.nearest(p, first?.vertical ?? null);
-    if (best || first) return best;
+    if (best || this.chain.length) return best;
     // Úroveň podlaží kdekoli na výkrese (i mimo prvky).
     const lv = levelTargetAt(this.data().levels, p.x, p.y, this.sp.px(DIM_SNAP_PX));
-    return lv ? { ...ofLevel(lv), from: -BIG, to: BIG } : null;
+    if (!lv) return null;
+    const t = dc.ofLevel(lv);
+    return { ...t, a: { x: -dc.BIG, y: t.a.y }, b: { x: dc.BIG, y: t.b.y } };
   }
 
-  /** Nejbližší cíl, který v řetězu není; `vertical` null = obou směrů. */
-  private nearest(p: Vec2, vertical: boolean | null): Target | null {
-    const tol = this.sp.px(DIM_SNAP_PX);
-    let best: Target | null = null;
-    let bestD = tol;
-    for (const t of this.data().targets) {
-      if (vertical !== null && t.vertical !== vertical) continue;
-      if (this.chain.some((c) => c.key === t.key)) continue;
-      const along = t.vertical ? p.x : p.y;
-      if (along < t.from - tol || along > t.to + tol) continue;
-      const d = Math.abs((t.vertical ? p.y : p.x) - t.at);
-      if (d <= bestD) [best, bestD] = [t, d];
+  /** Nejbližší cíl, který v řetězu není a vyhovuje `fits`; při shodě má přednost hrana před vrstvou. */
+  private nearest(p: Vec2, fits: (t: DimTarget) => boolean): DimTarget | null {
+    const near = this.data()
+      .targets.flatMap((t, i) => {
+        const d = this.chain.some((c) => c.key === t.key) ? null : dc.targetDistance(this.sp, t, p);
+        return d === null ? [] : [{ t, d, i }];
+      })
+      .sort((x, y) => x.d - y.d || y.i - x.i);
+    for (const { t } of near) {
+      const at = dc.targetIn(this.sp, t, p);
+      // Táž hranice podruhé (deska přerušená prostupem) by dala kótu 0.
+      if (!this.chain.some((c) => dc.sameRef(c, at)) && fits(at)) return at;
     }
-    return best;
+    return null;
   }
 
   move(p: PointerInfo) {
     this.mouse = p.world;
     this.hover = this.targetAt(p.world);
     const one = this.chain.length === 1 && !this.hover;
-    this.barred = one ? this.nearest(p.world, !this.chain[0]?.vertical) : null;
+    this.barred = one ? this.nearest(p.world, () => true) : null;
     this.line = this.chain.length > 1 && !this.hover ? this.lineAt(p.world) : null;
   }
 
@@ -126,46 +100,64 @@ export class SectionDimensionTool implements SectionTool {
     this.place(p.world);
   }
 
-  private take(t: Target, p: Vec2) {
+  private take(t: DimTarget, p: Vec2) {
     this.chain.push(t);
-    this.spots.push(t.vertical ? { x: p.x, y: t.at } : { x: t.at, y: p.y });
+    this.spots.push(dc.spotOn(t, p));
     [this.hover, this.barred] = [null, null];
   }
 
   /** Usadí řetěz s čárou u bodu `at`; bez dvou cílů nic. */
   private place(at: Vec2) {
-    const [a, b, ...rest] = this.chain;
-    if (!a || !b) return;
+    const o = dc.chainDirection(this.sp, this.chain);
+    if (this.chain.length < 2 || !o) return;
+    const [a, b, ...chain] = dc.chainRefs(this.sp, this.chain, o);
     const r = this.sp.s.run('sectionDim.create', {
       sectionId: this.sp.sectionId,
-      a: a.ref,
-      b: b.ref,
-      ...(rest.length && { chain: rest.map((t) => t.ref) }),
-      offset: this.lineAt(at).offset,
+      ...{ a, b },
+      ...(chain.length && { chain }),
+      ...(this.chain.some(dc.isSloped) && { orientation: o }),
+      offset: dc.chainLine(this.sp, this.chain, o, at).offset,
     });
     if (r.ok) [this.chain, this.spots, this.line] = [[], [], null];
   }
 
-  /** Rozsah řetězu ve směru kóty. */
-  private get span(): [number, number] {
-    const ats = this.chain.map((t) => t.at);
-    return [Math.min(...ats), Math.max(...ats)];
-  }
-
   /** Poloha čáry řetězu u kurzoru, zarovnaná na rovnoběžnou kótu poblíž (jako v půdorysu). */
-  private lineAt(p: Vec2): SectionLineSnap {
-    const vertical = !!this.chain[0]?.vertical;
-    return alignDimLine(this.sp, vertical, this.span, vertical ? p.x : p.y);
+  private lineAt(p: Vec2): SectionLineSnap | null {
+    const o = dc.chainDirection(this.sp, this.chain);
+    return o && dc.chainLine(this.sp, this.chain, o, p);
   }
 
   up() {}
-  /** Backspace ubere poslední cíl, Enter řetěz usadí u kurzoru (standard ručního kreslení 2.12). */
+  /**
+   * Backspace ubere poslední cíl, Enter řetěz usadí u kurzoru (standard ručního kreslení 2.12), Tab u šikmé čáry mění
+   * směr měření.
+   */
   key = (k: KeyInfo) => {
+    if (k.key === 'Tab') return this.turn(k.shift);
     if (k.key !== 'Enter' || this.chain.length < 2 || !this.mouse)
       return k.key === 'Backspace' && this.escape();
     this.place(this.mouse);
     return true;
   };
+
+  /** Další směr, který výsledek opravdu změní (volba zůstane i pro další kóty, panel ji ukazuje). */
+  private turn(back: boolean): boolean {
+    if (!this.chain.some(dc.isSloped)) return false;
+    const { options } = this.sp.s;
+    const was = dc.chainDirection(this.sp, this.chain);
+    const from = SLOPE_DIM_DIRS.indexOf(was ?? 'auto');
+    const n = SLOPE_DIM_DIRS.length;
+    for (let i = 1; i < n; i++) {
+      const next = SLOPE_DIM_DIRS[(from + (back ? n - i : i)) % n] ?? 'auto';
+      if (next === 'auto') continue;
+      options.slopeDimDir = next;
+      if (dc.chainDirection(this.sp, this.chain) === next) break;
+    }
+    if (this.mouse && this.chain.length > 1) this.line = this.lineAt(this.mouse);
+    this.sp.s.changed();
+    return true;
+  }
+
   tracker = () => null;
 
   drawing = () => this.chain.length > 0;
@@ -176,36 +168,35 @@ export class SectionDimensionTool implements SectionTool {
     return !!this.chain.pop();
   }
 
-  /** Zvýrazněný cíl: čárkovaně kolem kurzoru. */
-  private mark(t: Target, m: Vec2): Vec2[] {
-    const c = t.vertical ? m.x : m.y;
-    const lo = Math.max(t.from, c - this.sp.px(MARK_PX));
-    const hi = Math.min(t.to, c + this.sp.px(MARK_PX));
-    const at = (v: number): Vec2 => (t.vertical ? { x: v, y: t.at } : { x: t.at, y: v });
-    return [at(lo), at(hi)];
-  }
-
   overlay(): SectionOverlay {
     const m = this.mouse;
     if (!m) return {};
     const { hover, barred, line } = this;
-    const first = this.chain[0];
-    const prims: Primitive[] = hover ? [lineOf(this.mark(hover, m), 'náhled', true)] : [];
-    if (first) prims.push(...this.live(first, m));
+    const mark = (t: DimTarget, at: Vec2) => dc.targetMark(t, at, this.sp.px(MARK_PX));
+    const prims: Primitive[] = hover ? [lineOf(mark(hover, m), 'náhled', true)] : [];
+    if (this.chain.length) prims.push(...this.live(m));
     // Vodítko zarovnání přes obě kóty (jako v půdorysu).
     if (line?.guide) prims.push(lineOf(line.guide, 'náhled', true));
     // Vybrané cíle drží u místa kliknutí, nejdou za myší.
-    const strong = this.chain.map((t, i) => this.mark(t, this.spots[i] ?? m));
-    return { prims, strong, picks: this.spots, barred: barred ? [this.mark(barred, m)] : [] };
+    const strong = this.chain.map((t, i) => mark(t, this.spots[i] ?? m));
+    return { prims, strong, picks: this.spots, barred: barred ? [mark(barred, m)] : [] };
   }
 
   /** Živá kóta: s jedním cílem ke kurzoru nebo k cíli pod ním, od dvou řetěz nesený na myši. */
-  private live(first: Target, m: Vec2): Primitive[] {
+  private live(m: Vec2): Primitive[] {
     const { s, sec } = this.sp;
-    if (!sec) return [];
-    const v = first.vertical;
-    const ats = this.chain.map((t) => t.at);
-    if (ats.length === 1) ats.push(this.hover?.at ?? first.at + Math.round((v ? m.y : m.x) - first.at));
-    return drawSectionDimRow(s.model, sec, v, ats, this.line?.offset ?? (v ? m.x : m.y));
+    const [first, second] = this.chain;
+    const chain = second || !this.hover ? this.chain : [...this.chain, this.hover];
+    const o: SectionDimOrientation | null = dc.chainDirection(this.sp, chain);
+    if (!sec || !first || !o) return [];
+    if (chain.length > 1)
+      return drawSectionDimParts(
+        s.model,
+        sec,
+        o,
+        dc.chainParts(this.sp, chain, o, m, this.line?.offset ?? dc.rawLine(chain, o, m)),
+      );
+    const part = dc.openPart(this.sp, first, o, m);
+    return part ? drawSectionDimParts(s.model, sec, o, [part]) : [];
   }
 }

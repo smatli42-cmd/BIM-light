@@ -1,10 +1,17 @@
 // Stisk na délkové kótě v okně řezu: tažení posune kótovací čáru (zarovná se na kótu poblíž), klik u čísla
 // otevře pole hodnoty – nové číslo posune trám (sectionDim.setValue, připomínka uživatele 2026-11-29; vybraný
 // trám se hýbe, jinak druhý odkaz).
-import { formatLength, sectionDimPoints, sectionDimValue, type Vec2 } from '@bim-light/core';
+import {
+  alignedLine,
+  formatLength,
+  sectionDimPoints,
+  sectionDimValue,
+  snapAlignedDim,
+  type Vec2,
+} from '@bim-light/core';
 import { DRAG_PX, type Mode } from '../../mode.ts';
 import type { PointerInfo } from '../../types.ts';
-import { alignDimLine, atDimNumber, type SectionDimHit } from '../dims.ts';
+import { alignDimLine, atDimNumber, DIM_SNAP_PX, dimShift, type SectionDimHit } from '../dims.ts';
 import { changedOnly, dimNumber } from '../../value-edit.ts';
 import { lineOf, type SectionOverlay } from '../prims.ts';
 import type { SectionSpace } from '../space.ts';
@@ -36,10 +43,12 @@ export class SectionDimMode implements Mode {
       s.run('sectionDim.update', { dimId: this.hit.id, offset: this.offset });
   }
 
-  /** Posun napříč kótou (svislá po u, vodorovná po z). */
+  /** O kolik mm se čára posunula napříč. */
   private get delta(): number {
     const { world } = this.start;
-    return this.hit.vertical ? this.mouse.x - world.x : this.mouse.y - world.y;
+    const got = this.points;
+    const by = { x: this.mouse.x - world.x, y: this.mouse.y - world.y };
+    return got ? dimShift(got.dim, got.pts, by).across : 0;
   }
 
   private get points() {
@@ -49,22 +58,29 @@ export class SectionDimMode implements Mode {
     return sec && dim && pts ? { sec, dim, pts } : null;
   }
 
-  private get span(): [number, number] {
-    const [p, q] = this.points?.pts ?? [this.mouse, this.mouse];
-    const [a, b] = this.hit.vertical ? [p.y, q.y] : [p.x, q.x];
-    return [Math.min(a, b), Math.max(a, b)];
-  }
-
   /** Tažená čára se zarovná na rovnoběžnou kótu poblíž; vlastní řada (díly téhož řetězu) se nepočítá. */
   private get offset(): number {
-    const at = this.hit.offset + this.delta;
     const got = this.points;
-    if (!got) return at;
-    const own = Object.values(this.sp.s.model.sectionDims)
-      .filter((x) => x.sectionId === got.dim.sectionId && x.orientation === got.dim.orientation)
+    if (!got) return this.hit.offset;
+    const { s } = this.sp;
+    const { dim, pts, sec } = got;
+    const own = Object.values(s.model.sectionDims)
+      .filter((x) => x.sectionId === dim.sectionId && x.orientation === dim.orientation)
       .filter((x) => x.offset === this.hit.offset)
       .map((x) => x.id);
-    return alignDimLine(this.sp, this.hit.vertical, this.span, at, own).offset;
+    const { world } = this.start;
+    if (dim.orientation === 'aligned') {
+      const line = alignedLine(s.model, sec, dim);
+      const p = { x: pts[0].x + this.mouse.x - world.x, y: pts[0].y + this.mouse.y - world.y };
+      const tol = this.sp.px(DIM_SNAP_PX);
+      return line
+        ? snapAlignedDim(s.model, dim.sectionId, line, p, tol, new Set(own)).offset
+        : this.hit.offset;
+    }
+    const vertical = dim.orientation === 'vertical';
+    const [a, b] = vertical ? [pts[0].y, pts[1].y] : [pts[0].x, pts[1].x];
+    const at = this.hit.offset + (vertical ? this.mouse.x - world.x : this.mouse.y - world.y);
+    return alignDimLine(this.sp, vertical, [Math.min(a, b), Math.max(a, b)], at, own).offset;
   }
 
   /** Pole hodnoty; `onNumber` = klik přímo na (třeba posunuté) číslo. */
@@ -100,10 +116,8 @@ export class SectionDimMode implements Mode {
 
   /** Kótovací čára v nové poloze. */
   overlay(): SectionOverlay {
-    if (!this.moved || !this.points) return {};
-    const [lo, hi] = this.span;
-    const c = this.offset;
-    const at = (t: number): Vec2 => (this.hit.vertical ? { x: c, y: t } : { x: t, y: c });
-    return { prims: [lineOf([at(lo), at(hi)], 'náhled')] };
+    const got = this.moved ? this.points : null;
+    const pts = got && sectionDimPoints(this.sp.s.model, got.sec, { ...got.dim, offset: this.offset });
+    return pts ? { prims: [lineOf(pts, 'náhled')] } : {};
   }
 }

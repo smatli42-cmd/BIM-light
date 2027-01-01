@@ -62,7 +62,7 @@ import type { SetHidden } from '../view/set-hidden.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 210;
+export const SCHEMA_VERSION = 211;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';

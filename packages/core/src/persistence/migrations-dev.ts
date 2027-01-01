@@ -314,4 +314,7 @@ export const DEV_STEPS: Migrations = {
   208: (data) => data,
   // 209 → 210: projekt smí mít `setHidden` (prvky skryté sadou zobrazení); starší ho nemá, nic se nemění.
   209: (data) => data,
+  // 210 → 211: kóta v řezu smí vést k hranici vrstev a k líci šikmé střechy (`layer` s `band` a `spot`, obojí nepovinné) a měřit kolmo k šikmině
+  // (`aligned`); starší kóty nic z toho nemají a zůstávají beze změny.
+  210: (data) => data,
 };

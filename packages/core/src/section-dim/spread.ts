@@ -1,10 +1,10 @@
 // Rozmístění čísel generovaných řetězů kót (fronta-nalezu VK2612-1): číslo, které by krylo sousední, se zvedne nad ně,
 // dá pod kótovací čáru, nebo posune podél ní (ČSN 01 3130, Revit). Kreslí ho stejná funkce jako ručně posunuté číslo
 // (section-dim/draw.ts, `textShift`); nic se neukládá (základ 4).
-import type { Vec2 } from '../geometry/index.ts';
+import { dot, type Vec2 } from '../geometry/index.ts';
 import { textWidth } from '../drawing/text-width.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
-import { sectionDimNumber, type DimLike } from './draw.ts';
+import { sectionDimAxis, sectionDimNumber, type DimLike } from './draw.ts';
 
 export interface ChainDimLine {
   readonly d: DimLike;
@@ -126,8 +126,14 @@ function spreadOne(
   const row = list.map((x): RowNumber => {
     const { at, text } = sectionDimNumber(x.d, x.pts, set, scale);
     const [a, b] = x.pts;
-    const place = x.d.orientation === 'vertical' ? { s: at.y, t: -at.x } : { s: at.x, t: at.y };
-    return { id: x.d.id, ...place, text, length: Math.hypot(b.x - a.x, b.y - a.y) };
+    const t = sectionDimAxis(x.d, x.pts);
+    return {
+      id: x.d.id,
+      s: dot(at, t),
+      t: dot(at, { x: -t.y, y: t.x }),
+      text,
+      length: Math.hypot(b.x - a.x, b.y - a.y),
+    };
   });
   const moves = spreadRow(row, set, scale, { tight });
   return new Map(
@@ -138,16 +144,18 @@ function spreadOne(
   );
 }
 
-/** Kóty, jejichž číslo musí ze středu, s novým místem čísla (klíč = id kóty); svislé a vodorovné řady se nepotkají. */
+/** Kóty, jejichž číslo musí ze středu, s novým místem čísla (klíč = id kóty); řady různých směrů se nepotkají. */
 export function spreadNumbers(
   list: readonly ChainDimLine[],
   set: DimensionSettings,
   scale: number,
   tight = false,
 ): ReadonlyMap<string, DimLike> {
-  const along = (o: DimLike['orientation']) => list.filter((x) => x.d.orientation === o);
-  return new Map([
-    ...spreadOne(along('horizontal'), set, scale, tight),
-    ...spreadOne(along('vertical'), set, scale, tight),
-  ]);
+  const byAngle = new Map<string, ChainDimLine[]>();
+  for (const x of list) {
+    const t = sectionDimAxis(x.d, x.pts);
+    const k = `${t.x.toFixed(3)}/${t.y.toFixed(3)}`;
+    byAngle.set(k, [...(byAngle.get(k) ?? []), x]);
+  }
+  return new Map([...byAngle.values()].flatMap((row) => [...spreadOne(row, set, scale, tight)]));
 }

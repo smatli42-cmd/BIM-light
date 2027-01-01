@@ -3,7 +3,7 @@ import type { Primitive } from '../drawing/primitives.ts';
 import { dist } from '../geometry/index.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
-import { drawSectionDims } from '../section-dim/draw.ts';
+import { drawSectionDims } from '../section-dim/draw-all.ts';
 import { DIMENSION_FORM_ITEMS, dimensionFormPatches, type DimensionForm } from './form.ts';
 
 type Line = Extract<Primitive, { kind: 'line' }>;

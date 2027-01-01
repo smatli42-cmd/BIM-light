@@ -8,6 +8,7 @@ import { followBeamBoxes } from '../beam-box/follow.ts';
 import { followCeilings } from '../ceiling/follow.ts';
 import { followCutouts } from '../cutout/follow.ts';
 import { followLayerDims } from '../dimension/layer-follow.ts';
+import { followSectionLayerDims } from '../section-dim/layer-follow.ts';
 import { followDimRows } from '../dimension/follow-rows.ts';
 import { followDims } from '../drafting/dim2d-follow.ts';
 import { followWorktops } from '../worktop/follow.ts';
@@ -125,7 +126,8 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   // Výkres podhledů až po podhledech: kóty, detaily a místa na listu.
   const pieces = followPieces(b, followPanelMarks(b, followTypeMarks(b, done)), notes);
   // Kóty na vrstvy stěn podle nové skladby; řady kót pak zůstanou v jedné čáře – až když všechno kótované stojí.
-  const layered = followLayerDims(b, followCeilingSheets(b, pieces, id, notes), notes);
+  const plans = followLayerDims(b, followCeilingSheets(b, pieces, id, notes), notes);
+  const layered = followSectionLayerDims(b, plans, notes);
   const drawn = followDimRows(b, layered);
   // Skryté čáry výkresů úplně nakonec: prvky i čáry řezů už stojí.
   return followHiddenLines(

@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { levelTargets } from '../level-dim/targets.ts';
-import { sectionDimValue, sideTargets } from '../section-dim/value.ts';
+import { sectionDimValue } from '../section-dim/points.ts';
+import { sideTargets } from '../section-dim/value.ts';
 import { fixture } from '../testing/fixture.ts';
 import { checkIntegrity } from '../integrity/index.ts';
 import { FURNITURE_DISPLAY } from './furniture-display.ts';

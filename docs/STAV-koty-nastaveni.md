@@ -126,9 +126,25 @@ Přání z projektu podkroví, scéna `?ukazka=koty-osy`, formát 209. Starší 
 2. **Okótovat celou stěnu:** nová celková délka je aspoň 8 mm papíru za řetězem (ČSN 7 mm, o 1 víc kvůli výšce otvorů
    pod čarou), jen když je tam volno; jinak dosavadní polovina vzdálenosti kliknutí. Uložené kóty se neposouvají.
 
+## Rozhodl Code (kóty v řezu na hranice vrstev a na šikmou střechu, 1. 1. 2027; schváleno uživatelem 1. 1. 2027)
+
+Přání z fronty, scéna `?ukazka=koty-rez`, formát 211. Starší kóty se nemění. Praxe: Revit *Aligned Dimension* měří kolmo
+mezi rovnoběžnými líci i hranicemi vrstev; Archicad u šikmé střechy v řezu nabízí vodorovně, svisle a rovnoběžně s hranou.
+
+1. **Směr:** úroveň a vrstva desky svisle, bok a vrstva stěny vodorovně, rovnoběžné šikmé čáry střechy kolmo k nim. Jiný
+   směr na šikmině volí Tab nebo panel nástroje v okně řezu; volba platí i pro další kóty.
+2. **Místo měření:** svisle a vodorovně se na šikmé čáře měří tam, kde se na ni kliklo; rovnoběžné čáry jedné kóty
+   sdílejí místo prvního kliku, jinak by se do tloušťky přičetl sklon.
+3. **Kolmá kóta** si pamatuje patu na referenční rovině střechy. Celá řada je v jedné přímce i po změně sklonu.
+4. **Vrstvy z dálky:** hranice blíž než 8 px k líci prvku se nenabídne, při shodě má přednost hrana (jako v půdorysu).
+   Vrstva, kterou pohled nekreslí, se nekótuje.
+5. Po změně skladby kóta drží stejnou dvojici vrstev a líc zůstane lícem; zaniklá hranice kótu smaže s hláškou.
+6. V pohledu jdou líce střechy viděné přesně z boku (štít); vrstvy jen v řezu. Podbití, prkna a žlab ne.
+7. Přepsat číslo kóty na vrstvu nejde, tloušťka se mění ve skladbě.
+8. Čísla kót na vrstvy ustupují sousedním stejně jako v půdorysu (`section-dim/spread.ts`); ostatní kóty v řezu beze změny.
+9. Živá kóta řetězu ukazuje úseky v pořadí klikání, tedy přesně to, co vznikne; dřív je v náhledu seřadila.
+
 ## Otevřené
 
-1. **Délková kóta na hranice vrstev v řezu** (deska uvnitř skladby, šikmá střecha včetně líců): nástroj Kóta je od
-   31. 12. 2026 nenabízí, protože je kóta neumí uložit (`section-dim/targets.ts`); totéž značky terénu RT / UT.
-   Kótování vrstev by chtělo změnu formátu dat; u šikmé střechy i místo na výkrese, kde se výška bere. Výšková kóta
-   na ně jde dál.
+1. **Délková kóta v řezu na značky terénu RT / UT** dál nejde (`section-dim/targets.ts`), výšková ano.
+2. **Výšková kóta na hranici vrstev** po změně pořadí vrstev drží pořadí, ne vrstvu (délkové kóty vrstvu drží).

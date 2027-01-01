@@ -1,11 +1,12 @@
 // Zarovnání kótovací čáry v řezu a pohledu na rovnoběžnou kótu poblíž (pravidla-interakce / kóty 3, jako
 // snapDimensionLine v půdorysu; připomínka uživatele 2026-12-12: „chci aby se koty zarovnavaly na sebe“).
 // Kóta v řezu je svislá nebo vodorovná: čára leží na u (svislá) nebo z (vodorovná) = `offset`.
-import type { Vec2 } from '../geometry/index.ts';
+import { dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { viewShows } from '../view/hidden.ts';
-import { sectionRefCoord } from './value.ts';
+import { footOffset, lineDir, alignedLine, parallel, sectionDimPoints } from './points.ts';
+import type { SectionLayerLine } from './layer-lines.ts';
 
 /** Čára kóty řezu: směr, poloha a rozsah podél čáry. */
 interface Row {
@@ -28,9 +29,10 @@ export function sectionDimRows(model: Model, sectionId: Id): readonly Row[] {
   const rows: Row[] = [];
   for (const e of Object.values(model.sectionDims)) {
     if (!s || e.sectionId !== sectionId || !viewShows(model, s, e.id)) continue;
-    const [a, b] = [sectionRefCoord(model, s, e.a), sectionRefCoord(model, s, e.b)];
-    if (a === null || b === null) continue;
+    const pts = e.orientation === 'aligned' ? null : sectionDimPoints(model, s, e);
+    if (!pts) continue;
     const vertical = e.orientation === 'vertical';
+    const [a, b] = vertical ? [pts[0].y, pts[1].y] : [pts[0].x, pts[1].x];
     rows.push({ id: e.id, vertical, offset: e.offset, lo: Math.min(a, b), hi: Math.max(a, b) });
   }
   bySection.set(sectionId, rows);
@@ -84,4 +86,41 @@ export function snapSectionDimLine(
         { x: g1, y: c },
       ];
   return { offset: c, alignWith: best.id, guide };
+}
+
+/** Kolmé kóty řezu rovnoběžné s kótou na čáře `l`: kam přijde pata nové kóty, aby čáry ležely v jedné přímce. */
+export function alignedRows(
+  model: Model,
+  sectionId: Id,
+  l: SectionLayerLine,
+): { readonly id: Id; readonly offset: number; readonly pts: readonly [Vec2, Vec2] }[] {
+  const s = model.sections[sectionId];
+  if (!s) return [];
+  return Object.values(model.sectionDims).flatMap((e) => {
+    if (e.sectionId !== sectionId || e.orientation !== 'aligned' || !viewShows(model, s, e.id)) return [];
+    const [own, pts] = [alignedLine(model, s, e), sectionDimPoints(model, s, e)];
+    return own && pts && parallel(own, l) ? [{ id: e.id, offset: footOffset(l, pts[0]), pts }] : [];
+  });
+}
+
+/** Pata kolmé kóty u `at`, zarovnaná na rovnoběžnou kolmou kótu do `tol` mm podél šikminy (kóty 3). */
+export function snapAlignedDim(
+  model: Model,
+  sectionId: Id,
+  l: SectionLayerLine,
+  p: Vec2,
+  tol: number,
+  exclude: ReadonlySet<Id> = new Set(),
+): SectionLineSnap {
+  const t = lineDir(l);
+  const at = footOffset(l, p);
+  let best: SectionLineSnap = { offset: at, alignWith: null, guide: null };
+  let bestD = tol;
+  for (const e of alignedRows(model, sectionId, l)) {
+    const d = Math.abs(dot(sub(e.pts[0], p), t));
+    if (exclude.has(e.id) || d > bestD || Math.hypot(e.pts[0].x - p.x, e.pts[0].y - p.y) > REACH_MM) continue;
+    const foot = { x: p.x + t.x * dot(sub(e.pts[0], p), t), y: p.y + t.y * dot(sub(e.pts[0], p), t) };
+    [best, bestD] = [{ offset: e.offset, alignWith: e.id, guide: [e.pts[0], foot] }, d];
+  }
+  return best;
 }

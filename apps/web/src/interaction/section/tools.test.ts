@@ -1,5 +1,5 @@
 // Nástroje v okně řezu a pohledu (revize 61-3; pravidla-interakce: přesun a kopie 1–5, trám a kóty v řezu).
-import { levelTargets } from '@bim-light/core';
+import { layerLines, lineRun, lineZ } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { driveSection, sampleSession, sectionNamed } from '../../testing/section-driver.ts';
 import { room } from './scene.ts';
@@ -163,20 +163,67 @@ describe(K, () => {
     expect(o()).toMatchObject({ strong: [], picks: [] });
   });
 
-  it('hlášení 2026-12-31 / kóta v řezu na vrstvách: hranice vrstev střechy se nenabídne, výšková kóta na ni jde', () => {
+  /** Řez střechou s vrstvami a bod na horním a spodním líci její levé roviny v místě `u`. */
+  const roofCut = () => {
     const s = sampleSession('strechy');
     const cut = (x: { kind: string; piece?: unknown }) => x.kind === 'section' && !x.piece;
     const sec = Object.values(s.model.sections).find(cut)!;
-    const layer = levelTargets(s.model, sec.id).find((t) => t.ref.kind === 'layer' && t.zAt)!;
-    const u = layer.u0 + 1500;
-    const d = driveSection(s, sec.id);
+    const lines = layerLines(s.model, sec).filter((l) => lineRun(l) === 'sloped');
+    const own = lines.filter((l) => l.elementId === lines[0]!.elementId && l.a.y < l.b.y);
+    const last = Math.max(...own.map((l) => l.boundary));
+    const u = own[0]!.a.x + 1500;
+    const z = (boundary: number, at = u) =>
+      lineZ(
+        own.find((l) => l.boundary === boundary)!,
+        at,
+      );
+    return { s, d: driveSection(s, sec.id), u, z, last };
+  };
+  const V = 'koty v řezu 2027-01-01 / 4';
+
+  it(`${V}: Kóta na oba líce šikmé střechy měří kolmo, Tab přepne na svisle a vodorovně, panel drží volbu`, () => {
+    const { s, d, u, z, last } = roofCut();
     s.setTool('dimension');
-    d.click(u, layer.z);
-    d.click(u, layer.zAt!(u)!);
-    expect(d.overlay().picks ?? []).toEqual([]);
+    const made = () => d.runs.splice(0).map((r) => r.params['orientation']);
+    const faces = () => {
+      d.click(u, z(0));
+      d.click(u, z(last));
+    };
+    faces();
+    d.click(u + 900, z(0) + 1500);
+    expect(made()).toEqual(['aligned']);
+    faces();
+    d.key('Tab');
+    d.click(u - 2500, z(0) + 200);
+    expect(made()).toEqual(['vertical']);
+    expect(s.options.slopeDimDir).toBe('vertical');
+    faces();
+    d.key('Tab');
+    d.click(u, z(0) + 2500);
+    expect(made()).toEqual(['horizontal']);
+  });
+
+  it('koty v řezu 2027-01-01 / 5: Kóta od podlaží ke spodnímu líci střechy je svislá v kliknutém místě', () => {
+    const { s, d, u, z, last } = roofCut();
+    s.setTool('dimension');
+    d.click(u, 0);
+    d.click(u, z(last));
+    d.click(u + 600, 1200);
+    expect(d.runs).toMatchObject([
+      { params: { orientation: 'vertical', b: { kind: 'layer', spot: { x: u } } } },
+    ]);
+  });
+
+  it('koty v řezu 2027-01-01 / 7: vrstva střechy z dálky ustoupí líci, výšková kóta na hranici vrstev jde dál', () => {
+    const { s, d, u, z, last } = roofCut();
     s.setTool('levelDim');
-    d.click(u, layer.zAt!(u)!);
-    expect(d.runs).toMatchObject([{ name: 'levelDim.create', params: { ref: { kind: 'layer' } } }]);
+    d.click(u, z(3));
+    expect(d.runs.splice(0)).toMatchObject([{ name: 'levelDim.create', params: { ref: { kind: 'layer' } } }]);
+    s.setTool('dimension');
+    d.click(u, 0);
+    d.click(u, z(1));
+    d.click(u + 600, 1200);
+    expect([0, last]).toContain((d.runs[0]?.params['b'] as { boundary: number }).boundary);
   });
 
   it('standard-rucni-kresleni 2.12: Kóta v řezu – Enter usadí řetěz u kurzoru, s jedním cílem nic', () => {

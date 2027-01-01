@@ -10,6 +10,7 @@ import type { Element, Model } from '../model/types.ts';
 import { sameContent } from '../model/unchanged.ts';
 import { lengthAt, stationAt } from '../opening/along.ts';
 import { wallSection } from './queries.ts';
+import type { SectionDimRef } from '../section-dim/types.ts';
 import type { Slab } from '../slab/types.ts';
 import type { Wall } from './types.ts';
 
@@ -56,6 +57,17 @@ type Ref = { readonly kind: string; readonly elementId?: Id };
 const to = <T extends Ref>(ref: T, from: Id, id: Id): T =>
   ref.elementId === from ? { ...ref, elementId: id } : ref;
 
+/** Kóta v řezu: hranice vrstev druhé stěny → hranice sloučené stěny na stejném místě (jako v půdorysu, merge-dims.ts). */
+function onMerged(m: Model, r: SectionDimRef, b: Wall, merged: Wall, sameDirection: boolean): SectionDimRef {
+  const next = to(r, b.id, merged.id);
+  if (next === r || next.kind !== 'layer') return next;
+  const at = wallSection(m, b).layers[next.boundary]?.from;
+  if (at === undefined) return next;
+  const k = sameDirection ? 1 : -1;
+  const i = wallSection(m, merged).layers.findIndex((l, n) => n > 0 && Math.abs(l.from - k * at) < 1);
+  return i < 1 ? next : { ...next, boundary: i };
+}
+
 const mapRec = <T>(rec: Readonly<Record<Id, T>>, f: (x: T) => T | null): Record<Id, T> =>
   Object.fromEntries(
     Object.entries(rec).flatMap(([id, x]) => {
@@ -93,8 +105,8 @@ function annotations(before: Model, m: Model, b: Wall, merged: Wall, sameDirecti
     planLevelDims: mapRec(m.planLevelDims, (d) => ({ ...d, ref: to(d.ref, b.id, merged.id) })),
     sectionDims: mapRec(m.sectionDims, (d) => ({
       ...d,
-      a: to(d.a, b.id, merged.id),
-      b: to(d.b, b.id, merged.id),
+      a: onMerged(before, d.a, b, merged, sameDirection),
+      b: onMerged(before, d.b, b, merged, sameDirection),
     })),
   };
 }

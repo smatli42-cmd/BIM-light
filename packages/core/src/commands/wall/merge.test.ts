@@ -2,6 +2,7 @@
 // (elektro, značka typu, výškové kóty a popis skladby v řezu) a stěny, které se liší výškou, stavem nebo
 // polohou těla, se nesloučí – dřív se rozdíl tiše zahodil.
 import { describe, expect, it } from 'vitest';
+import { sectionDimPoints } from '../../section-dim/points.ts';
 import { vec } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { checkIntegrity } from '../../integrity/check.ts';
@@ -62,6 +63,34 @@ describe('revize 09-2: sloučení stěn v uzlu', () => {
     expect(Object.values(f.model.wallTags).map((t) => t.wallId)).toEqual([a]);
     expect(issues(f)).toEqual([]);
   });
+
+  it.each([false, true])(
+    'koty v řezu 2027-01-01: kóta na hranice vrstev druhé stěny přejde na sloučenou stěnu (proti směru: %s)',
+    (reverse) => {
+      const f = fixture();
+      const typeId = f.type('Obvodová zateplená 465');
+      const a = f.line(vec(0, 0), vec(2000, 0), { typeId });
+      const connections = [{ end: reverse ? 'end' : 'start', wallId: a, at: 'ATEND' }];
+      const b = reverse
+        ? f.line(vec(6000, 0), vec(2000, 0), { typeId, side: 'right', connections })
+        : f.line(vec(2000, 0), vec(6000, 0), { typeId, connections });
+      const [sectionId] = f.run('section.create', {
+        ...{ start: vec(4000, -2000), end: vec(4000, 2000), styleId: f.style('Projekt') },
+      });
+      const layer = (boundary: number) => ({ kind: 'layer', elementId: b, boundary });
+      f.run('sectionDim.create', { sectionId, a: layer(1), b: layer(2), offset: 1000 });
+      const points = () =>
+        Object.values(f.model.sectionDims).map((d) =>
+          sectionDimPoints(f.model, f.model.sections[sectionId!]!, d),
+        );
+      const was = points();
+      f.run('wall.deleteNode', { wallId: a, end: 'end' });
+      expect(Object.values(f.model.sectionDims)).toMatchObject([
+        { a: { elementId: a }, b: { elementId: a } },
+      ]);
+      expect(points()).toEqual(was);
+    },
+  );
 
   it('revize 09-2: stěny s různou výškou, stavem nebo polohou těla se nesloučí', () => {
     const high = split();

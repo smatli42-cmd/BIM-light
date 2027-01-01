@@ -3,9 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { checkIntegrity } from '../integrity/check.ts';
 import { levelTargets } from '../level-dim/targets.ts';
-import { sectionDimView } from '../section-dim/draw.ts';
+import { sectionDimView } from '../section-dim/draw-all.ts';
 import type { SectionDimension } from '../section-dim/types.ts';
-import { sectionDimValue, sideTargets } from '../section-dim/value.ts';
+import { sectionDimValue } from '../section-dim/points.ts';
+import { sideTargets } from '../section-dim/value.ts';
 import type { Section } from '../section/types.ts';
 import { sceneEditor } from '../testing/scene-editor.ts';
 

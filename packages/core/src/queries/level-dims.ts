@@ -8,7 +8,8 @@ import { levelZ } from '../level-dim/value.ts';
 import { levelDimText } from '../level-dim/draw.ts';
 import { planLevelLook, planLevelPoint, planLevelTexts } from '../level-dim/plan.ts';
 import { markZ, rtSourceOf, terrainUnder } from '../level-dim/rt-source.ts';
-import { sectionDimPoints } from '../section-dim/draw.ts';
+import { sectionDimPoints } from '../section-dim/points.ts';
+import { layerDimTargets, lineDirections } from '../section-dim/layer-targets.ts';
 import { sideTargets } from '../section-dim/value.ts';
 import { defineQuery } from './types.ts';
 
@@ -82,7 +83,7 @@ export const sectionDimList = defineQuery<{ sectionId?: string }, unknown>({
   name: 'sectionDim.list',
   label: 'Kóty v řezu',
   description:
-    'Délkové kóty v řezech (volitelně jen sectionId): id, řez, orientation (vertical / horizontal), odkazy a, b, ' +
+    'Délkové kóty v řezech (volitelně jen sectionId): id, řez, orientation (vertical / horizontal / aligned = kolmo k šikmině), odkazy a, b, ' +
     'offset, value = kótovaná délka v mm spočítaná z modelu (null = odkaz neplatí), locked.',
   group: 'Kóta',
   params: S.object({ sectionId: S.id }, []),
@@ -106,4 +107,19 @@ export const sectionDimSides = defineQuery<{ sectionId: string }, unknown>({
   group: 'Kóta',
   params: S.object({ sectionId: S.id }, ['sectionId']),
   run: (m, p) => sideTargets(m, sectionOf(m, p.sectionId)),
+});
+
+export const sectionDimLayers = defineQuery<{ sectionId: string; elementId?: string }, unknown>({
+  name: 'sectionDim.layers',
+  label: 'Vrstvy a šikmé líce v řezu',
+  description:
+    'Čáry, na které jde v řezu kóta mimo úrovně a boky: hranice vrstev stěn, desek a střech a líce šikmé střechy (v pohledu ' +
+    'líce střechy viděné z boku); volitelně jen elementId. ref (pro sectionDim.create; u šikmé čáry s místem spot v půlce – ' +
+    'dá se změnit), from a to = konce na výkrese (x = u, y = z), directions = směry měření (první = výchozí).',
+  group: 'Kóta',
+  params: S.object({ sectionId: S.id, elementId: S.id }, ['sectionId']),
+  run: (m, p) =>
+    layerDimTargets(m, sectionOf(m, p.sectionId))
+      .filter((t) => !p.elementId || t.ref.elementId === p.elementId)
+      .map(({ ref, line }) => ({ ref, from: line.a, to: line.b, directions: lineDirections(line) })),
 });

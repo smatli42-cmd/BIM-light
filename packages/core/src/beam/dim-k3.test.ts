@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { measureDimension } from '../dimension/measure.ts';
 import { pickOutlineRef } from '../dimension/outline-pick.ts';
-import { sectionRefCoord } from '../section-dim/value.ts';
+import { sectionRefCoord } from '../section-dim/points.ts';
 import { levelZ } from '../level-dim/value.ts';
 import { beamProject } from '../testing/beam-fixture.ts';
 

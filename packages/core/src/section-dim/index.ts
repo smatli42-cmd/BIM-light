@@ -1,6 +1,10 @@
 export * from './types.ts';
 export * from './value.ts';
+export * from './points.ts';
+export { layerLines, lineRun, type LineRun, type SectionLayerLine } from './layer-lines.ts';
+export * from './layer-targets.ts';
 export * from './draw.ts';
+export * from './draw-all.ts';
 export * from './preview.ts';
 export * from './migrate-v35.ts';
 export * from './align.ts';

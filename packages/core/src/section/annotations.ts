@@ -7,7 +7,7 @@ import { drawDrafts } from '../drafting/draw.ts';
 import { drawSymbols } from '../symbol/draw.ts';
 import { drawLevelDims } from '../level-dim/draw.ts';
 import type { Model } from '../model/types.ts';
-import { drawSectionDims } from '../section-dim/draw.ts';
+import { drawSectionDims } from '../section-dim/draw-all.ts';
 import type { Section } from './types.ts';
 
 export const drawSectionAnnotations = (model: Model, s: Section, log?: SkipLog): Primitive[] => [

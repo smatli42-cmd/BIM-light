@@ -5,7 +5,7 @@ import type { Model } from '../model/types.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { levelZ } from '../level-dim/value.ts';
-import { sectionDimValue } from '../section-dim/value.ts';
+import { sectionDimValue } from '../section-dim/points.ts';
 
 const P = 'navrh-schodiste-ai-2 5.1 / řez schodištěm (K5)';
 

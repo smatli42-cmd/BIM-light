@@ -50,6 +50,7 @@ export * as scenes_kontrola_modelu from './scenes-kontrola-modelu.ts';
 export * as scenes_kopie from './scenes-kopie.ts';
 export * as scenes_koty_oken from './scenes-koty-oken.ts';
 export * as scenes_koty_osy from './scenes-koty-osy.ts';
+export * as scenes_koty_rez from './scenes-koty-rez.ts';
 export * as scenes_koty_styly from './scenes-koty-styly.ts';
 export * as scenes_koty from './scenes-koty.ts';
 export * as scenes_koupelna_druhy from './scenes-koupelna-druhy.ts';

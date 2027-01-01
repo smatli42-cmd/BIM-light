@@ -6,7 +6,7 @@ import { fixture, type Fixture } from '../testing/fixture.ts';
 import { levelDimX } from '../level-dim/opening.ts';
 import { sectionGrips } from './grips.ts';
 import { sectionPickAt, sectionPickBox } from './pick.ts';
-import { sectionRefCoord } from '../section-dim/value.ts';
+import { sectionRefCoord } from '../section-dim/points.ts';
 import { sillAboveStorey } from '../opening/geometry.ts';
 import { sourceDrawing } from '../sheet/source.ts';
 import { terrainMarkInSection } from '../level-dim/terrain-section.ts';

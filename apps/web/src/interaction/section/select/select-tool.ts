@@ -121,7 +121,7 @@ export class SectionSelectTool implements SectionTool {
     if (this.drafts.pickAt(p.world)) return null;
     const num = p.shift ? null : dimNumberAt(sp, p.world);
     if (num) {
-      const hit = { id: num.id, vertical: num.orientation === 'vertical', offset: num.offset };
+      const hit = { id: num.id, offset: num.offset };
       return new SectionDimTextMode(sp, num, p, () => new SectionDimMode(sp, hit, p).editValue(true));
     }
     const level = levelDimAt(s.model, sp.sectionId, sp.v, p.world);

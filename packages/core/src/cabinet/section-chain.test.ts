@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { levelTargets } from '../level-dim/targets.ts';
-import { sectionDimValue, sideTargets } from '../section-dim/value.ts';
+import { sectionDimValue } from '../section-dim/points.ts';
+import { sideTargets } from '../section-dim/value.ts';
 import { drawSection } from '../section/draw.ts';
 import { fixture } from '../testing/fixture.ts';
 

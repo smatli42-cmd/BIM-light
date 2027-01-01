@@ -2,6 +2,7 @@
 // kopie a pole u příkazů nad výběrem.
 import { GroupCopyChoice } from './GroupCopyChoice.tsx';
 import type { Session } from '../../session/session.ts';
+import { activeSectionId } from '../../session/section-windows.ts';
 import { Section } from './Section.tsx';
 import { Input } from '../kit/Input.tsx';
 
@@ -159,6 +160,12 @@ const PICK: Opt<'faces' | 'wall'>[] = [
   { value: 'faces', label: 'Líce a hrany (jednotlivě)', testid: 'dim-pick-faces' },
   { value: 'wall', label: 'Celou stěnu (řetěz)', testid: 'dim-pick-wall' },
 ];
+const SLOPE_DIR: Opt<Session['options']['slopeDimDir']>[] = [
+  { value: 'auto', label: 'Podle cílů (rovnoběžné kolmo)', testid: 'slope-dim-auto' },
+  { value: 'aligned', label: 'Kolmo k šikmině', testid: 'slope-dim-aligned' },
+  { value: 'vertical', label: 'Svisle', testid: 'slope-dim-vertical' },
+  { value: 'horizontal', label: 'Vodorovně', testid: 'slope-dim-horizontal' },
+];
 const ARC: Opt<'radius' | 'diameter'>[] = [
   { value: 'radius', label: 'Poloměr (R)', testid: 'arc-dim-radius' },
   { value: 'diameter', label: 'Průměr (⌀)', testid: 'arc-dim-diameter' },
@@ -168,6 +175,20 @@ const ARC: Opt<'radius' | 'diameter'>[] = [
 export function DimensionOptions({ s }: { s: Session }) {
   const set = (fn: () => void) => (fn(), s.changed());
   const o = s.options;
+  if (activeSectionId(s))
+    return (
+      <Section
+        title="Směr na šikmé střeše"
+        info="Mezi rovnoběžnými líci a vrstvami střechy: kolmo k nim, svisle, nebo vodorovně. Za kreslení ho mění Tab."
+      >
+        <Radios
+          name="slope-dim-dir"
+          value={o.slopeDimDir}
+          options={SLOPE_DIR}
+          onPick={(v) => set(() => (o.slopeDimDir = v))}
+        />
+      </Section>
+    );
   return (
     <>
       <Section title="Co kótovat" info="Celou stěnu: klik na stěnu u líce, druhý klik položí řetěz.">

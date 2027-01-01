@@ -1,5 +1,5 @@
 // Výchozí volby nástrojů v sezení: rozměry nového otvoru (plán stěn Z4; mění je panel vpravo) a volby příkazů.
-import type { Status } from '@bim-light/core';
+import type { SectionDimOrientation, Status } from '@bim-light/core';
 export interface OpeningDefaults {
   width: number;
   height: number;
@@ -30,6 +30,14 @@ export const OPENING_DEFAULTS: Readonly<OpeningDefaults> = {
 export const splitGap = (s: { options: { splitGap: number } }) =>
   s.options.splitGap > 0 ? { gap: s.options.splitGap } : {};
 
+/** Směr kóty na šikmých čarách v řezu v pořadí klávesy Tab; auto = podle cílů (rovnoběžné čáry kolmo). */
+export const SLOPE_DIM_DIRS: readonly ('auto' | SectionDimOrientation)[] = [
+  'auto',
+  'aligned',
+  'vertical',
+  'horizontal',
+];
+
 export const TOOL_OPTIONS = {
   copy: false,
   arrayCount: 3,
@@ -53,4 +61,6 @@ export const TOOL_OPTIONS = {
   dimPick: 'faces' as 'faces' | 'wall',
   /** Celá stěna i se šířkami všech stěn (rohy, příčky). */
   dimWalls: true,
+  /** Nástroj Kóta v řezu: směr měření na šikmé střeše. */
+  slopeDimDir: 'auto' as 'auto' | SectionDimOrientation,
 };

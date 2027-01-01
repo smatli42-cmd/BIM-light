@@ -5,6 +5,7 @@ import { dist, dot, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { LevelRef } from '../level-dim/types.ts';
 import type { Model } from '../model/types.ts';
+import type { SectionDimRef } from '../section-dim/types.ts';
 import { sectionFrame } from './frame.ts';
 import type { Section } from './types.ts';
 
@@ -18,6 +19,10 @@ export function sectionShift(was: Section, now: Section): number {
 
 /** Poloha značky je posun od otvoru nebo rohu stěny, ne od okraje výkresu. */
 const relative = (r: LevelRef) => r.kind === 'opening' || r.kind === 'terrainMark';
+
+/** Místo na šikmé čáře (kóta na vrstvu střechy) se měří od okraje výkresu, jde tedy s kótou. */
+const shifted = (r: SectionDimRef, du: number): SectionDimRef =>
+  r.kind === 'layer' && r.spot ? { ...r, spot: { ...r.spot, x: r.spot.x + du } } : r;
 
 const mapOwn = <T>(rec: Readonly<Record<Id, T>>, own: (x: T) => boolean, f: (x: T) => T) =>
   Object.values(rec).some(own)
@@ -49,8 +54,13 @@ export function rebaseAnnotations(m: Model, was: Section, now: Section): Model {
     ),
     sectionDims: mapOwn(
       m.sectionDims,
-      (d) => d.sectionId === now.id && d.orientation === 'vertical',
-      (d) => ({ ...d, offset: d.offset + du }),
+      (d) =>
+        d.sectionId === now.id &&
+        (d.orientation !== 'horizontal' || d.a.kind === 'layer' || d.b.kind === 'layer'),
+      (d) => ({
+        ...{ ...d, a: shifted(d.a, du), b: shifted(d.b, du) },
+        offset: d.orientation === 'horizontal' ? d.offset : d.offset + du,
+      }),
     ),
   };
 }

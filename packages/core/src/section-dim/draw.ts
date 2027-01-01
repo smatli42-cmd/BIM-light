@@ -2,20 +2,12 @@
 // odkazové čáry, číslo nad čarou (u svislé kóty natočené, čitelné zprava). Čáry, barvy, velikosti a formát
 // z položek kresby `dimension.*` (dimension/look.ts, základy 11, 29). Viditelnost podle skupiny anotací (základ 28).
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
-import { add, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
+import { add, dot, mul, norm, sub, type Vec2 } from '../geometry/index.ts';
 import { formatDimension } from '../dimension/format.ts';
-import { dimensionLookIn, type DimensionLook } from '../dimension/look.ts';
+import type { DimensionLook } from '../dimension/look.ts';
 import { drawMarker } from '../dimension/marker.ts';
-import type { Model } from '../model/types.ts';
-import { annotationFacts } from '../section/facts.ts';
-import type { Section } from '../section/types.ts';
 import type { DimensionSettings } from '../style/dimension-settings.ts';
-import { annotationState } from '../view/effective.ts';
 import type { SectionDimension } from './types.ts';
-import { sectionRefCoord } from './value.ts';
-import { sectionRefReach } from './reach.ts';
-import { each, type SkipLog } from '../draw-guard/skip-log.ts';
-import { viewShows } from '../view/hidden.ts';
 
 /** Co kresba kóty potřebuje z kóty (i generované kóty výkresu obkladu, room-elevation/draw-dims.ts). */
 export interface DimLike extends Pick<SectionDimension, 'id' | 'orientation' | 'textShift'> {
@@ -25,24 +17,20 @@ export interface DimLike extends Pick<SectionDimension, 'id' | 'orientation' | '
   readonly text?: string;
 }
 
-/** Body kóty na výkrese řezu (začátek a konec kótovací čáry); null = odkaz neplatí. */
-export function sectionDimPoints(model: Model, s: Section, d: SectionDimension): [Vec2, Vec2] | null {
-  const a = sectionRefCoord(model, s, d.a);
-  const b = sectionRefCoord(model, s, d.b);
-  if (a === null || b === null) return null;
-  return d.orientation === 'vertical'
-    ? [
-        { x: d.offset, y: a },
-        { x: d.offset, y: b },
-      ]
-    : [
-        { x: a, y: d.offset },
-        { x: b, y: d.offset },
-      ];
+/** Směr kótovací čáry tak, aby číslo nad ní bylo čitelné zprava a zdola. */
+export function sectionDimAxis(d: Pick<DimLike, 'orientation'>, [a, b]: readonly [Vec2, Vec2]): Vec2 {
+  if (d.orientation === 'vertical') return { x: 0, y: 1 };
+  if (d.orientation === 'horizontal') return { x: 1, y: 0 };
+  const t = norm(sub(b, a));
+  return t.x < -1e-9 || (Math.abs(t.x) <= 1e-9 && t.y < 0) ? mul(t, -1) : t;
 }
 
 /** Dosah kótovaných prvků napříč kótou pro oba konce (null = neznámý). */
 export type DimReach = readonly [[number, number] | null, [number, number] | null];
+
+/** Směr odkazových čar: kolmo ke kótovací čáře, doprava nebo nahoru. */
+export const sideAxis = (along: Vec2): Vec2 =>
+  along.y === 0 ? { x: 0, y: 1 } : { x: Math.abs(along.y), y: along.y < 0 ? along.x : -along.x + 0 };
 
 /**
  * Odkazová čára konce kóty: známe-li dosah prvku a kótovací čára leží mimo něj, vede od okraje prvku
@@ -50,34 +38,23 @@ export type DimReach = readonly [[number, number] | null, [number, number] | nul
  */
 function extension(
   p: Vec2,
-  vertical: boolean,
+  along: Vec2,
   set: DimensionSettings,
   scale: number,
   reach: [number, number] | null,
 ): Vec2[] {
   const over = set.extensionOvershoot * scale;
-  const at = vertical ? p.x : p.y;
-  const pt = (t: number): Vec2 => (vertical ? { x: t, y: p.y } : { x: p.x, y: t });
+  const side = sideAxis(along);
+  const at = dot(p, side);
+  const pt = (t: number): Vec2 =>
+    along.x === 0 ? { x: t, y: p.y } : along.y === 0 ? { x: p.x, y: t } : add(p, mul(side, t - at));
   if (reach && at > reach[1]) return [pt(reach[1] + set.extensionGap * scale), pt(at + over)];
   if (reach && at < reach[0]) return [pt(reach[0] - set.extensionGap * scale), pt(at - over)];
-  return across(p, vertical, over);
-}
-
-/** Krátká odkazová čára napříč kótovací čárou na jejím konci. */
-function across(p: Vec2, vertical: boolean, ext: number): Vec2[] {
-  return vertical
-    ? [
-        { x: p.x - ext, y: p.y },
-        { x: p.x + ext, y: p.y },
-      ]
-    : [
-        { x: p.x, y: p.y - ext },
-        { x: p.x, y: p.y + ext },
-      ];
+  return [pt(at - over), pt(at + over)];
 }
 
 const dimValueText = (d: DimLike, [a, b]: readonly [Vec2, Vec2], set: DimensionSettings) =>
-  d.text ?? formatDimension(Math.abs(d.orientation === 'vertical' ? b.y - a.y : b.x - a.x), set);
+  d.text ?? formatDimension(Math.hypot(b.x - a.x, b.y - a.y), set);
 
 /** Místo čísla kóty v řezu nad čarou (u svislé natočené, čitelné zprava) i s posunem a polovina jeho délky. */
 export function sectionDimNumber(
@@ -88,12 +65,13 @@ export function sectionDimNumber(
 ): { at: Vec2; half: number; text: string } {
   const [a, b] = pts;
   const [x, y] = [(a.x + b.x) / 2, (a.y + b.y) / 2];
+  const t = sectionDimAxis(d, pts);
   const gap = (set.textGap + set.textHeight / 2) * scale + (d.textLift ?? 0);
   const shift = d.textShift ?? 0;
   const text = dimValueText(d, pts, set);
   const half = (text.length * set.textHeight * 0.6 * scale) / 2;
   return {
-    at: d.orientation === 'vertical' ? { x: x - gap, y: y + shift } : { x: x + shift, y: y + gap },
+    at: { x: x + t.x * shift - t.y * gap, y: y + t.y * shift + t.x * gap },
     half,
     text,
   };
@@ -107,12 +85,13 @@ function sectionDimText(
   color: string,
 ): Primitive {
   const { at, text } = sectionDimNumber(d, pts, set, scale);
+  const t = sectionDimAxis(d, pts);
   return {
     kind: 'text',
     at,
     text,
     heightMm: set.textHeight,
-    angle: d.orientation === 'vertical' ? Math.PI / 2 : 0,
+    angle: Math.atan2(t.y, t.x),
     ...(set.textBold ? { bold: true } : {}),
     ...(set.fontFamily ? { font: set.fontFamily } : {}),
     color,
@@ -123,12 +102,16 @@ function sectionDimText(
 /** Kótovací čára prodloužená pod číslo posunuté mimo kótu (ČSN 01 3130, jako v půdorysu). */
 function underNumber(d: DimLike, pts: readonly [Vec2, Vec2], set: DimensionSettings, scale: number): Vec2[] {
   if (!d.textShift || d.textLift !== undefined) return [];
-  const key = d.orientation === 'vertical' ? 'y' : 'x';
+  const t = sectionDimAxis(d, pts);
   const { at, half } = sectionDimNumber(d, pts, set, scale);
-  const [lo, hi] = pts[0][key] <= pts[1][key] ? pts : [pts[1], pts[0]];
+  const [lo, hi] = dot(pts[0], t) <= dot(pts[1], t) ? pts : [pts[1], pts[0]];
   const gap = set.extensionGap * scale;
-  if (at[key] - half < lo[key]) return [{ ...lo, [key]: at[key] - half - gap }, lo];
-  return at[key] + half > hi[key] ? [hi, { ...hi, [key]: at[key] + half + gap }] : [];
+  // Konec prodloužení leží na kótovací čáře, `v` = míra podél ní.
+  const on = (v: number): Vec2 =>
+    t.x === 0 ? { ...lo, y: v } : t.y === 0 ? { ...lo, x: v } : add(lo, mul(t, v - dot(lo, t)));
+  const mid = dot(at, t);
+  if (mid - half < dot(lo, t)) return [on(mid - half - gap), lo];
+  return mid + half > dot(hi, t) ? [hi, on(mid + half + gap)] : [];
 }
 
 /** Role odkazové čárky k číslu: při otočení kresby na listu jde s číslem na druhou stranu (sheet/turn.ts). */
@@ -136,17 +119,18 @@ export const NUMBER_LEADER = 'čárka k číslu';
 
 /** Odkazová čárka od úseku k číslu, které kvůli sousedům leží mimo něj (spread.ts). */
 function numberLeader(d: DimLike, pts: readonly [Vec2, Vec2], set: DimensionSettings, scale: number): Vec2[] {
-  const [along, across] = d.orientation === 'vertical' ? (['y', 'x'] as const) : (['x', 'y'] as const);
+  const t = sectionDimAxis(d, pts);
   const shift = d.textShift ?? 0;
-  if (d.textLift === undefined || Math.abs(shift) <= Math.abs(pts[1][along] - pts[0][along]) / 2) return [];
+  const length = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+  if (d.textLift === undefined || Math.abs(shift) <= length / 2) return [];
   const { at } = sectionDimNumber(d, pts, set, scale);
   const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-  const edge =
-    at[across] - Math.sign(at[across] - mid[across]) * (set.textHeight / 2 + set.textGap / 4) * scale;
-  return [mid, { ...at, [across]: edge }];
+  const n = { x: -t.y, y: t.x };
+  const back = Math.sign(dot(sub(at, mid), n)) * (set.textHeight / 2 + set.textGap / 4) * scale;
+  return [mid, { x: at.x - n.x * back, y: at.y - n.y * back }];
 }
 
-/** Šikmá čárka v řezu vždy „/“ (dosavadní vzhled i u svislé kóty). */
+/** Šikmá čárka v řezu vždy „/“ (dosavadní vzhled i u svislé kóty); u kolmé kóty 45° ke kótovací čáře. */
 const TICK_DIR = { x: 1, y: 0 };
 
 /** Kóta v řezu podle vzhledu z položek kresby (zakončení, čáry, číslo, jednotky). */
@@ -162,7 +146,8 @@ export function drawSectionDim(
   const line = (points: Vec2[], role: string, stroke: Stroke | null): Primitive[] =>
     stroke ? [{ kind: 'line', points, closed: false, stroke, source: source(role) }] : [];
   const [a, b] = pts;
-  const vertical = d.orientation === 'vertical';
+  const along = sectionDimAxis(d, pts);
+  const tick = d.orientation === 'aligned' ? along : TICK_DIR;
   const dir = norm(sub(b, a));
   const over = set.lineExtension * scale;
   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -172,54 +157,11 @@ export function drawSectionDim(
   const leader = numberLeader(d, pts, set, scale);
   if (leader.length) out.push(...line(leader, NUMBER_LEADER, look.extension));
   for (const [i, p] of [a, b].entries()) {
-    const at = { at: p, dir: set.marker === 'tick' ? TICK_DIR : dir, mid };
+    const at = { at: p, dir: set.marker === 'tick' ? tick : dir, mid };
     if (look.marker)
       out.push(...drawMarker(set.marker, at, set.markerSize * scale, look.marker, source('značka kóty')));
-    out.push(...line(extension(p, vertical, set, scale, reach[i] ?? null), 'odkazová čára', look.extension));
+    out.push(...line(extension(p, along, set, scale, reach[i] ?? null), 'odkazová čára', look.extension));
   }
   if (look.text !== null) out.push(sectionDimText(d, pts, set, scale, look.text));
   return out;
-}
-
-const lookOf = (model: Model, s: Section, d: SectionDimension) =>
-  dimensionLookIn(
-    model.display,
-    s,
-    annotationFacts(d.id, 'dimension', { kind: 'sectionDim' }, d.annotationLayerId),
-  );
-
-/** Jedna kóta řezu pro myš: kresba a místo jejího čísla (střed, polovina délky a výšky); null = není vidět. */
-export function sectionDimView(model: Model, s: Section, d: SectionDimension) {
-  const pts = sectionDimPoints(model, s, d);
-  const look = lookOf(model, s, d);
-  if (!pts || !look.visible) return null;
-  const { at, half } = sectionDimNumber(d, pts, look.set, s.scale);
-  return {
-    prims: drawSectionDim(d, pts, look, s.scale),
-    at,
-    half,
-    high: (look.set.textHeight / 2) * s.scale,
-  };
-}
-
-/** Délkové kóty řezu (skupina anotací, funkce grafiky kategorie kót). */
-export function drawSectionDims(model: Model, s: Section, log?: SkipLog): Primitive[] {
-  return Object.values(model.sectionDims ?? {}).flatMap(
-    each(log, 'sectionDim', (d) => {
-      if (
-        d.sectionId !== s.id ||
-        !viewShows(model, s, d.id) ||
-        !annotationState(model.display, s, { kind: 'sectionDim' }, d.annotationLayerId).visible
-      )
-        return [];
-      const pts = sectionDimPoints(model, s, d);
-      const look = lookOf(model, s, d);
-      return pts && look.visible
-        ? drawSectionDim(d, pts, look, s.scale, [
-            sectionRefReach(model, s, d.a),
-            sectionRefReach(model, s, d.b),
-          ])
-        : [];
-    }),
-  );
 }

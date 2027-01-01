@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { checkIntegrity } from '../integrity/check.ts';
 import type { Model } from '../model/types.ts';
-import { sectionDimPoints } from '../section-dim/draw.ts';
+import { sectionDimPoints } from '../section-dim/points.ts';
 import { sectionOnStorey } from '../section/mark.ts';
 import { packStandards } from '../standards/package.ts';
 import { templateModel } from '../template/strip.ts';

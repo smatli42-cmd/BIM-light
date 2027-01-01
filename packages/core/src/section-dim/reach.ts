@@ -6,10 +6,33 @@ import { sheetPoints } from '../cabinet/board-points.ts';
 import { boardSpan } from '../cabinet/board-refs.ts';
 import type { Model } from '../model/types.ts';
 import type { Section } from '../section/types.ts';
-import type { SectionDimRef } from './types.ts';
+import { dot } from '../geometry/index.ts';
+import { lineRun } from './layer-lines.ts';
+import { lineDir, refLine } from './points.ts';
+import type { SectionDimOrientation, SectionDimRef, SectionLayerRef } from './types.ts';
+
+/** Šikmá čára: u kolmé kóty její konce, jinak místo, kde se měří; vrstvy stěny a desky jako jejich líce (krátce). */
+function layerReach(
+  m: Model,
+  s: Section,
+  r: SectionLayerRef,
+  o: SectionDimOrientation,
+): [number, number] | null {
+  const l = refLine(m, s, r);
+  if (!l || lineRun(l) !== 'sloped') return null;
+  if (o === 'aligned') return [dot(l.a, lineDir(l)), dot(l.b, lineDir(l))];
+  const v = o === 'vertical' ? r.spot?.x : r.spot?.y;
+  return v === undefined ? null : [v, v];
+}
 
 /** Rozsah prvku napříč kótou [od, do]; null = neznámý (krátká odkazová čára). */
-export function sectionRefReach(model: Model, s: Section, ref: SectionDimRef): [number, number] | null {
+export function sectionRefReach(
+  model: Model,
+  s: Section,
+  ref: SectionDimRef,
+  o: SectionDimOrientation = 'vertical',
+): [number, number] | null {
+  if (ref.kind === 'layer') return layerReach(model, s, ref, o);
   // Vrchol obrysu: odkazová čára vede od něj, ne od okraje dílce.
   if (ref.kind === 'board' && ref.edge === 'point') {
     const p = sheetPoints(model, s, ref.cabinetId, ref.boardId)[ref.vertex ?? 0];

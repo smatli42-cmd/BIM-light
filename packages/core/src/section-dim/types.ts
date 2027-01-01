@@ -3,6 +3,7 @@
 // hrana stěny nebo desky – jako výšková kóta), vodorovná mezi boky prvků v řezu (levý / pravý okraj stěny
 // nebo desky na výkrese). Po změně modelu se přepočítá. Uložená je jen poloha kótovací čáry.
 import type { Id } from '../ids/index.ts';
+import type { Vec2 } from '../geometry/index.ts';
 import type { LevelRef } from '../level-dim/types.ts';
 
 /**
@@ -22,16 +23,38 @@ export interface SideRef {
   readonly boardId?: Id;
 }
 
-export type SectionDimRef = LevelRef | SideRef;
+/**
+ * Hranice vrstev skladby nebo líc šikmé střechy (od verze 211): `boundary` u stěny od referenčního líce (1 = za první
+ * vrstvou), u desky a střechy shora (0 = horní líc, počet vrstev = spodní líc).
+ */
+export interface SectionLayerRef {
+  readonly kind: 'layer';
+  readonly elementId: Id;
+  readonly boundary: number;
+  /** Výškový pás skladby stěny, která jich má víc. */
+  readonly band?: number;
+  /**
+   * Místo na výkrese (u, z), kde se na šikmé čáře měří; vybere i rovinu střechy. Svislá kóta bere výšku v jeho u,
+   * vodorovná polohu v jeho z. U svislé a vodorovné čáry nemusí být.
+   */
+  readonly spot?: Vec2;
+}
+
+export type SectionDimRef = Exclude<LevelRef, { readonly kind: 'layer' }> | SectionLayerRef | SideRef;
+
+/** Směr měření: svisle (výšky), vodorovně (po výkrese), nebo kolmo k šikmé čáře (Revit Aligned; od verze 211). */
+export type SectionDimOrientation = 'vertical' | 'horizontal' | 'aligned';
 
 export interface SectionDimension {
   readonly id: Id;
   readonly sectionId: Id;
-  /** Svislá (výšky) nebo vodorovná (šířky po výkrese). */
-  readonly orientation: 'vertical' | 'horizontal';
+  readonly orientation: SectionDimOrientation;
   readonly a: SectionDimRef;
   readonly b: SectionDimRef;
-  /** Poloha kótovací čáry: u svislé u (mm po výkrese), u vodorovné z (mm nad ±0,000). */
+  /**
+   * Poloha kótovací čáry: u svislé u (mm po výkrese), u vodorovné z (mm nad ±0,000), u kolmé u paty
+   * kótovací čáry na referenční rovině střechy (společné celé řadě, drží i po změně sklonu).
+   */
   readonly offset: number;
   /** Posun čísla po kótovací čáře od středu (mm, + doprava a nahoru); chybí = uprostřed. */
   readonly textShift?: number;

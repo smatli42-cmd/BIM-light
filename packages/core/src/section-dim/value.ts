@@ -13,7 +13,7 @@ import { furnitureSpan } from '../piece-drawing/spans.ts';
 import { sheetPoints } from '../cabinet/board-points.ts';
 import { detailSideU } from '../ceiling-sheet/refs.ts';
 import { boardSpan, boardTargets } from '../cabinet/board-refs.ts';
-import type { SectionDimension, SectionDimRef, SideRef } from './types.ts';
+import type { SectionDimRef, SectionLayerRef, SideRef } from './types.ts';
 
 // Obsah řezu: kóta, popiska ani jiný pohled ho nemění (section/drawn-model.ts), po nich se nepočítá znovu. Prvky
 // za rovinou zvlášť – popisy skladby a většina kót je nepotřebují.
@@ -36,8 +36,12 @@ function elementSpan(model: Model, s: Section, id: Id): { u0: number; u1: number
   return row ? { u0: tenth(row.u0), u1: tenth(row.u1) } : null;
 }
 
-/** Souřadnice odkazu: z (úroveň) nebo u (bok prvku); null = odkaz neplatí. */
-export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): number | null {
+/** Souřadnice odkazu mimo hranice vrstev: z (úroveň) nebo u (bok prvku); null = odkaz neplatí. */
+export function otherRefCoord(
+  model: Model,
+  s: Section,
+  ref: Exclude<SectionDimRef, { kind: 'layer' }>,
+): number | null {
   if (ref.kind !== 'side')
     return s.piece?.plane === undefined ? levelZ(model, ref) : turnedCoord(model, s, ref);
   if (ref.side === 'edge' || ref.side === 'back') return detailSideU(model, ref.elementId, ref.side);
@@ -55,7 +59,11 @@ export function sectionRefCoord(model: Model, s: Section, ref: SectionDimRef): n
 }
 
 /** Pohled na kus shora: svislá souřadnice výkresu je hloubka kusu, ne výška – mají ji jen dílce a 2D kresba. */
-function turnedCoord(model: Model, s: Section, ref: Exclude<SectionDimRef, SideRef>): number | null {
+function turnedCoord(
+  model: Model,
+  s: Section,
+  ref: Exclude<SectionDimRef, SideRef | SectionLayerRef>,
+): number | null {
   if (ref.kind === 'draft') return levelZ(model, ref);
   if (ref.kind === 'board' && ref.edge === 'point')
     return sheetPoints(model, s, ref.cabinetId, ref.boardId)[ref.vertex ?? 0]?.y ?? null;
@@ -142,10 +150,4 @@ function elementSides(model: Model, s: Section): SideTarget[] {
       return u === null ? [] : [{ ref, u, z0: bottom, z1: top }];
     });
   });
-}
-
-/** Hodnota kóty v řezu (vzdálenost obou odkazů), null = odkaz neplatí. */
-export function sectionDimValue(m: Model, s: Section, d: SectionDimension): number | null {
-  const [a, b] = [sectionRefCoord(m, s, d.a), sectionRefCoord(m, s, d.b)];
-  return a === null || b === null ? null : Math.abs(a - b);
 }

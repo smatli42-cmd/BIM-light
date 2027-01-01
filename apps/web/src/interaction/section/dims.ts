@@ -1,6 +1,8 @@
 // Délkové kóty v okně řezu – společné pro nástroj Kóta a Výběr: kóta pod kurzorem a zarovnání kótovací čáry na
 // rovnoběžnou kótu poblíž (pravidla-interakce: kóty 3, jako v půdorysu).
 import {
+  dot,
+  sectionDimAxis,
   sectionDimPoints,
   sectionDimView,
   snapSectionDimLine,
@@ -19,8 +21,17 @@ const HIT_PX = 6;
 
 export interface SectionDimHit {
   readonly id: Id;
-  readonly vertical: boolean;
   readonly offset: number;
+}
+
+/** Posun myši podél kótovací čáry a napříč (napříč kladně doleva od směru čáry). */
+export function dimShift(
+  d: SectionDimension,
+  pts: readonly [Vec2, Vec2],
+  by: Vec2,
+): { along: number; across: number } {
+  const t = sectionDimAxis(d, pts);
+  return { along: dot(by, t), across: dot(by, { x: -t.y, y: t.x }) };
 }
 
 /** Jak daleko od kótovací čáry může číslo být (mm papíru). */
@@ -30,9 +41,8 @@ const NUMBER_REACH = 12;
 function numberGap(sp: SectionSpace, d: SectionDimension, p: Vec2): { along: number; across: number } | null {
   const got = sp.sec && sectionDimView(sp.s.model, sp.sec, d);
   if (!got) return null;
-  const [du, dv] = [Math.abs(p.x - got.at.x), Math.abs(p.y - got.at.y)];
-  const [along, across] = d.orientation === 'vertical' ? [dv, du] : [du, dv];
-  return { along: along - got.half, across: across - got.high };
+  const by = dimShift(d, got.pts, { x: p.x - got.at.x, y: p.y - got.at.y });
+  return { along: Math.abs(by.along) - got.half, across: Math.abs(by.across) - got.high };
 }
 
 /** Stojí kurzor na čísle kóty (i posunutém mimo kótu)? */
@@ -54,10 +64,10 @@ export function sectionDimAt(sp: SectionSpace, p: Vec2): SectionDimHit | null {
     const pts = sectionDimPoints(s.model, sec, d);
     if (!pts) continue;
     // Číslo stojí u čáry: vzdálené kóty nemusí počítat celou kresbu (výkres s mnoha kótami při pohybu myši).
-    const across = Math.abs(d.orientation === 'vertical' ? p.x - pts[0].x : p.y - pts[0].y);
-    const near = across <= NUMBER_REACH * sec.scale + sp.px(3);
+    const by = dimShift(d, pts, { x: p.x - pts[0].x, y: p.y - pts[0].y });
+    const near = Math.abs(by.across) <= NUMBER_REACH * sec.scale + sp.px(3);
     if (segDist(p, pts[0], pts[1]) <= sp.px(HIT_PX) || (near && onDimNumber(sp, d, p)))
-      return { id: d.id, vertical: d.orientation === 'vertical', offset: d.offset };
+      return { id: d.id, offset: d.offset };
   }
   return null;
 }
