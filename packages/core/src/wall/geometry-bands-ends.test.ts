@@ -203,3 +203,44 @@ describe(V, () => {
     expect(span(f, side, 2000, 'y')[0]).toBe(-100);
   });
 });
+
+/** Zkouška podkroví 1. 1. 2027, body 3 a 9: zdivo čela vikýře končí pod pozednicí, izolace a omítka jdou o 130 výš. */
+describe('zkouška podkroví 3, 9 / příčka končí na vnitřním líci čela i nad jeho zdivem', () => {
+  const raisedType = (f: Fixture) => {
+    const src = f.model.wallTypes[f.type('Obvodová zateplená 465')];
+    const layers = src?.bands[0]?.layers ?? [];
+    const [id] = f.run('wallType.duplicate', { typeId: src?.id, name: 'Čelo vikýře' }) as [Id];
+    layers.forEach((l, layerIndex) => {
+      if (l.function !== 'core') f.run('wallType.updateLayer', { typeId: id, layerIndex, extendTop: 130 });
+    });
+    return id;
+  };
+
+  it('příčka o 130 vyšší než zdivo čela: po celé výšce končí u líce', () => {
+    const f = fixture();
+    const front = f.line(vec(6000, 0), vec(0, 0), { typeId: raisedType(f), height: height(f, 2470) });
+    const part = f.line(vec(3000, 3000), vec(3000, 0), {
+      typeId: f.type('Příčka 125'),
+      height: height(f, 2600),
+      connections: [{ end: 'end', wallId: front, at: 'ATPATH' }],
+    });
+    expect(span(f, front, 1000, 'y')).toEqual([-465, 0]);
+    const low = span(f, part, 1000, 'y')[0];
+    expect(low).toBeGreaterThanOrEqual(-15);
+    expect(span(f, part, 2550, 'y')[0]).toBe(low);
+    expect(volume(f, part)).toBeCloseTo((3 - low / 1000) * 0.125 * 2.6, 2);
+    setHeight(f, part, 3000);
+    expect(span(f, part, 2900, 'y')[0]).toBe(-465);
+  });
+
+  it('příčka napojená na nízkou obvodovou zeď: nad zdivem čela vikýře, které na ní stojí, končí u jeho líce', () => {
+    const { f, high, part } = dormerWall();
+    f.run('wall.setType', { wallIds: [high], typeId: raisedType(f) });
+    f.run('wall.setHeight', {
+      wallIds: [high],
+      height: { baseOffset: 1000, top: { kind: 'height', value: 1470 } },
+    });
+    expect(span(f, part, 2000, 'y')[0]).toBe(span(f, high, 2000, 'y')[1]);
+    expect(span(f, part, 2550, 'y')[0]).toBe(span(f, high, 2000, 'y')[1]);
+  });
+});
