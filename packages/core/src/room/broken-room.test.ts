@@ -7,6 +7,7 @@ import { sequentialIds } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { computeSchedule } from '../schedule/compute.ts';
 import { selectableRoomStamps } from './pick.ts';
+import { modelCheck } from '../queries/check.ts';
 import { roomList } from '../queries/rooms.ts';
 import { elementInfo } from '../selection/element-info.ts';
 import {
@@ -90,5 +91,20 @@ describe(`${P}: jedna vadná místnost`, () => {
     const editor = new Editor(bad, { registry: createCoreRegistry(), newId: sequentialIds(9) });
     expect(editor.execute('selection.delete', { roomIds: [roomId] }).ok).toBe(true);
     expect(drawView(editor.model, viewId).skipped).toEqual([]);
+  });
+});
+
+describe('nálezy z praxe 1. 1. 2027 / 6a: nespočítaná místnost je vidět v Kontrole', () => {
+  it('nález jmenuje místnost i důvod a hlásí se jen na jejím podlaží; zdravý dům ho nemá', () => {
+    const broken = (m: Model, storeyId?: string) =>
+      modelCheck.run(m, storeyId ? { storeyId } : {}).filter((i) => i.kind === 'roomBroken');
+    const r = bad.rooms[roomId]!;
+    expect(broken(house)).toEqual([]);
+    expect(broken(bad)).toHaveLength(1);
+    expect(broken(bad, r.storeyId)[0]).toMatchObject({ wallIds: [roomId], at: r.seed });
+    expect(broken(bad)[0]!.message).toContain(r.number);
+    expect(broken(bad)[0]!.message).toContain('NaN');
+    const other = Object.keys(bad.storeys).find((id) => id !== r.storeyId)!;
+    expect(broken(bad, other)).toEqual([]);
   });
 });

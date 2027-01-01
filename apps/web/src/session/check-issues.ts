@@ -9,6 +9,7 @@ import {
   type IntegrityIssue,
   type Model,
 } from '@bim-light/core';
+import { drawingProblems, problemText } from './drawing-problems.ts';
 import { fixtureLimits } from './fixture-limits.ts';
 import { selectIds } from './groups.ts';
 import type { Session } from './session.ts';
@@ -19,6 +20,8 @@ export interface IntegrityResult {
   issues: IntegrityIssue[];
   /** Podlaží s varováním kontroly podlaží a jejich počet („1.NP (2), 2.NP (1)“). */
   storeys?: string;
+  /** Co se nevykreslilo v otevřených oknech, s důvodem. */
+  notDrawn?: string;
 }
 
 export const isFootingIssue = (i: CheckIssue): boolean => FOOTING_CHECKS.includes(i.kind as FootingCheckKind);
@@ -38,16 +41,22 @@ export function checkModel(s: Session): IntegrityResult {
     .map((st) => ({ name: st.name, n: storeyIssues(s, st.id).length }))
     .filter((x) => x.n > 0)
     .map((x) => `${x.name} (${x.n})`);
-  return { ...res, storeys: storeys.join(', ') };
+  return {
+    ...res,
+    storeys: storeys.join(', '),
+    notDrawn: [...new Set(drawingProblems(s).map(problemText))].join('; '),
+  };
 }
 
 /** Věta pod „Zkontrolovat celý model“. */
 export function integrityText(res: IntegrityResult): string {
   const where =
     res.storeys && `Varování jsou na podlaží ${res.storeys} – otevři ho a dej Zkontrolovat podlaží.`;
+  const missing = res.notDrawn && `${res.notDrawn}.`;
+  const rest = [missing, where].filter(Boolean).join(' ');
   if (res.issues.length)
-    return [`Porušení: ${res.errors}, varování: ${res.warnings}`, where].filter(Boolean).join('. ');
-  return where ? `Data modelu jsou v pořádku. ${where}` : 'Model je v pořádku.';
+    return [`Porušení: ${res.errors}, varování: ${res.warnings}`, rest].filter(Boolean).join('. ');
+  return rest ? `Data modelu jsou v pořádku. ${rest}` : 'Model je v pořádku.';
 }
 
 /** Vybere dotčené prvky varování. */

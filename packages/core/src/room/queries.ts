@@ -46,6 +46,17 @@ function tryGeometry(model: Model, r: Room): RoomGeometry {
   }
 }
 
+/** Proč místnost nejde spočítat (stav `invalid`); null = spočítaná je. */
+export function roomProblem(model: Model, r: Room): string | null {
+  if (storedRoom(model, r)?.state !== 'invalid') return null;
+  try {
+    roomGeometry(model, r);
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+}
+
 function computeRooms(model: Model, storeyId?: Id): ReadonlyMap<Id, RoomGeometry> {
   countWork('roomSet');
   const rooms = allRooms(model).filter((r) => storeyId === undefined || r.storeyId === storeyId);

@@ -165,10 +165,13 @@ export interface LiveCapture {
   readonly selection: number;
 }
 
-/** Chyba programu od připojení (hranice chyb, console.error, nezachycená výjimka) – do `app.state`. */
+/**
+ * Chyba programu od připojení (hranice chyb, console.error, nezachycená výjimka), nebo `drawing` = co teď nejde
+ * spočítat nebo nakreslit (místnost, prvek v otevřeném okně) – do `app.state`.
+ */
 export interface LiveAppError {
   readonly at: string;
-  readonly source: 'boundary' | 'console' | 'exception';
+  readonly source: 'boundary' | 'console' | 'exception' | 'drawing';
   readonly message: string;
 }
 

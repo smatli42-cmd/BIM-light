@@ -1,13 +1,14 @@
 // Stav programu pro AI (nástroj app_state, navrh-most-nazivo část 3, M1): projekt, aktivní pohled, okna,
 // výběr, nástroj, kroky Zpět a dávka. Jen čte; počty prvků bere z dotazu project.summary (žádný ruční výčet
 // druhů). Chyby programu od připojení (M2) drží live-errors.ts.
-import type { LiveAppState } from '@bim-light/core';
+import { LIVE_ERRORS_SHOWN, type LiveAppError, type LiveAppState } from '@bim-light/core';
 import { foreignChange, shownChange } from '../../session/changed-file.ts';
 import { isDirty, projectState } from '../../session/project.ts';
 import { shownView, windowSection, windowSite } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { active3d, is3DFocused, view3d } from '../../view3d/state.ts';
 import { aiState } from '../ai-state.ts';
+import { drawingErrors } from './live-drawing-errors.ts';
 import { liveErrors } from './live-errors.ts';
 
 const UNDO_SHOWN = 10;
@@ -45,6 +46,12 @@ function fileChanged(s: Session): string | null {
   return `${what} Než začneš pracovat, řekni to uživateli. ${how}`;
 }
 
+/** Chyby od připojení a za nimi to, co se v modelu nedá spočítat nebo nakreslit teď. */
+const withDrawing = (log: ReturnType<typeof liveErrors>, now: readonly LiveAppError[]) => ({
+  errors: [...log.errors, ...now].slice(-LIVE_ERRORS_SHOWN),
+  errorCount: log.errorCount + now.length,
+});
+
 export function liveAppState(s: Session, batch: string | null): LiveAppState {
   const summary = s.editor.query('project.summary', {});
   const counts = summary.ok ? (summary.data as { counts: Record<string, number> }).counts : {};
@@ -68,6 +75,6 @@ export function liveAppState(s: Session, batch: string | null): LiveAppState {
     batch,
     aiWindow: aiState(s).status,
     counts,
-    ...liveErrors(),
+    ...withDrawing(liveErrors(), drawingErrors(s)),
   };
 }

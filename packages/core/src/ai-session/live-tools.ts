@@ -50,7 +50,8 @@ export const LIVE_TOOLS: readonly ToolDescription[] = [
     description:
       'Stav programu v připojené stránce: projekt (název, soubor, neuložené změny), aktivní pohled (podlaží, ' +
       'styl, měřítko, 2D / 3D), okna, výběr podle druhů, nástroj, posledních 10 kroků Zpět, otevřená dávka AI ' +
-      'a počty prvků; errors = chyby programu od připojení (nejnovější poslední). Po zápisu ověř, že změna je ' +
+      'a počty prvků; errors = chyby programu od připojení (nejnovější poslední) a se source drawing co ' +
+      'teď nejde spočítat nebo nakreslit (místnost bez plochy, prvek chybějící v otevřeném okně). Po zápisu ověř, že změna je ' +
       'v programu a že nepřibyla chyba.',
     inputSchema: EMPTY,
     readOnly: true,

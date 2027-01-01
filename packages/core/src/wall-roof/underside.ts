@@ -34,7 +34,10 @@ export const zAt = (p: ZPlane, q: Vec2): number => p.a * q.x + p.b * q.y + p.c;
 export const steepOf = (p: ZPlane): number => Math.hypot(1, p.a, p.b);
 export const flatPlane = (z: number): ZPlane => ({ a: 0, b: 0, c: z });
 
-/** Rovina mnohoúhelníku v prostoru (Newellova normála); svislá plocha → null. */
+/** Normála menší než tohle (mm², dvojnásobek plochy) je jen zaokrouhlení: plocha se stáhla do čáry nebo bodu. */
+const COLLAPSED = 1e-3;
+
+/** Rovina mnohoúhelníku v prostoru (Newellova normála); svislá plocha a plocha stažená do čáry → null. */
 export function planeOf(pts: readonly Vec3[]): ZPlane | null {
   let nx = 0;
   let ny = 0;
@@ -45,7 +48,8 @@ export function planeOf(pts: readonly Vec3[]): ZPlane | null {
     ny += (p.z - q.z) * (p.x + q.x);
     nz += (p.x - q.x) * (p.y + q.y);
   });
-  if (Math.abs(nz) < 1e-9 * Math.hypot(nx, ny, nz) || !pts.length) return null;
+  const size = Math.hypot(nx, ny, nz);
+  if (size < COLLAPSED || Math.abs(nz) < 1e-9 * size) return null;
   const n = pts.length;
   const m = pts.reduce((s, p) => ({ x: s.x + p.x / n, y: s.y + p.y / n, z: s.z + p.z / n }), {
     x: 0,
@@ -57,9 +61,18 @@ export function planeOf(pts: readonly Vec3[]): ZPlane | null {
   return { a, b, c: m.z - a * m.x - b * m.y };
 }
 
-/** Plocha s půdorysem `ring` a rovinou bodů `pts` (svislá nebo prázdná → null). */
-function faceOf(roofId: Id, pts: readonly Vec3[], ring: readonly Vec2[]): RoofFace | null {
-  const plane = planeOf(pts);
+/**
+ * Spodní rovina tělesa vrstvy. Ořez stropem může z vrstvy nechat klín, jehož spodní plocha se stáhla do čáry; líce
+ * vrstvy jsou rovnoběžné, takže sklon dá horní plocha a výšku ta čára.
+ */
+function bottomPlane(s: Pick<RoofSolid, 'bottom' | 'top'>): ZPlane | null {
+  const own = planeOf(s.bottom);
+  const [top, p] = [own ? null : planeOf(s.top), s.bottom[0]];
+  return top && p ? { ...top, c: p.z - top.a * p.x - top.b * p.y } : own;
+}
+
+/** Plocha s půdorysem `ring` a rovinou `plane` (svislá nebo prázdná → null). */
+function faceOf(roofId: Id, plane: ZPlane | null, ring: readonly Vec2[]): RoofFace | null {
   const polygon = ring.map((p) => ({ x: p.x, y: p.y }));
   if (!plane || Math.abs(signedArea(polygon)) < 1) return null;
   return { roofId, polygon: signedArea(polygon) < 0 ? polygon.reverse() : polygon, ...plane };
@@ -99,7 +112,9 @@ function lowestFaces(solids: readonly RoofSolid[], roofId: Id): RoofFace[] {
         // Po jednom: u mnoha kusů se společnými hranami najednou vrátí knihovna i kus, který je odečtený.
         const free = covered.reduce((left, c) => differenceNear(left, [c]), planePolygon(ring));
         // Výřez uprostřed plochy (schodiště) je díra: bez rozdělení by v něm platila i tahle vyšší vrstva.
-        out.push(...free.flatMap(openHoles).flatMap((p) => faceOf(roofId, s.bottom, tidy(p.outer)) ?? []));
+        out.push(
+          ...free.flatMap(openHoles).flatMap((p) => faceOf(roofId, bottomPlane(s), tidy(p.outer)) ?? []),
+        );
         covered.push(ring.map((p) => ({ x: p.x, y: p.y })));
       }
   }
@@ -126,7 +141,9 @@ function roofFaces(given: Model, roof: Roof, side: 'bottom' | 'top', at = 0, box
           solids.filter((x) => x.layer >= layer),
           roof.id,
         )
-      : solids.filter((x) => x.layer === layer).flatMap((s) => faceOf(roof.id, s[side], s[side]) ?? []);
+      : solids
+          .filter((x) => x.layer === layer)
+          .flatMap((s) => faceOf(roof.id, planeOf(s[side]), s[side]) ?? []);
   const out = side === 'bottom' && at === 0 ? boxedUnderside(model, roof.id, raw, boxes) : raw;
   byRoof.set(key, out);
   return out;
