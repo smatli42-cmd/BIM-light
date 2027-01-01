@@ -60,6 +60,8 @@ test('Revit Skrýt v pohledu: ikona Skrýt (bez výběru šedá) skryje střechu
   await planAndBack(page);
   await expect.poll(async () => (await elements3d(page)).includes(roof)).toBe(false);
   await page.getByTestId('view3d-close').click();
+  // Dokud staré okno nezmizí, `drawn()` odpovídá ještě ono a další řádek by četl okno už zrušené.
+  await expect.poll(() => page.evaluate(() => window.__bim3d === undefined)).toBe(true);
   await page.keyboard.press('Shift+F4');
   await expect.poll(() => page.evaluate(() => window.__bim3d?.drawn())).toBe(true);
   await expect.poll(async () => (await elements3d(page)).includes(roof)).toBe(false);
