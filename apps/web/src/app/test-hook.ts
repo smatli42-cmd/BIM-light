@@ -14,7 +14,13 @@ interface Px {
   y: number;
 }
 
+/** Sezení po prvním zobrazení: plátno poslouchá a výkres je přiblížený na svou velikost. */
+const opened = new WeakSet<Session>();
+export const markOpened = (s: Session) => void opened.add(s);
+
 export interface TestHook {
+  /** Stránka je po načtení usazená: body z `toPage` se už samy neposunou. */
+  opened(): boolean;
   /** Zkušební pád části rozhraní (hranice chyb, základ 35d). */
   crashPart(name: string): void;
   model(): Model;
@@ -132,6 +138,7 @@ export function installTestHook(s: Session) {
     return { x: p.x + (r?.left ?? 0), y: p.y + (r?.top ?? 0) };
   };
   window.__bim = {
+    opened: () => opened.has(s),
     crashPart: requestCrash,
     model: () => s.model,
     toPage: (x, y) => page(s.viewport.toScreen({ x, y })),

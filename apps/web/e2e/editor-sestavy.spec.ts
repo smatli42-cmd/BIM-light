@@ -272,6 +272,7 @@ test(`${T} + připomínka 2 (3D): malé 3D je prohlížeč s materiály, velké 
   const box = (await stage.boundingBox())!;
   const active = page.getByTestId('asm-open-piece');
   await expect(active).toHaveCount(0);
+  await expect(stage).toHaveAttribute('data-solids', 'true');
   await page.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.75);
   await expect(active).toHaveCount(1);
   await page.mouse.click(box.x + 8, box.y + box.height - 8);

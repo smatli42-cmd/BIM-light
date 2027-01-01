@@ -110,7 +110,12 @@ export function AssemblyEditor3D(p: { s: Session; a: FurnitureAssembly; win: num
   const selKey = sel.join(' ');
   useLook(s, viewer);
   const pick = usePickPiece(s, a, viewer);
-  useEffect(() => void viewer?.setSolids(assemblySolids(model, a, open)), [viewer, model, a, open]);
+  useEffect(() => {
+    if (!viewer) return;
+    viewer.setSolids(assemblySolids(model, a, open));
+    // Značka pro testy: klik do 3D má co trefit.
+    ref.current?.setAttribute('data-solids', 'true');
+  }, [viewer, model, a, open]);
   useEffect(() => void viewer?.setSelection([...sel]), [viewer, model, selKey, open]);
   const fit = () => {
     if (!viewer) return;

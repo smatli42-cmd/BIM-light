@@ -162,6 +162,26 @@ test.describe('katalog-kresleni / část 4 a pravidla-interakce kóty 1, 2, 5 (r
     expect(ds[0]?.alignGroupId).toBe(ds[1]?.alignGroupId);
   });
 
+  test('standard-rucni-kresleni 2.6: pole čísla má kurzor hned, jak se objeví – první číslice se neztratí', async ({
+    page,
+  }) => {
+    await room(page);
+    await clickAt(page, -150, 1500);
+    const t = (await temps(page))[0]!;
+    // Stav pole přesně ve chvíli, kdy vznikne; rychlé psaní začíná právě tady.
+    await page.evaluate(() => {
+      new MutationObserver((_, watch) => {
+        const el = document.querySelector<HTMLInputElement>('[data-testid="value-edit"]');
+        if (!el) return;
+        watch.disconnect();
+        const all = el.selectionStart === 0 && el.selectionEnd === el.value.length;
+        document.body.dataset['fieldAtOpen'] = String(document.activeElement === el && all);
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await page.mouse.click(t.text.x, t.text.y);
+    await expect(page.locator('body')).toHaveAttribute('data-field-at-open', 'true');
+  });
+
   test('regrese: při výběru dvou protilehlých stěn se hýbe jen vybraná', async ({ page }) => {
     const [left, , right] = await room(page);
     await clickAt(page, -150, 1500);

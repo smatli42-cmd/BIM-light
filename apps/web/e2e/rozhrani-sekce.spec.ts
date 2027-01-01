@@ -117,6 +117,24 @@ test(`${T} 4, 5: vedle výkresu se výkres zúží, klik do něj panel nezavře 
   await expect(page.getByTestId('panel')).toHaveAttribute('data-over', 'true');
 });
 
+test(`${T} 4, 5: klik do výkresu hned po „Nechat vedle výkresu“ panel nezavře`, async ({ page }) => {
+  await start(page, `ukazka=dum`);
+  await page.getByTestId('tab-contents').click();
+  // Stisk ve výkresu přesně ve chvíli, kdy panel přejde vedle výkresu.
+  await page.evaluate(() => {
+    const panel = document.querySelector('[data-testid="panel"]')!;
+    new MutationObserver((_, watch) => {
+      watch.disconnect();
+      const canvas = document.querySelector('[data-testid="drawing-canvas"]')!;
+      canvas.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      document.body.dataset['pressed'] = 'true';
+    }).observe(panel, { attributes: true, attributeFilter: ['data-over'] });
+  });
+  await page.getByTestId('panel-pin').click();
+  await expect(page.locator('body')).toHaveAttribute('data-pressed', 'true');
+  await expect(page.getByTestId('panel')).toHaveAttribute('data-over', 'false');
+});
+
 test(`${T} 4: velké okno má panel vedle výkresu od startu a bez tlačítka na přepnutí`, async ({ page }) => {
   await start(page, `ukazka=dum`, LARGE);
   await expect(page.getByTestId('panel')).toHaveAttribute('data-over', 'false');

@@ -1,6 +1,6 @@
 // Chování pravého panelu R6: malé okno, žádosti o sekci z jiných míst a zavírání panelu vysunutého přes výkres
 // (docs/STAV-pravy-panel.md, akceptace 3 a 6).
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { aiFromUrl, aiState } from '../../ai/ai-state.ts';
 import { helpState } from '../../help/help-state.ts';
 import type { Session } from '../../session/session.ts';
@@ -57,7 +57,8 @@ function openField(): HTMLElement | null {
 export function useAutoClose(s: Session, over: boolean): () => void {
   const timer = useRef(0);
   const hold = () => window.clearTimeout(timer.current);
-  useEffect(() => {
+  // Hned s překreslením: klik těsně po „Nechat vedle výkresu“ by jinak panel ještě zavřel.
+  useLayoutEffect(() => {
     if (!over) return;
     const down = (e: PointerEvent) => {
       if (!(e.target instanceof Element && e.target.closest('.windows'))) return;

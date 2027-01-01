@@ -1,7 +1,7 @@
 // Ovládání nad plátnem: tracker u kurzoru, štítek nástroje, nabídka na pravé tlačítko,
 // pole pro číslo kóty (čitelný tmavý text, pravidla-interakce kóty 5) a hlášky. Plovoucí dialogy jsou
 // v kořeni aplikace (FloatingDialogs.tsx).
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { HoverCard } from './HoverCard.tsx';
 import { useKeepInside } from './keep-inside.ts';
@@ -21,7 +21,8 @@ const mine = (st: { surface?: string } | null, surface?: string) =>
 function ValueEditor({ s, surface }: { s: Session; surface?: string | undefined }) {
   const ref = useRef<HTMLInputElement>(null);
   const ed = s.valueEdit;
-  useEffect(() => selectOnOpen(ref.current), [ed]);
+  // Hned při vykreslení: číslice napsaná dřív, než by pole dostalo kurzor, by se ztratila (450 → 50).
+  useLayoutEffect(() => selectOnOpen(ref.current), [ed]);
   if (!ed || !mine(ed, surface)) return null;
   const close = () => {
     s.valueEdit = null;

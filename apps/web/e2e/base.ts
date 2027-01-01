@@ -3,7 +3,7 @@
 // základ 35), nebo pád části rozhraní do hranice chyb (náhradní obsah „Část … narazila na chybu“). Bez toho
 // test, který zrovna neověřuje dotčenou věc, projde i s chybou na stránce. Testy odolnosti, které chybu
 // vyvolávají schválně, ji výslovně povolí: `pageErrors.allow(/text chyby/, 'proč')`.
-import { expect, test as base } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 
 export { expect };
 export type { Locator, Page } from '@playwright/test';
@@ -31,6 +31,16 @@ export const test = base.extend<{ pageErrors: PageErrors }>({
         if (GUARD_LOG.test(m.text())) seen.push(`hranice chyb: ${m.text()}`);
         if (BLOCKED_LOG.test(m.text())) seen.push(`zákaz cizího obsahu: ${m.text()}`);
       });
+      // Po načtení se ukázka přiblíží na celý výkres až s dalším snímkem; klik spočítaný dřív by minul.
+      const settled = () => page.waitForFunction(() => !window.__bim || window.__bim.opened());
+      for (const name of ['goto', 'reload'] as const) {
+        const load = page[name].bind(page) as (...a: unknown[]) => ReturnType<Page['goto']>;
+        page[name] = async (...a: unknown[]) => {
+          const response = await load(...a);
+          await settled();
+          return response;
+        };
+      }
       await use({ allow: (pattern) => void allowed.push(pattern), seen });
       // Co je na stránce vidět na konci testu (hláška žije jen pár sekund, proto i posluchače výše).
       if (!page.isClosed()) {

@@ -9,6 +9,7 @@ import { zoomOpened } from '../interaction/surface.ts';
 import type { Controller } from '../interaction/controller.ts';
 import type { Session } from '../session/session.ts';
 import { viewKept } from '../session/keep-view.ts';
+import { markOpened } from './test-hook.ts';
 import { isStacked } from '../session/windows.ts';
 import { onSwap, startApp, type Boot } from './boot.ts';
 import { ChangedFileBanner } from '../ui/project/ChangedFileBanner.tsx';
@@ -153,11 +154,12 @@ function Shell({ boot }: { boot: Boot }) {
   useDialogs(session);
   // Ukázka a otevřený projekt se otevřou přiblížené na celý výkres (jako Home), až okno zná svou velikost.
   useEffect(() => {
-    if (!fit || viewKept(session)) return;
+    if (!fit || viewKept(session)) return markOpened(session);
     requestAnimationFrame(() => {
       if (fit === 'drawing') zoomOpened(session);
       else zoomSample(session);
       session.changed();
+      markOpened(session);
     });
   }, []);
   return (

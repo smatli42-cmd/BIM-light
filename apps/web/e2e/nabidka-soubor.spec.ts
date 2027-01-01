@@ -8,6 +8,8 @@ test('fronta UK-1: nabídka Soubor v nízkém okně nepřeteče stránku a dojde
   await open(page);
   await page.setViewportSize({ width: 1117, height: 600 });
   const tall = () => page.evaluate(() => document.documentElement.scrollHeight);
+  // Stránka se po zmenšení okna nejdřív překreslí; měřit až její novou výšku.
+  await expect.poll(tall).toBe(600);
   const before = await tall();
   await page.getByTestId('project-menu').click();
   const menu = page.locator('.project-menu .settings-list');

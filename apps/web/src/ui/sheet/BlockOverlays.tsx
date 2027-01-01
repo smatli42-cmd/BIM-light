@@ -2,7 +2,7 @@
 // při kreslení délka a úhel – číslo z klávesnice zadá přesnou délku) a pole pro nové číslo kóty razítka
 // (dvojklik na kótu; Enter = titleBlock.setDimValue, Esc zavře), jako tracker a pole kóty v půdorysu.
 import { calcNumber, type Vec2 } from '@bim-light/core';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { TrackerField } from '../../interaction/types.ts';
 import type { Session } from '../../session/session.ts';
 import { runFrameDim, type FrameRef } from './block-dims-input.ts';
@@ -63,7 +63,7 @@ export function BlockDimEdit(p: {
   prefix?: string;
 }) {
   const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => selectOnOpen(ref.current), [p.edit]);
+  useLayoutEffect(() => selectOnOpen(ref.current), [p.edit]);
   const ed = p.edit;
   if (!ed) return null;
   const commit = (text: string) => {

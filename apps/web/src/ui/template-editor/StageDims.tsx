@@ -1,12 +1,13 @@
 // Kóty měr v kresbě (schválená maketa A2, S1): klik na kótu míry ji přepíše (zkoušená hodnota – výchozí se nemění),
 // při psaní vzorce klik vloží jméno míry do pole. Nástroj Kóta míry udělá míru z šedého čísla.
 import { type CustomTemplate, type TemplateDim } from '@bim-light/core';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { setTemplateUi, templateUi, trialOf, tryMeasure } from '../../session/template-editor.ts';
 import { insertTarget } from '../../session/template-insert.ts';
 import { NewMeasure } from './NewMeasure.tsx';
 import { dimText, type DimLayout } from './stage-dims.ts';
+import { selectOnOpen } from '../kit/select-on-open.ts';
 import { typedNumber } from '../kit/typed-number.ts';
 import { num, rangeText } from './texts.ts';
 
@@ -27,7 +28,7 @@ const stay = (e: PointerEvent) => e.stopPropagation();
 function Edit({ s, t, l, scale }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const p = t.params.find((x) => x.key === l.dim.key);
-  useEffect(() => (ref.current?.focus(), ref.current?.select()), []);
+  useLayoutEffect(() => selectOnOpen(ref.current), []);
   const done = () => setTemplateUi(s, t.id, { editing: null });
   const commit = () => {
     if (!p || templateUi(t.id).editing !== p.key) return;
