@@ -113,7 +113,7 @@ test.describe('katalog-kresleni / část 2: přichytávání', () => {
   test('[R] 2: úhlové kroky 0° / 90° / 45° a zaokrouhlení délky na 10 mm', async ({ page }) => {
     await page.keyboard.press('w');
     await clickAt(page, 0, 0);
-    await clickAt(page, 2003, 60);
+    await clickAt(page, 2003, 30); // 3 body obrazovky od vodorovné (dosah směru jsou 4)
     await clickAt(page, 3480, 1460);
     const ws = await walls(page);
     const a = ws.find((w) => w.path.start.x === 0)!;
@@ -121,6 +121,29 @@ test.describe('katalog-kresleni / část 2: přichytávání', () => {
     expect(a.path.end.x % 10).toBeCloseTo(0, 6);
     const b = ws.find((w) => w !== a)!;
     expect(b.path.end.x - b.path.start.x).toBeCloseTo(b.path.end.y - b.path.start.y, 6);
+  });
+
+  test('standard-rucni-kresleni 2.2: směr se přitáhne do 4 bodů obrazovky, o 6 bodů vedle už ne', async ({
+    page,
+  }) => {
+    const px0 = await px(page, 0, 0);
+    for (const [bodu, drzi] of [
+      [3, true],
+      [6, false],
+    ] as const) {
+      await page.keyboard.press('w');
+      await clickAt(page, 0, 0);
+      const mm = bodu * 10;
+      expect(px0.y - (await px(page, 0, mm)).y).toBeCloseTo(bodu, 6);
+      await clickAt(page, 2003, mm);
+      const [w] = await walls(page);
+      if (drzi) expect(w?.path.end.y).toBeCloseTo(0, 6);
+      else expect(Math.abs(w!.path.end.y - mm)).toBeLessThan(1);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Control+z');
+      expect(await walls(page)).toHaveLength(0);
+    }
   });
 
   test('2.1: konec stěny se přichytí a popisek ukáže druh přichycení', async ({ page }) => {
