@@ -35,7 +35,16 @@ export interface WallLayer {
    * a vnitřní izolace ne (reveal/stack.ts).
    */
   readonly reveal?: LayerReveal;
+  /**
+   * Čára na jedné hraně vrstvy v řezu (Archicad: čára oddělující vrstvy kompozitu), i když jsou hranice vrstev
+   * skryté: `inner` = vnitřní / spodní hrana, `outer` = vnější / horní. Chybí = jen podle položky „Hranice vrstev“.
+   */
+  readonly line?: LayerEdge;
 }
+
+/** Hrana vrstvy s vlastní čárou: vnitřní / spodní, nebo vnější / horní. */
+export type LayerEdge = 'inner' | 'outer';
+export const LAYER_LINES: readonly LayerEdge[] = ['inner', 'outer'];
 
 /** Vrstva v ostění otvoru: zalomí se k rámu, nebo skončí na hraně otvoru. */
 export type LayerReveal = 'wrap' | 'stop';

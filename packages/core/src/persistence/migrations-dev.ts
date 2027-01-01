@@ -317,4 +317,7 @@ export const DEV_STEPS: Migrations = {
   // 210 → 211: kóta v řezu smí vést k hranici vrstev a k líci šikmé střechy (`layer` s `band` a `spot`, obojí nepovinné) a měřit kolmo k šikmině
   // (`aligned`); starší kóty nic z toho nemají a zůstávají beze změny.
   210: (data) => data,
+  // 211 → 212: vrstva skladby smí mít `line` (čára na jedné hraně vrstvy v řezu); starší skladby ji nemají a kreslí se
+  // beze změny.
+  211: (data) => data,
 };

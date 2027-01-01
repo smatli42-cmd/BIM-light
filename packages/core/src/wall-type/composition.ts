@@ -54,7 +54,8 @@ const sameLayer = (a: WallLayer, b: WallLayer) =>
   a.extendTop === b.extendTop &&
   a.extendBottom === b.extendBottom &&
   a.variable === b.variable &&
-  a.reveal === b.reveal;
+  a.reveal === b.reveal &&
+  a.line === b.line;
 
 /** Stejné zahnutí povrchů na volném konci a u otvoru. */
 export const sameWraps = (a: WallType, b: WallType): boolean =>
