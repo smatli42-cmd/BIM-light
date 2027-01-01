@@ -2,7 +2,14 @@
 // správné výškové pásy. Vrací seznam chyb česky (prázdný = platný typ).
 import type { Id } from '../ids/index.ts';
 import { coreGroups } from './composition.ts';
-import { LAYER_FUNCTIONS, LAYER_LINES, LAYER_REVEALS, LAYER_WRAPS, type HeightBand, type WallType } from './types.ts';
+import {
+  LAYER_FUNCTIONS,
+  LAYER_LINES,
+  LAYER_REVEALS,
+  LAYER_WRAPS,
+  type HeightBand,
+  type WallType,
+} from './types.ts';
 
 function bandErrors(band: HeightBand, i: number, last: boolean, hasMaterial: (id: Id) => boolean): string[] {
   const where = `pás ${i + 1}`;
