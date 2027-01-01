@@ -1,6 +1,6 @@
 // Geometrie stěny po výškových pásech napojení (hlášení uživatele 2026-11-29, bod C): napojení platí jen ve
 // výšce, kde jsou obě stěny. Hranice pásů = koruny a spodky napojených stěn uvnitř výšky stěny; v každém pásu
-// se napojení spočítá bez stěn, které tam nejsou (junction/absent.ts); stojí-li tam místo nich jiná stěna, konec
+// se napojení spočítá bez stěn, které tam nejsou (junction/absent.ts; jen zdivo chybí: junction/bare.ts); stojí-li tam místo nich jiná stěna, konec
 // dojde k jejímu líci (standing.ts). Čte 3D a řez; půdorys kreslí spodní
 // pás (tam se stěny potkávají). Hranice jsou i mezi výškovými pásy skladby stěny a jejích sousedů (základ 10,
 // band-model.ts): v každém úseku má každá stěna jednu skladbu. Jen výpočet, nic se neukládá (základ 4).
@@ -11,7 +11,7 @@ import { MAX_BUILDUP, standsOnWall } from '../wall-height/base-slab.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { bandIndexAtLevel, isStackedWall, modelAtLevel, wallAtBand } from './band-model.ts';
 import { wallGeometry, type WallGeometry } from './geometry.ts';
-import { topBeside } from './presence.ts';
+import { bareTop, topBeside } from './presence.ts';
 import { absenceAt, standersAt } from './standing.ts';
 import type { Wall } from './types.ts';
 
@@ -42,7 +42,8 @@ function limitsOf(model: Model, wall: Wall) {
     // podlaží, takže napojení platí i tam (jinak by příčka prošla do fasády – fronta-nalezu-2 DP-6).
     const gap = h.bottom - own.bottom;
     const carried = gap > EPS && gap <= MAX_BUILDUP && standsOnWall(model, other);
-    return { id, bottom: carried ? own.bottom : h.bottom, top: topBeside(model, other, wall) };
+    const top = topBeside(model, other, wall);
+    return { id, bottom: carried ? own.bottom : h.bottom, top, bare: bareTop(model, other, wall) ?? top };
   });
   const short = ranges.filter((r) => r.bottom > own.bottom + EPS || r.top < own.top - EPS).map((r) => r.id);
   const standers = standersAt(model, wall, new Set(short), joined);
@@ -54,7 +55,7 @@ function limitsOf(model: Model, wall: Wall) {
     ...new Set(
       [
         ...standers.flatMap((s) => [s.bottom, s.top]),
-        ...ranges.flatMap((r) => [r.bottom, r.top]),
+        ...ranges.flatMap((r) => [r.bottom, r.top, r.bare]),
         ...stacked.flatMap((w) => wallHeight(model, w).bands.map((b) => b.top)),
       ].filter((z) => z > own.bottom + EPS && z < own.top - EPS),
     ),
@@ -78,8 +79,9 @@ export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] 
   for (let i = 0; i + 1 < bounds.length; i++) {
     const [lo, hi] = [bounds[i] as number, bounds[i + 1] as number];
     const mid = (Math.max(lo, own.bottom) + Math.min(hi, own.top)) / 2;
-    const missing = ranges.filter((r) => r.bottom > mid || r.top < mid).map((r) => r.id);
-    const absent = absenceAt(missing, standers, mid);
+    const missing = ranges.filter((r) => r.bottom > mid || r.bare < mid).map((r) => r.id);
+    const bare = ranges.filter((r) => r.bottom <= mid && r.top < mid && r.bare >= mid).map((r) => r.id);
+    const absent = absenceAt(missing, standers, mid, bare);
     const prev = out[out.length - 1];
     const bands = stacked.map((w) => bandIndexAtLevel(model, w, mid)).join();
     if (prev && key === absent.key && before === bands) {

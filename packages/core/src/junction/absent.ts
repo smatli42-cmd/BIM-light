@@ -10,6 +10,7 @@ import { bandKey } from '../wall/band-mark.ts';
 import { getWall } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import type { Absence } from './absence.ts';
+import { withBare } from './bare.ts';
 import { solveCorner } from './corner.ts';
 import { cornerStyleOf } from './corner-style.ts';
 import { armKey, armOf, frameNear, reachOf, type Arm, type Frame } from './frame.ts';
@@ -74,8 +75,14 @@ function withoutAbsent(model: Model, wallId: Id, end: PathEnd, absent: Absence):
 
 const cache = new Map<string, { deps: readonly unknown[]; result: NodeResult | null }>();
 
-/** Jako endResult, ale stěny `absent` v uzlu nejsou (nad jejich korunou / pod spodkem). */
+/** Jako endResult, ale nad zdivem stěn `absent.bare` skončí nosná vrstva u jeho líce (bare.ts) a stěny, které chybí, v uzlu nejsou. */
 export function endResultWithout(model: Model, wallId: Id, end: PathEnd, absent: Absence) {
+  const r = withoutMissing(model, wallId, end, absent);
+  return { ...r, end: withBare(model, wallId, end, absent, r.end) };
+}
+
+/** Jako endResult, ale stěny `absent` v uzlu nejsou (nad jejich korunou / pod spodkem). */
+function withoutMissing(model: Model, wallId: Id, end: PathEnd, absent: Absence) {
   const base = endResult(model, wallId, end);
   if (!absent.ids.size) return base;
   const above = absent.standing[end];

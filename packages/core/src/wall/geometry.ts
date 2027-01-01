@@ -75,7 +75,7 @@ export function wallGeometry(given: Model, wall: Wall, cutPlane?: number, absent
   // Kóta nebo nábytek tvar stěny nemění: platí výsledek předchozího modelu (built-model.ts, fronta 11-2).
   const input = builtModel(given);
   // Bez některých sousedů (`absent`): nižší napojená stěna v půdorysu, výškové pásy řezu.
-  const key = absent?.ids.size ? `${cutPlane ?? ''}|${absent.key}` : cutPlane;
+  const key = absent?.key ? `${cutPlane ?? ''}|${absent.key}` : cutPlane;
   const ofModel = built(input);
   let ofWall = ofModel.get(wall);
   if (!ofWall) ofModel.set(wall, (ofWall = new Map()));

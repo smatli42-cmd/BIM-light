@@ -362,4 +362,8 @@ Stěny Z1:
    jinam, zůstane roh tam, kam ho posun dal, a dotáhne se k němu stojící stěna. Příčka končící na líci zdi,
    která se jen prodlouží po vlastní čáře, zůstane na líci (neskočí na její referenční čáru).
 8. Příčka končí u vnitřního líce zdi i tam, kde nad jejím zdivem pokračuje jen izolace nebo obklad (zkouška podkroví
-   1. 1. 2027, body 3 a 9); až nad vršek nejvyšší vrstvy jde přes celou zeď jako dosud. V rohu rozhoduje koruna zdiva.
+   1. 1. 2027, body 3 a 9); až nad vršek nejvyšší vrstvy jde přes celou zeď jako dosud. V rohu (boční zeď
+   vikýře a čelo) se izolace a obklad nad zdivem potkají stejně jako pod ním a zdivo boku skončí u vnitřního líce zdiva čela;
+   u čela připojeného ke střeše rozhoduje koruna zdiva jako dosud (`junction/bare.ts`).
+9. Pohled a stěna za rovinou řezu: vrstvy vytažené nad zdivo patří k obrysu stěny a zakryjí, co je za nimi, jako ve 3D
+   (nález z praxe 1. 1. 2027, `section/raised-layers.ts`). Vrstvy stažené pod spodek stěny v pohledu dál nejsou.

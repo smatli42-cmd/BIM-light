@@ -244,3 +244,85 @@ describe('zkouška podkroví 3, 9 / příčka končí na vnitřním líci čela 
     expect(span(f, part, 2550, 'y')[0]).toBe(span(f, high, 2000, 'y')[1]);
   });
 });
+
+/** Report ze skutečného projektu, bod 3: boční zeď vikýře v rohu s čelem, jehož zdivo končí pod pozednicí. */
+describe('nálezy z praxe 1. 1. 2027 / 3: boční zeď vikýře v rohu končí u líce čela i nad jeho zdivem', () => {
+  const TYPE = 'Obvodová zateplená 465';
+  /** Čelo 465 (líc y = 0, venku −465) se zdivem 2470 a vrstvami o `up` výš, bok stejné skladby pod pultovou střechou. */
+  function corner(up = 232, roofed = true) {
+    const f = fixture();
+    const src = f.model.wallTypes[f.type(TYPE)];
+    const [typeId] = f.run('wallType.duplicate', { typeId: src?.id, name: 'Čelo vikýře' }) as [Id];
+    src?.bands[0]?.layers.forEach((l, layerIndex) => {
+      if (l.function !== 'core' && up) f.run('wallType.updateLayer', { typeId, layerIndex, extendTop: up });
+    });
+    const front = f.line(vec(6000, 0), vec(0, 0), { typeId, height: height(f, 2470) });
+    const side = f.line(vec(0, 0), vec(0, 5000), {
+      typeId: f.type(TYPE),
+      height: height(f, 3000),
+      connections: [{ end: 'start', wallId: front, at: 'ATEND' }],
+    });
+    if (roofed) {
+      const [roofId] = f.run('roof.create', {
+        ...{
+          storeyId: f.storeyId,
+          typeId: Object.values(f.model.roofTypes)[0]?.id,
+          shape: 'shed',
+          slope: 7.7,
+        },
+        ...{ rect: { a: vec(-500, -500), b: vec(6500, 6000) }, refOffset: 2600 },
+      });
+      f.run('wall.attachRoof', { wallIds: [side], roofId });
+    }
+    return { f, front, side };
+  }
+  const bandAt = (f: Fixture, id: Id, z: number) =>
+    wallGeometryBands(f.model, f.wall(id)).find((b) => b.bottom < z && z < b.top)!.geometry;
+  /** Krajní y nosné vrstvy. */
+  const coreMin = (f: Fixture, id: Id, z: number) =>
+    Math.min(
+      ...bandAt(f, id, z)
+        .layers.filter((l) => l.span.layer.function === 'core')
+        .flatMap((l) => l.polygons.flat().map((p) => Math.round(p.y))),
+    );
+
+  it.each([true, false])(
+    'zdivo boku nad zdivem čela končí u jeho vnitřního líce (pod střechou %s)',
+    (roofed) => {
+      const { f, side } = corner(232, roofed);
+      expect(coreMin(f, side, 1000)).toBeLessThan(-100);
+      expect(coreMin(f, side, 2600)).toBeGreaterThanOrEqual(-15);
+      expect(coreMin(f, side, 2600)).toBeLessThanOrEqual(0);
+    },
+  );
+
+  it('izolace a obklad se v rohu potkají stejně jako pod ním: nic se nekryje a nic nechybí', () => {
+    const { f, front, side } = corner();
+    const outer = (z: number) =>
+      bandAt(f, side, z)
+        .layers.filter((l) => l.span.layer.function !== 'core')
+        .map((l) => l.polygons);
+    expect(outer(2600)).toEqual(outer(1000));
+    expect(bandAt(f, front, 2600).layers).toEqual(bandAt(f, front, 1000).layers);
+  });
+
+  it('řez podél boku jeho zdivem: nad zdivem čela nejde za vnitřní líc', () => {
+    const { f, side } = corner();
+    const frame = { ...along(0), origin: vec(200, -1000), right: vec(0, 1), look: vec(-1, 0) };
+    const x = bandAt(f, side, 1000)
+      .layers.find((l) => l.span.layer.function === 'core')!
+      .polygons.flat();
+    const mid = (Math.min(...x.map((p) => p.x)) + Math.max(...x.map((p) => p.x))) / 2;
+    const parts = wallCut(f.model, f.wall(side), { ...frame, origin: vec(mid, -1000) }, null);
+    const high = parts.flatMap((p) => p.shapes.flatMap((s) => s.outer)).filter((q) => q.y > 2480);
+    expect(high.length).toBeGreaterThan(0);
+    expect(Math.min(...high.map((q) => q.x))).toBeGreaterThanOrEqual(1000 - 15);
+  });
+
+  it('nad vytaženými vrstvami a u čela bez nich platí dosavadní chování (štít nad nižší zdí)', () => {
+    const high = corner();
+    expect(span(high.f, high.side, 2760, 'y')[0]).toBe(-465);
+    const flat = corner(0);
+    expect(coreMin(flat.f, flat.side, 2600)).toBe(-465);
+  });
+});

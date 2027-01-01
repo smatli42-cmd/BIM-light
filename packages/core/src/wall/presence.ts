@@ -1,5 +1,7 @@
 // Kam až napojená stěna sahá pro tu, která o ni končí (fronta zkoušky podkroví 1. 1. 2027, body 3 a 9): příčka končí
-// u zdi i tam, kde nad zdivem pokračuje jen izolace nebo obklad vytažený nad vršek. V rohu rozhoduje koruna zdiva.
+// u zdi i tam, kde nad zdivem pokračuje jen izolace nebo obklad vytažený nad vršek. V rohu (boční zeď vikýře a čelo) se
+// nad zdivem potkají dál jen tyto vrstvy a nosná vrstva skončí u vnitřního líce zdiva (junction/bare.ts).
+import { cornerArms } from '../junction/bare.ts';
 import { endNode } from '../junction/nodes.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -21,4 +23,18 @@ export function topBeside(model: Model, other: Wall, wall: Wall): number {
   if (crown !== null) return crown;
   if (h.roofTop || !endsAt(model, wall, other.id)) return h.top;
   return layeredTop(h);
+}
+
+/**
+ * Kam až (mm nad ±0) sahají v rohu s `wall` vrstvy stěny `other` vytažené nad její zdivo; null = nic nad ním nepokračuje
+ * nebo nejde o roh dvou stěn.
+ */
+export function bareTop(model: Model, other: Wall, wall: Wall): number | null {
+  const h = wallHeight(model, other);
+  const top = layeredTop(h);
+  if (h.roofTop || top <= h.top + 1 || crownAtGable(model, other, wall.id) !== null) return null;
+  const corner = (['start', 'end'] as const).some(
+    (e) => cornerArms(model, wall.id, e)?.other.wall.id === other.id,
+  );
+  return corner ? top : null;
 }
