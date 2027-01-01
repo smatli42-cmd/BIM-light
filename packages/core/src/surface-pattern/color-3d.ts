@@ -6,8 +6,8 @@ import type { Vec3 } from '../covering/frame.ts';
 import { findAppearance } from '../appearance/project.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { elementFaces } from './faces.ts';
 import type { Face3, Plane3 } from './mesh.ts';
+import { drawnFaces } from './ring-faces.ts';
 
 /** Barva výchozího povrchu materiálu, nebo null (materiál bez povrchu, povrch neexistuje). */
 export function materialAppearanceColor(model: Model, materialId: Id | null): string | null {
@@ -30,7 +30,7 @@ export function paintedFaceColors3d(
 ): ((plane: Plane3) => string | null) | null {
   const el = model.elements[elementId];
   if (!el || !Object.values(el.surfaces ?? {}).some((s) => s.appearanceId)) return null;
-  const faces = elementFaces(model, el).filter((f) => f.painted && f.layerMaterialId === materialId);
+  const faces = drawnFaces(model, el).filter((f) => f.painted && f.layerMaterialId === materialId);
   if (!faces.length) return null;
   return (plane) => {
     const f = faces.find((x) => sameNormal(x.n, plane.n) && Math.abs(dot3(x.n, x.origin) - plane.d) < 1);

@@ -8,9 +8,10 @@ import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Element, Model } from '../model/types.ts';
 import { patternItem } from '../surface-pattern/element-3d.ts';
-import { elementFaces, facePlace, mayHavePattern, type ElementFace } from '../surface-pattern/faces.ts';
+import { facePlace, type ElementFace } from '../surface-pattern/faces.ts';
 import { patternSegments } from '../surface-pattern/lines.ts';
 import { surfacePatternOf } from '../surface-pattern/material.ts';
+import { drawnFaces, mayDrawPattern } from '../surface-pattern/ring-faces.ts';
 import type { ProjItem } from './draw-fills.ts';
 import type { SectionFrame } from './frame.ts';
 import type { CutItem } from './items.ts';
@@ -39,7 +40,7 @@ function itemPatterns(c: Ctx, p: ProjItem, visible: () => PlanePolygon[]): Primi
   const { model, f, scale } = c;
   const el = model.elements[p.elementId];
   const item = el && patternItem(el.category);
-  if (!el || !item || !mayHavePattern(model, el)) return [];
+  if (!el || !item || !mayDrawPattern(model, el)) return [];
   const own = el.category === 'roof' ? `plane:${p.plane}` : null;
   return c.faces(el).flatMap((face) => {
     const view = (!own || face.key === own) && sectionViewFace(face, f);
@@ -70,8 +71,7 @@ export function drawSurfacePatterns(
 ): Primitive[] {
   const cutRings = cut.flatMap((c) => c.pieces.flatMap((p) => ringsOf(p.shapes)));
   const cache = new Map<string, ElementFace[]>();
-  const faces = (el: Element) =>
-    cache.get(el.id) ?? cache.set(el.id, elementFaces(model, el)).get(el.id) ?? [];
+  const faces = (el: Element) => cache.get(el.id) ?? cache.set(el.id, drawnFaces(model, el)).get(el.id) ?? [];
   const c: Ctx = { model, f, scale, faces };
   return items.flatMap((p) => itemPatterns(c, p, () => visibleShapes(p, items, cutRings)));
 }

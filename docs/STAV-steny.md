@@ -376,7 +376,7 @@ Stěny Z1:
    `?ukazka=venec`): vlastnost zdi, ne typu. Ukládá se jen výška a zvolený materiál; poloha se počítá jako pás výšek,
    ve kterém má nosná vrstva materiál věnce, takže ho stejně čte řez, půdorys, pohled, 3D, výkaz i IFC. U štítu je věnec
    ve výšce okapové zdi, aby obíhal dům v jedné rovině, zdivo štítu pokračuje nad ním. Délka se měří po ose nosné vrstvy
-   a roh patří jedné zdi. Otvor věnec přeruší a kontrola na to upozorní. Povrchová šrafa holého zdiva jde zatím i přes
-   věnec. Kopie, schránka a pipeta přenášejí věnec i detail pod pozednicí. Zeď s víc nosnými vrstvami má věnec
+   a roh patří jedné zdi. Otvor věnec přeruší a kontrola na to upozorní. Na holém zdivu má věnec v pohledu
+   i ve 3D povrch svého materiálu, přetření zdi jde i přes něj. Kopie, schránka a pipeta přenášejí věnec i detail pod pozednicí. Zeď s víc nosnými vrstvami má věnec
    přes všechny. Překlad končí pod věncem a beton nad otvorem jde bez přerušení. Délka věnce se o otvor nezkracuje, objem ano.
    Chybí-li v projektu železobeton, příkaz věnec nezapne a řekne si o materiál.

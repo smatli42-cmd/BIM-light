@@ -53,6 +53,8 @@ export interface ElementFace {
    */
   readonly clipInView: boolean;
   readonly override: SurfaceOverride | null;
+  /** Líc zdi je přímo nosná vrstva (holé zdivo) – věnec je v něm vidět. */
+  readonly core?: true;
 }
 
 const v3 = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
@@ -113,7 +115,7 @@ function wallSide(b: FaceBand, key: 'ref' | 'opp', all: FaceBand, z0: number): D
     ];
   });
   const zone = rect(Math.min(...us) - umin, b.bottom - z0, Math.max(...us) - umin, b.top - z0);
-  const layerMaterialId = (key === 'ref' ? first : last).layer.materialId;
+  const { materialId: layerMaterialId, function: fn } = (key === 'ref' ? first : last).layer;
   const origin = v3(eu.x * umin, eu.y * umin, z0);
   // Rovina líce: nejvzdálenější bod obrysu ve směru normály.
   const d = Math.max(...pts.map((p) => dot(p, out)));
@@ -129,6 +131,7 @@ function wallSide(b: FaceBand, key: 'ref' | 'opp', all: FaceBand, z0: number): D
     key,
     layerMaterialId,
     clipInView: b !== all,
+    ...(fn === 'core' && { core: true as const }),
     origin: v3(origin.x + out.x * shift, origin.y + out.y * shift, origin.z),
     eu: flat(eu),
     ev: v3(0, 0, 1),

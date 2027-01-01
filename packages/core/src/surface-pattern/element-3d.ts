@@ -12,8 +12,9 @@ import type { View3d } from '../view-3d/types.ts';
 import type { SurfacePattern } from './material.ts';
 import { materialAppearance, surfacePatternOf } from './material.ts';
 import type { Vec3 } from '../covering/frame.ts';
-import { elementFaces, facePlace, facePoint, type ElementFace } from './faces.ts';
+import { facePlace, facePoint, type ElementFace } from './faces.ts';
 import type { PatternPlace } from './lines.ts';
+import { drawnFaces } from './ring-faces.ts';
 import { planeAxes, type Plane3, type PlaneStyle } from './mesh.ts';
 
 /** Položka povrchové šrafy druhu prvku (wall / slab / roof.surfacePattern), nebo null. */
@@ -62,7 +63,7 @@ export function elementPatterns3d(
   const own = surfacePatternOf(model, materialAppearance(model, materialId), item, 1);
   const painted = Object.values(el.surfaces ?? {}).some((s) => s.appearanceId);
   if (!own && !painted) return null;
-  const faces = elementFaces(model, el).filter((f) => f.layerMaterialId === materialId);
+  const faces = drawnFaces(model, el).filter((f) => f.layerMaterialId === materialId);
   return (plane) => {
     const f = faces.find((x) => sameNormal(x.n, plane.n) && Math.abs(dot3(x.n, x.origin) - plane.d) < 1);
     if (!f) return own && { pattern: own };
