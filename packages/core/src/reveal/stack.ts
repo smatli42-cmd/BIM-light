@@ -55,7 +55,7 @@ export interface RevealSide {
   readonly insulation: SideTop;
   /** Povrch zalomit i dole (otvor s parapetem bez parapetní desky). */
   readonly bottom: boolean;
-  /** Povrch se nahoře nezalomí: nad oknem je kastlík stínění (window/shading). */
+  /** Povrch se nahoře nezalomí: nad oknem je kastlík stínění (window/shading), nebo otvor sahá k vršku stěny. */
   readonly flatTop?: boolean;
 }
 

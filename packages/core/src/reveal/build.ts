@@ -12,6 +12,7 @@ import {
 } from '../opening/insulation-overlap.ts';
 import type { Opening } from '../opening/types.ts';
 import { sameData } from '../solids-3d/same-data.ts';
+import { wallHeight } from '../wall-height/resolve.ts';
 import { wallSection } from '../wall/queries.ts';
 import { fracAt } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
@@ -111,6 +112,8 @@ function sideOf(model: Model, p: FillPlace, side: 'exterior' | 'interior'): Reve
       ? { side: Math.max(own.side, over.side), top: Math.max(own.top, over.top) }
       : { side: plain, top: plain },
     bottom: p.aboveFloor > 0 && !board,
+    // Nad přerušenou stěnou (nadezdívka pod čelem vikýře) není nadpraží, na kterém by omítka držela.
+    flatTop: !o.fill && p.bottom + p.height > wallHeight(model, p.wall).top - 1,
   };
 }
 

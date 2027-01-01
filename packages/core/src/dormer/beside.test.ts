@@ -1,8 +1,10 @@
 // Zkouška vydání 6 (docs/revize/2027-01-01-zkouska-vydani-6.md): vikýř v podkroví se stropem, příčkou a věncem.
 import { describe, expect, it } from 'vitest';
 import { solvedCeiling } from '../ceiling/solve.ts';
+import { checkRingBeams } from '../check/ring-beams.ts';
 import { intersectPolys, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
+import { openingReveal } from '../reveal/build.ts';
 import { fixture } from '../testing/fixture.ts';
 import { dormerCeiling } from './ceiling-part.ts';
 
@@ -81,5 +83,18 @@ describe(Z, () => {
       const middle = poly(vec(5800, 800), vec(6200, 800), vec(6200, 1800), vec(5800, 1800));
       expect(common(s.plan(id), middle)).toBeCloseTo((cut ? 400 - 125 : 400) * 1000, 0);
     }
+  });
+
+  it(`${Z} / 3 a 5: přerušená nadezdívka nemá nahoře omítku ve vzduchu ani hlášení o otvoru ve věnci`, () => {
+    const s = attic();
+    s.f.run('wall.setRingBeam', { wallIds: s.walls, height: 250 });
+    s.dormer();
+    const gap = Object.values(s.f.model.openings).find((o) => s.walls.includes(o.hostId));
+    expect(gap).toBeTruthy();
+    const reveal = openingReveal(s.f.model, gap!, s.f.wall(gap!.hostId));
+    // Omítka zalomená do ostění zůstává po stranách, nahoře žádná vrstva otvor nezmenší.
+    expect(reveal!.stack.own.some((o) => o.side > 0)).toBe(true);
+    expect(reveal!.stack.own.every((o) => !o.top)).toBe(true);
+    expect(checkRingBeams(s.f.model).filter((x) => x.kind === 'openingInRing')).toEqual([]);
   });
 });
