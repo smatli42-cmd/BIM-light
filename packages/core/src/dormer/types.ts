@@ -28,6 +28,10 @@ export const DORMER_FRONTS: readonly DormerFront[] = ['roof', 'facade'];
 export type DormerRoofTo = 'ridge' | 'slope';
 export const DORMER_ROOF_TO: readonly DormerRoofTo[] = ['ridge', 'slope'];
 
+/** Okap vikýře: jako typ střechy, nebo dutý bedněný (docs/navrh-podkrovi-detaily.md 3). */
+export type DormerEave = 'roof' | 'hollow';
+export const DORMER_EAVES: readonly DormerEave[] = ['roof', 'hollow'];
+
 /** Nastavení vikýře – ploché, aby šlo stejně do příkazu, info boxu i nástroje (základ 15). */
 export interface DormerSettings {
   /** Typ vikýře (tvar a skladby). */
@@ -50,6 +54,11 @@ export interface DormerSettings {
   /** Přesah střechy vikýře před čelem a po stranách (mm, vodorovně za ref. čáru). */
   readonly overhangFront: number;
   readonly overhangSide: number;
+  /** Okap; dutý bedněný: výška čela, tloušťka prken a jejich materiál (null = jako podbití typu střechy). */
+  readonly eave: DormerEave;
+  readonly eaveHeight: number;
+  readonly eaveBoard: number;
+  readonly eaveMaterialId: Id | null;
 }
 
 /**
@@ -99,6 +108,8 @@ export const DORMER_LIMITS = {
   ridgeDrop: [0, 3000],
   overhangFront: [0, 1500],
   overhangSide: [0, 1500],
+  eaveHeight: [50, 1500],
+  eaveBoard: [5, 60],
 } as const;
 
 export const DEFAULT_DORMER = {
@@ -112,4 +123,8 @@ export const DEFAULT_DORMER = {
   slope: 15,
   overhangFront: 400,
   overhangSide: 250,
+  eave: 'roof',
+  eaveHeight: 300,
+  eaveBoard: 20,
+  eaveMaterialId: null,
 } as const;

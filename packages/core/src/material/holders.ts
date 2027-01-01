@@ -47,6 +47,7 @@ type Part =
   | 'footingTypes'
   | 'ceilingTypes'
   | 'beamBoxes'
+  | 'dormers'
   | 'elements';
 type Rec<K extends Part> = Model[K][Id];
 type Holders = { readonly [K in Part]: (rec: Rec<K>, f: MaterialSwap) => Rec<K> };
@@ -124,6 +125,11 @@ const HOLDERS: Holders = {
   },
   // Kaslík na trám s vlastní parozábranou.
   beamBoxes: (b, f) => (b.vapour ? keep(b, { vapour: one(b.vapour, f) }) : b),
+  // Prkna dutého bedněného okapu vikýře; střecha vikýře má tentýž odkaz u sebe.
+  dormers: (d, f) => {
+    const id = d.settings.eaveMaterialId;
+    return id ? keep(d, { settings: keep(d.settings, { eaveMaterialId: f(id) }) }) : d;
+  },
   // Oplechování koruny stěny (atika, STAV-plocha-strecha P2) a kačírkový pás desky (P4); ostatní prvky
   // drží materiál přes typ.
   elements: (e, f) =>
@@ -131,7 +137,9 @@ const HOLDERS: Holders = {
       ? keep(e, { coping: one(e.coping, f) })
       : e.category === 'slab' && e.edgeStrip
         ? keep(e, { edgeStrip: one(e.edgeStrip, f) })
-        : e,
+        : e.category === 'roof' && e.hollowEave
+          ? keep(e, { hollowEave: one(e.hollowEave, f) })
+          : e,
 };
 
 /** Sklo dvířek v přihrádkách a polích čel (cabinet.setGlazing, RD-69). */

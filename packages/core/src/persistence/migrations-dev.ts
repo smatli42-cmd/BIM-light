@@ -4,6 +4,7 @@ import { withCeilings } from '../ceiling/project.ts';
 import { withFootings } from '../footing/project.ts';
 import { defaultSymbolCategories } from '../symbol/types.ts';
 import type { DisplaySettings } from '../style/types.ts';
+import { dormerEaveAsRoof } from '../dormer/project.ts';
 import { handShowerOff } from './migrate-hand-shower.ts';
 import { perforatedCeilings } from './migrate-perforated.ts';
 import { keepSheetNames } from './migrate-sheet-name.ts';
@@ -291,4 +292,7 @@ export const DEV_STEPS: Migrations = {
   // 202 → 203: kaslík na trám smí mít `upTo` (k čelu dojde šikmina místo rovného stropu); starší kaslíky ho nemají a rovný
   // strop se k nim protahuje dál.
   202: (data) => data,
+  // 203 → 204: dutý bedněný okap – vikýř má nastavení okapu, typ střechy smí mít podbití `hollow` s výškou čela a střecha
+  // `hollowEave`; starší vikýř dostane okap podle typu střechy, kreslí se stejně.
+  203: dormerEaveAsRoof,
 };

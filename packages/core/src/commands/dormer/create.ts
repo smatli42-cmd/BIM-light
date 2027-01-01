@@ -7,6 +7,7 @@ import type { Id, IdGenerator } from '../../ids/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { dormerGeometry } from '../../dormer/geometry.ts';
 import { sideOverhangNotes } from '../../dormer/side-room.ts';
+import { dormerEaveInfo, dormerEaveProblem } from '../../dormer/eave.ts';
 import { generateDormer } from '../../dormer/generate.ts';
 import { DORMER_SETTINGS_SCHEMA } from '../../dormer/params.ts';
 import { DEFAULT_DORMER, type Dormer, type DormerSettings } from '../../dormer/types.ts';
@@ -76,12 +77,14 @@ export function createDormer(
     removed: [],
   };
   const geo = dormerGeometry(wt.model, roof, d);
-  if (typeof geo === 'string') fail('invalid', geo);
+  if (typeof geo === 'string') return fail('invalid', geo);
+  const low = dormerEaveProblem(wt.model, roof, d, geo);
+  if (low) fail('invalid', low);
   const m = generateDormer({ ...wt.model, dormers: { ...wt.model.dormers, [d.id]: d } }, d, newId);
   return {
     model: m,
     dormer: d,
-    notes: typeof geo === 'string' ? [] : sideOverhangNotes(wt.model, roof, d, geo),
+    notes: sideOverhangNotes(wt.model, roof, d, geo),
   };
 }
 
@@ -96,7 +99,8 @@ export const dormerCreate = defineCommand<DormerCreateParams>({
     'samostatné prvky: čelní stěnu a dvě bočnice s napojenými rohy (spodek na horním líci hlavní střechy, vršek pod střechou ' +
     'vikýře), pultovou střechu vikýře (přesahy, krokve, když má hlavní střecha krov) a otvor v hlavní ' +
     'střeše až k úžlabí; krov hlavní střechy dostane výměny; u čela v líci fasády dostane nadezdívka pod čelem ' +
-    'otvor (přerušení). window = okno v čele (template / typeId, count, ' +
+    'otvor (přerušení). eave hollow = dutý bedněný okap vikýře (výška čela eaveHeight, spodek podhledu vrací ' +
+    'dormer.list). window = okno v čele (template / typeId, count, ' +
     'sill nad spodkem čela), výchozí jedno okno (u čela v líci fasády francouzské); false = bez okna. Ručně upravený díl se ' +
     'zamkne. Vrací [id vikýře, id dílů, id oken].',
   group: 'Střecha',
@@ -117,12 +121,13 @@ export const dormerCreate = defineCommand<DormerCreateParams>({
     const { model: m, dormer, notes } = createDormer(model, p, ctx.newId, ctx.variant);
     const w =
       p.window === false ? { model: m, ids: [], notes: [] } : placeWindows(m, dormer, p.window ?? {}, ctx);
+    const warning = dormerEaveInfo(w.model, dormer)?.warning;
     const parts = Object.keys(w.model.elements).filter((id) => !model.elements[id]);
     const holes = Object.keys(w.model.slabOpenings).filter((id) => !model.slabOpenings[id]);
     return {
       model: w.model,
       created: [dormer.id, ...parts, ...holes, ...w.ids],
-      notes: [...notes, ...w.notes],
+      notes: [...notes, ...w.notes, ...(warning ? [warning] : [])],
     };
   },
 });

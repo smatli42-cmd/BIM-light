@@ -10,8 +10,10 @@ import type { Roof } from '../roof/types.ts';
 import type { HalfSpace } from '../slab-roof/joint.ts';
 import { layerOverhang } from './clips.ts';
 import { insideEdge, overhangEdges, overhangOffset } from './edges.ts';
+import { hollowEave } from './hollow.ts';
 import { rafterMaterial, rafterWidth } from './rafters.ts';
 import { overhangStrips } from './strips.ts';
+import { soffitEnd, wallFacesAtEaves } from './wall-face.ts';
 
 /** Vrstva „jen krokve“ v místě přesahu: index, materiál a druh (okap / štít). */
 export interface OverhangRafter {
@@ -50,6 +52,16 @@ export function overhangZone(
   if (!kind) return null;
   const layers = roofLayers(model, roof);
   const first = layers.findIndex((_, i) => layerOverhang(layers, i, model.materials) !== 'stop');
+  // V dutině bedněného okapu krokve nejsou: skladba začíná nad nosnou vrstvou.
+  if (kind === 'eave' && hollowEave(model, roof)) {
+    const faces = wallFacesAtEaves(model, roof);
+    const free = eave.some((i) => {
+      const e = geo.edges[i];
+      return !!e && below(insideEdge(e, soffitEnd(faces, i, offset)));
+    });
+    const core = layers.map((l) => l.function).lastIndexOf('core');
+    if (free) return { start: Math.max(first, core + 1), kind, rafters: [] };
+  }
   const width = rafterWidth(model, roof);
   const rafters = layers.flatMap((l, i) =>
     layerOverhang(layers, i, model.materials) === 'rafters'

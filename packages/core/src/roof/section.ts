@@ -127,7 +127,7 @@ export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: Sectio
   const groups = new Map<string, RoofSolid[]>();
   const edges = roofEdgeSolids(model, roof, geo);
   for (const s of [...roofSolidsCut(model, roof, geo), ...roofSoffits(model, roof, geo), ...edges]) {
-    const k = `${s.plane}/${s.layer}/${s.rafter ? 'r' : ''}`;
+    const k = `${s.plane}/${s.layer}/${s.rafter ? 'r' : ''}${'back' in s ? 'b' : ''}`;
     groups.set(k, [...(groups.get(k) ?? []), s]);
   }
   return [...groups.values()].flatMap((pieces) => {
@@ -140,7 +140,9 @@ export function roofCut(model: Model, roof: Roof, f: SectionFrame, range: Sectio
       const shapes = cropToRange(clipRect(all, rect(part.u0, -BIG, part.u1, BIG)), range);
       if (!shapes.length || !plane) return [];
       const band =
-        'profile' in s ? profileBand(shapes) : layerBand(geo, D, s, shapes, (u) => atFrame(f, u, part.d0));
+        'profile' in s || 'flat' in s || 'back' in s
+          ? profileBand(shapes)
+          : layerBand(geo, D, s, shapes, (u) => atFrame(f, u, part.d0));
       return [
         {
           elementId: roof.id,

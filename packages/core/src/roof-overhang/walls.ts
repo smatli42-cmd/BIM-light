@@ -30,10 +30,14 @@ const FACE_TOL = 50;
 const PARALLEL = Math.sin((5 * Math.PI) / 180);
 
 /**
- * Vnitřní líc přímé stěny podél hrany (mm od referenční čáry dovnitř); stěna jinde null. Stěna je pod hranou,
+ * Líce přímé stěny podél hrany (mm od referenční čáry dovnitř, ven záporně); stěna jinde null. Stěna je pod hranou,
  * když referenční čára leží v její tloušťce nebo u vnějšího líce (střecha na líci zateplení i na líci zdiva).
  */
-function edgeInner(e: EdgeLine, wall: Wall, pts: readonly Vec2[]): number | null {
+export function edgeFaces(
+  e: EdgeLine,
+  wall: Wall,
+  pts: readonly Vec2[],
+): { readonly outer: number; readonly inner: number } | null {
   const p = wall.path;
   const len = dist(p.start, p.end);
   if (p.kind !== 'line' || len < 1) return null;
@@ -44,7 +48,7 @@ function edgeInner(e: EdgeLine, wall: Wall, pts: readonly Vec2[]): number | null
   if (outer > FACE_TOL || inner <= FACE_TOL) return null;
   const t = pts.map((q) => dot(sub(q, e.a), e.d));
   if (Math.max(...t) < 1 || Math.min(...t) > dist(e.a, e.b) - 1) return null;
-  return inner;
+  return { outer, inner };
 }
 
 const cache = new WeakMap<Model, Map<Id, RoofWallJunction | null>>();
@@ -80,7 +84,7 @@ function junction(model: Model, roof: Roof): RoofWallJunction | null {
     if (w.roofAttach?.roofId !== roof.id) continue;
     const pts = wallFootprint(model, w);
     edges.forEach((e, i) => {
-      const d = edgeInner(e, w, pts);
+      const d = edgeFaces(e, w, pts)?.inner ?? null;
       // Víc stěn pod jednou hranou: rovina ořezu je jedna na hranu – vnitřní líc nejtenčí stěny.
       if (d === null) return;
       walls.add(w.id);

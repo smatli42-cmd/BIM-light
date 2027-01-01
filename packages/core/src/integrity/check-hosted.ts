@@ -85,6 +85,7 @@ function checkGenerators(r: Report): void {
     r.element(o, 'roofId', req(d.roofId), 'roof');
     checkVariant(r, o, d.variant);
     r.ref(o, 'settings.typeId', 'dormerTypes', req(d.settings.typeId));
+    r.ref(o, 'settings.eaveMaterialId', 'materials', d.settings.eaveMaterialId);
   });
 }
 

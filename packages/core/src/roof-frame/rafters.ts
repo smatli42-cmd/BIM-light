@@ -6,6 +6,7 @@
 import { dot, type Vec2 } from '../geometry/index.ts';
 import type { EdgeLine } from '../roof/edge-lines.ts';
 import type { RoofLine } from '../roof/lines.ts';
+import { hollowEave, hollowLevels } from '../roof-overhang/hollow.ts';
 import { planeZ, type RoofBound, type RoofPlane } from '../roof/planes.ts';
 import { MIN_MEMBER } from './types.ts';
 import {
@@ -22,6 +23,7 @@ import {
   lineKey,
   section,
   BY_ROOF,
+  VERTICAL,
   type CutSpec,
   type FrameCtx,
   type MemberSpec,
@@ -181,13 +183,18 @@ export function rafterMembers(ctx: FrameCtx): { members: MemberSpec[]; common: C
     const holes = planeHoles(ctx, p, e);
     const sides = holeSides(holes, w);
     const pos = planePositions(ctx, p, e, sides, w);
+    const hollow = hollowEave(ctx.model, ctx.roof);
+    const box = hollow && hollowLevels(ctx.model, ctx.roof, hollow, p.edge, g);
     const pt = (x: number, t: number): P3 => {
       const q = at(e, x, t);
       return { ...q, z: planeZ(g, p.edge, q) };
     };
     pos.forEach(({ s: x, id }) =>
       clipLine(p, e, x).forEach(([c0, c1], j) => {
-        const lo = endOf(ctx, p.edge, e, x, c0, c1.t);
+        // Dutý bedněný okap: krokev končí svisle na líci fasády, v dutině není.
+        const cut = box && c0.bound.kind === 'eave' ? e.c - box.face : null;
+        const lo =
+          cut !== null && c0.t < cut ? { t: cut, cut: VERTICAL } : endOf(ctx, p.edge, e, x, c0, c1.t);
         const hi = endOf(ctx, p.edge, e, x, c1, c0.t);
         const crossed = holesAt(holes, x, w);
         for (const [a, b, part] of pieces(lo, hi, crossed, w)) {

@@ -16,10 +16,12 @@ import type { LayerOverhang, WallLayer } from '../wall-type/types.ts';
 import type { EdgeLine } from '../roof/edge-lines.ts';
 import type { Id } from '../ids/index.ts';
 export { insideEdge, outsideEdge, overhangEdges, overhangOffset } from './edges.ts';
+import { hollowEave } from './hollow.ts';
 import { rafterMaterial, rafterPieces, rafterWidth, type RafterPiece } from './rafters.ts';
 import { layerOverhang } from './layer-overhang.ts';
 import { roofWallJunction } from './walls.ts';
 import { overhangStrips, slideStrips, stripCuts, type StripCut } from './strips.ts';
+import { soffitEnd, wallFacesAtEaves } from './wall-face.ts';
 export { layerOverhang } from './layer-overhang.ts';
 
 export interface OverhangClip {
@@ -51,19 +53,26 @@ export function overhangClips(
   layers: readonly WallLayer[],
 ): OverhangClip[] {
   const stop = layersWith(model, layers, 'stop');
+  const hollow = !!hollowEave(model, roof);
   const rafters = layersWith(model, layers, 'rafters');
+  // V dutině okapu krokve nejsou, ani když nosná vrstva jinak do přesahu pokračuje celá.
+  if (hollow)
+    for (const i of layersWith(model, layers, 'continue'))
+      if (layers[i]?.function === 'core' && i < layers.length - 1) rafters.add(i);
   if ((!stop.size && !rafters.size) || stop.size === layers.length) return [];
   const offset = overhangOffset(model, roof);
   const joined = roof.joinRoof?.edge;
   const width = rafterWidth(model, roof);
   const j = roofWallJunction(model, roof);
   const inner = new Set(j ? layers.flatMap((_, i) => (i < j.first ? [i] : [])) : []);
+  const faces = hollow ? wallFacesAtEaves(model, roof) : null;
+  const end = faces && ((edge: number) => soffitEnd(faces, edge, offset));
   return geo.planes.map((p) => {
     const { eave, gable } = overhangEdges(geo, p.edge, joined);
     const edges = [...eave, ...gable].flatMap((i) => (geo.edges[i] ? [[i, geo.edges[i]] as const] : []));
     const keep = edges.map(([, e]) => insideEdge(e, offset));
     const wallKeep = edges.map(([i, e]) => wallFace(e, offset, j?.inner.get(i)));
-    const pieces = rafters.size ? rafterPieces(geo, p.edge, offset, width, joined) : [];
+    const pieces = rafters.size ? rafterPieces(geo, p.edge, offset, width, { joined, end }) : [];
     const band = overhangStrips(geo, p.edge);
     const strips = stripCuts(geo, band, (_, e) => insideEdge(e, offset).k);
     const wallStrips = stripCuts(geo, band, (i, e) => wallFace(e, offset, j?.inner.get(i)).k);

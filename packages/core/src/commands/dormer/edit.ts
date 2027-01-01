@@ -6,6 +6,7 @@ import type { Model } from '../../model/types.ts';
 import { putElements, putOpenings, putSlabOpenings } from '../../model/update.ts';
 import { dormerGaps } from '../../dormer/knee-gap.ts';
 import { dropDormer } from '../../dormer/follow.ts';
+import { dormerEaveInfo, dormerEaveProblem } from '../../dormer/eave.ts';
 import { dormerElements, dormerHoles, generateDormer } from '../../dormer/generate.ts';
 import { dormerGeometry } from '../../dormer/geometry.ts';
 import { sideOverhangNotes } from '../../dormer/side-room.ts';
@@ -38,7 +39,7 @@ export const dormerUpdate = defineCommand<UpdateParams>({
   name: 'dormer.update',
   label: 'Upravit vikýř',
   description:
-    'Změní vikýř dormerId: šířku, výšku čela, odstup od okapu, sklon a přesahy střechy vikýře, typy stěn ' +
+    'Změní vikýř dormerId: šířku, výšku čela, odstup od okapu, sklon a přesahy střechy vikýře, okap (eave), typy stěn ' +
     'a střechy, polohu podél okapu (along, mm od začátku hrany) i stav; díly se přepočítají najednou, okna ' +
     'v čele zůstanou uprostřed. Zamčené (ručně upravené) díly se nemění.',
   group: 'Střecha',
@@ -66,10 +67,11 @@ export const dormerUpdate = defineCommand<UpdateParams>({
     const roof = roofOf(model, d.roofId);
     const geo = dormerGeometry(model, roof, next);
     if (typeof geo === 'string') return fail('invalid', geo);
-    return {
-      model: generateDormer({ ...model, dormers: { ...model.dormers, [d.id]: next } }, next, ctx.newId),
-      notes: sideOverhangNotes(model, roof, next, geo),
-    };
+    const low = dormerEaveProblem(model, roof, next, geo);
+    if (low) fail('invalid', low);
+    const m = generateDormer({ ...model, dormers: { ...model.dormers, [d.id]: next } }, next, ctx.newId);
+    const warning = dormerEaveInfo(m, next)?.warning;
+    return { model: m, notes: [...sideOverhangNotes(model, roof, next, geo), ...(warning ? [warning] : [])] };
   },
 });
 

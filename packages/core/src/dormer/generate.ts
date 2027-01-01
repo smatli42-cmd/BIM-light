@@ -142,7 +142,11 @@ export function generateDormer(model: Model, d: Dormer, newId: IdGenerator): Mod
   };
   const walls = built.walls.filter((w) => fresh(w.generator?.key as DormerPart));
   const els: Element[] = walls.map((w) => merge(w.generator?.key as DormerPart, w));
-  if (fresh('roof')) els.push(merge('roof', built.roof));
+  if (fresh('roof')) {
+    // Okap „jako typ střechy“ pole nemá: nesmí zůstat z minula.
+    const { hollowEave: _old, ...was } = (old.get('roof') ?? {}) as Partial<Roof>;
+    els.push(keepSame(old.get('roof') as Roof | undefined, { ...was, ...built.roof }));
+  }
   let m = putElements(model, els);
   if (fresh('hole')) m = putSlabOpenings(m, [merge('hole', built.hole)]);
   const front = walls.find((w) => w.generator?.key === 'front');

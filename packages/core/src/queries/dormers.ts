@@ -3,14 +3,21 @@
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
 import { dormerElements, dormerHoles } from '../dormer/generate.ts';
+import { dormerEaveInfo } from '../dormer/eave.ts';
 import { dormerGeometry, wallTypeThickness } from '../dormer/geometry.ts';
 import { dormerTypeUsage } from '../dormer/dormer-type.ts';
 import { dormerGaps } from '../dormer/knee-gap.ts';
+import type { Dormer } from '../dormer/types.ts';
 import { connectionsOf } from '../wall/queries.ts';
 import { findRoof } from '../roof/queries.ts';
 import { defineQuery } from './types.ts';
 
 const r = (v: number) => Math.round(v);
+
+function eaveOf(m: Model, d: Dormer, elevation: number) {
+  const e = dormerEaveInfo(m, d);
+  return e && { top: r(e.top - elevation), bottom: r(e.bottom - elevation), min: e.min, warning: e.warning };
+}
 
 export const dormerList = defineQuery<{ dormerId?: string; roofId?: string }, unknown>({
   name: 'dormer.list',
@@ -22,7 +29,8 @@ export const dormerList = defineQuery<{ dormerId?: string; roofId?: string }, un
     'cornerIds, otvory přerušení nadezdívky pod čelem kneeGapIds a výšky nad podlažím hlavní střechy (mm): ' +
     'frontBase (spodek čela na horním líci hlavní střechy), frontTop (spodní líc krokví vikýře nad čelem), ' +
     'depth (hloubka vikýře od líce čela k úžlabí), slope = skutečný sklon střechy vikýře (°, na hřeben ' +
-    'spočítaný). error = proč díly nejdou spočítat.',
+    'spočítaný), eave = dutý bedněný okap (top horní hrana čela, bottom spodek podhledu nad podlažím, min nejmenší ' +
+    'výška čela, warning upozornění na okno v čele; null = okap není dutý). error = proč díly nejdou spočítat.',
   group: 'Střecha',
   params: S.object({ dormerId: S.id, roofId: S.id }, []),
   run: (m: Model, p) =>
@@ -42,6 +50,7 @@ export const dormerList = defineQuery<{ dormerId?: string; roofId?: string }, un
                 frontTop: r(g.refZ - g.elevation),
                 depth: r(g.vHole - g.vf),
                 slope: Math.round(g.slope * 10) / 10,
+                eave: eaveOf(m, d, g.elevation),
               };
         return {
           id: d.id,

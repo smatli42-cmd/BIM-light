@@ -29,21 +29,26 @@ function gableStrip(e: EdgeLine, width: number): HalfSpace {
 /**
  * Díly krokví v přesahu roviny `plane`: okap = vně hrany i a uvnitř okapových hran před ní (disjunktní
  * konvexní kusy, roh patří okapu), štít = vně štítu, uvnitř všech okapů a v pásu šířky krokve u čela.
+ * `end` = dutý bedněný okap (hollow.ts): krokve okapu jen k líci fasády, v dutině nejsou.
  */
 export function rafterPieces(
   geo: RoofGeometry,
   plane: number,
   offset: number,
   width: number,
-  joined?: number,
+  o: { joined?: number | undefined; end?: ((edge: number) => number) | null } = {},
 ): RafterPiece[] {
-  const { eave, gable } = overhangEdges(geo, plane, joined);
+  const { eave, gable } = overhangEdges(geo, plane, o.joined);
   const edge = (i: number) => geo.edges[i] as EdgeLine;
   const inside = (is: readonly number[]) => is.map((i) => insideEdge(edge(i), offset));
-  const eaves = eave.map((i, k) => ({
-    kind: 'eave' as const,
-    keep: [outsideEdge(edge(i), offset), ...inside(eave.slice(0, k))],
-  }));
+  const eaves = eave.flatMap((i, k) => {
+    const end = o.end?.(i);
+    if (end !== undefined && end < offset + 1) return [];
+    const stop = end === undefined ? [] : [insideEdge(edge(i), end)];
+    return [
+      { kind: 'eave' as const, keep: [outsideEdge(edge(i), offset), ...inside(eave.slice(0, k)), ...stop] },
+    ];
+  });
   const gables = gable.map((i, k) => ({
     kind: 'gable' as const,
     keep: [

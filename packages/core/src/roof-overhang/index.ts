@@ -6,3 +6,4 @@ export * from './zone.ts';
 export * from './edges.ts';
 export * from './rafters.ts';
 export * from './walls.ts';
+export * from './hollow.ts';

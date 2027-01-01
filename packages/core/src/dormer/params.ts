@@ -1,12 +1,12 @@
 // Popis parametrů vikýře (základ 15): z jednoho seznamu polí vzniká schéma příkazů dormer.create / update
 // (AI) i pole info boxu vybraného vikýře v aplikaci.
 import { S, type JsonSchema } from '../commands/schema.ts';
-import { DORMER_FRONTS, DORMER_LIMITS, DORMER_ROOF_TO, type DormerSettings } from './types.ts';
+import { DORMER_EAVES, DORMER_FRONTS, DORMER_LIMITS, DORMER_ROOF_TO, type DormerSettings } from './types.ts';
 
 export interface DormerField {
   readonly key: keyof DormerSettings;
   readonly label: string;
-  readonly kind: 'number' | 'dormerType' | 'enum';
+  readonly kind: 'number' | 'dormerType' | 'enum' | 'material';
   readonly description: string;
   readonly unit?: 'mm' | '°';
   readonly min?: number;
@@ -79,10 +79,37 @@ export const DORMER_FIELDS: readonly DormerField[] = [
   ),
   num('overhangFront', 'Přesah nad čelem', 'přesah střechy vikýře před čelem (mm, vodorovně)'),
   num('overhangSide', 'Přesah po stranách', 'přesah střechy vikýře přes bočnice (mm, vodorovně)'),
+  {
+    key: 'eave',
+    label: 'Okap',
+    kind: 'enum',
+    description:
+      'okap vikýře: roof = podle typu střechy, hollow = dutý bedněný okap (vodorovný podhled a rovné čelo z prken, ' +
+      'v dutině nejsou krokve, na bocích vikýře čelo i podhled ve sklonu)',
+  },
+  num(
+    'eaveHeight',
+    'Výška čela okapu',
+    'jen dutý bedněný okap: výška čela od horní hrany pod krytinou dolů (mm); spodek podhledu se dopočítá',
+  ),
+  num('eaveBoard', 'Prkna okapu', 'jen dutý bedněný okap: tloušťka prken čela a podhledu (mm)'),
+  {
+    key: 'eaveMaterialId',
+    label: 'Materiál okapu',
+    kind: 'material',
+    description: 'jen dutý bedněný okap: materiál prken; null = jako podbití typu střechy, bez něj Dřevo',
+  },
 ];
 
+const ENUMS: Partial<Record<keyof DormerSettings, readonly string[]>> = {
+  front: DORMER_FRONTS,
+  roofTo: DORMER_ROOF_TO,
+  eave: DORMER_EAVES,
+};
+
 const schemaOf = (f: DormerField): JsonSchema => {
-  if (f.kind === 'enum') return S.enumOf(f.key === 'roofTo' ? DORMER_ROOF_TO : DORMER_FRONTS, f.description);
+  if (f.kind === 'enum') return S.enumOf(ENUMS[f.key] ?? [], f.description);
+  if (f.kind === 'material') return { oneOf: [S.id, { type: 'null' }], description: f.description };
   if (f.kind !== 'number') return { ...S.id, description: f.description };
   return {
     ...S.number(f.description),

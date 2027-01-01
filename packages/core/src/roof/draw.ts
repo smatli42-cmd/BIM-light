@@ -122,7 +122,10 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
           out.push(line(a, b, cutStroke as Stroke, 'střecha v řezu'));
   }
   // Čelní prkno a žlab (STAV-strechy P3): obrys shora položkami hran střechy.
-  for (const o of profileOutlines(roofEdgeSolids(model, roof, geo)))
+  // Čelo dutého okapu půdorys nemění (navrh-podkrovi-detaily 3): obrys má jen prkno, které zapíná typ.
+  const boards = !!model.roofTypes[roof.typeId]?.edgeProfiles?.fascia;
+  const profiles = roofEdgeSolids(model, roof, geo).filter((s) => boards || s.profile !== 'fascia');
+  for (const o of profileOutlines(profiles))
     for (const [p, q, above] of split(o.a, o.b, cut)) out.push(...seen(p, q, above, o.role));
   // Otvor ve střeše (vikýř, komín): obrys na horním líci – pod rovinou řezu plně, nad ní čárkovaně.
   for (const rim of roofHoleRims(model, roof, geo))

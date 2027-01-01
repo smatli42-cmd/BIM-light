@@ -3,7 +3,14 @@
 // hranice přesahu a podbití okapu a štítu. Geometrie se počítá z modelu (roof-overhang/).
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { SOFFIT_PLACEMENTS, type RoofOverhang, type Soffit } from '../../roof/types.ts';
+import { allRoofs } from '../../roof/queries.ts';
+import { hollowTooLow, minHollowHeight } from '../../roof-overhang/hollow.ts';
+import {
+  DEFAULT_HOLLOW_HEIGHT,
+  SOFFIT_PLACEMENTS,
+  type RoofOverhang,
+  type Soffit,
+} from '../../roof/types.ts';
 import { LAYER_OVERHANGS, type LayerOverhang } from '../../wall-type/types.ts';
 import { putCompositionLayers } from '../composition/type-layers.ts';
 import { S, type JsonSchema } from '../schema.ts';
@@ -18,7 +25,11 @@ const SOFFIT: JsonSchema = {
       {
         materialId: S.id,
         thickness: S.number('tloušťka podbití (mm)'),
-        placement: S.enumOf(SOFFIT_PLACEMENTS, 'parallel = rovnoběžně s krokvemi, horizontal = vodorovně'),
+        placement: S.enumOf(
+          SOFFIT_PLACEMENTS,
+          'parallel = rovnoběžně s krokvemi, horizontal = vodorovně, hollow = dutý bedněný okap (jen okap)',
+        ),
+        height: S.number('hollow: výška čela (mm), spodek podhledu se dopočítá', { minimum: 1 }),
       },
       [],
     ),
@@ -37,14 +48,24 @@ function soffitOf(
 ): Soffit | null {
   if (input === undefined) return old;
   if (input === null) return null;
+  const placement = gable ? 'parallel' : (input.placement ?? old?.placement ?? 'parallel');
   const s: Soffit = {
     materialId: input.materialId ?? old?.materialId ?? woodId(m) ?? '',
     thickness: input.thickness ?? old?.thickness ?? 20,
-    placement: gable ? 'parallel' : (input.placement ?? old?.placement ?? 'parallel'),
+    placement,
+    ...(placement === 'hollow' && { height: input.height ?? old?.height ?? DEFAULT_HOLLOW_HEIGHT }),
   };
   if (!m.materials[s.materialId]) fail('invalid', 'Materiál podbití neexistuje');
   if (!(s.thickness > 0)) fail('invalid', 'Tloušťka podbití musí být kladná');
   return s;
+}
+
+/** Čelo dutého okapu, které by bylo nižší než skladba nad zdí, příkaz odmítne s nejmenší výškou. */
+function checkHollow(m: Model, typeId: Id, e: Soffit | null) {
+  if (e?.placement !== 'hollow') return;
+  const roofs = allRoofs(m).filter((r) => r.typeId === typeId && !r.hollowEave);
+  const min = Math.max(0, ...roofs.map((r) => minHollowHeight(m, r, e.thickness)));
+  if ((e.height ?? 0) < min) fail('invalid', hollowTooLow(min));
 }
 
 export const roofTypeSetOverhang = defineCommand<{
@@ -60,7 +81,8 @@ export const roofTypeSetOverhang = defineCommand<{
     'Nastaví přesah typu střechy: offset = posun hranice přesahu od referenční čáry (vnější líc zdi) ven (+) ' +
     'nebo dovnitř (−) v mm; rafterWidth = šířka krajní krokve v přesahu štítu (mm, výchozí 80; krov ' +
     'střechy má přednost); eave / gable = podbití okapu / štítu (materialId, thickness mm, placement ' +
-    'parallel = rovnoběžně s krokvemi, horizontal = vodorovně, jen okap), null = bez podbití. Vrstvy, které ' +
+    'parallel = rovnoběžně s krokvemi, horizontal = vodorovně, hollow = dutý bedněný okap s výškou čela height; ' +
+    'poslední dvě jen okap), null = bez podbití. Vrstvy, které ' +
     'v přesahu končí, nastaví roofType.setLayerOverhang. Výsledek ukáže dotaz roof.overhang.',
   group: GROUP,
   params: S.object(
@@ -84,7 +106,9 @@ export const roofTypeSetOverhang = defineCommand<{
       eave: soffitOf(model, p.eave, old.eave, false),
       gable: soffitOf(model, p.gable, old.gable, true),
     };
-    return { model: { ...model, roofTypes: { ...model.roofTypes, [t.id]: { ...t, overhang } } } };
+    const next = { ...model, roofTypes: { ...model.roofTypes, [t.id]: { ...t, overhang } } };
+    checkHollow(next, t.id, overhang.eave);
+    return { model: next };
   },
 });
 

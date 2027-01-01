@@ -18,5 +18,25 @@
     "verze": 198,
     "cesta": "beamBoxes",
     "duvod": "doplněno: kaslíky na trám; starší soubor je má prázdné"
+  },
+  {
+    "verze": 204,
+    "cesta": "dormers.*.settings.eave",
+    "duvod": "doplněno: okap vikýře; starší vikýř má „Jako typ střechy“, tedy beze změny"
+  },
+  {
+    "verze": 204,
+    "cesta": "dormers.*.settings.eaveHeight",
+    "duvod": "doplněno: výška čela dutého okapu; u staršího vikýře výchozí 300, neplatí bez dutého okapu"
+  },
+  {
+    "verze": 204,
+    "cesta": "dormers.*.settings.eaveBoard",
+    "duvod": "doplněno: tloušťka prken dutého okapu; u staršího vikýře výchozí 20, neplatí bez dutého okapu"
+  },
+  {
+    "verze": 204,
+    "cesta": "dormers.*.settings.eaveMaterialId",
+    "duvod": "doplněno: materiál prken dutého okapu; u staršího vikýře prázdný"
   }
 ]

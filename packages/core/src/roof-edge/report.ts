@@ -120,7 +120,7 @@ export function roofPlaneAreas(
       inner.length < 3 ? 0 : Math.min(area, sloped(Math.abs(signedArea(inner)) - holeArea(inner, holes)));
     const soffit = (kind: 'eave' | 'gable') =>
       soffits
-        .filter((s) => s.plane === p.edge && s.soffit === kind)
+        .filter((s) => s.plane === p.edge && s.soffit === kind && !s.back)
         .reduce((sum, s) => sum + area3(s.bottom), 0);
     return {
       plane: p.edge,

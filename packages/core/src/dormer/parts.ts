@@ -88,6 +88,9 @@ function dormerRoof(c: Ctx): Roof {
     refOffset: r1(g.refZ - g.elevation),
     eaveCut: 'vertical',
     joinRoof: { roofId: main.id, edge: 2, ...join },
+    ...(st.eave === 'hollow' && {
+      hollowEave: { height: st.eaveHeight, thickness: st.eaveBoard, materialId: st.eaveMaterialId },
+    }),
   };
 }
 

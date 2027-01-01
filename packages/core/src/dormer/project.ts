@@ -70,3 +70,19 @@ export function projectV61toV62(data: Obj): Obj {
   );
   return { ...data, dormers: out };
 }
+
+/** Doplní vikýřům chybějící nastavení (co vikýř má, zůstane). */
+export function withDormerSettings(data: Obj, add: Obj): Obj {
+  const dormers = (data['dormers'] ?? {}) as Record<string, Obj>;
+  const out = Object.fromEntries(
+    Object.entries(dormers).map(([k, d]) => [
+      k,
+      { ...d, settings: { ...add, ...((d['settings'] ?? {}) as Obj) } },
+    ]),
+  );
+  return { ...data, dormers: out };
+}
+
+/** 203 → 204: okap vikýře; starší vikýř ho má podle typu střechy jako dosud. */
+export const dormerEaveAsRoof = (data: Obj): Obj =>
+  withDormerSettings(data, { eave: 'roof', eaveHeight: 300, eaveBoard: 20, eaveMaterialId: null });

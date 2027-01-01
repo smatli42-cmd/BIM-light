@@ -20,6 +20,8 @@ export const DORMER_IDS: JsonSchema = { type: 'array', items: S.id, minItems: 1 
 export function checkSettings(m: Model, s: DormerSettings): DormerSettings {
   if (s.front !== 'roof' && s.front !== 'facade') fail('invalid', 'front musí být roof nebo facade');
   if (s.roofTo !== 'ridge' && s.roofTo !== 'slope') fail('invalid', 'roofTo musí být ridge nebo slope');
+  if (s.eave !== 'roof' && s.eave !== 'hollow') fail('invalid', 'eave musí být roof nebo hollow');
+  if (s.eaveMaterialId && !m.materials[s.eaveMaterialId]) fail('invalid', 'Materiál okapu neexistuje');
   for (const [key, [lo, hi]] of Object.entries(DORMER_LIMITS)) {
     const v = s[key as keyof typeof DORMER_LIMITS];
     if (!Number.isFinite(v) || v < lo || v > hi) fail('invalid', `${key} musí být ${lo}–${hi}`);

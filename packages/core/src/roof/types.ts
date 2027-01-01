@@ -41,7 +41,18 @@ export interface Roof extends ElementBase {
    * střechy `roofId` – vrstvy se k němu seříznou (střecha vikýře na hlavní střeše, bez klínu a překryvu).
    */
   readonly joinRoof?: RoofJoin;
+  /** Dutý bedněný okap jen této střechy (okap vikýře, roof-overhang/hollow.ts); chybí = podbití podle typu střechy. */
+  readonly hollowEave?: HollowEaveSettings;
 }
+
+/** Dutý bedněný okap: výška čela, tloušťka prken; `materialId` null = jako podbití typu střechy (bez něj Dřevo). */
+export interface HollowEaveSettings {
+  readonly height: number;
+  readonly thickness: number;
+  readonly materialId: Id | null;
+}
+export const DEFAULT_HOLLOW_HEIGHT = 300;
+export const DEFAULT_HOLLOW_BOARD = 20;
 
 export interface RoofJoin {
   readonly roofId: Id;
@@ -89,15 +100,17 @@ export interface RoofEdgeProfiles {
   readonly gutter: Gutter | null;
 }
 
-/** Podbití přesahu: materiál, tloušťka, rovnoběžně s krokvemi (pod nimi) nebo vodorovně (okap). */
+/** Podbití přesahu: materiál, tloušťka, rovnoběžně s krokvemi (pod nimi), vodorovně nebo dutý bedněný okap. */
 export interface Soffit {
   readonly materialId: Id;
   readonly thickness: number;
   readonly placement: SoffitPlacement;
+  /** Dutý bedněný okap (`hollow`): výška čela (mm); spodek podhledu se z ní dopočítá. */
+  readonly height?: number;
 }
 
-export type SoffitPlacement = 'parallel' | 'horizontal';
-export const SOFFIT_PLACEMENTS: readonly SoffitPlacement[] = ['parallel', 'horizontal'];
+export type SoffitPlacement = 'parallel' | 'horizontal' | 'hollow';
+export const SOFFIT_PLACEMENTS: readonly SoffitPlacement[] = ['parallel', 'horizontal', 'hollow'];
 
 /**
  * Přesah střechy jen z části skladby (pokyn uživatele 2026-12-01): hranice přesahu = svislá rovina nad

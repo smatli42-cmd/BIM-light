@@ -83,6 +83,7 @@ function checkElement(r: Report, o: Owner, el: Element): void {
   } else if (el.category === 'roof') {
     r.ref(o, 'typeId', 'roofTypes', req(el.typeId));
     r.element(o, 'joinRoof.roofId', el.joinRoof?.roofId, 'roof');
+    r.ref(o, 'hollowEave.materialId', 'materials', el.hollowEave?.materialId);
   } else if (el.category === 'beam') {
     r.ref(o, 'typeId', 'beamTypes', req(el.typeId));
     checkPlace(r, o, el.place);

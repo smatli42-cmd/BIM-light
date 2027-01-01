@@ -5,6 +5,7 @@ import { isExcluded } from '../group/excluded.ts';
 import type { Model } from '../model/types.ts';
 import { roofCoveringAreas } from '../roof-edge/covering-area.ts';
 import { copingShape } from '../parapet/coping.ts';
+import { roofEdgeSolids } from '../roof-edge/profiles.ts';
 import { ROOF_LINE_NAMES, roofLineLengths, roofPlaneAreas } from '../roof-edge/report.ts';
 import { allRoofs } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
@@ -82,6 +83,22 @@ const copingRows = (m: Model, def: ScheduleDef): ScheduleRow[] =>
     ];
   });
 
+/** Čelo dutého bedněného okapu: řádek za každý kus, rozvinutá šířka podle výšky čela (navrh-podkrovi-detaily 3). */
+const hollowRows = (m: Model, r: Roof): ScheduleRow[] =>
+  roofEdgeSolids(m, r).flatMap((s) =>
+    s.girth
+      ? [
+          {
+            ...common(m, r),
+            kind: ROOF_LINE_NAMES[s.edge],
+            element: `Čelo okapu, rozvinutá šířka ${s.girth}`,
+            length: s.length / 1000,
+            count: 1,
+          },
+        ]
+      : [],
+  );
+
 export const ROOF_LINES_SOURCE: ScheduleSourceDef = {
   label: 'Hrany střech',
   fields: [
@@ -103,6 +120,7 @@ export const ROOF_LINES_SOURCE: ScheduleSourceDef = {
         count: 1,
       })),
     ),
+    ...filtered(m, def).flatMap((r) => hollowRows(m, r)),
     ...copingRows(m, def),
   ],
 };
