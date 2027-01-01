@@ -2,7 +2,6 @@
 // pro info box nástroje Vikýř (výchozí nového) i pro vybraný vikýř (dormer.update).
 import { DORMER_FIELDS, DORMER_LIMITS, type DormerField, type Model } from '@bim-light/core';
 import { NumberInput } from '../NumberInput.tsx';
-import { flag } from '../../flags.ts';
 import type { NumberLimits } from '../kit/typed-number.ts';
 
 const LIMITS: Readonly<Record<string, NumberLimits>> = Object.fromEntries(
@@ -20,19 +19,13 @@ const materials = (m: Model) =>
     .map((x): [string, string] => [x.id, x.name])
     .sort((a, b) => a[1].localeCompare(b[1], 'cs'));
 
-/** Pole okapu: volba za přepínačem (vikýř, který dutý okap už má, ji ukáže vždy), míry jen u dutého okapu. */
-function eaveShown(key: string, values: Readonly<Record<string, unknown>>): boolean {
-  const hollow = values['eave'] === 'hollow';
-  return key === 'eave'
-    ? hollow || flag('okap-vikyre')
-    : !key.startsWith('eave') || key === 'eaveDistance' || hollow;
-}
+/** Míry čela okapu se ukážou jen u dutého bedněného okapu. */
+const eaveShown = (key: string, values: Readonly<Record<string, unknown>>): boolean =>
+  !['eaveHeight', 'eaveBoard', 'eaveMaterialId'].includes(key) || values['eave'] === 'hollow';
 
-/** Rovný podhled: volba za přepínačem (zapnutý se ukáže vždy), výška jen u zapnutého. */
-function ceilingShown(key: string, values: Readonly<Record<string, unknown>>): boolean {
-  const on = values['flatCeiling'] === true;
-  return key === 'flatCeiling' ? on || flag('podhled-vikyre') : key !== 'clearHeight' || on;
-}
+/** Světlá výška se ukáže jen u zapnutého rovného podhledu. */
+const ceilingShown = (key: string, values: Readonly<Record<string, unknown>>): boolean =>
+  key !== 'clearHeight' || values['flatCeiling'] === true;
 
 function options(m: Model, f: DormerField, value: unknown): [string, string][] {
   if (f.key === 'front') return Object.entries(FRONT_LABEL);

@@ -99,7 +99,7 @@ test('prvky stavby 15 / nález 2026-12-28: vikýř 19 310 mm myší na valbové 
 test('návrh podkroví 3 / vikýř: dutý bedněný okap v info boxu, spodek podhledu a odmítnutá výška', async ({
   page,
 }) => {
-  await page.goto('?flags=okap-vikyre&ukazka=okap-vikyre');
+  await page.goto('?ukazka=okap-vikyre');
   await expect
     .poll(() => page.evaluate(() => Object.keys(window.__bim?.model().dormers ?? {}).length))
     .toBe(2);
@@ -128,7 +128,7 @@ test('návrh podkroví 3 / vikýř: dutý bedněný okap v info boxu, spodek pod
 test('návrh podkroví 4 / vikýř: rovný podhled v info boxu, hloubka, čelo a odmítnutá výška', async ({
   page,
 }) => {
-  await page.goto('?flags=podhled-vikyre&ukazka=podhled-vikyre');
+  await page.goto('?ukazka=podhled-vikyre');
   await expect
     .poll(() => page.evaluate(() => Object.keys(window.__bim?.model().dormers ?? {}).length))
     .toBe(2);
