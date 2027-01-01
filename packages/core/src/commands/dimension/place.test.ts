@@ -80,6 +80,20 @@ describe('pravidla-interakce / kóty 2–4, 7: řada kót a usazení', () => {
     expect(dimensionLine(f.model, f.model.dimensions[ids[1]!]!)!.start.y).toBeCloseTo(4000, 6);
   });
 
+  it('kóty 4 / základy 6: příkaz s jednou kótou řady posune celou řadu jako tažení myší', () => {
+    const { f, a, b, c } = threeWalls();
+    const ids = chain(f, a, b, c);
+    const y = (id: string) => dimensionLine(f.model, f.model.dimensions[id]!)!.start.y;
+    const other = chain(f, a, b, c);
+    f.run('dimension.place', { dimensionIds: [ids[1]], point: vec(0, 4000) });
+    expect(ids.map(y)).toEqual([expect.closeTo(4000, 6), expect.closeTo(4000, 6)]);
+    expect(other.map(y)).toEqual([expect.closeTo(3500, 6), expect.closeTo(3500, 6)]);
+    // S alignWith se přidá celá řada, ne jen jmenovaná kóta.
+    f.run('dimension.place', { dimensionIds: [ids[0]], point: vec(0, 3500), alignWith: other[0] });
+    expect(ids.map(y)).toEqual([expect.closeTo(3500, 6), expect.closeTo(3500, 6)]);
+    expect(new Set([...ids, ...other].map((id) => f.model.dimensions[id]!.alignGroupId)).size).toBe(1);
+  });
+
   it('kóty 11: druhá sada na stejném prvku se neodmítne', () => {
     const { f, a, b, c } = threeWalls();
     chain(f, a, b, c);

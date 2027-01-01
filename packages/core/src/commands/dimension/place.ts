@@ -35,6 +35,14 @@ function joinGroup(model: Model, ids: readonly Id[], alignWith: Id, newId: IdGen
   );
 }
 
+/** Kóty, které se hýbou spolu (kóty 4): celé řady jmenovaných kót, s `detach` jen ony samy – stejně jako tažení myší. */
+export function movedTogether(model: Model, ids: readonly Id[], detach?: boolean): Id[] {
+  const named = ids.map((id) => dimensionOf(model, id));
+  const groups = new Set(detach ? [] : named.flatMap((d) => d.alignGroupId ?? []));
+  const rest = Object.values(model.dimensions).filter((d) => d.alignGroupId && groups.has(d.alignGroupId));
+  return [...new Set([...ids, ...rest.map((d) => d.id)])];
+}
+
 export interface PlaceParams {
   dimensionIds: Id[];
   point: Vec2;
@@ -46,20 +54,22 @@ export const dimensionPlace = defineCommand<PlaceParams>({
   name: 'dimension.place',
   label: 'Posunout kótu',
   description:
-    'Posune kótovací čáru kót tak, aby procházela bodem. alignWith = zarovnat s jinou kótou (vznikne ' +
-    'skupina zarovnání); detach = kótu ze skupiny vyjmout (Alt).',
+    'Posune kótovací čáru kót tak, aby procházela bodem. Kóta z řady (skupina zarovnání) vezme s sebou celou ' +
+    'řadu, stačí jmenovat jednu. detach = posunout jen jmenované kóty a vyjmout je z řady (Alt). alignWith = ' +
+    'zarovnat s jinou kótou (vznikne skupina zarovnání).',
   group: 'Kóta',
   params: S.object({ dimensionIds: IDS, point: S.point, alignWith: S.id, detach: { type: 'boolean' } }, [
     'dimensionIds',
     'point',
   ]),
   run(model, p, ctx) {
-    const moved = p.dimensionIds.map((id) => {
+    const ids = movedTogether(model, p.dimensionIds, p.detach);
+    const moved = ids.map((id) => {
       const d = withLineThrough(model, dimensionOf(model, id), p.point);
       return p.detach ? { ...d, alignGroupId: null } : d;
     });
     const m = putDimensions(model, moved);
-    return { model: p.alignWith ? joinGroup(m, p.dimensionIds, p.alignWith, ctx.newId) : m };
+    return { model: p.alignWith ? joinGroup(m, ids, p.alignWith, ctx.newId) : m };
   },
 });
 
