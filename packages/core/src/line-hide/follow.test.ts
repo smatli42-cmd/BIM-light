@@ -122,6 +122,19 @@ describe('Skrytá čára po změně modelu', () => {
     expect(states(f)).toEqual(['hidden']);
   });
 
+  it(`${R}, rozhodl 18: čáry skryté u dvou zdí zůstanou skryté i po jejich sloučení`, () => {
+    const { f } = lineScene();
+    const id = free(f);
+    f.run('wall.split', { wallId: id, point: { x: 12000, y: 0 } });
+    hide(f, f.viewId, 11000, 0);
+    hide(f, f.viewId, 12500, 0);
+    const own = () => drawnOn(plan(f), 'y', 0).filter(([from]) => from > 9000);
+    expect(own()).toEqual([]);
+    f.run('wall.deleteNode', { wallId: id, end: 'end' });
+    expect(own()).toEqual([]);
+    expect(states(f)).toEqual(['hidden', 'hidden']);
+  });
+
   it(`${R}, rozhodl 18: v řezu dostane rozdělenou čáru jen část, která ji kreslí`, () => {
     const { f, walls } = lineScene();
     const s = crossSection(f);
