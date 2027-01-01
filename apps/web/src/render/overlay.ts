@@ -232,8 +232,8 @@ export function drawOverlay(ctx: Ctx, s: Session, o: Overlay) {
   ctx.lineWidth = 3;
   for (const f of o.faces ?? []) {
     const g = isOutlineRef(f) ? undefined : geoms.get(f.wallId);
-    const path =
-      isOutlineRef(f) || f.openingId ? facePathOrNull(s.model, f) : g ? edgePath(g, f.face) : undefined;
+    const own = isOutlineRef(f) || f.openingId || f.face === 'layer' ? null : f.face;
+    const path = own === null ? facePathOrNull(s.model, f) : g ? edgePath(g, own) : undefined;
     if (!path) continue;
     poly(ctx, v, tessellate(path), false);
     ctx.stroke();

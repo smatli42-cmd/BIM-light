@@ -6,12 +6,15 @@ import type { WallEdge } from '../wall/edges.ts';
 
 /**
  * Odkaz na líc stěny nebo na čelo jejího volného konce ('start' / 'end'). S `openingId` je to hrana
- * otvoru v této stěně (plán stěn Z4): 'start' = počátek, 'end' = konec otvoru; `wallId` = hostitel.
+ * otvoru v této stěně (plán stěn Z4): 'start' = počátek, 'end' = konec otvoru, 'axis' = osa okna, dveří nebo
+ * otvoru; `wallId` = hostitel. `layer` = hranice vrstev uvnitř stěny s pořadím `boundary`.
  */
 export interface FaceRef {
   readonly wallId: Id;
-  readonly face: WallEdge;
+  readonly face: WallEdge | 'layer';
   readonly openingId?: Id;
+  /** Pořadí hranice vrstev od referenčního líce (1 = mezi první a druhou vrstvou); jen `face: 'layer'`. */
+  readonly boundary?: number;
 }
 
 /**
@@ -27,8 +30,18 @@ export interface OutlineRef {
   /** `footing` = základ: hrany 0 vlevo, 1 vpravo, 2–3 čela, 4 osa, 5–6 boky bednění (footing/dim-edges.ts); body ne. */
   /** `ceiling` = podhled v pohledu na strop: `boardId` = část (room, base, id úrovně), hrany 0–3 vlevo, vpravo, dole, nahoře. */
   /** `item` = předmět: hrany 0–1 boky, 2 záda, 3 čelo, 4 osa, 5 osa baterie na boku sprchy (fixture/dim-edges.ts). */
+  /** `roofWindow` = rám střešního okna (ownerId = otvor): hrany 0–3, 4–5 osy; body 0–3 (roof-window/dim-edges.ts). */
   readonly outline:
-    'slab' | 'slabOpening' | 'beam' | 'draft' | 'stair' | 'cabinet' | 'footing' | 'ceiling' | 'item';
+    | 'slab'
+    | 'slabOpening'
+    | 'roofWindow'
+    | 'beam'
+    | 'draft'
+    | 'stair'
+    | 'cabinet'
+    | 'footing'
+    | 'ceiling'
+    | 'item';
   readonly ownerId: Id;
   /** Dílec skříně (`outline: 'cabinet'`), nebo část podhledu (`ceiling`, ceiling/dim-edges.ts). */
   readonly boardId?: Id;

@@ -41,6 +41,24 @@ je výška číslic a velkých písmen.
   Praporek parapetu je nad čarou, nadpraží pod ní; **jde s oknem** – posun okna nebo změna parapetu ho
   posune.
 
+## Osa okna, jádro stěny, střešní okno
+
+Nástroj **Kóta** (D) bere kromě líců a hran i místa, která na výkrese nemají vlastní obrys. Co klik vezme, píše
+nápověda dole („Klik vezme: osu otvoru“).
+
+- **Osa okna a dveří** – najeď doprostřed otvoru ve stěně. Kóta drží osu, i když okno posuneš nebo mu změníš šířku.
+  Číslo mezi osou a hranou téhož otvoru mění šířku na obě strany.
+- **Hranice vrstev ve stěně** (líc zdiva, příčka s přizdívkou) – přibliž si stěnu, až jsou vrstvy zřetelně od sebe, a
+  klikni na čáru mezi nimi. Z dálky se bere líc jako dřív. Pohled musí vrstvy kreslit (Projekt ano, Studie ne). Po změně
+  skladby kóta drží svou vrstvu; když vrstva zmizí, kóta zmizí s ní a program to napíše.
+- **Střešní okno** – klikni na rám nebo na osu okna: kóta měří **rozměr okna** (780). Stavební otvor ve střeše je
+  o spáru větší (830) a jde okótovat při velkém přiblížení, kdy se od rámu oddělí.
+- **Řada kót** se posouvá celá: táhni kteroukoli její kótu. S **Altem** se posune jen ta jedna a z řady vystoupí.
+
+Pro AI: `dimension.targets` vypíše kótovatelná místa stěny nebo střešního okna, `dimension.create` a
+`dimension.createSet` je berou, `dimension.place` posune řadu (`detach` jen jednu kótu). Vyzkoušej na
+[ukázce kót na osu](ukazka:koty-osy).
+
 ## Zobrazení – položky sady
 
 Co se ukazuje, je volba **sady** – panel **Vrstvy** → nabídka vedle výběru kombinace → **Nastavení zobrazení…** › „Kóty oken a dveří“

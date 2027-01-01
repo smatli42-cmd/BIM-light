@@ -97,8 +97,17 @@ export function followOutlineDims(before: Model, after: Model, notes?: string[])
   return put.length ? putDimensions(m, put) : m;
 }
 
+/** Rám střešního okna po zrcadlení: pravý a levý bok se prohodí, hrany u okapu a u hřebene a osy zůstanou. */
+const mirroredFrame = (r: OutlineRef): OutlineRef =>
+  r.vertex !== undefined
+    ? { ...r, vertex: [1, 0, 3, 2][r.vertex] ?? r.vertex }
+    : { ...r, edge: [0, 3, 2, 1][r.edge ?? 0] ?? r.edge ?? 0 };
+
 /** Zrcadlení obrátí pořadí bodů obrysu (`mapOutline`): roh i je po něm n − 1 − i, hrana i je n − 2 − i. */
 export function mirroredRef(m: Model, r: DimRef): DimRef {
+  // Obrys střešního okna se odvozuje od roviny střechy, proto ho zrcadlení neobrátí jako obrys desky.
+  if (isOutlineRef(r) && (r.outline === 'roofWindow' || m.slabOpenings[r.ownerId]?.roofPlace))
+    return mirroredFrame(r);
   if (!isOutlineRef(r) || (r.outline !== 'slab' && r.outline !== 'slabOpening')) return r;
   const n = outlineIn(m, r)?.points.length;
   if (!n) return r;

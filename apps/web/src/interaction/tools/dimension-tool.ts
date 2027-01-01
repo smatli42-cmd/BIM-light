@@ -11,6 +11,7 @@ import {
   type DimRef,
   type FaceHit,
   type FaceRef,
+  type OutlineRef,
   type Vec2,
   findWall,
   isOutlineRef,
@@ -20,6 +21,7 @@ import {
   selectableWallGeometry,
 } from '@bim-light/core';
 import { FACE_PX, type Session } from '../../session/session.ts';
+import { innerHit, innerName } from './dimension-inner.ts';
 import { faceLine, liveDimension, NO_LIVE, spotOn } from './dimension-live.ts';
 import { WholeWallPick } from './whole-wall-pick.ts';
 import { commitDrafts, draftOf, placeDrafts, type DraftItem, type Placed } from '../placing.ts';
@@ -90,8 +92,10 @@ export class DimensionTool implements Tool {
 
   hint(): string {
     if (this.wallMode) return this.whole.hint();
+    const inner = this.target && innerName(this.target);
+    if (inner && !this.live.barred) return `Klik vezme: ${inner}.`;
     if (!this.prev)
-      return 'Klikni na první líc, čelo volného konce, hranu otvoru, hranu či roh desky, nebo 2D čáru či její bod.';
+      return 'Klikni na první líc, čelo volného konce, hranu či osu otvoru, hranu či roh desky, nebo 2D čáru či její bod.';
     if (this.live.barred) return 'Tento líc s vybraným kótovat nejde: není rovnoběžný.';
     if (this.radial && !this.items.length)
       return 'Klik do volna = poloměr / průměr (volba v info boxu); druhý líc nebo hrana = vzdálenost.';
@@ -99,8 +103,16 @@ export class DimensionTool implements Tool {
     return 'Další líc přidá kótu do řady, Shift+klik úsek přeskočí. Klik do prázdna řadu usadí, Esc ji nechá na místě.';
   }
 
-  /** Líc, čelo, hrana otvoru (i bouraného otvoru a niky), nebo hrana / roh desky – nejbližší v toleranci. */
+  /** Nejbližší kótovatelné místo; osa otvoru a hranice vrstev jen když jsou blíž a jdou s vybraným lícem kótovat. */
   private face(p: PointerInfo): Hit | null {
+    const near = this.outer(p);
+    if (near && isOutlineRef(refOf(near)) && (refOf(near) as OutlineRef).vertex !== undefined) return near;
+    const inner = innerHit(this.s, p.world, this.prev);
+    return inner && (!near || inner.distance < near.distance) ? inner : near;
+  }
+
+  /** Líc, čelo, hrana otvoru (i bouraného otvoru a niky), nebo hrana / roh desky – nejbližší v toleranci. */
+  private outer(p: PointerInfo): Hit | null {
     const tol = this.s.viewport.px(FACE_PX);
     const wall = pickFace(selectableWallGeometry(this.s.model, this.s.view), p.world, tol, DIM_EDGES);
     const edge = pickOpeningEdge(this.s.model, this.s.view, p.world, tol);

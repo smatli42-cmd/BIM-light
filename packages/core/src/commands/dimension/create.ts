@@ -17,13 +17,15 @@ import {
 } from '../../dimension/types.ts';
 import { orientPair, outlineRefValid, outlineStorey } from '../../dimension/outline-ref.ts';
 import { rulesFor } from '../../rules/cross-rules.ts';
+import { layerBoundary } from '../../wall/layer-boundary.ts';
 import { isCap } from '../../wall/edges.ts';
 import { activeAnnotationLayer } from '../../view/effective.ts';
 import { viewOf, wallOf } from '../lookup.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 
-export const FACE_REF_SCHEMA: JsonSchema = S.object(
+/** Líc, osa nebo čelo stěny, případně hrana otvoru (příkazy, které se stěnou hýbou). */
+export const WALL_FACE_SCHEMA: JsonSchema = S.object(
   {
     wallId: S.id,
     face: S.enumOf(['ref', 'opp', 'axis', 'start', 'end'], 'líc stěny nebo čelo konce'),
@@ -32,12 +34,45 @@ export const FACE_REF_SCHEMA: JsonSchema = S.object(
   ['wallId', 'face'],
 );
 
+export const FACE_REF_SCHEMA: JsonSchema = S.object(
+  {
+    wallId: S.id,
+    face: S.enumOf(
+      ['ref', 'opp', 'axis', 'start', 'end', 'layer'],
+      'líc stěny, osa stěny, čelo konce, nebo layer = hranice vrstev uvnitř stěny (líc jádra) s pořadím boundary',
+    ),
+    openingId: {
+      type: 'string',
+      description: 'GlobalId okna, dveří nebo otvoru: face start / end = hrana, axis = osa otvoru',
+    },
+    boundary: {
+      type: 'integer',
+      minimum: 1,
+      description:
+        'jen face layer: pořadí hranice od referenčního líce (1 = za první vrstvou); dává dimension.targets',
+    },
+  },
+  ['wallId', 'face'],
+);
+
 /** Hrana nebo roh obrysu desky / otvoru v desce (desky D4). */
 export const OUTLINE_REF_SCHEMA: JsonSchema = S.object(
   {
     outline: S.enumOf(
-      ['slab', 'slabOpening', 'beam', 'draft', 'stair', 'cabinet', 'footing', 'ceiling', 'item'],
-      'obrys desky, otvoru v desce, trám (hrana 0–3 boky a čela, 4 = osa; bod 0–3 rohy, 4–5 konce osy), ' +
+      [
+        'slab',
+        'slabOpening',
+        'roofWindow',
+        'beam',
+        'draft',
+        'stair',
+        'cabinet',
+        'footing',
+        'ceiling',
+        'item',
+      ],
+      'obrys desky, otvoru v desce, rám střešního okna roofWindow (ownerId = id z roofWindow.list; hrana 0 u okapu, ' +
+        '1 a 3 boky, 2 u hřebene, 4 osa po spádu, 5 osa napříč; bod 0–3 rohy), trám (hrana 0–3 boky a čela, 4 = osa; bod 0–3 rohy, 4–5 konce osy), ' +
         '2D kresba (hrana = úsek tvaru, bod = úchyt podle draft.list vertices), nebo schodiště (jen hrana: ' +
         'zóna × 32 + 0 nástupní, 1 výstupní, 2… levý, 16… pravý okraj ramene, u podesty hrana obrysu; ' +
         'seznam dává stair.drawing), nebo dílec skříně cabinet (ownerId = skříň, boardId = dílec z ' +
@@ -83,10 +118,20 @@ function checkFace(model: Model, ref: DimRef, capAllowed = true) {
   if (ref.openingId) {
     const o = model.openings[ref.openingId];
     if (!o || o.hostId !== ref.wallId) fail('invalid', 'Otvor v této stěně neexistuje');
-    if (!capAllowed || !rulesFor('opening').dimensionFaces.includes(ref.face))
+    if (!capAllowed || ref.face === 'layer' || !rulesFor('opening').dimensionFaces.includes(ref.face))
       fail('invalid', `Na hranu otvoru ${ref.face} nejde kótovat`);
     return;
   }
+  if (ref.face === 'layer') {
+    if (!capAllowed) fail('invalid', 'Délku jde kótovat jen na líci stěny');
+    if (!layerBoundary(model, wallOf(model, ref.wallId), ref.boundary ?? 0))
+      fail(
+        'invalid',
+        `Hranice vrstev ${ref.boundary ?? '(chybí boundary)'} ve stěně není – viz dimension.targets`,
+      );
+    return;
+  }
+  if (ref.boundary !== undefined) fail('invalid', 'boundary patří jen k face layer');
   if (!rulesFor('wall').dimensionFaces.includes(ref.face) || (!capAllowed && isCap(ref.face)))
     fail('invalid', `Na líc ${ref.face} nejde kótovat`);
 }

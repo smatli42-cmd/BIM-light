@@ -7,6 +7,7 @@ import { foundation } from '../footing/foundation.ts';
 import { visibleDrafts } from '../drafting/draw.ts';
 import { draftDimEdges, draftDimPoints } from '../drafting/dim-points.ts';
 import type { Model } from '../model/types.ts';
+import type { SlabOpening } from '../slab-opening/types.ts';
 import { selectableSlabOpenings } from '../slab-opening/pick.ts';
 import { selectableSlabs } from '../slab/pick.ts';
 import { beamDimEdge, beamDimPoints } from '../beam/dim-points.ts';
@@ -22,6 +23,8 @@ import { allCabinets } from '../cabinet/draw-view.ts';
 import { boardDimEdge, boardDimPoints, CABINET_DIM_EDGES } from '../cabinet/dim-edges.ts';
 import { cabinetFootprint } from '../cabinet/pick.ts';
 import { itemDimEdges } from '../fixture/dim-edges.ts';
+import { roofWindowDimEdges, roofWindowDimPoints } from '../roof-window/dim-edges.ts';
+import { roofWindowFrame } from '../roof-window/frame.ts';
 import { itemOutline } from '../item/frame.ts';
 
 export interface OutlineHit {
@@ -119,15 +122,23 @@ function itemOwners(model: Model, view: View, p: Vec2, tol: number): Owner[] {
     .map((it) => ({ outline: 'item' as const, id: it.id, pts: [], edges: itemDimEdges(model, it.id) }));
 }
 
+/**
+ * Otvor v desce svým obrysem; střešní okno rámem, který půdorys kreslí. Stavební otvor okna se nabídne až při
+ * přiblížení, kdy je od rámu zřetelně oddělený – jinak by kóta z dálky chytila nenakreslenou čáru.
+ */
+function openingOwners(model: Model, o: SlabOpening, tol: number): Owner[] {
+  const hole = { outline: 'slabOpening' as const, id: o.id, pts: o.outline };
+  const pts = roofWindowDimPoints(model, o.id);
+  if (!pts) return [hole];
+  const frame = { outline: 'roofWindow' as const, id: o.id, pts, edges: roofWindowDimEdges(model, o.id) };
+  return (roofWindowFrame(model, o)?.joint ?? 0) >= (tol * 2) / 3 ? [frame, hole] : [frame];
+}
+
 function owners(model: Model, view: View, p: Vec2, tol: number): Owner[] {
   if (view.kind === 'foundation') return footingOwners(model, view);
   return [
     ...stairOwners(model, view),
-    ...selectableSlabOpenings(model, view).map((o) => ({
-      outline: 'slabOpening' as const,
-      id: o.id,
-      pts: o.outline,
-    })),
+    ...selectableSlabOpenings(model, view).flatMap((o) => openingOwners(model, o, tol)),
     ...selectableSlabs(model, view).map((s) => ({ outline: 'slab' as const, id: s.id, pts: s.outline })),
     ...selectableBeams(model, view)
       .filter((b) => b.storeyId === view.storeyId)

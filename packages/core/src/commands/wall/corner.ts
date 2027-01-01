@@ -23,7 +23,7 @@ import { REFERENCE_LINES, type ReferenceLine, type Wall, type WallSide } from '.
 import { wallOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { FACE_REF_SCHEMA } from '../dimension/create.ts';
+import { WALL_FACE_SCHEMA } from '../dimension/create.ts';
 import { instantiateWalls } from './instantiate.ts';
 import { assertPath, HEIGHT_SCHEMA } from './shared.ts';
 import type { HeightBinding } from '../../model/height.ts';
@@ -97,7 +97,7 @@ export const wallAlign = defineCommand<{ reference: FaceRef; target: FaceRef }>(
     'Posune stěnu tak, aby její líc ležel v přímce s rovnoběžným referenčním lícem. Tloušťka zůstává.',
   group: 'Úpravy',
   shortcut: 'L',
-  params: S.object({ reference: FACE_REF_SCHEMA, target: FACE_REF_SCHEMA }, ['reference', 'target']),
+  params: S.object({ reference: WALL_FACE_SCHEMA, target: WALL_FACE_SCHEMA }, ['reference', 'target']),
   run(model, p) {
     if (p.reference.wallId === p.target.wallId) fail('invalid', 'Vyber líc jiné stěny, než je referenční');
     const r = facePath(model, p.reference);

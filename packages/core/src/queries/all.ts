@@ -15,6 +15,7 @@ import { lineTypeList } from './line-types.ts';
 import { groupList, groupMembersQuery, groupOfQuery, selectionWholeKindQuery } from './groups.ts';
 import { view3dList } from './views-3d.ts';
 import { dimensionList } from './dimensions.ts';
+import { dimensionTargets } from './dimension-targets.ts';
 import { elementGraphics } from './element-graphics.ts';
 import { elementInfoQuery } from './element-info.ts';
 import { elementFind } from './find.ts';
@@ -264,6 +265,7 @@ export const CORE_QUERIES = [
   ...APPEARANCE_QUERIES,
   slabTypeList,
   dimensionList,
+  dimensionTargets,
   hatchList,
   materialList,
   materialLibrary,

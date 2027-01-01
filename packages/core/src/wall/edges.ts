@@ -7,7 +7,7 @@ import type { WallFace } from './types.ts';
 /** Líc stěny nebo čelo konce ('start' / 'end'). */
 export type WallEdge = WallFace | PathEnd;
 
-export const isCap = (e: WallEdge): e is PathEnd => e === 'start' || e === 'end';
+export const isCap = (e: WallEdge | 'layer'): e is PathEnd => e === 'start' || e === 'end';
 
 /** Čelo konce stěny jako úsečka od referenčního k protějšímu líci. */
 export function capPath(g: WallGeometry, end: PathEnd): Path {

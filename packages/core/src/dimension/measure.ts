@@ -16,10 +16,11 @@ import {
 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { openingEdgePath } from '../opening/edges.ts';
+import { openingAxisPath, openingEdgePath } from '../opening/edges.ts';
 import { rebateNarrowing } from '../window/narrow.ts';
 import { arcDistance, measuredFace } from './arc-dim.ts';
 import { edgePath } from '../wall/edges.ts';
+import { layerBoundary } from '../wall/layer-boundary.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import { findWall, getWall } from '../wall/queries.ts';
 import { fail } from '../commands/types.ts';
@@ -80,9 +81,14 @@ export function facePath(model: Model, ref: DimRef): Path {
   if (ref.openingId) {
     const o = model.openings[ref.openingId];
     if (!o) throw new Error(`Otvor ${ref.openingId} neexistuje`);
+    if (ref.face === 'axis') return openingAxisPath(model, o);
     // Kóta otvoru měří nejužší místo (u bezrámového okna světlost mezi stěnou přes rám; ČSN 01 3420, Rozhodl Code okna 18).
     const edge = ref.face === 'end' ? 'end' : 'start';
     return openingEdgePath(model, o, edge, rebateNarrowing(model, o)[edge]);
+  }
+  if (ref.face === 'layer') {
+    const line = layerBoundary(model, getWall(model, ref.wallId), ref.boundary ?? 0);
+    return line ?? fail('not-found', `Hranice vrstev ${ref.boundary ?? ''} ve stěně není`);
   }
   return edgePath(wallGeometry(model, getWall(model, ref.wallId)), ref.face);
 }

@@ -77,6 +77,11 @@ function moveOpeningEdge(model: Model, d: LinearDimension, value: number, mover:
   const put = (x: Opening) => () => assertOpenings(putOpenings(model, [x]), [x.id]);
   if (!isOutlineRef(other) && other.openingId === o.id) {
     const w = value * k;
+    // Kóta od osy k hraně je polovina šířky: osa stojí, otvor se změní na obě strany.
+    if (ref.face === 'axis' || other.face === 'axis') {
+      const axis = o.offset + o.width / 2;
+      return closest(d, value, [put({ ...o, width: 2 * w, offset: axis - w })]);
+    }
     const width =
       ref.face === 'end' ? { ...o, width: w } : { ...o, width: w, offset: o.offset + o.width - w };
     return closest(d, value, [put(width)]);
@@ -123,7 +128,7 @@ function applyLength(model: Model, d: LengthDimension, p: SetValueParams): Model
 }
 
 function applyWallLength(model: Model, d: LengthDimension & { ref: FaceRef }, p: SetValueParams): Model {
-  const face = isCap(d.ref.face) ? 'ref' : d.ref.face;
+  const face = isCap(d.ref.face) || d.ref.face === 'layer' ? 'ref' : d.ref.face;
   const path = facePath(model, d.ref);
   const end = p.end ?? 'end';
   if ((d.measure ?? 'arc') === 'arc')

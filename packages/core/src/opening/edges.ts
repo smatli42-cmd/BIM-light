@@ -24,6 +24,10 @@ export function openingAcross(model: Model, o: Opening, s?: number): [number, nu
   return [face, face + Math.sign(other - face) * o.depth];
 }
 
+/** Osa otvoru: příčná úsečka přes stěnu uprostřed šířky, u niky jen do její hloubky. */
+export const openingAxisPath = (model: Model, o: Opening): Path =>
+  openingEdgePath(model, o, 'start', o.width / 2);
+
 /** Hrana otvoru; `inset` = posun dovnitř otvoru (nejužší místo u bezrámového okna, window/narrow.ts). */
 export function openingEdgePath(model: Model, o: Opening, edge: OpeningEdge, inset = 0): Path {
   const host = getWall(model, o.hostId);

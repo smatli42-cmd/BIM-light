@@ -47,6 +47,14 @@ import {
 } from './similar.ts';
 import type { CopyMaps } from './types.ts';
 
+/** Střešní okna střechy, která jdou jen s ní; kóty vybraných oken obrátí zrcadlení otvorů samo. */
+const ownWindows = (m: Model, roofId: Id, selected: readonly Id[]): ReadonlySet<Id> =>
+  new Set(
+    Object.values(m.slabOpenings)
+      .filter((o) => o.roofPlace && o.hostIds.includes(roofId) && !selected.includes(o.id))
+      .map((o) => o.id),
+  );
+
 const shapedWall = (w: Wall, t: Similarity): Wall => ({
   ...w,
   path: mapPath(t, w.path),
@@ -161,9 +169,8 @@ export const roofShaper: Shaper = {
         const r = shapedRoof(roofOf(m, id), t);
         m = turnedWindowTags(m, id, t);
         if (!t.mirrored) return putElements(m, [r]);
-        return mirrorFrameKeys(m, mirrorDormers(putMirroredRoof(m, r), id, new Set(sel.wallIds)), id, (p) =>
-          mapPt(t, p),
-        );
+        const put = mirrorOutlineDims(putMirroredRoof(m, r), ownWindows(m, id, sel.slabOpeningIds ?? []));
+        return mirrorFrameKeys(m, mirrorDormers(put, id, new Set(sel.wallIds)), id, (p) => mapPt(t, p));
       }, model),
       ids,
       t.z,

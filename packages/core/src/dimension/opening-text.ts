@@ -44,7 +44,8 @@ export function dimensionOpening(model: Model, d: Dimension): Opening | null {
   if (d.kind !== 'linear') return null;
   const [a, b] = d.refs;
   if (isOutlineRef(a) || isOutlineRef(b) || !a.openingId || a.openingId !== b.openingId) return null;
-  if (a.face === b.face) return null;
+  // Kóta k ose otvoru není jeho šířka, výška pod čáru nepatří.
+  if (a.face === b.face || a.face === 'axis' || b.face === 'axis') return null;
   return model.openings[a.openingId] ?? null;
 }
 

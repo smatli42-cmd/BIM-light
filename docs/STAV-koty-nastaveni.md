@@ -98,6 +98,21 @@ papíře – vzhled se nezmění.
 2. **Kóta k prvku, který fáze pohledu nekreslí, se nekreslí** (4-8, Revit): ve výkresu bourání dřív visely kóty
    nových zdí ve vzduchu. Skrytí vrstvou nebo stylem kóty nechává – ty řídí skupina anotací (základ 28).
 
+## Rozhodl Code (osa otvoru, vrstvy, střešní okno, 1. 1. 2027, potvrzeno uživatelem 1. 1. 2027)
+
+Přání z projektu podkroví, scéna `?ukazka=koty-osy`, formát 209. Starší kóty se nemění.
+
+1. **Osa okna a dveří** je střed šířky otvoru (Revit „Center“). Myší se bere, jen když je kurzor blíž ose než hranám a
+   líci a otvor je na obrazovce aspoň 24 px široký.
+2. **Hranice vrstev** (Revit „Faces of core“) se bere, jen když je od líce i sousední hranice aspoň 8 px a pohled vrstvy
+   kreslí. Zarážka proti tomu, aby kóta z dálky chytila omítku místo líce.
+3. Po změně skladby kóta drží stejnou dvojici vrstev, jinak stejný líc jádra, jinak se smaže s hláškou.
+4. **Střešní okno** se myší kótuje podle rámu, který půdorys kreslí; stavební otvor až při přiblížení. Dřív se bral
+   otvor, který na výkrese není vidět. Příkazem jdou obě.
+5. Číslo mezi osou a hranou téhož otvoru mění šířku na obě strany, osa stojí.
+6. `dimension.place` posune celou řadu jako tažení myší, `detach` jen jmenovanou kótu (pravidla-interakce, kóty 4).
+7. Rozdělit rovnoměrně řadu k otvorům odmítne; dřív by posunulo celou stěnu.
+
 ## Kresba stavby (zkušební stavby 2026-12-29, schváleno 30. 12. 2026)
 
 1. **Čísla řady kót se nekryjí ani v půdorysu:** číslo krátké kóty (příčka 125 v 1 : 100) se zvedne nad sousední,

@@ -4,7 +4,7 @@
 // (merge-dim-chain.ts), kóta s jediným zbylým odkazem se smaže.
 import { dimensionLine, withLineThrough, type DimensionLine } from '../dimension/align.ts';
 import { dimensionWallIds, measureDimension } from '../dimension/measure.ts';
-import { isOutlineRef, type Dimension, type DimRef } from '../dimension/types.ts';
+import { isOutlineRef, type Dimension, type DimRef, type FaceRef } from '../dimension/types.ts';
 import { endPoint, type PathEnd } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { settleAnchors } from '../level-dim/anchor.ts';
@@ -37,9 +37,22 @@ function faceMapper(before: Model, e: MergeEnds): (f: WallFace) => WallFace {
     f === 'axis' ? f : Math.abs(k * fb[f] - fa.ref) <= Math.abs(k * fb[f] - fa.opp) ? 'ref' : 'opp';
 }
 
+/** Hranice vrstev druhé stěny → hranice sloučené stěny na stejném místě; null = sloučená stěna ji nemá. */
+function layerMapper(before: Model, e: MergeEnds): (r: FaceRef) => FaceRef | null {
+  const la = wallSection(before, e.a).layers;
+  const lb = wallSection(before, e.b).layers;
+  const k = e.aEnd !== e.bEnd ? 1 : -1;
+  return (r) => {
+    const at = lb[r.boundary ?? 0]?.from;
+    const i = at === undefined ? -1 : la.findIndex((l, n) => n > 0 && Math.abs(l.from - k * at) < 1);
+    return i < 1 ? null : { ...r, wallId: e.a.id, boundary: i };
+  };
+}
+
 /** Odkaz kóty po sloučení; null = hrana zanikla (čelo ve společném uzlu). */
 function refMapper(before: Model, e: MergeEnds): (r: DimRef) => DimRef | null {
   const face = faceMapper(before, e);
+  const layer = layerMapper(before, e);
   const reversed = e.aEnd === e.bEnd;
   return (r) => {
     if (isOutlineRef(r)) return r;
@@ -47,9 +60,11 @@ function refMapper(before: Model, e: MergeEnds): (r: DimRef) => DimRef | null {
     if (r.wallId !== e.b.id) return r;
     const wallId = e.a.id;
     if (r.openingId) {
+      if (r.face === 'axis') return { ...r, wallId };
       const edge: PathEnd = r.face === 'end' ? 'end' : 'start';
       return { ...r, wallId, face: reversed ? flip(edge) : edge };
     }
+    if (r.face === 'layer') return layer(r);
     if (!isCap(r.face)) return { ...r, wallId, face: face(r.face) };
     return r.face === e.bEnd ? null : { ...r, wallId, face: e.aEnd };
   };

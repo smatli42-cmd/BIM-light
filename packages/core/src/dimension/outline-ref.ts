@@ -17,9 +17,13 @@ import { shiftFooting } from '../footing/shift.ts';
 import { stairDimEdge, stairDimEdges } from '../stair/dim-edges.ts';
 import { shiftStair } from '../stair/transform-map.ts';
 import { relinkByContact } from '../slab/contact-edges.ts';
+import { ROOF_WINDOW_EDGES, roofWindowDimEdges, roofWindowDimPoints } from '../roof-window/dim-edges.ts';
+import { movedRoofOpening } from '../roof-window/moved.ts';
 import { ceilingDimEdge } from '../ceiling/dim-edges.ts';
 import { boardDimEdge, boardDimPoints } from '../cabinet/dim-edges.ts';
 import { detachedSegments } from '../slab/edge-path.ts';
+
+const ROOF_EDGES = ROOF_WINDOW_EDGES.length;
 
 /** Body obrysu vlastníka odkazu, nebo null (vlastník neexistuje). */
 export function outlineOf(model: Model, ref: OutlineRef): readonly Vec2[] | null {
@@ -28,6 +32,7 @@ export function outlineOf(model: Model, ref: OutlineRef): readonly Vec2[] | null
   if (ref.outline === 'ceiling') return model.ceilings[ref.ownerId] ? [] : null;
   if (ref.outline === 'item') return model.items?.[ref.ownerId] ? [] : null;
   if (ref.outline === 'slabOpening') return model.slabOpenings[ref.ownerId]?.outline ?? null;
+  if (ref.outline === 'roofWindow') return roofWindowDimPoints(model, ref.ownerId);
   if (ref.outline === 'draft') {
     const d = model.drafts[ref.ownerId];
     return d ? draftDimPoints(d) : null;
@@ -48,6 +53,7 @@ export function outlineRefValid(model: Model, ref: OutlineRef): boolean {
   if (!pts || i === undefined || !Number.isInteger(i) || i < 0) return false;
   if (ref.outline === 'footing') return ref.edge !== undefined && !!footingDimEdge(model, ref.ownerId, i);
   if (ref.outline === 'item') return ref.edge !== undefined && !!itemDimEdge(model, ref.ownerId, i);
+  if (ref.outline === 'roofWindow') return ref.vertex !== undefined ? i < pts.length : i < ROOF_EDGES;
   if (ref.outline === 'ceiling')
     return ref.edge !== undefined && !!ceilingDimEdge(model, ref.ownerId, ref.boardId, i);
   if (ref.outline === 'stair') {
@@ -68,7 +74,8 @@ export function outlineRefValid(model: Model, ref: OutlineRef): boolean {
 
 /** Podlaží vlastníka (kóta patří podlaží, základ 28). */
 export function outlineStorey(model: Model, ref: OutlineRef): Id | null {
-  if (ref.outline === 'slabOpening') return model.slabOpenings[ref.ownerId]?.storeyId ?? null;
+  if (ref.outline === 'slabOpening' || ref.outline === 'roofWindow')
+    return model.slabOpenings[ref.ownerId]?.storeyId ?? null;
   if (ref.outline === 'draft') {
     const o = model.drafts[ref.ownerId]?.owner;
     return o?.kind === 'storey' ? o.storeyId : null;
@@ -94,6 +101,11 @@ export function outlineRefPath(model: Model, ref: OutlineRef): Path {
     const e = stairDimEdge(model, stair, ref.edge) as { start: Vec2; end: Vec2 };
     return { kind: 'line', ...e };
   }
+  if (ref.edge !== undefined && ref.outline === 'roofWindow')
+    return {
+      kind: 'line',
+      ...(roofWindowDimEdges(model, ref.ownerId)[ref.edge] as { start: Vec2; end: Vec2 }),
+    };
   if (ref.edge !== undefined && ref.outline === 'footing')
     return { kind: 'line', ...(footingDimEdge(model, ref.ownerId, ref.edge) as { start: Vec2; end: Vec2 }) };
   if (ref.edge !== undefined && ref.outline === 'item')
@@ -170,6 +182,11 @@ export function translateOutlineOwner(model: Model, ref: OutlineRef, v: Vec2): M
   if (ref.outline === 'slabOpening') {
     const o = model.slabOpenings[ref.ownerId];
     return o ? putSlabOpenings(model, [{ ...o, outline: shift(o.outline) }]) : model;
+  }
+  const win = ref.outline === 'roofWindow' ? model.slabOpenings[ref.ownerId] : undefined;
+  if (win) {
+    const o = { ...win, outline: shift(win.outline) };
+    return putSlabOpenings(model, [movedRoofOpening(model, putSlabOpenings(model, [o]), o)]);
   }
   const draft = ref.outline === 'draft' ? model.drafts[ref.ownerId] : undefined;
   if (draft)

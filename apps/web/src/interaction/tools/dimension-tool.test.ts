@@ -28,6 +28,30 @@ function valueOf(b: ReturnType<typeof toolBench>, d: Dimension): number {
   return Math.abs((q?.path.start.x ?? NaN) - (p?.path.start.x ?? NaN));
 }
 
+describe('pravidla-interakce / kóty 7: osa otvoru myší', () => {
+  it('pravidla-interakce / kóty 7: klik doprostřed okna vezme osu, u hrany hranu a na líc dál líc', () => {
+    const b = toolBench();
+    const w = b.wall({ x: 0, y: 0 }, { x: 6000, y: 0 });
+    const r = b.s.run('opening.create', { wallId: w, offset: 2000, width: 1600, height: 1500, sill: 900 });
+    const o = r.ok ? r.created[0] : '';
+    b.s.setTool('dimension');
+    b.move(2800, 60);
+    expect(b.s.tool.hint?.()).toContain('osu otvoru');
+    b.click(2000, 60);
+    b.click(2800, 60);
+    b.click(3000, 2000);
+    const [d] = Object.values(b.s.model.dimensions);
+    expect(d).toMatchObject({
+      refs: [
+        { openingId: o, face: 'start' },
+        { openingId: o, face: 'axis' },
+      ],
+    });
+    b.move(4500, 0);
+    expect(b.s.tool.overlay().faces).toEqual([{ wallId: w, face: 'ref' }]);
+  });
+});
+
 describe('standard-rucni-kresleni 2.12: klávesy v nástroji Kóta', () => {
   it('standard-rucni-kresleni 2.12: Backspace ubere poslední líc, další klik v řadě pokračuje', () => {
     const b = bench();

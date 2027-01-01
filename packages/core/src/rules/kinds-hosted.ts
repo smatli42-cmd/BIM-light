@@ -12,7 +12,7 @@ export const HOSTED_KINDS = {
     selectionKey: 'openingIds',
     groupMember: 'opening',
     viewHide: 'host',
-    dimensionFaces: ['start', 'end'],
+    dimensionFaces: ['start', 'end', 'axis'],
     lockable: true,
     snaps: ['endpoint', 'midpoint'],
     onDelete: ['dimensions'],

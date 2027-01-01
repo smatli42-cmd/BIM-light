@@ -58,6 +58,34 @@ function chain(s: ReturnType<typeof scene>) {
 }
 
 describe('revize 09-2: půdorysné kóty při sloučení stěn', () => {
+  it.each([false, true])(
+    'osa okna druhé stěny zůstane osou a hranice vrstvy hranicí (obráceně: %s)',
+    (reverse) => {
+      const s = scene(reverse);
+      const { f, a, b, far, window1 } = s;
+      const typeId = Object.values(f.model.wallTypes).find((t) => t.name === 'Obvodová zateplená 465')!.id;
+      f.run('wall.setType', { wallIds: [a, b], typeId });
+      const ids = f.run('dimension.createSet', {
+        viewId: f.viewId,
+        items: [
+          [
+            { wallId: a, face: 'start' },
+            { wallId: b, openingId: window1, face: 'axis' },
+          ],
+          [
+            { wallId: b, face: 'layer', boundary: 1 },
+            { wallId: far, face: 'ref' },
+          ],
+        ].map((refs) => ({ kind: 'linear', refs })),
+      });
+      const was = ids.map((id) => value(f, id));
+      expect(was[0]).toBe(3500);
+      merge(f, a);
+      expect(ids.map((id) => value(f, id))).toEqual(was);
+      expect(issues(f)).toEqual([]);
+    },
+  );
+
   it('revize 09-2: řetězová kóta se přes zaniklé čelo v uzlu spojí, ostatní úseky přejdou na sloučenou stěnu', () => {
     const s = scene();
     const ids = chain(s);

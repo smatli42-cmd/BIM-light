@@ -2,7 +2,7 @@
 // Světle modré, číslo nad čarou podle ČSN; kolečko udělá trvalou kótu, trojúhelník volí konec.
 import {
   cutoutGaps,
-  edgePath,
+  facePath,
   add,
   allWallGeometry,
   mul,
@@ -90,7 +90,7 @@ export function tempDimViews(s: Session, model: Model = s.model): TempDimView[] 
   const { hidden } = visibleWalls(model, model.views[s.viewId] ?? s.view);
   const shown = [...geoms.values()].filter((x) => !hidden.has(x.wallId));
   for (const t of temporaryDimensions(g, shown, s.tempMode)) {
-    if (t.kind === 'cross') out.push(crossView(s, t, tangentAt(edgePath(g, t.own.face), 'start')));
+    if (t.kind === 'cross') out.push(crossView(s, t, tangentAt(facePath(model, t.own), 'start')));
     else {
       const l = lengthView(s, model, t, id);
       if (l) out.push(l);

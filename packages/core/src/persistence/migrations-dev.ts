@@ -309,4 +309,7 @@ export const DEV_STEPS: Migrations = {
     const display = data['display'] as Record<string, unknown> | undefined;
     return display ? { ...data, display: { ...display, schemaVersion: 19 } } : data;
   },
+  // 208 → 209: kóta smí vést k ose okna a dveří (`axis` s `openingId`), k hranici vrstev stěny (`layer`, `boundary`) a k rámu
+  // střešního okna (`roofWindow`); starší kóty nic z toho nemají a zůstávají beze změny.
+  208: (data) => data,
 };

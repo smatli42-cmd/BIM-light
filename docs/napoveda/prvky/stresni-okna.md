@@ -86,6 +86,11 @@ Když okno po změně sklonu nebo obrysu střechy přejede přes hřeben či ná
 *Kontrola* v panelu půdorysu. Stejně hlásí vikýř, který se do změněné střechy nevejde: zůstane v původním tvaru, dokud
 mu nezměníte míry.
 
+## Kótování v půdorysu
+
+Nástroj Kóta měří střešní okno podle **rámu**, tedy podle rozměru okna; podrobně
+[Kóty oken a dveří](napoveda:koty-oken#osa-okna-jádro-stěny-střešní-okno).
+
 ## Typický postup – podkroví
 
 1. Střecha a krov z generátoru (krokve po ~1 m), viz Krov.

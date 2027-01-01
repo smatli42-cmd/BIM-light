@@ -19,8 +19,10 @@ interface Span {
 }
 
 /** Stěna odkazu; hranu desky EQ neposouvá (desky D4). */
-const wallIdOf = (r: DimRef): Id =>
-  wallRefOf(r)?.wallId ?? fail('invalid', 'Rovnoměrně jde dělit jen řadu kót ke stěnám');
+const wallIdOf = (r: DimRef): Id => {
+  const w = wallRefOf(r);
+  return w && !w.openingId ? w.wallId : fail('invalid', 'Rovnoměrně jde dělit jen řadu kót ke stěnám');
+};
 
 function spanOf(model: Model, d: LinearDimension, m: Vec2): Span {
   const [a, b] = d.refs.map((r) => dot(facePath(model, r).start, m)) as [number, number];
