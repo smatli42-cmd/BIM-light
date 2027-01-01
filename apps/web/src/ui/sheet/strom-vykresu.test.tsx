@@ -169,10 +169,16 @@ describe(`${T}: strom výkresů`, () => {
 
   it(`${T}: kresba smazaného pohledu je v seznamu vidět a jde odebrat`, () => {
     s.run('section.delete', { sectionId: section });
-    const left = must(s.model.sheets[a]).drawings.length;
+    expect(names(a)).toContain(section);
     const p = tree(s, { org: true });
-    expect(p.show().filter((x) => x === 'placed-row')).toHaveLength(left);
-    if (left === 2) expect(p.all()).toContain('chybí pohled');
+    expect(p.show().filter((x) => x === 'placed-row')).toHaveLength(2);
+    expect(p.all()).toContain('chybí pohled');
+    const last = must(s.model.sheets[a]?.drawings[0]).id;
+    s.run('sheet.removeDrawing', { sheetId: a, drawingId: last });
+    p.show();
+    p.click('placed-more');
+    p.click('placed-remove');
+    expect(names(a)).toEqual([]);
   });
 });
 

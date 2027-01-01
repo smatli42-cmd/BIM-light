@@ -194,7 +194,7 @@ Výkresy. Kód `ui/sheet/SheetTree.tsx`, `SheetRow.tsx`, `PlacedRow.tsx`, `sheet
 
 1. **Název potvrzený beze změny** zůstane automatický: prázdný výkres se pak pojmenuje podle prvního pohledu jako dosud.
    Jakmile název napíšeš, pohledy ho už nezmění.
-2. **Kresba puštěná na složku nebo do prázdna** (i ⋯ › *Na nový výkres*) založí výkres téhož formátu, takže zůstane na svém
+2. **Kresba puštěná na složku nebo do prázdna** (i ⋯ › *Na nový výkres*) založí výkres téhož formátu a razítka, takže zůstane na svém
    místě na papíře. Umí to jeden příkaz `sheet.transferDrawing` bez *toSheetId*, i přes AI.
 3. **Dvojklik na kresbu** otevře její pohled (Revit: dvojklik na pohled pod výkresem v prohlížeči projektu), *Ukázat na
    výkresu* je v ⋯.

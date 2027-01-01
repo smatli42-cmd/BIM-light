@@ -89,6 +89,13 @@ const same = (a: SheetDrawing, b: SheetDrawing): boolean =>
   a.source.layout?.set === b.source.layout?.set &&
   a.source.layout?.page === b.source.layout?.page;
 
+/** Nový list se stejným razítkem, rámečkem a vzorem titulků, ať kresba neskončí pod jiným razítkem. */
+const likeSheet = (sheet: Sheet, { titleBlockId, frame, titleTemplate }: Sheet): Sheet => ({
+  ...{ ...sheet, titleBlockId },
+  ...(frame && { frame }),
+  ...(titleTemplate !== undefined && { titleTemplate }),
+});
+
 type Transfer = { sheetId: Id; drawingId: Id; toSheetId?: Id; folderId?: Id | null };
 
 export const sheetTransferDrawing = defineCommand<Transfer>({
@@ -96,7 +103,7 @@ export const sheetTransferDrawing = defineCommand<Transfer>({
   label: 'Přesunout kresbu na výkres',
   description:
     'Přesune kresbu z výkresu sheetId na výkres toSheetId: poloha na papíře (mm od levého dolního rohu), ořez, otočení ' +
-    'i titulek zůstanou. Bez toSheetId založí nový výkres téhož formátu na konci složky folderId (bez ní bez složky) a vrátí ' +
+    'i titulek zůstanou. Bez toSheetId založí nový výkres téhož formátu a razítka na konci složky folderId (bez ní bez složky) a vrátí ' +
     'jeho id. Přečnívá-li na menším listu rámeček nebo razítko, přesune se a vrátí upozornění. Jeden krok Zpět.',
   group: 'Výkresy',
   params: S.object({ sheetId: S.id, drawingId: S.id, toSheetId: S.id, folderId: S.id }, [
@@ -114,7 +121,7 @@ export const sheetTransferDrawing = defineCommand<Transfer>({
       fail('invalid', 'Zadej buď výkres toSheetId, nebo složku folderId nového výkresu');
     const to = p.toSheetId
       ? sheetOf(model, p.toSheetId)
-      : newSheet(model, ctx.newId(), folderParam(model, p.folderId), from.format);
+      : likeSheet(newSheet(model, ctx.newId(), folderParam(model, p.folderId), from.format), from);
     if (from.id === to.id) fail('invalid', 'Kresba už na tomto výkrese je – vyber jiný');
     if (to.drawings.some((x) => same(x, d)))
       fail('invalid', `${SOURCE_KIND_LABEL[d.source.kind]} už na cílovém výkrese je`);

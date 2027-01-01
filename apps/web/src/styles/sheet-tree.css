@@ -39,7 +39,7 @@
   flex: none;
   font-variant-numeric: tabular-nums;
 }
-.st-renaming {
+.st-sheet > .st-renaming {
   gap: 0.5rem;
   padding-left: 2.6rem;
   font-weight: 600;

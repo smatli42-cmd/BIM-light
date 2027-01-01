@@ -83,6 +83,12 @@ for (const size of [
     await expect(org).toBeVisible();
     expect(await sheets(page)).toMatchObject({ 'Stavební úpravy': 0, '(podle pohledu)': 1 });
 
+    // Po odebrání kresby klávesou pokračuje fokus v seznamu.
+    const first = col.getByTestId('placed-row').first();
+    await first.focus();
+    await page.keyboard.press('Delete');
+    await expect(col.locator('.cl-open:focus')).toHaveCount(1);
+
     // Nic ve sloupci nepřetéká a název kresby je celý.
     const wide = await col
       .locator('.cl-name, .cl-open, .cl-scroll')

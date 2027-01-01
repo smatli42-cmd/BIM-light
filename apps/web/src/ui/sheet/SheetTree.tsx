@@ -4,7 +4,7 @@
 // a do prázdna jde pustit pohled nebo místo (organizer.placeViews) a kresbu z jiného výkresu (sheet.transferDrawing).
 import { orderedFolders, sheetsInFolder, type Id } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import '../../styles/sheet-tree.css';
 import { BarButton, CollapseAll } from '../content-list/Bar.tsx';
 import { showDrop } from '../content-list/folder-drag.ts';
@@ -131,6 +131,22 @@ function useTreeRename(p: TreeProps, box: { readonly current: HTMLElement | null
   return { renaming, setRenaming };
 }
 
+/** Řádek s fokusem zmizel (Delete, Odebrat): fokus dostane ten na jeho místě, ať fungují šipky a Esc okna. */
+function useKeptFocus(box: { readonly current: HTMLElement | null }) {
+  const last = useRef<{ row: HTMLElement; at: number } | null>(null);
+  const rows = () => [...(box.current?.querySelectorAll<HTMLElement>('.cl-open') ?? [])];
+  useEffect(() => {
+    const was = last.current;
+    if (!was || was.row.isConnected || document.activeElement !== document.body) return;
+    const all = rows();
+    all[Math.min(was.at, all.length - 1)]?.focus({ preventScroll: true });
+  });
+  return (e: FocusEvent) => {
+    const row = (e.target as HTMLElement).closest('.cl-row')?.querySelector<HTMLElement>('.cl-open');
+    last.current = row ? { row, at: rows().indexOf(row) } : null;
+  };
+}
+
 const leave = (e: DragEvent) => {
   if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) showDrop(null);
 };
@@ -171,7 +187,9 @@ export function SheetTree(p: TreeProps) {
   const box = useRef<HTMLDivElement>(null);
   const zone = useRef<HTMLParagraphElement>(null);
   const { menu, openMenu, close } = useTreeMenu(p.s);
+  const keep = useKeptFocus(box);
   const c: TreeCtx = { ...p, ...useTreeRename(p, box), openMenu };
+  const blank = dropTarget(c, { folderId: null }, () => zone.current);
   return (
     <>
       <div
@@ -179,14 +197,19 @@ export function SheetTree(p: TreeProps) {
         data-testid="sheet-tree"
         onDragLeave={leave}
         onDragEnd={endDrag}
-        {...dropTarget(c, { folderId: null }, () => zone.current)}
       >
         {p.onNew && <Bar c={c} />}
-        <div ref={box} class="cl-scroll" onKeyDown={(e) => stepFocus(e, box.current, '.cl-open')}>
+        <div
+          ref={box}
+          class="cl-scroll"
+          onKeyDown={(e) => stepFocus(e, box.current, '.cl-open')}
+          onFocusIn={keep}
+          {...blank}
+        >
           <Folders c={c} />
         </div>
         {p.org && (
-          <p ref={zone} class="st-zone" data-testid="sheet-zone">
+          <p ref={zone} class="st-zone" data-testid="sheet-zone" {...blank}>
             Sem pusť pohled = nový výkres
           </p>
         )}

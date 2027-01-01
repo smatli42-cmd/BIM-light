@@ -2,6 +2,7 @@
 // Výkresy → Export. Řádky jde vybrat i přetáhnout na složku a na výkres; tlačítko dole umístí vybrané z obou sloupců.
 import { SHEET_FOLDER_PRESETS, sheetName, sheetNumber } from '@bim-light/core';
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { pdfState } from '../../session/pdf-export.ts';
 import type { Session } from '../../session/session.ts';
 import { ListPanel } from '../content-list/ListPanel.tsx';
 import type { ListTab } from '../content-list/list-state.ts';
@@ -114,7 +115,9 @@ const NARROW = '(max-width: 1439px)';
 
 function ExportColumn({ s }: { s: Session }) {
   const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches);
-  const [open, setOpen] = useState(false);
+  // Běžící export a jeho výsledek musí být vidět.
+  const { run, outcome } = pdfState(s);
+  const [open, setOpen] = useState(!!run || !!outcome);
   useEffect(() => {
     const q = matchMedia(NARROW);
     const on = () => setNarrow(q.matches);

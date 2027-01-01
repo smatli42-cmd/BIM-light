@@ -114,7 +114,7 @@
 /* Pohledy jsou nejširší: vedle názvu mají měřítko a výkres. Pod 570 px sloupce jsou údaje pod názvem, jinak by se
    dlouhý název lámal na víc než dva řádky (panel Obsah má vlastní hranici 400 px v content-list.css). */
 .organizer .org-cols {
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.7fr) minmax(0, 1.05fr) min(24rem, 32vw);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.7fr) minmax(0, 1fr) min(27rem, 32vw);
 }
 .org-right {
   display: contents;
