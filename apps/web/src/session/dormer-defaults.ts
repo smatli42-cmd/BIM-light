@@ -19,6 +19,8 @@ export interface DormerDefaults {
   eaveHeight: number;
   eaveBoard: number;
   eaveMaterialId: string | null;
+  flatCeiling: boolean;
+  clearHeight: number;
   /** Okna v čele: počet (0 = bez okna) a šablona ('' = podle čela: francouzské v líci fasády, jinak dvoukřídlé). */
   windows: number;
   template: string;

@@ -53,6 +53,23 @@ podle typu střechy, půdorys a hlavní střecha se nemění. Výkaz střech po�
 Zkus si to ve scéně [Okap vikýře](ukazka:okap-vikyre). Hlavní okap nastavíš stejně v typu střechy, viz
 [Přesah střechy](napoveda:presah-strechy).
 
+## Rovný podhled ve vikýři
+
+Zaškrtni u vikýře **Rovný podhled** a zadej **Světlou výšku** od podlahy místnosti (výchozí 2 500). Podhled jde od čela
+mezi bočnicemi dozadu a posouvá se s vikýřem. Vzadu skončí sám jedním ze tří způsobů:
+
+- dojde k šikmině hlavní střechy,
+- je-li níž, zavře ho svislé čelo až k šikmině,
+- má-li místnost podhled ve stejné výšce, naváže na něj a je z toho jedna plocha bez čáry a čela.
+
+Pod poli je vidět hloubka podhledu, výška čela a nejvyšší možná světlá výška. Vyšší hodnotu program odmítne, podhled by
+byl ve střeše vikýře. Skladbu má stejnou jako podhled místnosti, zateplení zůstane ve střeše vikýře. Je-li v tom místě
+jiný podhled v jiné výšce, program upozorní. V půdorysu je vidět jen hrana zadního čela tence čárkovaně, plocha je ve
+výkazu podhledů a místnost má pod vikýřem světlou výšku podhledu. Podhled upravený ručně zůstane, jak ho necháš, dokud
+nedáš *Vrátit generátoru*. Smazáním se *Rovný podhled* vypne.
+
+Zkus si to ve scéně [Rovný podhled ve vikýři](ukazka:podhled-vikyre).
+
 ## Typ vikýře
 
 **Typ vikýře** určuje tvar a **skladby dílů**: typ stěny čela, typ stěny bočnic a typ střechy vikýře

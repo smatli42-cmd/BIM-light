@@ -12,8 +12,9 @@ const KNEE = 1000;
 export function twoDormers(
   c: SampleContext,
   settings: readonly [Record<string, unknown>, Record<string, unknown>],
+  knee = KNEE,
 ): { roofId: string; dormers: string[] } {
-  const height = { baseStoreyId: c.storeyId, baseOffset: 0, top: { kind: 'height', value: KNEE } };
+  const height = { baseStoreyId: c.storeyId, baseOffset: 0, top: { kind: 'height', value: knee } };
   const walls = c.run('wall.chain', {
     storeyId: c.storeyId,
     typeId: c.type('Zdivo 300'),
@@ -29,7 +30,7 @@ export function twoDormers(
     rect: { a: vec(0, 0), b: vec(LENGTH, DEPTH) },
     shape: 'gable',
     slope: 35,
-    refOffset: KNEE,
+    refOffset: knee,
   });
   c.run('wall.attachRoof', { wallIds: walls, roofId });
   const dormers = settings.flatMap((s, i) =>

@@ -24,6 +24,13 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Hotovo
 
+### Rovný podhled vikýře (docs/navrh-podkrovi-detaily.md 4, 2027-01-01) – scéna `?flags=podhled-vikyre&ukazka=podhled-vikyre`
+
+- Vikýř › *Rovný podhled* (výchozí vypnuto) a *Světlá výška* (2 500). Podhled je díl vikýře, ale zároveň běžný podhled:
+  řez, 3D, výkaz, IFC i světlá výška místnosti ho čtou stejně. Vzadu končí u šikminy, čelem, nebo na stejně vysokém
+  podhledu místnosti. Program píše hloubku, čelo a nejvyšší možnou výšku, vyšší odmítne.
+- Hlídá `dormer/flat-ceiling.test.ts`, AI `ai/scenario-podhled-vikyre.test.ts`.
+
 ### Okap vikýře „Dutý bedněný“ (docs/navrh-podkrovi-detaily.md 3, 2027-01-01) – scéna `?flags=okap-vikyre&ukazka=okap-vikyre`
 
 - Vikýř › *Okap*: *Jako typ střechy* (výchozí) nebo *Dutý bedněný* s *Výškou čela okapu* (300), tloušťkou prken (20)
@@ -266,6 +273,12 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     až pozdější změna (sklon, skladba), čelo se samo zvedne na nejmenší možné. V typu střechy okap nahradí čelní prkno
     okapu a zavře dutinu z boku, štít zůstává podle svého nastavení. Půdorys se nemění. Výkaz má řádek „Čelo okapu,
     rozvinutá šířka N“. Krokve končí svisle na líci stěny. Ukázkový dům ho dostane až po schválení.
+33. **Rovný podhled vikýře (2027-01-01):** hloubka se měří od vnitřního líce čela. Dojde-li k šikmině dřív než na konec
+    otvoru, nad zbytkem je zadní čelo a po stranách otvoru trojúhelníkové čelo k šikmině (v půdorysu se nekreslí).
+    U čela v líci fasády je otvor ve střeše širší než vnitřek mezi bočnicemi, podhled se za koncem bočnic rozšíří k jeho
+    hraně. Nemá-li místnost podhled, použije se PO1. Sníží-li se vikýř později tak, že zadaná výška nevyjde, podhled klesne
+    na nejvyšší možnou a program to napíše. Leží-li stejně vysoký podhled místnosti přes celý vikýř, vlastní podhled vikýře
+    není potřeba a po smazání toho místnosti se vrátí. Příklad 2 vychází 1 893, návrh má 1 892 (počítal se zaokrouhlenými čísly).
 
 ## Otevřené
 

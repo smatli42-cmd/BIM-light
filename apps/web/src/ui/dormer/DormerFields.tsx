@@ -28,6 +28,12 @@ function eaveShown(key: string, values: Readonly<Record<string, unknown>>): bool
     : !key.startsWith('eave') || key === 'eaveDistance' || hollow;
 }
 
+/** Rovný podhled: volba za přepínačem (zapnutý se ukáže vždy), výška jen u zapnutého. */
+function ceilingShown(key: string, values: Readonly<Record<string, unknown>>): boolean {
+  const on = values['flatCeiling'] === true;
+  return key === 'flatCeiling' ? on || flag('podhled-vikyre') : key !== 'clearHeight' || on;
+}
+
 function options(m: Model, f: DormerField, value: unknown): [string, string][] {
   if (f.key === 'front') return Object.entries(FRONT_LABEL);
   if (f.key === 'eave') return Object.entries(EAVE_LABEL);
@@ -50,7 +56,7 @@ export function DormerFields(p: {
 }) {
   const facade = p.values['front'] === 'facade';
   const fields = DORMER_FIELDS.filter((f) => (p.keys ? p.keys.includes(f.key) : f.key in p.values))
-    .filter((f) => eaveShown(f.key, p.values))
+    .filter((f) => eaveShown(f.key, p.values) && ceilingShown(f.key, p.values))
     .filter((f) => f.key !== 'frontBase' || facade)
     .filter((f) => f.key !== 'eaveDistance' || !facade)
     .filter((f) => (p.values['roofTo'] === 'slope' ? f.key !== 'ridgeDrop' : f.key !== 'slope'));
@@ -60,7 +66,14 @@ export function DormerFields(p: {
         <label key={f.key} title={f.description}>
           {f.label}
           {f.unit ? ` (${f.unit})` : ''}
-          {f.kind === 'number' ? (
+          {f.kind === 'boolean' ? (
+            <input
+              type="checkbox"
+              data-testid={`${p.testid}-${f.key}`}
+              checked={p.values[f.key] === true}
+              onChange={(e) => p.on(f.key, e.currentTarget.checked)}
+            />
+          ) : f.kind === 'number' ? (
             <NumberInput
               testid={`${p.testid}-${f.key}`}
               value={Number(p.values[f.key] ?? 0)}

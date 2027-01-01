@@ -124,3 +124,27 @@ test('návrh podkroví 3 / vikýř: dutý bedněný okap v info boxu, spodek pod
   await expect(page.getByText(/Čelo okapu je moc nízké/).first()).toBeVisible();
   expect(await eave()).toBe(2583);
 });
+
+test('návrh podkroví 4 / vikýř: rovný podhled v info boxu, hloubka, čelo a odmítnutá výška', async ({
+  page,
+}) => {
+  await page.goto('?flags=podhled-vikyre&ukazka=podhled-vikyre');
+  await expect
+    .poll(() => page.evaluate(() => Object.keys(window.__bim?.model().dormers ?? {}).length))
+    .toBe(2);
+  const ceilings = () => page.evaluate(() => Object.keys(window.__bim?.model().ceilings ?? {}).length);
+  await page.getByTestId('tool-select').click();
+  await clickAt(page, 2600, 2000);
+  await expect(page.getByTestId('dormer-info')).toBeVisible();
+  const sizes = page.getByTestId('dormer-ceiling-sizes');
+  await expect(sizes).toContainText('hluboký 1851 mm, čelo vzadu 161 mm');
+  await page.getByTestId('dormer-clearHeight').fill('2690');
+  await page.getByTestId('dormer-clearHeight').press('Enter');
+  await expect(sizes).toContainText('dojde k šikmině');
+  await page.getByTestId('dormer-clearHeight').fill('2750');
+  await page.getByTestId('dormer-clearHeight').press('Enter');
+  await expect(page.getByText(/nejvyšší možná světlá výška je 2 700/).first()).toBeVisible();
+  await page.getByTestId('dormer-flatCeiling').uncheck();
+  await expect.poll(ceilings).toBe(1);
+  await expect(sizes).toHaveCount(0);
+});

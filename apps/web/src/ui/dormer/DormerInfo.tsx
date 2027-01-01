@@ -24,6 +24,8 @@ const NEW_KEYS = [
   'eaveHeight',
   'eaveBoard',
   'eaveMaterialId',
+  'flatCeiling',
+  'clearHeight',
 ];
 const level = (mm: number) => `${mm >= 0 ? '+' : '−'}${(Math.abs(mm) / 1000).toFixed(3).replace('.', ',')}`;
 
@@ -107,6 +109,32 @@ function EaveLevels({ eave }: { eave: Eave | null | undefined }) {
   );
 }
 
+interface Ceiling {
+  readonly on: boolean;
+  readonly max: number;
+  readonly depth: number;
+  readonly face: number;
+  readonly warning: string | null;
+}
+
+/** Spočítaný rovný podhled: hloubka, jak vzadu končí, a upozornění na jiný podhled v témže místě. */
+function CeilingSizes({ ceiling: c }: { ceiling: Ceiling | null | undefined }) {
+  if (!c?.on) return null;
+  return (
+    <>
+      <div class="muted" data-testid="dormer-ceiling-sizes">
+        Podhled hluboký {c.depth} mm, {c.face ? `čelo vzadu ${c.face} mm` : 'vzadu dojde k šikmině'}, světlá
+        výška nejvýš {c.max} mm
+      </div>
+      {c.warning && (
+        <p class="warn" data-testid="dormer-ceiling-warning">
+          {c.warning}
+        </p>
+      )}
+    </>
+  );
+}
+
 /** Vybraný díl vikýře: nastavení celého vikýře. */
 function DormerSection({ s, d }: { s: Session; d: Dormer }) {
   const info = s.editor.query('dormer.list', { dormerId: d.id });
@@ -136,6 +164,7 @@ function DormerSection({ s, d }: { s: Session; d: Dormer }) {
         </div>
       )}
       <EaveLevels eave={row?.['eave'] as Eave | null | undefined} />
+      <CeilingSizes ceiling={row?.['ceiling'] as Ceiling | null | undefined} />
       {locked.length > 0 && <p class="muted">Ručně upravené díly: {locked.length}</p>}
       <div class="ib-buttons">
         <button data-testid="dormer-restore" onClick={() => s.run('dormer.restore', { dormerId: d.id })}>
@@ -155,7 +184,7 @@ function DormerSection({ s, d }: { s: Session; d: Dormer }) {
 /** Vikýř vybraných dílů (jediný vikýř ve výběru). */
 export function SelectedDormerInfo({ s }: { s: Session }) {
   const sel = s.selection;
-  const ids = [...sel.walls, ...sel.roofs, ...sel.slabOpenings];
+  const ids = [...sel.walls, ...sel.roofs, ...sel.slabOpenings, ...sel.of('ceilingIds')];
   const found = [...new Set(ids.map((id) => dormerOf(s.model, id)).filter((d): d is Dormer => !!d))];
   const d = found.length === 1 ? found[0] : undefined;
   return d ? <DormerSection key={d.id} s={s} d={d} /> : null;
