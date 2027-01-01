@@ -199,6 +199,19 @@ describe(`${T}: rám střešního okna`, () => {
       expect(value(f, d)).toBeCloseTo(was);
     },
   );
+
+  it(`${T}: kóta na rám v zrcadlené kopii střechy měří kopii okna na téže straně`, () => {
+    const { f, roofId, a, b, ref, dim } = attic();
+    const d = dim(ref(a, 1), ref(b, 3));
+    const made = f.run('selection.transform', {
+      ...{ roofIds: [roofId], slabOpeningIds: [a, b], dimensionIds: [d], copy: true },
+      mirror: { a: vec(12000, 0), b: vec(12000, 1000) },
+    });
+    const copy = made.find((id) => f.model.dimensions[id])!;
+    const refs = (f.model.dimensions[copy] as { refs: readonly { ownerId: string }[] }).refs;
+    expect(refs.every((r) => made.includes(r.ownerId))).toBe(true);
+    expect(value(f, copy)).toBeCloseTo(value(f, d));
+  });
 });
 
 describe(`${T}: co se chytí pod kurzorem`, () => {
