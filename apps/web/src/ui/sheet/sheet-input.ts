@@ -2,7 +2,7 @@
 // (okraje rámečku, okraje a osy kreseb, projekční vazba; Shift = jen svisle / vodorovně, Alt = bez přichycení),
 // tah titulku ho přesune vůči kresbě (sheet-title.ts), dvojklik na titulek otevře přepis celého řádku,
 // kolečko a prostřední tlačítko posouvají a zoomují papír, dvojklik otevře pohled kresby, šipky posunou
-// o 1 mm (Shift 10 mm), Delete kresbu odebere, Ctrl+Z / Ctrl+Y Zpět a Znovu (jako okno výkresu obkladu). Logika přichycení je v jádře (snapDrawing).
+// o 1 mm (Shift 10 mm), R kresbu otočí, Delete ji odebere, Ctrl+Z / Ctrl+Y Zpět a Znovu (jako okno výkresu obkladu). Logika přichycení je v jádře (snapDrawing).
 import { composeSheet, snapDrawing, type ComposedSheet, type SnapGuide, type Vec2 } from '@bim-light/core';
 import { open3DView } from '../../view3d/state.ts';
 import type { Session } from '../../session/session.ts';
@@ -18,6 +18,7 @@ import {
   type CropDrag,
   type PaperRect,
 } from './sheet-crop.ts';
+import { turnDrawing } from './turn-drawing.ts';
 import { moveTitle, startTitle, titleAt, withTitlePreview, type TitleDrag } from './sheet-title.ts';
 
 /** Tolerance přichycení na obrazovce (px). */
@@ -198,6 +199,14 @@ export class SheetInput {
     return true;
   }
 
+  /** R = vybraná kresba o 90° proti směru hodin (Shift+R patří Zábradlí); během kreslení nic. */
+  private turnKey(e: KeyboardEvent): boolean {
+    const plain = !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
+    if (!plain || e.key.toLowerCase() !== 'r' || this.s.tool.id !== 'select') return false;
+    turnDrawing(this.s, this.sheetId, this.selected, 90);
+    return true;
+  }
+
   /** Klávesy okna výkresu; vrátí true, když je zpracovalo. */
   key(e: KeyboardEvent): boolean {
     if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) {
@@ -207,6 +216,7 @@ export class SheetInput {
       return true;
     }
     if (e.key === 'Escape') return this.escape();
+    if (this.turnKey(e)) return true;
     const id = this.selected;
     const d = id && this.s.model.sheets[this.sheetId]?.drawings.find((x) => x.id === id);
     if (!d) return false;

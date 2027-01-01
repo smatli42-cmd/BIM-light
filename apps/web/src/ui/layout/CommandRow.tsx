@@ -11,6 +11,8 @@ import { openWholeHouse, type WholeHouseMode } from '../../session/whole-house.t
 import { is3DFocused } from '../../view3d/state.ts';
 import { NOT_IN_3D, TOOLS_3D } from '../../view3d/tool-3d.ts';
 import { useOverflow } from '../bottom/overflow.ts';
+import { selectedDrawing } from '../sheet/sheet-ui.ts';
+import { sheetInFront, TURN_ITEMS, turnDrawing } from '../sheet/turn-drawing.ts';
 import { editedCabinet } from '../cabinet-editor/in-front.ts';
 import { editedAssembly } from '../../session/assembly-editor.ts';
 import { editedTemplate } from '../../session/template-editor.ts';
@@ -70,12 +72,33 @@ function WholeItem(p: { s: Session; mode: WholeHouseMode; full?: boolean; close:
   );
 }
 
+/** Na výkresu se místo otočení prvků modelu otáčí vybraná kresba listu (klávesa R = doleva). */
+function SheetTurnItems({ s, sheetId, close }: { s: Session; sheetId: string; close: () => void }) {
+  return (
+    <>
+      {TURN_ITEMS.map((it) => (
+        <MenuItem
+          key={it.id}
+          testid={`cmd-item-${it.id}`}
+          icon={it.icon}
+          label={it.label}
+          shortcut={it.by === 90 ? keyLabel(toolShortcut('rotate') ?? '') : ''}
+          title="Otočí vybranou kresbu pohledu na výkrese"
+          onClick={() => (close(), turnDrawing(s, sheetId, selectedDrawing(s, sheetId), it.by))}
+        />
+      ))}
+    </>
+  );
+}
+
 function RowMenu(p: { s: Session; g: RowGroup; b: RowButton; full?: boolean; close: () => void }) {
   const { s, g, b } = p;
   return (
     <>
       {b.menuHead && <MenuHead>{b.menuHead}</MenuHead>}
       {(b.menu ?? []).map((it) => {
+        const sheet = it.tool === 'rotate' ? sheetInFront(s) : null;
+        if (sheet) return <SheetTurnItems key={it.tool} s={s} sheetId={sheet.id} close={p.close} />;
         const off = offReason(s, g, it.tool);
         return (
           <MenuItem

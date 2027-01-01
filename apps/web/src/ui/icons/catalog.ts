@@ -146,6 +146,8 @@ export const ICON_CATALOG: Record<IconName, readonly [IconGroup, string]> = {
   move: ['upravy', 'Lišta B – Přesunout'],
   copy: ['upravy', 'Lišta B – Kopírovat; skupiny'],
   rotate: ['upravy', 'Lišta B – Otočit; 3D orbit'],
+  'rotate-left': ['upravy', 'Otočit na výkrese doleva; info box Vybraná kresba'],
+  'rotate-half': ['upravy', 'Otočit na výkrese o 180°'],
   mirror: ['upravy', 'Lišta B – Zrcadlit'],
   array: ['upravy', 'Lišta B – Pole'],
   distribute: ['upravy', 'Lišta B – Pole › Rozmístit rovnoměrně'],

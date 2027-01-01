@@ -20,6 +20,8 @@ import { Button } from '../kit/Button.tsx';
 import { ScheduleRows } from './ScheduleRows.tsx';
 import { View3DRows } from './View3DRows.tsx';
 import { Input } from '../kit/Input.tsx';
+import { IconButton } from '../icons/Icon.tsx';
+import { turnDrawing } from './turn-drawing.ts';
 
 export const DATA_LABELS: readonly [keyof SheetData, string, 'text' | 'date'][] = [
   ['drawnBy', 'Vypracoval', 'text'],
@@ -81,7 +83,7 @@ function ScaleRow({ s, d, scale }: { s: Session; d: SheetDrawing; scale: number 
 /** Otočení kresby na listu (sheet.rotateDrawing); výkaz a legenda se neotáčejí. */
 function TurnRow({ s, sheetId, d }: { s: Session; sheetId: string; d: SheetDrawing }) {
   return (
-    <label class="pi-row">
+    <div class="pi-row">
       <span class="pi-label">Otočení</span>
       <select
         data-testid="sheet-drawing-turn"
@@ -96,7 +98,22 @@ function TurnRow({ s, sheetId, d }: { s: Session; sheetId: string; d: SheetDrawi
           </option>
         ))}
       </select>
-    </label>
+      <span style={{ display: 'flex', gridColumn: 2 }}>
+        <IconButton
+          icon="rotate-left"
+          label="Otočit o 90° doleva"
+          shortcut="R"
+          testid="sheet-drawing-turn-left"
+          onClick={() => turnDrawing(s, sheetId, d.id, 90)}
+        />
+        <IconButton
+          icon="rotate"
+          label="Otočit o 90° doprava"
+          testid="sheet-drawing-turn-right"
+          onClick={() => turnDrawing(s, sheetId, d.id, 270)}
+        />
+      </span>
+    </div>
   );
 }
 

@@ -51,8 +51,10 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 - **Ořez kresby:** vybraná kresba má na rámečku úchopy – táhni hranu nebo roh a kresba se ořízne (obsah stojí,
   mění se jen rámeček). Platí pro půdorys, řez, pohled, výkres obkladu i výkres kusu. *Zrušit ořez*
   v info boxu vrátí celý pohled. Ořez patří kresbě na tomto výkrese.
-- **Otočit kresbu:** vybraná kresba má v info boxu **Otočení** 0 / 90 / 180 / 270° proti směru hodin. Texty a kóty zůstanou
-  čitelné (zdola nebo zprava), titulek stojí pod kresbou vodorovně.
+- **Otočit kresbu:** klikni na kresbu pohledu a stiskni **R** (o 90° proti směru hodin; dál 180, 270 a zpět 0), nebo
+  nahoře **Otočit ▾** › *O 90° doleva / doprava / O 180°*, nebo v info boxu pole **Otočení** a šipky vedle něj.
+  Rámeček se otáčí kolem svého středu, každé otočení je jeden krok Zpět. Texty a kóty zůstanou čitelné (zdola nebo
+  zprava), titulek stojí pod kresbou vodorovně. Výkaz a legenda se neotáčejí.
 - **Výkres nábytku:** [Výkres kusu](napoveda:vykres-kusu) v info boxu skříně nebo sestavy; pohledy
   kusu zařadíš do Pohledů a z nich na výkres, *Na list* udělá obojí najednou a zarovná je.
 - **Razítko CZ** se vyplní samo: kancelář, hlavní projektant, stavba, investor, stupeň, část (složka), název
