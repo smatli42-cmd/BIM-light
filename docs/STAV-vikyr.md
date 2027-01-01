@@ -292,6 +292,12 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     sedí, ostatní se zamknou; liší-li se víc než tři z pěti, složení se odmítne. Typ vikýře je ten z projektu, který sedí
     na nejvíc dílů, jinak vznikne nový. Sklon s dlouhým desetinným číslem se bere jako *Na hřeben*. Míry, které na dílech
     vidět nejsou (výška čela okapu u vikýře bez dutého okapu, světlá výška bez podhledu), se vrátí na výchozí.
+35. **Hrany vikýře ve výkazu (2027-01-01, pokyn koordinátora):** závětrná lišta, prkno i žlab jsou jen na volných hranách.
+    Zadní hrana napojená na hlavní střechu se nepočítá a boky končí tam, kde se krytina vikýře potká s krytinou hlavní
+    střechy. **Délky ve výkazech stávajících vikýřů se tím zmenší.** Boční prkna dutého okapu stejné šířky a materiálu jsou
+    jeden řádek (počet = boky, délka = součet).
+36. **Dutý okap v typu střechy u nároží a úžlabí (2027-01-01):** nárožní a úžlabní krokev končí na líci fasády jako ostatní
+    krokve, dutina je bez dřeva i v rozích.
 
 ## Otevřené
 

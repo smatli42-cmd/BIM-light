@@ -5,6 +5,8 @@
 // u nároží našlo rovinu jiného nároží), krokve a námětky
 // (rafters.ts), kleštiny / vazné trámy (collars.ts), plné vazby se 2 vaznicemi (trusses.ts). Výměny čekají
 // na otvory ve střeše.
+import { hollowEave, hollowLevels } from '../roof-overhang/hollow.ts';
+import type { RoofLine } from '../roof/lines.ts';
 import { dot } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { roofGeometry, planeZ } from '../roof/planes.ts';
@@ -55,6 +57,27 @@ function wallplates(ctx: FrameCtx): MemberSpec[] {
   return out;
 }
 
+/**
+ * Začátek nárožní / úžlabní krokve: u dutého bedněného okapu na líci fasády jako ostatní krokve, v dutině není.
+ * U nároží nesmí za líc ani roh průřezu, v úžlabí leží rohy nad zdmi obou křídel.
+ */
+function lowerEnd(ctx: FrameCtx, l: RoofLine, lo: P3, hi: P3): P3 {
+  const hollow = hollowEave(ctx.model, ctx.roof);
+  const len = Math.hypot(hi.x - lo.x, hi.y - lo.y);
+  if (!hollow || len < 1) return lo;
+  const u = { x: (hi.x - lo.x) / len, y: (hi.y - lo.y) / len };
+  const half = l.kind === 'hip' ? section(ctx, ctx.s.hipTypeId).width / 2 : 0;
+  const far = l.planes.map((i) => {
+    const e = ctx.g.edges[i];
+    const box = e && hollowLevels(ctx.model, ctx.roof, hollow, i, ctx.g);
+    const up = e ? dot(e.n, u) : 0;
+    if (!e || !box || up < 1e-6) return 0;
+    return (e.c - box.face + half * Math.sqrt(Math.max(0, 1 - up * up)) - dot(e.n, lo)) / up;
+  });
+  const t = Math.min(1, Math.max(0, ...far) / len);
+  return { x: lo.x + (hi.x - lo.x) * t, y: lo.y + (hi.y - lo.y) * t, z: lo.z + (hi.z - lo.z) * t };
+}
+
 function lineMembers(ctx: FrameCtx): MemberSpec[] {
   const { g, s } = ctx;
   const out: MemberSpec[] = [];
@@ -75,7 +98,7 @@ function lineMembers(ctx: FrameCtx): MemberSpec[] {
         key: lineKey(l.kind === 'hip' ? 'h' : 'v', l),
         role: l.kind,
         typeId: s.hipTypeId,
-        start: lo,
+        start: lowerEnd(ctx, l, lo, hi),
         end: hi,
         vAlign: 'bottom',
         hAlign: 'center',
