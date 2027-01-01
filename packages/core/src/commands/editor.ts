@@ -114,11 +114,11 @@ export class Editor {
    * Příkaz bez kroku Zpět (prohlížení: přepnutí sady, otevření podlaží – 04-4). Změna se promítne i do uložených
    * kroků, takže Zpět vrátí poslední úpravu a sadu nechá. Krok, na který příkaz nejde použít, zůstane.
    */
-  executeQuiet(name: string, input: unknown): ExecuteResult {
+  executeQuiet(name: string, input: unknown, applies: (m: Model) => boolean = () => true): ExecuteResult {
     const { result, model } = this.compute(name, input);
     const def = this.options.registry.get(name);
     if (!result.ok || !def || sameContent(this.current, model)) return result;
-    this.steps.rewrite((m) => this.replay(def, input, result.created, m));
+    this.steps.rewrite((m) => (applies(m) ? this.replay(def, input, result.created, m) : m));
     this.set(model);
     return result;
   }

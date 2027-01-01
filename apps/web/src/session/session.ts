@@ -106,8 +106,6 @@ export class Session {
   osnap: OsnapState = initialOsnap();
   /** Úpravy povrchů v okně výkresu obkladu: rozsah, přichycení, štětec (session/elevation-edit.ts). */
   elevationEdit = loadElevationEdit();
-  /** Zvolená sada zobrazení (styl) – filtruje Obsah (session/sets.ts); null = podle pracovního okna. */
-  setStyleId: Id | null = null;
   /** Geometrická metoda nástroje Stěna (koncepce rozhraní, část 2 D). */
   wallMethod: WallMethod = 'chain';
   /** Motiv rozhraní a podklad výkresu (koncepce rozhraní, část 5). */
@@ -190,13 +188,16 @@ export class Session {
 
   /**
    * Spustí příkaz jádra; chybu ukáže hláškou a zvýrazní kóty, které brání (katalog kreslení 4).
-   * `quiet` = prohlížení, ne úprava: krok Zpět nevznikne (session/sets.ts).
+   * `quiet` = prohlížení, ne úprava: krok Zpět nevznikne (session/sets.ts); funkce vybírá, kterých starších
+   * modelů v historii se příkaz týká.
    */
-  run(name: string, params: unknown, quiet = false): ExecuteResult {
+  run(name: string, params: unknown, quiet: boolean | ((m: Model) => boolean) = false): ExecuteResult {
     // Ruční úpravy stojí, dokud AI upravuje projekt (most naživo, RC 2); pohled jde dál.
     const r =
       editLocked(this) ??
-      (quiet ? this.editor.executeQuiet(name, params) : this.editor.execute(name, params));
+      (quiet
+        ? this.editor.executeQuiet(name, params, quiet === true ? undefined : quiet)
+        : this.editor.execute(name, params));
     if (!r.ok) {
       const ids = [...(r.error.dimensionIds ?? [])];
       const unlock = ids.length ? { label: 'Odemknout kótu', run: () => this.unlock(ids) } : undefined;
