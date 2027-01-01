@@ -2,8 +2,8 @@
 // materiálu.
 import { boxBodies, type BoxBody } from '../beam-box/bodies.ts';
 import { shownBoxes } from '../beam-box/facts.ts';
+import type { Vec3 } from '../covering/frame.ts';
 import type { Id } from '../ids/global-id.ts';
-import type { TriMesh } from '../mesh/types.ts';
 import type { Model } from '../model/types.ts';
 import type { GraphicView } from '../view/types.ts';
 import { materialOpacity, type Solid } from './solids.ts';
@@ -24,29 +24,25 @@ export const shownBoxBodies = (m: Model, view: GraphicView): ShownBoxBody[] =>
     ...{ id: s.box.id, storeyId: s.box.storeyId, bodies: boxBodies(m, s), look: lookOf(g.effect) },
   }));
 
-const soup = (m: TriMesh): number[] =>
-  m.triangles.flatMap((i) => {
-    const p = m.points[i];
-    return p ? [p.x, p.y, p.z] : [];
-  });
-const creases = (m: TriMesh): number[] =>
-  m.edges.flatMap((l) =>
-    l
-      .slice(1)
-      .flatMap((b, i) => [m.points[l[i] as number], m.points[b]].flatMap((p) => (p ? [p.x, p.y, p.z] : []))),
-  );
+const flat = (list: readonly Vec3[]): number[] => list.flatMap((p) => [p.x, p.y, p.z]);
 
+/** Jedna vrstva = jedno těleso po celé délce. */
 export const beamBoxSolids3d = (m: Model, b: ShownBoxBody): Solid[] =>
   withLook(
-    b.bodies.map((x) => {
-      const mat = m.materials[x.materialId];
-      return {
-        ...{ elementId: b.id, materialId: x.materialId, slabs: [] },
-        color: mat?.color ?? FALLBACK_COLOR,
-        opacity: materialOpacity(mat),
-        mesh: soup(x.mesh),
-        edges: creases(x.mesh),
-      };
+    [...new Set(b.bodies.map((x) => x.layer))].flatMap((layer): Solid[] => {
+      const own = b.bodies.filter((x) => x.layer === layer);
+      const materialId = own[0]?.materialId;
+      if (!materialId) return [];
+      const mat = m.materials[materialId];
+      return [
+        {
+          ...{ elementId: b.id, materialId, slabs: [] },
+          color: mat?.color ?? FALLBACK_COLOR,
+          opacity: materialOpacity(mat),
+          mesh: flat(own.flatMap((x) => x.surface)),
+          edges: flat(own.flatMap((x) => x.edges.flat())),
+        },
+      ];
     }),
     b.look,
   );

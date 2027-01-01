@@ -1,6 +1,6 @@
 // Info box kaslíku na trám (docs/navrh-rovny-podhled.md): rozměr podle trámu nebo ručně, odsazení po stranách, obložení,
 // čela a konce. Každá změna je příkaz beamBox.update, stejně jako u AI.
-import { boxIssues, BOX_BOARDS, BOX_WIDTH, solvedBox, type BoxSolved } from '@bim-light/core';
+import { boxIssues, boxWidthText, BOX_BOARDS, BOX_WIDTH, solvedBox, type BoxSolved } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
 import { mm, Row, Select } from '../infobox/beam-fields.tsx';
@@ -11,17 +11,20 @@ import { Ends, Gaps } from './BoxSides.tsx';
 function Size({ s, list, set }: Part) {
   const base = (b: BoxSolved) => s.model.storeys[b.box.storeyId]?.elevation ?? 0;
   const beams = list.every((b) => b.box.host.kind === 'beams');
+  // Kaslík s různou šířkou nemá v poli jedno číslo; zadané číslo z něj udělá jednu šířku.
+  const width = same(list.map((b) => (b.widths.length > 1 ? undefined : tenth(b.width))));
+  const widths = same(list.map(boxWidthText));
   const under = same(list.map((b) => (b.hull.z0 === null ? null : tenth(b.hull.z0 - b.bottom))));
   return (
     <Section
       title="Rozměr"
-      info="Šířka a dno se počítají z trámu, mezery a obložení. Přepsaná hodnota zůstane i po posunu trámu."
+      info="Šířka a dno se počítají z trámu, mezery a obložení. Kde je ocel nebo další trám jen na části délky, je tam kaslík širší. Přepsaná hodnota zůstane i po posunu trámu."
     >
       {beams ? (
         <AutoNumber
           label="Šířka (mm)"
           testid="beambox-width"
-          value={same(list.map((b) => tenth(b.width)))}
+          value={width}
           manual={list.some((b) => b.box.width !== undefined)}
           auto="podle trámu"
           rule={BOX_WIDTH}
@@ -32,12 +35,13 @@ function Size({ s, list, set }: Part) {
           Šířka (mm)
           <NumberInput
             testid="beambox-width"
-            value={same(list.map((b) => tenth(b.width)))}
+            value={width}
             rule={BOX_WIDTH}
             onSet={(width) => set({ width })}
           />
         </label>
       )}
+      {widths?.includes('/') && <Row label="Šířky po délce" value={`${widths} mm`} testid="beambox-widths" />}
       <AutoNumber
         label="Dno nad podlahou (mm)"
         testid="beambox-bottom"

@@ -133,6 +133,9 @@ ho v ukázce [kaslík na trám](ukazka:kaslik).
 
 - **Rozměr** se počítá z trámu, mezery (10 mm) a obložení a jde s ním. Šířku i dno můžeš přepsat; *Vrátit podle trámu* je zase
   spočítá.
+- **Ocel jen na části trámu:** kaslík je širší jen tam, kde ocel je, a dno zůstane stejně vysoko. Nic se nenastavuje, stačí
+  vybrat trám i ocel. Panel ukáže šířky po délce. Chceš-li jednu šířku, zadej ji číslem. Rozdíl pod 20 mm a zúžení kratší
+  než 300 mm kaslík nedělá. Vyzkoušej v ukázce [kaslík s různou šířkou](ukazka:kaslik-sirka).
 - **Skladba** je z podhledu vedle: sádrokarton a parozábrana. Nad trámem deska není.
 - **V lomu rovného stropu a šikminy** má kaslík jen jedno čelo. Rovný strop se k němu protáhne a šikmina začne až od dna.
   Střecha se upraví jen zdola, krytina a fasáda zůstanou celé.

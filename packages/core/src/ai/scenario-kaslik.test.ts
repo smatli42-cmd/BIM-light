@@ -52,6 +52,37 @@ describe('AI scénář: kaslík na trám', () => {
     expect(box().bottom).toBeCloseTo(2417.5, 1);
   });
 
+  it('navrh-podkrovi-detaily 2: ocel jen na části trámu = dvě šířky, zadané číslo udělá jednu a auto je vrátí', () => {
+    const { ai, storeyId } = start();
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    ai.call('wall.rectangle', { storeyId, typeId, a: { x: 0, y: 0 }, b: { x: 8000, y: 4000 } });
+    const [roomId] = ai.call<string[]>('room.create', { storeyId, point: { x: 2500, y: 1000 } });
+    ai.call('ceiling.create', { roomId, clearHeight: 2600 });
+    const beam = (width: number, height: number, y: number, x: number) => {
+      const [t] = ai.call<string[]>('beamType.create', { name: `T ${y}`, width, height });
+      const at = { storeyId, role: 'beam', typeId: t, vAlign: 'bottom' };
+      return must(
+        ai.call<string[]>('beam.create', {
+          ...at,
+          start: { x, y, z: 2460 },
+          end: { x: 6000, y, z: 2460 },
+        })[0],
+      );
+    };
+    const steel = [beam(80, 200, 1880, 4000), beam(80, 200, 2120, 4000)];
+    const [beamBoxId] = ai.call<string[]>('beamBox.create', {
+      ...{ beamIds: [beam(160, 240, 2000, 1000), ...steel], boards: { count: 1, thickness: 12.5 } },
+    });
+    const box = () => must(ai.call<(Row & { widths: number[] })[]>('beamBox.list', { beamBoxId })[0]);
+    expect(box()).toMatchObject({ width: 365, widths: [205, 365], bottom: 2437.5, issues: [] });
+    ai.call('beamBox.update', { beamBoxIds: [beamBoxId], width: 365 });
+    expect(box().widths).toEqual([365]);
+    ai.call('beamBox.update', { beamBoxIds: [beamBoxId], width: 'auto' });
+    expect(box().widths).toEqual([205, 365]);
+    ai.call('selection.delete', { beamIds: steel });
+    expect(box().widths).toEqual([205]);
+  });
+
   it('zkouška podkroví 31. 12.: k čelu v šikmině dojde šikmina místo rovného stropu, jedním příkazem a zpět', () => {
     const { ai, storeyId } = start();
     const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;

@@ -10,9 +10,11 @@ import { outwardMesh } from '../mesh/check.ts';
 import type { TriMesh } from '../mesh/types.ts';
 import type { Model } from '../model/types.ts';
 import { signedArea } from '../slab/geometry.ts';
+import { barEdges, barSurface, type Bar } from './edges.ts';
 import { half } from './half.ts';
 import { atBox, type BoxFrame } from './hull.ts';
 import type { BoxSide } from './sides.ts';
+import { layerSpans, type LayerSpan } from './reach.ts';
 import { zAt } from '../wall-roof/underside.ts';
 import { solvedBox, type BoxSolved, type BoxSpan } from './solve.ts';
 
@@ -22,13 +24,9 @@ export interface BoxBody {
   readonly materialId: Id;
   readonly fill: boolean;
   readonly mesh: TriMesh;
-}
-
-/** Průřez (x napříč, y výška) a rozsah po délce. */
-interface Bar {
-  readonly shape: readonly Vec2[];
-  readonly s0: number;
-  readonly s1: number;
+  /** Povrch (trojúhelníky) a hrany pro 3D bez švů mezi díly vrstvy. */
+  readonly surface: readonly Vec3[];
+  readonly edges: readonly (readonly [Vec3, Vec3])[];
 }
 
 /** Těleso průřezu taženého po délce. */
@@ -59,7 +57,8 @@ function endOf(e: BoxSide, d: number, zb: number, out: 1 | -1): Vec2[] {
   // Vrstva šikminy je od jejího líce kolmo, na čelo navazuje tam, kde se jejich čáry protnou.
   const { rise = 0 } = e;
   const up = d * Math.hypot(1, rise);
-  return [{ x: e.x, y: e.top + up }, { x: inner, y: e.top + up - rise * d }, foot];
+  const far = e.edge ?? e.x;
+  return [{ x: far, y: e.top + up + rise * out * (far - e.x) }, { x: inner, y: e.top + up - rise * d }, foot];
 }
 
 /** Čára průřezu ve vzdálenosti `d` od viditelného líce, zleva doprava. */
@@ -74,8 +73,8 @@ const tidy = (ring: readonly Vec2[]): Vec2[] =>
     return Math.hypot(p.x - q.x, p.y - q.y) > 1e-6;
   });
 
-const strip = (p: BoxSpan, zb: number, d0: number, d1: number): Vec2[] =>
-  tidy([...boxLine(p, zb, d0), ...boxLine(p, zb, d1).reverse()]);
+const strip = ({ outer, inner }: LayerSpan, zb: number, d0: number, d1: number): Vec2[] =>
+  tidy([...boxLine(outer, zb, d0), ...boxLine(inner, zb, d1).reverse()]);
 
 const box = (x0: number, y0: number, x1: number, y1: number): Vec2[] => [
   { x: x0, y: y0 },
@@ -104,8 +103,7 @@ const onSlope = (e: BoxSide): boolean => e.join === 'slope' && !e.face;
 
 /** Krajní bod čáry na hraně kaslíku (patří podhledu, ne vnitřku). */
 const outside = (p: BoxSpan, q: Vec2, t: number): boolean =>
-  t > 0 &&
-  ((p.left.face && Math.abs(q.x - p.left.x) < 1e-6) || (p.right.face && Math.abs(q.x - p.right.x) < 1e-6));
+  t > 0 && [p.left, p.right].some((e) => e.face && Math.abs(q.x - (e.edge ?? e.x)) < 1e-6);
 
 /** Část průřezu, kde je `over` nejvýš 0 (lineární v průřezu). */
 const clipBy = (ring: readonly Vec2[], over: (q: Vec2) => number): Vec2[] =>
@@ -124,6 +122,16 @@ function underRoof(f: BoxFrame, p: BoxSpan, shape: Vec2[]): Vec2[] {
     if (!surface || (surface.of !== 'roof' && e.join !== 'slope')) return ring;
     const mid = (p.s0 + p.s1) / 2;
     return clipBy(ring, (q) => q.y - zAt(surface.plane, atBox(f, mid, q.x)) - surface.deep);
+  }, shape);
+}
+
+/** Příčné čelo v místě rozšíření jen pod šikminou, na kterou širší část naváže dnem. */
+function underSlope(f: BoxFrame, p: LayerSpan, shape: Vec2[], d: number): Vec2[] {
+  const mid = (p.s0 + p.s1) / 2;
+  return [p.inner.left, p.inner.right].reduce((ring, { beneath }) => {
+    if (!beneath) return ring;
+    const { a, b } = beneath.plane;
+    return clipBy(ring, (q) => q.y - zAt(beneath.plane, atBox(f, mid, q.x)) - d * Math.hypot(1, a, b));
   }, shape);
 }
 
@@ -182,42 +190,42 @@ function capBars(
 function compute(b: BoxSolved): BoxBody[] {
   const out: BoxBody[] = [];
   const zb = b.bottom;
-  const last = b.spans.length - 1;
+  const head = b.caps.start ? b.spans[0] : undefined;
+  const tail = b.caps.end ? b.spans.at(-1) : undefined;
+  /** Rozsah po délce bez čel na koncích. */
+  const between = (p: LayerSpan, d: number) => ({
+    s0: head ? Math.max(p.s0, head.s0 + d) : p.s0,
+    s1: tail ? Math.min(p.s1, tail.s1 - d) : p.s1,
+  });
+  const add = (list: readonly Bar[], of: Pick<BoxBody, 'layer' | 'materialId' | 'fill'>) => {
+    const bars = list.filter((x) => x.shape.length > 2 && x.s1 - x.s0 > 0.01);
+    for (const bar of bars) {
+      const mesh = barMesh(b.hull.frame, bar);
+      const surface = barSurface(b.hull.frame, bar, bars);
+      out.push({ ...of, mesh, surface, edges: barEdges(b.hull.frame, bar, mesh, bars) });
+    }
+  };
   let d = 0;
   b.layers.forEach((l, layer) => {
     const [d0, d1] = [d, (d += l.thickness)];
-    const bars = b.spans.flatMap((p, i): Bar[] => {
-      const [head, tail] = [!i && b.caps.start, i === last && b.caps.end];
-      const own = { shape: strip(p, zb, d0, d1), s0: p.s0 + (head ? d0 : 0), s1: p.s1 - (tail ? d0 : 0) };
-      return [
-        own,
-        ...(head ? capBars(p, zb, [d0, d1], p.s0, 1) : []),
-        ...(tail ? capBars(p, zb, [d0, d1], p.s1, -1) : []),
-      ];
-    });
-    for (const bar of bars)
-      if (bar.shape.length > 2 && bar.s1 - bar.s0 > 0.01)
-        out.push({ layer, materialId: l.materialId, fill: false, mesh: barMesh(b.hull.frame, bar) });
+    const bars = [
+      ...layerSpans(b, d0, d1).map((p) => ({
+        shape: underSlope(b.hull.frame, p, strip(p, zb, d0, d1), d1),
+        ...between(p, d0),
+      })),
+      ...(head ? capBars(head, zb, [d0, d1], head.s0, 1) : []),
+      ...(tail ? capBars(tail, zb, [d0, d1], tail.s1, -1) : []),
+    ];
+    add(bars, { layer, materialId: l.materialId, fill: false });
   });
-  if (b.fill)
-    b.spans.forEach((p, i) => {
-      const bar = {
-        shape: underRoof(b.hull.frame, p, insideShape(p, zb, d)),
-        s0: p.s0 + (!i && b.caps.start ? d : 0),
-        s1: p.s1 - (i === last && b.caps.end ? d : 0),
-      };
-      if (
-        bar.shape.length > 2 &&
-        bar.s1 - bar.s0 > 0.01 &&
-        Math.max(roofOf(p.left, zb, d), roofOf(p.right, zb, d)) > zb + d + 1
-      )
-        out.push({
-          layer: b.layers.length,
-          materialId: b.fill as Id,
-          fill: true,
-          mesh: barMesh(b.hull.frame, bar),
-        });
+  if (b.fill) {
+    const bars = layerSpans(b, d, d).flatMap((span): Bar[] => {
+      const p = { ...span.inner, s0: span.s0, s1: span.s1 };
+      if (Math.max(roofOf(p.left, zb, d), roofOf(p.right, zb, d)) <= zb + d + 1) return [];
+      return [{ shape: underRoof(b.hull.frame, p, insideShape(p, zb, d)), ...between(span, d) }];
     });
+    add(bars, { layer: b.layers.length, materialId: b.fill, fill: true });
+  }
   return out;
 }
 

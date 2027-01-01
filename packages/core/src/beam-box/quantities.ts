@@ -7,6 +7,7 @@ import type { CeilingQuantity } from '../ceiling/quantities.ts';
 import { roomPolys, sharesSpace } from '../ceiling/solve.ts';
 import { spanLength } from './bodies.ts';
 import { boxOutlines } from './outline.ts';
+import { boxSteps } from './reach.ts';
 import type { BoxSide } from './sides.ts';
 import type { BoxSolved } from './solve.ts';
 
@@ -29,8 +30,19 @@ export function boxMeasure(b: BoxSolved): BoxMeasure {
   const cap = (p: BoxSolved['spans'][number] | undefined) =>
     p ? width(p) * Math.max(faceOf(b, p.left), faceOf(b, p.right)) : 0;
   const ends = (b.caps.start ? cap(b.spans[0]) : 0) + (b.caps.end ? cap(b.spans.at(-1)) : 0);
-  return { length: spanLength(b), area: long + ends };
+  // Příčné čelo v místě, kde se kaslík rozšíří.
+  const fronts = boxSteps(b).reduce(
+    (a, t) =>
+      a +
+      (t.narrow.face ? (Math.abs(t.wide.x - t.narrow.x) * (faceOf(b, t.narrow) + faceOf(b, t.wide))) / 2 : 0),
+    0,
+  );
+  return { length: spanLength(b), area: long + ends + fronts };
 }
+
+/** Šířka do popisu; kaslík s různou šířkou má všechny od nejmenší („205 / 365“). */
+export const boxWidthText = (b: BoxSolved): string =>
+  [...new Set(b.widths.map((w) => Math.round(w)))].join(' / ');
 
 /** Podíly kaslíku v místnostech (dohromady 1); prázdné = v žádné není. */
 export function boxRooms(m: Model, b: BoxSolved): { roomId: Id; share: number }[] {
@@ -56,9 +68,9 @@ export const wholeBoxes = (list: readonly BoxSolved[]): BoxPart[] =>
 
 /** Řádky výpisu podhledů: kaslíky stejné šířky dohromady, plocha je rozvinutá (čela a dno). */
 export function boxQuantities(parts: readonly BoxPart[]): CeilingQuantity[] {
-  const out = new Map<number, { length: number; area: number }>();
+  const out = new Map<string, { length: number; area: number }>();
   for (const { solved, share } of parts) {
-    const width = Math.round(solved.width);
+    const width = boxWidthText(solved);
     const { length, area } = boxMeasure(solved);
     const was = out.get(width) ?? { length: 0, area: 0 };
     out.set(width, { length: was.length + length * share, area: was.area + area * share });

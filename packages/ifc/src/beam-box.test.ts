@@ -6,7 +6,11 @@ import { solvedBoxes } from '../../core/src/beam-box/solve.ts';
 import { sequentialIds } from '../../core/src/ids/index.ts';
 import { meshVolume } from '../../core/src/mesh/check.ts';
 import { buildSample } from '../../core/src/samples/build.ts';
-import { BEAM_BOX_SCENE, BEAM_BOX_SLOPE_SCENE } from '../../core/src/samples/scenes-kaslik.ts';
+import {
+  BEAM_BOX_SCENE,
+  BEAM_BOX_SLOPE_SCENE,
+  BEAM_BOX_WIDTH_SCENE,
+} from '../../core/src/samples/scenes-kaslik.ts';
 import { exportIfcReport } from './export.ts';
 import { ifcReader, stepProblems } from './testing.ts';
 
@@ -37,6 +41,21 @@ describe('navrh-rovny-podhled / kaslík na trám v IFC', () => {
     const lengths = file.lines(WebIFC.IFCQUANTITYLENGTH).map((l) => l.LengthValue?.value);
     for (const b of solvedBoxes(m))
       expect(lengths).toContain(Math.round(b.spans.reduce((a, p) => a + p.s1 - p.s0, 0)));
+  });
+
+  it('navrh-podkrovi-detaily 2 / různá šířka: jeden prvek s oběma šířkami v názvu a objemem svých těles', () => {
+    const m = buildSample(BEAM_BOX_WIDTH_SCENE, sequentialIds());
+    const { text, skipped } = exportIfcReport(m);
+    expect(skipped).toEqual([]);
+    const file = read(text);
+    const lines = file.lines(WebIFC.IFCCOVERING).filter((l) => l.PredefinedType?.value === 'MOLDING');
+    expect(lines).toHaveLength(2);
+    for (const b of solvedBoxes(m)) {
+      const line = lines.find((l) => l.GlobalId?.value === b.box.id);
+      expect(line?.Name?.value).toMatch(/šířka \d+ \/ \d+$/);
+      const want = boxBodies(m, b).reduce((a, x) => a + meshVolume(x.mesh), 0);
+      expect(file.body(Number(line?.expressID)).volume / want).toBeCloseTo(1, 2);
+    }
   });
 
   it('zkouška podkroví 31. 12. / šikmina až k čelu: objem kaslíku v IFC je objem jeho těles', () => {
