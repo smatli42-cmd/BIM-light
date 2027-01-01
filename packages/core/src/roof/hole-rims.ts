@@ -1,6 +1,6 @@
 // Okraje otvorů ve střeše (holes.ts): obrys otvoru na horním a spodním líci skladby té roviny, ve které
 // otvor leží (3D hrany, půdorys). Úsečka, která leží uvnitř otvoru, se z kresby vypustí. Jen výpočet.
-import { dot, sub, type Vec2 } from '../geometry/index.ts';
+import { cross, dist, dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { planeOf, zAt } from '../wall-roof/underside.ts';
@@ -9,13 +9,15 @@ import { roofHoleOutlines } from './holes.ts';
 import { bodyRim } from '../roof-window/body.ts';
 import { roofOpeningBodies } from '../roof-window/cut.ts';
 import { roofGeometry, type RoofGeometry } from './planes.ts';
-import { roofSolids } from './solids.ts';
+import { roofSolids, type RoofSolid } from './solids.ts';
 import type { Roof } from './types.ts';
 
 export interface RoofHoleRim {
   /** Obrys otvoru na horním líci nejvyšší vrstvy a na spodním líci nejspodnější vrstvy. */
   readonly top: readonly Vec3[];
   readonly bottom: readonly Vec3[];
+  /** Rovina svislého otvoru (index okapové hrany). */
+  readonly plane?: number;
 }
 
 const centroid = (p: readonly Vec2[]): Vec2 => ({
@@ -54,7 +56,11 @@ function verticalRims(model: Model, roof: Roof, geo: RoofGeometry): RoofHoleRim[
     const pt = high && planeOf(high.top);
     if (!pb || !pt) return [];
     return [
-      { top: h.map((q) => ({ ...q, z: zAt(pt, q) })), bottom: h.map((q) => ({ ...q, z: zAt(pb, q) })) },
+      {
+        top: h.map((q) => ({ ...q, z: zAt(pt, q) })),
+        bottom: h.map((q) => ({ ...q, z: zAt(pb, q) })),
+        plane: low.plane,
+      },
     ];
   });
 }
@@ -84,4 +90,30 @@ export function outsideHole(a: Vec2, b: Vec2, hole: readonly Vec2[]): [Vec2, Vec
   if (t0 > 1e-9) out.push([a, at(t0)]);
   if (t1 < 1 - 1e-9) out.push([at(t1), b]);
   return out;
+}
+
+/** Menší zásah otvoru přes okraj roviny je jen zaokrouhlení (mm). */
+const MIN = 1;
+
+/** Jde úsečka vnitřkem konvexního otvoru? Dotyk a souběh s jeho okrajem (vikýř až na hřeben) ne. */
+function runsInside(a: Vec2, b: Vec2, hole: readonly Vec2[]): boolean {
+  const out = outsideHole(a, b, hole);
+  const from = out.find(([p]) => p === a)?.[1] ?? a;
+  const to = out.find(([, q]) => q === b)?.[0] ?? b;
+  if (out.some(([p, q]) => p === a && q === b) || dist(from, to) < MIN) return false;
+  const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+  return hole.every((p, i) => {
+    const q = hole[(i + 1) % hole.length] as Vec2;
+    return cross(sub(q, p), sub(mid, p)) / (dist(p, q) || 1) > MIN;
+  });
+}
+
+/** Roviny, jejichž okraj (okap, štít, hřeben, nároží) svislý otvor přeruší: výřez až za okap, otvor přes hřeben. */
+export function planesCrossedByHole(
+  solids: readonly Pick<RoofSolid, 'plane' | 'bottom' | 'top'>[],
+  holes: readonly (readonly Vec2[])[],
+): number[] {
+  const crossed = (ring: readonly Vec3[]) =>
+    ring.some((a, i) => holes.some((h) => runsInside(a, ring[(i + 1) % ring.length] as Vec3, h)));
+  return holes.length ? solids.filter((s) => crossed(s.bottom) || crossed(s.top)).map((s) => s.plane) : [];
 }

@@ -6,7 +6,8 @@ import type { Model } from '../model/types.ts';
 import { type EdgeProfileSolid, roofEdgeSolids } from '../roof-edge/profiles.ts';
 import { overhangClips } from '../roof-overhang/clips.ts';
 import { roofSoffits } from '../roof-overhang/soffit.ts';
-import { roofHoleRims } from '../roof/hole-rims.ts';
+import { planesCrossedByHole, roofHoleRims } from '../roof/hole-rims.ts';
+import { roofHoles } from '../roof/holes.ts';
 import { roofGeometry } from '../roof/planes.ts';
 import { overlapPlanes } from '../roof/overlap-cut.ts';
 import { roofLayers } from '../roof/queries.ts';
@@ -33,9 +34,10 @@ function planeEdges(bottom: readonly Vec3[], top: readonly Vec3[]): number[] {
   return out;
 }
 
-/** Hrany okraje otvoru ve střeše: obrys na horním a spodním líci a svislé hrany v rozích. */
-function holeEdges(model: Model, roof: Roof): number[] {
-  return roofHoleRims(model, roof).flatMap((r) => planeEdges(r.bottom, r.top));
+/** Hrany okraje otvoru ve střeše: obrys na horním a spodním líci a svislé hrany v rozích; v rovinách `skip` ne. */
+function holeEdges(model: Model, roof: Roof, skip: ReadonlySet<number>): number[] {
+  const rims = roofHoleRims(model, roof).filter((r) => r.plane === undefined || !skip.has(r.plane));
+  return rims.flatMap((r) => planeEdges(r.bottom, r.top));
 }
 
 const ringEdges = (pts: readonly Vec3[]) =>
@@ -90,8 +92,9 @@ export function roofSolids3d(model: Model, roof: Roof): Solid[] {
   const last = Math.max(0, ...whole.map((p) => p.layer));
   const geo = roofGeometry(model, roof);
   // Rovina s přesahem oříznutým o nižší krytinu (roof/overlap-cut.ts) a rovina, kterou jen zčásti ořezává napojený
-  // strop (slab-roof/roof-clip.ts), má hrany podle oříznutých těles.
-  const lifted = new Set([...overlapPlanes(geo, whole), ...splitPlanes(whole)]);
+  // strop (slab-roof/roof-clip.ts), má hrany podle oříznutých těles; stejně rovina s výřezem až za okap nebo hřeben.
+  const crossed = planesCrossedByHole(whole, roofHoles(model, roof.id));
+  const lifted = new Set([...overlapPlanes(geo, whole), ...splitPlanes(whole), ...crossed]);
   const plain = whole.filter((p) => !lifted.has(p.plane));
   const trimmed = overhangClips(model, roof, geo, roofLayers(model, roof)).length > 0;
   const edges = trimmed
@@ -100,7 +103,7 @@ export function roofSolids3d(model: Model, roof: Roof): Solid[] {
         ...cut.filter((p) => p.layer === 0 && !lifted.has(p.plane)).flatMap((p) => ringEdges(p.bottom)),
         ...soffits.filter((p) => !lifted.has(p.plane)).flatMap((p) => ringEdges(p.bottom)),
         ...cutEdges(soffits.filter((p) => lifted.has(p.plane))),
-        ...holeEdges(model, roof),
+        ...holeEdges(model, roof, lifted),
         ...profiles.flatMap(profileEdges),
       ]
     : [
@@ -110,7 +113,7 @@ export function roofSolids3d(model: Model, roof: Roof): Solid[] {
             const top = whole.find((q) => q.plane === p.plane && q.layer === last);
             return top ? planeEdges(p.bottom, top.top) : [];
           }),
-        ...holeEdges(model, roof),
+        ...holeEdges(model, roof, lifted),
         ...profiles.flatMap(profileEdges),
       ];
   if (lifted.size) edges.push(...cutEdges(cut.filter((p) => lifted.has(p.plane))));
