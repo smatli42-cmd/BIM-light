@@ -66,6 +66,28 @@ test(`${A9}: výpočet v poli typu number zapíše výsledek jednou, nesmysl a m
   expect(was).not.toBe('4000');
 });
 
+test('zkouska-vydani-6 / 7: znak napsaný hned po Enteru se neztratí, i když se okno překreslí až po něm', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page.getByTestId('tool-wall').waitFor();
+  await page.keyboard.press('Escape');
+  const cut = page.getByTestId('ib-cut-plane');
+  await cut.click();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('900');
+  // Enter a další znak ve stejném kroku prohlížeče, dřív než přijde překreslení.
+  await cut.evaluate((el: HTMLInputElement) => {
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    el.value = '-900';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    return new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+  });
+  await expect(cut).toHaveValue('-900');
+  await page.keyboard.press('Escape');
+  await expect(cut).toHaveValue('900');
+});
+
 test(`${A9}: pole, které čte každé písmeno, po odmítnutém výpočtu okno nepotvrdí a vrátí číslo`, async ({
   page,
 }) => {

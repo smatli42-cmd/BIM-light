@@ -40,7 +40,18 @@ export function Input({ value, empty, mixed, focusOnOpen, onChange, ...rest }: I
   const show = () => {
     if (el.current && el.current.value !== shown.current) el.current.value = shown.current;
   };
-  useLayoutEffect(show, [text]);
+  // Odeslaný text a platná hodnota před překreslením: cokoli jiného už uživatel v poli píše dál.
+  const sent = useRef(text);
+  const before = useRef(text);
+  const showUntouched = () => {
+    const now = el.current?.value;
+    const typed = el.current === document.activeElement && now !== sent.current && now !== before.current;
+    if (!typed) show();
+  };
+  useLayoutEffect(() => {
+    showUntouched();
+    before.current = text;
+  }, [text]);
   useLayoutEffect(() => {
     if (focusOnOpen) el.current?.focus();
   }, []);
@@ -63,12 +74,13 @@ export function Input({ value, empty, mixed, focusOnOpen, onChange, ...rest }: I
         // Prázdné i nečitelné číslo má v poli typu number hodnotu ''.
         const nothing = rest.type === 'number' && e.currentTarget.value === '';
         const bad = e.currentTarget.validity.badInput;
+        sent.current = e.currentTarget.value;
         const untouched = mixed && !bad && !e.currentTarget.value.trim();
         if (untouched) return show();
         if (!nothing || (empty && !bad)) onChange(e);
         else refuseNumber(bad ? 'V poli není číslo.' : 'Pole nejde nechat prázdné.');
-        // Až po překreslení: přijatá hodnota zůstane, odmítnutá se vrátí.
-        requestAnimationFrame(show);
+        // Až po překreslení: přijatá hodnota zůstane, odmítnutá se vrátí. Znak napsaný hned po Enteru se neztratí.
+        requestAnimationFrame(showUntouched);
       }}
       onBlur={endTyping}
       onKeyDown={(e) => {
