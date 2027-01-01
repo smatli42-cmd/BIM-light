@@ -1,6 +1,7 @@
 // Plátno výkresu (návrh výkresových listů 3.5): při otevření se list vejde do okna; překreslí se při každé
 // změně modelu (kresby jsou živé – nic se neukládá jako obrázek). Ovládání v sheet-input.ts.
 import { fitCanvas } from '../../canvas/canvas-size.ts';
+import { pressCanvas } from '../../canvas/press.ts';
 import { fieldKeepsKey } from '../../keys/field.ts';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Vec2 } from '@bim-light/core';
@@ -123,7 +124,7 @@ interface Parts {
 function handlers({ canvas, s, index, v, input, drafts, schedule, surface }: Parts) {
   const at = (e: MouseEvent) => pointIn(canvas, e);
   const onDown = (e: MouseEvent) => {
-    canvas.focus();
+    pressCanvas(canvas, e);
     if (!drafts?.down(at(e), e.button, e.shiftKey, e.altKey, e.ctrlKey || e.metaKey))
       input.down(at(e), e.button);
     schedule();

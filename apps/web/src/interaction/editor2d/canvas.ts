@@ -7,6 +7,7 @@ import type { Session } from '../../session/session.ts';
 import type { Editor2DInput } from './host.ts';
 import { paintEditor2D } from './paint.ts';
 import { wheelZoomStep } from '../../canvas/wheel.ts';
+import { pressCanvas } from '../../canvas/press.ts';
 import { fitCanvas } from '../../canvas/canvas-size.ts';
 
 type Handlers = Record<string, (e: never) => void>;
@@ -35,8 +36,7 @@ function mouseHandlers(canvas: HTMLCanvasElement, h: Editor2DInput, schedule: ()
   const on: Handlers = {
     wheel: (e: WheelEvent) => (e.preventDefault(), h.v.zoomAt(at(e), wheelZoomStep(e)), schedule()),
     mousedown: (e: MouseEvent) => (
-      canvas.focus(),
-      e.button === 1 && e.preventDefault(),
+      pressCanvas(canvas, e),
       h.down(at(e), e.button, e.shiftKey, e.altKey, e.ctrlKey || e.metaKey),
       schedule()
     ),

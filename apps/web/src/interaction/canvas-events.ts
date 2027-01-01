@@ -1,5 +1,6 @@
 // Myš, kolečko a klávesy plátna s vlastním výřezem (okno řezu, situace) → Controller služby interakce. Tažení běží
 // dál i mimo plátno, dokud se tlačítko nepustí.
+import { pressCanvas } from '../canvas/press.ts';
 import { fieldKeepsKey } from '../keys/field.ts';
 import type { Session } from '../session/session.ts';
 import type { Controller, RawPointer } from './controller.ts';
@@ -40,6 +41,7 @@ export function canvasEvents(h: CanvasHost): () => void {
     controller.wheel(p.x, p.y, e);
   };
   const onDown = (e: MouseEvent) => {
+    pressCanvas(canvas, e);
     held.add(e.button);
     controller.down(raw(canvas, e));
   };
