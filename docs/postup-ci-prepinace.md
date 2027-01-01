@@ -52,7 +52,8 @@ Vypnutí: `RYCHLA_KONTROLA=0`. Celé CI (e2e, všechny testy) zůstává bránou
 ke kterým vede cesta jen přes registr příkazů.
 
 **Před odesláním** (`.husky/pre-push`, `tools/pred-odeslanim.mjs`): push do `auto/`, `nahledy/`, `main` a `prace` nejdřív místně
-ověří formátování změněných souborů, hlídač změn a typy. Při chybě se neodešle nic; oprav a pošli znovu.
+ověří konflikt s `main`, hlídač změn a u změněných souborů formátování, lint a typy; k tomu otisky ukázek, které větev mění,
+a tvar formátu dat proti vydáním. Při chybě se neodešle nic; oprav a pošli znovu. Všechny testy pouští dál CI.
 
 ## 3. Hlídač změn v CI
 
