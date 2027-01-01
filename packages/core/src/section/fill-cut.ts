@@ -12,7 +12,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { openingFacts } from '../opening/draw.ts';
-import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
+import { cutGraphics, resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { fillPrefix } from '../window/fill-items.ts';
 import { fillSectionCut, type FillSectionCut, type FillSlice } from '../window/section-cut.ts';
 import { DRIP } from '../window/sill.ts';
@@ -23,7 +23,10 @@ import type { Section } from './types.ts';
 
 export interface FillCutItem {
   readonly elementId: Id;
+  /** Grafika řezané části. */
   readonly g: ElementGraphics;
+  /** Grafika dílů za rovinou řezu. */
+  readonly far: ElementGraphics;
   readonly cut: FillSectionCut;
   /** Čára průřezů (položka sectionCut, perem řezu). */
   readonly stroke: Stroke;
@@ -47,7 +50,8 @@ export function fillCutItems(
   return Object.values(m.openings).flatMap(
     each(log, 'opening', (o): FillCutItem[] => {
       if (!o.fill || !ids.has(o.hostId) || !openingLayerState(m, s, o).visible) return [];
-      const g = resolveGraphics(m.display, s, openingFacts(m, o));
+      const far = resolveGraphics(m.display, s, openingFacts(m, o));
+      const g = cutGraphics(far);
       const pre = fillPrefix(m.windowTypes[o.fill.typeId]?.kind ?? 'window');
       const it = g.item(`${pre}.sectionCut`);
       const cut = it ? fillSectionCut(m, o, f) : null;
@@ -55,7 +59,16 @@ export function fillCutItems(
       const outline = it.options['form'] === 'outline';
       const glassAxis = it.options['glass'] !== 'pane';
       return [
-        { elementId: o.id, g, cut, stroke: it.stroke, outline, glassAxis, sills: !!g.item(`${pre}.sills`) },
+        {
+          elementId: o.id,
+          g,
+          far,
+          cut,
+          stroke: it.stroke,
+          outline,
+          glassAxis,
+          sills: !!g.item(`${pre}.sills`),
+        },
       ];
     }),
   );
@@ -72,7 +85,7 @@ export function fillFarItems(items: readonly FillCutItem[]): ProjItem[] {
       elementId: it.elementId,
       depth: 0,
       shapes: it.cut.far.flatMap((r): PlanePolygon[] => planePolygon(r)),
-      g: it.g,
+      g: it.far,
     }));
 }
 

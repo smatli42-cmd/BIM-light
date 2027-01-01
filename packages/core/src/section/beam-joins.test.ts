@@ -46,10 +46,12 @@ function onOutline(prims: readonly Primitive[], q: Vec2): boolean {
 const beamBy = (m: Model, role: string) =>
   Object.values(m.elements).filter((e): e is Beam => e.category === 'beam' && e.role === role);
 
-/** Plocha (mm²) průniku polygonů dvou skupin. */
+/** Plocha (mm²) průniku polygonů dvou skupin; každý zvlášť – výplň a šrafa leží na stejné ploše. */
 function overlap(a: readonly (readonly Vec2[])[], b: readonly (readonly Vec2[])[]): number {
-  const A: PlanePolygon[] = a.flatMap((r) => planePolygon(r));
-  return polygonsArea(A) - polygonsArea(difference(A, b));
+  return a.reduce((sum, r) => {
+    const A: PlanePolygon[] = planePolygon(r);
+    return sum + polygonsArea(A) - polygonsArea(difference(A, b));
+  }, 0);
 }
 
 const polys = (prims: readonly Primitive[], id: string, kinds: string[], role?: string) =>

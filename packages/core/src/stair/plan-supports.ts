@@ -11,7 +11,7 @@ import { steelFill } from '../beam/csn.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import type { ElementGraphics } from '../style/graphics.ts';
+import { cutGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ItemLine } from '../style/items/types.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
 import type { StairGeometry } from './geometry.ts';
@@ -37,7 +37,8 @@ export function drawStairSupports(
   if (!eff.visible || cutZ === null) return [];
   const src = (role: string) => ({ elementId: s.id, role });
   const [hidden, above] = [gx.item('stair.supportHidden'), gx.item('stair.supportAbove')];
-  const cut = gx.item('stair.supportCut');
+  const gc = cutGraphics(gx);
+  const cut = gc.item('stair.supportCut');
   const out: Primitive[] = [];
   /** Uzavřený obrys čarou položky; skrytá položka = nic. */
   const ring = (points: readonly Vec2[], item: ItemLine | null, role: string) => {
@@ -54,10 +55,10 @@ export function drawStairSupports(
         sp.parts.map((p) => [...p]),
       );
       const mat = sp.materialId ?? '';
-      if (gx.item('stair.supportHatch'))
-        out.push(...sp.parts.flatMap((p) => materialHatch(mat, p, eff, ctx.look, s.id)));
-      if (gx.item('stair.supportFill'))
-        out.push(...shapes.flatMap((sh) => steelFill(sh, eff.lineColor, s.id)));
+      if (gc.item('stair.supportHatch'))
+        out.push(...sp.parts.flatMap((p) => materialHatch(mat, p, gc.effect, ctx.look, s.id)));
+      if (gc.item('stair.supportFill'))
+        out.push(...shapes.flatMap((sh) => steelFill(sh, gc.effect.lineColor, s.id)));
       for (const sh of shapes) for (const r of [sh.outer, ...sh.holes]) ring(r, cut, 'sloupek v řezu');
     } else {
       ring(sp.outline, sp.bottom >= cutZ ? above : hidden, 'sloupek pod podestou');

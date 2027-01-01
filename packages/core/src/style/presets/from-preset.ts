@@ -37,9 +37,12 @@ function presetStates(d: DisplaySettings, p: StylePreset): Record<Id, LayerState
 
 /** Kombinace přepisů podle klíče předvolby (podle názvu), jinak první bez fáze. */
 function overrideCombo(d: DisplaySettings, key: string): Id {
-  const name = COMBO_PRESETS.find((c) => c.key === key)?.name;
+  const { id, name } = COMBO_PRESETS.find((c) => c.key === key) ?? {};
   const list = Object.values(d.overrideCombinations);
-  const found = list.find((c) => c.name === name) ?? list.find((c) => !c.phase) ?? list[0];
+  const found =
+    ((id && d.overrideCombinations[id]) || list.find((c) => c.name === name)) ??
+    list.find((c) => !c.phase) ??
+    list[0];
   if (!found) throw new Error('Projekt nemá kombinaci přepisů');
   return found.id;
 }

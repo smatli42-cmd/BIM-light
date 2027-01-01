@@ -19,7 +19,7 @@ import { shadingPlan } from './shading/plan.ts';
 import { openingPlanCut } from '../opening/plan-cut.ts';
 import type { View } from '../view/types.ts';
 import { findWall } from '../wall/queries.ts';
-import type { ElementGraphics } from '../style/graphics.ts';
+import { cutGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ItemLine } from '../style/items/types.ts';
 
 /** Parapety: obrys z jádra (rovný / podle oblouku stěny), stejný jako 3D a pohled. */
@@ -75,7 +75,10 @@ export function drawFillPlan(
 ): Primitive[] {
   const p = fillPlace(model, o);
   if (!p) return [];
-  const g = gr.effect;
+  // Pole ve výšce řezu: jen ta, která rovinou řezu procházejí (u řad spodní pole).
+  const level = (model.storeys[p.wall.storeyId]?.elevation ?? 0) + opt.cutPlane - p.bottom;
+  const gc = level > 0 && level < p.height ? cutGraphics(gr) : gr;
+  const g = gc.effect;
   const c: Ctx = {
     p,
     id: o.id,
@@ -85,8 +88,6 @@ export function drawFillPlan(
   const t = p.type;
   const pre = fillPrefix(t.kind);
   const grid = shapedGrid(viewedType(t, p.fill.mirror, p.width, p.height));
-  // Pole ve výšce řezu: jen ta, která rovinou řezu procházejí (u řad spodní pole).
-  const level = (model.storeys[p.wall.storeyId]?.elevation ?? 0) + opt.cutPlane - p.bottom;
   const cutZ = Math.min(p.height - 1, Math.max(1, level));
   const out: Primitive[] = [];
   if (t.kind === 'window') {
@@ -98,11 +99,11 @@ export function drawFillPlan(
       sills: !!gr.item('window.sills'),
       opening: gr.item('window.planOpening')?.stroke ?? null,
       tilt: tiltOf(gr.item('window.planTilt')),
-      frame: gr.item('window.planFrame')?.stroke ?? null,
-      glass: gr.item('window.planGlass')?.stroke ?? null,
+      frame: gc.item('window.planFrame')?.stroke ?? null,
+      glass: gc.item('window.planGlass')?.stroke ?? null,
     };
     out.push(...windowSymbol(c, grid, sym));
-  } else out.push(...doorPlan(c, grid, cutZ, gr));
+  } else out.push(...doorPlan(c, grid, cutZ, gc));
   // Rám dosedá přímo na ostění, spára se nekreslí (pokyn uživatele 2026-11-30).
   const rail = gr.item(`${pre}.railing`);
   if (rail) out.push(...railing(c, p.frameDepth, rail.stroke));

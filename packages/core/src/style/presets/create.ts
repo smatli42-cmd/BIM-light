@@ -107,6 +107,24 @@ export function createDefaultDisplay(newId: IdGenerator): DisplaySettings {
   });
 }
 
+/** Doplní pravidlo a kombinaci „Řezané konstrukce šedě“ do staršího projektu (nový styl z předlohy Studie). */
+export function withCutFill(d: DisplaySettings): DisplaySettings {
+  const combo = COMBO_PRESETS.find((c) => c.key === 'cut-grey');
+  const rule = RULE_PRESETS.find((r) => r.key === 'cut-grey');
+  if (
+    !combo?.id ||
+    !rule?.id ||
+    Object.values(d.overrideCombinations).some((c) => c.id === combo.id || c.name === combo.name)
+  )
+    return d;
+  const made = { id: combo.id, name: combo.name, ruleIds: [rule.id] };
+  return {
+    ...d,
+    rules: { ...d.rules, [rule.id]: { ...withoutKey(rule), id: rule.id } },
+    overrideCombinations: { ...d.overrideCombinations, [made.id]: made },
+  };
+}
+
 /**
  * Doplní skupinu anotací „Řezy a pohledy“ (stálé id, aby se nové id ostatních položek neposunula),
  * viditelnou ve všech stylech; i pro migraci starších projektů.

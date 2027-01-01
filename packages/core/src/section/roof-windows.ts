@@ -9,7 +9,7 @@ import { roofWindowLining } from '../roof-window/lining.ts';
 import { roofWindowConvex, roofWindowMarks } from '../roof-window/section.ts';
 import { allSlabOpenings } from '../slab-opening/geometry.ts';
 import { slabOpeningFacts } from '../slab-opening/draw.ts';
-import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
+import { cutGraphics, resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import type { ViewMark } from '../window/view-marks.ts';
 import { fillViewOptions } from '../window/section-proj.ts';
@@ -43,11 +43,12 @@ function windowItems(model: Model, s: Section, f: SectionFrame, o: SlabOpening, 
         s.range,
       ),
     );
-    cut.push({ elementId: o.id, g: g.effect, pieces });
+    const gc = cutGraphics(g).effect;
+    cut.push({ elementId: o.id, g: gc, pieces });
     // Vnitřní obložení jako konstrukce: šrafa a výplň materiálu (okno samo šrafu nemá, Rozhodl Code 49).
     if (lining) {
       const lp = convexCut(o.id, lining.materialId ?? '', lining.boards, f, s.range);
-      cut.push({ elementId: o.id, g: { ...g.effect, hatch: 'material' }, pieces: lp });
+      cut.push({ elementId: o.id, g: { ...gc, hatch: 'material' }, pieces: lp });
     }
   }
   const glass = solids.filter((x) => x.role === 'glass');

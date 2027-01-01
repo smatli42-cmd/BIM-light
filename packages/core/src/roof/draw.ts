@@ -6,7 +6,7 @@ import { dot, type Vec2 } from '../geometry/index.ts';
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
-import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
+import { cutGraphics, resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
 import type { EdgeLine } from './edge-lines.ts';
@@ -102,7 +102,7 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
     const item = above ? over : under;
     return item ? [line(a, b, item.stroke, role)] : [];
   };
-  const cutStroke = gx.item('roof.cut')?.stroke;
+  const cutStroke = cutGraphics(gx).item('roof.cut')?.stroke;
   const top = geo.planes.map((p) => ({ ...p, polygon: surface(p, last, 'top') }));
   const holes = [...roofHoles(model, roof.id), ...roofWindowHoles(model, roof.id)];
   const out: Primitive[] = [];

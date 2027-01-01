@@ -11,6 +11,7 @@ import { DRAWING_PART_KEYS } from '../../style/parts.ts';
 import type { Style } from '../../style/types.ts';
 import { editableViewOf, styleOf } from '../lookup.ts';
 import type { Model } from '../../model/types.ts';
+import { withCutFill } from '../../style/presets/create.ts';
 import { NEW_STYLE_PRESETS, styleFromPreset, type NewStylePreset } from '../../style/presets/from-preset.ts';
 import { nextOrder } from './style-manage.ts';
 import { putSection } from '../section/section.ts';
@@ -89,9 +90,11 @@ export const styleCreate = defineCommand<CreateParams>({
     if ((p.fromStyleId === undefined) === (p.preset === undefined))
       fail('invalid', 'Zadejte buď fromStyleId (kopie sady), nebo preset (tovární předloha)');
     checkKeys(p.parts ?? {});
-    const d = model.display;
+    const d = p.preset === 'study' ? withCutFill(model.display) : model.display;
     const ids = { style: ctx.newId(), combo: ctx.newId() };
-    const made = p.preset ? fromPreset(model, p, p.preset, ids) : copyOf(model, p, p.fromStyleId ?? '', ids);
+    const made = p.preset
+      ? fromPreset({ ...model, display: d }, p, p.preset, ids)
+      : copyOf(model, p, p.fromStyleId ?? '', ids);
     const style = { ...made.style, order: nextOrder(d), hidden: false };
     const display = {
       ...d,

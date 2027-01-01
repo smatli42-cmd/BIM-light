@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import { openingFacts } from '../opening/draw.ts';
 import { openingLayerState } from '../opening/layer.ts';
 import { openingReveal } from '../reveal/build.ts';
-import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
+import { cutGraphics, resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { Wall } from '../wall/types.ts';
 import { fillPrefix, type FillPrefix } from '../window/fill-items.ts';
 import { shadingSection, type ShadingRole, type ShadingSection } from '../window/shading/section.ts';
@@ -40,7 +40,7 @@ export function shadingCutItems(
       const r = openingReveal(m, o, wall);
       const cut = r?.shading ? shadingSection(r.place, r.shading, wall, o, f) : null;
       if (!cut) return [];
-      const g = resolveGraphics(m.display, s, openingFacts(m, o));
+      const g = cutGraphics(resolveGraphics(m.display, s, openingFacts(m, o)));
       return g.effect.visible
         ? [{ elementId: o.id, g, prefix: fillPrefix(r?.place.type.kind ?? ''), cut }]
         : [];
