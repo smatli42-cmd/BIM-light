@@ -20,20 +20,29 @@ export function ownOutline(m: Model, roomId: string): CeilingOutline | null {
 }
 
 /** Podhled vikýře po ruční změně výšky: konec u šikminy už neplatí, dál se ořezává střechou jako každý jiný. */
-export function unfitted(c: Ceiling): Ceiling {
+function unfitted(c: Ceiling): Ceiling {
   if (c.outline.kind !== 'own' || !c.outline.rises) return c;
   const { rises: _r, ...outline } = c.outline;
   return { ...c, outline };
 }
 
+/** Změnil příkaz nějakou střechu (podhled s ní jde, nebo se přepočítá)? */
+const roofsMoved = (a: Model, b: Model) =>
+  a.elements !== b.elements &&
+  Object.values(b.elements).some((e) => e.category === 'roof' && a.elements[e.id] !== e);
+
+/**
+ * Ručně změněný, posunutý nebo zkopírovaný podhled vikýře, se kterým nejde střecha: konec u šikminy už neplatí. Podhled,
+ * který počítá vikýř, má konec vždy nový.
+ */
 function withoutStaleRises(before: Model, m: Model): Model {
   if (before.ceilings === m.ceilings) return m;
   const list = Object.values(m.ceilings).filter((c) => {
+    if (c.outline.kind !== 'own' || !c.outline.rises || (c.generator && !c.generator.locked)) return false;
     const was = before.ceilings[c.id];
-    if (!was || c.outline.kind !== 'own' || was.outline.kind !== 'own' || !c.outline.rises) return false;
-    return c.outline.rises === was.outline.rises && !sameData(was.height, c.height);
+    return !was || !sameData([was.height, was.outline], [c.height, c.outline]);
   });
-  if (!list.length) return m;
+  if (!list.length || roofsMoved(before, m)) return m;
   return { ...m, ceilings: { ...m.ceilings, ...Object.fromEntries(list.map((c) => [c.id, unfitted(c)])) } };
 }
 

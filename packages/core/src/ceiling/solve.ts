@@ -203,11 +203,16 @@ export const isDormerCeiling = (c: Ceiling): boolean => c.outline.kind === 'own'
 /** Menší zbytek vedle stejně vysokého podhledu je jen nepřesnost výpočtu (mm²). */
 const REST = 5e4;
 
+/** Je podhled `x` ve stejném prostoru a stavu jako podhled vikýře `c`? Hlavní varianta platí i ve variantách. */
+export const besideOf = (x: Ceiling, c: Ceiling): boolean =>
+  x.storeyId === c.storeyId &&
+  (x.status === 'demolished') === (c.status === 'demolished') &&
+  (x.variant.kind === 'main' || same(x.variant, c.variant));
+
 /** Podhled vikýře bez míst, kde už je stejně vysoký podhled místnosti: je to jedna plocha. */
 function besideSame(m: Model, c: Ceiling, plan: PlanePolygon[], bottom: number): PlanePolygon[] {
   const level = allCeilings(m)
-    .filter((x) => !isDormerCeiling(x) && x.storeyId === c.storeyId && x.status !== 'demolished')
-    .filter((x) => same(x.variant, c.variant))
+    .filter((x) => x.id !== c.id && !isDormerCeiling(x) && besideOf(x, c))
     .flatMap((x) => solvedCeiling(m, x.id)?.regions ?? [])
     .filter((r) => Math.abs(r.bottom - bottom) < 0.5)
     .flatMap((r) => r.polygons);

@@ -110,14 +110,12 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   // Přenos mezi instancemi skupin maže a kopíruje prvky – umístění a zakončení trámů se zkontrolují ještě jednou.
   // Výřezy od předmětů (dřez na desce) až nakonec – deska a skříňky už stojí na místě.
   // Kóty 2D: vazba na zmizelou nebo přečíslovanou kresbu se odpojí (kontrola rozdílu ED3/ED4).
-  const done0 = followDims(
-    b,
-    followCutouts(grouped === cut ? grouped : followBeamCuts(b, followBeamPlaces(b, grouped))),
-  );
+  const cutouts = followCutouts(grouped === cut ? grouped : followBeamCuts(b, followBeamPlaces(b, grouped)));
+  // Podhledy vikýřů před kótami: kóta k podhledu, který vikýř už nemá, se odpojí.
+  const done0 = followDims(b, followDormerCeilings(b, cutouts, id));
   // Základy až po stěnách a deskách (návrh základů, kap. 8); stěnami nehýbou.
   // Podhled zmizelé místnosti zůstane s vlastním obrysem (návrh podhledů, kap. 3).
-  const ceilings = followDormerCeilings(b, followFootings(b, done0, notes), id);
-  const done = followBeamBoxes(b, followCeilings(b, ceilings, notes), notes);
+  const done = followBeamBoxes(b, followCeilings(b, followFootings(b, done0, notes), notes), notes);
   // Stejné skříně mají stejné označení – až když jsou skříně i vložené spotřebiče hotové.
   // Výkresy kusů až po označení: čáry pohledů a názvy jdou za hotovým kusem.
   // Posuny popisek smazaných oken, dveří a stěn v řezech zmizí s nimi.

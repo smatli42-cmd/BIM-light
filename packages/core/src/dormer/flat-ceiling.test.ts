@@ -40,7 +40,11 @@ function scene(over: Record<string, unknown> = {}, walls = false) {
     return s ? ceilingFaces(f.model, s).filter((q) => q.role === 'board') : [];
   };
   const plan = (cid: string) => solvedCeiling(f.model, cid)?.plan ?? [];
-  return { f, id: id!, roofId: roofId!, d, shape, ceiling, faces, plan };
+  const fitted = (cid: string) => {
+    const o = f.model.ceilings[cid]?.outline;
+    return o?.kind === 'own' && !!o.rises;
+  };
+  return { fitted, f, id: id!, roofId: roofId!, d, shape, ceiling, faces, plan };
 }
 const ON = { flatCeiling: true };
 const near = (a: number, b: number) => expect(Math.abs(a - b), `${a} × ${b}`).toBeLessThan(1);
@@ -174,5 +178,39 @@ describe(P, () => {
     s.f.run('dormer.update', { dormerId: s.id, frontHeight: 2400 });
     expect(s.ceiling()?.height).toEqual({ from: 'floor', value: 2400 });
     expect(flatCeilingWarning(s.f.model, s.d())).toContain('2 400 mm');
+  });
+
+  it(`${P} (kontrola rozdílu): ručně změněný podhled neupozorní sám na sebe, vypnutý zmizí i se zámkem`, () => {
+    const s = scene(ON);
+    s.f.run('ceiling.update', { ceilingIds: [s.ceiling()!.id], clearHeight: 2400 });
+    expect(flatCeilingWarning(s.f.model, s.d())).toBeNull();
+    expect(s.fitted(s.ceiling()!.id)).toBe(false);
+    s.f.run('dormer.update', { dormerId: s.id, flatCeiling: false });
+    expect(Object.keys(s.f.model.ceilings)).toEqual([]);
+  });
+
+  it(`${P} (kontrola rozdílu): zapnutí podhledu hned ohlásí jiný podhled v témže místě`, () => {
+    const s = scene({}, true);
+    const roomId = Object.keys(s.f.model.rooms)[0];
+    s.f.run('ceiling.create', { roomId, clearHeight: 2400 });
+    const r = s.f.editor.execute('dormer.update', { dormerId: s.id, flatCeiling: true });
+    expect(JSON.stringify(r)).toContain('už jiný podhled se světlou výškou 2 400');
+  });
+
+  it(`${P} (kontrola rozdílu): kopie samotného podhledu už konec u šikminy nedrží, odpojený na místě ano`, () => {
+    const s = scene(ON);
+    const id = s.ceiling()!.id;
+    s.f.run('dormer.detach', { dormerIds: [s.id] });
+    expect(s.fitted(id)).toBe(true);
+    const [copy] = s.f.run('selection.copy', { ceilingIds: [id], vectors: [{ x: 500, y: 0, z: 0 }] });
+    expect(s.fitted(copy!)).toBe(false);
+    expect(s.fitted(id)).toBe(true);
+  });
+
+  it(`${P} (kontrola rozdílu): bouraný vikýř má svůj podhled i vedle nového podhledu místnosti`, () => {
+    const s = scene({ ...ON, status: 'demolished' }, true);
+    const roomId = Object.keys(s.f.model.rooms)[0];
+    s.f.run('ceiling.create', { roomId, clearHeight: 2500 });
+    expect(s.ceiling()?.status).toBe('demolished');
   });
 });

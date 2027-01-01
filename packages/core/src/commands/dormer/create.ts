@@ -5,7 +5,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import { dot } from '../../geometry/index.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
-import { flatCeilingProblem, flatCeilingWarning } from '../../dormer/ceiling-part.ts';
+import { flatCeilingProblem, flatCeilingWarning, followDormerCeilings } from '../../dormer/ceiling-part.ts';
 import { dormerGeometry } from '../../dormer/geometry.ts';
 import { sideOverhangNotes } from '../../dormer/side-room.ts';
 import { dormerEaveInfo, dormerEaveProblem } from '../../dormer/eave.ts';
@@ -83,7 +83,8 @@ export function createDormer(
   if (low) fail('invalid', low);
   const high = flatCeilingProblem(wt.model, d);
   if (high) fail('invalid', high);
-  const m = generateDormer({ ...wt.model, dormers: { ...wt.model.dormers, [d.id]: d } }, d, newId);
+  const built = generateDormer({ ...wt.model, dormers: { ...wt.model.dormers, [d.id]: d } }, d, newId);
+  const m = followDormerCeilings(model, built, newId);
   return {
     model: m,
     dormer: d,

@@ -3,12 +3,17 @@
 // ručně upravených dílů generátoru (základ 16).
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
-import { putElements, putOpenings, putSlabOpenings } from '../../model/update.ts';
+import { omitIds, putElements, putOpenings, putSlabOpenings } from '../../model/update.ts';
 import { dormerGaps } from '../../dormer/knee-gap.ts';
 import { dropDormer } from '../../dormer/follow.ts';
 import { dormerEaveInfo, dormerEaveProblem } from '../../dormer/eave.ts';
 import { dormerElements, dormerHoles, generateDormer } from '../../dormer/generate.ts';
-import { dormerCeiling, flatCeilingProblem, flatCeilingWarning } from '../../dormer/ceiling-part.ts';
+import {
+  dormerCeiling,
+  flatCeilingProblem,
+  flatCeilingWarning,
+  followDormerCeilings,
+} from '../../dormer/ceiling-part.ts';
 import { dormerGeometry } from '../../dormer/geometry.ts';
 import { sideOverhangNotes } from '../../dormer/side-room.ts';
 import { DORMER_SETTINGS_SCHEMA } from '../../dormer/params.ts';
@@ -77,7 +82,11 @@ export const dormerUpdate = defineCommand<UpdateParams>({
     const ceiling = rest.flatCeiling !== undefined || rest.clearHeight !== undefined;
     const high = ceiling ? flatCeilingProblem(model, next) : null;
     if (high) fail('invalid', high);
-    const m = generateDormer({ ...model, dormers: { ...model.dormers, [d.id]: next } }, next, ctx.newId);
+    // Vypnutý rovný podhled zmizí, i když byl ručně upravený.
+    const own = rest.flatCeiling === false ? dormerCeiling(model, d.id) : undefined;
+    const clean = own ? { ...model, ceilings: omitIds(model.ceilings, [own.id]) } : model;
+    const built = generateDormer({ ...clean, dormers: { ...model.dormers, [d.id]: next } }, next, ctx.newId);
+    const m = followDormerCeilings(model, built, ctx.newId);
     const warnings = [dormerEaveInfo(m, next)?.warning, flatCeilingWarning(m, next)].filter((w) => !!w);
     return { model: m, notes: [...sideOverhangNotes(model, roof, next, geo), ...(warnings as string[])] };
   },

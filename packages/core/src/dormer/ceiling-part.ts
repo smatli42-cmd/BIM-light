@@ -1,15 +1,8 @@
 // Rovný podhled vikýře jako díl vikýře (docs/navrh-podkrovi-detaily.md 4): běžný podhled s `generator`, skladba jako
 // podhled místnosti. Přepočítá se po každém příkazu, který změnil vikýř, místnost nebo její podhled; ručně upravený
 // (zamčený) se nemění. Kde je stejně vysoký podhled místnosti, tvoří s ním jednu plochu (ceiling/solve.ts).
-import { ceilingThickness } from '../ceiling/library.ts';
-import {
-  ceilingBase,
-  isDormerCeiling,
-  roomUnder,
-  sharesSpace,
-  solve,
-  solvedCeiling,
-} from '../ceiling/solve.ts';
+import { ceilingThickness, DEFAULT_CEILING_KEY } from '../ceiling/library.ts';
+import { besideOf, ceilingBase, roomUnder, sharesSpace, solve, solvedCeiling } from '../ceiling/solve.ts';
 import type { Ceiling, CeilingType } from '../ceiling/types.ts';
 import { ensureCeilingType } from '../commands/ceiling/shared.ts';
 import { withCeilingView } from '../commands/ceiling/view.ts';
@@ -58,7 +51,8 @@ function roomCeilingType(m: Model, d: Dormer, room: Room | null): CeilingType | 
           solvedCeiling(m, c.id)?.room?.id === room.id,
       )
     : undefined;
-  return m.ceilingTypes[own?.typeId ?? dormerCeiling(m, d.id)?.typeId ?? ''];
+  if (own) return m.ceilingTypes[own.typeId];
+  return Object.values(m.ceilingTypes).find((t) => t.source?.itemId === DEFAULT_CEILING_KEY);
 }
 
 /** Spočítaný rovný podhled vikýře, i když je vypnutý; null = vikýř nevychází. */
@@ -104,8 +98,7 @@ export function flatCeilingWarning(m: Model, d: Dormer): string | null {
   const s = own && solvedCeiling(m, own.id);
   if (!own || !s) return null;
   for (const c of Object.values(m.ceilings)) {
-    if (isDormerCeiling(c) || c.storeyId !== own.storeyId || c.variant.kind !== own.variant.kind) continue;
-    if (c.status === 'demolished') continue;
+    if (c.id === own.id || c.generator || !besideOf(c, own)) continue;
     const x = solvedCeiling(m, c.id);
     const hit = x?.regions.find((r) => polygonsArea(intersectPolys(r.polygons, s.plan)) > OVERLAP);
     if (hit)
@@ -117,6 +110,9 @@ export function flatCeilingWarning(m: Model, d: Dormer): string | null {
   return null;
 }
 
+/** Z původního podhledu zůstane jen vzhled, ostatní se počítá. */
+const lookOf = (c: Ceiling | undefined) => (c?.graphicOverride ? { graphicOverride: c.graphicOverride } : {});
+
 function put(m: Model, d: Dormer, newId: IdGenerator): Model {
   const old = dormerCeiling(m, d.id);
   if (old?.generator?.locked) return m;
@@ -125,7 +121,7 @@ function put(m: Model, d: Dormer, newId: IdGenerator): Model {
   if (!c || c.max < c.min) return without;
   const t = c.type ? { model: m, type: c.type } : ensureCeilingType(m, undefined, newId);
   const next: Ceiling = {
-    ...(old ?? {}),
+    ...lookOf(old),
     id: old?.id ?? newId(),
     ifcClass: IFC_CLASS.ceiling,
     category: 'ceiling',
