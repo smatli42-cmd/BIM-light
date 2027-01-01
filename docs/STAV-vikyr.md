@@ -24,6 +24,12 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Hotovo
 
+### Podhled pod boční zdí vikýře (bod 5 nálezů ze skutečného projektu, 2027-01-01, náhled ke schválení) – scéna `?ukazka=podhled-bok-vikyre`
+
+- U vikýře v líci fasády jde obložení šikminy, rovný strop s vatou i kaslík na trám pod boční zdí dál až k jejímu vnitřnímu
+  líci a zeď začíná nad nimi. Platí i pro odpojený vikýř: pozná se podle zdi uložené na spodním líci střechy
+  (`roof/cheek-strips.ts`, `wall-roof/cheek-base.ts`). Formát dat se nemění. Hlídá `dormer/cheek-lining.test.ts`.
+
 ### Složit zpět na vikýř (docs/navrh-podkrovi-detaily.md 4, 2027-01-01) – scéna `?ukazka=slozit-vikyr`
 
 - Vyber kterýkoli díl odpojeného vikýře → *Složit zpět na vikýř* (`dormer.compose`). Díly se poznají podle tvaru
@@ -301,6 +307,9 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
 
 ## Otevřené
 
+- **Díra v nadezdívce pod rohem čela a boční zdi** (nález 2027-01-01, stejně i ve vydání 5, neopraveno): čelo v líci fasády je
+  s boční zdí spojené šikmo, boční zeď ale začíná až na střeše. Pod ní zůstane od podlahy po šikminu trojúhelníkový výřez bez
+  zdiva. Čekalo se: pod šikminou čelo končí rovně u nadezdívky. Vidět zevnitř ve 3D ve scéně `?ukazka=podhled-bok-vikyre`.
 - **Etapy 2–4 pozastaveny 2026-12-01 – uživatel studuje skladby vikýře; nepokračovat bez jeho pokynu.**
 - **Návrh dalšího postupu** `docs/navrh-vikyre.md`: cesta A schválena (2026-12-01), etapa 1 hotová; otázky 2–5
   čekají na potvrzení (Rozhodl Code 12–15). Další: **etapa 2 – krov vikýře** (pozednice čela, zdvojené krajní

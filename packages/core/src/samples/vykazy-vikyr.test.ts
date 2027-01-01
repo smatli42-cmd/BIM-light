@@ -75,13 +75,15 @@ describe(P, () => {
       // Čelo: mezi boky 19,31 − 2 × 0,2575, výška pod střechou vikýře 2,5995, minus devět oken
       // (1,5 − 2 × 0,0125) × (1,5 − 0,0125) po omítku v ostění.
       // Pod začátkem boků (od podlahy po šikminu, 1,10 m) jde čelo až do kraje: 2 × 0,2575 × 1,10.
-      const corners = 2 * 0.2575 * 1.1;
+      // Boky stojí až nad obložením šikminy (desky a fólie, svisle 15 mm), čelo za ním pokračuje.
+      const corners = 2 * 0.2575 * (1.1 + 0.015);
       expect(sum(front)).toBeCloseTo((WIDTH - 2 * 0.2575) * 2.5995 + corners - 9 * 1.475 * 1.4875, 2);
       expect(new Set(of(front).map((r) => r.side))).toEqual(new Set(['ref']));
-      // Bok: lichoběžník délky 3,2566 od líce nadezdívky, výška 2,6017 − 1,1061 vpředu a 2,7724 − 2,4219 vzadu.
+      // Bok: lichoběžník délky 3,2566 od líce nadezdívky, výška 2,6017 − 1,1061 vpředu a 2,7724 − 2,4219 vzadu, obojí
+      // bez obložení šikminy pod ním.
       for (const c of cheeks) {
         expect(of(c).map((r) => r.side)).toEqual(['ref']);
-        expect(sum(c)).toBeCloseTo((3.2566 * (2.6017 - 1.1061 + 2.7724 - 2.4219)) / 2, 2);
+        expect(sum(c)).toBeCloseTo(3.2566 * ((2.6017 - 1.1061 + 2.7724 - 2.4219) / 2 - 0.015), 2);
       }
       // Nadezdívka: jen vedle vikýře, 2 × (4,645 − 0,3) × 1,1061; ostění jejího otvoru není.
       expect(sum(knee!.hostId)).toBeCloseTo(2 * 4.345 * 1.1061, 2);

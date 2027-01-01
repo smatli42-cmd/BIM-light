@@ -1,6 +1,7 @@
 // Společné vstupy přírůstkové 3D scény (nálezy 55-1, 56-1, 56-2): co z modelu nemá na tvar stavby vliv, vzhled
 // pohledu bez věcí, které tělesa nemění, a otvory podle hostitele.
 import type { Id } from '../ids/global-id.ts';
+import { hasBoxes } from '../beam-box/plain.ts';
 import { groundPads } from '../footing/stair-pads.ts';
 import { NOT_BUILT, ROOM_PARTS, sameRefs } from '../memo/model-parts.ts';
 import type { Model } from '../model/types.ts';
@@ -25,6 +26,10 @@ export function partsWithout(m: Model, skip: readonly Key[]): readonly unknown[]
       k === 'electroElements' ? Object.values(m.electroElements).filter((e) => e.inCeiling) : [v],
     );
 }
+
+/** Části, na kterých stěny a desky nezávisí; s kaslíkem na trám závisí i na místnostech a podhledech (wall/built-model.ts). */
+export const unbuiltParts = (m: Model): readonly Key[] =>
+  hasBoxes(m) ? NOT_BUILT : [...NOT_BUILT, ...ROOM_PARTS];
 
 /** Vstupy stavby bez částí `skip`: změna schodiště ji přepočte, jen když se změní jeho patky v zemi. */
 export const builtInputs = (m: Model, skip: readonly Key[]): readonly unknown[] => [

@@ -51,13 +51,17 @@ const minus = (a: ZPlane, b: ZPlane): ZPlane => ({ a: a.a - b.a, b: a.b - b.b, c
  * Spodek na horním líci střechy (`baseFaces` + odsazení): nad plochou střechy dostane hranol šikmý spodek
  * a zůstane jen část, kde je vršek nad spodkem; mimo střechu rovný spodek.
  */
-export function onBase(prisms: readonly Prism[], baseFaces: readonly RoofFace[], offset: number): Prism[] {
+export function onBase(
+  prisms: readonly Prism[],
+  baseFaces: readonly RoofFace[],
+  offset: (f: RoofFace) => number,
+): Prism[] {
   if (!baseFaces.length) return [...prisms];
   const out: Prism[] = [];
   for (const p of prisms) {
     let rest = planePolygon(p.polygon);
     for (const f of baseFaces) {
-      const base = { a: f.a, b: f.b, c: f.c + offset };
+      const base = { a: f.a, b: f.b, c: f.c + offset(f) };
       const part = aboveLevel(clipRect(rest, f.polygon), minus(p.top, base), EPS);
       // Spodek nikdy pod rovným spodkem (pásy 3D od parapetu výš se nepřekryjí).
       const high = aboveLevel(part, base, p.bottom);

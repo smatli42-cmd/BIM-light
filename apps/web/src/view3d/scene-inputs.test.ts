@@ -10,11 +10,11 @@ import {
   FIXED_KINDS,
   FREE_KINDS,
   NOT_BUILT,
-  ROOM_PARTS,
   roomSheets,
   sameRefs,
   slabParts,
   trackModel,
+  unbuiltParts,
   wallParts,
 } from '@bim-light/core/solids-3d';
 import { roomJoints } from './joint-lines.ts';
@@ -31,6 +31,7 @@ const models: [string, () => Model][] = [
     'plocha-strecha',
     'strop-strecha',
     'vikyr',
+    'podhled-bok-vikyre',
     'presah-strechy',
     'stresni-okna',
     'zaklady-patky',
@@ -59,7 +60,7 @@ describe.each(models)('fronta 55-1: vstupy scény – %s', (_, make) => {
       allWalls(t).map((w) => wallParts(t, view, w)),
       allSlabs(t).map((d) => slabParts(t, view, d)),
     ]);
-    expect([...NOT_BUILT, ...ROOM_PARTS].filter((p) => built.has(p))).toEqual([]);
+    expect(unbuiltParts(m).filter((p) => built.has(p))).toEqual([]);
     const rooms = partsRead(m, (t) =>
       Object.values(t.rooms).map((r) => [roomSheets(t, view, r), roomJoints(t, view, r)]),
     );

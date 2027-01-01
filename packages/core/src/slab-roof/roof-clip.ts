@@ -98,7 +98,9 @@ function mainCeilings(model: Model, roofId: Id): RoofClip[] {
     const layers = slabLayers(model, slab).slice(0, shared);
     const zoneZ = slabLevels(model, slab).bottom + layers.reduce((a, l) => a + l.thickness, 0);
     // Skutečný líc stropu; jeho obrys prodloužený k okapu sahá i tam, kde pod vikýřem žádný strop není.
-    const over = (ceilingLayers(model, slab)[0]?.bottom ?? []).flatMap(convexParts);
+    // Rozhoduje izolace: kde se ke kaslíku protáhla jen deska, strop nezatepluje.
+    const warm = ceilingLayers(model, slab).filter((l) => Math.abs(l.z1 - zoneZ) < 0.5);
+    const over = warm.flatMap((l) => l.bottom).flatMap(convexParts);
     return planes.map((plane) => ({
       main: true as const,
       plane,

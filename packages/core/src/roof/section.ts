@@ -13,6 +13,7 @@ import type { Projected } from '../section/projection.ts';
 import type { SectionRange } from '../section/types.ts';
 import { bodyDepth, type DepthPoint } from '../section/body-depth.ts';
 import { planeDepth } from '../section/surface-depth.ts';
+import { liningHoles } from './cheek-strips.ts';
 import { planeZ, roofGeometry, type RoofGeometry } from './planes.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { roofSolidsCut, solidTriangles, type RoofSolid } from './solids.ts';
@@ -183,20 +184,20 @@ export function roofProjection(
 ): Projected[] {
   const geo = roofGeometry(model, roof);
   const top = roofLayerOffsets(roofLayers(model, roof)).at(-1) ?? 0;
-  const solids = [
-    ...roofSolidsCut(model, roof, geo, false),
-    ...roofSoffits(model, roof, geo),
-    ...roofEdgeSolids(model, roof, geo),
-  ];
+  const rest = [...roofSoffits(model, roof, geo), ...roofEdgeSolids(model, roof, geo)];
+  const inside = [...roofSolidsCut(model, roof, geo, false), ...rest];
+  // Hloubka přivrácené roviny je podle krytiny: obložení pod boční zdí vikýře by vyšlo před fasádou.
+  const lined = liningHoles(model, roof.id).count > 0;
+  const outside = lined ? [...roofSolidsCut(model, roof, geo, false, false), ...rest] : inside;
   return geo.planes.flatMap((p) => {
-    const own = solids.filter((s) => s.plane === p.edge);
     return f.parts.flatMap((part) => {
-      const sil = solidsSilhouette(f, part, own);
-      const shapes = sil ? cropToRange(sil.shapes, range) : [];
-      if (!sil || !shapes.length) return [];
       // Rovina přivrácená k pohledu má hloubku horního líce; skloněná napříč pohledem, skoro vodorovná nebo viděná
       // zevnitř až podle plošek svých těles (section/body-depth.ts).
       const steep = -(p.normal.x * f.look.x + p.normal.y * f.look.y) / p.normal.z > STEEP;
+      const own = (steep ? outside : inside).filter((s) => s.plane === p.edge);
+      const sil = solidsSilhouette(f, part, own);
+      const shapes = sil ? cropToRange(sil.shapes, range) : [];
+      if (!sil || !shapes.length) return [];
       const at = steep ? planeDepth(f, part, (q) => planeZ(geo, p.edge, q) + top / p.normal.z) : undefined;
       const where = at ? { at } : { body: bodyDepth([...sil.faces, ...cutCaps(f, part, own)]) };
       const marks = eaveEdges(model, roof, p.edge, f, part, range);
