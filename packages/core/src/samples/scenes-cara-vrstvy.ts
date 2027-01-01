@@ -17,7 +17,7 @@ function coldDormer(c: SampleContext, from: Id): Id {
   const [typeId = ''] = c.run('roofType.duplicate', {
     typeId: from,
     name: 'Střecha vikýře nad stropem',
-    mark: 'R2',
+    mark: 'R4',
     ownComposition: true,
   });
   c.run('roofType.updateLayer', { typeId, layerIndex: 4, function: 'core' });
