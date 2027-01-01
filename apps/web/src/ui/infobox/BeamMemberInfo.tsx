@@ -3,6 +3,7 @@
 // od podlahy (pokyn uživatele 2026-11-30) a strana, s náhledem a kótou; vzdálenost spoje a délka jako výsledek,
 // upozornění, když pásek vaznici nezasáhne. Párová kleština výška osy. Změna = příkaz beam.setBrace /
 // beam.setCollar (stejně jako AI); osa se přepočítá od sloupku a vaznice / mezi krokvemi.
+import { plainText } from '../../session/plain-text.ts';
 import { BRACE_DEFAULTS, braceResult, inferBracePlace, type Beam } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
@@ -50,7 +51,7 @@ function BraceSection({ s, beams }: { s: Session; beams: Beam[] }) {
   const key = ids.join(',');
   const set = (p: Record<string, unknown>) => {
     const r = s.run('beam.setBrace', { beamIds: ids, ...p });
-    setRefused(r.ok ? null : { key, msg: r.error.message });
+    setRefused(r.ok ? null : { key, msg: plainText(r.error.message) });
   };
   const [angle, foot, side] = [
     same(ps.map((p) => p.angle)),

@@ -1,5 +1,6 @@
 // Sekce spojených prvků (maketa panelu trámů, varianta A): Pásek, Kleštiny, Plná vazba, Kopie v rozteči,
 // Výběr a zobrazení. Stejné příkazy a podmínky jako dnešní info box (BeamMemberInfo, TrussMove, BeamArray).
+import { plainText } from '../../session/plain-text.ts';
 import { braceResult, inferBracePlace, type Beam } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
@@ -47,7 +48,7 @@ export function BraceSection({ s, beams, places }: { s: Session; beams: Beam[]; 
   const key = ids.join();
   const set = (p: Record<string, unknown>) => {
     const r = s.run('beam.setBrace', { beamIds: ids, ...p });
-    setRefused(r.ok ? null : { key, msg: r.error.message });
+    setRefused(r.ok ? null : { key, msg: plainText(r.error.message) });
   };
   const side = common(places.map((p) => p.side));
   return (

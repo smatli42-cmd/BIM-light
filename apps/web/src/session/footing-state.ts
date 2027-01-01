@@ -1,5 +1,6 @@
 // Nástroj Základy (Z1, Z2, maketa N1 a N2): výchozí nastavení nového pasu a patky a rozpracované okno Založit pod stěnami.
 // Stav rozhraní mimo model, jeden na session; model mění jen příkazy footing.create a foundation.createUnderWalls.
+import { plainText } from './plain-text.ts';
 import {
   BURIED_WHY,
   DEFAULT_FOOTING_BOTTOM,
@@ -248,7 +249,10 @@ export function skippedWalls(s: Session, params: ReturnType<typeof underWallsPar
   const all = params.walls.map((w) => w.wallId);
   const value: SkippedWalls = result.ok
     ? { ids: new Set(result.output?.['skippedWallIds'] as readonly Id[]), message: null }
-    : { ids: new Set(result.error.message.includes(BURIED_WHY) ? all : []), message: result.error.message };
+    : {
+        ids: new Set(result.error.message.includes(BURIED_WHY) ? all : []),
+        message: plainText(result.error.message),
+      };
   skipped.set(s.model, { key, value });
   return value;
 }

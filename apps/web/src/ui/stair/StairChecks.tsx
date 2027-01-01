@@ -3,6 +3,7 @@
 // AI přes stair.check). Kontrola upozorní, nikdy nebrání (rozhodnutí C2).
 import type { StairCheck, StairFix } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
+import { plainText } from '../../session/plain-text.ts';
 import { Section } from '../infobox/Section.tsx';
 
 /** Kontrola ČSN 73 4130 se stavem každého pravidla (✓ / ⚠) a mezí v závorce. */
@@ -43,10 +44,10 @@ export function ChecksSection(props: {
                 title="Vybrat prvek, kterého se nález týká"
                 onClick={() => pick(c.elementIds ?? [])}
               >
-                {c.text}
+                {plainText(c.text)}
               </button>
             ) : (
-              c.text
+              plainText(c.text)
             )}
             {run &&
               c.fixes?.filter(fresh).map((f, j) => (
@@ -54,7 +55,6 @@ export function ChecksSection(props: {
                   key={j}
                   class="stair-fix"
                   data-testid={`stair-fix-${c.key}-${j + 1}`}
-                  title={`${f.command} ${JSON.stringify(f.args)}`}
                   onClick={() => run(f.command, f.args)}
                 >
                   {f.effect}

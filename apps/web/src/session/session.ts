@@ -24,6 +24,7 @@ import { createTool } from '../interaction/tools/index.ts';
 import type { Tool, ToolId } from '../interaction/types.ts';
 import { methodOfTool, wallToolFor, type WallMethod } from '../interaction/tools/wall-method.ts';
 import { ChangeHub, type ChangeKind, type ChangeListener } from './notify.ts';
+import { plainText } from './plain-text.ts';
 import { readableError, readableNote } from './readable-error.ts';
 import { newStatusByView } from './new-status.ts';
 import { phaseNote } from './phase-note.ts';
@@ -246,8 +247,9 @@ export class Session {
     this.changed();
   }
 
-  toast(text: string, kind: ToastKind = 'ok', action?: ToastAction) {
+  toast(message: string, kind: ToastKind = 'ok', action?: ToastAction) {
     const id = ++this.toastSeq;
+    const text = plainText(message);
     this.toasts = [...this.toasts.slice(-2), { id, text, kind, action }];
     this.changed();
     setTimeout(
