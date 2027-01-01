@@ -2,6 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { toolBench } from '../testing/tool-bench.ts';
 import { electroDefaults } from './electro-defaults.ts';
+import {
+  footingParams,
+  lineParams,
+  openUnderWalls,
+  padParams,
+  underWalls,
+  underWallsParams,
+} from './footing-state.ts';
 import { newStatusChoice, pickNewStatus } from './new-status.ts';
 import type { Session } from './session.ts';
 
@@ -58,6 +66,57 @@ describe(B3, () => {
         Object.values(records).map((x) => x.status),
         part,
       ).toEqual(['existing']);
+  });
+
+  it(`${B3}: stejně všechny druhy základů – pod stěnou, čarou, patka i Založit pod stěnami s deskou`, () => {
+    for (const [name, status] of [
+      ['stávající stav', 'existing'],
+      ['nový stav', 'new'],
+    ] as const) {
+      const { s, wall } = drawn(name);
+      const own = s.run('wall.create', {
+        ...{ storeyId: s.storeyId, typeId: wall.typeId, status },
+        path: { kind: 'line', start: { x: 0, y: 9000 }, end: { x: 6000, y: 9000 } },
+      });
+      expect(own.ok).toBe(true);
+      const line = { kind: 'line', start: { x: 0, y: -4000 }, end: { x: 4000, y: -4000 } } as const;
+      for (const params of [
+        footingParams(s, wall.id),
+        lineParams(s, line),
+        padParams(s, { at: { x: 3000, y: -7000 } }),
+      ])
+        expect(s.run('footing.create', params).ok).toBe(true);
+      openUnderWalls(s);
+      const params = underWallsParams(s, underWalls(s)!);
+      expect(params?.status).toBe(status);
+      expect(s.run('foundation.createUnderWalls', params!).ok).toBe(true);
+      const made = Object.values(s.model.footings);
+      expect(made).toHaveLength(4);
+      expect(new Set(made.map((f) => f.status))).toEqual(new Set([status]));
+    }
+  });
+
+  it(`${B3}: ruční volba platí i pro pas pod stávající stěnou, stav hotového jde změnit`, () => {
+    const { s, wall } = drawn('stávající stav');
+    pickNewStatus(s, 'new');
+    expect(s.run('footing.create', footingParams(s, wall.id)).ok).toBe(true);
+    const footing = () => Object.values(s.model.footings)[0]!;
+    expect([wall.status, footing().status]).toEqual(['existing', 'new']);
+    s.run('footing.update', { footingIds: [footing().id], status: 'existing' });
+    expect(footing().status).toBe('existing');
+  });
+
+  it(`${B3}: pracovní deska a sestava mají stav svých skříněk`, () => {
+    const { s } = toolBench();
+    const r = s.run('cabinet.create', {
+      ...{ storeyId: s.storeyId, point: { x: 0, y: 0 }, width: 600, height: 820, depth: 560, doors: 1 },
+      status: 'existing',
+    });
+    if (!r.ok) throw new Error(r.error.message);
+    expect(s.run('worktop.create', { cabinetIds: r.created, assembly: true }).ok).toBe(true);
+    const { worktops, furnitureAssemblies } = s.model;
+    for (const records of [worktops, furnitureAssemblies])
+      expect(Object.values(records).map((x) => x.status)).toEqual(['existing']);
   });
 
   it(`${B3}: ruční bourání platí do přepnutí pohledu, po návratu je zase podle pohledu`, () => {

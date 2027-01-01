@@ -55,10 +55,10 @@ export class FixturePlaceMode implements Mode {
   private place() {
     const { s, at, tile } = this;
     if (!at) return s.toast('Klikněte do plochy podhledu.', 'bad');
-    const of = { storeyId: s.view.storeyId, status: 'new', variant: { kind: 'main' } } as const;
+    const of = { storeyId: s.view.storeyId, status: s.options.newStatus, variant: { kind: 'main' } } as const;
     const taken = this.free ? null : tileTaken(s.model, of, at);
     if (taken) return s.toast(`${takenText(taken)} S Alt ho položíte volně.`, 'bad');
-    const where = { storeyId: s.view.storeyId, point: at };
+    const where = { storeyId: s.view.storeyId, point: at, status: s.options.newStatus };
     const r =
       tile === 'row'
         ? s.run('ceiling.arrayFixtures', where)

@@ -14,6 +14,7 @@ import {
 } from '../../worktop/types.ts';
 import { assemblyCreate } from '../assembly/edit.ts';
 import { ensureMaterial } from '../cabinet/shared.ts';
+import { sharedStatus } from '../assembly/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import {
@@ -93,7 +94,7 @@ export const worktopCreate = defineCommand<Fields & { cabinetIds: Id[]; assembly
       ifcClass: 'IfcFurniture',
       category: 'furniture',
       discipline: 'architecture',
-      status: 'new',
+      status: sharedStatus(ids.flatMap((id) => m.cabinets[id] ?? [])),
       variant: ctx.variant,
       storeyId,
       mark: p.mark !== undefined ? checkedMark(m, p.mark) : nextWorktopMark(m),

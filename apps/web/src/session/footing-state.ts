@@ -83,6 +83,7 @@ export const footingParams = (s: Session, wallId: Id) => ({
   wallId,
   typeId: newFootingType(s)?.ref ?? DEFAULT_FOOTING_KEY,
   ...placeParams(footingDefaults(s)),
+  status: s.options.newStatus,
 });
 
 /** Parametry footing.create pro samostatný pas po čáře; horní líc bez vlastní volby určí jádro podle místa. */
@@ -110,7 +111,10 @@ export const newPadType = (s: Session) => footingTypeOption(s.model, padDefaults
 export function padParams(s: Session, at: { readonly postId: Id } | { readonly at: Vec2 }) {
   const typeId = newPadType(s)?.ref ?? DEFAULT_PAD_KEY;
   const { angle } = padDefaults(s);
-  return 'at' in at ? { storeyId: s.storeyId, ...at, typeId, ...(angle && { angle }) } : { ...at, typeId };
+  const status = s.options.newStatus;
+  return 'at' in at
+    ? { storeyId: s.storeyId, ...at, typeId, status, ...(angle && { angle }) }
+    : { ...at, typeId, status };
 }
 
 /** Rozpracované okno Založit pod stěnami. */

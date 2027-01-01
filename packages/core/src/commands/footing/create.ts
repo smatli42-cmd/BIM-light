@@ -7,7 +7,7 @@ import { mainWidth, widthOf } from '../../footing/resolve.ts';
 import { padResized, stripResized } from '../../footing/resized.ts';
 import type { FootingTop, FootingType } from '../../footing/types.ts';
 import type { Id } from '../../ids/index.ts';
-import type { Model } from '../../model/types.ts';
+import { STATUSES, type Model } from '../../model/types.ts';
 import { PATH_SCHEMA, S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { refuseBuried } from './buried.ts';
@@ -66,6 +66,10 @@ export const footingCreate = defineCommand<CreateParams>({
       top: TOP_SCHEMA,
       bottom: { ...BOTTOM_SCHEMA, description: `${BOTTOM_SCHEMA.description}; u patky chybí = výška typu` },
       ...PLACE_SCHEMA,
+      status: S.enumOf(
+        STATUSES,
+        'stav: stávající / bourání / nový; chybí = podle stěny nebo sloupku, samostatný nový',
+      ),
     },
     [],
   ),

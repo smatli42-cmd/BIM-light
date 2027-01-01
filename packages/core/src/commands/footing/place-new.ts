@@ -16,7 +16,7 @@ import {
 import { pathLength, pointAt, type Path, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
-import type { ElementBase, Model } from '../../model/types.ts';
+import type { ElementBase, Model, Status } from '../../model/types.ts';
 import { arcProblem } from '../../wall/shape.ts';
 import { storeyOf, wallOf } from '../lookup.ts';
 import { fail, type CommandContext } from '../types.ts';
@@ -33,6 +33,7 @@ export interface PlaceParams {
   typeId?: string;
   top?: Partial<FootingTop>;
   bottom?: number;
+  status?: Status;
 }
 
 type Host = Pick<ElementBase, 'id' | 'discipline' | 'status' | 'variant' | 'storeyId'>;
@@ -99,7 +100,7 @@ export function defaultTop(m: Model, s: Spot, type: FootingType): FootingTop {
   return { at: 'level', offset: groundLevel(m, s.storeyId) - floor };
 }
 
-/** Základ na místě a jeho vztah k hostiteli (stav a varianta podle něj). */
+/** Základ na místě a jeho vztah k hostiteli (varianta podle něj, stav bez zadaného také). */
 export function placedFooting(m: Model, p: PlaceParams, ctx: CommandContext) {
   const s = spotOf(m, p);
   const t = ensureFootingType(m, p.typeId ?? (s.shape === 'pad' ? DEFAULT_PAD_KEY : undefined), ctx.newId);
@@ -112,7 +113,7 @@ export function placedFooting(m: Model, p: PlaceParams, ctx: CommandContext) {
     ifcClass: IFC_CLASS.footing,
     category: 'footing',
     discipline: s.host?.discipline ?? 'architecture',
-    status: s.host?.status ?? 'new',
+    status: p.status ?? s.host?.status ?? 'new',
     variant: s.host?.variant ?? ctx.variant,
     storeyId: s.storeyId,
     typeId: t.type.id,

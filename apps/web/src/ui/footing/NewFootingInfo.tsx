@@ -12,6 +12,7 @@ import { paramLimits } from '../../session/param-limits.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import type { IconName } from '../icons/paths.ts';
+import { NewStatusField } from '../infobox/NewStatus.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { Button } from '../kit/Button.tsx';
 import { AxisButtons, BottomField, EXPECTED_TOP, mm, MmField, TopFields, TypeField } from './fields.tsx';
@@ -128,6 +129,7 @@ export function NewFootingInfo({ s }: { s: Session }) {
       <Button kind="primary" testid="footing-under-walls" onClick={() => openUnderWalls(s)}>
         Založit pod stěnami…
       </Button>
+      <NewStatusField s={s} />
       <MethodSection s={s} />
       <AxisSection s={s} />
       <LevelSection s={s} />

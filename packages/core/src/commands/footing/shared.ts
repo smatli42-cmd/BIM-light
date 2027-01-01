@@ -19,7 +19,7 @@ import {
 } from '../../footing/types.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
-import type { Model, VariantRef } from '../../model/types.ts';
+import type { Model, Status, VariantRef } from '../../model/types.ts';
 import { uniqueName } from '../../model/unique-name.ts';
 import { putView } from '../../model/update.ts';
 import type { View } from '../../view/types.ts';
@@ -190,9 +190,11 @@ export interface NewFooting {
   readonly type: FootingType;
   readonly top?: Partial<FootingTop> | undefined;
   readonly bottom?: number | undefined;
+  /** Chybí = podle stěny. */
+  readonly status?: Status | undefined;
 }
 
-/** Základ pod stěnou a jeho vztah (stav a varianta podle stěny). */
+/** Základ pod stěnou a jeho vztah (varianta podle stěny, stav bez zadaného také). */
 export function footingUnderWall(
   n: NewFooting,
   newId: IdGenerator,
@@ -203,7 +205,7 @@ export function footingUnderWall(
     ifcClass: IFC_CLASS.footing,
     category: 'footing',
     discipline: n.wall.discipline,
-    status: n.wall.status,
+    status: n.status ?? n.wall.status,
     variant: n.wall.variant ?? variant,
     storeyId: n.wall.storeyId,
     typeId: n.type.id,

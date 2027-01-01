@@ -12,7 +12,7 @@ import {
 } from '../../footing/types.ts';
 import { pathLength, type Path } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
-import type { Model } from '../../model/types.ts';
+import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import { PATH_SCHEMA, S } from '../schema.ts';
 import { checkArc } from './place-new.ts';
@@ -46,6 +46,7 @@ interface UpdateParams {
   mark?: string;
   followWall?: boolean;
   path?: Path;
+  status?: Status;
 }
 
 /** Rozměr po úpravě: null = zase podle typu, chybí = beze změny. */
@@ -187,6 +188,7 @@ export const footingUpdate = defineCommand<UpdateParams>({
       },
       mark: { type: 'string', description: 'vlastní označení; prázdné = značka typu' },
       path: PATH_SCHEMA,
+      status: S.enumOf(STATUSES, 'stav: stávající / bourání / nový'),
       followWall: { type: 'boolean', description: 'jde se stěnou / se sloupkem' },
     },
     ['footingIds'],
@@ -200,7 +202,8 @@ export const footingUpdate = defineCommand<UpdateParams>({
       p.footingIds.map((id) => {
         const old = footingOf(m, id);
         checkFits(m, old, p);
-        const f = placed(withManual(old, manualOf(old, p)), p);
+        const shaped = placed(withManual(old, manualOf(old, p)), p);
+        const f = p.status ? { ...shaped, status: p.status } : shaped;
         if (p.mark === undefined) return f;
         const { mark: _k, ...rest } = f;
         return p.mark.trim() ? { ...rest, mark: p.mark.trim() } : rest;

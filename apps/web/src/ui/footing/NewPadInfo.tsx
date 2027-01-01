@@ -2,6 +2,7 @@
 import { newPadType, padDefaults, type PadDefaults } from '../../session/footing-state.ts';
 import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
+import { NewStatusField } from '../infobox/NewStatus.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { MmField, TypeField } from './fields.tsx';
 
@@ -17,6 +18,7 @@ export function NewPadInfo({ s }: { s: Session }) {
         testid="footing-pad-new-type"
         onPick={(typeRef) => set({ typeRef })}
       />
+      <NewStatusField s={s} />
       <Section title="Jak se zakládá" info="Patka jde se sloupkem i s jeho natočením.">
         <div class="ib-buttons">
           <IconButton

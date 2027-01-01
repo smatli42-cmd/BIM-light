@@ -18,6 +18,7 @@ import {
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { InstanceTypeTabs, Section } from '../infobox/Section.tsx';
+import { StatusSelect } from '../infobox/StatusSelect.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import {
   BottomField,
@@ -296,6 +297,11 @@ export function SelectedFootingsInfo({ s, footings }: { s: Session; footings: re
           )}
           {shape === 'strip' && <StripSections s={s} list={list} update={update} />}
           {!shape && <ResultSection list={list} />}
+          <StatusSelect
+            testid="footing-status"
+            value={same(footings.map((f) => f.status)) ? footings[0]?.status : undefined}
+            onPick={(status) => update({ status })}
+          />
           <Actions s={s} footings={footings} />
         </>
       )}

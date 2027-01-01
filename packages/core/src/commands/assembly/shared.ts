@@ -3,7 +3,7 @@ import { assemblyOfMember } from '../../furniture-assembly/members.ts';
 import type { FurnitureAssembly } from '../../furniture-assembly/types.ts';
 import { withMarks } from '../../furniture/marks.ts';
 import type { Id } from '../../ids/index.ts';
-import type { Model } from '../../model/types.ts';
+import type { Model, Status } from '../../model/types.ts';
 import type { JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 
@@ -43,6 +43,10 @@ export function checkedMembers(m: Model, ids: readonly Id[], storeyId?: Id): { i
   }
   return { ids: list, storeyId: sid };
 }
+
+/** Stav sestavy nebo desky podle jejích kusů; různé stavy = nový. */
+export const sharedStatus = (of: readonly { readonly status: Status }[]): Status =>
+  of[0] && of.every((c) => c.status === of[0]?.status) ? of[0].status : 'new';
 
 /** Odebraní členové přijdou o podřízené označení; vlastní (A12…) dostanou v kroku po příkazu (type-marks.ts). */
 export const freeMarks = (m: Model, ids: readonly Id[]): Model =>

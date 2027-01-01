@@ -65,6 +65,16 @@ describe(`${N}: založení domu jednou větou`, () => {
     expect(north()).toMatchObject({ bottom: -1300, locks: [] });
   });
 
+  it('návrhy 12-30 / B3: „založ dům jako stávající, jeden pas je nový“', () => {
+    const ai = house();
+    ai.call('foundation.createUnderWalls', { status: 'existing' });
+    const all = () => Object.values(ai.model().footings).map((f) => f.status);
+    expect(new Set(all())).toEqual(new Set(['existing']));
+    const [id] = Object.keys(ai.model().footings);
+    ai.call('footing.update', { footingIds: [id], status: 'new' });
+    expect(all().filter((x) => x === 'new')).toHaveLength(1);
+  });
+
   it(`${N}: typ jde zkopírovat, upravit a smazat jen s náhradou`, () => {
     const ai = house();
     ai.call('foundation.createUnderWalls', {});

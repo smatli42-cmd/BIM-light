@@ -31,6 +31,10 @@ Po založení se otevře **půdorys základů**.
 Nástroj **Základy** a klik na stěnu. Modře je stěna, čárkovaně budoucí pas, u kurzoru jeho typ a délka osy.
 **Tab** přepne typ, **Esc** nástroj ukončí. Osu, přesah konce a výšky nastavíš předem v info boxu.
 
+**Stav nových prvků (fáze)** platí i pro základy: *podle pohledu* je ve fázi *stávající stav* základ stávající, jinde
+nový. Platí pro pas pod stěnou i čarou, patku a pro okno **Založit pod stěnami** včetně desky. Stav hotového základu změníš
+v jeho info boxu.
+
 ## Pas čarou
 
 Pod zídku nebo plot, kde stěna není: s nástrojem **Základy › Pas** klikni na volné místo a kresli od bodu k bodu.

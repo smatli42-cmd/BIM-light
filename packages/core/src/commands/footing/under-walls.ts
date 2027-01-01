@@ -8,7 +8,7 @@ import { footingUnder } from '../../footing/resolve.ts';
 import type { FootingTop } from '../../footing/types.ts';
 import type { Id } from '../../ids/index.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
-import type { Model } from '../../model/types.ts';
+import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import { slabTypeFromLibrary } from '../../slab/library.ts';
 import { defaultTopOffset, type Slab } from '../../slab/types.ts';
@@ -42,10 +42,16 @@ interface Params extends NewFootingPlace {
   top?: Partial<FootingTop>;
   bottom?: number;
   slab?: boolean;
+  status?: Status;
 }
 
 /** Deska ZD1 po obvodu; když se obvod nedá uzavřít, základy vzniknou bez ní a příkaz to řekne. */
-function withBaseSlab(m: Model, storeyId: Id, ctx: CommandContext): { model: Model; id?: Id; note?: string } {
+function withBaseSlab(
+  m: Model,
+  storeyId: Id,
+  status: Status,
+  ctx: CommandContext,
+): { model: Model; id?: Id; note?: string } {
   let model = m;
   let type = Object.values(m.slabTypes).find((t) => t.source?.itemId === BASE_SLAB.key);
   if (!type) {
@@ -66,7 +72,7 @@ function withBaseSlab(m: Model, storeyId: Id, ctx: CommandContext): { model: Mod
     ifcClass: IFC_CLASS.slab,
     category: 'slab',
     discipline: 'ASR',
-    status: 'new',
+    status,
     variant: ctx.variant,
     storeyId,
     typeId: type.id,
@@ -106,13 +112,14 @@ function founded(model: Model, walls: ReturnType<typeof chosenWalls>, p: Params,
   for (const w of walls) {
     const t = ensureFootingType(m, w.typeId ?? p.typeId, ctx.newId);
     if (t.type.shape !== 'strip') fail('invalid', 'Pod stěnu patří typ pasu, ne patky');
-    const n = { wall: w.wall, type: t.type, top: p.top, bottom: p.bottom };
+    const n = { wall: w.wall, type: t.type, top: p.top, bottom: p.bottom, status: p.status };
     const { footing, relation } = footingUnderWall(n, ctx.newId, ctx.variant);
     m = putFootings(t.model, [footing]);
     m = { ...m, relations: { ...m.relations, [relation.id]: relation } };
     made.push(footing.id);
   }
-  const base = p.slab !== false && !hasBaseSlab(m, storeyId) ? withBaseSlab(m, storeyId, ctx) : null;
+  const base =
+    p.slab !== false && !hasBaseSlab(m, storeyId) ? withBaseSlab(m, storeyId, p.status ?? 'new', ctx) : null;
   m = placedFootings(base?.model ?? m, made, p);
   m = withFoundationView(m, storeyId, ctx.newId);
   checkDepth(m, made);
@@ -147,6 +154,7 @@ export const createUnderWalls = defineCommand<Params>({
       top: TOP_SCHEMA,
       bottom: BOTTOM_SCHEMA,
       ...PLACE_SCHEMA,
+      status: S.enumOf(STATUSES, 'stav pasů i desky; chybí = pasy podle stěn, deska nová'),
       slab: { type: 'boolean', description: 'založit i základovou desku, když chybí (výchozí ano)' },
     },
     [],

@@ -259,3 +259,9 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
 
 80. Pas po vlastní čáře má stejnou mez jako stěna: oblouk nejvýš 350° a 1 km. Hlídá se jen nově zadaná čára
     (*Základ*, *Upravit základ*); pasy, které už v souboru jsou, se otevřou, kreslí i upravují dál.
+
+**Stav podle pohledu (B3, 2027-01-01)**
+
+81. **Stav nového základu (1. 1. 2027)** jde podle volby *Stav nových prvků*, jako u stěn (B3): i pod stávající stěnou je v pohledu
+    bez fáze nový. AI bez `status` dál přebírá stav stěny nebo sloupku. Stav hotového se mění v info boxu a `footing.update`.
+    Pracovní deska a nábytková sestava mají stav svých skříněk, různé stavy = nový.

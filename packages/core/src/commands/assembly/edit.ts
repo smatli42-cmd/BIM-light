@@ -11,7 +11,15 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { assemblyOf, checkedMembers, freeMarks, GROUP, MEMBER_IDS, putAssembly } from './shared.ts';
+import {
+  assemblyOf,
+  checkedMembers,
+  freeMarks,
+  GROUP,
+  MEMBER_IDS,
+  putAssembly,
+  sharedStatus,
+} from './shared.ts';
 import { withSplitDecks } from './split-decks.ts';
 
 const NAME = { type: 'string', description: 'název sestavy (Kuchyňská linka, Pracovní místo)' } as const;
@@ -61,7 +69,7 @@ export const assemblyCreate = defineCommand<{ memberIds: Id[]; name?: string }>(
       ifcClass: 'IfcElementAssembly',
       category: 'furniture',
       discipline: 'architecture',
-      status: 'new',
+      status: sharedStatus(ids.flatMap((id) => model.cabinets[id] ?? [])),
       variant: ctx.variant,
       storeyId,
       mark: nextFurnitureMark(model, 'cabinet'),

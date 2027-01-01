@@ -17,7 +17,7 @@ import { fixtureBody } from '../../ceiling-fixture/place.ts';
 import type { ElectroElement, ElectroType, FixtureSizes } from '../../electro/types.ts';
 import { dot, sub, type Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
-import type { Model } from '../../model/types.ts';
+import { STATUSES, type Model, type Status } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import { putElectro } from '../electro/shared.ts';
 import { storeyOf } from '../lookup.ts';
@@ -76,7 +76,7 @@ function placed(m: Model, of: Parameters<typeof checkSpot>[1], points: readonly 
 }
 
 export const ceilingArrayFixtures = defineCommand<
-  Partial<RowSpec> & FixtureSizes & { storeyId: Id; point: Vec2; kind?: FixtureKind }
+  Partial<RowSpec> & FixtureSizes & { storeyId: Id; point: Vec2; kind?: FixtureKind; status?: Status }
 >({
   name: 'ceiling.arrayFixtures',
   label: 'Řada bodovek',
@@ -88,14 +88,17 @@ export const ceilingArrayFixtures = defineCommand<
   group: GROUP,
   icon: 'ceiling',
   examples: [{ storeyId: 'STOREY_ID', point: { x: 2500, y: 800 }, count: 4, side: 800, spacing: 1200 }],
-  params: S.object({ storeyId: S.id, point: S.point, kind: KIND_SCHEMA, ...ROW_SCHEMA, ...SIZE_SCHEMA }, [
-    'storeyId',
-    'point',
-  ]),
+  params: S.object(
+    {
+      ...{ storeyId: S.id, point: S.point, kind: KIND_SCHEMA, ...ROW_SCHEMA, ...SIZE_SCHEMA },
+      status: S.enumOf(STATUSES, 'stav; chybí = nový'),
+    },
+    ['storeyId', 'point'],
+  ),
   run(m, p, ctx) {
     const kind = p.kind ?? 'spot';
     const { model, type } = ensureFixtureType(m, kind);
-    const of = { storeyId: storeyOf(m, p.storeyId).id, status: 'new' as const, variant: ctx.variant };
+    const of = { storeyId: storeyOf(m, p.storeyId).id, status: p.status ?? 'new', variant: ctx.variant };
     checkSpot(model, of, p.point);
     const f = frameAt(model, of, p.point) ?? fail('invalid', 'Tady není plocha, ve které by řada mohla být');
     const spec = changedRow(f, autoRow(f, dot(sub(p.point, f.origin), f.v)), wanted(p));
