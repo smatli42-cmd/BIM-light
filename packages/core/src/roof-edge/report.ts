@@ -16,6 +16,7 @@ import { roofWindowPlaneHoles } from '../roof-window/cut.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { HalfSpace } from '../slab-roof/joint.ts';
 import { endedAreas, endedLines, overlapPairs } from '../roof/overlap-zones.ts';
+import { freeLines } from './joined.ts';
 import { openRoofLines } from './open-lines.ts';
 
 export interface RoofPlaneArea {
@@ -134,25 +135,29 @@ export function roofPlaneAreas(
   });
 }
 
-/** Hrany střechy s délkou a klempířským prvkem (okap se žlabem typu = žlab; napojený okap vikýře žlab nemá). */
+/** Hrany střechy s délkou a klempířským prvkem (okap se žlabem typu = žlab); napojená hrana vikýře mezi ně nepatří. */
 export function roofLineLengths(
   model: Model,
   roof: Roof,
   geo: RoofGeometry = roofGeometry(model, roof),
 ): RoofLineLength[] {
   const gutter = model.roofTypes[roof.typeId]?.edgeProfiles?.gutter;
-  const joined = roof.joinRoof?.edge;
   const pairs = overlapPairs(model, roof, geo);
   // Nižší rovina u mezištítu lištu nemá, nad ní přesahuje vyšší; dosednutí přesahu není úžlabí.
   // Okap přerušený vikýřem v líci fasády se počítá jen tam, kde je.
   const lines = openRoofLines(
     model,
     roof,
-    endedLines(pairs, geo.lines).filter((l) => !l.abut && !l.overlap),
+    freeLines(
+      model,
+      roof,
+      geo,
+      endedLines(pairs, geo.lines).filter((l) => !l.abut && !l.overlap),
+    ),
   );
   return lines.map((l) => ({
     kind: l.kind,
     length: Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y, l.b.z - l.a.z) / 1000,
-    element: l.kind === 'eave' && gutter && l.planes[0] !== joined ? gutterName(gutter) : ELEMENT[l.kind],
+    element: l.kind === 'eave' && gutter ? gutterName(gutter) : ELEMENT[l.kind],
   }));
 }

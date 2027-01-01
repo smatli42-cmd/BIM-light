@@ -5,7 +5,8 @@ import { isExcluded } from '../group/excluded.ts';
 import type { Model } from '../model/types.ts';
 import { roofCoveringAreas } from '../roof-edge/covering-area.ts';
 import { copingShape } from '../parapet/coping.ts';
-import { roofEdgeSolids } from '../roof-edge/profiles.ts';
+import type { Vec3 } from '../covering/frame.ts';
+import { roofEdgeSolids, type EdgeProfileSolid } from '../roof-edge/profiles.ts';
 import { ROOF_LINE_NAMES, roofLineLengths, roofPlaneAreas } from '../roof-edge/report.ts';
 import { allRoofs } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
@@ -83,21 +84,36 @@ const copingRows = (m: Model, def: ScheduleDef): ScheduleRow[] =>
     ];
   });
 
-/** Čelo dutého bedněného okapu: řádek za každý kus, rozvinutá šířka podle výšky čela (navrh-podkrovi-detaily 3). */
-const hollowRows = (m: Model, r: Roof): ScheduleRow[] =>
-  roofEdgeSolids(m, r).flatMap((s) =>
-    s.girth
-      ? [
-          {
-            ...common(m, r),
-            kind: ROOF_LINE_NAMES[s.edge],
-            element: `Čelo okapu, rozvinutá šířka ${s.girth}`,
-            length: s.length / 1000,
-            count: 1,
-          },
-        ]
-      : [],
-  );
+/** Kusy prkna na téže straně střechy: vnější přímka hrany v půdorysu. */
+function sideKey({ bottom, top }: EdgeProfileSolid): string {
+  const [a, b] = [bottom[0], top[0]] as [Vec3, Vec3];
+  const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const n = { x: (b.y - a.y) / l, y: (a.x - b.x) / l };
+  return [n.x * 100, n.y * 100, n.x * a.x + n.y * a.y].map(Math.round).join('|');
+}
+
+/**
+ * Čelo dutého bedněného okapu s rozvinutou šířkou podle výšky (navrh-podkrovi-detaily 3): řádek za okap a jeden
+ * řádek za boky stejné šířky a materiálu (počet = boky, délka = součet; kus dělený v modelu je jedno prkno).
+ */
+function hollowRows(m: Model, r: Roof): ScheduleRow[] {
+  const boards = roofEdgeSolids(m, r).filter((s) => s.girth);
+  const groups = new Map<string, EdgeProfileSolid[]>();
+  boards.forEach((s, i) => {
+    const key = [s.edge, s.girth, s.materialId, s.edge === 'eave' ? i : ''].join('|');
+    groups.set(key, [...(groups.get(key) ?? []), s]);
+  });
+  return [...groups.values()].map((list) => {
+    const s = list[0] as EdgeProfileSolid;
+    return {
+      ...common(m, r),
+      kind: ROOF_LINE_NAMES[s.edge],
+      element: `Čelo okapu, rozvinutá šířka ${s.girth}`,
+      length: list.reduce((sum, x) => sum + x.length, 0) / 1000,
+      count: new Set(list.map(sideKey)).size,
+    };
+  });
+}
 
 export const ROOF_LINES_SOURCE: ScheduleSourceDef = {
   label: 'Hrany střech',

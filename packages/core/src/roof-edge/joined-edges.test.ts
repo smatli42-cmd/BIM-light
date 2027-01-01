@@ -7,7 +7,10 @@ import { WIDE_DORMER_SCENE } from '../samples/scenes-vikyr-siroky.ts';
 import { roofSolids } from '../roof/solids.ts';
 import type { Roof } from '../roof/types.ts';
 import { fixture } from '../testing/fixture.ts';
+import { computeSchedule } from '../schedule/index.ts';
+import { ROOF_LINES_SCHEDULE } from '../schedule/source-roofs.ts';
 import { roofEdgeSolids } from './profiles.ts';
+import { roofLineLengths } from './report.ts';
 
 const P = 'navrh-vikyre / nález 2027-01-01 čelní prkno vikýře';
 
@@ -56,4 +59,45 @@ describe(P, () => {
         expect(Math.min(...pts.map((p) => p.z - top(p)))).toBeGreaterThan(-1);
       }
     });
+
+  for (const [scene, to] of cases)
+    it(`${P}: ${scene.key}, střecha vikýře ${to} – závětrná lišta jen na bocích, po styk krytin`, () => {
+      const f = fixture();
+      scene.build(f as never);
+      for (const d of Object.values(f.model.dormers ?? {}))
+        f.run('dormer.update', { dormerId: d.id, roofTo: to });
+      const dormers = Object.values(f.model.elements).filter(
+        (e): e is Roof => e.category === 'roof' && !!e.joinRoof,
+      );
+      expect(dormers.length).toBeGreaterThan(0);
+      for (const roof of dormers) {
+        const lines = roofLineLengths(f.model, roof);
+        expect(lines.map((l) => l.kind).sort()).toEqual(['eave', 'gable', 'gable']);
+        // Krytina vikýře končí v lomu, kde se potká s krytinou hlavní střechy.
+        const solids = roofSolids(f.model, roof);
+        const last = Math.max(...solids.map((s) => s.layer));
+        const top = solids.filter((s) => s.layer === last).flatMap((s) => s.top);
+        const [lo, hi] = [
+          top.reduce((p, q) => (q.y < p.y ? q : p)),
+          top.reduce((p, q) => (q.y > p.y ? q : p)),
+        ];
+        const length = Math.hypot(hi.y - lo.y, hi.z - lo.z) / 1000;
+        for (const l of lines.filter((x) => x.kind === 'gable')) expect(l.length).toBeCloseTo(length, 2);
+      }
+    });
+
+  it(`${P}: boční prkna dutého okapu jsou ve výkazu jeden řádek se dvěma kusy, i rozepsaném po položkách`, () => {
+    const f = fixture();
+    DORMER_EAVE_SCENE.build(f as never);
+    const def = { ...ROOF_LINES_SCHEDULE, itemize: true, groupBy: [] };
+    const rows = computeSchedule(f.model, def).rows.map((r) => r.cells);
+    const sides = rows.filter((c) => c['kind'] === 'štít' && String(c['element']).startsWith('Čelo okapu'));
+    expect(sides).toHaveLength(1);
+    expect(Number(sides[0]!['count'])).toBe(2);
+    const roof = Object.values(f.model.elements).find(
+      (e): e is Roof => e.category === 'roof' && !!e.hollowEave,
+    )!;
+    const boards = roofEdgeSolids(f.model, roof).filter((s) => s.edge === 'gable' && s.girth);
+    expect(Number(sides[0]!['length'])).toBeCloseTo(boards.reduce((t, s) => t + s.length, 0) / 1000, 2);
+  });
 });
