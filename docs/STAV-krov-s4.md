@@ -72,7 +72,7 @@ ručička jen při posunu výkresu prostředním tlačítkem. E2E `nastroje-pale
 
 - **Jádro** `roof-frame/` (migrace 47 → 48: `model.roofFrames`): generátor = objekt navázaný na střechu
   (nastavení po částech, `removed` = smazané části). Z `roofGeometry`: **pozednice** po ref. čáře okapových
-  hran (horní líc = ref. čára, vnější líc na ref. čáře + odsazení; u pultu i na vyšší zdi), **krokve**
+  hran (horní líc = ref. čára, vnější líc na ref. čáře + odsazení; u pultu i na vyšší zdi, ke které rovina střechy dojde; štít domu do L ji nemá), **krokve**
   v každé rovině po spádnici (krajní nad rohy ref. čáry bokem na líci zdi, mezi nimi rovnoměrně, rozteč nejvýš
   zadaná, za rohy týž krok; u štítu krajní krokev v přesahu), spodní líc = ref. rovina, konce **podle střechy**
   (okap podle úhlu okapu, hřeben a štít – zakončení `roof` ze S4a); **námětky** končí na boku nárožní / úžlabní krokve (zakončení „k prvku“); **vrcholová vaznice**

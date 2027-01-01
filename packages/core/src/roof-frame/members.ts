@@ -31,9 +31,16 @@ function wallplates(ctx: FrameCtx): MemberSpec[] {
       y: p.y + e.n.y * s.wallplateInset,
       z,
     });
-    // Vyšší zeď pultu: štítová hrana rovnoběžná s okapem protější roviny.
+    // Vyšší zeď pultu: štítová hrana rovnoběžná s okapem protější roviny, která k ní opravdu dojde. U domu do L má štít
+    // proti sobě okap druhého křídla; jeho rovina končí dřív a trám by visel nad střechou.
     const high =
-      e.gable && !e.halfhip ? g.planes.find((p) => dot(g.edges[p.edge]?.n ?? e.n, e.n) < -0.999) : null;
+      e.gable && !e.halfhip
+        ? g.planes.find(
+            (p) =>
+              dot(g.edges[p.edge]?.n ?? e.n, e.n) < -0.999 &&
+              p.bounds.some((b) => b.kind === 'gable' && b.edge === i),
+          )
+        : null;
     if (e.gable && !high) return;
     const z = (p: { x: number; y: number }) => (high ? planeZ(g, high.edge, p) : g.refZ);
     // Konec o vnitřní líc štítu (vyšší navazující zdi), ne do rohu (plate-ends.ts); spodní líc = vršek − výška.
