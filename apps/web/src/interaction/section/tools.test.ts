@@ -226,6 +226,27 @@ describe(K, () => {
     expect([0, last]).toContain((d.runs[0]?.params['b'] as { boundary: number }).boundary);
   });
 
+  it('zkouška novinek 2027-01-02: klik na omítku stěny vždy chytne její hranici, nebo líc, i o zlomek pixelu vedle', () => {
+    const s = sampleSession('koty-rez');
+    const sec = Object.values(s.model.sections).find((x) => x.kind === 'section')!;
+    const d = driveSection(s, sec.id);
+    const thin = layerLines(s.model, sec).find(
+      (l) => lineRun(l) === 'vertical' && l.inset > 1 && l.inset < 30,
+    )!;
+    const face = [-1, 1].map((k) => thin.a.x + k * thin.inset);
+    s.setTool('dimension');
+    // Přiblížení dá hranici 5 až 12 px od líce.
+    for (let px = 5; px <= 12; px += 0.5) {
+      d.v.s = px / thin.inset;
+      for (const off of [-0.9, 0, 0.9]) {
+        d.click(thin.a.x + off / d.v.s, (thin.a.y + thin.b.y) / 2);
+        const at = d.overlay().picks?.[0];
+        expect([thin.a.x, ...face], `${px} px, vedle o ${off}`).toContain(at && 'x' in at ? at.x : at);
+        d.key('Escape');
+      }
+    }
+  });
+
   it('standard-rucni-kresleni 2.12: Kóta v řezu – Enter usadí řetěz u kurzoru, s jedním cílem nic', () => {
     const { s, d } = room();
     s.setTool('dimension');

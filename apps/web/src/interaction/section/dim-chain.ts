@@ -4,6 +4,7 @@ import {
   footOffset,
   layerLines,
   layerTargetAt,
+  leans,
   lineDirections,
   lineRun,
   lineZ,
@@ -28,6 +29,9 @@ import type { SectionSpace } from './space.ts';
 
 /** Bez konce: úroveň podlaží jde přes celý výkres. */
 export const BIG = 1e9;
+
+/** Hranice vrstev blíž k líci ustoupí; o pixel míň než dosah, ať klik přímo na ni líc vždy chytne. */
+const MERGED_PX = DIM_SNAP_PX - 1;
 
 const ORIGIN: Vec2 = { x: 0, y: 0 };
 
@@ -84,12 +88,14 @@ export function dimTargets(sp: SectionSpace): DimTargets {
 }
 
 export const isSloped = (t: DimTarget): boolean => !!t.line && lineRun(t.line) === 'sloped';
+/** Čára není vodorovná: i povrch ploché střechy ve spádu. */
+const isLeaning = (t: DimTarget): boolean => !!t.line && leans(t.line);
 
 /** Vzdálenost kurzoru od cíle; null = mimo dosah, nebo vrstva slitá s lícem (z dálky se bere líc jako v půdorysu). */
 export function targetDistance(sp: SectionSpace, t: DimTarget, p: Vec2): number | null {
   const tol = sp.px(DIM_SNAP_PX);
-  if (t.line && t.line.inset > 0.5 && t.line.inset < tol) return null;
-  if (isSloped(t)) {
+  if (t.line && t.line.inset > 0.5 && t.line.inset < sp.px(MERGED_PX)) return null;
+  if (isLeaning(t)) {
     const d = segDist(p, t.a, t.b);
     return d <= tol ? d : null;
   }
@@ -200,7 +206,7 @@ export function openPart(
 
 /** Zvýrazněný cíl: kus čáry kolem kurzoru, na každou stranu `reach` mm. */
 export function targetMark(t: DimTarget, m: Vec2, reach: number): [Vec2, Vec2] {
-  if (isSloped(t) && t.line) {
+  if (isLeaning(t) && t.line) {
     const { line } = t;
     const at = (u: number): Vec2 => ({ x: u, y: lineZ(line, u) });
     return [at(Math.max(line.a.x, m.x - reach)), at(Math.min(line.b.x, m.x + reach))];
@@ -218,7 +224,7 @@ export function targetMark(t: DimTarget, m: Vec2, reach: number): [Vec2, Vec2] {
 
 /** Místo kliknutí na cíli. */
 export function spotOn(t: DimTarget, p: Vec2): Vec2 {
-  if (t.line && isSloped(t)) return { x: p.x, y: lineZ(t.line, p.x) };
+  if (t.line && isLeaning(t)) return { x: p.x, y: lineZ(t.line, p.x) };
   return t.dirs[0] === 'vertical' ? { x: p.x, y: t.a.y } : { x: t.a.x, y: p.y };
 }
 

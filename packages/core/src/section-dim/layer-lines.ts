@@ -3,6 +3,7 @@
 // z řezaných kusů kresby, takže vrstva, kterou pohled nekreslí, se ani nekótuje. Nic se neukládá (základ 4).
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { slabDrainSurface } from '../flat-roof/slab.ts';
 import { layerZ } from '../level-dim/layers.ts';
 import type { Model } from '../model/types.ts';
 import { planeZ, roofGeometry, type RoofPlane } from '../roof/planes.ts';
@@ -89,18 +90,22 @@ function wallLines(elementId: Id, pieces: readonly CutPiece[]): SectionLayerLine
   return [...out.values()];
 }
 
-/** Vnitřní hranice vrstev desky; deska se spádem má čáru lomenou v místech, kde se láme její povrch. */
+/**
+ * Vnitřní hranice vrstev desky; deska se spádem má čáru lomenou v místech, kde se láme její povrch, a nabízí i horní
+ * líc: její úroveň (hrana desky) je jen nejnižší místo.
+ */
 function slabLines(m: Model, s: Section, slab: Slab, pieces: readonly CutPiece[]): SectionLayerLine[] {
   const n = slabLayers(m, slab).length;
   const [top, bottom] = [0, n].map((k) => layerZ(m, slab.id, k));
   if (top === null || top === undefined || bottom === null || bottom === undefined) return [];
-  // Horní a spodní líc desky jsou úrovně (level-dim); hranici dávají obě sousední vrstvy, stačí jednou.
+  // Líce rovné desky jsou úrovně (level-dim); hranici dávají obě sousední vrstvy, stačí jednou.
   const known = new Set<string>();
   const fresh = (l: SectionLayerLine) => {
     const key = [l.boundary, l.a.x, l.a.y, l.b.x].map((v) => Math.round(v)).join('/');
     return !known.has(key) && !!known.add(key);
   };
-  const all = Array.from({ length: Math.max(0, n - 1) }, (_, i) => i + 1).flatMap((boundary) => {
+  const first = slabDrainSurface(m, slab) ? 0 : 1;
+  const all = Array.from({ length: Math.max(0, n - first) }, (_, i) => i + first).flatMap((boundary) => {
     const next = pieces.filter((p) => p.layer === n - boundary || p.layer === n - boundary - 1);
     return next.flatMap(({ shapes }) =>
       shapes.flatMap(({ outer }): SectionLayerLine[] => {
@@ -114,7 +119,7 @@ function slabLines(m: Model, s: Section, slab: Slab, pieces: readonly CutPiece[]
           const z = layerZ(m, slab.id, boundary) ?? b.y;
           return {
             ...{ elementId: slab.id, boundary, a: on[i] as Vec2, b },
-            inset: Math.min(top - z, z - bottom),
+            inset: Math.max(0, Math.min(top - z, z - bottom)),
           };
         });
       }),
@@ -206,6 +211,10 @@ export const layerLines = sectionMemo((given, s): readonly SectionLayerLine[] =>
     }),
   ];
 }, 'sectionContent');
+
+/** Čára není vodorovná ani svislá (šikmá střecha, povrch ve spádu): výška záleží na místě. */
+export const leans = (l: SectionLayerLine): boolean =>
+  Math.abs(l.b.x - l.a.x) > 1e-6 && Math.abs(l.b.y - l.a.y) > 0.05;
 
 /** Směr čáry: svislá (vrstva stěny), vodorovná (deska, rovina viděná podél hřebene), nebo šikmá. */
 export type LineRun = 'vertical' | 'horizontal' | 'sloped';

@@ -29,12 +29,15 @@ přepne na svisle a vodorovně; stejná volba je v panelu nástroje (*Směr na �
 
 Kóta od podlahy ke střeše je svislá a měří v místě, kam jsi na střechu kliknul. Po změně sklonu měří v témže místě.
 
+U ploché střechy ve spádu jde chytit i horní povrch. Tloušťka vrstvy se měří svisle v místě prvního kliku, dvě místa
+téhož povrchu dají převýšení spádu.
+
 V pohledu jde kótovat horní a spodní líc střechy viděné z boku (štít).
 
 ## Hranice vrstev
 
-Vrstvy se nabídnou, až když jsou na obrazovce aspoň 8 px od líce – jinak **přibliž**. Vrstvu, kterou pohled nekreslí,
-kótovat nejde. Když ve skladbě vrstvu přidáš nebo přesuneš, kóta drží svou hranici; když hranice zanikne, kóta zmizí
+Vrstvy se nabídnou, až když jsou na obrazovce aspoň 7 px od líce – jinak **přibliž**. Vrstvu, kterou pohled nekreslí,
+kótovat nejde. Když směr řezu otočíš, kóty se překlopí s výkresem a měří dál totéž. Když ve skladbě vrstvu přidáš nebo přesuneš, kóta drží svou hranici; když hranice zanikne, kóta zmizí
 s hláškou a **Ctrl+Z** ji vrátí. Číslo takové kóty přepsat nejde, tloušťku změň ve skladbě.
 
 Vyzkoušej na [ukázce kót v řezu](ukazka:koty-rez). Související: [Výškové kóty v řezu](napoveda:vyskove-koty),

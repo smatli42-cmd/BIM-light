@@ -38,6 +38,25 @@ describe(T, () => {
     expect(x.placed().rect.x).toBeCloseTo(before.x, 6);
   });
 
+  it(`zkouška novinek 2027-01-02: titulek umístěný nad kresbou nebo na střed tam po otočení zůstane`, () => {
+    const x = setup();
+    const ids = { sheetId: x.sheetId, drawingId: x.first().id };
+    const { rect } = x.placed();
+    for (const above of [true, false]) {
+      x.turn(0);
+      const pos = { x: rect.w / 2, y: above ? rect.h + 4 : -6, align: 'center' };
+      x.run('sheet.setTitlePos', { ...ids, pos });
+      for (const turn of [90, 180, 270]) {
+        x.turn(turn);
+        const r = x.placed().rect;
+        expect(x.first().titlePos?.x).toBeCloseTo(r.w / 2, 6);
+        expect(x.first().titlePos?.y).toBeCloseTo(above ? r.h + 4 : -6, 6);
+      }
+      x.turn(0);
+      expect(x.first().titlePos?.x).toBeCloseTo(pos.x, 6);
+    }
+  });
+
   it(`${T}: převod papír ↔ pohled sedí v každém natočení (tah, ořez, výběr)`, () => {
     const d = { anchor: { x: 700, y: -300 }, at: { x: 120, y: 80 } };
     for (const rotation of SHEET_TURNS) {

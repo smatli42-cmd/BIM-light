@@ -10,7 +10,14 @@ import { freeSpot } from '../../sheet/free-spot.ts';
 import { boxCenter, drawingRect, sourceSize } from '../../sheet/layout.ts';
 import { SOURCE_KIND_LABEL, sourceBox, sourceExists } from '../../sheet/source.ts';
 import { SHEET_TURNS, type SheetTurn } from '../../sheet/turn.ts';
-import { SHEET_SOURCE_KINDS, type Sheet, type SheetDrawing, type SheetSource } from '../../sheet/types.ts';
+import type { Rect } from '../../sheet/formats.ts';
+import {
+  SHEET_SOURCE_KINDS,
+  type Sheet,
+  type SheetDrawing,
+  type SheetSource,
+  type TitlePos,
+} from '../../sheet/types.ts';
 import type { View } from '../../view/types.ts';
 import { freeViewName, workingViewOf } from '../../view/working.ts';
 import { storeyOf } from '../lookup.ts';
@@ -148,6 +155,12 @@ export const sheetRemoveDrawing = defineCommand<{ sheetId: Id; drawingId: Id }>(
   },
 });
 
+/** Ručně umístěný titulek po otočení kresby: mimo rámeček drží odstup, uvnitř a na střed poměrnou polohu. */
+function turnedTitle(p: TitlePos, was: Rect, now: Rect): TitlePos {
+  const along = (v: number, a: number, b: number) => (v <= 0 ? v : v >= a ? v + b - a : (v * b) / a);
+  return { ...p, x: along(p.x, was.w, now.w), y: along(p.y, was.h, now.h) };
+}
+
 export const sheetRotateDrawing = defineCommand<{ sheetId: Id; drawingId: Id; rotation: SheetTurn }>({
   name: 'sheet.rotateDrawing',
   label: 'Otočit kresbu na listu',
@@ -175,7 +188,8 @@ export const sheetRotateDrawing = defineCommand<{ sheetId: Id; drawingId: Id; ro
       x: d.at.x + a.x + a.w / 2 - b.x - b.w / 2,
       y: d.at.y + a.y + a.h / 2 - b.y - b.h / 2,
     };
-    return { model: putSheet(model, withDrawing(s, { ...next, at })) };
+    const titlePos = next.titlePos && turnedTitle(next.titlePos, a, b);
+    return { model: putSheet(model, withDrawing(s, { ...next, at, ...(titlePos && { titlePos }) })) };
   },
 });
 

@@ -1,7 +1,8 @@
 // Anotace řezu po změně jeho čáry (revize 33-1): poloha po výkrese se měří od levého okraje řezu, takže posun nebo
 // prodloužení čáry podél ní by volnou kresbu, značky a kóty posunul proti konstrukci. Posunou se zpět o stejný kus.
+// Obrácený řez je zrcadlový výkres: délkové kóty jdou s ním, aby měřily tatáž místa (jinak by se jim zaměnily boky).
 import { translateShape } from '../drafting/transform.ts';
-import { dist, dot, sub } from '../geometry/index.ts';
+import { dist, dot, mul, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { LevelRef } from '../level-dim/types.ts';
 import type { Model } from '../model/types.ts';
@@ -29,10 +30,35 @@ const mapOwn = <T>(rec: Readonly<Record<Id, T>>, own: (x: T) => boolean, f: (x: 
     ? Object.fromEntries(Object.entries(rec).map(([id, x]) => [id, own(x) ? f(x) : x]))
     : rec;
 
+/** Odkaz na zrcadlovém výkresu: levý bok je pravý, místo na čáře se překlopí (`at` = nová poloha po výkrese). */
+function mirroredRef(r: SectionDimRef, at: (u: number) => number): SectionDimRef {
+  if (r.kind === 'layer' && r.spot) return { ...r, spot: { ...r.spot, x: at(r.spot.x) } };
+  if (r.kind !== 'side' || (r.side !== 'left' && r.side !== 'right')) return r;
+  return { ...r, side: r.side === 'left' ? 'right' : 'left' };
+}
+
+/** Délkové kóty řezu, který se na téže čáře obrátil (pohled z druhé strany); jinak model beze změny. */
+function mirroredDims(m: Model, was: Section, now: Section): Model {
+  const [a, b] = [sectionFrame(was), sectionFrame(now)];
+  const v = sub(a.origin, b.origin);
+  if (dist(a.right, mul(b.right, -1)) > 1e-6 || Math.abs(dot(v, b.look)) > 1e-6) return m;
+  const at = (u: number) => dot(v, b.right) - u;
+  const sectionDims = mapOwn(
+    m.sectionDims,
+    (d) => d.sectionId === now.id,
+    (d) => ({
+      ...{ ...d, a: mirroredRef(d.a, at), b: mirroredRef(d.b, at) },
+      offset: d.orientation === 'horizontal' ? d.offset : at(d.offset),
+      ...(d.textShift && d.orientation !== 'vertical' && { textShift: -d.textShift }),
+    }),
+  );
+  return sectionDims === m.sectionDims ? m : { ...m, sectionDims };
+}
+
 /** Model se změněným řezem `now`, jehož kresba, značky a kóty zůstaly na svém místě u konstrukce. */
 export function rebaseAnnotations(m: Model, was: Section, now: Section): Model {
   const du = sectionShift(was, now);
-  if (!du) return m;
+  if (!du) return mirroredDims(m, was, now);
   const mine = (o: { readonly kind: string; readonly sectionId?: Id }) =>
     o.kind === 'section' && o.sectionId === now.id;
   return {

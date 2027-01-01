@@ -48,6 +48,8 @@ function layerCoord(m: Model, s: Section, r: SectionLayerRef, o: SectionDimOrien
   const run = lineRun(l);
   if (run === 'vertical') return o === 'horizontal' ? tenth(l.a.x) : null;
   if (o === 'vertical') {
+    // Deska bez místa: její úroveň; u povrchu ve spádu nejnižší místo jako hrana desky.
+    if (!r.spot && l.rise === undefined) return layerLevel(m, r);
     const u = r.spot?.x ?? (run === 'horizontal' ? l.a.x : null);
     return u === null || outside(u, l.a.x, l.b.x) > 1 ? null : tenth(lineZ(l, u));
   }

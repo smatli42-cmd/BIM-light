@@ -136,10 +136,14 @@ mezi rovnoběžnými líci i hranicemi vrstev; Archicad u šikmé střechy v ře
 2. **Místo měření:** svisle a vodorovně se na šikmé čáře měří tam, kde se na ni kliklo; rovnoběžné čáry jedné kóty
    sdílejí místo prvního kliku, jinak by se do tloušťky přičetl sklon.
 3. **Kolmá kóta** si pamatuje patu na referenční rovině střechy. Celá řada je v jedné přímce i po změně sklonu.
-4. **Vrstvy z dálky:** hranice blíž než 8 px k líci prvku se nenabídne, při shodě má přednost hrana (jako v půdorysu).
+4. **Vrstvy z dálky:** hranice blíž než 7 px k líci prvku se nenabídne, při shodě má přednost hrana (jako v půdorysu).
    Vrstva, kterou pohled nekreslí, se nekótuje.
 5. Po změně skladby kóta drží stejnou dvojici vrstev a líc zůstane lícem; zaniklá hranice kótu smaže s hláškou.
 6. V pohledu jdou líce střechy viděné přesně z boku (štít); vrstvy jen v řezu. Podbití, prkna a žlab ne.
+7. **Otočený směr řezu** (2. 1. 2027, [zkouška](revize/2027-01-02-zkouska-novinek.md)): délkové kóty se překlopí
+   s výkresem a měří tatáž místa; výškové kóty a 2D kresba zatím zůstávají na svém místě listu.
+8. **Plochá střecha ve spádu:** horní povrch jde chytit, tloušťka vrstvy se měří svisle v místě prvního kliku, dvě místa
+   téhož povrchu dají převýšení. Hrana desky je dál její nejnižší místo.
 7. Přepsat číslo kóty na vrstvu nejde, tloušťka se mění ve skladbě.
 8. Čísla kót na vrstvy ustupují sousedním stejně jako v půdorysu (`section-dim/spread.ts`); ostatní kóty v řezu beze změny.
 9. Živá kóta řetězu ukazuje úseky v pořadí klikání, tedy přesně to, co vznikne; dřív je v náhledu seřadila.

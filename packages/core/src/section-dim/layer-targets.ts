@@ -3,7 +3,7 @@
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Section } from '../section/types.ts';
-import { layerLines, lineRun, type SectionLayerLine } from './layer-lines.ts';
+import { layerLines, leans, lineRun, type SectionLayerLine } from './layer-lines.ts';
 import { layerLevel, lineZ, parallel, refLine } from './points.ts';
 import type { SectionDimOrientation, SectionDimRef, SectionLayerRef } from './types.ts';
 
@@ -16,7 +16,7 @@ export interface LayerTarget {
 const refOf = (l: SectionLayerLine, more: boolean, p: Vec2): SectionLayerRef => ({
   ...{ kind: 'layer', elementId: l.elementId, boundary: l.boundary },
   ...(l.band !== undefined && { band: l.band }),
-  ...((more || lineRun(l) === 'sloped') && { spot: p }),
+  ...((more || leans(l)) && { spot: p }),
 });
 
 const middle = (l: SectionLayerLine): Vec2 => ({
@@ -93,6 +93,19 @@ export function naturalOrientation(
   return p && q && Math.abs(p.x - q.x) > Math.abs(p.y - q.y) ? 'horizontal' : 'vertical';
 }
 
+/** Povrch ve spádu: druhá hranice téže desky se měří v témže místě; dvě místa jedné hranice zůstanou (převýšení spádu). */
+function inSlope(
+  m: Model,
+  s: Section,
+  first: { readonly ref: SectionLayerRef; readonly spot: Vec2 },
+  r: SectionLayerRef,
+): SectionLayerRef {
+  if (!r.spot || r.elementId !== first.ref.elementId || r.boundary === first.ref.boundary) return r;
+  const { x } = first.spot;
+  const line = refLine(m, s, { ...r, spot: { x, y: r.spot.y } });
+  return line ? { ...r, spot: { x, y: lineZ(line, x) } } : r;
+}
+
 /**
  * Místa na šikmých čárách téhož směru: rovnoběžné čáry se měří v témže místě jako první z nich, jinak by kóta tloušťky
  * ukázala rozdíl sklonu.
@@ -103,15 +116,18 @@ export function settlePlaces(
   refs: readonly SectionDimRef[],
   o: SectionDimOrientation,
 ): SectionDimRef[] {
-  let first: { readonly spot: Vec2; readonly line: SectionLayerLine } | null = null;
+  let first: { readonly ref: SectionLayerRef; readonly spot: Vec2; readonly line: SectionLayerLine } | null =
+    null;
   return refs.map((r) => {
     if (r.kind !== 'layer') return r;
     const line = refLine(m, s, r.spot || !first ? r : { ...r, spot: first.spot });
-    if (!line || lineRun(line) !== 'sloped') return r;
+    if (!line || lineRun(line) === 'vertical' || (line.rise !== undefined && lineRun(line) !== 'sloped'))
+      return r;
     if (!first) {
-      if (r.spot) first = { spot: r.spot, line };
+      if (r.spot) first = { ref: r, spot: r.spot, line };
       return r;
     }
+    if (line.rise === undefined) return inSlope(m, s, first, r);
     if (!parallel(first.line, line)) return r;
     if (o === 'horizontal') {
       const u = line.a.x + ((first.spot.y - line.a.y) * (line.b.x - line.a.x)) / (line.b.y - line.a.y);
