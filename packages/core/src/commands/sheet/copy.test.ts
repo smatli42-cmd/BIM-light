@@ -126,6 +126,20 @@ describe(`${T}: sheet.transferDrawing`, () => {
     expect(r.notes?.join()).toContain('Mimo rámeček výkresu zasahuje');
   });
 
+  it('navrh-obsah / OB6: bez cíle založí výkres téhož formátu ve složce, kresba zůstane na svém místě', () => {
+    const s = setup();
+    s.run('sheet.update', { sheetId: s.a, format: { key: 'A2', landscape: true } });
+    const [before, d] = [s.m(), s.sheet(s.a).drawings[1]];
+    const move = { sheetId: s.a, drawingId: s.second, folderId: s.folderId };
+    const [id = ''] = s.run('sheet.transferDrawing', move);
+    expect(s.sheet(id)).toMatchObject({ folderId: s.folderId, format: { key: 'A2' }, drawings: [d] });
+    expect(sheetNumber(s.m(), s.sheet(id))).toBe('D.1.1.02');
+    s.h.editor.undo();
+    expect(s.m()).toEqual(before);
+    const both = { ...move, toSheetId: s.a };
+    expect(s.h.editor.execute('sheet.transferDrawing', both).ok).toBe(false);
+  });
+
   it(`${T}: na týž výkres a k téže kresbě přesunout nejde`, () => {
     const s = setup();
     const [copy = ''] = s.run('sheet.duplicate', { sheetId: s.a });

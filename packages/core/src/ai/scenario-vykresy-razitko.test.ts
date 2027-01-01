@@ -46,4 +46,18 @@ describe('AI scénář: seznam výkresů a razítko', () => {
     expect([sheetId, copyId, toSheetId].map((id) => sheets[id]?.drawings.length)).toEqual([1, 0, 1]);
     expect(sheets[toSheetId]?.drawings[0]).toMatchObject({ id: drawingId, at });
   });
+
+  it('navrh-obsah / OB6: „založ výkres Půdorysy, dej na něj přízemí a pak ho dej na samostatný výkres“', () => {
+    const { ai, storeyId } = start();
+    const [sheetId = ''] = ai.call<string[]>('sheet.create', { name: 'Půdorysy' });
+    ai.call('organizer.placeViews', { sheetId, sources: [{ kind: 'storey', id: storeyId }] });
+    const on = ai.call<{ name: string; drawings: { id: string }[] }>('sheet.drawings', { sheetId });
+    expect([on.name, on.drawings.length]).toEqual(['Půdorysy', 1]);
+    const drawingId = must(on.drawings[0]).id;
+    const [next = ''] = ai.call<string[]>('sheet.transferDrawing', { sheetId, drawingId });
+    ai.call('sheet.update', { sheetId: next, name: 'Přízemí' });
+    expect(ai.model().sheets[next]).toMatchObject({ name: 'Přízemí', drawings: [{ id: drawingId }] });
+    ai.call('sheet.removeDrawing', { sheetId: next, drawingId });
+    expect([sheetId, next].map((id) => ai.model().sheets[id]?.drawings.length)).toEqual([0, 0]);
+  });
 });

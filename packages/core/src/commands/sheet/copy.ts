@@ -11,8 +11,9 @@ import type { Sheet, SheetDrawing } from '../../sheet/types.ts';
 import { symbolsOf } from '../../symbol/draw.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
-import { putSheet, sheetOf } from './common.ts';
+import { folderParam, putSheet, sheetOf } from './common.ts';
 import { drawingOf } from './place.ts';
+import { newSheet } from './sheet.ts';
 
 /** „Půdorys (kopie)“; je-li zabraný, „Půdorys (kopie 2)“… */
 function copyName(m: Model, sheet: Sheet): string {
@@ -88,29 +89,39 @@ const same = (a: SheetDrawing, b: SheetDrawing): boolean =>
   a.source.layout?.set === b.source.layout?.set &&
   a.source.layout?.page === b.source.layout?.page;
 
-export const sheetTransferDrawing = defineCommand<{ sheetId: Id; drawingId: Id; toSheetId: Id }>({
+type Transfer = { sheetId: Id; drawingId: Id; toSheetId?: Id; folderId?: Id | null };
+
+export const sheetTransferDrawing = defineCommand<Transfer>({
   name: 'sheet.transferDrawing',
   label: 'Přesunout kresbu na výkres',
   description:
     'Přesune kresbu z výkresu sheetId na výkres toSheetId: poloha na papíře (mm od levého dolního rohu), ořez, otočení ' +
-    'i titulek zůstanou. Přečnívá-li na menším listu rámeček nebo razítko, přesune se a vrátí upozornění. Jeden krok Zpět.',
+    'i titulek zůstanou. Bez toSheetId založí nový výkres téhož formátu na konci složky folderId (bez ní bez složky) a vrátí ' +
+    'jeho id. Přečnívá-li na menším listu rámeček nebo razítko, přesune se a vrátí upozornění. Jeden krok Zpět.',
   group: 'Výkresy',
-  params: S.object({ sheetId: S.id, drawingId: S.id, toSheetId: S.id }, [
+  params: S.object({ sheetId: S.id, drawingId: S.id, toSheetId: S.id, folderId: S.id }, [
     'sheetId',
     'drawingId',
-    'toSheetId',
   ]),
-  examples: [{ sheetId: 'SHEET_ID', drawingId: 'DRAWING_ID', toSheetId: 'OTHER_SHEET_ID' }],
-  run(model, p) {
-    const [from, to] = [sheetOf(model, p.sheetId), sheetOf(model, p.toSheetId)];
+  examples: [
+    { sheetId: 'SHEET_ID', drawingId: 'DRAWING_ID', toSheetId: 'OTHER_SHEET_ID' },
+    { sheetId: 'SHEET_ID', drawingId: 'DRAWING_ID', folderId: 'FOLDER_ID' },
+  ],
+  run(model, p, ctx) {
+    const from = sheetOf(model, p.sheetId);
     const d = drawingOf(from, p.drawingId);
+    if (p.toSheetId && p.folderId)
+      fail('invalid', 'Zadej buď výkres toSheetId, nebo složku folderId nového výkresu');
+    const to = p.toSheetId
+      ? sheetOf(model, p.toSheetId)
+      : newSheet(model, ctx.newId(), folderParam(model, p.folderId), from.format);
     if (from.id === to.id) fail('invalid', 'Kresba už na tomto výkrese je – vyber jiný');
     if (to.drawings.some((x) => same(x, d)))
       fail('invalid', `${SOURCE_KIND_LABEL[d.source.kind]} už na cílovém výkrese je`);
     const left = putSheet(model, { ...from, drawings: from.drawings.filter((x) => x.id !== d.id) });
     const m = putSheet(left, { ...to, drawings: [...to.drawings, d] });
     const notes = overflowNotes(m, to.id, d.id);
-    return { model: m, ...(notes.length && { notes }) };
+    return { model: m, ...(!p.toSheetId && { created: [to.id] }), ...(notes.length && { notes }) };
   },
 });
 

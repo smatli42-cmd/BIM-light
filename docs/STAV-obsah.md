@@ -1,6 +1,6 @@
 # Stav: Obsah (seznamy Projekt a Pohledy)
 
-Návrh a schválená maketa: `navrh-obsah.md` (Projekt A, Pohledy A). Ukázka `?ukazka=obsah-dlouhy` (vymyšlený dům: 4 podlaží, 14 kusů nábytku, 40 pohledů, 15 výkresů).
+Návrh a schválená maketa: `navrh-obsah.md` (Projekt A, Pohledy A). Ukázka `?ukazka=obsah-dlouhy` (vymyšlený dům: 4 podlaží, 14 kusů nábytku, 40 pohledů, 16 výkresů).
 
 ## Hotovo (27. 12. 2026)
 
@@ -163,3 +163,42 @@ místo `session/saved-window.ts`; ukázka `?ukazka=ramecek-pohledu`.
 3. **Úprava skupiny** má vlastní rámeček, uložený pohled v ní ustoupí. Při dočasném skrytí zmizí jen rámeček, štítek zůstane.
 4. **Štítek** je pod popiskem okna; nevejde-li se do úzkého okna, zkrátí se nejdřív věta, pak název (celé v bublině).
 5. **Dvě okna pod sebou** (strop a řez): je-li některé z nich pohled z Pohledů, rámeček má také, mění se v něm ten pohled.
+
+## OB6: Výkresy v Organizátoru staré → nové (připomínka uživatele 1. 1. 2027, sepsáno před stavbou)
+
+Náhled `nahledy/organizator-vykresy`, ukázka `?ukazka=obsah-dlouhy`. Formát dat beze změny. Tentýž seznam je v panelu Obsah ›
+Výkresy. Kód `ui/sheet/SheetTree.tsx`, `SheetRow.tsx`, `PlacedRow.tsx`, `sheet-tree-drag.ts`.
+
+| Dosud | Nově |
+|---|---|
+| *Nový výkres* v patičce založí výkres ve vybrané složce | stejně, navíc totéž nahoře u nadpisu; název je hned v poli (Enter potvrdí, Esc nechá výchozí) |
+| Řádek výkresu: číslo, název, počet kreseb | stejně, tučně a se šipkou; pod ním všechny kresby: ikona druhu, celý název, měřítko |
+| Klik na výkres: v Organizátoru vybere, v panelu otevře | stejně; rozbalí ho jen šipka nebo klávesy → a ← |
+| Další klik na vybraný výkres: zůstane vybraný | stejně |
+| Dvojklik na výkres otevře a Organizátor zavře | stejně |
+| F2 na výkresu, F2 a dvojklik na složce: přejmenovat; Delete na výkresu: smazat | stejně; po přepsání zůstane řádek aktivní |
+| ⋯ i pravé tlačítko: u výkresu Otevřít, Přejmenovat, Duplikovat, Smazat; u složky Přejmenovat, Smazat | stejně, ve vzhledu nabídek Obsahu |
+| Klik na složku ji vybere pro nový výkres | stejně; šipka ▾ nic nesbalovala, místo ní je ikona složky |
+| Pohled puštěný na výkres | stejně, navíc i na kterýkoli řádek pod ním; rámeček je kolem celého výkresu |
+| Pohled puštěný na složku nebo do prázdna založí výkres s názvem podle pohledu | stejně, název je navíc hned v poli; pod dlouhým seznamem je pro to stálý pruh |
+| Výkres přetažený na jiný výkres nebo složku se přesune | stejně; místo ukáže čára před výkresem nebo za ním |
+| – | kresba: klik vybere její výkres (v panelu ho otevře a kresbu označí), dvojklik otevře pohled, F2 ho přejmenuje, Delete kresbu odebere z výkresu |
+| Přesun kresby jen z info boxu kresby (*Přesunout › na výkres…*) | tam zůstává, navíc tažení na jiný výkres, složku nebo do prázdna a ⋯ › *Přesunout na výkres…* |
+| Odebrání kresby jen na výkresu (Delete, info box) | tam zůstává, navíc ⋯ › *Odebrat z výkresu* |
+| Šipky nahoru a dolů v seznamu výkresů nedělaly nic | chodí po řádcích jako v Projektu a Pohledech |
+| Export v okně do 1439 px stále rozbalený pod Výkresy | **mění se:** je sbalený pod nadpisem, všechny volby ukáže jeden klik; v širším okně beze změny |
+| *Umístit* bez vybraného výkresu založí nový | stejně, název je hned v poli; první Esc zavře pole, druhý okno |
+| Hledání, výběr a umístění z Projektu a Pohledů, + Složka…, Hotovo, Esc | beze změny |
+
+## Rozhodl Code (OB6, čeká na schválení)
+
+1. **Název potvrzený beze změny** zůstane automatický: prázdný výkres se pak pojmenuje podle prvního pohledu jako dosud.
+   Jakmile název napíšeš, pohledy ho už nezmění.
+2. **Kresba puštěná na složku nebo do prázdna** (i ⋯ › *Na nový výkres*) založí výkres téhož formátu, takže zůstane na svém
+   místě na papíře. Umí to jeden příkaz `sheet.transferDrawing` bez *toSheetId*, i přes AI.
+3. **Dvojklik na kresbu** otevře její pohled (Revit: dvojklik na pohled pod výkresem v prohlížeči projektu), *Ukázat na
+   výkresu* je v ⋯.
+4. **Sbalení** si pamatuje prohlížeč, zvlášť pro Organizátor a pro panel; výkres, na který něco pustíš, se rozbalí, ať
+   je vidět, co na něm je.
+5. **Výkaz na víc listech** má u řádku *část 1*, *část 2*. Kresba smazaného pohledu se ukáže jako *chybí pohled* a jde odebrat.
+6. **Složky výkresů** se dál nesbalují, *Sbalit vše* sbalí výkresy.
