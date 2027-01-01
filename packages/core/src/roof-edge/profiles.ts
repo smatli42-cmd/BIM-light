@@ -16,6 +16,7 @@ import { zOf, type OverlapPair } from '../roof/overlap-cut.ts';
 import { clearParts, endedLines, overlapPairs } from '../roof/overlap-zones.ts';
 import { roofSoffitSettings } from '../roof-overhang/hollow.ts';
 import { hollowBoards } from './hollow-boards.ts';
+import { joinedPairs, onJoinedEdge } from './joined.ts';
 import { openRoofLines } from './open-lines.ts';
 
 /** Těleso profilu: `bottom` = průřez na začátku hrany, `top` = na konci (stejné pořadí vrcholů). */
@@ -89,7 +90,7 @@ export function edgeRuns(roof: Roof, geo: RoofGeometry): Run[] {
   return geo.lines.flatMap((line) => {
     if ((line.kind !== 'eave' && line.kind !== 'gable') || line.abut) return [];
     const plane = line.planes[0] as number;
-    if (roof.joinRoof && roof.joinRoof.edge === plane && line.kind === 'eave') return [];
+    if (onJoinedEdge(roof, geo, line)) return [];
     const dx = line.b.x - line.a.x;
     const dy = line.b.y - line.a.y;
     if (Math.hypot(dx, dy) < 1) return [];
@@ -189,6 +190,7 @@ export function roofEdgeSolids(model: Model, roof: Roof, geometry?: RoofGeometry
   const pairs = overlapPairs(model, roof, geo);
   const lines = openRoofLines(model, roof, endedLines(pairs, geo.lines));
   const runs = edgeRuns(roof, { ...geo, lines });
+  const under = [...pairs, ...joinedPairs(model, roof)];
   const out: EdgeProfileSolid[] = [];
   const boards = runs.flatMap((r): Board[] => {
     const own = fascia && (r.line.kind === 'eave' || fascia.edges === 'eave-gable') ? fascia : null;
@@ -197,11 +199,11 @@ export function roofEdgeSolids(model: Model, roof: Roof, geometry?: RoofGeometry
     if (parts)
       return parts.flatMap(({ line, sections: [a, b], materialId, girth }) => {
         const look = { ...boardPart(materialId), ...(girth && { girth }) };
-        return boardRuns({ ...r, line }, pairs, a).map((run) => ({ run, a, b, look }));
+        return boardRuns({ ...r, line }, under, a).map((run) => ({ run, a, b, look }));
       });
     if (!own) return [];
     const a = fasciaSection(own, soffit);
-    return boardRuns(r, pairs, a).map((run) => ({ run, a, b: a, look: boardPart(own.materialId) }));
+    return boardRuns(r, under, a).map((run) => ({ run, a, b: a, look: boardPart(own.materialId) }));
   });
   const corners = miters(boards.map((x) => x.run));
   boards.forEach((x, i) => out.push(sweep(roof, x.run, corners[i] ?? new Map(), x.a, x.look, x.b)));

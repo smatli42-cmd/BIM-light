@@ -52,10 +52,6 @@ export function hollowBoards(
     const s = rect(t, v.bottom - line.a.z, v.top - line.a.z);
     return [{ ...hollow, line, sections: [s, s], girth: Math.round(v.top - v.bottom) }];
   }
-  // Zadní hrana vikýře napojená na hlavní střechu čelo nemá.
-  const back = roof.joinRoof && geo.edges[roof.joinRoof.edge];
-  const mid = mix(line, 0.5);
-  if (back && Math.abs(back.n.x * mid.x + back.n.y * mid.y - back.c + back.overhang) < 1) return [];
   // Průřez ve sklonu: čelo vikýře, prkno typu, nebo nic.
   const f = board.fascia;
   const n = geo.planes.find((p) => p.edge === plane)?.normal.z ?? 1;

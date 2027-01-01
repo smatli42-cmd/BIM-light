@@ -117,7 +117,8 @@ describe(P, () => {
   it(`${P}: na bocích vikýře čelo i podhled ve sklonu, dutinu z boku zavře čelo a u zdi zadní prkno`, () => {
     const s = scene({ eaveHeight: 350 });
     const sides = roofEdgeSolids(s.f.model, s.roof()).filter((x) => x.edge === 'gable');
-    expect(sides).toHaveLength(4);
+    // Každý bok: kus u dutiny, kus ve sklonu a klín dosedající na krytinu hlavní střechy.
+    expect(sides).toHaveLength(6);
     // V délce dutiny vodorovný spodek ve výšce podhledu okapu.
     const box = sides.filter((x) => Math.min(...ys([...x.bottom, ...x.top])) < -400);
     for (const x of box) expect(Math.min(...s.zs(x.bottom))).toBe(2583);
