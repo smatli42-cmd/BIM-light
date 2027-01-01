@@ -11,6 +11,7 @@ import { offsetOn, rehostOpenings } from '../../opening/rehost.ts';
 import { connectionsOf, endToType, sidesFor, typeToEnd } from '../../wall/queries.ts';
 import type { Model } from '../../model/types.ts';
 import { mergeDimensions, turnedAngles } from '../../wall/merge-dims.ts';
+import { mergeHiddenLines } from '../../line-hide/rehost.ts';
 import { mergeBlock, rehostToMerged } from '../../wall/merge-refs.ts';
 import { variableAt } from '../../wall/taper.ts';
 import type { Wall } from '../../wall/types.ts';
@@ -86,6 +87,6 @@ export const wallDeleteNode = defineCommand<{ wallId: Id; end: PathEnd }>({
       sameDirection,
     });
     const notes = [...turnedAngles(model, m), ...faces.notes];
-    return { model: faces.model, ...(notes.length && { notes }) };
+    return { model: mergeHiddenLines(faces.model, b.id, a.id), ...(notes.length && { notes }) };
   },
 });

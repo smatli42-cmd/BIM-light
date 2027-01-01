@@ -10,7 +10,7 @@ import { drawView } from '../view/draw-view.ts';
 import { fullDrawing } from './apply.ts';
 import { CRUMB, drawingEdges, pathSegs, spansLength, type Edge } from './edges.ts';
 import { lineStops, pathLength, pickLine, type LinePick, type PickOptions } from './pick.ts';
-import type { HiddenLine } from './types.ts';
+import type { HiddenLine, HiddenLinePart } from './types.ts';
 
 /** Dosah od bodu k čáře, když ho volající neurčí (mm na papíře). */
 const REACH = 2;
@@ -77,6 +77,16 @@ const covered = (line: HiddenLine, edges: readonly Edge[], own: boolean): number
       }, 0),
     ),
   );
+
+/** Všechny hrany výkresu, i skryté. */
+export function fullEdgesOf(m: Model, viewId: Id): readonly Edge[] {
+  const d = drawingOf(m, viewId);
+  return d ? drawingEdges(m, fullDrawing(d)) : [];
+}
+
+/** Kreslí prvek dílu v jeho místě čáru? */
+export const drawsPart = (p: HiddenLinePart, edges: readonly Edge[]): boolean =>
+  covered({ id: '', parts: [p] }, edges, true) > CRUMB;
 
 function stateOf(line: HiddenLine, all: readonly Edge[], visible: readonly Edge[]): HiddenLineState {
   if (covered(line, visible, false) > CRUMB) return 'shown';

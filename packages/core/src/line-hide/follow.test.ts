@@ -10,8 +10,8 @@ import { crossSection, drawnOn, lineScene } from './testing.ts';
 const R = 'STAV-skryt-caru';
 const free = (f: Fixture): Id => f.line({ x: 10000, y: 0 }, { x: 13000, y: 0 });
 const plan = (f: Fixture) => drawView(f.model, f.viewId);
-const hide = (f: Fixture, viewId: Id, x: number, y: number) =>
-  f.run('view.hideLine', { viewId, at: { x, y } });
+const hide = (f: Fixture, viewId: Id, x: number, y: number, more: object = {}) =>
+  f.run('view.hideLine', { viewId, at: { x, y }, ...more });
 const states = (f: Fixture, viewId: Id = f.viewId) => hiddenLineInfos(f.model, viewId).map((i) => i.state);
 
 describe('Skrytá čára po změně modelu', () => {
@@ -102,5 +102,35 @@ describe('Skrytá čára po změně modelu', () => {
     hide(f, s, 5300, 1200);
     f.run('storey.update', { storeyId: f.storeyId, elevation: 200 });
     expect(drawnOn(drawSection(f.model, s), 'x', 5300)).toEqual([]);
+  });
+
+  it(`${R}, rozhodl 18: rozdělení zdi skrytý líc neukáže, smazaná část si vezme jen svůj díl a sloučení ho vrátí jedné zdi`, () => {
+    const { f } = lineScene();
+    const id = free(f);
+    hide(f, f.viewId, 11000, 0);
+    const [part = ''] = f.run('wall.split', { wallId: id, point: { x: 12000, y: 0 } });
+    const own = () => drawnOn(plan(f), 'y', 0).filter(([from]) => from > 9000);
+    const owners = () => f.model.views[f.viewId]!.hiddenLines?.map((l) => l.parts.map((p) => p.elementId));
+    expect(own()).toEqual([]);
+    expect(states(f)).toEqual(['hidden']);
+    expect(owners()).toEqual([[id, part]]);
+    f.run('wall.delete', { wallIds: [part] });
+    expect([own(), owners()]).toEqual([[], [[id]]]);
+    f.editor.undo();
+    f.run('wall.deleteNode', { wallId: id, end: 'end' });
+    expect(own()).toEqual([]);
+    expect(states(f)).toEqual(['hidden']);
+  });
+
+  it(`${R}, rozhodl 18: v řezu dostane rozdělenou čáru jen část, která ji kreslí`, () => {
+    const { f, walls } = lineScene();
+    const s = crossSection(f);
+    hide(f, s, 1500, 3000, { extent: 'crossings' });
+    const before = drawnOn(drawSection(f.model, s), 'y', 3000);
+    f.run('wall.split', { wallId: walls[0], point: { x: 3000, y: 3000 } });
+    expect(drawnOn(drawSection(f.model, s), 'y', 3000)).toEqual(before);
+    const parts = f.model.sections[s]!.hiddenLines!.flatMap((l) => l.parts.map((p) => p.elementId));
+    expect(new Set(parts).size).toBe(parts.length);
+    expect(states(f, s)).toEqual(['hidden']);
   });
 });
