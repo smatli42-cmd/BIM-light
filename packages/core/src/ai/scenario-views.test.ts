@@ -102,6 +102,30 @@ describe('AI scénář: uložené pohledy (SP2)', () => {
     expect(list().find((r) => r.id === v2)?.rules).toBe(0);
   });
 
+  it('nálezy z praxe 2027-01-01: AI složí kombinaci přepisů z kombinace stylu a vlastního pravidla a použije ji', () => {
+    const c = start();
+    interface Combos {
+      combinations: { id: string; ruleIds: string[]; usedBy: { styles: string[]; views: string[] } }[];
+    }
+    const combos = () => c.ai.call<Combos>('overrideCombination.list').combinations;
+    const viewId = Object.keys(c.ai.model().views)[0]!;
+    const from = combos().find((x) => x.usedBy.styles.includes('Projekt'))!;
+    const [rule] = c.ai.call<string[]>('rule.create', {
+      name: 'Kaslíky šedě',
+      conditions: [{ property: 'category', op: 'eq', value: 'beamBox' }],
+      effect: { fillColor: '#d9d9d9' },
+    });
+    const [id] = c.ai.call<string[]>('overrideCombination.create', {
+      name: 'Projekt – kaslíky šedě',
+      ruleIds: [rule],
+      fromCombinationId: from.id,
+    });
+    c.ai.call('view.setOverrideCombination', { viewId, combinationId: id });
+    const made = combos().find((x) => x.id === id)!;
+    expect(made.ruleIds).toEqual([rule, ...from.ruleIds]);
+    expect(made.usedBy).toEqual({ styles: [], views: [c.ai.model().views[viewId]!.name] });
+  });
+
   it('navrh-obsah / OB3: AI složí půdorys, řez a 3D do jedné složky, změní pořadí, složku přesune a zruší', () => {
     const c = start();
     const [plan] = c.ai.call<string[]>('organizer.addView', { source: { kind: 'storey', id: c.storeyId } });

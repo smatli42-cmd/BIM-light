@@ -13,6 +13,7 @@ export function electroFacts(m: Model, el: ElectroElement, groupId?: string): El
   return {
     id: el.id,
     category: 'electrical',
+    kind: 'electro',
     discipline: el.discipline,
     status: el.status,
     variant: variantKey(el.variant),

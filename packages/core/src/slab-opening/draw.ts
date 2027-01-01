@@ -14,6 +14,7 @@ export function slabOpeningFacts(o: SlabOpening): ElementFacts {
   const facts = {
     id: o.id,
     category: o.category,
+    kind: 'slabOpening',
     discipline: o.discipline,
     status: o.status,
     variant: variantKey(o.variant),

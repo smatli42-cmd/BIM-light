@@ -26,8 +26,10 @@ type FactsOf<K extends ElementKind> = ((m: Model, rec: KindRecords[K]) => Elemen
 /** Anotace bez vlastních fakt: jen kategorie z registru (kóta, popisek, značka). */
 const byCategory =
   (kind: ElementKind) =>
-  (_m: Model, rec: { id: string }): ElementFacts =>
-    annotationFacts(rec.id, rulesFor(kind).category ?? 'symbol');
+  (_m: Model, rec: { id: string }): ElementFacts => ({
+    ...annotationFacts(rec.id, rulesFor(kind).category ?? 'symbol'),
+    kind,
+  });
 
 /** Fakta pro funkci grafiky podle druhu; null = druh vlastní grafiku nemá (kreslí se jeho díly). */
 const FACTS: { readonly [K in ElementKind]: FactsOf<K> } = {

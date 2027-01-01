@@ -14,6 +14,7 @@ export function beamBoxFacts(m: Model, b: BeamBox): ElementFacts {
   return {
     id: b.id,
     category: b.category,
+    kind: 'beamBox',
     discipline: b.discipline,
     status: b.status,
     variant: variantKey(b.variant),

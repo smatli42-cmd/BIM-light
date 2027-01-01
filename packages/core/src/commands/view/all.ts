@@ -6,6 +6,7 @@ import { DISPLAY_ITEM_COMMANDS } from './items.ts';
 import { STYLE_PART_COMMANDS } from './parts.ts';
 import { STYLE_MANAGE_COMMANDS } from './style-manage.ts';
 import { LAYER_COMBINATION_COMMANDS } from './layer-combinations.ts';
+import { OVERRIDE_COMBINATION_COMMANDS } from './override-combinations.ts';
 import { STYLE_OPTION_COMMANDS } from './style-options.ts';
 import { styleSetWallDrawing } from './wall-drawing.ts';
 import { viewSetPhaseFilter } from './phase.ts';
@@ -49,6 +50,7 @@ export const VIEW_COMMANDS = [
   ...STYLE_MANAGE_COMMANDS,
   ...STYLE_OPTION_COMMANDS,
   ...LAYER_COMBINATION_COMMANDS,
+  ...OVERRIDE_COMBINATION_COMMANDS,
   styleSetHatchScale,
   styleSetWallDrawing,
   viewSetPhaseFilter,

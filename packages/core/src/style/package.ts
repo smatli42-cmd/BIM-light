@@ -8,7 +8,7 @@ import { displayV11toV12 } from './migrate-v11.ts';
 import { displayV12toV13 } from './items/migrate-v12.ts';
 import { displayV13toV14 } from './migrate-v83.ts';
 import { validate, type JsonSchema } from '../commands/schema.ts';
-import { CATEGORIES } from '../model/categories.ts';
+import { isRuleCategory } from '../rules/rule-categories.ts';
 import { migrate, type Migrations } from '../persistence/migrate.ts';
 import { isKnownProperty } from './conditions.ts';
 import {
@@ -119,8 +119,7 @@ function checkReferences(s: DisplaySettings): string[] {
 function disableUnknown(rule: Rule, warnings: string[]): Rule {
   for (const c of rule.conditions) {
     const values = Array.isArray(c.value) ? c.value : [c.value];
-    const badCategory =
-      c.property === 'category' && values.some((v) => !(CATEGORIES as readonly unknown[]).includes(v));
+    const badCategory = c.property === 'category' && values.some((v) => !isRuleCategory(v));
     if (!isKnownProperty(c.property) || badCategory) {
       warnings.push(
         `Pravidlo „${rule.name}“ bylo vypnuto: neznámá vlastnost nebo kategorie (${c.property}).`,

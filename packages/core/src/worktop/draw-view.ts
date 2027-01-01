@@ -16,6 +16,7 @@ export function worktopFacts(w: Worktop): ElementFacts {
   return {
     id: w.id,
     category: w.category,
+    kind: 'worktop',
     discipline: w.discipline,
     status: w.status,
     variant: variantKey(w.variant),

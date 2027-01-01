@@ -1,6 +1,6 @@
 // Podmínky pravidel grafiky (základ 30): ptají se na vlastnosti prvku.
 import type { Id } from '../ids/index.ts';
-import type { Category } from '../model/categories.ts';
+import { CATEGORIES, type Category } from '../model/categories.ts';
 import type { Element, VariantRef } from '../model/types.ts';
 import type { Model } from '../model/types.ts';
 import { elementLayers } from '../model/layers.ts';
@@ -26,6 +26,8 @@ export type RuleProperty = (typeof RULE_PROPERTIES)[number];
 export interface ElementFacts {
   readonly id: Id;
   readonly category: Category;
+  /** Druh z registru, když se o kategorii dělí víc druhů (kaslík); chybí = druh z `layer`. */
+  readonly kind?: string;
   readonly discipline: string;
   readonly status: string;
   /** „main“ nebo „sada/varianta“. */
@@ -76,8 +78,16 @@ export function elementFacts(model: Model, el: Element): ElementFacts {
 export const isKnownProperty = (p: string): p is RuleProperty =>
   (RULE_PROPERTIES as readonly string[]).includes(p);
 
+/** Kategorie a druh prvku; druh se jménem jiné kategorie (otvor s oknem) by pravidlo rozšířil, proto se nebere. */
+function categoriesOf(facts: ElementFacts): string[] {
+  const kind = facts.kind ?? facts.layer?.kind;
+  const own = kind !== undefined && !(CATEGORIES as readonly string[]).includes(kind);
+  return own ? [facts.category, kind] : [facts.category];
+}
+
 function valuesOf(facts: ElementFacts, property: RuleProperty): (string | number)[] {
   if (property === 'materialId') return [...facts.materialIds];
+  if (property === 'category') return categoriesOf(facts);
   return [facts[property] ?? ''];
 }
 

@@ -58,3 +58,9 @@ Vyzkoušej na ukázce [Styly jako sady](ukazka:styly-vlastni). Související:
 AI dělá totéž příkazy `style.create` (s `preset`), `style.duplicate`, `style.rename`, `style.delete`
 (s `replaceWith`), `style.setOptions` a `layerCombination.setStates`; úplnou sadu stylu a kolik pohledů ho
 používá vrátí dotaz `style.summary`.
+
+Kombinaci grafických přepisů AI složí z pravidel (`rule.create`) příkazem `overrideCombination.create`, i nad kopií
+jiné kombinace; změní a smaže ji `overrideCombination.update` a `overrideCombination.delete`, použije ji
+`view.setOverrideCombination` (jeden půdorys) nebo `style.setOptions` (celý styl). Přehled dá dotaz
+`overrideCombination.list`. Pravidlo umí vybrat kategorii (podhled `ceiling`) i jen jeden druh prvku v ní, třeba
+kaslík na trám `beamBox` nebo pracovní desku `worktop`.
