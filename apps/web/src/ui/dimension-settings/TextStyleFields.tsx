@@ -6,7 +6,6 @@ import type { Session } from '../../session/session.ts';
 import { FontPicker } from './FontPicker.tsx';
 import { Input } from '../kit/Input.tsx';
 import { useRange } from '../kit/use-range.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 const HEIGHT = { min: 1, max: 20 };
 
@@ -38,7 +37,7 @@ export function TextStyleFields({ s, v }: { s: Session; v: LookView }) {
         testid="style-text-font"
         label="Písmo textů a popisek"
         value={t.fontFamily}
-        nullLabel={slovo('písmo výkresu stylu', 'písmo výkresu sady')}
+        nullLabel="písmo výkresu sady"
         onSet={(font) => set({ font })}
       />
     </fieldset>

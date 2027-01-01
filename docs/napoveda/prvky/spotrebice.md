@@ -73,7 +73,7 @@ Spotřebič v přihrádce je vidět ve všech pohledech editoru – v čele, v �
 kresbou jako v pohledu a řezu projektu (čelo, sklo, ovládací pás); za dvířky nábytku nebo integrovaným čelem
 čárkovaně. Klik na spotřebič vybere jeho přihrádku a ukáže panel *Spotřebič*. Když se do přihrádky nevejde,
 přihrádka je v kresbě editoru orámovaná červeně (položka grafiky *Nesedící nika spotřebiče*, ve výkresech
-projektu výchozí vypnutá; barvu a pero změní styl).
+projektu výchozí vypnutá; barvu a pero změní sada).
 
 ## Jak se kreslí
 

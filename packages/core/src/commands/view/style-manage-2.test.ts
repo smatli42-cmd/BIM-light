@@ -79,7 +79,7 @@ describe(`${K} / část 2.2: název stylu je v projektu jedinečný (nález SP1-
     const fails = (name: string, params: Record<string, unknown>) => {
       const before = f.model;
       const r = f.editor.execute(name, params);
-      expect(r.ok ? '' : r.error.message, name).toMatch(/Styl „Studie“ už v projektu je/);
+      expect(r.ok ? '' : r.error.message, name).toMatch(/Sada „Studie“ už v projektu je/);
       expect(f.model).toBe(before);
     };
     fails('style.create', { name: ' Studie ', preset: 'project' });

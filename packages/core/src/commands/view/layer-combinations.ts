@@ -118,7 +118,7 @@ export const layerCombinationDelete = defineCommand<{ combinationId: Id }>({
     const d = model.display;
     const c = comboOf(model, p.combinationId);
     const owner = Object.values(d.styles).find((s) => s.layerCombinationId === c.id);
-    if (owner) fail('invalid', `Kombinace „${c.name}“ je výchozí ve stylu ${owner.name} – smazat nejde`);
+    if (owner) fail('invalid', `Kombinace „${c.name}“ je výchozí v sadě ${owner.name} – smazat nejde`);
     const { [c.id]: _gone, ...rest } = d.layerCombinations;
     const m = dropComboRefs(putDisplay(model, { ...d, layerCombinations: rest }), new Set([c.id]));
     return { model: m };

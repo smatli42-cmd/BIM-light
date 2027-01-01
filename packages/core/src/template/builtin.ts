@@ -28,7 +28,7 @@ const BUILTINS: readonly Builtin[] = [
     ...meta(
       BUILTIN_BASIC,
       'BIM-light – základní',
-      'Styly Studie, Projekt a Elektro, knihovna typů a materiálů, jedno podlaží 1.NP.',
+      'Sady Studie, Projekt a Elektro, knihovna typů a materiálů, jedno podlaží 1.NP.',
     ),
     build: (newId) => templateModel(createEmptyProject(newId, 'Šablona')),
   },
@@ -36,7 +36,7 @@ const BUILTINS: readonly Builtin[] = [
     ...meta(
       BUILTIN_HOUSE,
       'Ukázková – rodinný dům',
-      'Nastavení ukázkového domu bez prvků: podlaží 1.PP–2.NP, uložené pohledy ve složkách, vlastní styly.',
+      'Nastavení ukázkového domu bez prvků: podlaží 1.PP–2.NP, uložené pohledy ve složkách, vlastní sady.',
     ),
     build: (newId) => templateModel(buildSample(HOUSE, newId)),
   },

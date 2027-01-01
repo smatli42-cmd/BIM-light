@@ -31,9 +31,9 @@ jako kresba: posuneš okno a výkres se přepočítá.
   › Posun počátku spárořezu.
 - **Úzké řezy** (užší než třetina dlaždice, aspoň 50 mm, u malých dlaždic nejvýš polovina) se ve výkresu ve výchozím stavu nezvýrazňují, jejich
   počet je v info boxu a v rozpisce. Přepínač **Úzké řezy** v záhlaví okna je vyplní světle červeně (jen pro
-  kontrolu; barvu přepíše pravidlo grafiky nebo styl), příkaz `roomElevation.update` s `narrowCuts`.
+  kontrolu; barvu přepíše pravidlo grafiky nebo sada), příkaz `roomElevation.update` s `narrowCuts`.
 - **Podrobnost** v záhlaví okna: hrubá = zóny, otvory a kóty; střední = + spárořez a počátek;
-  jemná = + rozměry řezaných kusů. Styl, měřítko a název mění `roomElevation.update`.
+  jemná = + rozměry řezaných kusů. Sada, měřítko a název mění `roomElevation.update`.
 - **Smazaná stěna:** výkres jedné stěny se smazáním stěny nesmaže (jako Revit). Nad kresbou se ukáže lišta
   „Stěna tohoto výkresu už místnost neohraničuje“ s volbami **Přesměrovat na stěnu…** (např. na stěnu nakreslenou
   znovu), **Celá místnost** a **Smazat výkres**. Pro AI: `roomElevation.list` → `faceMissing`,
@@ -45,7 +45,7 @@ Vyzkoušej na ukázce [výkres obkladu](ukazka:vykres-obkladu).
 
 Vlevo od pohledů je **orientační půdorys** místnosti: jen stěny šedou výplní, u každého líce písmeno stejné
 jako nadpis pohledu (u příčky obě strany i čelo) a uprostřed razítko místnosti. Podle něj snadno najdeš, kterou
-stěnu pohled ukazuje. Barvu výplně mění styl nebo pravidlo grafiky (kategorie 2D kresba).
+stěnu pohled ukazuje. Barvu výplně mění sada nebo pravidlo grafiky (kategorie 2D kresba).
 
 Každý pohled, podlaha, strop, legenda i půdorys je **výřez**, který jde přesunout myší (jako pohled na listu
 v Revitu nebo Archicadu): najeď na nadpis nebo kóty pohledu – ukáže se čárkovaný rámeček – a táhni; legendu
@@ -246,7 +246,7 @@ Barva a viditelnost jdou přes grafiku pohledu – barva spáry je u typu úprav
 povrchů ji přepíše stejně jako v půdorysu.
 
 - **Zapnout / vypnout:** lišta 3D okna › tlačítko **Spáry** (dlaždice na vazbu), příkaz `view3d.setTileJoints`.
-  Volba patří 3D pohledu; bez ní se řídí stylem pohledu jako půdorys (Projekt ano, Studie ne).
+  Volba patří 3D pohledu; bez ní se řídí sadou pohledu jako půdorys (Projekt ano, Studie ne).
 - **Režimy:** spáry jsou v režimu Materiály, Bílý model a Skryté hrany. V Čárovém by prosvítaly stěnami
   a Skica má vlastní kreslené hrany, proto tam nejsou.
 - **Ořez a Řez** ve 3D ořízne spáry stejně jako povrchy.

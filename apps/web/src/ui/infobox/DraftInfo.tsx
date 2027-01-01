@@ -26,7 +26,6 @@ import { isLinkedLabel, LabelSections } from '../infopanel/LabelInfo.tsx';
 import type { LinePatch } from '../line-pick/LineProps.tsx';
 import { RoleField } from './LineLook.tsx';
 import { common, Tick } from '../kit/mixed.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 /** Zapamatuje tloušťku a barvu pro další kreslení (jen pole, která patch mění). */
 function rememberLook(s: Session, patch: Record<string, unknown>) {
@@ -157,10 +156,7 @@ export function DraftSelection({ s }: { s: Session }) {
   return (
     <Section
       title={title}
-      info={slovo(
-        'Čára se kreslí v nakreslené tloušťce a barvě; styl pohledu a pravidla ji mohou jen přepsat (Podle stylu = z kategorie Kresba 2D).',
-        'Čára se kreslí v nakreslené tloušťce a barvě; sada pohledu a pravidla ji mohou jen přepsat (Podle sady = z kategorie Kresba 2D).',
-      )}
+      info="Čára se kreslí v nakreslené tloušťce a barvě; sada pohledu a pravidla ji mohou jen přepsat (Podle sady = z kategorie Kresba 2D)."
     >
       <TextFields
         items={items}

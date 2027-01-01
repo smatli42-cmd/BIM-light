@@ -40,7 +40,7 @@ odkaz RAL), povrchová šrafa s formátem (dílec, spára, vazba), natočení a 
   nad deskou vzor zakryjí. Střechu shora uvidíš v pohledu s rovinou řezu nad hřebenem.
 - **Ve 3D** jsou šrafy na všech plochách těles s materiálem s povrchem (2 mm před lícem, jako spáry
   obkladů) v režimech Materiály, Bílý model a Skryté hrany; ořezový kvádr a řez je oříznou. Tlačítko
-  **Povrchové šrafy** ve 3D liště je vypne nebo zapne (`view3d.setSurfacePatterns`), jinak platí styl.
+  **Povrchové šrafy** ve 3D liště je vypne nebo zapne (`view3d.setSurfacePatterns`), jinak platí sada.
 - **Barva ve 3D:** plochu barví povrch – přetřený, jinak výchozí povrch materiálu, jinak barva materiálu.
 - **Přetřít jednu plochu:** vyber stěnu, desku nebo střechu › info box › sekce **Povrchy**. Každá vnější
   plocha (líc u reference a protější líc stěny, horní líc desky, roviny střechy) má **Povrch** – „Z materiálu“
@@ -61,7 +61,7 @@ odkaz RAL), povrchová šrafa s formátem (dílec, spára, vazba), natočení a 
 ## Zobrazení
 
 Položky kresby **Povrchová šrafa líce** (Stěny), **Povrchová šrafa horního líce** (Desky) a **Povrchová šrafa
-krytiny** (Střechy) v nastavení zobrazení – vypnutím šrafy zmizí. Styly Studie a Projekt je kreslí, Elektro ne. Když by čáry na papíře byly
+krytiny** (Střechy) v nastavení zobrazení – vypnutím šrafy zmizí. Sady Studie a Projekt je kreslí, Elektro ne. Když by čáry na papíře byly
 hustší než 0,5 mm (cihelný obklad v 1 : 500), vzor se nekreslí – výkres by zčernal.
 
 ## Typické postupy

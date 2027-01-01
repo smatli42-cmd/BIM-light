@@ -90,7 +90,7 @@ a počet kusů; stejné dílce jsou sečtené (např. dva boky). Totéž vrací 
   *Nábytek › Korpus a dvířka*; vše jde doladit v Nastavení zobrazení a uložit do šablony.
 - **Značka otevírání** vypadá jako u oken: otevřené křídlo je drobně čárkovaná tenká přímka v plné šířce dvířek
   a oblouk zpět k zavřenému křídlu; dvoukřídlá dvířka mají dvě značky od krajů ke středu. Kreslí se ve všech
-  stylech; vypne se položkou *Nábytek › Otevírání dvířek*.
+  sadách; vypne se položkou *Nábytek › Otevírání dvířek*.
 - **Zásuvka** má v půdorysu místo oblouku čárkovaný obdélník vysunuté zásuvky před čelem (v šířce čela,
   hloubka ¼ hloubky korpusu) a šipku ze středu čela ven; zásuvky nad sebou mají jednu značku, platí i pro
   nezávislá čela. Hloubku nastavíš u položky *Nábytek › Vysunutí zásuvky* (% hloubky korpusu), šipku vypne
@@ -102,7 +102,7 @@ a počet kusů; stejné dílce jsou sečtené (např. dva boky). Totéž vrací 
 Skříň se kreslí i v **řezech a pohledech** (výkres skříně, etapa N2). Polož řez před skříň a dívej se na čelo:
 uvidíš dílce, na dvířkách **úhlopříčky otevírání** – čáry vycházejí z rohů u pantů a sbíhají se uprostřed strany úchytky; čelo zásuvky má úhlopříčky do kříže a police
 schované za dvířky **čárkovaně**. Svislý řez skříní ukáže každý proříznutý dílec zvlášť se šrafou materiálu,
-i se šikminou a zaklopením. Položky *Nábytek › Otevírání dvířek v pohledu* a *Dílce za dvířky* jdou ve stylu
+i se šikminou a zaklopením. Položky *Nábytek › Otevírání dvířek v pohledu* a *Dílce za dvířky* jdou v sadě
 vypnout. Ve scéně [Nábytek na míru](ukazka:nabytek) jsou řezy **Pohled A14** a **Řez A14**.
 
 ## Editor skříně
@@ -157,7 +157,7 @@ Ukázka: `?ukazka=uchytky`.
 
 **Skutečné tvary** – úchytky, háčky, věšáková lišta, kolečka a nožky se kreslí tvarem výrobku (madlo je tyč na
 nožkách, knoflík má krček a hlavu), nohy a lamely z jeklu nebo trubky mají v řezu dutinu a rámová dvířka
-s *profilem vlysu* jeho tvar i hranu v čele. Podrobnost řídí styl pohledu: hrubá (*Studie*) ukáže jen vnější
+s *profilem vlysu* jeho tvar i hranu v čele. Podrobnost řídí sada pohledu: hrubá (*Studie*) ukáže jen vnější
 obrys a plné profily, střední a jemná všechny díly; v půdorysu je kování vidět v jemné (*Nábytek*). Vypnout ho
 jde v nastavení zobrazení, položky *Skutečné tvary kování a profilů* a *Kování a dutiny profilů*.
 Ukázka [skutečné tvary](ukazka:tvary-profilu).
@@ -194,7 +194,7 @@ míru – zadaná drží, ostatní rovnoměrné přihrádky si rozdělí zbytek.
 Ostatní (čela, úchytky) si okótuješ sám řetězovou kótou. Klik na číslo kótu
 vybere, Delete smaže – smazaná zůstane smazaná i po změně skříně; klik na vybranou kótu otevře políčko
 a nové číslo změní rozměr skříně. *Nastavit › Kóty a výkres › Obnovit kóty* vrátí smazané. Jsou to položky kresby
-„Kóty skříně“ – ve stylu je jde vypnout i v řezech projektu (výchozí jen v jemné podrobnosti).
+„Kóty skříně“ – v sadě je jde vypnout i v řezech projektu (výchozí jen v jemné podrobnosti).
 
 **Varování s označením dílce** (třeba „Police d8: rozpětí…“): najeď na označení a dílec se v kresbě zvýrazní, klikem ho
 vybereš. **Výkres kusu** nahoře v editoru založí pohledy jen na tento kus.

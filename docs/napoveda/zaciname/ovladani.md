@@ -27,7 +27,7 @@ poradi: 2
   **zprava doleva** i ty, kterých se rámeček jen dotkne.
 - Rámeček bere **všechny druhy prvků**, které jsou v pohledu vidět a nejsou zamčené: stěny, okna a dveře,
   desky a otvory v nich, střechy, trámy, schodiště, zábradlí, místnosti, kóty, výškové kóty, značky řezů
-  i 2D kresbu. Co je skryté (vrstva, skrytí v pohledu, jiný styl pohledu), se nevybere.
+  i 2D kresbu. Co je skryté (vrstva, skrytí v pohledu, jiná sada pohledu), se nevybere.
 - **Shift + rámeček** přidá k tomu, co už je vybrané – nic se neubere. Stejně **Shift+klik** přidá nebo ubere
   jeden prvek.
 - **Ctrl+A** vybere vše, co jde v pohledu vybrat a **patří otevřenému podlaží**. Schodiště z podlaží pod ním, které

@@ -1,10 +1,9 @@
 // Sada ▾ v horní liště podle okna, na které se dívám (rozhodnutí uživatele 2027-01-01, koncepce rozhraní 4): ukazuje
 // a mění sadu aktivního okna (session/window-set.ts). Dole zůstává cesta zpět do pracovního okna v jiné sadě.
-import { switcherStyles, workingViewOf, type Id } from '@bim-light/core';
+import { switcherStyles, workingViewOf, type Id, viewDiff } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { hiddenIn, unhideInView } from '../../session/hidden.ts';
 import { oneStep } from '../../session/history.ts';
-import { shownDiff } from '../../session/sada-okna.ts';
 import type { Session } from '../../session/session.ts';
 import { openWorkingSet, switchSet } from '../../session/sets.ts';
 import { windowSet, type WindowSet } from '../../session/window-set.ts';
@@ -78,7 +77,7 @@ function WorkingItems({ s, close }: { s: Session; close: () => void }) {
 
 /** Návrat k sadě a prvky, které neskrývá sada, ale pohled sám. */
 function ViewItems({ s, ws, close }: { s: Session; ws: WindowSet; close: () => void }) {
-  const changed = shownDiff(s.model.display, ws.view).length;
+  const changed = viewDiff(s.model.display, ws.view).length;
   const hidden = hiddenIn(s, ws.view.id).length;
   return (
     <>
@@ -110,7 +109,7 @@ function Face({ s, ws }: { s: Session; ws: WindowSet | null }) {
       </>
     );
   const name = styleName(s, ws.view.styleId);
-  const changed = shownDiff(s.model.display, ws.view).length > 0;
+  const changed = viewDiff(s.model.display, ws.view).length > 0;
   return (
     <>
       <span class="muted">Sada</span> <b data-testid="set-name">{name}</b>
@@ -129,7 +128,7 @@ function Face({ s, ws }: { s: Session; ws: WindowSet | null }) {
   );
 }
 
-export function WindowSetMenu({ s }: { s: Session }) {
+export function SetMenu({ s }: { s: Session }) {
   const ws = windowSet(s);
   const title = ws
     ? `Sada okna, ve kterém pracuješ: ${ws.what}`

@@ -9,7 +9,7 @@ skupiny: [Místnost]
 **Místnost** je prostor mezi stěnami (v Revitu Room, v Archicadu Zóna). Ukládá se jen bod uvnitř, číslo,
 název a výška – obrys, plocha podle ČSN 73 4301, obvod a objem se vždy počítají z vnitřních líců stěn
 a přepočítají se při každé změně stěn. **Razítko** (popiska) místnosti ukazuje číslo, název a plochu; které
-údaje ukazuje, je nastavení stylu. Otvor ve stropě nad schodištěm se do plochy horní místnosti nepočítá –
+údaje ukazuje, je nastavení sady. Otvor ve stropě nad schodištěm se do plochy horní místnosti nepočítá –
 schodiště má plochu jen ve spodním podlaží. V podkroví končí malba a obklad na šikmině a podhled jde po ní.
 
 ## Jak na to
@@ -42,7 +42,7 @@ schodiště má plochu jen ve spodním podlaží. V podkroví končí malba a ob
   Plocha se počítá podle stavu místnosti: *stávající* a *bourání* ze stěn před přestavbou, *nový* ze stěn po ní.
   Mění-li se přestavbou velikost místnosti, označ starou jako *bourání* a založ novou.
   Nový výpis místností bourané nepočítá, viz [bourané ve výkazech](napoveda:vypis-oken-dveri).
-- **Vlastní barva** místnosti je v info boxu vidět jako *Vlastní vzhled* s tlačítkem **Vrátit podle stylu**.
+- **Vlastní barva** místnosti je v info boxu vidět jako *Vlastní vzhled* s tlačítkem **Vrátit podle sady**.
 
 ## Odkazová čára popisky
 
@@ -59,7 +59,7 @@ Když je místnost malá (WC, komora), dej razítko **vedle** a od něj vede **o
 - **Odebrání lomu:** pravý klik na lom → *Odebrat lom*, při tažení lomu klávesa `Del`, nebo lom srovnej do
   přímky se sousedy – zmizí sám. **Rovná čára (bez lomů)** v info boxu odebere všechny.
 - Konec čáry posunutý jinam zůstane, kde je; **Konec do bodu místnosti** ho vrátí.
-- Čára jde s místností při přesunu, kopii i zrcadlení. Ve stylu ji hromadně skryješ položkou **Odkaz popisky
+- Čára jde s místností při přesunu, kopii i zrcadlení. V sadě ji hromadně skryješ položkou **Odkaz popisky
   místnosti** (panel Vrstvy → Místnosti).
 
 Vyzkoušej: [scéna Místnosti – popiska vedle malé místnosti](ukazka:mistnost-odkaz).

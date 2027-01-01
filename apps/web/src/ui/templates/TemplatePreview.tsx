@@ -24,7 +24,7 @@ export function TemplatePreview({ id }: { id: string }) {
   if ('error' in p) return <p class="template-preview bad">{p.error}</p>;
   return (
     <dl class="template-preview" data-testid="template-preview">
-      <dt>Styly</dt>
+      <dt>Sady</dt>
       <dd>{p.styles.join(', ')}</dd>
       <dt>Podlaží</dt>
       <dd>{p.storeys.join(', ')}</dd>

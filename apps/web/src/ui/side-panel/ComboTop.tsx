@@ -1,6 +1,5 @@
 // Vrstvy v pravém panelu R6 (maketa): nahoře výběr kombinace vrstev a vedle jedna nabídka (uložit, přejmenovat,
 // přepsat, smazat, nastavení). Příkazy i názvy akcí jsou společné s patičkou dnešního panelu (ComboFooter.tsx).
-import { slovo } from '../../session/sada-okna.ts';
 import type { Session } from '../../session/session.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
 import { openDisplaySettings } from '../display-settings/state.ts';
@@ -58,7 +57,7 @@ export function ComboTop(p: { s: Session; view: ComboViewOf; plan: boolean; styl
                   <MenuItem
                     testid="layers-display-settings"
                     label="Nastavení zobrazení…"
-                    title={`Všechny položky kresby a významy čar, ${slovo('styly', 'sady')} vedle sebe`}
+                    title={`Všechny položky kresby a významy čar, sady vedle sebe`}
                     onClick={() => (close(), openDisplaySettings(s))}
                   />
                   <MenuItem

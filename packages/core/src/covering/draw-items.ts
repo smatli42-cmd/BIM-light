@@ -14,7 +14,7 @@ export const COVERING_ITEMS = [
     label: 'Barva podlahy v půdorysu',
     description:
       'Půdorys: plná výplň místnosti barvou úpravy podlahy (dlažba, parkety, stěrka) pod vším ostatním – ' +
-      'jako Cover fill v Archicadu. Ve výchozích stylech vypnutá.',
+      'jako Cover fill v Archicadu. Ve výchozích sadách vypnutá.',
     views: ['plan'],
     defaults: NEVER,
   },

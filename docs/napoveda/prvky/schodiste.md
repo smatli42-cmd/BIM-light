@@ -277,12 +277,12 @@ podlahu. Když v podlaží nad leží nástup ramene přesně pod hranou podlahy
 podlaží**: schodiště, které navazuje na schodiště pod sebou (začíná ve výšce jeho konce a leží nad ním), číslo
 pokračuje (po 18 výškách dolního začne horní číslem 19). Ukázka: `?ukazka=schodiste-pulkrouzek-cisla`.
 
-**Značka schodiště** (info box vybraného schodiště) patří **stylu pohledu**, ne schodišti – změna platí pro všechna
-schodiště v pohledech s tímto stylem: *Zlom* (se zalomením / dvojitá šikmá / jednoduchá / bez), *Popis* (po ramenech /
+**Značka schodiště** (info box vybraného schodiště) patří **sady pohledu**, ne schodišti – změna platí pro všechna
+schodiště v pohledech s touto sadou: *Zlom* (se zalomením / dvojitá šikmá / jednoduchá / bez), *Popis* (po ramenech /
 jeden za schodiště / bez), *Čísla stupňů* (první a poslední / všechna / bez), *Číslování* (průběžně od
 nejnižšího podlaží / každé schodiště od 1) a *Výstupní čára i přes podestu*.
 Typ schodiště určuje *Zobrazit* (obě části / jen pod / jen nad rovinou řezu / celé plně), *Rovinu řezu nad
-nástupem*, *Úhel* čáry řezu a může zlom určit sám (*Čára řezu* jiná než „podle stylu“).
+nástupem*, *Úhel* čáry řezu a může zlom určit sám (*Čára řezu* jiná než „podle sady“).
 
 **Tloušťka čar:** celé schodiště se v půdorysu kreslí tenkou čarou (pero 1) pod i nad rovinou řezu; nad ní
 dvojčerchovaně, zakryté díly čárkovaně. Pero změníš v [Nastavení zobrazení](napoveda:nastaveni-zobrazeni) ›
@@ -310,7 +310,7 @@ ručně: kóty i řez se počítají ze schodiště a jdou s ním, když stopu u
   u nástupu ke stropu. **Točité a vřetenové** schodiště se neřeže – čára řezu leží vně a schodiště je celé
   v pohledu.
 
-Popis ramen v řezu vypneš ve stylu: *Značka schodiště › Popis ramen v řezu*.
+Popis ramen v řezu vypneš v sadě: *Značka schodiště › Popis ramen v řezu*.
 
 **Materiály dílů v řezu a priority spojování:** každý díl skladby (těleso, stupnice, podstupnice, schodnice) se
 v řezu kreslí šrafou a barvou svého materiálu (ve střední a jemné podrobnosti; v hrubé jen obrys). Kde se
@@ -331,7 +331,7 @@ vyber schodiště a **táhni popis** nebo **čáru zlomu** – zlom skáče po s
 zadáš *Zlom na stupni č.*, natočení zlomu a popisu; *Zamknout úpravu* zakáže změny, *Obnovit výchozí* vrátí zlom
 podle roviny řezu a popis na místo. Úprava patří schodišti a jde s ním.
 
-**Podlaží nad:** ve stylu *Značka schodiště › Podlaží nad* zvolíš *celé schodiště* (výchozí) nebo *jen od
+**Podlaží nad:** v sadě *Značka schodiště › Podlaží nad* zvolíš *celé schodiště* (výchozí) nebo *jen od
 zlomu výš* – v půdorysu podlaží nad je pak vidět jen část nad zlomem se zlomem.
 
 **Typický postup:** nakresli schodiště → *Okótovat schodiště* → *Řez schodištěm* → *Detaily* → *Výpis

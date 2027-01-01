@@ -18,7 +18,6 @@ import { ScaleSelect } from '../ScaleSelect.tsx';
 import { fitTabs, stripShares } from './fit-tabs.ts';
 import { TAB_KINDS, tabGroups, type TabGroup } from './tab-groups.ts';
 import { TabMark, tabIcon, tabLabel } from './WindowTabs.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 /** Šířka textu v písmu lišty (tučně – otevřená záložka je tučná, ať se nic nezkrátí). */
 let ctx: CanvasRenderingContext2D | null = null;
@@ -240,10 +239,7 @@ export function TabStrip({ s }: { s: Session }) {
       <IconButton
         icon="view-new"
         label="Nový pohled z okna"
-        description={slovo(
-          'Uloží, co okno ukazuje, jako nový pohled (podlaží, styl, měřítko, úpravy; ze 3D okna i kameru) a hned ho otevře.',
-          'Uloží, co okno ukazuje, jako nový pohled (podlaží, sada, měřítko, úpravy; ze 3D okna i kameru) a hned ho otevře.',
-        )}
+        description="Uloží, co okno ukazuje, jako nový pohled (podlaží, sada, měřítko, úpravy; ze 3D okna i kameru) a hned ho otevře."
         testid="new-view-open"
         onClick={() => newViewFromWindow(s)}
       />

@@ -68,7 +68,7 @@ function styleFromView(d: DisplaySettings, view: GraphicView, style: Style, name
 
 export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
   name: 'style.saveFromView',
-  label: 'Uložit jako styl',
+  label: 'Uložit jako sadu',
   description:
     'Uloží aktuální stav pohledu (styl + místní úpravy včetně pravidel pohledu a filtru rekonstrukce) jako ' +
     'nový styl a pohled ho začne používat (bude „beze změn“). viewId = půdorys, řez nebo pohled na fasádu. ' +

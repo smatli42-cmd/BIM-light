@@ -5,7 +5,7 @@ oddil: Začínáme
 poradi: 25
 ---
 **Převzít nastavení** přenese do otevřeného projektu vybrané části nastavení z [šablony](napoveda:sablony-projektu)
-nebo z jiného projektu: styly, vrstvy a jejich kombinace, pravidla, pera a významy čar, šrafy, materiály,
+nebo z jiného projektu: sady, vrstvy a jejich kombinace, pravidla, pera a významy čar, šrafy, materiály,
 skladby, typy stěn, desek, oken…, profily, styly čel, značky 2D, razítka, loga, Moje atypy, předlohy podhledů, uložené pohledy a složky. Prvky modelu se nepřenášejí ani nemění. Vzor je
 *Transfer Project Standards* v Revitu a *Správce atributů* v Archicadu.
 
@@ -16,10 +16,10 @@ další verze. Oba směry jsou jeden dialog a jedno pravidlo slučování.
 
 - **Soubor › Převzít nastavení…** – nahoře vyber **zdroj**: šablonu, jiný projekt uložený v tomto prohlížeči,
   nebo **Ze souboru…** (`.bim` projekt nebo `.bimtpl` šablona).
-- Seznam je po **částech** (Styly, Typy stěn, Materiály…). Část zaškrtni celou, nebo ji rozbal šipkou a vyber
+- Seznam je po **částech** (Sady, Typy stěn, Materiály…). Část zaškrtni celou, nebo ji rozbal šipkou a vyber
   jednotlivé položky. U každé položky je **stav** proti tvému projektu (*nové*, *liší se*, *stejné*) a co se
   stane (*přidá se*, *přepíše se*, *zůstane*).
-- **Závislosti jdou samy** – styl si vezme svou kombinaci vrstev, pravidla a šrafy, typ své materiály, značka
+- **Závislosti jdou samy** – sada si vezme svou kombinaci vrstev, pravidla a šrafy, typ své materiály, značka
   2D a razítko svou kresbu, styl čela profil a materiál.
   V seznamu jsou zaškrtnuté šedě se slovem *závislost*.
 - **Při stejném názvu** s jiným obsahem máš tři režimy, u každé části zvlášť (nebo jeden pro všechno dole):
@@ -34,7 +34,7 @@ další verze. Oba směry jsou jeden dialog a jedno pravidlo slučování.
 
 Model se převzetím nemění – s jedinou výjimkou: když necháš **přepsat typ** (stěny, desky, okna…), změní se
 všechny prvky, které ho používají. Dialog to u položky vždy vyznačí „⚠ změní 14 prvků“ a ve shrnutí sečte;
-u stylu podobně „⚠ změní 7 pohledů“. Proto jsou typy ve výchozím stavu *jen nové*.
+u sady podobně „⚠ změní 7 pohledů“. Proto jsou typy ve výchozím stavu *jen nové*.
 
 ## Značky 2D, razítka a loga
 
@@ -59,7 +59,7 @@ které projekt nemá, se přeskočí a dialog to pod částí napíše. Podlaž�
 ## Uložit do šablony
 
 **Soubor › Uložit do šablony…** je stejný dialog obráceně: zdroj je otevřený projekt, cíl uložená šablona
-(vestavěné šablony přepsat nejdou). Vyber, co do šablony patří – třeba jen jeden upravený styl – a potvrď.
+(vestavěné šablony přepsat nejdou). Vyber, co do šablony patří – třeba jen jeden upravená sada – a potvrď.
 Šablona se uloží jako **další verze** a projekt si zapíše, že její stav zná. Na rozdíl od *Uložit jako
 šablonu… › přepsat* se zbytek šablony nemění.
 
@@ -84,9 +84,9 @@ a okno píše, kolika prvků se to dotkne; bez potvrzení se nic nestane. Samo s
 
 ## Typický postup – nový standard do rozpracovaného projektu
 
-1. Otevři ukázku [převzít nastavení](ukazka:prevzit): styl Projekt má dvojnásobnou šrafu, typ „Zdivo 300“
+1. Otevři ukázku [převzít nastavení](ukazka:prevzit): sada Projekt má dvojnásobnou šrafu, typ „Zdivo 300“
    jinou značku než šablona.
-2. *Soubor › Převzít nastavení…*, zdroj „Ukázková – rodinný dům“. Zaškrtni **Styly** – Projekt se přepíše,
+2. *Soubor › Převzít nastavení…*, zdroj „Ukázková – rodinný dům“. Zaškrtni **Sady** – Projekt se přepíše,
    „Pro statika“ (šablona ho nemá) zůstane.
 3. Zaškrtni **Typy stěn**: „Zdivo 300“ ve výchozím režimu zůstane. Přepni u části režim na *přepsat* – řádek
    ohlásí ⚠ změní 4 prvky.

@@ -37,7 +37,7 @@ Typicky: vpusť metr od atiky – klikni na ni, na číslo k atice a napiš 1000
 
 - **Půdorys** (podlaží nad střechou, např. *Střecha*): v každé ploše šipka spádu dolů s hodnotou „2 %“,
   hřbety a úžlabí tenkou čárkovanou čarou, vpusti kroužkem s křížkem. Jsou to položky kresby desky
-  (*Šipky spádu*, *Hřbety a úžlabí spádu*, *Vpusti*) – styl je vypne nebo jim dá jiné pero.
+  (*Šipky spádu*, *Hřbety a úžlabí spádu*, *Vpusti*) – sada je vypne nebo jim dá jiné pero.
 - **Řez:** spádová vrstva má proměnnou tloušťku, vrstvy nad ní jdou šikmo. **3D** ukáže skloněný povrch.
 - **Výšková kóta** v půdorysu i v řezu ukáže výšku povrchu v kótovaném bodě.
 - **IFC:** deska je `IfcSlab` typu ROOF, vpusť `IfcWasteTerminal` druhu ROOFDRAIN ve svém podlaží: válec o světlosti DN

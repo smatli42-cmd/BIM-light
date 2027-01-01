@@ -16,7 +16,7 @@ import { putView3d, view3dOf } from './view-3d.ts';
 
 export const view3dSetStyle = defineCommand<{ viewId: Id; styleId: Id }>({
   name: 'view3d.setStyle',
-  label: 'Styl 3D pohledu',
+  label: 'Sada 3D pohledu',
   description:
     'Přepne styl 3D pohledu; místní úpravy (vrstvy) zůstanou u původního stylu a vrátí se s ním, stejný styl znovu je zruší.',
   group: 'Zobrazení',

@@ -84,7 +84,7 @@ test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
     await page.getByTestId('ds-style-delete-to').selectOption({ label: 'Projekt' });
     await page.getByTestId('ds-style-delete-ok').click();
     expect(await styleNames(page)).toEqual(['Studie', 'Projekt', 'Bourací práce', 'Elektro', 'Nábytek']);
-    await expect(page.getByTestId('style-state')).toContainText('styl: Projekt');
+    await expect(page.getByTestId('style-state')).toContainText(/sada: Projekt$/);
   });
 
   test('navrh-sablony-pohledy / část 2.1: pořadí a skrytí v přepínači sad, výchozí fáze stylu v liště', async ({

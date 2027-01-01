@@ -1,15 +1,13 @@
 // Horní lišta (revize rozhraní R2, schválená varianta A): BIM-light | Soubor ▾ | název projektu | Sada ▾ |
-// Zpět / Znovu … Nastavení ▾. Sady (styly) a jejich nastavení jsou v jedné nabídce, motiv, podklad a velikost
+// Zpět / Znovu … Nastavení ▾. Sada okna a její nastavení jsou v jedné nabídce (SetMenu.tsx), motiv, podklad a velikost
 // rozhraní v Nastavení (skupina Program).
-import { CORE_NAME, isViewModified, styleOfView, switcherStyles } from '@bim-light/core';
-import { canRedo, canUndo, oneStep, undoFloor } from '../../session/history.ts';
+import { CORE_NAME } from '@bim-light/core';
+import { canRedo, canUndo, undoFloor } from '../../session/history.ts';
 import { setLook } from '../../session/look.ts';
 import { openPriorities } from '../../session/priorities-dialog.ts';
 import { isDirty, projectTitle } from '../../session/project.ts';
-import { windowSection, windowSite } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { canUndoStroke } from '../../session/stroke.ts';
-import { currentSet, switchSet } from '../../session/sets.ts';
 import { UI_SIZES } from '../../session/ui-scale.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
 import { openDisplaySettings } from '../display-settings/state.ts';
@@ -26,89 +24,8 @@ import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import { useSession } from '../use-session.ts';
 import { AboutProjectItem, PanelModeItems } from '../side-panel/SettingsItems.tsx';
-import { sadaOkna } from '../../session/sada-okna.ts';
-import { WindowSetMenu } from './SetMenu.tsx';
+import { SetMenu } from './SetMenu.tsx';
 import { DevLink, projectHint, ReleaseMark } from './top-bar-parts.tsx';
-
-/** Nová sada = kopie té, ve které se pracuje (příkaz style.create), a hned se do ní přepne. */
-function newSet(s: Session) {
-  const name = window.prompt('Název nové sady:', 'Nová sada')?.trim();
-  if (!name) return;
-  oneStep(s, 'Nová sada', () => {
-    const r = s.run('style.create', { name, fromStyleId: currentSet(s) });
-    const id = r.ok ? r.created[0] : undefined;
-    if (id) switchSet(s, id);
-  });
-}
-
-/** Sady zobrazení v nabídce Sada ▾ (skrytá aktuální sada se ukáže taky). */
-function SetList({ s, set, close }: { s: Session; set: string; close: () => void }) {
-  const d = s.model.display;
-  const list = switcherStyles(d).concat(d.styles[set]?.hidden ? [d.styles[set]] : []);
-  return (
-    <>
-      {list.map((st) => (
-        <MenuItem
-          key={st.id}
-          testid={`style-${st.name}`}
-          label={st.name}
-          checked={st.id === set}
-          title={`Pracovní okno podlaží v sadě ${st.name} (uložené pohledy se nemění)`}
-          onClick={() => (close(), switchSet(s, st.id))}
-        />
-      ))}
-    </>
-  );
-}
-
-/** Sada ▾: sady zobrazení (styl pracovního okna), Vrátit ke stylu, Nastavení stylu, Nová sada. */
-function SetMenu({ s }: { s: Session }) {
-  const set = currentSet(s);
-  const d = s.model.display;
-  const sec = windowSection(s, s.active);
-  const style = sec ? styleOfView(d, sec) : styleOfView(d, s.view);
-  const modified = !sec && !windowSite(s, s.active) && isViewModified(s.view);
-  const face = (
-    <>
-      <span class="muted">Sada</span> <b data-testid="set-name">{d.styles[set]?.name ?? style.name}</b>
-      {modified && <span title="Pohled je proti stylu upravený"> *</span>} ▾
-      <span data-testid="style-state" hidden>
-        {sec ? `řez: ${sec.name} · ` : s.view.saved ? `pohled: ${s.view.name} · ` : ''}styl: {style.name}
-        {modified ? ' (upraveno)' : ''}
-      </span>
-    </>
-  );
-  return (
-    <Dropdown
-      class="btn tb-set"
-      testid="set-open"
-      title={`Sada zobrazení pracovního okna${sec ? ` (řez ${sec.name})` : ''}: ${style.name}`}
-      button={face}
-    >
-      {(close) => (
-        <>
-          <SetList s={s} set={set} close={close} />
-          <MenuSep />
-          {modified && (
-            <MenuItem
-              testid="style-reset"
-              label="Vrátit pohled ke stylu"
-              onClick={() => (close(), s.run('view.resetToStyle', { viewId: s.view.id }))}
-            />
-          )}
-          <MenuItem
-            testid="style-settings"
-            icon="settings"
-            label="Nastavení stylu…"
-            title="Podrobnost, čáry, kóty, vrstvy, přepisy"
-            onClick={() => (close(), openDisplaySettings(s))}
-          />
-          <MenuItem testid="set-new" label="Nová sada…" onClick={() => (close(), newSet(s))} />
-        </>
-      )}
-    </Dropdown>
-  );
-}
 
 function ProgramItems({ s, close }: { s: Session; close: () => void }) {
   const dark = s.theme === 'dark';
@@ -230,10 +147,7 @@ export function TopBar({ s }: { s: Session }) {
         {projectTitle(s)}
         {isDirty(s) && <span title="Neuložené změny">&nbsp;*</span>}
       </span>
-      {!editedCabinet(s) &&
-        !editedAssembly(s) &&
-        !editedTemplate(s) &&
-        (sadaOkna() ? <WindowSetMenu s={s} /> : <SetMenu s={s} />)}
+      {!editedCabinet(s) && !editedAssembly(s) && !editedTemplate(s) && <SetMenu s={s} />}
       <span class="spacer" />
       <div class="tool-group">
         <IconButton

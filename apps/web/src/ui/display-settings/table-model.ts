@@ -20,7 +20,6 @@ import {
   type Reason,
 } from '@bim-light/core';
 import { columnsFor, styleColumns, type Column, type ColumnMode, type TableView } from './columns.ts';
-import { slovo } from '../../session/sada-okna.ts';
 
 export type { Column, ColumnMode, ColumnTarget, TableView } from './columns.ts';
 
@@ -113,11 +112,8 @@ function meaningTable(model: Model): Pick<Table, 'columns' | 'rows'> {
     {
       id: 'project',
       name: 'Tabulka projektu',
-      hint: slovo(
-        'Platí ve všech stylech, které význam nemají jinak',
-        'Platí ve všech sadách, které význam nemají jinak',
-      ),
-      info: [slovo('všechny styly', 'všechny sady')],
+      hint: 'Platí ve všech sadách, které význam nemají jinak',
+      info: ['všechny sady'],
       target: { kind: 'project' },
       editable: true,
     },

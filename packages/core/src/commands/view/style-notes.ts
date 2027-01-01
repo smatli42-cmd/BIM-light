@@ -30,14 +30,12 @@ export function styleNotes(m: Model, was: GraphicView, now: GraphicView): string
   return [
     ...(left
       ? [
-          `${was.name}: místní úpravy zobrazení (${left}) zůstaly u stylu ${style(was.styleId)}, s ním se vrátí.`,
+          `${was.name}: místní úpravy zobrazení (${left}) zůstaly u sady ${style(was.styleId)}, s ním se vrátí.`,
         ]
       : []),
-    ...(back
-      ? [`${was.name}: se stylem ${style(now.styleId)} se vrátily jeho místní úpravy (${back}).`]
-      : []),
+    ...(back ? [`${was.name}: se sadou ${style(now.styleId)} se vrátily jeho místní úpravy (${back}).`] : []),
     ...(combo
-      ? [`${was.name}: ${combo.label} se zrušila, vrstvy jsou podle stylu ${style(now.styleId)}.`]
+      ? [`${was.name}: ${combo.label} se zrušila, vrstvy jsou podle sady ${style(now.styleId)}.`]
       : []),
   ];
 }

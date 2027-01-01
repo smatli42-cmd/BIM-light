@@ -28,10 +28,10 @@ export function editableViewOf(m: Model, id: Id): View {
   const v = viewOf(m, id);
   if (v.locked) {
     const style = m.display.styles[v.styleId]?.name ?? '';
-    fail('invalid', `Pohled ${v.name} je zamčený na styl ${style} – odemkněte ho, nebo upravte styl`);
+    fail('invalid', `Pohled ${v.name} je zamčený na sadu ${style} – odemkněte ho, nebo upravte sadu`);
   }
   return v;
 }
 
 export const styleOf = (m: Model, id: Id): Style =>
-  m.display.styles[id] ?? fail('not-found', `Styl ${id} neexistuje`);
+  m.display.styles[id] ?? fail('not-found', `Sada ${id} neexistuje`);

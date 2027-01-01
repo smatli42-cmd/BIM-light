@@ -1,4 +1,4 @@
-// Lišta ukazuje sadu okna, na které se dívám (rozhodnutí uživatele 2027-01-01). Přepínač `sada-okna` je tu zapnutý.
+// Lišta ukazuje sadu okna, na které se dívám (rozhodnutí uživatele 2027-01-01).
 import type { Id } from '@bim-light/core';
 import { buildSample, findSample, sequentialIds, workingViewOf } from '@bim-light/core';
 import { describe, expect, it, vi } from 'vitest';
@@ -10,13 +10,9 @@ import { Session } from './session.ts';
 import { openWorkingSet } from './sets.ts';
 import { activate, openInActive, setLayout } from './windows.ts';
 
-vi.mock('../flags.ts', async (real) => ({
-  ...(await real<typeof import('../flags.ts')>()),
-  flag: () => true,
-}));
 installPanelDom();
 const { windowSet } = await import('./window-set.ts');
-const { WindowSetMenu } = await import('../ui/layout/SetMenu.tsx');
+const { SetMenu } = await import('../ui/layout/SetMenu.tsx');
 
 const R = 'koncepce-rozhrani 4 (sada okna 2027-01-01)';
 
@@ -121,7 +117,7 @@ describe(R, () => {
 
 describe(`${R}: nabídka`, () => {
   const menu = (x: Setup) => {
-    const p = panel(() => <WindowSetMenu s={x.s} />);
+    const p = panel(() => <SetMenu s={x.s} />);
     p.click('set-open');
     return p;
   };

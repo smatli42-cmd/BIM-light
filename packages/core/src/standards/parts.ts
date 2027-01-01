@@ -51,7 +51,7 @@ const plain = (key: RecordPart, label: string, group: StandardsGroup): Standards
 });
 
 export const STANDARDS_PARTS: readonly StandardsPart[] = [
-  display('styles', 'Styly'),
+  display('styles', 'Sady'),
   display('layerCombinations', 'Kombinace vrstev'),
   display('layers', 'Vrstvy a skupiny anotací'),
   display('overrideCombinations', 'Kombinace přepisů a fáze'),

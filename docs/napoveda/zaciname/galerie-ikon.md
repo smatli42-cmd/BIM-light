@@ -5,7 +5,7 @@ oddil: Začínáme
 poradi: 30
 ---
 **Galerie ikon** ukazuje všechny ikony programu. Otevře se v **Nastavení ▾ › Pro vývoj › Galerie ikon** nebo adresou
-`…/BIM-light/#ikony`. Pravidla stylu ikon (mřížka 24, čáry bez výplní, šrafa jen čarami, jen 2D) jsou
+`…/BIM-light/#ikony`. Pravidla sady ikon (mřížka 24, čáry bez výplní, šrafa jen čarami, jen 2D) jsou
 v koncepci rozhraní, část 6a.
 
 ## Co v galerii je

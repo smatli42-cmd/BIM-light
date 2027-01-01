@@ -49,7 +49,7 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení (NZ2)'
     await page.getByTestId('ds-color').fill('#00aa00');
     expect(await item(page, 'Studie', 'wall.above')).toMatchObject({ color: '#00aa00', modified: true });
     expect((await html('Studie')).toLowerCase()).toContain('#00aa00');
-    await expect(page.getByTestId('ds-why')).toContainText('styl Studie');
+    await expect(page.getByTestId('ds-why')).toContainText('sada Studie');
     // Obnovit ve všech stylech = jeden příkaz: Studie i Projekt bez barvy.
     await page.getByTestId('ds-reset-row').click();
     expect(await item(page, 'Studie', 'wall.above')).toMatchObject({ modified: false });
@@ -87,7 +87,7 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení (NZ2)'
     await openDialog(page);
     await page.getByTestId('ds-group-Okna').click();
     await page.getByTestId('ds-mode-view').check();
-    await expect(page.getByTestId('ds-view-changed')).toHaveText('● upraveno oproti stylu (1)');
+    await expect(page.getByTestId('ds-view-changed')).toHaveText('● upraveno oproti sadě (1)');
     await page.getByTestId('ds-col-more-Tento pohled').click();
     await page.getByTestId('ds-col-action-reset').click();
     await expect(page.getByTestId('ds-view-changed')).toHaveCount(0);

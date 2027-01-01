@@ -12,7 +12,7 @@ nekreslí ručně.
 
 ## Co se kreslí v jaké podrobnosti
 
-Podrobnost řezu určuje styl: *Nastavení zobrazení* › název stylu ▾ › *Předloha podrobnosti*.
+Podrobnost řezu určuje sada: *Nastavení zobrazení* › název sady ▾ › *Předloha podrobnosti*.
 
 - *hrubá* – jen obdélník hloubky rámu přes výšku otvoru a osa skla (jako značka).
 - *střední* – průřez rámu dole i nahoře perem řezu, křídlo a parapety perem pohledu, sklo jednou čarou,

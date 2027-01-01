@@ -20,7 +20,6 @@ import { DimensionFields } from './DimensionFields.tsx';
 import { FontPicker } from './FontPicker.tsx';
 import { TextStyleFields } from './TextStyleFields.tsx';
 import { oneStep } from '../../session/history.ts';
-import { slovo } from '../../session/sada-okna.ts';
 
 export { openDimensionSettings } from '../../session/dimension-settings-dialog.ts';
 
@@ -29,11 +28,11 @@ const close = closeDimensionSettings;
 /** Nový styl ze stylu pohledu i s jeho místní úpravou kót; pohled nebo řez ho začne používat. */
 function saveAsStyle(s: Session, v: LookView, sectionId: string | null) {
   const style = styleOfView(s.model.display, v);
-  const name = window.prompt(slovo('Název nového stylu', 'Název nové sady'), `${style.name} – kóty`)?.trim();
+  const name = window.prompt('Název nové sady', `${style.name} – kóty`)?.trim();
   if (!name) return;
   const keys = localKeys(v, DIMENSION_DIALOG_ITEMS);
   const items = Object.fromEntries(keys.map((k) => [k, v.local.items?.[k]]));
-  oneStep(s, slovo('Nový styl z nastavení kót', 'Nová sada z nastavení kót'), () => {
+  oneStep(s, 'Nová sada z nastavení kót', () => {
     const r = s.run('style.create', { name, fromStyleId: style.id, items });
     const id = r.ok ? r.created[0] : undefined;
     if (id && sectionId) s.run('section.update', { sectionId, styleId: id });
@@ -48,7 +47,7 @@ const reset = (s: Session, v: LookView) =>
     setLookItems(s, v, dimensionFormPatches({ color: null }));
   });
 
-/** Tlačítka okna: Výchozí (ČSN), Uložit jako styl…, Hotovo. */
+/** Tlačítka okna: Výchozí (ČSN), Uložit jako sadu…, Hotovo. */
 function Actions({ s, v, sectionId }: { s: Session; v: LookView; sectionId: string | null }) {
   return (
     <div class="dim-settings-actions">
@@ -60,7 +59,7 @@ function Actions({ s, v, sectionId }: { s: Session; v: LookView; sectionId: stri
         Výchozí (ČSN)
       </button>
       <button data-testid="dim-settings-save" onClick={() => saveAsStyle(s, v, sectionId)}>
-        Uložit jako styl…
+        Uložit jako sadu…
       </button>
       <button data-testid="dim-settings-done" onClick={() => close(s)}>
         Hotovo
@@ -93,21 +92,16 @@ export function DimensionSettingsDialog({ s }: { s: Session }) {
         }}
       >
         <div class="find-head">
-          <strong>
-            Nastavení kót · {slovo('styl', 'sada')} {style.name}
-          </strong>
+          <strong>Nastavení kót · sada {style.name}</strong>
           <span class="muted">
             {own
               ? 'Pohled má část kót upravenou místně, ta se mění jen v něm; Ctrl+Z změnu vrátí.'
-              : slovo(
-                  'Platí pro všechny pohledy a řezy se stylem; Ctrl+Z změnu vrátí.',
-                  'Platí pro všechny pohledy a řezy v této sadě; Ctrl+Z změnu vrátí.',
-                )}
+              : 'Platí pro všechny pohledy a řezy v této sadě; Ctrl+Z změnu vrátí.'}
           </span>
           <IconButton icon="close" label="Zavřít" testid="dim-settings-close" onClick={() => close(s)} />
         </div>
         <fieldset class="dim-settings-font">
-          <legend>{slovo('Písmo výkresu stylu', 'Písmo výkresu sady')}</legend>
+          <legend>Písmo výkresu sady</legend>
           <FontPicker
             testid="style-drawingFont"
             label="Písmo textů výkresu"

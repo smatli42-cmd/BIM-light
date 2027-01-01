@@ -62,7 +62,7 @@ describe('maketa-editor-popisek / souhrny a věty', () => {
     expect(shapeSummary(circle)).toBe('kolečko 8 mm');
     expect(shapeSummary(text)).toBe('polička · písmo 2,5 mm');
     expect(textSummary({ ...circle, shape: { ...circle.shape, fill: null } }, 2)).toBe(
-      'podle stylu · 2,5 mm · pero 2 · bez výplně',
+      'podle sady · 2,5 mm · pero 2 · bez výplně',
     );
     expect(leaderSummary(text)).toBe('automaticky · rovná · tečka');
     expect(leaderSummary({ ...text, leader: { ...text.leader, show: 'off' } })).toBe('nikdy');

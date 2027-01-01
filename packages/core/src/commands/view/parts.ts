@@ -67,7 +67,7 @@ function fromPreset(model: Model, p: CreateParams, preset: NewStylePreset, ids: 
 
 export const styleCreate = defineCommand<CreateParams>({
   name: 'style.create',
-  label: 'Nový styl',
+  label: 'Nová sada',
   description:
     'Založí nový styl s vlastní kombinací vrstev: kopii stylu fromStyleId (id v project.info), nebo z tovární ' +
     'předlohy preset (study = Studie, project = Projekt, electro = Elektro, empty = vše vidět bez přepisů); ' +
@@ -87,7 +87,7 @@ export const styleCreate = defineCommand<CreateParams>({
   run(model, p, ctx) {
     styleName(model.display, p.name);
     if ((p.fromStyleId === undefined) === (p.preset === undefined))
-      fail('invalid', 'Zadejte buď fromStyleId (kopie stylu), nebo preset (tovární předloha)');
+      fail('invalid', 'Zadejte buď fromStyleId (kopie sady), nebo preset (tovární předloha)');
     checkKeys(p.parts ?? {});
     const d = model.display;
     const ids = { style: ctx.newId(), combo: ctx.newId() };
@@ -109,7 +109,7 @@ export const styleCreate = defineCommand<CreateParams>({
 
 export const styleSetParts = defineCommand<{ styleId: Id; parts: Record<string, boolean | null> }>({
   name: 'style.setParts',
-  label: 'Co je ve stylu vidět',
+  label: 'Co je v sadě vidět',
   description:
     'Zapne / vypne podprvky kresby ve stylu najednou (směr otevírání a kování oken a dveří, parapety, popis…); ' +
     'null = výchozí podle podrobnosti. Platí pro všechny pohledy se stylem; seznam položek: dotaz style.parts.',

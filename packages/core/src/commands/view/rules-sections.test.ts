@@ -81,7 +81,7 @@ describe(`${P}: přepnutí stylu řekne, které místní úpravy odložilo`, () 
     f.run('display.setItems', { viewId: sectionId, items: { 'wall.above': { visible: false } } });
     expect(notes(f, 'section.update', { sectionId, styleId: back, scale: 50 })).toBe('');
     expect(notes(f, 'section.update', { sectionId, styleId: other })).toMatch(
-      /místní úpravy .* zůstaly u stylu/,
+      /místní úpravy .* zůstaly u sady/,
     );
     expect(notes(f, 'section.update', { sectionId, styleId: back })).toMatch(/se vrátily jeho místní úpravy/);
   });
@@ -91,6 +91,6 @@ describe(`${P}: přepnutí stylu řekne, které místní úpravy odložilo`, () 
     const viewId = view(f).id;
     const other = styles(f).find((s) => s.id !== view(f).styleId)!.id;
     f.run('display.setItems', { viewId, items: { 'wall.above': { visible: false } } });
-    expect(notes(f, 'view.setStyle', { viewId, styleId: other })).toMatch(/místní úpravy .* zůstaly u stylu/);
+    expect(notes(f, 'view.setStyle', { viewId, styleId: other })).toMatch(/místní úpravy .* zůstaly u sady/);
   });
 });

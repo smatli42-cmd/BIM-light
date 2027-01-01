@@ -8,7 +8,7 @@ import { defineQuery } from './types.ts';
 
 export const styleParts = defineQuery<{ styleId?: string; viewId?: string }, unknown>({
   name: 'style.parts',
-  label: 'Co je ve stylu vidět',
+  label: 'Co je v sadě vidět',
   description:
     'Katalog podprvků kresby (klíč, skupina, název, popis, výchozí ve Studii a v Projektu) se stavem: pro ' +
     'styl styleId (uložená hodnota nebo výchozí podle podrobnosti), nebo pro pohled viewId (včetně místní ' +
@@ -22,7 +22,7 @@ export const styleParts = defineQuery<{ styleId?: string; viewId?: string }, unk
       return partsOfView(m.display, v);
     }
     if (p.styleId) {
-      const s = m.display.styles[p.styleId] ?? fail('not-found', `Styl ${p.styleId} neexistuje`);
+      const s = m.display.styles[p.styleId] ?? fail('not-found', `Sada ${p.styleId} neexistuje`);
       return DRAWING_PARTS.map((d) => ({
         ...d,
         visible: s.items?.[d.key]?.visible ?? partDefault(d.key, s.detail === 'coarse'),

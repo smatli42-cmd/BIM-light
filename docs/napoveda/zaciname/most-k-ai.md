@@ -14,7 +14,7 @@ dohodnutý způsob, jak AI volá nástroje cizího programu.
 Nejlépe umí **schodiště** (vlastní sada nástrojů, etapa K0): AI nepočítá souřadnice stupňů, jen zadá stopu
 (kde jsou ramena a podesty) a pravidla dělení – stupně spočítá program. Podrobnosti o schodišti:
 [Schodiště](napoveda:schodiste). **Všechno ostatní, co jde udělat myší** (stěny, desky, podlaží, místnosti,
-okna a dveře, střechy, kóty, pohledy, styly…), AI udělá přes obecné nástroje: `command_find` najde příkaz
+okna a dveře, střechy, kóty, pohledy, sady…), AI udělá přes obecné nástroje: `command_find` najde příkaz
 programu a jeho parametry, `command_run` ho spustí – se stejnou kontrolou, rozdílem a krokem Zpět (čtení jde přes
 `query_run`, které nic nemění a nemusíš ho potvrzovat). Např.
 „zvětši budovu o metr doprava“: AI najde posun stěny, posune ji a desky, které stěnu sledují, jdou s ní.

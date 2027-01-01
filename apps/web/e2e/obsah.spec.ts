@@ -18,8 +18,10 @@ test.describe('koncepce-rozhrani / 4: Obsah, uložené pohledy a sady', () => {
     const views = Object.values((await model(page)).views);
     const saved = views.find((v) => v.saved)!;
     expect(saved.name).toBe('Půdorys 1.NP');
-    // Přepnutí sady: pracovní okno dostane styl Projekt, uložený pohled (Studie) zůstane; ve „Všech sadách“ je
+    // Lišta patří oknu (2027-01-01), proto nejdřív zpět do pracovního okna. Přepnutí sady: pracovní okno dostane
+    // sadu Projekt, uložený pohled (Studie) zůstane; ve „Všech sadách“ je
     // vidět dál (návrh ovládání pohledů, PO2), filtr sady Projekt ho skryje.
+    await page.getByTestId('back-to-working').click();
     await pickSet(page, 'Projekt');
     const after = (await model(page)).views;
     expect(after[saved.id]!.styleId).toBe(saved.styleId);

@@ -6,7 +6,6 @@ import { layerCombinationOf, styleOfView, type GraphicView, type Id } from '@bim
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { Button } from './kit/Button.tsx';
-import { slovo } from '../session/sada-okna.ts';
 
 /** Rozepsaný název; přejmenování drží kombinaci, u které začalo (pohled ji mezitím může přepnout). */
 export type Naming = { kind: 'new'; name: string } | { kind: 'rename'; name: string; id: Id | null } | null;
@@ -29,8 +28,7 @@ export function ComboSelect({ s, v, first }: { s: Session; v: ComboViewOf; first
       onChange={(e) => pick(e.currentTarget.value)}
     >
       <option value="">
-        {first ??
-          `${slovo('Výchozí stylu', 'Podle sady')} – ${d.layerCombinations[style.layerCombinationId]?.name ?? style.name}`}
+        {first ?? `Podle sady – ${d.layerCombinations[style.layerCombinationId]?.name ?? style.name}`}
       </option>
       {combos.map((c) => (
         <option key={c.id} value={c.id}>

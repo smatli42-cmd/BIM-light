@@ -75,7 +75,7 @@ export function layeredItems<K extends LayeredKind>(kind: K, w: Words) {
       label: `Výplň a šrafa materiálu ${w.of}`,
       description:
         `${where}: plocha vrstev v barvě a šrafě materiálu; tovární od střední podrobnosti. Skrytá = jen čáry ` +
-        '(a výplň stylu, ve Studii šedá); jen čáry šraf bez výplně vypíná položka Šrafy řezu.',
+        '(a výplň sady, ve Studii šedá); jen čáry šraf bez výplně vypíná položka Šrafy řezu.',
       defaults: FROM.medium,
       alsoIn: ['Šrafy'],
     },

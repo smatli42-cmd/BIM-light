@@ -107,7 +107,7 @@ describe(`${K} / část 2: Studie, Projekt, Elektro a vlastní styly`, () => {
     expect(f.model.display.overrideCombinations[project.overrideCombinationId]).toBeDefined();
     expect(() =>
       f.run('style.delete', { styleId: f.style('Studie'), replaceWith: f.style('Studie') }),
-    ).toThrow(/jiný/);
+    ).toThrow(/jiná/);
     f.run('style.delete', { styleId: f.style('Elektro'), replaceWith: f.style('Studie') });
     f.run('style.delete', { styleId: f.style('Nábytek'), replaceWith: f.style('Studie') });
     expect(() => f.run('style.delete', { styleId: f.style('Studie'), replaceWith: 'x' })).toThrow(/Poslední/);
@@ -146,7 +146,7 @@ describe(`${K} / část 2.1 a 2.3: vlastnosti stylu`, () => {
     f.run('style.setOptions', { styleId: f.style('Projekt'), hidden: true });
     f.run('style.setOptions', { styleId: f.style('Nábytek'), hidden: true });
     expect(() => f.run('style.setOptions', { styleId: f.style('Elektro'), hidden: true })).toThrow(
-      /přepínači/,
+      /nabídce/,
     );
   });
 

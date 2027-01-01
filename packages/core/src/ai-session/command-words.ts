@@ -45,6 +45,7 @@ export const AREA_WORDS: readonly (readonly [string, readonly string[]])[] = [
   ['rez', ['section', 'sectionPreset']],
   ['teren', ['levelDim', 'section']],
   ['styl', ['style']],
+  ['sad', ['style']],
   ['per', ['style', 'display']],
   ['materi', ['material']],
   ['skladb', ['composition']],

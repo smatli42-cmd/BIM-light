@@ -42,20 +42,20 @@ function checkOptions(model: Model, style: Style, p: StyleOptions): void {
   for (const [cat, v] of Object.entries(p.categoryDetail ?? {}))
     if (!(CATEGORIES as readonly string[]).includes(cat) || !['coarse', 'medium', 'fine'].includes(v))
       fail('invalid-params', `Podrobnost kategorie ${cat}: ${String(v)} neplatná`);
-  if (p.phaseFilterId === 'all') fail('invalid', 'Výchozí „vše“ stylu je null');
+  if (p.phaseFilterId === 'all') fail('invalid', 'Výchozí „vše“ sady je null');
   checkPhaseFilter(model, p.phaseFilterId);
   const ann = p.defaultAnnotationLayerId;
   if (ann !== undefined && d.layers[ann]?.kind !== 'annotation')
     fail('invalid', `Skupina anotací ${ann} neexistuje`);
   if (p.hidden === true && !style.hidden) {
     const shown = switcherStyles(d).filter((s) => !s.hidden && s.id !== style.id);
-    if (!shown.length) fail('invalid', 'Aspoň jeden styl musí zůstat v přepínači sad');
+    if (!shown.length) fail('invalid', 'Aspoň jedna sada musí zůstat v nabídce sad');
   }
 }
 
 export const styleSetOptions = defineCommand<StyleOptions>({
   name: 'style.setOptions',
-  label: 'Vlastnosti stylu',
+  label: 'Vlastnosti sady',
   description:
     'Nastaví vlastnosti stylu jako sady (chybějící zůstane): předloha podrobnosti (detail), kombinace vrstev ' +
     'a přepisů, podrobnost kategorií (categoryDetail, např. stěny hrubě) (id z style.summary / project.info), výchozí filtr rekonstrukce (phaseFilterId: předvolba fáze ' +

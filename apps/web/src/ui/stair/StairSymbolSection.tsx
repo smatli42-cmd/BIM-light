@@ -14,17 +14,13 @@ import {
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { Pick } from './StairFields.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 export function StairSymbolSection({ s }: { s: Session }) {
   const d = s.model.display;
   const checks = stairSymbolChecks(d, s.view);
   const put = (e: SymbolEdit) => s.run('display.setItems', { ...e });
   return (
-    <Section
-      title={`Značka schodiště (${slovo('styl', 'sada')} ${styleOfView(d, s.view).name})`}
-      testid="stair-symbol"
-    >
+    <Section title={`Značka schodiště (sada ${styleOfView(d, s.view).name})`} testid="stair-symbol">
       {stairSymbolFields(d, s.view).map((f) => (
         <Pick
           key={f.id}

@@ -75,7 +75,7 @@ export const viewSetMany = defineCommand<{
       if (p.locked !== undefined) {
         if (p.locked && !v.saved) fail('invalid', 'Zamknout jde jen uložený pohled');
         if (p.locked && viewDiff(m.display, v).length)
-          fail('invalid', `Pohled ${v.name} má úpravy oproti stylu – použij view.setLock s onConflict`);
+          fail('invalid', `Pohled ${v.name} má úpravy oproti sadě – použij view.setLock s onConflict`);
         // Zamčený pohled sleduje styl přesně: zbytky úprav shodných se stylem se zahodí (jako view.setLock).
         v = p.locked ? { ...likeStyle(v), locked: true } : unlocked({ ...v, locked: false });
       }

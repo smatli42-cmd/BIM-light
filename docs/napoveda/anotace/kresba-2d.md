@@ -54,7 +54,7 @@ Vyzkoušej [scénu kreslení v půdorysu](ukazka:kresleni-pudorys).
 ## Vlastnosti
 
 **Pero** (tloušťku dá tabulka per podle měřítka), **typ čáry** (plná, čárkovaná, tečkovaná, čerchovaná)
-a vlastní barva. Jsou to výchozí vlastnosti čáry – styl, pravidla grafiky a úpravy pohledu je mohou
+a vlastní barva. Jsou to výchozí vlastnosti čáry – sada, pravidla grafiky a úpravy pohledu je mohou
 přepsat (jako u ostatních prvků). U šrafy navíc šrafa, pero šrafy, výplň a obrys.
 
 ## Úpravy

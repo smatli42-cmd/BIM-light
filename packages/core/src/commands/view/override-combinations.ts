@@ -116,7 +116,7 @@ export const overrideCombinationDelete = defineCommand<{ combinationId: Id }>({
     const d = model.display;
     const c = comboOf(d, combinationId);
     const owner = Object.values(d.styles).find((s) => s.overrideCombinationId === c.id);
-    if (owner) fail('invalid', `Kombinaci přepisů „${c.name}“ používá styl ${owner.name} – smazat nejde`);
+    if (owner) fail('invalid', `Kombinaci přepisů „${c.name}“ používá sada ${owner.name} – smazat nejde`);
     const m = setDisplay(model, { ...d, overrideCombinations: omitIds(d.overrideCombinations, [c.id]) });
     return {
       model: {

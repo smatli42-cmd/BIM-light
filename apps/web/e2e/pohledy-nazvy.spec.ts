@@ -37,5 +37,5 @@ test(`${T}: v nejužším panelu je název nového pohledu celý a vidět; práz
 
   await newView(page, 'blank');
   const form = page.getByTestId('new-view');
-  for (const label of ['Podlaží', 'Styl', 'Měřítko']) await expect(form.getByText(label)).toBeVisible();
+  for (const label of ['Podlaží', 'Sada', 'Měřítko']) await expect(form.getByText(label)).toBeVisible();
 });

@@ -11,7 +11,6 @@ import { listUi, setDivision } from './list-state.ts';
 import type { ListCtx } from './list-ctx.ts';
 import type { MenuEntry } from './menu.tsx';
 import { DIVISIONS, type ViewFilter } from './view-items.ts';
-import { slovo } from '../../session/sada-okna.ts';
 
 export function SearchBox(p: { query: string; onQuery: (q: string) => void; dialog?: boolean }) {
   return (
@@ -134,10 +133,7 @@ export function filterEntries(s: Session, p: FilterMenu): MenuEntry[] {
 export const newEntries = (s: Session, blank: () => void, folder: () => void): MenuEntry[] => [
   {
     ...{ label: 'Nový pohled z okna', testid: 'view-new-from-window' },
-    title: slovo(
-      'Kopie toho, co ukazuje okno (podlaží, styl, měřítko, úpravy; ze 3D i kamera); hned se otevře',
-      'Kopie toho, co ukazuje okno (podlaží, sada, měřítko, úpravy; ze 3D i kamera); hned se otevře',
-    ),
+    title: 'Kopie toho, co ukazuje okno (podlaží, sada, měřítko, úpravy; ze 3D i kamera); hned se otevře',
     run: () => newViewFromWindow(s),
   },
   { label: 'Nový prázdný půdorys…', testid: 'view-new-blank', run: blank },

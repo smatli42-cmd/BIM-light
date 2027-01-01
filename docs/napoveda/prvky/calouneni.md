@@ -28,7 +28,7 @@ Rozteč je cílová: program ji upraví tak, aby na kraji nezbyl úzký proužek
 
 ## Kresba a výpis
 
-V pohledu jsou švy a knoflíky, v řezu podklad, pěna a potah; ve stylu Studie jen obrys. Výpis má pro čalouníka vzor,
+V pohledu jsou švy a knoflíky, v řezu podklad, pěna a potah; v sadě Studie jen obrys. Výpis má pro čalouníka vzor,
 počet knoflíků a polí, tloušťku pěny a plochu potahu v m². Plocha je **čistá, bez přídavku na prošití a záložky** –
 ten závisí na látce a na čalouníkovi. U vlastního tvaru se plocha potahu i objem pěny (m³) počítají ze skutečného tvaru.
 

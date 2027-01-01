@@ -112,7 +112,7 @@ describe(`${K} / část 3.4: zámek „přesně podle stylu“`, () => {
     for (const [name, params] of refused) {
       const r = f.editor.execute(name, params);
       expect(r.ok, name).toBe(false);
-      if (!r.ok) expect(r.error.message).toContain('zamčený na styl Projekt');
+      if (!r.ok) expect(r.error.message).toContain('zamčený na sadu Projekt');
     }
     f.run('view.hideElements', { viewId: f.a, elementIds: [f.walls[0]] });
     expect(f.model.views[f.a]!.hiddenElements).toEqual([f.walls[0]]);

@@ -223,9 +223,9 @@ export const CABINET_ITEMS = [
       'Pohled a řez (N2, vzor kap. 3a): automatické kóty v celých mm – řetěz světlostí a soklu (bez ' +
       'tlouštěk desek), ' +
       'řetěz čel se spárami („1/2“ u stejných čel), celkové rozměry a poloha úchytek od hrany čela. ' +
-      'Výchozí vypnuté ve všech stylech – uživatel kótuje sám běžnou Kótou (připomínka uživatele ' +
+      'Výchozí vypnuté ve všech sadách – uživatel kótuje sám běžnou Kótou (připomínka uživatele ' +
       '2026-12-12); editor skříně a „Kóty skříní po dílcích“ v pohledu je kreslí vždy. Pero, barvu a čáru ' +
-      'mají jako ostatní kóty (Nastavení kót stylu).',
+      'mají jako ostatní kóty (Nastavení kót sady).',
     views: ['section', 'elevation'],
     defaults: { coarse: { visible: false }, medium: { visible: false }, fine: { visible: false } },
   },
@@ -236,7 +236,7 @@ export const CABINET_ITEMS = [
     label: 'Nesedící nika spotřebiče',
     description:
       'Pohled a řez: přihrádka, do které se vestavný spotřebič nevejde (hláška niky), orámovaná barevně ' +
-      '(STAV-nabytek-spotrebice E4). Výchozí vypnuté ve všech stylech – editor skříně ho kreslí vždy.',
+      '(STAV-nabytek-spotrebice E4). Výchozí vypnuté ve všech sadách – editor skříně ho kreslí vždy.',
     views: ['section', 'elevation'],
     line: 'projection',
     defaults: {

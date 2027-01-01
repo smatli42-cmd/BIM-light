@@ -69,7 +69,7 @@ function Color(p: P) {
         />
       </Row>
       <Note>
-        Barva je ve 3D a v pohledu podle stylu. Šrafa určuje, jestli se nastavuje dílec, nebo jen rozteč čar.
+        Barva je ve 3D a v pohledu podle sady. Šrafa určuje, jestli se nastavuje dílec, nebo jen rozteč čar.
       </Note>
     </>
   );

@@ -5,7 +5,6 @@ import { switcherStyles, viewDiff, type GraphicView, type Id } from '@bim-light/
 import { windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { currentSet, openStorey, switchSet } from '../../session/sets.ts';
-import { sadaOkna, slovo } from '../../session/sada-okna.ts';
 import { windowSet } from '../../session/window-set.ts';
 import { activate } from '../../session/windows.ts';
 import { active3d, is3DFocused } from '../../view3d/state.ts';
@@ -63,24 +62,16 @@ function ViewHead({ s, kind }: { s: Session; kind: Kind }) {
   );
 }
 
-/** Sada okna: 3D a uložený pohled mění svůj styl, pracovní okno přepne sadu (jako Sada ▾ v horní liště). */
-function setOf(s: Session, kind: Kind): { id: Id; pick: (id: Id) => void } {
-  const ws = sadaOkna() ? windowSet(s) : null;
+/** Sada okna, stejná jako Sada ▾ v horní liště. */
+function setOf(s: Session): { id: Id; pick: (id: Id) => void } {
+  const ws = windowSet(s);
   if (ws) return { id: ws.view.styleId, pick: ws.pick };
-  if (kind === '3d') {
-    const v = active3d(s);
-    return { id: v.styleId, pick: (styleId) => s.run('view3d.setStyle', { viewId: v.id, styleId }) };
-  }
-  if (kind === 'plan' && s.view.saved) {
-    const v = s.view;
-    return { id: v.styleId, pick: (styleId) => s.run('view.setStyle', { viewId: v.id, styleId }) };
-  }
   return { id: currentSet(s), pick: (id) => switchSet(s, id) };
 }
 
-function SetRow({ s, kind }: { s: Session; kind: Kind }) {
+function SetRow({ s }: { s: Session }) {
   const d = s.model.display;
-  const set = setOf(s, kind);
+  const set = setOf(s);
   const list = switcherStyles(d);
   const cur = d.styles[set.id];
   if (cur && !list.includes(cur)) list.push(cur);
@@ -105,13 +96,10 @@ function SaveStyleButton({ s }: { s: Session }) {
   return (
     <Button
       testid="ib-save-style"
-      title={slovo(
-        `Styl i s místními úpravami (${n}) pod novým názvem; toto okno ho začne používat`,
-        `Sada i s místními úpravami (${n}) pod novým názvem; toto okno ji začne používat`,
-      )}
+      title={`Sada i s místními úpravami (${n}) pod novým názvem; toto okno ji začne používat`}
       onClick={() => saveViewAsStyle(s, sec)}
     >
-      {slovo('Uložit jako nový styl…', 'Uložit jako novou sadu…')}
+      Uložit jako novou sadu…
     </Button>
   );
 }
@@ -174,13 +162,13 @@ function PhaseRow({ s }: { s: Session }) {
 }
 
 function ViewGroup({ s, kind }: { s: Session; kind: Kind }) {
-  const set = s.model.display.styles[setOf(s, kind).id]?.name ?? '';
+  const set = s.model.display.styles[setOf(s).id]?.name ?? '';
   const sec = kind === 'section' ? windowSection(s, s.active) : null;
   const scale = kind === '3d' ? '' : `, 1:${sec ? sec.scale : s.view.scale}`;
   const canSave = kind === 'section' || kind === '3d' || (kind === 'plan' && !s.view.saved);
   return (
     <Group s={s} k="pohled" icon="eye" title="Pohled" sum={`${set}${scale}`}>
-      <SetRow s={s} kind={kind} />
+      <SetRow s={s} />
       {kind === 'section' && <SaveStyleButton s={s} />}
       {kind === '3d' && <Storeys3dRow s={s} />}
       <ScaleRow s={s} kind={kind} />

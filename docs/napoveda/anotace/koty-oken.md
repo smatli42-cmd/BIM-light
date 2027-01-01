@@ -41,10 +41,10 @@ je výška číslic a velkých písmen.
   Praporek parapetu je nad čarou, nadpraží pod ní; **jde s oknem** – posun okna nebo změna parapetu ho
   posune.
 
-## Zobrazení – položky stylu
+## Zobrazení – položky sady
 
-Co se ukazuje, je volba **stylu** – panel **Vrstvy** → nabídka vedle výběru kombinace → **Nastavení zobrazení…** › „Kóty oken a dveří“
-(sloupec *Tento pohled* = změna jen v pohledu, **Uložit jako nový styl…** z ní udělá styl), pro AI `style.setParts` / `view.setParts` a dotaz `style.parts`:
+Co se ukazuje, je volba **sady** – panel **Vrstvy** → nabídka vedle výběru kombinace → **Nastavení zobrazení…** › „Kóty oken a dveří“
+(sloupec *Tento pohled* = změna jen v pohledu, **Uložit jako novou sadu…** z ní udělá sadu), pro AI `style.setParts` / `view.setParts` a dotaz `style.parts`:
 
 | Položka | Studie | Projekt |
 | --- | --- | --- |

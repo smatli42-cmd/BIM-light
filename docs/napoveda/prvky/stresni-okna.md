@@ -51,7 +51,7 @@ Typicky: dvě okna 600 mm od sebe – klikni na jedno, na číslo k druhému a n
 ## Řez, pohled a kontroly
 
 - **Řez** oknem ukáže rám, křídlo a sklo ve sklonu střechy a ostění; **pohled** (fasáda) značku otevírání
-  a kliku. Značka se řídí stejnými položkami stylu jako okna ve stěně (*Směr otevírání v pohledu*); zvenku je
+  a kliku. Značka se řídí stejnými položkami sady jako okna ve stěně (*Směr otevírání v pohledu*); zvenku je
   otevírání k pozorovateli (křídlo jde ven).
 - **Jak okno vypadá:** dřevěný rám s křídlem a izolačním sklem, nahoře hliníkové krycí profily, kolem
   lemování na krytině. Při *standardní* montáži stojí rám nad krytinou jako u skutečného okna; *zapuštěná*

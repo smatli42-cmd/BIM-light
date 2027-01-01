@@ -7,7 +7,7 @@ skupiny: []
 ---
 **Nastavení kót** určuje, jak kóty vypadají: zakončení, pera čar, velikost a tučnost čísla, odkazové
 čáry a jednotky. Je to obdoba *typu kóty* v Revitu nebo nastavení kót v Archicadu. Nastavení patří
-**stylu** pohledu, takže platí pro všechny pohledy a řezy se stejným stylem. Výchozí hodnoty odpovídají
+**sady** pohledu, takže platí pro všechny pohledy a řezy se stejnou sadou. Výchozí hodnoty odpovídají
 ČSN 01 3420.
 
 Okno je zkratka: tytéž hodnoty jsou v [Nastavení zobrazení](napoveda:nastaveni-zobrazeni) ve skupině **Kóty** jako
@@ -17,19 +17,19 @@ položky *Kótovací čára*, *Odkazové čáry kóty*, *Zakončení kóty* a *�
 ## Jak na to
 
 - Nejrychleji od kóty: vyber kótu a v info boxu klikni na **Kótovací styl…**, nebo na kótě klikni pravým
-  tlačítkem › **Kótovací styl…** (jako *Upravit typ* v Revitu). U kóty v pohledu nebo řezu se otevře styl
-  toho pohledu (třeba **Nábytek**), u kóty v půdorysu styl půdorysu. Platí i pro kóty k dílcům skříně.
+  tlačítkem › **Kótovací styl…** (jako *Upravit typ* v Revitu). U kóty v pohledu nebo řezu se otevře sada
+  toho pohledu (třeba **Nábytek**), u kóty v půdorysu sada půdorysu. Platí i pro kóty k dílcům skříně.
 - Ostatní úpravy vybrané kóty jsou v info boxu hned nad tím: *Přepnout stranu kóty*, *Číslo kóty doprostřed*,
   *Vrátit skutečnou hodnotu*, *Rozdělit rovnoměrně* a *Vyjmout ze skupiny zarovnání*. Vidíš jen ty, které na
   kótu jdou. Celou stěnu okótuješ v info boxu stěny, sekce **Kóty** (*Okótovat celou stěnu*, i *se všemi stěnami*;
   u obloukové stěny také *Kóta poloměru*, *Kóta tětivy* a *Vyrovnat stěnu*).
-- Jinak **Nastavení ▾ › Kóty…** v horní liště nebo **Nastavení kót…** v nabídce vedle výběru kombinace v panelu **Vrstvy** – upravují styl
+- Jinak **Nastavení ▾ › Kóty…** v horní liště nebo **Nastavení kót…** v nabídce vedle výběru kombinace v panelu **Vrstvy** – upravují sadu
   aktivního pohledu půdorysu.
 - Každá změna se hned projeví na výkrese a **Ctrl+Z** ji vrátí. Číslo potvrdíš klávesou Enter nebo
   přechodem do dalšího pole.
 - Má-li pohled kóty upravené jen pro sebe (sloupec *Tento pohled*), okno mění tuto místní úpravu a řekne to.
-- Tlačítko **Výchozí (ČSN)** vrátí hodnoty podle normy, ve stylu i v místní úpravě pohledu. **Uložit jako styl…** založí nový styl s tímto
-  nastavením a použije ho v pohledu, ze kterého se okno otevřelo; původní styl se nezmění.
+- Tlačítko **Výchozí (ČSN)** vrátí hodnoty podle normy, v sadě i v místní úpravě pohledu. **Uložit jako sadu…** založí novou sadu s tímto
+  nastavením a použije ji v pohledu, ze kterého se okno otevřelo; původní sada se nezmění.
 
 ## Položky a výchozí hodnoty
 
@@ -39,9 +39,9 @@ Velikosti jsou v mm **na papíře** a nemění se s měřítkem. Měřítko měn
 | --- | --- | --- |
 | Zakončení | šikmá čárka 45° | také tečka, plná šipka, otevřená šipka (ISO 129-1) |
 | Velikost zakončení | 2 mm | délka čárky nebo šipky; tečka má průměr polovinu |
-| Pero zakončení | podle grafiky stylu | vlastní pero zvýrazní čárku (Revit *Tick Mark Line Weight*) |
-| Pero kótovací čáry | podle grafiky stylu | pravidla a přepisy grafiky dál platí |
-| Pero odkazových čar | podle grafiky stylu | |
+| Pero zakončení | podle grafiky sady | vlastní pero zvýrazní čárku (Revit *Tick Mark Line Weight*) |
+| Pero kótovací čáry | podle grafiky sady | pravidla a přepisy grafiky dál platí |
+| Pero odkazových čar | podle grafiky sady | |
 | Výška čísla | 2,5 mm | výška číslic (ISO 3098); běžně 2,5 nebo 3,5 |
 | Tučné číslo | ne | |
 | Mezera čísla nad čarou | 1 mm | |
@@ -54,7 +54,7 @@ Velikosti jsou v mm **na papíře** a nemění se s měřítkem. Měřítko měn
 | Koncové nuly | ne | zapnuto: „2,20“ místo „2,2“ |
 | Mezera mezi tisíci | ano | „12 450“ |
 | Písmo čísla | jako písmo výkresu | jméno písma, např. Arial (Revit *Text Font*) |
-| Písmo textů výkresu (stylu) | ISOCPEUR | všechny texty výkresu – kóty, popisky, razítka |
+| Písmo textů výkresu (sady) | ISOCPEUR | všechny texty výkresu – kóty, popisky, razítka |
 
 ## Písmo
 
@@ -72,11 +72,11 @@ zobrazení – viz [Výškové kóty](napoveda:vyskove-koty).
 
 ## Pro AI
 
-Dotaz `display.items` (styl nebo pohled) vrátí položky `dimension.line`, `dimension.extension`, `dimension.marker`,
+Dotaz `display.items` (sada nebo pohled) vrátí položky `dimension.line`, `dimension.extension`, `dimension.marker`,
 `dimension.text` a písmo výkresu `text.drawing` s volbami, českými názvy a důvodem; bez parametrů celý katalog a běžná
-písma. Zápis je `display.setItems`, návrat `display.resetItems` se skupinou `Kóty`, nový styl s nastavením
+písma. Zápis je `display.setItems`, návrat `display.resetItems` se skupinou `Kóty`, nová sada s nastavením
 `style.create` s `items`.
 
-**Typický postup:** otevři Nastavení kót → zakončení *Plná šipka*, výška čísla 3,5 → Uložit jako styl… →
+**Typický postup:** otevři Nastavení kót → zakončení *Plná šipka*, výška čísla 3,5 → Uložit jako sadu… →
 přepni pohledy, které mají šipky mít. Vyzkoušej na [ukázce nastavení kót](ukazka:nastaveni-kot) a [ukázce písma](ukazka:pismo-kot); souvisí
 [Kóty oken a dveří](napoveda:koty-oken).

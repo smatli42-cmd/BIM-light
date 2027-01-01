@@ -50,7 +50,7 @@ describe('rozhodnutí 4 / základ 11: funkce grafiky, pevné pořadí 6 pater', 
     const f = fixture();
     const g = graphics(f, f.line({ x: 0, y: 0 }, { x: 5000, y: 0 }));
     expect(g.effect.fillColor).toBe('#d9d9d9');
-    expect(g.why.fillColor).toEqual({ level: 2, levelName: 'styl', source: 'styl Studie' });
+    expect(g.why.fillColor).toEqual({ level: 2, levelName: 'sada', source: 'sada Studie' });
   });
 
   it('katalog-pohledy / základ 30: pravidlo vyšší v pořadí přebije nižší a funkce vrátí, které rozhodlo', () => {

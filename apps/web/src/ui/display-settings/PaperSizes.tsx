@@ -5,7 +5,6 @@ import type { Session } from '../../session/session.ts';
 import { Chevron } from '../kit/Chevron.tsx';
 import { Popover } from '../kit/Popover.tsx';
 import { NumberInput } from '../NumberInput.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 type Field = readonly [key: keyof PaperSizes, label: string];
 
@@ -69,10 +68,7 @@ export function PaperSizesCard({ s }: { s: Session }) {
     >
       {() => (
         <>
-          <p class="muted">
-            V mm na papíře, stejné v každém měřítku.{' '}
-            {slovo('Styl může mít svou velikost jinak.', 'Sada může mít svou velikost jinak.')}
-          </p>
+          <p class="muted">V mm na papíře, stejné v každém měřítku. Sada může mít svou velikost jinak.</p>
           {GROUPS.map(([title, fields]) => (
             <section key={title}>
               <h5>{title}</h5>

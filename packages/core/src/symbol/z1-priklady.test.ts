@@ -91,7 +91,7 @@ describe(`${N}: značka v pohledu – pero, fasáda, pata, kóta nad maskou`, ()
     const r = f.editor.query('element.graphics', { elementId: s, viewId: v });
     expect(r.ok && (r.data as { effect: { visible: boolean } }).effect.visible).toBe(false);
     expect(r.ok && (r.data as { why: { visible: { source: string } } }).why.visible.source).toContain(
-      'skryto stylem Projekt',
+      'skryto sadou Projekt',
     );
   });
 });

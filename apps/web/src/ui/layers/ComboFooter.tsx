@@ -7,7 +7,6 @@ import { openDisplaySettings } from '../display-settings/state.ts';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
 import { ComboSelect, NameField, useCombo, type ComboViewOf } from '../LayerCombos.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 export type Combo = ReturnType<typeof useCombo>;
 
@@ -31,7 +30,7 @@ export const comboActions = (c: Combo): Action[] => [
   {
     id: 'delete',
     label: 'Smazat',
-    title: `Smaže kombinaci ${c.name}; výchozí kombinaci ${slovo('stylu', 'sady')} smazat nejde`,
+    title: `Smaže kombinaci ${c.name}; výchozí kombinaci sady smazat nejde`,
     run: c.remove,
   },
 ];
@@ -107,7 +106,7 @@ export function ComboFooter({ s, view, plan }: { s: Session; view: ComboViewOf; 
             type="button"
             class="lc-link"
             data-testid="layers-display-settings"
-            title={`Všechny položky kresby (i co je vidět u oken a dveří) a významy čar, ${slovo('styly', 'sady')} vedle sebe`}
+            title={`Všechny položky kresby (i co je vidět u oken a dveří) a významy čar, sady vedle sebe`}
             onClick={() => openDisplaySettings(s)}
           >
             Nastavení zobrazení…

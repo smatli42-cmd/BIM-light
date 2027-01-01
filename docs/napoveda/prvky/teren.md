@@ -93,7 +93,7 @@ V info boxu je:
 - **Kóty RT** (rostlý terén) berou výšku samy z terénu, viz [Výškové kóty](napoveda:vyskove-koty).
 
 V okně řezu nebo pohledu je v info boxu (bez výběru) skupina **Terén v řezu** nebo **Terén v pohledu**: co se kreslí
-a jak vysoký je pruh šrafy. Volby patří stylu pohledu, takže platí pro všechny výkresy v něm. Pera a barvy jsou
+a jak vysoký je pruh šrafy. Volby patří sady pohledu, takže platí pro všechny výkresy v ní. Pera a barvy jsou
 v *Nastavení ▸ Zobrazení*, skupina *Terén*.
 
 **Okótovat ▸ Terén u domu** přidá kóty na obě strany domu, **Kamkoli…** zapne nástroj Výšková kóta: klikni na čáru

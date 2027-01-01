@@ -17,7 +17,6 @@ import { MaterialField } from '../materials/MaterialPicker.tsx';
 import { openTypeEditor } from '../type-editor/TypeEditorDialog.tsx';
 import { Num, OptNum, Pick } from './StairFields.tsx';
 import { oneStep } from '../../session/history.ts';
-import { slovo } from '../../session/sada-okna.ts';
 
 const STRUCTURES = STAIR_STRUCTURES.map((k) => [k, STAIR_STRUCTURE_NAMES[k]] as const);
 const LIBRARY = STAIR_TYPE_LIBRARY.map((x) => [x.key, STAIR_STRUCTURE_NAMES[x.structure]] as const);
@@ -28,7 +27,7 @@ const SHOW = [
   ['all', 'celé plně (bez řezu)'],
 ] as const;
 const CUT_LINE = [
-  ['default', slovo('podle stylu (ČSN: se zalomením)', 'podle sady (ČSN: se zalomením)')],
+  ['default', 'podle sady (ČSN: se zalomením)'],
   ['double', 'dvojitá'],
   ['single', 'jednoduchá'],
   ['none', 'bez čáry řezu'],

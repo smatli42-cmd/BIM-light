@@ -22,7 +22,6 @@ import {
 import { LabelWhere } from '../furniture/LabelWhere.tsx';
 import { Chip, Chips, Group, Link, Row } from './parts.tsx';
 import { SectionLabelParts } from './section-labels.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 /** Kombinace vrstev pohledu (prázdná = podle sady). */
 function LayersRow({ s, v }: { s: Session; v: { id: Id; layerCombinationId?: Id | null | undefined } }) {
@@ -136,12 +135,7 @@ function OpeningLevelsLink({ s, sectionId }: { s: Session; sectionId: Id }) {
   const run = () => {
     const shown = openingDimOptions(s.model.display, sec).levels;
     if (s.run('levelDim.openings', { sectionId }).ok && !shown)
-      s.toast(
-        slovo(
-          'Kóty jsou vložené, ale styl tohoto řezu výškové kóty otvorů nekreslí.',
-          'Kóty jsou vložené, ale sada tohoto řezu výškové kóty otvorů nekreslí.',
-        ),
-      );
+      s.toast('Kóty jsou vložené, ale sada tohoto řezu výškové kóty otvorů nekreslí.');
   };
   return (
     <Link

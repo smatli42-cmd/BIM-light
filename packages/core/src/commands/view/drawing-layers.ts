@@ -68,7 +68,7 @@ function layerCommands<V extends GraphicView>(h: Host<V>) {
   });
   const reset = defineCommand<Ids>({
     name: `${h.prefix}.resetLayers`,
-    label: `Vrstvy v ${h.what} podle stylu`,
+    label: `Vrstvy v ${h.what} podle sady`,
     description: `Zruší místní stavy vrstev v ${h.what}; vrstvy budou podle stylu a jeho kombinace.`,
     group: h.group,
     params: S.object({ [h.idParam]: S.id }, [h.idParam]),

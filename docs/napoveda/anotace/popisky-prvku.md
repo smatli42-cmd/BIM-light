@@ -29,7 +29,7 @@ a jde vrátit přes Zpět. Společné ovládání okna: [Editor typů – povrch
 - **Jen když…** kreslí řádek jen u prvků, které splní podmínku (šířka větší než 600).
 - **Tvar a velikost:** kolečko, elipsa, rámeček, polička, nebo jen text; velikost v mm na papíře. S velikostí
   roste i písmo, dokud mu nedáš vlastní výšku. Dlouhé označení protáhne kolečko do oválu.
-- **Písmo, čára a výplň:** šedé „podle stylu“ se řídí stylem pohledu, vlastní hodnota ho přebije.
+- **Písmo, čára a výplň:** šedé „podle sady“ se řídí sadou pohledu, vlastní hodnota ho přebije.
 - **Odkazová čára:** *Automaticky* se nakreslí, jen když je **celá** popiska mimo prvek; *Nikdy* ji vypne.
 
 **Nový ▾** založí typ, **Duplikovat** zkopíruje vybraný. **⋯** ho nastaví jako výchozí, vrátí původní podobu,
@@ -44,18 +44,18 @@ a **Zrušit vazbu** – z popisky zůstane obyčejný text.
 
 ## Okna a dveře
 
-Popisku okna a dveří nevkládáš: kreslí se v půdorysu sama a zapíná ji styl pohledu (**Nastavení zobrazení**,
+Popisku okna a dveří nevkládáš: kreslí se v půdorysu sama a zapíná ji sada pohledu (**Nastavení zobrazení**,
 položky *Popiska okna*, *Popiska dveří*, *Označení dveří*). Typ určuje, co v ní stojí.
 
 - **Okno** má popisku před vnějším lícem, výchozí typ je *Kolečko* (O01) s čárou do okna.
 - **Dveře** mají místa dvě a každé má svůj výchozí typ: **v ose dveří** (*Šířka / výška*, tedy průchod a výška
-  otvoru) a **před dveřmi** (*Kolečko* D01, ve stylech vypnuté). Popisku v ose nejde posunout a čáru nemá.
+  otvoru) a **před dveřmi** (*Kolečko* D01, v sadách vypnuté). Popisku v ose nejde posunout a čáru nemá.
 - **Výchozí typ** změníš v editoru: vyber typ a **⋯ › Nastavit jako výchozí**. Dostanou ho všechna okna
-  (dveře), která nemají vlastní typ. Styl pohledu ani měřítko typ nemění.
+  (dveře), která nemají vlastní typ. Sada pohledu ani měřítko typ nemění.
 - **Jiný typ jen u jednoho kusu:** vyber okno nebo dveře a v info boxu klikni na *Popiska*. Je tam i odkaz
   **Upravit typ popisky…**, **Nový typ z tohoto…** a odkazová čára tohoto kusu.
 - **D01 a pod ním 800 / 1 970:** typ *Šířka / výška*, první řádek *Označení*, druhý *Průchod* „ / “ *Výška otvoru*.
-- „**teď skryté**“ u typu znamená, že jeho popisky styl pohledu právě nekreslí.
+- „**teď skryté**“ u typu znamená, že jeho popisky sada pohledu právě nekreslí.
 
 ## Stěny
 
@@ -74,7 +74,7 @@ Značku stěny vložíš v info boxu stěny (*Popis › Značka typu v půdorysu
 Popiska v řezu a pohledu má stejný typ, a tedy stejný obsah, tvar a velikost jako v půdorysu.
 
 - **Zapnutí:** otevři řez nebo pohled a bez výběru v info boxu otevři **Popsat najednou**. Štítky **Okna**, **Dveře**
-  a v řezu **Stěny** zapnou popisky jen v tomto výkrese. Pro celý styl jsou v **Nastavení zobrazení**
+  a v řezu **Stěny** zapnou popisky jen v tomto výkrese. Pro celou sadu jsou v **Nastavení zobrazení**
   (*Popiska okna v řezu a pohledu* a další). Nové výkresy je mají vypnuté.
 - **Kde stojí:** u okna a dveří viděných zepředu na jejich středu, u okna v rovině řezu vedle vnějšího líce s čarou,
   u řezané stěny vedle líce. Když je místo obsazené kótou nebo textem, popiska uhne.

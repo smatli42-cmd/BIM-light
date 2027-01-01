@@ -20,7 +20,7 @@ import type { Style } from '../style/types.ts';
 import { defineQuery } from './types.ts';
 
 const styleOf = (m: Model, id: string): Style =>
-  m.display.styles[id] ?? fail('not-found', `Styl ${id} neexistuje`);
+  m.display.styles[id] ?? fail('not-found', `Sada ${id} neexistuje`);
 
 /** Katalog bez cíle: popisy, volby a tovární hodnoty pro tři podrobnosti. */
 const catalog = () => ({
@@ -88,7 +88,7 @@ const same = (cells: readonly Cell[]) => new Set(cells.map((c) => JSON.stringify
 
 export const displayCompare = defineQuery<{ styleIds?: string[] }, unknown>({
   name: 'display.compare',
-  label: 'Porovnání stylů',
+  label: 'Porovnání sad',
   description:
     'Rozdíly nastavení zobrazení mezi styly (všemi, nebo styleIds): jen významy čar a položky kresby, ve ' +
     'kterých se styly liší; u každé hodnota v každém stylu (values podle id stylu: vidět, pero, typ čáry, ' +

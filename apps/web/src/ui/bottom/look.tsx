@@ -12,7 +12,6 @@ import { groupUi, toggleSuspend } from '../../session/groups.ts';
 import { drawnView, setLocalItems } from '../../session/local-items.ts';
 import { openDisplaySettings } from '../display-settings/state.ts';
 import type { MoreToggle } from './MoreMenu.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 /** Přepínače vzhledu okna pro nabídku „Zobrazení ⋯“ (dřív ikony v liště; připomínka uživatele 2026-11-30). */
 export function lookToggles(s: Session, openPens: () => void): MoreToggle[] {
@@ -69,10 +68,7 @@ export function lookToggles(s: Session, openPens: () => void): MoreToggle[] {
     {
       icon: 'overrides',
       label: 'Nastavení zobrazení…',
-      description: slovo(
-        'Významy čar a položky kresby ve stylech a v tomto pohledu',
-        'Významy čar a položky kresby v sadách a v tomto pohledu',
-      ),
+      description: 'Významy čar a položky kresby v sadách a v tomto pohledu',
       testid: 'display-settings-open',
       onPick: () => openDisplaySettings(s),
     },

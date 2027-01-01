@@ -104,13 +104,13 @@ function checkCollections(s: Record<string, unknown>): string[] {
 function checkReferences(s: DisplaySettings): string[] {
   const errors: string[] = [];
   for (const st of Object.values(s.styles)) {
-    if (!s.layerCombinations[st.layerCombinationId]) errors.push(`styl ${st.name}: chybí kombinace vrstev`);
+    if (!s.layerCombinations[st.layerCombinationId]) errors.push(`sada ${st.name}: chybí kombinace vrstev`);
     if (!s.overrideCombinations[st.overrideCombinationId])
-      errors.push(`styl ${st.name}: chybí kombinace přepisů`);
+      errors.push(`sada ${st.name}: chybí kombinace přepisů`);
     if (s.layers[st.defaultAnnotationLayerId]?.kind !== 'annotation')
-      errors.push(`styl ${st.name}: chybí skupina anotací`);
+      errors.push(`sada ${st.name}: chybí skupina anotací`);
     if (st.phaseFilterId && s.overrideCombinations[st.phaseFilterId]?.phase !== true)
-      errors.push(`styl ${st.name}: chybí předvolba fáze`);
+      errors.push(`sada ${st.name}: chybí předvolba fáze`);
   }
   return errors;
 }

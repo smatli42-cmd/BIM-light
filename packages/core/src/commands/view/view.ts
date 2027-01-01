@@ -83,7 +83,7 @@ export const viewCreate = defineCommand<{
 
 export const viewSetStyle = defineCommand<{ viewId: Id; styleId: Id }>({
   name: 'view.setStyle',
-  label: 'Přepnout styl',
+  label: 'Přepnout sadu',
   description:
     'Přepne styl pohledu jedním klikem. Místní úpravy zůstanou u stylu, ze kterého se odchází, a s návratem na ' +
     'něj se vrátí; stejný styl znovu je zruší. Aktivní skupina anotací i kombinace ' +
@@ -174,7 +174,7 @@ function resetToStyle(m: Model, id: Id): Model {
 
 export const viewResetToStyle = defineCommand<{ viewId: Id }>({
   name: 'view.resetToStyle',
-  label: 'Vrátit styl',
+  label: 'Vrátit k sadě',
   description:
     'Zruší všechny místní úpravy pohledu (vrstvy i jejich vlastní kombinaci, položky, pravidla pohledu, podrobnost, ' +
     'filtr rekonstrukce); pohled bude přesně podle stylu. viewId může být i řez, pohled na fasádu, 3D pohled nebo ' +

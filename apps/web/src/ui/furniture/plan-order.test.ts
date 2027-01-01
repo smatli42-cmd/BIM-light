@@ -35,7 +35,7 @@ describe(`${S}: věta, čím je kus zakrytý`, () => {
     expect(coverText({ ...ROW, state: 'partly', percent: 90, coveredBy: many })).toContain(' a další (1)');
     expect(coverText({ ...ROW, aboveCutPlane: 'dashed' })).toContain('čárkovaně a nezakrývá');
     expect(coverText({ ...ROW, state: 'notDrawn', aboveCutPlane: 'none' })).toBe(
-      'Celý nad rovinou řezu: styl ho v půdorysu nekreslí.',
+      'Celý nad rovinou řezu: sada ho v půdorysu nekreslí.',
     );
   });
 });

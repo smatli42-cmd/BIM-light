@@ -84,7 +84,7 @@ Příčný řez pasem otočený přímo do půdorysu, se šrafou materiálu. V i
 
 Pásek zapneš v typu pasu, sekce **Zemnicí pásek**: rozměr a krytí betonem. Vede v ose pasů a v rozích se spojí sám.
 **Vývody** (kroužky) zadáš v info boxu pasu vzdálenostmi od začátku, oddělenými středníkem. Délku najdeš ve výkazu základů.
-Pro jeden pohled ho vypneš ve vrstvě *Zemnič* nebo ve stylu. Pásek je jen kresba a délka, návrh patří do projektu elektro.
+Pro jeden pohled ho vypneš ve vrstvě *Zemnič* nebo v sadě. Pásek je jen kresba a délka, návrh patří do projektu elektro.
 
 ## Izolace základu a detail paty
 

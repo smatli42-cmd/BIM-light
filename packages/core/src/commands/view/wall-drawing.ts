@@ -9,7 +9,7 @@ import { defineCommand } from '../types.ts';
 
 export const styleSetWallDrawing = defineCommand<{ styleId: Id; endLines?: boolean; refLine?: boolean }>({
   name: 'style.setWallDrawing',
-  label: 'Kresba stěn ve stylu',
+  label: 'Kresba stěn v sadě',
   description:
     'Nastaví ve stylu kresbu stěn: endLines = čelní čára u volného konce stěny (výchozí zapnuto), ' +
     'refLine = značka referenční čáry tenkou čerchovanou čarou (výchozí vypnuto). Platí pro všechny ' +

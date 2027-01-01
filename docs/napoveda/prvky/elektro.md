@@ -7,7 +7,7 @@ nastroje: [electro]
 skupiny: [Elektro]
 ---
 **Elektro prvek** je zásuvka, vypínač, svítidlo, hlásič nebo rozvaděč. Zásuvky a vypínače sedí na **líci
-stěny** a jdou se stěnou; stropní prvky stojí v bodě místnosti. Značky jsou vidět ve stylu pohledu **Elektro**
+stěny** a jdou se stěnou; stropní prvky stojí v bodě místnosti. Značky jsou vidět v sadě pohledu **Elektro**
 (ve Studii a v Projektu je elektro skryté).
 
 Vyzkoušej ve scéně [Elektro – vkládání a výběr](ukazka:elektro-vkladani):
@@ -16,7 +16,7 @@ obývák a ložnice s jednou zásuvkou, vypínačem a svítidlem.
 ## Jak vložit
 
 1. V paletě vlevo klikni na **Nábytek** dvakrát po sobě: první klik otevře přehled nábytku, druhý nabídku, ve které je
-   **Elektro**. Když pohled není ve stylu Elektro, info box nabídne
+   **Elektro**. Když pohled není v sadě Elektro, info box nabídne
    **Přepnout na Elektro**.
 2. V info boxu vyber **typ** – seznam je po skupinách Přístroje, Zařízení, Svítidla, Rozvaděče a Zařízení v podhledu. U typu na stěnu
    můžeš předem změnit **výšku** nad podlahou a **označení** (Z1, S1…).
@@ -60,12 +60,12 @@ Blok zásuvek v desce stolu nebo zásuvka ve skříňce je **předmět**, ne ele
 má **Funkci** (nábytek, spotřebič, el. přístroj, zařizovací předmět, kování, doplněk) a u el. přístroje
 **Elektro typ** (blok zásuvek dostane El. zásuvku sám). Obojí nastavíš u vybraného předmětu v řádku **Typ a šablona**, v oddílu Typ.
 
-- Ve stylu **Elektro** má takový předmět ČSN značku svého elektro typu v barvě skupiny a výšku horního líce
+- V sadě **Elektro** má takový předmět ČSN značku svého elektro typu v barvě skupiny a výšku horního líce
   (+750 u stolu). Ve Studii a Projektu zůstane jen obrys předmětu.
 - **Výkaz Legenda elektro** sečte zásuvky na stěně i v nábytku do jednoho řádku na symbol: Ks, výšky
   (300 / 750) a **Umístění** – stěna, strop, volně, nábytek se značkou kusu (S01…). Sloupec „Z toho v nábytku“
   přidáš v nastavení výkazu.
-- **Odfiltrovat přístroje v nábytku:** Nastavení zobrazení stylu Elektro (nebo jen pohledu) → položka
+- **Odfiltrovat přístroje v nábytku:** Nastavení zobrazení sady Elektro (nebo jen pohledu) → položka
   **Přístroje v nábytku** vypnout. Značky v nábytku zmizí, zásuvky na stěně zůstanou – jako podkategorie
   ve Viditelnosti v Revitu.
 - **Legenda jen pro jedno podlaží:** v nastavení výkazu zaškrtni *Podlaží* – na výkresu 1.NP pak sečte jen 1.NP.

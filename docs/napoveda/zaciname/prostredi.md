@@ -71,7 +71,7 @@ klávesová zkratka a › u podnabídky. Tmavý motiv (**Nastavení › Tmavý m
 
 Horní lišta
 má vlevo Soubor, název projektu a **Sada** (Studie / Projekt / Elektro…, hvězdička = okno má úpravy proti
-sadě; v nabídce i *Vrátit pohled ke stylu*, *Nastavení stylu…* a *Nová sada…*). Vpravo Zpět / Znovu a jedno
+sadě; v nabídce i *Vrátit pohled k sadě*, *Nastavení sady…* a *Nová sada…*). Vpravo Zpět / Znovu a jedno
 tlačítko **Nastavení** pro projekt (podlaží, kóty, zobrazení, priority) i program (motiv, papír, velikost
 rozhraní). Pod ní **řádek příkazů s popisky**: ikona nad krátkým názvem, příbuzné příkazy pod ▾; bez výběru
 jsou úpravy vybraného (Přesunout … Velikost) šedé, ve 3D šedne, co tam nejde; co se nevejde, je pod ⋯.

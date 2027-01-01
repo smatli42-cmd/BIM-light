@@ -53,7 +53,7 @@ export function hatchLayerMode(
   const combo = comboLayerState(display, view, layer.id);
   const local = mode === 'hidden' ? combo.visible : !combo.halftone;
   const level = local ? 4 : 2;
-  const where = local ? 'úprava pohledu' : 'kombinace vrstev stylu';
+  const where = local ? 'úprava pohledu' : 'kombinace vrstev sady';
   const name = mode === 'hidden' ? 'skrytá' : 'šedá';
   return {
     mode,

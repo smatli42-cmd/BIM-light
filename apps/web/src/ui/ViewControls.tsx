@@ -6,7 +6,6 @@ import { ScaleSelect } from './ScaleSelect.tsx';
 import type { Session } from '../session/session.ts';
 import { openInActive } from '../session/windows.ts';
 import { Input } from './kit/Input.tsx';
-import { slovo } from '../session/sada-okna.ts';
 
 type ViewKind = 'plan' | 'foundation' | 'ceiling';
 
@@ -58,7 +57,7 @@ export function NewView({ s, onDone }: { s: Session; onDone: () => void }) {
         </select>
       </label>
       <label>
-        Styl
+        Sada
         <select
           data-testid="new-view-style"
           value={styleId}
@@ -92,13 +91,7 @@ export { ScaleSelect };
 export function HatchScale({ s, label = 'Šrafy ×' }: { s: Session; label?: string }) {
   const style = styleOfView(s.model.display, s.view);
   return (
-    <label
-      class="muted"
-      title={slovo(
-        'Násobí rozteče a velikosti všech šraf stylu (0,5–3)',
-        'Násobí rozteče a velikosti všech šraf sady (0,5–3)',
-      )}
-    >
+    <label class="muted" title="Násobí rozteče a velikosti všech šraf sady (0,5–3)">
       {label}
       <Input
         data-testid="hatch-scale"

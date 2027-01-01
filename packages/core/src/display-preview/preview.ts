@@ -78,7 +78,7 @@ function sampleModel(key: string): Model {
 /** Tovární hodnoty: první styl projektu bez vlastních hodnot položek a významů čar, s danou podrobností. */
 function detailDisplay(d: DisplaySettings, detail: ItemDetail): { display: DisplaySettings; style: Style } {
   const base = Object.values(d.styles)[0];
-  if (!base) throw new Error('Náhled: projekt nemá žádný styl');
+  if (!base) throw new Error('Náhled: projekt nemá žádnou sadu');
   const { items: _i, lineMeanings: _l, ...rest } = base;
   const style: Style = { ...rest, detail };
   return { display: { ...d, styles: { ...d.styles, [style.id]: style } }, style };

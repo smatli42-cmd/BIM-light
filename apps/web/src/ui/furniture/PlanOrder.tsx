@@ -14,7 +14,6 @@ import { Section } from '../infobox/Section.tsx';
 import { shownView } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { Num, Seg } from '../stair/StairFields.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 const ORDERS = [
   ['auto', 'Podle výšky'],
@@ -26,18 +25,9 @@ const BY_TYPE = ['type', 'Podle typu'] as const;
 const recordOf = (m: Model, id: Id) => m.cabinets[id] ?? m.items[id] ?? m.worktops[id];
 
 const ABOVE = {
-  cover: slovo(
-    'Celý nad rovinou řezu: styl ho kreslí plně a zakrývá spodní kusy.',
-    'Celý nad rovinou řezu: sada ho kreslí plně a zakrývá spodní kusy.',
-  ),
-  dashed: slovo(
-    'Celý nad rovinou řezu: styl ho kreslí čárkovaně a nezakrývá.',
-    'Celý nad rovinou řezu: sada ho kreslí čárkovaně a nezakrývá.',
-  ),
-  none: slovo(
-    'Celý nad rovinou řezu: styl ho v půdorysu nekreslí.',
-    'Celý nad rovinou řezu: sada ho v půdorysu nekreslí.',
-  ),
+  cover: 'Celý nad rovinou řezu: sada ho kreslí plně a zakrývá spodní kusy.',
+  dashed: 'Celý nad rovinou řezu: sada ho kreslí čárkovaně a nezakrývá.',
+  none: 'Celý nad rovinou řezu: sada ho v půdorysu nekreslí.',
 } as const;
 
 /** Věta „proč“: čím je kus v půdorysu zakrytý. */

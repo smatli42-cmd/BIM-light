@@ -84,7 +84,7 @@ přepočtem krovu a program napíše, kolik párů ubylo. Zamčená kleština z�
   rovina řezu nad krovem = pohled shora) a řez **Příčná vazba** první plnou vazbou s kótami os pozednic
   a sloupků a výškovými kótami horních líců. V obou je u prvků kroužek s číslem pozice a popis
   („krokev 100/160“).
-- Značky a popisy jsou položky stylu (*Nastavení › Zobrazení…*, skupina *Krov*): ve výkresech krovu zapnuté, v běžných
+- Značky a popisy jsou položky sady (*Nastavení › Zobrazení…*, skupina *Krov*): ve výkresech krovu zapnuté, v běžných
   půdorysech vypnuté; zapneš je kdekoli.
 
 Vyzkoušej na [kusovníku a výkresech krovu](ukazka:krov-kusovnik).

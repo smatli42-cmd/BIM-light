@@ -1,6 +1,5 @@
 // Texty panelu Vrstvy: názvy stavů a obsah bublin (docs/maketa-panel-hladin.md, pravidla 2, 3, 13 a 15).
 import type { Layer, LayerMode, LayerRowState } from '@bim-light/core';
-import { slovo } from '../../session/sada-okna.ts';
 
 export const MODES: readonly LayerMode[] = ['normal', 'halftone', 'hidden'];
 
@@ -66,8 +65,5 @@ export function nameTip(l: Layer, count: number | undefined): Tip {
 }
 
 export const LOCAL_TIP: Tip = {
-  text: slovo(
-    'Upraveno jen v tomto pohledu – klik vrátí podle stylu',
-    'Upraveno jen v tomto pohledu – klik vrátí podle sady',
-  ),
+  text: 'Upraveno jen v tomto pohledu – klik vrátí podle sady',
 };

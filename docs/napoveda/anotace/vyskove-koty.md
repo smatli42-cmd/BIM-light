@@ -7,7 +7,7 @@ nastroje: [levelDim]
 skupiny: []
 ---
 **Výšková kóta** ukazuje výšku hrany nad ±0,000 v metrech. Výchozí zápis má 3 desetinná místa a znaménko
-(*+7,951*, *−0,150*, *±0,000*); změnit ho jde ve stylu, viz *Zápis výšky* níže. Hodnota se počítá z modelu – po změně výšky prvku nebo skladby se sama
+(*+7,951*, *−0,150*, *±0,000*); změnit ho jde v sadě, viz *Zápis výšky* níže. Hodnota se počítá z modelu – po změně výšky prvku nebo skladby se sama
 přepočítá. V řezu má dva tvary značky:
 
 - **Praporek** (ČSN 01 3420) – trojúhelník hrotem na úrovni, text nad ním. Výchozí, pro řezy a pohledy.
@@ -51,26 +51,26 @@ v půdorysu, značka kroužek): u každého rohu,
 který je v řezu vidět (v šířce řezu, na rovině řezu nebo za ní), přibude plný praporek **UT=−0,150** nad
 čarou a **RT=−0,350** pod ní. U pohledu (fasády) se přední a zadní roh promítnou na stejné místo – kótu dostane
 bližší (přední). Praporky stojí kousek od rohu ven od budovy (vlevo za značkami podlaží) a jdou s rohem.
-Hodnotu i popisek berou z kóty v půdorysu: změníš RT / UT v půdorysu (nebo popisky terénu ve stylu) a řez
+Hodnotu i popisek berou z kóty v půdorysu: změníš RT / UT v půdorysu (nebo popisky terénu v sadě) a řez
 se přepočítá; smažeš kótu terénu – zmizí i její praporky v řezech. Co se vkládá (RT, UT, obojí), říká
-nastavení popisků terénu ve stylu. Stejně jde jedním klikem okótovat **Parapety a nadpraží** všech
+nastavení popisků terénu v sadě. Stejně jde jedním klikem okótovat **Parapety a nadpraží** všech
 viditelných oken a dveří.
 
 ## Plné praporky
 
 Podle ČSN 01 3420 je relativní kóta (k ±0,000) **prázdný** trojúhelník, absolutní kóta (m n. m.) a terén
-**plný**. Volba stylu **Značka výškové kóty › Vždy plný trojúhelník** vyplní všechny praporky (jako v Arditu).
-Platí pro všechny řezy a pohledy se stejným stylem; Ctrl+Z vrátí.
+**plný**. Volba sady **Značka výškové kóty › Vždy plný trojúhelník** vyplní všechny praporky (jako v Arditu).
+Platí pro všechny řezy a pohledy se stejnou sadou; Ctrl+Z vrátí.
 
-## Zápis výšky a vzhled ve stylu
+## Zápis výšky a vzhled v sadě
 
-**Sada ▾ › Nastavení stylu…** ▸ skupina **Výškové kóty**. Platí pro styl, nebo jen pro *Tento pohled*:
+**Sada ▾ › Nastavení sady…** ▸ skupina **Výškové kóty**. Platí pro sadu, nebo jen pro *Tento pohled*:
 
 - **Hodnota výškové kóty** – velikost, písmo, desetinná místa, znaménko plus a zápis nuly.
 - **Značka výškové kóty** – velikost, čára a *Vždy plný trojúhelník*.
 - **Kóta terénu** – co se píše (RT, UT, obojí) a jejich popisky.
 
-Vyzkoušej na [ukázce kót ve dvou stylech](ukazka:koty-styly).
+Vyzkoušej na [ukázce kót ve dvou sadách](ukazka:koty-styly).
 
 ## Typický postup – detail skladby střechy
 

@@ -7,9 +7,9 @@ import { fail } from '../types.ts';
 /** Název nového nebo přejmenovaného stylu: neprázdný a jiný styl ho nemá (`exceptId` = přejmenovávaný styl). */
 export function styleName(d: DisplaySettings, raw: string, exceptId?: Id): string {
   const name = raw.trim();
-  if (!name) fail('invalid', 'Styl musí mít název');
+  if (!name) fail('invalid', 'Sada musí mít název');
   if (Object.values(d.styles).some((s) => s.id !== exceptId && s.name === name))
-    fail('invalid', `Styl „${name}“ už v projektu je – zvolte jiný název`);
+    fail('invalid', `Sada „${name}“ už v projektu je – zvolte jiný název`);
   return name;
 }
 

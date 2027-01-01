@@ -8,7 +8,7 @@ import type { GraphicView, View } from './types.ts';
 
 export function styleOfView(display: DisplaySettings, view: GraphicView): Style {
   const style = display.styles[view.styleId];
-  if (!style) throw new Error(`Pohled ${view.name} má neznámý styl`);
+  if (!style) throw new Error(`Pohled ${view.name} má neznámou sadu`);
   return style;
 }
 

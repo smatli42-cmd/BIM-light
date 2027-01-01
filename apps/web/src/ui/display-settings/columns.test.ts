@@ -55,7 +55,7 @@ describe('návrh nastavení zobrazení 4: sloupce a hlavičky okna (NZ2)', () =>
     });
     p.run('view.setDetail', { viewId: p.view().id, detail: 'fine' });
     expect(col().changes).toEqual({ items: 2, other: true, total: 3 });
-    expect(col().info).toContain(`styl ${p.style('Studie').name}`);
+    expect(col().info).toContain(`sada ${p.style('Studie').name}`);
     expect(columnActions(col()).map((a) => a.id)).toEqual(['save-as', 'reset']);
   });
 
@@ -68,7 +68,7 @@ describe('návrh nastavení zobrazení 4: sloupce a hlavičky okna (NZ2)', () =>
       const col = () => displayTable(p.ed.model, p.ed.model.sections[id]!, 'view', 'Stěny').columns[0]!;
       const save = columnActions(col()).find((a) => a.id === 'save-as')!;
       save.run({ run: p.run } as never, `Styl ${name}`);
-      expect(col().info).toContain(`styl Styl ${name}`);
+      expect(col().info).toContain(`sada Styl ${name}`);
       expect(col().changes).toEqual({ items: 0, other: false, total: 0 });
     }
   });

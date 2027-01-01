@@ -17,14 +17,14 @@ test('nálezy z praxe 2027-01-01: styl okna změní AI, lišta ho ukáže; vrstv
     window.__bim!.run('view.setStyle', { viewId, styleId });
   });
   await expect(page.getByTestId('set-name')).toHaveText('Projekt');
-  await expect(page.getByTestId('style-state')).toHaveText('styl: Projekt');
+  await expect(page.getByTestId('style-state')).toHaveText(/sada: Projekt$/);
   await pickSet(page, 'Studie');
   await openSection(page, 'layers');
   const hide = page.getByTestId('layer-Nábytek').getByTestId('layer-state-hidden');
   await hide.click();
-  await expect(page.getByTestId('style-state')).toHaveText('styl: Studie (upraveno)');
+  await expect(page.getByTestId('style-state')).toHaveText(/sada: Studie \(upraveno\)$/);
   await pickSet(page, 'Projekt');
-  await expect(page.getByTestId('style-state')).toHaveText('styl: Projekt');
+  await expect(page.getByTestId('style-state')).toHaveText(/sada: Projekt$/);
   await pickSet(page, 'Studie');
-  await expect(page.getByTestId('style-state')).toHaveText('styl: Studie (upraveno)');
+  await expect(page.getByTestId('style-state')).toHaveText(/sada: Studie \(upraveno\)$/);
 });

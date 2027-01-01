@@ -32,7 +32,7 @@ export function hiddenByLayer(
   if (!id) return null;
   const local = view.local.layerStates?.[id] !== undefined;
   const level = local ? 4 : 2;
-  const by = local ? `úpravou pohledu ${view.name}` : `stylem ${m.display.styles[view.styleId]?.name ?? '?'}`;
+  const by = local ? `úpravou pohledu ${view.name}` : `sadou ${m.display.styles[view.styleId]?.name ?? '?'}`;
   const name = m.display.layers[id]?.name ?? '?';
   return { level, levelName: LEVEL_NAMES[level], source: `vrstva ${name} – skryto ${by}` };
 }

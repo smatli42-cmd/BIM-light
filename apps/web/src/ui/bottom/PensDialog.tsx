@@ -4,7 +4,6 @@ import type { Session } from '../../session/session.ts';
 import { useUndoScope } from '../kit/use-undo-scope.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { NumberInput } from '../NumberInput.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 export function PensDialog({ s, onClose }: { s: Session; onClose: () => void }) {
   useUndoScope(s, 'pens', true);
@@ -25,9 +24,7 @@ export function PensDialog({ s, onClose }: { s: Session; onClose: () => void }) 
           <strong>Pera a barvy</strong>
           <IconButton icon="close" label="Zavřít" onClick={onClose} />
         </div>
-        <p class="muted">
-          Tloušťka pera v mm na papíře pro každé měřítko (ISO 128). Barvy čar určuje {slovo('styl', 'sada')}.
-        </p>
+        <p class="muted">Tloušťka pera v mm na papíře pro každé měřítko (ISO 128). Barvy čar určuje sada.</p>
         <table class="pen-table">
           <thead>
             <tr>

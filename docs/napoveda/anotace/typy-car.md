@@ -29,7 +29,7 @@ Program sám používá dvojčerchovanou pro **všechno nad rovinou řezu** (u v
 uživatele 2026-12-06), pro osy a stopu řezu čerchovanou (jedna tečka), čárkovanou pro skryté hrany pod řezem a bourání. Vyzkoušej ve scéně
 `?ukazka=cara-nad-rezem` (rozdíl jedné a dvou teček vidíš u osy trámu a u otvoru ve stropě). Pero a typ těchto
 čar jde změnit v okně [Nastavení zobrazení](napoveda:nastaveni-zobrazeni), skupina *Významy čar* – pro celý
-projekt nebo jen pro jeden styl.
+projekt nebo jen pro jednu sadu.
 
 ## Jak na to
 

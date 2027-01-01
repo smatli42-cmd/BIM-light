@@ -62,7 +62,7 @@ export function styleSummary(m: Model, s: Style) {
 
 export const styleSummaryQuery = defineQuery<{ styleId?: string }, unknown>({
   name: 'style.summary',
-  label: 'Styl jako sada',
+  label: 'Sada zobrazení',
   description:
     'Úplná sada stylu: předloha (presetOf), pořadí a skrytí v přepínači sad, předloha podrobnosti, kombinace ' +
     'vrstev (viditelné / skryté vrstvy, se kterými styly je sdílená), kombinace přepisů s pravidly, výchozí ' +
@@ -73,7 +73,7 @@ export const styleSummaryQuery = defineQuery<{ styleId?: string }, unknown>({
   params: S.object({ styleId: S.id }, []),
   run(m, p) {
     if (p.styleId) {
-      const s = m.display.styles[p.styleId] ?? fail('not-found', `Styl ${p.styleId} neexistuje`);
+      const s = m.display.styles[p.styleId] ?? fail('not-found', `Sada ${p.styleId} neexistuje`);
       return styleSummary(m, s);
     }
     return { styles: orderedStyles(m.display).map((s) => styleSummary(m, s)) };

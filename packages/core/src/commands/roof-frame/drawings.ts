@@ -22,7 +22,7 @@ const TAGS = { 'beam.tag': true, 'beam.label': true };
 /** Styl pohledu podlaží (pracovní okno), jinak první styl. */
 function styleFor(m: Model, storeyId: Id): Id {
   const v = Object.values(m.views).find((x) => x.storeyId === storeyId);
-  return v?.styleId ?? Object.keys(m.display.styles)[0] ?? fail('invalid', 'Projekt nemá styl zobrazení');
+  return v?.styleId ?? Object.keys(m.display.styles)[0] ?? fail('invalid', 'Projekt nemá sadu zobrazení');
 }
 
 /** Kóty příčné vazby: osy pozednic a sloupků pod podlahou, výšky horních líců (pozednice, vaznice, hambalek). */

@@ -4,7 +4,6 @@
 import { ELECTRO_FAMILIES, offeredElectroTypes, withElectroType, type ElectroFamily } from '@bim-light/core';
 import { electroDefaults, electroTypeFor } from '../../session/electro-defaults.ts';
 import { currentSet, switchSet } from '../../session/sets.ts';
-import { sadaOkna } from '../../session/sada-okna.ts';
 import { windowSet } from '../../session/window-set.ts';
 import type { Session } from '../../session/session.ts';
 import { NewStatusField } from '../infobox/NewStatus.tsx';
@@ -59,7 +58,7 @@ function TypePick({ s }: { s: Session }) {
 
 function SetNotice({ s }: { s: Session }) {
   const style = Object.values(s.model.display.styles).find((x) => x.name === 'Elektro');
-  const ws = sadaOkna() ? windowSet(s) : null;
+  const ws = windowSet(s);
   if (!style || (ws?.view.styleId ?? currentSet(s)) === style.id) return null;
   const pick = ws?.pick ?? ((id: string) => switchSet(s, id));
   return (

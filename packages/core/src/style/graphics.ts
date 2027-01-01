@@ -80,7 +80,7 @@ function halftoneLayers(
   const origin = halftoneOrigin(display, view, subject, facts.annotationLayerId);
   if (!origin) return [[], []];
   const look = display.styles[view.styleId]?.halftone ?? DEFAULT_HALFTONE;
-  const where = origin.local ? 'úprava pohledu' : 'kombinace vrstev stylu';
+  const where = origin.local ? 'úprava pohledu' : 'kombinace vrstev sady';
   const layer: Layer = {
     level: origin.local ? 4 : 2,
     source: `vrstva ${origin.layer.name} – šedá (${where})`,
@@ -101,7 +101,7 @@ function layersFor(display: DisplaySettings, view: GraphicView, facts: ElementFa
     { level: 1, source: facts.layerDefaultSource ?? 'hladina', effect: facts.layerDefault },
     { level: 1, source: facts.ownDefaultSource ?? 'kategorie místnosti', effect: facts.ownDefault },
     items.styleLayer,
-    { level: 2, source: `styl ${style?.name ?? '?'}`, effect: style?.categoryGraphics[cat] },
+    { level: 2, source: `sada ${style?.name ?? '?'}`, effect: style?.categoryGraphics[cat] },
     ...styleGrey,
     ...ruleLayers(display, comboRules(display, comboId), facts),
     // Pravidla jen pro tento pohled mají přednost před kombinací stylu (návrh šablon a pohledů 3.1).

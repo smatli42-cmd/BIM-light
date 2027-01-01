@@ -53,7 +53,7 @@ export const displayPreviewQuery = defineQuery<Params, unknown>({
         m.views[p.viewId] ?? m.sections[p.viewId] ?? fail('not-found', `Pohled ${p.viewId} neexistuje`);
       target = { styleId: v.styleId, local: v.local };
     } else if (p.styleId) {
-      if (!m.display.styles[p.styleId]) fail('not-found', `Styl ${p.styleId} neexistuje`);
+      if (!m.display.styles[p.styleId]) fail('not-found', `Sada ${p.styleId} neexistuje`);
       target = { styleId: p.styleId };
     } else return fail('invalid', 'Zadej styleId, viewId nebo detail');
     const preview = displayPreview(m.display, p.group, kind, target);

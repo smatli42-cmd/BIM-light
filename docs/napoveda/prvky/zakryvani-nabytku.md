@@ -22,9 +22,9 @@ mimo desku zůstane. Vyzkoušej ve scéně [Zakrývání nábytku](ukazka:zakryv
 
 ## Horní skříňky, police a digestoř
 
-Kus, který je celý **nad rovinou řezu**, má ve stylu vlastní volbu:
+Kus, který je celý **nad rovinou řezu**, má v sadě vlastní volbu:
 
-| Volba | Co se nakreslí | Výchozí ve stylu |
+| Volba | Co se nakreslí | Výchozí v sadě |
 | --- | --- | --- |
 | Zakryjí spodní | horní skříňky plně, linka pod nimi se skryje | Studie |
 | Čárkovaně nad spodními | linka celá, horní skříňky čárkovaně přes ni | Projekt, Elektro, Nábytek |
@@ -33,7 +33,7 @@ Kus, který je celý **nad rovinou řezu**, má ve stylu vlastní volbu:
 Vysoká skříň, kterou rovina řezu protíná, zakrývá vždy. Výšku roviny nastavíš v info boxu pohledu
 ([Rovina řezu](napoveda:rovina-rezu)).
 
-## Nastavení ve stylu
+## Nastavení v sadě
 
 Nastavení zobrazení › položky kresby › **Nábytek**:
 

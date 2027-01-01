@@ -12,7 +12,6 @@ import {
 import { DimensionLook } from './DimensionLook.tsx';
 import { FontPicker } from './FontPicker.tsx';
 import { useRange } from '../kit/use-range.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 type Dim = DimensionForm;
 type OnSet = (p: Partial<Dim>) => void;
@@ -61,7 +60,7 @@ function Pen({ k, dim, onSet }: { k: 'linePen' | 'markerPen' | 'extensionPen'; d
         value={dim[k] === null ? '' : String(dim[k])}
         onChange={(e) => onSet({ [k]: e.currentTarget.value === '' ? null : Number(e.currentTarget.value) })}
       >
-        <option value="">{slovo('podle grafiky stylu', 'podle grafiky sady')}</option>
+        <option value="">podle grafiky sady</option>
         {PENS.map((p) => (
           <option key={p} value={String(p)}>
             pero {p}

@@ -128,8 +128,8 @@ export function resolveMeaning(
   };
   const styled: Reason = {
     level: 2,
-    levelName: 'styl',
-    source: `styl ${style?.name ?? '?'} · význam čáry ${def.label}`,
+    levelName: 'sada',
+    source: `sada ${style?.name ?? '?'} · význam čáry ${def.label}`,
   };
   return {
     pen: own?.pen !== undefined ? { value: own.pen, why: styled } : { value: base.pen, why: project },

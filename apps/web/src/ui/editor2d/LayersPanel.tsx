@@ -10,9 +10,8 @@ import { Icon } from '../icons/Icon.tsx';
 import { mm, widthOf } from '../infobox/LineLook.tsx';
 import { LineTypeSwatch } from '../LineTypeSwatch.tsx';
 import { ColorPicker, LineTypePicker, WidthPicker } from '../line-pick/LinePickers.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
-const STYLE = slovo('podle stylu', 'podle sady');
+const STYLE = 'podle sady';
 
 function newName(s: Session): string {
   const names = new Set(Object.values(s.model.display.layers).map((l) => l.name));

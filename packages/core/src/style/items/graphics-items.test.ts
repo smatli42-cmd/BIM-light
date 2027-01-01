@@ -41,7 +41,7 @@ describe('návrh nastavení zobrazení 2.3: položky ve funkci grafiky', () => {
     f.run('display.setLineMeanings', { styleId: styleId(), meanings: { above: { pen: 2 } } });
     expect(g().item('wall.above')?.stroke).toMatchObject({ pen: 2, lineType: 'dash-double-dot-fine' });
     expect(g().itemState('wall.above').why.pen).toMatchObject({ level: 2 });
-    expect(g().itemState('wall.above').why.pen.source).toMatch(/^styl .* · význam čáry Nad rovinou řezu$/);
+    expect(g().itemState('wall.above').why.pen.source).toMatch(/^sada .* · význam čáry Nad rovinou řezu$/);
     f.run('display.setLineMeanings', { meanings: { above: { lineType: 'dashed' } } });
     expect(g().item('wall.above')?.stroke).toMatchObject({ pen: 2, lineType: 'dashed' });
     // Jiný styl: pero z projektu (5), typ čáry z projektu (už čárkovaná).

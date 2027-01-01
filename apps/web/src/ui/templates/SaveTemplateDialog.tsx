@@ -32,7 +32,7 @@ function PartsBox({ parts, set, here, library, setLibrary }: PartsProps) {
     <fieldset class="template-parts">
       <legend>Co šablona ponese</legend>
       <span class="muted">
-        Vždy: styly, vrstvy a kombinace, pera, významy čar, šrafy, typy, skladby, materiály, značky 2D,
+        Vždy: sady, vrstvy a kombinace, pera, významy čar, šrafy, typy, skladby, materiály, značky 2D,
         razítka, Moje atypy a předlohy podhledů z projektu a údaje kanceláře. Nikdy: údaje klienta a stavby.
       </span>
       {PARTS.map(([k, label]) => (

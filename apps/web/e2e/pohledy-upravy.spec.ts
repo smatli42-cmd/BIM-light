@@ -43,10 +43,10 @@ test.describe('navrh-sablony-pohledy / část 3: uložené pohledy (SP2)', () =>
     await row(page, 'Půdorys 1.NP – s úpravami').click();
     await viewGroup(page, 'Úpravy pohledu');
     const state = page.getByTestId('view-changes-state');
-    await expect(state).toHaveText('● upraveno oproti stylu (3)');
+    await expect(state).toHaveText('● upraveno oproti sadě (3)');
     await expect(page.getByTestId('view-change')).toHaveCount(3);
     await page.getByTestId('view-change-reset').first().click();
-    await expect(state).toHaveText('● upraveno oproti stylu (2)');
+    await expect(state).toHaveText('● upraveno oproti sadě (2)');
 
     // ↥ uloží pravidlo do stylu Projekt: zamčený pohled ho převezme (změna stylu se propíše).
     page.once('dialog', (d) => d.accept());
@@ -55,7 +55,7 @@ test.describe('navrh-sablony-pohledy / část 3: uložené pohledy (SP2)', () =>
       .filter({ hasText: 'Trámy červeně' })
       .getByTestId('view-change-style')
       .click();
-    await expect(state).toHaveText('● upraveno oproti stylu (1)');
+    await expect(state).toHaveText('● upraveno oproti sadě (1)');
     const color = await page.evaluate(() => {
       const m = window.__bim!.model();
       const v = Object.values(m.views).find((x) => x.name === 'Půdorys 1.NP – podle stylu')!;
@@ -82,7 +82,7 @@ test.describe('navrh-sablony-pohledy / část 3: uložené pohledy (SP2)', () =>
     await page.getByTestId('view-lock').click();
     await expect(page.getByTestId('view-lock-ask')).toBeVisible();
     await page.getByTestId('view-lock-reset').click();
-    await expect(page.getByTestId('view-changes-state')).toHaveText('🔒 zamčeno na styl');
+    await expect(page.getByTestId('view-changes-state')).toHaveText('🔒 zamčeno na sadu');
     expect((await views(page)).find((v) => v.name === 'Půdorys 1.NP – s úpravami')).toMatchObject({
       locked: true,
       overrides: 0,

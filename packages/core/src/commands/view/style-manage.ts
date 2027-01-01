@@ -35,7 +35,7 @@ function ownCombos(d: DisplaySettings, style: Style): { layer: boolean; override
 
 export const styleRename = defineCommand<{ styleId: Id; name: string }>({
   name: 'style.rename',
-  label: 'Přejmenovat styl',
+  label: 'Přejmenovat sadu',
   description:
     'Přejmenuje styl (i Studii, Projekt nebo Elektro); název musí být v projektu jedinečný. Kombinace vrstev a přepisů pojmenované jako styl, ' +
     'které jiný styl nepoužívá, se přejmenují s ním.',
@@ -65,7 +65,7 @@ export const styleRename = defineCommand<{ styleId: Id; name: string }>({
 
 export const styleDuplicate = defineCommand<{ styleId: Id; name?: string; shareCombinations?: boolean }>({
   name: 'style.duplicate',
-  label: 'Duplikovat styl',
+  label: 'Duplikovat sadu',
   description:
     'Kopie stylu se všemi nastaveními („Název (kopie)“, nebo name). Dostane vlastní kopii kombinace vrstev ' +
     'a kombinace přepisů pojmenovanou jako styl, aby úprava kopie nezměnila původní styl; ' +
@@ -135,10 +135,10 @@ function overrideUsedByViews(m: Model, id: Id): boolean {
 
 export const styleDelete = defineCommand<{ styleId: Id; replaceWith: Id; purgeCombinations?: boolean }>({
   name: 'style.delete',
-  label: 'Smazat styl',
+  label: 'Smazat sadu',
   description:
     'Smaže styl; pohledy, 3D pohledy, řezy a pohledy místnosti s tímto stylem přejdou na styl replaceWith ' +
-    'i se svými místními úpravami (kolik jich je: dotaz style.summary › usedBy). Poslední styl smazat nejde. ' +
+    'i se svými místními úpravami (kolik jich je: dotaz style.summary › usedBy). Poslední sadu smazat nejde. ' +
     'purgeCombinations (výchozí true) smaže i kombinace vrstev a přepisů, které patřily jen tomuto stylu.',
   group: 'Zobrazení',
   params: S.object({ styleId: S.id, replaceWith: S.id, purgeCombinations: { type: 'boolean' } }, [
@@ -147,9 +147,9 @@ export const styleDelete = defineCommand<{ styleId: Id; replaceWith: Id; purgeCo
   ]),
   run(model, p) {
     const style = styleOf(model, p.styleId);
-    if (Object.keys(model.display.styles).length < 2) fail('invalid', 'Poslední styl smazat nejde');
+    if (Object.keys(model.display.styles).length < 2) fail('invalid', 'Poslední sadu smazat nejde');
     styleOf(model, p.replaceWith);
-    if (p.replaceWith === style.id) fail('invalid', 'Náhradní styl musí být jiný než mazaný');
+    if (p.replaceWith === style.id) fail('invalid', 'Náhradní sada musí být jiná než mazaná');
     const d = model.display;
     const own = p.purgeCombinations === false ? { layer: false, override: false } : ownCombos(d, style);
     const gone = new Set(own.layer ? [style.layerCombinationId] : []);

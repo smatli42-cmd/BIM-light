@@ -70,7 +70,7 @@ describe(`${P}: stav vrstvy Normální / Šedá / Skrytá`, () => {
     expect(g.effect).toMatchObject({ lineColor: '#9a9a9a', fillColor: '#ececec', hatch: 'none', cutPen: 3 });
     expect(g.why.lineColor).toMatchObject({
       level: 2,
-      source: 'vrstva Stěny a sloupy – šedá (kombinace vrstev stylu)',
+      source: 'vrstva Stěny a sloupy – šedá (kombinace vrstev sady)',
     });
   });
 
@@ -93,7 +93,7 @@ describe(`${P}: stav vrstvy Normální / Šedá / Skrytá`, () => {
     f.run('view.setLayerState', { viewId: f.viewId, layerId: byKey('walls'), locked: true });
     expect(graphics().why.lineColor).toMatchObject({
       level: 2,
-      source: 'vrstva Stěny a sloupy – šedá (kombinace vrstev stylu)',
+      source: 'vrstva Stěny a sloupy – šedá (kombinace vrstev sady)',
     });
   });
 

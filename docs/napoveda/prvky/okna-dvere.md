@@ -184,7 +184,7 @@ ostění* → *Zateplení v ostění na stranách* 40, nahoře se bere totéž. 
 
 ## Co je vidět – směr otevírání, kování, parapety, popis
 
-Co se u oken a dveří kreslí, určuje **styl** pohledu (sada zobrazení), ne program natvrdo. Okna a dveře
+Co se u oken a dveří kreslí, určuje **sada** pohledu (Studie, Projekt…), ne program natvrdo. Okna a dveře
 mají v *Nastavení zobrazení* každé **svou skupinu** (Okna, Dveře) jako kategorie v Revitu – skrytí kování
 oken neskryje kování dveří. Položky s volbami:
 
@@ -195,7 +195,7 @@ oken neskryje kování dveří. Položky s volbami:
 - **Rám a sloupky okna** a **Zasklení okna v půdorysu:** každé zvlášť – skrýt, jiné pero nebo barva.
 - **V řezu:** *Tvar* obrys / profily a *Sklo* čára v ose / obrys tabule (jemná podrobnost).
 
-Výchozí hodnoty dává podrobnost stylu:
+Výchozí hodnoty dává podrobnost sady:
 
 | Položka | Kde | Studie | Projekt |
 |---|---|---|---|
@@ -213,18 +213,18 @@ Značka otevírání v pohledu: obě čáry vycházejí z rohů u pantů a sbíh
 (sklopné vrcholem nahoru, vyklápěcí dolů), posuvné šipka; zevnitř
 i zvenku **drobně čárkovaně** (obě položky – k pozorovateli i od něj – mají typ čáry nastavitelný zvlášť).
 
-**Ve 3D** jsou kličky oken a kliky dveří vidět vždy, bez ohledu na styl; polohu a druh určuje otevírání a kování typu.
-Ve Studii i v Projektu se kreslí všechny značky; volba stylu **Jen hlavní směr** (u položky Směr otevírání
+**Ve 3D** jsou kličky oken a kliky dveří vidět vždy, bez ohledu na sadu; polohu a druh určuje otevírání a kování typu.
+Ve Studii i v Projektu se kreslí všechny značky; volba sady **Jen hlavní směr** (u položky Směr otevírání
 v pohledu) nechá u otvíravě-sklopného okna jen značku z boku.
 
 - **Ručně:** panel **Vrstvy** → nabídka vedle výběru kombinace → **Nastavení zobrazení…** › skupina Okna nebo Dveře – zaškrtni, co chceš vidět.
-  Sloupec *Tento pohled* platí jen v pohledu (styl je „upraveno“), sloupec stylu ve všech jeho pohledech;
-  **Uložit jako nový styl…** (⋯ u sloupce *Tento pohled*) z úpravy udělá nový styl.
-- **Slovně přes AI:** popiš, co má být vidět (např. „styl pro stavební povolení: okna s otevíráním, bez
-  kování“). AI najde položky dotazem `style.parts`, založí styl `style.create` a nastaví je `style.setParts`.
-  Vznikne běžný styl, který dál upravíš ručně.
+  Sloupec *Tento pohled* platí jen v pohledu (sada je „upraveno“), sloupec sady ve všech jejích pohledech;
+  **Uložit jako novou sadu…** (⋯ u sloupce *Tento pohled*) z úpravy udělá novou sadu.
+- **Slovně přes AI:** popiš, co má být vidět (např. „sada pro stavební povolení: okna s otevíráním, bez
+  kování“). AI najde položky dotazem `style.parts`, založí sadu `style.create` a nastaví je `style.setParts`.
+  Vznikne běžná sada, kterou dál upravíš ručně.
 
-Vyzkoušej na [ukázce otevírání oken](ukazka:okna-otevirani) a [voleb dveří ve stylu](ukazka:nz3-okna-dvere).
+Vyzkoušej na [ukázce otevírání oken](ukazka:okna-otevirani) a [voleb dveří v sadě](ukazka:nz3-okna-dvere).
 
 ## Kóty
 
@@ -235,4 +235,4 @@ parapetu a nadpraží – viz [Kóty oken a dveří](napoveda:koty-oken).
 
 <!-- generuje: prikazy Okno -->
 
-Styly (co je vidět): `style.create`, `style.setParts`, `view.setParts`.
+Sady (co je vidět): `style.create`, `style.setParts`, `view.setParts`.

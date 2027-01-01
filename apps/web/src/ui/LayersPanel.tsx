@@ -128,10 +128,10 @@ function ComboHead({ s, name, styleName }: { s: Session; name: string; styleName
   return (
     <>
       <h2 data-testid="layers-combo-edit">
-        Vrstvy · kombinace {name} (styl {styleName})
+        Vrstvy · kombinace {name} (sada {styleName})
       </h2>
       <p class="muted">
-        Úprava platí ve všech pohledech stylů s touto kombinací; místní úpravy pohledů zůstanou.
+        Úprava platí ve všech pohledech sad s touto kombinací; místní úpravy pohledů zůstanou.
       </p>
       <button
         data-testid="layers-combo-done"
@@ -147,7 +147,7 @@ function ComboHead({ s, name, styleName }: { s: Session; name: string; styleName
 /** Proč vrstvy nejdou měnit. */
 const LockedNote = ({ style }: { style: string }) => (
   <p class="muted" data-testid="layers-locked">
-    🔒 Pohled je zamčený na styl {style} – odemkněte ho ({unlockPlace()}), nebo upravte styl.
+    🔒 Pohled je zamčený na sadu {style} – odemkněte ho ({unlockPlace()}), nebo upravte sadu.
   </p>
 );
 

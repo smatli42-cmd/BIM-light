@@ -7,7 +7,6 @@ import type { Cell, Column, Row } from './table-model.ts';
 import { FontPicker } from '../dimension-settings/FontPicker.tsx';
 import { Input } from '../kit/Input.tsx';
 import { OrderedChecks } from '../kit/OrderedChecks.tsx';
-import { slovo } from '../../session/sada-okna.ts';
 
 interface Props {
   s: Session;
@@ -33,7 +32,7 @@ export function ColorField({ s, row, column, cell }: Props) {
         <button
           class="ds-reset"
           data-testid="ds-color-reset"
-          title={slovo('Barva z nižšího patra (prvek, styl)', 'Barva z nižšího patra (prvek, sada)')}
+          title="Barva z nižšího patra (prvek, sada)"
           onClick={() => setCell(s, column, row, { color: null })}
         >
           ↺

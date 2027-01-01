@@ -103,7 +103,7 @@ test.describe('návrh nastavení zobrazení 4: okno Nastavení zobrazení', () =
     await page.getByTestId('ds-cell-window.planHardware-Tento pohled').click();
     await expect(page.getByTestId('ds-pen')).toHaveCount(0);
     await page.getByTestId('ds-visible').check();
-    await expect(page.getByTestId('style-state')).toHaveText('styl: Studie (upraveno)');
+    await expect(page.getByTestId('style-state')).toHaveText(/sada: Studie \(upraveno\)$/);
     const local = await page.evaluate(() => Object.values(window.__bim!.model().views)[0]!.local.items);
     expect(local).toEqual({ 'window.planHardware': { visible: true } });
     // Z panelu Vrstvy se do okna dostaneš tlačítkem Nastavení zobrazení… (H1b: volby co je vidět jsou jen tady).

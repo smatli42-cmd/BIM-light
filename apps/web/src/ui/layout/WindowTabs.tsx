@@ -5,12 +5,11 @@ import type { Session } from '../../session/session.ts';
 import { closeTab, currentTab, showPlanTab, windowTabs, type ViewTab } from '../../session/tabs.ts';
 import { stripPlace } from '../../session/footing-along.ts';
 import { activate, setLayout } from '../../session/windows.ts';
-import { sheetName, sheetNumber, type Model } from '@bim-light/core';
+import { sheetName, sheetNumber, type Model, viewDiff } from '@bim-light/core';
 import { open3DView } from '../../view3d/state.ts';
 import type { IconName } from '../icons/paths.ts';
 import { assemblyTabLabel } from '../../session/assembly-editor.ts';
 import { templateTabLabel } from '../../session/template-editor.ts';
-import { shownDiff, slovo } from '../../session/sada-okna.ts';
 
 export function tabIcon(s: Session, t: ViewTab): IconName {
   if (t.kind === 'plan') {
@@ -73,20 +72,12 @@ export function TabMark({ s, t }: { s: Session; t: ViewTab }) {
   if (!v?.saved) return null;
   if (v.locked)
     return (
-      <span
-        class="tab-mark"
-        data-testid="tab-locked"
-        title={slovo('Přesně podle stylu', 'Přesně podle sady')}
-      >
+      <span class="tab-mark" data-testid="tab-locked" title="Přesně podle sady">
         🔒
       </span>
     );
-  return shownDiff(s.model.display, v).length ? (
-    <span
-      class="tab-mark changed"
-      data-testid="tab-changed"
-      title={slovo('Upraveno oproti stylu', 'Upraveno oproti sadě')}
-    >
+  return viewDiff(s.model.display, v).length ? (
+    <span class="tab-mark changed" data-testid="tab-changed" title="Upraveno oproti sadě">
       ●
     </span>
   ) : null;

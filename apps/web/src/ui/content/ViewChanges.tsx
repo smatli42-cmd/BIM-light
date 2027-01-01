@@ -6,7 +6,6 @@ import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { saveViewAsStyle } from '../../session/view-actions.ts';
 import { ViewRules } from './ViewRules.tsx';
-import { shownDiff, slovo } from '../../session/sada-okna.ts';
 
 const othersOf = (s: Session, v: View) =>
   Object.values(s.model.views).filter((o) => o.id !== v.id && o.styleId === v.styleId).length;
@@ -14,15 +13,10 @@ const othersOf = (s: Session, v: View) =>
 function toStyle(s: Session, v: View, ids?: string[]) {
   const n = othersOf(s, v);
   const style = s.model.display.styles[v.styleId]?.name ?? '';
-  if (
-    n &&
-    !window.confirm(
-      `Uložit do ${slovo('stylu', 'sady')} ${style}: změní se i dalších ${n} pohledů ${slovo('stylu', 'sady')}. Pokračovat?`,
-    )
-  )
+  if (n && !window.confirm(`Uložit do sady ${style}: změní se i dalších ${n} pohledů sady. Pokračovat?`))
     return;
   // Jen co je v seznamu vidět: bez přepínače v něm jiná kombinace vrstev není a zůstane v pohledu.
-  const all = shownDiff(s.model.display, v).map((e) => e.id);
+  const all = viewDiff(s.model.display, v).map((e) => e.id);
   s.run('style.applyViewOverrides', { viewId: v.id, ids: ids ?? all });
 }
 
@@ -31,14 +25,14 @@ function Entry({ s, v, e }: { s: Session; v: View; e: ViewDiffEntry }) {
     <li class="view-change" data-testid="view-change" title={e.path}>
       <span class="muted">{e.group}:</span> <span>{e.label}</span>
       <button
-        title={slovo('Uložit tuto úpravu do stylu', 'Uložit tuto úpravu do sady')}
+        title="Uložit tuto úpravu do sady"
         data-testid="view-change-style"
         onClick={() => toStyle(s, v, [e.id])}
       >
         ↥
       </button>
       <button
-        title={slovo('Vrátit k stylu', 'Vrátit k sadě')}
+        title="Vrátit k sadě"
         data-testid="view-change-reset"
         onClick={() => s.run('view.resetOverrides', { viewId: v.id, ids: [e.id] })}
       >
@@ -72,18 +66,16 @@ function Lock({ s, v, n }: { s: Session; v: View; n: number }) {
             }
           }}
         />
-        🔒 Přesně podle {slovo('stylu', 'sady')}
+        🔒 Přesně podle sady
       </label>
       {ask && (
         <div class="view-lock-ask" data-testid="view-lock-ask">
-          <span class="muted">
-            Pohled má {n} úprav oproti {slovo('stylu', 'sadě')}:
-          </span>
+          <span class="muted">Pohled má {n} úprav oproti sadě:</span>
           <button data-testid="view-lock-reset" onClick={() => lock('reset')}>
-            {slovo('Vrátit k stylu a zamknout', 'Vrátit k sadě a zamknout')}
+            Vrátit k sadě a zamknout
           </button>
           <button data-testid="view-lock-tostyle" onClick={() => lock('toStyle')}>
-            {slovo('Uložit do stylu a zamknout', 'Uložit do sady a zamknout')}
+            Uložit do sady a zamknout
           </button>
           <button onClick={() => setAsk(false)}>Zrušit</button>
         </div>
@@ -93,23 +85,21 @@ function Lock({ s, v, n }: { s: Session; v: View; n: number }) {
 }
 
 export function ViewChanges({ s, v }: { s: Session; v: View }) {
-  const entries = shownDiff(s.model.display, v);
+  const entries = viewDiff(s.model.display, v);
   // Zámek počítá všechny úpravy, i když je seznam bez přepínače neukazuje: jádro by ho jinak odmítlo.
   const all = viewDiff(s.model.display, v).length;
   const style = s.model.display.styles[v.styleId]?.name ?? '';
   return (
     <div class="view-changes" data-testid="view-changes">
       <p>
-        Pohled: {v.name} · {slovo('styl', 'sada')} {style} ·{' '}
+        Pohled: {v.name} · sada {style} ·{' '}
         {entries.length ? (
           <span class="ds-changed" data-testid="view-changes-state">
-            ● {slovo('upraveno oproti stylu', 'upraveno oproti sadě')} ({entries.length})
+            ● upraveno oproti sadě ({entries.length})
           </span>
         ) : (
           <span class="muted" data-testid="view-changes-state">
-            {v.locked
-              ? slovo('🔒 zamčeno na styl', '🔒 zamčeno na sadu')
-              : slovo('přesně podle stylu', 'přesně podle sady')}
+            {v.locked ? '🔒 zamčeno na sadu' : 'přesně podle sady'}
           </span>
         )}
       </p>
@@ -123,13 +113,13 @@ export function ViewChanges({ s, v }: { s: Session; v: View }) {
           </ul>
           <div class="view-change-actions">
             <button data-testid="view-reset-all" onClick={() => s.run('view.resetToStyle', { viewId: v.id })}>
-              {slovo('Vrátit vše k stylu', 'Vrátit vše k sadě')}
+              Vrátit vše k sadě
             </button>
             <button data-testid="view-to-style" onClick={() => toStyle(s, v)}>
-              {slovo('Uložit do stylu', 'Uložit do sady')} {style}…
+              Uložit do sady {style}…
             </button>
             <button data-testid="view-save-as-style" onClick={() => saveViewAsStyle(s, v)}>
-              {slovo('Uložit jako nový styl…', 'Uložit jako novou sadu…')}
+              Uložit jako novou sadu…
             </button>
           </div>
         </>

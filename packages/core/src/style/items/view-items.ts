@@ -49,7 +49,7 @@ export function styleItemContext(display: DisplaySettings, style: Style): ItemCo
     kindDetail: style.categoryDetail,
     meaning: memoMeaning(display, style),
     paper: display.paperSizes,
-    styleLayer: layer(2, `styl ${style.name}`, style.items),
+    styleLayer: layer(2, `sada ${style.name}`, style.items),
     viewLayer: layer(4, 'pohled', undefined),
   };
 }
@@ -71,7 +71,7 @@ export function itemContext(display: DisplaySettings, view: GraphicView): ItemCo
       kindDetail: style?.categoryDetail,
       meaning: memoMeaning(display, style),
       paper: display.paperSizes,
-      styleLayer: layer(2, `styl ${style?.name ?? '?'}`, style?.items),
+      styleLayer: layer(2, `sada ${style?.name ?? '?'}`, style?.items),
       viewLayer: layer(4, `pohled ${view.name}`, view.local.items),
     };
     byStyle.set(key, ctx);

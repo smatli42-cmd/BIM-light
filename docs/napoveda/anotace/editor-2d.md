@@ -16,8 +16,8 @@ Zkus [scénu Editoru 2D](ukazka:ed2).
 - **Otevřít:** panel vpravo › **Knihovna** › **Symboly 2D** › **Nakreslit nový ▾** › **Symbol**; hotový symbol upravíš
   dvojklikem nebo tužkou na jeho řádku.
 - **Kresli tak, jak to bude na výkrese:** v info boxu vybereš **tloušťku v mm** (náhled vedle) a **barvu**
-  z palety. Tak čára vypadá v Editoru 2D, v půdorysu i na výkrese. Styl pohledu ji smí přepsat (pravidlo
-  „vše šedě“) a grafika řekne proč. **Podle stylu** (na konci seznamu) = tloušťka z kategorie Kresba 2D.
+  z palety. Tak čára vypadá v Editoru 2D, v půdorysu i na výkrese. Sada pohledu ji smí přepsat (pravidlo
+  „vše šedě“) a grafika řekne proč. **Podle sady** (na konci seznamu) = tloušťka z kategorie Kresba 2D.
 - **Bod vložení** ⊕: klik (přichytí se na konce a středy), nebo na příkazovém řádku `B` Enter a `x;y`
   Enter. Je to i úchop „bod vložení“ – **kóta od bodu vložení** k rohu se dá přepsat (dvojklik na číslo)
   a roh se posune.
@@ -49,7 +49,7 @@ Okno je uspořádané jako AutoCAD (ukázka `?ukazka=ed2b`, Knihovna › Symboly
 
 - **Vlevo paleta** se skupinami Kreslit, Šrafy, Blok, Upravit, Text, Kóta; skupinu sbalíš klikem na název.
 - **Hladiny** vpravo nahoře = skupiny anotací (stejné jako ve stromu vrstev). Každá může mít **tloušťku,
-  barvu a typ čáry**; prázdné = podle stylu. **●** nastaví aktuální hladinu – nová kresba se nakreslí na ni.
+  barvu a typ čáry**; prázdné = podle sady. **●** nastaví aktuální hladinu – nová kresba se nakreslí na ni.
   Oko skryje hladinu jen v okně, zámek ji zamkne (kresbu nejde vybrat). Dvojklik na název přejmenuje,
   **+ Nová** přidá hladinu.
 - **Vlastnosti**: Barva, Hladina, Typ čáry, Tloušťka čáry. Výchozí je **Dle hladiny** – čára převezme, co má

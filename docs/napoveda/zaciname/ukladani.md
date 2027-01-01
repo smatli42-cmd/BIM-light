@@ -87,7 +87,7 @@ prázdné). Každé odmítnutí je chyba programu – dej vědět, po kterém kr
 
 ## Nastavení zobrazení z jiného projektu
 
-Styly, vrstvy, pravidla, pera a velikosti na papíře jdou přenést jako **balíček zobrazení** (soubor JSON):
+Sady, vrstvy, pravidla, pera a velikosti na papíře jdou přenést jako **balíček zobrazení** (soubor JSON):
 dole v okně Nastavení zobrazení **Uložit balíček…** a **Načíst balíček zobrazení…**. Model prvků se tím nemění. Při shodě názvů:
 
 - **Nahradit** – položky se stejným názvem se přepíšou, jejich id zůstane (pohledy dál fungují). Pera,

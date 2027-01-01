@@ -1,4 +1,4 @@
-// Prohlížečový test: Sada ▾ v liště patří oknu, na které se dívám (přepínač sada-okna, rozhodnutí uživatele 2027-01-01).
+// Prohlížečový test: Sada ▾ v liště patří oknu, na které se dívám (rozhodnutí uživatele 2027-01-01).
 import { expect, test, type Page } from './base.ts';
 import { listRow, viewGroup } from './contents-helpers.ts';
 import { pickSet } from './rozhrani-helpers.ts';
@@ -9,7 +9,7 @@ const inList = (page: Page, name: string) => listRow(page, name);
 
 async function start(page: Page) {
   await page.setViewportSize({ width: 1700, height: 1000 });
-  await page.goto('./?ukazka=sada-okna&flags=sada-okna');
+  await page.goto('./?ukazka=sada-okna');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
   await page.getByText('Pohledy', { exact: true }).first().click();
 }

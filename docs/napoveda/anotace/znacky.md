@@ -34,8 +34,8 @@ ve 3D), do **řezu nebo fasády**, nebo na **výkresový list**. Postava ve fas�
   až po značkách, takže zůstanou vidět.
 - **Rozložit:** udělá z jedné značky obyčejnou 2D kresbu; ostatní kusy zůstanou navázané na definici.
 - **Kopie do jiného podlaží, řezu nebo listu:** zatím jen přes AI (příkaz `symbol.copyTo`).
-- **Styl pohledu:** štafáž, vegetace a vozidla jdou do skupiny anotací **Štafáž** – styl Studie ji ukazuje,
-  styl Projekt skrývá. Funkce grafiky řekne proč.
+- **Sada pohledu:** štafáž, vegetace a vozidla jdou do skupiny anotací **Štafáž** – sada Studie ji ukazuje,
+  sada Projekt skrývá. Funkce grafiky řekne proč.
 - **Okno Knihovna › Značky 2D**: **Shift+Z** zvolí Značku, druhé Shift+Z (nebo
   panel vpravo › Knihovna › Symboly 2D › **Značky 2D…**, „Všechny značky…“ v info boxu) otevře okno. Vlevo hledání, Naposledy
   použité a oddíly **Výkresové** (velikost na papíře) a **Modelové** (skutečná velikost) s kategoriemi a počty;

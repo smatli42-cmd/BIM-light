@@ -39,7 +39,7 @@ export const viewList = defineQuery<{ styleId?: string }, unknown>({
 
 export const viewDiffQuery = defineQuery<{ viewId: string }, unknown>({
   name: 'view.diff',
-  label: 'Úpravy pohledu oproti stylu',
+  label: 'Úpravy pohledu oproti sadě',
   description:
     'Výčet úprav pohledu proti jeho stylu: každá úprava jedním řádkem (id „část:klíč“, skupina, popis, cesta ' +
     'v okně). Prázdný = pohled je přesně podle stylu. id použij ve view.resetOverrides, view.copyOverrides ' +

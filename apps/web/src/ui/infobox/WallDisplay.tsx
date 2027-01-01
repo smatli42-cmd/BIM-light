@@ -63,7 +63,7 @@ function StyleChecks({ s, walls }: { s: Session; walls: Wall[] }) {
           checked={common(drawn, (g) => g.endLines)}
           on={(v) => setStyle('endLines', v)}
         />
-        Čelní čára volného konce (styl {style.name})
+        Čelní čára volného konce (sada {style.name})
       </label>
       <label class="check">
         <Tick
@@ -71,7 +71,7 @@ function StyleChecks({ s, walls }: { s: Session; walls: Wall[] }) {
           checked={common(drawn, (g) => g.refLine)}
           on={(v) => setStyle('refLine', v)}
         />
-        Značka referenční čáry (styl {style.name})
+        Značka referenční čáry (sada {style.name})
       </label>
     </>
   );

@@ -4,7 +4,6 @@ import { LINE_PALETTE } from '../infobox/LineLook.tsx';
 import { num } from './texts.ts';
 import { Input } from '../kit/Input.tsx';
 import { typedNumber } from '../kit/typed-number.ts';
-import { slovo } from '../../session/sada-okna.ts';
 
 /** Řádek pole: popisek vlevo, ovládání vpravo (stejný jako v info boxu R5). */
 export const Field = ({ label, children }: { label: string; children: ComponentChildren }) => (
@@ -110,7 +109,7 @@ export function ColorField(p: { value: string | null; testid: string; on: (v: st
           p.on(v === 'own' ? '#404040' : v || null);
         }}
       >
-        <option value="">{slovo('podle stylu', 'podle sady')}</option>
+        <option value="">podle sady</option>
         {named.map((c) => (
           <option key={c.color} value={c.color ?? ''}>
             {c.name}

@@ -8,7 +8,6 @@ import type { TypeSection } from '../shell/types.ts';
 import { IconNote, MaterialsLink, Note } from './controls.tsx';
 import type { LayerCtx } from './ctx.ts';
 import { heatSum, thermal, u2 } from './summary.ts';
-import { slovo } from '../../../session/sada-okna.ts';
 
 function HeatTable({ c, r }: { c: LayerCtx; r: ReturnType<typeof thermal> }) {
   const n = r.layers.length;
@@ -128,7 +127,7 @@ export function CompositionFields({ c, pens }: { c: LayerCtx; pens?: boolean }) 
       )}
       <IconNote icon="hatch">
         Šrafy a barvy se berou z materiálu
-        {pens ? slovo(', pera ze stylu pohledu', ', pera ze sady pohledu') : ''}. <MaterialsLink s={c.s} />
+        {pens ? ', pera ze sady pohledu' : ''}. <MaterialsLink s={c.s} />
       </IconNote>
     </>
   );

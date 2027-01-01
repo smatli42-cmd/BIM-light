@@ -10,8 +10,8 @@ import {
   type GraphicView,
   type ItemDetail,
   type Model,
+  viewDiff,
 } from '@bim-light/core';
-import { shownDiff, slovo } from '../../session/sada-okna.ts';
 
 export type ColumnMode = 'styles' | 'view' | 'details';
 
@@ -58,16 +58,13 @@ export function styleColumns(model: Model): Column[] {
   return orderedStyles(d).map((s) => ({
     id: s.id,
     name: s.name,
-    hint: slovo(
-      'Styl: úprava platí ve všech pohledech a řezech s tímto stylem',
-      'Sada: úprava platí ve všech pohledech a řezech v této sadě',
-    ),
+    hint: 'Sada: úprava platí ve všech pohledech a řezech v této sadě',
     info: [
       `předloha: ${DETAIL_NAMES[s.detail]}`,
       `1:${s.defaultScale}`,
       `vrstvy: ${d.layerCombinations[s.layerCombinationId]?.name ?? '–'}`,
       ...(s.phaseFilterId ? [`fáze: ${d.overrideCombinations[s.phaseFilterId]?.name ?? '–'}`] : []),
-      ...(s.hidden ? [slovo('skrytý v přepínači', 'skrytá v nabídce')] : []),
+      ...(s.hidden ? ['skrytá v nabídce'] : []),
     ],
     target: { kind: 'style', styleId: s.id },
     editable: true,
@@ -81,20 +78,16 @@ export function viewColumn(model: Model, view: TableView): Column {
     id: 'view',
     name: 'Tento pohled',
     hint: locked
-      ? `${view.name} je zamčený na ${slovo('styl', 'sadu')} ${style.name} – odemkněte ho (${unlockPlace()}), nebo upravte ${slovo('styl', 'sadu')}`
-      : `${view.name} · ${slovo('styl', 'sada')} ${style.name} + místní úprava`,
-    info: [
-      view.name,
-      `${slovo('styl', 'sada')} ${style.name}`,
-      ...(locked ? [`🔒 přesně podle ${slovo('stylu', 'sady')}`] : []),
-    ],
+      ? `${view.name} je zamčený na sadu ${style.name} – odemkněte ho (${unlockPlace()}), nebo upravte sadu`
+      : `${view.name} · sada ${style.name} + místní úprava`,
+    info: [view.name, `sada ${style.name}`, ...(locked ? [`🔒 přesně podle sady`] : [])],
     target: { kind: 'view', viewId: view.id, styleId: style.id },
     editable: !locked,
     locked,
     changes: {
       items: Object.keys(view.local.items ?? {}).length,
       other: otherLocal(view),
-      total: shownDiff(model.display, view).length,
+      total: viewDiff(model.display, view).length,
     },
   };
 }
@@ -103,10 +96,7 @@ export const detailColumns = (): Column[] =>
   DETAILS.map((detail) => ({
     id: `detail-${detail}`,
     name: DETAIL_NAMES[detail],
-    hint: slovo(
-      'Tovární hodnoty podrobnosti: předloha, ze které styl vychází (úprava v projektu přijde později)',
-      'Tovární hodnoty podrobnosti: předloha, ze které sada vychází (úprava v projektu přijde později)',
-    ),
+    hint: 'Tovární hodnoty podrobnosti: předloha, ze které sada vychází (úprava v projektu přijde později)',
     info: ['tovární hodnoty'],
     target: { kind: 'detail', detail },
     editable: false,

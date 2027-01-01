@@ -102,7 +102,7 @@ export const DISPLAY_PARTS = {
   layerCombinations: ['Kombinace vrstev', 'kombinace vrstev'],
   rules: ['Pravidlo grafiky', 'pravidlo grafiky'],
   overrideCombinations: ['Kombinace přepisů', 'kombinace přepisů (filtr)'],
-  styles: ['Styl', 'styl'],
+  styles: ['Sada', 'sada'],
 } as const;
 
 export type DisplayPart = keyof typeof DISPLAY_PARTS;

@@ -3,7 +3,6 @@
 import { exportDisplayPackage, parseDisplayPackage, previewImport, type ImportMode } from '@bim-light/core';
 import { browserDisplayFiles, type DisplayFiles } from '../../platform/display-file.ts';
 import { askChoice } from '../../session/choice.ts';
-import { slovo } from '../../session/sada-okna.ts';
 import type { Session } from '../../session/session.ts';
 
 const failed = (s: Session, what: string, e: unknown) =>
@@ -19,8 +18,8 @@ function question(s: Session, json: string) {
   return askChoice<ImportMode>(s, {
     title: 'Načíst balíček zobrazení',
     text:
-      `V balíčku je ${slovo('stylů', 'sad')}: ${styles.add + styles.replace}, z toho se stejným názvem jako v projektu: ` +
-      `${styles.replace}. Nahradit přepíše stejnojmenné ${slovo('styly', 'sady')}, vrstvy a pravidla, i pera a velikosti na papíře. ` +
+      `V balíčku je sad: ${styles.add + styles.replace}, z toho se stejným názvem jako v projektu: ` +
+      `${styles.replace}. Nahradit přepíše stejnojmenné sady, vrstvy a pravidla, i pera a velikosti na papíře. ` +
       'Ponechat obojí přidá načtené pod novým názvem. Prvky modelu se nezmění, krok jde vrátit přes Zpět.',
     options: [
       { id: 'keep-both', label: 'Ponechat obojí' },

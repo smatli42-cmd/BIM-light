@@ -186,7 +186,7 @@ test('pokyn uživatele 2026-12-12: řetězová kóta v pohledu po osách polic �
     .toBe(1);
   // Kótovací styl… u vybrané kóty otevře Nastavení kót stylu tohoto pohledu (Nábytek), ne půdorysu.
   await page.getByTestId('section-dim-style').click();
-  await expect(page.getByTestId('dim-settings-dialog')).toContainText('styl Nábytek');
+  await expect(page.getByTestId('dim-settings-dialog')).toContainText('sada Nábytek');
   await page.getByTestId('dim-settings-done').click();
   // Každý řetěz = jeden krok Zpět.
   await page.keyboard.press('Control+z');

@@ -27,7 +27,7 @@ function picks(model: Model, view: View, ids?: string[]) {
 
 export const viewResetOverrides = defineCommand<{ viewId: Id; ids: string[] }>({
   name: 'view.resetOverrides',
-  label: 'Vrátit úpravu k stylu',
+  label: 'Vrátit úpravu k sadě',
   description:
     'Vrátí vybrané úpravy pohledu k stylu (↺ u řádku výčtu „upraveno oproti stylu“); ostatní úpravy zůstanou. ' +
     'Všechny najednou: view.resetToStyle.',
@@ -96,7 +96,7 @@ function toStyle(model: Model, v: View, ids?: string[]): Model {
 
 export const styleApplyViewOverrides = defineCommand<{ viewId: Id; ids?: string[] }>({
   name: 'style.applyViewOverrides',
-  label: 'Uložit úpravy do stylu',
+  label: 'Uložit úpravy do sady',
   description:
     'Přenese vybrané úpravy pohledu do jeho stylu (změní se všechny pohledy stylu) a z pohledu je odebere. ' +
     'Vrstvy a pravidla jdou do kombinace vrstev a přepisů stylu. Kolik pohledů se změní: view.list.',
@@ -107,7 +107,7 @@ export const styleApplyViewOverrides = defineCommand<{ viewId: Id; ids?: string[
 
 export const viewSetLock = defineCommand<{ viewId: Id; locked: boolean; onConflict?: 'reset' | 'toStyle' }>({
   name: 'view.setLock',
-  label: 'Zamknout pohled na styl',
+  label: 'Zamknout pohled na sadu',
   description:
     'Zámek „přesně podle stylu“: zamčený pohled nepřijme místní úpravu vzhledu (skrytí prvků ano). Má-li ' +
     'pohled úpravy, je třeba onConflict: reset = vrátit k stylu, toStyle = uložit je do stylu. Odemčení vrátí ' +
@@ -127,10 +127,7 @@ export const viewSetLock = defineCommand<{ viewId: Id; locked: boolean; onConfli
     if (!v.saved) fail('invalid', 'Zamknout jde jen uložený pohled, ne pracovní okno podlaží');
     const n = viewDiff(model.display, v).length;
     if (n && !p.onConflict)
-      fail(
-        'invalid',
-        `Pohled má ${n} úprav oproti stylu – vraťte je (reset), nebo uložte do stylu (toStyle)`,
-      );
+      fail('invalid', `Pohled má ${n} úprav oproti sadě – vraťte je (reset), nebo uložte do sady (toStyle)`);
     const m = n && p.onConflict === 'toStyle' ? toStyle(model, v) : model;
     if (p.onConflict === 'toStyle' && viewDiff(m.display, viewOf(m, v.id)).some((e) => e.part === 'layer'))
       fail(

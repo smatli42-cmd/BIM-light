@@ -102,7 +102,7 @@ export const displayResetItems = defineCommand<ResetParams>({
     const ids = p.allStyles ? Object.keys(model.display.styles) : null;
     if (ids) return { model: ids.reduce((m, id) => resetStyle(m, id, patches, p.lineMeanings), model) };
     if (p.styleId) return { model: resetStyle(model, p.styleId, patches, p.lineMeanings) };
-    if (p.lineMeanings) fail('invalid', 'Významy čar má jen styl: lineMeanings jde použít jen se styleId');
+    if (p.lineMeanings) fail('invalid', 'Významy čar má jen sada: lineMeanings jde použít jen se styleId');
     return { model: applyItems(model, p, patches) };
   },
 });

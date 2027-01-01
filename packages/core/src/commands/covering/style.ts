@@ -25,7 +25,7 @@ export const styleSetTileJoints = defineCommand<{ styleId: Id; visible: boolean 
     const d = model.display;
     const combo = d.layerCombinations[style.layerCombinationId];
     const id = treeLayerId(HATCH_LAYER_KEYS.finish);
-    if (!combo || !d.layers[id]) return fail('not-found', 'Styl nemá kombinaci vrstev se Šrafy › Spárořez');
+    if (!combo || !d.layers[id]) return fail('not-found', 'Sada nemá kombinaci vrstev se Šrafy › Spárořez');
     const visible = p.visible ?? styleJointsDefault(style);
     const states = { ...combo.states, [id]: { ...(combo.states[id] ?? { locked: false }), visible } };
     const next = { ...combo, states };
