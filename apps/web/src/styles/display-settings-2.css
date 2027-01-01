@@ -197,3 +197,7 @@
   z-index: 6;
   box-shadow: 1px 0 0 var(--line);
 }
+/* Otevřená nabídka sloupce je nad záhlavím sousedních sloupců (každá ukotvená buňka je vlastní vrstva). */
+.ds-table thead th:has(.ds-menu) {
+  z-index: 7;
+}

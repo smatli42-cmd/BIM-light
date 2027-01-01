@@ -25,6 +25,22 @@ const styleNames = (page: Page) =>
   );
 
 test.describe('navrh-sablony-pohledy / část 2: styly jako sady (SP1)', () => {
+  test('nález 2027-01-01: nabídku sady nepřekrývá záhlaví sousedních sloupců', async ({ page }) => {
+    await open(page);
+    for (const name of ['Studie', 'Projekt', 'Elektro']) {
+      await styleMenu(page, name);
+      // Mřížka bodů přes celou nabídku: nahoře musí být všude ona.
+      const covered = await page.getByTestId(`ds-style-menu-${name}`).evaluate((menu) => {
+        const r = menu.getBoundingClientRect();
+        const at = (n: number) => Array.from({ length: n }, (_, i) => (i + 0.5) / n);
+        const points = at(20).flatMap((x) => at(40).map((y) => [r.left + x * r.width, r.top + y * r.height]));
+        return points.filter(([x = 0, y = 0]) => !menu.contains(document.elementFromPoint(x, y))).length;
+      });
+      expect(covered, name).toBe(0);
+      await page.getByTestId(`ds-style-open-${name}`).click();
+    }
+  });
+
   test('navrh-sablony-pohledy / část 2.2: založit styl Pro statika, upravit jeho vrstvy, smazat ho s náhradou', async ({
     page,
   }) => {
