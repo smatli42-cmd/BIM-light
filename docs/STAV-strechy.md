@@ -79,8 +79,9 @@ Krov (S4) je v `docs/STAV-krov.md`.
   (háček `__bim3d.topOf`).
 - **Pozednice ve stěně:** stěna připojená ke střeše se zastaví i o **vodorovné trámy, které na ní leží**
   (`wall-roof/beam-stops.ts`, Archicad „oříznout k prvku“): trám podél přímé stěny (odchylka do 15°,
-  pozednice) i trám napříč (kleština nad příčkou) ji zastaví na svém spodním líci jen v šířce trámu, vedle něj
-  jde zeď k šikmině (uživatel 2026-12-22, DP-16; do té doby pozednice celou tloušťku). Platí pro generovaný i ruční krov, ve všech výstupech (půdorys, řez, pohled,
+  vaznice) i trám napříč (kleština nad příčkou) ji zastaví na svém spodním líci jen v šířce trámu, vedle něj
+  jde zeď k šikmině. Pod **pozednicí** končí nosná vrstva rovně v celé šířce a vrstvy vně jdou pod bednění (uživatel
+  1. 1. 2027 „Ano, u všech“, [návrh](navrh-podkrovi-detaily.md) 1; mění DP-16 z 22. 12. 2026). Platí pro generovaný i ruční krov, ve všech výstupech (půdorys, řez, pohled,
   3D, výkazy, IFC – jedny hranoly `roofPrisms`). Scény `krov`, `krov-generator`, `krov-spojit`, `dum`:
   okapové zdi končí pod pozednicí, štíty jdou pod střechu.
 - Testy `wall-roof/beam-stop.test.ts`, AI scénář `ai/scenario-roof-wallplate.test.ts`.

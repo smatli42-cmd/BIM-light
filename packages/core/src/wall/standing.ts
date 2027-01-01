@@ -101,7 +101,12 @@ function standing(model: Model, arm: Arm, axis: number, w: Wall, [a, b]: [Vec2, 
 }
 
 /** Chybějící stěny ve výšce `z` a co tam u konců stojí místo nich. */
-export function absenceAt(missing: readonly Id[], standers: readonly Stander[], z: number): Absence {
+export function absenceAt(
+  missing: readonly Id[],
+  standers: readonly Stander[],
+  z: number,
+  clad: readonly Id[] = [],
+): Absence {
   const best: Partial<Record<PathEnd, Stander>> = {};
   for (const s of standers) {
     if (!missing.includes(s.over) || s.bottom > z || s.top < z) continue;
@@ -112,5 +117,9 @@ export function absenceAt(missing: readonly Id[], standers: readonly Stander[], 
     ...(best.start ? { start: best.start.id } : {}),
     ...(best.end ? { end: best.end.id } : {}),
   };
-  return absence(missing, ends);
+  return absence(
+    missing,
+    ends,
+    clad.filter((id) => missing.includes(id)),
+  );
 }

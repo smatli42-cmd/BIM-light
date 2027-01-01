@@ -50,8 +50,20 @@ export interface Wall extends ElementBase {
   readonly outline?: WallOutline;
   /** Oplechování koruny (atika ploché střechy, STAV-plocha-strecha P2); chybí = bez oplechování. */
   readonly coping?: WallCoping;
+  /** Detail pod pozednicí (navrh-podkrovi-detaily 1); chybí = nosná vrstva rovně, izolace pod bednění, výplň. */
+  readonly plateDetail?: WallPlateDetail;
   /** Předstěna: líc stěny, u které stojí (navrh-zarizovaci-predmety, Z4); chybí = samostatná stěna. */
   readonly front?: WallFrontHost;
+}
+
+/** Odchylky zdi od výchozího detailu pod pozednicí; uložené je jen to, co se liší. */
+export interface WallPlateDetail {
+  /** Nosná vrstva jde vedle pozednice ke sklonu a s ní všechny vrstvy pod krokve, bez výplně (podoba do 1. 1. 2027). */
+  readonly core?: 'slope';
+  /** Vrstvy vně nosné končí pod krokvemi. */
+  readonly outer?: 'rafters';
+  /** Bez výplně kolem pozednice. */
+  readonly fill?: false;
 }
 
 /** Líc stěny za předstěnou. Předstěna k němu přiléhá zády a jde s ním (wall-front/follow.ts). */

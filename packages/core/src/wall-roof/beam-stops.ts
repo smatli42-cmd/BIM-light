@@ -2,13 +2,12 @@
 // je ve stěně“). Archicad „oříznout k prvku“, tesařská praxe: pozednice leží na koruně zdi, obvodová zeď
 // končí pod ní, štítová jde pod střechu mezi krokve. Zarážka = vodorovný trám, jehož půdorys zasahuje do
 // stěny a spodní líc je nad spodkem stěny a pod vrškem, který by stěna jinak měla (střecha / výška stěny).
-// Trám zastaví stěnu jen v šířce trámu: koruna je rovná přímo pod pozednicí, vrstvy vedle ní jdou k šikmině
-// (uživatel 2026-12-22 „Ano, dotáhnout“, DP-16; do té doby byla rovná celá tloušťka).
+// Trám zastaví stěnu jen v šířce trámu. Pozednice nad nosnou vrstvou ji zastaví v celé šířce (plate-zone.ts,
+// uživatel 1. 1. 2027); s volbou „ke sklonu“ zůstává koruna rovná jen pod trámem (DP-16).
 // Pozednice, která končí o líc štítu (plate-ends.ts, 2026-11-29), zastaví korunu i v rohu pod štítem, tam
 // v celé tloušťce (nad korunou v rohu pokračuje štít); trám,
 // který napříč stěnou jen končí (pozednice s přesahem do štítu), stěnu neprořízne – leží v kapse. Trám, který stěnou
 // prochází, má v ní otvor jen ve svém průřezu a zdivo nad ním pokračuje (nález z praxe 31. 12. 2026).
-import { beamSection, beamSolid, hull2 } from '../beam/geometry.ts';
 import { allBeams } from '../beam/queries.ts';
 import type { Beam } from '../beam/types.ts';
 import {
@@ -21,10 +20,10 @@ import {
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
-import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { wallSection } from '../wall/queries.ts';
+import { apart, boxOf, flatBeamOf, isAlong, type FlatBeam, type WallLine } from './flat-beam.ts';
 import { plateEnd } from './plate-ends.ts';
 import type { WallGap } from './stop-columns.ts';
 import { zAt, type RoofFace } from './underside.ts';
@@ -33,23 +32,12 @@ import { zAt, type RoofFace } from './underside.ts';
 export interface TopStop extends WallGap {
   /** Vyšší stěny (štíty), o jejichž líc trám končí – v rohu s nimi má stěna korunu ve výšce `z`. */
   readonly gables: readonly Id[];
+  readonly beamId: Id;
+  /** Koruna v rohu pod štítem, ne trám sám. */
+  readonly corner?: true;
 }
 
 const MIN_AREA = 100;
-
-/** Směr a tloušťka přímé stěny (oblouk: null – zarážka jen v šířce trámu). */
-export interface WallLine {
-  readonly dir: Vec2;
-  readonly thickness: number;
-}
-
-const PARALLEL = Math.sin((15 * Math.PI) / 180);
-
-const isAlong = (a: Vec2, b: Vec2, line: WallLine | null): boolean => {
-  const len = Math.hypot(b.x - a.x, b.y - a.y);
-  if (!line || len < 1) return false;
-  return Math.abs(((b.x - a.x) / len) * line.dir.y - ((b.y - a.y) / len) * line.dir.x) <= PARALLEL;
-};
 
 /** Koruna v rohu pod štítem: pás za koncem `to` trámu dlouhý `ext`, přes celou tloušťku stěny. */
 function cornerBand(from: Vec2, to: Vec2, half: number, ext: number): Vec2[] {
@@ -103,69 +91,11 @@ function alongStop(model: Model, b: Beam, stop: FlatBeam, line: WallLine): TopSt
   });
   // Trám a rohy zvlášť: pásy se trámu dotýkají jen hranou a jejich sjednocení je u natočeného domu nespolehlivé.
   const gables = corners.map((c) => c.id);
-  return [stop.polygon, ...corners.map((c) => c.band)].map((polygon) => ({
-    polygon,
-    z: stop.z,
-    over: Infinity,
-    gables,
-  }));
-}
-
-interface FlatBeam {
-  readonly polygon: readonly Vec2[];
-  readonly z: number;
-  readonly top: number;
-  readonly axis: readonly [Vec2, Vec2];
-  readonly width: number;
-  readonly box: Box;
-}
-
-/** Obálka: x od–do, y od–do. */
-type Box = readonly [number, number, number, number];
-
-function boxOf(pts: readonly Vec2[]): Box {
-  const [xs, ys] = [pts.map((p) => p.x), pts.map((p) => p.y)];
-  return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-}
-
-const apart = (a: Box, b: Box) => a[1] < b[0] || b[1] < a[0] || a[3] < b[2] || b[3] < a[2];
-
-/** Vodorovný trám → půdorys a spodní líc; šikmý nebo svislý (krokev, sloupek) → null. */
-function flatBeam(model: Model, b: Beam): FlatBeam | null {
-  countWork('beamStop');
-  const s = beamSolid(model, b);
-  if (Math.abs(s.axis.a.z - s.axis.b.z) > 1) return null;
-  const pts = s.faces.flat();
-  const polygon = hull2(pts);
-  const width = beamSection(model, b).width;
-  const zs = pts.map((p) => p.z);
-  const [z, top] = [Math.min(...zs), Math.max(...zs)];
-  return polygon.length >= 3
-    ? { polygon, z, top, axis: [s.axis.a, s.axis.b], width, box: boxOf(polygon) }
-    : null;
-}
-
-interface KnownBeam {
-  readonly type: unknown;
-  readonly storey: unknown;
-  readonly flat: FlatBeam | null;
-}
-
-const known = new WeakMap<Beam, KnownBeam>();
-const square = (c: Beam['startCut']) => !c || c.kind === 'square';
-
-/**
- * Tvar trámu podle objektu trámu (fronta VJ-1): trám s rovnými konci závisí jen na sobě, svém typu a podlaží.
- * Konec seříznutý k jinému prvku závisí i na něm, ten se počítá pro každý model znovu.
- */
-function flatBeamOf(model: Model, b: Beam): FlatBeam | null {
-  if (!square(b.startCut) || !square(b.endCut)) return flatBeam(model, b);
-  const [type, storey] = [model.beamTypes[b.typeId], model.storeys[b.storeyId]];
-  const hit = known.get(b);
-  if (hit && hit.type === type && hit.storey === storey) return hit.flat;
-  const flat = flatBeam(model, b);
-  known.set(b, { type, storey, flat });
-  return flat;
+  const own = { z: stop.z, over: Infinity, gables, beamId: b.id };
+  return [
+    { ...own, polygon: stop.polygon },
+    ...corners.map((c) => ({ ...own, polygon: c.band, corner: true as const })),
+  ];
 }
 
 /** Vodorovné trámy hlavního modelu jednou pro model – všechny stěny pod střechou je zkouší tytéž. */
@@ -240,7 +170,10 @@ export function beamStops(
       ...(line && along
         ? alongStop(model, b, stop, line)
         : [
-            { polygon: stop.polygon, z: stop.z, over: overBeam(overlap, faces, stop.top, range), gables: [] },
+            {
+              ...{ polygon: stop.polygon, z: stop.z, gables: [], beamId: b.id },
+              over: overBeam(overlap, faces, stop.top, range),
+            },
           ]),
     );
   }

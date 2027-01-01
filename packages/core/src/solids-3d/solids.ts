@@ -19,7 +19,8 @@ import { GLASS_OPACITY } from '../window/prisms.ts';
 import type { CutPlane3d } from '../view-3d/types.ts';
 import { cutMeshSolid } from './clip-mesh.ts';
 import { sliceLayer, type Cutter, type Slab } from './slice.ts';
-import { roofClippedLayer } from './wall-roof-solids.ts';
+import { plateFillLayers } from '../wall-roof/plate-fill.ts';
+import { prismsBody, roofClippedLayer } from './wall-roof-solids.ts';
 
 /** Půdorys otvoru je v jádře (společný s řezem). */
 export { openingFootprint };
@@ -102,7 +103,7 @@ function bandSolids(
 ): Solid[] {
   const g = b.geometry;
   const h = wallHeight(model, wall);
-  return g.layers.flatMap((layer, i) => {
+  const layers = g.layers.flatMap((layer, i) => {
     const l = layerLevels(h, i, b.band);
     const [bottom, top] = [Math.max(l.bottom, b.bottom), Math.min(l.top, b.top)];
     // Uložení stropu (jádro, junction/slab-wall.ts): deska vyřízne jádro a vrstvy na své straně.
@@ -126,6 +127,14 @@ function bandSolids(
       : [];
     return [...(slabs.length ? [{ ...base, slabs }] : []), ...sloped];
   });
+  const from = Math.max(h.bottom, b.bottom);
+  const fill = plateFillLayers(model, wall, g, from, h.flatTop).flatMap(({ span, prisms }): Solid[] => {
+    const shape = prismsBody(prisms, Math.min(h.top, b.top));
+    const mat = model.materials[span.layer.materialId];
+    const look = { color: mat?.color ?? FALLBACK_COLOR, opacity: materialOpacity(mat), slabs: [] };
+    return shape ? [{ elementId: wall.id, materialId: span.layer.materialId, ...look, ...shape }] : [];
+  });
+  return [...layers, ...fill];
 }
 
 /** Výřezy a výplně každého výškového pásu skladby z jeho vrstev (stěna s jedním pásem má jednu sadu). */

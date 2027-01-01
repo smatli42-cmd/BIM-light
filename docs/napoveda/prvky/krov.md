@@ -97,7 +97,12 @@ Vyzkoušej na [kusovníku a výkresech krovu](ukazka:krov-kusovnik).
 - **Trám z jiného materiálu** (betonový věnec, plná ocel) kříž nemá: od střední podrobnosti má v řezu šrafu a výplň
   svého materiálu jako stěna nebo deska. Stejně se kreslí **betonový sloup v půdorysu**, ve Studii
   je šedý jako stěny. Ocelové profily se v hrubé a střední podrobnosti vyčerní.
-- **Trám × stěna:** zeď připojená ke střeše končí pod pozednicí jen v šířce trámu, vedle něj jde až k šikmině.
+- **Zeď pod pozednicí:** u zdi připojené ke střeše končí nosná vrstva rovně pod pozednicí v celé své šířce. Izolace
+  a obklad vně jdou až pod bednění, místo kolem pozednice vyplní izolace (ve výkazu *výplň kolem pozednice*)
+  a krokev v přesahu začne až před izolací zdi. Nic se nenastavuje. Jinak to chceš jen někde: vyber zdi →
+  *Výška a úroveň* → *Nosná vrstva u pozednice: ke sklonu* (podoba do vydání 5), *Vrstvy vně nosné: pod krokve*,
+  *Místo kolem pozednice: bez výplně*. Kontrola upozorní na pozednici mimo zdivo a na dvě různě vysoké nad jednou zdí.
+- **Jiný trám × stěna:** kleština nebo vaznice zastaví zeď jen v šířce trámu, vedle něj jde zeď až k šikmině.
 - **Trám × trám:** prvek, na kterém jiný leží, ho ořízne – pozednice, vaznice a vazný trám mají přednost před
   sloupkem, nárožní krokví, krokví a ztužením (osedlání krokve na pozednici). Ocel × dřevo rozhoduje
   priorita spojování materiálu (Nastavení → Priority spojování…). Průnik se kreslí jen jednou.

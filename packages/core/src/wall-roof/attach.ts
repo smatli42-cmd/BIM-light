@@ -4,6 +4,7 @@
 import { boxGaps } from '../beam-box/underside.ts';
 import { dist, pointAt, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { joinedWalls } from '../junction/joined.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { putElements } from '../model/update.ts';
@@ -17,7 +18,9 @@ import type { Wall } from '../wall/types.ts';
 import { wallTop } from '../wall-height/base-slab.ts';
 import { beamStops, type TopStop } from './beam-stops.ts';
 import type { WallGap } from './stop-columns.ts';
-import { onBase, prismTopRange, roofPrisms, type Prism } from './prisms.ts';
+import { fillPrisms, platePrisms } from './plate-prisms.ts';
+import { plateZone, type PlateZone } from './plate-zone.ts';
+import { onBase, prismTopRange, type Prism } from './prisms.ts';
 import { roofTopsideOf, roofUnderside, zAt, type RoofFace } from './underside.ts';
 import { wallRoofFaces } from './faces.ts';
 import { wallFootprint } from './footprint.ts';
@@ -39,7 +42,8 @@ function attachedPrisms(
   const faces = wallRoofFaces(model, wall) ?? [];
   const offset = wall.roofAttach?.offset ?? 0;
   const gaps = [...wallStops(model, wall, faces, offset), ...wallBoxGaps(model, wall, faces)];
-  const prisms = roofPrisms(faces, polygons, bottom, flatTop, offset, gaps);
+  const levels = { bottom, flatTop, offset };
+  const prisms = platePrisms(faces, polygons, levels, gaps, plateZone(model, wall), gableZones(model, wall));
   if (!wall.roofBase) return prisms;
   return onBase(prisms, roofTopsideOf(model, wall.roofBase.roofId), wall.roofBase.offset);
 }
@@ -59,7 +63,11 @@ export function wallRoofTopRange(
   if (!byWall.has(key))
     byWall.set(
       key,
-      prismTopRange(attachedPrisms(model, wall, [wallFootprint(model, wall)], bottom, flatTop)),
+      // Místo kolem pozednice patří zdi, i když je bez výplně: napojená příčka jím neprojde ven.
+      prismTopRange([
+        ...attachedPrisms(model, wall, [wallFootprint(model, wall)], bottom, flatTop),
+        ...aroundPlate(model, wall, [wallFootprint(model, wall)], bottom, flatTop),
+      ]),
     );
   return byWall.get(key) ?? null;
 }
@@ -74,6 +82,52 @@ export function wallLayerPrisms(
 ): Prism[] | null {
   if (!wall.roofAttach && !wall.roofBase) return null;
   return attachedPrisms(model, wall, polygons, bottom, flatTop);
+}
+
+/**
+ * Výplň kolem pozednice od koruny nosné vrstvy po krokve (plate-zone.ts) uvnitř `polygons`; `bottom` = odkud ji
+ * volající chce (výškový pás). Zeď bez pozednice nebo s volbou „bez výplně“ ji nemá.
+ */
+export const plateFillPrisms = (...args: Parameters<typeof aroundPlate>): Prism[] =>
+  args[1].plateDetail?.fill === false ? [] : aroundPlate(...args);
+
+/** Místo mezi korunou nosné vrstvy a krokvemi kolem pozednice, ať je vyplněné nebo ne. */
+function aroundPlate(
+  model: Model,
+  wall: Wall,
+  polygons: readonly (readonly Vec2[])[],
+  bottom: number,
+  flatTop: number,
+): Prism[] {
+  const zone = plateZone(model, wall);
+  if (!zone) return [];
+  const faces = wallRoofFaces(model, wall) ?? [];
+  const offset = wall.roofAttach?.offset ?? 0;
+  const plates = new Set(zone.plates.map((p) => p.id));
+  const others = wallStops(model, wall, faces, offset).filter((s) => s.corner || !plates.has(s.beamId));
+  const gaps = [...others, ...wallBoxGaps(model, wall, faces)];
+  return fillPrisms(faces, polygons, { bottom, flatTop, offset }, gaps, zone);
+}
+
+/** Celé těleso zdi: vrstvy a výplň kolem pozednice (líc v místnosti, pohled, objem, IFC); bez vazby null. */
+export function wallBodyPrisms(
+  model: Model,
+  wall: Wall,
+  polygons: readonly (readonly Vec2[])[],
+  bottom: number,
+  flatTop: number,
+): Prism[] | null {
+  const own = wallLayerPrisms(model, wall, polygons, bottom, flatTop);
+  return own && [...own, ...plateFillPrisms(model, wall, polygons, bottom, flatTop)];
+}
+
+/** Pruhy izolace okapových zdí napojených v rohu: štít v nich dojde stejně vysoko jako ony. */
+function gableZones(model: Model, wall: Wall): NonNullable<PlateZone['outer']>[] {
+  if (!wall.roofAttach) return [];
+  return joinedWalls(model, wall).flatMap((id) => {
+    const eave = model.elements[id] as Wall;
+    return plateZone(model, eave)?.outer ?? [];
+  });
 }
 
 const boxCache = new WeakMap<readonly RoofFace[], WallGap[]>();

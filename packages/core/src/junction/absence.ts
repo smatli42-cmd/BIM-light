@@ -9,14 +9,21 @@ export interface Absence {
   /** Napojené stěny, které ve zkoumané výšce nejsou. */
   readonly ids: ReadonlySet<Id>;
   readonly standing: Standing;
+  /**
+   * Z chybějících ty, jejichž vrstvy vně nosné pokračují i tady (zeď pod pozednicí, wall-roof/plate-zone.ts): vnější
+   * vrstvy se v rohu potkají jako pod korunou, nosná vrstva dojde jen k vnějšímu líci jejich nosné.
+   */
+  readonly clad: ReadonlySet<Id>;
   /** Klíč do mezipamětí; stejný obsah = stejný klíč, prázdný = nic nechybí. */
   readonly key: string;
 }
 
-export const NOTHING_ABSENT: Absence = { ids: new Set(), standing: {}, key: '' };
+export const NOTHING_ABSENT: Absence = { ids: new Set(), standing: {}, clad: new Set(), key: '' };
 
-export function absence(ids: readonly Id[], standing: Standing = {}): Absence {
+export function absence(ids: readonly Id[], standing: Standing = {}, clad: readonly Id[] = []): Absence {
   if (!ids.length) return NOTHING_ABSENT;
   const above = (['start', 'end'] as const).flatMap((e) => (standing[e] ? [`${e}:${standing[e]}`] : []));
-  return { ids: new Set(ids), standing, key: [[...ids].sort().join(','), ...above].join('^') };
+  const over = clad.length ? [`clad:${[...clad].sort().join(',')}`] : [];
+  const key = [[...ids].sort().join(','), ...above, ...over].join('^');
+  return { ids: new Set(ids), standing, clad: new Set(clad), key };
 }

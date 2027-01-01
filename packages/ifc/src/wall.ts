@@ -103,7 +103,9 @@ function shape(c: IfcContext, m: Model, w: Wall): Raw {
 
 /** Podíly vrstev všech pásů na objemu stěny, stejné jako ve výkazu vrstev. */
 function volumeShares(m: Model, w: Wall): number[] | undefined {
-  const { layers, volume } = wallQuantities(m, w, 0);
+  const { layers: all, volume } = wallQuantities(m, w, 0);
+  // Složky sady jsou vrstvy typu; výplň kolem pozednice mezi ně nepatří.
+  const layers = all.filter((l) => !l.part);
   return volume > 0 ? layers.map((l) => Math.round((l.volume / volume) * 1e6) / 1e6) : undefined;
 }
 
