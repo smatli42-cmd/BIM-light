@@ -83,13 +83,13 @@ Rozhodl Code (potvrdil uživatel 1. 1. 2027):
 5. Krátké silné čáry desek a fólie v řezu do 50 mm od místa, kde se mění bok kaslíku (bok vikýře, konec trámu), byly chybou
    kresby řezu: řez sítí vynechal roh fólie. Tvar tělesa, 3D, výkaz ani IFC se nemění.
 
-## Různá šířka (1. 1. 2027, čeká na schválení)
+## Různá šířka (1. 1. 2027, potvrdil uživatel 1. 1. 2027 „Schvaluji všechno“)
 
 [Návrh](navrh-podkrovi-detaily.md) 2, ukázka `kaslik-sirka`. Formát dat se nemění, šířka po délce se počítá (`beam-box/reach.ts`).
 
 - **Testy:** `beam-box/stepped`, `ai/scenario-kaslik`, `ifc/beam-box`, `beam-box/widths` (panel).
 
-Rozhodl Code (k potvrzení):
+Rozhodl Code (potvrdil uživatel 1. 1. 2027):
 
 1. Kaslík se rozšíří o mezeru 10 mm a obložení před začátkem oceli, stejně jako přesahuje konec trámu.
 2. Každá strana se počítá zvlášť. Rozdíl pod 20 mm a zúžení kratší než 300 mm se nedělá, platí tam větší šířka; širší místo se
