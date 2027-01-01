@@ -76,7 +76,8 @@ function drawWalls(model: Model, view: View): Primitive[] {
     if (!plain) continue;
     const level = (model.storeys[w.storeyId]?.elevation ?? 0) + view.cutPlane;
     const geom = ringAtLevel(model, w, plain, level);
-    if (!scopeShows(model, w, g)) continue;
+    // Obrys je společný všem nakresleným stěnám: skrytá stěna do něj nepatří, jinak by zmizel i ostatním.
+    if (!scopeShows(model, w, g) || !viewShows(model, view, w.id)) continue;
     const scope = scopeOf(g, 'wall');
     const outside: OutsideCut[] = [];
     // Plán stěn Z6: jen stěna, kterou protíná rovina řezu, se kreslí v řezu (výplň, šrafy, vrstvy).

@@ -4,7 +4,7 @@ import { sequentialIds } from '../ids/index.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { drawSection } from '../section/draw.ts';
 import { fixture } from '../testing/fixture.ts';
-import { vec } from '../geometry/index.ts';
+import { vec, type Vec2 } from '../geometry/index.ts';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { drawView, isSelectable } from './draw-view.ts';
@@ -12,6 +12,12 @@ import { viewShows } from './hidden.ts';
 
 const ids = (prims: readonly { source: { elementId?: string } }[]) =>
   new Set(prims.map((p) => p.source.elementId).filter((x): x is string => !!x));
+
+const pathLength = (pts: readonly Vec2[], closed: boolean) =>
+  (closed ? [...pts, pts[0]!] : pts).reduce(
+    (n, p, i, a) => (i ? n + Math.hypot(p.x - a[i - 1]!.x, p.y - a[i - 1]!.y) : 0),
+    0,
+  );
 
 function krov() {
   const s = findSample('skryti-pohled');
@@ -76,6 +82,28 @@ describe('úkol Skrýt v pohledu (Revit Skrýt v pohledu – prvky, Odkrýt prve
     f.run('view.resetTemporary', { viewId: f.viewId });
     const v = f.model.views[f.viewId]!;
     expect([viewShows(f.model, v, a), viewShows(f.model, v, b)]).toEqual([false, true]);
+  });
+
+  it('nález 2027-01-01: skrytá stěna (v pohledu i dočasně) nevezme obrys ostatním stěnám', () => {
+    const pts = [vec(0, 0), vec(0, 4000), vec(5000, 4000), vec(5000, 0)];
+    for (const hide of ['view.hideElements', 'view.hideTemporary']) {
+      const f = fixture();
+      const walls = pts.map((p, i) => f.line(p, pts[(i + 1) % 4]!));
+      const lines = () =>
+        drawView(f.model, f.viewId).primitives.filter(
+          (p) => p.kind === 'line' && walls.includes(p.source.elementId ?? ''),
+        );
+      for (const w of walls) {
+        f.run(hide, { viewId: f.viewId, elementIds: [w] });
+        // Zbylé tři stěny tvoří jedno U; jeho obrys má rohy na všech třech.
+        const length = lines().reduce(
+          (sum, p) => sum + (p.kind === 'line' ? pathLength(p.points, p.closed) : 0),
+          0,
+        );
+        expect(length, `${hide} ${walls.indexOf(w)}`).toBeGreaterThan(20000);
+        f.editor.undo();
+      }
+    }
   });
 
   it('úkol bod 3: trvale skrytá střecha v řezu nemění ořez stěn; 3D pohled si skrytí drží (views3d.list)', () => {
