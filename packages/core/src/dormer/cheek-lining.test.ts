@@ -21,7 +21,7 @@ const Z = 'nálezy z praxe 1. 1. 2027 / podhled pod boční zdí vikýře';
 const [X0, X1, CEILING] = [5000, 9000, 2700] as const;
 
 /** Sedlový dům 16 × 14 m, střecha 22° na nadezdívce 1 200, vikýř v líci fasády x 5 000–9 000, rovný strop +2 700. */
-function attic(o: { detach?: boolean; box?: boolean; opposite?: boolean }) {
+function attic(o: { detach?: boolean; box?: boolean; opposite?: boolean; flush?: boolean }) {
   const f = fixture();
   const { storeyId } = f;
   const wallType = f.type('Obvodová zateplená 465');
@@ -36,6 +36,8 @@ function attic(o: { detach?: boolean; box?: boolean; opposite?: boolean }) {
     ...{ typeId, roofId, edge: 0, along: (X0 + X1) / 2, width: X1 - X0, roofTo: 'slope', slope: 3 },
     ...{ front: 'facade', frontHeight: 3000, eaveDistance: 0 },
     window: false,
+    // Střecha vikýře bez bočního přesahu: její kraj je v líci boční zdi.
+    ...(o.flush && { overhangSide: 0 }),
   });
   const [slabId = ''] = f.run('slab.create', {
     ...{ storeyId, typeId: CEILING_TYPE_ID, slabFunction: 'ceiling', topOffset: CEILING + 214 },
@@ -168,6 +170,29 @@ describe(Z, () => {
         });
       });
       expect(sloped).toEqual([]);
+    },
+  );
+
+  it.each([-3000, 2000])(
+    'zkouška vydání 6: v pohledu zvenku z boku má boční zeď horní hranu pod střechou vikýře (řez x = %i)',
+    (x) => {
+      const { f, cheeks } = attic({ flush: true, detach: true });
+      // Zeď sahá 150 mm do skladby střechy vikýře, její vršek je tedy mezi spodní a horní hranou střechy.
+      const over = cheeks[0]!.roofAttach!.roofId;
+      f.run('wall.attachRoof', { wallIds: cheeks.map((w) => w.id), roofId: over, offset: 150 });
+      const [id = ''] = f.run('section.create', { start: vec(x, 7000), end: vec(x, -1000) });
+      const ids = new Set<string | undefined>(cheeks.map((w) => w.id));
+      // Střecha vikýře 3°: hrana nad výškou 2 700 od čela k hlavní střeše (skoro 4 m).
+      const top = drawSection(f.model, id).primitives.flatMap((p) => {
+        if (p.kind !== 'line' || !ids.has(p.source.elementId)) return [];
+        const pts = p.closed ? [...p.points, p.points[0]!] : p.points;
+        return pts.slice(1).flatMap((b, i) => {
+          const a = pts[i]!;
+          const t = Math.abs((b.y - a.y) / (b.x - a.x || 1e-9));
+          return t < 0.1 && Math.min(a.y, b.y) > CEILING ? [Math.abs(b.x - a.x)] : [];
+        });
+      });
+      expect(top.reduce((a, l) => a + l, 0)).toBeGreaterThan(3000);
     },
   );
 

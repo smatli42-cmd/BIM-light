@@ -67,8 +67,8 @@ export interface Projected {
   readonly solid?: boolean;
   /** Oplechování koruny stěny – se svou stěnou se zakrývá jako jiný prvek (section/occlude.ts). */
   readonly sheet?: boolean;
-  /** Boční zeď vikýře na obložení střechy (roof/cheek-strips.ts): její pata a konec obložení jsou jeden líc. */
-  readonly lined?: boolean;
+  /** Střecha, na jejímž obložení stojí boční zeď vikýře (roof/cheek-strips.ts): pata a konec obložení jsou jeden líc. */
+  readonly lined?: Id;
   /** Rovina střechy (index okapové hrany) – povrchová šrafa krytiny (navrh-povrchove-srafy 6). */
   readonly plane?: number;
 }
@@ -199,7 +199,7 @@ export function wallProjection(
     ...cover,
     front: raised?.front ?? front,
     ...rise,
-    ...(onLining(model, wall) && { lined: true }),
+    ...(wall.roofBase && onLining(model, wall) && { lined: wall.roofBase.roofId }),
     marks,
   };
 }

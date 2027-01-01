@@ -39,6 +39,7 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 - Dodělky ze zkoušky vydání 6: obložení pod zdí končí v otvoru svého vikýře (dřív šlo za hřeben a viselo v protějším), pata zdi
   a konec obložení jsou v pohledu jedna plocha bez čáry, Kontrola nehlásí trám zakrytý kaslíkem v rohu do L ani trám, který
   u hrany podhledu jen končí (`beam-box/protrude-corner.test.ts`).
+  Čára mizí jen u paty a jen vůči střeše pod zdí; horní a svislé hrany zdi zůstávají (`section/occlude-lined.test.ts`).
 
 ### Složit zpět na vikýř (docs/navrh-podkrovi-detaily.md 4, 2027-01-01) – scéna `?ukazka=slozit-vikyr`
 

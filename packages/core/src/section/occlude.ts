@@ -32,8 +32,8 @@ export interface Occluder {
 
 /** Kreslený prvek: id, nejbližší hloubka a případně hloubka předního líce po šířce nebo v bodě. */
 export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front' | 'at' | 'body' | 'sheet'> & {
-  /** Boční zeď vikýře stojící na obložení střechy. */
-  readonly lined?: boolean;
+  /** Střecha, na jejímž obložení stojí boční zeď vikýře; jiné střechy (i vikýře nad zdí) mají hranu se zdí vidět. */
+  readonly lined?: Id;
   /** Hloubka, ve které prvek dosáhne výšky bodu (štít pod střechou); jen vůči plochám s `at`. */
   readonly rise?: PointDepth;
 };
@@ -106,9 +106,14 @@ function pierces(a: Vec2, b: Vec2, e: Drawn, o: Occluder): number[] {
 /** Tolerance (mm): bod na hraně plochy není zakrytý (sdílené hrany zůstanou vidět). */
 const EDGE = 0.5;
 
-/** Pod patou boční zdi vikýře pokračuje v témže líci konec obložení střechy: je to jedna plocha, hrana mezi nimi není. */
-const flush = (body: BodyDepth, e: Drawn, p: Vec2) =>
-  Math.abs(body.at({ x: p.x, y: p.y - 4 * EDGE }) - depthAt(e, p)) <= FACE_TOL;
+/**
+ * Pod patou boční zdi vikýře pokračuje v témže líci konec obložení střechy: je to jedna plocha, hrana mezi nimi není. Jen
+ * pata: u svislé hrany zdi je obložení v líci pod bodem i nad ním.
+ */
+function flush(body: BodyDepth, e: Drawn, p: Vec2): boolean {
+  const same = (dy: number) => Math.abs(body.at({ x: p.x, y: p.y + dy }) - depthAt(e, p)) <= FACE_TOL;
+  return same(-4 * EDGE) && !same(4 * EDGE);
+}
 
 /**
  * Zakryje plocha `o` bod prvku `e` v místě u? Bližší líc zakryje vždy; dva svislé prvky ve stejném líci
@@ -121,7 +126,7 @@ const flush = (body: BodyDepth, e: Drawn, p: Vec2) =>
  */
 function covers(o: Occluder, e: Drawn, p: Vec2): boolean {
   if (o.body || e.body) {
-    if (e.lined && o.body && flush(o.body, e, p)) return true;
+    if (o.body && e.lined === o.elementId && flush(o.body, e, p)) return true;
     if (bodyGap(o, e, p) <= 0) return false;
     // Hrana styku stěny a střechy je vidět, i když vršek stěny je kousek uvnitř skladby.
     const below = { x: p.x, y: p.y - (e.rise ? CONTACT.attached : CONTACT.loose) };
