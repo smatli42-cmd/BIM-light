@@ -1,11 +1,11 @@
-// Směr u dlouhých hran (standard-rucni-kresleni 2.2, přepínač smer-u-kurzoru): skutečná myš na ukázce dlouha-hrana.
+// Směr u dlouhých hran (standard-rucni-kresleni 2.2): skutečná myš na ukázce dlouha-hrana.
 import { expect, test, type Page } from './base.ts';
 import { clickAt, dragPx, px, selection, walls } from './helpers.ts';
 
 const T = 'standard-rucni-kresleni 2.2 / směr u dlouhých hran';
-const scene = async (page: Page, flags = '&flags=smer-u-kurzoru') => {
+const scene = async (page: Page) => {
   await page.setViewportSize({ width: 1740, height: 1000 });
-  await page.goto(`./?ukazka=dlouha-hrana${flags}`);
+  await page.goto('./?ukazka=dlouha-hrana');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
   await page.evaluate(() => window.__bim!.setView(0.065, 50, 600));
 };
@@ -58,12 +58,9 @@ for (const [name, i] of [
     expect(Math.abs(to.x - at.x)).toBeLessThan(15);
   });
 
-test(`${T}: Shift a vypnutý přepínač drží hranu vodorovně jako dosud`, async ({ page }) => {
+test(`${T}: Shift drží hranu vodorovně jako dosud`, async ({ page }) => {
   await scene(page);
   expect(await drag(page, LOWER, 500, 'Shift')).toBeCloseTo(0, 1);
-  await scene(page, '');
-  expect(await drag(page, LOWER, 500)).toBeCloseTo(0, 1);
-  expect(await drag(page, UPPER, 100)).toBeCloseTo(0, 1);
 });
 
 test(`${T}: dlouhá stěna drží vodorovně i s kurzorem 3 body vedle`, async ({ page }) => {

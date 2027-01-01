@@ -89,7 +89,7 @@ který si nástroj pamatuje po okně. Když jsi ve 3D zvolil jiný nástroj (Tr�
 Čára i tažená hrana se sama srovná vodorovně, svisle nebo po kroku úhlu. **Shift** drží jen vodorovně a svisle,
 **Alt** přichytávání vypne a napsaná délka nebo úhel má přednost.
 
-**Zkouší se** (adresa s `?flags=smer-u-kurzoru`): směr se srovná, jen když je kurzor do 4 bodů obrazovky od přesného
+Směr se srovná, jen když je kurzor do 4 bodů obrazovky od přesného
 směru. Roh desky s hranou 13 m tak jde posunout i o 100 mm a zůstane, kde ho pustíš. Když chceš jemnější posun,
 **přibliž si výkres**. Zkus na [ukázce](ukazka:dlouha-hrana).
 

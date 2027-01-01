@@ -1,6 +1,5 @@
-// Dosah přitažení směru v bodech obrazovky (přepínač smer-u-kurzoru; standard ručního kreslení 2.2). Jedna hodnota
+// Dosah přitažení směru v bodech obrazovky (standard ručního kreslení 2.2). Jedna hodnota
 // pro všechny plochy: půdorys, situaci, papír, řez i výkres obkladu.
-import { flag } from '../flags.ts';
 import type { TypedInput } from './ui-state.ts';
 
 /** Body obrazovky: jako začátek tahu (DRAG_PX), takže každý tah napříč hranou roh opravdu posune. */
@@ -12,5 +11,5 @@ export const DIRECTION_PX = 4;
  */
 export function directionReach(typed: TypedInput | undefined, mmPerPx: number): number | undefined {
   const writing = !!typed && (typed.len !== '' || typed.ang !== '');
-  return flag('smer-u-kurzoru') && !writing ? DIRECTION_PX * mmPerPx : undefined;
+  return writing ? undefined : DIRECTION_PX * mmPerPx;
 }

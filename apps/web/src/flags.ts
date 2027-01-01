@@ -27,14 +27,7 @@ export interface FeatureFlag {
 /** Nejvýš tolik přepínačů najednou (průzkum 4.4, Fowler: přepínače jsou dluh). */
 export const MAX_FLAGS = 5;
 
-export const FLAGS: readonly FeatureFlag[] = [
-  {
-    name: 'smer-u-kurzoru',
-    description: 'směr se přitáhne jen blízko kurzoru, roh dlouhé hrany jde posunout o málo',
-    owner: 'Směr u dlouhých hran (docs/STAV-presun-kopie.md)',
-    until: '2027-01-15',
-  },
-];
+export const FLAGS: readonly FeatureFlag[] = [];
 
 export const FLAGS_PARAM = 'flags';
 

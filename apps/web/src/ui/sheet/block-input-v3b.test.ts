@@ -131,7 +131,9 @@ describe('editor razítka V3b – opravy z kontroly rozdílu', () => {
     expect(input.draft.visibleGuides()).toEqual([]);
     s.selection.only('draftIds', [line]);
     input.down(scr({ x: 40, y: 30 }), 0, false, false);
-    input.move(scr({ x: 41, y: 24.3 }), false, false);
+    // Kurzor do 4 bodů obrazovky od svislé (standard 2.2): směr drží.
+    const px = scr({ x: 1, y: 0 }).x - scr({ x: 0, y: 0 }).x;
+    input.move(scr({ x: 40 + 3 / px, y: 24.3 }), false, false);
     input.up();
     const sh = s.model.drafts[line]?.shape;
     expect(sh?.kind === 'line' && sh.b.x).toBeCloseTo(40, 9);

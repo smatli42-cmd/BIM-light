@@ -1,31 +1,21 @@
-// Dosah směru v bodech obrazovky na všech plochách (standard ručního kreslení 2.2, přepínač smer-u-kurzoru).
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+// Dosah směru v bodech obrazovky na všech plochách (standard ručního kreslení 2.2).
+import { describe, expect, it } from 'vitest';
 import { DRAG_PX } from '../interaction/mode.ts';
 import { polarPoint } from '../ui/room-elevation/free-divide.ts';
 import { paperSnap } from '../ui/sheet/paper-snap.ts';
 import { DIRECTION_PX, directionReach } from './direction-reach.ts';
 import { Session } from './session.ts';
 
-const on = vi.hoisted(() => ({ value: true }));
-vi.mock('../flags.ts', async (load) => ({
-  ...(await load<typeof import('../flags.ts')>()),
-  flag: (name: string) => name === 'smer-u-kurzoru' && on.value,
-}));
-
 const T = 'standard-rucni-kresleni 2.2 / směr u dlouhých hran';
 const none = { field: 'len' as const, len: '', ang: '' };
 const from = { x: 0, y: 0 };
 
-beforeEach(() => void (on.value = true));
-
 describe('dosah přitažení směru', () => {
-  it(`${T}: dosah je začátek tahu; bez přepínače a při psaní míry rozhoduje jen úhel`, () => {
+  it(`${T}: dosah je začátek tahu; při psaní míry rozhoduje jen úhel`, () => {
     expect(DIRECTION_PX).toBe(DRAG_PX);
     expect(directionReach(none, 10)).toBe(40);
     expect(directionReach({ ...none, len: '5' }, 10)).toBeUndefined();
     expect(directionReach({ ...none, ang: '5' }, 10)).toBeUndefined();
-    on.value = false;
-    expect(directionReach(none, 10)).toBeUndefined();
   });
 
   it(`${T}: půdorys podle zvětšení; napsaná délka drží vodorovnou jako dosud`, () => {
@@ -35,9 +25,6 @@ describe('dosah přitažení směru', () => {
     expect(Math.abs(s.snap(raw, { from }).point.y)).toBeGreaterThan(6 * mm);
     expect(s.snap(raw, { from, orthoOnly: true }).point.y).toBeCloseTo(0, 6);
     s.typed.len = '5000';
-    expect(s.snap(raw, { from }).point.y).toBeCloseTo(0, 6);
-    s.typed.len = '';
-    on.value = false;
     expect(s.snap(raw, { from }).point.y).toBeCloseTo(0, 6);
   });
 

@@ -1,5 +1,5 @@
-// Přitažení směru podle vzdálenosti kurzoru (docs/standard-rucni-kresleni.md 2.2, návrh 2027-01-01; přepínač webu
-// smer-u-kurzoru): hrana 13,4 m v přiblížení 13,4 mm na bod obrazovky, dosah směru 4 body, přichycení 10 bodů.
+// Přitažení směru podle vzdálenosti kurzoru (docs/standard-rucni-kresleni.md 2.2, návrh 2027-01-01,
+// schváleno 1. 1. 2027): hrana 13,4 m v přiblížení 13,4 mm na bod obrazovky, dosah směru 4 body, přichycení 10 bodů.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { polar } from '../section/snap-math.ts';

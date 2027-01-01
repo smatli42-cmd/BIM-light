@@ -59,8 +59,8 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-31.
   hotové a natrvalo zapnuté (`docs/STAV-podhledy.md`).
 - **V `main` od 30. 12. 2026 (schváleno týž den, „Náhledy ano“):** podhled v podkroví P10 (formát 197) a podhled popsaný slovy P11
   (`docs/STAV-podhledy.md`), čitelnější kóty, půdorys a fasáda (`docs/STAV-koty-nastaveni.md`), přesnější zakrývání nábytku v
-  půdorysu. V seznamu přepínačů `?flags=` je jen `smer-u-kurzoru`, čeká na schválení
-  (`docs/STAV-presun-kopie.md`); `kaslik-sikmina` schválil uživatel 1. 1. 2027 a je zapnutá natrvalo (`docs/STAV-kaslik.md`).
+  půdorysu. Seznam přepínačů `?flags=` je prázdný: `kaslik-sikmina` (`docs/STAV-kaslik.md`)
+  a `smer-u-kurzoru` (`docs/STAV-presun-kopie.md`) schválil uživatel 1. 1. 2027 a jsou zapnuté natrvalo.
 - **Návrhy po kontrolách schválené 30. 12. 2026 („A ano, B ano“):** hotové výkazy, IFC a kontrola (B1, A11–A14), seznam výkresů
   a název stavby v razítku (A3, A4), výkres z exportu a kopie výkresu (A1, A2), balíčky 1 a 4;
   vše je ve vydání 4 ([akceptační listy](akceptace-po-kontrolach-2026-12-30.md)).
@@ -78,7 +78,7 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-31.
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
 0. **Teď na řadě (od 1. 1. 2027):** objem místnosti se stropem jen nad její částí a stav nových základů podle fáze pohledu;
-   přitahování směru u dlouhých hran (za přepínačem `smer-u-kurzoru`) a mez obloukového pasu; návrh zdi pod pozednicí, okapu
+   přitahování směru u dlouhých hran a mez obloukového pasu (obojí hotové); návrh zdi pod pozednicí, okapu
    a vikýře jako celku (bez kódu). K zařazení: délková kóta na hranice vrstev a líce šikmé střechy v řezu (změna formátu).
    Odloženo, dokud uživatel neřekne: situace S5, terén T3, základy Z5, zárubně O2, pouzdra O3.
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické

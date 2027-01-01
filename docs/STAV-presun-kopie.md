@@ -60,7 +60,7 @@ Zadání: `docs/pravidla-interakce-bim-light.md`, sekce „Přesun a kopie s pom
     (180°), nepřehodí zábradlí a kóty na protější hranu – i u otočení výběru. Krov nepřidá
     krokev kvůli zaokrouhlení obrysu do 0,5 mm.
 
-## Směr u dlouhých hran (2027-01-01, za `?flags=smer-u-kurzoru`, čeká na schválení)
+## Směr u dlouhých hran (hotovo, schválil uživatel 1. 1. 2027, natrvalo zapnuto)
 
 Nález zkoušky podkroví 31. 12.: u hrany 13,4 m jsou 4° až 940 mm, roh nešel bez Altu posunout o málo.
 
@@ -69,7 +69,7 @@ výslovně, že rozhoduje čtvereček kurzoru přes přímku, tedy vzdálenost n
 v bodech obrazovky (podle fóra Graphisoftu výchozí 5). Revit mění krok úhlu podle zvětšení: po přiblížení jemnější.
 Přesný počet bodů pro směr AutoCAD ani Revit v nápovědě neuvádějí.
 
-**Rozhodl Code:**
+**Rozhodl Code (potvrzeno uživatelem 1. 1. 2027):**
 
 1. Dosah směru je **4 body obrazovky** a zároveň do 4° (`session/direction-reach.ts`, `snap/direction.ts`). Stejné
    4 body má začátek tahu, takže každý tah napříč hranou roh opravdu posune. Přichycení k bodům zůstává 10 bodů.
@@ -79,7 +79,7 @@ Přesný počet bodů pro směr AutoCAD ani Revit v nápovědě neuvádějí.
    Výjimka: číslo při tažení rohu obrysu je vzdálenost od jeho původního místa, tam dosah 4 bodů platí dál.
 5. Roh, který leží na líci stěny, drží dál přichycení k tomu líci (10 bodů); menší posun = přiblížit nebo Alt.
 
-**Navržené znění do `standard-rucni-kresleni.md` 2.2** (změní se až po schválení): „Směr se přitáhne ke kroku, když je od
+**Navržené znění do `standard-rucni-kresleni.md` 2.2** (text pravidla se změní, až uživatel schválí i toto znění): „Směr se přitáhne ke kroku, když je od
 něj do 4° a kurzor je do 4 bodů obrazovky od přitažené přímky; po přiblížení tedy jde kreslit jemněji. Při psaní
 délky nebo úhlu rozhoduje jen 4°. **Shift** drží jen 0° / 90° bez ohledu na vzdálenost.“
 
