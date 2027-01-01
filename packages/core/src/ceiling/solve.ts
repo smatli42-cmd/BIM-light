@@ -115,16 +115,19 @@ export function roomPolys(m: Model, r: Room): PlanePolygon[] {
   return s.state === 'ok' ? shapePolys(s) : [];
 }
 
+/** Vršek místnosti nad ±0,000, jak je zadaný (bez ohledu na desky nad ní). */
+export function roomTopLevel(m: Model, r: Room): number {
+  try {
+    return resolveHeight(m, { baseStoreyId: r.storeyId, baseOffset: r.floorOffset ?? 0, top: r.top }).top;
+  } catch {
+    return roomFloorLevel(m, r) + (m.storeys[r.storeyId]?.height ?? 0);
+  }
+}
+
 /** Strop místnosti nad ±0,000: vršek místnosti, u výchozího vršku spodní líc desky nad ní. */
 export function roomStructureLevel(m: Model, r: Room): number {
-  const floor = roomFloorLevel(m, r);
-  let top: number;
-  try {
-    top = resolveHeight(m, { baseStoreyId: r.storeyId, baseOffset: r.floorOffset ?? 0, top: r.top }).top;
-  } catch {
-    top = floor + (m.storeys[r.storeyId]?.height ?? 0);
-  }
-  return isDefaultTop(r.top) ? (slabAbove(m, r, roomPolys(m, r), floor, top) ?? top) : top;
+  const top = roomTopLevel(m, r);
+  return isDefaultTop(r.top) ? (slabAbove(m, r, roomPolys(m, r), roomFloorLevel(m, r), top) ?? top) : top;
 }
 
 const same = (a: VariantRef, b: VariantRef) =>

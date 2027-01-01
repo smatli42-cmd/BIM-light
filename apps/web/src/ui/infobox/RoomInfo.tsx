@@ -2,7 +2,16 @@
 // stav nových místností a nápověda; vybraná místnost = číslo a název (úprava Enterem), plocha podle
 // ČSN 73 4301, obvod, výška a objem jen ke čtení (počítají se ze stěn), kontrola, započítané výklenky;
 // povrchy (CoveringSection), zadávané údaje (RoomFields) a obsah razítka stylu (RoomStamp).
-import { areaText, roomHeights, roomInfo, type Room, type RoomGeometry } from '@bim-light/core';
+import {
+  areaText,
+  hasMoreHeights,
+  heightRange,
+  prevailingHeight,
+  roomHeights,
+  roomInfo,
+  type Room,
+  type RoomGeometry,
+} from '@bim-light/core';
 import { showCeiling } from '../../session/ceiling-state.ts';
 import { openRoomNumbers } from '../../session/room-numbers.ts';
 import type { Session } from '../../session/session.ts';
@@ -91,18 +100,27 @@ function AtticRows({ s, g }: { s: Session; g: RoomGeometry }) {
   );
 }
 
-/** Podhled v místnosti (P2): světlá výška pod ním a odkaz na jeho panel. */
+/** Světlá výška pod podhledem nebo pod více stropy (rozsah a převažující výška) a odkazy na podhledy (P2). */
 function CeilingRows({ s, r }: { s: Session; r: Room }) {
-  const { clear, zones } = roomHeights(s.model, r);
-  const ids = zones.flatMap((z) => z.ceilingId ?? []);
-  if (!ids.length) return null;
+  const h = roomHeights(s.model, r);
+  const ids = h.zones.flatMap((z) => z.ceilingId ?? []);
+  const more = hasMoreHeights(h);
+  if (!ids.length && !more) return null;
+  const main = prevailingHeight(h);
   return (
     <>
       <Row
-        label="Světlá výška pod podhledem"
-        value={`${Math.round(clear).toLocaleString('cs-CZ')} mm`}
+        label={ids.length ? 'Světlá výška pod podhledem' : 'Světlá výška'}
+        value={`${heightRange(h)} mm`}
         testid="room-clear-height"
       />
+      {more && (
+        <Row
+          label="Převažující výška"
+          value={`${main.height.toLocaleString('cs-CZ')} mm (${Math.round(main.share * 100)} % plochy)`}
+          testid="room-main-height"
+        />
+      )}
       {ids.map((id, i) => (
         <button key={id} data-testid="room-ceiling" onClick={() => showCeiling(s, id)}>
           {ids.length > 1 ? `Upravit podhled ${i + 1}…` : 'Upravit podhled…'}

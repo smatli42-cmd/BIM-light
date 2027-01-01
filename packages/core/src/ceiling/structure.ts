@@ -12,7 +12,7 @@ import { allSlabs } from '../slab/queries.ts';
 import type { Slab } from '../slab/types.ts';
 
 /** Podíl plochy, který musí deska krýt, aby byla stropem místnosti. */
-const COVER = 0.5;
+export const COVER = 0.5;
 
 export interface Below {
   readonly storeyId: Id;

@@ -3,10 +3,13 @@
 // přes celou šířku i s bočními lištami). Vlastnost korpusu `fillers` (šířky v mm); dílce role „dolištování“
 // (gen filler-l, filler-r, filler-t) jsou v kresbě, 3D i legendě. „Dotáhnout“ změří mezeru k líci stěny
 // nebo sousední skříni (do 300 mm) a ke stropu místnosti.
+import { insidePolys } from '../ceiling/segments.ts';
+import { roomHeights } from '../ceiling/zones.ts';
 import { dot, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { roomHeight } from '../room/geometry.ts';
 import { roomInfo } from '../room/queries.ts';
+import type { Room } from '../room/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import type { Ctx } from './corpus.ts';
 import { cabinetFrame, toPlan } from './frame.ts';
@@ -64,6 +67,17 @@ function sideGap(model: Model, c: Cabinet, side: 'left' | 'right'): number | nul
   return best === null ? null : Math.round(best);
 }
 
+/** Nejnižší strop místnosti nad skříní (střed a rohy); jinde v místnosti může být výš nebo níž. */
+function heightOver(model: Model, room: Room, c: Cabinet, k: { width: number; depth: number }): number {
+  const frame = cabinetFrame(model, c);
+  const at = [
+    [k.width / 2, k.depth / 2],
+    ...[1, k.width - 1].flatMap((x) => [1, k.depth - 1].map((y) => [x, y] as const)),
+  ].map(([x = 0, y = 0]) => toPlan(frame, x, y));
+  const over = roomHeights(model, room).zones.filter((z) => at.some((p) => insidePolys(p, z.polygons)));
+  return over.length ? Math.min(...over.map((z) => z.height)) : roomHeight(model, room);
+}
+
 /** Mezera od vršku skříně ke stropu místnosti, ve které skříň stojí (bez místnosti výška podlaží). */
 function topGap(model: Model, c: Cabinet): number | null {
   const k = c.corpus;
@@ -74,7 +88,7 @@ function topGap(model: Model, c: Cabinet): number | null {
     const g = roomInfo(model, r);
     return g.state === 'ok' && pointInPolygon(centre, g.outline);
   });
-  const ceiling = room ? roomHeight(model, room) : (model.storeys[c.storeyId]?.height ?? 0);
+  const ceiling = room ? heightOver(model, room, c, k) : (model.storeys[c.storeyId]?.height ?? 0);
   const d = Math.round(ceiling - c.elevation - k.height - kitTop(c, kitOf(c)));
   return d <= MAX_FILLER ? Math.max(0, d) : null;
 }

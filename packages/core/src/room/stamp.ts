@@ -2,6 +2,7 @@
 // říká volba `fields` položky kresby `room.stamp` (stamp-look.ts). Prázdný údaj se vynechá.
 import { decimalText } from '../geometry/round.ts';
 import { finishText } from '../covering/finish.ts';
+import { heightRange } from '../ceiling/heights-text.ts';
 import { roomHeights } from '../ceiling/zones.ts';
 import type { Model } from '../model/types.ts';
 import { STATUS_LABELS } from '../schedule/source-walls.ts';
@@ -13,14 +14,6 @@ import type { Room } from './types.ts';
 export * from './stamp-fields.ts';
 
 const dec = decimalText;
-/** Celé milimetry s mezerou po tisících („2 650“). */
-const thousands = (mm: number) => String(Math.round(mm)).replace(/\B(?=(\d{3})+$)/g, ' ');
-/** Světlá výška (návrh podhledů, rozhodnutí 2): nejmenší, u více výšek rozsah („sv. v. 2 400–2 800“). */
-function clearText(model: Model, r: Room, g: RoomGeometry): string {
-  const { highest } = roomHeights(model, r);
-  const [low, high] = [thousands(g.height), thousands(highest)];
-  return `sv. v. ${highest > g.height && high !== low ? `${low}–${high}` : low}`;
-}
 /** Kóta ±0,000 (m na 3 místa). */
 export const levelText = (mm: number) =>
   Math.abs(mm) < 0.5 ? '±0,000' : `${mm > 0 ? '+' : '−'}${dec(Math.abs(mm) / 1000, 3)}`;
@@ -45,7 +38,8 @@ export function stampValue(model: Model, r: Room, g: RoomGeometry, f: RoomStampF
     livingArea: () => (split.living ? `obytná ${areaText(split.living)}` : null),
     utilityArea: () => (split.utility ? `užitková ${areaText(split.utility)}` : null),
     perimeter: () => `O = ${dec(g.perimeter / 1000, 2)} m`,
-    height: () => clearText(model, r, g),
+    // Světlá výška (návrh podhledů, rozhodnutí 2): nejmenší, u více výšek rozsah („sv. v. 2 400–2 800“).
+    height: () => `sv. v. ${heightRange(roomHeights(model, r))}`,
     volume: () => `V = ${dec(g.volume / 1e9, 2)} m³`,
     floorLevel: () => levelText(level),
     storey: () => model.storeys[r.storeyId]?.name ?? null,

@@ -21,6 +21,35 @@ interface Heights {
 }
 
 describe('AI scénář: podhledy', () => {
+  it('zkouska-podkrovi 31. 12. 2026 / objem místnosti: deska nad částí místnosti je v dotazu samostatná část', () => {
+    const { ai, storeyId } = start();
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    ai.call('wall.rectangle', { storeyId, typeId, a: { x: 0, y: 0 }, b: { x: 7800, y: 5600 } });
+    const [roomId] = ai.call<string[]>('room.create', { storeyId, point: { x: 3000, y: 2500 } });
+    const heights = () =>
+      ai.call<Heights & { maxHeight: number; prevailingHeight: number }>('room.clearHeight', { roomId });
+    const before = heights();
+    const slabType = must(
+      ai.call<{ id: string; name: string }[]>('slabType.list').find((t) => /strop/.test(t.name)),
+    );
+    const [slabId] = ai.call<string[]>('slab.create', {
+      ...{
+        storeyId,
+        typeId: slabType.id,
+        rect: { a: { x: 0, y: 0 }, b: { x: 2500, y: 5600 } },
+        topOffset: 2600,
+      },
+    });
+    const h = heights();
+    expect(h.zones).toEqual([
+      expect.objectContaining({ slabId, height: h.clearHeight }),
+      expect.objectContaining({ open: true, height: before.clearHeight }),
+    ]);
+    expect([h.maxHeight, h.prevailingHeight]).toEqual([before.clearHeight, before.clearHeight]);
+    const sum = h.zones.reduce((a, z) => a + (z.area * z.height) / 1000, 0);
+    expect(h.volume).toBeCloseTo(sum, 1);
+  });
+
   it('navrh-podhledy P1, P2: podhled v místnosti, světlá výška a objem, vlastní obrys a úprava skladby', () => {
     const { ai, storeyId } = start();
     const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;

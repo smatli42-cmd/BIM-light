@@ -1,6 +1,7 @@
 // Dotaz na místnosti pro AI (prvky stavby 9): číslo, název, plocha podle ČSN 73 4301 (m², 2 desetinná
 // místa), obvod, výška, objem, obrys a ostrovy (mm), započítané výklenky a stav výpočtu.
 import { S } from '../commands/schema.ts';
+import { roomHeights } from '../ceiling/zones.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { roomGeometry } from '../room/geometry.ts';
 import { allRoomGeometry, areaM2 } from '../room/queries.ts';
@@ -15,7 +16,7 @@ export const roomList = defineQuery<{ storeyId?: string }, unknown>({
   label: 'Seznam místností',
   description:
     'Místnosti: number, name, area (m² podle ČSN 73 4301 – mezi líci stěn včetně omítek, bez sloupů a ' +
-    'komínů, s výklenky ≥ 0,30 m), perimeter (mm), height (mm, světlá výška k podhledu, bez něj ke konstrukci), structureHeight (mm, ke konstrukci), volume (m³, pod podhledem), outline a holes (mm), ' +
+    'komínů, s výklenky ≥ 0,30 m), perimeter (mm), height (mm, světlá výška k podhledu, bez něj ke konstrukci; u více výšek nejmenší), maxHeight (mm, největší světlá výška; liší-li se od height, má místnost víc výšek – části dá room.clearHeight), structureHeight (mm, ke konstrukci), volume (m³, součet částí pod podhledy, stropy a šikminami), outline a holes (mm), ' +
     'niches (id započítaných výklenků), manual (ruční obrys), state: ok / not-enclosed (neuzavřená) / ' +
     'in-wall (bod ve stěně) / redundant (nadbytečná – v prostoru je už jiná místnost) / invalid (vadné údaje v souboru, nejde spočítat); category, ' +
     'livingArea / utilityArea (m² podle druhu plochy kategorie), floorOffset (mm), color (vlastní barva), ' +
@@ -51,6 +52,7 @@ export const roomList = defineQuery<{ storeyId?: string }, unknown>({
           },
           perimeter: r1(g.perimeter),
           height: r1(g.height),
+          maxHeight: r1(roomHeights(m, r).highest),
           structureHeight: r1(g.structureHeight),
           volume: Math.round(g.volume / 1e6) / 1000,
           seed: pts([r.seed])[0],

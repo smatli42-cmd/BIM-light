@@ -48,6 +48,19 @@ describe(`${P} 7 / kaslík v místnosti`, () => {
     expect(roomHeights(e.model, room('Ložnice')).zones.some((z) => z.boxId)).toBe(false);
   });
 
+  it('zkouska-podkrovi 31. 12. 2026 / objem místnosti 4: kaslík pod rovným stropem ubere přesně svůj objem', () => {
+    const { e, run, room } = scene();
+    const volume = () => roomGeometry(e.model, room('Ložnice')).volume / 1e9;
+    const [a, b] = solvedBoxes(e.model);
+    run('beamBox.delete', { beamBoxIds: [a!.box.id] });
+    const withB = volume();
+    const xs = roomGeometry(e.model, room('Ložnice')).outline.map((p) => p.x);
+    run('beamBox.delete', { beamBoxIds: [b!.box.id] });
+    // Šířka 308, výška od stropu 3 000 ke dnu, délka mezi líci stěn.
+    const length = Math.max(...xs) - Math.min(...xs);
+    expect(volume() - withB).toBeCloseTo((0.308 * length * (3000 - b!.bottom)) / 1e6, 4);
+  });
+
   it('dno kaslíku je vlastní plocha stropu, zbytek stropu zůstává v původní výšce', () => {
     const { e, room } = scene();
     const own = loweredShapes(e.model, room('Ložnice')).filter((s) => s.key.startsWith('kaslik/'));

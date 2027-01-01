@@ -2,6 +2,8 @@
 // plocha podle ČSN 73 4301 (2 desetinná místa), obvod, výška a objem. Neuzavřená místnost má plochu 0
 // a stav „neuzavřená“ (Revit „Not Enclosed“). Podkroví: plocha = započítaná část (světlá výška ≥ 1,30 m),
 // zvlášť půdorys a nezapočítaná část, kontrola 2,30 m nad polovinou plochy.
+import { hasMoreHeights, heightRange } from '../ceiling/heights-text.ts';
+import { roomHeights } from '../ceiling/zones.ts';
 import { finishText } from '../covering/finish.ts';
 import { groupNameOf } from './source-groups.ts';
 import type { Model } from '../model/types.ts';
@@ -32,6 +34,12 @@ export function filteredRooms(m: Model, def: ScheduleDef): Room[] {
       (!f.statuses.length || f.statuses.includes(r.status)) &&
       (f.variants === 'all' || r.variant.kind === 'main'),
   );
+}
+
+/** Světlá výška: číslo, u místnosti s víc výškami rozsah „2 400–2 800“ (podhledy, rozhodnutí 2). */
+function heightCell(m: Model, r: Room): number | string {
+  const h = roomHeights(m, r);
+  return hasMoreHeights(h) ? heightRange(h) : h.clear;
 }
 
 export const ROOMS_SOURCE: ScheduleSourceDef = {
@@ -88,7 +96,7 @@ export const ROOMS_SOURCE: ScheduleSourceDef = {
         livingArea: split.living / 1e6,
         utilityArea: split.utility / 1e6,
         perimeter: ok ? g.perimeter / 1000 : 0,
-        height: g?.height ?? 0,
+        height: g ? heightCell(m, r) : 0,
         volume: ok ? g.volume / 1e9 : 0,
         floorLevel: Number.isFinite(level) ? levelText(level) : '',
         floorFinish: finishText(m, r, 'floorFinish') ?? '',

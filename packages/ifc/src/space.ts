@@ -8,6 +8,7 @@ import {
   atticPieces,
   difference,
   frontBodies,
+  hasMoreHeights,
   insidePolys,
   roomGeometry,
   roomHeights,
@@ -142,7 +143,7 @@ function writeProps(c: IfcContext, r: Room, g: RoomGeometry, entity: Raw, lowere
     [
       q('IfcQuantityArea', 'NetFloorArea', areaM2(g.area)),
       q('IfcQuantityLength', 'GrossPerimeter', g.perimeter),
-      // Height = ke stropu bez podhledu, FinishCeilingHeight = k podhledu (IFC4 Qto_SpaceBaseQuantities).
+      // Height = ke stropu bez podhledu, FinishCeilingHeight = k podhledu, u více výšek nejmenší (IFC4 Qto_SpaceBaseQuantities).
       q('IfcQuantityLength', 'Height', g.structureHeight),
       ...(lowered ? [q('IfcQuantityLength', 'FinishCeilingHeight', g.height)] : []),
       q('IfcQuantityVolume', 'NetVolume', Math.round(g.volume / 1e6) / 1000),
@@ -184,7 +185,8 @@ export function writeSpaces(
       const known = geo.get(r.id);
       // Vadná místnost: výpočet zopakuje chybu a ta jde do zprávy jako důvod (K6-3).
       const g = !known || known.state === 'invalid' ? roomGeometry(m, r) : known;
-      const { zones } = roomHeights(m, r);
+      const heights = roomHeights(m, r);
+      const { zones } = heights;
       // ObjectType = kategorie (funkce) místnosti.
       const cat = m.roomCategories[r.categoryId ?? '']?.name;
       const at = placement(c, st.placement, { x: 0, y: 0, z: 0 });
@@ -201,13 +203,7 @@ export function writeSpaces(
         en('INTERNAL'),
         null,
       ]);
-      writeProps(
-        c,
-        r,
-        g,
-        entity,
-        zones.some((z) => z.ceilingId),
-      );
+      writeProps(c, r, g, entity, hasMoreHeights(heights) || zones.some((z) => z.ceilingId));
       byId.set(r.id, entity);
       placed.set(r.id, { entity, placement: at });
       byStorey.set(r.storeyId, [...(byStorey.get(r.storeyId) ?? []), entity]);

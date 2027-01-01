@@ -16,15 +16,18 @@ import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
 import { facesOver, lowParts, openAt } from './above.ts';
 import { minus } from './minus.ts';
+import { slabParts, type SlabPart } from './slab-parts.ts';
 import {
   allCeilings,
   roomFloorLevel,
   roomPolys,
   roomStructureLevel,
+  roomTopLevel,
   sharesSpace,
   solvedCeiling,
   type CeilingSolved,
 } from './solve.ts';
+import { isDefaultTop } from './structure.ts';
 
 export interface RoomZone {
   /** Podhled nad částí; null = holý strop. */
@@ -33,6 +36,8 @@ export interface RoomZone {
   readonly levelId: Id | null;
   /** Stropní deska, která je v tomto místě níž než podhled. */
   readonly slabId?: Id;
+  /** Část bez desky vedle části s deskou. */
+  readonly open?: true;
   /** Kaslík na trám, pod kterým část je. */
   readonly boxId?: Id;
   /** Světlá výška nad čistou podlahou (mm). */
@@ -93,17 +98,21 @@ function joinZones(zones: RoomZone[], more: readonly RoomZone[]): void {
 function underBoxes(
   m: Model,
   r: Room,
-  level: { readonly floor: number; readonly structure: number },
+  floor: number,
+  parts: readonly SlabPart[],
   polygons: readonly PlanePolygon[],
   ceilings: readonly { readonly bottom: number; readonly plan: readonly PlanePolygon[] }[],
 ): RoomZone[] {
   if (!hasBoxes(m)) return [];
-  const { floor, structure } = level;
+  const structure = Math.max(...parts.map((p) => p.height));
   return solvedBoxes(m).flatMap((b): RoomZone[] => {
     const height = b.bottom - floor;
     if (b.box.variant.kind !== 'main' || !sharesSpace(b.box, r) || height <= 0 || height >= structure)
       return [];
-    const lower = ceilings.filter((l) => l.bottom < b.bottom - 0.5).flatMap((l) => l.plan);
+    const lower = [
+      ...ceilings.filter((l) => l.bottom < b.bottom - 0.5).flatMap((l) => l.plan),
+      ...parts.filter((p) => p.height <= height).flatMap((p) => p.polygons),
+    ];
     const all = intersectPolys(polygons, boxOutlines(b).flatMap(planePolygon));
     const own = lower.length ? minus(all, lower) : all;
     if (polygonsArea(own) < SLIVER) return [];
@@ -113,9 +122,21 @@ function underBoxes(
 
 const outers = (zones: readonly RoomZone[]) => zones.flatMap((z) => z.polygons.map((p) => p.outer));
 
+/** Holý strop v tom, co z místnosti nekryje podhled ani kaslík, po částech podle desek. */
+const bare = (rest: readonly PlanePolygon[], parts: readonly SlabPart[]): RoomZone[] =>
+  parts.flatMap((p) => {
+    const polygons = parts.length > 1 ? intersectPolys(rest, p.polygons) : rest;
+    if (!rest.length || (parts.length > 1 && polygonsArea(polygons) < SLIVER)) return [];
+    return [{ ...p, ceilingId: null, levelId: null, polygons }];
+  });
+
+/** Výška hlavního stropu: celistvý strop složený z víc desek platí, i když žádná sama polovinu nekryje. */
+const mainHeight = (parts: readonly SlabPart[], structure: number): number =>
+  parts.find((p) => !p.slabId && !p.open)?.height ?? structure;
+
 function compute(m: Model, r: Room): RoomHeights {
   const floor = roomFloorLevel(m, r);
-  const structure = roomStructureLevel(m, r) - floor;
+  const bareTop = roomStructureLevel(m, r);
   const own = allCeilings(m)
     .filter((c) => sharesSpace(c, r))
     .flatMap((c) => solvedCeiling(m, c.id) ?? [])
@@ -123,7 +144,13 @@ function compute(m: Model, r: Room): RoomHeights {
     .filter((l) => l.plan.length)
     .sort((a, b) => a.bottom - b.bottom);
   const whole = roomPolys(m, r);
-  const zones = underBoxes(m, r, { floor, structure }, whole, own);
+  const split =
+    whole.length && isDefaultTop(r.top)
+      ? slabParts(m, r, whole, { floor, structure: bareTop, top: roomTopLevel(m, r) })
+      : null;
+  const parts = split ?? [{ height: bareTop - floor, polygons: whole }];
+  const structure = mainHeight(parts, bareTop - floor);
+  const zones = underBoxes(m, r, floor, parts, whole, own);
   let rest: readonly PlanePolygon[] = zones.length ? difference(whole, outers(zones)) : whole;
   if (!whole.length) return { structure, clear: structure, highest: structure, zones: [] };
   for (const l of own) {
@@ -142,7 +169,7 @@ function compute(m: Model, r: Room): RoomHeights {
     rest = next;
     if (!rest.length) break;
   }
-  if (rest.length) zones.push({ ceilingId: null, levelId: null, height: structure, polygons: rest });
+  joinZones(zones, bare(rest, parts));
   const heights = zones.map((z) => z.height);
   const used = new Set(zones.map((z) => z.ceilingId));
   const top = Math.max(structure, ...own.filter((l) => used.has(l.ceilingId)).map((l) => l.top));

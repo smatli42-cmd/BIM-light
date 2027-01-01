@@ -4,6 +4,7 @@ import { atticGap } from '../ceiling/attic.ts';
 import type { AtticSizes } from '../ceiling/attic-sizes.ts';
 import { atticPath } from '../commands/ceiling/attic.ts';
 import { frontsDepth } from '../commands/ceiling/attic-fronts.ts';
+import { prevailingHeight } from '../ceiling/heights-text.ts';
 import { ceilingIssues } from '../ceiling/check.ts';
 import {
   CEILING_EDGE_KINDS,
@@ -224,7 +225,9 @@ const clear = defineQuery<{ roomId: string }, unknown>({
   description:
     'Výšky místnosti v mm: clearHeight = nejmenší světlá výška (k podhledu, bez něj ke konstrukci), ' +
     'structureHeight = ke konstrukci (spodní líc desky, nebo zadaný vršek), volume = objem pod podhledem (m³), ' +
-    'zones = části místnosti se stejnou výškou (ceilingId a levelId, null = holý strop; beamBoxId = pod kaslíkem na trám; height mm; area m²).',
+    'maxHeight = největší, prevailingHeight = výška největší části plochy, ' +
+    'zones = části místnosti se stejnou výškou (ceilingId a levelId, null = holý strop; slabId = pod nižší deskou, která kryje jen část; ' +
+    'open = bez desky, k vršku místnosti nebo ke střeše; beamBoxId = pod kaslíkem na trám; height mm; area m²).',
   group: 'Podhledy',
   params: S.object({ roomId: S.id }, ['roomId']),
   run(m, p) {
@@ -232,12 +235,16 @@ const clear = defineQuery<{ roomId: string }, unknown>({
     const h = roomHeights(m, room);
     return {
       clearHeight: r1(h.clear),
+      maxHeight: r1(h.highest),
+      prevailingHeight: prevailingHeight(h).height,
       structureHeight: r1(h.structure),
       volume: m3(roomGeometry(m, room).volume),
       zones: h.zones.map((z) => ({
         ceilingId: z.ceilingId,
         levelId: z.levelId,
         ...(z.boxId && { beamBoxId: z.boxId }),
+        ...(z.slabId && { slabId: z.slabId }),
+        ...(z.open && { open: true }),
         height: r1(z.height),
         area: areaM2(polygonsArea(z.polygons)),
       })),

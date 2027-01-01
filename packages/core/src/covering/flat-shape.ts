@@ -64,7 +64,8 @@ function ceilingParts(model: Model, room: Room): { main: RoomZone | undefined; l
   const { zones } = roomHeights(model, room);
   const size = (z: RoomZone) => polygonsArea(z.polygons);
   const main =
-    zones.find((z) => !z.ceilingId && !z.slabId && !z.boxId) ??
+    zones.find((z) => !z.ceilingId && !z.slabId && !z.boxId && !z.open) ??
+    zones.find((z) => z.open) ??
     zones.reduce<RoomZone | undefined>((a, z) => (a && size(a) >= size(z) ? a : z), undefined);
   return { main, lowered: zones.filter((z) => z !== main) };
 }
@@ -91,7 +92,7 @@ export function loweredShapes(model: Model, room: Room): { key: string; shape: F
   const key = (z: RoomZone) =>
     [z.ceilingId, ...(z.levelId && z.levelId !== BASE_LEVEL ? [z.levelId] : [])].join('/');
   return lowered.map((z) => ({
-    key: z.ceilingId ? key(z) : z.boxId ? `kaslik/${z.boxId}` : `deska/${z.slabId}`,
+    key: z.ceilingId ? key(z) : z.boxId ? `kaslik/${z.boxId}` : z.open ? 'bez-desky' : `deska/${z.slabId}`,
     shape: partShape(model, room, g, floorZ, z),
   }));
 }

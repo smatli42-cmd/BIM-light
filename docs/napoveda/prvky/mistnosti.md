@@ -30,6 +30,9 @@ schodiště má plochu jen ve spodním podlaží. V podkroví končí malba a ob
   i výkres místnosti a jeden krok Zpět všechno vrátí.
 - **Vlastní funkce místností:** pod polem Kategorie klikni na **Upravit funkce**. Funkci přidáš, přejmenuješ, změníš
   jí barvu a druh plochy nebo ji smažeš; když ji nějaká místnost má, program předem řekne, kolika se to týká.
+- **Víc výšek:** kde strop kryje jen část místnosti nebo jsou nad ní dva stropy různě vysoko, má každá část svou výšku a
+  objem je jejich součet. Info box ukáže *Světlou výšku* jako rozsah (2 400–2 800) a pod ní *Převažující výšku* s podílem
+  plochy; rozsah píše i razítko a výkaz. Výška, kterou místnosti zadáš sám, platí pro celou místnost a strop ji nemění.
 - **Podkroví:** u místnosti pod šikminou je v info boxu hranice světlé výšky, od které se plocha počítá. Platí pro
   celý projekt. Pod vikýřem se výška bere ke střeše vikýře.
 - **Stěna nad podlahou** (bok vikýře, stěna zavěšená pod stropem) místnost nezmenší ani nerozdělí; její líce jsou

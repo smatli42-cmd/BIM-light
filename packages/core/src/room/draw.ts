@@ -3,6 +3,7 @@
 // (základ 29), barva, pero a výplň vždy z funkce grafiky (základy 11, 30): výplň dá barva kategorie
 // (patro 1), styl, pravidlo nebo přepis místnosti. Neuzavřená místnost ukáže varování místo ploch.
 import { decimalText } from '../geometry/round.ts';
+import { roomHeights } from '../ceiling/zones.ts';
 import { difference, keyhole } from '../covering/polygon.ts';
 import type { Primitive } from '../drawing/primitives.ts';
 import { textWidth } from '../drawing/text-width.ts';
@@ -48,7 +49,11 @@ export function stampLines(
 ): StampLine[] {
   const warn = STATE_TEXT[g.state];
   // Místnost s podhledem: „36,00 m²  sv. v. 2 650“ (maketa podhledů), i když výška v údajích není.
-  const lowered = look.ceilingHeight && g.height < g.structureHeight && !look.fields.includes('height');
+  const lowered =
+    look.ceilingHeight &&
+    g.height < g.structureHeight &&
+    !look.fields.includes('height') &&
+    roomHeights(model, r).zones.some((z) => z.ceilingId || z.boxId);
   const tail = (f: RoomStampField) =>
     lowered && f === 'area' ? `${GAP}${stampValue(model, r, g, 'height') ?? ''}` : '';
   const lines = look.fields
