@@ -33,6 +33,9 @@ export interface DormerGeometry {
   /** Horní líc hlavní střechy na vnějším líci čela (absolutně) a ref. čára vikýře. */
   readonly zf: number;
   readonly refZ: number;
+  /** Spodní líc hlavní střechy a střechy vikýře u ref. čáry okapu (v = 0, absolutně); dál stoupá se sklonem. */
+  readonly mainUnder: number;
+  readonly dormerUnder: number;
   readonly vCheek: number;
   readonly vHole: number;
   readonly vBack: number;
@@ -123,7 +126,8 @@ function levels(model: Model, st: Dormer['settings'], k: Levels, tanDormer: numb
   const vBack = Math.max(vHole, meet(a + own.bottom, tanDormer, k.ref0 + k.main.bottom, k.tanMain));
   // Svislá hrana otvoru: spodní líc nosné vrstvy vikýře (ref. čára) na horním líci nosné vrstvy hlavní střechy.
   const vJoin = meet(a, tanDormer, k.ref0 + k.main.coreTop, k.tanMain);
-  return { zf, refZ, vCheek, vHole, vBack, vJoin };
+  const under = { mainUnder: k.ref0 + k.main.bottom, dormerUnder: a + own.bottom };
+  return { zf, refZ, vCheek, vHole, vBack, vJoin, ...under };
 }
 
 /** Bod půdorysu ze souřadnic (s podél okapu, v od ref. čáry okapu do střechy). */
@@ -192,7 +196,8 @@ export function dormerGeometry(model: Model, roof: Roof, d: Dormer): DormerGeome
   const bad = slopeProblem(st, tanDormer, tanMain);
   if (bad) return bad;
   const facade = st.front === 'facade';
-  const { zf, refZ, vCheek, vHole, vBack, vJoin } = levels(model, st, k, tanDormer);
+  const lv = levels(model, st, k, tanDormer);
+  const { refZ, vCheek } = lv;
   const vf = st.eaveDistance;
   const tw = wallTypeThickness(model, spec.frontWallTypeId);
   const tc = wallTypeThickness(model, spec.cheekWallTypeId);
@@ -204,7 +209,7 @@ export function dormerGeometry(model: Model, roof: Roof, d: Dormer): DormerGeome
   // Čelo v líci fasády: otvor přeruší i okap (od přesahu před čelem), bočnice sahají na spodní líc střechy.
   const vOpen = facade ? Math.min(vf, 0) - edge.overhang - 100 : vf + tw;
   const baseOffset = facade ? main.bottom - main.top : 0;
-  const sizes = { s0, s1, vf, tw, tc, zf, refZ, vCheek, vHole, vBack, vJoin, vOpen, vRidge, baseOffset };
+  const sizes = { s0, s1, vf, tw, tc, ...lv, vOpen, vRidge, baseOffset };
   const geo = { edge, plane, elevation, facade, tanMain, tanDormer, at: pointAt(edge), ...sizes };
   const where = placeProblem(geo);
   if (where) return where;

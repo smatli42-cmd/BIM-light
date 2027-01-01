@@ -3,7 +3,7 @@
 import { checkHeight } from '../ceiling/check-height.ts';
 import { mapRing } from '../ceiling/ring.ts';
 import { solvedCeiling } from '../ceiling/solve.ts';
-import { ownOutline } from '../ceiling/follow.ts';
+import { ownOutline, unfitted } from '../ceiling/follow.ts';
 import type { Ceiling, CeilingHeight, CeilingOutline } from '../ceiling/types.ts';
 import { fail } from '../commands/types.ts';
 import { roomSurfaces } from '../covering/surfaces.ts';
@@ -37,7 +37,10 @@ function lifted(c: Ceiling, z: number, slab: boolean): Ceiling {
 function raised(m: Model, ids: readonly Id[], z: number, sel: SelectionIds): Model {
   if (!z) return m;
   const slab = !!sel.slabIds?.length;
-  const list = ids.map((id) => lifted(ceilingOf(m, id), z, slab));
+  // Čelo podhledu vikýře sahá k šikmině; bez střechy se s podhledem nezvedne.
+  const list = ids.map((id) =>
+    lifted(sel.roofIds?.length ? ceilingOf(m, id) : unfitted(ceilingOf(m, id)), z, slab),
+  );
   const out = put(m, list);
   if (!slab) list.forEach((c) => heights(c).forEach((h) => checkHeight(out, c, h)));
   return out;
@@ -57,6 +60,7 @@ const shape =
 
 const mappedOutline = (o: Extract<CeilingOutline, { kind: 'own' }>, map: PointMap): CeilingOutline => ({
   ...mapRing(o, map),
+  ...(o.rises && { rises: o.rises.map((r) => ({ ...r, at: map(r.at) })) }),
   ...(o.holes && { holes: o.holes.map((points) => mapRing({ points }, map).points) }),
 });
 
@@ -103,7 +107,11 @@ function copies(m: Model, ids: readonly Id[], maps: CopyMaps, newId: () => Id, m
       const own = o.kind === 'own' ? o : ownOutline(m, o.roomId);
       if (!roomId && !own) return;
       const outline: CeilingOutline = roomId ? { kind: 'room', roomId } : mappedOutline(own as never, map(i));
-      const copy = { ...copiedWalls(withLevels(c, map(i)), ours), id: newId(), outline };
+      // Podhled vikýře patří kopii vikýře; bez ní je samostatný.
+      const { generator: g, ...free } = copiedWalls(withLevels(c, map(i)), ours);
+      const owner = g && ours.get(g.generatorId);
+      const link = g && owner ? { generator: { ...g, generatorId: owner } } : {};
+      const copy = { ...free, ...link, id: newId(), outline };
       ours.set(id, copy.id);
       out.push(copy);
     }),

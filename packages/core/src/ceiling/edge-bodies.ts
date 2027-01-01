@@ -10,6 +10,7 @@ import { outwardMesh } from '../mesh/check.ts';
 import type { TriMesh } from '../mesh/types.ts';
 import type { Model } from '../model/types.ts';
 import { chainStrip, offsetChain, type Chain } from './edge-chain.ts';
+import { slantedBoard } from './rises.ts';
 import type { EdgePart, EdgePartRole, XZ } from './edge-path.ts';
 import { edgeProfile, type EdgeProfile } from './edge-profile.ts';
 import { ceilingRuns, SAME, type EdgeRun } from './edges.ts';
@@ -118,6 +119,11 @@ function bodies(p: ProfiledRun, part: EdgePart): CeilingFace {
     const zs = part.points.map((q) => run.bottom + q.z);
     const mesh = sweep(run.chain, part.points, run.bottom);
     return { ...base, polygons: [], z0: Math.min(...zs), z1: Math.max(...zs), mesh };
+  }
+  if (run.slant) {
+    const [h0, h1] = run.slant;
+    const mesh = slantedBoard(run.chain, part, run.bottom, run.slant);
+    return { ...base, polygons: [], z0: run.bottom, z1: run.bottom + Math.max(h0, h1), mesh };
   }
   const strip = chainStrip(run.chain, part.x0, part.x1);
   return {

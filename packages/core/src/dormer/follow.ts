@@ -4,6 +4,7 @@
 // vikýř i jeho odemčené díly, zamčené zůstanou jako ruční prvky. Vikýř s čelem v líci fasády se přepočítá
 // i při změně stěn podlaží (přerušení nadezdívky sleduje stěnu).
 import type { Id, IdGenerator } from '../ids/index.ts';
+import type { Ceiling } from '../ceiling/types.ts';
 import type { Element, Model } from '../model/types.ts';
 import {
   omitIds,
@@ -16,6 +17,7 @@ import {
 import type { SlabOpening } from '../slab-opening/types.ts';
 import type { Opening } from '../opening/types.ts';
 import { deleteElements } from '../rules/delete.ts';
+import { CEILING_KEY, dormerCeiling } from './ceiling-part.ts';
 import { dormerElements, dormerHoles, generateDormer } from './generate.ts';
 import { withoutJoinsOf } from './joins.ts';
 import { dormerGaps } from './knee-gap.ts';
@@ -23,15 +25,16 @@ import type { Dormer } from './types.ts';
 
 const SHARED = ['roofTypes', 'wallTypes', 'compositions', 'storeys', 'roofFrames', 'dormerTypes'] as const;
 
-type Part = Element | SlabOpening | Opening;
+type Part = Element | SlabOpening | Opening | Ceiling;
 
 const partsOf = (m: Model, id: Id): Part[] => [
   ...dormerElements(m, id),
   ...dormerHoles(m, id),
   ...dormerGaps(m, id),
+  ...[dormerCeiling(m, id)].filter((c) => c !== undefined),
 ];
 const current = (m: Model, id: Id): Part | undefined =>
-  m.elements[id] ?? m.slabOpenings[id] ?? m.openings[id];
+  m.elements[id] ?? m.slabOpenings[id] ?? m.openings[id] ?? m.ceilings[id];
 const isGap = (p: Part): p is Opening => 'hostId' in p;
 
 function unlink<T extends Part>(p: T): T {
@@ -40,9 +43,13 @@ function unlink<T extends Part>(p: T): T {
 }
 
 function putParts(m: Model, parts: readonly Part[]): Model {
-  const els = parts.filter((p): p is Element => p.category !== 'opening');
+  const els = parts.filter((p): p is Element => p.category !== 'opening' && p.category !== 'ceiling');
+  const ceilings = parts.filter((p): p is Ceiling => p.category === 'ceiling');
+  const own = ceilings.length
+    ? { ...m, ceilings: { ...m.ceilings, ...Object.fromEntries(ceilings.map((c) => [c.id, c])) } }
+    : m;
   const holes = parts.filter((p): p is SlabOpening => p.category === 'opening' && !isGap(p));
-  return putOpenings(putSlabOpenings(putElements(m, els), holes), parts.filter(isGap));
+  return putOpenings(putSlabOpenings(putElements(own, els), holes), parts.filter(isGap));
 }
 
 /** Zruší vikýř: odemčené díly zmizí, zamčené zůstanou bez vazby na generátor. */
@@ -55,7 +62,9 @@ export function dropDormer(m: Model, d: Dormer): Model {
     .filter((o) => gone.has(o.hostId) || gone.has(o.id))
     .map((o) => o.id);
   const unjoined = withoutJoinsOf(m, loose);
-  const rest = removeOpenings(removeSlabOpenings(deleteElements(unjoined, loose), loose), hosted);
+  const cut = removeOpenings(removeSlabOpenings(deleteElements(unjoined, loose), loose), hosted);
+  const ceilings = loose.filter((id) => cut.ceilings[id]);
+  const rest = ceilings.length ? { ...cut, ceilings: omitIds(cut.ceilings, ceilings) } : cut;
   // Ponechané díly ve stavu po smazání ostatních: stěna už není přichycená ke střeše, která zmizela (RD-49).
   const kept = parts.flatMap((p) => (p.generator?.locked ? (current(rest, p.id) ?? []) : []));
   const out = putParts(rest, kept.map(unlink));
@@ -108,11 +117,24 @@ function storeyWallsChanged(before: Model, after: Model, d: Dormer): boolean {
   return changed(after, before) || changed(before, after);
 }
 
+/** Vikýř si pamatuje smazané díly; smazaný podhled = rovný podhled vypnutý. */
+function withoutParts(d: Dormer, lost: readonly string[]): Dormer {
+  const parts = lost.filter((k) => k !== CEILING_KEY);
+  return {
+    ...d,
+    removed: [...new Set([...d.removed, ...parts])],
+    ...(parts.length < lost.length && { settings: { ...d.settings, flatCeiling: false } }),
+  };
+}
+
 export function followDormers(before: Model, after: Model, newId: IdGenerator): Model {
   const dormers = Object.values(after.dormers ?? {});
   if (!dormers.length) return after;
   const shared = SHARED.some((k) => before[k] !== after[k]);
-  const same = before.elements === after.elements && before.openings === after.openings;
+  const same =
+    before.elements === after.elements &&
+    before.openings === after.openings &&
+    before.ceilings === after.ceilings;
   if (!shared && same && before.dormers === after.dormers) return after;
   let m = after;
   for (const d0 of dormers) {
@@ -122,7 +144,7 @@ export function followDormers(before: Model, after: Model, newId: IdGenerator): 
     }
     const { lock, lost } = manualEdits(before, after, d0);
     if (lock.length) m = putParts(m, lock);
-    const d = lost.length ? { ...d0, removed: [...new Set([...d0.removed, ...lost])] } : d0;
+    const d = lost.length ? withoutParts(d0, lost) : d0;
     if (d !== d0) m = { ...m, dormers: { ...m.dormers, [d.id]: d } };
     const changed =
       before.dormers?.[d.id] !== d0 ||

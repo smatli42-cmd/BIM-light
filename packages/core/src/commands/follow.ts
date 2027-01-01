@@ -13,6 +13,7 @@ import { followWorktops } from '../worktop/follow.ts';
 import { followAssemblies } from '../furniture-assembly/follow.ts';
 import { followFixtureTags } from '../fixture/tags.ts';
 import { followFootings } from '../footing/follow.ts';
+import { followDormerCeilings } from '../dormer/ceiling-part.ts';
 import { followDormers } from '../dormer/follow.ts';
 import { followElectro } from '../electro/follow.ts';
 import { followLabels } from '../furniture/label-follow.ts';
@@ -115,7 +116,8 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   );
   // Základy až po stěnách a deskách (návrh základů, kap. 8); stěnami nehýbou.
   // Podhled zmizelé místnosti zůstane s vlastním obrysem (návrh podhledů, kap. 3).
-  const done = followBeamBoxes(b, followCeilings(b, followFootings(b, done0, notes), notes), notes);
+  const ceilings = followDormerCeilings(b, followFootings(b, done0, notes), id);
+  const done = followBeamBoxes(b, followCeilings(b, ceilings, notes), notes);
   // Stejné skříně mají stejné označení – až když jsou skříně i vložené spotřebiče hotové.
   // Výkresy kusů až po označení: čáry pohledů a názvy jdou za hotovým kusem.
   // Posuny popisek smazaných oken, dveří a stěn v řezech zmizí s nimi.

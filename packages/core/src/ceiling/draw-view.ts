@@ -23,7 +23,9 @@ const drawEdges = (m: Model, view: View, log?: SkipLog): Primitive[] =>
         'ceiling',
         ({ s, g }): Primitive[] => [
           ...drawFolds(m, s, g.item('ceiling.edge')?.stroke),
+          // Trojúhelníkové čelo podhledu vikýře po stranách se v půdorysu nekreslí, jen zadní hrana.
           ...profiledRuns(m, s)
+            .filter((p) => !p.run.slant)
             .flatMap(planLines)
             .flatMap(({ key, role, points, closed }): Primitive[] => {
               const stroke = g.item(key)?.stroke;

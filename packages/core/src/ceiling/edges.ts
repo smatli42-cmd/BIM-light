@@ -10,6 +10,7 @@ import { chainOf, isCorner, type Chain, type RingSide } from './edge-chain.ts';
 import type { CeilingEdgeType } from './edge-types.ts';
 import { typesOf, type RunType } from './edge-use.ts';
 import { hangLevel } from './hang.ts';
+import { risesAlong } from './rises.ts';
 import { edgesOf, insidePolys, lerp, ringsOf, splitBy, toSegment, type Segment } from './segments.ts';
 import { roomPolys, sharesSpace, solvedCeilings, type CeilingRegion, type CeilingSolved } from './solve.ts';
 import { ON_WALL, orientedRings, wallAt, wallSides, type CeilingWallSide } from './walls.ts';
@@ -30,7 +31,11 @@ export interface CeilingEdge {
   /** Spodní líc nižší a vyšší strany (u volného okraje strop) nad ±0,000 (mm). */
   readonly bottom: number;
   readonly top: number;
+  /** Čelo se šikmou horní hranou (podhled vikýře): výška na začátku a konci; `top` je pak průměr. */
+  readonly slant?: Slant;
 }
+
+export type Slant = readonly [number, number];
 
 /** Úsek hrany mezi rohy (zaoblený roh úsek nedělí) s tvarem čela, nebo ukončení u jedné stěny. */
 export interface EdgeRun {
@@ -42,6 +47,7 @@ export interface EdgeRun {
   readonly type: CeilingEdgeType;
   /** Stěna, u které úsek je (i přes otevřený kaslík); null = hrana mezi výškami. */
   readonly wall: CeilingWallSide | null;
+  readonly slant?: Slant;
   readonly chain: Chain;
   readonly edges: readonly CeilingEdge[];
 }
@@ -51,6 +57,7 @@ export interface Side extends RingSide {
   readonly place: 'edge' | 'wall' | 'none';
   readonly upper: CeilingEdge['upper'];
   readonly top: number;
+  readonly slant?: Slant;
   readonly wall: CeilingWallSide | null;
 }
 
@@ -104,6 +111,13 @@ function classified(
     .filter((x) => x.region !== r && insidePolys(outside, x.region.polygons))
     .sort((x, y) => x.region.bottom - y.region.bottom);
   if (next && next.region.bottom < r.bottom + SAME) return none;
+  const own = s.ceiling.outline;
+  if (!next && own.kind === 'own' && own.rises) {
+    const [h0, h1] = risesAlong(own, a, b);
+    const top = r.bottom + (h0 + h1) / 2;
+    if (Math.max(h0, h1) < SAME) return none;
+    return { ...none, place: 'edge', top, ...(Math.abs(h0 - h1) > SAME && { slant: [h0, h1] as const }) };
+  }
   const upper = next ? { ceilingId: next.ceilingId, levelId: next.region.levelId } : null;
   const top = next ? next.region.bottom : hangLevel(m, s, outside);
   // Pod šikminou je konstrukce za okrajem níž než podhled: žádné čelo tu není.
@@ -115,6 +129,8 @@ const sameUpper = (p: CeilingEdge['upper'], q: CeilingEdge['upper']) =>
 const sameSide = (p: Side, q: Side) =>
   p.place === q.place &&
   sameUpper(p.upper, q.upper) &&
+  !p.slant &&
+  !q.slant &&
   Math.abs(p.top - q.top) < SAME &&
   p.wall?.wallId === q.wall?.wallId &&
   p.wall?.side === q.wall?.side;
@@ -178,7 +194,8 @@ function ringRuns(r: CeilingRegion, ring: Ring, types: readonly RunType[]): Edge
   return ring.spans.map((span, k): EdgeRun => {
     const own = sidesOf(ring, span);
     const [first] = own as [Side];
-    const base = { levelId: r.levelId, upper: first.upper, bottom: r.bottom, top: first.top };
+    const slant = first.slant && { slant: first.slant };
+    const base = { levelId: r.levelId, upper: first.upper, bottom: r.bottom, top: first.top, ...slant };
     return {
       ...base,
       place: first.place === 'wall' ? 'wall' : 'edge',

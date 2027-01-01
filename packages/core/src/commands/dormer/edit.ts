@@ -8,6 +8,7 @@ import { dormerGaps } from '../../dormer/knee-gap.ts';
 import { dropDormer } from '../../dormer/follow.ts';
 import { dormerEaveInfo, dormerEaveProblem } from '../../dormer/eave.ts';
 import { dormerElements, dormerHoles, generateDormer } from '../../dormer/generate.ts';
+import { dormerCeiling, flatCeilingProblem, flatCeilingWarning } from '../../dormer/ceiling-part.ts';
 import { dormerGeometry } from '../../dormer/geometry.ts';
 import { sideOverhangNotes } from '../../dormer/side-room.ts';
 import { DORMER_SETTINGS_SCHEMA } from '../../dormer/params.ts';
@@ -32,15 +33,17 @@ const lockAll = (m: Model, d: Dormer, locked: boolean): Model => {
     putElements(m, dormerElements(m, d.id).map(set)),
     dormerHoles(m, d.id).map(set),
   );
-  return putOpenings(parts, dormerGaps(m, d.id).map(set));
+  const own = dormerCeiling(m, d.id);
+  const all = own ? { ...parts, ceilings: { ...parts.ceilings, [own.id]: set(own) } } : parts;
+  return putOpenings(all, dormerGaps(m, d.id).map(set));
 };
 
 export const dormerUpdate = defineCommand<UpdateParams>({
   name: 'dormer.update',
   label: 'Upravit vikýř',
   description:
-    'Změní vikýř dormerId: šířku, výšku čela, odstup od okapu, sklon a přesahy střechy vikýře, okap (eave), typy stěn ' +
-    'a střechy, polohu podél okapu (along, mm od začátku hrany) i stav; díly se přepočítají najednou, okna ' +
+    'Změní vikýř dormerId: šířku, výšku čela, odstup od okapu, sklon a přesahy střechy vikýře, okap (eave), rovný ' +
+    'podhled (flatCeiling, clearHeight), typy stěn a střechy, polohu podél okapu (along, mm od začátku hrany) i stav; díly se přepočítají najednou, okna ' +
     'v čele zůstanou uprostřed. Zamčené (ručně upravené) díly se nemění.',
   group: 'Střecha',
   params: S.object(
@@ -71,9 +74,12 @@ export const dormerUpdate = defineCommand<UpdateParams>({
     const eave = [rest.eave, rest.eaveHeight, rest.eaveBoard].some((v) => v !== undefined);
     const low = eave ? dormerEaveProblem(model, roof, next, geo) : null;
     if (low) fail('invalid', low);
+    const ceiling = rest.flatCeiling !== undefined || rest.clearHeight !== undefined;
+    const high = ceiling ? flatCeilingProblem(model, next) : null;
+    if (high) fail('invalid', high);
     const m = generateDormer({ ...model, dormers: { ...model.dormers, [d.id]: next } }, next, ctx.newId);
-    const warning = dormerEaveInfo(m, next)?.warning;
-    return { model: m, notes: [...sideOverhangNotes(model, roof, next, geo), ...(warning ? [warning] : [])] };
+    const warnings = [dormerEaveInfo(m, next)?.warning, flatCeilingWarning(m, next)].filter((w) => !!w);
+    return { model: m, notes: [...sideOverhangNotes(model, roof, next, geo), ...(warnings as string[])] };
   },
 });
 

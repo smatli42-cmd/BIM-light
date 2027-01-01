@@ -2,6 +2,7 @@
 // Podhledy přijde do projektu až s prvním podhledem (projekt bez podhledů se nemění).
 import { polygonsArea } from '../covering/polygon.ts';
 import { omitIds } from '../model/update.ts';
+import { sameData } from '../model/same.ts';
 import type { Model } from '../model/types.ts';
 import { withCeilingLayer } from '../style/presets/ceiling-layer.ts';
 import { carryEdges } from './edge-carry.ts';
@@ -16,6 +17,24 @@ export function ownOutline(m: Model, roomId: string): CeilingOutline | null {
   const p = room && roomPolys(m, room)[0];
   if (!p || polygonsArea([p]) < 1) return null;
   return { kind: 'own', points: p.outer, ...(p.holes.length && { holes: p.holes }) };
+}
+
+/** Podhled vikýře po ruční změně výšky: konec u šikminy už neplatí, dál se ořezává střechou jako každý jiný. */
+export function unfitted(c: Ceiling): Ceiling {
+  if (c.outline.kind !== 'own' || !c.outline.rises) return c;
+  const { rises: _r, ...outline } = c.outline;
+  return { ...c, outline };
+}
+
+function withoutStaleRises(before: Model, m: Model): Model {
+  if (before.ceilings === m.ceilings) return m;
+  const list = Object.values(m.ceilings).filter((c) => {
+    const was = before.ceilings[c.id];
+    if (!was || c.outline.kind !== 'own' || was.outline.kind !== 'own' || !c.outline.rises) return false;
+    return c.outline.rises === was.outline.rises && !sameData(was.height, c.height);
+  });
+  if (!list.length) return m;
+  return { ...m, ceilings: { ...m.ceilings, ...Object.fromEntries(list.map((c) => [c.id, unfitted(c)])) } };
 }
 
 const nameOf = (m: Model, c: Ceiling) => `Podhled ${m.ceilingTypes[c.typeId]?.mark ?? ''}`.trim();
@@ -64,7 +83,7 @@ function withoutLostWalls(before: Model, m: Model): Model {
 }
 
 export function followCeilings(before: Model, after: Model, notes?: string[]): Model {
-  const m = withoutLostWalls(before, after);
+  const m = withoutLostWalls(before, withoutStaleRises(before, after));
   const levels = Object.keys(m.ceilings).length ? movedLevels(before, m) : {};
   const moved = Object.keys(levels).length > 0;
   if (!moved && before.rooms === m.rooms && before.ceilings === m.ceilings) return m;

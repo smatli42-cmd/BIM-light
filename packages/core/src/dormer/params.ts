@@ -6,7 +6,7 @@ import { DORMER_EAVES, DORMER_FRONTS, DORMER_LIMITS, DORMER_ROOF_TO, type Dormer
 export interface DormerField {
   readonly key: keyof DormerSettings;
   readonly label: string;
-  readonly kind: 'number' | 'dormerType' | 'enum' | 'material';
+  readonly kind: 'number' | 'dormerType' | 'enum' | 'material' | 'boolean';
   readonly description: string;
   readonly unit?: 'mm' | '°';
   readonly min?: number;
@@ -99,6 +99,15 @@ export const DORMER_FIELDS: readonly DormerField[] = [
     kind: 'material',
     description: 'jen dutý bedněný okap: materiál prken; null = jako podbití typu střechy, bez něj Dřevo',
   },
+  {
+    key: 'flatCeiling',
+    label: 'Rovný podhled',
+    kind: 'boolean',
+    description:
+      'rovný podhled ve vikýři: jde od čela mezi bočnicemi dozadu, posouvá se s vikýřem, vzadu dojde k šikmině, naváže ' +
+      'na stejně vysoký podhled místnosti, nebo dostane svislé čelo; skladba jako podhled místnosti',
+  },
+  num('clearHeight', 'Světlá výška', 'jen rovný podhled: světlá výška od podlahy místnosti (mm)'),
 ];
 
 const ENUMS: Partial<Record<keyof DormerSettings, readonly string[]>> = {
@@ -109,6 +118,7 @@ const ENUMS: Partial<Record<keyof DormerSettings, readonly string[]>> = {
 
 const schemaOf = (f: DormerField): JsonSchema => {
   if (f.kind === 'enum') return S.enumOf(ENUMS[f.key] ?? [], f.description);
+  if (f.kind === 'boolean') return { type: 'boolean', description: f.description };
   if (f.kind === 'material') return { oneOf: [S.id, { type: 'null' }], description: f.description };
   if (f.kind !== 'number') return { ...S.id, description: f.description };
   return {

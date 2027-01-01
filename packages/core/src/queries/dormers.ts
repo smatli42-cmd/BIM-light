@@ -4,6 +4,7 @@ import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
 import { dormerElements, dormerHoles } from '../dormer/generate.ts';
 import { dormerEaveInfo } from '../dormer/eave.ts';
+import { dormerCeiling, flatCeiling, flatCeilingWarning } from '../dormer/ceiling-part.ts';
 import { dormerGeometry, wallTypeThickness } from '../dormer/geometry.ts';
 import { dormerTypeUsage } from '../dormer/dormer-type.ts';
 import { dormerGaps } from '../dormer/knee-gap.ts';
@@ -19,25 +20,43 @@ function eaveOf(m: Model, d: Dormer, elevation: number) {
   return e && { top: r(e.top - elevation), bottom: r(e.bottom - elevation), min: e.min, warning: e.warning };
 }
 
+/** Rovný podhled: spočítaný tvar a meze výšky; `on` = je zapnutý, světlé výšky od podlahy místnosti. */
+function ceilingOf(m: Model, d: Dormer) {
+  const c = flatCeiling(m, d);
+  return (
+    c && {
+      on: d.settings.flatCeiling,
+      clearHeight: r(c.bottom - c.floor),
+      min: c.min,
+      max: c.max,
+      depth: Math.floor(c.depth),
+      face: r(c.face),
+      warning: d.settings.flatCeiling ? flatCeilingWarning(m, d) : null,
+    }
+  );
+}
+
 export const dormerList = defineQuery<{ dormerId?: string; roofId?: string }, unknown>({
   name: 'dormer.list',
   label: 'Vikýře',
   description:
     'Vikýře: id, hlavní střecha roofId, okapová hrana edge, poloha along, stav, nastavení (šířka, výška čela, ' +
-    'odstup od okapu, sklon, přesahy, typy), díly parts (klíč → id: front, cheekA, cheekB, roof, hole), ' +
+    'odstup od okapu, sklon, přesahy, typy), díly parts (klíč → id: front, cheekA, cheekB, roof, hole, ceiling), ' +
     'zamčené díly locked, smazané removed, okna v čele windowIds, napojení rohů čela s bočnicemi ' +
     'cornerIds, otvory přerušení nadezdívky pod čelem kneeGapIds a výšky nad podlažím hlavní střechy (mm): ' +
     'frontBase (spodek čela na horním líci hlavní střechy), frontTop (spodní líc krokví vikýře nad čelem), ' +
     'depth (hloubka vikýře od líce čela k úžlabí), slope = skutečný sklon střechy vikýře (°, na hřeben ' +
     'spočítaný), eave = dutý bedněný okap (top horní hrana čela, bottom spodek podhledu nad podlažím, min nejmenší ' +
-    'výška čela, warning upozornění na okno v čele; null = okap není dutý). error = proč díly nejdou spočítat.',
+    'výška čela, warning upozornění na okno v čele; null = okap není dutý), ceiling = rovný podhled (on zapnutý, clearHeight světlá výška, min a max ' +
+    'možná světlá výška, depth hloubka od vnitřního líce čela, face výška čela vzadu, 0 = došel k šikmině, warning). error = proč díly nejdou spočítat.',
   group: 'Střecha',
   params: S.object({ dormerId: S.id, roofId: S.id }, []),
   run: (m: Model, p) =>
     Object.values(m.dormers ?? {})
       .filter((d) => (!p.dormerId || d.id === p.dormerId) && (!p.roofId || d.roofId === p.roofId))
       .map((d) => {
-        const parts = [...dormerElements(m, d.id), ...dormerHoles(m, d.id)];
+        const own = dormerCeiling(m, d.id);
+        const parts = [...dormerElements(m, d.id), ...dormerHoles(m, d.id), ...(own ? [own] : [])];
         const byKey = Object.fromEntries(parts.map((x) => [x.generator?.key ?? x.id, x.id]));
         const front = byKey['front'];
         const roof = findRoof(m, d.roofId);
@@ -51,6 +70,7 @@ export const dormerList = defineQuery<{ dormerId?: string; roofId?: string }, un
                 depth: r(g.vHole - g.vf),
                 slope: Math.round(g.slope * 10) / 10,
                 eave: eaveOf(m, d, g.elevation),
+                ceiling: ceilingOf(m, d),
               };
         return {
           id: d.id,

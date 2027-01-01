@@ -86,3 +86,7 @@ export function withDormerSettings(data: Obj, add: Obj): Obj {
 /** 203 → 204: okap vikýře; starší vikýř ho má podle typu střechy jako dosud. */
 export const dormerEaveAsRoof = (data: Obj): Obj =>
   withDormerSettings(data, { eave: 'roof', eaveHeight: 300, eaveBoard: 20, eaveMaterialId: null });
+
+/** 204 → 205: rovný podhled vikýře; starší vikýř ho má vypnutý. */
+export const dormerCeilingOff = (data: Obj): Obj =>
+  withDormerSettings(data, { flatCeiling: false, clearHeight: 2500 });

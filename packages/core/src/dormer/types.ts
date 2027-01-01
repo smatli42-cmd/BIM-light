@@ -59,6 +59,9 @@ export interface DormerSettings {
   readonly eaveHeight: number;
   readonly eaveBoard: number;
   readonly eaveMaterialId: Id | null;
+  /** Rovný podhled ve vikýři a jeho světlá výška od podlahy místnosti (mm; docs/navrh-podkrovi-detaily.md 4). */
+  readonly flatCeiling: boolean;
+  readonly clearHeight: number;
 }
 
 /**
@@ -110,6 +113,7 @@ export const DORMER_LIMITS = {
   overhangSide: [0, 1500],
   eaveHeight: [50, 1500],
   eaveBoard: [5, 60],
+  clearHeight: [2000, 6000],
 } as const;
 
 export const DEFAULT_DORMER = {
@@ -127,4 +131,6 @@ export const DEFAULT_DORMER = {
   eaveHeight: 300,
   eaveBoard: 20,
   eaveMaterialId: null,
+  flatCeiling: false,
+  clearHeight: 2500,
 } as const;

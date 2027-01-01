@@ -5,6 +5,7 @@ import type { Vec2 } from '../../geometry/index.ts';
 import { dot } from '../../geometry/index.ts';
 import type { Id, IdGenerator } from '../../ids/index.ts';
 import { STATUSES, type Model, type Status } from '../../model/types.ts';
+import { flatCeilingProblem, flatCeilingWarning } from '../../dormer/ceiling-part.ts';
 import { dormerGeometry } from '../../dormer/geometry.ts';
 import { sideOverhangNotes } from '../../dormer/side-room.ts';
 import { dormerEaveInfo, dormerEaveProblem } from '../../dormer/eave.ts';
@@ -80,6 +81,8 @@ export function createDormer(
   if (typeof geo === 'string') return fail('invalid', geo);
   const low = dormerEaveProblem(wt.model, roof, d, geo);
   if (low) fail('invalid', low);
+  const high = flatCeilingProblem(wt.model, d);
+  if (high) fail('invalid', high);
   const m = generateDormer({ ...wt.model, dormers: { ...wt.model.dormers, [d.id]: d } }, d, newId);
   return {
     model: m,
@@ -100,7 +103,7 @@ export const dormerCreate = defineCommand<DormerCreateParams>({
     'vikýře), pultovou střechu vikýře (přesahy, krokve, když má hlavní střecha krov) a otvor v hlavní ' +
     'střeše až k úžlabí; krov hlavní střechy dostane výměny; u čela v líci fasády dostane nadezdívka pod čelem ' +
     'otvor (přerušení). eave hollow = dutý bedněný okap vikýře (výška čela eaveHeight, spodek podhledu vrací ' +
-    'dormer.list). window = okno v čele (template / typeId, count, ' +
+    'dormer.list). flatCeiling = rovný podhled ve vikýři ve světlé výšce clearHeight od podlahy místnosti. window = okno v čele (template / typeId, count, ' +
     'sill nad spodkem čela), výchozí jedno okno (u čela v líci fasády francouzské); false = bez okna. Ručně upravený díl se ' +
     'zamkne. Vrací [id vikýře, id dílů, id oken].',
   group: 'Střecha',
@@ -121,13 +124,13 @@ export const dormerCreate = defineCommand<DormerCreateParams>({
     const { model: m, dormer, notes } = createDormer(model, p, ctx.newId, ctx.variant);
     const w =
       p.window === false ? { model: m, ids: [], notes: [] } : placeWindows(m, dormer, p.window ?? {}, ctx);
-    const warning = dormerEaveInfo(w.model, dormer)?.warning;
+    const warnings = [dormerEaveInfo(w.model, dormer)?.warning, flatCeilingWarning(w.model, dormer)];
     const parts = Object.keys(w.model.elements).filter((id) => !model.elements[id]);
     const holes = Object.keys(w.model.slabOpenings).filter((id) => !model.slabOpenings[id]);
     return {
       model: w.model,
       created: [dormer.id, ...parts, ...holes, ...w.ids],
-      notes: [...notes, ...w.notes, ...(warning ? [warning] : [])],
+      notes: [...notes, ...w.notes, ...warnings.filter((x): x is string => !!x)],
     };
   },
 });

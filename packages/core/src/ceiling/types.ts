@@ -21,11 +21,26 @@ export interface CeilingRing {
   readonly radius?: number;
 }
 
+/** Roh podhledu vikýře, nad kterým je čelo až k šikmině střechy. */
+export interface CeilingRise {
+  readonly at: Vec2;
+  /** Výška čela nad spodním lícem podhledu (mm). */
+  readonly rise: number;
+}
+
 export type CeilingOutline =
   /** Obrys místnosti od líce k líci, i s ostrovy; po změně stěn se přepočítá. */
   | { readonly kind: 'room'; readonly roomId: Id }
   /** Vlastní obrys (ručně nakreslený, nebo po vypnutí vazby na místnost). */
-  | ({ readonly kind: 'own'; readonly holes?: readonly (readonly Vec2[])[] } & CeilingRing);
+  | ({
+      readonly kind: 'own';
+      readonly holes?: readonly (readonly Vec2[])[];
+      /**
+       * Jen rovný podhled vikýře (dormer/flat-ceiling.ts): obrys končí přesně u bočnic a šikminy, střechou se neořezává.
+       * Čelo má jen strana u uvedených rohů, v rohu bez záznamu začíná od nuly. Ruční změna obrysu údaj zruší.
+       */
+      readonly rises?: readonly CeilingRise[];
+    } & CeilingRing);
 
 export const CEILING_LEVEL_KINDS = ['band', 'drop', 'island', 'raise'] as const;
 /** Pás po obvodu, sníženina, ostrůvek, zvýšený střed: předvolba tvaru a výšky, počítají se stejně. */

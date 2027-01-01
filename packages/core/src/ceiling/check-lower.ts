@@ -7,7 +7,7 @@ import type { Model } from '../model/types.ts';
 import { zAt } from '../wall-roof/underside.ts';
 import { facesOver, lowParts, type AboveFace } from './above.ts';
 import { boxOf } from './level-box.ts';
-import type { CeilingSolved } from './solve.ts';
+import { isDormerCeiling, type CeilingSolved } from './solve.ts';
 
 /** Menší plocha je jen zaokrouhlení hrany (mm²). */
 const LEAST = 1e4;
@@ -38,6 +38,7 @@ function sideOf(s: CeilingSolved, pts: readonly Vec2[]): string {
 
 /** Místa s nižší konstrukcí, jedno za každý druh konstrukce. */
 export function lowerPlaces(m: Model, s: CeilingSolved): LowerPlace[] {
+  if (isDormerCeiling(s.ceiling)) return [];
   const faces = facesOver(m, s.ceiling, s.plan, s.floor);
   const parts = s.levels.flatMap((l) => lowParts(faces, l.plan, l.bottom));
   // V podkroví podhled pod střechou nekončí, vede po ní.

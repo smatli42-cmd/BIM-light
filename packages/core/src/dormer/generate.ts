@@ -40,7 +40,7 @@ export function dormerPart(m: Model, d: Dormer, key: DormerPart): Element | Slab
 
 /** Vikýř, ke kterému prvek patří (díl vikýře), nebo undefined. */
 export const dormerOf = (m: Model, elementId: Id): Dormer | undefined => {
-  const g = (m.elements[elementId] ?? m.slabOpenings[elementId])?.generator;
+  const g = (m.elements[elementId] ?? m.slabOpenings[elementId] ?? m.ceilings[elementId])?.generator;
   return g ? m.dormers?.[g.generatorId] : undefined;
 };
 

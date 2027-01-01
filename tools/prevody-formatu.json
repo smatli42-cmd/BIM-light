@@ -38,5 +38,15 @@
     "verze": 204,
     "cesta": "dormers.*.settings.eaveMaterialId",
     "duvod": "doplněno: materiál prken dutého okapu; u staršího vikýře prázdný"
+  },
+  {
+    "verze": 205,
+    "cesta": "dormers.*.settings.flatCeiling",
+    "duvod": "doplněno: rovný podhled vikýře; starší vikýř ho má vypnutý, tedy beze změny"
+  },
+  {
+    "verze": 205,
+    "cesta": "dormers.*.settings.clearHeight",
+    "duvod": "doplněno: světlá výška rovného podhledu vikýře; u staršího vikýře výchozí 2500, neplatí bez podhledu"
   }
 ]

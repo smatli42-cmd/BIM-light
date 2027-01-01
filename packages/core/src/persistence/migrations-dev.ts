@@ -4,7 +4,7 @@ import { withCeilings } from '../ceiling/project.ts';
 import { withFootings } from '../footing/project.ts';
 import { defaultSymbolCategories } from '../symbol/types.ts';
 import type { DisplaySettings } from '../style/types.ts';
-import { dormerEaveAsRoof } from '../dormer/project.ts';
+import { dormerCeilingOff, dormerEaveAsRoof } from '../dormer/project.ts';
 import { handShowerOff } from './migrate-hand-shower.ts';
 import { perforatedCeilings } from './migrate-perforated.ts';
 import { keepSheetNames } from './migrate-sheet-name.ts';
@@ -295,4 +295,7 @@ export const DEV_STEPS: Migrations = {
   // 203 → 204: dutý bedněný okap – vikýř má nastavení okapu, typ střechy smí mít podbití `hollow` s výškou čela a střecha
   // `hollowEave`; starší vikýř dostane okap podle typu střechy, kreslí se stejně.
   203: dormerEaveAsRoof,
+  // 204 → 205: rovný podhled vikýře – vikýř má `flatCeiling` a `clearHeight`, podhled smí nést `generator` a obrys
+  // `rises` (čelo k šikmině); starší vikýř ho má vypnutý a podhledy zůstávají beze změny.
+  204: dormerCeilingOff,
 };

@@ -49,5 +49,6 @@ export function checkGenerated(r: Report): void {
   each(r, 'elements', (el, o) => check(el.generator, o));
   each(r, 'openings', (op, o) => check(op.generator, o));
   each(r, 'slabOpenings', (op, o) => check(op.generator, o));
+  each(r, 'ceilings', (c, o) => check(c.generator, o));
   checkTags(r);
 }
