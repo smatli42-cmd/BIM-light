@@ -17,6 +17,7 @@ import { pathLength, pointAt, type Path, type Vec2 } from '../../geometry/index.
 import type { Id } from '../../ids/index.ts';
 import { IFC_CLASS } from '../../model/categories.ts';
 import type { ElementBase, Model } from '../../model/types.ts';
+import { arcProblem } from '../../wall/shape.ts';
 import { storeyOf, wallOf } from '../lookup.ts';
 import { fail, type CommandContext } from '../types.ts';
 import { ensureFootingType } from './shared.ts';
@@ -61,6 +62,12 @@ function postSpot(m: Model, postId: Id): Spot {
   return { shape: 'pad', storeyId: post.storeyId, place: { on: 'host' }, host: post, at };
 }
 
+/** Mez oblouku pasu po vlastní čáře (RP3112-2), jen pro nově zadanou čáru – pasy ze souborů zůstanou, jak jsou. */
+export function checkArc(path: Path) {
+  const problem = arcProblem(path, 'pasu');
+  if (problem) fail('invalid', problem);
+}
+
 /** Místo základu z parametrů; právě jedno z wallId, postId, path, at. */
 export function spotOf(m: Model, p: PlaceParams): Spot {
   const given = [p.wallId, p.postId, p.path, p.at].filter((x) => x !== undefined).length;
@@ -75,6 +82,7 @@ export function spotOf(m: Model, p: PlaceParams): Spot {
   }
   const path = p.path as Path;
   if (pathLength(path) < 100) fail('invalid', 'Čára pasu musí mít aspoň 100 mm');
+  checkArc(path);
   const place = { on: 'line' as const, path, width: p.width ?? DEFAULT_LINE_WIDTH };
   return { shape: 'strip', storeyId, place, host: null, at: pointAt(path, 0.5) };
 }

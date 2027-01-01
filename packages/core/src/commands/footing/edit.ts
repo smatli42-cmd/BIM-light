@@ -15,6 +15,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { omitIds } from '../../model/update.ts';
 import { PATH_SCHEMA, S } from '../schema.ts';
+import { checkArc } from './place-new.ts';
 import { defineCommand, fail, type CommandContext } from '../types.ts';
 import {
   BOTTOM_SCHEMA,
@@ -128,6 +129,7 @@ export function alignedToWall(m: Model, id: Id, ctx: CommandContext): Model {
 /** Samostatný základ nese natočení a čáru ve svém místě. */
 function placed(f: Footing, { angle, path }: UpdateParams): Footing {
   if (angle !== undefined && f.place.on === 'point') return { ...f, place: { ...f.place, angle } };
+  if (path) checkArc(path);
   return path && f.place.on === 'line' ? { ...f, place: { ...f.place, path } } : f;
 }
 

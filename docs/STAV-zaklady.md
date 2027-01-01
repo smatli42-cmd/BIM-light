@@ -254,3 +254,8 @@ je součást pasu). Zapnuto natrvalo 23. 12. 2026, ukázky `zaklady-dum` (před 
     typů nemá rozkreslený, pole proto jdou podle stupňovitého a kóty výšek jsou vidět pořád.
 79. Home v půdorysu základů ukáže celou kresbu i stěny podlaží, tedy i patky a pasy mimo dům a značky řezů (Revit Zoom to
     Fit). AI (`app_view zoomTo all`) dá stejný výřez. Běžný půdorys a podhledy dál přiblíží na stěny.
+
+**Mez oblouku pasu (RP3112-2, 2027-01-01)**
+
+80. Pas po vlastní čáře má stejnou mez jako stěna: oblouk nejvýš 350° a 1 km. Hlídá se jen nově zadaná čára
+    (*Základ*, *Upravit základ*); pasy, které už v souboru jsou, se otevřou, kreslí i upravují dál.
