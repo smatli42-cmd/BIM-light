@@ -23,6 +23,8 @@ export interface BoxSide {
   readonly surface: BoxSurface | null;
   /** Kam sahá rovný podhled sám; mezi tím a hranou kaslíku se protáhne. Null = dosahuje až ke kaslíku. */
   readonly from: number | null;
+  /** Šikmina, pod kterou se rovný podhled protáhne (jen s `from`). */
+  readonly under?: BoxSurface;
   /** Sklon navazující šikminy od kaslíku dolů (tangens); 0 = nenavazuje na šikminu. */
   readonly tilt: number;
   /** Sklon šikminy, která od čela stoupá (tangens); chybí = k čelu dojde rovný podhled nebo nic. */
@@ -173,7 +175,15 @@ export function sideAt(c: SideContext, s: number, x: number, out: 1 | -1, wish: 
   if (choice.choice && wish.upTo === 'slope') return { ...slopeFace(c, s, x, out, f), ...choice };
   const top = zAt(flat.f.plane, atBox(c.frame, s, x));
   // Podhled ve výšce dna: dno na něj navazuje rovnou.
-  const own = { x, top, surface: flat.f, from: flat.from, tilt: 0, ...choice };
+  const own = {
+    x,
+    top,
+    surface: flat.f,
+    from: flat.from,
+    tilt: 0,
+    ...choice,
+    ...(flat.from === null ? {} : { under: f }),
+  };
   return { join: 'flat', face: top > c.zb + 0.5, ...own };
 }
 

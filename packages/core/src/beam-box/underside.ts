@@ -10,6 +10,7 @@ import { flatPlane, zAt, type RoofFace, type ZPlane } from '../wall-roof/undersi
 import { boxOutlines } from './outline.ts';
 import { hasBoxes } from './plain.ts';
 import { ccwRing } from './ring.ts';
+import type { BoxSide } from './sides.ts';
 import { solvedBoxes, type BoxSolved, type BoxSpan } from './solve.ts';
 import { spanRing } from './strips.ts';
 
@@ -57,13 +58,22 @@ export function boxGaps(m: Model, roofId: Id, faces: readonly RoofFace[]): WallG
   );
 }
 
+/**
+ * Patří protažený podhled pod tuhle střechu? Jen pod tu, jejíž šikminu nahradil: zeď připojená ke střeše vikýře vedle ní
+ * jde dál až k vikýři. Nad podhledem na roštu je dutina, takže pod ním zeď nekončí, jen místnost.
+ */
+const stretchedUnder = (e: BoxSide, roofId: Id, whole: boolean): boolean =>
+  e.under?.of === 'roof' ? e.under.id === roofId : whole;
+
 /** Rovné části líce: `whole` = i dna kaslíků, jinak jen protažené podhledy. */
 function flatsUnder(m: Model, roofId: Id, whole: boolean): Flat[] {
   return boxesUnder(m, roofId).flatMap((b) => [
     ...(whole ? boxOutlines(b) : []).map((r) => ({ ring: ccwRing(r), z: b.bottom, lowers: true as const })),
     ...b.spans.flatMap((p) =>
       [p.left, p.right].flatMap((e) =>
-        e.from === null || !e.face ? [] : [{ ring: spanRing(b, p, e.from, e.x), z: e.top + b.thickness }],
+        e.from === null || !e.face || !stretchedUnder(e, roofId, whole)
+          ? []
+          : [{ ring: spanRing(b, p, e.from, e.x), z: e.top + b.thickness }],
       ),
     ),
   ]);

@@ -2,9 +2,15 @@
 // kaslíku po celé tloušťce zdi a šikmina tam skončí. Scéna je vymyšlená.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
+import { insidePolygons } from '../covering/clip-line.ts';
+import { wallQuantities } from '../schedule/quantities.ts';
 import { exactCutRows } from '../section/content.ts';
+import { wallCut } from '../section/cut.ts';
+import { sectionFrame } from '../section/frame.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
+import { wallSolids } from '../solids-3d/index.ts';
 import { fixture } from '../testing/fixture.ts';
+import { solidVolume } from '../testing/reveal-fixture.ts';
 import { CEILING_TYPE_ID } from '../slab-roof/library.ts';
 import type { Wall } from '../wall/types.ts';
 import { solvedBoxes } from './solve.ts';
@@ -14,8 +20,11 @@ const [X0, X1, THICK, END] = [5500, 8500, 258, 1300] as const;
 /** Líc rovného stropu; se šikminou by se sám potkal v y ≈ 1 500. */
 const CEILING = 3000;
 
-/** `hole` = o kolik je otvor ve střeše z každé strany užší než vikýř (0 = po vnější líc boční zdi). */
-function corner(hole: number) {
+/**
+ * `hole` = o kolik je otvor ve střeše z každé strany užší než vikýř (0 = po vnější líc boční zdi), `end` = konec zdi,
+ * `boxed` = trám má kaslík.
+ */
+function corner(hole: number, endY: number = END, boxed = true) {
   const f = fixture();
   const { storeyId } = f;
   f.run('wall.rectangle', { storeyId, typeId: f.type('Zdivo 300'), a: vec(0, 0), b: vec(14000, 12000) });
@@ -36,7 +45,7 @@ function corner(hole: number) {
   );
   for (const w of cheeks) {
     const end = w.path.start.y > w.path.end.y ? 'start' : 'end';
-    f.run('wall.moveEndpoint', { wallId: w.id, end, point: vec(w.path[end].x, END) });
+    f.run('wall.moveEndpoint', { wallId: w.id, end, point: vec(w.path[end].x, endY) });
   }
   const ceiling = (a: ReturnType<typeof vec>, b: ReturnType<typeof vec>) =>
     f.run('slab.create', {
@@ -49,15 +58,16 @@ function corner(hole: number) {
   const [typeId] = f.run('beamType.create', { name: 'T', width: 150, height: 200 });
   const at = (x: number) => ({ x, y: 1150, z: 2849 });
   const beam = { storeyId, role: 'beam', typeId, vAlign: 'bottom', start: at(-150), end: at(14150) };
-  f.run('beamBox.create', { beamIds: f.run('beam.create', beam) });
-  const box = solvedBoxes(f.model)[0]!;
-  const edge = 1150 + Math.max(...box.spans.map((s) => Math.abs(s.right.x)), 0);
+  const beamIds = f.run('beam.create', beam);
+  if (boxed) f.run('beamBox.create', { beamIds });
+  const spans = solvedBoxes(f.model)[0]?.spans ?? [];
+  const edge = 1150 + Math.max(...spans.map((s) => Math.abs(s.right.x)), 0);
   /** Kusy v řezu napříč kaslíkem v místě `x`; vodorovná míra je y půdorysu. */
   const cut = (x: number) => {
     const [id = ''] = f.run('section.create', { start: vec(x, 0), end: vec(x, 6000) });
     return exactCutRows(f.model, f.model.sections[id]!);
   };
-  return { f, attic, roofId, edge, cut };
+  return { f, attic, roofId, edge, cut, cheekIds: cheeks.map((w) => w.id) };
 }
 
 /** Obě poloviny tloušťky zdi. */
@@ -80,4 +90,45 @@ describe('nálezy z praxe 31. 12. / kaslík u konce boční zdi vikýře', () =>
     const board = rows.find((r) => r.elementId === attic)!.pieces.filter((p) => p.bottom < CEILING + 1);
     expect(Math.min(...board.map((p) => p.u0))).toBeCloseTo(END, 0);
   });
+
+  /** Zeď pokračuje za kaslík až nad hlavní strop. */
+  const LONG = 2600;
+  const volumes = ({ f, cheekIds }: ReturnType<typeof corner>) =>
+    cheekIds.map((id) => [
+      wallQuantities(f.model, f.wall(id), 0).volume,
+      wallSolids(f.model, f.wall(id)).reduce((a, s) => a + solidVolume(s), 0) / 1e9,
+    ]);
+
+  it.each([0, THICK])(
+    'zeď mezi kaslíkem a hlavním stropem jde až ke střeše vikýře (otvor užší o %i)',
+    (hole) => {
+      const [own, plain] = [corner(hole, LONG), corner(hole, LONG, false)];
+      for (const x of PLACES) {
+        const frame = sectionFrame({ points: [vec(x, 0), vec(x, 6000)], direction: 'left', depth: null });
+        const wall = ({ f, cheekIds }: typeof own, y: number, z: number) =>
+          cheekIds.some((id) =>
+            wallCut(f.model, f.wall(id), frame, null).some((c) => insidePolygons(vec(y, z), c.shapes)),
+          );
+        for (const y of [own.edge + 20, own.edge + 130, 1480])
+          // Nad podhledem, v rovině jeho fólie i těsně pod střechou vikýře.
+          for (const z of [2990, CEILING + 13.5, 3100, 3330])
+            expect([y, z, wall(own, y, z)]).toEqual([y, z, wall(plain, y, z)]);
+        expect(wall(own, own.edge + 130, 3330)).toBe(true);
+      }
+    },
+  );
+
+  it.each([0, THICK])(
+    'kaslík zdi ve 3D (IFC) i ve výkazu ubere jen svůj průřez (otvor užší o %i)',
+    (hole) => {
+      const [own, plain] = [volumes(corner(hole, LONG)), volumes(corner(hole, LONG, false))];
+      own.forEach(([listed = 0, solid = 0], i) => {
+        expect(solid).toBeCloseTo(listed, 3);
+        const gone = (plain[i]?.[0] ?? 0) - listed;
+        // Kaslík 198 × 175 mm pod podhledem bez průřezu trámu.
+        expect(gone).toBeGreaterThan(0);
+        expect(gone).toBeLessThan((0.198 * 0.19 * THICK) / 1000);
+      });
+    },
+  );
 });

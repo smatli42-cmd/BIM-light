@@ -75,14 +75,11 @@ function partIn(
   });
 }
 
-/** Zasahuje půdorys do vrstvy stropu se spodkem `z`? Strop pod střechou končí v pokosu, dřív než jeho obrys. */
-function bodyTest(m: Model, s: Slab): (ring: readonly Vec2[], z: number) => boolean {
+/** Kde vrstva stropu se spodkem `z` opravdu je: strop pod střechou končí v pokosu, dřív než jeho obrys; null = celý obrys. */
+function layerArea(m: Model, s: Slab): (z: number) => readonly PlanePolygon[] | null {
   const layers = s.roofJoin ? ceilingLayers(m, s) : [];
-  if (!layers.length) return () => true;
-  return (ring, z) =>
-    layers.some(
-      (l) => Math.abs(l.z0 - z) < THIN && [l.bottom, l.top].some((f) => polygonsArea(clipRect(f, ring)) > 1),
-    );
+  if (!layers.length) return () => null;
+  return (z) => layers.filter((l) => Math.abs(l.z0 - z) < THIN).flatMap((l) => [...l.bottom, ...l.top]);
 }
 
 /** Výřezy stropu `s` (půdorys `plan`) a stěny po vrstvách stropu. */
@@ -94,14 +91,15 @@ export function ceilingWallCuts(
   out: CutSink,
 ): void {
   const h = wallHeight(m, w.wall);
-  const meets = bodyTest(m, s);
+  const areaAt = layerArea(m, s);
   let top = slabLevels(m, s).bottom;
   for (const l of slabLayers(m, s)) {
     const bottom = top;
     top += l.thickness;
+    const area = areaAt(bottom);
     const through = joinRank(m, l.materialId) > w.core;
     const cuts = through
-      ? plan.flatMap(simplePieces).map((footprint) => ({ footprint, bottom, top, by: s.id }))
+      ? (area ?? plan).flatMap(simplePieces).map((footprint) => ({ footprint, bottom, top, by: s.id }))
       : [];
     w.geometry.layers.forEach((layer, i) => {
       if (through) return out.wall(i, cuts);
@@ -109,7 +107,8 @@ export function ceilingWallCuts(
       const range = { bottom: Math.max(bottom, own.bottom), top: Math.min(top, own.top) };
       if (range.top - range.bottom < THIN) return;
       for (const footprint of partIn(m, w.wall, layer.polygons, own, range))
-        if (meets(footprint, bottom)) out.slab({ footprint, ...range, by: w.wall.id });
+        if (!area || area.some((p) => polygonsArea(clipRect([p], footprint)) > 1))
+          out.slab({ footprint, ...range, by: w.wall.id });
     });
   }
 }
