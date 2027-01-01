@@ -4,7 +4,7 @@ import type { Id } from '../ids/index.ts';
 import type { Status } from '../model/types.ts';
 
 /**
- * Zdroj řádků: stěny, vrstvy stěn, typy stěn (legenda skladeb), desky, místnosti, povrchy, dlaždice, trámy,
+ * Zdroj řádků: stěny, vrstvy stěn, věnce na zdech, typy stěn (legenda skladeb), desky, místnosti, povrchy, dlaždice, trámy,
  * okna, dveře, venkovní stínění oken, schodiště a jejich díly (K5b), dílce nábytku (legenda skříní, N2), nábytek (výpis, I1c), spotřebiče (S1), vpusti (plochá střecha P3), základy (návrh základů 3.11), roviny a hrany
  * šikmých střech (STAV-strechy P3),
  * výkresy (seznam výkresů, V3), pozemky a legenda situace (navrh-situace S2), ochrany a omezení v místě (S4).
@@ -12,6 +12,7 @@ import type { Status } from '../model/types.ts';
 export type ScheduleSource =
   | 'walls'
   | 'wall-layers'
+  | 'ring-beams'
   | 'wall-types'
   | 'slabs'
   | 'rooms'
@@ -43,6 +44,7 @@ export type ScheduleSource =
 export const SCHEDULE_SOURCES: readonly ScheduleSource[] = [
   'walls',
   'wall-layers',
+  'ring-beams',
   'wall-types',
   'slabs',
   'rooms',

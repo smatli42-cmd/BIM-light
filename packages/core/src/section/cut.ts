@@ -16,6 +16,7 @@ import { layerGroups, mergeLayerPieces, type LayerPiece } from './cut-bands.ts';
 import type { Wall } from '../wall/types.ts';
 import { layerLevels, wallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from '../wall-roof/attach.ts';
+import { plateFillLayers } from '../wall-roof/plate-fill.ts';
 import { prismCut } from '../wall-roof/section.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { lineIntervals, type SectionFrame } from './frame.ts';
@@ -50,6 +51,10 @@ export type RoofPart = 'rafter' | 'soffit' | 'fascia' | 'gutter';
 const BIG = 1e7;
 /** Pořadí překladů za vrstvami skladby. */
 const LINTEL = 1000;
+/** Pořadí věnce v nosné vrstvě: s materiálem zdiva pod ním se neslije. */
+const RING = 3000;
+/** Pořadí výplně kolem pozednice. */
+const FILL = 2000;
 
 /** Ořízne plochy na rozsah výšky řezu. */
 export function cropToRange(shapes: PlanePolygon[], range: SectionRange | null): PlanePolygon[] {
@@ -130,6 +135,38 @@ function lintelPieces(
   });
 }
 
+/** Výplň kolem pozednice v řezu (wall-roof/plate-fill.ts) jako další díl za vrstvami. */
+function fillPieces(
+  model: Model,
+  wall: Wall,
+  f: SectionFrame,
+  b: WallBandGeometry,
+  [z0, z1]: readonly [number, number],
+  range: SectionRange | null,
+  holes: (layer: number) => Vec2[][],
+): LayerPiece[] {
+  const h = wallHeight(model, wall);
+  return plateFillLayers(model, wall, b.geometry, h.bottom, h.flatTop).flatMap(({ layer, span, prisms }) => {
+    const all = difference(prismCut(prisms, f), holes(layer));
+    const shapes = cropToRange(clipRect(all, rect(-BIG, z0, BIG, z1)), range);
+    return shapes.map((shape): LayerPiece => {
+      const [us, zs] = [shape.outer.map((q) => q.x), shape.outer.map((q) => q.y)];
+      const [u0, u1] = [Math.min(...us), Math.max(...us)];
+      const band = vertical(u0, Math.min(...zs), Math.max(...zs), u1 - u0);
+      const { materialId } = span.layer;
+      const piece = {
+        elementId: wall.id,
+        materialId,
+        core: false,
+        fn: 'insulation',
+        shapes: [shape],
+        band,
+      } as const;
+      return { layer: FILL + layer, piece };
+    });
+  });
+}
+
 /** Řezané vrstvy stěny z geometrie jednoho výškového úseku `b` (`cropped` = oříznout jeho výškou). */
 function bandCut(
   model: Model,
@@ -149,40 +186,44 @@ function bandCut(
     ...openings.rear.map((x) => ({ ...x, upright: true as const })),
   ];
   const h = wallHeight(model, wall);
-  return g.layers.flatMap((layer, i) => {
-    const holes = openings.holes(i);
-    const { bottom, top, flatTop } = layerLevels(h, i, b.band);
-    // Stěna pod střechou (střechy S3): vršek po rovinách spodního líce střechy.
-    const prisms = wallLayerPrisms(model, wall, layer.polygons, bottom, flatTop);
-    const crop = (x: PlanePolygon[]) =>
-      cropToRange(cropped ? clipRect(x, rect(-BIG, b.bottom, BIG, b.top)) : x, range);
-    const fn = layer.span.layer.function;
-    const base = {
-      elementId: wall.id,
-      materialId: layer.span.layer.materialId,
-      core: fn === 'core',
-      fn,
-      layer: i,
-      ...(h.bands.length === 1 ? {} : { bandIndex: b.band }),
-    };
-    const parts: LayerPiece[] = [];
-    const own = (intervals[i] ?? []).flatMap(([u0, u1]): LayerPiece[] => {
-      // Uložení stropu (junction/slab-wall.ts): deska vyřízne jádro a vrstvy na své straně ve své výšce.
-      const slabs = wallLayerSlabCuts(model, wall.id, i, b.band).flatMap((c) =>
-        lineIntervals(f, [c.footprint]).map(([a0, a1]) => rect(a0, c.bottom, a1, c.top)),
-      );
-      const whole = difference(
-        prisms ? prismCut(prisms, f, u0, u1) : planePolygon(rect(u0, bottom, u1, top)),
-        [...holes, ...slabs],
-      );
-      const split = splitLintels(whole, lintels);
-      const shapes = crop(split.body);
-      parts.push(...lintelPieces(wall.id, fn, split.parts, lintels, [u0, u1], crop));
-      const piece: CutPiece = { ...base, shapes, band: vertical(u0, bottom, top, u1 - u0) };
-      return shapes.length ? [{ layer: i, piece }] : [];
-    });
-    return [...withWraps(i, own, openings.wraps(i), base, crop), ...parts];
-  });
+  return g.layers
+    .flatMap((layer, i) => {
+      const holes = openings.holes(i);
+      const { bottom, top, flatTop } = layerLevels(h, i, b.band);
+      // Stěna pod střechou (střechy S3): vršek po rovinách spodního líce střechy.
+      const prisms = wallLayerPrisms(model, wall, layer.polygons, bottom, flatTop);
+      const crop = (x: PlanePolygon[]) =>
+        cropToRange(cropped ? clipRect(x, rect(-BIG, b.bottom, BIG, b.top)) : x, range);
+      const fn = layer.span.layer.function;
+      const ring = !!b.ring && fn === 'core';
+      const base = {
+        elementId: wall.id,
+        materialId: layer.span.layer.materialId,
+        core: fn === 'core',
+        fn,
+        ...(ring ? {} : { layer: i }),
+        ...(h.bands.length === 1 ? {} : { bandIndex: b.band }),
+      };
+      const parts: LayerPiece[] = [];
+      const own = (intervals[i] ?? []).flatMap(([u0, u1]): LayerPiece[] => {
+        // Uložení stropu (junction/slab-wall.ts): deska vyřízne jádro a vrstvy na své straně ve své výšce.
+        const slabs = wallLayerSlabCuts(model, wall.id, i, b.band).flatMap((c) =>
+          lineIntervals(f, [c.footprint]).map(([a0, a1]) => rect(a0, c.bottom, a1, c.top)),
+        );
+        const whole = difference(
+          prisms ? prismCut(prisms, f, u0, u1) : planePolygon(rect(u0, bottom, u1, top)),
+          [...holes, ...slabs],
+        );
+        // Překlad končí pod věncem: beton věnce jde nad otvorem bez přerušení, stejně ho počítá výkaz.
+        const split = splitLintels(whole, ring ? [] : lintels);
+        const shapes = crop(split.body);
+        parts.push(...lintelPieces(wall.id, fn, split.parts, lintels, [u0, u1], crop));
+        const piece: CutPiece = { ...base, shapes, band: vertical(u0, bottom, top, u1 - u0) };
+        return shapes.length ? [{ layer: ring ? RING + i : i, piece }] : [];
+      });
+      return [...withWraps(i, own, openings.wraps(i), base, crop), ...parts];
+    })
+    .concat(fillPieces(model, wall, f, b, cropped ? [b.bottom, b.top] : [-BIG, BIG], range, openings.holes));
 }
 
 /**

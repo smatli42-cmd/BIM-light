@@ -22,7 +22,7 @@ import { slabOpeningsOf } from '../slab-opening/geometry.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
-import { wallLayerPrisms } from '../wall-roof/attach.ts';
+import { wallBodyPrisms } from '../wall-roof/attach.ts';
 import { prismCut } from '../wall-roof/section.ts';
 import { modelAtLevel, wallAtBand } from '../wall/band-model.ts';
 import { wallGeometry } from '../wall/geometry.ts';
@@ -119,7 +119,7 @@ function wallSide(b: FaceBand, key: 'ref' | 'opp', all: FaceBand, z0: number): D
   const d = Math.max(...pts.map((p) => dot(p, out)));
   const shift = d - dot(origin, out);
   // Stěna připojená ke střeše končí pod ní: líc je řez jejími hranoly těsně za lícem (fronta PS-3).
-  const prisms = wallLayerPrisms(model, wall, b.outlines, b.roofed.bottom, b.roofed.flatTop);
+  const prisms = wallBodyPrisms(model, wall, b.outlines, b.roofed.bottom, b.roofed.flatTop);
   const behind = add(origin, { x: out.x * (shift - 1), y: out.y * (shift - 1) });
   const cut = prisms && prismCut(prisms, faceFrame(behind, eu, out, Math.max(...us) - umin));
   const down = (r: readonly Vec2[]) => r.map((p) => ({ x: p.x, y: p.y - z0 }));

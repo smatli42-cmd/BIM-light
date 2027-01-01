@@ -17,9 +17,13 @@ export interface MaterialUsage {
   readonly types: number;
 }
 
-/** Materiál oplechování koruny stěny (STAV-plocha-strecha P2) a kačírkového pásu desky (P4). */
+/** Materiál oplechování koruny stěny (STAV-plocha-strecha P2), věnce a kačírkového pásu desky (P4). */
 const copingOf = (e: Model['elements'][string]) =>
-  e.category === 'wall' ? e.coping?.materialId : e.category === 'slab' ? e.edgeStrip?.materialId : undefined;
+  e.category === 'wall'
+    ? [e.coping?.materialId, e.ringBeam?.materialId]
+    : e.category === 'slab'
+      ? [e.edgeStrip?.materialId]
+      : [];
 
 export function materialUsage(model: Model, materialId: Id): MaterialUsage {
   const holders = materialHolders(model, materialId);
@@ -33,7 +37,7 @@ export function materialUsage(model: Model, materialId: Id): MaterialUsage {
   const has = (ls: readonly { materialId: Id }[]) => ls.some((l) => l.materialId === materialId);
   const elements =
     Object.values(model.elements).filter(
-      (e) => has(elementLayers(model, e)) || held.has(e.typeId) || copingOf(e) === materialId,
+      (e) => has(elementLayers(model, e)) || held.has(e.typeId) || copingOf(e).includes(materialId),
     ).length +
     Object.values(model.stairs).filter((s) => held.has(s.typeId)).length +
     Object.values(model.railings).filter((r) => held.has(r.typeId)).length +

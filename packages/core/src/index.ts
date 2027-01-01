@@ -77,6 +77,7 @@ export * from './appliance/index.ts';
 export * from './cutout/index.ts';
 export * from './group/index.ts';
 export * from './wall-roof/index.ts';
+export * from './ring-beam/index.ts';
 export * from './slab-opening/index.ts';
 export * from './flat-roof/index.ts';
 export * from './parapet/index.ts';

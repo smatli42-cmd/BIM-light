@@ -99,6 +99,24 @@ const tidy = (r: readonly Vec2[]): (readonly Vec2[])[] => {
   return c ? [c] : [];
 };
 
+const tidied = (prisms: readonly Prism[]): Prism[] =>
+  prisms.flatMap((x) => tidy(x.polygon).map((polygon) => ({ ...x, polygon })));
+
+function prismMesh(p: Prism): number[] {
+  const bottom = p.polygon.map((q) => ({ ...q, z: baseAt(p, q) }));
+  const top = p.polygon.map((q) => ({ ...q, z: Math.max(baseAt(p, q), zAt(p.top, q)) }));
+  return solidTriangles({ bottom, top }).flatMap(flat);
+}
+
+/** Těleso z hranolů nad jinou hmotou (výplň kolem pozednice) omezené vrškem `top`; null = nic nezbylo. */
+export function prismsBody(
+  prisms: readonly Prism[],
+  top: number,
+): { mesh: number[]; edges: number[]; edgeMask: (q: Point) => boolean } | null {
+  const own = tidied(capPrisms(prisms, top).sloped);
+  return own.length ? { mesh: own.flatMap(prismMesh), edges: topEdges(own), edgeMask: seamMask(own) } : null;
+}
+
 /**
  * Pásy vrstvy připojené stěny oříznuté střechou: `slabs` (rovné), `mesh` a `edges` (šikmé), `edgeMask` = místa
  * dělení bez hran. Stěna bez vazby → null. `flatTop` = vršek vrstvy mimo střechu.
@@ -123,10 +141,8 @@ export function roofClippedLayer(
         z1: s.z1,
         shape: [[[...r, r[0] as Vec2].map((p) => [p.x, p.y] as [number, number])]],
       });
-    for (const p of cap.sloped.flatMap((x) => tidy(x.polygon).map((polygon) => ({ ...x, polygon })))) {
-      const bottom = p.polygon.map((q) => ({ ...q, z: baseAt(p, q) }));
-      const top = p.polygon.map((q) => ({ ...q, z: Math.max(baseAt(p, q), zAt(p.top, q)) }));
-      for (const t of solidTriangles({ bottom, top })) mesh.push(...flat(t));
+    for (const p of tidied(cap.sloped)) {
+      mesh.push(...prismMesh(p));
       sloped.push(p);
     }
   }

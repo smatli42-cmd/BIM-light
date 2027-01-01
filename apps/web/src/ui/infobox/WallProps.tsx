@@ -11,6 +11,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
 import { Input } from '../kit/Input.tsx';
+import { RingBeamFields } from './RingBeamFields.tsx';
 
 const INFO = 'Hodnoty typu platí pro všechny stěny typu; tady je jde přepsat jen u vybraných stěn.';
 const BY_TYPE = '__type';
@@ -95,6 +96,7 @@ export function WallPropsSection({ s, walls }: { s: Session; walls: Wall[] }) {
           <InstanceField s={s} walls={walls} p={p} />
         </label>
       ))}
+      <RingBeamFields s={s} walls={walls} />
       {result && (
         <p class="muted" data-testid="props-summary">
           {show(WALL_PROPERTY_PARAMS[0] as WallPropertyParam, result.function)} ·{' '}

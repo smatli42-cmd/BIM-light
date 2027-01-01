@@ -17,6 +17,7 @@ import {
   type Model,
   type Vec2,
   type Wall,
+  type WallType,
   wallProperties,
 } from '@bim-light/core';
 import { facetedBrep } from './brep.ts';
@@ -101,16 +102,30 @@ function shape(c: IfcContext, m: Model, w: Wall): Raw {
   return c.w.add('IfcProductDefinitionShape', [null, null, [axisRep, bodyRep]]);
 }
 
-/** Podíly vrstev všech pásů na objemu stěny, stejné jako ve výkazu vrstev. */
-function volumeShares(m: Model, w: Wall): number[] | undefined {
-  const { layers, volume } = wallQuantities(m, w, 0);
-  return volume > 0 ? layers.map((l) => Math.round((l.volume / volume) * 1e6) / 1e6) : undefined;
+/** Podíly vrstev všech pásů typu na objemu stěny, stejné jako ve výkazu vrstev; poslední je věnec. */
+function volumeShares(m: Model, w: Wall, t: WallType): number[] | undefined {
+  const { layers: all } = wallQuantities(m, w, 0);
+  // Složky sady jsou vrstvy typu a věnec; výplň kolem pozednice mezi ně nepatří.
+  const layers = all.filter((l) => l.part !== 'plateFill');
+  const volume = layers.reduce((s, l) => s + l.volume, 0);
+  if (volume <= 0) return undefined;
+  const share = (v: number) => Math.round((v / volume) * 1e6) / 1e6;
+  // Pás typu, na který zeď výškou nedosáhne, ve výkazu není: jeho vrstvy mají podíl 0.
+  const rows = t.bands.flatMap((b, band) => {
+    const own = layers.filter((l) => l.band === band && !l.part);
+    return b.layers.map((_, i) => share(own[i]?.volume ?? 0));
+  });
+  return [...rows, ...layers.filter((l) => l.part === 'ring').map((l) => share(l.volume))];
 }
 
 /** Skladba instance: strana tloušťky = směr vrstev, referenční čára = odsazení začátku vrstev. */
 function layerUsage(c: IfcContext, m: Model, w: Wall, t: TypeRefs): Raw {
   const type = m.wallTypes[w.typeId];
-  if (type && type.bands.length > 1) return constituents(c, m, type, t.mats, volumeShares(m, w));
+  if (type && (type.bands.length > 1 || w.ringBeam)) {
+    const ring = wallQuantities(m, w, 0).layers.find((l) => l.part === 'ring');
+    if (type.bands.length > 1 || ring)
+      return constituents(c, m, type, t.mats, volumeShares(m, w, type), ring?.span.layer.materialId);
+  }
   const depth = type ? referenceDepth(exportBand(type), w.referenceLine) : 0;
   const left = w.side === 'left';
   return c.w.add('IfcMaterialLayerSetUsage', [

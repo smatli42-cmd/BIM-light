@@ -68,6 +68,7 @@ function checkElement(r: Report, o: Owner, el: Element): void {
     r.element(o, 'roofAttach.roofId', el.roofAttach?.roofId, 'roof');
     r.element(o, 'roofBase.roofId', el.roofBase?.roofId, 'roof');
     r.ref(o, 'coping.materialId', 'materials', el.coping?.materialId);
+    r.ref(o, 'ringBeam.materialId', 'materials', el.ringBeam?.materialId);
     r.element(o, 'front.wallId', el.front?.wallId, 'wall');
   } else if (el.category === 'slab') {
     r.ref(o, 'typeId', 'slabTypes', req(el.typeId));

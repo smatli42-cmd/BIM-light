@@ -350,9 +350,10 @@ Stěny Z1:
    podlaží nemá čáru v úrovni podlahy (zkušební stavby 1-10).
 3. Štít nad stropem napojeným na střechu jde až ke krytině: nad stropem platí spodní líc zbylých vrstev střechy (DP-4).
 4. Kontrola překryvu bere i výšku: zdi jednoho podlaží nad sebou nejsou překryv (DP-11).
-5. Koruna zdi je rovná jen přímo pod pozednicí, vrstvy vedle ní jdou k šikmině (uživatel 2026-12-22 „Ano,
-   dotáhnout“, DP-16). Rozhodl Code: totéž platí pro každý vodorovný trám podél zdi (kleštiny ve štítu); v rohu pod
-   štítem, o který pozednice končí, zůstává koruna rovná v celé tloušťce.
+5. Nosná vrstva končí rovně pod pozednicí v celé své šířce, vrstvy vně jdou pod bednění a místo kolem pozednice vyplní
+   izolace (uživatel 1. 1. 2027 „Ano, u všech“, [návrh](navrh-podkrovi-detaily.md) 1; mění DP-16 z 22. 12. 2026, kdy byla
+   rovná jen koruna přímo pod pozednicí – ta podoba je volba *ke sklonu*). Jiný vodorovný trám podél zdi (kleštiny ve
+   štítu) zastaví zeď dál jen ve své šířce; v rohu pod štítem, o který pozednice končí, je koruna rovná v celé tloušťce.
 6. Kontrola modelu nehlásí jako nenapojený konec stěny, který napojit nejde nebo se nemá (revize 2026-12-29): stěny
    vedle sebe (dilatace), zakázané napojení, nová stěna u bourané, náhrada bouraného úseku, stěna vikýře nad zdí a
    čelo s bočnicí téhož vikýře.
@@ -363,3 +364,15 @@ Stěny Z1:
    která se jen prodlouží po vlastní čáře, zůstane na líci (neskočí na její referenční čáru).
 8. Příčka končí u vnitřního líce zdi i tam, kde nad jejím zdivem pokračuje jen izolace nebo obklad (zkouška podkroví
    1. 1. 2027, body 3 a 9); až nad vršek nejvyšší vrstvy jde přes celou zeď jako dosud. V rohu rozhoduje koruna zdiva.
+9. Zeď pod pozednicí (1. 1. 2027, `wall-roof/plate-zone.ts`, formát 204, scéna `?ukazka=zed-pozednice`): platí, jen kde
+   pozednice po délce opravdu leží, u konce zdi i v rohu; přerušená pozednice (vikýř) nechá zeď mezi kusy jako bez ní.
+   Štít v rohu dojde vedle izolace okapové zdi také pod bednění, aby mezi nimi nezůstala díra. Výplň se počítá do objemu
+   zdi a ve výkazu má vlastní řádek. Přenést vlastnosti (pipeta) bere i tuto volbu.
+10. Věnec na zdi (1. 1. 2027, [návrh](navrh-podkrovi-detaily.md) 5, `ring-beam/level.ts`, formát 204, scéna
+   `?ukazka=venec`): vlastnost zdi, ne typu. Ukládá se jen výška a zvolený materiál; poloha se počítá jako pás výšek,
+   ve kterém má nosná vrstva materiál věnce, takže ho stejně čte řez, půdorys, pohled, 3D, výkaz i IFC. U štítu je věnec
+   ve výšce okapové zdi, aby obíhal dům v jedné rovině, zdivo štítu pokračuje nad ním. Délka se měří po ose nosné vrstvy
+   a roh patří jedné zdi. Otvor věnec přeruší a kontrola na to upozorní. Povrchová šrafa holého zdiva jde zatím i přes
+   věnec. Kopie, schránka a pipeta přenášejí věnec i detail pod pozednicí. Zeď s víc nosnými vrstvami má věnec
+   přes všechny. Překlad končí pod věncem a beton nad otvorem jde bez přerušení. Délka věnce se o otvor nezkracuje, objem ano.
+   Chybí-li v projektu železobeton, příkaz věnec nezapne a řekne si o materiál.

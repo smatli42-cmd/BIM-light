@@ -8,6 +8,7 @@ import type { WallGeometry } from '../wall/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { wallLayerPrisms } from './attach.ts';
+import { plateFillLayers } from './plate-fill.ts';
 import { prismsAtLevel } from './prisms.ts';
 
 const merged = (rings: readonly (readonly Vec2[])[]): Vec2[][] => {
@@ -44,5 +45,12 @@ export function wallRoofSplit(
     below.push(s.below);
     over.push(s.over);
   }
-  return { cut: withLayers(geom, above), below: withLayers(geom, below), over: withLayers(geom, over) };
+  // Nad korunou zdiva je kolem pozednice výplň.
+  const fill = plateFillLayers(model, wall, geom, h.bottom, h.flatTop);
+  const full = {
+    ...geom,
+    layers: [...geom.layers, ...fill.map(({ span }) => ({ span, polygons: [] }))],
+  };
+  above.push(...fill.map((x) => prismsAtLevel(x.prisms, level).above));
+  return { cut: withLayers(full, above), below: withLayers(geom, below), over: withLayers(geom, over) };
 }

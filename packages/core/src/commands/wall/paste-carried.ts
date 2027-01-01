@@ -30,6 +30,23 @@ export const CARRIED_PROPS: Record<string, JsonSchema> = {
   ),
   roofAttach: roofLink('vršek připojený ke střeše'),
   roofBase: roofLink('spodek připojený ke střeše'),
+  plateDetail: {
+    ...S.object(
+      {
+        core: S.enumOf(['slope'], 'nosná vrstva ke sklonu'),
+        outer: S.enumOf(['rafters'], 'vrstvy vně nosné pod krokve'),
+        fill: { type: 'boolean', enum: [false], description: 'bez výplně kolem pozednice' },
+      },
+      [],
+    ),
+    description: 'detail zdi pod pozednicí',
+  },
+  ringBeam: {
+    ...S.object({ height: S.number('výška věnce (mm)', { minimum: 50, maximum: 2000 }), materialId: S.id }, [
+      'height',
+    ]),
+    description: 'věnec na vršku zdi',
+  },
   front: {
     ...S.object(
       {

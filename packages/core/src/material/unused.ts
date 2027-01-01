@@ -1,10 +1,11 @@
 // Nepoužité materiály pro úklid (material.purgeUnused i počet v nabídce okna). Použitý je i materiál, který
-// nikde zapsaný není, ale jádro si ho v projektu najde samo: železobeton překladu, sádrokarton obložení
+// nikde zapsaný není, ale jádro si ho v projektu najde samo: železobeton překladu a věnce, sádrokarton obložení
 // střešního okna, dřevo krokví ve vrstvě s izolací, beton patky pod schodištěm a ocel šatní tyče. Bez nich by se
 // po úklidu změnila kresba i výkazy.
 import { cabinetRails } from '../cabinet/rails.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { ringConcrete } from '../ring-beam/level.ts';
 import { rafterMaterial } from '../roof-overhang/rafters.ts';
 import { liningMaterial, liningOf } from '../roof-window/lining.ts';
 import { concreteId } from '../stair/supports.ts';
@@ -30,6 +31,10 @@ export function foundByCore(m: Model): Map<Id, string> {
       const id = rafterMaterial(m, l);
       if (id !== l.materialId && id !== l.overhangMaterialId) add(id, 'krokve v přesahu střechy');
     }
+  const rings = Object.values(m.elements).some(
+    (e) => e.category === 'wall' && e.ringBeam && !m.materials[e.ringBeam.materialId ?? ''],
+  );
+  if (rings) add(ringConcrete(m), 'věnce na zdech');
   if (Object.values(m.stairs).some((s) => s.supports.length)) add(concreteId(m), 'patky pod schodištěm');
   if (Object.values(m.cabinets).some((c) => cabinetRails(c).length))
     add(metalMaterialId(m), 'šatní tyče ve skříních');

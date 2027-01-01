@@ -9,6 +9,7 @@ import { openSchedule } from '../../session/section-windows.ts';
 const NAMES: Record<ScheduleSource, string> = {
   walls: 'Výkaz stěn',
   'wall-layers': 'Výkaz vrstev stěn',
+  'ring-beams': 'Věnce',
   'wall-types': 'Legenda skladeb stěn',
   slabs: 'Výkaz desek',
   rooms: 'Tabulka místností',

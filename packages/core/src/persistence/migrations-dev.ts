@@ -291,4 +291,8 @@ export const DEV_STEPS: Migrations = {
   // 202 → 203: kaslík na trám smí mít `upTo` (k čelu dojde šikmina místo rovného stropu); starší kaslíky ho nemají a rovný
   // strop se k nim protahuje dál.
   202: (data) => data,
+  // 203 → 204: zeď smí mít `plateDetail` (odchylka od detailu pod pozednicí); starší zeď ho nemá a zdivo pod pozednicí
+  // končí rovně s izolací pod bedněním (uživatel 1. 1. 2027 „Ano, u všech“). A `ringBeam` (věnec na vršku zdi); starší zeď
+  // ho nemá a věnce z trámů zůstávají trámy.
+  203: (data) => data,
 };

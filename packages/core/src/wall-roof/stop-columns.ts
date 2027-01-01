@@ -9,6 +9,8 @@ export interface WallGap {
   readonly polygon: readonly Vec2[];
   readonly z: number;
   readonly over: number;
+  /** Koruna v rohu pod štítem, ne trám sám (beam-stops.ts). */
+  readonly corner?: true;
 }
 
 export interface StopColumn {
@@ -28,7 +30,7 @@ const perimeter = (r: readonly Vec2[]): number =>
     return s + Math.hypot(q.x - p.x, q.y - p.y);
   }, 0);
 
-const isSliver = (p: PlanePolygon): boolean => (2 * polygonsArea([p])) / perimeter(p.outer) <= SLIVER;
+export const isSliver = (p: PlanePolygon): boolean => (2 * polygonsArea([p])) / perimeter(p.outer) <= SLIVER;
 
 /** Kousky ploch po ořezu trámem bez proužků u jeho líce; vrstva sama tak tenká (fólie) zůstane. */
 const pieces = (base: readonly PlanePolygon[], cut: (p: PlanePolygon) => PlanePolygon[]): PlanePolygon[] =>

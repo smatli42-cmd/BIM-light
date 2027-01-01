@@ -7,6 +7,8 @@ import { checkFoundation } from '../footing/check.ts';
 import { checkDrainage } from '../flat-roof/check.ts';
 import { checkCollars } from '../roof-frame/collar-holes.ts';
 import { checkRoofPlaces } from '../check/roof-place.ts';
+import { checkPlates } from '../check/plates.ts';
+import { checkRingBeams } from '../check/ring-beams.ts';
 import { checkRoofWindows } from '../check/roof-windows.ts';
 import { checkDimTexts } from '../check/dim-text.ts';
 import { checkTerrainRt } from '../check/terrain-rt.ts';
@@ -45,7 +47,7 @@ export const modelCheck = defineQuery<
     'plochých střech jako roof.drainageCheck (drainCount, drainEdge, drainArea, slope, valley, scupper), dimText ' +
     '(kóta 2D s přepsaným textem, draftIds; vrátit = draft.setDimText text null), terrainRt (ručně zadaný RT se od terénu liší o víc než 50 mm, levelDimIds), roofWindowGap (dvě střešní okna v jedné rovině blíž než šířka krokve; wallIds = ' +
     'id otvorů obou oken), roofWindowPlane (střešní okno přes hřeben, nároží nebo okraj roviny), dormerPlace (vikýř se ' +
-    'do střechy nevejde a zůstal v původním tvaru), collarInHole (kleština krovu končí v otvoru střechy, kde krokev není), furnitureWall / ' +
+    'do střechy nevejde a zůstal v původním tvaru), collarInHole (kleština krovu končí v otvoru střechy, kde krokev není), plateOutsideCore (pozednice leží na zdi mimo nosnou vrstvu, zdivo pod ní nekončí rovně), plateHeights (nad jednou zdí jsou pozednice v různé výšce, platí nejnižší; wallIds = [zeď, pozednice…]), openingInRing (okno nebo dveře zasahují do věnce na zdi), furnitureWall / ' +
     'furnitureClash (skříň zasahuje do stěny / překrývá jinou skříň; wallIds = [skříň, stěna nebo skříň], ' +
     'oprava cabinet.check › fix), partClash (podnož, podpěra police nebo čalounění naráží do dílce téhož kusu, úchytka na čalounění), ' +
     'seatingClash (předmět osazený v desce naráží do dílce skříňky; wallIds = ' +
@@ -76,6 +78,8 @@ export const modelCheck = defineQuery<
     ...checkRoofWindows(m, p.storeyId),
     ...checkRoofPlaces(m, p.storeyId),
     ...checkCollars(m, p.storeyId),
+    ...checkPlates(m, p.storeyId),
+    ...checkRingBeams(m, p.storeyId),
     ...cabinetClashes(m, { storeyId: p.storeyId }).map((x) => ({
       kind: x.kind,
       wallIds: [...new Set([x.cabinetId, x.otherId])],
