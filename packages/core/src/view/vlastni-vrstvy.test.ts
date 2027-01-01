@@ -50,17 +50,20 @@ describe(R, () => {
     expect(diff(other).map((e) => e.id)).toEqual(PART);
   });
 
-  it(`${R}: uložení do stylu dá stylu kombinaci i úpravy vrstev nad ní, kresba pohledu se nezmění`, () => {
+  it(`${R}: uložení do stylu přepíše stavy vrstev stylu, kombinace jiné sady zůstane`, () => {
     const { f, use, diff, view, viewId, studie, projekt } = scene();
-    use(studie.layerCombinationId);
     const layerId = f.layer('Nábytek');
-    const was = f.model.display.layerCombinations[projekt.layerCombinationId];
+    const grey = { [f.layer('Desky')]: { mode: 'halftone' } };
+    f.run('layerCombination.setStates', { combinationId: studie.layerCombinationId, states: grey });
+    use(studie.layerCombinationId);
+    const was = f.model.display.layerCombinations[studie.layerCombinationId];
     f.run('view.setLayerState', { viewId, layerId, mode: 'hidden' });
     f.run('style.applyViewOverrides', { viewId });
     const d = f.model.display;
-    expect(d.styles[projekt.id]!.layerCombinationId).toBe(studie.layerCombinationId);
-    expect(d.layerCombinations[studie.layerCombinationId]!.states[layerId]?.visible).toBe(false);
-    expect(d.layerCombinations[projekt.layerCombinationId]).toEqual(was);
+    expect(d.styles[projekt.id]!.layerCombinationId).toBe(projekt.layerCombinationId);
+    const states = d.layerCombinations[projekt.layerCombinationId]!.states;
+    expect([states[layerId]?.visible, states[f.layer('Desky')]?.halftone]).toEqual([false, true]);
+    expect(d.layerCombinations[studie.layerCombinationId]).toEqual(was);
     expect([view().layerCombinationId ?? null, diff()]).toEqual([null, []]);
   });
 

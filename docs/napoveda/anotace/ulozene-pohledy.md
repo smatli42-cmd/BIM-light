@@ -40,7 +40,7 @@ Vyzkoušej ve scéně [Sada v liště podle okna](ukazka:sada-okna).
 - **Sada ▾** nahoře ukazuje sadu okna, na které se díváš: pracovního okna, uloženého pohledu, řezu, fasády, výkresu
   obkladu i 3D. Při dvou oknech platí to aktivní. Výkaz a výkres sadu nemají, je tam „–“.
 - **Jiná sada** se vybere jen tomuto oknu; Zpět ji vrátí. Úpravy pohledu zůstanou u původní sady a s ní se vrátí, jen
-  vlastní kombinace vrstev se zruší (program to napíše).
+  vlastní kombinace vrstev se zruší (program to napíše); 3D pohledu zůstane.
 - **Hvězdička** u sady: okno je upravené. Patří sem i jiné **Vrstvy** než v sadě – řádek *Kombinace vrstev …* v Úpravách
   pohledu, ↺ je vrátí, ↥ uloží do sady.
 - **Odkrýt ručně skryté (N)**: prvky skryl příkaz *Skrýt v pohledu*, ne sada, proto je jiná sada nevrátí.

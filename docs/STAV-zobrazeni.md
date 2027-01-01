@@ -558,8 +558,9 @@ povrchem (Revit V/G); vlastní kombinace vrstev pohledu zůstane i po uložení 
 **Rozhodl Code 1. 1. 2027 – sada okna v liště (`?flags=sada-okna`, scéna `?ukazka=sada-okna`, k potvrzení):**
 pracovní okna všech podlaží mají dál sadu společnou a její přepnutí nedělá krok Zpět (04-4); u pohledu, řezu, 3D
 a výkresu obkladu je to jeden krok. Stejná sada znovu nic nedělá (příkaz by zrušil úpravy). Jiná kombinace vrstev než
-v sadě je úprava `layerCombination:layers` ve výčtu `view.diff`: ↺ a zámek ji zruší, ↥ dá kombinaci sadě a úpravy vrstev
-nad ní jdou do té kombinace. Přepnutí sady ji zruší a řekne to. `view.resetToStyle` vrací i kombinaci vrstev a umí
+v sadě je úprava `layerCombination:layers` ve výčtu `view.diff`: ↺ a zámek s návratem ji zruší, ↥ přepíše stavy
+vrstev v kombinaci sady, kombinace jiné sady se nemění. Přepnutí sady ji zruší a řekne to (3D pohledu zůstane). Dřív
+zamčený pohled s vlastní kombinací má hvězdičku, vrátí ji jen uživatel. `view.resetToStyle` vrací i kombinaci vrstev a umí
 i řez, 3D a výkres obkladu. Sadě zobrazení se v rozhraní říká všude „sada“; „styl řezu“, „styl čela“ a „kótovací styl“
 jsou jiné věci a zůstávají. Názvy příkazů v historii a nápověda se přepíšou po schválení.
 

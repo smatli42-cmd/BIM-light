@@ -6,13 +6,13 @@ import { hiddenIn, unhideInView } from '../../session/hidden.ts';
 import { oneStep } from '../../session/history.ts';
 import { shownDiff } from '../../session/sada-okna.ts';
 import type { Session } from '../../session/session.ts';
-import { openWorkingSet } from '../../session/sets.ts';
+import { openWorkingSet, switchSet } from '../../session/sets.ts';
 import { windowSet, type WindowSet } from '../../session/window-set.ts';
 import { openDisplaySettings } from '../display-settings/state.ts';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuItem, MenuSep } from '../kit/Menu.tsx';
 
-/** Nová sada = kopie sady okna (okno bez sady: pracovního okna); okno ji hned začne používat. Jeden krok Zpět. */
+/** Nová sada = kopie sady okna (okno bez sady: pracovního okna, výkaz v okně zůstane); okno ji hned začne používat. Jeden krok Zpět. */
 function newSet(s: Session, ws: WindowSet | null) {
   const from = ws?.view.styleId ?? workingStyle(s);
   const name = window.prompt(`Název nové sady (kopie sady ${styleName(s, from)}):`, 'Nová sada')?.trim();
@@ -20,7 +20,7 @@ function newSet(s: Session, ws: WindowSet | null) {
   oneStep(s, 'Nová sada', () => {
     const r = s.run('style.create', { name, fromStyleId: from });
     const id = r.ok ? r.created[0] : undefined;
-    if (id) (ws?.pick ?? ((x: Id) => openWorkingSet(s, x)))(id);
+    if (id) (ws?.pick ?? ((x: Id) => switchSet(s, x)))(id);
   });
 }
 

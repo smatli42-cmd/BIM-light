@@ -1,6 +1,5 @@
 // Prohlížečový test: Sada ▾ v liště patří oknu, na které se dívám (přepínač sada-okna, rozhodnutí uživatele 2027-01-01).
-import type { Page } from '@playwright/test';
-import { expect, test } from './base.ts';
+import { expect, test, type Page } from './base.ts';
 import { listRow, viewGroup } from './contents-helpers.ts';
 import { pickSet } from './rozhrani-helpers.ts';
 

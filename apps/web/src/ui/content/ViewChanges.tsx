@@ -21,7 +21,9 @@ function toStyle(s: Session, v: View, ids?: string[]) {
     )
   )
     return;
-  s.run('style.applyViewOverrides', ids ? { viewId: v.id, ids } : { viewId: v.id });
+  // Jen co je v seznamu vidět: bez přepínače v něm jiná kombinace vrstev není a zůstane v pohledu.
+  const all = shownDiff(s.model.display, v).map((e) => e.id);
+  s.run('style.applyViewOverrides', { viewId: v.id, ids: ids ?? all });
 }
 
 function Entry({ s, v, e }: { s: Session; v: View; e: ViewDiffEntry }) {

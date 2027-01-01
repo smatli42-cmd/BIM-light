@@ -107,7 +107,7 @@ export function ComboFooter({ s, view, plan }: { s: Session; view: ComboViewOf; 
             type="button"
             class="lc-link"
             data-testid="layers-display-settings"
-            title="Všechny položky kresby (i co je vidět u oken a dveří) a významy čar, styly vedle sebe"
+            title={`Všechny položky kresby (i co je vidět u oken a dveří) a významy čar, ${slovo('styly', 'sady')} vedle sebe`}
             onClick={() => openDisplaySettings(s)}
           >
             Nastavení zobrazení…

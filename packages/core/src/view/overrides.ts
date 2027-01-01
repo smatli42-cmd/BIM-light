@@ -149,13 +149,23 @@ function moveOne(
   if (part === 'detail' && l.detail) return [d, { ...style, detail: l.detail }];
   if (part === 'overrideCombination' && l.overrideCombinationId)
     return [d, { ...style, overrideCombinationId: l.overrideCombinationId }];
-  if (part === 'layerCombination' && view.layerCombinationId)
-    return [d, { ...style, layerCombinationId: view.layerCombinationId }];
   if (part === 'phase') {
     const phase = view.phaseFilterId === PHASE_ALL ? null : view.phaseFilterId;
     return [d, { ...style, phaseFilterId: phase }];
   }
   return [d, style];
+}
+
+/**
+ * Stavy vrstev z kombinace pohledu do vlastní kombinace stylu. Styl na kombinaci pohledu neukáže: bývá to kombinace
+ * jiné sady a další úprava vrstev by změnila i ji. null = není co přenést.
+ */
+function withLayersOf(d: DisplaySettings, style: Style, view: View): DisplaySettings | null {
+  const own = d.layerCombinations[style.layerCombinationId];
+  const from = view.layerCombinationId ? d.layerCombinations[view.layerCombinationId] : undefined;
+  if (!own || !from) return null;
+  const next = { ...own, states: from.states };
+  return { ...d, layerCombinations: { ...d.layerCombinations, [own.id]: next } };
 }
 
 /**
@@ -170,14 +180,20 @@ export function entriesToStyle(display: DisplaySettings, view: View, picks: read
   const rules = picks
     .filter((p) => p.part === 'rule')
     .sort((a, b) => order.indexOf(b.key) - order.indexOf(a.key));
-  // Kombinace vrstev první: úpravy vrstev pak jdou do ní, ne do té, kterou styl právě opustil.
-  const first = picks.filter((p) => p.part === 'layerCombination');
   const other = picks.filter((p) => p.part !== 'rule' && p.part !== 'layerCombination');
-  const ordered = [...first, ...other, ...rules];
+  const ordered = [...other, ...rules];
   const moved: Pick[] = [];
+  // Kombinace vrstev první: pohled pak čte kombinaci stylu a úpravy vrstev do ní jdou přesunout.
+  const combo = picks.find((p) => p.part === 'layerCombination');
+  const filled = combo && withLayersOf(d, style, view);
+  if (filled) {
+    d = filled;
+    moved.push(combo);
+  }
+  const from = filled ? { ...view, layerCombinationId: null } : view;
   for (const p of ordered) {
     let kept: Kept | undefined;
-    [d, style, kept] = moveOne(d, style, view, p);
+    [d, style, kept] = moveOne(d, style, from, p);
     if (!kept) moved.push(p);
   }
   d = { ...d, styles: { ...d.styles, [style.id]: style } };
