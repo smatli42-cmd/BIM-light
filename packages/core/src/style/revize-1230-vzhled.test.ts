@@ -31,14 +31,18 @@ describe(`${R}: uložení úprav pohledu do stylu`, () => {
     expect(drawView(f.model, viewId).primitives).toEqual(before);
     const style = f.model.display.styles[f.model.views[viewId]!.styleId]!;
     expect(f.model.display.layerCombinations[style.layerCombinationId]!.states[layerId]?.visible).toBe(false);
-    expect(viewDiff(f.model.display, f.model.views[viewId]!).map((e) => e.part)).toEqual(['layer']);
+    // Od 1. 1. 2027 (sada okna) se uloží i vlastní kombinace, pohled pak úpravu nemá.
+    expect(viewDiff(f.model.display, f.model.views[viewId]!)).toEqual([]);
   });
 
   it(`${R}: zamknutí s uložením do stylu takovou úpravu vrstvy tiše nezahodí`, () => {
-    const { f, viewId } = own();
-    expect(() => f.run('view.setLock', { viewId, locked: true, onConflict: 'toStyle' })).toThrow(
-      /vlastní kombinaci vrstev/,
-    );
+    const { f, viewId, layerId } = own();
+    const before = drawView(f.model, viewId).primitives;
+    f.run('view.setLock', { viewId, locked: true, onConflict: 'toStyle' });
+    const { styles, layerCombinations } = f.model.display;
+    const style = styles[f.model.views[viewId]!.styleId]!;
+    expect(layerCombinations[style.layerCombinationId]!.states[layerId]?.visible).toBe(false);
+    expect(drawView(f.model, viewId).primitives).toEqual(before);
   });
 
   it(`${R}: styl uložený z pohledu je v přepínači vidět, je poslední a název nemá okrajové mezery`, () => {
