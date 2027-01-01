@@ -14,6 +14,7 @@ import { steepOf, type ZPlane } from '../wall-roof/underside.ts';
 import { half } from './half.ts';
 import type { BoxFrame } from './hull.ts';
 import { hasBoxes } from './plain.ts';
+import { boxSteps, OUT, SIDES } from './reach.ts';
 import type { BoxSide } from './sides.ts';
 import { solvedBoxes, type BoxSolved, type BoxSpan } from './solve.ts';
 import { claddingOf } from './surfaces.ts';
@@ -51,9 +52,7 @@ function miter(f: BoxFrame, e: BoxSide, zb: number, out: 1 | -1): HalfSpace {
 
 /** O kolik za zlom sahá šikmý konec obložení střechy (mm). */
 const BACK = 100;
-const OUT = { left: -1, right: 1 } as const;
 type Side = keyof typeof OUT;
-const SIDES: readonly Side[] = ['left', 'right'];
 
 function spanCuts(b: BoxSolved, p: BoxSpan, clad: { count: number; deep: number }, core: number): Shape[] {
   const [f, zb, t] = [b.hull.frame, b.bottom, b.thickness];
@@ -110,6 +109,21 @@ function wallCuts(
   });
 }
 
+/** Příčné čelo v místě, kde se kaslík rozšíří; pod samotnou šikminou zůstane izolace celá jako u konce. */
+function stepCuts(b: BoxSolved, core: number, clad: number): Shape[] {
+  const [f, t] = [b.hull.frame, b.thickness];
+  return boxSteps(b).flatMap(({ side, s, way, narrow, wide }): Shape[] => {
+    if (!narrow.face || (narrow.join === 'slope' && wide.join === 'slope')) return [];
+    const [a, z] = way > 0 ? [s, s + t] : [s - t, s];
+    const inside = [
+      ...[along(f, a), flip(along(f, z))],
+      ...[across(f, narrow.x - OUT[side] * t, OUT[side]), across(f, wide.x, OUT[side] > 0 ? -1 : 1)],
+      below(narrow.top + t),
+    ];
+    return [{ from: clad, to: core, inside }];
+  });
+}
+
 /** Čelo na konci kaslíku. */
 function capCuts(b: BoxSolved, core: number, clad: number): Shape[] {
   const { hull, thickness: t, spans, caps } = b;
@@ -150,6 +164,7 @@ const compute = modelMemo(
         const cuts = [
           ...b.spans.flatMap((p) => spanCuts(b, p, { count, deep }, core)),
           ...capCuts(b, core, count),
+          ...stepCuts(b, core, count),
           ...b.spans.flatMap((p) => wallCuts(b, p, walls, ranks)),
         ];
         return cuts.map((c): RoofCut => ({ ...c, bottom: b.bottom, deep }));

@@ -22,6 +22,7 @@ function row(m: Model, s: BoxSolved) {
     status: box.status,
     beamIds: box.host.kind === 'beams' ? box.host.beamIds : [],
     width: r1(s.width),
+    widths: s.widths.map(r1),
     widthFrom: box.width === undefined && box.host.kind === 'beams' ? 'trám' : 'ručně',
     bottom: r1(s.bottom - base),
     bottomFrom: box.bottom === undefined ? 'trám' : 'ručně',
@@ -45,7 +46,7 @@ export const beamBoxListQuery = defineQuery<{ storeyId?: Id; beamBoxId?: Id }, R
   label: 'Kaslíky na trám',
   group: 'Podhledy',
   description:
-    'Kaslíky kolem trámů pod podhledem: vnější šířka, dno nad podlahou podlaží a kolik je pod trámem, mezery, délka, vrstvy, na co ' +
+    'Kaslíky kolem trámů pod podhledem: vnější šířka (width = největší; widths = všechny po délce, víc než jedna, když je ocel nebo trám jen na části délky), dno nad podlahou podlaží a kolik je pod trámem, mezery, délka, vrstvy, na co ' +
     'navazuje levá a pravá strana ve směru osy trámu, co dojde k čelu v šikmině (upTo: ceiling = rovný strop, slope = šikmina), a upozornění. widthFrom / bottomFrom / layersFrom říká, co je zadané ručně.',
   params: S.object({ storeyId: S.id, beamBoxId: S.id }, []),
   run(m, p) {

@@ -33,6 +33,10 @@ export interface BoxSide {
   readonly choice?: true;
   /** Kde začíná rovný podhled, když k čelu dojde šikmina (napříč osou). */
   readonly fold?: number;
+  /** Jen v tělesech: kam v místě rozšíření dojde podhled nad příčným čelem (napříč osou). */
+  readonly edge?: number;
+  /** Jen v tělesech: šikmina, na kterou širší část naváže dnem; příčné čelo sahá jen pod ni. */
+  readonly beneath?: BoxSurface;
 }
 
 interface PlanWall {

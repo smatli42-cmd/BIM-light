@@ -1,10 +1,11 @@
 // Půdorys kaslíku: hrany dna a jeho plocha po úsecích.
 import type { Vec2 } from '../geometry/index.ts';
 import { atBox } from './hull.ts';
+import { boxSteps } from './reach.ts';
 import type { BoxSide } from './sides.ts';
 import type { BoxSolved } from './solve.ts';
 
-/** Hrany dna: podélné po úsecích, příčné na koncích, kde je čelo. U stěny čára není. */
+/** Hrany dna: podélné po úsecích, příčné na koncích, kde je čelo, a v místě, kde se šířka mění. U stěny čára není. */
 export function boxEdges(b: BoxSolved): Vec2[][] {
   const { frame } = b.hull;
   const out: { s0: number; s1: number; x: number }[] = [];
@@ -24,6 +25,7 @@ export function boxEdges(b: BoxSolved): Vec2[][] {
   const [first, last] = [b.spans[0], b.spans.at(-1)];
   return [
     ...long,
+    ...boxSteps(b).map((t) => [atBox(frame, t.s, t.narrow.x), atBox(frame, t.s, t.wide.x)]),
     ...(b.caps.start ? across(first, first?.s0) : []),
     ...(b.caps.end ? across(last, last?.s1) : []),
   ];

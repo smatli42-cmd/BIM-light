@@ -129,3 +129,36 @@ export const BEAM_BOX_SLOPE_SCENE: Sample = {
     });
   },
 };
+
+export const BEAM_BOX_WIDTH_SCENE: Sample = {
+  key: 'kaslik-sirka',
+  title: 'Kaslík s různou šířkou: ocel jen na části trámu',
+  kind: 'scena',
+  date: '2027-01-01',
+  description:
+    'Podkroví se střechou 22° a rovným stropem 3 000. Trám pod rovným stropem má ocel po obou stranách jen v pravé části ' +
+    'pokoje, kaslík je u trámu užší a u oceli širší. Trám v lomu u okapu má ocel jen z jedné strany. Zkus: 1) Půdorys: ' +
+    'čárkovaný obrys se zubem. 2) Obsah → Řezy: Řez užší částí a Řez širší částí, dno je stejně vysoko. 3) Klik na kaslík → ' +
+    'Vlastnosti → Rozměr: obě šířky; zadaná šířka z něj udělá jeden rovný kus, Vrátit podle trámu ho zase rozšíří. ' +
+    '4) Posuň konec oceli – zub jde s ním. 5) Přidej &3d.',
+  build(c) {
+    attic(c);
+    // Míry kaslíku u stropu: trám 160 × 240, ocel 80 × 200; v lomu trám 150 × 200.
+    const wood = beam(c, [160, 240], CLEAR - 150, 4000, [5000, 10150]);
+    const steel = [-120, 120].map((d) => beam(c, [80, 200], CLEAR - 150, 4000 + d, [7500, 10150]));
+    c.run('beamBox.create', { beamIds: [wood, ...steel] });
+    const low = CLEAR - 175 + 24;
+    const edge = beam(c, [150, 200], low, FOLD - 350, [-150, 10150]);
+    const one = beam(c, [80, 200], low, FOLD - 350 + 115, [7500, 10150]);
+    c.run('beamBox.create', { beamIds: [edge, one] });
+    const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
+    for (const [x, name] of [
+      [6500, 'Řez užší částí'],
+      [7900, 'Řez širší částí'],
+    ] as const)
+      c.run('section.create', { start: vec(x, -1500), end: vec(x, 9500), styleId, name });
+    c.run('section.create', {
+      ...{ start: vec(-1500, 4120), end: vec(11500, 4120), styleId, name: 'Řez podél oceli' },
+    });
+  },
+};

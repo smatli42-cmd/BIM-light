@@ -19,7 +19,10 @@ export function detachedBox(m: Model, b: BoxSolved): BeamBox {
 function onAxis(b: BoxSolved): BeamBox {
   const { ends: _ends, width: _width, ...rest } = b.box;
   const [first, last] = [b.spans[0], b.spans.at(-1)];
-  const x = first ? (first.left.x + first.right.x) / 2 : 0;
+  // Osa má jednu šířku: kaslík s různou šířkou si nechá celý rozsah.
+  const wide = b.widths.length > 1 ? b.spans : b.spans.slice(0, 1);
+  const [x0, x1] = [Math.min(...wide.map((p) => p.left.x)), Math.max(...wide.map((p) => p.right.x))];
+  const x = first ? (x0 + x1) / 2 : 0;
   const at = (s: number) => {
     const p = atBox(b.hull.frame, s, x);
     return { x: round(p.x), y: round(p.y) };
@@ -29,7 +32,7 @@ function onAxis(b: BoxSolved): BeamBox {
   return {
     ...rest,
     host: {
-      ...{ kind: 'axis', width: round(first ? first.right.x - first.left.x : b.width), depth },
+      ...{ kind: 'axis', width: round(first ? x1 - x0 : b.width), depth },
       ...{ start: at(first?.s0 ?? b.hull.s0), end: at(last?.s1 ?? b.hull.s1) },
     },
   };

@@ -8,6 +8,18 @@ import type { Model } from '../model/types.ts';
 import { zAt } from '../wall-roof/underside.ts';
 import { atBox, boxHull, toBox, type BoxHull } from './hull.ts';
 import { plainModel } from './plain.ts';
+import {
+  beamReach,
+  edgeAt,
+  evenReach,
+  movedSide,
+  OUT,
+  reachCuts,
+  SIDES,
+  reachWidths,
+  settledReach,
+  type BoxReach,
+} from './reach.ts';
 import { boxWalls, freeSide, inWall, sideAt, type BoxSide, type SideContext } from './sides.ts';
 import { boxSurfaces, surfaceAt, typeLayers, type BoxLayer, type BoxSurface } from './surfaces.ts';
 import { BOX_GAP, type BeamBox } from './types.ts';
@@ -27,9 +39,12 @@ export interface BoxSolved {
   readonly layers: readonly BoxLayer[];
   readonly thickness: number;
   readonly fill: Id | null;
-  /** Dno (viditelný líc) nad ±0,000 a vnější šířka podle trámu a zadání. */
+  /** Dno (viditelný líc) nad ±0,000 a největší vnější šířka podle trámů a zadání. */
   readonly bottom: number;
   readonly width: number;
+  /** Šířky po délce od nejmenší; víc než jedna = ocel nebo trám jen na části délky. */
+  readonly widths: readonly number[];
+  readonly reach: BoxReach;
   readonly spans: readonly BoxSpan[];
   /** Zavřené čelo na začátku a na konci (konec v místnosti, ne ve stěně). */
   readonly caps: { readonly start: boolean; readonly end: boolean };
@@ -72,7 +87,7 @@ function neighbour(m: Model, h: BoxHull, list: readonly BoxSurface[], window: re
 }
 
 /** Místa po délce, kde se strany mění: hrany podhledů a stěn protnuté podél boků kaslíku. */
-function stations(c: SideContext, xs: readonly number[], s0: number, s1: number): number[] {
+function stations(c: SideContext, xs: readonly number[], s0: number, s1: number, steps: readonly number[]) {
   const rings = [
     ...c.surfaces.flatMap((f) => f.polygons.flatMap((p) => [p.outer, ...p.holes])),
     ...c.walls.map((w) => w.ring),
@@ -97,7 +112,7 @@ function stations(c: SideContext, xs: readonly number[], s0: number, s1: number)
       return s > s0 + 0.5 && s < s1 - 0.5 && insidePolys(atBox(c.frame, s, x), polygons) ? [s] : [];
     });
   });
-  return [s0, ...out, ...sunk, s1]
+  return [s0, ...out, ...sunk, ...steps.filter((s) => s > s0 + 0.05 && s < s1 - 0.05), s1]
     .sort((a, b) => a - b)
     .filter((s, i, l) => !i || s - (l[i - 1] as number) > 0.05);
 }
@@ -129,8 +144,13 @@ function switchAt(s0: number, s1: number, a: BoxSide, b: BoxSide): number {
   return a.from === null ? s0 : s1;
 }
 
-/** Strana po délce: krátká mezera (příčka) převezme sousedy, delší jde bez podhledu. */
-function filled(list: readonly Piece[], bare: BoxSide): { s0: number; s1: number; side: BoxSide }[] {
+/** Strana po délce: krátká mezera (příčka) převezme sousedy, delší jde bez podhledu. `edge` = hrana kaslíku v místě. */
+function filled(
+  list: readonly Piece[],
+  bare: (s: number) => BoxSide,
+  edge: (s: number) => number,
+  way: 1 | -1,
+) {
   const solid = (p: Piece) => p.side && p.side.join !== 'wall';
   const out: { s0: number; s1: number; side: BoxSide }[] = [];
   const add = (s0: number, s1: number, side: BoxSide) => {
@@ -152,9 +172,15 @@ function filled(list: readonly Piece[], bare: BoxSide): { s0: number; s1: number
     const end = (list[k - 1] as Piece).s1;
     if (end - p.s0 <= GAP && (before || after)) {
       const mid = before && after ? switchAt(p.s0, end, before, after) : before ? end : p.s0;
-      if (before) add(p.s0, mid, before);
-      if (after) add(mid, end, after);
-    } else for (const q of list.slice(i, k)) add(q.s0, q.s1, q.side ?? bare);
+      // Kaslík se může rozšířit i uvnitř příčky: soused se převezme s hranou, která v tom místě platí.
+      const take = (s0: number, s1: number, by: BoxSide, from: number) => {
+        if (s1 > s0) add(s0, s1, movedSide(by, edge((s0 + s1) / 2) - edge(from), way));
+      };
+      for (const q of list.slice(i, k)) {
+        if (before) take(q.s0, Math.min(q.s1, mid), before, p.s0 - 0.02);
+        if (after) take(Math.max(q.s0, mid), q.s1, after, end + 0.02);
+      }
+    } else for (const q of list.slice(i, k)) add(q.s0, q.s1, q.side ?? bare((q.s0 + q.s1) / 2));
     i = k;
   }
   return out;
@@ -178,18 +204,21 @@ const sunkAt = (c: SideContext, p: Vec2): boolean =>
   );
 
 /** Rozsah po délce: od prvního po poslední místo s podhledem; konec mimo stěnu se zavře čelem. */
-function lengthOf(c: SideContext, box: BeamBox, h: BoxHull, xs: readonly [number, number], t: number) {
+function lengthOf(c: SideContext, box: BeamBox, h: BoxHull, reach: BoxReach, t: number) {
   const over = box.host.kind === 'axis' ? 0 : BOX_GAP + t;
   const { start, end } = box.ends ?? {};
   const [a, b] = [
     start === undefined ? h.s0 - over : h.s0 + start,
     end === undefined ? h.s1 + over : h.s1 - end,
   ];
-  const list = stations(c, [xs[0] - 2, xs[1] + 2], a, b);
+  const at = (s: number) => [edgeAt(reach, 'left', s), edgeAt(reach, 'right', s)] as const;
+  const beside = SIDES.flatMap((k) => reach[k].map((r) => OUT[k] * (r.by + 2)));
+  const list = stations(c, [...new Set(beside)], a, b, reachCuts(reach));
   const under = (least: number) =>
     list.slice(1).filter((s1, i) => {
       const s = (s1 + (list[i] as number)) / 2;
-      return [xs[0] - 2, xs[1] + 2].some((x) => {
+      const [x0, x1] = at(s);
+      return [x0 - 2, x1 + 2].some((x) => {
         const p = atBox(c.frame, s, x);
         const f = inWall(c.walls, p, c.zb + 1) ? null : surfaceAt(c.surfaces, p, c.window);
         return !!f && zAt(f.plane, p) > least;
@@ -199,8 +228,10 @@ function lengthOf(c: SideContext, box: BeamBox, h: BoxHull, xs: readonly [number
   const visible = under(c.zb - 0.5);
   const seen = visible.length ? visible : under(-Infinity);
   const [first, last] = [seen[0], seen.at(-1)];
-  const mid = (xs[0] + xs[1]) / 2;
-  const free = (s: number) => !inWall(c.walls, atBox(c.frame, s, mid), c.zb + 1);
+  const free = (s: number) => {
+    const [x0, x1] = at(s);
+    return !inWall(c.walls, atBox(c.frame, s, (x0 + x1) / 2), c.zb + 1);
+  };
   // Trám uložený ve stěně: kaslík končí na jejím líci.
   const open = (s: number, way: 1 | -1) => {
     const on = way > 0 ? list : [...list].reverse();
@@ -210,7 +241,7 @@ function lengthOf(c: SideContext, box: BeamBox, h: BoxHull, xs: readonly [number
   const s1 = open(last ?? b, -1);
   // Konec, který zajel do šikminy, čelo nemá.
   const cap = (s: number, way: 1 | -1) =>
-    free(s + 2 * way) && !(visible.length && xs.some((x) => sunkAt(c, atBox(c.frame, s, x))));
+    free(s + 2 * way) && !(visible.length && at(s).some((x) => sunkAt(c, atBox(c.frame, s, x))));
   return { list: list.filter((s) => s >= s0 && s <= s1), caps: { start: cap(s0, -1), end: cap(s1, 1) } };
 }
 
@@ -242,26 +273,34 @@ export function solveBox(whole: Model, box: BeamBox): BoxSolved | null {
   };
   const width = box.width ?? auto.width;
   const more = (width - auto.width) / 2;
-  const xs: [number, number] = [e0 - more, e1 + more];
+  const single = box.width !== undefined || h.parts.length < 2;
+  const wraps = { left: wrap(box.gaps.left), right: wrap(box.gaps.right) };
+  const wanted = single ? evenReach([e0 - more, e1 + more]) : beamReach(h, wraps, BOX_GAP + t);
   const zb = box.bottom === undefined ? auto.bottom : ground + box.bottom;
   const c: SideContext = {
     ...{ frame: h.frame, surfaces, walls: boxWalls(m, box.status), zb, window },
     alone: Math.max(h.z1 ?? zb + (axis?.depth ?? 0), zb + t),
   };
-  const { list, caps } = lengthOf(c, box, h, xs, t);
-  const along = (x: number, out: 1 | -1, key: 'left' | 'right') => {
+  const { list, caps } = lengthOf(c, box, h, wanted, t);
+  const reach = settledReach(wanted, list[0] ?? h.s0, list.at(-1) ?? h.s1);
+  const along = (key: 'left' | 'right') => {
+    const [out, edge] = [OUT[key], (s: number) => edgeAt(reach, key, s)];
     const wish = { face: box.faces[key], upTo: box.upTo?.[key] ?? 'ceiling' } as const;
     return filled(
       list.slice(1).map((s1, i) => {
         const s0 = list[i] as number;
-        return { s0, s1, side: sideAt(c, (s0 + s1) / 2, x, out, wish) };
+        return { s0, s1, side: sideAt(c, (s0 + s1) / 2, edge((s0 + s1) / 2), out, wish) };
       }),
-      freeSide(x, c.alone, wish.face),
+      (s) => freeSide(edge(s), c.alone, wish.face),
+      edge,
+      out,
     );
   };
-  const spans = joinSides(along(xs[0], -1, 'left'), along(xs[1], 1, 'right'));
+  const spans = joinSides(along('left'), along('right'));
+  const widths = single ? [width] : reachWidths(reach);
   const fill = spans.length ? (beside?.fill ?? null) : null;
-  return { box, hull: h, layers, thickness: t, fill, bottom: zb, width, spans, caps, auto };
+  const size = { bottom: zb, width: widths.at(-1) ?? width, widths, reach };
+  return { box, hull: h, layers, thickness: t, fill, ...size, spans, caps, auto };
 }
 
 const known = recentModels<BoxSolved | null>();

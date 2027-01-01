@@ -1,6 +1,14 @@
 // Kaslík na trám v IFC (navrh-rovny-podhled.md): IfcCovering MOLDING v podlaží, tělesa vrstev stejná jako ve 3D a řezu.
 // Skladbu nese IfcMaterialConstituentSet (desky, parozábrana, izolace uvnitř), délku a rozvinutou plochu výměry.
-import { boxBodies, boxMeasure, solvedBox, type BoxSolved, type Id, type Model } from '@bim-light/core';
+import {
+  boxBodies,
+  boxMeasure,
+  boxWidthText,
+  solvedBox,
+  type BoxSolved,
+  type Id,
+  type Model,
+} from '@bim-light/core';
 import { faceSet } from './brep.ts';
 import { placement, type IfcContext } from './context.ts';
 import type { Storeys } from './ceiling.ts';
@@ -52,7 +60,7 @@ export function writeBeamBoxes(c: IfcContext, m: Model, storeys: Storeys) {
       const body = s && shape(c, m, s);
       if (!s || !body) return 'nemá tvar (trám chybí, nebo je kaslík celý ve stěně)';
       const place = placement(c, storey.placement, { x: 0, y: 0, z: s.bottom - storey.elevation });
-      const name = `${NAME}, šířka ${Math.round(s.width)}`;
+      const name = `${NAME}, šířka ${boxWidthText(s)}`;
       const head = [str(modelGlobalId(box.id)), null, str(name), null, str(NAME)];
       const entity = c.w.add('IfcCovering', [...head, place, body, str('KT'), en('MOLDING')]);
       writeProps(c, `${box.id}/pset`, entity, 'Pset_CoveringCommon', [

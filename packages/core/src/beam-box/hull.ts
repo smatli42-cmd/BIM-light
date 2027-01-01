@@ -22,6 +22,8 @@ export interface BoxHull {
   /** Spodek a vršek trámů nad ±0,000; osa bez trámu je nemá. */
   readonly z0: number | null;
   readonly z1: number | null;
+  /** Rozsah jednotlivých trámů po délce a napříč; osa bez trámu je nemá. */
+  readonly parts: readonly Pick<BoxHull, 's0' | 's1' | 'x0' | 'x1'>[];
 }
 
 export const atBox = ({ o, t, r }: BoxFrame, s: number, x: number): Vec2 => ({
@@ -69,7 +71,7 @@ export function boxHull(m: Model, box: BeamBox): BoxHull | null {
     const { start, end, width } = box.host;
     const frame = frameOf(start, end);
     const s1 = Math.hypot(end.x - start.x, end.y - start.y);
-    return frame && { frame, s0: 0, s1, x0: -width / 2, x1: width / 2, z0: null, z1: null };
+    return frame && { frame, s0: 0, s1, x0: -width / 2, x1: width / 2, z0: null, z1: null, parts: [] };
   }
   const beams = boxBeams(m, box);
   const [first] = beams;
@@ -77,12 +79,26 @@ export function boxHull(m: Model, box: BeamBox): BoxHull | null {
   const axis = beamAxis(m, first);
   const frame = frameOf(axis.a, axis.b);
   if (!frame) return null;
-  const pts = beams.flatMap((b) => beamSolid(m, b).faces.flat()).map((p) => ({ ...toBox(frame, p), z: p.z }));
-  if (!pts.length) return null;
-  const range = (k: 's' | 'x' | 'z'): [number, number] => [
-    Math.min(...pts.map((p) => p[k])),
-    Math.max(...pts.map((p) => p[k])),
-  ];
-  const [[s0, s1], [x0, x1], [z0, z1]] = [range('s'), range('x'), range('z')];
-  return { frame, s0, s1, x0, x1, z0, z1 };
+  const parts = beams.flatMap((b) => {
+    const pts = beamSolid(m, b).faces.flatMap((f) => f.map((p) => ({ ...toBox(frame, p), z: p.z })));
+    if (!pts.length) return [];
+    const range = (k: 's' | 'x' | 'z'): [number, number] => [
+      Math.min(...pts.map((p) => p[k])),
+      Math.max(...pts.map((p) => p[k])),
+    ];
+    const [[s0, s1], [x0, x1], [z0, z1]] = [range('s'), range('x'), range('z')];
+    return [{ s0, s1, x0, x1, z0, z1 }];
+  });
+  if (!parts.length) return null;
+  const low = (k: 's0' | 'x0' | 'z0') => Math.min(...parts.map((p) => p[k]));
+  const high = (k: 's1' | 'x1' | 'z1') => Math.max(...parts.map((p) => p[k]));
+  const size = {
+    s0: low('s0'),
+    s1: high('s1'),
+    x0: low('x0'),
+    x1: high('x1'),
+    z0: low('z0'),
+    z1: high('z1'),
+  };
+  return { frame, ...size, parts };
 }
