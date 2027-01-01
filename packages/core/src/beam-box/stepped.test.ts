@@ -10,6 +10,7 @@ import { meshVolume } from '../mesh/check.ts';
 import { fixture, type Fixture } from '../testing/fixture.ts';
 import { buildSample } from '../samples/build.ts';
 import { BEAM_BOX_WIDTH_SCENE } from '../samples/scenes-kaslik.ts';
+import { capOf } from '../solids-3d/clip-cap.ts';
 import { zAt } from '../wall-roof/underside.ts';
 import { boxBodies } from './bodies.ts';
 import { boxSteps } from './reach.ts';
@@ -104,6 +105,89 @@ describe('navrh-podkrovi-detaily 2 / kaslík s různou šířkou', () => {
     ]);
     const two = scene([WOOD, steel(1, 0, 2000), steel(1, 2200, 5000)]);
     expect(parts(two.f, two.id)).toEqual([[285, 5045]]);
+  });
+});
+
+describe('navrh-podkrovi-detaily 2 / kontrola rozdílu 1. 1. 2027', () => {
+  it('trámy za sebou přesazené do strany: v mezeře je kaslík jako užší z nich, ne jen jejich průnik', () => {
+    for (const shift of [100, 250]) {
+      const { f, id } = scene([
+        { ...WOOD, to: 2000 },
+        { ...WOOD, x: 4000 + shift, from: 2500 },
+      ]);
+      for (const [width] of parts(f, id)) expect(width).toBeGreaterThanOrEqual(205);
+    }
+  });
+
+  it('ocel vedle boční zdi: příčné čelo se počítá v celé výšce', () => {
+    const { f, id } = scene([
+      { ...WOOD, x: 170 },
+      { ...steel(-1), x: 50 },
+    ]);
+    const [step] = boxSteps(solved(f, id));
+    expect(step).toMatchObject({ narrow: { face: true }, wide: { join: 'wall', face: false } });
+    if (!step) return;
+    const s = solved(f, id);
+    const flat = s.spans.reduce((a, p) => {
+      const faces = [p.left, p.right].filter((e) => e.face).length * 162;
+      return a + (p.s1 - p.s0) * (p.right.x - p.left.x + faces);
+    }, 0);
+    const ends = [s.spans[0], s.spans.at(-1)].reduce((a, p) => a + (p ? (p.right.x - p.left.x) * 162 : 0), 0);
+    const front = Math.abs(step.wide.x - step.narrow.x) * 162;
+    expect(front).toBeGreaterThan(5000);
+    expect(boxMeasure(s).area).toBeCloseTo(flat + ends + front, 0);
+  });
+
+  it('3D řez rovinou přes místo změny: víko má stejnou plochu jako řez tělesy', () => {
+    const { f, id } = scene([WOOD, steel(-1), steel(1)]);
+    const bodies = boxBodies(f.model, solved(f, id));
+    const mesh = bodies.flatMap((x) => x.surface).flatMap((p) => [p.x, p.y, p.z]);
+    const cap = (origin: [number, number, number], normal: [number, number, number]) => {
+      const [x, y, z] = origin;
+      const [a, b, c] = normal;
+      const out = capOf(mesh, { origin: { x, y, z }, normal: { x: a, y: b, z: c } }).mesh;
+      let area = 0;
+      for (let i = 0; i < out.length; i += 9) {
+        const v = (k: number, j: number) => (out[i + 3 * k + j] ?? 0) - (out[i + j] ?? 0);
+        const n = [0, 1, 2].map(
+          (j) => v(1, (j + 1) % 3) * v(2, (j + 2) % 3) - v(1, (j + 2) % 3) * v(2, (j + 1) % 3),
+        );
+        area += Math.hypot(...n) / 2;
+      }
+      return area;
+    };
+    const t = 12.5;
+    // Vodorovně v polovině výšky čel: prstenec obvodu tloušťky desky.
+    const ring = 205 * 3000 + 365 * 2045 - (180 * 3000 + 340 * (2045 - 2 * t));
+    expect(cap([0, 0, 2520], [0, 0, 1])).toBeCloseTo(ring, 0);
+    // Podél oceli: dno, příčné čelo, koncové čelo a deska nad ním v rovině podhledu.
+    expect(cap([4120, 0, 0], [1, 0, 0])).toBeCloseTo(2045 * t + 2 * (162 - t) * t + 2 * t * t, 0);
+    // Napříč uvnitř příčného čela.
+    expect(cap([0, 1000 + 2977.5 + 6, 0], [0, 1, 0])).toBeCloseTo(365 * 162 + 365 * t - 180 * 162, 0);
+  });
+
+  it('ocel jen na straně, kde dno navazuje na šikminu: kaslík zub nemá a šířka je jedna', () => {
+    const ids = sequentialIds();
+    const editor = new Editor(buildSample(BEAM_BOX_WIDTH_SCENE, ids), {
+      registry: createCoreRegistry(),
+      newId: ids,
+    });
+    const run = (name: string, params: unknown) => {
+      const r = editor.execute(name, params);
+      if (!r.ok) throw new Error(r.error.message);
+      return r.created[0] as Id;
+    };
+    const storeyId = Object.values(editor.model.beamBoxes)[0]?.storeyId;
+    const put = (width: number, y: number, x0: number) => {
+      const typeId = run('beamType.create', { name: `S ${width}`, width, height: 200 });
+      const at = { storeyId, role: 'beam', typeId, vAlign: 'bottom' };
+      return run('beam.create', { ...at, start: { x: x0, y, z: 2849 }, end: { x: 10150, y, z: 2849 } });
+    };
+    const id = run('beamBox.create', { beamIds: [put(150, 6850, 5000), put(80, 6965, 7500)] });
+    const b = solvedBox(editor.model, id);
+    if (!b) throw new Error('kaslík nejde spočítat');
+    expect(boxSteps(b)).toEqual([]);
+    expect(b.widths).toHaveLength(1);
   });
 });
 
