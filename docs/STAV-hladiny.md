@@ -218,7 +218,7 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
     Hrubá podrobnost zvolená přímo v okně (výkres obkladu, pohled) spáry dál vypne (základ 5) – je vidět
     v nastavení toho okna, ne skrytá ve stylu.
 
-## H3 – skrýt kategorii prvku (2027-01-01, beze změny formátu, čeká na schválení; scéna `?ukazka=skryt-kategorii`)
+## H3 – skrýt kategorii prvku (2027-01-01, beze změny formátu, schváleno uživatelem 2027-01-01; scéna `?ukazka=skryt-kategorii`)
 
 Akceptační list (Revit *Hide in View › Category*, `navrh-hladiny-kategorie.md` 4.7 a 4.8):
 1. Vybraný trám › Skrýt kategorii ▾ › V tomto pohledu › Kategorii Krov: zmizí všechny trámy, i později přidané, jen
