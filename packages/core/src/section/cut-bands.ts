@@ -4,7 +4,7 @@ import { unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { WallBandGeometry } from '../wall/geometry-bands.ts';
 import type { LayerSpan } from '../wall/layers.ts';
-import type { CutPiece } from './cut.ts';
+import type { BandPart, CutPiece } from './cut.ts';
 
 export interface LayerPiece {
   readonly layer: number;
@@ -20,6 +20,17 @@ const box = (pts: readonly Vec2[]) => ({
 
 const touches = (a: ReturnType<typeof box>, b: ReturnType<typeof box>) =>
   a.u0 <= b.u1 + 1 && b.u0 <= a.u1 + 1 && a.z0 <= b.z1 + 1 && b.z0 <= a.z1 + 1;
+
+/** Z kterých výškových pásů je plocha slitá, zdola nahoru; jeden pás = nic. */
+function bandParts(from: readonly CutPiece[]): BandPart[] | undefined {
+  const out = new Map<number, BandPart>();
+  for (const { layer, bandIndex, band } of from) {
+    if (layer === undefined || bandIndex === undefined || out.has(bandIndex)) continue;
+    const { start, end } = band.path;
+    out.set(bandIndex, { layer, bandIndex, bottom: Math.min(start.y, end.y), top: Math.max(start.y, end.y) });
+  }
+  return out.size > 1 ? [...out.values()].sort((a, b) => a.bottom - b.bottom) : undefined;
+}
 
 function merged(pieces: readonly CutPiece[]): CutPiece[] {
   const first = pieces[0];
@@ -44,7 +55,8 @@ function merged(pieces: readonly CutPiece[]): CutPiece[] {
       },
       sideB: -(u1 - u0),
     };
-    return { ...first, shapes: [shape], band };
+    const parts = bandParts(from);
+    return { ...first, shapes: [shape], band, ...(parts ? { merged: parts } : {}) };
   });
 }
 

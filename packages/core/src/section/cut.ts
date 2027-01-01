@@ -23,6 +23,21 @@ import { lineIntervals, type SectionFrame } from './frame.ts';
 import type { SectionRange } from './types.ts';
 
 /** Jedna řezaná vrstva prvku v jednom úseku čáry řezu. */
+/** Vrstva v jednom výškovém pásu stěny: pořadí, pás a výšky (mm). */
+export interface BandPart {
+  readonly layer: number;
+  readonly bandIndex: number;
+  readonly bottom: number;
+  readonly top: number;
+}
+
+/** Výška slité vrstvy s jednou čarou. */
+export interface MarkPart {
+  readonly bottom: number;
+  readonly top: number;
+  readonly mark?: LayerMark;
+}
+
 export interface CutPiece {
   readonly elementId: Id;
   readonly materialId: Id;
@@ -44,6 +59,10 @@ export interface CutPiece {
   readonly bandIndex?: number;
   /** Čára vrstvy zvolená ve skladbě (layered/marks.ts); chybí = skladba žádnou nemá. */
   readonly mark?: LayerMark;
+  /** Kusy výškových pásů, ze kterých je vrstva slitá (cut-bands.ts); chybí = z jednoho pásu. */
+  readonly merged?: readonly BandPart[];
+  /** Čára vrstvy po výškách, má-li ji slitá vrstva v každém pásu jinak (marked-cut.ts). */
+  readonly markParts?: readonly MarkPart[];
   /** Díl střechy mimo vrstvy: krokev v přesahu, podbití, čelní prkno, žlab (náhled typu, type-cut/). */
   readonly part?: RoofPart;
 }

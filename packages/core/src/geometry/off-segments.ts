@@ -23,7 +23,7 @@ export function offSegments(a: Vec2, b: Vec2, others: readonly Seg[], tol: numbe
     .filter((c): c is [number, number] => c !== null)
     .sort((x, y) => x[0] - y[0]);
   if (!cuts.length) return [[a, b]];
-  const at = (t: number): Vec2 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const at = (t: number): Vec2 => (t ? { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t } : a);
   const out: [Vec2, Vec2][] = [];
   let from = 0;
   for (const [lo, hi] of cuts) {

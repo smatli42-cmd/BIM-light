@@ -9,6 +9,7 @@ import { offSegments, type Seg } from '../geometry/off-segments.ts';
 import { sequentialIds } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { buildSample, findSample } from '../samples/index.ts';
+import { fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
 import type { LayerEdge, WallLayer } from '../wall-type/types.ts';
 import { drawSection } from './draw.ts';
@@ -151,7 +152,7 @@ describe(`${P}: tlustá vrstva a trámy`, () => {
     for (const s of Object.values(k.sections)) {
       const ps = drawSection(k, s.id).primitives;
       const cut = ps.flatMap((p) =>
-        p.kind === 'fill' && beams.has(p.source.elementId) && !p.source.role.includes('pohled')
+        p.kind === 'fill' && beams.has(p.source.elementId ?? '') && !p.source.role.includes('pohled')
           ? [p.polygon]
           : [],
       );
@@ -165,6 +166,27 @@ describe(`${P}: tlustá vrstva a trámy`, () => {
     }
     expect([beamCuts > 0, marks > 0]).toEqual([true, true]);
     expect(hit).toBe(0);
+  });
+});
+
+describe(`${P}: výškové pásy stěny`, () => {
+  /** Zeď se soklem 800 mm ze stejného zdiva; čára na vnitřní hraně jádra v pásu `band`. Vrací výšky čáry. */
+  function levels(band: number): number[] {
+    const f = fixture();
+    const typeId = f.type('Obvodová zateplená 465');
+    f.run('wallType.addBand', { typeId, height: 800 });
+    const layerIndex = f.model.wallTypes[typeId]!.bands[band]!.layers.findIndex((l) => l.function === 'core');
+    f.run('wallType.updateLayer', { typeId, bandIndex: band, layerIndex, line: 'inner' });
+    f.line({ x: 0, y: 0 }, { x: 4000, y: 0 }, { typeId });
+    f.run('section.create', { start: { x: 2000, y: -2000 }, end: { x: 2000, y: 2000 }, name: 'A' });
+    return lines(section(f.model, 'A', 'Studie'), MARK).flatMap((l) => l.points.map((q) => q.y));
+  }
+
+  it(`${P}: čára zvolená jen v hlavním pásu začíná nad soklem, jen v soklu u něj končí`, () => {
+    const [low, high] = [levels(0), levels(1)];
+    expect([Math.max(...low), Math.min(...high)]).toEqual([800, 800]);
+    expect(Math.min(...low)).toBeLessThan(1);
+    expect(Math.max(...high)).toBeGreaterThan(2000);
   });
 });
 

@@ -40,6 +40,7 @@ import { drawSectionAnnotations } from './annotations.ts';
 import { withSectionLabels, type LabeledSection } from '../section-label/section.ts';
 import { nearby, occluder, occluderOf, visibleParts, type Occluder } from './occlude.ts';
 import { hideMarksBehind, markOccluders, nearestDepths } from './mark-occlusion.ts';
+import { linePolygons } from './marked-cut.ts';
 import { ringsOf, simplePieces } from './pieces.ts';
 import { edgesOf, facesByElement, withoutSmoothSeams } from './smooth-seams.ts';
 import type { Section } from './types.ts';
@@ -95,16 +96,17 @@ function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): P
       // Pás zateplení v ostění patří do své vrstvy: mezi nimi čára není.
       const body = p.strip ? stripBody(it.pieces, p) : k;
       const layer = body < 0 ? k : body;
-      for (const polygon of p.shapes.flatMap(simplePieces)) {
+      const polygons = p.shapes.flatMap(simplePieces);
+      for (const part of linePolygons(p, polygons))
         linePieces.push({
-          polygon,
+          ...part,
           item,
           layer,
           materialId: p.materialId,
           core: p.core,
-          ...(p.mark ? { mark: p.mark } : {}),
           ...(it.outline ? { outline: it.outline } : {}),
         });
+      for (const polygon of polygons) {
         if (it.g.fillColor !== null)
           out.push({
             kind: 'fill',
