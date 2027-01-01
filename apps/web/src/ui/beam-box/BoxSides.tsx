@@ -2,7 +2,6 @@
 import { MAX_BOX_GAP, type BeamBoxFace, type BeamBoxUpTo, type BoxSideKey } from '@bim-light/core';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import { hotFocus, seenSides, setHotSide } from '../../session/box-side.ts';
 import type { Session } from '../../session/session.ts';
 import { NumberInput } from '../NumberInput.tsx';
@@ -105,7 +104,7 @@ const UP_TO: [BeamBoxUpTo, string][] = [
 function UpTo(p: Part & { side: 'left' | 'right'; at: 'left' | 'right'; label: string }) {
   const { s, list, side } = p;
   const offered = list.every((b) => b.box.upTo?.[side] || b.spans.some((x) => x[side].choice));
-  if (!flag('kaslik-sikmina') || !offered) return null;
+  if (!offered) return null;
   return (
     <SideField s={s} side={side}>
       <Select

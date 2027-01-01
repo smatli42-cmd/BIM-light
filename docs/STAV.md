@@ -59,7 +59,8 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-31.
   hotové a natrvalo zapnuté (`docs/STAV-podhledy.md`).
 - **V `main` od 30. 12. 2026 (schváleno týž den, „Náhledy ano“):** podhled v podkroví P10 (formát 197) a podhled popsaný slovy P11
   (`docs/STAV-podhledy.md`), čitelnější kóty, půdorys a fasáda (`docs/STAV-koty-nastaveni.md`), přesnější zakrývání nábytku v
-  půdorysu. Přepínač `?flags=` má teď jen `kaslik-sikmina` (čeká na schválení, `docs/STAV-kaslik.md`).
+  půdorysu. Seznam přepínačů `?flags=` je prázdný: `kaslik-sikmina` schválil uživatel 1. 1. 2027
+  a je zapnutá natrvalo (`docs/STAV-kaslik.md`).
 - **Návrhy po kontrolách schválené 30. 12. 2026 („A ano, B ano“):** hotové výkazy, IFC a kontrola (B1, A11–A14), seznam výkresů
   a název stavby v razítku (A3, A4), výkres z exportu a kopie výkresu (A1, A2), balíčky 1 a 4;
   vše je ve vydání 4 ([akceptační listy](akceptace-po-kontrolach-2026-12-30.md)).

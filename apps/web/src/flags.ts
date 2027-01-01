@@ -27,14 +27,7 @@ export interface FeatureFlag {
 /** Nejvýš tolik přepínačů najednou (průzkum 4.4, Fowler: přepínače jsou dluh). */
 export const MAX_FLAGS = 5;
 
-export const FLAGS: readonly FeatureFlag[] = [
-  {
-    name: 'kaslik-sikmina',
-    description: 'Kaslík na trám: volba, jestli k čelu dojde rovný strop, nebo šikmina',
-    owner: 'kaslík na trám (docs/STAV-kaslik.md)',
-    until: '2027-01-21',
-  },
-];
+export const FLAGS: readonly FeatureFlag[] = [];
 
 export const FLAGS_PARAM = 'flags';
 
