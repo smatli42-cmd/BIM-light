@@ -17,11 +17,10 @@ export type MatchPart = (typeof MATCH_PARTS)[number];
 export const DEFAULT_MATCH: readonly MatchPart[] = ['type', 'height', 'properties'];
 
 function matched(src: Wall, w: Wall, parts: ReadonlySet<MatchPart>): Wall {
-  const { properties: _p, ...rest } = w;
+  const { properties: _p, plateDetail: _d, ...rest } = w;
+  const { properties, plateDetail } = src;
   const base: Wall = parts.has('properties')
-    ? src.properties
-      ? { ...rest, properties: src.properties }
-      : rest
+    ? { ...rest, ...(properties ? { properties } : {}), ...(plateDetail ? { plateDetail } : {}) }
     : w;
   return {
     ...base,

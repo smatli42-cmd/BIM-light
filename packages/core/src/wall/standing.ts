@@ -106,6 +106,7 @@ export function absenceAt(
   standers: readonly Stander[],
   z: number,
   bare: readonly Id[] = [],
+  clad: readonly Id[] = [],
 ): Absence {
   const best: Partial<Record<PathEnd, Stander>> = {};
   for (const s of standers) {
@@ -117,5 +118,10 @@ export function absenceAt(
     ...(best.start ? { start: best.start.id } : {}),
     ...(best.end ? { end: best.end.id } : {}),
   };
-  return absence(missing, ends, bare);
+  return absence(
+    missing,
+    ends,
+    bare,
+    clad.filter((id) => missing.includes(id)),
+  );
 }

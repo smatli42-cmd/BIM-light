@@ -771,6 +771,7 @@
   "wall.setJoinStyle",
   "wall.setLength",
   "wall.setOutline",
+  "wall.setPlateDetail",
   "wall.setProperties",
   "wall.setReferenceLine",
   "wall.setTaper",

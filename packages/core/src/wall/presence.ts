@@ -7,6 +7,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { layeredTop, wallHeight } from '../wall-height/resolve.ts';
 import { crownAtGable } from '../wall-roof/attach.ts';
+import { plateZone } from '../wall-roof/plate-zone.ts';
 import type { Wall } from './types.ts';
 
 /** Končí `wall` o bok stěny `hostId` (napojení T)? */
@@ -38,3 +39,7 @@ export function bareTop(model: Model, other: Wall, wall: Wall): number | null {
   );
   return corner ? top : null;
 }
+
+/** Ze stěn `ids` ty, jejichž vrstvy vně nosné jdou nad korunu až pod bednění (zeď pod pozednicí). */
+export const cladOver = (model: Model, ids: readonly Id[]): Id[] =>
+  ids.filter((id) => plateZone(model, model.elements[id] as Wall)?.outer);

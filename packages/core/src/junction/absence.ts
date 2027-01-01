@@ -11,16 +11,35 @@ export interface Absence {
   readonly standing: Standing;
   /** Stěny v rohu, ze kterých ve zkoumané výšce pokračuje jen izolace nebo obklad, zdivo už ne (bare.ts). */
   readonly bare: ReadonlySet<Id>;
+  /**
+   * Z chybějících ty, jejichž vrstvy vně nosné pokračují i tady (zeď pod pozednicí, wall-roof/plate-zone.ts): vnější
+   * vrstvy se v rohu potkají jako pod korunou, nosná vrstva dojde jen k vnějšímu líci jejich nosné.
+   */
+  readonly clad: ReadonlySet<Id>;
   /** Klíč do mezipamětí; stejný obsah = stejný klíč, prázdný = nic nechybí. */
   readonly key: string;
 }
 
-export const NOTHING_ABSENT: Absence = { ids: new Set(), standing: {}, bare: new Set(), key: '' };
+export const NOTHING_ABSENT: Absence = {
+  ids: new Set(),
+  standing: {},
+  bare: new Set(),
+  clad: new Set(),
+  key: '',
+};
 
-export function absence(ids: readonly Id[], standing: Standing = {}, bare: readonly Id[] = []): Absence {
+export function absence(
+  ids: readonly Id[],
+  standing: Standing = {},
+  bare: readonly Id[] = [],
+  clad: readonly Id[] = [],
+): Absence {
   if (!ids.length && !bare.length) return NOTHING_ABSENT;
   const above = (['start', 'end'] as const).flatMap((e) => (standing[e] ? [`${e}:${standing[e]}`] : []));
-  const only = bare.length ? [`zdivo:${[...bare].sort().join(',')}`] : [];
-  const key = [[...ids].sort().join(','), ...above, ...only].join('^');
-  return { ids: new Set(ids), standing, bare: new Set(bare), key };
+  const marked = (name: string, of: readonly Id[]) =>
+    of.length ? [`${name}:${[...of].sort().join(',')}`] : [];
+  const key = [[...ids].sort().join(','), ...above, ...marked('zdivo', bare), ...marked('clad', clad)].join(
+    '^',
+  );
+  return { ids: new Set(ids), standing, bare: new Set(bare), clad: new Set(clad), key };
 }

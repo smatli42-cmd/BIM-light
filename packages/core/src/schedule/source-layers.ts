@@ -2,6 +2,7 @@
 import type { LayerFunction } from '../wall-type/types.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { wallQuantities } from './quantities.ts';
+import { PLATE_FILL_NAME } from '../wall-roof/plate-fill.ts';
 import { filteredWalls, LABEL_FIELDS, wallLabels } from './source-walls.ts';
 
 const FUNCTION_LABELS: Readonly<Record<LayerFunction, string>> = {
@@ -27,7 +28,7 @@ export const LAYERS_SOURCE: ScheduleSourceDef = {
       return wallQuantities(m, w, def.minOpeningArea).layers.map((l) => ({
         ...labels,
         material: m.materials[l.span.layer.materialId]?.name ?? '',
-        layerFunction: FUNCTION_LABELS[l.span.layer.function],
+        layerFunction: l.part ? PLATE_FILL_NAME : FUNCTION_LABELS[l.span.layer.function],
         layerThickness: l.span.layer.thickness,
         area: l.area,
         volume: l.volume,

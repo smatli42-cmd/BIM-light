@@ -2,7 +2,8 @@
 // pozednice ve stěně“. Stěna připojená ke střeše se zastaví i o vodorovné trámy krovu, které na ní leží
 // (pozednice, vaznice na zdi) – Archicad „oříznout k prvku“, tesařská praxe: pozednice leží na koruně zdi.
 // Rozhodnutí uživatele 2026-12-22 („Ano, dotáhnout“, DP-16): rovná je jen část přímo pod pozednicí, vrstvy zdi
-// vedle ní pokračují k šikmině.
+// vedle ní pokračují k šikmině. Od 1. 1. 2027 je to volba „nosná vrstva ke sklonu“ (`slope`), výchozí je koruna
+// zdiva rovně v celé šířce (plate-zone.test.ts).
 import { describe, expect, it } from 'vitest';
 import { beamSolid } from '../beam/geometry.ts';
 import type { Beam } from '../beam/types.ts';
@@ -52,6 +53,9 @@ function wallplate(f: Fixture, y = 6150, z = 1000, [x0, x1] = [-300, 10300]) {
   return { id: id as string, bottom: Math.min(...zs) };
 }
 
+/** Nosná vrstva vedle pozednice ke sklonu (podoba DP-16). */
+const slope = (f: Fixture, id: string) => f.run('wall.setPlateDetail', { wallIds: [id], core: 'slope' });
+
 /** Hranoly celé stěny od výšky `from` (výchozí spodek stěny). */
 function prismsOf(f: Fixture, id: string, from?: number) {
   const w = f.wall(id);
@@ -71,6 +75,7 @@ describe('hlášení uživatele 2026-11-28 / pozednice: stěna připojená ke st
     const { f, top } = house();
     const free = topsAcross(f, top);
     const plate = wallplate(f);
+    slope(f, top);
     const cut = topsAcross(f, top);
     // Pozednice 140 uprostřed zdi 300 (y = 6080…6220): pod ní rovně, z obou stran jako bez pozednice.
     for (const y of [6085, 6150, 6215]) expect(cut(y)).toBeCloseTo(plate.bottom, 3);
@@ -86,6 +91,7 @@ describe('hlášení uživatele 2026-11-28 / pozednice: stěna připojená ke st
     const { f, top } = house();
     const free = topsAcross(f, top);
     const plate = wallplate(f, 6230);
+    slope(f, top);
     const cut = topsAcross(f, top);
     expect(cut(6295)).toBeCloseTo(plate.bottom, 3);
     expect(cut(6165)).toBeCloseTo(plate.bottom, 3);
@@ -99,13 +105,18 @@ describe('hlášení uživatele 2026-11-28 / pozednice: stěna připojená ke st
     const bottoms = ys.map((y) => wallplate(f, y).bottom);
     const h = wallHeight(f.model, f.wall(top));
     expect(h.roofTop?.min).toBeCloseTo(Math.min(...bottoms), 3);
-    expect(h.roofTop?.max).toBeCloseTo(Math.min(...bottoms), 3);
+    // Nad pozednicemi je výplň až ke krokvím.
+    expect(h.roofTop?.max).toBeGreaterThan(1000);
+    expect(topsAcross(f, top)(6020)).toBeCloseTo(Math.min(...bottoms), 3);
+    slope(f, top);
+    expect(wallHeight(f.model, f.wall(top)).roofTop?.max).toBeCloseTo(Math.min(...bottoms), 3);
   });
 
   it('pozednice kratší než zeď uprostřed tloušťky: zeď trámem neprochází ani v pásu nad jeho spodkem', () => {
     const { f, top } = house();
     const free = topsAcross(f, top);
     const plate = wallplate(f, 6150, 1000, [2000, 8000]);
+    slope(f, top);
     const cut = topsAcross(f, top);
     expect(cut(6150)).toBeCloseTo(plate.bottom, 3);
     expect(cut(6150, 1000)).toBeCloseTo(free(6150, 1000), 3);
@@ -151,18 +162,20 @@ describe('hlášení uživatele 2026-11-28 / pozednice: stěna připojená ke st
       const prisms = prismsOf(f, eave);
       const topOf = (q: { x: number; y: number }) =>
         Math.max(...prisms.filter((p) => pointInPolygon(q, p.polygon)).map((p) => zAt(p.top, q)));
-      // Pod trámem rovně po celé délce, vedle trámu výš.
+      // Pod trámem rovně po celé délce.
       for (const x of [5, 500, 2500]) expect(topOf(at(x, -150)), `x = ${x}`).toBeCloseTo(bottom, 1);
-      expect(topOf(at(2500, -20))).toBeGreaterThan(bottom + 50);
+      expect(topOf(at(2500, -20))).toBeCloseTo(bottom, 1);
     },
   );
 
-  it('objem ve výkazu = zeď bez pozednice minus prostor nad spodkem trámu', () => {
+  it('objem ve výkazu = zeď bez pozednice minus prostor nad spodkem trámu, s výplní jen minus trám', () => {
     const { f, top } = house();
     const volume = () => wallQuantities(f.model, f.wall(top), 0).volume;
     const before = volume();
     const free = topsAcross(f, top);
     const plate = wallplate(f, 6150, 1000, [2000, 8000]);
+    expect(before - volume()).toBeCloseTo((6000 * 140 * 140) / 1e9, 4);
+    slope(f, top);
     const gone = (6000 * 140 * (free(6150) - plate.bottom)) / 1e9;
     expect(before - volume()).toBeCloseTo(gone, 4);
   });

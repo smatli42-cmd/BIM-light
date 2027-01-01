@@ -13,13 +13,13 @@ import type { Absence } from './absence.ts';
 import { withBare } from './bare.ts';
 import { solveCorner } from './corner.ts';
 import { cornerStyleOf } from './corner-style.ts';
-import { armKey, armOf, frameNear, reachOf, type Arm, type Frame } from './frame.ts';
+import { armKey, armOf, frameNear, reachOf, type Arm, type Frame, type FrameLayer } from './frame.ts';
 import { halfPlane, type Cut } from './half-plane.ts';
 import { isCollinear, solveMulti, solveStraight } from './multi.ts';
 import { endNode, type ArmRef } from './nodes.ts';
 import { endResult } from './solve.ts';
 import { crossOrder, nearFace, stopAt } from './travel.ts';
-import { sameCut, type EndJoin, type NodeResult } from './types.ts';
+import { sameCut, type EndJoin, type EndResult, type LayerEnd, type NodeResult } from './types.ts';
 
 /** Zalomení, pod kterým stěna na chybějící navazuje (cos 45°): vzdálený líc by ležel daleko za uzlem. */
 const ONWARD = Math.SQRT1_2;
@@ -32,6 +32,22 @@ const alone = (j: Arm, join: EndJoin, cut: Cut, reach: number): NodeResult => ({
 /** Konec celou tloušťkou na vzdálený líc stěny `other`. */
 const fullEnd = (j: Arm, other: Frame): NodeResult =>
   alone(j, 'corner', stopAt(j, other, crossOrder(j, other).far), reachOf([j, other]));
+
+/**
+ * Konec nad korunou zdi `gone`, jejíž vrstvy vně nosné jdou dál: vnější vrstvy se potkají jako pod korunou (`base`),
+ * nosná a vnitřní dojdou k vnějšímu líci její nosné vrstvy.
+ */
+function cladEnd(j: Arm, gone: Arm, base: EndResult): NodeResult {
+  const cores = (a: Arm) => a.layers.filter((l) => l.core).flatMap((l) => [l.lo, l.hi]);
+  const [own, other] = [cores(j), cores(gone)];
+  if (!own.length || !other.length) return fullEnd(j, gone);
+  const stop = dot(j.out, gone.normal) > 0 ? Math.min(...other) : Math.max(...other);
+  const outside = (l: FrameLayer) =>
+    dot(gone.out, j.normal) > 0 ? l.hi <= Math.min(...own) + 1e-6 : l.lo >= Math.max(...own) - 1e-6;
+  const inner = sameCut([stopAt(j, gone, stop)], reachOf([j, gone]), j.layers.length);
+  const layers = j.layers.map((l, i) => (outside(l) ? base.layers[i] : inner[i]) as LayerEnd);
+  return { ends: new Map([[armKey(j.wall.id, j.end), { join: 'corner', layers }]]), gaps: new Map() };
+}
 
 /** Konec u bližšího líce stěny, která nad chybějící stojí. */
 const standingEnd = (j: Arm, other: Frame): NodeResult =>
@@ -63,7 +79,9 @@ function withoutAbsent(model: Model, wallId: Id, end: PathEnd, absent: Absence):
   if (rest.length === 1 && a) {
     const gone = node.arms.filter((x) => ids.has(x.wallId)).map(arm);
     const onward = gone.find((g) => dot(a.out, g.out) < -ONWARD);
-    return onward ? onwardEnd(a, onward) : last(a, gone[0] as Arm);
+    if (onward) return onwardEnd(a, onward);
+    const clad = gone.find((g) => absent.clad.has(g.wall.id));
+    return clad && !above ? cladEnd(a, clad, endResult(model, wallId, end).end) : last(a, gone[0] as Arm);
   }
   if (rest.length > 2 || !a || !b) return solveMulti(rest);
   if (isCollinear(a, b)) return solveStraight(a, b);

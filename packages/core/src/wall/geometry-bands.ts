@@ -11,7 +11,7 @@ import { MAX_BUILDUP, standsOnWall } from '../wall-height/base-slab.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { bandIndexAtLevel, isStackedWall, modelAtLevel, wallAtBand } from './band-model.ts';
 import { wallGeometry, type WallGeometry } from './geometry.ts';
-import { bareTop, topBeside } from './presence.ts';
+import { bareTop, cladOver, topBeside } from './presence.ts';
 import { absenceAt, standersAt } from './standing.ts';
 import type { Wall } from './types.ts';
 
@@ -73,6 +73,7 @@ export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] 
   if (hit) return hit;
   const { own, ranges, standers, stacked, zs } = limitsOf(model, wall);
   const bounds = [Number.NEGATIVE_INFINITY, ...zs, Number.POSITIVE_INFINITY];
+  const clad = cladOver(model, ranges.map((r) => r.id)); // prettier-ignore
   const out: WallBandGeometry[] = [];
   let before = '';
   let key = '';
@@ -81,7 +82,7 @@ export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] 
     const mid = (Math.max(lo, own.bottom) + Math.min(hi, own.top)) / 2;
     const missing = ranges.filter((r) => r.bottom > mid || r.bare < mid).map((r) => r.id);
     const bare = ranges.filter((r) => r.bottom <= mid && r.top < mid && r.bare >= mid).map((r) => r.id);
-    const absent = absenceAt(missing, standers, mid, bare);
+    const absent = absenceAt(missing, standers, mid, bare, clad);
     const prev = out[out.length - 1];
     const bands = stacked.map((w) => bandIndexAtLevel(model, w, mid)).join();
     if (prev && key === absent.key && before === bands) {

@@ -20,6 +20,9 @@ import { hollowEave } from './hollow.ts';
 import { rafterMaterial, rafterPieces, rafterWidth, type RafterPiece } from './rafters.ts';
 import { layerOverhang } from './layer-overhang.ts';
 import { roofWallJunction } from './walls.ts';
+import { readValue } from '../memo/read-value.ts';
+import { cutRoofSolids } from '../roof/holes.ts';
+import { roofPlateStrips } from '../wall-roof/plate-zone.ts';
 import { overhangStrips, slideStrips, stripCuts, type StripCut } from './strips.ts';
 import { soffitEnd, wallFacesAtEaves } from './wall-face.ts';
 export { layerOverhang } from './layer-overhang.ts';
@@ -121,5 +124,10 @@ export function trimOverhang<T extends LayerPrism & { plane: number; layer: numb
   const clips = overhangClips(model, roof, geo, layers);
   if (!clips.length) return [...solids];
   const mat = (i: number) => rafterMaterial(model, layers[i]);
-  return solids.flatMap((s) => clipOverhang(clips, s, mat));
+  const out = solids.flatMap((s) => clipOverhang(clips, s, mat));
+  const j = roofWallJunction(model, roof);
+  // Izolace zdi pod pozednicí jde až pod bednění: krokev v přesahu začne před ní (wall-roof/plate-zone.ts).
+  const strips = j ? readValue(model, `plateStrips/${roof.id}`, (m) => roofPlateStrips(m, roof)) : [];
+  if (!strips.length) return out;
+  return out.flatMap((s) => (s.layer === j?.first ? cutRoofSolids([s], strips) : [s]));
 }

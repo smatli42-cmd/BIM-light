@@ -8,7 +8,7 @@ import { lineIntervals, atFrame, type SectionFrame } from '../section/frame.ts';
 import { hangingPrisms } from '../room/hanging.ts';
 import { roomInfo } from '../room/queries.ts';
 import type { Room } from '../room/types.ts';
-import { wallLayerPrisms } from '../wall-roof/attach.ts';
+import { wallBodyPrisms } from '../wall-roof/attach.ts';
 import type { Prism } from '../wall-roof/prisms.ts';
 import type { RoomFace } from '../wall-roof/room-faces.ts';
 import { prismCut } from '../wall-roof/section.ts';
@@ -181,7 +181,7 @@ export function faceShape(model: Model, room: Room, wall: Wall, run: FaceRun, le
   let polygons = whole;
   if (h.roofTop) {
     const outlines = wallGeometry(model, wall, Number.NEGATIVE_INFINITY).outlines;
-    const prisms = wallLayerPrisms(model, wall, outlines, h.bottom, h.flatTop) ?? [];
+    const prisms = wallBodyPrisms(model, wall, outlines, h.bottom, h.flatTop) ?? [];
     const rings = wallRings(
       cs.map((c) => c.wall),
       prisms,

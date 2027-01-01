@@ -20,7 +20,7 @@ import type { Slab } from '../slab/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
-import { wallLayerPrisms } from '../wall-roof/attach.ts';
+import { wallBodyPrisms } from '../wall-roof/attach.ts';
 import { prismRise, prismSilhouette } from '../wall-roof/section.ts';
 import type { ViewMark } from '../window/view-marks.ts';
 import { bandEdges, mergeBodies, viewBands, type ViewBand } from './band-view.ts';
@@ -145,7 +145,7 @@ export function wallProjection(
   // Stěna pod střechou (střechy S3): obrys hranolů pod rovinami střechy (štít).
   // Jen část za rovinou řezu: štít rozříznutý rovinou má v pohledu výšku, jakou má za ní (fronta DP-12).
   const prismsOf = (b: Pick<ViewBand, 'geometry' | 'bottom' | 'flatTop'>) =>
-    wallLayerPrisms(
+    wallBodyPrisms(
       model,
       wall,
       wall.roofAttach || wall.roofBase ? zonePlan(f, loops(b.geometry.outlines)) : [],

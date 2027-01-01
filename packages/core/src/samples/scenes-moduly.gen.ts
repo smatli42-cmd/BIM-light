@@ -228,6 +228,7 @@ export * as scenes_zaklady from './scenes-zaklady.ts';
 export * as scenes_zakryvani_pudorys from './scenes-zakryvani-pudorys.ts';
 export * as scenes_zaluzie from './scenes-zaluzie.ts';
 export * as scenes_zarizovaci_predmety from './scenes-zarizovaci-predmety.ts';
+export * as scenes_zed_pozednice from './scenes-zed-pozednice.ts';
 export * as scenes_znacky_dxf from './scenes-znacky-dxf.ts';
 export * as scenes_znacky from './scenes-znacky.ts';
 export * as scenes_zpet_znovu from './scenes-zpet-znovu.ts';

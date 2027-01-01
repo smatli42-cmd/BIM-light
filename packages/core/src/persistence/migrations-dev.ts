@@ -298,4 +298,7 @@ export const DEV_STEPS: Migrations = {
   // 204 → 205: rovný podhled vikýře – vikýř má `flatCeiling` a `clearHeight`, podhled smí nést `generator` a obrys
   // `rises` (čelo k šikmině); starší vikýř ho má vypnutý a podhledy zůstávají beze změny.
   204: dormerCeilingOff,
+  // 205 → 206: zeď smí mít `plateDetail` (odchylka od detailu pod pozednicí); starší zeď ho nemá a zdivo pod pozednicí
+  // končí rovně s izolací pod bedněním (uživatel 1. 1. 2027 „Ano, u všech“).
+  205: (data) => data,
 };

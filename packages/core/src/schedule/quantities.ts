@@ -16,8 +16,9 @@ import { wallGeometryBands, type WallBandGeometry } from '../wall/geometry-bands
 import type { LayerSpan } from '../wall/layers.ts';
 import type { Wall } from '../wall/types.ts';
 import { layerLevels, wallHeight, type WallHeight } from '../wall-height/resolve.ts';
-import { wallLayerPrisms } from '../wall-roof/attach.ts';
-import { prismVolume } from '../wall-roof/prisms.ts';
+import { plateFillPrisms, wallBodyPrisms, wallLayerPrisms } from '../wall-roof/attach.ts';
+import { plateFillLayers } from '../wall-roof/plate-fill.ts';
+import { prismVolume, type Prism } from '../wall-roof/prisms.ts';
 import { fracAt } from '../wall/taper.ts';
 import { wallSection } from '../wall/queries.ts';
 import { boxVolumeIn } from '../window/shading/quantity.ts';
@@ -30,6 +31,8 @@ export interface LayerQuantity {
   readonly area: number;
   /** Objem vrstvy (m³) po odečtu všech otvorů a nik. */
   readonly volume: number;
+  /** Díl mimo skladbu: výplň kolem pozednice. */
+  readonly part?: 'plateFill';
 }
 
 export interface WallQuantities {
@@ -223,6 +226,25 @@ function wallLayers(m: Model, w: Wall, f: WallFacts): LayerQuantity[] {
   });
 }
 
+/** Výplň kolem pozednice (wall-roof/plate-fill.ts) jako další vrstva; plocha = objem / tloušťka nosné vrstvy. */
+function plateFill(m: Model, w: Wall): LayerQuantity[] {
+  const h = wallHeight(m, w);
+  const parts = wallGeometryBands(m, w).flatMap((b) =>
+    plateFillLayers(b.model, b.wall, b.geometry, Math.max(h.bottom, b.bottom), h.flatTop).map((x) => {
+      const over = Number.isFinite(b.top)
+        ? plateFillPrisms(m, w, b.geometry.layers[x.layer]?.polygons ?? [], b.top, h.flatTop)
+        : [];
+      const sum = (ps: readonly Prism[]) => ps.reduce((s, p) => s + prismVolume(p), 0);
+      return { span: x.span, band: b.band, volume: (sum(x.prisms) - sum(over)) / M3 };
+    }),
+  );
+  const first = parts[0];
+  const volume = parts.reduce((s, p) => s + p.volume, 0);
+  if (!first || volume < 1e-9) return [];
+  const t = Math.abs(first.span.to - first.span.from) / 1000;
+  return [{ span: first.span, band: first.band, area: volume / t, volume, part: 'plateFill' }];
+}
+
 /** Výměry stěny; `minOpeningArea` (m²) = otvory do této plochy se z ploch neodečítají. */
 export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQuantities {
   const geom = wallGeometry(m, w, Number.NEGATIVE_INFINITY);
@@ -235,10 +257,11 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
   const holeMm2 = (o: Opening) => openingAreaMm2(m, o) * (shares.get(o.id) ?? 1);
   const lengthMm = pathLength(geom.faces.axis);
   const deductMm2 = deducted.reduce((s, o) => s + holeMm2(o), 0) * widthAt(w, geom.section.faces.axis);
-  const layers = wallLayers(m, w, { h: wh, openings, deducted, holeMm2 });
+  const layers = [...wallLayers(m, w, { h: wh, openings, deducted, holeMm2 }), ...plateFill(m, w)];
   const outlinePlan = geom.outlines.reduce((s, p) => s + Math.abs(signedArea(p)), 0);
   // Stěna pod střechou (střechy S3): objem z hranolů pod rovinami střechy, plocha boku = objem / tloušťka.
-  const roofVolume = roofedVolume(m, w, geom.outlines, wh.bottom, wh.flatTop);
+  const body = wallBodyPrisms(m, w, geom.outlines, wh.bottom, wh.flatTop);
+  const roofVolume = body && body.reduce((s, p) => s + prismVolume(p), 0);
   const meanH = roofVolume !== null && outlinePlan > 0 ? roofVolume / outlinePlan : h;
   const grossArea = (lengthMm * meanH) / M2;
   return {

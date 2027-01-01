@@ -33,6 +33,8 @@ export type CheckKind =
   | 'dormerPlace'
   | 'collarInHole'
   | 'roomBroken'
+  | 'plateOutsideCore'
+  | 'plateHeights'
   | DrainageCheckKind
   | CabinetClashKind
   | FootingCheckKind

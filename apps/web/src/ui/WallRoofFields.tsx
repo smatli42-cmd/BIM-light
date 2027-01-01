@@ -5,6 +5,7 @@ import { roofAboveWall, wallHeight, type Wall } from '@bim-light/core';
 import { oneStep } from '../session/history.ts';
 import type { Session } from '../session/session.ts';
 import { NumberInput } from './NumberInput.tsx';
+import { PlateDetailFields } from './PlateDetailFields.tsx';
 
 function roofName(s: Session, roofId: string): string {
   const r = s.model.elements[roofId];
@@ -58,6 +59,7 @@ export function WallRoofFields({ s, walls }: { s: Session; walls: Wall[] }) {
           }
         />
       </label>
+      <PlateDetailFields s={s} walls={walls} />
       <button data-testid="wall-roof-detach" onClick={() => s.run('wall.detachRoof', { wallIds })}>
         Odpojit od střechy
       </button>

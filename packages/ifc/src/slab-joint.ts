@@ -14,7 +14,7 @@ import {
   slabCutLevels,
   unionAll,
   wallGeometryBands,
-  wallLayerPrisms,
+  wallBodyPrisms,
   wallLayerSlabCuts,
   type Model,
   type PlanePolygon,
@@ -96,7 +96,7 @@ export function roofedParts(m: Model, w: Wall, h: WallHeight): Prism[] | null {
   const out: Prism[] = [];
   for (const { z0, z1, polygons } of parts) {
     const rings = polygons.flatMap(simplePieces);
-    const prisms = wallLayerPrisms(m, w, rings, z0, Math.min(z1, h.flatTop));
+    const prisms = wallBodyPrisms(m, w, rings, z0, Math.min(z1, h.flatTop));
     if (!prisms) return null;
     if (!cut) return prisms;
     const cap = capPrisms(prisms, z1);
