@@ -18,6 +18,7 @@ import type { Wall } from '../wall/types.ts';
 import { layerLevels, wallHeight, type WallHeight } from '../wall-height/resolve.ts';
 import { plateFillPrisms, wallBodyPrisms, wallLayerPrisms } from '../wall-roof/attach.ts';
 import { plateFillLayers } from '../wall-roof/plate-fill.ts';
+import { fillWithoutOpenings } from '../wall-roof/plate-openings.ts';
 import { prismVolume, type Prism } from '../wall-roof/prisms.ts';
 import { fracAt } from '../wall/taper.ts';
 import { wallSection } from '../wall/queries.ts';
@@ -159,8 +160,6 @@ interface WallFacts {
   readonly h: WallHeight;
   readonly openings: readonly Opening[];
   readonly deducted: readonly Opening[];
-  /** Plocha otvoru ve stěně (mm²; pod střechou jen část pod její rovinou). */
-  readonly holeMm2: (o: Opening) => number;
 }
 
 /** Část plochy otvoru (0–1), která leží v úseku stěny. */
@@ -179,7 +178,8 @@ function layerIn(m: Model, w: Wall, p: Part, f: WallFacts, i: number) {
   const thick = (sp: { from: number; to: number } | undefined) => (sp ? Math.abs(sp.to - sp.from) : 0);
   const t = (thick(spanAt(0)) + thick(spanAt(pathLength(w.path)))) / 2;
   const mid = (l.span.from + l.span.to) / 2;
-  const hole = (o: Opening) => f.holeMm2(o) * shareIn(p, o);
+  // Pod střechou končí každá vrstva jinde (zdivo pod pozednicí, izolace pod bedněním): z každé jen její část otvoru.
+  const hole = (o: Opening) => openingAreaMm2(m, o) * openingShare(m, w, o, f.h, l.polygons) * shareIn(p, o);
   const through = f.openings.filter((o) => o.kind === 'through');
   const holes = through.reduce((s, o) => s + hole(o) * thick(spanAt(o.offset + o.width / 2)), 0);
   const faces = { ref: p.geometry.section.faces.ref, opp: p.geometry.section.faces.opp };
@@ -232,7 +232,11 @@ function plateFill(m: Model, w: Wall): LayerQuantity[] {
   const parts = wallGeometryBands(m, w).flatMap((b) =>
     plateFillLayers(b.model, b.wall, b.geometry, Math.max(h.bottom, b.bottom), h.flatTop).map((x) => {
       const over = Number.isFinite(b.top)
-        ? plateFillPrisms(m, w, b.geometry.layers[x.layer]?.polygons ?? [], b.top, h.flatTop)
+        ? fillWithoutOpenings(
+            b.model,
+            b.wall,
+            plateFillPrisms(m, w, b.geometry.layers[x.layer]?.polygons ?? [], b.top, h.flatTop),
+          )
         : [];
       const sum = (ps: readonly Prism[]) => ps.reduce((s, p) => s + prismVolume(p), 0);
       return { span: x.span, band: b.band, volume: (sum(x.prisms) - sum(over)) / M3 };
@@ -257,7 +261,7 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
   const holeMm2 = (o: Opening) => openingAreaMm2(m, o) * (shares.get(o.id) ?? 1);
   const lengthMm = pathLength(geom.faces.axis);
   const deductMm2 = deducted.reduce((s, o) => s + holeMm2(o), 0) * widthAt(w, geom.section.faces.axis);
-  const layers = [...wallLayers(m, w, { h: wh, openings, deducted, holeMm2 }), ...plateFill(m, w)];
+  const layers = [...wallLayers(m, w, { h: wh, openings, deducted }), ...plateFill(m, w)];
   const outlinePlan = geom.outlines.reduce((s, p) => s + Math.abs(signedArea(p)), 0);
   // Stěna pod střechou (střechy S3): objem z hranolů pod rovinami střechy, plocha boku = objem / tloušťka.
   const body = wallBodyPrisms(m, w, geom.outlines, wh.bottom, wh.flatTop);

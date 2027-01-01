@@ -8,6 +8,7 @@ import type { WallGeometry } from '../wall/geometry.ts';
 import { wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { plateFillPrisms } from './attach.ts';
+import { fillWithoutOpenings } from './plate-openings.ts';
 import { plateZone } from './plate-zone.ts';
 import type { Prism } from './prisms.ts';
 
@@ -42,7 +43,7 @@ export function plateFillLayers(
   return g.layers.flatMap(({ span, polygons }, layer) => {
     if (span.layer.function !== 'core') return [];
     if (!polygons.some((p) => polygonsArea(clipRect(planePolygon(p), zone.core)) > 1)) return [];
-    const prisms = plateFillPrisms(model, wall, polygons, bottom, flatTop);
+    const prisms = fillWithoutOpenings(model, wall, plateFillPrisms(model, wall, polygons, bottom, flatTop));
     return prisms.length ? [{ layer, span: plateFillSpan(model, wall, span), prisms }] : [];
   });
 }

@@ -17,6 +17,7 @@ import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallTop } from '../wall-height/base-slab.ts';
 import { beamStops, type TopStop } from './beam-stops.ts';
+import { isAlong } from './flat-beam.ts';
 import type { WallGap } from './stop-columns.ts';
 import { fillPrisms, platePrisms } from './plate-prisms.ts';
 import { plateZone, type PlateZone } from './plate-zone.ts';
@@ -123,9 +124,14 @@ export function wallBodyPrisms(
 
 /** Pruhy izolace okapových zdí napojených v rohu: štít v nich dojde stejně vysoko jako ony. */
 function gableZones(model: Model, wall: Wall): NonNullable<PlateZone['outer']>[] {
-  if (!wall.roofAttach) return [];
+  if (!wall.roofAttach || wall.path.kind !== 'line') return [];
+  const { start, end } = wall.path;
+  const l = dist(start, end) || 1;
+  const dir = { x: (end.x - start.x) / l, y: (end.y - start.y) / l };
   return joinedWalls(model, wall).flatMap((id) => {
     const eave = model.elements[id] as Wall;
+    // Zeď, která pokračuje rovně dál, má vlastní nastavení i pruh.
+    if (isAlong(eave.path.start, eave.path.end, { dir, thickness: 0 })) return [];
     return plateZone(model, eave)?.outer ?? [];
   });
 }

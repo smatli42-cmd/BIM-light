@@ -3,7 +3,7 @@
 // střechy nad krokvemi a místo kolem pozednice vyplní izolace. Zóny jsou pruhy v půdorysu, takže je stejně čte každý
 // výstup, ať se ptá na vrstvu nebo na celou zeď. Nic se neukládá (základ 4).
 import { allBeams } from '../beam/queries.ts';
-import { clipRect, planePolygon, polygonsArea } from '../covering/polygon.ts';
+import { clipRect, planePolygon, polygonsArea, unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import { dist, dot, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { joinedWalls } from '../junction/joined.ts';
@@ -253,5 +253,12 @@ export const roofPlateStrips = (model: Model, roof: Roof): (readonly Vec2[])[] =
     .filter((w) => w.roofAttach?.roofId === roof.id && w.variant.kind === 'main')
     .flatMap((w) => {
       const outer = plateZone(model, w)?.outer;
-      return outer ? [outer.strip] : [];
+      if (!outer) return [];
+      // Pozednice smí přečnívat za štít nebo přes přerušenou nadezdívku: krokve ustoupí jen skutečné zdi.
+      const walls = [w, ...joinedWalls(model, w).map((id) => model.elements[id] as Wall)];
+      const own = walls
+        .flatMap((x) => wallGeometry(model, x, Number.NEGATIVE_INFINITY).outlines)
+        .flatMap((r) => clipRect(planePolygon(r), outer.strip))
+        .filter((p) => polygonsArea([p]) > MIN_AREA);
+      return own.reduce<PlanePolygon[]>((all, p) => unionAll(all, [p]), []).map((p) => p.outer);
     });
