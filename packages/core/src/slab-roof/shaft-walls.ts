@@ -91,17 +91,16 @@ function edgeParts(
   return { parts: sides.flatMap((x) => x.parts), strips: sides.flatMap((x) => x.strips) };
 }
 
-/** Zbytky zdí na kraji stropu kratší než jejich tloušťka (konec zdi kousek za výřezem): sloupek by prorazil izolaci. */
-function stubs(
-  walls: readonly RoofWall[],
-  rest: readonly PlanePolygon[],
-  edge: readonly (readonly Vec2[])[],
-) {
-  const at = edge.map((outer) => ({ outer, holes: [] }));
+/**
+ * Konce zdí, které na kraji stropu zasáhnou pod něj o méně než svou tloušťku (i o milimetr): sloupek by prorazil izolaci.
+ * Zeď celá pod stropem krátký konec nemá.
+ */
+function stubs(walls: readonly RoofWall[], rest: readonly PlanePolygon[]): PlanePolygon[] {
   return walls.flatMap((w) => {
     const ring = planePolygon(w.ring);
-    if (polygonsArea(intersectPolys(at, ring)) < TINY) return [];
-    return intersectPolys(rest, ring).filter((p) => polygonsArea([p]) < w.width * w.width);
+    const under = intersectPolys(rest, ring);
+    if (polygonsArea(ring) - polygonsArea(under) < TINY) return [];
+    return under.filter((p) => polygonsArea([p]) < w.width * w.width);
   });
 }
 
@@ -127,7 +126,6 @@ export function openToRoof(
   const rest = first.length ? difference(solid, first) : solid;
   const beside = difference(rest, outer(edges.flatMap((e) => e.strips)));
   const corners = first.length ? outer(walls.flatMap((w) => edgeParts(w, rest, beside).parts)) : [];
-  const edge = [...first, ...corners];
   const left = corners.length ? difference(rest, corners) : rest;
-  return [...shafts, ...edge, ...outer(stubs(walls, left, [...shafts, ...edge]))];
+  return [...shafts, ...first, ...corners, ...outer(stubs(walls, left))];
 }

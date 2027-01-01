@@ -111,3 +111,37 @@ describe(P, () => {
     expect(under({ f, roofId, walls: [id] }, p)).toBeGreaterThan(under(free, p) + 100);
   });
 });
+
+describe('nález z praxe 1. 1. / zeď končící na hraně stropu', () => {
+  /** Valba se stropem jen v pravé části domu; zeď do něj zleva zasáhne o `over` mm. */
+  function atEdge(over: number, joined: boolean) {
+    const f = fixture();
+    const { storeyId } = f;
+    const [roofId = ''] = f.run('roof.create', {
+      ...{ storeyId, typeId: 'roof-type-tiles-240', shape: 'hip', slope: 22, refOffset: 2409 },
+      rect: { a: vec(0, 0), b: vec(LONG, WIDE) },
+    });
+    if (joined) {
+      const [slabId = ''] = f.run('slab.create', {
+        ...{ storeyId, typeId: 'slab-type-ceiling-attic', slabFunction: 'ceiling', topOffset: 3214 },
+        rect: { a: vec(5000, 800), b: vec(LONG - 800, WIDE - 800) },
+      });
+      f.run('slab.joinRoof', { slabId, roofId });
+    }
+    const id = f.line(vec(3000, 3000), vec(5000 + over, 3000));
+    f.run('wall.attachRoof', { wallIds: [id], roofId });
+    return { f, roofId, walls: [id] };
+  }
+
+  it.each([0, 0.02, 1, 9, 150])('konec přes hranu o %s mm nevyskočí, řez, 3D i výkaz', (over) => {
+    const [plain, own] = [atEdge(over, false), atEdge(over, true)];
+    expect(top3d(own)).toBeCloseTo(top3d(plain), 0);
+    for (const of of ['3d', 'schedule'] as const) expect(volume(own, of)).toBeCloseTo(volume(plain, of), 4);
+    const p = vec(4990, 2900);
+    expect(cutTop(own, p)).toBeCloseTo(cutTop(plain, p), 0);
+  });
+
+  it('zeď, která pod strop zasáhne víc než svou tloušťkou, jde dál až k vrstvám nad ním', () => {
+    expect(top3d(atEdge(1000, true))).toBeGreaterThan(top3d(atEdge(1000, false)) + 100);
+  });
+});

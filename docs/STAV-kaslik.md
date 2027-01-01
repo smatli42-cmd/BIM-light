@@ -78,6 +78,8 @@ Rozhodl Code (potvrdil uživatel 1. 1. 2027):
    mezi zdí a výřezem a konec zdi kratší než její tloušťka se bere jako součást kraje, izolaci neprorazí.
 3. Příčka s pevnou výškou vyřízne mezi koncem rovného stropu a čelem kaslíku i vrstvy střechy, do své výšky a podle pořadí
    spojování jako strop. Platí pro obě volby čela. Za kaslíkem v šikmině střechu dál neřeže, tam se ke střeše připojí.
+4. Zeď připojená ke střeše, která pod okraj rovného stropu zasáhne o méně než svou tloušťku, končí celá u podhledu šikminy.
+   Delší část pod stropem jde jako dřív až k vrstvám nad ním.
 
 ## Otevřené
 
