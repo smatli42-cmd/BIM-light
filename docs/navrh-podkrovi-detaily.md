@@ -1,6 +1,6 @@
 # Detaily podkroví: pozednice, věnec, okap a podhled vikýře, kaslík
 
-Stav: **návrh k rozhodnutí, 1. 1. 2027.** Nic z toho, co je označené jako nové, zatím není naprogramované. Obrázky jsou vlastní schémata, míry
+Stav: **návrh z 1. 1. 2027.** Kapitola 1 (zeď pod pozednicí) je hotová a schválená uživatelem 1. 1. 2027. Obrázky jsou vlastní schémata, míry
 v příkladech jsou vymyšlené.
 
 ## Shrnutí na jednu obrazovku
@@ -209,9 +209,10 @@ vyjde, dno druhého kaslíku ale přepiš ručně na stejnou výšku. V místě 
 ## Rozhodl Code (změnitelné)
 
 1. Věnec je vlastnost **zdi**, ne jejího typu. Stejné zdivo bývá jednou pod věncem a jednou pod deskou a typů by bylo dvakrát tolik.
-2. Výplň kolem pozednice je z materiálu izolace zdi; nemá-li zeď izolaci, minerální vata.
+2. Výplň kolem pozednice je z materiálu izolace zdi; nemá-li zeď izolaci, minerální vata. *Potvrdil uživatel 1. 1. 2027.*
 3. Pozednice je trám s rolí *Pozednice* v ploše nosné vrstvy. Ostatní trámy zeď zastaví jen ve své šířce jako dnes.
-4. Štítové zdi se nemění.
+   *Potvrdil uživatel 1. 1. 2027.*
+4. Štítové zdi se nemění. *Potvrdil uživatel 1. 1. 2027.*
 5. Okap zadává výška čela, ne výška podhledu. Čelo je vidět na fasádě a architekt ho kreslí jako první.
 6. Na bocích vikýře jde podhled okapu ve sklonu, vodorovný je jen vpředu.
 7. Podhled vikýře je ve výchozím stavu vypnutý, aby se hotové vikýře nezměnily.

@@ -351,7 +351,7 @@ Stěny Z1:
 3. Štít nad stropem napojeným na střechu jde až ke krytině: nad stropem platí spodní líc zbylých vrstev střechy (DP-4).
 4. Kontrola překryvu bere i výšku: zdi jednoho podlaží nad sebou nejsou překryv (DP-11).
 5. Nosná vrstva končí rovně pod pozednicí v celé své šířce, vrstvy vně jdou pod bednění a místo kolem pozednice vyplní
-   izolace (uživatel 1. 1. 2027 „Ano, u všech“, [návrh](navrh-podkrovi-detaily.md) 1; mění DP-16 z 22. 12. 2026, kdy byla
+   izolace (uživatel 1. 1. 2027 „Ano, u všech“, [návrh](navrh-podkrovi-detaily.md) 1; nahrazuje DP-16 z 22. 12. 2026, kdy byla
    rovná jen koruna přímo pod pozednicí – ta podoba je volba *ke sklonu*). Jiný vodorovný trám podél zdi (kleštiny ve
    štítu) zastaví zeď dál jen ve své šířce; v rohu pod štítem, o který pozednice končí, je koruna rovná v celé tloušťce.
 6. Kontrola modelu nehlásí jako nenapojený konec stěny, který napojit nejde nebo se nemá (revize 2026-12-29): stěny
@@ -368,7 +368,7 @@ Stěny Z1:
    u čela připojeného ke střeše rozhoduje koruna zdiva jako dosud (`junction/bare.ts`).
 9. Pohled a stěna za rovinou řezu: vrstvy vytažené nad zdivo patří k obrysu stěny a zakryjí, co je za nimi, jako ve 3D
    (nález z praxe 1. 1. 2027, `section/raised-layers.ts`). Vrstvy stažené pod spodek stěny v pohledu dál nejsou.
-10. Zeď pod pozednicí (1. 1. 2027, `wall-roof/plate-zone.ts`, formát 206, scéna `?ukazka=zed-pozednice`): platí, jen kde
+10. Zeď pod pozednicí (potvrdil uživatel 1. 1. 2027 „Schvaluji obojí“, `wall-roof/plate-zone.ts`, formát 206, scéna `?ukazka=zed-pozednice`): platí, jen kde
    pozednice po délce opravdu leží, u konce zdi i v rohu; přerušená pozednice (vikýř) nechá zeď mezi kusy jako bez ní.
    Štít v rohu dojde vedle izolace okapové zdi také pod bednění, aby mezi nimi nezůstala díra. Výplň se počítá do objemu
    zdi a ve výkazu má vlastní řádek. Přenést vlastnosti (pipeta) bere i tuto volbu.

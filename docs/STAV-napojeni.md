@@ -52,8 +52,8 @@ Aktualizuje Claude Code. Souhrn je v `docs/STAV.md`; pravidlo v `docs/katalog-kr
    (projekce) bere obrys spodního pásu (rozdíl jen uvnitř rohu). Výkaz objemů a IFC jdou od 2026-12-29 po výškových
    pásech stejně jako 3D.
 6. **Výška napojené stěny** pro pásy = nejvyšší bod jejího vršku; u štítu, o který končí pozednice, spodní líc
-   pozednice (`crownAtGable`). Stěna pod pozednicí proto končí v celém rohu na spodním líci pozednice, i když
-   vedle pozednice jde až k šikmině (DP-16).
+   pozednice (`crownAtGable`). Stěna pod pozednicí proto končí v celém rohu na spodním líci pozednice, stejně
+   jako celá nosná vrstva zdi (uživatel 1. 1. 2027; dřív šla vedle pozednice až k šikmině, DP-16).
 7. **Konec pozednice** se hledá u stěn napříč (odchylka nad 15°), jen přímých, na stejném podlaží; konec musí
    ležet v tloušťce stěny (pozednice do rohu). Zarážka koruny se za konec o štít prodlouží o 2 × tloušťku štítu.
 8. Přesah pozednice do štítu: v okně průvodce krovu (Vaznice) a parametr `overhang` u `beam.onWall`; v info boxu
