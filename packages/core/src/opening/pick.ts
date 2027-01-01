@@ -15,22 +15,36 @@ import { openingOutline } from './draw.ts';
 import { openingsOf } from './geometry.ts';
 import type { Opening } from './types.ts';
 
-/** Otvor pod bodem (uvnitř jeho obrysu v tloušťce stěny, nebo do `tol` od něj), nebo null. */
-export function openingAt(given: Model, view: View, p: Vec2, tol: number): Id | null {
-  const model = usableModel(given);
-  for (const o of Object.values(model.openings)) {
-    if (!isSelectable(model, view, o.id) || o.variant.kind !== 'main') continue;
-    const poly = openingOutline(model, o);
-    if (pointInPolygon(p, poly)) return o.id;
-    const edges = poly.map((a, i) => ({
-      kind: 'line' as const,
-      start: a,
-      end: poly[(i + 1) % poly.length] as Vec2,
-    }));
-    if (edges.some((e) => nearestOnPath(e, p).distance <= tol)) return o.id;
-  }
-  return null;
+/** Je bod uvnitř obrysu (0), do `tol` od něj (1), nebo mimo (null)? */
+function nearness(poly: readonly Vec2[], p: Vec2, tol: number): 0 | 1 | null {
+  if (pointInPolygon(p, poly)) return 0;
+  const near = poly.some((start, i) => {
+    const end = poly[(i + 1) % poly.length] as Vec2;
+    return nearestOnPath({ kind: 'line', start, end }, p).distance <= tol;
+  });
+  return near ? 1 : null;
 }
+
+/**
+ * Všechny otvory pod bodem (v obrysu v tloušťce stěny, nebo do `tol` od něj) v pořadí přednosti kliku: s oknem nebo
+ * dveřmi před prázdným, pak ten, ve kterém bod leží, pak užší. Pod vikýřem leží okno čelní stěny nad dlouhým
+ * prázdným otvorem obvodové stěny.
+ */
+export function openingsUnder(given: Model, view: View, p: Vec2, tol: number): Id[] {
+  const model = usableModel(given);
+  return Object.values(model.openings)
+    .flatMap((o) => {
+      if (!isSelectable(model, view, o.id) || o.variant.kind !== 'main') return [];
+      const near = nearness(openingOutline(model, o), p, tol);
+      return near === null ? [] : [{ o, near, empty: o.fill ? 0 : 1 }];
+    })
+    .sort((a, b) => a.empty - b.empty || a.near - b.near || a.o.width - b.o.width)
+    .map(({ o }) => o.id);
+}
+
+/** Otvor, který vezme klik v bodě, nebo null. */
+export const openingAt = (model: Model, view: View, p: Vec2, tol: number): Id | null =>
+  openingsUnder(model, view, p, tol)[0] ?? null;
 
 export interface OpeningSnap {
   /** Poloha počátku otvoru po přichycení (mm od začátku referenční čáry). */

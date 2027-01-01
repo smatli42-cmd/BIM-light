@@ -20,7 +20,7 @@ import {
 import type { Session } from '../../../session/session.ts';
 import type { PointerInfo } from '../../types.ts';
 import { drainUnder } from './drain-ops.ts';
-import { openingUnder, wallsUnder } from './under.ts';
+import { openingsUnderCursor, wallsUnder } from './under.ts';
 
 export function allUnder(s: Session, p: PointerInfo): Id[] {
   if (s.screen.isolate) return [];
@@ -28,11 +28,10 @@ export function allUnder(s: Session, p: PointerInfo): Id[] {
   const px = (n: number) => s.viewport.px(n);
   const slabs = s.filter.slabs;
   const rooms = s.filter.rooms;
-  const opening = openingUnder(s, p);
   const drain = drainUnder(s, p);
   return [
     ...(drain ? [drain] : []),
-    ...(opening ? [opening] : []),
+    ...openingsUnderCursor(s, p),
     ...(slabs ? roofsAt(m, v, p.world, px(3), false) : []),
     ...beamsAt(m, v, p.world, px(3)),
     ...wallsUnder(s, p),

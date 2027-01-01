@@ -5,7 +5,7 @@ import { pickFace, selectableWallGeometry, type Id, type Vec2 } from '@bim-light
 import { rotateFurniture } from './item-ops.ts';
 import { drainUnder } from './drain-ops.ts';
 import { electroUnder, flipElectro } from './electro-ops.ts';
-import { openingUnder, wallsUnder } from './under.ts';
+import { openingsUnderCursor, openingUnder, wallsUnder } from './under.ts';
 import { afterPick, selectedIds, withGroupOrigin } from '../../../session/groups.ts';
 import { editOnDouble } from '../../../session/group-actions.ts';
 import { openPieceOnDouble } from '../../../session/assembly-add.ts';
@@ -248,7 +248,8 @@ export class SelectTool implements Tool {
     if (hit?.kind === 'grip' && (hit.grip.end === 'start' || hit.grip.end === 'end'))
       return nodeMenu(s, hit.grip.wallId, hit.grip.end, p.screen);
     if (this.faceOfSelected(p, (face, id) => edgeMenu(s, id, face, p, (m) => (this.mode = m)))) return;
-    const op = openingUnder(this.s, p);
+    // Otvor vybraný přes Tab zůstane, i když nad ním leží okno.
+    const op = openingsUnderCursor(s, p).find((x) => s.selection.openings.includes(x)) ?? openingUnder(s, p);
     if (op) {
       if (!s.selection.openings.includes(op)) s.selection.only('openingIds', [op]);
       return openingMenu(s, op, p.screen);
