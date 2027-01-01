@@ -48,6 +48,18 @@ function merged(pieces: readonly CutPiece[]): CutPiece[] {
   });
 }
 
+const reach = (p: CutPiece) => box(p.shapes.flatMap((s) => s.outer));
+
+/**
+ * Kousek vrstvy, ke kterému patří pás zateplení v ostění `p`: ten, kterého se dotýká (ve stěně s více výškovými pásy je
+ * parapet a nadpraží zvlášť), jinak první; -1 = žádný.
+ */
+export function stripBody(pieces: readonly CutPiece[], p: CutPiece): number {
+  const own = (q: CutPiece) => !q.strip && q.layer === p.layer && q.materialId === p.materialId;
+  const near = pieces.findIndex((q) => own(q) && touches(reach(q), reach(p)));
+  return near < 0 ? pieces.findIndex(own) : near;
+}
+
 type Groups = ReadonlyMap<number, readonly number[]>;
 
 /** Pokračuje vrstva `a` nad hranicí výškových pásů jako `b`? Izolace jen beze změny tloušťky a polohy. */

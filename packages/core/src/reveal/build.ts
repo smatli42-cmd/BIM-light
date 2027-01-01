@@ -20,6 +20,7 @@ import { isShaped, profileOf, type Profile } from '../window/cut.ts';
 import { fillPlace, type FillPlace } from '../window/place.ts';
 import { STRAIGHT, type WindowType } from '../window/types.ts';
 import { shadingBox, type ShadingBox } from '../window/shading/box.ts';
+import { filledByWall } from './filled.ts';
 import { hiddenReveal } from './hidden.ts';
 import { revealStack, type Inset, type RevealKind, type RevealSide, type RevealStack } from './stack.ts';
 
@@ -51,6 +52,8 @@ export interface OpeningReveal {
   /** Kastlík venkovního stínění; null = okno bez stínění. */
   readonly shading: ShadingBox | null;
 }
+
+const ALL_KINDS: ReadonlySet<RevealKind> = new Set(['insulation', 'finish']);
 
 /** Zástupný typ prázdného otvoru: obdélník s rovným ostěním bez rámu. */
 const VOID_TYPE = {
@@ -149,7 +152,8 @@ function build(model: Model, o: Opening, wall: Wall): OpeningReveal | null {
   if (o.kind !== 'through') return null;
   const place = fillPlace(model, o) ?? voidPlace(model, o, wall);
   // Styl pohledu smí omítku nebo zateplení v ostění skrýt (style.ts): vrstva pak končí na hraně otvoru.
-  const hide = hiddenReveal(o);
+  // V otvoru vyplněném jinou stěnou (čelo vikýře) ostění není (filled.ts).
+  const hide = filledByWall(model, o, wall) ? ALL_KINDS : hiddenReveal(o);
   const layers = frameLayers(model, wall, fracAt(wall, (place.s0 + place.s1) / 2)).map((l) =>
     hide.has(l.insulation ? 'insulation' : 'finish') ? { ...l, reveal: 'stop' as const } : l,
   );

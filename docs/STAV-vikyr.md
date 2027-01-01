@@ -24,6 +24,13 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Hotovo
 
+### Nadezdívka pod rohem čela a boční zdi (nález 2027-01-01, opraveno 2027-01-01)
+
+- U čela v líci fasády býval pod šikminou od podlahy trojúhelníkový výřez, protože boční zeď začíná až na střeše. Čelo teď
+  pod ní končí rovně u nadezdívky, nad ní zůstává spojené s boční zdí. Boční zeď má v tloušťce čela vodorovný spodek.
+- Omítka v ostění přerušené nadezdívky tam není, zdi na sebe dosedají. Platí i pro odpojený vikýř, čelo na střeše se
+  nemění. Jen výpočet (`wall-roof/corner-foot.ts`, `reveal/filled.ts`), hlídá `dormer/corner-foot.test.ts`.
+
 ### Podhled pod boční zdí vikýře (bod 5 nálezů ze skutečného projektu, 2027-01-01, potvrzeno uživatelem 1. 1. 2027) – scéna `?ukazka=podhled-bok-vikyre`
 
 - U vikýře v líci fasády jde obložení šikminy, rovný strop s vatou i kaslík na trám pod boční zdí dál až k jejímu vnitřnímu
@@ -307,9 +314,6 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
 
 ## Otevřené
 
-- **Díra v nadezdívce pod rohem čela a boční zdi** (nález 2027-01-01, stejně i ve vydání 5, neopraveno): čelo v líci fasády je
-  s boční zdí spojené šikmo, boční zeď ale začíná až na střeše. Pod ní zůstane od podlahy po šikminu trojúhelníkový výřez bez
-  zdiva. Čekalo se: pod šikminou čelo končí rovně u nadezdívky. Vidět zevnitř ve 3D ve scéně `?ukazka=podhled-bok-vikyre`.
 - **Etapy 2–4 pozastaveny 2026-12-01 – uživatel studuje skladby vikýře; nepokračovat bez jeho pokynu.**
 - **Návrh dalšího postupu** `docs/navrh-vikyre.md`: cesta A schválena (2026-12-01), etapa 1 hotová; otázky 2–5
   čekají na potvrzení (Rozhodl Code 12–15). Další: **etapa 2 – krov vikýře** (pozednice čela, zdvojené krajní

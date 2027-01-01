@@ -4,9 +4,8 @@
 import type { Absence } from '../junction/absence.ts';
 import { joinedWalls } from '../junction/joined.ts';
 import type { Model } from '../model/types.ts';
-import { wallHeight } from '../wall-height/resolve.ts';
 import { wallCutRelation } from './cut.ts';
-import { bareTop, cladOver, topBeside } from './presence.ts';
+import { bareTop, bottomBeside, cladOver, topBeside } from './presence.ts';
 import { absenceAt, standersAt } from './standing.ts';
 import type { Wall } from './types.ts';
 
@@ -20,14 +19,13 @@ export function absentAtCut(model: Model, wall: Wall, cutPlane?: number): Absenc
   const level = (model.storeys[wall.storeyId]?.elevation ?? 0) + cutPlane;
   const out = joined.filter((id) => {
     const other = model.elements[id] as Wall;
-    const h = wallHeight(model, other);
-    return h.bottom > level + EPS || topBeside(model, other, wall) < level - EPS;
+    return bottomBeside(model, other, wall) > level + EPS || topBeside(model, other, wall) < level - EPS;
   });
   if (!out.length) return undefined;
   const bare = out.filter((id) => {
     const other = model.elements[id] as Wall;
     return (
-      wallHeight(model, other).bottom <= level + EPS && (bareTop(model, other, wall) ?? -Infinity) > level
+      bottomBeside(model, other, wall) <= level + EPS && (bareTop(model, other, wall) ?? -Infinity) > level
     );
   });
   const missing = out.filter((id) => !bare.includes(id));

@@ -11,7 +11,7 @@ import { MAX_BUILDUP, standsOnWall } from '../wall-height/base-slab.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
 import { bandIndexAtLevel, isStackedWall, modelAtLevel, wallAtBand } from './band-model.ts';
 import { wallGeometry, type WallGeometry } from './geometry.ts';
-import { bareTop, cladOver, topBeside } from './presence.ts';
+import { bareTop, bottomBeside, cladOver, topBeside } from './presence.ts';
 import { ringLevel, withRing } from '../ring-beam/level.ts';
 import { absenceAt, standersAt } from './standing.ts';
 import type { Wall } from './types.ts';
@@ -41,13 +41,13 @@ function limitsOf(model: Model, wall: Wall) {
   const joined = joinedWalls(model, wall);
   const ranges = joined.map((id) => {
     const other = model.elements[id] as Wall;
-    const h = wallHeight(model, other);
     // Příčka od nosné desky, obvodová zeď patra až na zdi pod ní: v tom pruhu pokračuje obvod zdí nižšího
     // podlaží, takže napojení platí i tam (jinak by příčka prošla do fasády – fronta-nalezu-2 DP-6).
-    const gap = h.bottom - own.bottom;
+    const bottom = bottomBeside(model, other, wall);
+    const gap = bottom - own.bottom;
     const carried = gap > EPS && gap <= MAX_BUILDUP && standsOnWall(model, other);
     const top = topBeside(model, other, wall);
-    return { id, bottom: carried ? own.bottom : h.bottom, top, bare: bareTop(model, other, wall) ?? top };
+    return { id, bottom: carried ? own.bottom : bottom, top, bare: bareTop(model, other, wall) ?? top };
   });
   const short = ranges.filter((r) => r.bottom > own.bottom + EPS || r.top < own.top - EPS).map((r) => r.id);
   const standers = standersAt(model, wall, new Set(short), joined);

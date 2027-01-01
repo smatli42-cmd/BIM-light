@@ -7,6 +7,7 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { layeredTop, wallHeight } from '../wall-height/resolve.ts';
 import { crownAtGable } from '../wall-roof/attach.ts';
+import { footBeside } from '../wall-roof/corner-foot.ts';
 import { plateZone } from '../wall-roof/plate-zone.ts';
 import type { Wall } from './types.ts';
 
@@ -16,6 +17,10 @@ const endsAt = (model: Model, wall: Wall, hostId: Id): boolean =>
     const n = endNode(model, wall.id, e);
     return n.kind === 'tee' && n.hostId === hostId;
   });
+
+/** Spodek stěny `other` (mm nad ±0), jak ho vidí napojená stěna `wall`: stěna na střeše začíná až na ní (boční zeď vikýře). */
+export const bottomBeside = (model: Model, other: Wall, wall: Wall): number =>
+  Math.max(wallHeight(model, other).bottom, footBeside(model, other, wall) ?? -Infinity);
 
 /** Vršek stěny `other` (mm nad ±0), jak ho vidí napojená stěna `wall`. */
 export function topBeside(model: Model, other: Wall, wall: Wall): number {

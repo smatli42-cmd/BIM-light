@@ -1,6 +1,6 @@
 # Co je nového ve vydání 6
 
-> Koncept k vydání 6. Zkoušeno na souborech z vydání 1 až 5 a na vymyšleném podkroví.
+> Zkoušeno na souborech z vydání 1 až 5 a na vymyšleném podkroví.
 
 **Než začneš:** ulož si kopii rozdělaného souboru `.bim`. Co jednou uložíš ve vydání 6, starší vydání 5 už neotevře.
 Soubory z vydání 1 až 5 se otevřou samy, nic se v nich neztratí.
@@ -26,6 +26,8 @@ Po otevření se samo změní tohle. Kreslit znovu není třeba nic:
    střechy nejsou silné čáry navíc.
 6. **Podhled pod boční zdí vikýře** jde u vikýře v líci fasády dál až k jejímu vnitřnímu líci a zeď začíná nad ním. Dřív
    tam pás sádrokartonu chyběl a desky kaslíku zasahovaly do zdi. Desek a vaty je proto ve výkazu o něco víc.
+7. **Roh čela a boční zdi vikýře:** u vikýře v líci fasády chyběl pod šikminou od podlahy kus zdi. Nadezdívka tam teď
+   pokračuje až k čelu, ve výkazu přibude trochu zdiva a izolace.
 
 Vzhled uložených sad se nemění.
 

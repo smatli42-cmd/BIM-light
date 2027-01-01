@@ -96,9 +96,8 @@ describe(Z, () => {
     const gap = Object.values(s.f.model.openings).find((o) => s.walls.includes(o.hostId));
     expect(gap).toBeTruthy();
     const reveal = openingReveal(s.f.model, gap!, s.f.wall(gap!.hostId));
-    // Omítka zalomená do ostění zůstává po stranách, nahoře žádná vrstva otvor nezmenší.
-    expect(reveal!.stack.own.some((o) => o.side > 0)).toBe(true);
-    expect(reveal!.stack.own.every((o) => !o.top)).toBe(true);
+    // Otvor vyplňuje čelo, zdi na sebe dosedají: omítka do ostění nejde po stranách ani nahoře.
+    expect(reveal!.stack.own.every((o) => !o.side && !o.top)).toBe(true);
     expect(checkRingBeams(s.f.model).filter((x) => x.kind === 'openingInRing')).toEqual([]);
   });
 

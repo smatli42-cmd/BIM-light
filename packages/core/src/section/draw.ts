@@ -13,6 +13,7 @@ import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import { resolveGraphics } from '../style/graphics.ts';
 import type { Detail, ResolvedEffect } from '../style/types.ts';
+import { stripBody } from './cut-bands.ts';
 import { drawLookup } from '../view/draw-lookup.ts';
 import { detailOf } from '../view/effective.ts';
 import { annotationFacts } from './facts.ts';
@@ -90,9 +91,7 @@ function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): P
     lineItems.push({ elementId: it.elementId, look: cl, hiddenCaps: [] });
     it.pieces.forEach((p, k) => {
       // Pás zateplení v ostění patří do své vrstvy: mezi nimi čára není.
-      const body = p.strip
-        ? it.pieces.findIndex((q) => q.layer === p.layer && q.materialId === p.materialId)
-        : k;
+      const body = p.strip ? stripBody(it.pieces, p) : k;
       const layer = body < 0 ? k : body;
       for (const polygon of p.shapes.flatMap(simplePieces)) {
         linePieces.push({

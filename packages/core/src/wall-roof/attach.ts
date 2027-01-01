@@ -21,6 +21,7 @@ import { beamStops, type TopStop } from './beam-stops.ts';
 import { isAlong } from './flat-beam.ts';
 import type { WallGap } from './stop-columns.ts';
 import { fillPrisms, platePrisms } from './plate-prisms.ts';
+import { onCornerFeet } from './corner-foot.ts';
 import { plateZone, type PlateZone } from './plate-zone.ts';
 import { onBase, prismTopRange, type Prism } from './prisms.ts';
 import { roofTopsideOf, roofUnderside, steepOf, zAt, type RoofFace } from './underside.ts';
@@ -52,7 +53,7 @@ function attachedPrisms(
   const own = onBase(prisms, roofTopsideOf(model, roofBase.roofId), (f) =>
     cheekOffset(model, roofBase, steepOf(f)),
   );
-  return aboveCeilings(model, wall, own);
+  return aboveCeilings(model, wall, onCornerFeet(model, wall, own));
 }
 
 /** Nejnižší a nejvyšší bod vršku připojené stěny (mm nad ±0), bez vazby null. */
