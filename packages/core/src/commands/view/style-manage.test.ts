@@ -145,9 +145,7 @@ describe(`${K} / část 2.1 a 2.3: vlastnosti stylu`, () => {
     expect(switcherStyles(f.model.display).map((s) => s.name)).toEqual(['Elektro', 'Projekt', 'Nábytek']);
     f.run('style.setOptions', { styleId: f.style('Projekt'), hidden: true });
     f.run('style.setOptions', { styleId: f.style('Nábytek'), hidden: true });
-    expect(() => f.run('style.setOptions', { styleId: f.style('Elektro'), hidden: true })).toThrow(
-      /nabídce/,
-    );
+    expect(() => f.run('style.setOptions', { styleId: f.style('Elektro'), hidden: true })).toThrow(/nabídce/);
   });
 
   it(`${K} / část 2.1: výchozí filtr rekonstrukce stylu platí v pohledu, pohled ho smí přepsat i na „vše“`, () => {
