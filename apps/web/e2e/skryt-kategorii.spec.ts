@@ -5,8 +5,8 @@ import { clickAt, selection } from './helpers.ts';
 
 const R = 'navrh-hladiny-kategorie 4.7 (H3)';
 
-async function start(page: Page) {
-  await page.setViewportSize({ width: 1700, height: 1000 });
+async function start(page: Page, width = 1700) {
+  await page.setViewportSize({ width, height: 1000 });
   await page.goto('./?ukazka=skryt-kategorii');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().elements ?? {}).length > 0);
 }
@@ -17,6 +17,25 @@ async function pickBeam(page: Page) {
   expect((await selection(page)).beams).toHaveLength(1);
   await page.getByText('Výběr a zobrazení').click();
   await expect(page.getByTestId('hide-category')).toBeVisible();
+}
+
+/** Otevře nabídku a změří ji: uříznuté názvy a řádky, které přečnívají z okna nabídky do strany. */
+async function cutLabels(page: Page) {
+  await page.getByTestId('hide-category').click();
+  return page.getByTestId('hide-view-type').evaluate((item) => {
+    const menu = item.closest('.dropdown-menu')!;
+    const texts = [...menu.querySelectorAll<HTMLElement>('.menu-text')];
+    const cut = texts.filter((t) => t.scrollWidth > t.clientWidth || t.scrollHeight > t.clientHeight + 1);
+    // Nabídka širší než panel by ho posunula do strany.
+    let shifted = false;
+    for (let el = menu.parentElement; el; el = el.parentElement) shifted ||= el.scrollLeft > 0;
+    return {
+      rows: texts.length,
+      cut: cut.map((t) => t.textContent),
+      wide: menu.scrollWidth > menu.clientWidth,
+      shifted,
+    };
+  });
 }
 
 const openView = (page: Page, name: string) =>
@@ -57,3 +76,15 @@ test(`${R}: kategorie v celé sadě – i v jiném pohledu a ve 3D, v Projektu n
   await page.getByTestId('set-category-unhide-Krov').click();
   await expect(list(page)).toContainText('Skryté kategorie (1): Předměty');
 });
+
+for (const width of [1024, 1600])
+  test(`${R}: názvy v nabídce jsou celé i v okně ${width} px – trám i příčka`, async ({ page }) => {
+    await start(page, width);
+    await pickBeam(page);
+    expect(await cutLabels(page)).toEqual({ rows: 6, cut: [], wide: false, shifted: false });
+    await expect(page.getByTestId('hide-view-type')).toHaveText(/C24$/);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await clickAt(page, 3000, 1000);
+    expect(await cutLabels(page)).toEqual({ rows: 8, cut: [], wide: false, shifted: false });
+  });

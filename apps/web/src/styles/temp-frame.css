@@ -70,20 +70,23 @@
 }
 
 /* Nabídka Skrýt kategorii ▾ nepřesahuje úzký panel (jinak by se panel posouval do strany). */
-.temp-buttons > .dropdown > .dropdown-menu {
+[data-testid='temp-buttons'] > .dropdown {
+  flex: 1 1 100%;
+}
+[data-testid='temp-buttons'] > .dropdown > .dropdown-menu {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
 }
 
-/* Její řádky nemají ikonu ani zkratku: prázdné sloupce pryč, dlouhý název typu se zalomí. */
-.temp-buttons > .dropdown .menu-item {
+/* Její řádky (v info boxu i v panelu trámu) nemají ikonu ani zkratku: prázdné sloupce pryč, dlouhý název se zalomí. */
+.hide-category-menu .menu-item {
   grid-template-columns: 1fr;
 }
-.temp-buttons > .dropdown .menu-item > :not(.menu-text) {
+.hide-category-menu .menu-item > :not(.menu-text) {
   display: none;
 }
-.temp-buttons > .dropdown .menu-text {
+.hide-category-menu .menu-text {
   overflow-wrap: anywhere;
   white-space: normal;
 }

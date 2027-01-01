@@ -39,14 +39,14 @@ function HideMenu({ s, list, close }: { s: Session; list: readonly HideChoice[];
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => end.current?.scrollIntoView?.({ block: 'nearest' }), []);
   return (
-    <>
+    <div class="hide-category-menu">
       <MenuHead>V tomto pohledu</MenuHead>
       <Choices list={list} where="view" close={close} />
       <MenuSep />
       <MenuHead>V celé sadě {hideSetName(s)}</MenuHead>
       <Choices list={list} where="set" close={close} />
       <div ref={end} />
-    </>
+    </div>
   );
 }
 
