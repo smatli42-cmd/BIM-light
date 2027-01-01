@@ -42,6 +42,8 @@ export interface CutPiece {
   readonly strip?: true;
   /** Výškový pás skladby, kterému vrstva patří; chybí = stěna s jedním pásem a ostatní prvky. */
   readonly bandIndex?: number;
+  /** Čára vrstvy zvolená ve skladbě (layered/marks.ts); chybí = skladba žádnou nemá. */
+  readonly mark?: LayerMark;
   /** Díl střechy mimo vrstvy: krokev v přesahu, podbití, čelní prkno, žlab (náhled typu, type-cut/). */
   readonly part?: RoofPart;
 }
@@ -277,6 +279,7 @@ import { ceilingCut } from '../slab-roof/section.ts';
 import { isLayeredCeiling } from '../slab-roof/solids.ts';
 import { slopedSlabCut, type SlopedLayerCut } from '../flat-roof/section.ts';
 import { copingCut, upturnCut, type ParapetCut } from '../parapet/section.ts';
+import type { LayerMark } from '../layered/marks.ts';
 import { keptLayers, type LayerScope } from '../layered/scope.ts';
 import type { LayerFunction, WallLayer } from '../wall-type/types.ts';
 

@@ -125,4 +125,18 @@ Stěna z ukázky: hlavní pás omítka 10 · zdivo 300 · izolace 160 · omítka
 26. **Hlavní pás je výchozí:** příkaz vrstvy bez čísla pásu mění hlavní pás, tloušťka stěny je tloušťka hlavního pásu
     a „líc jádra“ se řídí jádrem hlavního pásu. Přetřený líc soklu jde při dělení a mazání pásů se svým pásem.
 
+## Čára vrstvy v řezu (formát 211, náhled `nahledy/cara-vrstvy`)
+
+Přání uživatele 1. 1. 2027: ve Studii oddělit čárou jen zvolenou vrstvu, nejlépe u každé skladby. Praxe: Archicad má
+u kompozitu vlastní pero pro každou hranici vrstev (co vidět nemá, schovává se bílým perem), Revit má vrstvu *Membrane*
+s nulovou tloušťkou, tedy jednu čáru.
+
+27. **Čáru drží vrstva** (`WallLayer.line`: `inner` spodní / vnitřní hrana, `outer` horní / vnější), ne hranice mezi dvěma
+    vrstvami: při přesunu vrstvy jde s ní. Jedna vrstva má čáru nejvýš na jedné hraně, druhou dá soused.
+28. **Fólie do 5 mm** je jedna čára. Druhou hranu nekreslí ani sada se zapnutými hranicemi vrstev.
+29. **Podél obrysu se čára tenké vrstvy neopakuje** (vzduchová mezera nad stropem), trámy a pozednice ji přeruší.
+30. **Stejný materiál dvou prvků** čáru nedostane, plocha je tam jedna.
+31. **Pero** je pero vrstev prvku. Čáry vypíná položka kresby `wall.mark`, `slab.mark`, `roof.mark`, tovární zapnutá.
+32. **Rozdělená vrstva** má čáru dál jen na své původní hraně, kopie vrstvy také.
+
 Výpočet U je jeden (`thermalOf`), berou ho i popisky a výkaz stěn (`wallUValue`).

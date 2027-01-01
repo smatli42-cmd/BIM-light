@@ -51,6 +51,16 @@ export function layeredItems<K extends LayeredKind>(kind: K, w: Words) {
     },
     {
       ...base,
+      key: `${kind}.mark` as const,
+      label: `Čáry vrstev zvolené ve skladbě ${w.of}`,
+      description:
+        `${where}: čára na hraně vrstvy, která ji má ve skladbě zapnutou (fólie, hranice bednění a izolace), i když ` +
+        'jsou hranice vrstev skryté. Skrytá = platí jen hranice vrstev.',
+      line: 'layer',
+      defaults: ALWAYS,
+    },
+    {
+      ...base,
       key: `${kind}.core` as const,
       label: `Hranice nosného jádra ${w.of}`,
       description:

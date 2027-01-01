@@ -7,7 +7,7 @@ import type { StageSize } from '../type-editor/shell/types.ts';
 import { picture, rect, uid, type Mapper } from '../window-picture/base.ts';
 import { Ink, layerShape, typeOutline } from './layer-shape.ts';
 import { breakEdge, chain, flag, note } from './notes.ts';
-import { boundsOf, keyOf, layerViews } from './rows.ts';
+import { boundsOf, keyOf, layerViews, lineStops } from './rows.ts';
 
 export interface WallPicture {
   readonly m: Model;
@@ -50,6 +50,9 @@ export function wallCutPicture(p: WallPicture, { w, h }: StageSize): string {
     floorInside(x1, yf, w - 14, y1) +
     typeOutline(cut.own, map) +
     drawn(ink, cut.own, layers.length, map) +
+    lineStops(ls, xs)
+      .map((x) => line('lml', [x, y0], [x, y1]))
+      .join('') +
     breakEdge([x0 - 8, y0], [x1 + 8, y0], [0, -9]) +
     breakEdge([x0 - 8, y1], [w - 12, y1], [0, 9]);
   const yl = y0 + (y1 - y0) * 0.46;

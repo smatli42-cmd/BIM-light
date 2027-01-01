@@ -14,6 +14,7 @@ export * as scenes_atyp from './scenes-atyp.ts';
 export * as scenes_calouneni from './scenes-calouneni.ts';
 export * as scenes_calouneny_panel from './scenes-calouneny-panel.ts';
 export * as scenes_cara_nad_rezem from './scenes-cara-nad-rezem.ts';
+export * as scenes_cara_vrstvy from './scenes-cara-vrstvy.ts';
 export * as scenes_chyby_prikazu from './scenes-chyby-prikazu.ts';
 export * as scenes_deleni_ploch from './scenes-deleni-ploch.ts';
 export * as scenes_deska_sleduje_steny from './scenes-deska-sleduje-steny.ts';

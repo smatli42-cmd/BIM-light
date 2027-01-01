@@ -4,6 +4,7 @@ import {
   bandName,
   compositionSharers,
   layerOverhang,
+  LINE_SHEET,
   rafterMaterial,
   type LayerFunction,
   type LayerVariable,
@@ -14,7 +15,14 @@ import { Popover } from '../../kit/Popover.tsx';
 import { Check } from '../shell/inputs.tsx';
 import type { TypeSection } from '../shell/types.ts';
 import { IconNote, MaterialRow, Note, Num } from './controls.tsx';
-import { compositionOptions, layerTarget, typesOf, updateLayer, type LayerCtx } from './ctx.ts';
+import {
+  compositionOptions,
+  layerTarget,
+  typesOf,
+  updateLayer,
+  type LayerCtx,
+  type LayerKind,
+} from './ctx.ts';
 import { extendId, slopedIndex } from './fields.ts';
 import { LayerList } from './LayerList.tsx';
 import { FlatRoofTemplates } from './TemplateMenu.tsx';
@@ -29,6 +37,27 @@ const REVEALS: readonly Option[] = [
   ['auto', 'auto'],
   ['wrap', 'ano'],
   ['stop', 'ne'],
+];
+const LINES: Readonly<Record<LayerKind, readonly Option[]>> = {
+  wallType: [
+    ['none', 'ne'],
+    ['outer', 'vně'],
+    ['inner', 'uvnitř'],
+  ],
+  slabType: [
+    ['none', 'ne'],
+    ['outer', 'nahoře'],
+    ['inner', 'dole'],
+  ],
+  roofType: [
+    ['none', 'ne'],
+    ['outer', 'nahoře'],
+    ['inner', 'dole'],
+  ],
+};
+const SHEET_LINES: readonly Option[] = [
+  ['none', 'ne'],
+  ['inner', 'ano'],
 ];
 const VARIABLES: readonly (readonly [LayerVariable | 'none', string])[] = [
   ['none', 'stálá'],
@@ -93,9 +122,27 @@ function FunctionRow({ c, i }: { c: LayerCtx; i: number }) {
   );
 }
 
+/** Čára na hraně vrstvy v řezu; u fólie jedna čára, takže strana se nevybírá. */
+function LineRow({ c, i }: { c: LayerCtx; i: number }) {
+  const l = c.layers[i];
+  const sheet = (l?.thickness ?? 0) <= LINE_SHEET;
+  return (
+    <Row label="Čára v řezu" box>
+      <Seg
+        label="Čára vrstvy v řezu, i když jsou hranice vrstev skryté"
+        testid="layer-line"
+        options={sheet ? SHEET_LINES : LINES[c.kind]}
+        value={sheet && l?.line ? 'inner' : (l?.line ?? 'none')}
+        onPick={(line) => updateLayer(c, i, { line })}
+      />
+    </Row>
+  );
+}
+
 const wallDetail = (c: LayerCtx, i: number) => (
   <>
     <FunctionRow c={c} i={i} />
+    <LineRow c={c} i={i} />
     <Num c={c} id={extendId('top', i)} />
     <Num c={c} id={extendId('bottom', i)} />
     <Check
@@ -124,6 +171,7 @@ function slabDetail(c: LayerCtx, i: number) {
   return (
     <>
       <FunctionRow c={c} i={i} />
+      <LineRow c={c} i={i} />
       <Row label="Tloušťka" box {...k}>
         <Pick
           testid="layer-variable"
@@ -148,6 +196,7 @@ function roofDetail(c: LayerCtx, i: number) {
   return (
     <>
       <FunctionRow c={c} i={i} />
+      <LineRow c={c} i={i} />
       <Stack label="V přesahu pokračuje" k={`raf l${c.layers.length - i}`} v="ea">
         <Seg
           label="V přesahu pokračuje"

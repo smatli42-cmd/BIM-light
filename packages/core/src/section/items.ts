@@ -13,7 +13,9 @@ import { beamLook, layeredLook, type CutLook } from '../layered/look.ts';
 import type { LayeredKind } from '../layered/scope.ts';
 import type { Element, Model } from '../model/types.ts';
 import { copingProjection } from '../parapet/view.ts';
+import { roofLayers } from '../roof/queries.ts';
 import { roofProjection } from '../roof/section.ts';
+import { slabLayers } from '../slab-roof/layers.ts';
 import { elementFacts } from '../style/conditions.ts';
 import { cutGraphics, resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
@@ -22,6 +24,7 @@ import { fillItems, type ProjItem } from './draw-fills.ts';
 import { fillCutItems, fillFarItems, type FillCutItem } from './fill-cut.ts';
 import { shadingCutItems, type ShadingCutItem } from './shading-cut.ts';
 import type { SectionFrame } from './frame.ts';
+import { markedCut, markedWallCut } from './marked-cut.ts';
 import { slabProjection, wallProjection } from './projection.ts';
 import { sectionRoofWindows } from './roof-windows.ts';
 import { shownRoofCut, shownSlabCut, shownWallCut } from './shown-cut.ts';
@@ -98,7 +101,8 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
       each(
         log,
         'wall',
-        (x) => layeredItem('wall', x.wall.id, x.g, shownWallCut(m, x, f, s.range)),
+        (x) =>
+          layeredItem('wall', x.wall.id, x.g, markedWallCut(m, x.wall, f, shownWallCut(m, x, f, s.range))),
         (x) => x.wall.id,
       ),
     ),
@@ -106,7 +110,13 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
       each(
         log,
         'slab',
-        (x) => layeredItem('slab', x.slab.id, x.g, shownSlabCut(m, x, f, s.range)),
+        (x) =>
+          layeredItem(
+            'slab',
+            x.slab.id,
+            x.g,
+            markedCut(slabLayers(m, x.slab), shownSlabCut(m, x, f, s.range)),
+          ),
         (x) => x.slab.id,
       ),
     ),
@@ -114,7 +124,13 @@ function cutItemsOf(m: Model, s: Section, els: SectionElements, f: SectionFrame,
       each(
         log,
         'roof',
-        (x) => layeredItem('roof', x.roof.id, x.g, shownRoofCut(m, x, f, s.range)),
+        (x) =>
+          layeredItem(
+            'roof',
+            x.roof.id,
+            x.g,
+            markedCut(roofLayers(m, x.roof), shownRoofCut(m, x, f, s.range)),
+          ),
         (x) => x.roof.id,
       ),
     ),

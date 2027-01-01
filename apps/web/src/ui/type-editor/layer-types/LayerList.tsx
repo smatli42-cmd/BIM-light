@@ -23,7 +23,7 @@ const MOVES = {
   roofType: ['Posunout výš', 'Posunout níž'],
 } as const;
 
-const tagOf = (l: LayerView): string =>
+const roleOf = (l: LayerView): string =>
   l.layer.variable === 'slope'
     ? 'spád'
     : l.layer.variable === 'level'
@@ -31,6 +31,9 @@ const tagOf = (l: LayerView): string =>
       : l.layer.function === 'core'
         ? 'jádro'
         : '';
+
+/** Značka za materiálem: úloha vrstvy a čára v řezu. */
+const tagOf = (l: LayerView): string => [roleOf(l), l.layer.line ? 'čára' : ''].filter(Boolean).join(' · ');
 
 /** Přesun vrstvy; výběr jde s ní. */
 function move(c: LayerCtx, from: number, to: number) {

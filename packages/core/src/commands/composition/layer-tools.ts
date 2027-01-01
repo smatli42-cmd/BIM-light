@@ -24,6 +24,12 @@ function layerAt(c: Composition, i: number): WallLayer {
 /** Proměnná vrstva každého druhu je ve skladbě jen jedna – druhý díl ji nemá. */
 const plain = ({ variable: _v, ...l }: WallLayer): WallLayer => l;
 
+/** Díl rozdělené vrstvy nebo kopie bez čáry; čára zůstane na své hraně jen jednou. */
+const without = (l: WallLayer, edge: WallLayer['line']): WallLayer => {
+  const { line, ...rest } = l;
+  return line === edge ? rest : l;
+};
+
 const replaced = (m: Model, c: Composition, i: number, by: readonly WallLayer[]) =>
   putCompositionLayers(m, c, [...c.layers.slice(0, i), ...by, ...c.layers.slice(i + 1)]);
 
@@ -55,8 +61,8 @@ export const compositionSplitLayer = defineCommand<{
     if (!(first > 0 && rest > 0))
       fail('invalid', `Díl musí být tenčí než vrstva (${l.thickness} mm) a kladný`);
     const parts = [
-      { ...plain(l), thickness: first },
-      { ...l, thickness: rest },
+      { ...without(plain(l), 'outer'), thickness: first },
+      { ...without(l, 'inner'), thickness: rest },
     ];
     return { model: replaced(model, c, p.layerIndex, parts) };
   },
@@ -73,7 +79,7 @@ export const compositionCopyLayer = defineCommand<{ compositionId: Id; layerInde
   run(model, p) {
     const c = compositionOf(model, p.compositionId);
     const l = layerAt(c, p.layerIndex);
-    return { model: replaced(model, c, p.layerIndex, [l, plain(l)]) };
+    return { model: replaced(model, c, p.layerIndex, [without(l, 'outer'), without(plain(l), 'inner')]) };
   },
 });
 

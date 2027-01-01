@@ -8,6 +8,8 @@ export interface CutLook {
   readonly outline: Stroke | null;
   /** Hranice vrstev z různých materiálů. */
   readonly layer: Stroke | null;
+  /** Čára vrstvy zvolená ve skladbě (marks.ts); null nebo chybí = nekreslí se. */
+  readonly mark?: Stroke | null;
   /** Hranice nosného jádra; null = kreslí se jako hranice vrstvy. */
   readonly core: Stroke | null;
   /** Dělicí čára stejného materiálu sousedních prvků; null = průchozí materiál. */
@@ -22,6 +24,7 @@ export function layeredLook(kind: LayeredKind, g: ElementGraphics): CutLook {
   return {
     outline: g.item(`${kind}.cut`)?.stroke ?? null,
     layer: g.item(`${kind}.layers`)?.stroke ?? null,
+    mark: g.item(`${kind}.mark`)?.stroke ?? null,
     core: g.item(`${kind}.core`)?.stroke ?? null,
     seam: g.item(`${kind}.seam`)?.stroke ?? null,
     hatch,

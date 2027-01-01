@@ -4,6 +4,7 @@
 // materiály. Čelní čára volného konce jen se zapnutými konci stěn (`endLines`).
 import type { Primitive } from '../drawing/primitives.ts';
 import { layeredLook } from '../layered/look.ts';
+import { layerMarks, wallOutward } from '../layered/marks.ts';
 import { cutGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { drawCutLines, type CutLineItem, type CutLinePiece } from './cut-lines.ts';
 import { freeEndCaps } from './draw-extras.ts';
@@ -40,19 +41,31 @@ export function drawWallFills(item: WallDrawItem, look: DrawLookup): Primitive[]
   return out;
 }
 
+/** Čáry vrstev zvolené ve skladbě stěny. */
+function planMarks({ path, section, layers }: WallGeometry) {
+  const [first, last] = [section.layers[0], section.layers.at(-1)];
+  const side = (last?.to ?? 0) >= (first?.from ?? 0) ? 'left' : 'right';
+  return layerMarks(
+    layers.map((l) => l.span.layer),
+    wallOutward(path, side),
+  );
+}
+
 /** Čáry všech stěn najednou (obrys sjednocený přes napojené stěny). */
 export function drawWallLines(items: readonly WallDrawItem[]): Primitive[] {
-  const pieces: CutLinePiece[] = items.flatMap((it, item) =>
-    it.geom.layers.flatMap((l, layer) =>
+  const pieces: CutLinePiece[] = items.flatMap((it, item) => {
+    const marks = planMarks(it.geom);
+    return it.geom.layers.flatMap((l, layer) =>
       l.polygons.map((polygon) => ({
         polygon,
         item,
         layer,
         materialId: l.span.layer.materialId,
         core: l.span.layer.function === 'core',
+        ...(marks?.[layer] ? { mark: marks[layer] } : {}),
       })),
-    ),
-  );
+    );
+  });
   // Čela volných konců stěn, které mají konce stěn vypnuté (grafika `endLines`), se nekreslí.
   const lineItems: CutLineItem[] = items.map((it) => ({
     elementId: it.geom.wallId,

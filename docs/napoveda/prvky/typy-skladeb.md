@@ -38,6 +38,22 @@ náhled** a vpravo sekce; zavřené ukazují souhrn. Vyzkoušej na [ukázce typ�
   má každá hrana svou, viz [Přesah střechy](napoveda:presah-strechy). U vrstvy, která v přesahu pokračuje *jen
   krokve*, se pod ní vybírá i materiál krokví.
 
+## Čára vrstvy v řezu
+
+Sada *Studie* kreslí řez jako jednu šedou plochu. Chceš-li v ní vidět třeba jen parotěsnou fólii, zapni jí ve skladbě
+čáru. Vyzkoušej na [ukázce s fólií](ukazka:cara-vrstvy).
+
+- *Editor typů ▸ Skladba* → klikni na číslo vrstvy → **Čára v řezu**. U **fólie** (do 5 mm) stačí *ano*, v řezu je
+  vždy jedna čára. U tlustší vrstvy vyber hranu: u střechy a desky *nahoře* nebo *dole*, u stěny *vně* nebo *uvnitř*.
+- **Fólie ve skladbě není?** Dej čáru jedné ze sousedních vrstev, třeba bednění *dole*. Vyjde mezi bedněním a izolací.
+- Platí pro všechny prvky se stejnou skladbou, v řezu i v půdorysu stěny, a ve všech sadách. Kde se kreslí všechny hranice
+  vrstev, čára se nezdvojí.
+- **Vypnout všechny čáry v jedné sadě:** *Nastavení zobrazení*, skupina *Stěny*, *Desky* nebo *Střechy*, položka
+  *Čáry vrstev zvolené ve skladbě*. Tam se mění i číslo pera.
+
+**Typický postup:** řez ve Studii → *Editor typů ▸ Střechy* → typ střechy → číslo u pojistné hydroizolace → *Čára
+v řezu ▸ ano* → totéž u typu střechy vikýře.
+
 ## Výškové pásy stěny
 
 **Výškový pás** je část stěny s vlastní skladbou – nejčastěji **sokl**: dole tenčí nenasákavá izolace, nad ním hlavní

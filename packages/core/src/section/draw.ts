@@ -102,6 +102,7 @@ function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): P
           layer,
           materialId: p.materialId,
           core: p.core,
+          ...(p.mark ? { mark: p.mark } : {}),
           ...(it.outline ? { outline: it.outline } : {}),
         });
         if (it.g.fillColor !== null)

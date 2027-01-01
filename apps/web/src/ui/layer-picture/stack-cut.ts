@@ -14,7 +14,7 @@ import type { StageSize } from '../type-editor/shell/types.ts';
 import { picture, rect, uid, type Mapper } from '../window-picture/base.ts';
 import { Ink, layerShape, typeOutline } from './layer-shape.ts';
 import { breakEdge, chain, flag, note } from './notes.ts';
-import { boundsOf, keyOf, layerViews, type LayerView } from './rows.ts';
+import { boundsOf, keyOf, layerViews, lineStops, type LayerView } from './rows.ts';
 import { esc } from '../kit/svg-html.ts';
 
 export interface StackPicture {
@@ -138,6 +138,9 @@ export function stackPicture(p: StackPicture, { w, h }: StageSize): string {
     typeOutline(cut.own, map) +
     cut.own.map((x) => layerShape(ink, x, map, { k: keyOf(x.layer ?? 0, n) })).join('') +
     rafters(p, ls, ys, [x0, x1], s) +
+    lineStops(ls, ys)
+      .map((y) => line('lml', [x0, y], [x1, y]))
+      .join('') +
     breakEdge([x1, y0 - 9], [x1, yB + 9], [8, 0]) +
     (floor ? line('lo1', [x0, y0], [x0, yb]) : breakEdge([x0, y0 - 9], [x0, yB + 9], [-8, 0]));
   const xl = x0 + (x1 - x0) * (floor ? 0.3 : 0.34);

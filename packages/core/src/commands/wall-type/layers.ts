@@ -105,7 +105,8 @@ export const wallTypeUpdateLayer = defineCommand<
   name: 'wallType.updateLayer',
   label: 'Upravit vrstvu',
   description:
-    'Změní vlastnosti jedné vrstvy (jen zadané): materiál, tloušťka, funkce, prodloužení nahoře a dole, zalomení do ostění otvorů (reveal). ' +
+    'Změní vlastnosti jedné vrstvy (jen zadané): materiál, tloušťka, funkce, prodloužení nahoře a dole, zalomení do ostění otvorů (reveal), ' +
+    'čára na hraně vrstvy (line). ' +
     'Změna platí pro všechny stěny typu; referenční čára stěn zůstane na místě.',
   group: GROUP,
   params: S.object({ typeId: S.id, bandIndex: BAND_INDEX, layerIndex: LAYER_INDEX, ...LAYER_FIELDS }, [

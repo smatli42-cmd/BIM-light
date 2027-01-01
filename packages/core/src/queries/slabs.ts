@@ -114,6 +114,7 @@ export const slabTypeList = defineQuery<Record<string, never>, unknown>({
           material: m.materials[l.materialId]?.name ?? '',
           thickness: l.thickness,
           function: l.function,
+          ...(l.line ? { line: l.line } : {}),
         })),
         count: slabTypeUsage(m, t.id),
       };

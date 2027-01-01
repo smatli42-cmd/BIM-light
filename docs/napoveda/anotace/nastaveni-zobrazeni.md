@@ -82,7 +82,7 @@ Dole v okně Nastavení zobrazení:
 
 ## Vrstvy, šrafy a jen jádro (stěny, desky, střechy)
 
-Stěna, deska a střecha mají stejné položky: *Obrys řezu*, *Hranice vrstev*, *Hranice nosného jádra*, *Výplň
+Stěna, deska a střecha mají stejné položky: *Obrys řezu*, *Hranice vrstev*, *Čáry vrstev zvolené ve skladbě*, *Hranice nosného jádra*, *Výplň
 a šrafa materiálu*, *Skladba v řezu* a *Hrany v pohledu*. Trám má jeden materiál, takže místo vrstev má šrafu
 podélného a příčného řezu, *Kříž průřezu* a *Vyčernění ocelového profilu*. Stejná položka platí v půdorysu
 i v řezu; chceš-li mít řez jiný, dej mu jinou sadu, nebo ho uprav ve sloupci *Tento pohled*.

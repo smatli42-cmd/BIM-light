@@ -48,6 +48,26 @@ describe('AI scénář: typy stěn, desek a střech stejně jako v Editoru typů
     expect(c.ai.call<Row[]>('roofType.list').map((t) => t.id)).toEqual([r]);
   });
 
+  it('editor-typu-skladby / čára vrstvy: AI najde fólii ve skladbě střechy, dá jí čáru a zase ji zruší', () => {
+    const c = start();
+    interface Lined {
+      id: string;
+      layers: { thickness: number; line?: string }[];
+    }
+    const roof = () => must(c.ai.call<Lined[]>('roofType.list')[0]);
+    const typeId = roof().id;
+    const layerIndex = roof().layers.findIndex((l) => l.thickness <= 5);
+    expect(layerIndex).toBeGreaterThanOrEqual(0);
+    c.ai.call('roofType.updateLayer', { typeId, layerIndex, line: 'inner' });
+    expect(
+      roof()
+        .layers.map((l) => l.line)
+        .filter(Boolean),
+    ).toEqual(['inner']);
+    c.ai.call('roofType.updateLayer', { typeId, layerIndex, line: 'none' });
+    expect(roof().layers.some((l) => l.line)).toBe(false);
+  });
+
   it('editor-typu-skladby / pásy 7: sokl s ustoupením a zakončení založí a přečte AI jen příkazy', () => {
     const c = start();
     interface Band {

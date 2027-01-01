@@ -264,3 +264,37 @@ for (const [kind, mark, name] of [
     await undo(page);
     expect(await materials()).toEqual(before);
   });
+
+test('editor-typu-skladby / čára vrstvy: fólie má ano / ne, tlustá vrstva nahoře / dole; značka v seznamu, čára v náhledu', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto('./?ukazka=cara-vrstvy');
+  await page.waitForFunction(() => !!window.__bim);
+  await openTypeEditor(page);
+  await id(page, 'type-kind-roofs').click();
+  await id(page, 'window-type-R1').click();
+  const edges = () =>
+    page.evaluate(() => {
+      const m = window.__bim!.model();
+      const t = Object.values(m.roofTypes).find((x) => x.mark === 'R1')!;
+      return m.compositions[t.compositionId]!.layers.map((l) => l.line ?? '-').join(' ');
+    });
+  await expect(page.locator('.ts-stage .lml')).toHaveCount(1);
+  const before = await edges();
+  expect(before.split(' ').filter((x) => x === 'inner')).toHaveLength(1);
+  const row = before.split(' ').length - before.split(' ').indexOf('inner');
+  await id(page, `layer-no-${row}`).click();
+  const pick = id(page, 'layer-line');
+  await expect(pick.getByRole('button')).toHaveText(['ne', 'ano']);
+  await pick.getByRole('button', { name: 'ne', exact: true }).click();
+  await expect(page.locator('.ts-stage .lml')).toHaveCount(0);
+  expect(await edges()).not.toContain('inner');
+  await undo(page);
+  await expect.poll(edges).toBe(before);
+  await id(page, `layer-no-${row + 1}`).click();
+  await expect(pick.getByRole('button')).toHaveText(['ne', 'nahoře', 'dole']);
+  await pick.getByRole('button', { name: 'dole' }).click();
+  await expect(page.locator('.ts-stage .lml')).toHaveCount(2);
+  await expect(id(page, `layer-row-${row + 1}`)).toContainText('čára');
+});

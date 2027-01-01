@@ -38,6 +38,10 @@ export function layerViews(m: Model, layers: readonly WallLayer[], sloped = fals
 
 export const totalOf = (layers: readonly WallLayer[]): number => layers.reduce((s, l) => s + l.thickness, 0);
 
+/** Kde má vrstva zvolenou čáru v řezu; `at` = hranice vrstev ve výpisu (px). */
+export const lineStops = (ls: readonly LayerView[], at: readonly number[]): number[] =>
+  ls.flatMap((l, i) => (l.layer.line ? [at[l.layer.line === 'outer' ? i : i + 1] ?? 0] : []));
+
 /** Hranice vrstev ve výpisu od nuly (mm). */
 export const boundsOf = (ls: readonly LayerView[]): number[] =>
   ls.reduce<number[]>((s, l) => [...s, (s.at(-1) ?? 0) + l.layer.thickness], [0]);

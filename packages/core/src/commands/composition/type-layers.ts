@@ -54,7 +54,7 @@ export interface LayerTarget {
 }
 
 const { extendTop: _t, extendBottom: _b, reveal: _r, ...FIELDS } = LAYER_FIELDS;
-type LayerFields = Pick<LayerPatch, 'materialId' | 'thickness' | 'function' | 'variable'>;
+type LayerFields = Pick<LayerPatch, 'materialId' | 'thickness' | 'function' | 'variable' | 'line'>;
 
 /** Uloží vrstvy; střechy se stejnou skladbou si podle druhu úpravy podrží vnější tvar (roof/keep-outer.ts). */
 function put(t: LayerTarget, m: Model, typeId: Id, layers: readonly WallLayer[], change: LayerChange) {
@@ -118,7 +118,7 @@ function moveUpdate(t: LayerTarget) {
     label: `Upravit vrstvu ${t.noun}`,
     description:
       `Změní jednu vrstvu skladby typu ${t.noun} (jen zadané): materiál, tloušťka (mm), funkce, variable = ` +
-      `slope spádová / level vyrovnávací (terče, horní líc vodorovný) / none, každý druh jen jednou. ${t.effect} ` +
+      `slope spádová / level vyrovnávací (terče, horní líc vodorovný) / none, každý druh jen jednou, line = čára na hraně vrstvy. ${t.effect} ` +
       'Změna platí pro všechny typy se stejnou skladbou.',
     group: t.group,
     params: S.object({ typeId: S.id, layerIndex: INDEX, ...FIELDS }, ['typeId', 'layerIndex']),
