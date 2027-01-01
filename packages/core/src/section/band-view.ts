@@ -5,6 +5,7 @@ import { unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import { rowIntervals } from '../covering/rows.ts';
 import { dot, leftNormal, norm, pointAt, sub, type Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
+import { ringLevel, withRing, type RingLevel } from '../ring-beam/level.ts';
 import { layerLevels, wallHeight } from '../wall-height/resolve.ts';
 import { modelAtLevel, wallAtBand } from '../wall/band-model.ts';
 import { wallGeometry, type WallGeometry } from '../wall/geometry.ts';
@@ -24,8 +25,28 @@ export interface ViewBand {
   readonly flatTop: number;
 }
 
-/** Výškové pásy stěny zdola nahoru; stěna s jednou skladbou má jeden. */
-export function viewBands(model: Model, wall: Wall): ViewBand[] {
+/** Výškové pásy stěny zdola nahoru; stěna s jednou skladbou má jeden. Věnec v holém líci je další pás. */
+export const viewBands = (model: Model, wall: Wall): ViewBand[] => {
+  const bands = typeBands(model, wall);
+  const ring = ringLevel(model, wall);
+  return ring ? bands.flatMap((b) => aroundRing(b, ring)) : bands;
+};
+
+/** Pás rozdělený věncem; pod omítkou nebo izolací věnec vidět není, pás zůstane celý. */
+function aroundRing(b: ViewBand, ring: RingLevel): ViewBand[] {
+  const { layers } = b.geometry.section;
+  const bare = [layers[0], layers.at(-1)].some((l) => l?.layer.function === 'core');
+  if (!bare || ring.top <= b.bottom + 1 || ring.bottom >= b.top - 1) return [b];
+  const zs = [b.bottom, ...[ring.bottom, ring.top].filter((z) => z > b.bottom + 1 && z < b.top - 1), b.top];
+  return zs.slice(1).map((top, i) => {
+    const bottom = zs[i] as number;
+    const inside = (bottom + top) / 2 > ring.bottom && (bottom + top) / 2 < ring.top;
+    const geometry = inside ? withRing(b.geometry, ring.materialId) : b.geometry;
+    return { ...b, geometry, bottom, top, flatTop: top < b.top ? Math.min(top, b.flatTop) : b.flatTop };
+  });
+}
+
+function typeBands(model: Model, wall: Wall): ViewBand[] {
   const h = wallHeight(model, wall);
   if (h.bands.length < 2) {
     const geometry = wallGeometry(model, wall, Number.NEGATIVE_INFINITY);

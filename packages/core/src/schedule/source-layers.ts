@@ -11,6 +11,8 @@ const FUNCTION_LABELS: Readonly<Record<LayerFunction, string>> = {
   finish: 'povrch',
 };
 
+const PART_LABELS = { plateFill: PLATE_FILL_NAME, ring: 'věnec' } as const;
+
 export const LAYERS_SOURCE: ScheduleSourceDef = {
   label: 'Vrstvy stěn (materiály)',
   fields: [
@@ -28,7 +30,7 @@ export const LAYERS_SOURCE: ScheduleSourceDef = {
       return wallQuantities(m, w, def.minOpeningArea).layers.map((l) => ({
         ...labels,
         material: m.materials[l.span.layer.materialId]?.name ?? '',
-        layerFunction: l.part ? PLATE_FILL_NAME : FUNCTION_LABELS[l.span.layer.function],
+        layerFunction: l.part ? PART_LABELS[l.part] : FUNCTION_LABELS[l.span.layer.function],
         layerThickness: l.span.layer.thickness,
         area: l.area,
         volume: l.volume,

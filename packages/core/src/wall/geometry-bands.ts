@@ -12,6 +12,7 @@ import { wallHeight } from '../wall-height/resolve.ts';
 import { bandIndexAtLevel, isStackedWall, modelAtLevel, wallAtBand } from './band-model.ts';
 import { wallGeometry, type WallGeometry } from './geometry.ts';
 import { bareTop, cladOver, topBeside } from './presence.ts';
+import { ringLevel, withRing } from '../ring-beam/level.ts';
 import { absenceAt, standersAt } from './standing.ts';
 import type { Wall } from './types.ts';
 
@@ -27,6 +28,8 @@ export interface WallBandGeometry {
   /** Model a stěna v této úrovni: z nich se počítají i otvory (jeden pás všude = původní objekty). */
   readonly model: Model;
   readonly wall: Wall;
+  /** Úsek věnce (ring-beam/): nosná vrstva v něm má tento materiál místo svého. */
+  readonly ring?: Id;
 }
 
 const EPS = 1;
@@ -34,6 +37,7 @@ const EPS = 1;
 /** Výšky napojených stěn a stěn, které u konců stojí nad nimi, a z nich hranice pásů. */
 function limitsOf(model: Model, wall: Wall) {
   const own = wallHeight(model, wall);
+  const ring = ringLevel(model, wall);
   const joined = joinedWalls(model, wall);
   const ranges = joined.map((id) => {
     const other = model.elements[id] as Wall;
@@ -56,11 +60,12 @@ function limitsOf(model: Model, wall: Wall) {
       [
         ...standers.flatMap((s) => [s.bottom, s.top]),
         ...ranges.flatMap((r) => [r.bottom, r.top, r.bare]),
+        ...(ring ? [ring.bottom, ring.top] : []),
         ...stacked.flatMap((w) => wallHeight(model, w).bands.map((b) => b.top)),
       ].filter((z) => z > own.bottom + EPS && z < own.top - EPS),
     ),
   ].sort((a, b) => a - b);
-  return { own, ranges, standers, stacked, zs };
+  return { own, ranges, standers, stacked, zs, ring };
 }
 
 const cache = new WeakMap<Model, Map<Id, WallBandGeometry[]>>();
@@ -71,7 +76,7 @@ export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] 
   if (!byWall) cache.set(model, (byWall = new Map()));
   const hit = byWall.get(wall.id);
   if (hit) return hit;
-  const { own, ranges, standers, stacked, zs } = limitsOf(model, wall);
+  const { own, ranges, standers, stacked, zs, ring } = limitsOf(model, wall);
   const bounds = [Number.NEGATIVE_INFINITY, ...zs, Number.POSITIVE_INFINITY];
   const clad = cladOver(model, ranges.map((r) => r.id)); // prettier-ignore
   const out: WallBandGeometry[] = [];
@@ -84,7 +89,8 @@ export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] 
     const bare = ranges.filter((r) => r.bottom <= mid && r.top < mid && r.bare >= mid).map((r) => r.id);
     const absent = absenceAt(missing, standers, mid, bare, clad);
     const prev = out[out.length - 1];
-    const bands = stacked.map((w) => bandIndexAtLevel(model, w, mid)).join();
+    const inRing = ring && mid > ring.bottom && mid < ring.top ? ring.materialId : undefined;
+    const bands = [inRing, ...stacked.map((w) => bandIndexAtLevel(model, w, mid))].join();
     if (prev && key === absent.key && before === bands) {
       out[out.length - 1] = { ...prev, top: hi };
       continue;
@@ -94,8 +100,10 @@ export function wallGeometryBands(model: Model, wall: Wall): WallBandGeometry[] 
     const band = bandIndexAtLevel(model, wall, mid);
     const at = modelAtLevel(model, mid);
     const w = wallAtBand(model, wall, band);
-    const geometry = wallGeometry(at, w, Number.NEGATIVE_INFINITY, absent);
-    out.push({ bottom: lo, top: hi, absent: missing, geometry, band, model: at, wall: w });
+    const plain = wallGeometry(at, w, Number.NEGATIVE_INFINITY, absent);
+    const geometry = inRing ? withRing(plain, inRing) : plain;
+    const part = { bottom: lo, top: hi, absent: missing, geometry, band, model: at, wall: w };
+    out.push(inRing ? { ...part, ring: inRing } : part);
   }
   byWall.set(wall.id, out);
   return out;

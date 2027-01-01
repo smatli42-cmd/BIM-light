@@ -4,6 +4,7 @@ import { isExcluded } from '../group/excluded.ts';
 import { clipRect, planePolygon, unionAll, type PlanePolygon } from '../covering/polygon.ts';
 import { offsetPath, pathLength, type Vec2 } from '../geometry/index.ts';
 import { overlapArea, wallLayerSlabCuts, type PlanCut } from '../junction/slab-wall.ts';
+import { ringLevel } from '../ring-beam/level.ts';
 import { simplePieces } from '../section/pieces.ts';
 import { signedArea } from '../junction/half-plane.ts';
 import type { Model } from '../model/types.ts';
@@ -32,8 +33,10 @@ export interface LayerQuantity {
   readonly area: number;
   /** Objem vrstvy (m³) po odečtu všech otvorů a nik. */
   readonly volume: number;
-  /** Díl mimo skladbu: výplň kolem pozednice. */
-  readonly part?: 'plateFill';
+  /** Díl mimo skladbu: výplň kolem pozednice, věnec. */
+  readonly part?: 'plateFill' | 'ring';
+  /** Věnec: délka (m) a skutečný průřez (mm), šířka = součet nosných vrstev. */
+  readonly ring?: { readonly length: number; readonly width: number; readonly height: number };
 }
 
 export interface WallQuantities {
@@ -153,7 +156,7 @@ function openingShare(m: Model, w: Wall, o: Opening, h: WallHeight, outlines: Ri
 }
 
 /** Úsek stěny s jednou skladbou a jedněmi sousedy: model a stěna v jeho úrovni, geometrie, pás a výška. */
-type Part = Pick<WallBandGeometry, 'model' | 'wall' | 'geometry' | 'band' | 'bottom' | 'top'>;
+type Part = Pick<WallBandGeometry, 'model' | 'wall' | 'geometry' | 'band' | 'bottom' | 'top' | 'ring'>;
 
 /** Otvory a výška stěny společné všem vrstvám. */
 interface WallFacts {
@@ -200,6 +203,8 @@ function layerIn(m: Model, w: Wall, p: Part, f: WallFacts, i: number) {
   const slabs = slabVolume(p.model, p.wall, i, l.polygons, r, through, p.band, m);
   const boxes = through.reduce((s, o) => s + boxVolumeIn(p.model, p.wall, o, i, [r.bottom, r.top]), 0);
   return {
+    plan,
+    thickness: t,
     area: Math.max(0, (t > 0 ? gross / t : 0) - deduct),
     volume: Math.max(0, gross - holes * widthAt(w, mid) - niches - slabs - boxes),
   };
@@ -214,8 +219,12 @@ function wallLayers(m: Model, w: Wall, f: WallFacts): LayerQuantity[] {
   const bands = [...new Set(parts.map((p) => p.band))];
   return bands.flatMap((band) => {
     const own = parts.filter((p) => p.band === band);
-    return (own[0]?.geometry.layers ?? []).map(({ span }, i) => {
-      const sums = own.map((p) => layerIn(m, w, p, f, i));
+    // Nosná vrstva v úseku věnce je věnec (ringRow), řádek vrstvy drží materiál typu.
+    const spans = wallSection((own[0] as Part).model, (own[0] as Part).wall).layers;
+    return (own[0]?.geometry.layers ?? []).map(({ span: cut }, i) => {
+      const span = { ...cut, layer: spans[i]?.layer ?? cut.layer };
+      const body = own.filter((p) => !p.ring || span.layer.function !== 'core');
+      const sums = body.map((p) => layerIn(m, w, p, f, i));
       return {
         span,
         band,
@@ -224,6 +233,30 @@ function wallLayers(m: Model, w: Wall, f: WallFacts): LayerQuantity[] {
       };
     });
   });
+}
+
+/** Věnec jako další vrstva: objem po odečtu otvorů a stropů, délka = půdorys / šířka (roh patří jedné zdi). */
+function ringRow(m: Model, w: Wall, f: WallFacts): LayerQuantity[] {
+  const level = ringLevel(m, w);
+  const parts = wallGeometryBands(m, w)
+    .filter((p) => p.ring)
+    .map((p) =>
+      p.geometry.layers.flatMap((l, i) =>
+        l.span.layer.function === 'core' ? [{ span: l.span, band: p.band, ...layerIn(m, w, p, f, i) }] : [],
+      ),
+    );
+  const rows = parts.flat();
+  const first = rows[0];
+  const volume = rows.reduce((s, r) => s + r.volume, 0) / M3;
+  if (!first || !level || volume < 1e-9) return [];
+  const area = rows.reduce((s, r) => s + r.area, 0) / M2;
+  const sizes = parts.map((p) => {
+    const width = p.reduce((s, r) => s + r.thickness, 0);
+    return { width, length: p.reduce((s, r) => s + r.plan, 0) / (width || 1) / 1000 };
+  });
+  const size = sizes.reduce((a, b) => (b.length > a.length ? b : a));
+  const ring = { ...size, height: level.top - level.bottom };
+  return [{ span: first.span, band: first.band, area, volume, part: 'ring', ring }];
 }
 
 /** Výplň kolem pozednice (wall-roof/plate-fill.ts) jako další vrstva; plocha = objem / tloušťka nosné vrstvy. */
@@ -261,7 +294,8 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
   const holeMm2 = (o: Opening) => openingAreaMm2(m, o) * (shares.get(o.id) ?? 1);
   const lengthMm = pathLength(geom.faces.axis);
   const deductMm2 = deducted.reduce((s, o) => s + holeMm2(o), 0) * widthAt(w, geom.section.faces.axis);
-  const layers = [...wallLayers(m, w, { h: wh, openings, deducted }), ...plateFill(m, w)];
+  const facts = { h: wh, openings, deducted };
+  const layers = [...wallLayers(m, w, facts), ...ringRow(m, w, facts), ...plateFill(m, w)];
   const outlinePlan = geom.outlines.reduce((s, p) => s + Math.abs(signedArea(p)), 0);
   // Stěna pod střechou (střechy S3): objem z hranolů pod rovinami střechy, plocha boku = objem / tloušťka.
   const body = wallBodyPrisms(m, w, geom.outlines, wh.bottom, wh.flatTop);

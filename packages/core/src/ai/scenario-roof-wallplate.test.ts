@@ -57,6 +57,11 @@ describe('AI scénář: pozednice na koruně zdi a odpojení vršku od střechy'
       core: 'flat',
       fill: false,
     });
+    // Věnec pod pozednicí (navrh-podkrovi-detaily 5): zapnout, přečíst z výkazu, zrušit.
+    c.ai.call('wall.setRingBeam', { wallIds: walls, height: 200 });
+    const [sid] = c.ai.call<string[]>('schedule.create', { name: 'Věnce', source: 'ring-beams' });
+    expect(JSON.stringify(c.ai.call('schedule.table', { scheduleId: sid }))).toContain('300 × 200');
+    c.ai.call('wall.setRingBeam', { wallIds: walls, on: false });
     c.ai.call('wall.setHeight', {
       wallIds: [eave.wallId],
       height: { baseOffset: 0, top: { kind: 'height', value: 800 } },

@@ -5,6 +5,7 @@ import type { Model } from '../model/types.ts';
 import type { CabinetBody } from '../cabinet/types.ts';
 import type { FrontCell } from '../cabinet/front-grid.ts';
 import type { GridNode } from '../panel-grid/types.ts';
+import type { Wall } from '../wall/types.ts';
 import type { WallLayer } from '../wall-type/types.ts';
 
 /** Přepis odkazu na materiál: vrátí id, které má na místě být. */
@@ -133,14 +134,22 @@ const HOLDERS: Holders = {
   // Oplechování koruny stěny (atika, STAV-plocha-strecha P2) a kačírkový pás desky (P4); ostatní prvky
   // drží materiál přes typ.
   elements: (e, f) =>
-    e.category === 'wall' && e.coping
-      ? keep(e, { coping: one(e.coping, f) })
+    e.category === 'wall'
+      ? wallMaterials(e, f)
       : e.category === 'slab' && e.edgeStrip
         ? keep(e, { edgeStrip: one(e.edgeStrip, f) })
         : e.category === 'roof' && e.hollowEave
           ? keep(e, { hollowEave: one(e.hollowEave, f) })
           : e,
 };
+
+/** Oplechování koruny a věnec zdi. */
+function wallMaterials(w: Wall, f: MaterialSwap): Wall {
+  const { coping, ringBeam } = w;
+  const plated = coping ? keep(w, { coping: one(coping, f) }) : w;
+  const { materialId } = ringBeam ?? {};
+  return ringBeam && materialId ? keep(plated, { ringBeam: one({ ...ringBeam, materialId }, f) }) : plated;
+}
 
 /** Sklo dvířek v přihrádkách a polích čel (cabinet.setGlazing, RD-69). */
 function glassMaterials(n: GridNode<FrontCell>, f: MaterialSwap): GridNode<FrontCell> {

@@ -301,4 +301,6 @@ export const DEV_STEPS: Migrations = {
   // 205 → 206: zeď smí mít `plateDetail` (odchylka od detailu pod pozednicí); starší zeď ho nemá a zdivo pod pozednicí
   // končí rovně s izolací pod bedněním (uživatel 1. 1. 2027 „Ano, u všech“).
   205: (data) => data,
+  // 206 → 207: zeď smí mít `ringBeam` (věnec na vršku zdi); starší zeď ho nemá a věnce z trámů zůstávají trámy.
+  206: (data) => data,
 };

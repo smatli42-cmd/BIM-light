@@ -51,6 +51,8 @@ export type RoofPart = 'rafter' | 'soffit' | 'fascia' | 'gutter';
 const BIG = 1e7;
 /** Pořadí překladů za vrstvami skladby. */
 const LINTEL = 1000;
+/** Pořadí věnce v nosné vrstvě: s materiálem zdiva pod ním se neslije. */
+const RING = 3000;
 /** Pořadí výplně kolem pozednice. */
 const FILL = 2000;
 
@@ -193,12 +195,13 @@ function bandCut(
       const crop = (x: PlanePolygon[]) =>
         cropToRange(cropped ? clipRect(x, rect(-BIG, b.bottom, BIG, b.top)) : x, range);
       const fn = layer.span.layer.function;
+      const ring = !!b.ring && fn === 'core';
       const base = {
         elementId: wall.id,
         materialId: layer.span.layer.materialId,
         core: fn === 'core',
         fn,
-        layer: i,
+        ...(ring ? {} : { layer: i }),
         ...(h.bands.length === 1 ? {} : { bandIndex: b.band }),
       };
       const parts: LayerPiece[] = [];
@@ -211,11 +214,12 @@ function bandCut(
           prisms ? prismCut(prisms, f, u0, u1) : planePolygon(rect(u0, bottom, u1, top)),
           [...holes, ...slabs],
         );
-        const split = splitLintels(whole, lintels);
+        // Překlad končí pod věncem: beton věnce jde nad otvorem bez přerušení, stejně ho počítá výkaz.
+        const split = splitLintels(whole, ring ? [] : lintels);
         const shapes = crop(split.body);
         parts.push(...lintelPieces(wall.id, fn, split.parts, lintels, [u0, u1], crop));
         const piece: CutPiece = { ...base, shapes, band: vertical(u0, bottom, top, u1 - u0) };
-        return shapes.length ? [{ layer: i, piece }] : [];
+        return shapes.length ? [{ layer: ring ? RING + i : i, piece }] : [];
       });
       return [...withWraps(i, own, openings.wraps(i), base, crop), ...parts];
     })

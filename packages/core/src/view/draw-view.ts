@@ -57,6 +57,7 @@ import { drawSitePlan, type SiteScreen } from '../site-plan/draw.ts';
 import { drawPlanTerrain } from '../terrain/drawing/plan.ts';
 import { drawCeilingView, drawLintel, isPassage, wallPlane } from './draw-ceiling-view.ts';
 import { drawFoundationPlan } from './draw-foundation.ts';
+import { ringAtLevel } from '../ring-beam/level.ts';
 import { drawPlanSurfacePatterns } from './surface-patterns.ts';
 
 export { dimensionFacts, isDimensionVisible };
@@ -71,15 +72,16 @@ function drawWalls(model: Model, view: View): Primitive[] {
   // Obrysy mimo rovinu řezu zakryjí proříznuté stěny, proto až budou všechny (`items`).
   const extra: (() => Primitive[])[] = [];
   for (const { wall: w, g } of vis.shown) {
-    const geom = geoms.get(w.id);
-    if (!geom) continue;
+    const plain = geoms.get(w.id);
+    if (!plain) continue;
+    const level = (model.storeys[w.storeyId]?.elevation ?? 0) + view.cutPlane;
+    const geom = ringAtLevel(model, w, plain, level);
     if (!scopeShows(model, w, g)) continue;
     const scope = scopeOf(g, 'wall');
     const outside: OutsideCut[] = [];
     // Plán stěn Z6: jen stěna, kterou protíná rovina řezu, se kreslí v řezu (výplň, šrafy, vrstvy).
     const cut = wallCutRelation(model, w, planeOf(w));
     // Stěna pod střechou (střechy S3): proříznutá jen část, kde je vršek nad rovinou řezu.
-    const level = (model.storeys[w.storeyId]?.elevation ?? 0) + view.cutPlane;
     const split = cut === 'cut' ? wallRoofSplit(model, w, geom, level) : null;
     if (split) {
       if (split.cut && scope) items.push({ geom: filterLayers(split.cut, scope), g });

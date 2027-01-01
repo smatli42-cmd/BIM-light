@@ -73,6 +73,8 @@ export function constituents(
   t: WallType,
   mats: Map<Id, Raw>,
   fractions?: readonly number[],
+  /** Materiál věnce zdi: poslední složka sady. */
+  ring?: Id,
 ): Raw {
   const rows = t.bands.flatMap((b, i) => b.layers.map((l, k) => ({ l, k, band: bandName(t, i) })));
   const items = rows.map(({ l, k, band }, i) =>
@@ -84,6 +86,16 @@ export function constituents(
       str(LAYER_CATEGORY[l.function]),
     ]),
   );
+  if (ring)
+    items.push(
+      c.w.add('IfcMaterialConstituent', [
+        str('Věnec'),
+        null,
+        material(c, m, mats, ring),
+        fractions?.[rows.length] ?? null,
+        str(LAYER_CATEGORY.core),
+      ]),
+    );
   return c.w.add('IfcMaterialConstituentSet', [str(t.name), null, items]);
 }
 

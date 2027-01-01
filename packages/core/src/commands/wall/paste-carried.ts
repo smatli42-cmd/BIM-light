@@ -41,6 +41,12 @@ export const CARRIED_PROPS: Record<string, JsonSchema> = {
     ),
     description: 'detail zdi pod pozednicí',
   },
+  ringBeam: {
+    ...S.object({ height: S.number('výška věnce (mm)', { minimum: 50, maximum: 2000 }), materialId: S.id }, [
+      'height',
+    ]),
+    description: 'věnec na vršku zdi',
+  },
   front: {
     ...S.object(
       {

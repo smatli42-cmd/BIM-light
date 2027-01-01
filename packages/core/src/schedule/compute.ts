@@ -14,6 +14,7 @@ import { SLABS_SOURCE } from './source-slabs.ts';
 import { ROOMS_SOURCE } from './source-rooms.ts';
 import { COVERINGS_SOURCE } from './source-coverings.ts';
 import { TILES_SOURCE } from './source-tiles.ts';
+import { RING_BEAMS_SOURCE } from './source-ring-beams.ts';
 import { BEAMS_SOURCE } from './source-beams.ts';
 import { GROUPS_SOURCE } from './source-groups.ts';
 import { SHADING_SOURCE } from './source-shading.ts';
@@ -46,6 +47,7 @@ import {
 export const SCHEDULE_SOURCE_DEFS: Readonly<Record<ScheduleSource, ScheduleSourceDef>> = {
   walls: WALLS_SOURCE,
   'wall-layers': LAYERS_SOURCE,
+  'ring-beams': RING_BEAMS_SOURCE,
   'wall-types': TYPES_SOURCE,
   slabs: SLABS_SOURCE,
   rooms: ROOMS_SOURCE,

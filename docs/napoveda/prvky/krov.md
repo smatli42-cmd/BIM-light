@@ -102,6 +102,11 @@ Vyzkoušej na [kusovníku a výkresech krovu](ukazka:krov-kusovnik).
   a krokev v přesahu začne až před izolací zdi. Nic se nenastavuje. Jinak to chceš jen někde: vyber zdi →
   *Výška a úroveň* → *Nosná vrstva u pozednice: ke sklonu* (podoba do vydání 5), *Vrstvy vně nosné: pod krokve*,
   *Místo kolem pozednice: bez výplně*. Kontrola upozorní na pozednici mimo zdivo a na dvě různě vysoké nad jednou zdí.
+- **Věnec na zdi:** vyber zdi → *Vlastnosti* → zaškrtni *Věnec* (výška 250, železobeton). Je v šířce nosné vrstvy, drží na
+  vršku zdi a pod pozednicí končí jejím spodkem; když zeď zvýšíš, posune se s ní. Izolace a omítka jdou před ním. Délku
+  a objem dá výkaz *Věnce* (Obsah → Výkazy → nový výkaz → *Věnce na zdech*), zdivo se o beton zmenší. Okno, které do věnce
+  zasahuje, ohlásí Kontrola. U betonového stropu bývá věnec součástí desky, tam ho nezapínej. Vyzkoušej ve scéně
+  [Věnec na zdi](ukazka:venec).
 - **Jiný trám × stěna:** kleština nebo vaznice zastaví zeď jen v šířce trámu, vedle něj jde zeď až k šikmině.
 - **Trám × trám:** prvek, na kterém jiný leží, ho ořízne – pozednice, vaznice a vazný trám mají přednost před
   sloupkem, nárožní krokví, krokví a ztužením (osedlání krokve na pozednici). Ocel × dřevo rozhoduje

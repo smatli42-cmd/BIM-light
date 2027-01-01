@@ -6,6 +6,7 @@ import type { CheckKind } from '../check/walls.ts';
 const SHOWN: Readonly<Record<string, readonly CheckKind[]>> = {
   'teren-vykresy': ['terrainRt'],
   'zaklady-kontrola': ['footingMissing', 'footingOffset', 'footingShallow'],
+  venec: ['openingInRing'],
   'z10-kontrola': ['overlap', 'short', 'unconnected'],
 };
 

@@ -52,6 +52,8 @@ export interface Wall extends ElementBase {
   readonly coping?: WallCoping;
   /** Detail pod pozednicí (navrh-podkrovi-detaily 1); chybí = nosná vrstva rovně, izolace pod bednění, výplň. */
   readonly plateDetail?: WallPlateDetail;
+  /** Věnec v nosné vrstvě na vršku zdi (navrh-podkrovi-detaily 5); chybí = zeď bez věnce. */
+  readonly ringBeam?: WallRingBeam;
   /** Předstěna: líc stěny, u které stojí (navrh-zarizovaci-predmety, Z4); chybí = samostatná stěna. */
   readonly front?: WallFrontHost;
 }
@@ -64,6 +66,14 @@ export interface WallPlateDetail {
   readonly outer?: 'rafters';
   /** Bez výplně kolem pozednice. */
   readonly fill?: false;
+}
+
+/** Věnec na zdi: šířku dává nosná vrstva a polohu vršek zdi nebo pozednice (ring-beam/level.ts). */
+export interface WallRingBeam {
+  /** Výška věnce (mm). */
+  readonly height: number;
+  /** Chybí = železobeton projektu. */
+  readonly materialId?: Id;
 }
 
 /** Líc stěny za předstěnou. Předstěna k němu přiléhá zády a jde s ním (wall-front/follow.ts). */

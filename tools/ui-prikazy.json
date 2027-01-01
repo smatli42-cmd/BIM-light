@@ -774,6 +774,7 @@
   "wall.setPlateDetail",
   "wall.setProperties",
   "wall.setReferenceLine",
+  "wall.setRingBeam",
   "wall.setTaper",
   "wall.setThickness",
   "wall.setType",

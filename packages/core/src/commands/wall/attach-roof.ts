@@ -11,6 +11,7 @@ import { defineCommand, fail } from '../types.ts';
 import { WALL_IDS } from './shared.ts';
 import { wallAttachRoofBase } from './attach-base.ts';
 import { wallSetPlateDetail } from './plate-detail.ts';
+import { wallSetRingBeam } from './ring-beam.ts';
 
 export const wallAttachRoof = defineCommand<{ wallIds: Id[]; roofId?: Id; offset?: number }>({
   name: 'wall.attachRoof',
@@ -67,4 +68,5 @@ export const WALL_ROOF_COMMANDS = [
   wallAttachRoofBase,
   wallDetachRoof,
   wallSetPlateDetail,
+  wallSetRingBeam,
 ] as const;

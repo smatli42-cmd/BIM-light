@@ -206,6 +206,7 @@ export * as scenes_typy_car from './scenes-typy-car.ts';
 export * as scenes_uchytky from './scenes-uchytky.ts';
 export * as scenes_ui from './scenes-ui.ts';
 export * as scenes_upravy from './scenes-upravy.ts';
+export * as scenes_venec from './scenes-venec.ts';
 export * as scenes_vikyr_siroky from './scenes-vikyr-siroky.ts';
 export * as scenes_vikyr_strecha from './scenes-vikyr-strecha.ts';
 export * as scenes_vikyr_typ from './scenes-vikyr-typ.ts';

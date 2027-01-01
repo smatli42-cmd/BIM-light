@@ -35,6 +35,7 @@ export type CheckKind =
   | 'roomBroken'
   | 'plateOutsideCore'
   | 'plateHeights'
+  | 'openingInRing'
   | DrainageCheckKind
   | CabinetClashKind
   | FootingCheckKind

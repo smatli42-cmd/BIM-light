@@ -8,8 +8,8 @@ import type { Sample, SampleContext } from './types.ts';
 const KNEE = 1200;
 const DEEP = 8000;
 
-/** Domek s vnitřním rozměrem 7 × 8 m; `core` = vzdálenost vnějšího líce zdiva od vnitřního líce zdi. Vrací zdi. */
-function house(c: SampleContext, x: number, type: string, core: number): readonly Id[] {
+/** Domek s krovem a vnitřním rozměrem 7 × 8 m; `core` = vzdálenost vnějšího líce zdiva od vnitřního líce zdi. Vrací zdi. */
+export function atticHouse(c: SampleContext, x: number, type: string, core: number): readonly Id[] {
   const height = { baseStoreyId: c.storeyId, baseOffset: 0, top: { kind: 'height', value: KNEE } };
   const wallIds = c.run('wall.chain', {
     ...{ storeyId: c.storeyId, typeId: c.type(type), closed: true, height },
@@ -36,8 +36,8 @@ export const WALL_PLATE: Sample = {
     'podobu z vydání 5. Řez B: domek bez zateplení. Zkus: vyber okapovou zeď → Výška a úroveň → Nosná vrstva u ' +
     'pozednice, Vrstvy vně nosné, Místo kolem pozednice. Přidej &3d.',
   build(c) {
-    const first = house(c, 0, 'Obvodová zateplená 465', 315);
-    house(c, 12000, 'Zdivo 300', 300);
+    const first = atticHouse(c, 0, 'Obvodová zateplená 465', 315);
+    atticHouse(c, 12000, 'Zdivo 300', 300);
     const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
     const eaves = first.filter((id) => {
       const w = c.model.elements[id];
