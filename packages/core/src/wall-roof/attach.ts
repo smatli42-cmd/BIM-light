@@ -47,7 +47,9 @@ function attachedPrisms(
   const offset = wall.roofAttach?.offset ?? 0;
   const gaps = [...wallStops(model, wall, faces, offset), ...wallBoxGaps(model, wall, faces)];
   const levels = { bottom, flatTop, offset };
-  const prisms = platePrisms(faces, polygons, levels, gaps, plateZone(model, wall), gableZones(model, wall));
+  const zone = plateZone(model, wall);
+  const beside = zone?.caps.length ? besidePlates(model, wall, faces, zone) : gaps;
+  const prisms = platePrisms(faces, polygons, levels, gaps, zone, gableZones(model, wall), beside);
   if (!wall.roofBase) return prisms;
   const { roofBase } = wall;
   const own = onBase(prisms, roofTopsideOf(model, roofBase.roofId), (f) =>
@@ -111,10 +113,24 @@ function aroundPlate(
   if (!zone) return [];
   const faces = wallRoofFaces(model, wall) ?? [];
   const offset = wall.roofAttach?.offset ?? 0;
+  return fillPrisms(
+    faces,
+    polygons,
+    { bottom, flatTop, offset },
+    besidePlates(model, wall, faces, zone),
+    zone,
+  );
+}
+
+/** Výřezy ze zdi, kde pozednice zabírá jen svůj průřez a nad ní zeď pokračuje. */
+function besidePlates(model: Model, wall: Wall, faces: readonly RoofFace[], zone: PlateZone): WallGap[] {
   const plates = new Set(zone.plates.map((p) => p.id));
-  const others = wallStops(model, wall, faces, offset).filter((s) => s.corner || !plates.has(s.beamId));
-  const gaps = [...others, ...wallBoxGaps(model, wall, faces)];
-  return fillPrisms(faces, polygons, { bottom, flatTop, offset }, gaps, zone);
+  const stops = wallStops(model, wall, faces, wall.roofAttach?.offset ?? 0);
+  return [
+    ...zone.plates.map((p) => ({ polygon: p.polygon, z: p.z, over: p.top })),
+    ...stops.filter((s) => s.corner || !plates.has(s.beamId)),
+    ...wallBoxGaps(model, wall, faces),
+  ];
 }
 
 /** Celé těleso zdi: vrstvy a výplň kolem pozednice (líc v místnosti, pohled, objem, IFC); bez vazby null. */

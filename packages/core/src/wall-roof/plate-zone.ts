@@ -40,6 +40,8 @@ export interface PlateZone {
   readonly plates: readonly SeatPlate[];
   /** Pruh nosné vrstvy po délce pozednice, u konce zdi až za roh (proti směru hodin). */
   readonly core: readonly Vec2[];
+  /** Obklad a omítka, které na volném konci zdi zahnou přes čelo: kryjí bok výplně a pozednice až pod střechu. */
+  readonly caps: readonly (readonly Vec2[])[];
   /** Vrstvy vně nosné a líc, pod který dojdou; null = zůstávají pod krokvemi (nic vně, zeď není pod hranou střechy). */
   readonly outer: { readonly strip: readonly Vec2[]; readonly faces: readonly RoofFace[] } | null;
 }
@@ -199,8 +201,28 @@ function zoneOf(model: Model, wall: Wall): PlateZone | null {
     const [t0, t1] = [Math.min(...t), Math.max(...t)];
     return [t0 < near ? Math.min(lo, t0) : t0, t1 > len - near ? Math.max(hi, t1) : t1];
   };
-  const own = { z, plates, core: laneRing(core, ...range(core)) };
+  const strip = laneRing(core, ...range(core));
+  const own = { z, plates, core: strip, caps: endCaps(model, wall, core, strip) };
   return { ...own, outer: outerZone(model, wall, faces, first.polygon[0] as Vec2, range) };
+}
+
+/** Povrchové vrstvy zahnuté přes volný konec zdi (junction/free-end.ts) v pruhu nosné vrstvy. */
+function endCaps(model: Model, wall: Wall, l: Lane, strip: readonly Vec2[]): (readonly Vec2[])[] {
+  const g = wallGeometry(model, wall, Number.NEGATIVE_INFINITY);
+  const finishes = g.layers.filter((x) => x.span.layer.function === 'finish');
+  const depth = finishes.reduce((s, x) => s + Math.abs(x.span.to - x.span.from), 0);
+  const len = dist(wall.path.start, wall.path.end);
+  const ends = [
+    ...(g.cuts.start.join === 'free' ? [laneRing(l, -depth, depth)] : []),
+    ...(g.cuts.end.join === 'free' ? [laneRing(l, len - depth, len + depth)] : []),
+  ];
+  return ends.flatMap((end) =>
+    finishes
+      .flatMap((x) => x.polygons)
+      .flatMap((r) => clipRect(clipRect(planePolygon(r), strip), end))
+      .filter((p) => polygonsArea([p]) > MIN_AREA)
+      .map((p) => p.outer),
+  );
 }
 
 const facesSpan = (model: Model, wall: Wall) => {

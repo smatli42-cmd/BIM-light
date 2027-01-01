@@ -30,7 +30,8 @@ const inside = (polys: readonly PlanePolygon[], strip: readonly Vec2[], thin: bo
 
 /**
  * Hranoly vrstvy nebo celé zdi `polygons`. `zone` = zóny vlastní pozednice, `gables` = izolace okapových zdí v rozích,
- * nad jejichž korunou zeď pokračuje (štít dojde v rohu pod bednění jako izolace vedle).
+ * nad jejichž korunou zeď pokračuje (štít dojde v rohu pod bednění jako izolace vedle). `besidePlates` = výřezy, kde
+ * pozednice zabírá jen svůj průřez (výplň kolem ní a obklad na volném konci zdi).
  */
 export function platePrisms(
   faces: readonly RoofFace[],
@@ -39,6 +40,7 @@ export function platePrisms(
   gaps: readonly WallGap[],
   zone: PlateZone | null,
   gables: readonly NonNullable<PlateZone['outer']>[],
+  besidePlates: readonly WallGap[],
 ): Prism[] {
   const strips = [...(zone?.outer ? [zone.outer] : []), ...gables];
   if (!zone && !strips.length) return roofPrisms(faces, polygons, bottom, flatTop, offset, gaps);
@@ -52,6 +54,10 @@ export function platePrisms(
     rest = difference(rest, [s.strip]);
   }
   if (zone) {
+    for (const cap of zone.caps) {
+      out.push(...roofPrisms(faces, inside(rest, cap, thin), bottom, flatTop, offset, besidePlates));
+      rest = difference(rest, [cap]);
+    }
     const flat = { polygon: zone.core, z: zone.z, over: Infinity };
     out.push(...roofPrisms(faces, inside(rest, zone.core, thin), bottom, flatTop, offset, [flat, ...gaps]));
     rest = difference(rest, [zone.core]);
@@ -59,7 +65,7 @@ export function platePrisms(
   return [...out, ...roofPrisms(faces, rings(rest, thin), bottom, flatTop, offset, gaps)];
 }
 
-/** Výplň mezi korunou nosné vrstvy a krokvemi kolem pozednice. */
+/** Výplň mezi korunou nosné vrstvy a krokvemi kolem pozednice; `gaps` s pozednicí jen v jejím průřezu. */
 export function fillPrisms(
   faces: readonly RoofFace[],
   polygons: Rings,
@@ -67,12 +73,9 @@ export function fillPrisms(
   gaps: readonly WallGap[],
   zone: PlateZone,
 ): Prism[] {
-  const plates = zone.plates.map((p) => ({ polygon: p.polygon, z: p.z, over: p.top }));
   const from = Math.max(bottom, zone.z);
-  const made = roofPrisms(faces, inside(area(polygons), zone.core, false), from, flatTop, offset, [
-    ...plates,
-    ...gaps,
-  ]);
+  const own = difference(clipRect(area(polygons), zone.core), zone.caps);
+  const made = roofPrisms(faces, rings(own, false), from, flatTop, offset, gaps);
   // Pod výplní je v témže místě nosná vrstva.
   return made.map((p) => ({ ...p, raised: true as const }));
 }
