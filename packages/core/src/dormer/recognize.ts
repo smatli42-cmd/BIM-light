@@ -3,21 +3,21 @@
 // leží nad otvorem v hlavní střeše a pod ní stojí čelo a dvě bočnice. Jen čte model.
 import type { Ceiling } from '../ceiling/types.ts';
 import { intersectPolys, planePolygon, polygonsArea } from '../covering/polygon.ts';
-import { cross, dot, norm, sub, type Vec2 } from '../geometry/index.ts';
+import { cross, dist, dot, norm, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { sameData } from '../model/same.ts';
 import type { Model } from '../model/types.ts';
 import { roofEdgeLines, type EdgeLine } from '../roof/edge-lines.ts';
 import { roofGeometry } from '../roof/planes.ts';
 import { allRoofs, findRoof } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
+import { PART_NAMES } from './part-names.ts';
 import { insidePoly } from '../roof-frame/spec.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import type { Wall } from '../wall/types.ts';
 
 /** O kolik smí být ručně posunutý díl jinde, aby se ještě poznal (mm). */
 const NEAR = 300;
-/** Menší překryv ploch je jen dotyk (mm²). */
-const TOUCH = 1e4;
 
 export interface DormerPieces {
   readonly main: Roof;
@@ -47,6 +47,19 @@ const overlap = (a: readonly Vec2[], b: readonly Vec2[]) =>
 /** Otvory v ploše střechy, které nepatří generátoru ani střešnímu oknu. */
 const freeHoles = (m: Model) => Object.values(m.slabOpenings).filter((o) => !o.generator && !o.roofPlace);
 
+/** Nejmenší podíl společné plochy, aby otvor nebo podhled patřil ke střeše vikýře (komín a prostup jsou menší). */
+const FIT = 0.3;
+const fit = (a: readonly Vec2[], b: readonly Vec2[]) =>
+  overlap(a, b) / Math.max(polygonsArea(planePolygon(a)), polygonsArea(planePolygon(b)), 1);
+
+/** Otvor, který nejlíp sedí pod střechu vikýře; jen ve střeše (`mainId` = v této). */
+const holeUnder = (m: Model, roof: Roof, mainId?: Id): SlabOpening | undefined =>
+  freeHoles(m)
+    .filter((o) => (mainId ? o.hostIds.includes(mainId) : o.hostIds.some((h) => findRoof(m, h))))
+    .map((o) => ({ o, share: fit(o.outline, roof.outline) }))
+    .sort((a, b) => b.share - a.share)
+    .find((x) => x.share > FIT)?.o;
+
 /** Pultová střecha o čtyřech hranách s jediným okapem; vrátí číslo okapu, jinak −1. */
 function shedEave(r: Roof): number {
   const slopes = r.edges.flatMap((e, i) => (e.kind === 'gable' ? [] : [i]));
@@ -63,11 +76,8 @@ interface Found {
 function hostOf(m: Model, roof: Roof): Found | null {
   const eave = roofEdgeLines(roof)[shedEave(roof)];
   if (!eave) return null;
-  const hole = freeHoles(m)
-    .map((o) => ({ o, area: overlap(o.outline, roof.outline) }))
-    .sort((a, b) => b.area - a.area)
-    .find((x) => x.area > TOUCH)?.o;
-  const main = findRoof(m, roof.joinRoof?.roofId ?? '') ?? findRoof(m, hole?.hostIds[0] ?? '');
+  const hosts = [roof.joinRoof?.roofId, ...(holeUnder(m, roof)?.hostIds ?? [])];
+  const main = hosts.map((h) => findRoof(m, h ?? '')).find((r) => !!r);
   if (!main || main.id === roof.id) return null;
   const g = roofGeometry(m, main);
   const c = centre(roof.outline);
@@ -94,26 +104,31 @@ function dormerRoofOf(m: Model, id: Id): Found | null {
   const pts = pointsOf(m, id);
   if (!pts.length) return null;
   const inside = (r: Roof) => {
-    // Otvor sahá i pod přesah před čelem, stačí překryv.
-    if (!m.elements[id]) return overlap(pts, r.outline) > TOUCH;
+    // Otvor sahá i pod přesah před čelem, podhled nekončí až u zadní hrany.
+    if (!m.elements[id]) return fit(pts, r.outline) > FIT;
     const lines = roofEdgeLines(r);
     return pts.every((p) => lines.every((l) => inward(l, p) > -NEAR));
   };
   const wall = m.elements[id];
+  if (wall?.category === 'wall' && !wall.roofAttach && !wall.roofBase) return null;
   const attached = wall?.category === 'wall' ? wall.roofAttach?.roofId : undefined;
   const hit = roofs.find((r) => r.id === attached) ?? roofs.filter(inside).find((r) => hostOf(m, r));
   return hit ? hostOf(m, hit) : null;
 }
 
-/** Volné rovné stěny pod střechou vikýře: přichycené k ní, nebo k žádné. */
-const wallsUnder = (m: Model, roof: Roof): Wall[] =>
+/**
+ * Volné rovné stěny vikýře: vršek drží na jeho střeše, nebo spodek stojí na hlavní. Nadezdívka pod čelem ani příčka
+ * v podkroví nic z toho nemá, za díl vikýře se nevezme.
+ */
+const wallsUnder = (m: Model, roof: Roof, main: Roof): Wall[] =>
   Object.values(m.elements).filter(
     (e): e is Wall =>
       e.category === 'wall' &&
       !e.generator &&
       e.path.kind === 'line' &&
       e.storeyId === roof.storeyId &&
-      (!e.roofAttach || e.roofAttach.roofId === roof.id),
+      sameData(e.variant, roof.variant) &&
+      (e.roofAttach ? e.roofAttach.roofId === roof.id : e.roofBase?.roofId === main.id),
   );
 
 /** Je díl `id` kusem něčeho, co vypadá jako odpojený vikýř? Podle toho se nabídne složení. */
@@ -123,8 +138,6 @@ export function maybeDormerPart(m: Model, id: Id): boolean {
   if (e?.category === 'wall' && e.roofBase) return true;
   return !!dormerRoofOf(m, id);
 }
-
-const CHEEKS = { cheekA: 'levá bočnice', cheekB: 'pravá bočnice' } as const;
 
 /** Najde díly vikýře, ke kterému patří `id`; text = proč to nejde. Levá a pravá je při pohledu na čelo zvenku. */
 export function dormerPieces(m: Model, id: Id): DormerPieces | string {
@@ -138,11 +151,11 @@ export function dormerPieces(m: Model, id: Id): DormerPieces | string {
   const ss = roof.outline.map((p) => along(edge, p));
   const vs = roof.outline.map((p) => inward(edge, p));
   const [s0, s1, v0, v1] = [Math.min(...ss), Math.max(...ss), Math.min(...vs), Math.max(...vs)];
-  const walls = wallsUnder(m, roof).map((w) => {
+  const walls = wallsUnder(m, roof, main).map((w) => {
     const [a, b] = [w.path.start, w.path.end];
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     const across = Math.abs(cross(norm(sub(b, a)), edge.d));
-    return { w, across, s: along(edge, mid), v: inward(edge, mid) };
+    return { w, across, length: dist(a, b), s: along(edge, mid), v: inward(edge, mid) };
   });
   const nearest = (score: (x: (typeof walls)[number]) => number | null): Wall | undefined =>
     walls
@@ -151,18 +164,18 @@ export function dormerPieces(m: Model, id: Id): DormerPieces | string {
         return d !== null && d <= NEAR ? [{ w: x.w, d }] : [];
       })
       .sort((a, b) => a.d - b.d)[0]?.w;
-  const front = nearest((x) => (x.across < 0.02 && x.s > s0 && x.s < s1 ? Math.abs(x.v - v0) : null));
+  const front = nearest((x) =>
+    x.across < 0.02 && x.length < s1 - s0 + 2 * NEAR && x.s > s0 && x.s < s1 ? Math.abs(x.v - v0) : null,
+  );
   const cheek = (s: number) =>
     nearest((x) => (x.across > 0.98 && x.v > v0 - NEAR && x.v < v1 + NEAR ? Math.abs(x.s - s) : null));
   const [cheekA, cheekB] = [cheek(s0), cheek(s1)];
-  const hole = freeHoles(m).find(
-    (o) => o.hostIds.includes(main.id) && overlap(o.outline, roof.outline) > TOUCH,
-  );
+  const hole = holeUnder(m, roof, main.id);
   const missing = [
-    ...(front ? [] : ['čelo vikýře']),
-    ...(cheekA ? [] : [CHEEKS.cheekA]),
-    ...(cheekB ? [] : [CHEEKS.cheekB]),
-    ...(hole ? [] : ['otvor v hlavní střeše']),
+    ...(front ? [] : [PART_NAMES.front]),
+    ...(cheekA ? [] : [PART_NAMES.cheekA]),
+    ...(cheekB ? [] : [PART_NAMES.cheekB]),
+    ...(hole ? [] : [PART_NAMES.hole]),
   ];
   if (!front || !cheekA || !cheekB || !hole) return `Chybí ${missing.join(', ')}`;
   return { main, edge, edgeIndex, roof, eave: shedEave(roof), front, cheekA, cheekB, hole };

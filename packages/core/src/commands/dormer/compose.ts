@@ -18,8 +18,11 @@ export const dormerCompose = defineCommand<{ elementId: Id }>({
   run(model, p, ctx) {
     const r = composeDormer(model, p.elementId, ctx.newId);
     if (typeof r === 'string') return fail('invalid', r);
-    const names = r.locked.map((k) => PART_NAMES[k]);
-    const notes = names.length ? [`Ručně upravené díly zůstaly, jak jsou: ${names.join(', ')}`] : [];
+    const names = [...r.locked.map((k) => PART_NAMES[k]), ...(r.ceilingLocked ? ['podhled vikýře'] : [])];
+    const notes = [
+      ...(names.length ? [`Ručně upravené díly zůstaly, jak jsou: ${names.join(', ')}`] : []),
+      ...(r.kneeWhole ? ['Zeď pod čelem zůstala bez výřezu, doplní ho Vrátit generátoru'] : []),
+    ];
     return { model: r.model, created: [r.dormer.id], notes };
   },
 });

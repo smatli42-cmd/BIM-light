@@ -49,10 +49,13 @@ function sameRoof(a: Roof, b: Roof, eave: number): boolean {
     a.typeId === b.typeId &&
     a.status === b.status &&
     samePoints(a.outline, b.outline) &&
+    a.eaveCut === b.eaveCut &&
     nearly(a.refOffset, b.refOffset) &&
     [0, 1, 2, 3].every((i) => {
       const [x, y] = [edge(a, eave + i), edge(b, i)];
-      return x?.kind === y?.kind && nearly(x?.overhang ?? 0, y?.overhang ?? 0);
+      return (
+        x?.kind === y?.kind && x?.breakHeight === y?.breakHeight && nearly(x?.overhang ?? 0, y?.overhang ?? 0)
+      );
     }) &&
     Math.abs((edge(a, eave)?.slope ?? 0) - (edge(b, 0)?.slope ?? 0)) < 0.01 &&
     sameData(a.joinRoof, b.joinRoof) &&
@@ -75,48 +78,67 @@ function withType(m: Model, p: DormerPieces, newId: IdGenerator): { model: Model
   const known = bestType(m, p);
   if (known) return { model: m, typeId: known };
   const mark = nextDormerMark(m);
+  // Liší-li se bočnice, upravená je spíš ta, která není z typu čela.
+  const cheek = p.cheekB.typeId === p.front.typeId ? p.cheekB : p.cheekA;
   const t = {
     ...{ id: newId(), name: `Pultový vikýř ${mark}`, mark, kind: 'shed' as const },
-    ...{ frontWallTypeId: p.front.typeId, cheekWallTypeId: p.cheekA.typeId },
+    ...{ frontWallTypeId: p.front.typeId, cheekWallTypeId: cheek.typeId },
     roofTypeId: p.roof.typeId === p.main.typeId ? null : p.roof.typeId,
   };
   return { model: putDormerType(m, t), typeId: t.id };
 }
 
-/** Přerušení nadezdívky pod čelem: prázdné otvory na spočítaných místech dostanou zpět vazbu. */
-function linkedGaps(m: Model, x: Measured, storeyId: Id): Opening[] {
+/**
+ * Přerušení nadezdívky pod čelem: prázdné otvory na spočítaných místech dostanou zpět vazbu. Kde otvor není, uživatel ho
+ * smazal (nebo nikdy nebyl) a zeď zůstane celá – klíč jde do `removed`, obnoví ho *Vrátit generátoru*.
+ */
+function linkedGaps(m: Model, x: Measured, storeyId: Id): { gaps: Opening[]; removed: string[] } {
   const plain = Object.values(m.openings).filter((o) => !o.generator && !o.fill && o.kind === 'through');
   const skip = new Set(plain.map((o) => o.id));
   const rest = Object.fromEntries(Object.entries(m.openings).filter(([id]) => !skip.has(id)));
-  return kneeGaps({ ...m, openings: rest }, x.dormer, x.geometry, storeyId, (key) => key).flatMap((gap) => {
+  const removed: string[] = [];
+  const wanted = kneeGaps({ ...m, openings: rest }, x.dormer, x.geometry, storeyId, (key) => key);
+  const gaps = wanted.flatMap((gap) => {
     const shift = (o: Opening) => Math.abs(o.offset - gap.offset) + Math.abs(o.width - gap.width);
     const was = plain
       .filter((o) => o.hostId === gap.hostId && shift(o) < 600)
       .sort((a, b) => shift(a) - shift(b))[0];
-    if (!was || !gap.generator) return [];
+    if (!gap.generator) return [];
+    if (!was) {
+      removed.push(gap.generator.key ?? '');
+      return [];
+    }
     const locked = shift(was) > TOL || !nearly(was.height, gap.height) || !nearly(was.sill, gap.sill);
     return [{ ...was, generator: { ...gap.generator, locked } }];
   });
+  return { gaps, removed };
 }
+
+/** Údaje podhledu, které vikýř počítá nebo nechává; cokoli navíc (rastr, hrany, úrovně) nastavil uživatel. */
+const COMPUTED: ReadonlySet<string> = new Set<keyof Ceiling>([
+  ...(['id', 'ifcClass', 'category', 'discipline', 'storeyId', 'status', 'variant'] as const),
+  ...(['typeId', 'height', 'outline', 'graphicOverride'] as const),
+]);
 
 /** Rovný podhled vikýře: podhled s vlastním obrysem, který vikýř vyplňuje; jiný tvar zůstane se zámkem. */
 function withCeiling(m: Model, d: Dormer): { dormer: Dormer; ceiling: Ceiling | null } {
   const off = { dormer: d, ceiling: null };
   for (const c of Object.values(m.ceilings)) {
-    const s = c.generator || c.outline.kind !== 'own' ? null : solvedCeiling(m, c.id);
+    const ours = c.status === d.status && sameData(c.variant, d.variant) && !c.generator;
+    const s = ours && c.outline.kind === 'own' ? solvedCeiling(m, c.id) : null;
     if (!s || s.plan.length !== 1 || s.levels.length !== 1) continue;
     const plan = s.plan;
     const room = flatCeiling(m, d);
     const clearHeight = room ? Math.round(s.bottom - room.floor) : 0;
     const dormer = { ...d, settings: { ...d.settings, flatCeiling: true, clearHeight } };
     const f = flatCeiling(m, dormer);
-    if (!f || clearHeight < f.min || clearHeight > f.max) continue;
+    if (!f || f.storeyId !== c.storeyId || clearHeight < f.min || clearHeight > f.max) continue;
     const own = [{ outer: f.outline.points, holes: [] }];
     const both = polygonsArea(intersectPolys(plan, own));
     if (both < 0.9 * Math.max(polygonsArea(plan), polygonsArea(own))) continue;
     const same =
       c.outline.kind === 'own' && samePoints(c.outline.points, f.outline.points) && !!c.outline.rises;
-    const plain = same && (!f.type || f.type.id === c.typeId);
+    const plain = same && Object.keys(c).every((k) => COMPUTED.has(k)) && (!f.type || f.type.id === c.typeId);
     return { dormer, ceiling: { ...c, generator: { generatorId: d.id, locked: !plain, key: CEILING_KEY } } };
   }
   return off;
@@ -127,6 +149,10 @@ export interface Composed {
   readonly dormer: Dormer;
   /** Ručně upravené díly, které zůstaly se zámkem. */
   readonly locked: readonly DormerPart[];
+  /** Totéž u podhledu vikýře. */
+  readonly ceilingLocked: boolean;
+  /** Zeď pod čelem zůstala bez výřezu. */
+  readonly kneeWhole: boolean;
 }
 
 /** Složí vikýř z dílů, ke kterým patří `id`; text = proč to nejde (model se nemění). */
@@ -141,11 +167,18 @@ export function composeDormer(model: Model, id: Id, newId: IdGenerator): Compose
   const link = (key: DormerPart) => ({
     generator: { generatorId: x.dormer.id, locked: x.changed.includes(key), key },
   });
-  const { dormer, ceiling } = withCeiling(t.model, x.dormer);
+  const { gaps, removed } = linkedGaps(t.model, x, p.main.storeyId);
+  const { dormer, ceiling } = withCeiling(t.model, { ...x.dormer, removed });
   const elements = (['front', 'cheekA', 'cheekB', 'roof'] as const).map((k) => ({ ...p[k], ...link(k) }));
   let m = putSlabOpenings(putElements(t.model, elements), [{ ...p.hole, ...link('hole') }]);
-  m = putOpenings(m, linkedGaps(t.model, x, p.main.storeyId));
+  m = putOpenings(m, gaps);
   if (ceiling) m = { ...m, ceilings: { ...m.ceilings, [ceiling.id]: ceiling } };
   m = { ...m, dormers: { ...m.dormers, [dormer.id]: dormer } };
-  return { model: generateDormer(m, dormer, newId), dormer, locked: x.changed };
+  return {
+    model: generateDormer(m, dormer, newId),
+    dormer,
+    locked: x.changed,
+    ceilingLocked: !!ceiling?.generator?.locked,
+    kneeWhole: removed.length > 0,
+  };
 }

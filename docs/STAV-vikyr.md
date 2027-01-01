@@ -286,7 +286,9 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     na nejvyšší možnou a program to napíše. Leží-li stejně vysoký podhled místnosti přes celý vikýř, vlastní podhled vikýře
     není potřeba a po smazání toho místnosti se vrátí. Příklad 2 vychází 1 893, návrh má 1 892 (počítal se zaokrouhlenými čísly).
 34. **Složit zpět na vikýř (2027-01-01):** hledá se od střechy vikýře (jeden okap, čtyři hrany, nad otvorem v hlavní
-    střeše). Díl ručně posunutý do 300 mm se ještě pozná. Liší-li se díly mezi sebou, míry se vezmou z těch, které k sobě
+    střeše). Díl ručně posunutý do 300 mm se ještě pozná. Stěna musí držet na střeše vikýře, nebo stát na hlavní (nadezdívka a
+    příčka se za díl nevezmou), otvor musí sedět pod střechu vikýře aspoň třetinou plochy. Smazaný výřez nadezdívky se
+    znovu nevyřízne. Liší-li se díly mezi sebou, míry se vezmou z těch, které k sobě
     sedí, ostatní se zamknou; liší-li se víc než tři z pěti, složení se odmítne. Typ vikýře je ten z projektu, který sedí
     na nejvíc dílů, jinak vznikne nový. Sklon s dlouhým desetinným číslem se bere jako *Na hřeben*. Míry, které na dílech
     vidět nejsou (výška čela okapu u vikýře bez dutého okapu, světlá výška bez podhledu), se vrátí na výchozí.

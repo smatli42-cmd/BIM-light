@@ -78,7 +78,7 @@ Zkus si to ve scéně [Rovný podhled ve vikýři](ukazka:podhled-vikyre).
 2. V info boxu klikni na **Složit zpět na vikýř**.
 
 Program najde ostatní díly podle tvaru a polohy, přečte z nich míry a udělá zase vikýř se stejnými okny. Jde to i u vikýře
-odpojeného dřív nebo nakresleného ručně, jen musí být pultový. Díl, který se od spočítaného liší (jiný typ stěny, posunutí),
+odpojeného dřív nebo nakresleného ručně, jen musí být pultový a jeho stěny připojené ke střeše (*Připojit ke střeše*). Díl, který se od spočítaného liší (jiný typ stěny, posunutí),
 zůstane, jak je, a vikýř ho nepřepíše. *Vrátit generátoru* ho srovná. Chybí-li některý díl, program nic nezmění a napíše
 který; levá a pravá bočnice se myslí při pohledu na čelo zvenku.
 
