@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" font-family="Arial, sans-serif" font-size="13" role="img">
+<title>Zeď pod pozednicí</title><desc>Vlevo dnešní řez, vpravo navržený řez</desc>
+<rect width="1000" height="500" fill="#fff"/>
+<text x="20" y="30" font-size="15" font-weight="bold" fill="#222">Dnes</text><rect x="20" y="40" width="470" height="400" fill="#fafafa" stroke="#ddd"/>
+<polygon points="230.6,266.8 490.0,117.0 490.0,40.0 479.4,40.0 230.6,183.6" fill="#f7dc7c" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="50.6,287.6 479.4,40.0 422.0,40.0 50.6,254.4" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="50.6,254.4 422.0,40.0 400.2,40.0 50.6,241.8" fill="#8b5b45" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="344.0,207.1 490.0,122.8 490.0,117.0 344.0,201.3" fill="#9fb3bf" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="50.6,370.7 230.6,266.8 230.6,183.6 50.6,287.6" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="230.6,440.0 338.6,440.0 338.6,204.5 310.9,220.7 310.9,317.2 260.5,317.2 260.5,249.5 230.6,266.8" fill="#e6b08f" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="176.6,440.0 230.6,440.0 230.6,266.8 176.6,298.1" fill="#fdeaa6" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="338.6,440.0 344.0,440.0 344.0,201.3 338.6,204.5" fill="#d9d4cc" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="260.5,317.2 310.9,317.2 310.9,266.8 260.5,266.8" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<line x1="260.5" y1="317.2" x2="310.9" y2="266.8" stroke="#333" stroke-width="1"/>
+<line x1="260.5" y1="266.8" x2="310.9" y2="317.2" stroke="#333" stroke-width="1"/>
+<line x1="326.0" y1="238.0" x2="365.6" y2="292.0" stroke="#555" stroke-width="1"/>
+<circle cx="326.0" cy="238.0" r="2" fill="#555"/>
+<text x="369.6" y="296.0" text-anchor="start" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">zdivo vystoupá</text>
+<text x="369.6" y="296.0" text-anchor="start" font-size="13" fill="#222">zdivo vystoupá</text>
+<text x="369.6" y="312.0" text-anchor="start" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">vedle pozednice</text>
+<text x="369.6" y="312.0" text-anchor="start" font-size="13" fill="#222">vedle pozednice</text>
+<line x1="200.0" y1="302.8" x2="164.0" y2="364.0" stroke="#555" stroke-width="1"/>
+<circle cx="200.0" cy="302.8" r="2" fill="#555"/>
+<text x="160.0" y="368.0" text-anchor="end" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">izolace končí</text>
+<text x="160.0" y="368.0" text-anchor="end" font-size="13" fill="#222">izolace končí</text>
+<text x="160.0" y="384.0" text-anchor="end" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">pod krokvemi</text>
+<text x="160.0" y="384.0" text-anchor="end" font-size="13" fill="#222">pod krokvemi</text>
+<text x="510" y="30" font-size="15" font-weight="bold" fill="#222">Nově</text><rect x="510" y="40" width="470" height="400" fill="#fafafa" stroke="#ddd"/>
+<polygon points="720.6,266.8 980.0,117.0 980.0,40.0 969.4,40.0 720.6,183.6" fill="#f7dc7c" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="540.6,287.6 969.4,40.0 912.0,40.0 540.6,254.4" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="540.6,254.4 912.0,40.0 890.2,40.0 540.6,241.8" fill="#8b5b45" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="834.0,207.1 980.0,122.8 980.0,117.0 834.0,201.3" fill="#9fb3bf" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="540.6,370.7 666.6,298.0 666.6,214.8 540.6,287.6" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="720.6,440.0 828.6,440.0 828.6,317.2 720.6,317.2" fill="#e6b08f" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="720.6,317.2 828.6,317.2 828.6,204.5 720.6,266.8" fill="#f7dc7c" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="666.6,440.0 720.6,440.0 720.6,183.6 666.6,215.0" fill="#fdeaa6" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="828.6,440.0 834.0,440.0 834.0,201.3 828.6,204.5" fill="#d9d4cc" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="750.5,317.2 800.9,317.2 800.9,266.8 750.5,266.8" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<line x1="750.5" y1="317.2" x2="800.9" y2="266.8" stroke="#333" stroke-width="1"/>
+<line x1="750.5" y1="266.8" x2="800.9" y2="317.2" stroke="#333" stroke-width="1"/>
+<line x1="816.0" y1="317.2" x2="855.6" y2="317.2" stroke="#555" stroke-width="1"/>
+<circle cx="816.0" cy="317.2" r="2" fill="#555"/>
+<text x="859.6" y="321.2" text-anchor="start" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">zdivo rovně 1 060</text>
+<text x="859.6" y="321.2" text-anchor="start" font-size="13" fill="#222">zdivo rovně 1 060</text>
+<line x1="814.2" y1="284.8" x2="855.6" y2="277.6" stroke="#555" stroke-width="1"/>
+<circle cx="814.2" cy="284.8" r="2" fill="#555"/>
+<text x="859.6" y="281.6" text-anchor="start" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">izolace kolem pozednice</text>
+<text x="859.6" y="281.6" text-anchor="start" font-size="13" fill="#222">izolace kolem pozednice</text>
+<line x1="690.0" y1="202.0" x2="654.0" y2="137.2" stroke="#555" stroke-width="1"/>
+<circle cx="690.0" cy="202.0" r="2" fill="#555"/>
+<text x="650.0" y="141.2" text-anchor="end" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">izolace až</text>
+<text x="650.0" y="141.2" text-anchor="end" font-size="13" fill="#222">izolace až</text>
+<text x="650.0" y="157.2" text-anchor="end" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">pod bednění</text>
+<text x="650.0" y="157.2" text-anchor="end" font-size="13" fill="#222">pod bednění</text>
+<rect x="20" y="464" width="14" height="14" fill="#e6b08f" stroke="#333"/><text x="39" y="476" fill="#333">zdivo</text>
+<rect x="90.0" y="464" width="14" height="14" fill="#fdeaa6" stroke="#333"/><text x="109.0" y="476" fill="#333">izolace fasády</text>
+<rect x="224.8" y="464" width="14" height="14" fill="#f7dc7c" stroke="#333"/><text x="243.8" y="476" fill="#333">izolace střechy</text>
+<rect x="366.8" y="464" width="14" height="14" fill="#d8ae76" stroke="#333"/><text x="385.8" y="476" fill="#333">dřevo</text>
+<rect x="436.8" y="464" width="14" height="14" fill="#8b5b45" stroke="#333"/><text x="455.8" y="476" fill="#333">krytina</text>
+<rect x="521.2" y="464" width="14" height="14" fill="#d9d4cc" stroke="#333"/><text x="540.2" y="476" fill="#333">omítka</text>
+</svg>

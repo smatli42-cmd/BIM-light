@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" font-family="Arial, sans-serif" font-size="13" role="img">
+<title>Okap vikýře</title><desc>Vlevo okap podle hlavní střechy, vpravo dutý bedněný okap</desc>
+<rect width="1000" height="500" fill="#fff"/>
+<text x="20" y="30" font-size="15" font-weight="bold" fill="#222">Jako hlavní střecha (krokve viditelné)</text><rect x="20" y="40" width="470" height="400" fill="#fafafa" stroke="#ddd"/>
+<polygon points="313.7,209.2 490.0,190.7 490.0,96.2 313.7,114.7" fill="#f7dc7c" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="102.2,231.4 313.7,209.2 313.7,114.7 102.2,137.0" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="102.2,137.0 490.0,96.2 490.0,58.1 102.2,98.9" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="102.2,98.9 490.0,58.1 490.0,41.7 102.2,82.4" fill="#8b5b45" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="313.7,215.8 490.0,197.3 490.0,190.7 313.7,209.2" fill="#9fb3bf" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="313.7,440.0 346.7,440.0 346.7,212.3 313.7,215.8" fill="#fdeaa6" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="346.7,440.0 353.7,440.0 353.7,211.6 346.7,212.3" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="353.7,440.0 428.9,440.0 428.9,203.7 353.7,211.6" fill="#f7dc7c" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="428.9,440.0 435.5,440.0 435.5,203.0 428.9,203.7" fill="#9fb3bf" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<line x1="208.0" y1="181.0" x2="179.8" y2="331.4" stroke="#555" stroke-width="1"/>
+<circle cx="208.0" cy="181.0" r="2" fill="#555"/>
+<text x="175.8" y="335.4" text-anchor="middle" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">krokev</text>
+<text x="175.8" y="335.4" text-anchor="middle" font-size="13" fill="#222">krokev</text>
+<text x="510" y="30" font-size="15" font-weight="bold" fill="#222">Dutý bedněný okap</text><rect x="510" y="40" width="470" height="400" fill="#fafafa" stroke="#ddd"/>
+<polygon points="803.8,209.2 980.0,190.7 980.0,96.2 803.8,114.7" fill="#f7dc7c" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="592.2,137.0 980.0,96.2 980.0,58.1 592.2,98.9" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="592.2,98.9 980.0,58.1 980.0,41.7 592.2,82.4" fill="#8b5b45" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="803.8,215.8 980.0,197.3 980.0,190.7 803.8,209.2" fill="#9fb3bf" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="803.8,440.0 836.7,440.0 836.7,212.3 803.8,215.8" fill="#fdeaa6" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="836.7,440.0 843.7,440.0 843.7,211.6 836.7,212.3" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="843.7,440.0 918.9,440.0 918.9,203.7 843.7,211.6" fill="#f7dc7c" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="918.9,440.0 925.5,440.0 925.5,203.0 918.9,203.7" fill="#9fb3bf" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="581.0,264.2 592.2,264.2 592.2,99.7 581.0,99.7" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polygon points="592.2,264.2 803.8,264.2 803.8,254.8 592.2,254.8" fill="#d8ae76" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<path d="M 552.8,134.0 A 29 29 0 0 0 581.0,134.0" fill="none" stroke="#555" stroke-width="2.5"/>
+<line x1="571.1" y1="264.2" x2="571.1" y2="99.7" stroke="#c0392b" stroke-width="1.4"/>
+<circle cx="571.1" cy="264.2" r="2.4" fill="#c0392b"/>
+<circle cx="571.1" cy="99.7" r="2.4" fill="#c0392b"/>
+<text x="563.1" y="241.9" text-anchor="end" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">čelo</text>
+<text x="563.1" y="241.9" text-anchor="end" font-size="13" fill="#c0392b">čelo</text>
+<text x="563.1" y="257.9" text-anchor="end" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">350</text>
+<text x="563.1" y="257.9" text-anchor="end" font-size="13" fill="#c0392b">350</text>
+<text x="698.0" y="190.4" text-anchor="middle" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">dutina</text>
+<text x="698.0" y="190.4" text-anchor="middle" font-size="13" fill="#222">dutina</text>
+<line x1="698.0" y1="260.9" x2="669.8" y2="331.4" stroke="#555" stroke-width="1"/>
+<circle cx="698.0" cy="260.9" r="2" fill="#555"/>
+<text x="665.8" y="335.4" text-anchor="middle" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">podhled vodorovně</text>
+<text x="665.8" y="335.4" text-anchor="middle" font-size="13" fill="#222">podhled vodorovně</text>
+<text x="669.8" y="353.4" text-anchor="middle" font-size="13" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">spodek 2 583</text>
+<text x="669.8" y="353.4" text-anchor="middle" font-size="13" fill="#222">spodek 2 583</text>
+<rect x="20" y="464" width="14" height="14" fill="#d8ae76" stroke="#333"/><text x="39" y="476" fill="#333">dřevo</text>
+<rect x="90.0" y="464" width="14" height="14" fill="#f7dc7c" stroke="#333"/><text x="109.0" y="476" fill="#333">izolace v rámu</text>
+<rect x="224.8" y="464" width="14" height="14" fill="#fdeaa6" stroke="#333"/><text x="243.8" y="476" fill="#333">izolace fasády</text>
+<rect x="359.6" y="464" width="14" height="14" fill="#9fb3bf" stroke="#333"/><text x="378.6" y="476" fill="#333">sádrokarton</text>
+<rect x="472.8" y="464" width="14" height="14" fill="#8b5b45" stroke="#333"/><text x="491.8" y="476" fill="#333">krytina</text>
+</svg>
