@@ -75,3 +75,15 @@
   width: 100%;
   min-width: 0;
 }
+
+/* Její řádky nemají ikonu ani zkratku: prázdné sloupce pryč, dlouhý název typu se zalomí. */
+.temp-buttons > .dropdown .menu-item {
+  grid-template-columns: 1fr;
+}
+.temp-buttons > .dropdown .menu-item > :not(.menu-text) {
+  display: none;
+}
+.temp-buttons > .dropdown .menu-text {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
