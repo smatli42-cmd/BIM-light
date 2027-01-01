@@ -20,6 +20,7 @@ import type { Model } from '../../model/types.ts';
 import { putElements, putRelations } from '../../model/update.ts';
 import type { WallConnection } from '../../relation/types.ts';
 import { splitHiddenLines } from '../../line-hide/rehost.ts';
+import { splitHidden } from '../../view/set-hidden.ts';
 import { connectionsOf, typeToEnd } from '../../wall/queries.ts';
 import { rehostAfterSplit } from '../../wall/split-refs.ts';
 import { splitFaceRegions } from '../../covering/split-regions.ts';
@@ -123,6 +124,9 @@ export const wallSplit = defineCommand<{ wallId: Id; point: Vec2; gap?: number }
     const moved2 = rehostAfterSplit(model, m, { w, a, b, sMid: sSplit, newId: ctx.newId });
     // Plochy na líci zůstanou na svém místě (krok C 2026-12-07).
     const out = splitFaceRegions(model, splitWallUses(moved2, a.id, b.id), w.id, [a.id, b.id]);
-    return { model: splitHiddenLines(out, a.id, b.id), created: [b.id, ...join.map((j) => j.id)] };
+    return {
+      model: splitHiddenLines(splitHidden(out, a.id, b.id), a.id, b.id),
+      created: [b.id, ...join.map((j) => j.id)],
+    };
   },
 });

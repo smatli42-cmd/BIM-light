@@ -58,10 +58,11 @@ import type { Ceiling, CeilingType } from '../ceiling/types.ts';
 import type { AtypCategory, AtypLibraryItem } from '../atyp-library/types.ts';
 import type { FurnitureAssembly } from '../furniture-assembly/types.ts';
 import type { CustomTemplate } from '../item-template/custom-types.ts';
+import type { SetHidden } from '../view/set-hidden.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 209;
+export const SCHEMA_VERSION = 210;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -335,4 +336,6 @@ export interface Model {
   readonly assets: Readonly<Record<Id, Asset>>;
   /** Pozemek a terén (navrh-teren kap. 4); chybí = projekt bez terénu. Není v podlaží. */
   readonly site?: Site;
+  /** Prvky skryté sadou zobrazení (id sady → prvky, view/set-hidden.ts); chybí = žádné. */
+  readonly setHidden?: SetHidden;
 }

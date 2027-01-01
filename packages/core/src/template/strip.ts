@@ -93,7 +93,9 @@ export function templateModel(model: Model, parts: TemplateParts = DEFAULT_TEMPL
   }));
   const { templateRef: _ref, ...project } = withoutClientInfo(model).project;
   // Terén patří k poloze stavby (S-JTSK), a tu šablona nemá – do šablony nejde nikdy.
-  const { site: _site, ...rest } = model;
+  const { site: _site, setHidden, ...own } = model;
+  // Prvky skryté sadou patří k prvkům tohoto projektu: bez nich do šablony nejdou.
+  const rest = { ...own, ...(parts.elements && setHidden && { setHidden }) };
   const out: Record<string, unknown> = {
     ...rest,
     project: { ...project, name: TEMPLATE_PROJECT_NAME, georef: EMPTY_GEOREF },

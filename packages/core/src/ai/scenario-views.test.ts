@@ -217,3 +217,26 @@ describe('AI scénář: uložené pohledy (SP2)', () => {
     expect(entries()).toEqual([]);
   });
 });
+
+describe('AI scénář: Skrýt v sadě', () => {
+  it('zadání 2027-01-01 / skrýt v sadě 6: AI uloží skryté z pohledu do sady, přečte, co skrývá sada, a odkryje to', () => {
+    const c = start();
+    const [wall] = c.ai.call<string[]>('wall.create', {
+      storeyId: c.storeyId,
+      typeId: c.typeId,
+      path: { kind: 'line', start: { x: 0, y: 0 }, end: { x: 5000, y: 0 } },
+    });
+    c.ai.call('view.hideElements', { viewId: c.viewId, elementIds: [wall] });
+    c.ai.call('style.hideFromView', { viewId: c.viewId });
+    interface Hidden {
+      elements: unknown[];
+      bySet: { styleId: string; elements: { id: string }[] };
+    }
+    const now = () => c.ai.call<Hidden>('view.hidden', { viewId: c.viewId });
+    expect([now().elements, now().bySet.elements.map((e) => e.id)]).toEqual([[], [wall]]);
+    c.ai.call('style.unhideElements', { styleId: now().bySet.styleId, elementIds: [wall] });
+    c.ai.call('style.hideElements', { styleId: now().bySet.styleId, elementIds: [wall] });
+    c.ai.call('style.unhideElements', { styleId: now().bySet.styleId });
+    expect(now().bySet.elements).toEqual([]);
+  });
+});

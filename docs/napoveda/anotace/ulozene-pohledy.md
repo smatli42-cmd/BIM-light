@@ -44,6 +44,13 @@ Vyzkoušej ve scéně [Sada v liště podle okna](ukazka:sada-okna).
 - **Hvězdička** u sady: okno je upravené. Patří sem i jiné **Vrstvy** než v sadě – řádek *Kombinace vrstev …* v Úpravách
   pohledu, ↺ je vrátí, ↥ uloží do sady.
 - **Odkrýt ručně skryté (N)**: prvky skryl příkaz *Skrýt v pohledu*, ne sada, proto je jiná sada nevrátí.
+- **Skrýt v sadě**: vyber prvky a v info boxu › *Zobrazení v okně* dej **Skrýt v sadě**. Zmizí ve všech pohledech,
+  řezech i 3D s tou sadou, i v nových; v jiné sadě zůstanou.
+  Výkres obkladu kreslí místnost celou, vynechá jen skryté zařizovací předměty. Co už máš ručně skryté v pohledu, přesuneš do sady volbou
+  **Uložit skryté do sady (N)** v nabídce Sada ▾, nebo tlačítkem *Uložit do sady* v info boxu.
+- **Skrývá sada (N)**: info box ukáže seznam, u každého prvku je **Odkrýt**. Všechno najednou vrátí nabídka Sada ▾.
+  Seznam patří projektu: do balíčku, šablony ani jiného projektu se sadou nejde. Vyzkoušej ve scéně
+  [Skrýt v sadě](ukazka:skryt-v-sade).
 - **Pracovní okno v sadě…** dole v nabídce otevře pracovní okno podlaží; pohled zůstane, jak je.
 
 ## Seznamy Projekt a Pohledy
@@ -112,7 +119,8 @@ a zámek](ukazka:pohledy-upravy). Související: [Sady zobrazení](napoveda:styl
 AI dělá totéž příkazy: nový pohled z okna `organizer.addView` s `copy: true` (půdorys, řez / pohled i výkres
 místnosti, stejný druh jako zdroj), Duplikovat `view.save`, `view.rename`, `view.delete`, otevřít
 pohled nástrojem `app_view`; úpravy `view.setRules`, `rule.create`, `view.resetOverrides`, `view.copyOverrides`,
-`style.applyViewOverrides`, `style.saveFromView` (i řez a fasáda), `view.setLock` (s `onConflict`), `view.setFolder`, `view.setMany`. Složky pro všechny druhy pohledů: přehled
+`style.applyViewOverrides`, `style.saveFromView` (i řez a fasáda), skrýt prvky v sadě `style.hideElements`,
+`style.hideFromView` a `style.unhideElements` (seznam `view.hidden` › bySet), `view.setLock` (s `onConflict`), `view.setFolder`, `view.setMany`. Složky pro všechny druhy pohledů: přehled
 `viewFolder.list`, založit, přejmenovat, posunout a zrušit `viewFolder.create`, `viewFolder.update`,
 `viewFolder.delete`; pohledy do složky na dané místo `viewFolder.place`. Hromadně: `organizer.addViews`,
 `organizer.placeViews`, `organizer.updateViews`, `organizer.removeViews`, `organizer.deleteViews`. Seznam pohledů

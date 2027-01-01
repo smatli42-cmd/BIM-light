@@ -11,6 +11,7 @@ import type { CategoryGraphics, DisplaySettings, GraphicEffect, Style } from '..
 import { detailOf, layerState, phaseFilterOf } from '../../view/effective.ts';
 import { hatchNodeId } from '../../view/hatch-layers.ts';
 import type { GraphicView } from '../../view/types.ts';
+import { copySetHidden } from '../../view/set-hidden.ts';
 import { styleOf, viewOf } from '../lookup.ts';
 import { putSection } from '../section/section.ts';
 import { S } from '../schema.ts';
@@ -72,7 +73,7 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
   description:
     'Uloží aktuální stav pohledu (styl + místní úpravy včetně pravidel pohledu a filtru rekonstrukce) jako ' +
     'nový styl a pohled ho začne používat (bude „beze změn“). viewId = půdorys, řez nebo pohled na fasádu. ' +
-    'Měřítko, skryté prvky a skryté čáry zůstanou u pohledu.',
+    'Co skrývá dosavadní sada, skryje i nová. Měřítko, ručně skryté prvky a skryté čáry zůstanou u pohledu.',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id, name: { type: 'string' } }, ['viewId', 'name']),
   run(model, p, ctx) {
@@ -81,7 +82,7 @@ export const styleSaveFromView = defineCommand<{ viewId: Id; name: string }>({
     const view = sec ?? viewOf(model, p.viewId);
     const name = styleName(d, p.name);
     const made = styleFromView(d, view, styleOf(model, view.styleId), name, () => ctx.newId());
-    const m = setDisplay(model, made.display);
+    const m = copySetHidden(setDisplay(model, made.display), view.styleId, made.styleId);
     const clean = { styleId: made.styleId, layerCombinationId: null, local: {}, phaseFilterId: null };
     return {
       model: sec ? putSection(m, { ...sec, ...clean }) : putView(m, { ...viewOf(model, p.viewId), ...clean }),

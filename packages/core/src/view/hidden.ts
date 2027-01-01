@@ -10,10 +10,13 @@ import { itemOf, kindName } from '../rules/items.ts';
 import { pieceScope } from '../piece-drawing/scope.ts';
 import type { PieceRef } from '../piece-drawing/types.ts';
 import { isExcluded } from '../group/excluded.ts';
+import { hiddenSet, storedSetHidden } from './set-hidden.ts';
 
 /** Co z pohledu rozhoduje o skrytí prvku. */
 export interface ViewVisibility {
   readonly hiddenElements?: readonly Id[] | null;
+  /** Sada pohledu: skrývá prvky ve všech svých pohledech (set-hidden.ts). */
+  readonly styleId?: Id;
   readonly temporary?: TempVisibility | null;
   readonly piece?: PieceRef;
 }
@@ -21,16 +24,21 @@ export interface ViewVisibility {
 /** Je položka trvale skrytá v pohledu? Skrytý hostitel skryje i své otvory, skrytá stěna značku. */
 export function isHiddenInView(model: Model, hidden: readonly Id[] | null | undefined, id: Id): boolean {
   if (!hidden?.length) return false;
-  const set = new Set(hidden);
+  const set = hiddenSet(hidden);
   return tempOwners(model, id).some((x) => set.has(x));
 }
 
+/** Skrývá položku sada pohledu? */
+export const isHiddenBySet = (model: Model, view: ViewVisibility, id: Id): boolean =>
+  isHiddenInView(model, storedSetHidden(model, view.styleId), id);
+
 /**
- * Ukáže pohled položku `id`? Ne, když je trvale skrytá, vyřadí ji dočasné skrytí / izolace, nebo je vyloučená
+ * Ukáže pohled položku `id`? Ne, když je trvale skrytá v pohledu nebo v jeho sadě, vyřadí ji dočasné skrytí / izolace, nebo je vyloučená
  * z instance skupiny (skupiny-rozbor 8).
  */
 export const viewShows = (model: Model, view: ViewVisibility, id: Id): boolean =>
   !isHiddenInView(model, view.hiddenElements, id) &&
+  !isHiddenBySet(model, view, id) &&
   tempShows(model, view.temporary, id) &&
   (!view.piece || pieceShows(model, view.piece, id)) &&
   !isExcluded(model, id);

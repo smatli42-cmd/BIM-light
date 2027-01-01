@@ -2,7 +2,14 @@
 // Zobrazit skryté prvky, Odkrýt prvek): ikona Skrýt skryje vybrané trvale v 3D pohledu (pohled si to
 // pamatuje), žárovka ukáže skryté červeně a klik je odkryje, nabídka Skryté = seznam s Odkrýt / Odkrýt vše.
 import type { Session } from '../session/session.ts';
-import { hiddenLabels, hideInView, unhideInView } from '../session/hidden.ts';
+import {
+  hiddenLabels,
+  hideInView,
+  saveHiddenToSet,
+  setHidden,
+  unhideInSet,
+  unhideInView,
+} from '../session/hidden.ts';
 import { selectedElements } from '../session/temporary.ts';
 import { BarMenu, type MenuItem } from '../ui/bottom/BarMenu.tsx';
 import { IconButton } from '../ui/icons/Icon.tsx';
@@ -13,7 +20,9 @@ import { active3d, view3d } from './state.ts';
 function HiddenList({ s }: { s: Session }) {
   const viewId = active3d(s).id;
   const hidden = hiddenLabels(s, viewId);
-  if (!hidden.length) return null;
+  const set = setHidden(s, active3d(s).styleId);
+  const bySet = set?.labels() ?? [];
+  if (!hidden.length && !bySet.length) return null;
   const items: MenuItem[] = hidden.map((h) => ({
     label: `Odkrýt – ${h.label}`,
     testid: `view3d-unhide-${h.id}`,
@@ -25,12 +34,26 @@ function HiddenList({ s }: { s: Session }) {
     testid: 'view3d-unhide-all',
     onPick: () => void unhideInView(s, viewId),
   };
+  const save: MenuItem = {
+    label: `Uložit do sady ${set?.name ?? ''}`,
+    testid: 'view3d-hidden-to-set',
+    onPick: () => void saveHiddenToSet(s, viewId),
+  };
+  const inSet: MenuItem[] = bySet.map((h) => ({
+    label: `Odkrýt v sadě – ${h.label}`,
+    testid: `view3d-set-unhide-${h.id}`,
+    keepOpen: true,
+    onPick: () => void (set && unhideInSet(s, set.styleId, [h.id])),
+  }));
   return (
     <BarMenu
-      label={`Skryté: ${hidden.length}`}
+      label={`Skryté: ${hidden.length + bySet.length}`}
       title="Prvky skryté v tomto 3D pohledu"
       testid="view3d-hidden"
-      sections={[{ title: 'Skryté v pohledu', items }, { items: [all] }]}
+      sections={[
+        ...(hidden.length ? [{ title: 'Skryté v pohledu', items }, { items: [all, save] }] : []),
+        ...(inSet.length ? [{ title: `Skrývá sada ${set?.name ?? ''}`, items: inSet }] : []),
+      ]}
     />
   );
 }

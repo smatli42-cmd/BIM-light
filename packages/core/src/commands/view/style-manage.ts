@@ -8,6 +8,7 @@ import { renumberStyles } from '../../style/sets.ts';
 import type { DisplaySettings, Style } from '../../style/types.ts';
 import { allLocals, withoutStyle } from '../../view/by-style.ts';
 import type { GraphicView } from '../../view/types.ts';
+import { copySetHidden, withSetHidden } from '../../view/set-hidden.ts';
 import { styleOf } from '../lookup.ts';
 import { dropComboRefs } from './combo-refs.ts';
 import { S } from '../schema.ts';
@@ -102,7 +103,7 @@ export const styleDuplicate = defineCommand<{ styleId: Id; name?: string; shareC
         : d.overrideCombinations,
     };
     const created = [next.id, ...(lcCopy ? [lcCopy.id] : []), ...(ocCopy ? [ocCopy.id] : [])];
-    return { model: setDisplay(model, display), created };
+    return { model: copySetHidden(setDisplay(model, display), from.id, next.id), created };
   },
 });
 
@@ -153,7 +154,7 @@ export const styleDelete = defineCommand<{ styleId: Id; replaceWith: Id; purgeCo
     const d = model.display;
     const own = p.purgeCombinations === false ? { layer: false, override: false } : ownCombos(d, style);
     const gone = new Set(own.layer ? [style.layerCombinationId] : []);
-    const moved = dropComboRefs(reassign(model, style.id, p.replaceWith), gone);
+    const moved = withSetHidden(dropComboRefs(reassign(model, style.id, p.replaceWith), gone), style.id, []);
     const purgeOverride = own.override && !overrideUsedByViews(moved, style.overrideCombinationId);
     const next = {
       ...d,

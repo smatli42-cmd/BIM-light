@@ -6,6 +6,7 @@ import { fail } from '../commands/types.ts';
 import type { Model } from '../model/types.ts';
 import { orderedStyles, styleUserCount, styleUsers } from '../style/sets.ts';
 import type { Style } from '../style/types.ts';
+import { hiddenBySet } from '../view/set-hidden.ts';
 import { defineQuery } from './types.ts';
 
 function layerSummary(m: Model, s: Style) {
@@ -56,6 +57,7 @@ export function styleSummary(m: Model, s: Style) {
     items: Object.keys(s.items ?? {}).length,
     lineMeanings: Object.keys(s.lineMeanings ?? {}).length,
     categoryGraphics: Object.keys(s.categoryGraphics),
+    hiddenElements: hiddenBySet(m, s.id).length,
     usedBy: { count: styleUserCount(users), ...users },
   };
 }
@@ -67,7 +69,7 @@ export const styleSummaryQuery = defineQuery<{ styleId?: string }, unknown>({
     'Úplná sada stylu: předloha (presetOf), pořadí a skrytí v přepínači sad, předloha podrobnosti, kombinace ' +
     'vrstev (viditelné / skryté vrstvy, se kterými styly je sdílená), kombinace přepisů s pravidly, výchozí ' +
     'filtr rekonstrukce, měřítko, šrafy, skupina anotací pro nové kóty, počet upravených položek kresby ' +
-    'a významů čar a pohledy, které styl používají (usedBy). Bez styleId všechny styly v pořadí ' +
+    'a významů čar, počet prvků skrytých sadou (hiddenElements, style.hideElements) a pohledy, které styl používají (usedBy). Bez styleId všechny styly v pořadí ' +
     'přepínače. Úpravy: style.setOptions, style.rename, style.duplicate, style.delete, layerCombination.setStates.',
   group: 'Zobrazení',
   params: S.object({ styleId: S.id }, []),

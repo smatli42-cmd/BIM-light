@@ -5,6 +5,7 @@ import { explodeOrFail, joinShapes } from '../../drafting/ops/join.ts';
 import type { DraftItem, DraftShape } from '../../drafting/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
 import type { Id } from '../../ids/index.ts';
+import { splitHidden } from '../../view/set-hidden.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { dropDrafts, editableDraft, replaceDraft, sameOwner } from './ops-shared.ts';
@@ -23,7 +24,8 @@ export const draftBreak = defineCommand<{ id: Id; at: Vec2; at2?: Vec2 }>({
   params: S.object({ id: S.id, at: S.point, at2: S.point }, ['id', 'at']),
   run(model, p, ctx) {
     const d = editableDraft(model, p.id);
-    return replaceDraft(model, d, breakShape(d.shape, p.at, p.at2), ctx);
+    const out = replaceDraft(model, d, breakShape(d.shape, p.at, p.at2), ctx);
+    return { ...out, model: (out.created ?? []).reduce((m, id) => splitHidden(m, d.id, id), out.model) };
   },
 });
 

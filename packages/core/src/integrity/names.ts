@@ -94,6 +94,7 @@ export const SINGLE_PARTS = [
   'display',
   'elevationsAround',
   'site',
+  'setHidden',
 ] as const satisfies readonly (keyof Model)[];
 
 /** Části nastavení zobrazení se záznamy podle id. */

@@ -564,10 +564,15 @@ zamčený pohled s vlastní kombinací má hvězdičku, vrátí ji jen uživatel
 i řez, 3D a výkres obkladu. Sadě zobrazení se v rozhraní říká všude „sada“; „styl řezu“, „styl čela“ a „kótovací styl“
 jsou jiné věci a zůstávají. Platí to i v názvech příkazů v historii a v nápovědě; jména příkazů (`style.*`) zůstávají.
 
-**Návrh (přání, nedělá se): skryté prvky a skryté čáry v sadě.** Dnes je nese pohled (`hiddenElements`, skryté čáry), proto
-platí ve všech sadách. Doporučení: nechat to tak jako Revit (Hide in View patří pohledu) a k tomu přidat `Skrýt v sadě` – sada
-by nesla seznam skrytých prvků, pohled by ho četl navíc ke svému a v nabídce Sada ▾ by bylo „Skrývá sada (N)“. Znamená to
-nové pole stylu (formát +1), odkaz na prvky z balíčku zobrazení se do jiného projektu nepřenese. Skryté čáry stejně.
+**Rozhodl Code 1. 1. 2027 – skrýt v sadě (potvrdil uživatel 1. 1. 2027; scéna `?ukazka=skryt-v-sade`, formát 210):**
+1. Seznam skrytých prvků sady je v projektu vedle sad (`Model.setHidden`), ne v sadě: do balíčku, šablony ani jiného
+   projektu odkazy na prvky nejdou. Ruční skrytí dál patří pohledu a platí ve všech sadách (Revit Hide in View).
+2. „Uložit skryté do sady“ prvky přesune: v pohledu už ručně skryté nejsou, takže jiná sada je zase ukáže.
+3. Rozdělená stěna zůstane skrytá celá (i ručně skrytá v pohledu), kopie prvku je vidět, kopie sady skrývá totéž.
+4. Smazaný prvek se nepočítá, ale v seznamu zůstane, aby ho Zpět vrátilo skrytý.
+5. Skryté čáry se do sady neukládají: čára je zapsaná podle geometrie jednoho výkresu, v jiném pohledu tatáž čára není.
+6. Výkres obkladu kreslí místnost celou (sada v něm skryje jen zařizovací předměty), proto se v něm Skrýt v sadě nenabízí.
+7. Skrytí se zamčeného pohledu netýká (jako Skrýt v pohledu): je to obsah, ne vzhled.
 
 **Rozhodl Code 1. 1. 2027 – výplň jen pro řezané části (potvrdil uživatel 1. 1. 2027; scéna `?ukazka=vypln-rez`, formát 208,
 zobrazení 19):** pravidlo grafiky má podmínku

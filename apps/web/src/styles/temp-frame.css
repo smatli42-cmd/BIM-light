@@ -37,3 +37,25 @@
   font-size: var(--fs-sm);
   white-space: nowrap;
 }
+
+/* Oddíl pod skupinami pohledu: odsazení jako hlavička panelu. */
+.ib5 > [data-testid='temp-section'] {
+  padding: 8px 15px;
+}
+
+/* Co skrývá sada: sbalený seznam s Odkrýt u každého prvku. */
+.set-hidden {
+  margin-top: 6px;
+}
+.set-hidden ul {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+}
+.set-hidden li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}

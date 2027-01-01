@@ -18,7 +18,12 @@ export function hiddenOf(m: Model, viewId: Id): readonly Id[] {
   return fail('not-found', `Pohled ${viewId} neexistuje`);
 }
 
-function putHidden(m: Model, viewId: Id, hidden: readonly Id[]): Model {
+/** Sada pohledu libovolného druhu. */
+export const setOfView = (m: Model, viewId: Id): Id =>
+  (m.views[viewId] ?? m.views3d[viewId] ?? m.sections[viewId])?.styleId ??
+  fail('not-found', `Pohled ${viewId} neexistuje`);
+
+export function putHidden(m: Model, viewId: Id, hidden: readonly Id[]): Model {
   for (const k of KINDS) {
     const v = m[k][viewId];
     if (!v) continue;

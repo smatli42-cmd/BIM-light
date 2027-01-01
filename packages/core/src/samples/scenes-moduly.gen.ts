@@ -181,6 +181,7 @@ export * as scenes_situace_vykresy from './scenes-situace-vykresy.ts';
 export * as scenes_situace from './scenes-situace.ts';
 export * as scenes_skladba_uprava from './scenes-skladba-uprava.ts';
 export * as scenes_skryt_caru from './scenes-skryt-caru.ts';
+export * as scenes_skryt_v_sade from './scenes-skryt-v-sade.ts';
 export * as scenes_skupiny_schodiste from './scenes-skupiny-schodiste.ts';
 export * as scenes_skupiny from './scenes-skupiny.ts';
 export * as scenes_slozit_vikyr from './scenes-slozit-vikyr.ts';

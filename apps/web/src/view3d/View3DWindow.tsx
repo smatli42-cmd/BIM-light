@@ -29,6 +29,7 @@ import {
   shownProjection,
   view3d,
 } from './state.ts';
+import { revealedIds } from './reveal.ts';
 import { Toolbar3D, type CameraUi } from './Toolbar3D.tsx';
 import { useHotSide } from './use-hot-side.ts';
 import { useHover3D } from './use-hover-3d.ts';
@@ -242,7 +243,7 @@ export function View3DWindow({ s }: { s: Session }) {
   useViewLook(s, viewer, solids);
   useEffect(() => viewer?.setBox(v.sectionBox), [viewer, v.sectionBox]);
   useSavedCamera(s, viewer);
-  usePickable(viewer, st.reveal ? v.hiddenElements : null);
+  usePickable(viewer, st.reveal ? revealedIds(s.model, v) : null);
   useSelected(s, viewer, solids);
   useHotSide(s, viewer);
   const saved = framedView(s, { kind: '3d', id: v.id });

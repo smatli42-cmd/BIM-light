@@ -7,6 +7,7 @@ export * from './working.ts';
 export * from './migrate-v9.ts';
 export * from './temporary.ts';
 export * from './hidden.ts';
+export { hiddenBySet, type SetHidden } from './set-hidden.ts';
 export { newStatusIn, phaseHiddenStatuses } from './phase-hidden.ts';
 export { hiddenPartsShown } from './hidden-parts.ts';
 export * from './item-layer.ts';

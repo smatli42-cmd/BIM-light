@@ -11,7 +11,7 @@ import {
   temporaryOf,
 } from '../../../session/temporary.ts';
 import type { MenuItem } from '../../../session/ui-state.ts';
-import { hiddenIn, hideInView, unhideInView } from '../../../session/hidden.ts';
+import { hiddenIn, hideInSet, hideInView, setHidden, unhideInView } from '../../../session/hidden.ts';
 import {
   selectedGroups,
   selectedIds,
@@ -39,6 +39,8 @@ export function tempItems(s: Session): MenuItem[] {
     out.push({ label: 'Dočasně skrýt výběr (Alt+H)', action: () => void hideSelection(s) });
     out.push({ label: 'Izolovat výběr (Alt+I)', action: () => void isolateSelection(s) });
     out.push({ label: 'Skrýt v pohledu', action: () => void hideInView(s) });
+    const set = setHidden(s);
+    if (set) out.push({ label: `Skrýt v sadě ${set.name}`, action: () => void hideInSet(s) });
   }
   const viewId = activeViewId(s);
   if (hiddenIn(s, viewId).length)

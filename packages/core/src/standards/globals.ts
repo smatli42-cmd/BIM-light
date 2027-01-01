@@ -126,6 +126,7 @@ export const NOT_GLOBALS = {
   schemaVersion: 'verze formátu',
   elevationsAround: 'odstup a smazané automatické pohledy kolem této stavby',
   site: 'terén této stavby',
+  setHidden: 'prvky skryté sadou jsou prvky této stavby, v jiném projektu neexistují',
 } as const;
 
 export const globalItem = (key: string): GlobalItem | undefined =>

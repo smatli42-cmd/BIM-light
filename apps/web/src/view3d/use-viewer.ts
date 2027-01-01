@@ -5,7 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../session/session.ts';
 import { afterPick, selectedIds, selectIds } from '../session/groups.ts';
 import { active3d, setBox3D, view3d } from './state.ts';
-import { unhideInView } from '../session/hidden.ts';
+import { unhideRevealed } from './reveal.ts';
 import { installTestHook3D } from './test-hook-3d.ts';
 import { Viewer } from './viewer.ts';
 import { click3DTabbed, tool3DTabbed, track3D } from './tab-3d.ts';
@@ -37,7 +37,7 @@ function clickPick(s: Session, v: Viewer) {
     if (!view3d(s).reveal && !joined && click3DTabbed(s, toggle)) return s.changed();
     const id = joined ?? v.pickAll(e.offsetX, e.offsetY)[0] ?? null;
     // Zobrazit skryté prvky (Revit Odkrýt prvek): klik na červený (skrytý) prvek ho odkryje.
-    if (view3d(s).reveal) return void (id && unhideInView(s, active3d(s).id, [id]));
+    if (view3d(s).reveal) return void (id && unhideRevealed(s, active3d(s), id));
     // Výběr ve 3D nepřepíná podlaží půdorysu (pokyn uživatele 2026-11-27): prvek jiného podlaží se vybere,
     // info box ho ukáže a mění, půdorys zůstane.
     const el = pickedElement(s.model, active3d(s), id);

@@ -312,4 +312,6 @@ export const DEV_STEPS: Migrations = {
   // 208 → 209: kóta smí vést k ose okna a dveří (`axis` s `openingId`), k hranici vrstev stěny (`layer`, `boundary`) a k rámu
   // střešního okna (`roofWindow`); starší kóty nic z toho nemají a zůstávají beze změny.
   208: (data) => data,
+  // 209 → 210: projekt smí mít `setHidden` (prvky skryté sadou zobrazení); starší ho nemá, nic se nemění.
+  209: (data) => data,
 };

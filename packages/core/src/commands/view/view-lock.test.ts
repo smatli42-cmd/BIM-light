@@ -38,6 +38,7 @@ const VIEW = 'vlastnost pohledu mimo styl (název, měřítko, rovina řezu, sty
 const EXEMPT: Record<string, string> = {
   'view.hideElements': CONTENT,
   'view.unhideElements': CONTENT,
+  'style.hideFromView': CONTENT,
   'view.hideLine': CONTENT,
   'view.unhideLines': CONTENT,
   'view.hideTemporary': CONTENT,

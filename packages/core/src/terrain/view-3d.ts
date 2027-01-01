@@ -1,5 +1,6 @@
 // Terén ve 3D pohledu: co z něj pohled ukáže (vrstva, skrytí, okolí, ořez) a jakými barvami. Projekt bez terénu
 // = null, okno pak nekreslí nic navíc.
+import { storedSetHidden } from '../view/set-hidden.ts';
 import { categoryState } from '../view/effective.ts';
 import type { Model } from '../model/types.ts';
 import { exactCut } from '../solids-3d/clip-plane.ts';
@@ -46,6 +47,7 @@ export function terrainShown(m: Model, v: GraphicView): boolean {
   // Výkres kusu nábytku ukazuje jen kus.
   if (!t || v.piece) return false;
   if (!categoryState(m.display, v, 'terrain').visible || v.hiddenElements?.includes(t.id)) return false;
+  if (storedSetHidden(m, v.styleId).includes(t.id)) return false;
   const temp = v.temporary;
   if (temp && temp.elementIds.includes(t.id) !== (temp.mode === 'isolate')) return false;
   return resolveGraphics(m.display, v, terrainFacts(t)).effect.visible;

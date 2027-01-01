@@ -5,7 +5,7 @@ import { usableModel } from '@bim-light/core';
 import type { Id, Model, View3d } from '@bim-light/core';
 import { ClippedSolids, SolidMap, SolidScene, type Sheet, type Solids } from '@bim-light/core/solids-3d';
 import type { JointLines } from './joint-lines.ts';
-import { editedSolids, revealSolids, unhiddenView, type RevealColors } from './reveal.ts';
+import { editedSolids, revealSolids, unhiddenModel, unhiddenView, type RevealColors } from './reveal.ts';
 import { FaceScene } from './scene-faces.ts';
 import { RoomScene } from './scene-rooms.ts';
 
@@ -57,7 +57,7 @@ export class SceneCache {
     const storeys = view.storeyIds ? new Set(view.storeyIds) : null;
     // Zobrazit skryté prvky: tělesa i se skrytými, skryté červeně, ostatní bledě (reveal.ts).
     if (x.reveal) {
-      const all = this.scene.solids(model, unhiddenView(view), { storeys, openCabinets });
+      const all = this.scene.solids(unhiddenModel(model), unhiddenView(view), { storeys, openCabinets });
       return revealSolids(model, view, all, x.reveal);
     }
     const all = this.scene.solids(model, view, { storeys, openCabinets });

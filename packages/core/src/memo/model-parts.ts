@@ -56,6 +56,7 @@ export const NOT_BUILT: readonly Key[] = [
   'atypLibrary',
   'atypCategories',
   'site',
+  'setHidden',
 ];
 
 /** Místnosti, jejich povrchy a podhledy (malba končí na podhledu): tvar stěn a desek na nich nezávisí. */

@@ -1,7 +1,8 @@
 // Dotaz pro AI: trvale skryté prvky v pohledu (půdorys, řez, 3D) – seznam pro „Odkrýt“ (Revit Zobrazit
 // skryté prvky).
 import { S } from '../commands/schema.ts';
-import { hiddenOf } from '../commands/view/hidden.ts';
+import { hiddenOf, setOfView } from '../commands/view/hidden.ts';
+import { hiddenBySet } from '../view/set-hidden.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { rulesFor } from '../rules/cross-rules.ts';
@@ -19,11 +20,17 @@ export const viewHidden = defineQuery<{ viewId: string }, unknown>({
   label: 'Skryté prvky v pohledu',
   description:
     'Trvale skryté prvky pohledu (půdorys, řez nebo 3D; příkaz view.hideElements): id, druh (kind: wall, ' +
-    'stair, railing, electro, draft, dimension…) a kategorie každého; smazaný prvek má kind null. Dočasné skrytí (Alt+H / Alt+I) vrací dotaz view.temporary.',
+    'stair, railing, electro, draft, dimension…) a kategorie každého; smazaný prvek má kind null. bySet = prvky, které skrývá sada pohledu (style.hideElements) ve všech svých pohledech. Dočasné skrytí (Alt+H / Alt+I) vrací dotaz view.temporary.',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id }, ['viewId']),
   run(m, p) {
     const ids = hiddenOf(m, p.viewId);
-    return { viewId: p.viewId, elements: ids.map((id) => hiddenEntry(m, id)) };
+    const styleId = setOfView(m, p.viewId);
+    const bySet = {
+      styleId,
+      name: m.display.styles[styleId]?.name ?? null,
+      elements: hiddenBySet(m, styleId).map((id) => hiddenEntry(m, id)),
+    };
+    return { viewId: p.viewId, elements: ids.map((id) => hiddenEntry(m, id)), bySet };
   },
 });

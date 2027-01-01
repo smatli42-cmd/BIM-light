@@ -8,7 +8,7 @@ import { layerForSubject } from '../style/layer-tree.ts';
 import { LEVEL_NAMES, type Reason } from '../style/reason.ts';
 import { layerState, treeLayerState } from '../view/effective.ts';
 import { itemSubject } from '../view/item-layer.ts';
-import { isHiddenInView, viewShows } from '../view/hidden.ts';
+import { isHiddenBySet, isHiddenInView, viewShows } from '../view/hidden.ts';
 import { tempShows } from '../view/temporary.ts';
 import type { GraphicView } from '../view/types.ts';
 
@@ -42,12 +42,14 @@ export function hiddenInView(m: Model, view: GraphicView, id: string): Reason | 
   if (viewShows(m, view, id)) return null;
   const why = isHiddenInView(m, view.hiddenElements, id)
     ? 'prvek je skrytý v pohledu'
-    : !tempShows(m, view.temporary, id)
-      ? view.temporary?.mode === 'isolate'
-        ? 'dočasně jsou vidět jen vybrané prvky'
-        : 'prvek je dočasně skrytý'
-      : view.piece
-        ? 'pohled ukazuje jen kus nábytku'
-        : 'prvek je vyloučený ze skupiny';
+    : isHiddenBySet(m, view, id)
+      ? `prvek skrývá sada ${m.display.styles[view.styleId]?.name ?? '?'}`
+      : !tempShows(m, view.temporary, id)
+        ? view.temporary?.mode === 'isolate'
+          ? 'dočasně jsou vidět jen vybrané prvky'
+          : 'prvek je dočasně skrytý'
+        : view.piece
+          ? 'pohled ukazuje jen kus nábytku'
+          : 'prvek je vyloučený ze skupiny';
   return { level: 6, levelName: LEVEL_NAMES[6], source: `${why} (${view.name})` };
 }

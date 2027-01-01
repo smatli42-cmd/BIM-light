@@ -14,14 +14,22 @@ import {
   temporaryOf,
 } from '../../session/temporary.ts';
 import { is3DFocused } from '../../view3d/state.ts';
-import { hiddenIn, hideInView, unhideInView } from '../../session/hidden.ts';
+import {
+  hiddenIn,
+  hideInSet,
+  hideInView,
+  saveHiddenToSet,
+  setHidden,
+  unhideInView,
+} from '../../session/hidden.ts';
+import { SetHiddenList } from './SetHidden.tsx';
 
 /** Ať je poznat, že prvky neskrývá sada: přepnutí sady je nevrátí (rozhodnutí uživatele 2027-01-01). */
 const hiddenText = (n: number): string =>
   `Ručně skryto v pohledu: ${n} – neskrývá je sada, zůstanou skryté i v jiné`;
 
 /** Trvalé Skrýt v pohledu a Odkrýt vše (Revit Skrýt v pohledu – prvky). */
-function HiddenButtons(p: { s: Session; viewId: Id; any: boolean; hidden: number }) {
+function HiddenButtons(p: { s: Session; viewId: Id; any: boolean; hidden: number; set: string | undefined }) {
   const { s, viewId } = p;
   return (
     <>
@@ -34,6 +42,15 @@ function HiddenButtons(p: { s: Session; viewId: Id; any: boolean; hidden: number
           Skrýt v pohledu
         </button>
       )}
+      {p.any && p.set && (
+        <button
+          data-testid="set-hide"
+          title={`Vybrané skrýt ve všech pohledech se sadou ${p.set}, i v nových`}
+          onClick={() => hideInSet(s)}
+        >
+          Skrýt v sadě
+        </button>
+      )}
       {p.hidden > 0 && (
         <button
           data-testid="view-unhide-all"
@@ -41,6 +58,15 @@ function HiddenButtons(p: { s: Session; viewId: Id; any: boolean; hidden: number
           onClick={() => unhideInView(s, viewId)}
         >
           Odkrýt vše
+        </button>
+      )}
+      {p.hidden > 0 && p.set && (
+        <button
+          data-testid="hidden-to-set"
+          title={`Skryje je sada ${p.set} ve všech svých pohledech; v jiné sadě budou vidět`}
+          onClick={() => saveHiddenToSet(s, viewId)}
+        >
+          Uložit do sady
         </button>
       )}
     </>
@@ -52,7 +78,8 @@ export function TempSection({ s }: { s: Session }) {
   const temp = temporaryOf(s, viewId);
   const any = selectedElements(s).length > 0;
   const hidden = hiddenIn(s, viewId).length;
-  if (!any && !temp && !hidden) return null;
+  const set = setHidden(s);
+  if (!any && !temp && !hidden && !set?.ids.length) return null;
   return (
     <section data-testid="temp-section">
       <h2>Zobrazení v okně{is3DFocused(s) ? ' (3D)' : ''}</h2>
@@ -77,7 +104,7 @@ export function TempSection({ s }: { s: Session }) {
             Izolovat
           </button>
         )}
-        <HiddenButtons s={s} viewId={viewId} any={any} hidden={hidden} />
+        <HiddenButtons s={s} viewId={viewId} any={any} hidden={hidden} set={set?.name} />
         {temp && (
           <button
             data-testid="temp-show-all"
@@ -88,6 +115,7 @@ export function TempSection({ s }: { s: Session }) {
           </button>
         )}
       </div>
+      <SetHiddenList s={s} />
     </section>
   );
 }

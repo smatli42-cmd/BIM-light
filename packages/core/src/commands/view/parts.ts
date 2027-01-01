@@ -16,6 +16,7 @@ import { NEW_STYLE_PRESETS, styleFromPreset, type NewStylePreset } from '../../s
 import { nextOrder } from './style-manage.ts';
 import { putSection } from '../section/section.ts';
 import type { View } from '../../view/types.ts';
+import { copySetHidden } from '../../view/set-hidden.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { styleName } from './style-name.ts';
@@ -104,7 +105,7 @@ export const styleCreate = defineCommand<CreateParams>({
       styles: { ...d.styles, [style.id]: style },
     };
     return {
-      model: setDisplay(model, display),
+      model: copySetHidden(setDisplay(model, display), p.fromStyleId ?? '', style.id),
       created: made.combo ? [style.id, made.combo.id] : [style.id],
     };
   },

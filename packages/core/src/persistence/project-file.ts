@@ -63,6 +63,8 @@ function shapeProblem(m: Record<string, unknown>): string | null {
   }
   for (const part of ['display', 'joinPriorities', 'elevationsAround'])
     if (part in m && !isRecord(m[part])) return `poškozená část „${part}“`;
+  const lists = m['setHidden'] ?? {};
+  if (!isRecord(lists) || !Object.values(lists).every(Array.isArray)) return 'poškozená část „setHidden“';
   if ('site' in m && siteProblem(m['site'])) return 'poškozená část „site“';
   if (!isRecord(m['display'])) return 'chybí nastavení zobrazení';
   if (!isRecord(m['views']) || Object.keys(m['views']).length === 0) return 'projekt nemá žádný pohled';

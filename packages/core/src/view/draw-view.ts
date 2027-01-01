@@ -57,6 +57,7 @@ import { drawSitePlan, type SiteScreen } from '../site-plan/draw.ts';
 import { drawPlanTerrain } from '../terrain/drawing/plan.ts';
 import { drawCeilingView, drawLintel, isPassage, wallPlane } from './draw-ceiling-view.ts';
 import { drawFoundationPlan } from './draw-foundation.ts';
+import { storedSetHidden } from './set-hidden.ts';
 import { ringAtLevel } from '../ring-beam/level.ts';
 import { drawPlanSurfacePatterns } from './surface-patterns.ts';
 
@@ -155,7 +156,8 @@ function drawDimensions(model: Model, view: View, log: SkipLog): Primitive[] {
  * se počítaly z celého modelu. Viditelnost se zjišťuje jednou na prvek, ne na každé primitivum.
  */
 function withoutHidden(model: Model, view: View, all: Primitive[]): Primitive[] {
-  if (!view.temporary && !view.hiddenElements?.length && !hasExcluded(model)) return all;
+  const bySet = storedSetHidden(model, view.styleId).length > 0;
+  if (!view.temporary && !view.hiddenElements?.length && !bySet && !hasExcluded(model)) return all;
   const shows = new Map<Id, boolean>();
   return all.filter((p) => {
     // Anotace nesou id v `dimensionId` (kóty, výškové kóty), prvky v `elementId`.

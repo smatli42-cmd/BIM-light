@@ -2,7 +2,7 @@
 // a mění sadu aktivního okna (session/window-set.ts). Dole zůstává cesta zpět do pracovního okna v jiné sadě.
 import { switcherStyles, workingViewOf, type Id, viewDiff } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { hiddenIn, unhideInView } from '../../session/hidden.ts';
+import { hiddenIn, saveHiddenToSet, setHidden, unhideInSet, unhideInView } from '../../session/hidden.ts';
 import { oneStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import { openWorkingSet, switchSet } from '../../session/sets.ts';
@@ -79,6 +79,7 @@ function WorkingItems({ s, close }: { s: Session; close: () => void }) {
 function ViewItems({ s, ws, close }: { s: Session; ws: WindowSet; close: () => void }) {
   const changed = viewDiff(s.model.display, ws.view).length;
   const hidden = hiddenIn(s, ws.view.id).length;
+  const set = setHidden(s);
   return (
     <>
       {changed > 0 && (
@@ -95,6 +96,22 @@ function ViewItems({ s, ws, close }: { s: Session; ws: WindowSet; close: () => v
           label={`Odkrýt ručně skryté (${hidden})`}
           title="Prvky neskrývá sada: skryl je příkaz Skrýt v pohledu. Zůstanou skryté i v jiné sadě."
           onClick={() => (close(), unhideInView(s, ws.view.id))}
+        />
+      )}
+      {hidden > 0 && (
+        <MenuItem
+          testid="set-save-hidden"
+          label={`Uložit skryté do sady (${hidden})`}
+          title="Bude je skrývat sada ve všech svých pohledech, i v nových; v jiné sadě budou vidět"
+          onClick={() => (close(), saveHiddenToSet(s, ws.view.id))}
+        />
+      )}
+      {set && set.ids.length > 0 && (
+        <MenuItem
+          testid="set-unhide-set"
+          label={`Skrývá sada (${set.ids.length}) – odkrýt`}
+          title="Odkryje je ve všech pohledech s touto sadou. Jednotlivě: info box › Zobrazení v okně."
+          onClick={() => (close(), unhideInSet(s, set.styleId))}
         />
       )}
     </>

@@ -4,7 +4,15 @@ import { wholeKind } from '@bim-light/core';
 import { groupActionLabel } from '../../session/assembly-group.ts';
 import { groupName, innerGroup } from '../../session/group-inner.ts';
 import { groupUi, selectedIds, startGroup } from '../../session/groups.ts';
-import { hiddenIn, hideInView, unhideInView } from '../../session/hidden.ts';
+import {
+  hiddenIn,
+  hideInSet,
+  hideInView,
+  saveHiddenToSet,
+  setHidden,
+  unhideInView,
+} from '../../session/hidden.ts';
+import { SetHiddenList } from '../infobox/SetHidden.tsx';
 import type { Session } from '../../session/session.ts';
 import {
   activeViewId,
@@ -35,6 +43,7 @@ export function ViewSection({ s, single }: { s: Session; single: boolean }) {
   const viewId = activeViewId(s);
   const temp = temporaryOf(s, viewId);
   const hidden = hiddenIn(s, viewId).length;
+  const set = setHidden(s);
   return (
     <>
       {single && <GroupBtn s={s} wide />}
@@ -58,6 +67,15 @@ export function ViewSection({ s, single }: { s: Session; single: boolean }) {
         >
           Skrýt v pohledu
         </Btn>
+        {set && (
+          <Btn
+            testid="set-hide"
+            title={`Vybrané skrýt ve všech pohledech se sadou ${set.name}, i v nových`}
+            onClick={() => hideInSet(s)}
+          >
+            Skrýt v sadě
+          </Btn>
+        )}
         {hidden > 0 && (
           <Btn
             testid="view-unhide-all"
@@ -67,12 +85,22 @@ export function ViewSection({ s, single }: { s: Session; single: boolean }) {
             Odkrýt vše
           </Btn>
         )}
+        {hidden > 0 && set && (
+          <Btn
+            testid="hidden-to-set"
+            title={`Skryje je sada ${set.name} ve všech svých pohledech; v jiné sadě budou vidět`}
+            onClick={() => saveHiddenToSet(s, viewId)}
+          >
+            Uložit do sady
+          </Btn>
+        )}
         {temp && (
           <Btn testid="temp-show-all" title="Zrušit dočasné skrytí – Alt+R" onClick={() => resetTemporary(s)}>
             Zobrazit vše
           </Btn>
         )}
       </div>
+      <SetHiddenList s={s} />
     </>
   );
 }
