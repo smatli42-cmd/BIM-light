@@ -22,7 +22,7 @@ type Item = Pick<Projected, 'depth' | 'shapes' | 'front' | 'at' | 'body' | 'rise
 function depthIn(q: Item, p: Vec2): number | null {
   if (q.at) return q.at(p);
   if (!q.front) return null;
-  return Math.max(q.front(p.x), q.rise ? q.rise(p) : 0);
+  return Math.max(q.front(p.x, p.y), q.rise ? q.rise(p) : 0);
 }
 
 /** Obdélníky obou ploch se překrývají. */
@@ -109,16 +109,27 @@ function nearerThanBody(p: Item, q: Item): (readonly Vec2[])[] {
   return tidy(difference(part.shapes, front).flatMap(simplePieces));
 }
 
+/** Líc v jedné hloubce po celé šířce i výšce. */
+const even = (q: Item) => !q.front?.breaks && !q.front?.levels;
+
+/** Plochy rozdělené ve výškách, kde líc ustoupí (stěna s vrstvami nad korunou). */
+function rows(shapes: readonly PlanePolygon[], zs: readonly number[]): readonly PlanePolygon[] {
+  if (!zs.length) return shapes;
+  const ys = [-BIG, ...[...new Set(zs)].sort((a, b) => a - b), BIG];
+  return ys.slice(1).flatMap((y1, i) => clipRect(shapes, rect(-BIG, ys[i] as number, BIG, y1)));
+}
+
 /** Plochy z `items` před plochou `p` (o víc než `tol`). */
 function ringsNearer(p: Item, items: readonly Item[], tol = FACE_TOL): (readonly Vec2[])[] {
   return items.flatMap((q) => {
     // Rovnoběžné svislé prvky mají každý jednu hloubku; šikmá nebo oblá stěna v každém místě jinou.
-    if (!p.at && !q.at && !p.front?.breaks && !q.front?.breaks) return q.depth < p.depth ? coverRings(q) : [];
+    if (!p.at && !q.at && even(p) && even(q)) return q.depth < p.depth ? coverRings(q) : [];
     if (!q.at && !q.front) return q.depth < p.depth ? coverRings(q) : [];
     const gap = (x: Vec2) => (depthIn(p, x) ?? p.depth) - (depthIn(q, x) ?? q.depth) - tol;
     const shared: readonly PlanePolygon[] = intersectPolys(p.shapes, q.cover ?? q.shapes);
     const us = p.at ? [] : [...(p.front?.breaks ?? []), ...(q.front?.breaks ?? [])];
-    return strips(shared.flatMap(simplePieces), us).flatMap((r) => {
+    const zs = p.at ? [] : [...(p.front?.levels ?? []), ...(q.front?.levels ?? [])];
+    return strips(rows(shared, zs).flatMap(simplePieces), us).flatMap((r) => {
       const part = positivePart(r, gap);
       return part.length ? [part] : [];
     });

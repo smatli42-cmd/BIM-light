@@ -2,7 +2,14 @@
 // část prvku v pásmu pohledu (od čáry do hloubky) se promítne na rovinu výkresu jako plocha (u, z).
 // Stěna = šířka v pohledu × výška stěny minus otvory (otvor má tvar okna; okno samo kreslí window/section-proj.ts),
 // deska = šířka × tloušťka. Plocha slouží ke kresbě obrysu i k zakrývání prvků dál (occlude.ts).
-import { clipRect, difference, planePolygon, rect, type PlanePolygon } from '../covering/polygon.ts';
+import {
+  clipRect,
+  difference,
+  planePolygon,
+  rect,
+  unionAll,
+  type PlanePolygon,
+} from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
@@ -25,6 +32,7 @@ import { ceilingProjection } from '../slab-roof/section.ts';
 import { isLayeredCeiling } from '../slab-roof/solids.ts';
 import type { SectionFrame } from './frame.ts';
 import { slantedHole, type ViewHole } from './slanted-hole.ts';
+import { raisedLayers } from './raised-layers.ts';
 import { frontDepth, zonePlan, zoneRings, type FrontDepth } from './front.ts';
 import type { PieceFace } from './smooth-seams.ts';
 import type { BodyDepth } from './body-depth.ts';
@@ -158,18 +166,18 @@ export function wallProjection(
     );
   };
   const holes = bands.map((v) => openingHoles(v.model, v.wall, f, front));
-  const holed = (pick: keyof ViewHole) =>
-    cropToRange(
-      mergeBodies(
-        bands.map((v, i) =>
-          difference(
-            bodyOf(v),
-            (holes[i] ?? []).flatMap((h) => h[pick]),
-          ),
-        ),
-      ),
-      range,
-    );
+  const top = bands.at(-1);
+  const raised = top ? raisedLayers(model, wall, top, f, front) : null;
+  const holed = (pick: keyof ViewHole) => {
+    const minus = (body: readonly PlanePolygon[], i: number) =>
+      difference(
+        body,
+        (holes[i] ?? []).flatMap((h) => h[pick]),
+      );
+    const body = mergeBodies(bands.map((v, i) => minus(bodyOf(v), i)));
+    const over = raised ? minus(raised.shapes, bands.length - 1) : [];
+    return cropToRange(over.length ? unionAll(body, over) : body, range);
+  };
   const shapes = holed('hole');
   const rise = prisms ? { rise: prismRise(prisms, f) } : {};
   if (!shapes.length) return null;
@@ -179,8 +187,17 @@ export function wallProjection(
   const marks = [
     ...(bands.length > 1 ? bandEdges(wall, bands, shapes, f) : []),
     ...(wall.path.kind === 'line' ? cornerMarks(front, shapes, true) : []),
+    ...(raised?.marks ?? []),
   ];
-  return { elementId: wall.id, depth: e.depth, shapes, ...cover, front, ...rise, marks };
+  return {
+    elementId: wall.id,
+    depth: e.depth,
+    shapes,
+    ...cover,
+    front: raised?.front ?? front,
+    ...rise,
+    marks,
+  };
 }
 
 export function slabProjection(

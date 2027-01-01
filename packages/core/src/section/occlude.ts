@@ -37,7 +37,7 @@ export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front' | 'at' | 'bod
 };
 
 export const depthAt = (o: Drawn, p: Vec2) =>
-  o.body ? o.body.at(p) : o.at ? o.at(p) : o.front ? o.front(p.x) : o.depth;
+  o.body ? o.body.at(p) : o.at ? o.at(p) : o.front ? o.front(p.x, p.y) : o.depth;
 
 /** O kolik je šikmá plocha v bodě před svislým prvkem `e`. */
 const ahead = (at: PointDepth, e: Drawn, p: Vec2) =>
@@ -124,7 +124,7 @@ function covers(o: Occluder, e: Drawn, p: Vec2): boolean {
     if (dO > dE + FACE_TOL) return false;
     // Líce se dotýkají jen v rohu: to není jedna plocha, hrana je vidět (zkušební stavby 9-1).
     const [a, b] = [o.front, e.front];
-    return dO < dE - FACE_TOL || !wallCorner((u) => Math.min(a(u), b(u)), p.x);
+    return dO < dE - FACE_TOL || !wallCorner((u) => Math.min(a(u, p.y), b(u, p.y)), p.x);
   }
   if (o.at && e.front) return ahead(o.at, e, p) > 0;
   // Příčka pod střechou končí nahoře dál než dole: přesah vikýře, který je před ní, nezakryje (zkušební stavby 3-7).

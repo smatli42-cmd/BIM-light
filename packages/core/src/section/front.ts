@@ -30,9 +30,12 @@ export const zonePlan = (f: SectionFrame, plan: readonly PlanePolygon[]): Vec2[]
 
 /** Hloubka předního líce v místě u (Infinity = prvek tu není). */
 export interface FrontDepth {
-  (u: number): number;
+  /** `z` = výška bodu: stěna s vrstvami nad korunou tam začíná jinde (raised-layers.ts); bez ní líc pod korunou. */
+  (u: number, z?: number): number;
   /** Místa u, kde se líc láme nebo skáče; chybí = líc je v jedné hloubce. */
   readonly breaks?: readonly number[];
+  /** Výšky, ve kterých líc ustoupí; chybí = líc je po výšce stejný. */
+  readonly levels?: readonly number[];
 }
 
 export function frontDepth(rings: readonly FramePoint[][]): FrontDepth {
