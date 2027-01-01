@@ -86,7 +86,7 @@ function changes(root) {
   return { files, print: hash.digest('hex') };
 }
 
-function run(root, args) {
+export function run(root, args) {
   return new Promise((done) => {
     const child = spawn(process.execPath, args, { cwd: root, env: { ...process.env, FORCE_COLOR: '0' } });
     let out = '';
@@ -96,7 +96,8 @@ function run(root, args) {
   });
 }
 
-async function check(root, files) {
+/** Typy (tsc) dotčených balíků, nejvýš dva naráz; mezivýsledky v node_modules/.cache. */
+export function checkTypes(root, files) {
   const cache = join(root, 'node_modules/.cache/rychla-kontrola');
   mkdirSync(cache, { recursive: true });
   const tsc = join(root, 'node_modules/typescript/bin/tsc');
@@ -107,7 +108,11 @@ async function check(root, files) {
       ...r,
     }));
   });
-  const jobs = [limited(types, TYPE_LANES)];
+  return limited(types, TYPE_LANES);
+}
+
+async function check(root, files) {
+  const jobs = [checkTypes(root, files)];
   const existing = files.filter((f) => existsSync(join(root, f)));
   const testable = testTargets(existing, testsInDir(root));
   if (testable.length) {

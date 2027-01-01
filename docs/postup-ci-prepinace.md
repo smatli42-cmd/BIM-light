@@ -51,6 +51,9 @@ Naměřeno: změna webu 16 s, změna jádra 45 s, beze změny pod 1 s. Ručně: 
 Vypnutí: `RYCHLA_KONTROLA=0`. Celé CI (e2e, všechny testy) zůstává bránou. `vitest related` nevidí testy,
 ke kterým vede cesta jen přes registr příkazů.
 
+**Před odesláním** (`.husky/pre-push`, `tools/pred-odeslanim.mjs`): push do `auto/`, `nahledy/`, `main` a `prace` nejdřív místně
+ověří formátování změněných souborů, hlídač změn a typy. Při chybě se neodešle nic; oprav a pošli znovu.
+
 ## 3. Hlídač změn v CI
 
 Úloha „Hlídač změn“ (`tools/hlidac-zmen.mjs`) prochází rozsah commitů. Na větvi je to rozsah od `main`,
