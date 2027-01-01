@@ -5,6 +5,7 @@ import { checkRingBeams } from '../check/ring-beams.ts';
 import { intersectPolys, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import { vec, type Vec2 } from '../geometry/index.ts';
 import { openingReveal } from '../reveal/build.ts';
+import { wallQuantities } from '../schedule/quantities.ts';
 import { fixture } from '../testing/fixture.ts';
 import { dormerCeiling } from './ceiling-part.ts';
 
@@ -96,5 +97,29 @@ describe(Z, () => {
     expect(reveal!.stack.own.some((o) => o.side > 0)).toBe(true);
     expect(reveal!.stack.own.every((o) => !o.top)).toBe(true);
     expect(checkRingBeams(s.f.model).filter((x) => x.kind === 'openingInRing')).toEqual([]);
+  });
+
+  it(`${Z} / 6: zdivo, věnec a plocha nadezdívky přerušené vikýřem odpovídají ručnímu výpočtu`, () => {
+    const s = attic();
+    s.f.run('wall.setRingBeam', { wallIds: s.walls, height: 250 });
+    const south = s.walls.find((id) => {
+      const p = s.f.wall(id).path;
+      return p.start.y < 1000 && p.end.y < 1000;
+    })!;
+    const read = () => {
+      const q = wallQuantities(s.f.model, s.f.wall(south), 0);
+      const ring = q.layers.find((l) => l.part === 'ring')!;
+      const core = q.layers.find((l) => !l.part && l.span.layer.function === 'core')!;
+      return { q, ring, core };
+    };
+    const whole = read();
+    s.dormer();
+    const cut = read();
+    // Vikýř široký 5 000 ubere 5 m délky: zdivo 300 vysoké 1 200 − 250 a věnec 300 × 250.
+    expect(whole.ring.ring!.length - cut.ring.ring!.length).toBeCloseTo(5, 3);
+    expect(whole.ring.volume - cut.ring.volume).toBeCloseTo(5 * 0.3 * 0.25, 4);
+    expect(whole.core.volume - cut.core.volume).toBeCloseTo(5 * 0.3 * 0.95, 4);
+    const mean = cut.q.grossArea / cut.q.length;
+    expect(cut.q.netArea).toBeCloseTo((cut.q.length - 5) * mean, 1);
   });
 });

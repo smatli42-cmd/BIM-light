@@ -145,14 +145,24 @@ function roofedVolume(m: Model, w: Wall, polys: Rings, bottom: number, flatTop: 
   return prisms ? prisms.reduce((s, p) => s + prismVolume(p), 0) : null;
 }
 
-/** Jaká část otvoru (0–1) leží ve stěně: pod střechou jen to, co je pod její rovinou. */
-function openingShare(m: Model, w: Wall, o: Opening, h: WallHeight, outlines: Rings): number {
+/**
+ * Plocha otvoru (mm²), která ze stěny pod střechou opravdu něco ubere, ve výškách `h`: jen to, co je pod její rovinou.
+ * Otvor přes celou výšku sahá až pod střechu, výš než jeho zadaná výška (opening/geometry.ts). null = celý otvor leží
+ * pod střechou, platí jeho zadaná plocha.
+ */
+function roofedHole(m: Model, w: Wall, o: Opening, outlines: Rings, h: Range & { flatTop: number }) {
   const lv = openingLevels(m, o, w);
-  if (!h.roofTop || lv.top <= h.roofTop.min) return 1;
+  const roof = wallHeight(m, w).roofTop;
+  if (!roof || lv.top <= roof.min) return null;
+  const [z0, z1] = [Math.max(h.bottom, lv.bottom), Math.min(h.top, lv.top)];
+  const given = Math.min(z1, lv.bottom + o.height) - z0;
   const polys = inside(outlines, openingFootprint(m, o, w));
-  const full = polys.reduce((s, p) => s + Math.abs(signedArea(p)), 0) * (lv.top - lv.bottom);
+  const plan = polys.reduce((s, p) => s + Math.abs(signedArea(p)), 0);
+  if (given <= 0 || plan <= 0) return 0;
   const above = (z: number) => roofedVolume(m, w, polys, z, h.flatTop) ?? 0;
-  return full > 0 ? Math.min(1, Math.max(0, (above(lv.bottom) - above(lv.top)) / full)) : 0;
+  // Výplň tvaru: oblouk nebo šikmina ubere méně než obdélník.
+  const shape = openingAreaMm2(m, o, z0 - lv.bottom, z1 - lv.bottom) / (o.width * given);
+  return (Math.max(0, above(z0) - above(z1)) / plan) * o.width * shape;
 }
 
 /** Úsek stěny s jednou skladbou a jedněmi sousedy: model a stěna v jeho úrovni, geometrie, pás a výška. */
@@ -182,16 +192,25 @@ function layerIn(m: Model, w: Wall, p: Part, f: WallFacts, i: number) {
   const t = (thick(spanAt(0)) + thick(spanAt(pathLength(w.path)))) / 2;
   const mid = (l.span.from + l.span.to) / 2;
   // Pod střechou končí každá vrstva jinde (zdivo pod pozednicí, izolace pod bedněním): z každé jen její část otvoru.
-  const hole = (o: Opening) => openingAreaMm2(m, o) * openingShare(m, w, o, f.h, l.polygons) * shareIn(p, o);
+  const full = layerLevels(f.h, i, p.band);
+  const own = { bottom: Math.max(full.bottom, p.bottom), top: p.top, flatTop: full.flatTop };
+  const hole = (o: Opening) => roofedHole(m, w, o, l.polygons, own) ?? openingAreaMm2(m, o) * shareIn(p, o);
   const through = f.openings.filter((o) => o.kind === 'through');
   const holes = through.reduce((s, o) => s + hole(o) * thick(spanAt(o.offset + o.width / 2)), 0);
   const faces = { ref: p.geometry.section.faces.ref, opp: p.geometry.section.faces.opp };
   const niches = f.openings
     .filter((o) => o.kind === 'niche')
     .reduce((s, o) => s + openingAreaMm2(m, o) * shareIn(p, o) * nicheDepthIn(w, o, l.span, faces), 0);
-  const full = layerLevels(f.h, i, p.band);
   const r = { bottom: Math.max(full.bottom, p.bottom), top: Math.min(full.top, p.top) };
   const plan = l.polygons.reduce((s, q) => s + Math.abs(signedArea(q)), 0);
+  // Otvor přes celou výšku úseku vrstvu přeruší (věnec končí u vikýře).
+  const broken = through
+    .filter((o) => {
+      const lv = openingLevels(m, o, w);
+      return lv.bottom <= r.bottom && lv.top >= r.top;
+    })
+    .flatMap((o) => inside(l.polygons, openingFootprint(m, o, w)))
+    .reduce((s, q) => s + Math.abs(signedArea(q)), 0);
   // Pod střechou objem nad spodkem úseku minus objem nad jeho vrškem (nejvyšší úsek končí až střechou).
   const above = (z: number) => roofedVolume(m, w, l.polygons, z, full.flatTop);
   const roofed = above(r.bottom);
@@ -204,6 +223,7 @@ function layerIn(m: Model, w: Wall, p: Part, f: WallFacts, i: number) {
   const boxes = through.reduce((s, o) => s + boxVolumeIn(p.model, p.wall, o, i, [r.bottom, r.top]), 0);
   return {
     plan,
+    broken,
     thickness: t,
     area: Math.max(0, (t > 0 ? gross / t : 0) - deduct),
     volume: Math.max(0, gross - holes * widthAt(w, mid) - niches - slabs - boxes),
@@ -235,7 +255,7 @@ function wallLayers(m: Model, w: Wall, f: WallFacts): LayerQuantity[] {
   });
 }
 
-/** Věnec jako další vrstva: objem po odečtu otvorů a stropů, délka = půdorys / šířka (roh patří jedné zdi). */
+/** Věnec jako další vrstva: objem po odečtu otvorů a stropů, délka = nepřerušený půdorys / šířka (roh patří jedné zdi). */
 function ringRow(m: Model, w: Wall, f: WallFacts): LayerQuantity[] {
   const level = ringLevel(m, w);
   const parts = wallGeometryBands(m, w)
@@ -252,7 +272,7 @@ function ringRow(m: Model, w: Wall, f: WallFacts): LayerQuantity[] {
   const area = rows.reduce((s, r) => s + r.area, 0) / M2;
   const sizes = parts.map((p) => {
     const width = p.reduce((s, r) => s + r.thickness, 0);
-    return { width, length: p.reduce((s, r) => s + r.plan, 0) / (width || 1) / 1000 };
+    return { width, length: p.reduce((s, r) => s + r.plan - r.broken, 0) / (width || 1) / 1000 };
   });
   const size = sizes.reduce((a, b) => (b.length > a.length ? b : a));
   const ring = { ...size, height: level.top - level.bottom };
@@ -290,8 +310,8 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
   const openings = Object.values(m.openings).filter((o) => o.hostId === w.id);
   const through = openings.filter((o) => o.kind === 'through');
   const deducted = through.filter((o) => openingAreaMm2(m, o) / M2 > minOpeningArea);
-  const shares = new Map(through.map((o) => [o.id, openingShare(m, w, o, wh, geom.outlines)]));
-  const holeMm2 = (o: Opening) => openingAreaMm2(m, o) * (shares.get(o.id) ?? 1);
+  const whole = { bottom: -Infinity, top: Infinity, flatTop: wh.flatTop };
+  const holeMm2 = (o: Opening) => roofedHole(m, w, o, geom.outlines, whole) ?? openingAreaMm2(m, o);
   const lengthMm = pathLength(geom.faces.axis);
   const deductMm2 = deducted.reduce((s, o) => s + holeMm2(o), 0) * widthAt(w, geom.section.faces.axis);
   const facts = { h: wh, openings, deducted };
