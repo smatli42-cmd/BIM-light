@@ -5,6 +5,9 @@ import { drawSection } from '../section/draw.ts';
 import { CUT_FILL_SCENE } from '../samples/scenes-vypln-rez.ts';
 import { sequentialIds } from '../ids/index.ts';
 import { buildSample } from '../samples/build.ts';
+import { applyStandards } from '../standards/apply.ts';
+import { styleSetOptions } from '../commands/view/style-options.ts';
+import { BUILTIN_BASIC, builtinTemplate } from '../template/builtin.ts';
 import { styleCreate } from '../commands/view/parts.ts';
 import { fixture } from '../testing/fixture.ts';
 import { drawView } from '../view/draw-view.ts';
@@ -98,6 +101,30 @@ describe('zadání 2026-12-31 / výplň jen pro řezané části', () => {
       'rule-cut-grey',
     ]);
     expect(r.model.display.rules['rule-cut-grey']!.effect.fillColor).toBe(CUT_FILL);
+  });
+
+  it('zadání 2027-01-01 / výplň řezu: starší projekt převezme jen kombinaci ze základní šablony, sada Studie ji pak použije', () => {
+    const { m, view } = scene();
+    const { 'rule-cut-grey': _r, ...rules } = m.display.rules;
+    const { 'combo-cut-grey': grey, ...overrideCombinations } = m.display.overrideCombinations;
+    const before = m.display.styles[view.styleId]!;
+    const none = Object.keys(overrideCombinations)[0]!;
+    const styles = { ...m.display.styles, [before.id]: { ...before, overrideCombinationId: none } };
+    const old = { ...m, display: { ...m.display, rules, overrideCombinations, styles } };
+    const source = builtinTemplate(BUILTIN_BASIC, sequentialIds())!.project;
+    const parts = { overrideCombinations: [grey!.name] };
+    const taken = applyStandards(old, { model: source } as never, { parts }, sequentialIds(5000)).model;
+    expect(taken.display.styles).toEqual(styles);
+    const combo = Object.values(taken.display.overrideCombinations).find((c) => c.name === grey!.name)!;
+    const ctx = { newId: sequentialIds(9000) } as never;
+    const done = styleSetOptions.run(
+      taken,
+      { styleId: before.id, overrideCombinationId: combo.id },
+      ctx,
+    ).model;
+    const slab = Object.values(done.elements).find((e) => e.category === 'slab')!;
+    const g = resolveGraphics(done.display, view, elementFacts(done, slab));
+    expect([g.effect.fillColor, cutGraphics(g).effect.fillColor]).toEqual([null, CUT_FILL]);
   });
 
   it('zadání 2026-12-31 / výplň řezu: grafika prvku a jeho řezané části se liší jen s takovým pravidlem a zná důvod', () => {

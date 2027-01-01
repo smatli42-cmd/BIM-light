@@ -44,7 +44,8 @@ export const DISPLAY_PACKAGE_FORMAT = 'bim-light-display';
  * 13 → 14: významy čar schodiště a zábradlí (tenké); 14 → 15: stav vrstvy Šedá a vzhled šedé stylu (H1b,
  * vývojová fáze bez převodu – starý balíček zůstane s pravidly „stavba šedě“); 15 → 16: položky oken a dveří
  * zvlášť (NZ3, bez převodu – staré klíče dveří ve stylech přestanou působit); 16 → 17: značka schodiště jsou položky `stair.*`
- * místo `stairSymbol` (NZ5, bez převodu); 17 → 18: kóty, písmo, razítko a výškové kóty jsou položky (NZ6, bez převodu).
+ * místo `stairSymbol` (NZ5, bez převodu); 17 → 18: kóty, písmo, razítko a výškové kóty jsou položky (NZ6, bez převodu);
+ * 18 → 19: pravidlo smí mít podmínku `part` (řezaná část prvku); starší balíček ji nemá, beze změny.
  */
 export const DISPLAY_MIGRATIONS: Migrations = {
   1: displayV1toV2,
@@ -64,6 +65,7 @@ export const DISPLAY_MIGRATIONS: Migrations = {
   15: (body) => body,
   16: displayV16toV17,
   17: displayV17toV18,
+  18: (body) => body,
 };
 
 export function exportDisplayPackage(display: DisplaySettings): string {

@@ -303,4 +303,10 @@ export const DEV_STEPS: Migrations = {
   205: (data) => data,
   // 206 → 207: zeď smí mít `ringBeam` (věnec na vršku zdi); starší zeď ho nemá a věnce z trámů zůstávají trámy.
   206: (data) => data,
+  // 207 → 208 (zobrazení 19): pravidlo grafiky smí mít podmínku `part` (jen řezaná část prvku); starší projekt ji nemá,
+  // pravidla, kombinace ani sady se nemění – šedou pro všechno řezané si uživatel přidá sám.
+  207: (data) => {
+    const display = data['display'] as Record<string, unknown> | undefined;
+    return display ? { ...data, display: { ...display, schemaVersion: 19 } } : data;
+  },
 };

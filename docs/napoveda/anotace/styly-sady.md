@@ -40,10 +40,16 @@ nezměnila původní sadu), **Přejmenovat…** a **Smazat…**.
 ## Stejná výplň všeho, co je řezané
 
 Ve **Studii** mají v řezu stejnou šedou všechny řezané konstrukce: stěny, desky, střecha, trámy, základy, schodiště
-i podhledy. Stěnám ji dává styl, ostatním pravidlo **Řezané konstrukce šedě**, které platí jen pro *řezanou část*
+i podhledy. Stěnám ji dává sada, ostatním pravidlo **Řezané konstrukce šedě**, které platí jen pro *řezanou část*
 prvku. Podlaha pod rovinou řezu proto v půdorysu zůstane bílá (Revit má totéž jako *Cut* a *Projection / Surface*).
-Vyzkoušej na ukázce [Výplň řezaných konstrukcí](ukazka:vypln-rez). Dřív uložené projekty svůj vzhled nemění; šedou v nich
-nastaví AI na požádání.
+Vyzkoušej na ukázce [Výplň řezaných konstrukcí](ukazka:vypln-rez). Dřív uložené projekty svůj vzhled nemění. Šedou do nich
+přidáš takto:
+
+1. **Soubor › Převzít nastavení…**, zdroj *BIM-light – základní*. Nech zaškrtnuté jen **Řezané konstrukce šedě** v části
+   *Kombinace přepisů a fáze* a převezmi ji. Zatím se nic nezmění.
+2. **Sada ▾ › Nastavení sady…**, klikni na **Studie ▾** a v poli **Kombinace přepisů** vyber *Řezané konstrukce šedě*.
+
+Kombinace nahradí tu, kterou sada měla. Má-li sada vlastní pravidla, řekni AI, ať k nim šedou přidá.
 
 ## Smazat s náhradou
 
@@ -63,7 +69,7 @@ Vyzkoušej na ukázce [Vlastní sady](ukazka:styly-vlastni). Související:
 
 ## AI
 
-AI dělá totéž příkazy `style.create` (s `preset`), `style.duplicate`, `style.rename`, `style.delete`
+Šedou řezaných konstrukcí dělá `rule.create` s podmínkou `part` = `cut`. AI dělá totéž příkazy `style.create` (s `preset`), `style.duplicate`, `style.rename`, `style.delete`
 (s `replaceWith`), `style.setOptions` a `layerCombination.setStates`; úplný obsah sady a kolik pohledů ji
 používá vrátí dotaz `style.summary`.
 
