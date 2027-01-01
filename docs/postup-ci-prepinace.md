@@ -117,7 +117,7 @@ Nic z toho jsem neměnil. Zlepšilo by to jistotu:
    Add branch ruleset (nebo Rules → Rulesets → New ruleset → New branch ruleset).
    - Name `main`, Enforcement Active, Target branches → Add target → Include default branch.
    - Zaškrtnout **Require status checks to pass** a přidat Statické kontroly, Hlídač změn,
-     Testy jádra 1–4/4 a Testy v prohlížeči 1–4/4.
+     Testy jádra 1–8/8 a Testy v prohlížeči 1–8/8.
    - Do Bypass list přidat **Repository admin**, aby dál fungovaly přímé pushe (vaše i agentů s vaším
      účtem). Úloha Sloučení do main bypass nepotřebuje: posouvá `main` na commit, který kontroly už prošel.
    - Save.
@@ -149,7 +149,7 @@ Nic z toho jsem neměnil. Zlepšilo by to jistotu:
 - **Náhledy jen pro větve s předponou `nahledy/`**, ne pro každou větev. Starých větví je 69 a každé
   nasazení stahuje všechny náhledy. Stará `nahled` zůstává v `/nahled/`, nové jsou v jejích podsložkách.
 - **CI se spouští jen na `main`, `nahled`, `auto/**` a `nahledy/**`.** Větve pracovních kopií (`claude/…`)
-  by jinak zahltily frontu běhů (20 souběžných úloh, jeden běh CI má až 13).
+  by jinak zahltily frontu běhů (20 souběžných úloh, jeden běh CI má až 20).
 - **Hlídač změn přijímá i volnější větu** („rozdělení testů“, „otisky kresby“), aby nezastavil zavedené
   zprávy commitů. Na `main` jen upozorní.
 - **Stop hook u jádra pouští testy ze složky změněného souboru**, ne `vitest related`. Plný related
