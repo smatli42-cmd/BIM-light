@@ -38,6 +38,26 @@ for (const [name, i] of [
       expect(Math.abs((await drag(page, i, dy)) - dy)).toBeLessThan(15);
     });
 
+for (const [name, i] of [
+  ['dolní', LOWER],
+  ['horní', UPPER],
+] as const)
+  test(`${T}: pravý ${name} roh tažený o 100 mm a napsaných 200 = posun o 200`, async ({ page }) => {
+    await scene(page);
+    await clickAt(page, 6000, 0);
+    const at = (await corner(page, i))!;
+    const [a, b] = [await px(page, at.x, at.y), await px(page, at.x, at.y + 100)];
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 4 });
+    await page.keyboard.type('200');
+    await page.keyboard.press('Enter');
+    await page.mouse.up();
+    const to = (await corner(page, i))!;
+    expect(to.y - at.y).toBeCloseTo(200, 0);
+    expect(Math.abs(to.x - at.x)).toBeLessThan(15);
+  });
+
 test(`${T}: Shift a vypnutý přepínač drží hranu vodorovně jako dosud`, async ({ page }) => {
   await scene(page);
   expect(await drag(page, LOWER, 500, 'Shift')).toBeCloseTo(0, 1);

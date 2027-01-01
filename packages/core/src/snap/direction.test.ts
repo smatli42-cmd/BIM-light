@@ -71,6 +71,11 @@ describe('přitažení směru', () => {
   it(`${T}: Shift drží 0° / 90° a Alt vypne, beze změny`, () => {
     expect(resolveSnap([], vec(13400, 900), { ...near, orthoOnly: true }).point.y).toBeCloseTo(0, 6);
     expect(resolveSnap([], vec(13400, 3), { ...near, disabled: true }).point.y).toBe(3);
+    // Tah po svislé hraně se Shiftem: srovnání s druhým sousedem má dál dosah 10 bodů.
+    const up = { ...outline, from: vec(13400, -6000), ends: [vec(0, 0)], orthoOnly: true };
+    expect(resolveSnap([], vec(13400, 100), { ...near, ...up })).toEqual(
+      resolveSnap([], vec(13400, 100), { ...old, ...up }),
+    );
   });
 
   it(`${T}: zámek na čáře platí jen s přitaženým směrem`, () => {

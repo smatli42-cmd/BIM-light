@@ -92,6 +92,8 @@ export type SnapRequest = Partial<SnapOptions> & {
   alt?: boolean;
   /** Výška vkládaného nebo taženého textu (mm papíru): bod se chytá i účařím (plan-text-snap.ts). */
   textHeight?: number | undefined;
+  /** Napsané číslo je vzdálenost od původního místa úchopu, ne délka od `from`: dosah směru platí i při psaní. */
+  typedFromGrip?: boolean;
 };
 
 /** Přichytí bod podle voleb sezení (vyčleněno ze session.ts); `tolerance` je v mm modelu. */
@@ -112,7 +114,7 @@ export function snapPoint(
     // Ortho F8 obrací Shift (AutoCAD), polární úhly F10 (ED2).
     orthoOnly: (o.orthoOnly ?? false) !== s.screen.ortho,
     polar: s.screen.polar,
-    directionReach: directionReach(s.typed, tolerance / SNAP_PX),
+    directionReach: directionReach(o.typedFromGrip ? undefined : s.typed, tolerance / SNAP_PX),
     tolerance,
     // Přichytávání vypnuté ve spodní liště = jako trvale držený Alt (krok kurzoru zůstává).
     disabled: o.alt ?? o.disabled ?? false,

@@ -121,7 +121,7 @@ function resolved(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): Sn
         ...(o.trace ? traceCorners(o.trace) : []),
       ];
   const ends = [...(from ? [from] : []), ...(o.ends ?? [])];
-  const guideTol = guideTolerance(raw, o.tolerance, o.directionReach, ends);
+  const guideTol = guideTolerance(raw, o.tolerance, o.orthoOnly ? undefined : o.directionReach, ends);
   if (from && (o.polar !== false || o.orthoOnly)) {
     const steps = {
       reach: o.directionReach,

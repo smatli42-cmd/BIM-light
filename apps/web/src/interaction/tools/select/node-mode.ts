@@ -57,7 +57,9 @@ export class NodeMode extends ClickOrDrag {
     // Jako při kreslení: od pevného konce platí úhlové kroky a délka se zaokrouhluje na 10 mm.
     const w = findWall(this.s.model, this.wallId);
     const from = w ? endPoint(w.path, this.end === 'start' ? 'end' : 'start') : null;
-    const opts = { alt: p.alt, orthoOnly: p.shift, from, exclude: new Set([this.wallId]) };
+    const typedFromGrip = w?.path.kind !== 'line';
+    const exclude = new Set([this.wallId]);
+    const opts = { alt: p.alt, orthoOnly: p.shift, from, exclude, typedFromGrip };
     // Číslo = délka přímé stěny, u oblouku vzdálenost posunu (jako v trackeru).
     this.point = this.byNumber(
       w?.path.kind === 'line' ? from : this.origin,

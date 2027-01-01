@@ -253,7 +253,8 @@ export class OutlineVertexMode extends ClickOrDrag {
     const guidePoints = o.filter((_, i) => i !== this.index);
     const next = o[(this.index + 1) % o.length];
     const ends = next && this.kind !== 'stair' ? [next] : [];
-    const r = this.s.snap(p.world, { alt: p.alt, orthoOnly: p.shift, from, ends, exclude, guidePoints });
+    const keys = { alt: p.alt, orthoOnly: p.shift, typedFromGrip: true };
+    const r = this.s.snap(p.world, { ...keys, from, ends, exclude, guidePoints });
     this.point = this.byNumber(this.origin, r.point);
     this.preview =
       this.moved || !this.dragging

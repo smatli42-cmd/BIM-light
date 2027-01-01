@@ -76,6 +76,7 @@ Přesný počet bodů pro směr AutoCAD ani Revit v nápovědě neuvádějí.
 2. Čára kratší než asi 57 bodů obrazovky se chová přesně jako dosud, tam je 4° přísnější.
 3. Pomocná čára ve směru vlastní dlouhé hrany má také 4 body, jinak by roh vrátila ona. Od jiných prvků dál 10.
 4. Při psaní délky nebo úhlu drží směr do 4° jako dosud: jinak by stěna s napsanou délkou vyšla o zlomek stupně šikmo.
+   Výjimka: číslo při tažení rohu obrysu je vzdálenost od jeho původního místa, tam dosah 4 bodů platí dál.
 5. Roh, který leží na líci stěny, drží dál přichycení k tomu líci (10 bodů); menší posun = přiblížit nebo Alt.
 
 **Navržené znění do `standard-rucni-kresleni.md` 2.2** (změní se až po schválení): „Směr se přitáhne ke kroku, když je od
