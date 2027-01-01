@@ -10,8 +10,7 @@ import type { Opening } from '../opening/types.ts';
 import { ATTIC_CHECK_HEIGHT } from '../room/attic.ts';
 import { boundingWalls } from '../room/bounding.ts';
 import { fixtureTexts } from '../ceiling-fixture/check.ts';
-import { facesOver } from './above.ts';
-import { ceilingLimit } from './check-height.ts';
+import { facesOver, topOver } from './above.ts';
 import { lowerPlaces } from './check-lower.ts';
 import { profiledRuns } from './edge-bodies.ts';
 import { offsetChain } from './edge-chain.ts';
@@ -81,7 +80,7 @@ function tightest(m: Model, s: CeilingSolved): { level: SolvedLevel; left: numbe
   const over = (l: SolvedLevel) => {
     const left = s.structure - l.bottom;
     if (left >= l.type.minDrop || (slab && left > 0)) return left;
-    return ceilingLimit(m, s.ceiling, l.plan, s) - l.bottom;
+    return topOver(m, s.ceiling, l.plan, s) - l.bottom;
   };
   return s.levels
     .filter((l) => l.plan.length)

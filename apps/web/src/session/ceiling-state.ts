@@ -7,7 +7,8 @@ import {
   roomFloorLevel,
   roomPolys,
   roomStructureLevel,
-  ceilingLimit,
+  roomBase,
+  topOver,
   type Room,
   type CeilingHeight,
   type CeilingTypeOption,
@@ -77,8 +78,8 @@ export function highestOverRooms(s: Session): number {
   const tops = Object.values(m.rooms)
     .filter((r) => r.storeyId === s.storeyId)
     .map((r) => {
-      const base = { floor: roomFloorLevel(m, r), structure: roomStructureLevel(m, r) };
-      return Math.floor(ceilingLimit(m, r, roomPolys(m, r), base) - base.floor);
+      const base = roomBase(m, r);
+      return Math.floor(topOver(m, r, roomPolys(m, r), base) - base.floor);
     });
   return Math.max(structureOver(s), ...tops);
 }

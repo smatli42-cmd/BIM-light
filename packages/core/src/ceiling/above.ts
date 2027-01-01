@@ -9,7 +9,7 @@ import { lowestPart, type PlanFace } from '../wall-roof/lowest.ts';
 import { aboveLevel } from '../wall-roof/prisms.ts';
 import { roomRoofFaces } from '../wall-roof/room-faces.ts';
 import { flatPlane, zAt } from '../wall-roof/underside.ts';
-import { minus } from './minus.ts';
+import { minus, thin } from './minus.ts';
 import { insidePolys } from './segments.ts';
 import { slabsOver, type Below } from './structure.ts';
 
@@ -69,6 +69,27 @@ export function highestOver(
       .flatMap((p) => p.outer.map((q) => zAt(f, q))),
   );
   return tops.length ? Math.max(...tops) : null;
+}
+
+/** Strop místnosti a úroveň, která platí tam, kde nad místem nic není (mm nad ±0,000). */
+export interface CeilingBase {
+  readonly floor: number;
+  readonly structure: number;
+  readonly open: number;
+}
+
+/** Je nad částí ploch volno? Otvor v desce a mezera u stěny patří ke stropu vedle sebe (STAV-podhledy 118). */
+function hasOpen(faces: readonly AboveFace[], polys: readonly PlanePolygon[]): boolean {
+  const covers = faces.flatMap((f) =>
+    f.kind === 'slab' ? f.region.map(({ outer }) => ({ outer, holes: [] })) : f.region,
+  );
+  return minus(polys, covers).some((p) => polygonsArea([p]) > LEAST && !thin(p));
+}
+
+/** Nejvyšší místo, kam podhled nad plochami může: konstrukce, a kde žádná není, podlaží nad (STAV-podhledy 81). */
+export function topOver(m: Model, of: Below, polys: readonly PlanePolygon[], base: CeilingBase): number {
+  const top = Math.max(base.structure, highestOver(m, of, polys, base.floor) ?? base.structure);
+  return base.open > top && hasOpen(facesOver(m, of, polys, base.floor), polys) ? base.open : top;
 }
 
 const blocks = (f: AboveFace, z: number): boolean => f.top === undefined || f.top > z - LOFT;

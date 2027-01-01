@@ -1,6 +1,7 @@
 // Rozdíl ploch s dírami: podhled bez vyšší úrovně, úroveň bez kaslíku.
-import { difference, intersectPolys, type PlanePolygon } from '../covering/polygon.ts';
+import { difference, intersectPolys, polygonsArea, type PlanePolygon } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { polygonPerimeter } from '../slab/geometry.ts';
 import { turned, turnOf } from './turn.ts';
 
 type Polys = readonly PlanePolygon[];
@@ -33,3 +34,9 @@ export function minus(a: Polys, b: Polys): PlanePolygon[] {
   const flat = (x: Polys) => mapped(x, (p) => fine(local(p)));
   return mapped(cut(flat(a), flat(b)), turned(turn));
 }
+
+/** Užší pruh je mezera mezi deskou a stěnou (mm). */
+const STRIP = 100;
+
+export const thin = (p: PlanePolygon): boolean =>
+  (2 * polygonsArea([p])) / [p.outer, ...p.holes].reduce((a, h) => a + polygonPerimeter(h), 0) < STRIP;

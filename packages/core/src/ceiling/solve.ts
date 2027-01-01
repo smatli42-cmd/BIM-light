@@ -18,7 +18,7 @@ import { boundingStatuses } from '../room/bounding.ts';
 import { ceilingHoles } from '../room/floor-openings.ts';
 import { roomShape } from '../room/shape.ts';
 import type { Room } from '../room/types.ts';
-import { facesOver, highestOver, openAt } from './above.ts';
+import { facesOver, openAt, topOver, type CeilingBase } from './above.ts';
 import { apexOf, atticGap, cleaned, lowered, slopeArea, slopesUnder, type SlopePart } from './attic.ts';
 import { ceilingThickness } from './library.ts';
 import { levelPlans } from './levels.ts';
@@ -83,6 +83,8 @@ export interface CeilingSolved {
   readonly floor: number;
   readonly bottom: number;
   readonly structure: number;
+  /** Vršek místnosti nebo podlaží nad ±0,000 (mm): kam podhled může tam, kde nad ním nic není. */
+  readonly open: number;
   /** Strop pro kresbu a kóty: jako `structure`, u podhledu nad ním nejvyšší místo skutečné konstrukce. */
   readonly top: number;
 }
@@ -155,17 +157,24 @@ function roomUnder(m: Model, c: Pick<Ceiling, 'storeyId' | 'status' | 'variant'>
   return best?.room ?? null;
 }
 
+/** Podklad výšky podhledu v místnosti; bez konstrukce nad místem platí zadaný vršek místnosti. */
+export const roomBase = (m: Model, r: Room): CeilingBase => ({
+  floor: roomFloorLevel(m, r),
+  structure: roomStructureLevel(m, r),
+  open: roomTopLevel(m, r),
+});
+
 /** Podklad výšky: podlaha a strop místnosti, nebo podlaží, když podhled v místnosti není. */
 export function ceilingBase(
   m: Model,
   c: Pick<Ceiling, 'storeyId' | 'status' | 'variant'>,
   room: Room | null,
   polys: readonly PlanePolygon[],
-): { floor: number; structure: number } {
-  if (room) return { floor: roomFloorLevel(m, room), structure: roomStructureLevel(m, room) };
+): CeilingBase {
+  if (room) return roomBase(m, room);
   const floor = m.storeys[c.storeyId]?.elevation ?? 0;
   const top = storeyTop(m, c.storeyId);
-  return { floor, structure: slabAbove(m, c, polys, floor, top) ?? top };
+  return { floor, structure: slabAbove(m, c, polys, floor, top) ?? top, open: top };
 }
 
 /** Roh vlastního obrysu na líci stěny zůstane ostrý. */
@@ -222,7 +231,8 @@ export function solve(m: Model, c: Ceiling, keep: KeepHole = every): CeilingSolv
   const type = m.ceilingTypes[c.typeId];
   if (!type) return null;
   const { room, plan } = planOf(m, c, keep);
-  const { floor, structure } = ceilingBase(m, c, room, plan);
+  const base = ceilingBase(m, c, room, plan);
+  const { floor, structure } = base;
   const { faces, apex } = facesFor(m, c, type, plan, floor);
   const own = (h: CeilingHeight) => (h.from === 'floor' ? floor + h.value : structure - h.value);
   // Vodorovná část výš než hřeben není, základní úroveň pak má výšku hřebene.
@@ -240,7 +250,7 @@ export function solve(m: Model, c: Ceiling, keep: KeepHole = every): CeilingSolv
     bottom: at((l ?? c).height),
   }));
   const high = Math.max(...levels.map((l) => l.bottom)) > structure - MIN_CEILING_DROP + 0.5;
-  const top = high ? Math.max(structure, highestOver(m, c, plan, floor) ?? structure) : structure;
+  const top = high ? topOver(m, c, plan, base) : structure;
   const open = (l: SolvedLevel) => {
     const holes = room && l.plan.length ? ceilingHoles(m, room, floor, l.bottom).filter(keep) : [];
     return holes.length ? difference(l.plan, holes) : l.plan;
@@ -257,6 +267,7 @@ export function solve(m: Model, c: Ceiling, keep: KeepHole = every): CeilingSolv
   );
   return {
     ...{ ceiling: c, type, room, plan, boards, levels, regions, slopes, apex, floor, structure, top },
+    open: base.open,
     bottom: at(c.height),
   };
 }

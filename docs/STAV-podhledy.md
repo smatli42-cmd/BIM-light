@@ -482,6 +482,9 @@ P10, podkroví (schváleno 30. 12. 2026):
     nepočítá. Snížení *pod stropem* se dál měří podle bodu 1 (jedna deska nad polovinou), hotové podhledy se neposunou.
 119. **Převažující výška** je v panelu místnosti jen údaj navíc. Razítko, výkaz i panel píšou rozsah podle bodu 2. Výchozí
     razítko v kresbě se u místnosti bez podhledu nemění. Lišta skříně se měří ke stropu nad skříní.
+120. **Mez výšky vedle stropu (1. 1. 2027).** Bod 81 platí po místech: kryje-li strop jen část podhledu, jde světlá výška až
+    30 mm pod podlaží nad. Pod stropem podhled končí a program to řekne (bod 84). Otvor ve stropě a mezera u stěny do
+    100 mm patří ke stropu, mez nezvednou.
 
 ### P10: maketa × program
 

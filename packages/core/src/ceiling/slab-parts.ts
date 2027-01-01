@@ -5,13 +5,12 @@ import { intersectPolys, polygonsArea, unionAll, type PlanePolygon } from '../co
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
-import { polygonPerimeter } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
 import { ceilingLayers } from '../slab-roof/solids.ts';
 import { lowestPart } from '../wall-roof/lowest.ts';
 import { zAt } from '../wall-roof/underside.ts';
 import { linedHeadroom } from './lining.ts';
-import { minus } from './minus.ts';
+import { minus, thin } from './minus.ts';
 import { COVER, slabsOver } from './structure.ts';
 
 type Polys = readonly PlanePolygon[];
@@ -33,9 +32,8 @@ export interface RoomLevels {
   readonly top: number;
 }
 
-/** Menší plocha je nepřesnost výpočtu (mm²), užší pruh mezera mezi deskou a stěnou (mm). */
+/** Menší plocha je nepřesnost výpočtu (mm²). */
 const SLIVER = 1e4;
-const STRIP = 100;
 const SAME = 0.5;
 /** Nižší deska nad částí místnosti je podesta nebo plošina, ne strop (mm nad podlahou). */
 const PASS = 2000;
@@ -56,9 +54,6 @@ function roofOver(m: Model, r: Room, polys: Polys, top: number): number {
   const tops = parts.flatMap((p) => p.polygons.flatMap((q) => q.outer.map((v) => zAt(p.face, v))));
   return Math.min(top, Math.max(...tops));
 }
-
-const thin = (p: PlanePolygon) =>
-  (2 * polygonsArea([p])) / [p.outer, ...p.holes].reduce((a, h) => a + polygonPerimeter(h), 0) < STRIP;
 
 interface Found {
   readonly id: Id;
