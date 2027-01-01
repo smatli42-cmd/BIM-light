@@ -34,13 +34,14 @@ export function pickedSources(s: Session): PlaceSource[] {
 
 /**
  * Na výkres, do složky (nový výkres v ní) nebo do prázdna (nový výkres); výkres se vybere pro další umisťování.
- * Výběr řádků po umístění skončí (jako u hromadných akcí v Obsahu), jinak by šly na další výkres znovu.
+ * Výběr řádků po umístění skončí (jako u hromadných akcí v Obsahu), jinak by šly na další výkres znovu. Vrátí výkres.
  */
 export function placeMany(
   s: Session,
   sources: readonly PlaceSource[],
   target: { sheetId?: Id; folderId?: Id | null },
-) {
+): Id | undefined {
   const sheetId = placeSources(s, sources, target);
   if (sheetId) pick(s, { sheetId, picked: { project: NONE, views: NONE } });
+  return sheetId;
 }

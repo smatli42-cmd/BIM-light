@@ -52,19 +52,21 @@ export interface RowMenuCtx extends MenuCtx {
   readonly near: Near<ListItem>;
 }
 
-/** Na nový výkres, na otevřený a pak výkresy po složkách. */
-export function sheetEntries(s: Session, put: (sheetId?: Id) => void): MenuEntry[] {
+/** Na nový výkres, na otevřený a pak výkresy po složkách; `but` = výkres, na kterém kresba už je. */
+export function sheetEntries(s: Session, put: (sheetId?: Id) => void, but?: Id): MenuEntry[] {
   const m = s.model;
-  const open = windowSheet(s, s.active);
+  const shown = windowSheet(s, s.active);
+  const open = shown?.id === but ? null : shown;
+  const inFolder = (id: Id | null) => sheetsInFolder(m, id).filter((sh) => sh.id !== but);
   const label = (sh: Sheet) => [sheetNumber(m, sh), sheetName(m, sh)].filter(Boolean).join(' ');
   const rows = (list: readonly Sheet[]): MenuEntry[] =>
     list.map((sh) => ({ label: label(sh), testid: `cl-to-${label(sh)}`, run: () => put(sh.id) }));
-  const loose = sheetsInFolder(m, null);
+  const loose = inFolder(null);
   return [
     { label: 'Na nový výkres', testid: 'cl-to-new', run: () => put() },
     ...(open ? [{ label: `Na otevřený ${label(open)}`, testid: 'cl-to-open', run: () => put(open.id) }] : []),
     ...orderedFolders(m).flatMap((f): MenuEntry[] => {
-      const list = sheetsInFolder(m, f.id);
+      const list = inFolder(f.id);
       return list.length ? [{ head: `${f.prefix} ${f.name}`.trim() }, ...rows(list)] : [];
     }),
     ...(loose.length ? [{ head: 'Výkresy bez složky' }, ...rows(loose)] : []),

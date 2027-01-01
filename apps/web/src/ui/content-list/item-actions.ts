@@ -42,7 +42,7 @@ export function restoreElevations(s: Session) {
   if (s.run('elevation.create', {}).ok) s.toast('Pohledy 1–4 obnoveny podle obrysu budovy.');
 }
 
-export function openRow(s: Session, x: ListItem) {
+export function openRow(s: Session, x: Pick<ListItem, 'kind' | 'id'>) {
   OPEN[x.kind](s, x.id);
   if (x.kind !== 'groupType') viewPicked(s);
 }

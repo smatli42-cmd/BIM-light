@@ -19,7 +19,7 @@ Nový výkres**, vlevo **Umístit pohled** a vybrat podlaží. Krok za krokem v 
 ## Jak na to
 
 1. **Soubor › Exportovat PDF…** nabídne všechny výkresy po složkách. Totéž je v **Obsahu › Export**
-   a v **Organizátoru**, sloupec Export. Na otevřeném výkresu je vlevo tlačítko **Exportovat PDF…** jen pro něj.
+   a v **Organizátoru**, sloupec Export (v užším okně ho rozbalíš klikem na nadpis). Na otevřeném výkresu je vlevo tlačítko **Exportovat PDF…** jen pro něj.
 2. Zaškrtni výkresy nebo celé složky.
 3. **Soubory:** *Jeden soubor* (stránky v pořadí Organizátoru, záložky podle složek), nebo *Každý výkres zvlášť*.
    Název souboru vznikne z čísla a názvu výkresu, třeba `D.1.1.01 Půdorys 1.NP.pdf`.

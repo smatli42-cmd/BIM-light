@@ -1,120 +1,21 @@
-// Výkresy po složkách (návrh výkresových listů 3.3, 3.4): složka = část dokumentace s předponou, výkres
-// s automatickým číslem a počtem kreseb. Stejný seznam je třetí sloupec Organizátoru a záložka Obsah › Výkresy.
-// Na výkres, složku i do prázdna jde pustit pohled nebo místo (organizer.placeViews); výkres jde přetáhnout do jiné
-// složky (sheet.move). Klik vybere, dvojklik otevře výkres v okně, F2 přejmenuje; dvojklik / F2 na složce ji
-// přejmenuje (připomínka k V2-4). ⋯ na konci řádku (nebo pravé tlačítko) nabídne i smazání (kontrola-menu 4).
-import { orderedFolders, sheetName, sheetNumber, sheetsInFolder, type Id, type Sheet } from '@bim-light/core';
+// Výkresy po složkách (návrh výkresových listů 3.3, 3.4; navrh-obsah OB6): složka = část dokumentace s předponou,
+// výkres s automatickým číslem a pod ním všechny vložené kresby. Stejný seznam je třetí sloupec Organizátoru
+// (výchozí rozbalený) a záložka Obsah › Výkresy (výchozí sbalená). Na výkres i na řádky pod ním, na složku
+// a do prázdna jde pustit pohled nebo místo (organizer.placeViews) a kresbu z jiného výkresu (sheet.transferDrawing).
+import { orderedFolders, sheetsInFolder, type Id } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
-import { useState } from 'preact/hooks';
-import { dragData, moveSheet, SHEET_MIME } from './organizer-actions.ts';
-import { placeMany } from './organizer-picks.ts';
+import { useMemo, useRef, useState } from 'preact/hooks';
+import '../../styles/sheet-tree.css';
+import { BarButton, CollapseAll } from '../content-list/Bar.tsx';
 import { showDrop } from '../content-list/folder-drag.ts';
-import { renameFolder, renameSheet } from './rename.ts';
+import { ListMenu, stepFocus, type MenuEntry } from '../content-list/menu.tsx';
 import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
-import { useRowMenu } from '../content/RowMenu.tsx';
-
-export interface TreeProps {
-  readonly s: Session;
-  readonly selected: Id | null;
-  readonly onPick: (sheetId: Id, folderId: Id | null) => void;
-  readonly onOpen: (sheetId: Id) => void;
-  readonly onPickFolder?: (folderId: Id | null) => void;
-}
-
-/** Pustit pohled / výkres na cíl: výkres, složku, nebo prázdno (folderId null). */
-function dropOn(s: Session, e: DragEvent, target: { sheetId?: Id; folderId: Id | null; index?: number }) {
-  const d = dragData(e);
-  showDrop(null);
-  if (!d.sources && !d.sheetId) return;
-  e.preventDefault();
-  e.stopPropagation();
-  if (d.sources)
-    placeMany(s, d.sources, target.sheetId ? { sheetId: target.sheetId } : { folderId: target.folderId });
-  else if (d.sheetId) moveSheet(s, d.sheetId, target.folderId, target.index);
-}
-
-/** Cíl tažení; rámeček ukazuje jen Organizátor (sheets.css). */
-const allow = (e: DragEvent) => {
-  e.preventDefault();
-  e.stopPropagation();
-  showDrop(e.currentTarget as HTMLElement);
-};
-const leave = (e: DragEvent) => {
-  if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) showDrop(null);
-};
-
-/** Klávesy na řádku výkresu: F2 přejmenuje, Delete smaže výkres, ne vybrané prvky modelu. */
-const rowKeys = (rename: () => void, remove: () => void) => (e: KeyboardEvent) => {
-  const run = isRenameKey(e) ? rename : e.key === 'Delete' ? remove : null;
-  if (!run) return;
-  e.preventDefault();
-  e.stopPropagation();
-  run();
-};
-
-function SheetRow(p: TreeProps & { sh: Sheet; index: number }) {
-  const { s, sh } = p;
-  const [editing, setEditing] = useState(false);
-  const n = sheetNumber(s.model, sh);
-  const remove = () => s.run('sheet.delete', { sheetId: sh.id });
-  const duplicate = () => {
-    const r = s.run('sheet.duplicate', { sheetId: sh.id });
-    // V Obsahu se kopie otevře, v Organizátoru jen vybere.
-    if (r.ok && r.created[0]) p.onPick(r.created[0], sh.folderId);
-  };
-  const menu = useRowMenu(`Výkres ${n} ${sheetName(s.model, sh)}`, [
-    { label: 'Otevřít', testid: 'sheet-open', run: () => p.onOpen(sh.id) },
-    { label: 'Přejmenovat (F2)', testid: 'sheet-rename-item', run: () => setEditing(true) },
-    {
-      label: 'Duplikovat',
-      testid: 'sheet-duplicate',
-      title:
-        'Kopie s dalším volným číslem: stejné kresby, texty, formát i razítko. Pohledy zůstanou společné.',
-      run: duplicate,
-    },
-    {
-      label: 'Smazat výkres (Delete)',
-      testid: 'sheet-delete',
-      title: 'Smaže list i jeho texty a 2D kresbu; pohledy zůstanou v projektu. Vrátí ho Zpět.',
-      run: remove,
-      danger: true,
-    },
-  ]);
-  if (editing)
-    return (
-      <li>
-        <RenameInput
-          value={sheetName(s.model, sh)}
-          testid="sheet-rename"
-          onCommit={(name) => renameSheet(s, sh.id, name)}
-          done={() => setEditing(false)}
-        />
-      </li>
-    );
-  return (
-    <li class="view-row">
-      <button
-        title="Klik vybere, dvojklik otevře, F2 přejmenuje, Delete smaže; táhni do jiné složky"
-        onKeyDown={rowKeys(() => setEditing(true), remove)}
-        onContextMenu={menu.onContextMenu}
-        class={sh.id === p.selected ? 'active' : ''}
-        data-testid={`sheet-row-${n || sheetName(s.model, sh)}`}
-        draggable
-        onDragStart={(e) => e.dataTransfer?.setData(SHEET_MIME, sh.id)}
-        onDragOver={allow}
-        onDrop={(e) => dropOn(s, e, { sheetId: sh.id, folderId: sh.folderId, index: p.index })}
-        onClick={() => p.onPick(sh.id, sh.folderId)}
-        onDblClick={() => p.onOpen(sh.id)}
-      >
-        <span class="muted">{n}</span> <span class="content-name">{sheetName(s.model, sh)}</span>
-        <span class="muted" title="Počet kreseb">
-          {sh.drawings.length}
-        </span>
-      </button>
-      {menu.more}
-    </li>
-  );
-}
+import { Icon } from '../icons/Icon.tsx';
+import { renameFolder } from './rename.ts';
+import { onRight, RowMore } from './RowMore.tsx';
+import { SheetRow } from './SheetRow.tsx';
+import { allSheetIds, openSheets, sheetOpen, type TreeCtx, type TreeProps } from './tree-ctx.ts';
+import { dropTarget, endDrag } from './tree-drag.ts';
 
 /** Co se stane s výkresy smazané složky – řekne to rovnou položka nabídky. */
 function deleteFolderLabel(n: number): string {
@@ -123,79 +24,174 @@ function deleteFolderLabel(n: number): string {
   return `Smazat jen složku (${kept} bez složky)`;
 }
 
-function FolderHead(p: TreeProps & { id: Id | null; title: string }) {
-  const { s, id } = p;
-  const [editing, setEditing] = useState(false);
+const folderMenu = (c: TreeCtx, folderId: Id) => [
+  {
+    ...{ label: 'Přejmenovat', testid: 'folder-rename-item', shortcut: 'F2' },
+    run: () => c.setRenaming(folderId),
+  },
+  {
+    label: deleteFolderLabel(sheetsInFolder(c.s.model, folderId).length),
+    ...{ testid: 'folder-delete', danger: true },
+    title: 'Výkresy se nesmažou, jen se přečíslují. Vrátí ji Zpět.',
+    run: () => c.s.run('sheetFolder.delete', { folderId }),
+  },
+];
+
+interface FolderProps {
+  c: TreeCtx;
+  id: Id | null;
+  title: string;
+}
+
+function FolderHead({ c, id, title }: FolderProps) {
+  const { s } = c;
   const folder = id ? s.model.sheetFolders[id] : undefined;
-  const menu = useRowMenu(`Složka ${p.title}`, [
-    { label: 'Přejmenovat (F2)', testid: 'folder-rename-item', run: () => setEditing(true) },
-    {
-      label: deleteFolderLabel(sheetsInFolder(s.model, id).length),
-      testid: 'folder-delete',
-      title: 'Výkresy se nesmažou, jen se přečíslují. Vrátí ji Zpět.',
-      run: () => s.run('sheetFolder.delete', { folderId: id }),
-      danger: true,
-    },
-  ]);
-  if (editing && folder)
+  if (folder && c.renaming === folder.id)
     return (
-      <RenameInput
-        value={folder.name}
-        testid="folder-rename"
-        onCommit={(name) => renameFolder(s, folder.id, name)}
-        done={() => setEditing(false)}
-      />
+      <div class="cl-row">
+        <RenameInput
+          value={folder.name}
+          testid="folder-rename"
+          onCommit={(name) => renameFolder(s, folder.id, name)}
+          done={() => c.setRenaming(null)}
+        />
+      </div>
     );
+  const menu = (at: HTMLElement) =>
+    folder && c.openMenu(at, `Složka ${title}`, () => folderMenu(c, folder.id));
+  const on = folder && !c.selected && c.folder === folder.id;
   return (
-    <div class="view-row">
+    <div class={`cl-head cl-row${on ? ' on' : ''}`}>
       <button
-        class="view-folder"
-        onContextMenu={(e) => folder && menu.onContextMenu(e)}
-        data-testid={`sheet-folder-${p.title}`}
-        onClick={() => p.onPickFolder?.(id)}
-        onDblClick={() => setEditing(true)}
-        onKeyDown={(e) => isRenameKey(e) && (e.preventDefault(), setEditing(true))}
+        class="cl-open"
+        data-testid={`sheet-folder-${title}`}
+        data-row={id ?? ''}
         title="Pusť sem pohled = nový výkres v této složce; dvojklik nebo F2 přejmenuje"
+        onContextMenu={onRight(menu)}
+        onClick={() => c.onPickFolder?.(id)}
+        onDblClick={() => folder && c.setRenaming(folder.id)}
+        onKeyDown={(e) => folder && isRenameKey(e) && (e.preventDefault(), c.setRenaming(folder.id))}
       >
-        ▾ {p.title}
+        <Icon name="folder" size={16} />
+        <span class="cl-name">{title}</span>
       </button>
-      {folder && menu.more}
+      {folder && <RowMore testid="row-more" name={`Složka ${title}`} onOpen={menu} />}
     </div>
   );
 }
 
-function Folder(p: TreeProps & { id: Id | null; title: string }) {
-  const { s } = p;
-  const sheets = sheetsInFolder(s.model, p.id);
+function Folder(p: FolderProps) {
+  const { c, id } = p;
   return (
-    <li onDragOver={allow} onDrop={(e) => dropOn(s, e, { folderId: p.id })}>
+    <li class="cl-group" {...dropTarget(c, { folderId: id })}>
       <FolderHead {...p} />
-      <ul class="content-list">
-        {sheets.map((sh, i) => (
-          <SheetRow key={sh.id} {...p} sh={sh} index={i} />
+      <ul class="st-list">
+        {sheetsInFolder(c.s.model, id).map((sh, i) => (
+          <SheetRow key={sh.id} c={c} sh={sh} index={i} />
         ))}
       </ul>
     </li>
   );
 }
 
-export function SheetTree(p: TreeProps) {
-  const { s } = p;
-  const folders = orderedFolders(s.model);
-  const unfiled = sheetsInFolder(s.model, null);
+/** Nový výkres a Sbalit vše nad seznamem. */
+function Bar({ c }: { c: TreeCtx }) {
+  const ids = allSheetIds(c.s);
+  const open = ids.some((id) => sheetOpen(c, id));
+  const create = () => {
+    const id = c.onNew?.();
+    if (id) c.setRenaming(id);
+  };
   return (
-    <ul
-      class="content-list view-list"
-      data-testid="sheet-tree"
-      onDragOver={allow}
-      onDragLeave={leave}
-      onDragEnd={() => showDrop(null)}
-      onDrop={(e) => dropOn(s, e, { folderId: null })}
-    >
+    <div class="cl-top">
+      <div class="cl-bar">
+        {c.org && <h4>Výkresy</h4>}
+        <BarButton
+          {...{ icon: 'tpl-plus', label: 'Nový prázdný výkres ve vybrané složce', text: 'Nový výkres' }}
+          {...{ testid: 'sheet-new', class: 'st-new', onClick: create }}
+        />
+        <CollapseAll open={open} disabled={!ids.length} onClick={() => openSheets(c, ids, !open)} />
+      </div>
+    </div>
+  );
+}
+
+/** Přepis názvu: po skončení se fokus vrátí na řádek, aby šlo pokračovat šipkami. */
+function useTreeRename(p: TreeProps, box: { readonly current: HTMLElement | null }) {
+  const own = useState<Id | null>(null);
+  const [renaming, set] = p.rename ?? own;
+  const setRenaming = (id: Id | null) => {
+    set(id);
+    if (id || !renaming) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return;
+      box.current?.querySelector<HTMLElement>(`[data-row="${renaming}"]`)?.focus({ preventScroll: true });
+    });
+  };
+  return { renaming, setRenaming };
+}
+
+const leave = (e: DragEvent) => {
+  if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) showDrop(null);
+};
+
+/** Složky v pořadí a za nimi výkresy bez složky. */
+function Folders({ c }: { c: TreeCtx }) {
+  const folders = orderedFolders(c.s.model);
+  const loose = sheetsInFolder(c.s.model, null).length > 0 || !folders.length;
+  return (
+    <ul class="st-list">
       {folders.map((f) => (
-        <Folder key={f.id} {...p} id={f.id} title={f.prefix ? `${f.prefix}  ${f.name}` : f.name} />
+        <Folder key={f.id} c={c} id={f.id} title={f.prefix ? `${f.prefix}  ${f.name}` : f.name} />
       ))}
-      {(unfiled.length > 0 || !folders.length) && <Folder {...p} id={null} title="Bez složky" />}
+      {loose && <Folder c={c} id={null} title="Bez složky" />}
     </ul>
+  );
+}
+
+interface Shown {
+  readonly anchor: HTMLElement;
+  readonly label: string;
+  readonly items: () => readonly MenuEntry[];
+}
+
+/** Otevřená nabídka ⋯; položky platí pro současný model, i když ho mezitím změní AI. */
+function useTreeMenu(s: Session) {
+  const [shown, set] = useState<Shown | null>(null);
+  const { model } = s;
+  const menu = useMemo(() => shown && { ...shown, items: shown.items() }, [shown, model]);
+  const openMenu: TreeCtx['openMenu'] = (anchor, label, items) => {
+    const sub = (list: readonly MenuEntry[]) => set({ anchor, label, items: () => list });
+    set((old) => (old?.anchor === anchor ? null : { anchor, label, items: () => items(sub) }));
+  };
+  return { menu, openMenu, close: () => set(null) };
+}
+
+export function SheetTree(p: TreeProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const zone = useRef<HTMLParagraphElement>(null);
+  const { menu, openMenu, close } = useTreeMenu(p.s);
+  const c: TreeCtx = { ...p, ...useTreeRename(p, box), openMenu };
+  return (
+    <>
+      <div
+        class={`cl-list sheets${p.org ? ' org' : ''}`}
+        data-testid="sheet-tree"
+        onDragLeave={leave}
+        onDragEnd={endDrag}
+        {...dropTarget(c, { folderId: null }, () => zone.current)}
+      >
+        {p.onNew && <Bar c={c} />}
+        <div ref={box} class="cl-scroll" onKeyDown={(e) => stepFocus(e, box.current, '.cl-open')}>
+          <Folders c={c} />
+        </div>
+        {p.org && (
+          <p ref={zone} class="st-zone" data-testid="sheet-zone">
+            Sem pusť pohled = nový výkres
+          </p>
+        )}
+      </div>
+      {menu && <ListMenu menu={menu} onClose={close} />}
+    </>
   );
 }

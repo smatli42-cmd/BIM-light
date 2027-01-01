@@ -1,4 +1,4 @@
-// Dlouhý vymyšlený projekt pro testy seznamů Obsahu: scéna obsah-dlouhy (4 podlaží, 14 kusů, 40 pohledů, 15 výkresů).
+// Dlouhý vymyšlený projekt pro testy seznamů Obsahu: scéna obsah-dlouhy (4 podlaží, 14 kusů, 40 pohledů, 16 výkresů).
 import { buildSample, findSample, sequentialIds, type Model } from '@bim-light/core';
 
 let built: Model | null = null;

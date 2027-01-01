@@ -86,6 +86,8 @@ test(`${T}: Organizátor – podlaží do Pohledů uloží pohled, pohled do pr�
 
   await page.getByTestId('org-new-folder').selectOption('architektura');
   await view.dragTo(org.getByTestId('sheet-folder-D.1.1  Architektonicko-stavební řešení'));
+  // Název nového výkresu čeká v poli (OB6), Esc nechá výchozí.
+  await org.getByTestId('sheet-rename').press('Escape');
   await expect(org.getByTestId('sheet-row-D.1.1.01')).toBeVisible();
   const sheets = Object.values((await model(page)).sheets);
   expect(sheets).toHaveLength(1);
@@ -107,6 +109,7 @@ test(`${T}: spárořez z Projektu do Pohledů a na výkres; přejmenování F2 a
   const view = row(views, name);
   await expect(view).toBeVisible();
   await view.dragTo(org.getByTestId('sheet-folder-D.1.1  Architektonicko-stavební řešení'));
+  await org.getByTestId('sheet-rename').press('Escape');
   await expect(org.getByTestId('sheet-row-D.1.1.02')).toBeVisible();
 
   // Pohled: F2 přejmenuje (roomElevation.update), Zpět vrátí.

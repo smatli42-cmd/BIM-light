@@ -85,6 +85,7 @@ for (const width of [1600, 1024]) {
       .locator('.cl-head .cl-name')
       .evaluateAll((els) => els.map((e) => e.parentElement!.clientWidth).filter((w) => w < 100));
     expect(narrow).toEqual([]);
+    if (width < 1440) await org.getByTestId('org-export-toggle').click();
     await expect(org.getByRole('button', { name: /^Exportovat/ })).toBeInViewport({ ratio: 1 });
     const start = await counts(page);
     await org.getByTestId('org-place').click();
@@ -99,6 +100,9 @@ for (const width of [1600, 1024]) {
       .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().right)));
     expect(xs.length).toBeGreaterThan(2);
     expect(new Set(xs).size).toBe(1);
+    // Nový výkres nabízí název k přepsání (OB6): první Esc nechá výchozí, druhý zavře okno.
+    await expect(org.getByTestId('sheet-rename')).toBeFocused();
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await expect(org).toHaveCount(0);
   });
@@ -135,21 +139,18 @@ for (const width of [1600, 1024]) {
     await rows
       .nth(1)
       .locator('.cl-open')
-      .dragTo(org.getByTestId('sheet-tree').locator('.view-folder').first());
+      .dragTo(org.getByTestId('sheet-tree').locator('[data-testid^="sheet-folder-"]').first());
     const end = await counts(page);
     expect([end.sheets, end.drawings]).toEqual([after.sheets + 1, after.drawings + 2]);
     await expect(org.locator('[data-drop]')).toHaveCount(0);
     // Zkušební stavby 5-13: prázdná plocha pod seznamem tažení nepřijala, ač ji slibuje nápověda v hlavičce.
-    // Na 1024 seznam sloupec přeteče a prázdné místo pod ním není (bod u spodní hrany by trefil řádek).
-    if (width < 1600) return;
+    // Od OB6 je pod seznamem stálý pruh, i když je seznam delší než sloupec.
     const column = org.getByTestId('org-col-sheets');
     const box = (await column.boundingBox())!;
-    const last = (await org.locator('[data-testid^="sheet-row-"]').last().boundingBox())!;
-    expect(last.y + last.height, 'pod seznamem je prázdné místo').toBeLessThan(box.y + box.height - 30);
     await rows
       .nth(1)
       .locator('.cl-open')
-      .dragTo(column, { targetPosition: { x: 100, y: box.height - 12 } });
+      .dragTo(column, { targetPosition: { x: 100, y: box.height - 16 } });
     expect((await counts(page)).sheets).toBe(end.sheets + 1);
   });
 }
@@ -233,9 +234,12 @@ for (const size of ['medium', 'xlarge'] as const)
       [1024, 768],
     ] as const) {
       await page.setViewportSize({ width, height });
+      // Pod 1440 px je Export sbalený pod nadpisem (OB6).
+      const closed = org.locator('[data-testid="org-export-toggle"][aria-expanded="false"]');
+      if (await closed.count()) await closed.click();
       await expect(org.getByTestId('pdf-run'), `${width}`).toBeInViewport({ ratio: 1 });
       // Výkresy nad ním mají pořád místo aspoň na dva řádky.
-      const tree = await org.locator('.org-col:not(.org-list)').first().boundingBox();
+      const tree = await org.getByTestId('org-col-sheets').boundingBox();
       expect(tree!.height, `${width}: Výkresy`).toBeGreaterThan(80);
     }
   });

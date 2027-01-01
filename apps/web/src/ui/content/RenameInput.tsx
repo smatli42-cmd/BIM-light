@@ -1,6 +1,6 @@
 // Přejmenování v seznamu (připomínka k V2-4): pole místo řádku, Enter nebo opuštění zapíše, Esc zruší.
 // Stejné chování jako přejmenování řezu a podlaží v Obsahu; zápis dělá volající příkazem z registru (Zpět).
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 
 export function RenameInput(p: {
   value: string;
@@ -9,9 +9,15 @@ export function RenameInput(p: {
   /** Co udělá vymazaný název; bez toho se nezmění nic. */
   onEmpty?: (() => void) | undefined;
   done: () => void;
+  /** Celý název označený: psaní ho rovnou nahradí (nový výkres). */
+  select?: boolean;
 }) {
   // Esc zavře pole bez změny; blur při zavření pak už nic nezapíše.
   const closed = useRef(false);
+  const field = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (p.select) field.current?.select();
+  }, []);
   const close = () => {
     closed.current = true;
     p.done();
@@ -27,7 +33,10 @@ export function RenameInput(p: {
       data-testid={p.testid}
       class="content-rename"
       defaultValue={p.value}
-      ref={(el) => el?.focus()}
+      ref={(el) => {
+        field.current = el;
+        el?.focus();
+      }}
       onBlur={(e) => commit(e.currentTarget.value)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') commit(e.currentTarget.value);

@@ -104,43 +104,8 @@
   font-weight: 600;
   margin: 0.6rem 0 0.2rem;
 }
-.panel .content-list button span.content-name {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .content-rename {
   width: 100%;
-}
-.content-list {
-  list-style: none;
-  margin: 0 0 0.8rem;
-  padding: 0;
-}
-.panel .content-list button {
-  width: 100%;
-  justify-content: flex-start;
-  gap: 0.8rem;
-  border: 0;
-  border-radius: var(--r);
-  background: none;
-  box-shadow: none;
-  font-weight: 400;
-  padding: 0.5rem 0.8rem;
-}
-.panel .content-list button span:nth-child(2) {
-  flex: 1;
-  text-align: left;
-}
-.panel .content-list button:hover {
-  background: var(--hover);
-}
-.panel .content-list button.active {
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 .panel button.danger {
   color: var(--danger);

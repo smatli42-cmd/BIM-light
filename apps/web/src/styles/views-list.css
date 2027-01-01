@@ -1,21 +1,5 @@
-/* Hromadné změny a výčet úprav pohledu (návrh šablon a pohledů 3.2–3.4), řádky a nabídka stromu výkresů a Organizátoru.
-   Seznamy Projekt a Pohledy mají content-list.css. */
-.view-list > li > ul {
-  margin: 0 0 0.2rem;
-}
-.panel .content-list button.view-folder {
-  font-weight: 600;
-  padding: 0.3rem 0.4rem;
-}
-.view-row {
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-}
-.panel .content-list .view-row button {
-  gap: 0.5rem;
-  min-width: 0;
-}
+/* Hromadné změny a výčet úprav pohledu (návrh šablon a pohledů 3.2–3.4).
+   Seznamy Obsahu mají content-list.css, strom výkresů sheet-tree.css. */
 .tab-mark {
   flex: none;
   font-size: var(--fs-xs);
@@ -75,15 +59,12 @@
   width: auto;
   margin: 0;
 }
-/* Nový pohled, štítek otevřeného pohledu, ⋯ a nabídka řádku. */
+/* Nový pohled, štítek otevřeného pohledu. */
 .view-new {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-bottom: 0.4rem;
-}
-.view-row {
-  position: relative;
 }
 .view-open-tag {
   flex: none;
@@ -92,32 +73,6 @@
   border: 1px solid currentColor;
   border-radius: var(--r-sm);
   padding: 0 0.25rem;
-}
-:is(.panel, .org-col) .content-list .view-row button.view-more {
-  flex: none;
-  width: auto;
-  padding: 0.1rem 0.4rem;
-}
-.view-menu {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  z-index: var(--z-popup);
-  display: flex;
-  flex-direction: column;
-  min-width: 11rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  box-shadow: var(--shadow);
-  padding: 0.2rem;
-}
-:is(.panel, .org-col) .content-list .view-menu button {
-  justify-content: flex-start;
-  text-align: left;
-}
-.view-menu button.danger {
-  color: var(--danger);
 }
 /* Nový prázdný půdorys v Obsahu: pole s popisky pod sebou (úzký panel). */
 .view-new .new-view {

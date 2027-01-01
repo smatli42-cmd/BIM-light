@@ -43,7 +43,7 @@ interface Look {
   readonly room?: string;
 }
 
-function look(m: Model, v: OrganizerView): Look {
+function look(m: Model, v: Pick<OrganizerView, 'kind' | 'id'>): Look {
   if (v.kind === 'view') {
     const x = m.views[v.id];
     const icon = x?.kind === 'site' ? 'site' : x?.kind === 'foundation' ? 'footing' : 'plan';
@@ -61,6 +61,10 @@ function look(m: Model, v: OrganizerView): Look {
   }
   return { icon: 'cube', styleId: m.views3d[v.id]?.styleId ?? '' };
 }
+
+/** Ikona druhu pohledu nebo výkazu, stejná v seznamech i pod výkresem. */
+export const viewIcon = (m: Model, v: Pick<OrganizerView, 'kind' | 'id'>): IconName =>
+  v.kind === 'schedule' ? 'table' : look(m, v).icon;
 
 export function viewItems(m: Model): ListItem[] {
   const sheets = sheetsBySource(m);

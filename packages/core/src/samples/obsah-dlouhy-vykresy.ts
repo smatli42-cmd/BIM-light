@@ -1,5 +1,5 @@
-// Pohledy a výkresy scény „obsah-dlouhy“ (maketa docs/navrh-obsah/data.js): 40 pohledů ve složkách, 15 výkresů ve
-// čtyřech složkách, část pohledů bez výkresu.
+// Pohledy a výkresy scény „obsah-dlouhy“ (maketa docs/navrh-obsah/data.js): 40 pohledů ve složkách, 16 výkresů ve
+// čtyřech složkách (jeden prázdný), část pohledů bez výkresu.
 import { vec } from '../geometry/index.ts';
 import { pieceViewIds, pieceViews3d } from '../piece-drawing/names.ts';
 import type { LongHouse } from './scenes-obsah-dlouhy.ts';
@@ -167,6 +167,12 @@ const SHEETS: readonly (readonly [prefix: string, name: string, sheets: readonly
   ],
 ];
 
+/** Prázdný výkres připravený na pohledy (OB6). */
+function emptySheet(c: SampleContext) {
+  const folder = Object.values(c.model.sheetFolders).find((f) => f.prefix === 'D.1.1');
+  c.run('sheet.create', { folderId: folder?.id, name: 'Detaily a schodiště' });
+}
+
 export function obsahSheets(c: SampleContext, h: LongHouse) {
   const placed: Placed = [];
   for (const name of FOLDERS) c.run('viewFolder.create', { name });
@@ -183,4 +189,5 @@ export function obsahSheets(c: SampleContext, h: LongHouse) {
       for (const [to, source] of placed) if (to === title) c.run('sheet.place', { sheetId, source });
     }
   }
+  emptySheet(c);
 }

@@ -10,11 +10,11 @@ import { OBSAH_DLOUHY_SCENE } from './scenes-obsah-dlouhy.ts';
 describe('navrh-obsah / ukázka: dlouhý projekt jako v maketě', () => {
   const m = buildSample(OBSAH_DLOUHY_SCENE, sequentialIds());
 
-  it('má 4 podlaží, 14 výkresů kusů, 40 pohledů a 15 výkresů', () => {
+  it('má 4 podlaží, 14 výkresů kusů, 40 pohledů a 16 výkresů', () => {
     expect(Object.keys(m.storeys)).toHaveLength(4);
     expect(pieceDrawingsOf(m)).toHaveLength(14);
     expect(organizerViews(m)).toHaveLength(40);
-    expect(Object.keys(m.sheets)).toHaveLength(15);
+    expect(Object.keys(m.sheets)).toHaveLength(16);
   });
 
   it('navrh-obsah / OB3: složky jsou v pořadí z makety, všechny pohledy v nich a poslední složka je prázdná', () => {

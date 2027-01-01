@@ -10,6 +10,8 @@ export function installPanelDom() {
   installDom();
   const none = () => undefined;
   Object.assign(globalThis, { innerWidth: 1366, innerHeight: 768 });
+  const media = { matches: false, addEventListener: none, removeEventListener: none };
+  Object.assign(globalThis, { matchMedia: () => media });
   Object.assign(globalThis, {
     window: Object.assign(globalThis, { addEventListener: none, removeEventListener: none }),
   });

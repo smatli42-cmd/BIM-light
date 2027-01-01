@@ -62,10 +62,8 @@ export function openFromOrganizer(s: Session, sheetId: Id) {
   openSheet(s, sheetId);
 }
 
-/** Čtení přetahovaných dat (řádky sloupců Projekt a Pohledy, nebo výkres). */
-export function dragData(e: DragEvent): { sources?: PlaceSource[]; sheetId?: Id } {
+/** Přetahované řádky sloupců Projekt a Pohledy; výkres a kresbu si drží tree-drag.ts. */
+export function dragSources(e: DragEvent): PlaceSource[] | null {
   const raw = e.dataTransfer?.getData(SOURCE_MIME);
-  if (raw) return { sources: JSON.parse(raw) as PlaceSource[] };
-  const sheetId = e.dataTransfer?.getData(SHEET_MIME);
-  return sheetId ? { sheetId } : {};
+  return raw ? (JSON.parse(raw) as PlaceSource[]) : null;
 }

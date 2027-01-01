@@ -1,0 +1,88 @@
+/* Strom výkresů (navrh-obsah OB6): řádky jako v seznamech Obsahu (content-list.css), výkres výrazný, kresby pod ním. */
+.st-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cl-list.sheets > .cl-top {
+  padding-bottom: 0.4rem;
+}
+/* V Organizátoru je Nový výkres vedle nadpisu sloupce, na výkresy zbude víc místa. */
+.cl-list.sheets.org > .cl-top {
+  padding-block: 0.4rem 0.2rem;
+}
+.cl-list.sheets.org .cl-bar > h4 {
+  flex: 1;
+  margin: 0;
+}
+.cl .cl-btn.st-new {
+  padding: 0 0.7rem;
+}
+.cl .cl-btn.st-new > span {
+  display: inline;
+}
+/* Složka je jen nadpis, výrazný je výkres. */
+.cl-list.sheets .cl-group > .cl-head .cl-name {
+  font-weight: 400;
+  color: var(--muted);
+}
+.cl-list.sheets .cl-head .icon {
+  color: var(--muted);
+}
+.st-sheet > .cl-row .cl-open:has(> .cl-count) {
+  font-weight: 600;
+}
+.st-sheet .cl-count {
+  font-weight: 400;
+}
+.st-number {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.st-renaming {
+  gap: 0.5rem;
+  padding-left: 2.6rem;
+  font-weight: 600;
+}
+.cl .cl-more.st-twist {
+  width: 2rem;
+}
+.st-twist[aria-expanded='true'] > .icon {
+  transform: rotate(90deg);
+}
+.st-sheet > .cl-none {
+  padding: 0.2rem 0.8rem 0.4rem 2.8rem;
+  font-size: var(--fs-sm);
+}
+.st-sheet .cl-name {
+  line-height: 1.25;
+}
+/* Měřítko hned za názvem: celý název se vejde na méně řádků a je vidět víc výkresů. */
+.st-note {
+  margin-left: 0.3rem;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.cl-open.missing {
+  color: var(--warn-text);
+}
+/* Stálé místo pro nový výkres: pod dlouhým seznamem žádné prázdno není. */
+.st-zone {
+  flex: none;
+  margin: 0.3rem 0.8rem 0.5rem;
+  padding: 0.2rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-sm);
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+/* V panelu se posouvá celá záložka i s tlačítky. */
+.sheets-tab .cl-list.sheets > .cl-top {
+  padding-inline: 0;
+}
+.sheets-tab .cl-list.sheets > .cl-scroll {
+  overflow: visible;
+  padding: 0;
+}

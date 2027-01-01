@@ -1,5 +1,5 @@
 // Testovací scéna „obsah-dlouhy“ (navrh-obsah, maketa data.js): vymyšlený dům se 4 podlažími, 14 kusy nábytku
-// a 40 uloženými pohledy na 15 výkresech – dlouhé seznamy Obsahu, dlouhé názvy. Jen příkazy z registru.
+// a 40 uloženými pohledy na 16 výkresech – dlouhé seznamy Obsahu, dlouhé názvy. Jen příkazy z registru.
 import { vec, type Vec2 } from '../geometry/index.ts';
 import { obsahSheets } from './obsah-dlouhy-vykresy.ts';
 import type { Sample, SampleContext } from './types.ts';
@@ -137,7 +137,7 @@ function terrace(c: SampleContext) {
 
 export const OBSAH_DLOUHY_SCENE: Sample = {
   key: 'obsah-dlouhy',
-  title: 'Dlouhý Obsah – 4 podlaží, 14 kusů nábytku, 40 pohledů, 15 výkresů',
+  title: 'Dlouhý Obsah – 4 podlaží, 14 kusů nábytku, 40 pohledů, 16 výkresů',
   kind: 'scena',
   date: '2026-12-27',
   description:
@@ -145,6 +145,7 @@ export const OBSAH_DLOUHY_SCENE: Sample = {
     'klik na hlavičku skupiny nebo kusu ji sbalí, Sbalit vše, hledání „kuch“ nebo „INT.01“, ⋯ u řádku; v Pohledech ' +
     'dělit podle složky, druhu, kusu a výkresu a ukázat Jen bez výkresu; pohled nebo složku přetáhnout jinam a přes + ' +
     'založit Novou složku. Patička ukáže otevřený pohled v seznamu. ' +
+    'V Organizátoru založ Nový výkres, napiš název a přetáhni na něj pohledy; kresbu přetáhni na jiný výkres. ' +
     'AI: „které pohledy ještě nejsou na výkresu“ (sheet.list › views › sheets).',
   build(c) {
     const ids = storeys(c);

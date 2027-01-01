@@ -27,7 +27,7 @@ test(`${T}: výkres i složku smaže nabídka ⋯ v Obsahu i v Organizátoru, Zp
   const [n, f] = [await sheets(), await folders()];
   await openSection(page, 'contents');
   await page.getByTestId('ct-sheets').click();
-  const row = page.locator('.view-row', { has: page.locator('[data-testid^="sheet-row-"]') }).first();
+  const row = page.locator('.cl-row', { has: page.locator('[data-testid^="sheet-row-"]') }).first();
   await row.getByTestId('row-more').click();
   await onTop(page, 'sheet-delete');
   await page.getByTestId('sheet-delete').click();
@@ -37,7 +37,7 @@ test(`${T}: výkres i složku smaže nabídka ⋯ v Obsahu i v Organizátoru, Zp
 
   await page.getByTestId('open-organizer').click();
   const org = page.getByTestId('organizer');
-  const head = org.locator('.view-row', { has: page.locator('[data-testid^="sheet-folder-"]') }).first();
+  const head = org.locator('.cl-row', { has: page.locator('[data-testid^="sheet-folder-"]') }).first();
   await head.getByTestId('row-more').click();
   await expect(page.getByTestId('folder-delete')).toContainText('bez složky');
   await onTop(page, 'folder-delete');
