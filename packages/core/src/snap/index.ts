@@ -14,3 +14,4 @@ export * from './rotate-snap.ts';
 export * from './step.ts';
 export * from './osnap.ts';
 export * from './extension-snap.ts';
+export * from './direction.ts';

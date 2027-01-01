@@ -23,6 +23,7 @@ import {
   ROUND_STEP,
   roundTo,
 } from '@bim-light/core';
+import { directionReach } from './direction-reach.ts';
 import { planTextRows } from './plan-text-snap.ts';
 import { traceSnapId } from './screen.ts';
 import { objectSnapOn, osnapOption } from './osnap.ts';
@@ -111,6 +112,7 @@ export function snapPoint(
     // Ortho F8 obrací Shift (AutoCAD), polární úhly F10 (ED2).
     orthoOnly: (o.orthoOnly ?? false) !== s.screen.ortho,
     polar: s.screen.polar,
+    directionReach: directionReach(s.typed, tolerance / SNAP_PX),
     tolerance,
     // Přichytávání vypnuté ve spodní liště = jako trvale držený Alt (krok kurzoru zůstává).
     disabled: o.alt ?? o.disabled ?? false,

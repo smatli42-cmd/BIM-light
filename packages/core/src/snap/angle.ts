@@ -1,7 +1,8 @@
 // Úhlové kroky a pomocné čáry (katalog kreslení 2: kroky 0° / 90° vůči předchozí stěně + 45°,
 // Shift drží jen 0° / 90°; délka myší se zaokrouhluje na 10 mm).
 import { add, dist, dot, len, mul, sub, type Vec2 } from '../geometry/index.ts';
-import { ANGLE_SNAP_DEG, ROUND_STEP, type SnapResult, type SnapRow } from './types.ts';
+import { inDirection, type GuideTol } from './direction.ts';
+import { ROUND_STEP, type SnapResult, type SnapRow } from './types.ts';
 
 const RAD = Math.PI / 180;
 
@@ -33,6 +34,9 @@ export interface AngleSteps {
   readonly edgeDirs?: readonly number[];
   /** Krok zaokrouhlení délky (mm); výchozí ROUND_STEP. */
   readonly round?: number;
+  /** Dosah přitažení směru (mm) a pomocných čar – direction.ts. */
+  readonly reach?: number | undefined;
+  readonly guideTol?: GuideTol;
 }
 
 /** Nejbližší úhlový krok k danému směru; s `edgeDirs` i rovnoběžka a kolmice k hraně (polární sledování). */
@@ -58,17 +62,17 @@ export function nearestStep(
 }
 
 /** Pomocná čára: bod na paprsku, který leží vodorovně / svisle od některého rohu. */
-function guideOnRay(from: Vec2, u: Vec2, near: Vec2, corners: readonly Vec2[], tol: number) {
+function guideOnRay(from: Vec2, u: Vec2, near: Vec2, corners: readonly Vec2[], tolOf: GuideTol) {
   let best: { q: Vec2; p: Vec2; d: number } | null = null;
-  const tryAt = (l: number, p: Vec2) => {
+  const tryAt = (l: number, p: Vec2, tol: number) => {
     if (!(l > 0)) return;
     const q = add(from, mul(u, l));
     const d = dist(q, near);
     if (d <= tol && (!best || d < best.d)) best = { q, p, d };
   };
   for (const p of corners) {
-    if (Math.abs(u.x) > 0.05) tryAt((p.x - from.x) / u.x, p);
-    if (Math.abs(u.y) > 0.05) tryAt((p.y - from.y) / u.y, p);
+    if (Math.abs(u.x) > 0.05) tryAt((p.x - from.x) / u.x, p, tolOf('x', p));
+    if (Math.abs(u.y) > 0.05) tryAt((p.y - from.y) / u.y, p, tolOf('y', p));
   }
   return best as { q: Vec2; p: Vec2; d: number } | null;
 }
@@ -86,10 +90,10 @@ export function snapAngle(
   const v = sub(raw, from);
   if (len(v) < 1e-6) return null;
   const st = nearestStep(Math.atan2(v.y, v.x), prevDir, orthoOnly, steps);
-  if (!orthoOnly && st.diff > ANGLE_SNAP_DEG * RAD) return null;
+  if (!orthoOnly && !inDirection(st.diff, len(v), steps.reach)) return null;
   const u = { x: Math.cos(st.angle), y: Math.sin(st.angle) };
   const l = Math.max(0, dot(v, u));
-  const g = guideOnRay(from, u, add(from, mul(u, l)), corners, tol);
+  const g = guideOnRay(from, u, add(from, mul(u, l)), corners, steps.guideTol ?? (() => tol));
   if (g) return { point: g.q, snap: info('guide', 'pomocná čára'), guides: [[g.p, g.q]] };
   return { point: add(from, mul(u, roundTo(l, steps.round))), snap: info('angle', st.label), guides: [] };
 }
@@ -123,12 +127,15 @@ export function freePoint(
   rows: readonly SnapRow[] = [],
   /** Řádek má přednost i před bližší pomocnou čárou od rohu (text v půdorysu). */
   rowsFirst = false,
+  guideTol: GuideTol = () => tol,
 ): SnapResult {
   let gx: Vec2 | null = null;
   let gy: Vec2 | null = null;
   for (const p of corners) {
-    if (Math.abs(raw.x - p.x) <= tol && (!gx || Math.abs(raw.x - p.x) < Math.abs(raw.x - gx.x))) gx = p;
-    if (Math.abs(raw.y - p.y) <= tol && (!gy || Math.abs(raw.y - p.y) < Math.abs(raw.y - gy.y))) gy = p;
+    if (Math.abs(raw.x - p.x) <= guideTol('x', p) && (!gx || Math.abs(raw.x - p.x) < Math.abs(raw.x - gx.x)))
+      gx = p;
+    if (Math.abs(raw.y - p.y) <= guideTol('y', p) && (!gy || Math.abs(raw.y - p.y) < Math.abs(raw.y - gy.y)))
+      gy = p;
   }
   const row = nearestRow(raw.y, rows, tol, gy && !rowsFirst ? Math.abs(raw.y - gy.y) - 1e-9 : Infinity);
   if (gx || gy || row) {

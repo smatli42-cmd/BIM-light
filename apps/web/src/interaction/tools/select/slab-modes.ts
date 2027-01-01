@@ -251,7 +251,9 @@ export class OutlineVertexMode extends ClickOrDrag {
     // K vlastnímu (původnímu) obrysu se nepřichytává; pomocné čáry vedou z jeho ostatních bodů.
     const exclude = new Set([this.id]);
     const guidePoints = o.filter((_, i) => i !== this.index);
-    const r = this.s.snap(p.world, { alt: p.alt, orthoOnly: p.shift, from, exclude, guidePoints });
+    const next = o[(this.index + 1) % o.length];
+    const ends = next && this.kind !== 'stair' ? [next] : [];
+    const r = this.s.snap(p.world, { alt: p.alt, orthoOnly: p.shift, from, ends, exclude, guidePoints });
     this.point = this.byNumber(this.origin, r.point);
     this.preview =
       this.moved || !this.dragging

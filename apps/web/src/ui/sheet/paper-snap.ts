@@ -20,6 +20,8 @@ import {
   type SnapResult,
   type Vec2,
 } from '@bim-light/core';
+import { directionReach } from '../../session/direction-reach.ts';
+import type { TypedInput } from '../../session/ui-state.ts';
 import { SNAP_PX } from '../../session/session.ts';
 import { objectSnapOn, osnapOption, type OsnapHolder } from '../../session/osnap.ts';
 
@@ -42,6 +44,8 @@ export interface PaperSnapRequest {
   readonly prevDir?: number | null;
   readonly shift?: boolean;
   readonly alt?: boolean;
+  /** Právě psaná délka a úhel: směr pak drží do 4° (direction-reach.ts). */
+  readonly typed?: TypedInput;
   /** Polární úhly (F10); chybí = zapnuté. */
   readonly polar?: boolean;
   /** Položky, které se právě táhnou (nepřichytávají se samy k sobě). */
@@ -108,6 +112,7 @@ export function paperSnap(
     angleStep: PAPER_ANGLE_STEP,
     ...(q.polar === false && { polar: false }),
     edgeDirs: edgeDirs(drafts),
+    directionReach: directionReach(q.typed, px(1)),
     roundStep: q.fineRound ? cursorStep(PAPER_ROUND, 1 / px(1)) : PAPER_ROUND,
     ...(q.grid && { grid: q.grid, gridLock: true }),
     ...(q.noObjects && { noObjects: true }),
@@ -132,7 +137,10 @@ function basePoint(model: Model, owner: DraftOwner): SnapDraft[] {
  * v půdorysu (snap-cache.ts).
  */
 export function screenSnap(
-  s: OsnapHolder & { screen: { snap: boolean; ortho: boolean; polar: boolean; gridSnap: boolean } },
+  s: OsnapHolder & {
+    typed: TypedInput;
+    screen: { snap: boolean; ortho: boolean; polar: boolean; gridSnap: boolean };
+  },
   q: PaperSnapRequest,
   gridStep = 1,
 ): PaperSnapRequest {
@@ -143,6 +151,7 @@ export function screenSnap(
     noObjects: !objectSnapOn(s),
     ...osnapOption(s),
     polar: s.screen.polar,
+    typed: s.typed,
     fineRound: true,
     ...(s.screen.gridSnap && { grid: gridStep }),
   };

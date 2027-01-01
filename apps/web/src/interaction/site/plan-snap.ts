@@ -13,6 +13,7 @@ import {
   type View,
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
+import { directionReach } from '../../session/direction-reach.ts';
 import { objectSnapOn, osnapOption } from '../../session/osnap.ts';
 import { SNAP_PX, type Session } from '../../session/session.ts';
 import { gridOptions } from '../../session/snap-cache.ts';
@@ -47,6 +48,7 @@ export function snapInSite(
     guidePoints: o.guidePoints ?? [],
     orthoOnly: !!o.shift !== s.screen.ortho,
     polar: s.screen.polar,
+    directionReach: directionReach(s.typed, viewport.px(1)),
     angleStep: 15,
     edgeDirs: snapEdgeDirs([], house),
     tolerance,

@@ -16,6 +16,7 @@ import {
 } from '@bim-light/core';
 import type { Viewport } from '../../canvas/viewport.ts';
 import { objectSnapOn, osnapOption } from '../../session/osnap.ts';
+import { directionReach } from '../../session/direction-reach.ts';
 import { SNAP_PX, type Session } from '../../session/session.ts';
 import type { Overlay } from '../types.ts';
 
@@ -68,6 +69,7 @@ export class SectionSpace {
       ortho: !!o.shift !== s.screen.ortho,
       ...(o.exclude && { exclude: o.exclude }),
       ...(s.screen.polar && { angleStep: POLAR_STEP }),
+      directionReach: directionReach(s.typed, this.px(1)),
       ...osnapOption(s),
     });
   }

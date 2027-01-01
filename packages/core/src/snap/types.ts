@@ -63,6 +63,13 @@ export interface SnapOptions {
   readonly furniture?: readonly SnapFurniture[];
   /** Úhlový krok polárního sledování ve stupních (výchozí 45°; přesun a kopie 15°). */
   readonly angleStep?: number;
+  /**
+   * Nejdál (mm) smí být kurzor od přitažené přímky, aby směr držel krok (snap/direction.ts); chybí = jen úhel do 4°.
+   * Shift (`orthoOnly`) drží směr vždy.
+   */
+  readonly directionReach?: number | undefined;
+  /** Další konce tažených hran (tažený roh obrysu: druhý soused vedle `from`); platí pro ně stejný dosah směru. */
+  readonly ends?: readonly Vec2[];
   /** Polární úhly vypnuté (F10, ED2): bez kroků úhlu, jen ortho (Shift / F8). Chybí = zapnuté. */
   readonly polar?: boolean;
   /** Směry hran jiných prvků (radiány): přichytí se i rovnoběžně a kolmo k nim (přesun a kopie). */

@@ -6,6 +6,7 @@
 import {
   divideParams,
   editPanelAt,
+  inDirection,
   snapOnPanel,
   toDrawing,
   toPlane,
@@ -16,6 +17,7 @@ import {
 import type { Viewport } from '../../canvas/viewport.ts';
 import { DraftEngine, type DraftHost, type DraftSnap } from '../../interaction/tools/draft/draft-engine.ts';
 import type { KeyInfo, TrackerField } from '../../interaction/types.ts';
+import { directionReach } from '../../session/direction-reach.ts';
 import { divideHint } from './region-hints.ts';
 import { actionDone } from '../../session/elevation-tools.ts';
 import { undoFloor } from '../../session/history.ts';
@@ -24,15 +26,14 @@ import { touchStroke } from '../../session/stroke.ts';
 
 const SNAP_PX = 10;
 const STEP = 15;
-const NEAR_DEG = 4;
 
-/** Úhel přitažený ke kroku 15°, když je od něj do 4° (standard 2.2); jinak bod beze změny. */
-export function polarPoint(from: Vec2, p: Vec2): Vec2 {
+/** Úhel přitažený ke kroku 15° (standard 2.2; `reach` = dosah směru, direction-reach.ts); jinak bod beze změny. */
+export function polarPoint(from: Vec2, p: Vec2, reach?: number): Vec2 {
   const len = Math.hypot(p.x - from.x, p.y - from.y);
   if (len < 1) return p;
   const deg = (Math.atan2(p.y - from.y, p.x - from.x) * 180) / Math.PI;
   const step = Math.round(deg / STEP) * STEP;
-  if (Math.abs(deg - step) > NEAR_DEG) return p;
+  if (!inDirection((Math.abs(deg - step) * Math.PI) / 180, len, reach)) return p;
   const r = (step * Math.PI) / 180;
   return { x: from.x + Math.cos(r) * len, y: from.y + Math.sin(r) * len };
 }
@@ -73,7 +74,7 @@ export class FreeDivide {
     const r = snapOnPanel(room, p, raw, tol);
     const both = !!r.u && !!r.v;
     let point = toDrawing(p, r.point);
-    if (from && !both && !alt) point = polarPoint(from, point);
+    if (from && !both && !alt) point = polarPoint(from, point, directionReach(this.s.typed, 1 / this.v.s));
     const label = [r.u?.label, r.v?.label].filter(Boolean).join(' × ') || null;
     this.snapLabel = label;
     return { point, label, guides: [] };

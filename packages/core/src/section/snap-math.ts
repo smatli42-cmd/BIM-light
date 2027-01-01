@@ -1,5 +1,6 @@
 // Pomocné výpočty přichytávání v řezu (vyčleněno ze snap.ts): průsečík úseček a polární sledování.
 import type { Vec2 } from '../geometry/index.ts';
+import { inDirection } from '../snap/direction.ts';
 import type { SectionSnapEdge, SectionSnapResult } from './snap.ts';
 
 /** Průsečík dvou úseček (bez rovnoběžných), nebo null. */
@@ -17,15 +18,15 @@ export function segCross(e: SectionSnapEdge, g: SectionSnapEdge): Vec2 | null {
   return ok(t) && ok(u) ? { x: e.a.x + r.x * t, y: e.a.y + r.y * t } : null;
 }
 
-/** Polární sledování v řezu (přesun a kopie 1): směr od základního bodu po krocích, dosah 4°. */
-export function polar(p: Vec2, from: Vec2, stepDeg: number): SectionSnapResult | null {
+/** Polární sledování v řezu (přesun a kopie 1): směr od základního bodu po krocích, dosah podle `inDirection`. */
+export function polar(p: Vec2, from: Vec2, stepDeg: number, reach?: number): SectionSnapResult | null {
   const dx = p.x - from.x;
   const dy = p.y - from.y;
   const l = Math.hypot(dx, dy);
   if (l < 1e-6) return null;
   const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
   const k = Math.round(deg / stepDeg) * stepDeg;
-  if (Math.abs(deg - k) > 4) return null;
+  if (!inDirection((Math.abs(deg - k) * Math.PI) / 180, l, reach)) return null;
   const a = (k * Math.PI) / 180;
   const len = Math.round(l / 10) * 10;
   const label =

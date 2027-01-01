@@ -84,6 +84,15 @@ který si nástroj pamatuje po okně. Když jsi ve 3D zvolil jiný nástroj (Tr�
   a při kreslení, je na stránce [Zpět a Znovu](napoveda:zpet-znovu).
 - **C** přepíná, ke kterému bodu se kurzor přichytí, když je jich víc.
 
+## Směr při kreslení a tažení rohu
+
+Čára i tažená hrana se sama srovná vodorovně, svisle nebo po kroku úhlu. **Shift** drží jen vodorovně a svisle,
+**Alt** přichytávání vypne a napsaná délka nebo úhel má přednost.
+
+**Zkouší se** (adresa s `?flags=smer-u-kurzoru`): směr se srovná, jen když je kurzor do 4 bodů obrazovky od přesného
+směru. Roh desky s hranou 13 m tak jde posunout i o 100 mm a zůstane, kde ho pustíš. Když chceš jemnější posun,
+**přibliž si výkres**. Zkus na [ukázce](ukazka:dlouha-hrana).
+
 ## Otočení výběru
 
 **Otočit (R)** platí pro všechny prvky (stěny, desky, okna, nábytek, 2D kresbu…). Střed otáčení se přichytí

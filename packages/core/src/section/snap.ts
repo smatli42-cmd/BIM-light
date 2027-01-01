@@ -144,6 +144,8 @@ function orthoHit(edges: readonly SectionSnapEdge[], from: Vec2, p: Vec2, horizo
 /** `osnap` = zapnuté druhy úchopu F3 (snap/osnap.ts); chybí = všechny. */
 export type SectionSnapOptions = { from?: Vec2 | null; ortho?: boolean; exclude?: string } & {
   angleStep?: number;
+  /** Dosah přitažení směru v mm výkresu (snap/direction.ts); chybí = jen úhel. */
+  directionReach?: number | undefined;
   osnap?: readonly OsnapMode[];
 };
 
@@ -192,7 +194,13 @@ export function resolveSectionSnap(
   for (const x of crossings(es, p, tol)) take(x.q, x.label, 0, false, 'intersection');
   const b = best as { q: Vec2; label: string } | null;
   if (b) return { point: b.q, label: b.label, snapped: true };
-  return (o.from && o.angleStep && polar(p, o.from, o.angleStep)) || { point: p, label: '', snapped: false };
+  return (
+    (o.from && o.angleStep && polar(p, o.from, o.angleStep, o.directionReach)) || {
+      point: p,
+      label: '',
+      snapped: false,
+    }
+  );
 }
 
 /** Průsečíky dvou hran (i os trámů a úrovní) v dosahu kurzoru (K3; Archicad / Revit „průsečík“). */

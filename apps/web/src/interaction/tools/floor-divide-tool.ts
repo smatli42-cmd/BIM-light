@@ -16,6 +16,7 @@ import {
 import type { Session } from '../../session/session.ts';
 import { DIVIDE_DIRS, type DivideDir } from '../../session/elevation-tools.ts';
 import { divideHint } from '../../ui/room-elevation/region-hints.ts';
+import { directionReach } from '../../session/direction-reach.ts';
 import { polarPoint } from '../../ui/room-elevation/free-divide.ts';
 import type { KeyInfo, Overlay, PointerInfo, Tool, TrackerField } from '../types.ts';
 import { DraftEngine, type DraftHost, type DraftSnap } from './draft/draft-engine.ts';
@@ -37,13 +38,14 @@ export class FloorDivideTool implements Tool {
   private readonly engine: DraftEngine;
 
   constructor(private readonly s: Session) {
+    const reach = () => directionReach(s.typed, s.viewport.px(1));
     const host: DraftHost = {
       s,
       owner: () => ({ storeyId: s.storeyId }),
       px: (n) => s.viewport.px(n),
       snap: (raw, from, _dir, _shift, alt): DraftSnap => {
         const h = this.snap(raw, alt);
-        const point = from && !alt && !h.label ? polarPoint(from, h.point) : h.point;
+        const point = from && !alt && !h.label ? polarPoint(from, h.point, reach()) : h.point;
         return { point, label: h.label, guides: h.guides };
       },
       commit: (shape) => this.commitFree(shape),

@@ -5,6 +5,7 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { allWallGeometry, type WallGeometry } from '../wall/geometry.ts';
+import { guideTolerance } from './direction.ts';
 import { freePoint, nearestRow, snapAngle } from './angle.ts';
 import { candidate, outlineCorners, snapCandidates } from './candidates.ts';
 import { furnitureCandidates, furnitureNear } from './furniture-snap.ts';
@@ -78,6 +79,7 @@ function resolved(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): Sn
     orthoOnly: o.orthoOnly ?? false,
     step: o.angleStep,
     edgeDirs: o.edgeDirs,
+    reach: o.directionReach,
     paths:
       from && !o.noObjects
         ? rayPaths(o.drafts ?? [], [...outlines, ...(o.furniture ?? []).map((f) => f.outline)])
@@ -118,8 +120,12 @@ function resolved(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): Sn
         ...(o.guidePoints ?? []),
         ...(o.trace ? traceCorners(o.trace) : []),
       ];
+  const ends = [...(from ? [from] : []), ...(o.ends ?? [])];
+  const guideTol = guideTolerance(raw, o.tolerance, o.directionReach, ends);
   if (from && (o.polar !== false || o.orthoOnly)) {
     const steps = {
+      reach: o.directionReach,
+      guideTol,
       ...(o.angleStep && { step: o.angleStep }),
       ...(o.edgeDirs && { edgeDirs: o.edgeDirs }),
       ...(o.roundStep && { round: o.roundStep }),
@@ -127,7 +133,7 @@ function resolved(geoms: readonly WallGeometry[], raw: Vec2, o: SnapOptions): Sn
     const a = snapAngle(raw, from, o.prevDir ?? null, o.orthoOnly ?? false, corners, o.tolerance, steps);
     if (a) return a;
   }
-  return freePoint(raw, from, corners, o.tolerance, o.roundStep, o.rows);
+  return freePoint(raw, from, corners, o.tolerance, o.roundStep, o.rows, false, guideTol);
 }
 
 /** Srovná se text účařím dřív než vložným bodem na čáru? Body (konec, roh, průsečík) mají přednost dál. */

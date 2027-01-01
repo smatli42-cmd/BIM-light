@@ -15,10 +15,10 @@ import {
 import type { Id } from '../ids/index.ts';
 import type { WallGeometry } from '../wall/geometry.ts';
 import type { WallFace } from '../wall/types.ts';
-import { ANGLE_SNAP_DEG, ROUND_STEP, type SnapCandidate } from './types.ts';
+import { ROUND_STEP, type SnapCandidate } from './types.ts';
+import { inDirection } from './direction.ts';
 import { nearestStep, roundTo } from './angle.ts';
 
-const RAD = Math.PI / 180;
 const OUTER: readonly WallFace[] = ['ref', 'opp'];
 const FAR = 1e7;
 
@@ -51,6 +51,8 @@ export interface RayOptions {
   /** Úhlový krok (°) a směry hran – stejné jako snapAngle, ať zámek platí pro každý nabízený směr. */
   readonly step?: number | undefined;
   readonly edgeDirs?: readonly number[] | undefined;
+  /** Dosah přitažení směru (mm) – direction.ts. */
+  readonly reach?: number | undefined;
   /** Čáry mimo stěny (2D kresba, obrysy desek, razítka a rámečku), se kterými se paprsek protne. */
   readonly paths?: readonly RayPath[];
 }
@@ -62,7 +64,7 @@ export interface RayPath {
 }
 
 /**
- * Zamčený směr od předchozího bodu (Shift = 0 / 90°, jinak úhlový krok do ANGLE_SNAP_DEG); null = volný.
+ * Zamčený směr od předchozího bodu (Shift = 0 / 90°, jinak úhlový krok podle `inDirection`); null = volný.
  * Standard ručního kreslení: zámek směru má přednost před bodem na čáře (připomínka uživatele 2026-12-13).
  */
 export function lockedRay(raw: Vec2, o: RayOptions): { u: Vec2; label: string } | null {
@@ -70,7 +72,7 @@ export function lockedRay(raw: Vec2, o: RayOptions): { u: Vec2; label: string } 
   if (len(v) < 1e-6) return null;
   const steps = { ...(o.step && { step: o.step }), ...(o.edgeDirs && { edgeDirs: o.edgeDirs }) };
   const st = nearestStep(Math.atan2(v.y, v.x), o.prevDir, o.orthoOnly, steps);
-  if (!o.orthoOnly && st.diff > ANGLE_SNAP_DEG * RAD) return null;
+  if (!o.orthoOnly && !inDirection(st.diff, len(v), o.reach)) return null;
   return { u: { x: Math.cos(st.angle), y: Math.sin(st.angle) }, label: st.label };
 }
 
