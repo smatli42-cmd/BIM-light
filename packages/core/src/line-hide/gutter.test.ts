@@ -9,13 +9,17 @@ import { hiddenLineInfos } from './index.ts';
 
 describe('skrytá čára okapu', () => {
   it('STAV-skryt-caru 3: čára okapu se hned po skrytí hlásí jako skrytá, drobné zbytky u čel ji neukážou', () => {
-    const m = buildSample(SAMPLES.find((s) => s.key === 'odvodneni')!, sequentialIds());
+    const m = buildSample(
+      SAMPLES.find((s) => s.key === 'odvodneni')!,
+      sequentialIds(),
+    );
     const ed = new Editor(m, { registry: createCoreRegistry(), newId: sequentialIds() });
     const { id } = Object.values(m.sections).find((s) => s.name === 'Severní')!;
     const at = { x: 9300, y: 4278.29 };
     const long = () =>
       drawingEdges(ed.model, drawSection(ed.model, id)).filter(
-        ({ seg: [a, b] }) => Math.abs(a.y - at.y) < 0.2 && Math.abs(b.y - at.y) < 0.2 && Math.abs(a.x - b.x) > 2,
+        ({ seg: [a, b] }) =>
+          Math.abs(a.y - at.y) < 0.2 && Math.abs(b.y - at.y) < 0.2 && Math.abs(a.x - b.x) > 2,
       );
     expect(long()).not.toEqual([]);
     expect(ed.execute('view.hideLine', { viewId: id, at }).ok).toBe(true);

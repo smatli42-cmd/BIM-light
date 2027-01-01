@@ -8,7 +8,9 @@ type Lines = readonly HiddenLine[];
 
 /** Model s upravenými záznamy výkresů, které mají skrytou čáru prvku `id`. */
 function withLines(m: Model, id: Id, change: (viewId: Id, lines: Lines) => Lines): Model {
-  const each = <T extends { readonly id: Id; readonly hiddenLines?: Lines }>(rec: Readonly<Record<Id, T>>) => {
+  const each = <T extends { readonly id: Id; readonly hiddenLines?: Lines }>(
+    rec: Readonly<Record<Id, T>>,
+  ) => {
     const hit = Object.values(rec).filter((v) =>
       v.hiddenLines?.some((l) => l.parts.some((p) => p.elementId === id)),
     );
