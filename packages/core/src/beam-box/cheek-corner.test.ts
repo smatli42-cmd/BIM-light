@@ -1,5 +1,5 @@
-// Roh, kde se kaslík v šikmině potká s koncem boční zdi vikýře (nález z praxe 31. 12. 2026): rovný strop dojde ke
-// kaslíku po celé tloušťce zdi a šikmina tam skončí. Scéna je vymyšlená.
+// Roh, kde se kaslík v šikmině potká s koncem boční zdi vikýře (nálezy z praxe 31. 12. 2026 a 1. 1. 2027): rovný strop dojde
+// ke kaslíku po celé tloušťce zdi, šikmina tam skončí a zeď stojí nad nimi. Scéna je vymyšlená.
 import { describe, expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { insidePolygons } from '../covering/clip-line.ts';
@@ -75,12 +75,15 @@ function corner(hole: number, endY: number = END, boxed = true) {
 const PLACES = [X0 + 40, X0 + THICK - 40, X1 - THICK + 40, X1 - 40];
 
 describe('nálezy z praxe 31. 12. / kaslík u konce boční zdi vikýře', () => {
-  it.each(PLACES)('otvor po vnější líc zdi: deska rovného stropu dojde až ke zdi (x = %i)', (x) => {
-    const { attic, cut } = corner(0);
-    const slab = cut(x).find((r) => r.elementId === attic)!;
-    const board = slab.pieces.filter((p) => p.bottom < CEILING + 1);
-    expect(Math.min(...board.map((p) => p.u0))).toBeCloseTo(END, 0);
-  });
+  it.each(PLACES)(
+    'otvor po vnější líc zdi: deska rovného stropu dojde pod zdí až ke kaslíku (x = %i)',
+    (x) => {
+      const { attic, edge, cut } = corner(0);
+      const slab = cut(x).find((r) => r.elementId === attic)!;
+      const board = slab.pieces.filter((p) => p.bottom < CEILING + 1);
+      expect(Math.min(...board.map((p) => p.u0))).toBeCloseTo(edge, 0);
+    },
+  );
 
   it.each(PLACES)('otvor po vnitřní líc zdi: šikmina za kaslíkem pod rovný strop nesahá (x = %i)', (x) => {
     const { attic, roofId, edge, cut } = corner(THICK);
@@ -89,7 +92,7 @@ describe('nálezy z praxe 31. 12. / kaslík u konce boční zdi vikýře', () =>
     const low = roof.pieces.filter((p) => p.u1 > edge + 1 && p.bottom < CEILING - 1 && p.u0 > edge - 60);
     expect(low).toEqual([]);
     const board = rows.find((r) => r.elementId === attic)!.pieces.filter((p) => p.bottom < CEILING + 1);
-    expect(Math.min(...board.map((p) => p.u0))).toBeCloseTo(END, 0);
+    expect(Math.min(...board.map((p) => p.u0))).toBeCloseTo(edge, 0);
   });
 
   /** Zeď pokračuje za kaslík až nad hlavní strop. */
@@ -111,10 +114,11 @@ describe('nálezy z praxe 31. 12. / kaslík u konce boční zdi vikýře', () =>
             wallCut(f.model, f.wall(id), frame, null).some((c) => insidePolygons(vec(y, z), c.shapes)),
           );
         for (const y of [own.edge + 20, own.edge + 130, 1480])
-          // Nad podhledem, v rovině jeho fólie i těsně pod střechou vikýře.
-          for (const z of [2990, CEILING + 13.5, 3100, 3330])
+          // Těsně nad deskou a fólií podhledu (13,5 mm) i těsně pod střechou vikýře; do podhledu zeď nezasahuje.
+          for (const z of [CEILING + 15, 3100, 3330])
             expect([y, z, wall(own, y, z)]).toEqual([y, z, wall(plain, y, z)]);
         expect(wall(own, own.edge + 130, 3330)).toBe(true);
+        expect(wall(own, own.edge + 130, CEILING + 5)).toBe(false);
       }
     },
   );

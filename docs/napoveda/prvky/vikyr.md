@@ -70,6 +70,12 @@ nedáš *Vrátit generátoru*. Smazáním se *Rovný podhled* vypne.
 
 Zkus si to ve scéně [Rovný podhled ve vikýři](ukazka:podhled-vikyre).
 
+## Podhled pod boční zdí
+
+U zděného vikýře v líci fasády jde podhled šikminy pod boční zdí až k jejímu vnitřnímu líci a zeď začíná nad ním. Stejně
+pod ní projde rovný strop podkroví a kaslík na trámu, zdola je tedy vidět souvislý podhled. Nic se nenastavuje a platí to
+i pro odpojený vikýř. Zkus si to ve scéně [Podhled pod boční zdí vikýře](ukazka:podhled-bok-vikyre).
+
 ## Složit odpojený vikýř
 
 *Odpojit* rozloží vikýř na samostatné stěny, střechu a otvor. Zpátky ho složíš takhle:

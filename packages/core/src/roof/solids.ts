@@ -12,6 +12,7 @@ import { roofGeometry, type RoofBound, type RoofGeometry, type RoofPlane } from 
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import { triangulate } from './triangulate.ts';
 import { cutRoofSolids, roofHoles } from './holes.ts';
+import { liningHoles } from './cheek-strips.ts';
 import { cutRoofWindows } from '../roof-window/cut.ts';
 import { cutAtJoins, cutAtMainJoints } from './join-cut.ts';
 import { fillMainHole, landOnMain } from './join-hole.ts';
@@ -186,16 +187,23 @@ export function roofPlaneSurfaces(model: Model, roof: Roof, geo: RoofGeometry, p
   return p ? ds.map((d) => pl.surface(p, d)) : [];
 }
 
-/** Tělesa vrstev bez otvorů ve střeše (vikýř, komín – holes.ts): 3D, řez a IFC. */
+/**
+ * Tělesa vrstev bez otvorů ve střeše (vikýř, komín – holes.ts): 3D, řez a IFC; `under` false = bez obložení pod boční
+ * zdí vikýře (pohled zvenku ho nevidí).
+ */
 export function roofSolidsCut(
   model: Model,
   roof: Roof,
   geo: RoofGeometry = roofGeometry(model, roof),
   trim = true,
+  under = true,
 ): RoofSolid[] {
   const holes = roofHoles(model, roof.id);
   const solids = roofSolids(model, roof, geo);
-  const vertical = landOnMain(model, roof, holes.length ? cutRoofSolids(solids, holes) : solids);
+  // Obložení jde i pod boční zdí vikýře (cheek-strips.ts).
+  const lining = under && holes.length ? liningHoles(model, roof.id) : { count: 0, holes };
+  const opened = solids.flatMap((s) => cutRoofSolids([s], s.layer < lining.count ? lining.holes : holes));
+  const vertical = landOnMain(model, roof, opened);
   // Vikýř v otvoru hlavní střechy pokračuje celou skladbou až k hraně otvoru (join-hole.ts).
   const filled = [...vertical, ...fillMainHole(model, roof, (o) => roofSolids(model, roof, geo, o))];
   const cut = cutAtMainJoints(model, roof, cutRoofWindows(model, roof.id, filled));

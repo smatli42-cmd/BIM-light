@@ -4,6 +4,7 @@ import { insideRing } from '../covering/clip-line.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model, Status } from '../model/types.ts';
+import { onLining } from '../roof/cheek-strips.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
 import { allWalls } from '../wall/queries.ts';
 import { wallFootprint } from '../wall-roof/footprint.ts';
@@ -62,9 +63,10 @@ const REACH = 1500;
 /** Menší sklon je rovina. */
 const LEVEL = 1e-3;
 
+/** Stěny, u kterých podhled končí; boční zeď vikýře stojí až nad ním (roof/cheek-strips.ts). */
 export const boxWalls = (m: Model, status: Status): PlanWall[] =>
   allWalls(m).flatMap((w) => {
-    if (!canJoinStatus(w.status, status)) return [];
+    if (!canJoinStatus(w.status, status) || onLining(m, w)) return [];
     try {
       const { bottom, top } = resolveHeight(m, w.height);
       return [{ ring: wallFootprint(m, w), bottom, top: w.roofAttach ? Infinity : top }];

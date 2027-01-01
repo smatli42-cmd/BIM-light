@@ -8,6 +8,7 @@ import { joinedWalls } from '../junction/joined.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { putElements } from '../model/update.ts';
+import { cheekOffset } from '../roof/cheek-strips.ts';
 import { allRoofs, stayingFirst } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
@@ -22,7 +23,8 @@ import type { WallGap } from './stop-columns.ts';
 import { fillPrisms, platePrisms } from './plate-prisms.ts';
 import { plateZone, type PlateZone } from './plate-zone.ts';
 import { onBase, prismTopRange, type Prism } from './prisms.ts';
-import { roofTopsideOf, roofUnderside, zAt, type RoofFace } from './underside.ts';
+import { roofTopsideOf, roofUnderside, steepOf, zAt, type RoofFace } from './underside.ts';
+import { aboveCeilings } from './cheek-base.ts';
 import { wallRoofFaces } from './faces.ts';
 import { wallFootprint } from './footprint.ts';
 
@@ -46,7 +48,11 @@ function attachedPrisms(
   const levels = { bottom, flatTop, offset };
   const prisms = platePrisms(faces, polygons, levels, gaps, plateZone(model, wall), gableZones(model, wall));
   if (!wall.roofBase) return prisms;
-  return onBase(prisms, roofTopsideOf(model, wall.roofBase.roofId), wall.roofBase.offset);
+  const { roofBase } = wall;
+  const own = onBase(prisms, roofTopsideOf(model, roofBase.roofId), (f) =>
+    cheekOffset(model, roofBase, steepOf(f)),
+  );
+  return aboveCeilings(model, wall, own);
 }
 
 /** Nejnižší a nejvyšší bod vršku připojené stěny (mm nad ±0), bez vazby null. */
