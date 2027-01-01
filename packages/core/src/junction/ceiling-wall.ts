@@ -51,7 +51,7 @@ export interface CutSink {
  * Část vrstvy stěny, která ve výšce stropu opravdu je. Stěna připojená ke střeše má šikmý vršek a stěna vikýře stojí
  * šikmým spodkem na střeše, takže do stropu pod střechou nezasáhne.
  */
-function partIn(
+export function partIn(
   m: Model,
   w: Wall,
   polygons: readonly (readonly Vec2[])[],

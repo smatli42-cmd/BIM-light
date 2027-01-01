@@ -20,9 +20,9 @@ import { roomShape } from '../room/shape.ts';
 import type { Room } from '../room/types.ts';
 import { facesOver, openAt, topOver, type CeilingBase } from './above.ts';
 import { apexOf, atticGap, cleaned, lowered, slopeArea, slopesUnder, type SlopePart } from './attic.ts';
+import { dormerPlan } from './dormer-plan.ts';
 import { ceilingThickness } from './library.ts';
 import { levelPlans } from './levels.ts';
-import { minus } from './minus.ts';
 import { ringPoints } from './ring.ts';
 import { edgesOf, ringsOf, toSegment } from './segments.ts';
 import { isDefaultTop, slabAbove } from './structure.ts';
@@ -200,24 +200,12 @@ const THIN = 1e4;
 /** Podhled vikýře: obrys spočítaný přesně k bočnicím a šikmině (`rises`). */
 export const isDormerCeiling = (c: Ceiling): boolean => c.outline.kind === 'own' && !!c.outline.rises;
 
-/** Menší zbytek vedle stejně vysokého podhledu je jen nepřesnost výpočtu (mm²). */
-const REST = 5e4;
-
-/** Je podhled `x` ve stejném prostoru a stavu jako podhled vikýře `c`? Hlavní varianta platí i ve variantách. */
-export const besideOf = (x: Ceiling, c: Ceiling): boolean =>
+type Beside = Pick<Ceiling, 'storeyId' | 'status' | 'variant'>;
+/** Je prvek `x` ve stejném prostoru a stavu jako podhled vikýře `c`? Hlavní varianta platí i ve variantách. */
+export const besideOf = (x: Beside, c: Ceiling): boolean =>
   x.storeyId === c.storeyId &&
   (x.status === 'demolished') === (c.status === 'demolished') &&
   (x.variant.kind === 'main' || same(x.variant, c.variant));
-
-/** Podhled vikýře bez míst, kde už je stejně vysoký podhled místnosti: je to jedna plocha. */
-function besideSame(m: Model, c: Ceiling, plan: PlanePolygon[], bottom: number): PlanePolygon[] {
-  const level = allCeilings(m)
-    .filter((x) => x.id !== c.id && !isDormerCeiling(x) && besideOf(x, c))
-    .flatMap((x) => solvedCeiling(m, x.id)?.regions ?? [])
-    .filter((r) => Math.abs(r.bottom - bottom) < 0.5)
-    .flatMap((r) => r.polygons);
-  return level.length ? minus(plan, level).filter((p) => polygonsArea([p]) > REST) : plan;
-}
 
 function planOf(m: Model, c: Ceiling, keep: KeepHole): { room: Room | null; plan: PlanePolygon[] } {
   const o = c.outline;
@@ -263,7 +251,7 @@ export function solve(m: Model, c: Ceiling, keep: KeepHole = every): CeilingSolv
   const base = ceilingBase(m, c, room, whole);
   const { floor, structure } = base;
   const level = c.height.from === 'floor' ? floor + c.height.value : structure - c.height.value;
-  const plan = isDormerCeiling(c) ? besideSame(m, c, whole, level) : whole;
+  const plan = isDormerCeiling(c) ? dormerPlan(m, c, whole, level) : whole;
   const { faces, apex } = facesFor(m, c, type, plan, floor);
   const own = (h: CeilingHeight) => (h.from === 'floor' ? floor + h.value : structure - h.value);
   // Vodorovná část výš než hřeben není, základní úroveň pak má výšku hřebene.

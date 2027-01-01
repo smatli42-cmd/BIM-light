@@ -39,7 +39,7 @@ const SAME = 0.5;
 const PASS = 2000;
 
 /** Půdorys desky; strop napojený na střechu sahá až k ní, kaslík na trám má vlastní část. */
-function areaOf(m: Model, slab: Slab): Polys {
+export function slabArea(m: Model, slab: Slab): Polys {
   const own: Polys = [{ outer: slab.outline, holes: slab.holes ?? [] }];
   const face = slab.roofJoin ? ceilingLayers(plainModel(m), slab)[0]?.bottom : undefined;
   return face?.length ? unionAll(own, face) : own;
@@ -70,7 +70,7 @@ function covered(m: Model, r: Room, whole: Polys, { floor, structure, top }: Roo
   const holes: PlanePolygon[] = [];
   let left: Polys = whole;
   for (const { slab, bottom } of slabs) {
-    const area = areaOf(m, slab);
+    const area = slabArea(m, slab);
     const own = intersectPolys(left, area);
     if (polygonsArea(own) < SLIVER || roofOver(m, r, own, top) <= bottom) continue;
     const same = found.find((f) => Math.abs(f.bottom - bottom) < SAME);
