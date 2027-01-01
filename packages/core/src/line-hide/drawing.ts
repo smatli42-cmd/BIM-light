@@ -8,7 +8,7 @@ import { modelMemo } from '../memo/model-memo.ts';
 import { drawSection } from '../section/draw.ts';
 import { drawView } from '../view/draw-view.ts';
 import { fullDrawing } from './apply.ts';
-import { CRUMB, drawingEdges, pathSegs, spansLength, type Edge } from './edges.ts';
+import { CRUMB, drawingEdges, mergeSpans, pathSegs, SAME, spansLength, type Edge } from './edges.ts';
 import { lineStops, pathLength, pickLine, type LinePick, type PickOptions } from './pick.ts';
 import type { HiddenLine, HiddenLinePart } from './types.ts';
 
@@ -64,16 +64,14 @@ export interface HiddenLineInfo {
   readonly length: number;
 }
 
-/** Délka záznamu, na které leží některá z hran. */
-const covered = (line: HiddenLine, edges: readonly Edge[], own: boolean): number =>
+/** Délka záznamu, na které leží některá z hran; souvislé kusy do `crumb` se nepočítají. */
+const covered = (line: HiddenLine, edges: readonly Edge[], own: boolean, crumb = 0): number =>
   Math.max(
     ...line.parts.map((p) =>
       pathSegs(p.points).reduce((n, seg) => {
         const on = edges.filter((e) => !own || e.elementId === p.elementId);
-        return (
-          n +
-          spansLength(on.flatMap((e) => (shared(seg, e.seg) ? [shared(seg, e.seg) as [number, number]] : [])))
-        );
+        const spans = mergeSpans(on.flatMap((e) => [shared(seg, e.seg)].filter((s) => s !== null)));
+        return n + spansLength(spans.filter(([from, to]) => to - from > crumb));
       }, 0),
     ),
   );
@@ -89,7 +87,8 @@ export const drawsPart = (p: HiddenLinePart, edges: readonly Edge[]): boolean =>
   covered({ id: '', parts: [p] }, edges, true) > CRUMB;
 
 function stateOf(line: HiddenLine, all: readonly Edge[], visible: readonly Edge[]): HiddenLineState {
-  if (covered(line, visible, false) > CRUMB) return 'shown';
+  // Jednotlivé zbytky kolem 1 mm (čelo okapu na konci čáry) nejsou znovu nakreslená čára, ani když jich je víc.
+  if (covered(line, visible, false, CRUMB + SAME) > CRUMB) return 'shown';
   if (covered(line, all, true) > 0) return 'hidden';
   const elsewhere = line.parts.some((p) => all.some((e) => e.elementId === p.elementId && e.role === p.role));
   return elsewhere ? 'shown' : 'absent';
