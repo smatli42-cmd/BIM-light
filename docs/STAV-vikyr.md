@@ -24,6 +24,12 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Hotovo
 
+### Složit zpět na vikýř (docs/navrh-podkrovi-detaily.md 4, 2027-01-01) – scéna `?flags=slozit-vikyr&ukazka=slozit-vikyr`
+
+- Vyber kterýkoli díl odpojeného vikýře → *Složit zpět na vikýř* (`dormer.compose`). Díly se poznají podle tvaru
+  (`dormer/recognize.ts`), míry se přečtou z nich (`dormer/measure.ts`), v souboru není nic nového. Jiný díl zůstane se
+  zámkem, chybějící program pojmenuje a nic nezmění. Hlídá `dormer/compose.test.ts`, AI `ai/scenario-slozit-vikyr.test.ts`.
+
 ### Rovný podhled vikýře (docs/navrh-podkrovi-detaily.md 4, 2027-01-01) – scéna `?flags=podhled-vikyre&ukazka=podhled-vikyre`
 
 - Vikýř › *Rovný podhled* (výchozí vypnuto) a *Světlá výška* (2 500). Podhled je díl vikýře, ale zároveň běžný podhled:
@@ -279,6 +285,11 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     hraně. Nemá-li místnost podhled, použije se PO1. Sníží-li se vikýř později tak, že zadaná výška nevyjde, podhled klesne
     na nejvyšší možnou a program to napíše. Leží-li stejně vysoký podhled místnosti přes celý vikýř, vlastní podhled vikýře
     není potřeba a po smazání toho místnosti se vrátí. Příklad 2 vychází 1 893, návrh má 1 892 (počítal se zaokrouhlenými čísly).
+34. **Složit zpět na vikýř (2027-01-01):** hledá se od střechy vikýře (jeden okap, čtyři hrany, nad otvorem v hlavní
+    střeše). Díl ručně posunutý do 300 mm se ještě pozná. Liší-li se díly mezi sebou, míry se vezmou z těch, které k sobě
+    sedí, ostatní se zamknou; liší-li se víc než tři z pěti, složení se odmítne. Typ vikýře je ten z projektu, který sedí
+    na nejvíc dílů, jinak vznikne nový. Sklon s dlouhým desetinným číslem se bere jako *Na hřeben*. Míry, které na dílech
+    vidět nejsou (výška čela okapu u vikýře bez dutého okapu, světlá výška bez podhledu), se vrátí na výchozí.
 
 ## Otevřené
 

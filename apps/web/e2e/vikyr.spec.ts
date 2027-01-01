@@ -150,3 +150,18 @@ test('návrh podkroví 4 / vikýř: rovný podhled v info boxu, hloubka, čelo a
   await expect.poll(ceilings).toBe(1);
   await expect(sizes).toHaveCount(0);
 });
+
+test('návrh podkroví 4 / vikýř: odpojený vikýř jde z vybraného čela složit zpět', async ({ page }) => {
+  await page.goto('?flags=slozit-vikyr&ukazka=slozit-vikyr');
+  const count = () => page.evaluate(() => Object.keys(window.__bim?.model().dormers ?? {}).length);
+  await expect(page.getByTestId('tool-select')).toBeVisible();
+  await page.getByTestId('tool-select').click();
+  await clickAt(page, 2600, 1200);
+  await expect(page.getByTestId('dormer-compose')).toBeVisible();
+  expect(await count()).toBe(0);
+  await page.getByTestId('dormer-compose').click();
+  await expect.poll(count).toBe(1);
+  await expect(page.getByTestId('dormer-width')).toHaveValue(/3\s?400/);
+  await page.keyboard.press('Control+z');
+  await expect.poll(count).toBe(0);
+});

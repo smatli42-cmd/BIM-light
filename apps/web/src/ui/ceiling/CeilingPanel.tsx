@@ -13,6 +13,7 @@ import { openEdgeOf } from '../../session/ceiling-edge.ts';
 import { openLevelPage } from '../../session/ceiling-level.ts';
 import { wordsOf } from '../../session/ceiling-words.ts';
 import { pickedFixtures } from '../../session/ceiling-fixture.ts';
+import { ComposeDormer } from '../dormer/ComposeDormer.tsx';
 import type { Session } from '../../session/session.ts';
 import { isCreateTool, showsSelection } from '../infobox/InfoContent.tsx';
 import { Act } from '../cabinet-menu/parts.tsx';
@@ -130,6 +131,7 @@ export const CeilingPanel = ({ s, shown }: { s: Session; shown: Shown }) => (
   <aside key={pageKey(s, shown)} class="infobox panel cab-editor-props cab-r7-panel" data-testid="infobox">
     <div class="cm cp cl" data-testid="ceiling-panel">
       <DormerLink s={s} shown={shown} />
+      <ComposeDormer s={s} />
       <Body s={s} shown={shown} />
     </div>
   </aside>

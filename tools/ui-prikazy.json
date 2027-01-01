@@ -232,6 +232,7 @@
   "display.setLineMeanings",
   "display.setPaperSizes",
   "display.setPenWidth",
+  "dormer.compose",
   "dormer.create",
   "dormer.delete",
   "dormer.detach",

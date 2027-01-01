@@ -180,6 +180,7 @@ export * as scenes_skladba_uprava from './scenes-skladba-uprava.ts';
 export * as scenes_skryt_caru from './scenes-skryt-caru.ts';
 export * as scenes_skupiny_schodiste from './scenes-skupiny-schodiste.ts';
 export * as scenes_skupiny from './scenes-skupiny.ts';
+export * as scenes_slozit_vikyr from './scenes-slozit-vikyr.ts';
 export * as scenes_sparorez_3d from './scenes-sparorez-3d.ts';
 export * as scenes_spolecne_dily from './scenes-spolecne-dily.ts';
 export * as scenes_spotrebice from './scenes-spotrebice.ts';

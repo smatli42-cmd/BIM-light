@@ -4,6 +4,7 @@ export * from './geometry.ts';
 export * from './eave.ts';
 export * from './generate.ts';
 export * from './ceiling-part.ts';
+export { maybeDormerPart } from './recognize.ts';
 export * from './host.ts';
 export * from './dormer-type.ts';
 export * from './knee-gap.ts';

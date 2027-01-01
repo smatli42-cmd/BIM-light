@@ -15,6 +15,7 @@ import type { JSX } from 'preact';
 import { SelectedSymbolsInfo } from './SymbolInfo.tsx';
 import type { Session } from '../../session/session.ts';
 import { openDimensionSettings } from '../dimension-settings/DimensionSettingsDialog.tsx';
+import { ComposeDormer } from '../dormer/ComposeDormer.tsx';
 import { SelectedDormerInfo } from '../dormer/DormerInfo.tsx';
 import { OpeningPanel } from '../OpeningPanel.tsx';
 import { SelectedRailingInfo } from '../railing/RailingInfo.tsx';
@@ -127,6 +128,7 @@ function RoofsPanel({ s }: { s: Session }) {
   return (
     <>
       <SelectedDormerInfo s={s} />
+      <ComposeDormer s={s} />
       <SelectedRoofsInfo s={s} />
     </>
   );

@@ -40,6 +40,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'Detaily podkroví (docs/STAV-vikyr.md)',
     until: '2027-01-15',
   },
+  {
+    name: 'slozit-vikyr',
+    description: 'odpojený vikýř jde složit zpět',
+    owner: 'Detaily podkroví (docs/STAV-vikyr.md)',
+    until: '2027-01-15',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';
