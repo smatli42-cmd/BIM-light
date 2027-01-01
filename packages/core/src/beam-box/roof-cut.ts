@@ -5,6 +5,7 @@ import { clipPrismExact, type LayerPrism } from '../slab-roof/clip.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import { readValue } from '../memo/read-value.ts';
+import { joinRank } from '../join-priority/rank.ts';
 import type { Model } from '../model/types.ts';
 import { roofLayers } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
@@ -16,6 +17,7 @@ import { hasBoxes } from './plain.ts';
 import type { BoxSide } from './sides.ts';
 import { solvedBoxes, type BoxSolved, type BoxSpan } from './solve.ts';
 import { claddingOf } from './surfaces.ts';
+import { cuttingWalls, type CuttingWall } from './wall-cut.ts';
 
 /** Co z vrstev `from`–`to` (bez poslední) zmizí: průnik poloprostorů. */
 interface RoofCut {
@@ -85,6 +87,29 @@ function spanCuts(b: BoxSolved, p: BoxSpan, clad: { count: number; deep: number 
   return out;
 }
 
+/** Příčky mezi rovným podhledem a čelem kaslíku: vrstvy střechy v nich nejsou (wall-cut.ts). */
+function wallCuts(
+  b: BoxSolved,
+  p: BoxSpan,
+  walls: readonly CuttingWall[],
+  ranks: readonly number[],
+): Shape[] {
+  const f = b.hull.frame;
+  return SIDES.flatMap((k) => {
+    const from = p[k].from ?? p[k].fold;
+    if (from === undefined || !p[k].face) return [];
+    const zone = [
+      ...[along(f, p.s0), flip(along(f, p.s1))],
+      ...[across(f, p[k].x, OUT[k]), across(f, from + OUT[k] * BACK, OUT[k] > 0 ? -1 : 1)],
+    ];
+    return walls.flatMap((w) =>
+      ranks.flatMap((rank, i) =>
+        rank > w.core ? [] : w.parts.map((part) => ({ from: i, to: i + 1, inside: [...zone, ...part] })),
+      ),
+    );
+  });
+}
+
 /** Čelo na konci kaslíku. */
 function capCuts(b: BoxSolved, core: number, clad: number): Shape[] {
   const { hull, thickness: t, spans, caps } = b;
@@ -115,6 +140,8 @@ const compute = modelMemo(
     // Od nosné vrstvy (krokve s izolací) výš už jsou jen vrstvy krytiny.
     const core = layers.reduce((n, l, i) => (l.function === 'core' ? i + 1 : n), 0) || count;
     const thick = layers.slice(0, count).reduce((a, l) => a + l.thickness, 0);
+    const walls = cuttingWalls(m, roof.status);
+    const ranks = layers.slice(0, core).map((l) => joinRank(m, l.materialId));
     return solvedBoxes(m)
       .filter((b) => b.box.variant.kind === 'main' && canJoinStatus(b.box.status, roof.status))
       .flatMap((b) => {
@@ -123,6 +150,7 @@ const compute = modelMemo(
         const cuts = [
           ...b.spans.flatMap((p) => spanCuts(b, p, { count, deep }, core)),
           ...capCuts(b, core, count),
+          ...b.spans.flatMap((p) => wallCuts(b, p, walls, ranks)),
         ];
         return cuts.map((c): RoofCut => ({ ...c, bottom: b.bottom, deep }));
       })

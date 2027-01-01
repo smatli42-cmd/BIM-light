@@ -76,6 +76,8 @@ Rozhodl Code (potvrdil uživatel 1. 1. 2027):
    až ke střeše vikýře.
 2. Zdi kolem výřezu schodiště připojené ke střeše končí u podhledu šikminy i těsně u nároží. Proužek stropu do 150 mm
    mezi zdí a výřezem a konec zdi kratší než její tloušťka se bere jako součást kraje, izolaci neprorazí.
+3. Příčka s pevnou výškou vyřízne mezi koncem rovného stropu a čelem kaslíku i vrstvy střechy, do své výšky a podle pořadí
+   spojování jako strop. Platí pro obě volby čela. Za kaslíkem v šikmině střechu dál neřeže, tam se ke střeše připojí.
 
 ## Otevřené
 

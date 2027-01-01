@@ -31,6 +31,8 @@ export interface BoxSide {
   readonly rise?: number;
   /** Jde tu volit, jestli k čelu dojde rovný strop, nebo šikmina? */
   readonly choice?: true;
+  /** Kde začíná rovný podhled, když k čelu dojde šikmina (napříč osou). */
+  readonly fold?: number;
 }
 
 interface PlanWall {
@@ -172,7 +174,8 @@ export function sideAt(c: SideContext, s: number, x: number, out: 1 | -1, wish: 
   const flat = f.kind === 'flat' ? { f, from: null } : flatBeyond(c, s, x, out);
   if (!flat) return slopeFace(c, s, x, out, f);
   const choice = f.kind === 'slope' && steps(c, s, x, out, f) ? ({ choice: true } as const) : {};
-  if (choice.choice && wish.upTo === 'slope') return { ...slopeFace(c, s, x, out, f), ...choice };
+  if (choice.choice && wish.upTo === 'slope')
+    return { ...slopeFace(c, s, x, out, f), ...choice, ...(flat.from === null ? {} : { fold: flat.from }) };
   const top = zAt(flat.f.plane, atBox(c.frame, s, x));
   // Podhled ve výšce dna: dno na něj navazuje rovnou.
   const own = {

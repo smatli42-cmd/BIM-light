@@ -40,7 +40,7 @@ stěna k ní dosáhne. Stejně je to nad schodištěm, kolem kterého jdou zdi a
 materiál stropu a střechy jsou v řezu jedna plocha bez dělicí čáry.
 
 **Příčka vyšší než spodek stropu** z něj vyřízne sádrokarton i izolaci do své výšky, nad ní izolace pokračuje. Po posunu
-nebo změně výšky příčky se výřez přepočítá. V šikmině příčku připoj ke střeše. Desce s podhledem nech funkci *Strop
+nebo změně výšky příčky se výřez přepočítá. Stejně vyřízne i vatu mezi stropem a kaslíkem. Jinde v šikmině příčku připoj ke střeše. Desce s podhledem nech funkci *Strop
 podkroví*: desku *Nosnou* stěna přeruší v celé tloušťce a kaslík na trám se jí nedrží.
 
 ## Typický postup – podkroví se stropem pod hřebenem
