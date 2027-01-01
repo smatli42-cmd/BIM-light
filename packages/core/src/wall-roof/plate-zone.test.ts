@@ -2,6 +2,7 @@
 // omítka 15, zdivo 300, izolace 150; sklon 30°, krokve 200; pozednice 140 × 140, horní líc 1200, v ose zdiva;
 // vnější líc zdiva ve výšce 1200 pod krokvemi.
 import { describe, expect, it } from 'vitest';
+import { roofPlateStrips } from './plate-zone.ts';
 import { checkPlates } from '../check/plates.ts';
 import { clipRect, difference, polygonsArea, rect, unionAll } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
@@ -226,6 +227,72 @@ describe(`${N}: roh pod štítem`, () => {
     const { f, top, left } = corner(0, 10000);
     set(f, top, { core: 'slope' });
     expect(parts(f, [left], true).length).toBeGreaterThan(0);
+  });
+});
+
+describe(`${N}: otvory a konce`, () => {
+  const fillTop = (f: Fixture, id: Id) =>
+    wallQuantities(f.model, f.wall(id), 0).layers.find((l) => l.part)?.volume ?? 0;
+
+  it('okno nad korunu zdiva vyřízne výplň v řezu, 3D i výkazu stejně a ze zdiva jen jeho část', () => {
+    const { f, top } = house();
+    f.run('wall.setHeight', {
+      wallIds: [top],
+      height: { baseOffset: 0, top: { kind: 'height', value: 1300 } },
+    });
+    const full = { fill: fillTop(f, top), core: wallQuantities(f.model, f.wall(top), 0) };
+    f.run('opening.create', {
+      ...{ wallId: top, kind: 'through', offset: 4000, width: 2000 },
+      ...{ height: 700, sill: 500 },
+    });
+    const box = { x0: 4500, x1: 5500 };
+    const q = wallQuantities(f.model, f.wall(top), 0);
+    // Výplň mezi 1060 a 1200: vedle pozednice 2 × 80 mm široká (v pozednici nic), okno široké 2 m.
+    expect(full.fill - fillTop(f, top)).toBeCloseTo(2 * 0.16 * 0.14, 3);
+    const core = (x: typeof q) => x.layers.find((l) => l.span.layer.function === 'core')?.volume ?? 0;
+    expect(core(full.core) - core(q)).toBeCloseTo(2 * 0.3 * 0.56, 3);
+    const inHole = wallSolids(f.model, f.wall(top)).flatMap((s) => {
+      const pts = s.mesh ?? [];
+      const hit: number[] = [];
+      for (let i = 0; i < pts.length; i += 9) {
+        const mid = (k: number) =>
+          ((pts[i + k] as number) + (pts[i + k + 3] as number) + (pts[i + k + 6] as number)) / 3;
+        if (mid(0) > box.x0 && mid(0) < box.x1 && mid(2) > 1061 && mid(2) < 1150) hit.push(mid(2));
+      }
+      return hit;
+    });
+    expect(inHole).toEqual([]);
+  });
+
+  it('přerušená nadezdívka (prázdný otvor na celou výšku, čelo vikýře) nenechá nad sebou ani výplň', () => {
+    const { f, top } = house();
+    const before = fillTop(f, top);
+    f.run('opening.create', {
+      wallId: top,
+      kind: 'through',
+      offset: 4000,
+      width: 2000,
+      height: 1000,
+      sill: 0,
+    });
+    expect(before - fillTop(f, top)).toBeCloseTo(2 * 0.0484, 3);
+  });
+
+  it('pozednice přečnívající za štít neubere krokve tam, kde zeď není', () => {
+    const h = house({ plate: null });
+    h.addPlate([140, 140], 1200, h.y, [-1200, 11200]);
+    const roof = findRoof(h.f.model, h.roofId) as Roof;
+    const xs = roofPlateStrips(h.f.model, roof).flatMap((r) => r.map((p) => p.x));
+    expect(Math.min(...xs)).toBeCloseTo(-465, 0);
+    expect(Math.max(...xs)).toBeCloseTo(10465, 0);
+  });
+
+  it('volba jen na jednom ze dvou navazujících úseků platí jen pro něj', () => {
+    const { f, top } = house();
+    const [other] = f.run('wall.split', { wallId: top, point: { x: 3000, y: 6000 } });
+    const at5 = [top, other as Id].find((id) => wallCut(f.model, f.wall(id), across, null).length) as Id;
+    set(f, at5, { outer: 'rafters' });
+    expect(topAt(f, at5, EPS, 6464.999)).toBeCloseTo(1113, -0.3);
   });
 });
 
