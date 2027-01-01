@@ -9,7 +9,7 @@ const mm = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ' ')
 export const hasMoreHeights = (h: RoomHeights): boolean => Math.round(h.highest) > Math.round(h.clear);
 
 /** Světlá výška: „2 650“, u více výšek „2 400–2 800“. */
-export const heightRange = (h: RoomHeights): string =>
+export const clearHeightRange = (h: RoomHeights): string =>
   hasMoreHeights(h) ? `${mm(h.clear)}–${mm(h.highest)}` : mm(h.clear);
 
 /** Výška, kterou má největší část plochy místnosti, a její podíl (0–1). */

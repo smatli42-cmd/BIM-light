@@ -37,9 +37,8 @@ export interface RoomLevels {
 const SLIVER = 1e4;
 const STRIP = 100;
 const SAME = 0.5;
-/** Deska níž než `PASS` s aspoň `LOFT` volna nad sebou je podesta nebo patro na spaní, ne strop. */
+/** Nižší deska nad částí místnosti je podesta nebo plošina, ne strop (mm nad podlahou). */
 const PASS = 2000;
-const LOFT = 1800;
 
 /** Půdorys desky; strop napojený na střechu sahá až k ní, kaslík na trám má vlastní část. */
 function areaOf(m: Model, slab: Slab): Polys {
@@ -70,9 +69,7 @@ interface Found {
 /** Části pod deskami od nejnižší a zbytek bez desky. */
 function covered(m: Model, r: Room, whole: Polys, { floor, structure, top }: RoomLevels) {
   const slabs = slabsOver(m, r, whole, floor).filter(
-    (s) =>
-      s.bottom < top &&
-      (Math.abs(s.bottom - structure) < SAME || s.bottom - floor >= PASS || top - s.top <= LOFT),
+    (s) => s.bottom < top && (Math.abs(s.bottom - structure) < SAME || s.bottom - floor >= PASS),
   );
   const found: Found[] = [];
   const holes: PlanePolygon[] = [];

@@ -13,7 +13,7 @@ import { stampLines } from '../room/draw.ts';
 import { stampValue } from '../room/stamp.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import type { Slab } from '../slab/types.ts';
-import { heightRange, prevailingHeight } from './heights-text.ts';
+import { clearHeightRange, prevailingHeight } from './heights-text.ts';
 import { ATTIC, atticRoom } from './testing-attic.ts';
 import { box, flat } from './testing.ts';
 import { roomHeights } from './zones.ts';
@@ -99,11 +99,27 @@ describe(P, () => {
     expect(t.zones()).toEqual([2200, 2400, 2800]);
   });
 
-  it(`${P} 3: podesta ve výšce 1 250 s volnem nad sebou stropem není`, () => {
+  it(`${P} 3: mezipodesta ve výšce 1 300 stropem není`, () => {
     const t = bare();
-    t.f.run('storey.update', { storeyId: t.f.storeyId, height: 4000 });
-    t.slab(box(-300, -300, 2400, 5300), 1250);
-    expect(t.zones()).toEqual([4000]);
+    t.slab(box(-300, -300, 2400, 5300), 1300);
+    expect(t.zones()).toEqual([3000]);
+    expect(t.m3()).toBeCloseTo(36 * 3, 9);
+  });
+
+  it(`${P} 3: strop ze tří desek v různé výšce má konstrukci u nejvyšší z nich, ne u podlaží`, () => {
+    const t = bare();
+    t.slab(box(-300, -300, 2400, 5300), 2400);
+    t.slab(box(2400, -300, 4800, 5300), 2600);
+    t.slab(box(4800, -300, 7500, 5300), 2800);
+    expect(t.m3()).toBeCloseTo(12 * (2.4 + 2.6 + 2.8), 6);
+    expect(t.geo().structureHeight).toBe(2800);
+  });
+
+  it(`${P} 3: bouraný strop novou místnost nesníží`, () => {
+    const t = bare();
+    const id = t.slab(box(-300, -300, 2400, 5300), 2500);
+    t.f.run('slab.update', { slabIds: [id], status: 'demolished' });
+    expect(t.zones()).toEqual([3000]);
   });
 
   it(`${P} 3: podhled pod dvěma stropy: kde je deska níž, platí deska`, () => {
@@ -127,14 +143,14 @@ describe(P, () => {
     const t = bare();
     t.slab(box(-300, -300, 2400, 5300), 2500);
     const h = roomHeights(t.f.model, t.room());
-    expect(heightRange(h)).toBe('2 500–3 000');
+    expect(clearHeightRange(h)).toBe('2 500–3 000');
     expect(prevailingHeight(h).height).toBe(3000);
     expect(prevailingHeight(h).share).toBeCloseTo(2 / 3, 9);
     const def = {
       ...{ id: 'x', name: 'x', source: 'rooms', fields: ['height', 'volume'], groupBy: [], sortBy: [] },
       filter: { storeyIds: [], statuses: [], variants: 'main' },
     } as unknown as ScheduleDef;
-    expect(ROOMS_SOURCE.rows(t.f.model, def)[0]).toMatchObject({ height: '2 500–3 000', volume: 102 });
+    expect(ROOMS_SOURCE.rows(t.f.model, def)[0]).toMatchObject({ height: '2500–3000', volume: 102 });
     expect(roomList.run(t.f.model, {})).toMatchObject([{ height: 2500, maxHeight: 3000, volume: 102 }]);
     // Jediná výška zůstává číslem.
     t.f.run('room.update', { roomId: t.roomId, top: { kind: 'height', value: 2700 } });
@@ -188,6 +204,13 @@ describe(`${P} v podkroví`, () => {
     slab(t.f, box(-300, -300, t.half * 2 + 300, t.len + 300), 2300);
     expect(t.geo().volume / 1e9).toBeCloseTo((2 * cut(t.low0, t.half, 2300) * t.len) / 1e9, 5);
     expect(t.geo().area).toBeCloseTo(area, 3);
+  });
+
+  it(`${P} 5: strop napojený na střechu sahá až k ní, i když je jeho obrys užší`, () => {
+    const t = setup();
+    const id = slab(t.f, box(900, -300, t.half * 2 - 900, t.len + 300), 2300);
+    t.f.run('slab.joinRoof', { slabId: id, roofId: t.roofId });
+    expect(t.geo().volume / 1e9).toBeCloseTo((2 * cut(t.low0, t.half, 2300) * t.len) / 1e9, 4);
   });
 
   it(`${P} 5: strop jen nad částí délky pokoje, zbytek je otevřený do krovu`, () => {

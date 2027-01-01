@@ -5,7 +5,7 @@
 import {
   areaText,
   hasMoreHeights,
-  heightRange,
+  clearHeightRange,
   prevailingHeight,
   roomHeights,
   roomInfo,
@@ -111,7 +111,7 @@ function CeilingRows({ s, r }: { s: Session; r: Room }) {
     <>
       <Row
         label={ids.length ? 'Světlá výška pod podhledem' : 'Světlá výška'}
-        value={`${heightRange(h)} mm`}
+        value={`${clearHeightRange(h)} mm`}
         testid="room-clear-height"
       />
       {more && (

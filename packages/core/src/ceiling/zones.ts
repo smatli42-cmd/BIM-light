@@ -130,9 +130,10 @@ const bare = (rest: readonly PlanePolygon[], parts: readonly SlabPart[]): RoomZo
     return [{ ...p, ceilingId: null, levelId: null, polygons }];
   });
 
-/** Výška hlavního stropu: celistvý strop složený z víc desek platí, i když žádná sama polovinu nekryje. */
+/** Výška hlavního stropu: strop složený z víc desek platí, i když žádná sama polovinu nekryje (pak ta nejvýš). */
 const mainHeight = (parts: readonly SlabPart[], structure: number): number =>
-  parts.find((p) => !p.slabId && !p.open)?.height ?? structure;
+  parts.find((p) => !p.slabId && !p.open)?.height ??
+  (parts.some((p) => p.open) ? structure : Math.max(...parts.map((p) => p.height)));
 
 function compute(m: Model, r: Room): RoomHeights {
   const floor = roomFloorLevel(m, r);

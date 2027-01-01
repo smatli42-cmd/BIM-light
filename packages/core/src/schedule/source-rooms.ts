@@ -2,7 +2,7 @@
 // plocha podle ČSN 73 4301 (2 desetinná místa), obvod, výška a objem. Neuzavřená místnost má plochu 0
 // a stav „neuzavřená“ (Revit „Not Enclosed“). Podkroví: plocha = započítaná část (světlá výška ≥ 1,30 m),
 // zvlášť půdorys a nezapočítaná část, kontrola 2,30 m nad polovinou plochy.
-import { hasMoreHeights, heightRange } from '../ceiling/heights-text.ts';
+import { hasMoreHeights } from '../ceiling/heights-text.ts';
 import { roomHeights } from '../ceiling/zones.ts';
 import { finishText } from '../covering/finish.ts';
 import { groupNameOf } from './source-groups.ts';
@@ -36,10 +36,10 @@ export function filteredRooms(m: Model, def: ScheduleDef): Room[] {
   );
 }
 
-/** Světlá výška: číslo, u místnosti s víc výškami rozsah „2 400–2 800“ (podhledy, rozhodnutí 2). */
+/** Světlá výška: číslo, u místnosti s víc výškami rozsah „2400–2800“, bez mezer jako ostatní čísla výkazu, ať se správně řadí. */
 function heightCell(m: Model, r: Room): number | string {
   const h = roomHeights(m, r);
-  return hasMoreHeights(h) ? heightRange(h) : h.clear;
+  return hasMoreHeights(h) ? `${Math.round(h.clear)}–${Math.round(h.highest)}` : h.clear;
 }
 
 export const ROOMS_SOURCE: ScheduleSourceDef = {

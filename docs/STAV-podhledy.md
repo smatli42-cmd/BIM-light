@@ -478,8 +478,8 @@ P10, podkroví (schváleno 30. 12. 2026):
 118. **Strop jen nad částí místnosti (1. 1. 2027).** Upřesňuje bod 1: u výchozího vršku má každá část výšku po nejnižší desku
     nad sebou, objem je součet částí (`ceiling/slab-parts.ts`). Kde deska není, platí vršek místnosti nebo nejvyšší místo
     střechy. Desky ve stejné výšce jsou jeden strop. Otvor v desce a mezera do 100 mm u stěny patří k hlavnímu stropu. Deska
-    níž než 2 000 s aspoň 1 800 volna nad sebou je podesta, strop z ní není; vyšší galerie strop části pod sebou je.
-    Snížení *pod stropem* se dál měří od hlavního stropu, hotové podhledy se neposunou.
+    níž než 2 000 nad částí místnosti je podesta, strop z ní není; vyšší galerie strop části pod sebou je a vzduch nad ní se
+    nepočítá. Snížení *pod stropem* se dál měří podle bodu 1 (jedna deska nad polovinou), hotové podhledy se neposunou.
 119. **Převažující výška** je v panelu místnosti jen údaj navíc. Razítko, výkaz i panel píšou rozsah podle bodu 2. Výchozí
     razítko v kresbě se u místnosti bez podhledu nemění. Lišta skříně se měří ke stropu nad skříní.
 
