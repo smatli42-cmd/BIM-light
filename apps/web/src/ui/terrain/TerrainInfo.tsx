@@ -20,6 +20,7 @@ import { canReload, isGrid, reloadAll, sideOf } from './open.ts';
 import { ContoursGroup } from './TerrainDrawing.tsx';
 import { Check, cz, Meters, Value } from './parts.tsx';
 import '../../styles/terrain.css';
+import { slovo } from '../../session/sada-okna.ts';
 
 const yearOf = (g: TerrainSource) => g.fetched.slice(0, 4);
 const originOf = (g: GridSource) => (g.origin === 'cuzk' ? 'ČÚZK, orientační' : 'vlastní výšky');
@@ -162,7 +163,9 @@ export function TerrainInfo({ s }: { s: Session }) {
         <In3D s={s} />
         <Place s={s} />
         <Group s={s} k="ter-vzhled" icon="brush" title="Vzhled" sum="podle vrstvy Terén">
-          <p class="tw-hint">Viditelnost a barvu řídí vrstva Terén ve stylu pohledu.</p>
+          <p class="tw-hint">
+            Viditelnost a barvu řídí vrstva Terén {slovo('ve stylu pohledu', 'v sadě pohledu')}.
+          </p>
         </Group>
       </Groups>
     </>

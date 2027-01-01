@@ -7,6 +7,7 @@ import { openDisplaySettings } from '../display-settings/state.ts';
 import { Dropdown } from '../kit/Dropdown.tsx';
 import { MenuItem } from '../kit/Menu.tsx';
 import { ComboSelect, NameField, useCombo, type ComboViewOf } from '../LayerCombos.tsx';
+import { slovo } from '../../session/sada-okna.ts';
 
 export type Combo = ReturnType<typeof useCombo>;
 
@@ -30,7 +31,7 @@ export const comboActions = (c: Combo): Action[] => [
   {
     id: 'delete',
     label: 'Smazat',
-    title: `Smaže kombinaci ${c.name}; výchozí kombinaci stylu smazat nejde`,
+    title: `Smaže kombinaci ${c.name}; výchozí kombinaci ${slovo('stylu', 'sady')} smazat nejde`,
     run: c.remove,
   },
 ];

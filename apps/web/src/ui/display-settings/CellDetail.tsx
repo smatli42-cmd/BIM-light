@@ -10,6 +10,7 @@ import { ColorField, OptionFields } from './ItemFields.tsx';
 import { LabelTypeLink } from './LabelTypeLink.tsx';
 import { displayUi } from './state.ts';
 import type { Cell, Column, Row } from './table-model.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 const isRef = (p: number | string): p is PenRef => (PEN_REFS as readonly string[]).includes(String(p));
 
@@ -91,7 +92,8 @@ function LineFields(p: Props) {
 }
 
 function Resets({ s, row, column, cell }: Props) {
-  if (!column.editable) return <p class="muted">Tovární hodnoty se zatím jen čtou; upravuje se styl.</p>;
+  if (!column.editable)
+    return <p class="muted">Tovární hodnoty se zatím jen čtou; upravuje se {slovo('styl', 'sada')}.</p>;
   return (
     <div class="ds-resets">
       <button
@@ -105,7 +107,10 @@ function Resets({ s, row, column, cell }: Props) {
       {column.target.kind === 'style' && row.kind === 'item' && (
         <button
           data-testid="ds-reset-row"
-          title="Smaže úpravy této položky ve všech stylech (jeden krok Zpět)"
+          title={slovo(
+            'Smaže úpravy této položky ve všech stylech (jeden krok Zpět)',
+            'Smaže úpravy této položky ve všech sadách (jeden krok Zpět)',
+          )}
           onClick={() => resetRowInStyles(s, row)}
         >
           Obnovit ve všech stylech

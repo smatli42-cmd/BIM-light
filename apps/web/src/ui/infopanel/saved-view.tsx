@@ -1,12 +1,13 @@
 // Uložený pohled v info boxu (navrh-obsah kap. 4): Nastavení pohledu a výčet úprav proti stylu
 // patří k otevřenému oknu, ne pod seznam v Obsahu. Sadu, měřítko, výšku řezu a fázi má skupina Pohled nad tím.
-import { orderedStyles, viewDiff, viewFolderName, workingViewOf, type View } from '@bim-light/core';
+import { orderedStyles, viewFolderName, workingViewOf, type View } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { deleteView } from '../../session/view-actions.ts';
 import { ViewChanges } from '../content/ViewChanges.tsx';
 import { Button } from '../kit/Button.tsx';
 import { Input } from '../kit/Input.tsx';
 import { Group, Row } from './parts.tsx';
+import { shownDiff, slovo } from '../../session/sada-okna.ts';
 
 /** Co pohled ukazuje: půdorys podlaží, základy pod ním, situace. */
 function sourceName(s: Session, v: View): string {
@@ -43,11 +44,14 @@ function Settings({ s, v }: { s: Session; v: View }) {
         />
       </Row>
       {v.kind !== 'site' && (
-        <Row label="Styl">
+        <Row label={slovo('Styl', 'Sada')}>
           <select
             data-testid="vs-style"
             value={v.styleId}
-            title="Všechny styly, i ty, které nejsou v přepínači sad"
+            title={slovo(
+              'Všechny styly, i ty, které nejsou v přepínači sad',
+              'Všechny sady, i ty, které nejsou v nabídce Sada nahoře',
+            )}
             onChange={(e) => s.run('view.setStyle', { viewId: v.id, styleId: e.currentTarget.value })}
           >
             {orderedStyles(s.model.display).map((st) => (
@@ -64,7 +68,10 @@ function Settings({ s, v }: { s: Session; v: View }) {
       {work && (
         <Button
           testid="vs-load"
-          title="Styl, měřítko, výška řezu a úpravy zobrazení z pracovního okna podlaží"
+          title={slovo(
+            'Styl, měřítko, výška řezu a úpravy zobrazení z pracovního okna podlaží',
+            'Sada, měřítko, výška řezu a úpravy zobrazení z pracovního okna podlaží',
+          )}
           onClick={() => s.run('view.loadSettings', { viewId: v.id, fromViewId: work.id })}
         >
           Načíst z pracovního okna
@@ -78,9 +85,9 @@ function Settings({ s, v }: { s: Session; v: View }) {
 }
 
 function changesText(s: Session, v: View): string {
-  if (v.locked) return 'zamčeno na styl';
-  const n = viewDiff(s.model.display, v).length;
-  return n ? `${n} proti stylu` : 'přesně podle stylu';
+  if (v.locked) return slovo('zamčeno na styl', 'zamčeno na sadu');
+  const n = shownDiff(s.model.display, v).length;
+  return n ? `${n} proti ${slovo('stylu', 'sadě')}` : slovo('přesně podle stylu', 'přesně podle sady');
 }
 
 /** Skupiny uloženého pohledu; pracovní okno podlaží je nemá. */

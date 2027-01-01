@@ -107,7 +107,7 @@ describe(`${R}: zámek pohledu`, () => {
 
   it(`${R}: view.copyOverrides do zamčeného pohledu odmítne`, () => {
     const s = scene();
-    s.f.run('view.setLock', { viewId: s.viewId, locked: true });
+    s.f.run('view.setLock', { viewId: s.viewId, locked: true, onConflict: 'reset' });
     const params = { fromViewId: s.f.viewId, toViewIds: [s.viewId] };
     expect(() => s.f.run('view.copyOverrides', params)).toThrow(/zamčený/);
   });

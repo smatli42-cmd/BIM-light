@@ -150,6 +150,7 @@ export * as scenes_sablony_ai from './scenes-sablony-ai.ts';
 export * as scenes_sablony_sdileni from './scenes-sablony-sdileni.ts';
 export * as scenes_sablony_tvary from './scenes-sablony-tvary.ts';
 export * as scenes_sablony from './scenes-sablony.ts';
+export * as scenes_sada_okna from './scenes-sada-okna.ts';
 export * as scenes_schodiste_ai from './scenes-schodiste-ai.ts';
 export * as scenes_schodiste_k1b from './scenes-schodiste-k1b.ts';
 export * as scenes_schodiste_k1c from './scenes-schodiste-k1c.ts';

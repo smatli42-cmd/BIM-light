@@ -554,3 +554,16 @@ generátor čte `gx.item('…')?.options`. Katalog zatím žádnou volbu nemá a
 **Rozhodl Code 30. 12. 2026 (k potvrzení):** barva a pero nastavené položkou povrchové šrafy mají přednost před
 povrchem (Revit V/G); vlastní kombinace vrstev pohledu zůstane i po uložení úpravy do stylu; pero nejvýš 10 mm, text
 100 mm. Podrobně `revize/2026-12-30-vzhled-a-3d.md`.
+
+**Rozhodl Code 1. 1. 2027 – sada okna v liště (`?flags=sada-okna`, scéna `?ukazka=sada-okna`, k potvrzení):**
+pracovní okna všech podlaží mají dál sadu společnou a její přepnutí nedělá krok Zpět (04-4); u pohledu, řezu, 3D
+a výkresu obkladu je to jeden krok. Stejná sada znovu nic nedělá (příkaz by zrušil úpravy). Jiná kombinace vrstev než
+v sadě je úprava `layerCombination:layers` ve výčtu `view.diff`: ↺ a zámek ji zruší, ↥ dá kombinaci sadě a úpravy vrstev
+nad ní jdou do té kombinace. Přepnutí sady ji zruší a řekne to. `view.resetToStyle` vrací i kombinaci vrstev a umí
+i řez, 3D a výkres obkladu. Sadě zobrazení se v rozhraní říká všude „sada“; „styl řezu“, „styl čela“ a „kótovací styl“
+jsou jiné věci a zůstávají. Názvy příkazů v historii a nápověda se přepíšou po schválení.
+
+**Návrh (přání, nedělá se): skryté prvky a skryté čáry v sadě.** Dnes je nese pohled (`hiddenElements`, skryté čáry), proto
+platí ve všech sadách. Doporučení: nechat to tak jako Revit (Hide in View patří pohledu) a k tomu přidat `Skrýt v sadě` – sada
+by nesla seznam skrytých prvků, pohled by ho četl navíc ke svému a v nabídce Sada ▾ by bylo „Skrývá sada (N)“. Znamená to
+nové pole stylu (formát +1), odkaz na prvky z balíčku zobrazení se do jiného projektu nepřenese. Skryté čáry stejně.

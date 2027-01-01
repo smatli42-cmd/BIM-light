@@ -6,6 +6,7 @@ import { currentTab, showPlanTab } from './tabs.ts';
 import { is3DFocused, newView3dFromWindow } from '../view3d/state.ts';
 import { openInActive } from './windows.ts';
 import { openRoomElevation, openSection } from './section-windows.ts';
+import { slovo } from './sada-okna.ts';
 
 /** Pohled, jehož název se po založení hned přepisuje v Obsah › Pohledy (dokud je otevřený). */
 let renaming: Id | null = null;
@@ -24,7 +25,7 @@ export function takeRename(s: Session, id: Id): boolean {
 /** Uložit jako nový styl… (půdorys, řez, pohled na fasádu): zeptá se na název; pohled styl začne používat. */
 export function saveViewAsStyle(s: Session, v: GraphicView & { readonly id: Id }) {
   const style = s.model.display.styles[v.styleId]?.name ?? '';
-  const name = window.prompt('Název nového stylu', `${style} – ${v.name}`)?.trim();
+  const name = window.prompt(slovo('Název nového stylu', 'Název nové sady'), `${style} – ${v.name}`)?.trim();
   if (name) s.run('style.saveFromView', { viewId: v.id, name });
 }
 

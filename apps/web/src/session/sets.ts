@@ -59,6 +59,17 @@ function applySet(s: Session, styleId: Id) {
     s.run('section.update', { sectionId: sec.id, styleId }, q);
   }
   if (kind === 'plan') openStorey(s, s.storeyId, styleId);
+  restyleWorking(s, styleId);
+}
+
+/** Otevře pracovní okno podlaží v sadě; řez, uložený pohled ani 3D, které v okně bylo, svou sadu nezmění. */
+export function openWorkingSet(s: Session, styleId: Id): void {
+  oneStep(s, 'Pracovní okno v sadě', () => (openStorey(s, s.storeyId, styleId), restyleWorking(s, styleId)));
+  s.changed();
+}
+
+/** Sada pracovních oken: dostanou ji pracovní okna všech podlaží. */
+function restyleWorking(s: Session, styleId: Id) {
   // I podlaží, které zrovna není vidět: jinak se později otevře ve staré sadě a lišta ukazuje novou.
   const working = Object.keys(s.model.storeys).flatMap((id) => workingViewOf(s.model, id)?.id ?? []);
   const ids = new Set([...s.windows.map((w) => w.viewId), ...working]);

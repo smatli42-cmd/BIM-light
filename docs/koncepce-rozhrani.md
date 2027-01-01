@@ -199,7 +199,16 @@ Pohled → Výkresy umístí pohled na výkres) přijdou s etapou 7. Kdo je zvyk
 v uložených pohledech.
 
 ### Přepínač sad nahoře (lišta A)
-Klik na **Elektro** (nebo jinou sadu):
+**Lišta patří oknu, na které se dívám** (uživatel 2027-01-01: „Ano chci nahore vzdy videt aktualni sadu na kterou se
+koukam“; nahrazuje rozhodnutí z 25. 11. 2026, podle kterého lišta ukazovala vždy pracovní okno). Zatím za
+`?flags=sada-okna`.
+1. Nahoře je sada **aktivního okna**: pracovní okno, uložený pohled, situace, řez, fasáda, výkres obkladu, 3D. Okno bez
+   sady (výkaz, výkres) má „–“, nikdy cizí sadu. Hvězdička = okno je proti sadě upravené (i jinými Vrstvami).
+2. Klik na jinou sadu změní sadu **jen tohoto okna**, jeden krok Zpět. Pracovní okna podlaží mají sadu společnou a její
+   přepnutí krok Zpět nedělá (jako dosud).
+3. Do pracovního okna vede dole v nabídce **Pracovní okno v sadě…**; uložený pohled se tím nezmění.
+4. **Nová sada…** kopíruje sadu aktivního okna.
+Bez přepínače platí dosavadní chování – klik na **Elektro** (nebo jinou sadu):
 1. **pracovní okno** se překreslí stylem sady;
 2. **Obsah i Organizátor** ukážou pohledy, výkresy a exporty této sady (ostatní sady se skryjí);
 3. co se nově uloží („+ Uložit pohled“, nový výkres), patří do této sady.

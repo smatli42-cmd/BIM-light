@@ -7,7 +7,7 @@ import { isRuleCategory, RULE_CATEGORIES } from '../../rules/rule-categories.ts'
 import { EFFECT_SCHEMA } from '../../style/package-schema.ts';
 import { RULE_PROPERTIES } from '../../style/conditions.ts';
 import type { GraphicEffect, Predicate, Rule } from '../../style/types.ts';
-import { unlocked, withoutLocal, withStyle } from '../../view/by-style.ts';
+import { likeStyle, unlocked, withStyle } from '../../view/by-style.ts';
 import { viewDiff } from '../../view/diff.ts';
 import { fileByName } from '../view-folder/place.ts';
 import { styleOf, viewOf } from '../lookup.ts';
@@ -70,16 +70,14 @@ export const viewSetMany = defineCommand<{
           phaseFilterId: null,
           activeAnnotationLayerId: null,
         };
-      if (p.reset) v = { ...withoutLocal(v), phaseFilterId: null };
+      if (p.reset) v = likeStyle(v);
       if (p.scale !== undefined) v = { ...v, scale: p.scale };
       if (p.locked !== undefined) {
         if (p.locked && !v.saved) fail('invalid', 'Zamknout jde jen uložený pohled');
         if (p.locked && viewDiff(m.display, v).length)
           fail('invalid', `Pohled ${v.name} má úpravy oproti stylu – použij view.setLock s onConflict`);
         // Zamčený pohled sleduje styl přesně: zbytky úprav shodných se stylem se zahodí (jako view.setLock).
-        v = p.locked
-          ? { ...withoutLocal(v), phaseFilterId: null, locked: true }
-          : unlocked({ ...v, locked: false });
+        v = p.locked ? { ...likeStyle(v), locked: true } : unlocked({ ...v, locked: false });
       }
       m = putView(m, v);
     }

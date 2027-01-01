@@ -6,6 +6,7 @@ import { FontPicker } from '../dimension-settings/FontPicker.tsx';
 import { Input } from '../kit/Input.tsx';
 import { common, MIXED, MixedOption, Tick } from '../kit/mixed.tsx';
 import { refuseNumber, typedNumber } from '../kit/typed-number.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 type TextShape = Extract<DraftItem['shape'], { kind: 'text' | 'label' }>;
 
@@ -104,7 +105,7 @@ function FontRows({ texts, on }: { texts: readonly TextShape[]; on: On }) {
         testid="draft-font"
         label="Písmo"
         value={font ?? null}
-        nullLabel={font === undefined ? MIXED : 'písmo stylu'}
+        nullLabel={font === undefined ? MIXED : slovo('písmo stylu', 'písmo sady')}
         onSet={(font) => on({ font })}
       />
       <label>

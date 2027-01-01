@@ -8,10 +8,12 @@ import { patchLayerState } from '../../style/layer-mode.ts';
 import { LAYER_MODES, type Detail, type LayerMode } from '../../style/types.ts';
 import { layerState } from '../../view/effective.ts';
 import type { LayerStatesPatch } from '../../view/layer-panel.ts';
-import { withoutLocal, withStyle } from '../../view/by-style.ts';
+import { likeStyle, withStyle } from '../../view/by-style.ts';
 import type { View } from '../../view/types.ts';
 import { freeViewName } from '../../view/working.ts';
 import { editableViewOf, storeyOf, styleOf, viewOf } from '../lookup.ts';
+import { putSection } from '../section/section.ts';
+import { putView3d } from '../view-3d/view-3d.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { styleNotes } from './style-notes.ts';
@@ -159,15 +161,27 @@ export const viewSetDetail = defineCommand<{ viewId: Id; detail: Detail }>({
   run: (model, p) => changeLocal(model, p.viewId, (v) => ({ ...v, local: { ...v.local, detail: p.detail } })),
 });
 
+/** Pohled, řez, 3D pohled i výkres obkladu přesně podle stylu. */
+function resetToStyle(m: Model, id: Id): Model {
+  const sec = m.sections[id];
+  if (sec) return putSection(m, likeStyle(sec));
+  const v3 = m.views3d[id];
+  if (v3) return putView3d(m, likeStyle(v3));
+  const e = m.roomElevations[id];
+  if (e) return { ...m, roomElevations: { ...m.roomElevations, [id]: likeStyle(e) } };
+  return putView(m, likeStyle(viewOf(m, id)));
+}
+
 export const viewResetToStyle = defineCommand<{ viewId: Id }>({
   name: 'view.resetToStyle',
   label: 'Vrátit styl',
   description:
-    'Zruší všechny místní úpravy pohledu (vrstvy, položky, pravidla pohledu, podrobnost, filtr rekonstrukce); ' +
-    'pohled bude přesně podle stylu. Jednu úpravu vrátí view.resetOverrides.',
+    'Zruší všechny místní úpravy pohledu (vrstvy i jejich vlastní kombinaci, položky, pravidla pohledu, podrobnost, ' +
+    'filtr rekonstrukce); pohled bude přesně podle stylu. viewId může být i řez, pohled na fasádu, 3D pohled nebo ' +
+    'výkres obkladu. Jednu úpravu vrátí view.resetOverrides.',
   group: 'Zobrazení',
   params: S.object({ viewId: S.id }, ['viewId']),
-  run: (model, p) => change(model, p.viewId, (v) => ({ ...withoutLocal(v), phaseFilterId: null })),
+  run: (model, p) => ({ model: resetToStyle(model, p.viewId) }),
 });
 
 export const viewSetActiveAnnotationLayer = defineCommand<{ viewId: Id; layerId: Id | null }>({

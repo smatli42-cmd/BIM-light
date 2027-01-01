@@ -42,6 +42,7 @@ import { SelectedBeamBoxesInfo } from '../beam-box/BeamBoxInfo.tsx';
 import { CeilingsPanel } from '../ceiling/CeilingPanel.tsx';
 import { SelectedFootingsInfo } from '../footing/FootingInfo.tsx';
 import { SelectedDrainsInfo } from './DrainInfo.tsx';
+import { slovo } from '../../session/sada-okna.ts';
 
 type Panel = (p: { s: Session }) => JSX.Element | null;
 
@@ -156,7 +157,10 @@ function DimsPanel({ s }: { s: Session }) {
       </button>
       <button
         data-testid="sel-dims-settings"
-        title="Barva, typ čáry, pera, značka a písmo kót stylu pohledu"
+        title={slovo(
+          'Barva, typ čáry, pera, značka a písmo kót stylu pohledu',
+          'Barva, typ čáry, pera, značka a písmo kót v sadě pohledu',
+        )}
         onClick={() => openDimensionSettings(s)}
       >
         Kótovací styl…

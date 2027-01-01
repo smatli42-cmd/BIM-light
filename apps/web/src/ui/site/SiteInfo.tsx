@@ -21,6 +21,7 @@ import { Utilities, UtilityPart } from './site-utilities.tsx';
 import { PresetRow, ScaleRow, UpRow } from './site-preset.tsx';
 import '../../styles/terrain.css';
 import '../../styles/site.css';
+import { slovo } from '../../session/sada-okna.ts';
 
 /** Výkres pohledu s předvolbou: založí ho, nebo otevře ten, na kterém už pohled je. */
 function SheetButton({ s, v }: { s: Session; v: View }) {
@@ -52,9 +53,9 @@ function ViewPart({ s, v }: { s: Session; v: View }) {
       k="sit-pohled"
       icon="eye"
       title="Pohled"
-      sum={`styl ${d.styles[v.styleId]?.name ?? ''}, 1 : ${v.scale}`}
+      sum={`${slovo('styl', 'sada')} ${d.styles[v.styleId]?.name ?? ''}, 1 : ${v.scale}`}
     >
-      <Row label="Styl">
+      <Row label={slovo('Styl', 'Sada')}>
         <select
           data-testid="site-style"
           value={v.styleId}

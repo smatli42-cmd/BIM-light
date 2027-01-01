@@ -26,6 +26,8 @@ import { downloadProject, resetUi } from '../safe/rescue.ts';
 import { openStoreySettings } from '../storeys/storey-actions.ts';
 import { useSession } from '../use-session.ts';
 import { AboutProjectItem, PanelModeItems } from '../side-panel/SettingsItems.tsx';
+import { sadaOkna } from '../../session/sada-okna.ts';
+import { WindowSetMenu } from './SetMenu.tsx';
 import { DevLink, projectHint, ReleaseMark } from './top-bar-parts.tsx';
 
 /** Nová sada = kopie té, ve které se pracuje (příkaz style.create), a hned se do ní přepne. */
@@ -228,7 +230,10 @@ export function TopBar({ s }: { s: Session }) {
         {projectTitle(s)}
         {isDirty(s) && <span title="Neuložené změny">&nbsp;*</span>}
       </span>
-      {!editedCabinet(s) && !editedAssembly(s) && !editedTemplate(s) && <SetMenu s={s} />}
+      {!editedCabinet(s) &&
+        !editedAssembly(s) &&
+        !editedTemplate(s) &&
+        (sadaOkna() ? <WindowSetMenu s={s} /> : <SetMenu s={s} />)}
       <span class="spacer" />
       <div class="tool-group">
         <IconButton

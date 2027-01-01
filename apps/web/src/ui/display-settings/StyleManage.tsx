@@ -4,15 +4,16 @@
 import { orderedStyles, styleUserCount, styleUsers, type NewStylePreset, type Style } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 type Mode = 'new' | 'rename' | 'delete' | null;
 
 const PRESETS: readonly (readonly [NewStylePreset | 'copy', string])[] = [
-  ['copy', 'kopie tohoto stylu'],
+  ['copy', slovo('kopie tohoto stylu', 'kopie této sady')],
   ['study', 'předloha Studie'],
   ['project', 'předloha Projekt'],
   ['electro', 'předloha Elektro'],
-  ['empty', 'prázdný (vše vidět)'],
+  ['empty', slovo('prázdný (vše vidět)', 'prázdná (vše vidět)')],
 ];
 
 function NewStyle({ s, style, done }: { s: Session; style: Style; done: () => void }) {
@@ -27,7 +28,7 @@ function NewStyle({ s, style, done }: { s: Session; style: Style; done: () => vo
     <div class="ds-style-form">
       <input
         data-testid="ds-style-new-name"
-        placeholder="název nového stylu"
+        placeholder={slovo('název nového stylu', 'název nové sady')}
         value={name}
         onInput={(e) => setName(e.currentTarget.value)}
         onKeyDown={(e) => e.key === 'Enter' && name.trim() && create()}
@@ -69,12 +70,20 @@ function Delete({ s, style, done }: { s: Session; style: Style; done: () => void
   const [to, setTo] = useState(others[0]?.id ?? '');
   const [purge, setPurge] = useState(true);
   const used = styleUserCount(styleUsers(s.model, style.id));
-  if (!others.length) return <div class="ds-style-form muted">Poslední styl smazat nejde.</div>;
+  if (!others.length)
+    return (
+      <div class="ds-style-form muted">
+        {slovo('Poslední styl smazat nejde.', 'Poslední sadu smazat nejde.')}
+      </div>
+    );
   const remove = () =>
     s.run('style.delete', { styleId: style.id, replaceWith: to, purgeCombinations: purge }).ok && done();
   return (
     <div class="ds-style-form" data-testid="ds-style-delete-form">
-      <span data-testid="ds-style-delete-used">Styl používá pohledů: {used}. Nahradit stylem</span>
+      <span data-testid="ds-style-delete-used">
+        {slovo('Styl používá pohledů:', 'Sadu používá pohledů:')} {used}.{' '}
+        {slovo('Nahradit stylem', 'Nahradit sadou')}
+      </span>
       <select data-testid="ds-style-delete-to" value={to} onChange={(e) => setTo(e.currentTarget.value)}>
         {others.map((x) => (
           <option key={x.id} value={x.id}>
@@ -82,7 +91,12 @@ function Delete({ s, style, done }: { s: Session; style: Style; done: () => void
           </option>
         ))}
       </select>
-      <label title="Kombinace vrstev a přepisů pojmenované jako styl, které jiný styl nepoužívá">
+      <label
+        title={slovo(
+          'Kombinace vrstev a přepisů pojmenované jako styl, které jiný styl nepoužívá',
+          'Kombinace vrstev a přepisů pojmenované jako sada, které jiná sada nepoužívá',
+        )}
+      >
         <input type="checkbox" checked={purge} onChange={(e) => setPurge(e.currentTarget.checked)} />
         smazat i jeho kombinace
       </label>
@@ -107,7 +121,7 @@ export function StyleManage({ s, style, close }: { s: Session; style: Style; clo
   return (
     <div class="ds-style-manage">
       <div class="ds-style-actions">
-        {button('new', 'Nový styl…')}
+        {button('new', slovo('Nový styl…', 'Nová sada…'))}
         <button
           data-testid="ds-style-duplicate"
           title="Kopie i s vlastní kombinací vrstev a přepisů"

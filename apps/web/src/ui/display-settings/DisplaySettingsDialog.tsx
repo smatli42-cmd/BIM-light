@@ -17,9 +17,14 @@ import { PaperSizesCard } from './PaperSizes.tsx';
 import { PreviewPanel } from './PreviewPanel.tsx';
 import { closeDisplaySettings, displayUi, setDisplayUi, type Look } from './state.ts';
 import { MEANINGS_GROUP, displayTable, filterRows, type ColumnMode, type Table } from './table-model.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 const MODES: readonly { id: ColumnMode; label: string; title: string }[] = [
-  { id: 'styles', label: 'Styly', title: 'Styly vedle sebe – porovnání a úprava stylu' },
+  {
+    id: 'styles',
+    label: slovo('Styly', 'Sady'),
+    title: slovo('Styly vedle sebe – porovnání a úprava stylu', 'Sady vedle sebe – porovnání a úprava sady'),
+  },
   { id: 'view', label: 'Tento pohled', title: 'Účinná hodnota v aktivním pohledu a jeho místní úprava' },
   { id: 'details', label: 'Podrobnosti', title: 'Tovární hodnoty hrubé, střední a jemné podrobnosti' },
 ];
@@ -147,14 +152,20 @@ export function DisplaySettingsDialog({ s }: { s: Session }) {
           <PaperSizesCard s={s} />
           <Button
             testid="ds-package-load"
-            title="Styly, vrstvy, pravidla a pera ze souboru JSON"
+            title={slovo(
+              'Styly, vrstvy, pravidla a pera ze souboru JSON',
+              'Sady, vrstvy, pravidla a pera ze souboru JSON',
+            )}
             onClick={() => void loadDisplayPackage(s)}
           >
             Načíst balíček zobrazení…
           </Button>
           <Button
             testid="ds-package-save"
-            title="Uloží styly, vrstvy, pravidla a pera projektu do souboru pro jiný projekt"
+            title={slovo(
+              'Uloží styly, vrstvy, pravidla a pera projektu do souboru pro jiný projekt',
+              'Uloží sady, vrstvy, pravidla a pera projektu do souboru pro jiný projekt',
+            )}
             onClick={() => void saveDisplayPackage(s)}
           >
             Uložit balíček…

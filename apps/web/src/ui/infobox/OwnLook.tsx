@@ -11,8 +11,9 @@ import { PreviewSelect } from '../line-pick/PreviewSelect.tsx';
 import { inPlan } from './DimItems.tsx';
 import { HATCH_PEN, hatchOptions, lookText, ownLook, withoutLook } from './own-look.ts';
 import { Section } from './Section.tsx';
+import { slovo } from '../../session/sada-okna.ts';
 
-const BY_STYLE = 'podle stylu';
+const BY_STYLE = slovo('podle stylu', 'podle sady');
 
 /** Co je jinak než ve stylu a návrat; bez vlastního vzhledu nic. */
 export function OwnLookNote({ s, ids }: { s: Session; ids: readonly Id[] }) {
@@ -24,7 +25,7 @@ export function OwnLookNote({ s, ids }: { s: Session; ids: readonly Id[] }) {
         <b>Vlastní vzhled</b> {text}
       </span>
       <Button small testid="own-look-reset" onClick={() => withoutLook(s, ids)}>
-        Vrátit podle stylu
+        {slovo('Vrátit podle stylu', 'Vrátit podle sady')}
       </Button>
     </div>
   );
@@ -124,7 +125,10 @@ export function OwnLookSection({ s, walls }: { s: Session; walls: readonly Wall[
     <Section
       title="Vlastní vzhled"
       testid="own-look"
-      info="Barva, čára a šrafa jen vybraných stěn. Přebije styl i pravidla; v pohledu má přednost úprava jen pro tento pohled."
+      info={slovo(
+        'Barva, čára a šrafa jen vybraných stěn. Přebije styl i pravidla; v pohledu má přednost úprava jen pro tento pohled.',
+        'Barva, čára a šrafa jen vybraných stěn. Přebije sadu i pravidla; v pohledu má přednost úprava jen pro tento pohled.',
+      )}
     >
       <OwnLookNote s={s} ids={ids} />
       {plan && <ScopeSeg value={scope} onPick={setScope} />}

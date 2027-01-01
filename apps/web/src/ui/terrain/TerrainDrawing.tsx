@@ -14,6 +14,7 @@ import { Button } from '../kit/Button.tsx';
 import { Input } from '../kit/Input.tsx';
 import { Seg } from '../site/site-picked.tsx';
 import { Check, cz } from './parts.tsx';
+import { slovo } from '../../session/sada-okna.ts';
 
 const STEPS = [0.25, 0.5, 1] as const;
 const EVERY = [
@@ -69,7 +70,10 @@ export function ContoursGroup({ s }: { s: Session }) {
       >
         Popsat výšku silných
       </Check>
-      <p class="tw-hint">Kreslí se v půdorysu u země. Změna platí pro všechny půdorysy ve stylu pohledu.</p>
+      <p class="tw-hint">
+        Kreslí se v půdorysu u země. Změna platí pro všechny půdorysy{' '}
+        {slovo('ve stylu pohledu', 'v sadě pohledu')}.
+      </p>
     </Group>
   );
 }
@@ -107,7 +111,13 @@ function InSection({ s, v }: { s: Session; v: LookView }) {
           />
         </span>
       </Row>
-      <p class="tw-hint">Čáry, šrafu a slova RT / UT má styl pohledu. Změna platí pro všechny řezy v něm.</p>
+      <p class="tw-hint">
+        Čáry, šrafu a slova RT / UT má{' '}
+        {slovo(
+          'styl pohledu. Změna platí pro všechny řezy v něm.',
+          'sada pohledu. Změna platí pro všechny řezy v ní.',
+        )}
+      </p>
     </Group>
   );
 }

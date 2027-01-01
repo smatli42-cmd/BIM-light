@@ -1,6 +1,5 @@
 // Řádek seznamu Obsahu (navrh-obsah 2.5, maketa radek()): název celý, zalomený, nikdy zkrácený tečkami; vpravo
 // údaj a ⋯. Klik otevře, F2 nebo dvojklik přejmenuje, Delete smaže nebo odebere, pravé tlačítko = nabídka ⋯.
-import { viewDiff } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { isRenameKey, RenameInput } from '../content/RenameInput.tsx';
 import { noteOf, type PlaceSource } from '../sheet/organizer-actions.ts';
@@ -19,6 +18,7 @@ import type { Near } from './folder-menu.ts';
 import { rowMenu } from './row-menu.ts';
 import { marked } from './search.ts';
 import type { ListItem, ViewFacts } from './types.ts';
+import { shownDiff, slovo } from '../../session/sada-okna.ts';
 
 export function Marked({ text, query }: { text: string; query: string }) {
   if (!query.trim()) return <>{text}</>;
@@ -46,17 +46,24 @@ function OnSheet({ v }: { v: ViewFacts }) {
 function Marks({ s, x, open }: { s: Session; x: ListItem; open: boolean }) {
   const v = s.model.views[x.id];
   if (x.kind !== 'view' || !v) return null;
-  const n = v.locked ? 0 : viewDiff(s.model.display, v).length;
+  const n = v.locked ? 0 : shownDiff(s.model.display, v).length;
   if (!open && !v.locked && !n) return null;
   return (
     <span class="cl-marks">
       {v.locked && (
-        <span data-testid="view-locked" title="Přesně podle stylu (zamčeno)">
+        <span
+          data-testid="view-locked"
+          title={slovo('Přesně podle stylu (zamčeno)', 'Přesně podle sady (zamčeno)')}
+        >
           <Icon name="lock" size={12} />
         </span>
       )}
       {n > 0 && (
-        <span class="cl-changed" data-testid="view-badge" title="Upraveno oproti stylu">
+        <span
+          class="cl-changed"
+          data-testid="view-badge"
+          title={slovo('Upraveno oproti stylu', 'Upraveno oproti sadě')}
+        >
           ● {n}
         </span>
       )}

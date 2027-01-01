@@ -6,6 +6,7 @@ import { openSavedView } from '../../session/view-actions.ts';
 import { addRows, deleteRows, removable, removeRows, savedRows, updateRows } from './bulk-actions.ts';
 import type { MenuEntry } from './menu.tsx';
 import { viewsWord, type ListItem } from './types.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 type Rows = readonly ListItem[];
 type Submenu = (items: readonly MenuEntry[]) => void;
@@ -45,16 +46,30 @@ function lockEntries(s: Session, rows: Rows): MenuEntry[] {
   });
   const title = none ? 'Jen pro uložené půdorysy a situace' : undefined;
   const lock = () => {
-    const ask = `${changed.length} pohledů má úpravy oproti stylu. Vrátit je k stylu a zamknout?`;
+    const ask = slovo(
+      `${changed.length} pohledů má úpravy oproti stylu. Vrátit je k stylu a zamknout?`,
+      `${changed.length} pohledů má úpravy oproti sadě. Vrátit je k sadě a zamknout?`,
+    );
     if (!changed.length || window.confirm(ask))
-      updateRows(s, saved, { reset: true, locked: true }, 'Zamčeno podle stylu');
+      updateRows(s, saved, { reset: true, locked: true }, slovo('Zamčeno podle stylu', 'Zamčeno podle sady'));
   };
   return [
     {
-      ...{ label: 'Vrátit ke stylu', testid: 'bulk-reset', disabled: !changed.length, title },
-      run: () => updateRows(s, changed, { reset: true }, 'Vráceno ke stylu'),
+      ...{
+        label: slovo('Vrátit ke stylu', 'Vrátit k sadě'),
+        testid: 'bulk-reset',
+        disabled: !changed.length,
+        title,
+      },
+      run: () => updateRows(s, changed, { reset: true }, slovo('Vráceno ke stylu', 'Vráceno k sadě')),
     },
-    { label: 'Zamknout podle stylu', testid: 'bulk-lock', disabled: none, title, run: lock },
+    {
+      label: slovo('Zamknout podle stylu', 'Zamknout podle sady'),
+      testid: 'bulk-lock',
+      disabled: none,
+      title,
+      run: lock,
+    },
     {
       ...{ label: 'Odemknout', testid: 'bulk-unlock', disabled: none, title },
       run: () => updateRows(s, saved, { locked: false }, 'Odemčeno'),

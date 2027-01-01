@@ -13,8 +13,15 @@ import {
   temporaryLabel,
   temporaryOf,
 } from '../../session/temporary.ts';
+import { sadaOkna } from '../../session/sada-okna.ts';
 import { is3DFocused } from '../../view3d/state.ts';
 import { hiddenIn, hideInView, unhideInView } from '../../session/hidden.ts';
+
+/** Ať je poznat, že prvky neskrývá sada: přepnutí sady je nevrátí (rozhodnutí uživatele 2027-01-01). */
+const hiddenText = (n: number): string =>
+  sadaOkna()
+    ? `Ručně skryto v pohledu: ${n} – neskrývá je sada, zůstanou skryté i v jiné`
+    : `Skryto v pohledu: ${n}`;
 
 /** Trvalé Skrýt v pohledu a Odkrýt vše (Revit Skrýt v pohledu – prvky). */
 function HiddenButtons(p: { s: Session; viewId: Id; any: boolean; hidden: number }) {
@@ -53,7 +60,7 @@ export function TempSection({ s }: { s: Session }) {
     <section data-testid="temp-section">
       <h2>Zobrazení v okně{is3DFocused(s) ? ' (3D)' : ''}</h2>
       {temp && <p class="hint">{temporaryLabel(temp)}</p>}
-      {hidden > 0 && <p class="hint">Skryto v pohledu: {hidden}</p>}
+      {hidden > 0 && <p class="hint">{hiddenText(hidden)}</p>}
       <div class="temp-buttons" data-testid="temp-buttons">
         {any && (
           <button

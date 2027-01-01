@@ -33,6 +33,19 @@ nahoře (Studie / Projekt / Elektro…). Uložené pohledy se sadou nemění.
 
 <!-- generuje: klavesy Seznam v Obsahu -->
 
+## Sada nahoře podle okna (zatím s `?flags=sada-okna`)
+
+Vyzkoušej ve scéně [Sada v liště podle okna](ukazka:sada-okna).
+
+- **Sada ▾** nahoře ukazuje sadu okna, na které se díváš: pracovního okna, uloženého pohledu, řezu, fasády, výkresu
+  obkladu i 3D. Při dvou oknech platí to aktivní. Výkaz a výkres sadu nemají, je tam „–“.
+- **Jiná sada** se vybere jen tomuto oknu; Zpět ji vrátí. Úpravy pohledu zůstanou u původní sady a s ní se vrátí, jen
+  vlastní kombinace vrstev se zruší (program to napíše).
+- **Hvězdička** u sady: okno je upravené. Patří sem i jiné **Vrstvy** než v sadě – řádek *Kombinace vrstev …* v Úpravách
+  pohledu, ↺ je vrátí, ↥ uloží do sady.
+- **Odkrýt ručně skryté (N)**: prvky skryl příkaz *Skrýt v pohledu*, ne sada, proto je jiná sada nevrátí.
+- **Pracovní okno v sadě…** dole v nabídce otevře pracovní okno podlaží; pohled zůstane, jak je.
+
 ## Seznamy Projekt a Pohledy
 
 Dlouhý projekt si vyzkoušej ve scéně [Dlouhý Obsah](ukazka:obsah-dlouhy).

@@ -4,6 +4,7 @@
 import { LINE_MEANING_KEYS, type OptionValue } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { MEANINGS_GROUP, type Column, type ColumnTarget, type Row } from './table-model.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 /** Úprava buňky: null = výchozí (hodnota z nižšího patra). */
 export interface CellPatch {
@@ -73,15 +74,21 @@ export function columnActions(col: Column): ColumnAction[] {
     return [
       {
         id: 'save-as',
-        label: 'Uložit jako nový styl…',
-        title: 'Kopie stylu se všemi úpravami a vlastní kombinací vrstev',
+        label: slovo('Uložit jako nový styl…', 'Uložit jako novou sadu…'),
+        title: slovo(
+          'Kopie stylu se všemi úpravami a vlastní kombinací vrstev',
+          'Kopie sady se všemi úpravami a vlastní kombinací vrstev',
+        ),
         ask: 'name',
         run: (s, name) => s.run('style.create', { name, fromStyleId: t.styleId }),
       },
       {
         id: 'reset',
-        label: 'Obnovit výchozí – celý styl',
-        title: 'Smaže všechny úpravy položek kresby a významů čar ve stylu',
+        label: slovo('Obnovit výchozí – celý styl', 'Obnovit výchozí – celá sada'),
+        title: slovo(
+          'Smaže všechny úpravy položek kresby a významů čar ve stylu',
+          'Smaže všechny úpravy položek kresby a významů čar v sadě',
+        ),
         ask: 'confirm',
         run: (s) => resetColumn(s, col),
       },
@@ -90,14 +97,17 @@ export function columnActions(col: Column): ColumnAction[] {
   return [
     {
       id: 'save-as',
-      label: 'Uložit jako nový styl…',
-      title: 'Styl pohledu i s místní úpravou; pohled ho začne používat',
+      label: slovo('Uložit jako nový styl…', 'Uložit jako novou sadu…'),
+      title: slovo(
+        'Styl pohledu i s místní úpravou; pohled ho začne používat',
+        'Sada pohledu i s místní úpravou; pohled ji začne používat',
+      ),
       ask: 'name',
       run: (s, name) => s.run('style.saveFromView', { viewId: t.viewId, name }),
     },
     {
       id: 'reset',
-      label: 'Vrátit položky k stylu',
+      label: slovo('Vrátit položky k stylu', 'Vrátit položky k sadě'),
       title: 'Smaže místní úpravy položek kresby v tomto pohledu',
       ask: null,
       run: (s) => resetColumn(s, col),

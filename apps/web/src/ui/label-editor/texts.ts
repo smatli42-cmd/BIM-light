@@ -17,6 +17,7 @@ import {
   type LabelUsage,
   type RowPlace,
 } from '@bim-light/core';
+import { slovo } from '../../session/sada-okna.ts';
 
 /** Typy druhu v pořadí seznamu: výchozí první, ostatní podle abecedy (kopie stojí hned za předlohou). */
 export function listedTypes(d: DisplaySettings, target: LabelTarget): LabelType[] {
@@ -48,7 +49,8 @@ export const inViews = (n: number): string =>
 export const usedCount = (u: LabelUsage): number => u.count + u.hidden;
 
 /** „3 popisky styl pohledu teď nekreslí.“ */
-export const hiddenText = (n: number): string => `${labelsCount(n)} styl pohledu teď nekreslí.`;
+export const hiddenText = (n: number): string =>
+  `${labelsCount(n)} ${slovo('styl', 'sada')} pohledu teď nekreslí.`;
 
 /** „2 popisky nábytku mají typ Text s čarou. Ty se nezmění.“ */
 export const otherTypeText = (n: number, plural: string, typeName: string): string =>
@@ -97,7 +99,7 @@ export function textSummary(t: LabelType, stylePen: number, axis = false): strin
   const along = axis && t.shape.kind === 'shelf';
   const fill = t.shape.fill === null ? 'bez výplně' : t.shape.fill === 'paper' ? 'barva papíru' : 'výplň';
   return [
-    t.text.font ?? 'podle stylu',
+    t.text.font ?? slovo('podle stylu', 'podle sady'),
     ...(along ? [] : [`${num(labelTextHeight(t))} mm`]),
     `pero ${t.pen ?? stylePen}`,
     along ? 'podél dveří' : fill,

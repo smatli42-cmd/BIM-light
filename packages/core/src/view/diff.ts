@@ -1,6 +1,6 @@
 // Výčet úprav uloženého pohledu oproti stylu (návrh šablon a pohledů 3.3, dotaz view.diff, štítek „upraveno“).
 // Úprava = jedna položka (vrstva, podrobnost, kombinace přepisů, kategorie, položka kresby, pravidlo pohledu,
-// filtr rekonstrukce). Hodnota shodná se stylem se nepočítá: každá úprava v seznamu něco mění.
+// kombinace vrstev, filtr rekonstrukce). Hodnota shodná se stylem se nepočítá: každá úprava v seznamu něco mění.
 // Přepisy prvků v pohledu a skryté prvky sem nepatří (vztah k prvku, ne ke stylu – Rozhodl Code SP2).
 import type { Id } from '../ids/index.ts';
 import type { Category } from '../model/categories.ts';
@@ -8,14 +8,15 @@ import { drawItem } from '../style/items/catalog.ts';
 import { DETAIL_NAMES } from '../style/items/resolve.ts';
 import type { ItemValue } from '../style/items/types.ts';
 import type { DisplaySettings, LayerState } from '../style/types.ts';
-import { comboLayerState, layerForCategory, PHASE_ALL } from './effective.ts';
+import { comboLayerState, layerCombinationOf, layerForCategory, PHASE_ALL } from './effective.ts';
 import type { GraphicView } from './types.ts';
 
 export type ViewDiffPart =
-  'layer' | 'detail' | 'overrideCombination' | 'category' | 'item' | 'rule' | 'phase';
+  'layer' | 'layerCombination' | 'detail' | 'overrideCombination' | 'category' | 'item' | 'rule' | 'phase';
 
 export const VIEW_DIFF_PARTS: readonly ViewDiffPart[] = [
   'layer',
+  'layerCombination',
   'detail',
   'overrideCombination',
   'category',
@@ -105,11 +106,23 @@ function ruleEntries(display: DisplaySettings, view: GraphicView): ViewDiffEntry
   });
 }
 
-/** Úpravy celého pohledu (podrobnost, kombinace přepisů, filtr rekonstrukce) – jen když se liší od stylu. */
+/** Úpravy celého pohledu (kombinace vrstev, podrobnost, kombinace přepisů, filtr rekonstrukce) – jen když se liší od stylu. */
 function wholeViewEntries(display: DisplaySettings, view: GraphicView): ViewDiffEntry[] {
   const style = display.styles[view.styleId];
   const out: ViewDiffEntry[] = [];
   const { detail, overrideCombinationId: combo } = view.local;
+  // Kombinace vrstev je vlastnost pohledu, ne místní úprava: jiná než v sadě přesto mění, co je vidět.
+  const layers = layerCombinationOf(display, view);
+  if (view.layerCombinationId && layers && layers.id !== style?.layerCombinationId)
+    out.push(
+      entry(
+        'layerCombination',
+        'layers',
+        'Pohled',
+        `Kombinace vrstev ${layers.name}`,
+        'Vrstvy a kóty › Vrstvy',
+      ),
+    );
   if (detail !== undefined && detail !== style?.detail)
     out.push(
       entry('detail', 'detail', 'Pohled', `Podrobnost ${DETAIL_NAMES[detail]}`, 'Pohled › Podrobnost'),

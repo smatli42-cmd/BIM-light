@@ -10,6 +10,7 @@ import { closeDisplaySettings } from './state.ts';
 import { ScaleSelect } from '../ScaleSelect.tsx';
 import { Input } from '../kit/Input.tsx';
 import { typedNumber } from '../kit/typed-number.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 type Option = readonly [value: string, label: string];
 
@@ -82,7 +83,12 @@ function Order({ s, style }: { s: Session; style: Style }) {
       >
         ▶
       </button>
-      <label title="Styl jen pro výkresy: v přepínači sad nahoře nebude">
+      <label
+        title={slovo(
+          'Styl jen pro výkresy: v přepínači sad nahoře nebude',
+          'Sada jen pro výkresy: v nabídce Sada nahoře nebude',
+        )}
+      >
         <input
           type="checkbox"
           data-testid="ds-style-hidden"
@@ -155,7 +161,13 @@ function fieldSpecs(s: Session, style: Style): FieldSpec[] {
 
 function HatchField({ s, style }: { s: Session; style: Style }) {
   return (
-    <label class="ds-style-field" title="Násobí rozteče a velikosti všech šraf stylu (0,5–3)">
+    <label
+      class="ds-style-field"
+      title={slovo(
+        'Násobí rozteče a velikosti všech šraf stylu (0,5–3)',
+        'Násobí rozteče a velikosti všech šraf sady (0,5–3)',
+      )}
+    >
       <span>Šrafy ×</span>
       <Input
         type="number"

@@ -9,10 +9,14 @@ import { columnActions, resetGroup, type ColumnAction } from './actions.ts';
 import { StyleManage } from './StyleManage.tsx';
 import { StyleOptions } from './StyleOptions.tsx';
 import type { Column } from './table-model.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 function runAction(s: Session, col: Column, a: ColumnAction) {
   if (a.ask === 'confirm' && !window.confirm(`${a.label.replace('…', '')} (${col.name})?`)) return;
-  const name = a.ask === 'name' ? window.prompt('Název nového stylu', `${col.name} – kopie`)?.trim() : '';
+  const name =
+    a.ask === 'name'
+      ? window.prompt(slovo('Název nového stylu', 'Název nové sady'), `${col.name} – kopie`)?.trim()
+      : '';
   if (name === undefined || (a.ask === 'name' && !name)) return;
   a.run(s, name);
 }
@@ -41,10 +45,10 @@ function Changes({ col }: { col: Column }) {
   if (col.locked)
     return (
       <span class="muted" data-testid="ds-view-locked">
-        🔒 přesně podle stylu
+        🔒 {slovo('přesně podle stylu', 'přesně podle sady')}
       </span>
     );
-  if (!c || !c.total) return <span class="muted">přesně podle stylu</span>;
+  if (!c || !c.total) return <span class="muted">{slovo('přesně podle stylu', 'přesně podle sady')}</span>;
   const n = ` (${c.total})`;
   return (
     <span
@@ -54,7 +58,8 @@ function Changes({ col }: { col: Column }) {
         c.other ? `Výčet úprav a jejich vrácení: ${unlockPlace()} (vrstvy, podrobnost, pravidla…)` : undefined
       }
     >
-      ● upraveno oproti stylu{n}
+      ● {slovo('upraveno oproti stylu', 'upraveno oproti sadě')}
+      {n}
     </span>
   );
 }
@@ -96,7 +101,10 @@ function Name({ col, open, toggle }: { col: Column; open: boolean; toggle: (el: 
       aria-haspopup="menu"
       aria-expanded={open}
       data-testid={`ds-style-open-${col.name}`}
-      title="Styl jako sada: vrstvy, přepisy, fáze, měřítko… a správa stylu"
+      title={slovo(
+        'Styl jako sada: vrstvy, přepisy, fáze, měřítko… a správa stylu',
+        'Vrstvy, přepisy, fáze, měřítko… a správa sady',
+      )}
       onClick={(e) => toggle(e.currentTarget)}
     >
       {col.name} ▾

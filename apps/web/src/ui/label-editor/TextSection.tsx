@@ -10,6 +10,7 @@ import { ColorField, Field, Seg } from './parts.tsx';
 import { num } from './texts.ts';
 import { Input } from '../kit/Input.tsx';
 import { typedNumber } from '../kit/typed-number.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 type Upd = (patch: Record<string, unknown>) => void;
 interface Props {
@@ -37,7 +38,7 @@ function FontField({ s, type, upd }: Props) {
         testid="label-font-open"
         button={
           <>
-            <span>{font ?? `podle stylu – ${styleFont(s)}`}</span>
+            <span>{font ?? `${slovo('podle stylu', 'podle sady')} – ${styleFont(s)}`}</span>
             <Chevron />
           </>
         }
@@ -47,7 +48,7 @@ function FontField({ s, type, upd }: Props) {
             testid="label-font"
             label="Písmo"
             value={font}
-            nullLabel="podle stylu"
+            nullLabel={slovo('podle stylu', 'podle sady')}
             onSet={(f) => (upd({ font: f }), close())}
           />
         )}
@@ -127,7 +128,7 @@ function PenField({ s, type, stylePen, upd }: Props) {
         onChange={(e) => upd({ pen: Number(e.currentTarget.value) || null })}
       >
         <option value="">
-          podle stylu – pero {stylePen} ({mm(widthOf(s, stylePen))})
+          {slovo('podle stylu', 'podle sady')} – pero {stylePen} ({mm(widthOf(s, stylePen))})
         </option>
         {pens.map((n) => (
           <option key={n} value={n}>

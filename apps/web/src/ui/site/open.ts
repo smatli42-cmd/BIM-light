@@ -9,6 +9,7 @@ import { todayIn } from '../terrain/open.ts';
 import type { Net } from '../terrain/wizard-data.ts';
 import { BackdropAdder, type Got } from './add.ts';
 import { BackdropCheck, type Fresh } from './check.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 /** Založí situaci a otevře ji. */
 export function newSite(s: Session) {
@@ -59,7 +60,10 @@ export function openAdd(s: Session, viewId: Id, net: Net = browserPlatform) {
   // Zamčený pohled by stažené podklady nepřijal; řekne to dřív, než něco odejde.
   if (s.model.views[viewId]?.locked)
     return void s.toast(
-      `Situace je zamčená na styl. Odemkni ji ${unlockPlace(true)}, pak přidej podklady.`,
+      slovo(
+        `Situace je zamčená na styl. Odemkni ji ${unlockPlace(true)}, pak přidej podklady.`,
+        `Situace je zamčená na sadu. Odemkni ji ${unlockPlace(true)}, pak přidej podklady.`,
+      ),
       'bad',
     );
   const day = todayIn(browserPlatform.now());

@@ -5,6 +5,8 @@ import { switcherStyles, viewDiff, type GraphicView, type Id } from '@bim-light/
 import { windowSection } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
 import { currentSet, openStorey, switchSet } from '../../session/sets.ts';
+import { sadaOkna, slovo } from '../../session/sada-okna.ts';
+import { windowSet } from '../../session/window-set.ts';
 import { activate } from '../../session/windows.ts';
 import { active3d, is3DFocused } from '../../view3d/state.ts';
 import { Button } from '../kit/Button.tsx';
@@ -63,6 +65,8 @@ function ViewHead({ s, kind }: { s: Session; kind: Kind }) {
 
 /** Sada okna: 3D a uložený pohled mění svůj styl, pracovní okno přepne sadu (jako Sada ▾ v horní liště). */
 function setOf(s: Session, kind: Kind): { id: Id; pick: (id: Id) => void } {
+  const ws = sadaOkna() ? windowSet(s) : null;
+  if (ws) return { id: ws.view.styleId, pick: ws.pick };
   if (kind === '3d') {
     const v = active3d(s);
     return { id: v.styleId, pick: (styleId) => s.run('view3d.setStyle', { viewId: v.id, styleId }) };
@@ -101,10 +105,13 @@ function SaveStyleButton({ s }: { s: Session }) {
   return (
     <Button
       testid="ib-save-style"
-      title={`Styl i s místními úpravami (${n}) pod novým názvem; toto okno ho začne používat`}
+      title={slovo(
+        `Styl i s místními úpravami (${n}) pod novým názvem; toto okno ho začne používat`,
+        `Sada i s místními úpravami (${n}) pod novým názvem; toto okno ji začne používat`,
+      )}
       onClick={() => saveViewAsStyle(s, sec)}
     >
-      Uložit jako nový styl…
+      {slovo('Uložit jako nový styl…', 'Uložit jako novou sadu…')}
     </Button>
   );
 }

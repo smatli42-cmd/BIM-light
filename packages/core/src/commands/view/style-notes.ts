@@ -9,7 +9,8 @@ const SHOWN = 3;
 
 /** Názvy místních úprav pohledu; filtr rekonstrukce při přepnutí stylu zůstává. */
 function localNames(m: Model, v: GraphicView): string | null {
-  const all = viewDiff(m.display, v).filter((e) => e.part !== 'phase');
+  // Filtr rekonstrukce zůstává a kombinaci vrstev přepnutí neodkládá (má vlastní větu).
+  const all = viewDiff(m.display, v).filter((e) => e.part !== 'phase' && e.part !== 'layerCombination');
   if (!all.length) return null;
   const more = all.length > SHOWN ? ` a další (${all.length - SHOWN})` : '';
   return `${all
@@ -22,6 +23,9 @@ function localNames(m: Model, v: GraphicView): string | null {
 export function styleNotes(m: Model, was: GraphicView, now: GraphicView): string[] {
   if (was.styleId === now.styleId) return [];
   const style = (id: string) => m.display.styles[id]?.name ?? '?';
+  // Jen skutečně ztracená kombinace: 3D pohled si ji při přepnutí nechává.
+  const combo =
+    !now.layerCombinationId && viewDiff(m.display, was).find((e) => e.part === 'layerCombination');
   const [left, back] = [localNames(m, was), localNames(m, now)];
   return [
     ...(left
@@ -31,6 +35,9 @@ export function styleNotes(m: Model, was: GraphicView, now: GraphicView): string
       : []),
     ...(back
       ? [`${was.name}: se stylem ${style(now.styleId)} se vrátily jeho místní úpravy (${back}).`]
+      : []),
+    ...(combo
+      ? [`${was.name}: ${combo.label} se zrušila, vrstvy jsou podle stylu ${style(now.styleId)}.`]
       : []),
   ];
 }

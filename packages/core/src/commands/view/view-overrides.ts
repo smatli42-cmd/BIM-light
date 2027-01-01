@@ -3,7 +3,7 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putView, setDisplay } from '../../model/update.ts';
-import { unlocked, withoutLocal } from '../../view/by-style.ts';
+import { likeStyle, unlocked } from '../../view/by-style.ts';
 import { viewDiff } from '../../view/diff.ts';
 import { copyEntries, entriesToStyle, pickEntries, removeEntries } from '../../view/overrides.ts';
 import type { View, ViewLocalOverrides } from '../../view/types.ts';
@@ -139,7 +139,7 @@ export const viewSetLock = defineCommand<{ viewId: Id; locked: boolean; onConfli
           'vrstev), nebo je vraťte',
       );
     // Zamčený pohled sleduje styl přesně: i úpravy shodné se stylem (dnes bez účinku) se zahodí.
-    return { model: putView(m, { ...withoutLocal(viewOf(m, v.id)), phaseFilterId: null, locked: true }) };
+    return { model: putView(m, { ...likeStyle(viewOf(m, v.id)), locked: true }) };
   },
 });
 

@@ -3,6 +3,7 @@
 // kótovací a odkazových čar; null = podle grafiky stylu. Zakončení zůstává plné.
 import { LineTypePicker } from '../line-pick/LinePickers.tsx';
 import { dimensionFieldLabel, type DimensionForm, type LineType } from '@bim-light/core';
+import { slovo } from '../../session/sada-okna.ts';
 
 type P = {
   dim: DimensionForm;
@@ -30,12 +31,15 @@ export function DimensionLook({ dim, onSet }: P) {
       <div class="dim-row dim-color-row">
         {dimensionFieldLabel('color')}
         {dim.color == null ? (
-          <span class="dim-color-note">podle stylu</span>
+          <span class="dim-color-note">{slovo('podle stylu', 'podle sady')}</span>
         ) : (
           <button
             type="button"
             data-testid="dim-color-style"
-            title="Zrušit vlastní barvu – kóty podle grafiky stylu"
+            title={slovo(
+              'Zrušit vlastní barvu – kóty podle grafiky stylu',
+              'Zrušit vlastní barvu – kóty podle grafiky sady',
+            )}
             onClick={() => onSet({ color: null })}
           >
             Podle stylu
@@ -44,7 +48,7 @@ export function DimensionLook({ dim, onSet }: P) {
         <input
           type="color"
           data-testid="dim-color"
-          title="Barva kót v tomto stylu"
+          title={slovo('Barva kót v tomto stylu', 'Barva kót v této sadě')}
           value={dim.color ?? '#000000'}
           onChange={(e) => onSet({ color: e.currentTarget.value })}
         />

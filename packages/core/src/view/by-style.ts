@@ -28,6 +28,14 @@ const without = (v: Styled, styleId: Id): ByStyle => {
 export const withoutLocal = <T extends Styled>(v: T): T =>
   withKept({ ...v, local: {} }, without(v, v.styleId));
 
+/** Pohled přesně podle stylu: bez místních úprav, filtru rekonstrukce i vlastní kombinace vrstev („Vrátit styl“, zámek). */
+export function likeStyle<T extends Styled & Pick<GraphicView, 'phaseFilterId' | 'layerCombinationId'>>(
+  v: T,
+): T {
+  const own = v.layerCombinationId ? { layerCombinationId: null } : {};
+  return { ...withoutLocal(v), phaseFilterId: null, ...own };
+}
+
 /** Odemčený pohled: úpravy odložené po dobu zámku u aktivního stylu znovu platí. */
 export function unlocked<T extends Styled>(v: T): T {
   const back = v.localByStyle?.[v.styleId];

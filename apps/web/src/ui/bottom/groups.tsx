@@ -18,6 +18,7 @@ import {
   lastIsLayerChange,
   layerTarget,
 } from './layer-actions.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 export function setScreen(s: Session, patch: Partial<ScreenOptions>) {
   s.screen = { ...s.screen, ...patch };
@@ -85,7 +86,7 @@ export function LayerGroup({ s }: { s: Session }) {
   const used = view.layerCombinationId;
   const combos = [
     {
-      label: 'podle stylu',
+      label: slovo('podle stylu', 'podle sady'),
       checked: !used,
       disabled: !plan,
       onPick: () => s.run('view.setLayerCombination', { viewId: v.id, combinationId: null }),

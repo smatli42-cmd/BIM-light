@@ -1,5 +1,6 @@
 // Práce s jednotlivými úpravami pohledu (návrh šablon a pohledů 3.2–3.4): vrátit vybrané, přenést je na jiný
 // pohled a přesunout je do stylu. Úprava se vybírá podle id z výčtu `viewDiff` („část:klíč“).
+import type { Id } from '../ids/index.ts';
 import type { Category } from '../model/categories.ts';
 import { withItems } from '../style/items/store.ts';
 import type { DisplaySettings, Style } from '../style/types.ts';
@@ -45,10 +46,13 @@ function tidy(local: Loose): ViewLocalOverrides {
   ) as ViewLocalOverrides;
 }
 
+/** Kombinace vrstev pohledu do záznamu (pole je nepovinné: undefined ho nezaloží). */
+const combination = (id: Id | null | undefined) => (id === undefined ? {} : { layerCombinationId: id });
+
 /** Pohled bez vybraných úprav (↺ jedné úpravy, „Vrátit vybrané k stylu“). */
 export function removeEntries(view: View, picks: readonly Pick[]): View {
   let local: Loose = { ...view.local };
-  let phaseFilterId = view.phaseFilterId;
+  let { phaseFilterId, layerCombinationId } = view;
   for (const { part, key } of picks) {
     if (part === 'layer') local = { ...local, layerStates: omit(local.layerStates, key) };
     else if (part === 'item') local = { ...local, items: omit(local.items, key) };
@@ -56,16 +60,17 @@ export function removeEntries(view: View, picks: readonly Pick[]): View {
     else if (part === 'rule') local = { ...local, ruleIds: local.ruleIds?.filter((id) => id !== key) };
     else if (part === 'detail') local = { ...local, detail: undefined };
     else if (part === 'overrideCombination') local = { ...local, overrideCombinationId: undefined };
+    else if (part === 'layerCombination') layerCombinationId = null;
     else if (part === 'phase') phaseFilterId = null;
   }
-  return { ...view, local: tidy(local), phaseFilterId };
+  return { ...view, local: tidy(local), phaseFilterId, ...combination(layerCombinationId) };
 }
 
 /** Cílový pohled s vybranými úpravami zdroje (kapátko; stejný klíč v cíli se přepíše). */
 export function copyEntries(display: DisplaySettings, from: View, to: View, picks: readonly Pick[]): View {
   const src = from.local;
   let local: Loose = { ...to.local };
-  let phaseFilterId = to.phaseFilterId;
+  let { phaseFilterId, layerCombinationId } = to;
   for (const { part, key } of picks) {
     if (part === 'layer') {
       const st = src.layerStates?.[key] ?? layerState(display, from, key);
@@ -82,9 +87,10 @@ export function copyEntries(display: DisplaySettings, from: View, to: View, pick
     else if (part === 'detail' && src.detail) local = { ...local, detail: src.detail };
     else if (part === 'overrideCombination' && src.overrideCombinationId)
       local = { ...local, overrideCombinationId: src.overrideCombinationId };
+    else if (part === 'layerCombination') layerCombinationId = from.layerCombinationId;
     else if (part === 'phase') phaseFilterId = from.phaseFilterId;
   }
-  return { ...to, local: tidy(local), phaseFilterId };
+  return { ...to, local: tidy(local), phaseFilterId, ...combination(layerCombinationId) };
 }
 
 /** Výsledek přesunu úprav do stylu: nové nastavení zobrazení a pohled bez přesunutých úprav. */
@@ -143,6 +149,8 @@ function moveOne(
   if (part === 'detail' && l.detail) return [d, { ...style, detail: l.detail }];
   if (part === 'overrideCombination' && l.overrideCombinationId)
     return [d, { ...style, overrideCombinationId: l.overrideCombinationId }];
+  if (part === 'layerCombination' && view.layerCombinationId)
+    return [d, { ...style, layerCombinationId: view.layerCombinationId }];
   if (part === 'phase') {
     const phase = view.phaseFilterId === PHASE_ALL ? null : view.phaseFilterId;
     return [d, { ...style, phaseFilterId: phase }];
@@ -162,7 +170,10 @@ export function entriesToStyle(display: DisplaySettings, view: View, picks: read
   const rules = picks
     .filter((p) => p.part === 'rule')
     .sort((a, b) => order.indexOf(b.key) - order.indexOf(a.key));
-  const ordered = [...picks.filter((p) => p.part !== 'rule'), ...rules];
+  // Kombinace vrstev první: úpravy vrstev pak jdou do ní, ne do té, kterou styl právě opustil.
+  const first = picks.filter((p) => p.part === 'layerCombination');
+  const other = picks.filter((p) => p.part !== 'rule' && p.part !== 'layerCombination');
+  const ordered = [...first, ...other, ...rules];
   const moved: Pick[] = [];
   for (const p of ordered) {
     let kept: Kept | undefined;

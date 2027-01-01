@@ -4,6 +4,7 @@ import { HATCH_LIBRARY, isModelHatch, type GraphicEffect, type Id } from '@bim-l
 import { oneStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import type { PreviewOption } from '../line-pick/PreviewSelect.tsx';
+import { slovo } from '../../session/sada-okna.ts';
 
 /** Pero čar vlastní šrafy: nejtenčí z tabulky per, jako u materiálů. */
 export const HATCH_PEN = 1;
@@ -45,7 +46,7 @@ export function lookText(s: Session, ids: readonly Id[]): string {
 export function withoutLook(s: Session, ids: readonly Id[]) {
   const all = ids.filter((id) => ownLook(s, id, false));
   const view = ids.filter((id) => ownLook(s, id, true));
-  oneStep(s, 'Vrátit vzhled podle stylu', () => {
+  oneStep(s, slovo('Vrátit vzhled podle stylu', 'Vrátit vzhled podle sady'), () => {
     if (all.length) s.run('element.setGraphicOverride', { elementIds: all, effect: null });
     if (view.length)
       s.run('element.setGraphicOverride', { elementIds: view, effect: null, viewId: s.viewId });

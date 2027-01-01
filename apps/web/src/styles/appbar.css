@@ -80,3 +80,9 @@
 .appbar .project {
   color: var(--muted);
 }
+
+/* Sada ▾ › Pracovní okno v sadě…: rozbalený seznam je odsazený, aby se nepletl se sadami okna nahoře. */
+.set-working-list {
+  margin-left: var(--gap-3);
+  border-left: 1px solid var(--line);
+}

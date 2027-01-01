@@ -183,4 +183,16 @@ describe('AI scénář: uložené pohledy (SP2)', () => {
     c.ai.call('organizer.deleteViews', { sources: cuts });
     expect(c.ai.raw('section.update', { sectionId: cuts[0]?.id, scale: 50 }).error).toBeDefined();
   });
+
+  it('koncepce-rozhrani 4 (sada okna 2027-01-01): AI pozná pohled s jinými vrstvami než v sadě a vrátí je', () => {
+    const c = start();
+    const styleId = Object.values(c.ai.model().display.styles).find((x) => x.name === 'Projekt')?.id;
+    const [viewId] = c.ai.call<string[]>('view.create', { storeyId: c.storeyId, styleId, name: 'Výkres' });
+    c.ai.call('layerCombination.create', { name: 'Bez nábytku', viewId });
+    const entries = () => c.ai.call<{ entries: { id: string }[] }>('view.diff', { viewId }).entries;
+    const [own] = entries();
+    expect(own?.id).toBe('layerCombination:layers');
+    c.ai.call('view.resetOverrides', { viewId, ids: [own?.id] });
+    expect(entries()).toEqual([]);
+  });
 });

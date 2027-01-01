@@ -18,6 +18,7 @@ import { drawnView, setLocalItems } from '../../session/local-items.ts';
 import { BarMenu } from './BarMenu.tsx';
 import { active3d, is3DFocused } from '../../view3d/state.ts';
 import { shownView, windowSection } from '../../session/section-windows.ts';
+import { slovo } from '../../session/sada-okna.ts';
 
 /** Předvolby fází projektu: id a krátký název (bez „Fáze – “), první písmeno velké. */
 export function phaseFilters(model: Model): { id: Id; label: string }[] {
@@ -92,7 +93,7 @@ export function PhaseMenu({ s }: { s: Session }) {
     <BarMenu
       icon="phase"
       label={label ?? 'Fáze'}
-      title={`Filtr rekonstrukce (fáze) ${t.what}${fromStyle ? ' · výchozí ze stylu' : ''}`}
+      title={`Filtr rekonstrukce (fáze) ${t.what}${fromStyle ? slovo(' · výchozí ze stylu', ' · výchozí ze sady') : ''}`}
       testid="phase-menu"
       sections={[{ items }]}
     />

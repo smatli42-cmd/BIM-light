@@ -6,6 +6,7 @@ import { openDimensionSettings } from '../../session/dimension-settings-dialog.t
 import { centerSectionDims } from '../../interaction/section/dim-menu.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from './Section.tsx';
+import { slovo } from '../../session/sada-okna.ts';
 
 export function SectionDimsInfo({ s, dims }: { s: Session; dims: readonly SectionDimension[] }) {
   const d = dims[0];
@@ -21,7 +22,10 @@ export function SectionDimsInfo({ s, dims }: { s: Session; dims: readonly Sectio
       {value !== null && <div data-testid="section-dim-value">Hodnota: {formatLength(value)} mm</div>}
       <button
         data-testid="section-dim-style"
-        title="Barva, typ čáry, pera, značka a písmo kót stylu tohoto pohledu"
+        title={slovo(
+          'Barva, typ čáry, pera, značka a písmo kót stylu tohoto pohledu',
+          'Barva, typ čáry, pera, značka a písmo kót v sadě tohoto pohledu',
+        )}
         onClick={() => openDimensionSettings(s, sec.id)}
       >
         Kótovací styl…
