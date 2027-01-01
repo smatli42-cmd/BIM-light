@@ -62,9 +62,16 @@ function lineOf(items: readonly CutLineItem[], p: CutLinePiece, q: CutLinePiece 
 /** Hrana ke kreslení; `beside` = prvek z druhé strany (spára patří oběma). */
 type SharedEdge = SubEdge & { readonly beside: number | null };
 
-/** Čáry všech prvků najednou. */
-export function drawCutLines(items: readonly CutLineItem[], pieces: readonly CutLinePiece[]): Primitive[] {
-  const set = subEdges(pieces.map((p) => p.polygon));
+/** Čáry všech prvků najednou; `weld` = jak daleko od sebe smí být společné body (mm), výchozí jako napojení stěn. */
+export function drawCutLines(
+  items: readonly CutLineItem[],
+  pieces: readonly CutLinePiece[],
+  weld?: number,
+): Primitive[] {
+  const set = subEdges(
+    pieces.map((p) => p.polygon),
+    weld,
+  );
   const nb = neighbours(set);
   const isHiddenCap = (e: SubEdge) =>
     ((items[(pieces[e.owner] as CutLinePiece).item] as CutLineItem).hiddenCaps ?? []).some((c) =>

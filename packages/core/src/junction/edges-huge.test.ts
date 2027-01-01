@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { vec } from '../geometry/index.ts';
 import { workCounts, workSince } from '../memo/work-counts.ts';
 import { stitched } from '../covering/stitch.ts';
-import { subEdges } from './edges.ts';
+import { CUT_WELD, subEdges } from './edges.ts';
 
 it('revize 2026-12-24 / RD-48: hrana dlouhá stovky kilometrů se rozdělí v bodech na ní a spočítá se hned', () => {
   const big = [vec(0, 0), vec(4e8, 0), vec(4e8, 4e8), vec(0, 4e8)];
@@ -49,4 +49,16 @@ it('fronta rychlost: svaření obrysů prohledá jen pole u hran a šikmou hranu
   expect(big).toContainEqual(beside);
   expect(big).toHaveLength(4);
   expect(workSince(before).edgeCells).toBeLessThan(2000);
+});
+
+it('zkouska-vydani-6 / 4: hranice vrstev se v řezu svaří i přes zaokrouhlení tělesa o 0,002 mm', () => {
+  // Skutečné míry z řezu valbovou střechou: horní vrstva má roh o 0,0021 mm výš než spodní.
+  const low = [vec(1050, 3000), vec(5003.176, 3000), vec(5003.176, 3464.9793), vec(1050, 3257.8)];
+  const high = [vec(1050, 3257.80213), vec(5003.176, 3464.9793), vec(5003.176, 3600), vec(1050, 3600)];
+  const shared = (weld?: number) => {
+    const set = subEdges([low, high], weld);
+    const keys = set.edges.map((e) => [e.ia, e.ib].sort((a, b) => a - b).join());
+    return keys.length - new Set(keys).size;
+  };
+  expect([shared(), shared(CUT_WELD)]).toEqual([0, 1]);
 });

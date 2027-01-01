@@ -16,6 +16,7 @@ import type { Detail, ResolvedEffect } from '../style/types.ts';
 import { drawLookup } from '../view/draw-lookup.ts';
 import { detailOf } from '../view/effective.ts';
 import { annotationFacts } from './facts.ts';
+import { CUT_WELD } from '../junction/edges.ts';
 import { drawCutLines, type CutLineItem, type CutLinePiece } from '../wall/cut-lines.ts';
 import type { CutLook } from '../layered/look.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
@@ -115,7 +116,7 @@ function drawCut(items: readonly CutItem[], detail: Detail, look: DrawLookup): P
       }
     });
   });
-  return [...out, ...drawCutLines(lineItems, linePieces)];
+  return [...out, ...drawCutLines(lineItems, linePieces, CUT_WELD)];
 }
 
 /**
