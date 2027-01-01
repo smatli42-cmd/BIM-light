@@ -23,7 +23,8 @@ výkazy, plochy, IFC, 3D ani ostatní výkresy zůstanou stejné. Čára chybí 
 
 V info boxu vyber, co se má skrýt:
 
-- **celá čára** – od rohu k rohu (výchozí),
+- **celá čára** – od rohu k rohu stěny, na kterou klikneš (výchozí). Svislý roh domu přes dvě podlaží kreslí dvě stěny
+  nad sebou, skryje se proto po podlažích: klikni v každém zvlášť,
 - **kus mezi průsečíky** – jen část mezi nejbližšími čarami, které ji kříží; stačí držet **Shift**,
 - **kus mezi dvěma body** – klikni na začátek a na konec úseku. Body se chytají konců a průsečíků čáry, Alt to vypne.
 

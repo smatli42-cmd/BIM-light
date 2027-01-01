@@ -102,13 +102,18 @@ Rozdíly: výpis místností má navíc nejvyšší výšku; světlá výška je
 objem jedné stěny v ukázce 3D na výkrese je 6,312 místo 6,32 m³. U posledního předpokládám ohlášenou opravu styku stěny
 a trámu, neověřoval jsem to.
 
-## Postřehy – neměnil jsem, jsou k rozhodnutí
+## Postřehy a jak dopadly (rozhodnuto 1. 1. 2027)
 
-1. **Svislý roh domu přes dvě podlaží** se na fasádě skrývá po podlažích, i když je zvolená „celá čára“. Je to podle popisu
-   (souvislý úsek prvku pod kurzorem), nápověda ale říká „od rohu k rohu“.
-2. **Klik mimo čáru** při Skrýt čáru vypíše i název příkazu `view.hideElements`. Uživateli nic neříká, lepší je odkaz na Vrstvy.
-3. **Podhled výš než spodek stropu** program odmítne i tam, kde strop není (mez 2 710 mm). Možná má platit jen pod stropem.
-4. **Rozdělení stěny přesně v napojení příčky** ukáže na fasádě kus skryté čáry, protože ho nově kreslí jiná stěna.
+1. **Svislý roh domu přes dvě podlaží** se na fasádě skrývá po podlažích, i když je zvolená „celá čára“. Chování zůstává,
+   nápověda to teď říká.
+2. **Klik mimo čáru** při Skrýt čáru vypisoval i název příkazu `view.hideElements`. Teď odkazuje na Vrstvy. Název příkazu
+   jsem odstranil ze všech hlášek, které program ukazuje uživateli (přes 50 míst). AI v mostu čte texty dál beze změny.
+   Hlídá to test `tools/hlasky-bez-prikazu.test.mjs`.
+3. **Podhled výš než spodek stropu** program odmítal i tam, kde strop není. Mez teď platí jen pod stropem, jinde jde světlá
+   výška až 30 mm pod podlaží nad. Rozhodnutí 81 v `STAV-podhledy` se nemění, program ho jen nedodržel. Ověřeno myší: strop
+   2 800 nad částí místnosti, podhled 2 900 vznikl vedle něj, 2 990 program odmítl s mezí 2 970.
+4. **Rozdělení stěny přesně v napojení příčky** ukáže na fasádě kus skryté čáry, protože ho nově kreslí jiná stěna. Je to
+   správné chování, zůstává.
 
 ## Co jsem nezkoušel
 
