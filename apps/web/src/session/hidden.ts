@@ -12,11 +12,11 @@ export function hiddenIn(s: Session, viewId: Id): readonly Id[] {
   return (m.views[viewId] ?? m.views3d[viewId] ?? m.sections[viewId])?.hiddenElements ?? [];
 }
 
-/** Skrýt vybrané v pohledu (trvale, pohled si to pamatuje); výběr se zruší. */
-export function hideInView(s: Session, viewId = activeViewId(s)): boolean {
+/** Skrýt vybrané v pohledu (trvale, pohled si to pamatuje), případně i všechny stejného typu; výběr se zruší. */
+export function hideInView(s: Session, viewId = activeViewId(s), sameType = false): boolean {
   const ids = selectedElements(s);
   if (!ids.length) return false;
-  const ok = s.run('view.hideElements', { viewId, elementIds: ids }).ok;
+  const ok = s.run('view.hideElements', { viewId, elementIds: ids, ...(sameType && { sameType }) }).ok;
   if (ok) s.selection.clear();
   return ok;
 }
@@ -62,11 +62,12 @@ export function setHidden(s: Session, styleId = setOfWindow(s)): SetHiddenInfo |
 }
 
 /** Skrýt vybrané v sadě okna: zmizí ve všech jejích pohledech; výběr se zruší. */
-export function hideInSet(s: Session): boolean {
+export function hideInSet(s: Session, sameType = false): boolean {
   const set = setHidden(s);
   const ids = selectedElements(s);
   if (!set || !ids.length) return false;
-  const ok = s.run('style.hideElements', { styleId: set.styleId, elementIds: ids }).ok;
+  const p = { styleId: set.styleId, elementIds: ids, ...(sameType && { sameType }) };
+  const ok = s.run('style.hideElements', p).ok;
   if (ok) s.selection.clear();
   return ok;
 }

@@ -12,6 +12,7 @@ import {
   setHidden,
   unhideInView,
 } from '../../session/hidden.ts';
+import { HiddenCategoryList, HideCategoryButton } from '../infobox/HideCategory.tsx';
 import { SetHiddenList } from '../infobox/SetHidden.tsx';
 import type { Session } from '../../session/session.ts';
 import {
@@ -76,6 +77,7 @@ export function ViewSection({ s, single }: { s: Session; single: boolean }) {
             Skrýt v sadě
           </Btn>
         )}
+        <HideCategoryButton s={s} class="fp-btn" />
         {hidden > 0 && (
           <Btn
             testid="view-unhide-all"
@@ -101,6 +103,7 @@ export function ViewSection({ s, single }: { s: Session; single: boolean }) {
         )}
       </div>
       <SetHiddenList s={s} />
+      <HiddenCategoryList s={s} />
     </>
   );
 }

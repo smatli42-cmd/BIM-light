@@ -218,6 +218,34 @@ i povrchové šrafy viditelně v Nastavení zobrazení. Vzor Revit V/G › *Cut 
     Hrubá podrobnost zvolená přímo v okně (výkres obkladu, pohled) spáry dál vypne (základ 5) – je vidět
     v nastavení toho okna, ne skrytá ve stylu.
 
+## H3 – skrýt kategorii prvku (2027-01-01, beze změny formátu, čeká na schválení; scéna `?ukazka=skryt-kategorii`)
+
+Akceptační list (Revit *Hide in View › Category*, `navrh-hladiny-kategorie.md` 4.7 a 4.8):
+1. Vybraný trám › Skrýt kategorii ▾ › V tomto pohledu › Kategorii Krov: zmizí všechny trámy, i později přidané, jen
+   v tomto okně; jeden krok Zpět.
+2. V celé sadě: zmizí ve všech jejích půdorysech, řezech a 3D, i v nových; v jiné sadě zůstanou.
+3. Nabídka má i nadřazenou kategorii (Stěny › Stěny a sloupy).
+4. „Skryté kategorie (N)“ v info boxu, v nabídce Sada ▾ a ve 3D liště: kdo ji skrývá a Odkrýt na tomtéž místě.
+5. Zamčený pohled skrytí jen v pohledu odmítne, skrytí v sadě se ho týká.
+6. Všechny stejného typu: v pohledu i v sadě.
+7. Každý druh prvku s kategorií zmizí z půdorysu i řezu; stěna a trám i ze 3D.
+8. AI totéž: `view.hideCategoryOf`, `style.hideCategoryOf`, zpět `*.unhideCategories`, seznam `view.hidden` › categories.
+
+**Rozhodl Code (k potvrzení):**
+- Žádný druhý mechanismus: kategorie = vrstva stromu. V pohledu je to její místní stav (modrá tečka ve Vrstvách), v sadě stav
+  v kombinaci vrstev sady. Jde proto i do šablony a balíčku, na rozdíl od jednotlivých prvků skrytých sadou.
+- Kombinaci vrstev sdílenou s jinou sadou nebo s pohledem jiné sady si sada nejdřív zkopíruje, aby se nic jiného nezměnilo.
+  Šedá kategorie je po odkrytí zase šedá. Pohled s vlastní
+  kombinací, ze kterého se skrývá, kategorii skryje i sám.
+- Stejný typ se skryje jako seznam prvků (jako v Revitu Vybrat všechny instance › Skrýt prvky): prvky přidané později vidět
+  budou. Trvale podle typu to umí pravidlo grafiky.
+- V seznamu jsou jen kategorie, ve kterých tu nějaký prvek je, a jen nejvyšší skrytá; skupiny anotací zůstávají ve Vrstvách.
+  Odkrýt vše v sadě kategorie nevrací: sady mají některé skryté už od začátku (řezy nábytku).
+- Svítidlo v podhledu patří Elektru i Podhledům: po skrytí Elektra zůstane jeho obrys v půdorysu i řezu
+  (jako dosud při skrytí ve Vrstvách); zmizí, až když jsou skryté i Podhledy.
+- Žárovka ve 3D ukazuje dál jen jednotlivě skryté prvky, kategorie se vracejí ze seznamu.
+- Pravidla podle vrstvy, dočasné skrytí kategorie a Alt + klik z návrhu 4.7 v této změně nejsou.
+
 ## Rizika (kontrola rozdílu 2026-12-13, k řešení v H2 / H3)
 
 - Převzít nastavení v režimu „ponechat obojí“ založí druhý uzel stromu se stejným `key` a `match`; shoda

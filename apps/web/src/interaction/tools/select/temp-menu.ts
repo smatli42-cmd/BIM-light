@@ -12,6 +12,7 @@ import {
 } from '../../../session/temporary.ts';
 import type { MenuItem } from '../../../session/ui-state.ts';
 import { hiddenIn, hideInSet, hideInView, setHidden, unhideInView } from '../../../session/hidden.ts';
+import { hideChoices, hideSetName } from '../../../session/hide-category.ts';
 import {
   selectedGroups,
   selectedIds,
@@ -41,6 +42,12 @@ export function tempItems(s: Session): MenuItem[] {
     out.push({ label: 'Skrýt v pohledu', action: () => void hideInView(s) });
     const set = setHidden(s);
     if (set) out.push({ label: `Skrýt v sadě ${set.name}`, action: () => void hideInSet(s) });
+    const category = hideChoices(s).find((c) => c.key === 'leaf');
+    if (category) {
+      const name = category.label.replace(/^K/, 'k');
+      out.push({ label: `Skrýt ${name} v pohledu`, action: () => void category.inView() });
+      out.push({ label: `Skrýt ${name} v sadě ${hideSetName(s)}`, action: () => void category.inSet() });
+    }
   }
   const viewId = activeViewId(s);
   if (hiddenIn(s, viewId).length)

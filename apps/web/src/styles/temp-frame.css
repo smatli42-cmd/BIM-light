@@ -28,7 +28,8 @@
   flex-wrap: wrap;
   gap: 0.3rem;
 }
-.panel .temp-buttons > button {
+.panel .temp-buttons > button,
+.panel .temp-buttons > .dropdown > button {
   flex: 1 1 auto;
   justify-content: center;
   min-height: 2.4rem;
@@ -36,6 +37,14 @@
   font-weight: 500;
   font-size: var(--fs-sm);
   white-space: nowrap;
+}
+
+/* Skrýt kategorii ▾: tlačítko v nabídce vyplní své místo v řadě jako ostatní. */
+.panel .temp-buttons > .dropdown {
+  flex: 1 1 auto;
+}
+.panel .temp-buttons > .dropdown > button {
+  width: 100%;
 }
 
 /* Oddíl pod skupinami pohledu: odsazení jako hlavička panelu. */
@@ -58,4 +67,11 @@
   align-items: center;
   gap: 8px;
   padding: 2px 0;
+}
+
+/* Nabídka Skrýt kategorii ▾ nepřesahuje úzký panel (jinak by se panel posouval do strany). */
+.temp-buttons > .dropdown > .dropdown-menu {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
 }

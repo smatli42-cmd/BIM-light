@@ -36,6 +36,19 @@ Podobně to má Vectorworks. Vyzkoušej na [ukázce panelu](ukazka:panel-hladin)
 - Ve **3D** okně je strom stejný (se Šrafami, třemi stavy a kombinacemi), jen bez Anotací a skupin
   anotací – ty se ve 3D nekreslí. Šedá ve 3D zatím platí jen pro úpravy povrchů, šrafy a spárořez.
 
+## Skrýt kategorii vybraného prvku
+
+Nemusíš hledat vrstvu ve stromu. Vyber prvek a v info boxu › *Zobrazení v okně* klikni na **Skrýt kategorii ▾**:
+
+1. Vyber, kde to má platit: **V tomto pohledu**, nebo **V celé sadě** (všechny její půdorysy, řezy i 3D, i nové).
+2. Vyber co: *Jen vybraný prvek*, *Všechny typu …*, *Kategorii Krov*, nebo nadřazenou kategorii (*Stěny a sloupy*).
+
+Kategorie skryje i prvky, které přidáš později; volba podle typu jen ty, které v projektu už jsou.
+
+**Vrátit:** tamtéž je řádek **Skryté kategorie (N)**. Rozbal ho, u každé je napsané, jestli ji skrývá pohled, nebo sada,
+a **Odkrýt** ji vrátí. Stejný seznam je v nabídce **Sada ▾** a ve 3D v liště pod *Skryté*. Je to tentýž stav jako ikona
+Skrytá v panelu Vrstvy. Vyzkoušej na [ukázce](ukazka:skryt-kategorii).
+
 ## Normální, šedá, skrytá
 
 Každý řádek stromu má **tři stavy**: **Normální**, **Šedá** a **Skrytá** – jako *Halftone* ve
@@ -96,6 +109,9 @@ V téže nabídce jsou v půdorysu i **Nastavení zobrazení…** a **Nastavení
 Vyzkoušej na ukázce [kuchyně se stavebními řezy a řezy nábytku](ukazka:hladiny).
 
 ## Ovládání přes AI
+
+Kategorii zadaného prvku AI skryje příkazem `view.hideCategoryOf` nebo v sadě `style.hideCategoryOf`, vrátí
+`view.unhideCategories` a `style.unhideCategories`; co je skryté, čte dotaz `view.hidden` (categories).
 
 AI přečte strom dotazem `layers.tree` (stav v pohledu, odkud je – pohled / sada, počty) a skrývá uzly
 příkazem `view.setLayerStates` (`mode`: `normal` / `halftone` = šedá / `hidden`; `null` místo stavu vrátí vrstvu

@@ -22,6 +22,8 @@ import {
   setHidden,
   unhideInView,
 } from '../../session/hidden.ts';
+import { hiddenCategoryRows } from '../../session/hide-category.ts';
+import { HiddenCategoryList, HideCategoryButton } from './HideCategory.tsx';
 import { SetHiddenList } from './SetHidden.tsx';
 
 /** Ať je poznat, že prvky neskrývá sada: přepnutí sady je nevrátí (rozhodnutí uživatele 2027-01-01). */
@@ -51,6 +53,7 @@ function HiddenButtons(p: { s: Session; viewId: Id; any: boolean; hidden: number
           Skrýt v sadě
         </button>
       )}
+      {p.any && <HideCategoryButton s={s} />}
       {p.hidden > 0 && (
         <button
           data-testid="view-unhide-all"
@@ -79,7 +82,7 @@ export function TempSection({ s }: { s: Session }) {
   const any = selectedElements(s).length > 0;
   const hidden = hiddenIn(s, viewId).length;
   const set = setHidden(s);
-  if (!any && !temp && !hidden && !set?.ids.length) return null;
+  if (!any && !temp && !hidden && !set?.ids.length && !hiddenCategoryRows(s).length) return null;
   return (
     <section data-testid="temp-section">
       <h2>Zobrazení v okně{is3DFocused(s) ? ' (3D)' : ''}</h2>
@@ -116,6 +119,7 @@ export function TempSection({ s }: { s: Session }) {
         )}
       </div>
       <SetHiddenList s={s} />
+      <HiddenCategoryList s={s} />
     </section>
   );
 }

@@ -51,6 +51,8 @@ Vyzkoušej ve scéně [Sada v liště podle okna](ukazka:sada-okna).
 - **Skrývá sada (N)**: info box ukáže seznam, u každého prvku je **Odkrýt**. Všechno najednou vrátí nabídka Sada ▾.
   Seznam patří projektu: do balíčku, šablony ani jiného projektu se sadou nejde. Vyzkoušej ve scéně
   [Skrýt v sadě](ukazka:skryt-v-sade).
+- **Celou kategorii** (všechny trámy, všechny židle) nebo všechny prvky stejného typu skryje **Skrýt kategorii ▾** u výběru,
+  viz [Vrstvy](napoveda:vrstvy).
 - **Pracovní okno v sadě…** dole v nabídce otevře pracovní okno podlaží; pohled zůstane, jak je.
 
 ## Seznamy Projekt a Pohledy

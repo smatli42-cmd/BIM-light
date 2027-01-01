@@ -10,11 +10,19 @@ import {
   unhideInSet,
   unhideInView,
 } from '../session/hidden.ts';
+import { hiddenCategoryRows, type HiddenCategoryRow } from '../session/hide-category.ts';
 import { selectedElements } from '../session/temporary.ts';
 import { BarMenu, type MenuItem } from '../ui/bottom/BarMenu.tsx';
 import { IconButton } from '../ui/icons/Icon.tsx';
 import { toggleReveal } from './reveal.ts';
 import { active3d, view3d } from './state.ts';
+
+const categoryItem = (c: HiddenCategoryRow): MenuItem => ({
+  label: `Odkrýt – ${c.name} (${c.where})`,
+  testid: `view3d-category-unhide-${c.name}`,
+  keepOpen: true,
+  onPick: () => void c.unhide(),
+});
 
 /** Seznam skrytých prvků 3D pohledu: Odkrýt jednotlivě, Odkrýt vše. */
 function HiddenList({ s }: { s: Session }) {
@@ -22,7 +30,8 @@ function HiddenList({ s }: { s: Session }) {
   const hidden = hiddenLabels(s, viewId);
   const set = setHidden(s, active3d(s).styleId);
   const bySet = set?.labels() ?? [];
-  if (!hidden.length && !bySet.length) return null;
+  const categories = hiddenCategoryRows(s);
+  if (!hidden.length && !bySet.length && !categories.length) return null;
   const items: MenuItem[] = hidden.map((h) => ({
     label: `Odkrýt – ${h.label}`,
     testid: `view3d-unhide-${h.id}`,
@@ -47,12 +56,13 @@ function HiddenList({ s }: { s: Session }) {
   }));
   return (
     <BarMenu
-      label={`Skryté: ${hidden.length + bySet.length}`}
-      title="Prvky skryté v tomto 3D pohledu"
+      label={`Skryté: ${hidden.length + bySet.length + categories.length}`}
+      title="Prvky a kategorie skryté v tomto 3D pohledu"
       testid="view3d-hidden"
       sections={[
         ...(hidden.length ? [{ title: 'Skryté v pohledu', items }, { items: [all, save] }] : []),
         ...(inSet.length ? [{ title: `Skrývá sada ${set?.name ?? ''}`, items: inSet }] : []),
+        ...(categories.length ? [{ title: 'Skryté kategorie', items: categories.map(categoryItem) }] : []),
       ]}
     />
   );

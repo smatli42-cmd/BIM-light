@@ -3,6 +3,7 @@
 import { switcherStyles, workingViewOf, type Id, viewDiff } from '@bim-light/core';
 import { useState } from 'preact/hooks';
 import { hiddenIn, saveHiddenToSet, setHidden, unhideInSet, unhideInView } from '../../session/hidden.ts';
+import { hiddenCategoryRows } from '../../session/hide-category.ts';
 import { oneStep } from '../../session/history.ts';
 import type { Session } from '../../session/session.ts';
 import { openWorkingSet, switchSet } from '../../session/sets.ts';
@@ -69,6 +70,37 @@ function WorkingItems({ s, close }: { s: Session; close: () => void }) {
             testid="working-style"
             pick={(id) => (close(), openWorkingSet(s, id))}
           />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Skryté kategorie okna: klik je odkryje tam, kde jsou skryté (v pohledu, nebo v sadě). */
+function CategoryItems({ s, close }: { s: Session; close: () => void }) {
+  const [open, setOpen] = useState(false);
+  const rows = hiddenCategoryRows(s);
+  if (!rows.length) return null;
+  return (
+    <>
+      <MenuItem
+        testid="set-categories"
+        label={`Skryté kategorie (${rows.length})…`}
+        title="Celé kategorie, které se v tomto okně nekreslí"
+        sub
+        onClick={() => setOpen(!open)}
+      />
+      {open && (
+        <div class="set-working-list">
+          {rows.map((r) => (
+            <MenuItem
+              key={r.layerId}
+              testid={`set-category-unhide-${r.name}`}
+              label={`Odkrýt ${r.name}`}
+              title={r.hint}
+              onClick={() => (close(), r.unhide())}
+            />
+          ))}
         </div>
       )}
     </>
@@ -159,6 +191,7 @@ export function SetMenu({ s }: { s: Session }) {
               <SetItems s={s} set={ws.view.styleId} testid="style" pick={(id) => (close(), ws.pick(id))} />
               <MenuSep />
               <ViewItems s={s} ws={ws} close={close} />
+              <CategoryItems s={s} close={close} />
             </>
           )}
           <MenuItem

@@ -2,16 +2,17 @@
 // co je ručně skryté v pohledu: v jiné sadě se pak prvky zase kreslí. Mění jen zobrazení, ne prvky.
 import type { Id } from '../../ids/index.ts';
 import { hideableIds, withHidden, withoutHidden } from '../../view/hidden.ts';
+import { withSameType } from '../../view/hidden-category.ts';
 import { storedSetHidden, withSetHidden } from '../../view/set-hidden.ts';
 import { itemOf } from '../../rules/items.ts';
 import { styleOf } from '../lookup.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
-import { ELEMENT_IDS, hiddenOf, putHidden, setOfView } from './hidden.ts';
+import { ELEMENT_IDS, hiddenOf, putHidden, SAME_TYPE, setOfView } from './hidden.ts';
 
 const STYLE_ID = { ...S.id, description: 'id sady (stylu) – style.summary' };
 
-export const styleHideElements = defineCommand<{ styleId: Id; elementIds: Id[] }>({
+export const styleHideElements = defineCommand<{ styleId: Id; elementIds: Id[]; sameType?: boolean }>({
   name: 'style.hideElements',
   label: 'Skrýt v sadě',
   description:
@@ -19,12 +20,16 @@ export const styleHideElements = defineCommand<{ styleId: Id; elementIds: Id[] }
     'V jiných sadách zůstanou vidět. Jen pro jeden pohled: view.hideElements. Zpět: style.unhideElements; seznam: view.hidden.',
   group: 'Zobrazení',
   params: S.object(
-    { styleId: STYLE_ID, elementIds: { type: 'array', items: S.id, description: ELEMENT_IDS } },
+    {
+      styleId: STYLE_ID,
+      elementIds: { type: 'array', items: S.id, description: ELEMENT_IDS },
+      sameType: SAME_TYPE,
+    },
     ['styleId', 'elementIds'],
   ),
   run(model, p) {
     const { id } = styleOf(model, p.styleId);
-    const ok = hideableIds(model, p.elementIds);
+    const ok = hideableIds(model, p.sameType ? withSameType(model, p.elementIds) : p.elementIds);
     if (ok.ids.length === 0) fail('invalid', ok.reason);
     return { model: withSetHidden(model, id, withHidden(storedSetHidden(model, id), ok.ids)) };
   },

@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Id } from '../../ids/index.ts';
 import { kindsScene } from '../../testing/kinds-scene.ts';
+import { categoryLayers } from '../../view/hidden-category.ts';
 import { createCoreRegistry } from '../all.ts';
 
 const R = 'navrh-sablony-pohledy 3.4 (nález SP2-1)';
@@ -17,6 +18,7 @@ function scene() {
   return { f, viewId, comboId, layerId };
 }
 type Scene = ReturnType<typeof scene>;
+const aWall = (s: Scene) => Object.values(s.f.model.elements).find((e) => e.category === 'wall')!.id;
 
 const LOCKED: Record<string, (s: Scene) => object> = {
   'display.setItems': (s) => ({ viewId: s.viewId, items: {} }),
@@ -30,6 +32,12 @@ const LOCKED: Record<string, (s: Scene) => object> = {
   'view.setPhaseFilter': (s) => ({ viewId: s.viewId, filterId: null }),
   'view.loadSettings': (s) => ({ viewId: s.viewId, fromViewId: s.f.viewId }),
   'view.setRules': (s) => ({ viewId: s.viewId, ruleIds: [] }),
+  'view.hideCategoryOf': (s) => ({ viewId: s.viewId, elementIds: [aWall(s)] }),
+  'view.unhideCategories': (s) => {
+    const styleId = s.f.model.views[s.viewId]!.styleId;
+    s.f.run('style.hideCategoryOf', { styleId, elementIds: [aWall(s)], viewId: s.viewId });
+    return { viewId: s.viewId, layerIds: categoryLayers(s.f.model, [aWall(s)]) };
+  },
 };
 
 /** Proč zámek příkazu nebrání. */
@@ -68,6 +76,7 @@ const EXEMPT: Record<string, string> = {
   'view.resetToStyle': 'ruší úpravy – zamčený pohled žádné nemá',
   'view.resetOverrides': 'ruší úpravy – zamčený pohled žádné nemá',
   'style.saveFromView': 'z pohledu jen čte',
+  'style.hideCategoryOf': 'mění sadu; zamčený pohled vlastní stav vrstev nemá, změní se s ní',
   'style.applyViewOverrides': 'přesouvá úpravy do stylu – zamčený pohled žádné nemá',
   'layerCombination.create': 'z pohledu jen čte',
   'layerCombination.save': 'z pohledu jen čte',
