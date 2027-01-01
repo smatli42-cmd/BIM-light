@@ -9,6 +9,7 @@ import { getWall } from '../../wall/queries.ts';
 import { wallProperties } from '../../wall-props/resolve.ts';
 import type { Wall } from '../../wall/types.ts';
 import { panelsOf } from '../../panel-grid/edit.ts';
+import type { WindowType } from '../types.ts';
 import { fillPlace, planPoint } from '../place.ts';
 import { shadingBar } from './setting.ts';
 
@@ -27,11 +28,14 @@ function outwardOf(m: Model, o: Opening): Vec2 | null {
 }
 
 /** Okno, nebo prosklené dveře bez dveřního křídla (balkonové); vchod se nestíní. */
-function isGlazed(m: Model, o: Opening): boolean {
-  const t = o.fill && m.windowTypes[o.fill.typeId];
-  if (!t) return false;
+export function isGlazedType(t: WindowType): boolean {
   const panels = panelsOf(t.grid);
   return t.kind === 'window' || panels.every((p) => p.fill === 'glass' && p.op !== 'door');
+}
+
+function isGlazed(m: Model, o: Opening): boolean {
+  const t = o.fill && m.windowTypes[o.fill.typeId];
+  return !!t && isGlazedType(t);
 }
 
 export interface FacadeWindows {

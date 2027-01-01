@@ -16,6 +16,7 @@ import { assertOpenings, OPENING_IDS, openingOf } from '../opening/shared.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
 import { resolveType, TEMPLATE_KEY } from './shared.ts';
+import { isGlazedType } from '../../window/shading/facade.ts';
 import { fillKind, nextTag } from '../../window/tags.ts';
 
 /** Strana otvírání: líc blíž ke středu stěn podlaží (u obvodové stěny vnitřní líc). */
@@ -131,6 +132,7 @@ function filled(m: Model, o: Opening, t: WindowType, fill: Partial<OpeningFill>)
   const wall = wallOf(m, o.hostId);
   // Označení, typ popisky a její čára zůstanou při záměně typu stejného druhu.
   const same = o.fill && fillKind(m, o) === t.kind ? o.fill : undefined;
+  const shading = o.fill?.shading;
   const openSide = fill.openSide ?? o.fill?.openSide ?? defaultOpenSide(m, wall, o.offset + o.width / 2);
   return {
     ...o,
@@ -146,8 +148,8 @@ function filled(m: Model, o: Opening, t: WindowType, fill: Partial<OpeningFill>)
       tag: same?.tag ? same.tag : nextTag(m, t.kind),
       ...(same?.labelTypes ? { labelTypes: same.labelTypes } : {}),
       ...(same?.tagLeader !== undefined ? { tagLeader: same.tagLeader } : {}),
-      // Stínění kusu patří místu na fasádě, záměna typu ho nesmaže.
-      ...(same?.shading !== undefined ? { shading: same.shading } : {}),
+      // Stínění kusu patří místu na fasádě: nesmaže ho ani záměna okna za balkonové dveře, jen vchod se nestíní.
+      ...(shading !== undefined && (same || isGlazedType(t)) ? { shading } : {}),
     },
   };
 }

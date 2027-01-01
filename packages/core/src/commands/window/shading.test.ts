@@ -63,6 +63,18 @@ describe(`${T}: příkaz window.setShading`, () => {
     expect(s.op().fill?.shading).toEqual({ kind: 'Z-90' });
   });
 
+  it(`${T} / záměna okna za balkonové dveře a zpět stínění kusu nesmaže, vchodové dveře se nestíní`, () => {
+    const s = shadingSetup();
+    s.shade({ kind: 'Z-90' });
+    s.f.run('opening.update', { openingIds: [s.id], sill: 0 });
+    for (const template of ['dvere-balkonove', 'okno-2k']) {
+      s.f.run('opening.setFill', { openingIds: [s.id], template });
+      expect(s.op().fill?.shading, template).toEqual({ kind: 'Z-90' });
+    }
+    s.f.run('opening.setFill', { openingIds: [s.id], template: 'dvere-vchodove' });
+    expect(s.op().fill?.shading).toBeUndefined();
+  });
+
   it(`${T} / materiál izolace za kastlíkem je hlídaný odkaz: drží materiál a celistvost ho kontroluje`, () => {
     const s = shadingSetup();
     const materialId = Object.values(s.f.model.materials).find((m) => m.category === 'Kov')!.id;
