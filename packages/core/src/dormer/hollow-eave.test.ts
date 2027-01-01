@@ -140,6 +140,40 @@ describe(P, () => {
     expect(JSON.stringify(drawRoofs(s.f.model, view))).toBe(plan);
   });
 
+  it(`${P}: typ s prknem jen na okapu – boční prkna vikýře v půdorysu nepřibudou`, () => {
+    const s = scene({ eave: 'roof' });
+    s.f.run('roofType.setEdgeProfiles', { typeId: 'roof-type-tiles-240', fascia: { edges: 'eave' } });
+    const view = Object.values(s.f.model.views).find((v) => v.storeyId === s.f.storeyId)!;
+    const lines = () => drawRoofs(s.f.model, view).length;
+    const was = lines();
+    s.f.run('dormer.update', { dormerId: s.id, eave: 'hollow' });
+    expect(lines()).toBe(was);
+  });
+
+  it(`${P}: nižší čelo, než dovolí změněná střecha, nebrání jiným úpravám vikýře ani typu střechy`, () => {
+    const s = scene({ eaveHeight: 247 });
+    const typeId = 'roof-type-tiles-240';
+    const overhang = (p: object) => s.f.run('roofType.setOverhang', { typeId, ...p });
+    s.f.run('dormer.update', { dormerId: s.id, slope: 3 });
+    const { bottom, top } = s.eave();
+    expect(top - bottom).toBeGreaterThan(247);
+    s.f.run('dormer.update', { dormerId: s.id, along: 5500 });
+    overhang({ eave: { placement: 'hollow', height: 110 } });
+    s.f.run('roof.update', { roofIds: [s.roofId], slope: 45 });
+    const eave = { placement: 'hollow', height: 110 };
+    expect(s.f.editor.execute('roofType.setOverhang', { typeId, eave }).ok).toBe(false);
+    overhang({ rafterWidth: 90 });
+  });
+
+  it(`${P}: materiál prken, který drží jen zamčená střecha, nejde smazat bez náhrady`, () => {
+    const s = scene({ eave: 'roof' });
+    const materialId = Object.keys(s.f.model.materials)[0]!;
+    const [own] = s.f.run('material.duplicate', { materialId });
+    s.f.run('dormer.update', { dormerId: s.id, eave: 'hollow', eaveMaterialId: own });
+    s.f.run('dormer.detach', { dormerIds: [s.id] });
+    expect(s.f.editor.execute('material.delete', { materialId: own }).ok).toBe(false);
+  });
+
   it(`${P}: podhled pod horní hranou okna v čele program oznámí`, () => {
     const s = scene();
     s.f.run('dormer.delete', { dormerIds: [s.id] });

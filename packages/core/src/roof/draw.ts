@@ -123,8 +123,9 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
   }
   // Čelní prkno a žlab (STAV-strechy P3): obrys shora položkami hran střechy.
   // Čelo dutého okapu půdorys nemění (navrh-podkrovi-detaily 3): obrys má jen prkno, které zapíná typ.
-  const boards = !!model.roofTypes[roof.typeId]?.edgeProfiles?.fascia;
-  const profiles = roofEdgeSolids(model, roof, geo).filter((s) => boards || s.profile !== 'fascia');
+  const boards = model.roofTypes[roof.typeId]?.edgeProfiles?.fascia?.edges;
+  const own = (edge: string) => boards === 'eave-gable' || (boards === 'eave' && edge === 'eave');
+  const profiles = roofEdgeSolids(model, roof, geo).filter((s) => s.profile !== 'fascia' || own(s.edge));
   for (const o of profileOutlines(profiles))
     for (const [p, q, above] of split(o.a, o.b, cut)) out.push(...seen(p, q, above, o.role));
   // Otvor ve střeše (vikýř, komín): obrys na horním líci – pod rovinou řezu plně, nad ní čárkovaně.

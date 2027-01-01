@@ -67,7 +67,9 @@ export const dormerUpdate = defineCommand<UpdateParams>({
     const roof = roofOf(model, d.roofId);
     const geo = dormerGeometry(model, roof, next);
     if (typeof geo === 'string') return fail('invalid', geo);
-    const low = dormerEaveProblem(model, roof, next, geo);
+    // Jen když se okap zadává: nejmenší výšku mohla zvýšit hlavní střecha nebo typ a čelo se pak zvedne samo.
+    const eave = [rest.eave, rest.eaveHeight, rest.eaveBoard].some((v) => v !== undefined);
+    const low = eave ? dormerEaveProblem(model, roof, next, geo) : null;
     if (low) fail('invalid', low);
     const m = generateDormer({ ...model, dormers: { ...model.dormers, [d.id]: next } }, next, ctx.newId);
     const warning = dormerEaveInfo(m, next)?.warning;

@@ -107,7 +107,8 @@ export const roofTypeSetOverhang = defineCommand<{
       gable: soffitOf(model, p.gable, old.gable, true),
     };
     const next = { ...model, roofTypes: { ...model.roofTypes, [t.id]: { ...t, overhang } } };
-    checkHollow(next, t.id, overhang.eave);
+    // Jen když se okap zadává: nejmenší výšku mohl zvýšit sklon nebo skladba a čelo se pak zvedne samo.
+    if (p.eave) checkHollow(next, t.id, overhang.eave);
     return { model: next };
   },
 });

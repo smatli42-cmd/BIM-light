@@ -26,6 +26,8 @@ function compute(m: Model, roof: Roof): [number, number][] {
   const eaves = g.planes.filter((p) => !g.edges[p.edge]?.gable);
   for (const w of allWalls(m)) {
     if (w.variant.kind !== 'main' && JSON.stringify(w.variant) !== JSON.stringify(roof.variant)) continue;
+    // Bouraná stěna podhled nové střechy nezkrátí.
+    if (w.status === 'demolished' && roof.status !== 'demolished') continue;
     let pts: ReturnType<typeof wallFootprint> | null = null;
     for (const p of eaves) {
       const e = g.edges[p.edge];
