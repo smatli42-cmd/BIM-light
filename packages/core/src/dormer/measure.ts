@@ -3,7 +3,7 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Roof } from '../roof/types.ts';
-import { dormerGeometry, type DormerGeometry } from './geometry.ts';
+import { dormerGeometry, unplacedGeometry, type DormerGeometry } from './geometry.ts';
 import { dormerParts, type DormerParts } from './parts.ts';
 import { along, inward, type DormerPieces } from './recognize.ts';
 import { DEFAULT_DORMER, DORMER_LIMITS, type Dormer, type DormerPart, type DormerSettings } from './types.ts';
@@ -105,9 +105,15 @@ export interface Measured {
   readonly parts: DormerParts;
   /** Díly, které jsou jiné než spočítané (ručně upravené). */
   readonly changed: readonly DormerPart[];
+  /** Vikýř s těmito mírami se do roviny střechy nevejde (text proč); díly jsou spočítané jen pro porovnání. */
+  readonly problem?: string;
 }
 
-/** Vikýř s mírami z dílů; text = geometrie nevychází (`changedParts` řekne, které díly se liší). */
+/** Poloha, která do střechy vyjde, má přednost; pak ta, kde se liší nejmíň dílů. */
+const better = (a: Measured, b: Measured) =>
+  !a.problem === !b.problem ? a.changed.length < b.changed.length : !a.problem;
+
+/** Vikýř s mírami z dílů; text = geometrie nevychází vůbec (`changedParts` řekne, které díly se liší). */
 export function measureDormer(
   m: Model,
   p: DormerPieces,
@@ -130,7 +136,7 @@ export function measureDormer(
       settings: settingsAt(p, typeId, at),
       removed: [],
     };
-    const g0 = dormerGeometry(m, p.main, first);
+    const g0 = unplacedGeometry(m, p.main, first);
     if (typeof g0 === 'string') {
       problem = g0;
       continue;
@@ -138,15 +144,17 @@ export function measureDormer(
     const high = withFrontHeight(first, p.roof, g0);
     const g1 = dormerGeometry(m, p.main, high);
     const dormer = typeof g1 === 'string' ? high : asRidge(m, p.main, high, g1);
-    const geometry = dormerGeometry(m, p.main, dormer);
+    const geometry = unplacedGeometry(m, p.main, dormer);
     if (typeof geometry === 'string') {
       problem = geometry;
       continue;
     }
     const parts = dormerParts(p.main, dormer, geometry, ids);
     const changed = changedParts(parts);
-    if (!best || changed.length < best.changed.length) best = { dormer, geometry, parts, changed };
-    if (!changed.length) break;
+    const placed = dormerGeometry(m, p.main, dormer);
+    const now = { dormer, geometry, parts, changed, ...(typeof placed === 'string' && { problem: placed }) };
+    if (!best || better(now, best)) best = now;
+    if (!changed.length && !now.problem) break;
   }
   return best ?? problem;
 }

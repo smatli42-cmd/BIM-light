@@ -40,6 +40,11 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
   a konec obložení jsou v pohledu jedna plocha bez čáry, Kontrola nehlásí trám zakrytý kaslíkem v rohu do L ani trám, který
   u hrany podhledu jen končí (`beam-box/protrude-corner.test.ts`).
   Čára mizí jen u paty a jen vůči střeše pod zdí; horní a svislé hrany zdi zůstávají (`section/occlude-lined.test.ts`).
+- Volný konec čela u pozednice (nález z vydání 6): obklad nebo omítka zahnutá přes čelo zdi jde až pod střechu a zakryje výplň i konec
+  pozednice. Pozednice vytažená skrz obklad má v něm otvor jen ve svém průřezu (`wall-roof/plate-cap.test.ts`).
+- Složit zpět na vikýř říká, co nesedí (nález z vydání 6): chybějící stěnu, která na místě stojí, ale není připojená nebo je moc
+  daleko, a u dílů míru v modelu, spočítanou a rozdíl. Šířku, která v modelu stojí, odmítne tehdy, když je střecha vikýře
+  nakreslená kratší, než vychází ze sklonu a výšky – spočítaná by přešla přes nároží (`dormer/compose-why.test.ts`).
 
 ### Složit zpět na vikýř (docs/navrh-podkrovi-detaily.md 4, 2027-01-01) – scéna `?ukazka=slozit-vikyr`
 

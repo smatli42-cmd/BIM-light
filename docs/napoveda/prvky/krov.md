@@ -101,7 +101,7 @@ Vyzkoušej na [kusovníku a výkresech krovu](ukazka:krov-kusovnik).
   a obklad vně jdou až pod bednění, místo kolem pozednice vyplní izolace (ve výkazu *výplň kolem pozednice*)
   a krokev v přesahu začne až před izolací zdi. Nic se nenastavuje. Jinak to chceš jen někde: vyber zdi →
   *Výška a úroveň* → *Nosná vrstva u pozednice: ke sklonu* (podoba do vydání 5), *Vrstvy vně nosné: pod krokve*,
-  *Místo kolem pozednice: bez výplně*. Kontrola upozorní na pozednici mimo zdivo a na dvě různě vysoké nad jednou zdí.
+  *Místo kolem pozednice: bez výplně*. Na volném konci zdi výplň zakryje omítka nebo obklad, který tam zahne přes čelo. Kontrola upozorní na pozednici mimo zdivo a na dvě různě vysoké nad jednou zdí.
 - **Věnec na zdi:** vyber zdi → *Vlastnosti* → zaškrtni *Věnec* (výška 250, železobeton). Je v šířce nosné vrstvy, drží na
   vršku zdi a pod pozednicí končí jejím spodkem; když zeď zvýšíš, posune se s ní. Izolace a omítka jdou před ním. Délku
   a objem dá výkaz *Věnce* (Obsah → Výkazy → nový výkaz → *Věnce na zdech*), zdivo se o beton zmenší. Okno, které do věnce

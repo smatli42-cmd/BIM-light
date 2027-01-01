@@ -180,6 +180,12 @@ function placeProblem(
 
 /** Geometrie vikýře, nebo text chyby (rovina neexistuje, vikýř nevychází do roviny, strmý sklon). */
 export function dormerGeometry(model: Model, roof: Roof, d: Dormer): DormerGeometry | string {
+  const g = unplacedGeometry(model, roof, d);
+  return typeof g === 'string' ? g : (placeProblem(g) ?? g);
+}
+
+/** Totéž bez kontroly, že se vikýř do roviny střechy vejde (proč nejde složit zpět, compare.ts). */
+export function unplacedGeometry(model: Model, roof: Roof, d: Dormer): DormerGeometry | string {
   const g = roofGeometry(model, roof);
   const edge = g.edges[d.edge];
   const plane = g.planes.find((p) => p.edge === d.edge);
@@ -211,8 +217,6 @@ export function dormerGeometry(model: Model, roof: Roof, d: Dormer): DormerGeome
   const baseOffset = facade ? main.bottom - main.top : 0;
   const sizes = { s0, s1, vf, tw, tc, ...lv, vOpen, vRidge, baseOffset };
   const geo = { edge, plane, elevation, facade, tanMain, tanDormer, at: pointAt(edge), ...sizes };
-  const where = placeProblem(geo);
-  if (where) return where;
   const back = backPlane(model, roof, d, geo.at((s0 + s1) / 2, vRidge + 50));
   return { ...geo, back, spec, slope: (Math.atan(tanDormer) * 180) / Math.PI };
 }

@@ -12,6 +12,7 @@ import type { Opening } from '../opening/types.ts';
 import type { Roof } from '../roof/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { CEILING_KEY, flatCeiling } from './ceiling-part.ts';
+import { describeChanges, shorterRoof } from './compare.ts';
 import { nextDormerMark, putDormerType } from './dormer-type.ts';
 import { generateDormer } from './generate.ts';
 import { kneeGaps } from './knee-gap.ts';
@@ -163,7 +164,10 @@ export function composeDormer(model: Model, id: Id, newId: IdGenerator): Compose
   const base = { id: newId(), typeId: t.typeId, status: p.roof.status, variant: p.roof.variant };
   const x = measureDormer(t.model, p, base, changedParts(p));
   if (typeof x === 'string') return x;
-  if (x.changed.length > 3) return 'Díly k sobě jako vikýř nesedí: liší se víc než tři z pěti';
+  const why = () => describeChanges(t.model, p, x);
+  if (x.problem) return `${x.problem}. ${shorterRoof(p, x)}${why()}`.trim();
+  if (x.changed.length > 3)
+    return `Díly k sobě jako vikýř nesedí: liší se víc než tři z pěti (${x.changed.length}). ${why()}`;
   const link = (key: DormerPart) => ({
     generator: { generatorId: x.dormer.id, locked: x.changed.includes(key), key },
   });

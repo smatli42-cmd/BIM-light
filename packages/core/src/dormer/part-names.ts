@@ -8,3 +8,7 @@ export const PART_NAMES: Readonly<Record<DormerPart, string>> = {
   roof: 'střecha vikýře',
   hole: 'otvor v hlavní střeše',
 };
+
+/** Název na začátku věty. */
+export const partTitle = (key: DormerPart): string =>
+  PART_NAMES[key].charAt(0).toUpperCase() + PART_NAMES[key].slice(1);

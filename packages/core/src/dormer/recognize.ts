@@ -11,7 +11,8 @@ import { roofEdgeLines, type EdgeLine } from '../roof/edge-lines.ts';
 import { roofGeometry } from '../roof/planes.ts';
 import { allRoofs, findRoof } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
-import { PART_NAMES } from './part-names.ts';
+import { LOOK, whyNot, type Candidate } from './missing.ts';
+import { PART_NAMES, partTitle } from './part-names.ts';
 import { insidePoly } from '../roof-frame/spec.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
 import type { Wall } from '../wall/types.ts';
@@ -120,15 +121,18 @@ function dormerRoofOf(m: Model, id: Id): Found | null {
  * Volné rovné stěny vikýře: vršek drží na jeho střeše, nebo spodek stojí na hlavní. Nadezdívka pod čelem ani příčka
  * v podkroví nic z toho nemá, za díl vikýře se nevezme.
  */
-const wallsUnder = (m: Model, roof: Roof, main: Roof): Wall[] =>
+const isUnder = (e: Wall, roof: Roof, main: Roof): boolean =>
+  e.roofAttach ? e.roofAttach.roofId === roof.id : e.roofBase?.roofId === main.id;
+
+/** Volné rovné stěny podlaží se stejnou variantou jako střecha vikýře. */
+const freeWalls = (m: Model, roof: Roof): Wall[] =>
   Object.values(m.elements).filter(
     (e): e is Wall =>
       e.category === 'wall' &&
       !e.generator &&
       e.path.kind === 'line' &&
       e.storeyId === roof.storeyId &&
-      sameData(e.variant, roof.variant) &&
-      (e.roofAttach ? e.roofAttach.roofId === roof.id : e.roofBase?.roofId === main.id),
+      sameData(e.variant, roof.variant),
   );
 
 /** Je díl `id` kusem něčeho, co vypadá jako odpojený vikýř? Podle toho se nabídne složení. */
@@ -137,6 +141,27 @@ export function maybeDormerPart(m: Model, id: Id): boolean {
   if ((e ?? m.slabOpenings[id] ?? m.ceilings[id])?.generator) return false;
   if (e?.category === 'wall' && e.roofBase) return true;
   return !!dormerRoofOf(m, id);
+}
+
+interface Nearest {
+  readonly wall: Wall | undefined;
+  readonly all: readonly Candidate[];
+}
+
+/** „Chybí čelo vikýře, otvor v hlavní střeše“ a u stěn, proč ta na jejich místě neplatí. */
+function missingText(
+  m: Model,
+  roofId: Id,
+  walls: Readonly<Record<'front' | 'cheekA' | 'cheekB', Nearest>>,
+  noHole: boolean,
+): string {
+  const lost = (['front', 'cheekA', 'cheekB'] as const).filter((k) => !walls[k].wall);
+  const names = [...lost.map((k) => PART_NAMES[k]), ...(noHole ? [PART_NAMES.hole] : [])];
+  const why = lost.flatMap((k) => {
+    const text = whyNot(m, roofId, walls[k].all, NEAR);
+    return text ? [`${partTitle(k)}: ${text}`] : [];
+  });
+  return [`Chybí ${names.join(', ')}`, ...why].join('. ');
 }
 
 /** Najde díly vikýře, ke kterému patří `id`; text = proč to nejde. Levá a pravá je při pohledu na čelo zvenku. */
@@ -151,19 +176,20 @@ export function dormerPieces(m: Model, id: Id): DormerPieces | string {
   const ss = roof.outline.map((p) => along(edge, p));
   const vs = roof.outline.map((p) => inward(edge, p));
   const [s0, s1, v0, v1] = [Math.min(...ss), Math.max(...ss), Math.min(...vs), Math.max(...vs)];
-  const walls = wallsUnder(m, roof, main).map((w) => {
+  const walls = freeWalls(m, roof).map((w) => {
     const [a, b] = [w.path.start, w.path.end];
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     const across = Math.abs(cross(norm(sub(b, a)), edge.d));
     return { w, across, length: dist(a, b), s: along(edge, mid), v: inward(edge, mid) };
   });
-  const nearest = (score: (x: (typeof walls)[number]) => number | null): Wall | undefined =>
-    walls
-      .flatMap((x) => {
-        const d = score(x);
-        return d !== null && d <= NEAR ? [{ w: x.w, d }] : [];
-      })
-      .sort((a, b) => a.d - b.d)[0]?.w;
+  const nearest = (score: (x: (typeof walls)[number]) => number | null): Nearest => {
+    const all = walls.flatMap((x) => {
+      const d = score(x);
+      return d !== null && d <= LOOK ? [{ w: x.w, d, length: x.length }] : [];
+    });
+    const fits = all.filter((x) => x.d <= NEAR && isUnder(x.w, roof, main)).sort((a, b) => a.d - b.d);
+    return { wall: fits[0]?.w, all };
+  };
   const front = nearest((x) =>
     x.across < 0.02 && x.length < s1 - s0 + 2 * NEAR && x.s > s0 && x.s < s1 ? Math.abs(x.v - v0) : null,
   );
@@ -171,12 +197,8 @@ export function dormerPieces(m: Model, id: Id): DormerPieces | string {
     nearest((x) => (x.across > 0.98 && x.v > v0 - NEAR && x.v < v1 + NEAR ? Math.abs(x.s - s) : null));
   const [cheekA, cheekB] = [cheek(s0), cheek(s1)];
   const hole = holeUnder(m, roof, main.id);
-  const missing = [
-    ...(front ? [] : [PART_NAMES.front]),
-    ...(cheekA ? [] : [PART_NAMES.cheekA]),
-    ...(cheekB ? [] : [PART_NAMES.cheekB]),
-    ...(hole ? [] : [PART_NAMES.hole]),
-  ];
-  if (!front || !cheekA || !cheekB || !hole) return `Chybí ${missing.join(', ')}`;
-  return { main, edge, edgeIndex, roof, eave: shedEave(roof), front, cheekA, cheekB, hole };
+  if (!front.wall || !cheekA.wall || !cheekB.wall || !hole)
+    return missingText(m, roof.id, { front, cheekA, cheekB }, !hole);
+  const own = { front: front.wall, cheekA: cheekA.wall, cheekB: cheekB.wall };
+  return { main, edge, edgeIndex, roof, eave: shedEave(roof), ...own, hole };
 }
