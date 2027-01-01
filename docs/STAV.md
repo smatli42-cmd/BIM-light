@@ -2,7 +2,7 @@
 
 Jedna obrazovka. Aktualizuje **koordinátor jednou denně**; pracovní sessions sem nepíšou (historie je v `git log`
 a v popisech PR, rozhodnutí oblastí v `docs/STAV-<oblast>.md`). Stav do 2026-12-09 včetně Hotovo, Otevřené
-a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-31.
+a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2027-01-01.
 
 ## Teď
 
@@ -55,6 +55,11 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-31.
   čáru (`docs/STAV-skryt-caru.md`), kóta od prvního kliku, rámeček uloženého pohledu, styl z řezu a fasády, opravy z podkroví
   a zrychlení; [co je nového](revize/2027-01-01-vydani-5-co-je-noveho.md). Soubory z vydání 1 až 4 otevře beze ztráty; soubor
   uložený ve vydání 5 vydání 4 neotevře. Volba u kaslíku v šikmině je v něm vypnutá.
+- **Vydání 6 pracovní verze (1. 1. 2027 večer, formát 210, schválil uživatel):** zeď pod pozednicí a věnec, dutý okap, podhled
+  a složení vikýře (`docs/STAV-vikyr.md`), sada v liště podle okna, šedá řezaných částí a *Skrýt v sadě* (`docs/STAV-zobrazeni.md`),
+  kóty na osu, vrstvu a rám, opravy z podkroví ([zkouška](revize/2027-01-01-zkouska-vydani-6.md));
+  [co je nového](revize/2027-01-01-vydani-6-co-je-noveho.md). Soubory z vydání 1 až 5 otevře beze ztráty; soubor uložený ve
+  vydání 6 vydání 5 neotevře.
 - **V `main` od 28. a 29. 12. 2026 (schváleno):** podhledy P7 zařízení, P8 výpis a IFC, P9 kazety, lamely a akustika –
   hotové a natrvalo zapnuté (`docs/STAV-podhledy.md`).
 - **V `main` od 30. 12. 2026 (schváleno týž den, „Náhledy ano“):** podhled v podkroví P10 (formát 197) a podhled popsaný slovy P11
@@ -77,9 +82,8 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2026-12-31.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
-0. **Teď na řadě (od 1. 1. 2027):** objem místnosti se stropem jen nad její částí a stav nových základů podle fáze pohledu;
-   přitahování směru u dlouhých hran a mez obloukového pasu (obojí hotové); návrh zdi pod pozednicí, okapu
-   a vikýře jako celku (bez kódu). K zařazení: délková kóta na hranice vrstev a líce šikmé střechy v řezu (změna formátu).
+0. **Teď na řadě (od 1. 1. 2027 večer):** kóty na hranice vrstev a líc šikmé střechy v řezu (formát 211) a skrytí celé
+   kategorie prvků v pohledu nebo v sadě; obojí nejdřív jako ukázka ke schválení.
    Odloženo, dokud uživatel neřekne: situace S5, terén T3, základy Z5, zárubně O2, pouzdra O3.
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické
    prodloužení stěny k nosné desce; vazba střechy na obrys budovy.
