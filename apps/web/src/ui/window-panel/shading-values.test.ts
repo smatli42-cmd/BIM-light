@@ -22,4 +22,10 @@ describe(T, () => {
     });
     expect(wholeSetting({ kind: 'Z-90' }, false)).toMatchObject({ drawn: null, color: null });
   });
+
+  it('nálezy z praxe 1. 1. 2027 / žaluzie: starší Z-70 bez zapsané hloubky přenese na cíl svých 130, ne dnešních 120', () => {
+    expect(wholeSetting({ kind: 'Z-70' }, true).boxDepth).toBe(130);
+    expect(wholeSetting({ kind: 'Z-70', boxDepth: 120 }, true).boxDepth).toBe(120);
+    expect(wholeSetting({ kind: 'Z-90' }, true).boxDepth).toBeNull();
+  });
 });

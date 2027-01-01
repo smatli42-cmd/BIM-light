@@ -1,6 +1,7 @@
 // Hodnoty sekce Stínění (docs/navrh-venkovni-zaluzie.md): co mají vybraná okna společného a nastavení, které se
 // přenese na fasádu nebo na celý typ.
 import {
+  keptDepth,
   SHADING_CONTROL_NAMES,
   SHADING_DEFAULTS,
   SHADING_RAIL_NAMES,
@@ -50,13 +51,14 @@ const KEYS = Object.keys({
 
 /**
  * Celé nastavení pro příkaz. Typu stačí u chybějících `null` (= výchozí); kusy by s ním dědily ze svého typu, proto
- * dostanou výchozí hodnoty výslovně (`pieces`). Míry kastlíku výchozí hodnotu nemají, počítají se.
+ * dostanou výchozí hodnoty výslovně (`pieces`). Míry kastlíku výchozí hodnotu nemají, počítají se;
+ * jen starší žaluzie pošle svou hloubku, ať cíl nedostane dnešní výchozí.
  */
 export function wholeSetting(w: WindowShading, pieces: boolean): Record<string, unknown> {
   const { colorRef, ...rest } = SHADING_DEFAULTS;
   // Vlastní barva bez kódu odstínu: kód výchozí barvy k ní nepatří.
   const base: ShadingOptions = pieces ? { ...rest, ...(w.color ? {} : { colorRef }) } : {};
-  return Object.fromEntries(KEYS.map((k) => [k, w[k] ?? base[k] ?? null]));
+  return { ...Object.fromEntries(KEYS.map((k) => [k, w[k] ?? base[k] ?? null])), boxDepth: keptDepth(w) };
 }
 
 export interface Shown {

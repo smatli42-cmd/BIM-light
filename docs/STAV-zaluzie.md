@@ -42,3 +42,15 @@ a `window.facade`.
     protože patří jeho skladbě.
 19. **Známá mez:** když rovina půdorysu protne přímo kastlík (velmi nízké okno), půdorys nakreslí jeho obrys, ale izolaci pod ním
     nevyřízne. Řez, 3D i výkaz ji vyříznutou mají.
+20. **Hloubka kastlíku podle lamely** (nález z praxe 1. 1. 2027): uvnitř 130 mm pro Z-90 a C-80, 120 mm pro Z-70. Zdroje (čteno 1. 1. 2027):
+    - Isotra, technický manuál purenitového boxu, str. 14: vnitřní hloubka „pro většinu typů žaluzií“ 130 mm.
+    - Labona, [Jak funkčně zabudovat venkovní žaluzie](https://www.labona.cz/blog/jak-funkcne-zabudovat-venkovni-zaluzie-1): box bez izolace 160 pro
+      lamely 80 a 90 (po odečtení desek 2 × 15 uvnitř 130), 150 pro lamely 65 a 70 (uvnitř 120). Přiznaný box 130 pro 80, 140 pro 90.
+    - Univers, [Venkovní žaluzie v novostavbě](https://www.univers.cz/venkovni-zaluzie-v-novostavbe-6-veci-ktere-musi-byt-hotove-pred-zateplenim-jinak-se-bude-sekat-do-fasady/):
+      nejmenší hloubka kastlíku Z-70 120, C-80 130, Z-90 140 mm.
+
+    **Rozpor u Z-90:** 140 podle Univers a přiznaného boxu Labona, 130 podle Isotry a podomítkového boxu Labona. Univers neříká, jestli jde o vnitřní, nebo vnější
+    míru. Zůstává 130 ze schváleného návrhu; u konkrétní dodávky ověřit u výrobce.
+21. **Hloubka se zapisuje jen při založení stínění nebo změně lamely** a jen tam, kde se liší od dřívější společné hodnoty 130 (tedy u Z-70). Z-70 založená dřív ji
+    zapsanou nemá a zůstává na 130. Hloubku rovnou výchozí hodnotě své lamely bere program jako nezadanou a při změně lamely ji přenastaví.
+22. **Nabídka hloubky** je po 5 mm dolů, nejméně šířka lamely. Sama se nepoužije; příkaz stínění dál odmítne, dokud ji uživatel nebo AI nezadá.

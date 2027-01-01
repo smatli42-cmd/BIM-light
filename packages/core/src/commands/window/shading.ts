@@ -7,6 +7,8 @@ import type { Opening } from '../../opening/types.ts';
 import { openingReveal } from '../../reveal/build.ts';
 import { getWall } from '../../wall/queries.ts';
 import { windowTypeInstanceIds } from '../../window/describe.ts';
+import { depthOffer } from '../../window/shading/depth.ts';
+import { shadingOf, shadingProblemTexts } from '../../window/shading/describe.ts';
 import { facadeWindows } from '../../window/shading/facade.ts';
 import { shadingBar, shadingSetting } from '../../window/shading/setting.ts';
 import {
@@ -19,6 +21,7 @@ import {
 import { OPENING_IDS, openingOf } from '../opening/shared.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail, type CommandResult } from '../types.ts';
+import { keepPieces, withDepth } from './shading-depth.ts';
 import { putType, typeOf } from './shared.ts';
 
 const orNull = (schema: JsonSchema): JsonSchema => ({ oneOf: [schema, { type: 'null' }] });
@@ -34,7 +37,7 @@ export const SHADING_FIELDS: Record<keyof ShadingOptions, JsonSchema> = {
     ),
   ),
   boxHeight: size('výška kastlíku, null = podle svazku', 1000),
-  boxDepth: size('vnitřní hloubka kastlíku, null = podle druhu', 400),
+  boxDepth: size('vnitřní hloubka kastlíku, null = podle druhu: Z-90 a C-80 130, Z-70 120', 400),
   offset: size('odsazení kastlíku od obkladu nebo omítky', 500),
   frontBoard: size('čelní deska, null = jen pod omítkou', 100),
   board: size('horní a boční deska', 100),
@@ -89,7 +92,10 @@ function withType(old0: Model, typeId: Id, p: SetShading): Model {
   const bar = shadingBar(rest, false);
   if (bar) fail('invalid', `${rest.mark} ${rest.name}: ${bar}, stínění nejde`);
   const next = patched(old ?? {}, p.shading);
-  return putType(m, { ...rest, shading: { ...next, kind: next.kind ?? 'Z-90' } });
+  const asked = p.shading.boxDepth;
+  const shading = withDepth({ ...next, kind: next.kind ?? 'Z-90' }, { before: old ?? null, asked });
+  const out = putType(m, { ...rest, shading: { ...shading, kind: next.kind ?? 'Z-90' } });
+  return typeof asked !== 'number' && shading.boxDepth !== old?.boxDepth ? keepPieces(m, out, typeId) : out;
 }
 
 function withFill(m: Model, o: Opening, p: SetShading): Opening {
@@ -99,7 +105,13 @@ function withFill(m: Model, o: Opening, p: SetShading): Opening {
   if (p.byType) return { ...o, fill };
   if (!p.shading) return { ...o, fill: typed ? { ...fill, shading: null } : fill };
   const next = patched(old ?? {}, p.shading);
-  return { ...o, fill: { ...fill, shading: typed ? next : { ...next, kind: next.kind ?? 'Z-90' } } };
+  const put = (shading: ShadingOptions): Opening => ({ ...o, fill: { ...fill, shading } });
+  const own = withDepth(typed ? next : { ...next, kind: next.kind ?? 'Z-90' }, {
+    ...{ before: shadingSetting(m, o), typed, asked: p.shading.boxDepth },
+    stack: () => shadingOf(m, o)?.stack,
+    rolled: (s) => shadingOf(m, put(s))?.stack,
+  });
+  return put(own);
 }
 
 /** Proč stínění u okna nejde, nebo null. Kastlík se musí vejít před nosnou stěnu; tu ani překlad program neřeže. */
@@ -109,11 +121,12 @@ function obstacle(m: Model, o: Opening): string | null {
   const wall = getWall(m, o.hostId);
   const bar = shadingBar(t, wall.path.kind === 'arc' && Math.abs(wall.path.bulge) > 1e-9);
   if (bar) return `${bar}, stínění nejde`;
-  const room = openingReveal(m, o, wall)?.shading?.problems.find((x) => x.kind === 'room');
-  return room
-    ? `kastlík se před nosnou stěnu nevejde, chybí ${Math.ceil(room.by)} mm. ` +
-        'Zmenši hloubku kastlíku (boxDepth), nebo zvol přiznaný kastlík (mount: exposed).'
-    : null;
+  const b = openingReveal(m, o, wall)?.shading;
+  if (!b?.problems.some((x) => x.kind === 'room')) return null;
+  const why = shadingProblemTexts(b)[0] ?? '';
+  const offer = depthOffer(b);
+  const depth = offer ? `Nastav hloubku kastlíku (boxDepth: ${offer.depth}), nebo zvol` : 'Zvol';
+  return `${why.charAt(0).toLowerCase()}${why.slice(1)}. ${depth} přiznaný kastlík (mount: exposed).`;
 }
 
 const nameOf = (m: Model, o: Opening): string => {
@@ -159,7 +172,7 @@ export const windowSetShading = defineCommand<SetShading>({
     '(kind druh a lamela, mount provedení, míry kastlíku, rails lišty, drawn stažení, barva, ovládání); nový kus bez kind ' +
     'dostane Z-90, hodnota null = výchozí, u kusu podle typu. shading: null stínění odebere, byType: true zruší ' +
     'úpravy kusu (s typeId u všech kusů typu). Výšku svazku, kastlík, šířku žaluzie a výřez v izolaci program spočítá sám (window.list shading). ' +
-    'Nosnou stěnu ani překlad neřeže; kde se kastlík nevejde, příkaz odmítne. Jen obdélníková okna v přímé stěně.',
+    'Nosnou stěnu ani překlad neřeže; kde se kastlík nevejde, příkaz odmítne a řekne nejbližší hloubku, která se vejde, a zbylou izolaci. Jen obdélníková okna v přímé stěně.',
   group: 'Okno',
   params: S.object(
     {

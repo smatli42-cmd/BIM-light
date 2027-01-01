@@ -36,6 +36,7 @@ export {
   type WindowShading,
 } from './shading/types.ts';
 export type { ShadingBox } from './shading/box.ts';
+export { depthOffer, keptDepth, offerText, type DepthOffer } from './shading/depth.ts';
 export { shadingBar, shadingSetting, shadingValues } from './shading/setting.ts';
 export {
   SHADING_CONTROL_NAMES,

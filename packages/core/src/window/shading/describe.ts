@@ -7,6 +7,7 @@ import { openingReveal } from '../../reveal/build.ts';
 import { getWall } from '../../wall/queries.ts';
 import type { ShadingBox, ShadingProblem } from './box.ts';
 import { shadingConflicts } from './conflicts.ts';
+import { depthOffer, innerDepthOf, offerText, usualDepth } from './depth.ts';
 import { LIMITS } from './library.ts';
 import { shadingSetting } from './setting.ts';
 import type { ShadingControl, ShadingKind, ShadingMount, ShadingRails } from './types.ts';
@@ -40,8 +41,13 @@ const m2 = (n: number) => `${decimalText(n, 1)} m²`;
 const up = (n: number) => Math.ceil(n - 1e-6);
 
 const TEXTS: Readonly<Record<ShadingProblem['kind'], (by: number, b: ShadingBox) => string>> = {
-  room: (by) => `Kastlík se před nosnou stěnu nevejde, chybí ${up(by)} mm`,
+  room: (by, b) => {
+    const offer = depthOffer(b);
+    return `Kastlík se před nosnou stěnu nevejde, chybí ${up(by)} mm${offer ? `; ${offerText(b, offer)}` : ''}`;
+  },
   rear: (_by, b) => `Za kastlíkem zbývá jen ${Math.round(b.rear)} mm izolace`,
+  depth: (_by, b) =>
+    `Kastlík hluboký ${Math.round(innerDepthOf(b))} mm je pro ${b.values.kind} mělký, výrobci udávají ${usualDepth(b.values.kind)} mm`,
   stack: (by) => `Kastlík je nízký, svazek vyčnívá o ${up(by)} mm`,
   frame: (by) => `Rám okna zasahuje do prostoru žaluzie o ${up(by)} mm`,
   size: () => 'Okno je vyšší, než se stínění vyrábí',

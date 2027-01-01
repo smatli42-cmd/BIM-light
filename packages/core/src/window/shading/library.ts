@@ -16,6 +16,8 @@ export interface BlindSpec {
   readonly pitch: number;
   /** Největší plocha s motorem (m²). */
   readonly maxArea: number;
+  /** Vnitřní hloubka kastlíku podle výrobců (mm), zdroje v docs/STAV-zaluzie.md 20. */
+  readonly depth: number;
 }
 
 /* prettier-ignore */
@@ -25,21 +27,21 @@ export const BLINDS: Readonly<Record<'Z-90' | 'C-80' | 'Z-70', BlindSpec>> = {
       145, 155, 160, 165, 170, 180, 185, 190, 190, 200, 205, 210, 215, 225, 230, 235, 235, 245,
       250, 255, 260, 270, 275, 280, 280, 290, 295, 300, 305, 315, 320, 325, 325, 335, 340, 345,
     ]),
-    slat: 90, pitch: 80, maxArea: 24,
+    slat: 90, pitch: 80, maxArea: 24, depth: 130,
   },
   'C-80': {
     stacks: rows([
       150, 160, 165, 175, 175, 185, 190, 200, 205, 210, 215, 225, 230, 235, 245, 250, 255, 260,
       270, 275, 285, 285, 295, 300, 310, 315, 320, 325, 335, 340, 345, 355, 360, 365, 370, 380,
     ]),
-    slat: 80, pitch: 68, maxArea: 24,
+    slat: 80, pitch: 68, maxArea: 24, depth: 130,
   },
   'Z-70': {
     stacks: rows([
       155, 160, 165, 175, 185, 185, 195, 205, 210, 215, 225, 230, 240, 245, 250, 260, 265, 270,
       280, 290, 290, 300, 310, 315, 320, 330, 335, 345, 350, 355, 365, 370, 375, 385, 395, 395,
     ]),
-    slat: 70, pitch: 60, maxArea: 18,
+    slat: 70, pitch: 60, maxArea: 18, depth: 120,
   },
 };
 
@@ -64,8 +66,9 @@ export const SCREEN_BOX = 110;
 
 export const isBlind = (k: ShadingKind): k is keyof typeof BLINDS => k in BLINDS;
 
-/** Rezerva na držák nad svazkem a vnitřní hloubka kastlíku žaluzie (mm). */
+/** Rezerva na držák nad svazkem (mm). */
 export const RESERVE = 20;
+/** Vnitřní hloubka kastlíku žaluzie, která ji nemá zapsanou (mm). Neměnit: změnily by se kastlíky v hotových projektech. */
 export const BLIND_DEPTH = 130;
 /** Nejmenší rozumná izolace za kastlíkem (mm); pod ní upozornění. */
 export const MIN_REAR = 30;

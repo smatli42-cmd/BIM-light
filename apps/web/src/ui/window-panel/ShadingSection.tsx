@@ -1,8 +1,11 @@
 // Sekce Stínění info panelu okna (docs/navrh-venkovni-zaluzie.md, Jak se to ovládá): druh, provedení a vzhled venkovní
 // žaluzie, spočítaný kastlík s obrázkem a „Použít na“ fasádu nebo celý typ. Vše jde příkazem window.setShading.
 import {
+  depthOffer,
+  offerText,
   SHADING_MOUNT_NAMES,
   shadingDetail,
+  shadingOf,
   type Id,
   type Opening,
   type ShadingOptions,
@@ -48,15 +51,24 @@ function Before({ s, op, set }: { s: Session; op: Opening; set: SetShading }) {
   const other = s.editor.preview('window.setShading', { openingIds: [op.id], shading: exposed });
   const o = other?.openings[op.id];
   const e = other && o && shadingDetail(other, o);
-  if (!e) return null;
+  const tight = op.fill && shadingOf(s.model, { ...op, fill: { ...op.fill, shading: { kind: 'Z-90' } } });
+  const offer = tight && depthOffer(tight);
+  if (!e && !offer) return null;
   return (
     <>
       <p class="fp-note" data-testid="shading-before">
-        Kastlík se před nosnou stěnu nevejde. {effect(e)}
+        Kastlík se před nosnou stěnu nevejde{offer ? `: ${offerText(tight, offer)}` : ''}. {e && effect(e)}
       </p>
-      <Btn testid="shading-exposed" kind="wide" onClick={() => set(exposed)}>
-        Přiznaný kastlík v ostění
-      </Btn>
+      {offer && (
+        <Btn testid="shading-depth" kind="wide" onClick={() => set({ kind: 'Z-90', boxDepth: offer.depth })}>
+          Žaluzie Z-90, hloubka {mm(offer.depth)}
+        </Btn>
+      )}
+      {e && (
+        <Btn testid="shading-exposed" kind="wide" onClick={() => set(exposed)}>
+          Přiznaný kastlík v ostění
+        </Btn>
+      )}
     </>
   );
 }

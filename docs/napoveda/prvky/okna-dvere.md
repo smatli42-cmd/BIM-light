@@ -71,6 +71,9 @@ a nakreslí je v řezu, půdorysu, pohledu i ve 3D. Nosnou stěnu ani překlad n
   klesne a program napíše o kolik.
 - **Stažení** v procentech ukáže žaluzii v řezu, na pohledu a ve 3D; vytažená je schovaná a na pohledu jsou vidět jen lišty.
 - **Míry kastlíku…** jsou výška, hloubka, desky, odsazení a izolace za kastlíkem. Prázdné pole = spočítaná hodnota.
+- **Hloubka kastlíku** se řídí lamelou: *Z-90* a *C-80* mají uvnitř 130 mm, *Z-70* 120 mm. Když se kastlík před nosnou stěnu nevejde,
+  program napíše nejbližší hloubku, která se vejde, a kolik izolace za ní zbude; u okna bez stínění ji nabídne tlačítkem. Mělčí kastlík,
+  než udávají výrobci, nebo méně než 30 mm izolace program dovolí, jen upozorní. Dřív založené žaluzie svou hloubku nemění.
 - V půdorysu je nad oknem obrys kastlíku a zkratka **VŽ** (roleta **VR**, screen **VS**). Čáry i zkratku vypneš v *Nastavení zobrazení*.
 - Kulaté, obloukové a střešní okno ani okno v obloukové stěně žaluzii mít nemůže.
 - **Upozornění** nahoře v panelu: kastlík naráží na jiné okno, balkon nebo střechu, za kastlíkem zbývá málo izolace, žaluzie je mimo

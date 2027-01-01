@@ -7,6 +7,7 @@ import type { FrameLayer } from '../../junction/frame.ts';
 import { NO_INSET, type Inset, type RevealStack } from '../../reveal/stack.ts';
 import type { Profile } from '../cut.ts';
 import type { FillPlace } from '../place.ts';
+import { usualDepth } from './depth.ts';
 import { BLINDS, isBlind, LIMITS, MIN_REAR } from './library.ts';
 import { shadingBar, shadingSetting, shadingValues, type ShadingValues } from './setting.ts';
 import { boxHeight, innerDepth, stackSize } from './size.ts';
@@ -18,7 +19,7 @@ import { shadingZone } from './zone.ts';
  * `frame` = rám zasahuje do lamel; `size` / `width` / `area` / `crank` = mimo vyráběné rozměry.
  */
 export interface ShadingProblem {
-  readonly kind: 'room' | 'rear' | 'stack' | 'frame' | 'size' | 'width' | 'area' | 'crank';
+  readonly kind: 'room' | 'rear' | 'depth' | 'stack' | 'frame' | 'size' | 'width' | 'area' | 'crank';
   readonly by: number;
 }
 
@@ -120,6 +121,7 @@ function problemsOf(b: Omit<ShadingBox, 'problems'>, over: boolean, frame: numbe
     add('room', -b.rear);
     if (b.rear >= 0) add('rear', b.rear < MIN_REAR ? MIN_REAR - b.rear : 0);
   }
+  add('depth', (usualDepth(b.values.kind) ?? 0) - (b.depth[1] - b.depth[0] - b.front));
   add('stack', b.stack + b.board - b.height);
   add('frame', b.depth[1] - frame);
   if (over) add('size', 1);
