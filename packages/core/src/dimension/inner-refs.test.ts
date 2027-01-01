@@ -56,6 +56,24 @@ describe(`${T}: osa okna a dveří`, () => {
   });
 });
 
+describe('pravidla-interakce / kóty 8', () => {
+  it('pravidla-interakce / kóty 8: Rozdělit rovnoměrně odmítne řadu k otvoru a nic neposune', () => {
+    const { f, w, o } = wallWithWindow();
+    const axis = { wallId: w, openingId: o, face: 'axis' };
+    const [d] = f.run('dimension.createSet', {
+      viewId: f.viewId,
+      items: [
+        { kind: 'linear', refs: [{ wallId: w, face: 'start' }, axis] },
+        { kind: 'linear', refs: [axis, { wallId: w, face: 'end' }] },
+      ],
+      point: vec(0, -1000),
+    });
+    const was = f.model;
+    expect(() => f.run('dimension.equalize', { dimensionId: d })).toThrow(/jen řadu kót ke stěnám/);
+    expect(f.model).toBe(was);
+  });
+});
+
 describe(`${T}: hranice vrstev ve stěně`, () => {
   const core = (f: F, w: Id) => {
     const l = wallSection(f.model, f.wall(w)).layers;
@@ -153,11 +171,25 @@ describe(`${T}: rám střešního okna`, () => {
     expect(f.model.dimensions[d]).toBeUndefined();
   });
 
-  it.each([true, false])(
-    `${T}: zrcadlená střecha – kóta měří tutéž stranu rámu (okna ve výběru: %s)`,
-    (all) => {
+  it(`${T}: po změně typu okna kóta rámu ukáže novou šířku`, () => {
+    const { f, a, ref, dim } = attic();
+    const d = dim(ref(a, 1), ref(a, 3));
+    const typeId = f.model.slabOpenings[a]!.fill!.typeId;
+    const width = f.model.windowTypes[typeId]!.width;
+    f.run('windowType.update', { typeId, width: width + 160 });
+    expect(value(f, d)).toBeCloseTo(940);
+  });
+
+  it.each([
+    [true, 'roofWindow'],
+    [false, 'roofWindow'],
+    [true, 'slabOpening'],
+    [false, 'slabOpening'],
+  ] as const)(
+    `${T}: zrcadlená střecha – kóta měří tutéž stranu okna (okna ve výběru: %s, %s)`,
+    (all, outline) => {
       const { f, roofId, a, b, ref, dim } = attic();
-      const d = dim(ref(a, 1), ref(b, 3));
+      const d = dim(ref(a, 1, outline), ref(b, 3, outline));
       const was = value(f, d);
       f.run('selection.transform', {
         ...{ roofIds: [roofId], ...(all && { slabOpeningIds: [a, b] }) },

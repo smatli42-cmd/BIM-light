@@ -30,17 +30,21 @@ const hitOf = (ref: FaceRef, path: Path, p: Vec2): InnerHit => {
 };
 
 function axes(model: Model, view: View, p: Vec2, tol: number): InnerHit[] {
+  // Nejdřív vzdálenost (levná), teprve pak viditelnost a vrstvy – běží při každém pohybu myši.
   return Object.values(model.openings)
+    .filter((o) => o.storeyId === view.storeyId && o.variant.kind === 'main' && o.width / 2 >= tol)
+    .map((o) => ({
+      o,
+      hit: hitOf({ wallId: o.hostId, face: 'axis', openingId: o.id }, openingAxisPath(model, o), p),
+    }))
     .filter(
-      (o) =>
-        o.storeyId === view.storeyId &&
-        o.variant.kind === 'main' &&
-        o.width / 2 >= tol &&
+      ({ o, hit }) =>
+        hit.distance <= tol &&
         isSelectable(model, view, o.hostId) &&
         openingLayerState(model, view, o).visible &&
         resolveGraphics(model.display, view, openingFacts(model, o)).effect.visible,
     )
-    .map((o) => hitOf({ wallId: o.hostId, face: 'axis', openingId: o.id }, openingAxisPath(model, o), p));
+    .map(({ hit }) => hit);
 }
 
 function boundaries(model: Model, view: View, p: Vec2, tol: number): InnerHit[] {

@@ -112,6 +112,8 @@ Přání z projektu podkroví, scéna `?ukazka=koty-osy`, formát 209. Starší 
 5. Číslo mezi osou a hranou téhož otvoru mění šířku na obě strany, osa stojí.
 6. `dimension.place` posune celou řadu jako tažení myší, `detach` jen jmenovanou kótu (pravidla-interakce, kóty 4).
 7. Rozdělit rovnoměrně řadu k otvorům odmítne; dřív by posunulo celou stěnu.
+8. Zrcadlení střechy drží kótu na stejném boku střešního okna, u rámu i u staršího odkazu na stavební otvor (dřív boky
+   zaměnilo). Do ukázkového domu se nepřidává, ať se neměnil jeho výkres; stačí vlastní scéna.
 
 ## Kresba stavby (zkušební stavby 2026-12-29, schváleno 30. 12. 2026)
 

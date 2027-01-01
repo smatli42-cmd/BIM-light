@@ -25,9 +25,10 @@ function followRef(before: Model, after: Model, r: DimRef): DimRef | null {
 
 function followOne(before: Model, after: Model, d: LinearDimension): Dimension | null {
   const was = before.dimensions[d.id];
-  // Odkazy, které příkaz sám nastavil (nová kóta, sloučení stěn), už platí pro novou skladbu.
-  if (was?.kind !== 'linear' || d.refs.some((r, i) => r !== was.refs[i])) return d;
-  const [a, b] = [followRef(before, after, d.refs[0]), followRef(before, after, d.refs[1])];
+  if (was?.kind !== 'linear') return d;
+  // Odkaz, který příkaz sám nastavil (sloučení stěn, hrana desky), už platí pro novou skladbu; druhý se přepočte.
+  const follow = (i: 0 | 1) => (d.refs[i] === was.refs[i] ? followRef(before, after, d.refs[i]) : d.refs[i]);
+  const [a, b] = [follow(0), follow(1)];
   if (!a || !b || JSON.stringify(a) === JSON.stringify(b)) return null;
   if (a === d.refs[0] && b === d.refs[1]) return d;
   const line = dimensionLine(before, was);
