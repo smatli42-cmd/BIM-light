@@ -150,18 +150,25 @@ function roofedVolume(m: Model, w: Wall, polys: Rings, bottom: number, flatTop: 
  * Otvor přes celou výšku sahá až pod střechu, výš než jeho zadaná výška (opening/geometry.ts). null = celý otvor leží
  * pod střechou, platí jeho zadaná plocha.
  */
-function roofedHole(m: Model, w: Wall, o: Opening, outlines: Rings, h: Range & { flatTop: number }) {
+function roofedHole(
+  m: Model,
+  w: Wall,
+  o: Opening,
+  outlines: Rings,
+  h: Range & { flatTop: number },
+  prismsOf: typeof wallLayerPrisms = wallLayerPrisms,
+) {
   const lv = openingLevels(m, o, w);
   const roof = wallHeight(m, w).roofTop;
   if (!roof || lv.top <= roof.min) return null;
   const [z0, z1] = [Math.max(h.bottom, lv.bottom), Math.min(h.top, lv.top)];
-  const given = Math.min(z1, lv.bottom + o.height) - z0;
   const polys = inside(outlines, openingFootprint(m, o, w));
   const plan = polys.reduce((s, p) => s + Math.abs(signedArea(p)), 0);
-  if (given <= 0 || plan <= 0) return 0;
-  const above = (z: number) => roofedVolume(m, w, polys, z, h.flatTop) ?? 0;
+  if (z1 <= z0 || plan <= 0) return 0;
+  const above = (z: number) =>
+    (prismsOf(m, w, polys, z, h.flatTop) ?? []).reduce((s, p) => s + prismVolume(p), 0);
   // Výplň tvaru: oblouk nebo šikmina ubere méně než obdélník.
-  const shape = openingAreaMm2(m, o, z0 - lv.bottom, z1 - lv.bottom) / (o.width * given);
+  const shape = openingAreaMm2(m, o, z0 - lv.bottom, z1 - lv.bottom) / (o.width * (z1 - z0));
   return (Math.max(0, above(z0) - above(z1)) / plan) * o.width * shape;
 }
 
@@ -311,7 +318,9 @@ export function wallQuantities(m: Model, w: Wall, minOpeningArea: number): WallQ
   const through = openings.filter((o) => o.kind === 'through');
   const deducted = through.filter((o) => openingAreaMm2(m, o) / M2 > minOpeningArea);
   const whole = { bottom: -Infinity, top: Infinity, flatTop: wh.flatTop };
-  const holeMm2 = (o: Opening) => roofedHole(m, w, o, geom.outlines, whole) ?? openingAreaMm2(m, o);
+  // Plocha zdi je objem celého tělesa / tloušťka, otvor se proto měří ve stejném tělese.
+  const holeMm2 = (o: Opening) =>
+    roofedHole(m, w, o, geom.outlines, whole, wallBodyPrisms) ?? openingAreaMm2(m, o);
   const lengthMm = pathLength(geom.faces.axis);
   const deductMm2 = deducted.reduce((s, o) => s + holeMm2(o), 0) * widthAt(w, geom.section.faces.axis);
   const facts = { h: wh, openings, deducted };

@@ -6,7 +6,10 @@ import { intersectPolys, polygonsArea, type PlanePolygon } from '../covering/pol
 import { vec, type Vec2 } from '../geometry/index.ts';
 import { openingReveal } from '../reveal/build.ts';
 import { wallQuantities } from '../schedule/quantities.ts';
+import { wallSolids } from '../solids-3d/solids.ts';
 import { fixture } from '../testing/fixture.ts';
+import { solidVolume } from '../testing/reveal-fixture.ts';
+import type { Wall } from '../wall/types.ts';
 import { dormerCeiling } from './ceiling-part.ts';
 
 const Z = 'zkouska-vydani-6';
@@ -115,11 +118,31 @@ describe(Z, () => {
     const whole = read();
     s.dormer();
     const cut = read();
-    // Vikýř široký 5 000 ubere 5 m délky: zdivo 300 vysoké 1 200 − 250 a věnec 300 × 250.
+    // Vikýř široký 5 000 ubere 5 m délky. Zeď bez pozednice jde až pod střechu: uprostřed zdiva 300 je vysoká
+    // 1 200 + 150 × tg 22°, z toho 250 je věnec.
     expect(whole.ring.ring!.length - cut.ring.ring!.length).toBeCloseTo(5, 3);
     expect(whole.ring.volume - cut.ring.volume).toBeCloseTo(5 * 0.3 * 0.25, 4);
-    expect(whole.core.volume - cut.core.volume).toBeCloseTo(5 * 0.3 * 0.95, 4);
+    expect(whole.core.volume - cut.core.volume).toBeCloseTo(
+      5 * 0.3 * (1.2 + 0.15 * Math.tan((22 * Math.PI) / 180) - 0.25),
+      3,
+    );
     const mean = cut.q.grossArea / cut.q.length;
     expect(cut.q.netArea).toBeCloseTo((cut.q.length - 5) * mean, 1);
+  });
+
+  it(`${Z} / 8: rozdělený bok živého vikýře nezmizí, objem obou částí je stejný jako před dělením`, () => {
+    const s = attic();
+    s.dormer();
+    const cheek = Object.values(s.f.model.elements).find(
+      (e) => e.category === 'wall' && e.generator?.key === 'cheekA',
+    ) as Wall;
+    const volume = (id: string) =>
+      wallSolids(s.f.model, s.f.wall(id)).reduce((sum, x) => sum + solidVolume(x), 0) / 1e9;
+    const before = volume(cheek.id);
+    const { start, end } = cheek.path;
+    const middle = vec((start.x + end.x) / 2, (start.y + end.y) / 2);
+    const [other = ''] = s.f.run('wall.split', { wallId: cheek.id, point: middle });
+    expect(volume(other)).toBeGreaterThan(before / 4);
+    expect(volume(cheek.id) + volume(other)).toBeCloseTo(before, 2);
   });
 });
