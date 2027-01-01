@@ -70,6 +70,16 @@ describe(`AI scénář: ${P}`, () => {
     c.ai.call('slabOpening.move', { openingIds: [must(d).parts.hole], vector: { x: 400, y: 0 } });
     [d] = c.ai.call<DormerRow[]>('dormer.list', { dormerId });
     expect(d).toMatchObject({ along: 5400 });
+    // Výřez do střechy (komín) se založí rovnou, nemusí se kopírovat stávající (nálezy z praxe 1. 1. 2027 / 6b).
+    const chimney = { a: { x: 2000, y: 6000 }, b: { x: 2600, y: 6600 } };
+    const [hole] = c.ai.call<string[]>('slabOpening.create', {
+      storeyId: c.storeyId,
+      slabIds: [roofId],
+      rect: chimney,
+    });
+    const holes = c.ai.call<{ id: string; hostIds: string[] }[]>('slabOpening.list');
+    expect(holes.find((o) => o.id === hole)?.hostIds).toEqual([roofId]);
+    c.ai.call('selection.delete', { slabOpeningIds: [hole] });
     c.ai.call('dormer.delete', { dormerIds: [dormerId] });
     expect(c.ai.call<DormerRow[]>('dormer.list', {})).toHaveLength(0);
     expect(trimmers()).toBe(0);

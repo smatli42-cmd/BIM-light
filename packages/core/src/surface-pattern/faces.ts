@@ -13,7 +13,7 @@ import { elementLayers } from '../model/layers.ts';
 import { openingFootprint } from '../opening/footprint.ts';
 import { openingLevels, openingsOf } from '../opening/geometry.ts';
 import { openingOutline } from '../opening/outline.ts';
-import { roofHoles } from '../roof/holes.ts';
+import { roofHoleOutlines } from '../roof/holes.ts';
 import type { Roof } from '../roof/types.ts';
 import type { SectionFrame } from '../section/frame.ts';
 import { roofPlaneBases } from '../section/surface-faces.ts';
@@ -202,7 +202,7 @@ function slabTop(model: Model, s: Slab): Draft {
 }
 
 function roofPlanes(model: Model, roof: Roof): Draft[] {
-  const holes = roofHoles(model, roof.id);
+  const holes = roofHoleOutlines(model, roof.id);
   return roofPlaneBases(model, roof).map((r) => {
     // Půdorys → rovina: u podél okapu, v po spádu (vodorovný průmět osy v je zkrácený o n.z).
     const ev2 = { x: r.ev.x, y: r.ev.y };

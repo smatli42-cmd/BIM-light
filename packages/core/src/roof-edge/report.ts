@@ -8,7 +8,7 @@ import type { Model } from '../model/types.ts';
 import { insideEdge, overhangEdges, overhangOffset } from '../roof-overhang/edges.ts';
 import { overhangStrips, slideStrips, stripCuts } from '../roof-overhang/strips.ts';
 import { roofSoffits } from '../roof-overhang/soffit.ts';
-import { roofHoles } from '../roof/holes.ts';
+import { roofHoleOutlines } from '../roof/holes.ts';
 import type { RoofLineKind } from '../roof/lines.ts';
 import { roofGeometry, type RoofGeometry } from '../roof/planes.ts';
 import type { Gutter, Roof } from '../roof/types.ts';
@@ -100,7 +100,7 @@ export function roofPlaneAreas(
 ): RoofPlaneArea[] {
   const offset = overhangOffset(model, roof);
   const soffits = roofSoffits(model, roof, geo);
-  const open = roofHoles(model, roof.id);
+  const open = roofHoleOutlines(model, roof.id);
   const pairs = overlapPairs(model, roof, geo);
   return geo.planes.map((p) => {
     // Kde přesah nad nižší střechou skončil (R2812-7), střecha není – stejně jako v otvoru.

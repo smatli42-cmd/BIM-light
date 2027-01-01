@@ -150,7 +150,7 @@ export function trimmerMembers(
 export function splitByHoles(
   ctx: FrameCtx,
   plates: readonly MemberSpec[],
-  holes: readonly Vec2[][],
+  holes: readonly (readonly Vec2[])[],
 ): MemberSpec[] {
   if (!ctx.s.trimmers || !holes.length) return [...plates];
   const split = (m: MemberSpec): MemberSpec[] => {

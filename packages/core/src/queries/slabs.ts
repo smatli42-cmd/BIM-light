@@ -56,7 +56,7 @@ export const slabOpeningList = defineQuery<{ storeyId?: string }, unknown>({
   name: 'slabOpening.list',
   label: 'Otvory v deskách',
   description:
-    'Svislé otvory v deskách (prostupy, šachty): obrys (mm), plocha (m²), desky, které vyřízne (hostIds), stav ' +
+    'Svislé otvory v deskách (prostupy, šachty): obrys (mm), plocha (m²), desky nebo střechy, které vyřízne (hostIds), stav ' +
     'a generatorId = schodiště, které otvor vyřízlo (null = ruční otvor; kopie otvoru schodiště je ruční).',
   group: 'Otvor',
   params: S.object({ storeyId: S.id }, []),

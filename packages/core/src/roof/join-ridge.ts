@@ -9,7 +9,7 @@
 import type { Model } from '../model/types.ts';
 import type { EdgeLine } from './edge-lines.ts';
 import { cutRoofWindows } from '../roof-window/cut.ts';
-import { convexHull } from '../wall-roof/section.ts';
+import { holeShape } from './hole-shape.ts';
 import { clipSolid, cutRoofSolids } from './holes.ts';
 import { clipByPlane } from './join-cut.ts';
 import { faceAt, fromTop, joinedTo, roofJoinPair, type RoofJoinPair } from './join.ts';
@@ -59,7 +59,7 @@ const otherHoles = (model: Model, roof: Roof, dormer: Roof) =>
   Object.values(model.slabOpenings ?? {})
     .filter((o) => !o.roofPlace && o.hostIds.includes(roof.id) && o.outline.length >= 3)
     .filter((o) => !o.generator || o.generator.generatorId !== dormer.generator?.generatorId)
-    .map((o) => convexHull(o.outline));
+    .flatMap((o) => holeShape(o.outline)?.parts ?? []);
 
 /** Tělesa hlavní střechy napojená v hřebeni na střechy vikýřů na hřeben. */
 export function cutAtRidgeJoins<T extends RoofSolid>(

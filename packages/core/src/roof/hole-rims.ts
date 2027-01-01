@@ -5,7 +5,7 @@ import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { planeOf, zAt } from '../wall-roof/underside.ts';
 import type { Vec3 } from '../covering/frame.ts';
-import { roofHoles } from './holes.ts';
+import { roofHoleOutlines } from './holes.ts';
 import { bodyRim } from '../roof-window/body.ts';
 import { roofOpeningBodies } from '../roof-window/cut.ts';
 import { roofGeometry, type RoofGeometry } from './planes.ts';
@@ -42,7 +42,7 @@ function normalRims(model: Model, roof: Roof): RoofHoleRim[] {
 }
 
 function verticalRims(model: Model, roof: Roof, geo: RoofGeometry): RoofHoleRim[] {
-  const holes = roofHoles(model, roof.id);
+  const holes = roofHoleOutlines(model, roof.id);
   if (!holes.length) return [];
   const solids = roofSolids(model, roof, geo);
   const last = Math.max(0, ...solids.map((s) => s.layer));

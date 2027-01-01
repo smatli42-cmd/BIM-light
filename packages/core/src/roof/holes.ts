@@ -2,26 +2,35 @@
 // IfcOpeningElement) s hostitelem střechou – svislý řez obrysem v půdorysu (vikýř, komín, prostup; Revit
 // Dormer Opening řeže svisle). Tělesa vrstev střechy (solids.ts) se rozdělí na kusy mimo otvor: každá hrana
 // konvexního obrysu otvoru odřízne část tělesa svislou rovinou. Kus má dál spodní a horní plochu se
-// stejným počtem vrcholů, takže 3D, řez i IFC čtou kusy stejně jako celá tělesa. Jen výpočet.
+// stejným počtem vrcholů (vykousnutý obrys po konvexních kusech, hole-shape.ts), takže 3D, řez i IFC čtou kusy stejně jako celá tělesa. Jen výpočet.
 import { cross, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { signedArea } from '../slab/geometry.ts';
 import type { SlabOpening } from '../slab-opening/types.ts';
-import { convexHull } from '../wall-roof/section.ts';
 import type { Vec3 } from '../covering/frame.ts';
+import { holeShape, type HoleShape } from './hole-shape.ts';
 import type { RoofSolid } from './solids.ts';
 
-/** Obrysy svislých otvorů ve střeše v půdorysu (konvexní, proti směru hodin); kolmé – roof-window/cut.ts. */
-export const roofHoles = (model: Model, roofId: Id): Vec2[][] =>
+/**
+ * Svislé otvory ve střeše v půdorysu po konvexních kusech (proti směru hodin) – pro řezání těles a úseček; kolmé –
+ * roof-window/cut.ts.
+ */
+export const roofHoles = (model: Model, roofId: Id): (readonly Vec2[])[] =>
+  roofHoleList(model, roofId).flatMap((h) => h.parts);
+
+/** Skutečné obrysy svislých otvorů (i vykousnuté). */
+export const roofHoleOutlines = (model: Model, roofId: Id): (readonly Vec2[])[] =>
   roofHoleList(model, roofId).map((h) => h.outline);
 
 /** Svislé otvory střechy i s otvorem, ze kterého jsou. */
-export function roofHoleList(model: Model, roofId: Id): { opening: SlabOpening; outline: Vec2[] }[] {
+export function roofHoleList(model: Model, roofId: Id): ({ opening: SlabOpening } & HoleShape)[] {
   return Object.values(model.slabOpenings ?? {})
     .filter((o) => !o.roofPlace && o.hostIds.includes(roofId) && o.outline.length >= 3)
-    .map((opening) => ({ opening, outline: convexHull(opening.outline) }))
-    .filter(({ outline: h }) => h.length >= 3 && Math.abs(signedArea(h)) > 1);
+    .flatMap((opening) => {
+      const shape = holeShape(opening.outline);
+      return shape ? [{ opening, ...shape }] : [];
+    });
 }
 
 /** Rovina řezu: ponechá se strana n·p ≥ c (svislá rovina z půdorysu má n.z = 0, kolmý otvor obecnou). */

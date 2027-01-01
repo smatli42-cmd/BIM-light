@@ -101,7 +101,7 @@ describe(`${P}: vikýř se stejným materiálem jako zateplení hlavní střechy
     `${P}: řez podél boku vikýře x = %i se vykreslí i s prodlouženými boky`,
     (x) => {
       const { f } = house(WOOL, true);
-      const [id] = f.run('section.create', { start: vec(x, -2000), end: vec(x, 11000) });
+      const [id] = f.run('section.create', { points: [vec(x, -2000), vec(x, 11000)] });
       const d = drawSection(f.model, id!);
       expect(d.skipped ?? []).toEqual([]);
       expect(d.primitives.length).toBeGreaterThan(50);

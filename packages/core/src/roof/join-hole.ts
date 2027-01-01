@@ -3,10 +3,10 @@
 // výš (ručně upravený odpojený vikýř), hlavní střecha tam není a vikýř pokračuje celou skladbou až k hraně otvoru.
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
-import { clipPrismExact } from '../slab-roof/clip.ts';
+import { clipPrismExact, clipPrismExactAll } from '../slab-roof/clip.ts';
 import type { HalfSpace } from '../slab-roof/joint.ts';
 import type { EdgeLine } from './edge-lines.ts';
-import { roofHoles } from './holes.ts';
+import { roofHoleList, roofHoleOutlines } from './holes.ts';
 import { faceAt, roofJoinPair, type RoofJoinPair } from './join.ts';
 import { roofLayerOffsets, roofLayers } from './queries.ts';
 import type { BoundOverride, RoofSolid } from './solids.ts';
@@ -25,7 +25,7 @@ export function shortHoleEdge(model: Model, dormer: Roof, j: RoofJoinPair): numb
   const own = along(dormer.outline);
   const [s0, s1] = [Math.min(...own), Math.max(...own)];
   const front = Math.min(...dormer.outline.map((p) => e.n.x * p.x + e.n.y * p.y));
-  const far = roofHoles(model, link.roofId).flatMap((h) => {
+  const far = roofHoleOutlines(model, link.roofId).flatMap((h) => {
     const s = along(h);
     const v = h.map((p) => e.n.x * p.x + e.n.y * p.y);
     // Otvor vikýře zabírá většinu jeho šířky a sahá pod něj; komín ani střešní okno vedle to není.
@@ -74,25 +74,20 @@ export function fillMainHole(
   const D = roofLayerOffsets(roofLayers(model, roof));
   const top = faceAt(j.main, j.main.core1);
   const below: HalfSpace = { n: { x: -top.n.x, y: -top.n.y, z: -top.n.z }, k: -top.k };
-  return roofHoles(model, link.roofId).flatMap((hole) => {
-    const v = hole.map((p) => e.n.x * p.x + e.n.y * p.y);
+  return roofHoleList(model, link.roofId).flatMap(({ outline, parts }) => {
+    const v = outline.map((p) => e.n.x * p.x + e.n.y * p.y);
     const far = Math.max(...v);
     if (far < end + 1 || Math.min(...v) > end + 1) return [];
-    const inHole = hole.map((a, i): HalfSpace => {
-      const b = hole[(i + 1) % hole.length] as typeof a;
-      const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-      const n = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l, z: 0 };
-      return { n, k: n.x * a.x + n.y * a.y };
-    });
-    const keep = [{ n: up, k: end }, below, ...inHole];
+    const inHole = (hole: readonly Vec2[]) =>
+      hole.map((a, i): HalfSpace => {
+        const b = hole[(i + 1) % hole.length] as typeof a;
+        const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const n = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l, z: 0 };
+        return { n, k: n.x * a.x + n.y * a.y };
+      });
+    const keep = parts.map((hole) => [{ n: up, k: end }, below, ...inHole(hole)]);
     return solidsOf((_, b) => ('edge' in b && b.edge === link.edge ? { n: up, k: far } : null))
       .filter((s) => (D[s.layer] ?? 0) < j.dormer.core1 - 1e-6)
-      .flatMap((s) =>
-        keep
-          .reduce((ps, h) => ps.flatMap((p) => clipPrismExact(p, h)), [
-            { bottom: s.bottom, top: s.top },
-          ] as Pick<RoofSolid, 'bottom' | 'top'>[])
-          .map((p) => ({ ...s, ...p })),
-      );
+      .flatMap((s) => keep.flatMap((hs) => clipPrismExactAll(s, hs)).map((p) => ({ ...s, ...p })));
   });
 }
