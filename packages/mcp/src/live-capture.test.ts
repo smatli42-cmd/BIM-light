@@ -122,12 +122,12 @@ describe(`${P} – pokyny mostu`, () => {
 describe('nález z praxe 2026-12-31 / most a stránka, která nestíhá', () => {
   it('nález z praxe 2026-12-31 / most: volání říká, do kdy se čeká; po vypršení AI ví, že má zápis nejdřív ověřit', async () => {
     const pages = new LivePages({ client: () => 'claude-code', port: () => 17321, timeoutMs: 20 });
-    const sent: { until?: number }[] = [];
+    const sent: { until?: number; at: number }[] = [];
     let toBridge: (t: string) => void = () => {};
     pages.attach({
       send: (text) => {
         const m = parseBridgeMessage(text);
-        if (m?.type === 'call') sent.push(m);
+        if (m?.type === 'call') sent.push({ ...m, at: Date.now() });
       },
       close: () => {},
       onMessage: (fn) => (toBridge = fn),
@@ -139,6 +139,7 @@ describe('nález z praxe 2026-12-31 / most a stránka, která nestíhá', () => 
     const r = await pages.call(pages.list()[0]?.appId ?? '', 'app.capture', {});
     expect(r.error).toMatchObject({ code: 'timeout', message: expect.stringContaining('app_state') });
     expect(sent[0]?.until).toBeGreaterThanOrEqual(from + 20);
-    expect(sent[0]?.until).toBeLessThanOrEqual(Date.now());
+    // Mez proti okamžiku odeslání: časovač smí vypršet o 1 ms dřív, než ukážou hodiny.
+    expect(sent[0]?.until).toBeLessThanOrEqual((sent[0]?.at ?? 0) + 20);
   });
 });
