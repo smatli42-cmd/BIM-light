@@ -11,6 +11,9 @@ import { putDimensions, putRooms, putSlabOpenings } from '../model/update.ts';
 import { stationAt } from '../opening/along.ts';
 import { mirroredSides, withTurnedTag } from '../opening/mirror.ts';
 import { rehostOpenings } from '../opening/rehost.ts';
+import { mirroredPlace } from '../roof/rehost.ts';
+import { findRoof } from '../roof/queries.ts';
+import type { SlabOpening } from '../slab-opening/types.ts';
 import { copiedSlabOpening } from '../slab-opening/copy.ts';
 import { putOpeningCopies, putSlabOpeningCopies } from '../window/tags.ts';
 import { movedBy } from '../commands/opening/edit.ts';
@@ -73,6 +76,13 @@ export const openingShaper: Shaper = {
   },
 };
 
+/** Střešní okno v zrcadlené kopii střechy drží svou rovinu; její hrany jdou v kopii v opačném pořadí. */
+function mirroredRoofPlace(m: Model, o: SlabOpening): Pick<SlabOpening, 'roofPlace'> {
+  const p = o.roofPlace;
+  const roof = p && findRoof(m, o.hostIds[0] ?? '');
+  return roof ? { roofPlace: { ...p, ...mirroredPlace(roof, p.edge, p.s) } } : {};
+}
+
 export const slabOpeningShaper: Shaper = {
   key: 'slabOpeningIds',
   transform(model, ids, t, _ctx, sel) {
@@ -94,7 +104,8 @@ export const slabOpeningShaper: Shaper = {
         const map = maps[i] as Map<Id, Id>;
         const hostIds = o.hostIds.map((h) => map.get(h) ?? h);
         const own = withTurnedTag(copiedSlabOpening(o, ctx.newId(), map), (v) => mapDir(t, v));
-        const c = { ...own, hostIds, outline: mapOutline(t, o.outline) };
+        const place = t.mirrored && map.has(o.hostIds[0] ?? '') ? mirroredRoofPlace(model, o) : {};
+        const c = { ...own, ...place, hostIds, outline: mapOutline(t, o.outline) };
         map.set(id, c.id);
         return c;
       }),

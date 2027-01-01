@@ -144,6 +144,11 @@ export const putReshapedRoof = (m: Model, old: Roof, next: Roof): Model =>
 /** Pořadí hrany po zrcadlení obrysu (transform/similar.ts mapEdges). */
 export const mirroredEdge = (edge: number, n: number): number => (2 * n - 2 - edge) % n;
 
+/** Poloha na hraně `edge` po zrcadlení: hrana v opačném pořadí, vzdálenost z jejího druhého konce. */
+export function mirroredPlace(r: Roof, edge: number, s: number): { edge: number; s: number } {
+  return { edge: mirroredEdge(edge, r.outline.length), s: (lineOf(r.outline, edge)?.len ?? 0) - s };
+}
+
 /** Zrcadlená střecha na místě: hrany jdou v opačném pořadí, polohy na hraně se měří z druhého konce. */
 export function putMirroredRoof(m: Model, next: Roof): Model {
   const at = (e: number) => mirroredEdge(e, next.outline.length);
