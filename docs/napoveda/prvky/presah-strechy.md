@@ -22,7 +22,11 @@ na sobě jako v Archicadu): přesah je zóna téže střechy se zúženou skladb
   střechy (výchozí 80 mm); má-li střecha krov, bere se šířka jeho krokví. Platí i bez krovu – v DSP se krov
   obvykle nemodeluje.
 - **Podbití okapu a štítu** je nastavení typu střechy: materiál, tloušťka a u okapu poloha *s krokvemi*
-  (rovnoběžně pod krokvemi) nebo *vodorovně* (od líce zdi k čelu okapu). Podbití štítu je vždy rovnoběžně.
+  (rovnoběžně pod krokvemi), *vodorovně* (k čelu okapu) nebo *dutý bedněný*. Vodorovný podhled končí na líci fasády
+  i s izolací, ne až u zdiva. Podbití štítu je vždy rovnoběžně.
+- **Dutý bedněný okap** má svislé čelo z prken a vodorovný podhled, v dutině nejsou krokve. Zadáš **výšku čela**
+  (výchozí 300), spodek podhledu se dopočítá; moc nízké čelo program odmítne a napíše, kolik nejméně jde. Čelní prkno
+  typu na okapu nahradí, na štítu zůstane. Jen pro vikýř se zapíná u [vikýře](napoveda:vikyr).
 
 - **Napojení na stěnu:** nad stěnou připojenou ke střeše (info box stěny › *Připojit vršek ke střeše*) skončí
   vrstvy, které v přesahu nepokračují (sádrokarton, parozábrana), na vnitřním líci stěny a dál přes zeď nepokračují.
@@ -41,7 +45,7 @@ prkna 20 mm rovnoběžně s krokvemi).
 1. Editor typů › Střechy › vyber typ (např. R1).
 2. U vrstvy zvol *V přesahu pokračuje* (nebo nech *auto*); u *jen krokve* případně *Materiál krokví*.
 3. V sekci *Přesah*: *Hranice od líce zdi*, *Krajní krokev u štítu*. V sekci *Podbití*: *Podbití okapu*
-   (*bez podbití* / *s krokvemi* / *vodorovně*, materiál, tloušťka) a *Podbití štítu*.
+   (*bez podbití* / *s krokvemi* / *vodorovně* / *dutý bedněný*, materiál, tloušťka) a *Podbití štítu*.
 4. Změna platí pro všechny střechy typu (skladba je sdílená – i pro typy se stejnou skladbou).
 
 Zkus si to ve scéně [přesah střechy](ukazka:presah-strechy).

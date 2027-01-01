@@ -1,6 +1,6 @@
 // Výchozí nastavení nového vikýře (nástroj Vikýř, prvky stavby 15): pole z popisu parametrů jádra
 // (DORMER_FIELDS) a okna v čele. Stav rozhraní mimo model, jeden na session (jako výchozí střechy).
-import { DEFAULT_DORMER, type DormerFront, type DormerRoofTo } from '@bim-light/core';
+import { DEFAULT_DORMER, type DormerEave, type DormerFront, type DormerRoofTo } from '@bim-light/core';
 import type { Session } from './session.ts';
 
 export interface DormerDefaults {
@@ -15,6 +15,10 @@ export interface DormerDefaults {
   slope: number;
   overhangFront: number;
   overhangSide: number;
+  eave: DormerEave;
+  eaveHeight: number;
+  eaveBoard: number;
+  eaveMaterialId: string | null;
   /** Okna v čele: počet (0 = bez okna) a šablona ('' = podle čela: francouzské v líci fasády, jinak dvoukřídlé). */
   windows: number;
   template: string;

@@ -153,6 +153,12 @@ function roofDefs(t: RoofType): NumDef[] {
     out.push(
       def(['tl-soffit', T, 'sof', 'ea'], o.eave.thickness, over, (thickness) => ({ eave: { thickness } })),
     );
+  if (o?.eave?.placement === 'hollow')
+    out.push(
+      def(['tl-soffit-height', 'Výška čela', 'sofh', 'ea'], o.eave.height ?? 300, over, (height) => ({
+        eave: { height },
+      })),
+    );
   if (o?.gable)
     out.push(
       def(['tl-soffit-gable', T, 'sofg', 'st'], o.gable.thickness, over, (thickness) => ({

@@ -27,7 +27,14 @@ export interface FeatureFlag {
 /** Nejvýš tolik přepínačů najednou (průzkum 4.4, Fowler: přepínače jsou dluh). */
 export const MAX_FLAGS = 5;
 
-export const FLAGS: readonly FeatureFlag[] = [];
+export const FLAGS: readonly FeatureFlag[] = [
+  {
+    name: 'okap-vikyre',
+    description: 'dutý bedněný okap u vikýře a u typu střechy',
+    owner: 'Detaily podkroví (docs/STAV-vikyr.md)',
+    until: '2027-01-15',
+  },
+];
 
 export const FLAGS_PARAM = 'flags';
 

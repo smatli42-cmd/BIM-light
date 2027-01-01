@@ -20,6 +20,10 @@ const NEW_KEYS = [
   'slope',
   'overhangFront',
   'overhangSide',
+  'eave',
+  'eaveHeight',
+  'eaveBoard',
+  'eaveMaterialId',
 ];
 const level = (mm: number) => `${mm >= 0 ? '+' : '−'}${(Math.abs(mm) / 1000).toFixed(3).replace('.', ',')}`;
 
@@ -80,6 +84,29 @@ function TypeButton({ s, typeId }: { s: Session; typeId: string }) {
   );
 }
 
+interface Eave {
+  readonly top: number;
+  readonly bottom: number;
+  readonly warning: string | null;
+}
+
+/** Spočítaný dutý okap: spodek podhledu a horní hrana čela nad podlahou, upozornění na okno. */
+function EaveLevels({ eave }: { eave: Eave | null | undefined }) {
+  if (!eave) return null;
+  return (
+    <>
+      <div class="muted" data-testid="dormer-eave-levels">
+        Spodek podhledu okapu {level(eave.bottom)}, horní hrana čela {level(eave.top)}
+      </div>
+      {eave.warning && (
+        <p class="warn" data-testid="dormer-eave-warning">
+          {eave.warning}
+        </p>
+      )}
+    </>
+  );
+}
+
 /** Vybraný díl vikýře: nastavení celého vikýře. */
 function DormerSection({ s, d }: { s: Session; d: Dormer }) {
   const info = s.editor.query('dormer.list', { dormerId: d.id });
@@ -108,6 +135,7 @@ function DormerSection({ s, d }: { s: Session; d: Dormer }) {
           {level(Number(row?.['frontTop'] ?? 0))}, hloubka {Number(row?.['depth'] ?? 0)} mm
         </div>
       )}
+      <EaveLevels eave={row?.['eave'] as Eave | null | undefined} />
       {locked.length > 0 && <p class="muted">Ručně upravené díly: {locked.length}</p>}
       <div class="ib-buttons">
         <button data-testid="dormer-restore" onClick={() => s.run('dormer.restore', { dormerId: d.id })}>

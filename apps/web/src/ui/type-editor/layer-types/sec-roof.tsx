@@ -8,6 +8,7 @@ import {
   type RoofType,
   type Soffit,
 } from '@bim-light/core';
+import { flag } from '../../../flags.ts';
 import { Row, Seg, Stack } from '../../field-picture/parts.tsx';
 import { FASCIA_TILES, GUTTER_TILES, soffitTile } from '../../layer-picture/index.ts';
 import { Check, Tiles } from '../shell/inputs.tsx';
@@ -72,6 +73,7 @@ const SOFFITS = [
   ['none', 'bez podbití'],
   ['parallel', 's krokvemi'],
   ['horizontal', 'vodorovně'],
+  ['hollow', 'dutý bedněný'],
 ] as const;
 
 /** Dlaždice kreslí skutečný okap typu: přepočítají se jen při změně typu nebo materiálů. */
@@ -90,6 +92,7 @@ function soffitTiles(m: Model, t: RoofType): readonly string[] {
 
 export function soffitSection(c: LayerCtx, t: RoofType): TypeSection {
   const { eave = null, gable = null } = t.overhang ?? {};
+  const hollow = eave?.placement === 'hollow' || flag('okap-vikyre');
   const set = (which: 'eave' | 'gable', x: Partial<Soffit> | null) =>
     c.run('roofType.setOverhang', { [which]: x });
   return {
@@ -98,7 +101,7 @@ export function soffitSection(c: LayerCtx, t: RoofType): TypeSection {
     title: 'Podbití',
     sum: soffitSum(t),
     view: 'ea',
-    keys: 'sof sofg',
+    keys: 'sof sofh sofg',
     body: () => (
       <>
         <Tiles
@@ -106,8 +109,10 @@ export function soffitSection(c: LayerCtx, t: RoofType): TypeSection {
           testid="soffit-eave"
           k="sof"
           v="ea"
-          cols={3}
-          items={SOFFITS.map(([k, name], i) => [k, name, soffitTiles(c.m, t)[i] ?? ''] as const)}
+          cols={hollow ? 2 : 3}
+          items={SOFFITS.map(([k, name], i) => [k, name, soffitTiles(c.m, t)[i] ?? ''] as const).filter(
+            ([k]) => k !== 'hollow' || hollow,
+          )}
           value={eave?.placement ?? 'none'}
           onPick={(v) => set('eave', v === 'none' ? null : { placement: v as Soffit['placement'] })}
         />
@@ -123,6 +128,7 @@ export function soffitSection(c: LayerCtx, t: RoofType): TypeSection {
           />
         )}
         <Num c={c} id="tl-soffit" />
+        <Num c={c} id="tl-soffit-height" />
         <Check
           k="sofg"
           v="st"

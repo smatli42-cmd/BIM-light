@@ -24,6 +24,17 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Hotovo
 
+### Okap vikýře „Dutý bedněný“ (docs/navrh-podkrovi-detaily.md 3, 2027-01-01) – scéna `?flags=okap-vikyre&ukazka=okap-vikyre`
+
+- Vikýř › *Okap*: *Jako typ střechy* (výchozí) nebo *Dutý bedněný* s *Výškou čela okapu* (300), tloušťkou prken (20)
+  a materiálem. Spodek podhledu a nejmenší výšku čela program počítá a píše. Totéž v typu střechy: dlaždice podbití
+  okapu *Dutý bedněný*. Nižší čelo, než dovolí střecha, odmítne; podhled pod horní hranou okna ohlásí.
+- V dutině nejsou krokve ani zateplení, podhled i čelo jdou i po bocích vikýře ve sklonu. Stejně v řezu, pohledu,
+  3D, výkazu střech, krovu a IFC. Hlídá `dormer/hollow-eave.test.ts`, AI `ai/scenario-okap-vikyre.test.ts`.
+- **Vodorovné podbití okapu nově končí na vnějším líci zateplení (bod 5), bez přepínače.** Týká se střech, jejichž typ
+  má podbití okapu *Vodorovně* a stěna má zateplení vně nosné části; výměra podbití je tam o pruh zateplení menší.
+  Vikýře a ostatní střechy se nemění.
+
 ### Vikýř přes celou délku budovy (nález z praxe 2026-12-28) – scéna `?ukazka=vikyr-siroky`
 
 - Mez šířky 12 m → **60 m**, okna v čele nejvýš 6 → **40**; skutečnou šířku hlídá rovina hlavní střechy.
@@ -250,6 +261,11 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     typu „č. 1, č. 2“, odpojený „vikýř 1“). Ruční výpočet je v `samples/vykazy-vikyr.test.ts`.
 31. **Tah za střechu vikýře = posun vikýře (zkušební stavby 3-8, 2026-12-29)** jako u otvoru (bod 25): dřív se posunula
     jen střecha a čelo, okna i otvor zůstaly stát. Zamčená střecha a svislý posun v řezu dál hýbou jen střechou.
+32. **Dutý bedněný okap (2027-01-01):** vršek čela se měří na jeho vnějším líci pod krytinou; tloušťka prken platí pro
+    čelo i podhled. Boční prkna jdou ve sklonu a vpředu klesnou na úroveň podhledu okapu. Zvýší-li nejmenší výšku čela
+    až pozdější změna (sklon, skladba), čelo se samo zvedne na nejmenší možné. V typu střechy okap nahradí čelní prkno
+    okapu a zavře dutinu z boku, štít zůstává podle svého nastavení. Půdorys se nemění. Výkaz má řádek „Čelo okapu,
+    rozvinutá šířka N“. Krokve končí svisle na líci stěny. Ukázkový dům ho dostane až po schválení.
 
 ## Otevřené
 

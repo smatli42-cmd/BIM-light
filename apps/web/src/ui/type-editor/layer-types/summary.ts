@@ -114,7 +114,9 @@ export const overhangSum = (t: RoofType, rafter: number): string => {
 export function soffitSum(t: RoofType): string {
   const { eave = null, gable = null } = t.overhang ?? {};
   if (!eave && !gable) return 'bez podbití';
-  const how = eave?.placement === 'horizontal' ? 'vodorovně' : 's krokvemi';
+  const how = { parallel: 's krokvemi', horizontal: 'vodorovně', hollow: 'dutý bedněný' }[
+    eave?.placement ?? 'parallel'
+  ];
   return `okap ${eave ? `${how} ${comma(eave.thickness)}` : 'bez'} · štít ${gable ? comma(gable.thickness) : 'bez'}`;
 }
 

@@ -78,8 +78,14 @@ export const FASCIA_TILES = {
 } as const;
 
 const WOOD = { thickness: 20 };
+/** Podhled nebo čelo dutého okapu. */
+const BOARDS: readonly (string | undefined)[] = ['soffit', 'fascia'];
 /** Okap typu s podbitím podle volby, bez prkna a žlabu. */
-export function soffitTile(m: Model, type: RoofType, k: 'none' | 'parallel' | 'horizontal'): string {
+export function soffitTile(
+  m: Model,
+  type: RoofType,
+  k: 'none' | 'parallel' | 'horizontal' | 'hollow',
+): string {
   const [w, h] = [108, 62];
   const o = type.overhang ?? { offset: 0, eave: null, gable: null };
   const materialId = o.eave?.materialId ?? Object.keys(m.materials)[0] ?? '';
@@ -94,7 +100,7 @@ export function soffitTile(m: Model, type: RoofType, k: 'none' | 'parallel' | 'h
     typeOutline(c.own, map) +
     c.own.map((x) => layerShape(ink, x, map)).join('') +
     c.own
-      .filter((x) => x.part === 'soffit')
+      .filter((x) => BOARDS.includes(x.part))
       .map((x) => `<g class="on2">${layerShape(ink, x, map)}</g>`)
       .join('');
   return picture(w, h, ink.defs() + body, { cls: 'lp sm' });

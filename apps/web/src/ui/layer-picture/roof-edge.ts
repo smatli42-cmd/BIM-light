@@ -104,7 +104,11 @@ function eaveDims(c: RoofEdgeCut, type: RoofType, map: Mapper): string {
   ];
   if (f) {
     const x = map((g?.x0 ?? f.x0) - 40, 0)[0];
-    out.push(tall(x, map(0, f.y0)[1], map(0, f.y1)[1], map(f.x0, 0)[0], mm(f.y1 - f.y0), { k: 'fas fash' }));
+    out.push(
+      tall(x, map(0, f.y0)[1], map(0, f.y1)[1], map(f.x0, 0)[0], mm(f.y1 - f.y0), {
+        k: type.overhang?.eave?.placement === 'hollow' ? 'sofh' : 'fas fash',
+      }),
+    );
   }
   if (g) {
     const yg = map(0, g.y1 + 70)[1];
@@ -119,7 +123,7 @@ function eaveDims(c: RoofEdgeCut, type: RoofType, map: Mapper): string {
     const x = map(-c.overhang * 0.4, 0)[0];
     const t = type.overhang?.eave;
     const [ya, yb] =
-      t?.placement === 'horizontal'
+      t && t.placement !== 'parallel'
         ? [s.y0, s.y1]
         : [-c.overhang * 0.4 * c.rise - (t?.thickness ?? 0), -c.overhang * 0.4 * c.rise];
     out.push(

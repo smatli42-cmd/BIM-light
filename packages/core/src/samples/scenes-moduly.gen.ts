@@ -91,6 +91,7 @@ export * as scenes_nz5_schodiste_krov from './scenes-nz5-schodiste-krov.ts';
 export * as scenes_obklad_pripominky from './scenes-obklad-pripominky.ts';
 export * as scenes_obsah_dlouhy from './scenes-obsah-dlouhy.ts';
 export * as scenes_odvodneni from './scenes-odvodneni.ts';
+export * as scenes_okap_vikyre from './scenes-okap-vikyre.ts';
 export * as scenes_okna_oblouk from './scenes-okna-oblouk.ts';
 export * as scenes_okna_otevirani from './scenes-okna-otevirani.ts';
 export * as scenes_okna_popisky from './scenes-okna-popisky.ts';

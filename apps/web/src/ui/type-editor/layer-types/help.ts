@@ -27,6 +27,7 @@ const ROOF: Help = {
   raf: ['Krokve v přesahu', 'z nosné vrstvy pokračují jen krokve, izolace končí u stěny.'],
   rw: ['Krajní krokev u štítu', 'šířka krokve na konci přesahu; má-li střecha krov, vezme se z něj.'],
   sof: ['Podbití okapu', 'obložení zespodu: vodorovně, nebo rovnoběžně s krokvemi.'],
+  sofh: ['Výška čela dutého okapu', 'od horní hrany pod krytinou dolů; spodek podhledu se dopočítá.'],
   sofg: ['Podbití štítu', 'vždy rovnoběžně se střechou.'],
   fas: ['Čelní prkno', 'kryje konce krokví, nese žlab.'],
   fash: ['Výška čelního prkna', 'od spodku podbití nahoru; má zakrýt čela krokví.'],

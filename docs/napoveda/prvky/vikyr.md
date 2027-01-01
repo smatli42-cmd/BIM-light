@@ -35,6 +35,24 @@ jak nejvýš může být na tom místě široký; nižší čelo nebo strmějš�
 nároží jen boční přesah střechy, vikýř vznikne a hláška napíše, jaký přesah se vejde. Vyzkoušej ve scéně
 [Vikýř přes celou délku budovy](ukazka:vikyr-siroky).
 
+## Okap vikýře
+
+**Okap** vikýře je buď *Jako typ střechy*, nebo **Dutý bedněný**: rovné svislé čelo z prken, vodorovný podhled od čela
+k líci fasády a mezi nimi dutina bez krokví.
+
+1. Vyber stěnu nebo střechu vikýře, v info boxu **Vikýř** zvol *Okap › Dutý bedněný*.
+2. Zadej **Výšku čela okapu** (výchozí 300). Horní hrana čela je pod krytinou a zůstane, spodek podhledu se dopočítá
+   a pod poli je vidět jako výška nad podlahou.
+3. *Prkna okapu* je tloušťka čela i podhledu, *Materiál okapu* je výchozím nastavením stejný jako podbití.
+
+Podhled nejde posadit výš, než je střecha nad zdí: moc nízké čelo program odmítne a napíše nejmenší výšku. Klesne-li
+podhled pod horní hranu okna v čele, upozorní na to. Na bocích vikýře jde čelo i podhled ve sklonu střechy. Žlab zůstane
+podle typu střechy, půdorys a hlavní střecha se nemění. Výkaz střech počítá m² podhledu, *Klempířské prvky* mají řádek
+*Čelo okapu* s rozvinutou šířkou podle výšky.
+
+Zkus si to ve scéně [Okap vikýře](ukazka:okap-vikyre). Hlavní okap nastavíš stejně v typu střechy, viz
+[Přesah střechy](napoveda:presah-strechy).
+
 ## Typ vikýře
 
 **Typ vikýře** určuje tvar a **skladby dílů**: typ stěny čela, typ stěny bočnic a typ střechy vikýře

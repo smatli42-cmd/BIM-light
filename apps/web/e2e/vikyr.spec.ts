@@ -95,3 +95,32 @@ test('prvky stavby 15 / nález 2026-12-28: vikýř 19 310 mm myší na valbové 
   await expect(page.getByText(/přešel by přes nároží.*nejvýš \d+ mm/)).toBeVisible();
   expect((await dormers(page))[0]?.settings.width).toBe(19310);
 });
+
+test('návrh podkroví 3 / vikýř: dutý bedněný okap v info boxu, spodek podhledu a odmítnutá výška', async ({
+  page,
+}) => {
+  await page.goto('?flags=okap-vikyre&ukazka=okap-vikyre');
+  await expect
+    .poll(() => page.evaluate(() => Object.keys(window.__bim?.model().dormers ?? {}).length))
+    .toBe(2);
+  const eave = async () => {
+    const row = (await dormers(page)).find((d) => d.along === 3500) as DormerRow & {
+      eave: { bottom: number } | null;
+    };
+    return row.eave?.bottom ?? null;
+  };
+  await page.getByTestId('tool-select').click();
+  await clickAt(page, 2600, 2000);
+  await expect(page.getByTestId('dormer-info')).toBeVisible();
+  expect(await eave()).toBeNull();
+  await page.getByTestId('dormer-eave').selectOption('hollow');
+  await expect.poll(eave).toBe(2633);
+  await expect(page.getByTestId('dormer-eave-levels')).toContainText('2,633');
+  await page.getByTestId('dormer-eaveHeight').fill('350');
+  await page.getByTestId('dormer-eaveHeight').press('Enter');
+  await expect.poll(eave).toBe(2583);
+  await page.getByTestId('dormer-eaveHeight').fill('200');
+  await page.getByTestId('dormer-eaveHeight').press('Enter');
+  await expect(page.getByText(/Čelo okapu je moc nízké/).first()).toBeVisible();
+  expect(await eave()).toBe(2583);
+});
