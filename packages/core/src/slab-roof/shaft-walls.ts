@@ -18,16 +18,22 @@ import { allWalls } from '../wall/queries.ts';
 import { wallFootprint } from '../wall-roof/footprint.ts';
 import type { Roof } from '../roof/types.ts';
 
-/** Jak daleko za lícem zdi se zjišťuje, jestli tam strop je (mm). */
-const SIDE = 50;
+/** Jak daleko za lícem zdi se zjišťuje, jestli tam strop je; užší proužek mezi zdí a výřezem strop není (mm). */
+const SIDE = 150;
 /** Menší překryv je jen chyba výpočtu (mm²). */
 const TINY = 1000;
 
 interface RoofWall {
   readonly ring: readonly Vec2[];
+  readonly width: number;
   /** Kolmo ke zdi přes celou tloušťku a `SIDE` za ni. */
   readonly across: Vec2;
+  /** Kolmo ke zdi o `SIDE`. */
+  readonly side: Vec2;
 }
+
+/** Kde se u hrany otvoru hledá zeď (mm). */
+const NEAR = [-SIDE, -SIDE / 3, SIDE / 3, SIDE];
 
 const ccw = (r: readonly Vec2[]) => (signedArea(r) < 0 ? [...r].reverse() : r);
 const shifted = (polys: readonly PlanePolygon[], v: Vec2, k: 1 | -1): PlanePolygon[] => {
@@ -46,8 +52,9 @@ function wallsTo(model: Model, roof: Roof): RoofWall[] {
     const n = { x: -(path.end.y - path.start.y) / l, y: (path.end.x - path.start.x) / l };
     const ring = ccw(wallFootprint(model, w));
     const s = ring.map((p) => p.x * n.x + p.y * n.y);
-    const reach = Math.max(...s) - Math.min(...s) + SIDE;
-    return [{ ring, across: { x: n.x * reach, y: n.y * reach } }];
+    const width = Math.max(...s) - Math.min(...s);
+    const by = (k: number) => ({ x: n.x * k, y: n.y * k });
+    return [{ ring, width, across: by(width + SIDE), side: by(SIDE) }];
   });
 }
 
@@ -59,22 +66,43 @@ function isShaft(outline: readonly Vec2[], walls: readonly RoofWall[]): boolean 
     const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     const n = { x: (b.y - a.y) / l, y: -(b.x - a.x) / l };
     const at = (k: number) => ({ x: (a.x + b.x) / 2 + n.x * k, y: (a.y + b.y) / 2 + n.y * k });
-    return walls.some((w) => [at(SIDE), at(-SIDE)].some((p) => insidePolygons(p, planePolygon(w.ring))));
+    return walls.some((w) => NEAR.some((k) => insidePolygons(at(k), planePolygon(w.ring))));
   });
   return beside.length > 1;
 }
 
-/** Části zdi pod stropem, vedle kterých strop aspoň z jedné strany není. */
-function edgeParts(w: RoofWall, ceiling: readonly PlanePolygon[]): PlanePolygon[] {
+/** Části zdi pod stropem `ceiling`, vedle kterých strop `beside` aspoň z jedné strany není, a proužky vedle nich. */
+function edgeParts(
+  w: RoofWall,
+  ceiling: readonly PlanePolygon[],
+  beside: readonly PlanePolygon[],
+): { parts: PlanePolygon[]; strips: PlanePolygon[] } {
   const own = intersectPolys(ceiling, planePolygon(w.ring));
-  if (polygonsArea(own) < TINY) return [];
-  const both = intersectPolys(shifted(ceiling, w.across, 1), shifted(ceiling, w.across, -1));
-  const inner = intersectPolys(own, both);
-  if (polygonsArea(own) - polygonsArea(inner) < TINY) return [];
-  return difference(
-    own,
-    inner.map((p) => p.outer),
-  );
+  if (polygonsArea(own) < TINY) return { parts: [], strips: [] };
+  const sides = ([1, -1] as const).map((k) => {
+    const there = intersectPolys(own, shifted(beside, w.across, k));
+    if (polygonsArea(own) - polygonsArea(there) < TINY) return { parts: [], strips: [] };
+    const parts = difference(
+      own,
+      there.map((p) => p.outer),
+    );
+    return { parts, strips: shifted(parts, w.side, k === 1 ? -1 : 1) };
+  });
+  return { parts: sides.flatMap((x) => x.parts), strips: sides.flatMap((x) => x.strips) };
+}
+
+/** Zbytky zdí na kraji stropu kratší než jejich tloušťka (konec zdi kousek za výřezem): sloupek by prorazil izolaci. */
+function stubs(
+  walls: readonly RoofWall[],
+  rest: readonly PlanePolygon[],
+  edge: readonly (readonly Vec2[])[],
+) {
+  const at = edge.map((outer) => ({ outer, holes: [] }));
+  return walls.flatMap((w) => {
+    const ring = planePolygon(w.ring);
+    if (polygonsArea(intersectPolys(at, ring)) < TINY) return [];
+    return intersectPolys(rest, ring).filter((p) => polygonsArea([p]) < w.width * w.width);
+  });
 }
 
 /**
@@ -93,8 +121,13 @@ export function openToRoof(
     .filter((o) => o.hostIds.some((id) => slabIds.includes(id)) && isShaft(o.outline, walls))
     .map((o) => ccw(o.outline));
   const solid = difference(ceilings, shafts);
-  const first = walls.flatMap((w) => edgeParts(w, solid)).map((p) => p.outer);
-  const rest = first.length ? difference(solid, first) : [];
-  const corners = first.length ? walls.flatMap((w) => edgeParts(w, rest)).map((p) => p.outer) : [];
-  return [...shafts, ...first, ...corners];
+  const outer = (polys: readonly PlanePolygon[]) => polys.map((p) => p.outer);
+  const edges = walls.map((w) => edgeParts(w, solid, solid));
+  const first = outer(edges.flatMap((e) => e.parts));
+  const rest = first.length ? difference(solid, first) : solid;
+  const beside = difference(rest, outer(edges.flatMap((e) => e.strips)));
+  const corners = first.length ? outer(walls.flatMap((w) => edgeParts(w, rest, beside).parts)) : [];
+  const edge = [...first, ...corners];
+  const left = corners.length ? difference(rest, corners) : rest;
+  return [...shafts, ...edge, ...outer(stubs(walls, left, [...shafts, ...edge]))];
 }

@@ -4,7 +4,7 @@ import pc, { type MultiPolygon, type Ring } from 'polygon-clipping';
 import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { clipped } from './clip-memo.ts';
-import { welded, type ClipOp } from './robust-clip.ts';
+import { snapped, welded, type ClipOp } from './robust-clip.ts';
 import { stitched } from './stitch.ts';
 
 export interface PlanePolygon {
@@ -55,14 +55,24 @@ export function difference(a: readonly PlanePolygon[], cut: readonly (readonly V
   return fromMulti(clipped(pc.difference, toMulti(a), ...cut.map((c) => [[ring(c)]] as MultiPolygon)));
 }
 
+/** Přichycení souřadnic pro opakovaný rozdíl: 0,01, 0,1 a 1 mm. */
+const COARSE = [100, 10, 1];
+
 /** Jako `difference`, ale pro obrysy, které se kryjí až na chybu výpočtu (vrstvy střechy) – knihovna by se zacyklila. */
 export function differenceNear(
   a: readonly PlanePolygon[],
   cut: readonly (readonly Vec2[])[],
 ): PlanePolygon[] {
   if (!cut.length || !a.length) return [...a];
-  const [first, ...rest] = welded([toMulti(a), ...cut.map((c) => [[ring(c)]] as MultiPolygon)]);
-  return fromMulti(clipped(pc.difference, first as MultiPolygon, ...rest));
+  const [first = [], ...rest] = welded([toMulti(a), ...cut.map((c) => [[ring(c)]] as MultiPolygon)]);
+  const whole = fromMulti(clipped(pc.difference, first, ...rest));
+  // Na hraně s bodem jen téměř v přímce knihovna odečtený kus někdy naopak přidá: rozdíl je pak větší než plocha.
+  const limit = polygonsArea(a) + 1;
+  if (polygonsArea(whole) <= limit) return whole;
+  const coarse = COARSE.map((k) =>
+    fromMulti(clipped(pc.difference, snapped(first, k), ...rest.map((g) => snapped(g, k)))),
+  );
+  return coarse.find((x) => polygonsArea(x) <= limit) ?? whole;
 }
 
 /** Průnik s obdélníkem (výšková zóna). */

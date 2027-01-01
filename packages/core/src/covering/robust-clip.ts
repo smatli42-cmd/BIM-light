@@ -13,7 +13,7 @@ type GeomOp = (a: Geom, ...b: Geom[]) => MultiPolygon;
 const isPair = (g: unknown): g is Pair => Array.isArray(g) && typeof g[0] === 'number';
 
 /** Souřadnice zaokrouhlené na 1/k mm (mnohoúhelník i seznam mnohoúhelníků). */
-function snapped<T>(g: T, k: number): T {
+export function snapped<T>(g: T, k: number): T {
   if (isPair(g)) return [Math.round(g[0] * k) / k, Math.round(g[1] * k) / k] as T;
   return (g as readonly unknown[]).map((x) => snapped(x, k)) as T;
 }

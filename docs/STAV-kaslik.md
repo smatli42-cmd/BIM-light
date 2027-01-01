@@ -70,6 +70,13 @@ Rozhodl Code (potvrdil uživatel 1. 1. 2027):
 5. Kaslík v podhledu na roštu, který má jen šikminy (trám v hřebeni), z nich odebere desky pod sebou. Dřív tam zůstávaly dvakrát;
    platí i bez volby.
 
+## Opravy podkroví podle vydání 5 (1. 1. 2027, k potvrzení)
+
+1. Strop dotažený ke kaslíku snižuje jen střechu, pod jejíž šikminou se protáhl. Boční zeď vikýře tak nad ním pokračuje
+   až ke střeše vikýře.
+2. Zdi kolem výřezu schodiště připojené ke střeše končí u podhledu šikminy i těsně u nároží. Proužek stropu do 150 mm
+   mezi zdí a výřezem a konec zdi kratší než její tloušťka se bere jako součást kraje, izolaci neprorazí.
+
 ## Otevřené
 
 - Různá šířka kaslíku v části délky (přidaná ocel jen na kusu trámu). Dnes má trám jeden kaslík s jednou šířkou.

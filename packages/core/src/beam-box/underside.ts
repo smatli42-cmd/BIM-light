@@ -5,6 +5,7 @@ import { clipRect, difference } from '../covering/polygon.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { canJoinStatus } from '../wall/auto-connect.ts';
+import { openHoles } from '../wall-roof/open-holes.ts';
 import type { WallGap } from '../wall-roof/stop-columns.ts';
 import { flatPlane, zAt, type RoofFace, type ZPlane } from '../wall-roof/underside.ts';
 import { boxOutlines } from './outline.ts';
@@ -97,6 +98,6 @@ export function boxedUnderside(m: Model, roofId: Id, faces: RoofFace[], whole: b
       own,
       here.map((x) => x.ring),
     );
-    return [...rest.map((p): RoofFace => ({ ...f, polygon: p.outer })), ...under];
+    return [...rest.flatMap(openHoles).map((p): RoofFace => ({ ...f, polygon: p.outer })), ...under];
   });
 }

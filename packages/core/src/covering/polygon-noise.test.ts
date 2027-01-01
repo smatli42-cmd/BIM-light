@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { rng } from '../standards/fuzz.ts';
-import { clipRect, difference, planePolygon, polygonsArea } from './polygon.ts';
+import { clipRect, difference, differenceNear, planePolygon, polygonsArea } from './polygon.ts';
 import { polygonClip } from './robust-clip.ts';
 
 const N = 'základ 4: průnik ploch';
@@ -93,5 +93,30 @@ describe(N, () => {
       // Kde knihovna spadne, řeže se zaokrouhleně na 0,01 mm (robust): do 10 mm² nejde o ztracený kus.
       expect(Math.abs((parts[0] ?? 0) + (parts[1] ?? 0) - w * h), `pokus ${n}`).toBeLessThan(10);
     }
+  });
+});
+
+describe('základ 4: rozdíl ploch', () => {
+  it('odečtený kus, který se dotýká díry hranou s bodem jen téměř v přímce, se nepřidá zpátky', () => {
+    const ring = (...r: [number, number][]) => r.map(([x, y]) => ({ x, y }));
+    // Souřadnice i se šumem, jak je spočte střecha se stropem.
+    const field = ring(
+      [-500.0000000000001, -500.0000000000001],
+      [5000.000000000004, 5000],
+      [1500.148870644787, 8499.851129355215],
+      [1500.148870644787, 1500.1488706447863],
+    );
+    const hole = ring(
+      [1704.9999999999993, 1772],
+      [1967, 2039.4770670826838],
+      [4467, 4591.739157566304],
+      [4467, 4466.999999999999],
+      [1967, 1966.9999999999993],
+      [1772.0000000000007, 1772],
+    );
+    const cut = ring([1705, 4696], [1705, 1772.0000000000007], [4467, 4591.739157566304], [4467, 4696]);
+    const left = [{ outer: field, holes: [hole] }];
+    const want = polygonsArea(left) - polygonsArea(planePolygon(cut));
+    expect(Math.abs(polygonsArea(differenceNear(left, [cut])) - want)).toBeLessThan(200);
   });
 });

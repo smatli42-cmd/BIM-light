@@ -11,6 +11,7 @@ import { builtModel } from '../wall/built-model.ts';
 import type { Vec3 } from '../roof/skeleton.ts';
 import { roofSolids, type RoofSolid } from '../roof/solids.ts';
 import { roofClips } from '../slab-roof/roof-clip.ts';
+import { openHoles } from './open-holes.ts';
 import { allRoofs, findRoof } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { signedArea } from '../slab/geometry.ts';
@@ -95,8 +96,10 @@ function lowestFaces(solids: readonly RoofSolid[], roofId: Id): RoofFace[] {
       for (const ring of [s.bottom, s.top]) {
         // Vrstvy nad pokosem mají stejný obrys (až na zaokrouhlení) – pod nimi už nic volného není.
         if (covered.some((c) => sameRing(c, ring))) continue;
-        const free = differenceNear(planePolygon(ring), covered);
-        out.push(...free.flatMap((p) => faceOf(roofId, s.bottom, tidy(p.outer)) ?? []));
+        // Po jednom: u mnoha kusů se společnými hranami najednou vrátí knihovna i kus, který je odečtený.
+        const free = covered.reduce((left, c) => differenceNear(left, [c]), planePolygon(ring));
+        // Výřez uprostřed plochy (schodiště) je díra: bez rozdělení by v něm platila i tahle vyšší vrstva.
+        out.push(...free.flatMap(openHoles).flatMap((p) => faceOf(roofId, s.bottom, tidy(p.outer)) ?? []));
         covered.push(ring.map((p) => ({ x: p.x, y: p.y })));
       }
   }
