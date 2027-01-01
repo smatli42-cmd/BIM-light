@@ -10,9 +10,10 @@ const SHOWN: Readonly<Record<string, readonly CheckKind[]>> = {
 };
 
 /** Skutečné nedostatky ukázek: kontrola má pravdu, ukázka se zatím neopravila. */
-const DUM = ['drainCount', 'drainEdge', 'furnitureWall'] as const;
+const DUM = ['drainCount', 'drainEdge', 'furnitureWall', 'plateOutsideCore'] as const;
 const FLAWS: Readonly<Record<string, readonly CheckKind[]>> = {
-  // Rodinný dům a ukázky z něj: jedna vpusť bez přepadu, vpusť blízko atiky, skříň S1 v obloukové příčce.
+  // Rodinný dům a ukázky z něj: jedna vpusť bez přepadu, vpusť blízko atiky, skříň S1 v obloukové příčce, pozednice nad
+  // izolací (krov jde podle hrany střechy a ta vede po vnějším líci zdi).
   dum: DUM,
   'ui-pripominky': DUM,
   'popis-skladeb': DUM,
