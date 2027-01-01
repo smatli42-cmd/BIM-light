@@ -6,6 +6,7 @@ import { solvedCeiling } from '../ceiling/solve.ts';
 import { roomHeights } from '../ceiling/zones.ts';
 import { intersectPolys, polygonsArea } from '../covering/polygon.ts';
 import { vec } from '../geometry/index.ts';
+import { meshProblem } from '../mesh/check.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { dormerCeiling, flatCeiling, flatCeilingWarning } from './ceiling-part.ts';
 
@@ -59,6 +60,8 @@ describe(P, () => {
     near(back[0]!.z1, 2661);
     // Po stranách od šikminy k čelu trojúhelník, podél bočnic nic.
     expect(s.faces().filter((q) => q.mesh)).toHaveLength(2);
+    // Trojúhelníky jsou uzavřená tělesa, jdou řezat i exportovat.
+    for (const q of s.faces()) expect(q.mesh ? meshProblem(q.mesh) : null).toBeNull();
   });
 
   it(`${P} / 2: 2 690 dojde k šikmině v hloubce 1 892 a čelo nemá`, () => {
