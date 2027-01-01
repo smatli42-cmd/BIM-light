@@ -7,7 +7,7 @@ import type { CeilingQuantity } from '../ceiling/quantities.ts';
 import { roomPolys, sharesSpace } from '../ceiling/solve.ts';
 import { spanLength } from './bodies.ts';
 import { boxOutlines } from './outline.ts';
-import { boxSteps } from './reach.ts';
+import { boxSteps, type BoxStep } from './reach.ts';
 import type { BoxSide } from './sides.ts';
 import type { BoxSolved } from './solve.ts';
 
@@ -21,6 +21,16 @@ export interface BoxMeasure {
 /** Výška čela na straně (mm); bez čela 0. */
 const faceOf = (b: BoxSolved, e: BoxSide) => (e.face ? Math.max(0, e.top - b.bottom) : 0);
 
+/** Plocha příčného čela: u zdi plná výška, pod šikminou, na kterou širší část naváže dnem, jen po její líc. */
+function frontArea(b: BoxSolved, { narrow, wide }: BoxStep): number {
+  if (!narrow.face) return 0;
+  const w = Math.abs(wide.x - narrow.x);
+  const h = faceOf(b, narrow);
+  if (wide.face) return (w * (h + faceOf(b, wide))) / 2;
+  if (wide.join !== 'slope') return w * h;
+  return wide.tilt * w <= h ? (wide.tilt * w * w) / 2 : w * h - (h * h) / (2 * wide.tilt);
+}
+
 export function boxMeasure(b: BoxSolved): BoxMeasure {
   const width = (p: BoxSolved['spans'][number]) => Math.abs(p.right.x - p.left.x);
   const long = b.spans.reduce(
@@ -31,12 +41,7 @@ export function boxMeasure(b: BoxSolved): BoxMeasure {
     p ? width(p) * Math.max(faceOf(b, p.left), faceOf(b, p.right)) : 0;
   const ends = (b.caps.start ? cap(b.spans[0]) : 0) + (b.caps.end ? cap(b.spans.at(-1)) : 0);
   // Příčné čelo v místě, kde se kaslík rozšíří.
-  const fronts = boxSteps(b).reduce(
-    (a, t) =>
-      a +
-      (t.narrow.face ? (Math.abs(t.wide.x - t.narrow.x) * (faceOf(b, t.narrow) + faceOf(b, t.wide))) / 2 : 0),
-    0,
-  );
+  const fronts = boxSteps(b).reduce((a, t) => a + frontArea(b, t), 0);
   return { length: spanLength(b), area: long + ends + fronts };
 }
 

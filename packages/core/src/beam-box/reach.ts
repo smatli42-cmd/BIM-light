@@ -31,24 +31,26 @@ export function beamReach(
   over: number,
 ): BoxReach {
   const cuts = [...new Set(h.parts.flatMap((p) => [p.s0 - over, p.s1 + over]))].sort((a, b) => a - b);
-  const side = (k: 'left' | 'right'): Run[] => {
-    const cells = cuts.slice(1).map((s1, i) => {
-      const s0 = cuts[i] as number;
-      const here = h.parts.filter((p) => p.s0 - over < s1 - 0.01 && p.s1 + over > s0 + 0.01);
-      return { s0, s1, by: Math.max(...here.map((p) => (k === 'left' ? -p.x0 : p.x1))) + wrap[k] };
-    });
-    // Mezera mezi dvěma trámy za sebou: jako užší z nich.
-    const found = cells.map((c, i) => {
-      if (Number.isFinite(c.by)) return c;
-      const [a, b] = [cells.slice(0, i).reverse(), cells.slice(i)].map((l) => l.find((x) => x.by > -FAR)?.by);
-      return { ...c, by: Math.min(a ?? FAR, b ?? FAR) };
-    });
-    return found.map((c, i) => ({
-      ...c,
-      ...(i ? {} : { s0: -FAR }),
-      ...(i === found.length - 1 && { s1: FAR }),
+  const cells = cuts.slice(1).map((s1, i) => {
+    const s0 = cuts[i] as number;
+    const here = h.parts.filter((p) => p.s0 - over < s1 - 0.01 && p.s1 + over > s0 + 0.01);
+    const by = {
+      left: Math.max(...here.map((p) => -p.x0)) + wrap.left,
+      right: Math.max(...here.map((p) => p.x1)) + wrap.right,
+    };
+    return { s0, s1, by: here.length ? by : null };
+  });
+  // Mezera mezi dvěma trámy za sebou: celá jako užší z nich (trámy mohou být přesazené do strany).
+  const beside = (i: number) =>
+    [cells.slice(0, i).reverse(), cells.slice(i)]
+      .flatMap((l) => l.find((x) => x.by)?.by ?? [])
+      .sort((a, b) => a.left + a.right - b.left - b.right)[0];
+  const side = (k: 'left' | 'right'): Run[] =>
+    cells.map((c, i) => ({
+      s0: i ? c.s0 : -FAR,
+      s1: i === cells.length - 1 ? FAR : c.s1,
+      by: (c.by ?? beside(i))?.[k] ?? 0,
     }));
-  };
   return { left: side('left'), right: side('right') };
 }
 
@@ -98,7 +100,14 @@ export const reachCuts = (r: BoxReach): number[] =>
   SIDES.flatMap((k) => r[k].slice(1).map((q) => q.s0)).sort((a, b) => a - b);
 
 /** Šířky po délce bez opakování, od nejmenší (mm na desetiny). */
-export function reachWidths(r: BoxReach): number[] {
+export function reachWidths(b: Pick<BoxSolved, 'spans' | 'reach'>): number[] {
+  const steps = boxSteps(b);
+  // Strana, na které se hrana po délce nemění (dno navazuje na šikminu, u zdi), šířku nedělí.
+  const own = (k: 'left' | 'right'): readonly Run[] =>
+    steps.some((t) => t.side === k)
+      ? b.reach[k]
+      : [{ s0: -FAR, s1: FAR, by: Math.max(...b.reach[k].map((q) => q.by)) }];
+  const r: BoxReach = { left: own('left'), right: own('right') };
   const starts = [...new Set(SIDES.flatMap((k) => r[k].map((q) => q.s0)))];
   const all = starts.map((s) => edgeAt(r, 'right', s + 0.02) - edgeAt(r, 'left', s + 0.02));
   return [...new Set(all.map((w) => Math.round(w * 10) / 10))].sort((a, b) => a - b);

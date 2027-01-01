@@ -297,7 +297,7 @@ export function solveBox(whole: Model, box: BeamBox): BoxSolved | null {
     );
   };
   const spans = joinSides(along('left'), along('right'));
-  const widths = single ? [width] : reachWidths(reach);
+  const widths = single ? [width] : reachWidths({ spans, reach });
   const fill = spans.length ? (beside?.fill ?? null) : null;
   const size = { bottom: zb, width: widths.at(-1) ?? width, widths, reach };
   return { box, hull: h, layers, thickness: t, fill, ...size, spans, caps, auto };
