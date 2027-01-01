@@ -6,11 +6,11 @@
 import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { pointInPolygon } from '../geometry/inside.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { offSegments, type Seg } from '../geometry/off-segments.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { CutItem } from './items.ts';
 import { statusOf } from './joins.ts';
-import { outside, type Seg } from './merged-seams.ts';
 import { crossings } from './occlude.ts';
 import { simplePieces } from './pieces.ts';
 
@@ -195,7 +195,7 @@ function floorEdges(zones: readonly Zone[], prims: readonly Primitive[], look: S
     .flatMap((z) => z.polygon.map((q, i): Seg => [z.polygon.at(i - 1) as Vec2, q]))
     .flatMap(([a, b]) => spansOf(a, b, zones))
     .filter((s) => s.left && s.right && s.left.floor !== s.right.floor)
-    .flatMap((s) => outside(s.a, s.b, drawn))
+    .flatMap((s) => offSegments(s.a, s.b, drawn, 0.5))
     .filter(([a, b]) => Math.hypot(b.x - a.x, b.y - a.y) >= CRUMB)
     .map((points): Primitive => ({ kind: 'line', points, closed: false, stroke, source }));
 }
