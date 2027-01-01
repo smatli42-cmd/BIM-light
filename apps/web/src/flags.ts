@@ -27,14 +27,7 @@ export interface FeatureFlag {
 /** Nejvýš tolik přepínačů najednou (průzkum 4.4, Fowler: přepínače jsou dluh). */
 export const MAX_FLAGS = 5;
 
-export const FLAGS: readonly FeatureFlag[] = [
-  {
-    name: 'slozit-vikyr',
-    description: 'odpojený vikýř jde složit zpět',
-    owner: 'Detaily podkroví (docs/STAV-vikyr.md)',
-    until: '2027-01-15',
-  },
-];
+export const FLAGS: readonly FeatureFlag[] = [];
 
 export const FLAGS_PARAM = 'flags';
 

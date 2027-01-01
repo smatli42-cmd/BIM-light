@@ -152,7 +152,7 @@ test('návrh podkroví 4 / vikýř: rovný podhled v info boxu, hloubka, čelo a
 });
 
 test('návrh podkroví 4 / vikýř: odpojený vikýř jde z vybraného čela složit zpět', async ({ page }) => {
-  await page.goto('?flags=slozit-vikyr&ukazka=slozit-vikyr');
+  await page.goto('?ukazka=slozit-vikyr');
   const count = () => page.evaluate(() => Object.keys(window.__bim?.model().dormers ?? {}).length);
   await expect(page.getByTestId('tool-select')).toBeVisible();
   await page.getByTestId('tool-select').click();
