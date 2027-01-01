@@ -5,7 +5,7 @@ import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import { tessellate, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import { resolveGraphics } from '../style/graphics.ts';
+import { cutGraphics, resolveGraphics } from '../style/graphics.ts';
 import type { ItemKey } from '../style/items/catalog.ts';
 import type { LayerSubject } from '../style/layer-tree.ts';
 import { levelTextSize } from '../level-dim/symbol.ts';
@@ -137,7 +137,7 @@ function drawOne(m: Model, view: View, s: FootingSolved, look: DrawLookup): Prim
       ? postMarks(postFoot(m, s.post).outline).map((p) => line(id, 'sloupek nad patkou', p, false, post))
       : []),
     ...drawOpenings(m, view, s),
-    ...drawFoldedSections(m, s, gx, look),
+    ...drawFoldedSections(m, s, cutGraphics(gx), look),
   ];
 }
 

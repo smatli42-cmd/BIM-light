@@ -4,10 +4,17 @@ import type { GraphicEffect, Predicate } from '../types.ts';
 
 export interface RulePreset {
   readonly key: string;
+  /** Stálé id (předvolba přidaná později, aby se nové id ostatních položek neposunula). */
+  readonly id?: string;
   readonly name: string;
   readonly conditions: readonly Predicate[];
   readonly effect: GraphicEffect;
 }
+
+/** Světle šedá výplň řezaných konstrukcí ve Studii (hrubá podrobnost, jedna výplň bez šrafy). */
+export const CUT_FILL = '#d9d9d9';
+/** Konstrukce, které mají ve Studii v řezu stejnou výplň jako stěny (stěnám ji dává styl). */
+export const CUT_FILL_CATEGORIES = ['slab', 'roof', 'beam', 'footing', 'stair', 'ceiling'] as const;
 
 /** Sytá žlutá povrchu bouraných prvků ve 3D (jako Archicad); světlá výplň řezu by splynula s omítkou. */
 export const DEMOLISHED_SURFACE = '#f2c200';
@@ -44,10 +51,21 @@ export const RULE_PRESETS: readonly RulePreset[] = [
     conditions: [status('demolished')],
     effect: { visible: false },
   },
+  {
+    key: 'cut-grey',
+    id: 'rule-cut-grey',
+    name: 'Řezané konstrukce šedě',
+    conditions: [
+      { property: 'category', op: 'in', value: [...CUT_FILL_CATEGORIES] },
+      { property: 'part', op: 'eq', value: 'cut' },
+    ],
+    effect: { fillColor: CUT_FILL },
+  },
 ];
 
 export interface ComboPreset {
   readonly key: string;
+  readonly id?: string;
   readonly name: string;
   readonly ruleKeys: readonly string[];
   /** Předvolba fáze (filtr rekonstrukce pohledu), ne grafický přepis. */
@@ -72,4 +90,5 @@ export const COMBO_PRESETS: readonly ComboPreset[] = [
     ruleKeys: ['demolished-yellow', 'new-red'],
     phase: true,
   },
+  { key: 'cut-grey', id: 'combo-cut-grey', name: 'Řezané konstrukce šedě', ruleKeys: ['cut-grey'] },
 ];

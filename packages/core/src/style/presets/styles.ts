@@ -2,9 +2,10 @@
 // Studie: hrubě, světle šedá výplň + černý obrys, 1:100, vlastní skupina kót.
 // Projekt: středně, vrstvy s výplní a šrafou materiálu (barvy z materiálu), 1:50, kóty DSP a PPS + PPS.
 import type { CategoryGraphics, Detail } from '../types.ts';
+import { CUT_FILL } from './rules.ts';
 
-/** Světle šedá výplň řezu stěny ve Studii (hrubá podrobnost, jedna výplň bez šrafy). */
-export const WALL_FILL = '#d9d9d9';
+/** Výplň řezané stěny ve Studii; ostatní konstrukce ji mají z pravidla „Řezané konstrukce šedě“. */
+export const WALL_FILL = CUT_FILL;
 
 export interface StylePreset {
   readonly key: string;
@@ -26,7 +27,7 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
     defaultScale: 100,
     visibleAnnotations: ['drawing-2d', 'dims-study', 'staffage'],
     defaultAnnotationKey: 'dims-study',
-    comboKey: 'none',
+    comboKey: 'cut-grey',
     categoryGraphics: { wall: { fillColor: WALL_FILL, lineColor: '#000000', hatch: 'none' } },
   },
   {

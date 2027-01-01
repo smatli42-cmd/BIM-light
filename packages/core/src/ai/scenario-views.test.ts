@@ -126,6 +126,27 @@ describe('AI scénář: uložené pohledy (SP2)', () => {
     expect(made.usedBy).toEqual({ styles: [], views: [c.ai.model().views[viewId]!.name] });
   });
 
+  it('zadání 2026-12-31 / výplň řezu: AI dá řezaným deskám šedou jen v tomto pohledu a zeptá se, odkud je', () => {
+    const c = start();
+    const viewId = Object.keys(c.ai.model().views)[0]!;
+    const [typeId] = Object.keys(c.ai.model().slabTypes);
+    const rect = { a: { x: 0, y: 0 }, b: { x: 4000, y: 3000 } };
+    const [elementId] = c.ai.call<string[]>('slab.create', { storeyId: c.storeyId, typeId, rect });
+    const isSlab = { property: 'category', op: 'eq', value: 'slab' };
+    const rule = (name: string, value: string) => ({
+      ...{ name, effect: { fillColor: '#123456' } },
+      conditions: [isSlab, { property: 'part', op: 'eq', value }],
+    });
+    const [id] = c.ai.call<string[]>('rule.create', rule('Desky v řezu', 'cut'));
+    c.ai.call('view.setRules', { viewId, ruleIds: [id] });
+    interface Look {
+      effect: { fillColor: string | null };
+    }
+    const g = c.ai.call<Look & { cut: Look }>('element.graphics', { elementId, viewId });
+    expect([g.effect.fillColor, g.cut.effect.fillColor]).toEqual([null, '#123456']);
+    expect(() => c.ai.call('rule.create', rule('Překlep', 'řez'))).toThrow(/Část prvku/);
+  });
+
   it('navrh-obsah / OB3: AI složí půdorys, řez a 3D do jedné složky, změní pořadí, složku přesune a zruší', () => {
     const c = start();
     const [plan] = c.ai.call<string[]>('organizer.addView', { source: { kind: 'storey', id: c.storeyId } });

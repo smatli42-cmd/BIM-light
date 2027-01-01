@@ -4,7 +4,7 @@
 // materiály. Čelní čára volného konce jen se zapnutými konci stěn (`endLines`).
 import type { Primitive } from '../drawing/primitives.ts';
 import { layeredLook } from '../layered/look.ts';
-import type { ElementGraphics } from '../style/graphics.ts';
+import { cutGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { drawCutLines, type CutLineItem, type CutLinePiece } from './cut-lines.ts';
 import { freeEndCaps } from './draw-extras.ts';
 import { layerBandFrame, layerHatch, type DrawLookup } from './draw-hatch.ts';
@@ -63,7 +63,8 @@ export function drawWallLines(items: readonly WallDrawItem[]): Primitive[] {
 }
 
 /** Kresba stěn: výplně a šrafy, potom čáry. */
-export const drawWalls = (items: readonly WallDrawItem[], look: DrawLookup): Primitive[] => [
-  ...items.flatMap((it) => drawWallFills(it, look)),
-  ...drawWallLines(items),
-];
+export function drawWalls(walls: readonly WallDrawItem[], look: DrawLookup): Primitive[] {
+  // Stěna je v půdorysu vždy řezaná (pravidla s podmínkou `part`).
+  const items = walls.map((it) => ({ ...it, g: cutGraphics(it.g) }));
+  return [...items.flatMap((it) => drawWallFills(it, look)), ...drawWallLines(items)];
+}

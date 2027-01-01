@@ -15,7 +15,7 @@ import type { Element, Model } from '../model/types.ts';
 import { copingProjection } from '../parapet/view.ts';
 import { roofProjection } from '../roof/section.ts';
 import { elementFacts } from '../style/conditions.ts';
-import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
+import { cutGraphics, resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import type { CutPiece } from './cut.ts';
 import { fillItems, type ProjItem } from './draw-fills.ts';
@@ -73,6 +73,22 @@ function boxLook(els: SectionElements, b: BoxSolved): CutLook | null {
   if (slab) return layeredLook('slab', slab.g);
   const roof = els.roofs.find((x) => ids.includes(x.roof.id));
   return roof ? layeredLook('roof', roof.g) : null;
+}
+
+/** Prvky řezu s grafikou své řezané části (pravidla s podmínkou `part`); za rovinou platí grafika prvku. */
+function cutSide(els: SectionElements): SectionElements {
+  const own = <T extends { readonly g: ElementGraphics }>(list: readonly T[]): T[] =>
+    list.map((x) => ({ ...x, g: cutGraphics(x.g) }));
+  return {
+    ...els,
+    walls: own(els.walls),
+    slabs: own(els.slabs),
+    roofs: own(els.roofs),
+    beams: own(els.beams),
+    footings: own(els.footings),
+    ceilings: own(els.ceilings),
+    boxes: own(els.boxes),
+  };
 }
 
 /** Konstrukce proříznuté rovinou řezu. */
@@ -252,7 +268,8 @@ export function sectionItems(
     log.add('stair', null, e);
   }
   const roofWins = sectionRoofWindows(m, s, f, log);
-  const cut = s.kind === 'section' ? [...cutItemsOf(m, s, els, f, log), ...stairs.cut, ...roofWins.cut] : [];
+  const cut =
+    s.kind === 'section' ? [...cutItemsOf(m, s, cutSide(els), f, log), ...stairs.cut, ...roofWins.cut] : [];
   const fills = fillCutItems(m, s, els.walls, f, log);
   const shading = shadingCutItems(m, s, els.walls, f, log);
   return {

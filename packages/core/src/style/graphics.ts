@@ -29,12 +29,18 @@ export interface ElementGraphics {
   readonly effect: ResolvedEffect;
   /** Čára a volby položky kresby; null = položka (nebo celý prvek) je skrytá. */
   item(key: ItemKey): ItemLine | null;
+  /** Grafika řezané části téhož prvku (pravidla s podmínkou `part`); čte se přes `cutGraphics`. */
+  cut?(): ElementGraphics;
 }
+
+/** Grafika pro řezanou část prvku – generátor ji bere pro vše, co leží v rovině řezu (výplň, šrafa, obrys). */
+export const cutGraphics = (g: ElementGraphics): ElementGraphics => g.cut?.() ?? g;
 
 export interface GraphicsResult extends ElementGraphics {
   readonly why: Readonly<Record<EffectKey, Reason>>;
   /** Hodnoty položky u tohoto prvku s důvodem každé vlastnosti (info box, dotaz element.graphics). */
   itemState(key: ItemKey): ItemState;
+  cut(): GraphicsResult;
 }
 
 interface Layer {
@@ -62,6 +68,15 @@ function ruleLayers(
       out.push({ level: 3, source: prefix + rule.name, effect: rule.effect });
   }
   return out;
+}
+
+/** Rozlišuje některé pravidlo pohledu řezanou část? Když ne, počítá se grafika prvku jen jednou. */
+function asksPart(display: DisplaySettings, view: GraphicView): boolean {
+  const combo = view.local.overrideCombinationId ?? display.styles[view.styleId]?.overrideCombinationId ?? '';
+  const ids = [combo, phaseFilterOf(display, view) ?? ''].flatMap((id) => comboRules(display, id) ?? []);
+  return [...ids, ...(view.local.ruleIds ?? [])].some((id) =>
+    display.rules[id]?.conditions.some((c) => c.property === 'part'),
+  );
 }
 
 const comboRules = (display: DisplaySettings, comboId: string): readonly string[] | undefined =>
@@ -168,5 +183,17 @@ export function resolveGraphics(
     surface ??= { master: plain('hatch.surface'), layer: hatchLayerMode(display, view, 'surface') };
     return surfaceItemState(plain(key), surface.master, surface.layer, look);
   };
-  return { effect, why, itemState: state, item: (key) => itemLine(state(key)) };
+  let cut: GraphicsResult | null = null;
+  const result: GraphicsResult = {
+    effect,
+    why,
+    itemState: state,
+    item: (key) => itemLine(state(key)),
+    cut: () =>
+      (cut ??=
+        facts.part === 'cut' || !asksPart(display, view)
+          ? result
+          : resolveGraphics(display, view, { ...facts, part: 'cut' })),
+  };
+  return result;
 }

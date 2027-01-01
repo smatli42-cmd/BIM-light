@@ -79,7 +79,9 @@ export function elementGraphicsData(m: Model, view: GraphicView, elementId: stri
       why: hidden ? { ...why, visible: hidden } : why,
     };
   });
-  return { kind: it.kind, effect, why, items };
+  const sliced = g.cut();
+  const cut = sliced === g || hidden ? {} : { cut: { effect: sliced.effect, why: sliced.why } };
+  return { kind: it.kind, effect, why, items, ...cut };
 }
 
 export { hasOwnGraphics } from '../rules/graphic-facts.ts';
@@ -94,7 +96,8 @@ export const elementGraphics = defineQuery<{ elementId: string; viewId: string }
     'druhy: stěna, deska, střecha, trám, schodiště, zábradlí, otvor, místnost, elektro, kóty, značky, 2D ' +
     'kresba, značka řezu; viewId = půdorys, řez, pohled nebo 3D pohled (kóty a popisy v řezu: id řezu). Krov, vikýř a skupina ' +
     'vlastní grafiku nemají (odpověď to řekne). items = položky kresby tohoto druhu prvku (display.items) ' +
-    's hodnotou u tohoto prvku (vidět, pero, typ čáry, barva, volby) a důvodem každé vlastnosti.',
+    's hodnotou u tohoto prvku (vidět, pero, typ čáry, barva, volby) a důvodem každé vlastnosti. ' +
+    'cut = grafika řezané části prvku, když ji některé pravidlo pohledu odlišuje (podmínka part).',
   group: 'Zobrazení',
   params: S.object({ elementId: S.id, viewId: S.id }, ['elementId', 'viewId']),
   run(m, p) {

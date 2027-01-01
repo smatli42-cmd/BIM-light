@@ -5,7 +5,7 @@
 // pod řezem, které zakrývá stěna, se nekreslí (plan-hidden.ts).
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Model } from '../model/types.ts';
-import type { ElementGraphics } from '../style/graphics.ts';
+import { cutGraphics, type ElementGraphics } from '../style/graphics.ts';
 import { slabLevels } from './geometry.ts';
 import { visibleLoop, type WallCover } from './plan-hidden.ts';
 import type { Slab } from './types.ts';
@@ -31,12 +31,13 @@ export function drawSlab(
   model: Model,
   s: Slab,
   cutPlane: number,
-  gx: ElementGraphics,
+  graphics: ElementGraphics,
   covers: readonly WallCover[] = [],
 ): Primitive[] {
+  const rel = slabCutRelation(model, s, cutPlane);
+  const gx = rel === 'cut' ? cutGraphics(graphics) : graphics;
   const g = gx.effect;
   if (!g.visible) return [];
-  const rel = slabCutRelation(model, s, cutPlane);
   const out: Primitive[] = [];
   if (g.fillColor && rel !== 'above') {
     out.push({

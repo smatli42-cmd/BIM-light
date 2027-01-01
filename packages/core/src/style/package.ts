@@ -10,7 +10,7 @@ import { displayV13toV14 } from './migrate-v83.ts';
 import { validate, type JsonSchema } from '../commands/schema.ts';
 import { isRuleCategory } from '../rules/rule-categories.ts';
 import { migrate, type Migrations } from '../persistence/migrate.ts';
-import { isKnownProperty } from './conditions.ts';
+import { ELEMENT_PARTS, isKnownProperty } from './conditions.ts';
 import {
   DISPLAY_SETTINGS_SCHEMA,
   LAYER_COMBINATION_SCHEMA,
@@ -120,7 +120,9 @@ function disableUnknown(rule: Rule, warnings: string[]): Rule {
   for (const c of rule.conditions) {
     const values = Array.isArray(c.value) ? c.value : [c.value];
     const badCategory = c.property === 'category' && values.some((v) => !isRuleCategory(v));
-    if (!isKnownProperty(c.property) || badCategory) {
+    const badPart =
+      c.property === 'part' && values.some((v) => !(ELEMENT_PARTS as readonly unknown[]).includes(v));
+    if (!isKnownProperty(c.property) || badCategory || badPart) {
       warnings.push(
         `Pravidlo „${rule.name}“ bylo vypnuto: neznámá vlastnost nebo kategorie (${c.property}).`,
       );

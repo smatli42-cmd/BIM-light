@@ -6,7 +6,7 @@ import type { CabinetPartItem } from '../cabinet/section-shapes.ts';
 import { railingFacts } from '../railing/draw-view.ts';
 import { allRailings } from '../railing/geometry.ts';
 import { railingCut, railingProjection } from '../railing/section.ts';
-import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
+import { cutGraphics, resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import type { Stroke } from '../drawing/primitives.ts';
 import type { CutLook } from '../layered/look.ts';
@@ -39,9 +39,10 @@ function railings(model: Model, s: Section, f: SectionFrame, cut: Cut[], proj: P
     if (r.variant.kind !== 'main' || !viewShows(model, s, r.id)) continue;
     const g = resolveGraphics(model.display, s, railingFacts(model, r));
     if (!g.effect.visible) continue;
+    const gc = cutGraphics(g);
     if (s.kind === 'section')
       cut.push({
-        ...{ elementId: r.id, g: g.effect, gx: g, look: solidLook('railing', g) },
+        ...{ elementId: r.id, g: gc.effect, gx: gc, look: solidLook('railing', gc) },
         pieces: railingCut(model, r, f, s.range),
       });
     for (const p of railingProjection(model, r, f, s.range)) proj.push({ ...p, g, edge: 'railing.view' });
@@ -60,8 +61,9 @@ function furnitureCutLine(g: ElementGraphics): Stroke {
 
 function furniture(model: Model, s: Section, cut: Cut[], proj: Proj[]) {
   for (const x of sectionFurniture(model, s)) {
+    const gc = cutGraphics(x.g);
     if (s.kind === 'section')
-      cut.push({ elementId: x.id, g: x.g.effect, cutLine: furnitureCutLine(x.g), pieces: x.cut });
+      cut.push({ elementId: x.id, g: gc.effect, cutLine: furnitureCutLine(gc), pieces: x.cut });
     for (const p of x.proj) proj.push({ ...p, g: x.g });
   }
 }
@@ -77,9 +79,10 @@ export function sectionStairs(model: Model, s: Section, f: SectionFrame) {
     const g = resolveGraphics(model.display, s, stairFacts(model, st));
     if (!g.effect.visible) continue;
     if (s.kind === 'section') {
-      const look = solidLook('stair', g);
+      const gc = cutGraphics(g);
+      const look = solidLook('stair', gc);
       const pieces = stairCut(model, st, f, s.range, look.layer !== null);
-      cut.push({ elementId: st.id, g: g.effect, gx: g, look, pieces });
+      cut.push({ elementId: st.id, g: gc.effect, gx: gc, look, pieces });
     }
     for (const p of stairProjection(model, st, f, s.range)) proj.push({ ...p, g, edge: 'stair.view' });
   }

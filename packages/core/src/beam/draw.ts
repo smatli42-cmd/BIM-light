@@ -7,7 +7,7 @@ import type { Primitive, Stroke } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { elementFacts } from '../style/conditions.ts';
-import { resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
+import { cutGraphics, resolveGraphics, type ElementGraphics } from '../style/graphics.ts';
 import type { ResolvedEffect } from '../style/types.ts';
 import { categoryState } from '../view/effective.ts';
 import type { View } from '../view/types.ts';
@@ -80,20 +80,21 @@ export function drawBeam(
   if (above && show(parts.above)) out.push(line(b, parts.above, true, above.stroke, 'trám nad řezem'));
   if (below && show(parts.below)) out.push(line(b, parts.below, true, below.stroke, 'trám pod řezem'));
   const type = beamSection(model, b).type;
+  const gc = cutGraphics(gx);
   if (parts.cut.length >= 3 && isSteelProfile(type?.profile)) {
-    out.push(...steelPlanCut(model, b, z, gx, look));
+    out.push(...steelPlanCut(model, b, z, gc, look));
   } else if (parts.cut.length >= 3) {
     const materialId = type?.materialId ?? '';
     const across = isTransverse(s.frame.a, { x: 0, y: 0, z: 1 });
     const marked = across && hasCrossMark(type, look.material(materialId));
-    if (gx.item(marked ? 'beam.hatchCross' : 'beam.hatch'))
-      out.push(...materialHatch(materialId, parts.cut, g, look, b.id));
+    if (gc.item(marked ? 'beam.hatchCross' : 'beam.hatch'))
+      out.push(...materialHatch(materialId, parts.cut, gc.effect, look, b.id));
     else if (across && !marked) out.push(...plainFill(b, parts.cut, wallFill()));
-    const cross = marked ? gx.item('beam.cross') : null;
+    const cross = marked ? gc.item('beam.cross') : null;
     if (cross)
       for (const [p, q] of sectionCross(parts.cut))
         out.push(line(b, [p, q], false, cross.stroke, 'kříž průřezu'));
-    const cut = gx.item('beam.cut');
+    const cut = gc.item('beam.cut');
     if (cut) out.push(line(b, parts.cut, true, cut.stroke, 'trám v řezu'));
   }
   const axis = gx.item('beam.axis');
@@ -140,9 +141,9 @@ export function drawBeams(model: Model, view: View, look: DrawLookup, log?: Skip
         const g = resolveGraphics(model.display, view, facts);
         // Sloup z betonu má v hrubé podrobnosti výplň nosné stěny; vlastní výplň trámu má přednost.
         const wallFill = () =>
-          g.effect.fillColor !== null
-            ? g.effect
-            : resolveGraphics(model.display, view, { ...facts, category: 'wall' }).effect;
+          cutGraphics(g).effect.fillColor !== null
+            ? cutGraphics(g).effect
+            : cutGraphics(resolveGraphics(model.display, view, { ...facts, category: 'wall' })).effect;
         const drawn = drawBeam(model, b, view.cutPlane, g, look, wallFill);
         if (g.effect.visible) places.push(planTagPlace(b, g));
         return drawn;

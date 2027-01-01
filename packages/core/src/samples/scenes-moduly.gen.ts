@@ -221,6 +221,7 @@ export * as scenes_vykres_obkladu from './scenes-vykres-obkladu.ts';
 export * as scenes_vykresy_v2 from './scenes-vykresy-v2.ts';
 export * as scenes_vykresy from './scenes-vykresy.ts';
 export * as scenes_vypis_oken from './scenes-vypis-oken.ts';
+export * as scenes_vypln_rez from './scenes-vypln-rez.ts';
 export * as scenes_vyskova_sipka from './scenes-vyskova-sipka.ts';
 export * as scenes_zabradli_upravy from './scenes-zabradli-upravy.ts';
 export * as scenes_zabradli from './scenes-zabradli.ts';

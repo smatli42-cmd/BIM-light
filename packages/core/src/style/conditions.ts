@@ -19,8 +19,14 @@ export const RULE_PROPERTIES = [
   'roomCategory',
   /** Skupina legendy elektro – id z `model.electroGroups` (koncepce 3). */
   'electroGroup',
+  /** Část prvku v kresbě: `cut` = proříznutá rovinou řezu (půdorys i řez), `view` = vše ostatní. */
+  'part',
 ] as const;
 export type RuleProperty = (typeof RULE_PROPERTIES)[number];
+
+/** Hodnoty podmínky `part`. */
+export const ELEMENT_PARTS = ['cut', 'view'] as const;
+export type ElementPart = (typeof ELEMENT_PARTS)[number];
 
 /** Fakta o prvku pro funkci grafiky (prvek i anotace). */
 export interface ElementFacts {
@@ -39,6 +45,8 @@ export interface ElementFacts {
   readonly roomCategory?: Id;
   /** Skupina legendy (jen elektro prvky). */
   readonly electroGroup?: Id;
+  /** Část prvku, kterou generátor právě kreslí; chybí = v pohledu (`cutGraphics` v graphics.ts). */
+  readonly part?: ElementPart;
   /** Vlastnosti čáry hladiny (ED2b, skupina anotací 2D kresby), patro 1 mezi kategorií a vlastní grafikou. */
   readonly layerDefault?: GraphicEffect;
   /** Odkud jsou vlastnosti hladiny (pro „proč“: „hladina Osy“). */
@@ -88,6 +96,7 @@ function categoriesOf(facts: ElementFacts): string[] {
 function valuesOf(facts: ElementFacts, property: RuleProperty): (string | number)[] {
   if (property === 'materialId') return [...facts.materialIds];
   if (property === 'category') return categoriesOf(facts);
+  if (property === 'part') return [facts.part ?? 'view'];
   return [facts[property] ?? ''];
 }
 

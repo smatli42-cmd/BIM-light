@@ -568,3 +568,8 @@ jsou jiné věci a zůstávají. Platí to i v názvech příkazů v historii a 
 platí ve všech sadách. Doporučení: nechat to tak jako Revit (Hide in View patří pohledu) a k tomu přidat `Skrýt v sadě` – sada
 by nesla seznam skrytých prvků, pohled by ho četl navíc ke svému a v nabídce Sada ▾ by bylo „Skrývá sada (N)“. Znamená to
 nové pole stylu (formát +1), odkaz na prvky z balíčku zobrazení se do jiného projektu nepřenese. Skryté čáry stejně.
+
+**Rozhodl Code 1. 1. 2027 – výplň jen pro řezané části (náhled `vypln-rez`, k potvrzení):** pravidlo grafiky má podmínku
+`part` (`cut` / `view`), generátory berou řezanou část přes `cutGraphics`. Studie nového projektu používá kombinaci „Řezané
+konstrukce šedě“ (deska, střecha, trám, základ, schodiště, podhled; stěna má výplň ze stylu dál). Nábytek, okna a terén
+šedé nejsou. Uložené projekty se nemění. Kdo ve Studii vymění kombinaci přepisů, o šedou přijde (stěnám zůstane).

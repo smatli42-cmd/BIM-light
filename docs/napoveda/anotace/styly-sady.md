@@ -37,6 +37,14 @@ Dole je správa sady: **Nová sada…** (z předlohy Studie / Projekt / Elektro,
 sady), **Duplikovat** (kopie *Název (kopie)* i s vlastní kopií kombinace vrstev a přepisů, aby úprava kopie
 nezměnila původní sadu), **Přejmenovat…** a **Smazat…**.
 
+## Stejná výplň všeho, co je řezané
+
+Ve **Studii** mají v řezu stejnou šedou všechny řezané konstrukce: stěny, desky, střecha, trámy, základy, schodiště
+i podhledy. Stěnám ji dává styl, ostatním pravidlo **Řezané konstrukce šedě**, které platí jen pro *řezanou část*
+prvku. Podlaha pod rovinou řezu proto v půdorysu zůstane bílá (Revit má totéž jako *Cut* a *Projection / Surface*).
+Vyzkoušej na ukázce [Výplň řezaných konstrukcí](ukazka:vypln-rez). Dřív uložené projekty svůj vzhled nemění; šedou v nich
+nastaví AI na požádání.
+
 ## Smazat s náhradou
 
 Smazat… řekne, kolik pohledů sada používá, a nabídne **náhradní sadu**: pohledy, 3D pohledy, řezy a pohledy
@@ -64,3 +72,4 @@ jiné kombinace; změní a smaže ji `overrideCombination.update` a `overrideCom
 `view.setOverrideCombination` (jeden půdorys) nebo `style.setOptions` (celá sada). Přehled dá dotaz
 `overrideCombination.list`. Pravidlo umí vybrat kategorii (podhled `ceiling`) i jen jeden druh prvku v ní, třeba
 kaslík na trám `beamBox` nebo pracovní desku `worktop`.
+Podmínka `part` s hodnotou `cut` omezí pravidlo na řezanou část prvku, `view` na vše ostatní.

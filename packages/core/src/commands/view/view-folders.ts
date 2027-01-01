@@ -5,7 +5,7 @@ import { putView, setDisplay } from '../../model/update.ts';
 import { withHatchOfEffect } from '../../hatch/project.ts';
 import { isRuleCategory, RULE_CATEGORIES } from '../../rules/rule-categories.ts';
 import { EFFECT_SCHEMA } from '../../style/package-schema.ts';
-import { RULE_PROPERTIES } from '../../style/conditions.ts';
+import { ELEMENT_PARTS, RULE_PROPERTIES } from '../../style/conditions.ts';
 import type { GraphicEffect, Predicate, Rule } from '../../style/types.ts';
 import { likeStyle, unlocked, withStyle } from '../../view/by-style.ts';
 import { viewDiff } from '../../view/diff.ts';
@@ -90,7 +90,9 @@ const PREDICATE: JsonSchema = {
   properties: {
     property: S.enumOf([...RULE_PROPERTIES], 'vlastnost prvku'),
     op: S.enumOf(['eq', 'neq', 'in'], 'porovnání'),
-    value: { description: `hodnota nebo seznam hodnot; u category: ${RULE_CATEGORIES.join(', ')}` },
+    value: {
+      description: `hodnota nebo seznam hodnot; u category: ${RULE_CATEGORIES.join(', ')}; u part: cut (jen řezaná část prvku) nebo view`,
+    },
   },
   required: ['property', 'op', 'value'],
 };
@@ -101,6 +103,10 @@ function checkRule(p: { conditions: Predicate[]; effect: GraphicEffect }): void 
     for (const v of [c.value].flat())
       if (!isRuleCategory(v))
         fail('invalid', `Kategorie „${String(v)}“ neexistuje (možné: ${RULE_CATEGORIES.join(', ')})`);
+  for (const c of p.conditions.filter((x) => x.property === 'part'))
+    for (const v of [c.value].flat())
+      if (!(ELEMENT_PARTS as readonly unknown[]).includes(v))
+        fail('invalid', `Část prvku „${String(v)}“ neexistuje (možné: ${ELEMENT_PARTS.join(', ')})`);
   for (const key of ['lineColor', 'fillColor', 'surfaceColor'] as const) {
     const color = p.effect[key];
     if (color && !/^#[0-9a-fA-F]{6}$/.test(color)) fail('invalid', `${key}: barva musí být #rrggbb`);

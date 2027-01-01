@@ -21,8 +21,11 @@ export const DISPLAY_SCHEMA_VERSION = 18;
 const byId = <T extends { id: Id }>(items: T[]): Record<Id, T> =>
   Object.fromEntries(items.map((i) => [i.id, i]));
 
-function keyMap(keys: readonly string[], newId: IdGenerator): (key: string) => Id {
-  const map = new Map(keys.map((k) => [k, newId()]));
+function keyMap(
+  items: readonly { readonly key: string; readonly id?: string }[],
+  newId: IdGenerator,
+): (key: string) => Id {
+  const map = new Map(items.map((i) => [i.key, i.id ?? newId()]));
   return (key) => {
     const id = map.get(key);
     if (!id) throw new Error(`Předvolba odkazuje na neznámý klíč ${key}`);
@@ -67,17 +70,11 @@ function buildStyles(
 
 export function createDefaultDisplay(newId: IdGenerator): DisplaySettings {
   const layerId = keyMap(
-    LAYER_PRESETS.map((l) => l.key),
+    LAYER_PRESETS.map((l) => ({ key: l.key })),
     newId,
   );
-  const ruleId = keyMap(
-    RULE_PRESETS.map((r) => r.key),
-    newId,
-  );
-  const comboId = keyMap(
-    COMBO_PRESETS.map((c) => c.key),
-    newId,
-  );
+  const ruleId = keyMap(RULE_PRESETS, newId);
+  const comboId = keyMap(COMBO_PRESETS, newId);
   const layers: Layer[] = LAYER_PRESETS.map((l) => ({
     id: layerId(l.key),
     name: l.name,
@@ -85,7 +82,7 @@ export function createDefaultDisplay(newId: IdGenerator): DisplaySettings {
     categories: l.categories,
     key: l.key,
   }));
-  const rules: Rule[] = RULE_PRESETS.map((r) => ({ id: ruleId(r.key), ...withoutKey(r) }));
+  const rules: Rule[] = RULE_PRESETS.map((r) => ({ ...withoutKey(r), id: ruleId(r.key) }));
   const combos: OverrideCombination[] = COMBO_PRESETS.map((c) => ({
     id: comboId(c.key),
     name: c.name,
