@@ -53,7 +53,7 @@ Objemy místností jsem ručně nepřepočítal.
 
 | Bod | Stav |
 |---|---|
-| 5 kaslík u konce boční zdi vikýře a chybějící kus SDK v rohu | **trvá**, příčina níže |
+| 5 kaslík u konce boční zdi vikýře a chybějící kus SDK v rohu | **opraveno**, podobu schválil uživatel 1. 1. 2027; příčina níže |
 | 7 izolace stropu ve 3D níž než v řezu | nevyskytlo se: strop pod střechou 3° končí svisle mezi y 920 a 960 ve 3D i v řezu a má stejnou výšku |
 | 8 rozdělená zeď trčí střechou | nevyskytlo se: příčka pod střechou, obvodová zeď i bok odpojeného vikýře mají po dělení stejný vršek a objem. U živého vikýře našla zkouška chybu 8 |
 | 9 příčka nad nízkou zdí jde do pláště vikýře | nevyskytlo se: nad zdivem končí u vnitřního líce čela |
@@ -62,8 +62,8 @@ Objemy místností jsem ručně nepřepočítal.
 **Příčina bodu 5.** Otvor v hlavní střeše pro vikýř sahá k vnějšímu líci boční zdi. Pod zdí proto chybí podhled šikminy
 v celé její tloušťce a zdola je vidět spodek zdi. Desky kaslíku a vata rovného stropu v témže místě naopak do zdi zasahují.
 Je to vidět jen v řezu vedeném přímo v tloušťce boční zdi (u 465 mm silné zdi pás 465 × 270 mm) a v pohledu zdola.
-Oprava znamená rozhodnout, že podhled šikminy jde pod boční zdí až k jejímu vnitřnímu líci. Změní to řezy všech vikýřů,
-proto patří do samostatného úkolu.
+Oprava: podhled šikminy, rovný strop i kaslík jdou pod boční zdí dál až k jejímu vnitřnímu líci a zeď začíná nad nimi.
+Mění to řezy a výkazy všech vikýřů v líci fasády (o něco víc desek a vaty, o něco méně zdiva boční zdi).
 
 ## Soubory z vydání 1 až 5
 

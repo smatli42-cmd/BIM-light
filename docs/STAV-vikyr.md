@@ -24,7 +24,7 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
 
 ## Hotovo
 
-### Podhled pod boční zdí vikýře (bod 5 nálezů ze skutečného projektu, 2027-01-01, náhled ke schválení) – scéna `?ukazka=podhled-bok-vikyre`
+### Podhled pod boční zdí vikýře (bod 5 nálezů ze skutečného projektu, 2027-01-01, potvrzeno uživatelem 1. 1. 2027) – scéna `?ukazka=podhled-bok-vikyre`
 
 - U vikýře v líci fasády jde obložení šikminy, rovný strop s vatou i kaslík na trám pod boční zdí dál až k jejímu vnitřnímu
   líci a zeď začíná nad nimi. Platí i pro odpojený vikýř: pozná se podle zdi uložené na spodním líci střechy

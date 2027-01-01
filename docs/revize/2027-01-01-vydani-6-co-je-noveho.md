@@ -24,6 +24,8 @@ Po otevření se samo změní tohle. Kreslit znovu není třeba nic:
    hlavní střechu, se už nepočítá.
 5. **Řezy podkrovím** jsou čistší: příčka vyřízne u kaslíku i vatu šikminy, zeď v nároží neprorazí izolaci a uvnitř vrstev
    střechy nejsou silné čáry navíc.
+6. **Podhled pod boční zdí vikýře** jde u vikýře v líci fasády dál až k jejímu vnitřnímu líci a zeď začíná nad ním. Dřív
+   tam pás sádrokartonu chyběl a desky kaslíku zasahovaly do zdi. Desek a vaty je proto ve výkazu o něco víc.
 
 Vzhled uložených sad se nemění.
 
@@ -40,6 +42,10 @@ Vzhled uložených sad se nemění.
   pohledu, je to úprava toho pohledu a dá se uložit do sady. Všude se teď píše *sada*, dřív místy *styl*.
 - **Stejná šedá pro všechno řezané:** v novém projektu mají ve Studii stejnou výplň stěny, desky, střecha, trámy, základy
   i schodiště. Do staršího projektu ji přidáš podle nápovědy *Sady zobrazení*.
+- **Kóty na osu:** nástroj *Kóta* chytí osu okna a dveří, hranici vrstev ve stěně a rám střešního okna. Řada kót se posouvá
+  celá, s klávesou **Alt** jen jedna kóta.
+- **Skrýt v sadě:** vyber prvky a dej *Skrýt v sadě*. Zmizí ve všech pohledech, řezech i 3D s tou sadou. Zpět je vrátíš
+  tlačítkem *Odkrýt*.
 - **Čelo kaslíku v šikmině:** u čela kaslíku si zvolíš, jestli k němu dojde rovný strop, nebo šikmina.
 - **Směr u kurzoru:** kreslená čára se na vodorovnou a svislou přitáhne, jen když jsi těsně u ní. Roh dlouhé stěny jde
   posunout i o málo.
@@ -48,13 +54,6 @@ Vzhled uložených sad se nemění.
 
 ## Na co si dát pozor
 
-- **Kaslík u boční zdi vikýře:** v řezu vedeném přímo tou zdí jsou vidět desky uvnitř zdi a zespodu pod ní chybí pás
-  sádrokartonu. Ostatní řezy jsou v pořádku.
 - **Kopie podlaží** udělá z vikýře samostatné díly. Složíš je tlačítkem *Složit zpět na vikýř*.
 - **Příčka vyšší než strop,** která není připojená ke střeše, může u okapu nebo v nároží vyčnívat nad střechu. Připoj ji.
 - **Věnec u betonového stropu** nezapínej, bývá součástí desky.
-
-## Možná přibude (čeká na schválení)
-
-- Kóty na osu oken a dveří.
-- *Skrýt v sadě:* skrytí prvku pro všechny pohledy jedné sady.
