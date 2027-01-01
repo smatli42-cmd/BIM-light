@@ -9,9 +9,9 @@ import { joinedWalls } from '../junction/joined.ts';
 import type { Model } from '../model/types.ts';
 import { MAX_BUILDUP, standsOnWall } from '../wall-height/base-slab.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
-import { crownAtGable } from '../wall-roof/attach.ts';
 import { bandIndexAtLevel, isStackedWall, modelAtLevel, wallAtBand } from './band-model.ts';
 import { wallGeometry, type WallGeometry } from './geometry.ts';
+import { topBeside } from './presence.ts';
 import { absenceAt, standersAt } from './standing.ts';
 import type { Wall } from './types.ts';
 
@@ -42,7 +42,7 @@ function limitsOf(model: Model, wall: Wall) {
     // podlaží, takže napojení platí i tam (jinak by příčka prošla do fasády – fronta-nalezu-2 DP-6).
     const gap = h.bottom - own.bottom;
     const carried = gap > EPS && gap <= MAX_BUILDUP && standsOnWall(model, other);
-    return { id, bottom: carried ? own.bottom : h.bottom, top: crownAtGable(model, other, wall.id) ?? h.top };
+    return { id, bottom: carried ? own.bottom : h.bottom, top: topBeside(model, other, wall) };
   });
   const short = ranges.filter((r) => r.bottom > own.bottom + EPS || r.top < own.top - EPS).map((r) => r.id);
   const standers = standersAt(model, wall, new Set(short), joined);

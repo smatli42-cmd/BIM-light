@@ -122,3 +122,7 @@ function computeHeight(model: Model, wall: Wall): WallHeight {
   const bottom = bands.length ? Math.min(h.bottom, base) : h.bottom;
   return { ...h, bottom, height: h.top - bottom, bands, flatTop, roofTop };
 }
+
+/** Vršek zdi i s vrstvami vytaženými nad korunu (izolace, obklad); mm nad ±0. */
+export const layeredTop = (h: WallHeight): number =>
+  Math.max(h.top, ...(h.bands.at(-1)?.layers ?? []).map((l) => l.top));

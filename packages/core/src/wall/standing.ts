@@ -10,7 +10,7 @@ import { endNode } from '../junction/nodes.ts';
 import { wallBox } from '../junction/outline.ts';
 import { crossOrder, nearFace } from '../junction/travel.ts';
 import type { Model } from '../model/types.ts';
-import { wallHeight } from '../wall-height/resolve.ts';
+import { layeredTop, wallHeight } from '../wall-height/resolve.ts';
 import { canJoinStatus } from './auto-connect.ts';
 import { NO_OPENINGS, wallGeometry } from './geometry.ts';
 import { allWalls, getWall, wallSection } from './queries.ts';
@@ -86,8 +86,8 @@ export function standersAt(
 }
 
 function levels(model: Model, w: Wall) {
-  const { bottom, top } = wallHeight(model, w);
-  return { bottom, top };
+  const h = wallHeight(model, w);
+  return { bottom: h.bottom, top: layeredTop(h) };
 }
 
 /** Protíná stěna `w` úsek osy? Vzdálenost jejího bližšího líce od uzlu, jinak null. */

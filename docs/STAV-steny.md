@@ -361,3 +361,5 @@ Stěny Z1:
    stojícími se podél své osy neposune. Stýká-li se v rohu víc vybraných stěn a stojící by je roztáhla každou
    jinam, zůstane roh tam, kam ho posun dal, a dotáhne se k němu stojící stěna. Příčka končící na líci zdi,
    která se jen prodlouží po vlastní čáře, zůstane na líci (neskočí na její referenční čáru).
+8. Příčka končí u vnitřního líce zdi i tam, kde nad jejím zdivem pokračuje jen izolace nebo obklad (zkouška podkroví
+   1. 1. 2027, body 3 a 9); až nad vršek nejvyšší vrstvy jde přes celou zeď jako dosud. V rohu rozhoduje koruna zdiva.
