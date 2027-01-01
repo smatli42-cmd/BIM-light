@@ -32,6 +32,8 @@ export interface Occluder {
 
 /** Kreslený prvek: id, nejbližší hloubka a případně hloubka předního líce po šířce nebo v bodě. */
 export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front' | 'at' | 'body' | 'sheet'> & {
+  /** Boční zeď vikýře stojící na obložení střechy. */
+  readonly lined?: boolean;
   /** Hloubka, ve které prvek dosáhne výšky bodu (štít pod střechou); jen vůči plochám s `at`. */
   readonly rise?: PointDepth;
 };
@@ -101,6 +103,13 @@ function pierces(a: Vec2, b: Vec2, e: Drawn, o: Occluder): number[] {
   return Number.isFinite(va - vb) ? [va / (va - vb)] : [];
 }
 
+/** Tolerance (mm): bod na hraně plochy není zakrytý (sdílené hrany zůstanou vidět). */
+const EDGE = 0.5;
+
+/** Pod patou boční zdi vikýře pokračuje v témže líci konec obložení střechy: je to jedna plocha, hrana mezi nimi není. */
+const flush = (body: BodyDepth, e: Drawn, p: Vec2) =>
+  Math.abs(body.at({ x: p.x, y: p.y - 4 * EDGE }) - depthAt(e, p)) <= FACE_TOL;
+
 /**
  * Zakryje plocha `o` bod prvku `e` v místě u? Bližší líc zakryje vždy; dva svislé prvky ve stejném líci
  * (napojené stěny, čelo stěny viděné z boku v líci fasády) zakrývají vnitřní hrany jeden druhému – líc je
@@ -112,6 +121,7 @@ function pierces(a: Vec2, b: Vec2, e: Drawn, o: Occluder): number[] {
  */
 function covers(o: Occluder, e: Drawn, p: Vec2): boolean {
   if (o.body || e.body) {
+    if (e.lined && o.body && flush(o.body, e, p)) return true;
     if (bodyGap(o, e, p) <= 0) return false;
     // Hrana styku stěny a střechy je vidět, i když vršek stěny je kousek uvnitř skladby.
     const below = { x: p.x, y: p.y - (e.rise ? CONTACT.attached : CONTACT.loose) };
@@ -132,9 +142,6 @@ function covers(o: Occluder, e: Drawn, p: Vec2): boolean {
   // Plocha se známou hloubkou v bodě (šikmá stěna) nezakryje to, co je v tom místě před ní.
   return dO < dE || (!e.at && !o.front && o.depth < dE);
 }
-
-/** Tolerance (mm): bod na hraně plochy není zakrytý (sdílené hrany zůstanou vidět). */
-const EDGE = 0.5;
 
 export function occluder(
   elementId: Id,

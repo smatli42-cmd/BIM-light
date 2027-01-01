@@ -1,7 +1,7 @@
 // Obložení střechy pod boční zdí vikýře (nález ze skutečného projektu, bod 5): otvor ve střeše sahá k vnějšímu líci zdi, ale
 // zespodu je v místnosti vidět jen podhled. Vrstvy pod nosnou vrstvou proto jdou pod zdí až k jejímu vnitřnímu líci a zeď
 // začíná nad nimi (wall-roof/cheek-base.ts). Platí i pro odpojený vikýř: rozhoduje zeď stojící na spodním líci střechy.
-import { difference, planePolygon } from '../covering/polygon.ts';
+import { clipRect, difference, planePolygon } from '../covering/polygon.ts';
 import { dist, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { readValue } from '../memo/read-value.ts';
@@ -81,7 +81,14 @@ function compute(m: Model, roofId: Id): LiningHoles {
   const count = roof ? roofLayers(m, roof).findIndex((l) => l.function === 'core') : 0;
   const walls = count > 0 ? allWalls(m).filter((w) => w.roofBase?.roofId === roofId && onLining(m, w)) : [];
   if (!walls.length) return { count: 0, holes: roofHoles(m, roofId) };
-  const strips = walls.map((w) => stripUnder(m, w));
-  const left = roofHoleOutlines(m, roofId).flatMap((o) => difference(planePolygon(o), strips));
+  const strips = walls.map((w) => ({ foot: wallFootprint(m, w), strip: stripUnder(m, w) }));
+  // Prodloužený pruh smí jen do otvoru své zdi: za hřebenem by visel v otvoru protějšího vikýře.
+  const left = roofHoleOutlines(m, roofId).flatMap((o) => {
+    const own = strips.filter((s) => clipRect(planePolygon(o), s.foot).length);
+    return difference(
+      planePolygon(o),
+      own.map((s) => s.strip),
+    );
+  });
   return { count, holes: left.flatMap(openHoles).flatMap((p) => holeShape(p.outer)?.parts ?? []) };
 }

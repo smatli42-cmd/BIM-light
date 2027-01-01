@@ -20,6 +20,7 @@ import type { Slab } from '../slab/types.ts';
 import { wallGeometry } from '../wall/geometry.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { onLining } from '../roof/cheek-strips.ts';
 import { wallBodyPrisms } from '../wall-roof/attach.ts';
 import { prismRise, prismSilhouette } from '../wall-roof/section.ts';
 import type { ViewMark } from '../window/view-marks.ts';
@@ -66,6 +67,8 @@ export interface Projected {
   readonly solid?: boolean;
   /** Oplechování koruny stěny – se svou stěnou se zakrývá jako jiný prvek (section/occlude.ts). */
   readonly sheet?: boolean;
+  /** Boční zeď vikýře na obložení střechy (roof/cheek-strips.ts): její pata a konec obložení jsou jeden líc. */
+  readonly lined?: boolean;
   /** Rovina střechy (index okapové hrany) – povrchová šrafa krytiny (navrh-povrchove-srafy 6). */
   readonly plane?: number;
 }
@@ -196,6 +199,7 @@ export function wallProjection(
     ...cover,
     front: raised?.front ?? front,
     ...rise,
+    ...(onLining(model, wall) && { lined: true }),
     marks,
   };
 }

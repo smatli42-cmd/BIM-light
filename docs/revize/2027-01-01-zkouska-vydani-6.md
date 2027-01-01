@@ -23,6 +23,8 @@ jsem podkroví neklikal a 3D jsem porovnával jen čísly, ne okem.
 | 7 | Znak napsaný hned po Enteru se v číselném poli ztratil | na pomalejším počítači; příčina občasného pádu testu `vypocet-v-poli` | i vydání 5 |
 | 8 | Rozdělený bok živého vikýře zmizel | druhá polovina zdi měla objem 0, bez upozornění | i vydání 5 |
 | 9 | Pod rohem čela a boční zdi vikýře chyběl kus nadezdívky | čelo v líci fasády: výřez od podlahy po šikminu, vidět zevnitř, v řezu i v půdorysu; v řezu rohem čelo 250 místo 465 mm | i vydání 5 |
+| 10 | Obložení pod boční zdí vikýře pokračovalo za hřeben do protějšího vikýře | 3D i řez: pás podhledu ve vzduchu, zub u okapu; v řezu druhá čára nad šikminou | nové |
+| 11 | Kontrola hlásila trám zakrytý druhým kaslíkem v rohu do L | falešné upozornění „zasahuje pod rovný podhled“ | nové |
 
 Testy: `dormer/corner-foot.test.ts`, `dormer/beside.test.ts`, `junction/edges-huge.test.ts`, `e2e/vypocet-v-poli.spec.ts`.
 

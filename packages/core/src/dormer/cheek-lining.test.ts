@@ -4,11 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { insidePolygons } from '../covering/clip-line.ts';
 import { vec } from '../geometry/index.ts';
 import { roofProjection } from '../roof/section.ts';
+import { roofSolidsCut } from '../roof/solids.ts';
 import type { Roof } from '../roof/types.ts';
 import { wallQuantities } from '../schedule/quantities.ts';
 import { exactCutRows } from '../section/content.ts';
 import { wallCut } from '../section/cut.ts';
 import { sectionFrame } from '../section/frame.ts';
+import { drawSection } from '../section/index.ts';
 import { CEILING_TYPE_ID } from '../slab-roof/library.ts';
 import { wallSolids } from '../solids-3d/index.ts';
 import { fixture } from '../testing/fixture.ts';
@@ -19,7 +21,7 @@ const Z = 'nálezy z praxe 1. 1. 2027 / podhled pod boční zdí vikýře';
 const [X0, X1, CEILING] = [5000, 9000, 2700] as const;
 
 /** Sedlový dům 16 × 14 m, střecha 22° na nadezdívce 1 200, vikýř v líci fasády x 5 000–9 000, rovný strop +2 700. */
-function attic(o: { detach?: boolean; box?: boolean }) {
+function attic(o: { detach?: boolean; box?: boolean; opposite?: boolean }) {
   const f = fixture();
   const { storeyId } = f;
   const wallType = f.type('Obvodová zateplená 465');
@@ -53,6 +55,12 @@ function attic(o: { detach?: boolean; box?: boolean }) {
     };
     f.run('beamBox.create', { beamIds: f.run('beam.create', beam) });
   }
+  // Širší vikýř na protější straně hřebene, v prodloužení bočních zdí prvního.
+  if (o.opposite)
+    f.run('dormer.create', {
+      ...{ typeId, roofId, edge: 2, along: 9000, width: 8000, roofTo: 'slope', slope: 3 },
+      ...{ front: 'facade', frontHeight: 3000, eaveDistance: 0, window: false },
+    });
   if (o.detach) f.run('dormer.detach', { dormerIds: [dormer] });
   const cheeks = Object.values(f.model.elements).filter(
     (w): w is Wall => w.category === 'wall' && !!w.roofBase && w.path.start.x === w.path.end.x,
@@ -125,6 +133,43 @@ describe(Z, () => {
       expect([x, insidePolygons(vec(x + 2000, 1300), shapes)]).toEqual([x, false]);
     expect(insidePolygons(vec(X0 - 200 + 2000, 1300), shapes)).toBe(true);
   });
+
+  it.each([{}, { detach: true }])(
+    'zkouška vydání 6: obložení pod boční zdí nepokračuje za hřeben do protějšího vikýře (%o)',
+    (o) => {
+      const { f, roofId } = attic({ ...o, opposite: true });
+      const roof = f.model.elements[roofId] as Roof;
+      // Vnitřek protějšího vikýře (y 8 000–13 000) v místech, kudy by pruhy pod zdmi prvního prošly.
+      const under = (x: number, y: number) =>
+        roofSolidsCut(f.model, roof).some((s) =>
+          insidePolygons(vec(x, y), [{ outer: [...s.bottom], holes: [] }]),
+        );
+      expect(under(2000, 12000)).toBe(true);
+      for (const x of [X0 + 200, X0 + 400, X1 - 200, X1 - 400])
+        for (const y of [11000, 12000, 13000]) expect([x, y, under(x, y)]).toEqual([x, y, false]);
+    },
+  );
+
+  it.each([{}, { opposite: true }])(
+    'zkouška vydání 6: v řezu napříč vikýřem je pod boční zdí jedna šikmá hrana, ne dvě (%o)',
+    (o) => {
+      const { f, cheeks } = attic(o);
+      const [id = ''] = f.run('section.create', { start: vec(7000, -1000), end: vec(7000, 7000) });
+      const ids = new Set<string | undefined>(cheeks.map((w) => w.id));
+      const sloped = drawSection(f.model, id).primitives.flatMap((p) => {
+        if (p.kind !== 'line' || !ids.has(p.source.elementId)) return [];
+        const pts = p.closed ? [...p.points, p.points[0]!] : p.points;
+        return pts.slice(1).flatMap((b, i) => {
+          const a = pts[i]!;
+          const t = Math.abs((b.y - a.y) / (b.x - a.x || 1e-9));
+          return Math.abs(t - Math.tan((22 * Math.PI) / 180)) < 0.01 && Math.hypot(b.x - a.x, b.y - a.y) > 50
+            ? [[a, b].map((q) => `${Math.round(q.x)}/${Math.round(q.y)}`).join(' ')]
+            : [];
+        });
+      });
+      expect(sloped).toEqual([]);
+    },
+  );
 
   it(`${Z}: objem zdi ve výkazu a ve 3D je stejný`, () => {
     const { f, cheeks } = attic({ box: true });
