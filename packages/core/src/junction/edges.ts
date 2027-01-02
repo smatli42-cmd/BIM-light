@@ -8,10 +8,10 @@ import { signedArea } from './half-plane.ts';
 /** Tolerance svaření bodů (mm). */
 export const WELD = 1e-3;
 /**
- * Svaření bodů v řezu (mm): tělesa po odečítání mají body zaokrouhlené na tisíciny, u dlouhého domu i víc. Hranice dvou
- * vrstev se pak nesvařila a kreslila se jako silný obrys.
+ * Svaření bodů v řezu (mm): tělesa po odečítání mají body zaokrouhlené na tisíciny, u dlouhého domu i víc, otvor
+ * vikýře ve střeše na desetiny. Hranice dvou vrstev se pak nesvařila a kreslila se jako silný obrys.
  */
-export const CUT_WELD = 0.02;
+export const CUT_WELD = 0.08;
 
 /** Dílčí hrana mnohoúhelníku `owner` z bodu `ia` do `ib` (indexy svařených bodů). */
 export interface SubEdge {

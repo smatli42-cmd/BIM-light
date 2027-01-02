@@ -2,9 +2,9 @@
 // materiálů, Revit Join Geometry): jedna funkce pro všechny prvky. Napřed trámy podle svých pravidel
 // (beam-joins.ts, výsledek beze změny), pak překryvy kusů různých prvků podle priorit spojování materiálů:
 // vyšší úroveň (`joinRank`) ořízne nižší, při stejné úrovni rozhodne pořadí druhu z tabulky druhů prvků
-// (sloupec `sectionJoin`, základ 7), pak id. Řeší se páry, kde aspoň jeden druh má `resolve` (schodiště), a desky
-// a střechy ze stejného materiálu (`mergesFlat`); stěny a desky mezi sebou spojuje už geometrie napojení. Stejný
-// materiál po oříznutí na sebe jen doléhá a cut-lines ho nakreslí bez dělicí čáry.
+// (sloupec `sectionJoin`, základ 7), pak id. Řeší se páry, kde aspoň jeden druh má `resolve` (schodiště), dvě střechy
+// (`roofsMeet`) a desky a střechy ze stejného materiálu (`mergesFlat`); stěny a desky mezi sebou spojuje už geometrie
+// napojení. Stejný materiál po oříznutí na sebe jen doléhá a cut-lines ho nakreslí bez dělicí čáry.
 import { polygonsArea } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
@@ -80,6 +80,12 @@ export const mergesFlat = (
   b: { readonly kind: ElementKind | null; readonly material: Id },
 ): boolean => a.material === b.material && isFlat(a.kind) && isFlat(b.kind);
 
+/** Dvě střechy (vikýř a střecha pod ním) se řežou navzájem i z různých materiálů: šikmé konce skladeb se nepřekryjí. */
+export const roofsMeet = (
+  a: { readonly kind: ElementKind | null; readonly status: Status },
+  b: { readonly kind: ElementKind | null; readonly status: Status },
+): boolean => a.kind === 'roof' && b.kind === 'roof' && a.status === b.status;
+
 const isFlat = (k: ElementKind | null) => k === 'slab' || k === 'roof' || k === 'beamBox';
 
 /** Druh každé položky řezu. */
@@ -102,7 +108,7 @@ export function joinPriorityCuts<T extends JoinCutItem>(model: Model, items: rea
     const pieces = it.pieces.flatMap((p, k) => {
       const me = ranks[i]?.[k] as Ranked;
       const meets = (q: Ranked) =>
-        q.join.resolve || join.resolve || (mergesFlat(q, me) && q.status === me.status);
+        q.join.resolve || join.resolve || roofsMeet(q, me) || (mergesFlat(q, me) && q.status === me.status);
       const cutters = all.filter((q) => q.item !== i && meets(q) && wins(q, me));
       if (!cutters.length) return [p];
       const cut = minus(
