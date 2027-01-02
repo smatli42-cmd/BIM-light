@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { difference, planePolygon, polygonsArea, rect, type PlanePolygon } from '../covering/polygon.ts';
 import { bodyDepth } from './body-depth.ts';
+import { frontDepth } from './front.ts';
 import { nearerRings } from './nearer.ts';
 
 const P = 'revize 2026-12-24 / RD-14';
@@ -35,4 +36,18 @@ it('chyba z praxe 2026-12-30: pás střechy daleko za řezem nezakryje výplň p
     polygonsArea(difference(p.shapes, nearerRings(p, [p, q])));
   expect(area(wall, roof)).toBeCloseTo(150 * 100, -1);
   expect(area(roof, wall)).toBeCloseTo(50 * 100, -1);
+});
+
+it('RP3112-1 / průnik ploch: prvek v zářezu desky tvaru U zakryje dno zářezu, i když je za její přední hranou', () => {
+  // Přední hrana v hloubce 0, dno zářezu (u 30 až 70) v hloubce 1500; všechny rohy půdorysu dají hloubku 0.
+  const u = [
+    ...[[0, 0], [30, 0], [30, 1500], [70, 1500], [70, 0], [100, 0], [100, 2000], [0, 2000]], // prettier-ignore
+  ].map(([x, d]) => ({ u: x as number, d: d as number }));
+  const slab = { depth: 0, shapes: shape(0, 100), front: frontDepth([u]) };
+  const beam = { depth: 500, shapes: shape(40, 60), at: () => 500 };
+  expect(slab.front.breaks).toBeUndefined();
+  const left = polygonsArea(
+    difference(slab.shapes, nearerRings<Omit<typeof slab, 'front'>>(slab, [slab, beam])),
+  );
+  expect(left).toBeCloseTo(80 * 100, 0);
 });

@@ -117,18 +117,12 @@ function rows(shapes: readonly PlanePolygon[], zs: readonly number[]): readonly 
   return ys.slice(1).flatMap((y1, i) => clipRect(shapes, rect(-BIG, ys[i] as number, BIG, y1)));
 }
 
-/** Líc bez zlomu se po šířce liší nejvýš o milimetr (front.ts). */
-const UNEVEN = 1;
-const behind = (p: Item, q: Item, tol: number) => q.depth >= p.depth + UNEVEN - tol + 0.01;
-
 /** Plochy z `items` před plochou `p` (o víc než `tol`). */
 function ringsNearer(p: Item, items: readonly Item[], tol = FACE_TOL): (readonly Vec2[])[] {
   return items.flatMap((q) => {
     // Rovnoběžné svislé prvky mají každý jednu hloubku; šikmá nebo oblá stěna v každém místě jinou.
     if (!p.at && !q.at && even(p) && even(q)) return q.depth < p.depth ? coverRings(q) : [];
     if (!q.at && !q.front) return q.depth < p.depth ? coverRings(q) : [];
-    // Nejbližší bod `q` je za lícem `p` (ten je po celé šířce v jedné hloubce): nic z `q` před ním není.
-    if (!p.at && even(p) && p.front && !p.rise && behind(p, q, tol)) return [];
     const gap = (x: Vec2) => (depthIn(p, x) ?? p.depth) - (depthIn(q, x) ?? q.depth) - tol;
     const shared: readonly PlanePolygon[] = intersectPolys(p.shapes, q.cover ?? q.shapes);
     const us = p.at ? [] : [...(p.front?.breaks ?? []), ...(q.front?.breaks ?? [])];
