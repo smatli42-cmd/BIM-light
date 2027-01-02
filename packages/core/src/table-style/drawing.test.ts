@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
-import type { Primitive } from '../drawing/primitives.ts';
 import { drawingToSvg } from '../drawing/svg.ts';
 import { vec } from '../geometry/index.ts';
 import { sequentialIds } from '../ids/index.ts';
@@ -11,12 +10,9 @@ import { composeSheet } from '../sheet/compose.ts';
 import { modelFonts } from '../sheet/export-fonts.ts';
 import { drawScheduleTable } from '../sheet/schedule-drawing.ts';
 import { schedulePreview, tablePlaces } from '../sheet/schedule-preview.ts';
-import { scheduleTable } from '../schedule/table.ts';
-import { packStandards } from '../standards/package.ts';
 import { fixture } from '../testing/fixture.ts';
-import { scheduleBaseStyle, scheduleStyle, tableStyles } from './resolve.ts';
 
-import { texts, lines, fills, must, project, ROOMS, T, width } from './testing.ts';
+import { texts, lines, fills, must, project, T } from './testing.ts';
 
 describe(`${T} 7: výkres`, () => {
   it(`${T} 7: název píše tabulka písmem stylu, vypnutý zmizí i z výkresu, přepsaný zůstane`, () => {

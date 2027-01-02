@@ -1,20 +1,10 @@
 // Zkušební projekt testů stylů tabulek: tři místnosti na dvou podlažích. Data jsou vymyšlená.
-import { describe, expect, it } from 'vitest';
-import { createCoreRegistry } from '../commands/all.ts';
-import { Editor } from '../commands/editor.ts';
 import type { Primitive } from '../drawing/primitives.ts';
-import { drawingToSvg } from '../drawing/svg.ts';
 import { vec } from '../geometry/index.ts';
-import { sequentialIds } from '../ids/index.ts';
-import { buildSample, findSample } from '../samples/index.ts';
-import { composeSheet } from '../sheet/compose.ts';
-import { modelFonts } from '../sheet/export-fonts.ts';
 import { drawScheduleTable } from '../sheet/schedule-drawing.ts';
-import { schedulePreview, tablePlaces } from '../sheet/schedule-preview.ts';
-import { scheduleTable } from '../schedule/table.ts';
-import { packStandards } from '../standards/package.ts';
+import { tablePlaces } from '../sheet/schedule-preview.ts';
 import { fixture } from '../testing/fixture.ts';
-import { scheduleBaseStyle, scheduleStyle, tableStyles } from './resolve.ts';
+import { scheduleStyle } from './resolve.ts';
 
 export const T = 'STAV-styly-tabulek';
 export const ROOMS = 'rooms';
