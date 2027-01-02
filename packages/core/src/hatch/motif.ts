@@ -43,15 +43,24 @@ export interface MotifRange {
   readonly v1: number;
 }
 
+/** Buňky rastru, které mohou zasáhnout do rozsahu (s okrajem jedné buňky). */
+function cellsOf(f: MotifFamily, r: MotifRange) {
+  const [i0, i1] = [Math.floor(r.u0 / f.dx) - 1, Math.ceil(r.u1 / f.dx) + 1];
+  const [j0, j1] = [Math.floor(r.v0 / f.dy) - 1, Math.ceil(r.v1 / f.dy) + 1];
+  return { i0, i1, j0, j1, count: (i1 - i0 + 1) * (j1 - j0 + 1) };
+}
+
+/** Kolik opakování motivu rozsah potřebuje. */
+export const motifCells = (f: MotifFamily, r: MotifRange): number => cellsOf(f, r).count;
+
 /**
  * Lomené čáry všech opakování motivu, které mohou zasáhnout do rozsahu (s okrajem jedné buňky).
  * Příliš mnoho buněk = prázdný výsledek (kresba se při velkém oddálení vynechá).
  */
 export function motifStrokes(f: MotifFamily, r: MotifRange): Vec2[][] {
   const shapes = f.curves.map(curvePoints).filter((c) => c.length >= 2);
-  const [i0, i1] = [Math.floor(r.u0 / f.dx) - 1, Math.ceil(r.u1 / f.dx) + 1];
-  const [j0, j1] = [Math.floor(r.v0 / f.dy) - 1, Math.ceil(r.v1 / f.dy) + 1];
-  if ((i1 - i0 + 1) * (j1 - j0 + 1) > MAX_MOTIF_CELLS) return [];
+  const { i0, i1, j0, j1, count } = cellsOf(f, r);
+  if (count > MAX_MOTIF_CELLS) return [];
   const out: Vec2[][] = [];
   for (let j = j0; j <= j1; j++) {
     const shift = Math.abs(j) % 2 === 1 ? f.rowShift : 0;

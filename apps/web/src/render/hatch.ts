@@ -1,7 +1,7 @@
 // Šrafa ve výkresu: výplň materiálu a šrafa z dat, oříznutá mnohoúhelníkem vrstvy (základ 34).
 // Rozměry šrafy jsou mm na papíře (základ 29): na obrazovce se zvětšují s přiblížením stejně jako
 // texty (mm papíru × měřítko × zoom). Počátek rastru je společný bod modelu, sousední stěny navazují.
-import { paintHatch, penWidthMm, type Primitive } from '@bim-light/core';
+import { paintHatch, penWidthMm, type PaintRect, type Primitive } from '@bim-light/core';
 import { canvasDpr, screenLineWidth } from './line-width.ts';
 import { pathOf, type RenderContext } from './primitives.ts';
 
@@ -10,6 +10,25 @@ export const HATCH_MIN_PX_PER_MM = 1;
 
 /** Kolik px na obrazovce odpovídá 1 mm na papíře: měřítko (mm modelu na mm papíru) × zoom (px na mm modelu). */
 export const hatchPxPerMm = (scale: number, pxPerModelMm: number): number => scale * pxPerModelMm;
+
+/** Viditelné plátno v jednotkách kreslení; plátno bez rozměru (testy) = neznámé, kreslí se celá plocha. */
+export function visibleRect(ctx: CanvasRenderingContext2D): PaintRect | undefined {
+  const { width, height } = ctx.canvas ?? {};
+  if (!width || !height || !ctx.getTransform) return undefined;
+  const back = ctx.getTransform().inverse();
+  const pts = [
+    [0, 0],
+    [width, 0],
+    [0, height],
+    [width, height],
+  ].map(([x = 0, y = 0]) => ({
+    x: back.a * x + back.c * y + back.e,
+    y: back.b * x + back.d * y + back.f,
+  }));
+  const [xs, ys] = [pts.map((q) => q.x), pts.map((q) => q.y)];
+  const rect = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+  return Object.values(rect).every(Number.isFinite) ? rect : undefined;
+}
 
 export function drawHatch(r: RenderContext, p: Extract<Primitive, { kind: 'hatch' }>, color?: string) {
   if (p.polygon.length < 3) return;
@@ -34,6 +53,7 @@ export function drawHatch(r: RenderContext, p: Extract<Primitive, { kind: 'hatch
   const ys = pts.map((q) => q.y);
   ctx.strokeStyle = color ?? p.lineColor;
   const dpr = canvasDpr(ctx);
+  const visible = visibleRect(ctx);
   ctx.lineWidth = screenLineWidth(penWidthMm(r.pens, p.pen, r.scale), !!r.hairline, dpr);
   paintHatch(ctx, p.hatch, {
     x0: Math.min(...xs),
@@ -44,6 +64,7 @@ export function drawHatch(r: RenderContext, p: Extract<Primitive, { kind: 'hatch
     pxPerMm,
     bands: false,
     pixel: dpr,
+    ...(visible && { visible }),
   });
   if (p.curves) {
     ctx.beginPath();
