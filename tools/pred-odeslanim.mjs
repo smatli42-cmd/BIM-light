@@ -37,7 +37,7 @@ export function quickTests(files, read = () => '') {
   if (files.some((f) => /^packages\/core\/src\/.*\.ts$/.test(f) && !f.endsWith('.test.ts')))
     out.push({
       name: 'převody formátu (tools/prevody-formatu.json)',
-      args: ['tools/vydani-prevody', '-t', 'žádné pole formátu nezmizelo'],
+      args: ['tools/vydani-prevody.test.mjs', '-t', 'žádné pole formátu nezmizelo'],
     });
   return out;
 }

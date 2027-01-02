@@ -11,6 +11,7 @@ it(`${P}: podvržený modul, čas nebo okno prohlížeče dostane vlastní načt
     "vi.stubGlobal('window', {})",
     'vi.useFakeTimers()',
     'installDom();',
+    'const t = performance.now();',
   ])
     expect(potrebujeVlastni('a.test.ts', text), text).toBe(true);
   expect(potrebujeVlastni('a.test.ts', 'const f = vi.fn(); expect(f).toBeDefined();')).toBe(false);

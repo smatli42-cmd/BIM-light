@@ -2,9 +2,12 @@
 // v jednom procesu sdílejí: znovu načítat celé jádro pro každý z ~2300 souborů bývala většina času kontrol.
 import { globSync, readFileSync } from 'node:fs';
 
-/** Podvržený modul, čas nebo okno prohlížeče by platily i pro další soubory. */
+/**
+ * Podvržený modul, čas nebo okno prohlížeče by platily i pro další soubory; měření rychlosti zase nemá záviset na tom,
+ * kolik paměti už proces zaplnil.
+ */
 const OWN =
-  /\bvi\.(mock|doMock|resetModules|stubGlobal|stubEnv|useFakeTimers|spyOn)\(|\binstallDom\b|\bglobalThis\b|\bprocess\.env\b/;
+  /\bvi\.(mock|doMock|resetModules|stubGlobal|stubEnv|useFakeTimers|spyOn)\(|\binstallDom\b|\bglobalThis\b|\bprocess\.env\b|\bperformance\.now\(|\bDate\.now\(/;
 
 /** Soubory, na kterých to z textu poznat nejde, s důvodem. */
 export const DUVODY = {

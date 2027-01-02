@@ -1,6 +1,6 @@
 // Převody od vydání 1 (docs/postup-ci-prepinace.md 8): soubory každého vydání pracovní verze otevře i dnešní
 // program – beze ztráty dat, celistvé, ve tvaru dnešního formátu a vykreslí je. Dokud není žádné vydání
-// (vývojová fáze), nic se nevynucuje.
+// (vývojová fáze), nic se nevynucuje. Otevření jednotlivých souborů: díly vydani-prevody-<k>.test.mjs.
 //
 // Když test spadne po změně formátu:
 //  1. napiš krok převodu (packages/core/src/persistence/migrations*.ts), který data převede nebo doplní;
@@ -13,7 +13,8 @@ import { DISPLAY_SCHEMA_VERSION, RELEASES, SCHEMA_VERSION } from '../packages/co
 import { loadCore } from './format-jadro.mjs';
 import { lostByMigration } from './format-plny.mjs';
 import { shapeChanges, shapeOf } from './format-tvar.mjs';
-import { badReasons, checkFixture, unexplained, unpack } from './format-vzory.mjs';
+import { badReasons, unexplained, unpack } from './format-vzory.mjs';
+import { FIXTURE_PARTS, fixturePart } from './vydani-prevody.mjs';
 import { releaseDir } from './vydani.mjs';
 
 const T = 'postup-ci-prepinace 8 / převody od vydání 1';
@@ -42,6 +43,17 @@ describe(T, () => {
     expect(badReasons(REASONS)).toEqual([]);
   });
 
+  it(`${T}: díly testu dohromady otevřou každý soubor každého vydání`, () => {
+    const parts = Array.from({ length: FIXTURE_PARTS }, (_, i) => i + 1);
+    for (const part of parts) expect(existsSync(`tools/vydani-prevody-${part}.test.mjs`), part).toBe(true);
+    expect(existsSync(`tools/vydani-prevody-${FIXTURE_PARTS + 1}.test.mjs`)).toBe(false);
+    const opened = parts.flatMap((k) => fixturePart(k).map((x) => `${x.r.number}/${x.file}`)).sort();
+    const stored = RELEASES.flatMap((r) =>
+      readdirSync(releaseDir(r.number)).map((f) => `${r.number}/${f}`),
+    ).filter((f) => !f.endsWith('/tvar.json.gz'));
+    expect(opened).toEqual(stored.sort());
+  });
+
   for (const r of RELEASES) {
     const dir = releaseDir(r.number);
     const before = JSON.parse(load(`${dir}tvar.json.gz`));
@@ -57,11 +69,5 @@ describe(T, () => {
       const lost = lostByMigration(before, core.PROJECT_MIGRATIONS, r.schema, SCHEMA_VERSION);
       expect(open(lost)).toEqual([]);
     }, 60_000);
-
-    for (const file of readdirSync(dir).filter((f) => f !== 'tvar.json.gz'))
-      it(`${T}: vydání ${r.number} – ${file.replace(/\.gz$/, '')} se otevře beze ztráty`, () => {
-        const found = checkFixture(core, file.replace(/\.gz$/, ''), load(dir + file), { before, now });
-        expect([...found.errors, ...open(found.changes)]).toEqual([]);
-      }, 60_000);
   }
 });

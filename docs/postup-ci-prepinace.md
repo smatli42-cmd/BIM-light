@@ -49,7 +49,8 @@ se znovu nekontroluje. Nejvýš třikrát po sobě zastaví, pak pustí (chybu u
 
 Naměřeno: změna webu 16 s, změna jádra 45 s, beze změny pod 1 s. Ručně: `node tools/rychla-kontrola.mjs`.
 
-Testy ve Vitestu sdílejí jedno načtení modulů na proces, jinak by většinu času zabralo opakované načítání jádra.
+Testy ve Vitestu sdílejí jedno načtení jádra na proces, jinak by většinu času zabralo opakované načítání. Moduly
+rozhraní (`apps/`) má každý soubor čerstvé (`apps/web/src/testing/fresh-app-setup.ts`), drží si stav.
 Soubor s podvrženým modulem, časem nebo oknem prohlížeče dostane vlastní načtení sám (`tools/testy-izolovane.mjs`).
 Padá-li test jen s ostatními, sdílí s nimi stav: hledej ho, do výjimek `DUVODY` jen s důvodem.
 Vypnutí: `RYCHLA_KONTROLA=0`. Celé CI (e2e, všechny testy) zůstává bránou. `vitest related` nevidí testy,
@@ -200,7 +201,7 @@ Další vydání jde stejně; `git push` do `prace` potřebuje `--force-with-lea
 ### 8.2 Změna formátu po vydání
 
 Každá změna formátu zvýší `SCHEMA_VERSION` (i nové nepovinné pole) a má krok, který data převede. Test
-`tools/vydani-prevody.test.mjs` otevře soubory všech vydání a spadne, když se data ztratí, pole zmizí nebo se
+`tools/vydani-prevody*.test.mjs` otevře soubory všech vydání a spadne, když se data ztratí, pole zmizí nebo se
 přejmenuje bez převodu. Vypsané změny patří do `tools/prevody-formatu.json` s verzí, cestou a důvodem
 („převedeno: …“, „doplněno: …“, „zahozeno: …“). Zahodit data jde jen s vědomím uživatele. Totéž platí pro šablony,
 Moje atypy, schránku, šablony předmětů a balíček zobrazení (ten má vlastní `DISPLAY_SCHEMA_VERSION`).
