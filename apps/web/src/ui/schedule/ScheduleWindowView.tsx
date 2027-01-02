@@ -78,7 +78,7 @@ function Content({ s, def, t, edit }: { s: Session; def: ScheduleDef; t: Table; 
     return (
       <p class="muted" data-testid="schedule-no-match">
         {t.notes?.[0]}{' '}
-        <button type="button" class="ib5-link" data-testid="schedule-edit-filter" onClick={edit}>
+        <button type="button" class="btn-link" data-testid="schedule-edit-filter" onClick={edit}>
           Upravit filtr
         </button>
       </p>
@@ -112,7 +112,7 @@ function Title({ def, t, edit }: { def: ScheduleDef; t: Table; edit: () => void 
       {t.conditions && (
         <button
           type="button"
-          class="ib5-link"
+          class="btn-link"
           data-testid="schedule-filtered"
           title={`Jen prvky, kde ${t.conditions}`}
           onClick={edit}
