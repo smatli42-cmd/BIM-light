@@ -13,7 +13,7 @@ describe('základ 6: Zpět a Znovu vrátí model do písmene', () => {
 
   it.each([
     ['dum', 3],
-    ['krov', 11],
+    ['krov', 4],
     ['deleni-steny', 5],
   ])('základ 6: náhodné příkazy a dávky AI na ukázce %s', (key, seed) => {
     const corpus = new Map<string, unknown[]>();

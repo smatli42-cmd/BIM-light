@@ -252,8 +252,8 @@ export const HOUSE: Sample = {
     houseMicrowave(c);
     houseShelfTable(c);
     houseBath(c);
-    houseCeilings(c);
     houseTables(c);
+    houseCeilings(c);
   },
 };
 
