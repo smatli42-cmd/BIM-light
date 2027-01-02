@@ -1,11 +1,13 @@
 // Rozdělení testů do částí CI podle změřené délky (docs/postup-ci-prepinace.md 4). Vitest dělí soubory naslepo podle
 // názvu: nejdelší testy kreslení se sešly v jedné části a ta končila o minuty později než ostatní. Délky souborů
-// nad 10 s drží tools/delky-testu.json; jen rozdělují práci, zastaralé číslo nic nerozbije.
+// od 5 s na strojích GitHubu drží tools/delky-testu.json; jen rozdělují práci, zastaralé číslo nic nerozbije.
 import { readFileSync } from 'node:fs';
 import { BaseSequencer } from 'vitest/node';
 
 /** Obvyklá délka souboru, který v seznamu není (s). */
-export const BEZNA = 1.2;
+const BEZNA = 0.5;
+/** Načtení a příprava každého souboru (s), v poznámce „Délky testů“ nejsou. */
+const PRIPRAVA = 1;
 
 const KORENY = /^.*?\/(?=(?:apps|packages|tools)\/)/;
 export const DELKY = JSON.parse(readFileSync(new URL('delky-testu.json', import.meta.url), 'utf8'));
@@ -17,7 +19,7 @@ export const odKorene = (file, root = '') => {
   return f.startsWith(r) ? f.slice(r.length) : f.replace(KORENY, '');
 };
 
-export const delka = (file, delky = DELKY) => delky[file] ?? BEZNA;
+export const delka = (file, delky = DELKY) => (delky[file] ?? BEZNA) + PRIPRAVA;
 
 /** Od nejdelšího, stejně dlouhé podle názvu: každá část si rozdělení počítá sama a musí vyjít všem stejně. */
 const odNejdelsiho = (delky) => (a, b) => delka(b, delky) - delka(a, delky) || (a < b ? -1 : a > b ? 1 : 0);

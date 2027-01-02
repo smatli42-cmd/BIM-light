@@ -53,7 +53,7 @@ Testy ve Vitestu běží v jednom procesu po souborech, ať se kód nepřeklád�
 spustí znovu (`packages/core/src/testing/fresh-modules-setup.ts`), mezipaměť ani počítadlo z jiného souboru nezůstane.
 Soubor s podvrženým modulem, časem nebo oknem prohlížeče dostane vlastní načtení sám (`tools/testy-izolovane.mjs`).
 Padá-li test jen s ostatními, mění něco mimo moduly programu (globální proměnnou, knihovnu): patří do `DUVODY` s důvodem.
-Do částí CI se soubory dělí podle délky (`tools/rozdeleni-testu.mjs`, délky nad 10 s v `tools/delky-testu.json`), dlouhé
+Do částí CI se soubory dělí podle délky (`tools/rozdeleni-testu.mjs`, délky od 5 s v `tools/delky-testu.json`), dlouhé
 jdou první. Skutečné délky vypíše každá část jako poznámku „Délky testů“; když se části rozejdou, čísla podle ní oprav.
 Vypnutí: `RYCHLA_KONTROLA=0`. Celé CI (e2e, všechny testy) zůstává bránou. `vitest related` nevidí testy,
 ke kterým vede cesta jen přes registr příkazů.
