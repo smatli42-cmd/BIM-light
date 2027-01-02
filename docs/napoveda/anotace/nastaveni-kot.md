@@ -50,7 +50,7 @@ Velikosti jsou v mm **na papíře** a nemění se s měřítkem. Měřítko měn
 | Přesah kótovací čáry za odkazovou | 0 mm | ČSN kreslí bez přesahu; s šipkami se nepoužívá |
 | Pevná délka odkazové čáry | vypnuto | všechny odkazové čáry stejně dlouhé od kótovací čáry |
 | Jednotky | mm | také cm a m, bez značky jednotky |
-| Desetinná místa | 1 | celé číslo se píše bez desetin |
+| Desetinná místa | 1 | celé číslo se píše bez desetin; 0 = celé milimetry, hodí se u kót na šikmině (3 029,9 → 3 030) |
 | Koncové nuly | ne | zapnuto: „2,20“ místo „2,2“ |
 | Mezera mezi tisíci | ano | „12 450“ |
 | Písmo čísla | jako písmo výkresu | jméno písma, např. Arial (Revit *Text Font*) |

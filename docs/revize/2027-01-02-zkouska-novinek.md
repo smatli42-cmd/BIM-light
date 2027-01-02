@@ -4,11 +4,12 @@ Zkoušelo se, co přibylo v `main` od vydání 6: kóty v řezu na vrstvy a šik
 výkresu, obklad čela vikýře u pozednice a hlášení u *Složit zpět na vikýř*. Domy jsou vymyšlené: podkroví 12 × 9 m,
 nadezdívka 1 100, sedlo 38°, a dům 13 × 8 m s plochou střechou, dvěma vpustmi a spádem 2 %.
 
-**Výsledek:** šest chyb opravených s testem, jedna věc k rozhodnutí. Formát dat (211) se neměnil.
+**Výsledek:** sedm chyb opravených s testem, jedna věc k rozhodnutí. Formát dat (211) se neměnil.
 
 **Jak se zkoušelo:** úpravy příkazy z registru, kóty a otočení kresby i myší v prohlížeči v oknech 1600 × 900 a 1024 × 768,
 výkres s otočenou a oříznutou kresbou jako PDF. Ve druhém kole přibylo skrytí
-kategorie v celé sadě myší v obou oknech a čelo vikýře u pozednice, změřené výpočtem (ve 3D jsem ho okem neprohlížel).
+kategorie v celé sadě myší v obou oknech a čelo vikýře u pozednice, změřené výpočtem a
+pak prohlédnuté ve 3D z obou konců (sklon 5, 20 a 45° a dva vikýře na domě): omítka kryje vatu i pozednici, bez nálezu.
 
 ## Opravené chyby
 
@@ -20,9 +21,11 @@ kategorie v celé sadě myší v obou oknech a čelo vikýře u pozednice, změ�
 | 4 | Ručně umístěný titulek po otočení kresby zajel do kresby nebo od ní odskočil | titulek nad kresbou a titulek na střed |
 | 5 | Kóty ke skryté desce zůstaly viset ve vzduchu; stejně trám, schodiště, okno, podhled, základ, nábytek, 2D kresba a stěna skrytá kategorií | teď se nekreslí a po odkrytí se vrátí, v půdorysu, řezu, pohledu i na výkresu |
 | 6 | Otočený řez nechal výškové kóty, čáry, šrafy, texty a ořez na listu na původním místě | teď se překlopí vše, dvojí otočení vrátí původní stav |
+| 7 | Popis skladby, popiska nábytku a základu a další popisky skrytého prvku se kreslily dál | teď zmizí s prvkem a po odkrytí se vrátí |
 
 Testy: `section-dim/obraceny-rez-spad.test.ts`, `sheet/turn.test.ts`, `interaction/section/tools.test.ts`,
-`view/ref-shown.test.ts`, `section/mirror.test.ts`, `wall-roof/plate-cap.test.ts`.
+`view/ref-shown.test.ts`, `view/label-shown.test.ts`,
+`section/mirror.test.ts`, `wall-roof/plate-cap.test.ts`.
 
 Dřív uložené kóty se při otevření nemění. Kóta z ploché střechy s chybnou tloušťkou se sama neopraví, je třeba ji udělat znovu.
 
@@ -82,5 +85,5 @@ Kóty ke skryté desce a otočený řez rozhodl koordinátor 2. 1. 2027, jsou v 
 
 ## Postřehy, zatím neřešené
 
-1. Kóta na šikmině se píše na desetiny milimetru (3 029,9). Pro stavbu by stačily celé milimetry.
-2. Popis skladby ke skrytému prvku se kreslí dál, pravidlo o kótách se ho zatím netýká.
+1. Kóta na šikmině se píše na desetiny milimetru (3 029,9). Je to nastavení společné všem kótám sady: vyber kótu a v info
+   boxu dej *Kótovací styl… › Desetinná místa*; 0 = celé milimetry.

@@ -157,6 +157,11 @@ mezi rovnoběžnými líci i hranicemi vrstev; Archicad u šikmé střechy v ře
    čáry, konce úrovní a ořez na listu. Texty zůstanou čitelné a zarovnají se z druhé strany; dvojí otočení vrátí původní
    stav. Revit při zrcadlení projektu překlápí i anotace, chování šipky řezu nepopisuje; Archicad kresbu nepřeklápí.
    Blokům se zrcadlí kresba jako při *Zrcadlit*. Poloha kresby na papíře se nemění.
+3. **Popisek skrytého prvku se nekreslí** stejně jako kóta: popis skladby v řezu, popiska nábytku, předmětu a základu,
+   značka typu stěny. Popisek společný skupině stejných základů zůstane, dokud je vidět aspoň jeden z nich. Volné texty
+   a popisky bez vazby na prvek zůstávají.
+4. **Desetiny u šikmých kót** (3 029,9) nejsou chyba: všechny délkové kóty v půdorysu i v řezu zaokrouhluje stejná položka
+   *Číslo kóty › Desetinná místa* sady, výchozí 1. Šikmý rozměr jen málokdy vyjde na celé mm.
 
 ## Otevřené
 

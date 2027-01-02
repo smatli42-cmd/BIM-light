@@ -16,6 +16,7 @@ import { tagLayout, type TagLayout } from './content.ts';
 import type { CompositionTag, CompositionTagOptions } from './types.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import { viewShows } from '../view/hidden.ts';
+import { refShown } from '../view/ref-shown.ts';
 
 /** Velikosti popisu na papíře: výška písma (mm) a řádkování (× výška). */
 type TagSize = Pick<CompositionTagLook, 'textSize' | 'spacing'>;
@@ -156,6 +157,7 @@ export function drawCompositionTag(
 /** Vzhled popisu, který je v řezu vidět; null = nekreslí se. Jedna odpověď pro kresbu i zásah myší. */
 export function shownTagLook(model: Model, s: Section, tag: CompositionTag): CompositionTagLook | null {
   if (tag.sectionId !== s.id || !viewShows(model, s, tag.id)) return null;
+  if (!refShown(model, s, tag.elementId)) return null;
   if (!annotationState(model.display, s, { kind: 'compositionTag' }, tag.annotationLayerId).visible)
     return null;
   const look = compositionTagLook(model, s, tag);

@@ -16,6 +16,7 @@ import type { ResolvedEffect } from '../style/types.ts';
 import { annotationState } from '../view/effective.ts';
 import { draftSubject } from '../view/item-layer.ts';
 import { viewShows } from '../view/hidden.ts';
+import { labelShown } from '../view/label-shown.ts';
 import type { GraphicView } from '../view/types.ts';
 import { HATCH_ORIGIN } from '../wall/draw-hatch.ts';
 import { keyholePolygon, pathPoints, segmentsPoints, shapeSegments } from './path.ts';
@@ -32,7 +33,7 @@ export const DRAFT_CATEGORY = 'drawing-2d' as const;
 export const ownedBy = (d: DraftItem, owner: DraftOwner): boolean =>
   d.owner.kind === owner.kind && draftOwnerId(d.owner) === draftOwnerId(owner);
 
-/** Položky vlastníka viditelné v pohledu (skupina anotací zapnutá, položka v pohledu neskrytá – revize 34-2). */
+/** Položky vlastníka viditelné v pohledu (skupina anotací zapnutá, položka ani její prvek v pohledu neskrytý – revize 34-2). */
 export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner): DraftItem[] {
   const inFoundation = (view as { readonly kind?: string }).kind === 'foundation';
   return Object.values(model.drafts ?? {}).filter(
@@ -40,7 +41,8 @@ export function visibleDrafts(model: Model, view: GraphicView, owner: DraftOwner
       ownedBy(d, owner) &&
       isFootingLabel(d) === inFoundation &&
       annotationState(model.display, view, draftSubject(d), d.annotationLayerId).visible &&
-      viewShows(model, view, d.id),
+      viewShows(model, view, d.id) &&
+      labelShown(model, view, d),
   );
 }
 

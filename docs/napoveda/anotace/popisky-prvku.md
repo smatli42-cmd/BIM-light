@@ -98,6 +98,8 @@ u všech stěn toho typu, a prázdná být nesmí. Vypočtený údaj (rozměr, p
 ## Vrstvy a jiný projekt
 
 - Vrstva **Anotace › Popisky › Popisky nábytku** skryje jen popisky nábytku; volné texty zůstanou vidět.
+- **Skryješ-li prvek** (samotný, kategorii, v sadě nebo dočasně), jeho popisek se nekreslí a po odkrytí se vrátí. Platí i pro
+  popis skladby v řezu. Popisek společný skupině stejných základů zůstane, dokud je vidět aspoň jeden z nich.
 - **Prvek vložený z jiného projektu** (skříň, okno, dveře, stěna) si vlastní typ popisky vezme s sebou. Stejný typ se
   nezdvojí, jiný typ stejného názvu přibude jako „(2)“. Prvek bez vlastního typu dostane výchozí typ projektu.
 - **Převzít nastavení** má část *Typy popisek*; typy jdou i v balíčku nastavení zobrazení.
