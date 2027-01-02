@@ -36,6 +36,36 @@ povrchy od nuly o 74–151 % pomaleji a po posunu stěny 4× pomaleji: místnost
 Muselo by se ručně vypsat, na čem místnost závisí (obrys, její stěny s výškou a otvory, střecha a podhled nad ní).
 Odhad: po posunu stěny ve velkém modelu asi polovina z 66 ms, v domě jen jednotky ms. Dokud to při práci nevadí, nevyplatí se.
 
+## Dávka kót přes AI (2027-01-02)
+
+**Nález:** ve vydání 7 se při vkládání kót přes AI do řezu velkého měřítka stránka odpojila a program spadl. Samotný pád
+se na ukázkách napodobit nepodařilo. Změřené je dlouhé zablokování stránky po každé kótě, ze tří zbytečných výpočtů:
+
+- **Šrafa v řezu velkého měřítka** se kreslila celá, i mimo obrazovku. Jedna stěna v 1 : 5 má desítky tisíc značek
+  a uzavření značky (`closePath`) prochází v Chromiu celou dosavadní cestu. Nově se kreslí jen to, co je vidět, a cesta se
+  po 400 značkách dělí (`hatch/paint.ts`).
+- **Kolize nábytku celého domu** se počítaly dvakrát po každém zápisu AI. Kóta je nemění, takže se berou z mezipaměti
+  (`ai-session/diff.ts`).
+- **Výšky nábytku** se pro každou existující kótu počítaly znovu při každém překreslení (`level-dim/furniture-level.ts`).
+
+Jeden krok dávky přes skutečný most v Chromiu (tento počítač):
+
+| Ukázka, otevřený řez | před | po |
+| --- | --- | --- |
+| `dum`, 60 kót | 27–42 ms | 9–36 ms |
+| `dum` 1 : 5, přiblížený, 30 kót | 370–398 ms | 10–24 ms |
+| `dum` 1 : 2, přiblížený, 15 kót | 800–818 ms | 12–21 ms |
+| `calouneny-panel` | 360 → 800 ms, roste (30 kót) | 6–21 ms (60 kót), první 193 ms |
+
+Paměť: `dum` po 60 kótách 74 → 78 MB (před opravou 77 → 88 MB). Ani 40 kol obrázků řezů a přepínání 3D paměť trvale
+nezvedlo.
+
+**Kresba:** otisky ukázek stejné. Šrafa stará a nová se v Chromiu liší nejvýš o jeden stupeň vyhlazení hrany, jen
+čárkovaná šrafa s víc než asi milionem čárek se dřív nakreslila plná (mez Chromia) a teď je čárkovaná, jak má být.
+
+**Testy:** `ai-session/dims-batch.test.ts`, `ai-session/findings-memo.test.ts`, `level-dim/furniture-level.test.ts`,
+`hatch/visible.test.ts`, e2e `most-davka-kot.spec.ts`. Zápis bez včasné odpovědi: `STAV-ai.md`.
+
 ## Zakrývání hran v řezu a pohledu (2027-01-02)
 
 **Nález:** ve víceplošné střeše bere přes polovinu času řezu a pohledu otázka „co je před touto hranou“ (`section/occlude.ts`).

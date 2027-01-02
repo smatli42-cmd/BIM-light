@@ -17,6 +17,7 @@ import {
   type Vec2,
 } from '../geometry/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
+import { withParts } from '../memo/model-parts.ts';
 import { resolveHeight } from '../model/height.ts';
 import type { Model } from '../model/types.ts';
 import { openingLevels } from '../opening/geometry.ts';
@@ -135,10 +136,10 @@ export interface WallPlan {
 /** Model bez průchozích otvorů: obrys stěny se u nich dělí na kusy a parapet by kontrola neviděla. */
 const solidWalls = modelMemo(
   () => 'all',
-  (m): Model => ({
-    ...m,
-    openings: Object.fromEntries(Object.entries(m.openings).filter(([, o]) => o.kind !== 'through')),
-  }),
+  (m): Model =>
+    withParts(m, {
+      openings: Object.fromEntries(Object.entries(m.openings).filter(([, o]) => o.kind !== 'through')),
+    }),
 );
 
 export function wallPlan(m: Model, w: Wall): WallPlan {

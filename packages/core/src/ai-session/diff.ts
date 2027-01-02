@@ -5,6 +5,9 @@ import { RECORD_PARTS, type RecordPart } from '../integrity/names.ts';
 import type { Model } from '../model/types.ts';
 import { cabinetClashes } from '../cabinet/clash.ts';
 import { panelClashes } from '../item/panel-clash.ts';
+import { modelMemo } from '../memo/model-memo.ts';
+import { countWork } from '../memo/work-counts.ts';
+import { drawnModel } from '../section/drawn-model.ts';
 import { seatingClashes } from '../item/seating/index.ts';
 import { stairFindings } from '../stair/checks.ts';
 import { allStairs, stairGeometry } from '../stair/geometry.ts';
@@ -54,7 +57,16 @@ export interface FindingRow {
 const rowKey = (f: FindingRow) => `${f.stairId ?? f.itemId ?? f.cabinetId}|${f.key}|${f.text}`;
 
 /** Nálezy kontroly všech schodišť a kolize nábytku (bez oprav – ty vrací stair.check a cabinet.check). */
-export function findingRows(m: Model): FindingRow[] {
+export const findingRows = (m: Model): readonly FindingRow[] => knownRows(drawnModel(m));
+
+/**
+ * Nálezy posledních modelů: kóta, popiska ani pohled je nemění (hlídá findings-memo.test.ts), takže dávka kót kolize
+ * celého domu po každém kroku znovu nepočítá.
+ */
+const knownRows = modelMemo(() => '', buildRows, 4);
+
+function buildRows(m: Model): readonly FindingRow[] {
+  countWork('findings');
   const stairs = allStairs(m).flatMap((s): FindingRow[] => {
     const g = stairGeometry(m, s);
     if (typeof g === 'string') return [{ stairId: s.id, key: 'error', text: g }];

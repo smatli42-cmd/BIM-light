@@ -70,7 +70,11 @@ export type WorkKind =
   /** Pole mřížky prohledané při hledání bodů na hraně (napojení stěn a pasů). */
   | 'edgeCells'
   /** Ploška tělesa zkoušená při hledání hloubky v bodě výkresu (zakrývání v řezu a pohledu). */
-  | 'depthFace';
+  | 'depthFace'
+  /** Nálezy kontroly celého modelu pro odpověď AI (kolize nábytku, schodiště). */
+  | 'findings'
+  /** Výška předmětu nebo pracovní desky z jejích těles (kóta na nábytek). */
+  | 'furnitureLevel';
 
 const counts: Record<WorkKind, number> = {
   wallGeometry: 0,
@@ -108,6 +112,8 @@ const counts: Record<WorkKind, number> = {
   roofSlope: 0,
   edgeCells: 0,
   depthFace: 0,
+  findings: 0,
+  furnitureLevel: 0,
 };
 
 /** Zapíše vykonanou práci (běžně jednu). */
