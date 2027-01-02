@@ -16,6 +16,7 @@ import { endedAreas, endedLines, overlapPairs } from './overlap-zones.ts';
 import { roofSolids } from './solids.ts';
 import { roofHoles } from './holes.ts';
 import { roofWindowHoles } from '../roof-window/cut.ts';
+import { insideRoof } from './hole-plan.ts';
 import { outsideHole, roofHoleRims } from './hole-rims.ts';
 import type { Vec3 } from '../covering/frame.ts';
 import { roofGeometry, type RoofGeometry, type RoofPlane } from './planes.ts';
@@ -128,11 +129,13 @@ export function drawRoof(model: Model, roof: Roof, cutPlane: number, gx: Element
   const profiles = roofEdgeSolids(model, roof, geo).filter((s) => s.profile !== 'fascia' || own(s.edge));
   for (const o of profileOutlines(profiles))
     for (const [p, q, above] of split(o.a, o.b, cut)) out.push(...seen(p, q, above, o.role));
-  // Otvor ve střeše (vikýř, komín): obrys na horním líci – pod rovinou řezu plně, nad ní čárkovaně.
+  // Otvor ve střeše (vikýř, komín): obrys na horním líci, jen po okraj střechy – pod rovinou řezu plně, nad ní čárkovaně.
+  const surfaces = top.map((p) => p.polygon);
   for (const rim of roofHoleRims(model, roof, geo))
     rim.top.forEach((a, i) => {
       const b = rim.top[(i + 1) % rim.top.length] as Vec3;
-      for (const [p, q, above] of split(a, b, cut)) out.push(...seen(p, q, above, 'otvor ve střeše'));
+      for (const [c, d] of insideRoof(a, b, surfaces))
+        for (const [p, q, above] of split(c, d, cut)) out.push(...seen(p, q, above, 'otvor ve střeše'));
     });
   return out;
 }

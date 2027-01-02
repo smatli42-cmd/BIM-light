@@ -342,6 +342,8 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
       Dřív jí čelo prošlo a vytlačilo vatu nad zdivem. Pozednice níž je pozednice domu a čelo nad ní pokračuje. Ručně
       nakreslená vaznice má v bočnici otvor jen ve svém průřezu. Pro trámy z generátoru krovu se nic nemění. Platí i pro
       stávající vikýře a bez přepínače.
+    - **Výřez v půdorysu** se kreslí jen po okraj hlavní střechy, i když otvor vikýře v líci fasády sahá před okap. Platí pro všechny
+      otvory ve střeše a bez přepínače, otvor sám se nemění.
     - Zůstalo-li by ručních všech pět dílů, složení se odmítne, vikýř by neměl co řídit.
 
 ## Otevřené
