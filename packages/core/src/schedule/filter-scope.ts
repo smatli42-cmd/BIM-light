@@ -5,7 +5,7 @@ import type { Id } from '../ids/index.ts';
 import type { ScheduleFilter } from './types.ts';
 
 /** Pole, jejichž hodnoty patří jednomu projektu. */
-const OF_PROJECT: ReadonlySet<string> = new Set(['room', 'cabinet']);
+const OF_PROJECT: ReadonlySet<string> = new Set(['room', 'roomNumber', 'roomName', 'cabinet']);
 
 export function filterFor(f: ScheduleFilter, hasStorey: (id: Id) => boolean): ScheduleFilter {
   const { cabinetIds: _c, roomIds: _r, viewId: _v, conditions, ...rest } = f;

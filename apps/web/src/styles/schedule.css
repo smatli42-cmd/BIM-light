@@ -241,6 +241,9 @@
   align-items: center;
   margin-bottom: 0.3rem;
 }
+.schedule-condition > .muted {
+  grid-column: 1 / -1;
+}
 .schedule-condition-set {
   grid-column: 1 / -1;
   display: flex;

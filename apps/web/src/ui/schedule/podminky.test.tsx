@@ -50,3 +50,26 @@ it(`${T} 3, 4: „filtrováno“ u názvu a věta, čemu nic nevyhovuje`, () => 
   p.click('schedule-edit-filter');
   expect(ids(p.root)).toContain('schedule-condition-0');
 });
+
+it(`${T} 1: rozepsaná podmínka nepřejde do jiného výkazu a odmítnutá hodnota ji nezruší`, () => {
+  const { s, id, conditions } = open('B Nábytek');
+  const other = must(Object.values(s.model.schedules).find((d) => d.id !== id && d.source === 'walls')).id;
+  let now = id;
+  const p = panel(() => <ScheduleSettings s={s} def={must(s.model.schedules[now])} />);
+  p.pick('schedule-condition-add', 'height');
+  p.pick('schedule-condition-0-value', 'abc');
+  expect(conditions()).toBeUndefined();
+  expect(ids(p.root)).toContain('schedule-condition-0-value');
+  now = other;
+  p.show();
+  expect(ids(p.root)).toContain('schedule-condition-add');
+});
+
+it(`${T} 1: změněné porovnání bez hodnoty řekne, co zatím platí`, () => {
+  const { s, id } = open('B Nábytek');
+  const p = panel(() => <ScheduleSettings s={s} def={must(s.model.schedules[id])} />);
+  p.pick('schedule-condition-add', 'material');
+  p.pick('schedule-condition-0-op', 'notEmpty');
+  p.pick('schedule-condition-0-op', 'is');
+  expect(p.text('schedule-condition-0-pending')).toContain('není prázdné');
+});

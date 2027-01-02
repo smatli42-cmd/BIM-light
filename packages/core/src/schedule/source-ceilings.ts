@@ -14,7 +14,7 @@ import { solvedCeilings, type CeilingSolved } from '../ceiling/solve.ts';
 import { ceilingLegend, ceilingLegendView } from '../ceiling-sheet/legend.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model, Status, VariantRef } from '../model/types.ts';
-import { conditionsOf, rowPasses, usedFields } from './conditions.ts';
+import { conditionsOf, rowPasses } from './conditions.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { TOTAL_CELL, type ScheduleDef, type ScheduleRow } from './types.ts';
 
@@ -83,7 +83,9 @@ interface RoomPart {
 function byRoom(m: Model, def: ScheduleDef): RoomPart[] {
   const list = chosen(m, def);
   const solved = chosenBoxes(m, def);
-  if (!usedFields(def).has('room')) return [{ room: '', list, boxes: wholeBoxes(solved) }];
+  // Samotné řazení podle místnosti výpis nedělí, změnily by se dřív založené výkazy.
+  const used = [...def.fields, ...def.groupBy, ...conditionsOf(def).map((c) => c.field)];
+  if (!used.includes('room')) return [{ room: '', list, boxes: wholeBoxes(solved) }];
   const parts = solved.flatMap((b) => {
     const shares = boxRooms(m, b);
     if (!shares.length) return [{ room: OUTSIDE, solved: b, share: 1 }];

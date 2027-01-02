@@ -128,7 +128,7 @@ function SourceRule({ def, update }: { def: ScheduleDef; update: Update }) {
 }
 
 export function ScheduleSettings({ s, def }: { s: Session; def: ScheduleDef }) {
-  const update: Update = (p) => s.run('schedule.update', { scheduleId: def.id, ...p });
+  const update = (p: Record<string, unknown>) => s.run('schedule.update', { scheduleId: def.id, ...p });
   const texts = SCHEDULE_SOURCE_DEFS[def.source].fields.filter((f) => !f.unit);
   return (
     <div class="schedule-settings" data-testid="schedule-settings">
@@ -166,7 +166,7 @@ export function ScheduleSettings({ s, def }: { s: Session; def: ScheduleDef }) {
         />
         Každý prvek na řádku
       </label>
-      <ConditionsFilter s={s} def={def} update={update} />
+      <ConditionsFilter key={def.id} s={s} def={def} update={update} />
       <StatusFilter def={def} update={update} />
       {def.source === 'furniture' ? (
         <FurnitureFilter s={s} def={def} update={update} />
