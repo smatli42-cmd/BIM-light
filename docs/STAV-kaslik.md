@@ -101,9 +101,9 @@ Rozhodl Code (potvrdil uživatel 1. 1. 2027):
 7. Kde širší část už navazuje dnem na šikminu, sahá příčné čelo jen pod ni.
 8. Ve 3D zmizely čáry na švech mezi díly kaslíku, i u dosavadních kaslíků přes příčku.
 
-## Dvě ruční šířky (2. 1. 2027, čeká na schválení)
+## Dvě ruční šířky (2. 1. 2027, schválil uživatel 2. 1. 2027 „Schvaluji“)
 
-Zadal uživatel 2. 1. 2027 („Kaslík dvou šířek“). Ukázka `kaslik-dve-sirky`, náhled `nahledy/kaslik-sirky`.
+Zadal uživatel 2. 1. 2027 („Kaslík dvou šířek“). Schválení sdělil koordinátor, funkce je natrvalo. Ukázka `kaslik-dve-sirky`.
 
 - **Data** (formát 213): kaslík smí mít `partWidths` – šířku a trámy, které v té části leží. Starší kaslíky ji nemají a nemění se.
 - **Příkaz** `beamBox.update`: `partWidths` (`beamIds`, `width` nebo `auto`); `beamBox.list` vrací `parts` s názvem, trámy a šířkou.

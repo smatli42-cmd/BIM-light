@@ -71,6 +71,8 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2027-01-02.
   (`docs/STAV-podhledy.md`), čitelnější kóty, půdorys a fasáda (`docs/STAV-koty-nastaveni.md`), přesnější zakrývání nábytku v
   půdorysu. Seznam přepínačů `?flags=` je prázdný: `kaslik-sikmina` (`docs/STAV-kaslik.md`)
   a `smer-u-kurzoru` (`docs/STAV-presun-kopie.md`) schválil uživatel 1. 1. 2027 a jsou zapnuté natrvalo.
+- **V `main` od 2. 1. 2027 (schváleno týž den):** kaslík s ruční šířkou pro každou část (formát 213, `docs/STAV-kaslik.md`), do pracovní
+  verze půjde s dalším vydáním.
 - **Návrhy po kontrolách schválené 30. 12. 2026 („A ano, B ano“):** hotové výkazy, IFC a kontrola (B1, A11–A14), seznam výkresů
   a název stavby v razítku (A3, A4), výkres z exportu a kopie výkresu (A1, A2), balíčky 1 a 4;
   vše je ve vydání 4 ([akceptační listy](akceptace-po-kontrolach-2026-12-30.md)).
@@ -87,7 +89,7 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2027-01-02.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
-0. **Teď na řadě (od 2. 1. 2027):** kratší kontroly náhledů na GitHubu (schváleno 2. 1.), dál podle připomínek k vydání 7.
+0. **Teď na řadě (od 2. 1. 2027):** kratší kontroly na GitHubu jsou hotové, dál podle připomínek k vydání 7.
    Odloženo, dokud uživatel neřekne: situace S5, terén T3, základy Z5, zárubně O2, pouzdra O3.
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické
    prodloužení stěny k nosné desce; vazba střechy na obrys budovy.
