@@ -22,6 +22,10 @@ const ROLES = new Set(['obrys', 'pohledová hrana', 'zakrytá hrana', 'hrana tva
 const SIDE = 0.3;
 /** Kratší zbytek rozdělené čáry (mm) by byl jen tečka. */
 const CRUMB = 1;
+/** Skulina mezi výplněmi (mm), kterou čára na výkrese překryje: kusy tenčí než 1 mm se nevyplňují. */
+const CRACK = 2;
+/** Kratší úsečka (mm) na kraji skuliny ji jen obtahuje a na výkrese je z ní tečka. */
+const SHORT = 5;
 
 interface Zone {
   readonly id: Id;
@@ -29,6 +33,8 @@ interface Zone {
   readonly tone: string;
   /** Zeď, deska nebo střecha bez vrstev a šraf; jiné řezané prvky (trám) mají čáru proti všemu. */
   readonly plain: boolean;
+  /** Trám: skulina mezi ním a zdí nebo střechou je také jen nepřesnost výplně. */
+  readonly beam: boolean;
   /** Podlaha na desce: samostatná plocha, zdi, desce a střeše v překryvu ustoupí. */
   readonly floor: boolean;
   /** Etapa desky a střechy; zeď se spojí s každou (null). */
@@ -58,6 +64,7 @@ function zonesOf(m: Model, items: readonly CutItem[]): Zone[] {
           id: it.elementId,
           tone,
           plain,
+          beam: el?.category === 'beam',
           floor,
           phase,
           polygon,
@@ -132,10 +139,29 @@ function spansOf(a: Vec2, b: Vec2, zones: readonly Zone[]): Span[] {
   });
 }
 
+/**
+ * Krátká úsečka na kraji skuliny: na jedné straně zeď, deska nebo střecha, na druhé prázdno a hned za ním zase stavba.
+ * Nábytek a zařizovací předměty mají oblouky z krátkých úseček, těch se to netýká.
+ */
+function edgesCrack(a: Vec2, b: Vec2, zones: readonly Zone[]): boolean {
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  if (len < 1e-9 || len >= SHORT) return false;
+  const n = { x: -(b.y - a.y) / len, y: (b.x - a.x) / len };
+  const at = (d: number) => {
+    const q = { x: (a.x + b.x) / 2 + n.x * d, y: (a.y + b.y) / 2 + n.y * d };
+    return zones.filter((z) => holds(z, q));
+  };
+  const built = (list: readonly Zone[]) => list.length > 0 && list.every((z) => z.plain || z.beam);
+  return [1, -1].some((k) => {
+    const near = at(SIDE * k);
+    return near.some((z) => z.plain) && !at(-SIDE * k).length && built(at(-CRACK * k));
+  });
+}
+
 /** Části úsečky, které nemají po obou stranách tutéž plochu; null = celá úsečka zůstane. */
 function outer(a: Vec2, b: Vec2, zones: readonly Zone[]): [Vec2, Vec2][] | null {
   const spans = spansOf(a, b, zones);
-  const kept = spans.filter((s) => !same(s.left, s.right));
+  const kept = spans.filter((s) => !same(s.left, s.right) && !edgesCrack(s.a, s.b, zones));
   if (kept.length === spans.length) return null;
   const out: [Vec2, Vec2][] = [];
   for (const s of kept) {
