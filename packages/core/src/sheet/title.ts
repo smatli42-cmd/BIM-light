@@ -89,7 +89,7 @@ const hasNumber = (template: string) =>
 export function drawingNumbers(m: Model, sheet: Sheet): number[] {
   let last = 0;
   return sheet.drawings.map((d) =>
-    d.showTitle !== false && hasNumber(titleTemplate(m, sheet, d)) ? ++last : 0,
+    !titleHidden(m, d) && hasNumber(titleTemplate(m, sheet, d)) ? ++last : 0,
   );
 }
 

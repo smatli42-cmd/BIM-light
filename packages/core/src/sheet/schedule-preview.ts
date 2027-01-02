@@ -24,6 +24,8 @@ export interface TableColumnPlace {
   readonly label: string;
   readonly x0: number;
   readonly x1: number;
+  /** Užší sloupec být nemůže (obrázek). */
+  readonly least?: number;
   /** Desetinná místa; chybí = sloupec nemá čísla. */
   readonly decimals?: number;
 }
@@ -60,6 +62,7 @@ function placesOf(l: TableLayout, t: ScheduleTable): TablePlaces {
       label: c.field?.label ?? t.picture ?? '',
       x0: xs[i] ?? 0,
       x1: xs[i + 1] ?? 0,
+      ...(c.least > 0 && { least: c.least }),
       ...(c.field && hasNumbers(t, c.key) && { decimals: c.field.decimals }),
     })),
     rows: rows.map((r, k) => ({ kind: rowKind(r.kind), top: ys[k] ?? 0, bottom: ys[k + 1] ?? 0 })),

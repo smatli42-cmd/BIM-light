@@ -88,8 +88,9 @@ function Zebra({ l }: { l: Look }) {
   );
 }
 
-/** Zapnout = jak ho píše styl; styl bez názvu ho dostane písmem stylu. */
-const titleOn = (l: Look) => (l.base.title === 'none' ? 'own' : l.base.title);
+/** Zapnout = jak ho píše styl; styl bez názvu nebo upravené písmo názvu ho píše písmem tabulky. */
+const titleOn = (l: Look) =>
+  l.base.title === 'none' || l.def.look?.over?.parts?.title ? 'own' : l.base.title;
 
 export function FontSection({ l }: { l: Look }) {
   const table = !!l.view?.places;

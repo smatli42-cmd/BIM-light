@@ -9,7 +9,7 @@ import { composeSheet } from '../sheet/compose.ts';
 import { drawingRect } from '../sheet/layout.ts';
 import { SOURCE_KIND_LABEL, sourceBox, sourceInfo } from '../sheet/source.ts';
 import type { Sheet } from '../sheet/types.ts';
-import { titleTemplate } from '../sheet/title.ts';
+import { titleHidden, titleTemplate } from '../sheet/title.ts';
 import { smallestFormat } from '../sheet/fit-format.ts';
 import { sheetOverflow } from '../sheet/overflow.ts';
 import { paperDrafts } from '../sheet/paper-drafts.ts';
@@ -90,7 +90,7 @@ function sheetContent(m: Model, sheetId: Id) {
         titleText: t?.text ?? null,
         titleRect: t?.rect ?? null,
         titlePos: d.titlePos ?? null,
-        showTitle: d.showTitle !== false,
+        showTitle: !titleHidden(m, d),
         crop: d.crop ?? null,
         box: sourceBox(m, d.source),
       };

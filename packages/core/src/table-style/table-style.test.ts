@@ -5,7 +5,7 @@ import { packStandards } from '../standards/package.ts';
 import { fixture } from '../testing/fixture.ts';
 import { scheduleBaseStyle, scheduleStyle, tableStyles } from './resolve.ts';
 
-import { texts, lines, fills, project, ROOMS, T, width } from './testing.ts';
+import { texts, lines, fills, must, project, ROOMS, T, width } from './testing.ts';
 
 describe(T, () => {
   it(`${T} 1: bez stylu drží rozměry a pera z grafiky listu, prázdná odchylka nic nezapíše`, () => {
@@ -176,6 +176,20 @@ describe(T, () => {
     const def = pack.model.schedules[id];
     expect(def?.look?.styleId).not.toBe(own);
     expect(def && scheduleStyle(pack.model, def).parts).toEqual(style().parts);
+  });
+
+  it(`${T} 5: převzatý výkaz vypadá stejně i tam, kde je styl programu upravený`, () => {
+    const { f, id, look, style } = project();
+    f.run('schedule.setStyle', { scheduleIds: [id], styleId: 'tabulka-technicky' });
+    look({ pad: 3 });
+    const target = fixture();
+    target.run('tableStyle.update', {
+      styleId: 'tabulka-technicky',
+      zebra: '#eeeeee',
+      parts: { row: { size: 4 } },
+    });
+    const def = must(packStandards(f.model, target.model, { schedules: [id] }).model.schedules[id]);
+    expect(scheduleStyle(target.model, def)).toMatchObject({ parts: style().parts, zebra: null, pad: 3 });
   });
 
   it(`${T} 6: šířka ve stylu patří druhu výkazu, ne názvu sloupce`, () => {

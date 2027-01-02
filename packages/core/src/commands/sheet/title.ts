@@ -3,7 +3,7 @@
 // vůči rámečku kresby (tah titulku); zobrazit / skrýt.
 import type { Id } from '../../ids/index.ts';
 import type { SheetDrawing, TitlePos } from '../../sheet/types.ts';
-import { TITLE_FIELD_NAMES } from '../../sheet/title.ts';
+import { TITLE_FIELD_NAMES, titleHidden } from '../../sheet/title.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand } from '../types.ts';
 import { putSheet, sheetOf } from './common.ts';
@@ -33,9 +33,11 @@ export const sheetSetDrawingTitle = defineCommand<{
     const s = sheetOf(model, p.sheetId);
     const { title: old, showTitle: oldShow, ...rest } = drawingOf(s, p.drawingId);
     const title = p.title === undefined ? old : p.title?.trim() || undefined;
-    const show = p.showTitle ?? oldShow ?? true;
-    const d: SheetDrawing = { ...rest, ...(title ? { title } : {}), ...(show ? {} : { showTitle: false }) };
-    return { model: putSheet(model, withDrawing(s, d)) };
+    const show = p.showTitle ?? oldShow;
+    const d: SheetDrawing = { ...rest, ...(title ? { title } : {}) };
+    // Zobrazený titulek se zapisuje, jen když ho jinak skryje styl výkazu.
+    const keep = show === false || (show === true && titleHidden(model, d));
+    return { model: putSheet(model, withDrawing(s, keep ? { ...d, showTitle: show } : d)) };
   },
 });
 

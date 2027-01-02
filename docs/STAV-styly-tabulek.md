@@ -31,18 +31,21 @@ výkazu je OK“). Přepínač `styly-tabulek`, náhled `nahledy/styly-tabulek`,
 
 ## Maketa × program
 
-| Prvek makety | Program |
-|---|---|
-| Záhlaví: název, přepínač tabulek, Zpět, Znovu | okno *Vzhled výkazu* (`Dialog` velký), do 4 výkazů tlačítka, víc = výběr |
-| Levý panel 318 px: Styl, Čáry, Rozměry, Sloupec, Podrobnosti písma | stejné pořadí i obsah |
-| Galerie 2 × n s náhledem, najetí = náhled celé tabulky | stejné, náhledy kreslí jádro |
-| Modrý pruh stavu, Uložit do stylu, Jako nový…, Vrátit | stejné; u vlastního stylu navíc Přejmenovat, Smazat |
-| Obrázek čar, klik vybere čáru; tloušťka, druh, barva; 4 rychlé volby | stejné |
-| Celková šířka, výška záhlaví a řádku, okraj, 180 mm, Podle textu | stejné |
-| Sloupec: nadpis, šířka, desetinná místa, pořadí | stejné |
-| Velká písmena, prostrkání, svisle, druhý řádek, název tabulky | stejné |
-| Lišta: 6 částí, písmo, − výška +, B, I, zarovnání, Text, Podklad, Bez podkladu, Přenést vzhled | stejné, písmo přes nabídku programu |
-| Papír: modré trojúhelníky u sloupců, zvýrazněná část, tažení, dvojklik, nápověda pod ním | stejné |
+| Prvek makety | Program | Shoda 2. 1. 2027 |
+|---|---| --- |
+| Záhlaví: název, přepínač tabulek, Zpět, Znovu | okno *Vzhled výkazu* (`Dialog` velký), do 4 výkazů tlačítka, víc = výběr | ano; okno má navíc křížek |
+| Levý panel 318 px: Styl, Čáry, Rozměry, Sloupec, Podrobnosti písma | stejné pořadí i obsah | ano |
+| Galerie 2 × n s náhledem, najetí = náhled celé tabulky | stejné, náhledy kreslí jádro | ano; navíc Výchozí (Rozhodl Code 1) |
+| Modrý pruh stavu, Uložit do stylu, Jako nový…, Vrátit | stejné; u vlastního stylu navíc Přejmenovat, Smazat | ano |
+| Obrázek čar, klik vybere čáru; tloušťka, druh, barva; 4 rychlé volby | stejné | ano |
+| Celková šířka, výška záhlaví a řádku, okraj, 180 mm, Podle textu | stejné | ano |
+| Sloupec: nadpis, šířka, desetinná místa, pořadí | stejné | ano |
+| Velká písmena, prostrkání, svisle, druhý řádek, název tabulky | stejné | ano |
+| Lišta: 6 částí, písmo, − výška +, B, I, zarovnání, Text, Podklad, Bez podkladu, Přenést vzhled | stejné, písmo přes nabídku programu | ano; jiná písma (Rozhodl Code 2) |
+| Papír: modré trojúhelníky u sloupců, zvýrazněná část, tažení, dvojklik, nápověda pod ním | stejné | ano |
+
+Porovnáno na snímcích vedle sebe v okně 1366 × 768, světlý i tmavý motiv. Snímky mimo repo, ve složce poznámek
+(`styly-tabulek-*-maketa-vlevo-program-vpravo.png`).
 
 ## Rozhodl Code
 
@@ -58,7 +61,8 @@ výkazu je OK“). Přepínač `styly-tabulek`, náhled `nahledy/styly-tabulek`,
 6. Čára „vedle bočního sloupce: žádná“ je opravdu žádná; v maketě se místo ní ukázala čára mezi sloupci.
 7. Obrázkový sloupec jde zúžit nejvýš na obrázek. Slovo delší než sloupec se rozdělí, jinak by přeteklo do vedlejšího.
 8. Smazaný vlastní styl: tabulky dostanou Výchozí a celý vzhled jako odchylku. Upravenou předvolbu jde vrátit do
-   původní podoby. Výkaz převzatý do jiného projektu si vlastní styl nese také jako odchylku.
+   původní podoby. Výkaz převzatý do jiného projektu si vlastní styl nese také jako odchylku; vypadá stejně, i když je
+   tam styl programu upravený jinak.
 9. Karty, legenda situace a podhledů berou ze stylu písmo a barvu řádků, obrys, čáry a název; okno u nich ukáže jen to.
 10. Pořadí sloupců je obsah výkazu (`schedule.update`). Zapnutí dalšího sloupce vlastní pořadí nerozhází.
 11. Hodnota v poli se zapíše Enterem nebo opuštěním pole jako všude v programu, ne při psaní jako v maketě. Barva se

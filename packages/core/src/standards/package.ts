@@ -193,7 +193,8 @@ export function packStandards(from: Model, target: Model, parts?: StandardsSelec
       }
       const view = slot === 'views' || slot === 'views3d';
       // Vlastní styl tabulky cíl nemá: výkaz si jeho vzhled nese jako odchylku.
-      const own = slot === 'schedules' ? (withoutOwnStyle(source, raw as never) as unknown as Def) : raw;
+      const own =
+        slot === 'schedules' ? (withoutOwnStyle(source, raw as never, target) as unknown as Def) : raw;
       const rec = withoutContent(slot, view ? shownLook(cleanView(raw as never)) : own, storeys);
       m = putDef(m, slot, rec);
       picked.add(`${slot}/${rec.id}`);

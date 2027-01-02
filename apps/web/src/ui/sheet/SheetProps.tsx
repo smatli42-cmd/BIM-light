@@ -7,6 +7,7 @@ import {
   sheetNumber,
   SOURCE_KIND_LABEL,
   sourceInfo,
+  titleHidden,
   type Model,
   type Sheet,
   type SheetData,
@@ -159,7 +160,7 @@ export function DrawingRows({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDrawi
         <input
           type="checkbox"
           data-testid="sheet-drawing-show-title"
-          checked={d.showTitle !== false}
+          checked={!titleHidden(s.model, d)}
           onChange={(e) => title({ showTitle: e.currentTarget.checked })}
         />
       </label>

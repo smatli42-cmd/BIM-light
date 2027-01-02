@@ -29,6 +29,22 @@ describe(`${T} 7: výkres`, () => {
     expect(texts(titles()).map((t) => t.text)).toEqual(['Vlastní titulek']);
   });
 
+  it(`${T} 7: titulek skrytý stylem jde na výkrese zapnout a zase vypnout`, () => {
+    const { f, id } = project();
+    const [sheetId = '', drawingId = ''] = f.run('sheet.placeSchedule', { scheduleId: id });
+    f.run('schedule.setLook', { scheduleId: id, title: 'none' });
+    const count = () =>
+      composeSheet(f.model, sheetId)?.paper.primitives.filter((p) => p.source.role === 'drawingTitle').length;
+    expect(count()).toBe(0);
+    f.run('sheet.setDrawingTitle', { sheetId, drawingId, showTitle: true });
+    expect(count()).toBeGreaterThan(0);
+    f.run('sheet.setDrawingTitle', { sheetId, drawingId, showTitle: false });
+    expect(count()).toBe(0);
+    f.run('schedule.resetLook', { scheduleId: id });
+    f.run('sheet.setDrawingTitle', { sheetId, drawingId, showTitle: true });
+    expect(f.model.sheets[sheetId]?.drawings[0]).not.toHaveProperty('showTitle');
+  });
+
   it(`${T} 7: náhled kreslí totéž co výkres a zná místa sloupců; písmo stylu jde do PDF`, () => {
     const { f, id, draw } = project();
     f.run('schedule.setStyle', { scheduleIds: [id], styleId: 'tabulka-jen-linky' });

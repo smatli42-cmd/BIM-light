@@ -27,6 +27,8 @@ export interface Column {
   readonly key: string;
   readonly look: TableColumnLook;
   readonly width: number;
+  /** Užší být nemůže (obrázek); 0 = bez omezení. */
+  readonly least: number;
 }
 export interface Row {
   readonly kind: ScheduleTableRow['kind'] | 'head';
@@ -74,7 +76,7 @@ const cellValue = (r: ScheduleTableRow, c: ScheduleField, first: boolean) => {
 const slots = (t: ScheduleTable): (ScheduleField | null)[] =>
   t.picture ? [...t.columns.slice(0, 1), null, ...t.columns.slice(1)] : [...t.columns];
 
-type Slot = Omit<Column, 'width'>;
+type Slot = Omit<Column, 'width' | 'least'>;
 
 /** Buňka po řádcích textu: pevná šířka sloupce láme i dlouhá slova, `wrapMm` pole jen mezi slovy. */
 function cellLines(s: TableStyle, kind: Row['kind'], c: Slot, i: number, text: string): string[] {
@@ -124,9 +126,23 @@ function bodyRows(t: ScheduleTable, s: TableStyle, columns: readonly Slot[], pic
   });
 }
 
+/** Nadpis skupiny v tabulce se zadanými šířkami se zalomí na šířku tabulky; jinak je na jednom řádku. */
+function wrapGroups(s: TableStyle, rows: readonly Row[], columns: readonly Column[]): readonly Row[] {
+  if (columns.every((c) => c.look.width === null)) return rows;
+  const room = Math.max(1, columns.reduce((sum, c) => sum + c.width, 0) - 2 * s.pad);
+  return rows.map((r) =>
+    r.kind === 'group'
+      ? makeRow(s, r.kind, [wrapTableText(s.parts.group, r.cells[0]?.[0] ?? '', room, true)])
+      : r,
+  );
+}
+
+/** Nejmenší šířka sloupce: obrázek se nezmenšuje. */
+const leastWidth = (c: Slot, picW: number) => (c.field ? 0 : picW + 2 * PICTURE_PAD);
+
 /** Šířka sloupce: ze stylu (obrázek se nezmenšuje), jinak podle nejdelšího textu. */
 function columnWidth(s: TableStyle, c: Slot, i: number, all: readonly Row[], picW: number): number {
-  const least = c.field ? 0 : picW + 2 * PICTURE_PAD;
+  const least = leastWidth(c, picW);
   if (c.look.width !== null) return Math.max(c.look.width, least);
   const width = (r: Row) => {
     if (r.kind === 'group') return 0;
@@ -161,9 +177,9 @@ export function layoutStyled(
     const key = f?.key ?? PICTURE_COLUMN;
     return { key, look: columnLook(s, source, key), ...(f && { field: f }) };
   });
-  const rows = bodyRows(t, s, fields, o.pictureOf ?? (() => null));
+  const body = bodyRows(t, s, fields, o.pictureOf ?? (() => null));
   const picW = maxOf(
-    rows.map((r) => r.picture?.w ?? 0),
+    body.map((r) => r.picture?.w ?? 0),
     12,
   );
   const heads = fields.map((c, i) => {
@@ -172,7 +188,11 @@ export function layoutStyled(
     return wrapTableText(s.parts.head, t.picture ?? '', room, false);
   });
   const top = makeRow(s, 'head', heads);
-  const columns = fields.map((c, i): Column => ({ ...c, width: columnWidth(s, c, i, [top, ...rows], picW) }));
+  const columns = fields.map((c, i): Column => {
+    const width = columnWidth(s, c, i, [top, ...body], picW);
+    return { ...c, width, least: leastWidth(c, picW) };
+  });
+  const rows = wrapGroups(s, body, columns);
   const strips = breakRows(
     rows.map((r) => r.height),
     o.columnHeight === undefined ? undefined : o.columnHeight - top.height,

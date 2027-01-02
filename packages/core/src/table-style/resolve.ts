@@ -60,11 +60,14 @@ export function withScheduleLook(def: ScheduleDef, look: ScheduleLook | undefine
   return look ? { ...rest, look } : rest;
 }
 
-/** Výkaz, který stejně vypadá i bez vlastních stylů tohoto projektu (kopie do jiného projektu, smazaný styl). */
-export function withoutOwnStyle(m: Model, def: ScheduleDef): ScheduleDef {
+/**
+ * Výkaz projektu `m`, který stejně vypadá i bez jeho vlastních stylů: smazaný styl, nebo kopie do projektu `target`,
+ * kde může být i styl programu upravený jinak.
+ */
+export function withoutOwnStyle(m: Model, def: ScheduleDef, target: Model = m): ScheduleDef {
   const id = def.look?.styleId;
-  if (!id || (!isOwnStyle(id) && !m.tableStyles[id])) return def;
-  const base = factoryStyle(m, id) ?? tableStyleOf(m, DEFAULT_TABLE_STYLE);
+  if (!id || (!isOwnStyle(id) && !m.tableStyles[id] && !target.tableStyles[id])) return def;
+  const base = tableStyleOf(target, isOwnStyle(id) ? DEFAULT_TABLE_STYLE : id);
   return base ? withScheduleLook(def, lookFor(base, scheduleStyle(m, def))) : def;
 }
 
