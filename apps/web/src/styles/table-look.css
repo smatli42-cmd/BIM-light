@@ -238,6 +238,8 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* Místo pro posuvník je stálé: jeho objevení by tabulku zmenšilo a ta by se zase vešla bez něj. */
+  scrollbar-gutter: stable;
 }
 .tl-desk {
   position: relative;
@@ -259,7 +261,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  touch-action: pan-x pan-y;
+  /* Vodorovný tah prstem patří hraně sloupce. */
+  touch-action: pan-y;
   user-select: none;
 }
 .tl-overlay[data-over='part'] {

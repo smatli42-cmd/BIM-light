@@ -137,6 +137,21 @@ test(`${T} 17: okno se otevře bez výběru, klik vybere, klik vedle a Esc výb�
   await expect(page.getByTestId('table-look')).toHaveCount(0);
 });
 
+test(`${T} 17: Esc zruší výběr a podruhé zavře okno i po práci v liště a vlevo`, async ({ page }) => {
+  await start(page);
+  const window = page.getByTestId('table-look');
+  for (const id of ['table-look-bold', 'table-look-align-center', 'table-look-upper']) {
+    await page.getByTestId('table-look-part-head').click();
+    await page.getByTestId(id).click();
+    await page.keyboard.press('Escape');
+    await expect(picked(page)).toHaveCount(0);
+    await expect(window).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(window).toHaveCount(0);
+    await page.getByTestId('schedule-look-open').click();
+  }
+});
+
 test(`${T} 17: tažení sloupce nepotřebuje výběr, Esc ho zruší; styl a čáry fungují dál`, async ({ page }) => {
   await start(page);
   await page.getByTestId('table-look-table').hover();
