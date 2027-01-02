@@ -32,7 +32,7 @@ function insideRoofs(m: Model, name: string, style: string): string[] {
     return p.points.slice(1).flatMap((b, i) => {
       const a = p.points[i] as Vec2;
       const len = Math.hypot(b.x - a.x, b.y - a.y);
-      if (len < 2) return [];
+      if (len < 0.1) return [];
       const n = { x: -(b.y - a.y) / len, y: (b.x - a.x) / len };
       const q = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       const both = [0.3, -0.3].every((d) => filled({ x: q.x + n.x * d, y: q.y + n.y * d }));

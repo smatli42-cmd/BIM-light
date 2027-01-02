@@ -81,6 +81,9 @@ export function mergedSeams(model: Model, items: readonly JoinCutItem[]): Seg[] 
 }
 
 const TOL = 0.5;
+/** Kratší zbytek hrany vedle spáry (mm) je jen nepřesnost zakrývání: v šedé ploše by z něj byla tečka. */
+const CRUMB = 1;
+
 const ROLES = new Set(['pohledová hrana', 'zakrytá hrana']);
 
 /** Úsek parametru (0–1) úsečky a–b, který leží na spáře s; null = neleží. */
@@ -126,6 +129,11 @@ export function withoutSeams(prims: readonly Primitive[], seams: readonly Seg[])
     const parts = segs.map(([a, b]) => outside(a, b, seams));
     if (parts.every((x, i) => x.length === 1 && x[0]?.[0] === segs[i]?.[0] && x[0]?.[1] === segs[i]?.[1]))
       return [p];
-    return parts.flat().map((pts): Primitive => ({ ...p, points: pts, closed: false }));
+    const kept = parts.flatMap((x, i) =>
+      x.filter(
+        ([a, b]) => (a === segs[i]?.[0] && b === segs[i]?.[1]) || Math.hypot(b.x - a.x, b.y - a.y) >= CRUMB,
+      ),
+    );
+    return kept.map((pts): Primitive => ({ ...p, points: pts, closed: false }));
   });
 }
