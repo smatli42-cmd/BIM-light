@@ -524,6 +524,7 @@
   "rule.delete",
   "schedule.create",
   "schedule.delete",
+  "schedule.duplicate",
   "schedule.update",
   "scupper.place",
   "section.create",
