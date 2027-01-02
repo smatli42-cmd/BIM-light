@@ -4,6 +4,7 @@
 import { boxBins, type Box2 } from '../geometry/box-bins.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { countWork } from '../memo/work-counts.ts';
+import { lastPoint } from './last-point.ts';
 
 /** Bod plošky v průmětu: x = u, y = z, d = hloubka za rovinou úseku. */
 export interface DepthPoint extends Vec2 {
@@ -52,7 +53,8 @@ function faceOf(pts: readonly DepthPoint[]): Face | null {
   }
   const edges = pts.map((p, i) => {
     const q = pts[(i + 1) % pts.length] as DepthPoint;
-    return { p, dx: q.x - p.x, dy: q.y - p.y, len: Math.hypot(q.x - p.x, q.y - p.y) };
+    const len = Math.hypot(q.x - p.x, q.y - p.y);
+    return { x: p.x, y: p.y, dx: q.x - p.x, dy: q.y - p.y, len, least: -EDGE * len };
   });
   if (!best.det || Math.abs(area) / Math.max(...edges.map((e) => e.len)) < THIN) return null;
   const { det, b, c } = best;
@@ -61,21 +63,21 @@ function faceOf(pts: readonly DepthPoint[]): Face | null {
   const [near, far] = range(pts.map((p) => p.d));
   const [x0, x1] = range(pts.map((p) => p.x));
   const [y0, y1] = range(pts.map((p) => p.y));
+  const [left, right, low, high] = [x0 - EDGE, x1 + EDGE, y0 - EDGE, y1 + EDGE];
   return {
     ring: pts.map(({ x, y }) => ({ x, y })),
     depth: near,
-    box: { min: { x: x0 - EDGE, y: y0 - EDGE }, max: { x: x1 + EDGE, y: y1 + EDGE } },
+    box: { min: { x: left, y: low }, max: { x: right, y: high } },
     at: (p) => {
       const v = ((p.x - a.x) * (c.y - a.y) - (c.x - a.x) * (p.y - a.y)) / det;
       const w = ((b.x - a.x) * (p.y - a.y) - (p.x - a.x) * (b.y - a.y)) / det;
       return Math.max(near, Math.min(far, a.d + v * (b.d - a.d) + w * (c.d - a.d)));
     },
-    has: (p) =>
-      p.x >= x0 - EDGE &&
-      p.x <= x1 + EDGE &&
-      p.y >= y0 - EDGE &&
-      p.y <= y1 + EDGE &&
-      edges.every((e) => sign * (e.dx * (p.y - e.p.y) - e.dy * (p.x - e.p.x)) >= -EDGE * e.len),
+    has: ({ x, y }) => {
+      if (!(x >= left && x <= right && y >= low && y <= high)) return false;
+      for (const e of edges) if (!(sign * (e.dx * (y - e.y) - e.dy * (x - e.x)) >= e.least)) return false;
+      return true;
+    },
   };
 }
 
@@ -89,10 +91,12 @@ export function bodyDepth(polys: readonly (readonly DepthPoint[])[]): BodyDepth 
     ringsNear: (a, b) => {
       const [x0, x1] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
       const [y0, y1] = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
-      const meets = ({ box: { min, max } }: Face) => min.x <= x1 && max.x >= x0 && min.y <= y1 && max.y >= y0;
-      return faces.filter(meets).map((x) => x.ring);
+      const out: (readonly Vec2[])[] = [];
+      for (const { box, ring } of faces)
+        if (box.min.x <= x1 && box.max.x >= x0 && box.min.y <= y1 && box.max.y >= y0) out.push(ring);
+      return out;
     },
-    at: (p) => {
+    at: lastPoint((p) => {
       find ??= boxBins(
         [...faces].sort((x, y) => x.depth - y.depth),
         (x) => x.box,
@@ -106,6 +110,6 @@ export function bodyDepth(polys: readonly (readonly DepthPoint[])[]): BodyDepth 
         if (x.has(p)) d = Math.min(d, x.at(p));
       }
       return d;
-    },
+    }),
   };
 }

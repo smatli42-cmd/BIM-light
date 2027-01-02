@@ -4,6 +4,19 @@ Zdroj: `docs/revize/99-souhrn.md` (TOP 5, bod 3 „Překreslování“). Bod 3 j
 2026-12-03: **3a** mezipaměť hotové kresby (nálezy 54-1, 61-2, 45-2) a **3b** zbytek překreslování (58-1, 64-1,
 51-1, 52-4, 53-2, 65-1, 65-2, 54-2 a 52-3). K vyzkoušení: `?ukazka=dum`.
 
+## Zakrývání hran v řezu a pohledu (2027-01-02)
+
+**Nález:** ve víceplošné střeše bere přes polovinu času řezu a pohledu otázka „co je před touto hranou“ (`section/occlude.ts`).
+Hloubka téhož bodu se počítala znovu pro každou plochu a stěna pod střechou se při každém dotazu celá převáděla do výkresu.
+
+**Oprava:** hloubka kresleného prvku jednou na bod (`section/last-point.ts`), obrys stěny převedený jednou, obdélník plochy
+se zkouší první. Kresba všech ukázek (3 971 otisků, i po odebrání stěny) je stejná. Všechny pohledy, řezy a půdorysy ukázky
+`vikyr` 390 → 280 ms, `dum-podkrovi` 2 540 → 2 045 ms.
+
+**Neprovedeno (větší zásah):** venkovní pohled počítá i nábytek, schodiště a obklady uvnitř domu, které pak celé zakryje
+fasáda. V `dum-podkrovi` je to asi 40 % času řezů a pohledů dohromady. Přeskočit je smí jen to, co je prokazatelně celé
+zakryté (ne za oknem ani v řezu).
+
 ## Pomalé testy v CI (2026-12-28)
 
 **Hotovo:** tři soubory, které kreslí všechny ukázky (dohromady 55 % času jádra), jsou rozdělené po ukázkách do dílů:

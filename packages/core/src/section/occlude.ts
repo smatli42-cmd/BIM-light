@@ -56,12 +56,20 @@ const rises = (o: Occluder, e: Drawn) => !!o.rise && !!o.front && !o.at && !!e.a
  */
 const CONTACT = { attached: 60, loose: 300 };
 
-/** O kolik je `o` v bodě před `e` (hloubka `dE`), když má aspoň jeden z nich hloubku po ploškách. */
-function bodyGap(o: Occluder, e: Drawn, p: Vec2, dE = depthAt(e, p)): number {
-  const to = (x: Drawn, d: number) => (x.rise && x.front ? Math.max(d, x.rise(p)) : d);
+/** Hloubka prvku, který má aspoň proti druhému hloubku po ploškách: stěna pod střechou až tam, kde dosáhne výšky bodu. */
+const reached = (x: Drawn, p: Vec2, d: number) =>
+  x.rise && x.front && d !== Infinity ? Math.max(d, x.rise(p)) : d;
+/** Hloubka kresleného prvku v bodě; mimo jeho plošky nejbližší bod. */
+function drawnDepth(e: Drawn, p: Vec2): number {
+  const d = depthAt(e, p);
+  return Number.isFinite(d) ? reached(e, p, d) : e.depth;
+}
+
+/** O kolik je `o` v bodě před `e` (hloubka `mine`), když má aspoň jeden z nich hloubku po ploškách. */
+function bodyGap(o: Occluder, e: Drawn, p: Vec2, mine = drawnDepth(e, p)): number {
   // Průřez (hloubka −1), trám a prvek s jednou hloubkou zakryjí i hranu těsně za sebou.
   const tol = o.body || o.front || o.elementId === e.elementId ? FACE_TOL : 0;
-  return (Number.isFinite(dE) ? to(e, dE) : e.depth) - to(o, depthAt(o, p)) - tol;
+  return mine - reached(o, p, depthAt(o, p)) - tol;
 }
 
 /** Hrany plošek, na kterých se hloubka láme nebo skáče. */
@@ -77,7 +85,7 @@ function bodyPierces(at: (t: number) => Vec2, ts: readonly number[], e: Drawn, n
     if (t1 - t0 < 1e-9) return [];
     const eps = (t1 - t0) * 1e-3;
     const [a, b] = [at(t0 + eps), at(t1 - eps)];
-    return [{ a, b, da: depthAt(e, a), db: depthAt(e, b), from: t0 + eps, length: t1 - t0 - 2 * eps }];
+    return [{ a, b, da: drawnDepth(e, a), db: drawnDepth(e, b), from: t0 + eps, length: t1 - t0 - 2 * eps }];
   });
   return pairs.flatMap((o) =>
     spans.flatMap(({ a, b, da, db, from, length }) => {
@@ -192,6 +200,8 @@ function nearEdge(p: Vec2, a: Vec2, b: Vec2): boolean {
 
 /** Je bod uvnitř plochy (na její hraně = `edge`)? */
 export function inside(o: Occluder, p: Vec2, edge = false): boolean {
+  const { min, max } = o.box;
+  if (p.x < min.x - EDGE || p.x > max.x + EDGE || p.y < min.y - EDGE || p.y > max.y + EDGE) return false;
   let odd = false;
   for (const r of o.rings)
     for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
@@ -247,16 +257,27 @@ function inOwnCut(near: readonly Occluder[], e: Drawn, p: Vec2, a: Vec2, b: Vec2
 const otherPlane = (o: Occluder, e: Drawn) =>
   !!(o.at ?? o.body) && !!(e.at ?? e.body) && (o.at ?? o.body) !== (e.at ?? e.body);
 
+/**
+ * Plochy u úsečky a–b, které můžou prvek `e` zakrýt. Roviny jedné střechy se zakrývají navzájem (přední rovina zakryje
+ * zadní a její otvor) – jiná funkce hloubky; plech atiky zakryje korunu své zdi a zeď jeho zadní okapní nos.
+ */
+function inFront(a: Vec2, b: Vec2, e: Drawn, occluders: readonly Occluder[]): Occluder[] {
+  const [x0, x1, y0, y1] = [Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.y, b.y), Math.max(a.y, b.y)];
+  const any = !!(e.at ?? e.body ?? e.front);
+  const out: Occluder[] = [];
+  for (const o of occluders) {
+    // Většina ploch leží jinde: obdélník je nejlevnější zkouška, proto první.
+    const { min, max } = o.box;
+    if (!(x1 >= min.x && x0 <= max.x && y1 >= min.y && y0 <= max.y)) continue;
+    if (!any && !o.front && !o.at && !o.body && !(o.depth < e.depth)) continue;
+    if (o.elementId !== e.elementId || otherPlane(o, e) || !o.sheet !== !e.sheet) out.push(o);
+  }
+  return out;
+}
+
 /** Viditelné části úsečky kresleného prvku `e`. */
 export function visibleParts(a: Vec2, b: Vec2, e: Drawn, occluders: readonly Occluder[]): [Vec2, Vec2][] {
-  // Roviny jedné střechy se zakrývají navzájem (přední rovina zakryje zadní a její otvor) – jiná funkce hloubky;
-  // plech atiky zakryje korunu své zdi a zeď jeho zadní okapní nos.
-  const near = occluders.filter(
-    (o) =>
-      (o.elementId !== e.elementId || otherPlane(o, e) || !o.sheet !== !e.sheet) &&
-      (o.front || o.at || o.body || e.at || e.body || o.depth < e.depth || e.front) &&
-      overlaps(a, b, o),
-  );
+  const near = inFront(a, b, e, occluders);
   if (!near.length) return [[a, b]];
   const at = (t: number): Vec2 => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
   const up = (x: number, y: number) => x - y;
