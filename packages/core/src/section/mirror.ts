@@ -8,6 +8,7 @@ import { dist, dot, mul, sub, type Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { LevelDimension } from '../level-dim/types.ts';
 import type { Model } from '../model/types.ts';
+import { isAlong } from '../section-dim/along.ts';
 import type { SectionDimension, SectionDimRef } from '../section-dim/types.ts';
 import type { SheetDrawing } from '../sheet/types.ts';
 import type { SymbolInstance } from '../symbol/types.ts';
@@ -74,7 +75,8 @@ function sectionRef(r: SectionDimRef, k: Mirror): SectionDimRef {
 
 const mirroredDim = (d: SectionDimension, k: Mirror): SectionDimension => ({
   ...{ ...d, a: sectionRef(d.a, k), b: sectionRef(d.b, k) },
-  offset: d.orientation === 'horizontal' ? d.offset : k.x(d.offset),
+  // Kóta podél šikminy má odsazení od svého prvku, ne polohu po výkrese.
+  offset: d.orientation === 'horizontal' || isAlong(d) ? d.offset : k.x(d.offset),
   ...(d.textShift && d.orientation !== 'vertical' && { textShift: -d.textShift }),
 });
 

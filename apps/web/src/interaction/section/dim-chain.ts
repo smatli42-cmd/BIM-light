@@ -1,7 +1,9 @@
 // Cíle a řetěz nástroje Kóta v řezu: který cíl jde k vybraným přidat, kterým směrem se měří a kde leží kótovací čára.
 // Směr u šikmé střechy volí panel nástroje nebo Tab; bez volby kolmo mezi rovnoběžnými čarami (jádro, naturalOrientation).
 import {
+  alongOffset,
   cross,
+  dimPoints,
   footOffset,
   layerLines,
   layerTargetAt,
@@ -18,6 +20,8 @@ import {
   settlePlaces,
   sideTargets,
   snapAlignedDim,
+  snapAlongDim,
+  type DimPoint,
   type LevelTarget,
   type Model,
   type SectionDimOrientation,
@@ -26,15 +30,14 @@ import {
   type SectionLineSnap,
   type Vec2,
 } from '@bim-light/core';
+import { freshDims, offered } from './fresh.ts';
+import { ofPoint, openAlong, pointDistance, pointMark } from './dim-end.ts';
 import { segDist } from '../screen.ts';
-import { alignDimLine, DIM_SNAP_PX } from './dims.ts';
+import { alignDimLine, DIM_SNAP_PX, MERGED_PX } from './dims.ts';
 import type { SectionSpace } from './space.ts';
 
 /** Bez konce: úroveň podlaží jde přes celý výkres. */
 export const BIG = 1e9;
-
-/** Hranice vrstev blíž k líci ustoupí; o pixel míň než dosah, ať klik přímo na ni líc vždy chytne. */
-const MERGED_PX = DIM_SNAP_PX - 1;
 
 const ORIGIN: Vec2 = { x: 0, y: 0 };
 
@@ -48,6 +51,8 @@ export interface DimTarget {
   readonly dirs: readonly SectionDimOrientation[];
   /** Hranice vrstev nebo líc střechy; odkaz v místě kurzoru dá až klik. */
   readonly line?: SectionLayerLine;
+  /** Konec šikminy nebo hřebene. */
+  readonly point?: DimPoint;
 }
 
 export const ofLevel = (t: LevelTarget): DimTarget => ({
@@ -68,9 +73,10 @@ export interface DimTargets {
 export function dimTargets(sp: SectionSpace): DimTargets {
   const { sec, sectionId } = sp;
   const { model } = sp.s;
-  const levels = sectionDimLevels(model, sectionId);
+  const levels = sectionDimLevels(model, sectionId).filter(offered);
   const lines = sec ? layerLines(model, sec) : [];
-  const sides = sec ? sideTargets(model, sec) : [];
+  const sides = sec ? sideTargets(model, sec).filter(offered) : [];
+  const points = sec && freshDims() ? dimPoints(model, sec) : [];
   return {
     model,
     levels,
@@ -86,17 +92,20 @@ export function dimTargets(sp: SectionSpace): DimTargets {
         ...{ a: { x: t.u, y: t.z0 }, b: { x: t.u, y: t.z1 }, dirs: ['horizontal'] },
       })),
       ...levels.map(ofLevel),
+      ...points.map(ofPoint),
     ],
   };
 }
 
-export const isSloped = (t: DimTarget): boolean => !!t.line && lineRun(t.line) === 'sloped';
+export const isSloped = (t: DimTarget): boolean =>
+  !!t.point?.dir || (!!t.line && lineRun(t.line) === 'sloped');
 /** Čára není vodorovná: i povrch ploché střechy ve spádu. */
 const isLeaning = (t: DimTarget): boolean => !!t.line && leans(t.line);
 
 /** Vzdálenost kurzoru od cíle; null = mimo dosah, nebo vrstva slitá s lícem (z dálky se bere líc jako v půdorysu). */
 export function targetDistance(sp: SectionSpace, t: DimTarget, p: Vec2): number | null {
   const tol = sp.px(DIM_SNAP_PX);
+  if (t.point) return pointDistance(sp, t.point, p);
   if (t.line && t.line.inset > 0.5 && t.line.inset < sp.px(MERGED_PX)) return null;
   if (isLeaning(t)) {
     const d = segDist(p, t.a, t.b);
@@ -146,7 +155,11 @@ const chosen = (sp: SectionSpace): SectionDimOrientation | null => {
 /** Jde řetěz tímto směrem měřit celý? */
 function measures(sp: SectionSpace, chain: readonly DimTarget[], o: SectionDimOrientation): boolean {
   if (chain.some((t) => !t.dirs.includes(o))) return false;
-  return chain.length < 2 || !chain.some((t) => t.line) || chainParts(sp, chain, o, ORIGIN, 0).length > 0;
+  return (
+    chain.length < 2 ||
+    !chain.some((t) => t.line || t.point) ||
+    chainParts(sp, chain, o, ORIGIN, 0).length > 0
+  );
 }
 
 /** Směr řetězu: zvolený, pokud jde, jinak podle cílů (jádro); null = cíle spolu měřit nejde. */
@@ -177,7 +190,8 @@ export function chainLine(
   o: SectionDimOrientation,
   p: Vec2,
 ): SectionLineSnap {
-  const line = chain[0]?.line;
+  const { line, point } = chain[0] ?? {};
+  if (o === 'aligned' && point) return snapAlongDim(sp.s.model, sp.sectionId, point, p, sp.px(DIM_SNAP_PX));
   if (o === 'aligned' && line) return snapAlignedDim(sp.s.model, sp.sectionId, line, p, sp.px(DIM_SNAP_PX));
   const { sec } = sp;
   const ats = sec ? chainRefs(sp, chain, o).flatMap((r) => sectionRefCoord(sp.s.model, sec, r, o) ?? []) : [];
@@ -187,7 +201,8 @@ export function chainLine(
 
 /** Poloha čáry přímo u kurzoru, bez zarovnání (živá kóta nad dalším cílem). */
 export function rawLine(chain: readonly DimTarget[], o: SectionDimOrientation, p: Vec2): number {
-  const line = chain[0]?.line;
+  const { line, point } = chain[0] ?? {};
+  if (o === 'aligned' && point) return alongOffset(point, p);
   if (o === 'aligned') return line ? footOffset(line, p) : p.x;
   return o === 'vertical' ? p.x : p.y;
 }
@@ -218,6 +233,7 @@ export function openPart(
   o: SectionDimOrientation,
   p: Vec2,
 ): [Vec2, Vec2] | null {
+  if (o === 'aligned' && t.point?.dir) return openAlong(t.point, t.point.dir, p);
   if (o === 'aligned' && t.line) {
     const { a, b } = t.line;
     const d = { x: b.x - a.x, y: b.y - a.y };
@@ -233,6 +249,7 @@ export function openPart(
 
 /** Zvýrazněný cíl: kus čáry kolem kurzoru, na každou stranu `reach` mm. */
 export function targetMark(t: DimTarget, m: Vec2, reach: number): [Vec2, Vec2] {
+  if (t.point) return pointMark(t.point, reach);
   if (isLeaning(t) && t.line) {
     const { line } = t;
     const at = (u: number): Vec2 => ({ x: u, y: lineZ(line, u) });
@@ -251,6 +268,7 @@ export function targetMark(t: DimTarget, m: Vec2, reach: number): [Vec2, Vec2] {
 
 /** Místo kliknutí na cíli. */
 export function spotOn(t: DimTarget, p: Vec2): Vec2 {
+  if (t.point) return t.point.at;
   if (t.line && isLeaning(t)) return { x: p.x, y: lineZ(t.line, p.x) };
   return t.dirs[0] === 'vertical' ? { x: p.x, y: t.a.y } : { x: t.a.x, y: p.y };
 }

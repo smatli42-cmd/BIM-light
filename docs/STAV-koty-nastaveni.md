@@ -163,6 +163,23 @@ mezi rovnoběžnými líci i hranicemi vrstev; Archicad u šikmé střechy v ře
 4. **Desetiny u šikmých kót** (3 029,9) nejsou chyba: všechny délkové kóty v půdorysu i v řezu zaokrouhluje stejná položka
    *Číslo kóty › Desetinná místa* sady, výchozí 1. Šikmý rozměr jen málokdy vyjde na celé mm.
 
+## Rozhodl Code (kóty skutečného podkroví, 2. 1. 2027, k potvrzení)
+
+Přání z praxe, scéna `?ukazka=koty-v-rezu`, přepínač `koty-v-rezu`, formát beze změny. Praxe: Revit *Aligned Dimension*
+mezi koncovými body, Archicad kóta podél šikminy.
+
+1. **Chyby opravené bez přepínače:** výšková kóta na vrstvu střechy jde až po nakreslený konec (okap kolmý, svislý
+   i vodorovný, napojení vikýře). V přesahu a pod stropem, kde spodní vrstvy chybí, ukazovala o 14 až 17 mm jinou výšku, než je
+   nakreslená; **hotové kóty v těch místech se opraví samy**.
+2. **Přepínač schová jen nabídku myší.** Příkazy a dotazy nové cíle umějí vždy, aby soubor s takovou kótou platil všude.
+3. **Délka po spádu** se měří mezi konci téže nebo rovnoběžné čáry, kóta leží podél ní. Číslo přepsat nejde, mění ho
+   sklon, přesah nebo konec trámu.
+4. **Střecha za řezem:** horní hrana = nejvyšší hřeben, spodní = nejnižší hrana okapu; líce krytiny a skladby se měří na
+   okapu, nebo na hraně štítu v místě kliku.
+5. **Bok kaslíku u šikminy** je místo, kde na ní končí viditelné dno, ne skrytá výplň za ním. Výškovou kótu má jen dno.
+6. **Nejde zatím:** hřeben v půdorysu (chtělo by změnu formátu; hřeben se kótuje v pohledu), nižší hřebeny
+   složené střechy a nároží výškovou kótou.
+
 ## Otevřené
 
 1. **Délková kóta v řezu na značky terénu RT / UT** dál nejde (`section-dim/targets.ts`), výšková ano.

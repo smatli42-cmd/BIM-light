@@ -8,6 +8,7 @@ import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { putElements } from '../../model/update.ts';
 import type { SectionDimension, SectionDimRef } from '../../section-dim/types.ts';
+import { isAlong } from '../../section-dim/along.ts';
 import { sectionDimValue, sectionRefCoord } from '../../section-dim/points.ts';
 import type { Section } from '../../section/types.ts';
 import { movedBeams } from '../beam/edit.ts';
@@ -55,6 +56,7 @@ export const sectionDimSetValue = defineCommand<{ dimId: Id; value: number; move
   run(model, p) {
     const d = model.sectionDims[p.dimId] ?? fail('not-found', `Kóta v řezu ${p.dimId} neexistuje`);
     if (d.locked) fail('lock-violation', 'Kóta je zamčená');
+    if (isAlong(d)) fail('invalid', 'Délka po šikmině se mění na střeše nebo trámu, ne číslem kóty');
     const s = sectionOf(model, d.sectionId);
     const now = sectionDimValue(model, s, d) ?? fail('not-found', 'Kótovaný prvek v řezu není');
     const beam = beamOf(model, moverOf(model, d, p.moveRef));

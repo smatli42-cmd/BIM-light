@@ -17,6 +17,8 @@ import type { SectionSpace } from './space.ts';
 
 /** Dosah cíle kóty a zarovnání čáry (px). */
 export const DIM_SNAP_PX = 8;
+/** Hranice vrstev blíž k líci ustoupí; o pixel míň než dosah, ať klik přímo na ni líc vždy chytne. */
+export const MERGED_PX = DIM_SNAP_PX - 1;
 const HIT_PX = 6;
 
 export interface SectionDimHit {

@@ -8,6 +8,7 @@ import { roofCross } from '../composition-tag/roof.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { lineZ } from '../section-dim/line.ts';
 import { roofLines } from '../section-dim/roof-lines.ts';
+import { seenRoofZ } from './roof-seen.ts';
 import { slopedBoundsFromTop, type LevelPlace } from '../flat-roof/level.ts';
 
 /** Místo na výkrese řezu (šikmá střecha, deska se spádem), nebo bod v půdorysu (deska se spádem). */
@@ -41,12 +42,19 @@ function drawnRoofZ(m: Model, at: Extract<LevelAt, { s: unknown }>, id: Id, boun
   return zs.length ? Math.round(Math.max(...zs) * 10) / 10 : null;
 }
 
-/** Výška hranice vrstev nad ±0,000 (mm); null = prvek / hranice neexistuje, střecha tu není řezaná. */
+/** Výška hranice vrstev nad ±0,000 (mm), u střechy v pohledu jen líce; null = prvek / hranice tu není. */
 export function layerZ(model: Model, elementId: Id, boundary: number, at?: LevelAt): number | null {
+  const z = cutLayerZ(model, elementId, boundary, at);
+  if (z !== null || !at || !('s' in at) || model.elements[elementId]?.category !== 'roof') return z;
+  return seenRoofZ(model, at.s, elementId, boundary, at.u);
+}
+
+/** Výška řezané hranice vrstev; null = prvek / hranice neexistuje, střecha tu není řezaná. */
+export function cutLayerZ(model: Model, elementId: Id, boundary: number, at?: LevelAt): number | null {
   const ts = layerThicknesses(model, elementId);
   const k = ts && fromTop(ts, boundary);
   const el = model.elements[elementId];
-  if (k === null || k === undefined || !el) return null;
+  if (!ts || k === null || k === undefined || !el) return null;
   if (el.category === 'slab') {
     const sloped = slopedBoundsFromTop(model, el, at)?.[boundary];
     if (sloped !== undefined) return Math.round(sloped * 10) / 10;

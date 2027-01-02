@@ -13,7 +13,7 @@ const FOLD = 1500;
 /** Výška vztažné roviny střechy, při které šikmina protne strop v místě FOLD. */
 const REF = 2409;
 
-function beam(
+export function beam(
   c: SampleContext,
   [width, height]: readonly [number, number],
   bottom: number,
@@ -48,7 +48,7 @@ function shell(c: SampleContext): Id[] {
 }
 
 /** Podkroví: zdi, střecha 22°, rovný strop v každé místnosti a místnosti. */
-function attic(c: SampleContext): void {
+export function attic(c: SampleContext): void {
   const walls = shell(c);
   const roofTypeId = Object.values(c.model.roofTypes).find((t) => t.mark === 'R1')?.id ?? '';
   const [roofId = ''] = c.run('roof.create', {

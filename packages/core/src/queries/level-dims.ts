@@ -8,6 +8,7 @@ import { levelZ } from '../level-dim/value.ts';
 import { levelDimText } from '../level-dim/draw.ts';
 import { planLevelLook, planLevelPoint, planLevelTexts } from '../level-dim/plan.ts';
 import { markZ, rtSourceOf, terrainUnder } from '../level-dim/rt-source.ts';
+import { dimPoints } from '../section-dim/line-ends.ts';
 import { sectionDimPoints } from '../section-dim/points.ts';
 import { layerDimTargets, lineDirections } from '../section-dim/layer-targets.ts';
 import { sideTargets } from '../section-dim/value.ts';
@@ -40,13 +41,14 @@ export const levelDimTargets = defineQuery<{ sectionId: string }, unknown>({
   label: 'Kam dát výškovou kótu',
   description:
     'Úrovně a hrany, na které jde v řezu dát výškovou kótu: ref (pro levelDim.create; i hranice vrstev ' +
-    'skladby desky a střechy, kind layer, a čára terénu, kind ground), z (mm nad ±0,000; u šikmé střechy v půlce rozsahu), rozsah ' +
+    'skladby desky a střechy, kind layer – i líce střechy viditelné za řezem, a čára terénu, kind ground; střecha edge top = hřeben, ' +
+    'bottom = nejnižší hrana okapu, kaslík edge bottom = dno), z (mm nad ±0,000; u šikmé střechy v půlce rozsahu), rozsah ' +
     'u0–u1 po výkrese, kde hrana leží (úroveň podlaží přes celý výkres = null).',
   group: 'Řezy a pohledy',
   params: S.object({ sectionId: S.id }, ['sectionId']),
   run: (m, p) => {
     sectionOf(m, p.sectionId);
-    return levelTargets(m, p.sectionId).map(({ zAt: _zAt, ...t }) => ({
+    return levelTargets(m, p.sectionId).map(({ zAt: _zAt, fresh: _fresh, ...t }) => ({
       ...t,
       u0: Number.isFinite(t.u0) ? t.u0 : null,
       u1: Number.isFinite(t.u1) ? t.u1 : null,
@@ -83,7 +85,7 @@ export const sectionDimList = defineQuery<{ sectionId?: string }, unknown>({
   name: 'sectionDim.list',
   label: 'Kóty v řezu',
   description:
-    'Délkové kóty v řezech (volitelně jen sectionId): id, řez, orientation (vertical / horizontal / aligned = kolmo k šikmině), odkazy a, b, ' +
+    'Délkové kóty v řezech (volitelně jen sectionId): id, řez, orientation (vertical / horizontal / aligned = kolmo k šikmině, mezi dvěma konci side point podél ní), odkazy a, b, ' +
     'offset, value = kótovaná délka v mm spočítaná z modelu (null = odkaz neplatí), locked.',
   group: 'Kóta',
   params: S.object({ sectionId: S.id }, []),
@@ -102,11 +104,30 @@ export const sectionDimSides = defineQuery<{ sectionId: string }, unknown>({
   name: 'sectionDim.sides',
   label: 'Boky prvků v řezu',
   description:
-    'Levé a pravé okraje stěn a desek na výkrese řezu: ref (pro sectionDim.create, vodorovná kóta), u (mm po ' +
+    'Levé a pravé okraje stěn, desek, střech a kaslíků na trám na výkrese řezu: ref (pro sectionDim.create, vodorovná kóta), u (mm po ' +
     'výkrese), výškový rozsah prvku z0–z1.',
   group: 'Kóta',
   params: S.object({ sectionId: S.id }, ['sectionId']),
-  run: (m, p) => sideTargets(m, sectionOf(m, p.sectionId)),
+  run: (m, p) => sideTargets(m, sectionOf(m, p.sectionId)).map(({ fresh: _fresh, ...t }) => t),
+});
+
+export const sectionDimPointsQuery = defineQuery<{ sectionId: string; elementId?: string }, unknown>({
+  name: 'sectionDim.points',
+  label: 'Konce šikmin a hřebene v řezu',
+  description:
+    'Konce, mezi kterými jde v řezu nebo pohledu kóta podél šikminy (délka střechy po spádu, délka krokve) a po hřebeni: ref (pro ' +
+    'sectionDim.create), at = místo na výkrese (x = u, y = z), name (spodní / horní konec šikminy, konec trámu, konec hřebene), ' +
+    'boundary = hranice vrstev střechy shora (0 = horní líc), directions = směry měření. Volitelně jen elementId.',
+  group: 'Kóta',
+  params: S.object({ sectionId: S.id, elementId: S.id }, ['sectionId']),
+  run: (m, p) =>
+    dimPoints(m, sectionOf(m, p.sectionId))
+      .filter((t) => !p.elementId || t.ref.elementId === p.elementId)
+      .map(({ ref, at, name, line, dir }) => ({
+        ...{ ref, name, at: { x: Math.round(at.x * 10) / 10, y: Math.round(at.y * 10) / 10 } },
+        ...(line && { boundary: line.boundary }),
+        directions: dir ? ['aligned', 'vertical', 'horizontal'] : ['horizontal', 'vertical'],
+      })),
 });
 
 export const sectionDimLayers = defineQuery<{ sectionId: string; elementId?: string }, unknown>({

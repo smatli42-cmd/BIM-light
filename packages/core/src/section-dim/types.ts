@@ -15,6 +15,7 @@ export interface SideRef {
   readonly elementId: Id;
   /** `edge`, `back` = viditelná hrana a zadní strana kaslíku v detailu podhledu (elementId = řez detailu, P6). */
   readonly side: 'left' | 'right' | 'axis' | 'draft' | 'point' | 'edge' | 'back';
+  /** U `point` bez dílce konec šikminy střechy či trámu nebo konec hřebene (line-ends.ts). */
   readonly vertex?: number;
   /**
    * Hrana dílce skříně nebo lamely (`slat:l1:3`): `elementId` = skříň, `side` left / right = hrana, `point` = vrchol
@@ -53,7 +54,8 @@ export interface SectionDimension {
   readonly b: SectionDimRef;
   /**
    * Poloha kótovací čáry: u svislé u (mm po výkrese), u vodorovné z (mm nad ±0,000), u kolmé u paty
-   * kótovací čáry na referenční rovině střechy (společné celé řadě, drží i po změně sklonu).
+   * kótovací čáry na referenční rovině střechy (společné celé řadě, drží i po změně sklonu). Kóta podél šikminy mezi
+   * jejími konci: kolmá vzdálenost od ní (along.ts).
    */
   readonly offset: number;
   /** Posun čísla po kótovací čáře od středu (mm, + doprava a nahoru); chybí = uprostřed. */

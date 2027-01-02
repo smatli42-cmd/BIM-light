@@ -5,6 +5,8 @@ import { layerZ } from '../level-dim/layers.ts';
 import type { Model } from '../model/types.ts';
 import type { Section } from '../section/types.ts';
 import { layerLines, lineRun, type SectionLayerLine } from './layer-lines.ts';
+import { alongPoints, isAlong } from './along.ts';
+import { isPointRef, pointOf } from './line-ends.ts';
 import { lineZ } from './line.ts';
 import type { SectionDimension, SectionDimOrientation, SectionDimRef, SectionLayerRef } from './types.ts';
 import { otherRefCoord } from './value.ts';
@@ -65,6 +67,10 @@ export function sectionRefCoord(
   o: SectionDimOrientation = r.kind === 'side' ? 'horizontal' : 'vertical',
 ): number | null {
   if (r.kind === 'layer') return layerCoord(m, s, r, o);
+  if (isPointRef(r)) {
+    const at = pointOf(m, s, r)?.at;
+    return at && o !== 'aligned' ? tenth(o === 'vertical' ? at.y : at.x) : null;
+  }
   return o === (r.kind === 'side' ? 'horizontal' : 'vertical') ? otherRefCoord(m, s, r) : null;
 }
 
@@ -106,6 +112,7 @@ function alignedPoints(m: Model, s: Section, d: Placed): [Vec2, Vec2] | null {
 
 /** Body kóty na výkrese řezu (začátek a konec kótovací čáry); null = odkaz neplatí. */
 export function sectionDimPoints(model: Model, s: Section, d: Placed): [Vec2, Vec2] | null {
+  if (isAlong(d)) return alongPoints(model, s, d);
   if (d.orientation === 'aligned') return alignedPoints(model, s, d);
   const [a, b] = [d.a, d.b].map((r) => sectionRefCoord(model, s, r, d.orientation));
   if (a === null || b === null || a === undefined || b === undefined) return null;

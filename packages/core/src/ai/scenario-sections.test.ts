@@ -239,6 +239,73 @@ describe('AI scénář: řezy a pohledy', () => {
     expect(must(rows.find((r) => r.id === height)).value).toBeCloseTo(under.spot.y, 0);
   });
 
+  it('přání z praxe 2027-01-02 / kóty v řezu 6: AI okótuje délku střechy po spádu, hřeben v pohledu i kaslík bez trámu', () => {
+    const c = start();
+    const types = c.ai.call<{ id: string }[]>('roofType.list');
+    const [roof] = c.ai.call<string[]>('roof.create', {
+      ...{ storeyId: c.storeyId, typeId: must(types[0]).id, shape: 'gable', slope: 40, refOffset: 1000 },
+      rect: { a: { x: 0, y: 0 }, b: { x: 8000, y: 7000 } },
+    });
+    const cut = (start: object, end: object) =>
+      must(c.ai.call<string[]>('section.create', { start, end, depth: 20000 })[0]);
+    const across = cut({ x: 4000, y: -2000 }, { x: 4000, y: 9000 });
+    const front = cut({ x: -2000, y: -2000 }, { x: 10000, y: -2000 });
+    type Point = { ref: object; at: { x: number; y: number }; name: string; boundary?: number };
+    const points = (sectionId: string) =>
+      c.ai.call<Point[]>('sectionDim.points', { sectionId, elementId: roof });
+    const top = points(across).filter((p) => p.boundary === 0 && p.at.x < 5600);
+    const dim = (sectionId: string, [a, b]: readonly Point[], offset: number) =>
+      must(
+        c.ai.call<string[]>('sectionDim.create', { sectionId, a: must(a).ref, b: must(b).ref, offset })[0],
+      );
+    const slope = dim(across, top, 500);
+    const ridge = dim(
+      front,
+      points(front).filter((p) => p.name === 'konec hřebene'),
+      6000,
+    );
+    type Row = { id: string; value: number; orientation: string };
+    const row = (id: string) => must(c.ai.call<Row[]>('sectionDim.list').find((r) => r.id === id));
+    const [p, q] = [must(top[0]).at, must(top[1]).at];
+    expect(row(slope).orientation).toBe('aligned');
+    expect(row(slope).value).toBeCloseTo(Math.hypot(q.x - p.x, q.y - p.y), 0);
+    expect(row(ridge)).toMatchObject({ orientation: 'horizontal' });
+    expect(row(ridge).value).toBeGreaterThanOrEqual(8000);
+    // Hřeben za rovinou pohledu má i výškovou kótu.
+    type Level = { ref: { kind: string; elementId?: string; edge?: string }; z: number };
+    const level = c.ai
+      .call<Level[]>('levelDim.targets', { sectionId: front })
+      .find((t) => t.ref.elementId === roof && t.ref.edge === 'top');
+    expect(
+      c.ai.call<string[]>('levelDim.create', { sectionId: front, ref: must(level).ref, at: 4000 }),
+    ).toHaveLength(1);
+    // Kaslík bez trámu: dno a boky z dotazů.
+    const [slab] = c.ai.call<string[]>('slab.create', {
+      ...{ storeyId: c.storeyId, topOffset: 3000 },
+      typeId: must(
+        c.ai.call<{ id: string; name: string }[]>('slabType.list').find((t) => t.name === 'ŽB strop 250'),
+      ).id,
+      rect: { a: { x: 10000, y: 0 }, b: { x: 16000, y: 5000 } },
+    });
+    expect(slab).toBeTruthy();
+    const [box] = c.ai.call<string[]>('beamBox.create', {
+      ...{ storeyId: c.storeyId, width: 400, depth: 200 },
+      ...{ start: { x: 10500, y: 2500 }, end: { x: 15500, y: 2500 } },
+    });
+    const room = cut({ x: 13000, y: -1000 }, { x: 13000, y: 6000 });
+    const sides = c.ai
+      .call<{ ref: { elementId: string } }[]>('sectionDim.sides', { sectionId: room })
+      .filter((t) => t.ref.elementId === box);
+    const width = c.ai.call<string[]>('sectionDim.create', {
+      ...{ sectionId: room, a: must(sides[0]).ref, b: must(sides[1]).ref, offset: 2000 },
+    });
+    expect(row(must(width[0])).value).toBe(400);
+    const bottom = c.ai
+      .call<Level[]>('levelDim.targets', { sectionId: room })
+      .find((t) => t.ref.elementId === box);
+    expect(must(bottom).ref).toMatchObject({ kind: 'edge', edge: 'bottom' });
+  });
+
   it('uložení stropu (priorita materiálů): strop v řezu, zateplení obvodové stěny jde přes čelo desky', () => {
     const c = start();
     const types = c.ai.call<{ id: string; name: string }[]>('wallType.list');

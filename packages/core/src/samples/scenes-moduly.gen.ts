@@ -53,6 +53,7 @@ export * as scenes_koty_oken from './scenes-koty-oken.ts';
 export * as scenes_koty_osy from './scenes-koty-osy.ts';
 export * as scenes_koty_rez from './scenes-koty-rez.ts';
 export * as scenes_koty_styly from './scenes-koty-styly.ts';
+export * as scenes_koty_v_rezu from './scenes-koty-v-rezu.ts';
 export * as scenes_koty from './scenes-koty.ts';
 export * as scenes_koupelna_druhy from './scenes-koupelna-druhy.ts';
 export * as scenes_koupelna_osa from './scenes-koupelna-osa.ts';

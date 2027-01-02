@@ -4,6 +4,8 @@ import type { Vec2 } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import type { Section } from '../section/types.ts';
 import { layerLines, leans, lineRun, type SectionLayerLine } from './layer-lines.ts';
+import { runsAlong } from './along.ts';
+import { isPointRef, pointOf, type DimPoint } from './line-ends.ts';
 import { layerLevel, lineZ, parallel, refLine } from './points.ts';
 import type { SectionDimOrientation, SectionDimRef, SectionLayerRef } from './types.ts';
 
@@ -60,6 +62,10 @@ export const layerDimTargets = (m: Model, s: Section): LayerTarget[] =>
 
 /** Směry, kterými jde odkaz kótovat. */
 export function refDirections(m: Model, s: Section, r: SectionDimRef): readonly SectionDimOrientation[] {
+  if (isPointRef(r)) {
+    const p = pointOf(m, s, r);
+    return p ? [...(p.dir ? ['aligned' as const] : []), 'vertical', 'horizontal'] : [];
+  }
   if (r.kind === 'side') return ['horizontal'];
   if (r.kind !== 'layer') return ['vertical'];
   const l = refLine(m, s, r);
@@ -74,6 +80,25 @@ export const lineDirections = (l: SectionLayerLine): readonly SectionDimOrientat
     sloped: ['aligned', 'vertical', 'horizontal'] as const,
   })[lineRun(l)];
 
+/** Směr kóty s koncem šikminy: dva konce téhož směru podél ní, jinak delší z obou os, které jdou. */
+function pointDirection(
+  refs: readonly SectionDimRef[],
+  ends: readonly DimPoint[],
+  common: readonly SectionDimOrientation[],
+): SectionDimOrientation | null {
+  const [first, ...rest] = ends;
+  const all = ends.length === refs.length && common.includes('aligned');
+  if (first && all && rest.every((p) => runsAlong(first, p))) return 'aligned';
+  const axes = common.filter((o) => o !== 'aligned');
+  if (axes.length < 2) return axes[0] ?? null;
+  const at = [
+    ...ends.map((p) => p.at),
+    ...refs.flatMap((r) => (r.kind === 'layer' && r.spot ? [r.spot] : [])),
+  ];
+  const [p, q] = [at[0], at.at(-1)];
+  return p && q && Math.abs(p.x - q.x) > Math.abs(p.y - q.y) ? 'horizontal' : 'vertical';
+}
+
 /** Směr kóty, když ho nikdo nezvolil: úroveň svisle, bok vodorovně, rovnoběžné šikmé čáry kolmo k nim. */
 export function naturalOrientation(
   m: Model,
@@ -84,6 +109,8 @@ export function naturalOrientation(
   const common = (['aligned', 'vertical', 'horizontal'] as const).filter((o) =>
     dirs.every((d) => d.includes(o)),
   );
+  const ends = refs.flatMap((r) => pointOf(m, s, r) ?? []);
+  if (ends.length) return pointDirection(refs, ends, common);
   if (common[0] !== 'aligned') return common[0] ?? null;
   const lines = refs.flatMap((r) => (r.kind === 'layer' ? (refLine(m, s, r) ?? []) : []));
   const [first] = lines;

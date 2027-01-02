@@ -27,7 +27,14 @@ export interface FeatureFlag {
 /** Nejvýš tolik přepínačů najednou (průzkum 4.4, Fowler: přepínače jsou dluh). */
 export const MAX_FLAGS = 5;
 
-export const FLAGS: readonly FeatureFlag[] = [];
+export const FLAGS: readonly FeatureFlag[] = [
+  {
+    name: 'koty-v-rezu',
+    description: 'kóty v řezu na střechu za řezem, kaslík na trám a podél šikminy',
+    owner: 'kóty',
+    until: '2027-01-16',
+  },
+];
 
 export const FLAGS_PARAM = 'flags';
 

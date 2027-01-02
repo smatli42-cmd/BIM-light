@@ -5,6 +5,7 @@ import { translateShape } from '../drafting/transform.ts';
 import { dist, dot, sub } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { isAlong } from '../section-dim/along.ts';
 import type { SectionDimRef } from '../section-dim/types.ts';
 import { sectionFrame } from './frame.ts';
 import { mirrorAnnotations } from './mirror.ts';
@@ -50,6 +51,7 @@ export function rebaseAnnotations(m: Model, was: Section, now: Section): Model {
       m.sectionDims,
       (d) =>
         d.sectionId === now.id &&
+        !isAlong(d) &&
         (d.orientation !== 'horizontal' || d.a.kind === 'layer' || d.b.kind === 'layer'),
       (d) => ({
         ...{ ...d, a: shifted(d.a, du), b: shifted(d.b, du) },

@@ -34,6 +34,19 @@ téhož povrchu dají převýšení spádu.
 
 V pohledu jde kótovat horní a spodní líc střechy viděné z boku (štít).
 
+## Délka po spádu, hřeben a kaslík
+
+*(zkouší se, zapne se přepínačem `koty-v-rezu`)*
+
+- **Délka střechy nebo krokve po spádu:** klikni na spodní a horní **konec** šikmé čáry a pak vedle ní. Kóta leží
+  rovnoběžně se šikminou a jde se sklonem i s přesahem. **Tab** ji přepne na svislou a vodorovnou.
+- **Délka hřebene:** v pohledu na okap klikni na oba konce hřebene.
+- **Kaslík na trám:** chytí se dno (svisle) a oba boky (vodorovně). U šikminy je bokem místo, kde na ní dno končí. Kaslík
+  dvou šířek má v každém řezu šířku toho místa.
+
+Smažeš-li střechu, trám nebo kaslík, zmizí i jejich kóty; **Ctrl+Z** vrátí obojí. Vyzkoušej na
+[ukázce kót podkroví](ukazka:koty-v-rezu).
+
 ## Hranice vrstev
 
 Vrstvy se nabídnou, až když jsou na obrazovce aspoň 7 px od líce – jinak **přibliž**. Vrstvu, kterou pohled nekreslí,
@@ -50,4 +63,6 @@ Vyzkoušej na [ukázce kót v řezu](ukazka:koty-rez). Související: [Výškov�
 
 `sectionDim.create` (a, b, chain, offset, `orientation`: vertical / horizontal / aligned). Cíle vrátí dotazy
 `levelDim.targets` (úrovně), `sectionDim.sides` (boky) a `sectionDim.layers` (vrstvy a šikmé líce, `ref` se dá rovnou
-použít; `spot` je místo, kde se na šikmé čáře měří; rovnoběžné čáry jedné kóty berou místo prvního odkazu). Hodnoty vrátí `sectionDim.list`.
+použít; `spot` je místo, kde se na šikmé čáře měří; rovnoběžné čáry jedné kóty berou místo prvního odkazu). Konce šikmin
+a hřebene vrátí `sectionDim.points`; kóta mezi dvěma konci téže šikminy jde podél ní a `offset` je kolmá vzdálenost od ní.
+Hodnoty vrátí `sectionDim.list`.

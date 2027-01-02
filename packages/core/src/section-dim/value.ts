@@ -14,6 +14,8 @@ import { sheetPoints } from '../cabinet/board-points.ts';
 import { detailSideU } from '../ceiling-sheet/refs.ts';
 import { boardSpan, boardTargets } from '../cabinet/board-refs.ts';
 import { sectionRefShown } from '../view/ref-shown.ts';
+import { boxLevels, boxSides } from '../beam-box/level.ts';
+import { pointOf } from './line-ends.ts';
 import type { SectionDimRef, SectionLayerRef, SideRef } from './types.ts';
 
 // Obsah řezu: kóta, popiska ani jiný pohled ho nemění (section/drawn-model.ts), po nich se nepočítá znovu. Prvky
@@ -33,7 +35,7 @@ const tenth = (v: number) => Math.round(v * 10) / 10;
 /** Rozsah prvku po výkrese řezu (u0–u1); null = prvek v řezu není. */
 function elementSpan(model: Model, s: Section, id: Id): { u0: number; u1: number } | null {
   const own = (r: { readonly elementId: Id }) => r.elementId === id;
-  const row = cutRows(model, s).exact.find(own) ?? seenRows(model, s).find(own);
+  const row = boxSides(model, s).get(id) ?? cutRows(model, s).exact.find(own) ?? seenRows(model, s).find(own);
   return row ? { u0: tenth(row.u0), u1: tenth(row.u1) } : null;
 }
 
@@ -53,6 +55,7 @@ export function otherRefCoord(
     if (!b) return null;
     return ref.side === 'left' ? b.u0 : ref.side === 'right' ? b.u1 : (b.u0 + b.u1) / 2;
   }
+  if (ref.side === 'point') return pointOf(model, s, ref)?.at.x ?? null;
   if (ref.side === 'axis') return beamAxisU(model, s, ref.elementId);
   if (ref.side === 'draft') return draftPoint(model, ref.elementId, ref.vertex ?? 0)?.x ?? null;
   const span = elementSpan(model, s, ref.elementId);
@@ -93,6 +96,8 @@ export interface SideTarget {
   /** Výškový rozsah prvku (pro přichycení kurzoru k boku). */
   readonly z0: number;
   readonly z1: number;
+  /** Cíl za přepínačem koty-v-rezu: boky kaslíku a střechy. */
+  readonly fresh?: true;
 }
 
 /** Body 2D kresby řezu jako cíle vodorovné kóty (u = poloha bodu po výkrese). */
@@ -139,18 +144,22 @@ function boardSides(model: Model, s: Section): SideTarget[] {
 function elementSides(model: Model, s: Section): SideTarget[] {
   const cut = cutRows(model, s).exact;
   const seen = seenRows(model, s).filter((r) => !cut.some((x) => x.elementId === r.elementId));
-  const rows = [...cut, ...seen];
+  const rows = [...cut, ...seen].map((r) => ({ ...r, ...boxSides(model, s).get(r.elementId) }));
   return rows.flatMap((r) => {
-    const top = levelZ(model, { kind: 'edge', elementId: r.elementId, edge: 'top' });
-    const bottom = levelZ(model, { kind: 'edge', elementId: r.elementId, edge: 'bottom' });
+    const box = boxLevels(model, r.elementId);
+    const level = (edge: 'top' | 'bottom') =>
+      box ? box[edge] : levelZ(model, { kind: 'edge', elementId: r.elementId, edge });
+    const [top, bottom] = [level('top'), level('bottom')];
     if (top === null || bottom === null) return [];
-    const beam = model.elements[r.elementId]?.category === 'beam';
+    const category = model.elements[r.elementId]?.category;
+    const beam = category === 'beam';
+    const fresh = box || category === 'roof' ? { fresh: true as const } : {};
     const sides = beam ? (['left', 'right', 'axis'] as const) : (['left', 'right'] as const);
     return sides.flatMap((side) => {
       const ref: SideRef = { kind: 'side', elementId: r.elementId, side };
       const u =
         side === 'axis' ? beamAxisU(model, s, r.elementId) : side === 'left' ? tenth(r.u0) : tenth(r.u1);
-      return u === null ? [] : [{ ref, u, z0: bottom, z1: top }];
+      return u === null ? [] : [{ ref, u, z0: bottom, z1: top, ...fresh }];
     });
   });
 }

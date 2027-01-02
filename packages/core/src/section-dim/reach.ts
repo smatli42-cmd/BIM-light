@@ -7,6 +7,8 @@ import { boardSpan } from '../cabinet/board-refs.ts';
 import type { Model } from '../model/types.ts';
 import type { Section } from '../section/types.ts';
 import { dot } from '../geometry/index.ts';
+import { sideAxis } from './draw.ts';
+import { pointOf } from './line-ends.ts';
 import { lineRun } from './layer-lines.ts';
 import { lineDir, refLine } from './points.ts';
 import type { SectionDimOrientation, SectionDimRef, SectionLayerRef } from './types.ts';
@@ -33,6 +35,16 @@ export function sectionRefReach(
   o: SectionDimOrientation = 'vertical',
 ): [number, number] | null {
   if (ref.kind === 'layer') return layerReach(model, s, ref, o);
+  const end = pointOf(model, s, ref);
+  if (end) {
+    const v =
+      o === 'vertical'
+        ? end.at.x
+        : o === 'horizontal' || !end.dir
+          ? end.at.y
+          : dot(end.at, sideAxis(end.dir));
+    return [v, v];
+  }
   // Vrchol obrysu: odkazová čára vede od něj, ne od okraje dílce.
   if (ref.kind === 'board' && ref.edge === 'point') {
     const p = sheetPoints(model, s, ref.cabinetId, ref.boardId)[ref.vertex ?? 0];

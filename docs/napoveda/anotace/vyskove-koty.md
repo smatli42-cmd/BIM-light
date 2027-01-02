@@ -22,6 +22,12 @@ přepočítá. V řezu má dva tvary značky:
    čárkovaná čára ukáže, co se chytí. Klik do plochy prvku vezme jeho bližší líc.
 3. Kóta je hned vložená. **Esc** ukončí nástroj.
 
+Vrstvu střechy jde okótovat až po její nakreslený konec: na hraně okapu i tam, kde se střecha vikýře napojí na hlavní
+střechu. Klik těsně vedle konce vezme konec.
+
+Střecha **viditelná za řezem** nebo v pohledu (hřeben, okap, hrana štítu) a **dno kaslíku na trám** se zkouší
+s přepínačem `koty-v-rezu`, viz [ukázka kót podkroví](ukazka:koty-v-rezu).
+
 ## Úpravy
 
 - **Tažení šipky** – hrot zůstane na hraně, táhne se **rameno s hodnotou**: nahoru / dolů mění výšku lomu,

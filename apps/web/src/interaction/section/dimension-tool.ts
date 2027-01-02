@@ -16,6 +16,7 @@ import { SLOPE_DIM_DIRS } from '../../session/opening-defaults.ts';
 import type { KeyInfo, PointerInfo } from '../types.ts';
 import * as dc from './dim-chain.ts';
 import type { DimTarget, DimTargets } from './dim-chain.ts';
+import { alongPair } from './dim-end.ts';
 import { DIM_SNAP_PX } from './dims.ts';
 import { lineOf, type SectionOverlay, type SectionTool } from './prims.ts';
 import type { SectionSpace } from './space.ts';
@@ -64,12 +65,21 @@ export class SectionDimensionTool implements SectionTool {
       const o = dc.chainDirection(this.sp, [...this.chain, t]);
       return !!o && (!locked || o === locked);
     });
-    if (best || this.chain.length) return best;
+    if (best || this.chain.length) return best && this.paired(best);
     // Úroveň podlaží kdekoli na výkrese (i mimo prvky).
     const lv = levelTargetAt(this.data().levels, p.x, p.y, this.sp.px(DIM_SNAP_PX));
     if (!lv) return null;
     const t = dc.ofLevel(lv);
     return { ...t, a: { x: -dc.BIG, y: t.a.y }, b: { x: dc.BIG, y: t.b.y } };
+  }
+
+  /** U hřebene se kryjí konce obou rovin střechy: vezme se dvojice, která leží na téže šikmině. */
+  private paired(t: DimTarget): DimTarget {
+    const [first] = this.chain;
+    if (!first) return t;
+    const [a, b] = alongPair(this.sp, this.data().targets, first, t, this.chain.length > 1);
+    this.chain[0] = a;
+    return b;
   }
 
   /** Nejbližší cíl, který v řetězu není a vyhovuje `fits`; při shodě má přednost hrana před vrstvou. */

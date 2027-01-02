@@ -87,7 +87,8 @@ export const REF: JsonSchema = {
   ],
   description:
     'na co kóta ukazuje: { kind: "storey", storeyId } = úroveň podlaží, { kind: "edge", elementId, edge: ' +
-    '"top" | "bottom" } = horní / spodní hrana stěny nebo desky (dotaz levelDim.targets), { kind: ' +
+    '"top" | "bottom" } = horní / spodní hrana stěny nebo desky, u střechy hřeben / nejnižší hrana okapu, u kaslíku ' +
+    'na trám dno (bottom; dotaz levelDim.targets), { kind: ' +
     '"terrain", z } = terén zadaný číslem (mm k ±0,000; plný trojúhelník), { kind: "opening", openingId, ' +
     'edge: "sill" | "head" } = parapet / nadpraží okna či dveří (praporek se hýbe s otvorem), { kind: ' +
     '"draft", draftId, vertex } = bod 2D kresby řezu (úchyt podle draft.list; jen v řezu), { kind: "stair", ' +
@@ -120,7 +121,7 @@ const LEVEL_REF: JsonSchema = {
   ],
   description:
     `${REF.description ?? ''}, { kind: "layer", elementId, boundary } = hranice vrstev skladby desky nebo ` +
-    'střechy počítaná shora (0 = horní líc, počet vrstev = spodní líc; u střechy výška v místě kóty), ' +
+    'střechy počítaná shora (0 = horní líc, počet vrstev = spodní líc; u střechy výška v místě kóty; u střechy za řezem jen líce: okap viděný zepředu nebo hrana štítu), ' +
     '{ kind: "ground" } = čára rostlého terénu v místě kóty (text „RT=-0,150“, jde za terénem), ' +
     '{ kind: "terrainMark", planLevelDimId, which: "rt" | "ut" } = kóta terénu z půdorysu (kroužek RT / UT ' +
     'u nároží, planLevelDim.list); praporek stojí u rohu (at = posun od něj), hodnota jde za kótou v půdorysu',

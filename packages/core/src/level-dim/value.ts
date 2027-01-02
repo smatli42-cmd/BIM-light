@@ -37,6 +37,8 @@ import { stairLandingLevel } from '../stair/levels.ts';
 import { boardZ } from '../cabinet/board-refs.ts';
 import { boardPointZ } from '../cabinet/board-points.ts';
 import { ceilingLevelZ } from '../ceiling-sheet/refs.ts';
+import { boxLevels } from '../beam-box/level.ts';
+import { roofLevel } from './roof-seen.ts';
 import { furnitureLevel } from './furniture-level.ts';
 
 /** Parapet / nadpraží otvoru nad ±0,000; nadpraží v nejužším místě (bezrámové okno), jako výška u kóty šířky. */
@@ -71,7 +73,12 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
   if (ref.kind === 'ceiling' || ref.kind === 'ceilingDetail') return ceilingLevelZ(model, ref);
   if (ref.kind === 'stair') return stairLandingLevel(model, ref.stairId, ref.zone, ref.rough === true);
   const el = model.elements[ref.elementId];
-  if (!el) return furnitureLevel(model, ref);
+  if (!el) {
+    // Kaslík na trám: kótuje se dno; vršek čel je schovaný v podhledu.
+    if (model.beamBoxes?.[ref.elementId])
+      return ref.edge === 'bottom' ? (boxLevels(model, ref.elementId)?.bottom ?? null) : null;
+    return furnitureLevel(model, ref);
+  }
   if (el.category === 'beam') return beamLevel(model, el, ref.edge);
   if (ref.edge === 'axis') return null;
   if (el.category === 'slab') {
@@ -82,7 +89,7 @@ export function levelZ(model: Model, ref: LevelRef, at?: LevelAt): number | null
     const lv = slabLevels(model, el);
     return ref.edge === 'top' ? lv.top : lv.bottom;
   }
-  if (el.category === 'roof') return null;
+  if (el.category === 'roof') return roofLevel(model, el.id, ref.edge);
   const h = wallHeight(model, el);
   return ref.edge === 'top' ? h.top : h.bottom;
 }

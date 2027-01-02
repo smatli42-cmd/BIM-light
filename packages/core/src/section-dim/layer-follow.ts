@@ -7,7 +7,10 @@ import { roofLayers } from '../roof/queries.ts';
 import { slabLayers } from '../slab-roof/layers.ts';
 import { remapBoundary } from '../wall/layer-remap.ts';
 import type { WallLayer } from '../wall-type/types.ts';
-import type { SectionDimension, SectionDimRef, SectionLayerRef } from './types.ts';
+import { remapEdge, type DimOutline } from '../dimension/outline-remap.ts';
+import type { Vec2 } from '../geometry/index.ts';
+import { isPointRef, roofPointParts, roofPointVertex } from './line-ends.ts';
+import type { SectionDimension, SectionDimRef, SectionLayerRef, SideRef } from './types.ts';
 
 interface Stack {
   readonly layers: readonly WallLayer[];
@@ -27,7 +30,29 @@ function stackOf(m: Model, r: SectionLayerRef): Stack | null {
 
 /** Odkaz po změně skladby; null = hranice zanikla. Smazaný prvek řeší mazání. */
 function followRef(before: Model, after: Model, r: SectionDimRef): SectionDimRef | null {
-  if (r.kind !== 'layer') return r;
+  if (isPointRef(r)) return followPoint(before, after, r);
+  return r.kind === 'layer' ? followBoundary(before, after, r) : r;
+}
+
+/** Konec šikminy střechy po změně skladby (jiné pořadí hranic) nebo obrysu (jiné číslo roviny). */
+function followPoint(before: Model, after: Model, r: SideRef): SideRef | null {
+  const [was, now] = [before.elements[r.elementId], after.elements[r.elementId]];
+  if (was?.category !== 'roof' || now?.category !== 'roof' || r.vertex === undefined) return r;
+  const { plane, boundary, slot, end } = roofPointParts(r.vertex);
+  const to = was.outline === now.outline ? plane : remapEdge(ringOf(was.outline), ringOf(now.outline), plane);
+  const layer = { kind: 'layer', elementId: r.elementId, boundary: boundary ?? 0 } as const;
+  const next = boundary === null ? slot : followBoundary(before, after, layer)?.boundary;
+  if (to === null || next === undefined) return null;
+  const vertex = roofPointVertex(to, next, end);
+  return vertex === r.vertex ? r : { ...r, vertex };
+}
+
+const ringOf = (points: readonly Vec2[]): DimOutline => ({
+  points,
+  edges: points.map((p, i) => ({ kind: 'line', start: p, end: points[(i + 1) % points.length] as Vec2 })),
+});
+
+function followBoundary(before: Model, after: Model, r: SectionLayerRef): SectionLayerRef | null {
   const [was, now] = [stackOf(before, r), stackOf(after, r)];
   if (!was || !now || was.layers === now.layers) return r;
   const [n0, n1] = [was.layers.length, now.layers.length];
@@ -47,7 +72,7 @@ export function followSectionLayerDims(before: Model, after: Model, notes?: stri
   const gone: Id[] = [];
   for (const d of Object.values(after.sectionDims)) {
     const was = before.sectionDims[d.id];
-    if (!was || (d.a.kind !== 'layer' && d.b.kind !== 'layer')) continue;
+    if (!was || ![d.a, d.b].some((r) => r.kind === 'layer' || isPointRef(r))) continue;
     // Odkaz, který příkaz sám nastavil (sloučení stěn), už platí pro novou skladbu.
     const follow = (k: 'a' | 'b') => (d[k] === was[k] ? followRef(before, after, d[k]) : d[k]);
     const [a, b] = [follow('a'), follow('b')];
@@ -55,7 +80,7 @@ export function followSectionLayerDims(before: Model, after: Model, notes?: stri
     if (!a || !b || JSON.stringify(a) === JSON.stringify(b)) gone.push(d.id);
     else put[d.id] = { ...d, a, b };
   }
-  if (gone.length) notes?.push('Kóta v řezu zanikla s vrstvou, ke které vedla (Zpět ji vrátí).');
+  if (gone.length) notes?.push('Kóta v řezu zanikla s vrstvou nebo hranou, ke které vedla (Zpět ji vrátí).');
   if (!gone.length && !Object.keys(put).length) return after;
   return { ...after, sectionDims: omitIds({ ...after.sectionDims, ...put }, gone) };
 }

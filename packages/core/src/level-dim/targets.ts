@@ -8,6 +8,8 @@ import { sectionContent } from '../section/content.ts';
 import type { LevelRef } from './types.ts';
 import { levelZ } from './value.ts';
 import { sectionOpenings } from './opening.ts';
+import { cutLayerZ } from './layers.ts';
+import { seenRoofTargets } from './roof-seen.ts';
 import { layerTargets, targetZ } from './targets-layers.ts';
 import { draftDimPoints } from '../drafting/dim-points.ts';
 import type { Section } from '../section/types.ts';
@@ -26,6 +28,8 @@ export interface LevelTarget {
   readonly u1: number;
   /** Výška v místě u u šikmé střechy (hranice vrstev); chybí = vodorovná hrana ve výšce z. */
   readonly zAt?: (u: number) => number | null;
+  /** Cíl za přepínačem koty-v-rezu: střecha za řezem, hřeben, dno kaslíku. */
+  readonly fresh?: true;
 }
 
 /** Body 2D kresby řezu (konce, vrcholy, středy oblouků) – výška bodu; přednost před hranami v témže místě. */
@@ -104,6 +108,21 @@ export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
   return s ? allTargets(model, s).filter((t) => sectionRefShown(model, s, t.ref)) : [];
 }
 
+/** Vodorovné hrany prvku ke kótě; střecha má vlastní cíle (roof-seen.ts). */
+function edgesOf(model: Model, id: Id): readonly ('top' | 'bottom' | 'axis')[] {
+  const category = model.elements[id]?.category;
+  if (category === 'roof') return [];
+  return category === 'beam' ? ['top', 'bottom', 'axis'] : ['top', 'bottom'];
+}
+
+/** Hřeben, okap a hrany střech, které řez neřeže. */
+function roofTargets(model: Model, s: Section, rows: readonly { readonly elementId: Id }[]): LevelTarget[] {
+  const roofs = new Set(rows.map((r) => r.elementId).filter((id) => model.elements[id]?.category === 'roof'));
+  return [...roofs].flatMap((id) =>
+    seenRoofTargets(model, s, id, (u, k) => cutLayerZ(model, id, k, { s, u }) !== null),
+  );
+}
+
 function allTargets(model: Model, s: Section): LevelTarget[] {
   const sectionId = s.id;
   // Výkres kusu nábytku: jen dílce a 2D kresba, dům v něm není.
@@ -117,15 +136,13 @@ function allTargets(model: Model, s: Section): LevelTarget[] {
   }));
   const c = sectionContent(model, s);
   const rows = [...c.cut, ...c.seen];
-  const isBeam = (id: string) => model.elements[id]?.category === 'beam';
   const edges = rows.flatMap((r) =>
-    (isBeam(r.elementId) ? (['top', 'bottom', 'axis'] as const) : (['top', 'bottom'] as const)).flatMap(
-      (edge) => {
-        const ref: LevelRef = { kind: 'edge', elementId: r.elementId, edge };
-        const z = levelZ(model, ref);
-        return z === null ? [] : [{ ref, z, u0: r.u0, u1: r.u1 }];
-      },
-    ),
+    edgesOf(model, r.elementId).flatMap((edge) => {
+      const ref: LevelRef = { kind: 'edge', elementId: r.elementId, edge };
+      const z = levelZ(model, ref);
+      const fresh = model.beamBoxes?.[r.elementId] ? { fresh: true as const } : {};
+      return z === null ? [] : [{ ref, z, u0: r.u0, u1: r.u1, ...fresh }];
+    }),
   );
   // Parapet a nadpraží otvorů (ČSN 01 3420) – přednost před hranou stěny v témže místě.
   const openings = sectionOpenings(model, s).flatMap(({ id, at }) =>
@@ -136,7 +153,7 @@ function allTargets(model: Model, s: Section): LevelTarget[] {
     }),
   );
   // Hranice vrstev skladby desek a řezaných střech (detail skladby).
-  const layers = layerTargets(model, s, c.cut);
+  const layers = [...layerTargets(model, s, c.cut), ...roofTargets(model, s, rows)];
   const boards = cabinetBoardTargets(model, s);
   return [
     ...draftTargets(model, sectionId),
@@ -212,7 +229,7 @@ function faces(targets: readonly LevelTarget[]): [LevelTarget, LevelTarget][] {
     const isTop =
       (r.kind === 'edge' && r.edge === 'top') || (r.kind === 'layer' && r.boundary === 0 && !!top.zAt);
     if (!id || !isTop) continue;
-    const own = targets.filter((t) => idOf(t) === id);
+    const own = targets.filter((t) => idOf(t) === id && t.fresh === top.fresh);
     const bottom =
       r.kind === 'edge'
         ? own.find((t) => t.ref.kind === 'edge' && t.ref.edge === 'bottom')

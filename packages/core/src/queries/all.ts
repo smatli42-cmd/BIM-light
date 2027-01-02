@@ -68,6 +68,7 @@ import {
   levelDimTargets,
   planLevelDimList,
   sectionDimLayers,
+  sectionDimPointsQuery,
   sectionDimList,
   sectionDimSides,
 } from './level-dims.ts';
@@ -304,6 +305,7 @@ export const CORE_QUERIES = [
   levelDimTargets,
   planLevelDimList,
   sectionDimLayers,
+  sectionDimPointsQuery,
   sectionDimList,
   sectionDimSides,
   compositionTagList,

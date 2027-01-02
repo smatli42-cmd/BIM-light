@@ -66,9 +66,10 @@ function checkSectionRef(r: Report, o: Owner, field: string, ref: SectionDimRef)
   else wholePiece(r, o, field, req(ref.elementId));
 }
 
-/** Prvek stavby, nebo celý kus nábytku (kóta k jeho okraji ve výkresu kusu). */
+/** Prvek stavby, kaslík na trám, nebo celý kus nábytku (kóta k jeho okraji ve výkresu kusu). */
 function wholePiece(r: Report, o: Owner, field: string, id: string): void {
-  const { cabinets, items, worktops } = r.model;
+  const { cabinets, items, worktops, beamBoxes } = r.model;
+  if (beamBoxes?.[id]) return;
   if (!cabinets[id] && !items[id] && !worktops[id]) r.element(o, `${field}.elementId`, id);
 }
 

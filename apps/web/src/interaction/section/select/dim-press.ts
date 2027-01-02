@@ -4,9 +4,12 @@
 import {
   alignedLine,
   formatLength,
+  isAlong,
+  pointOf,
   sectionDimPoints,
   sectionDimValue,
   snapAlignedDim,
+  snapAlongDim,
   type Vec2,
 } from '@bim-light/core';
 import { DRAG_PX, type Mode } from '../../mode.ts';
@@ -69,6 +72,11 @@ export class SectionDimMode implements Mode {
       .filter((x) => x.offset === this.hit.offset)
       .map((x) => x.id);
     const { world } = this.start;
+    const end = isAlong(dim) ? pointOf(s.model, sec, dim.a) : null;
+    if (end) {
+      const p = { x: pts[0].x + this.mouse.x - world.x, y: pts[0].y + this.mouse.y - world.y };
+      return snapAlongDim(s.model, dim.sectionId, end, p, this.sp.px(DIM_SNAP_PX), new Set(own)).offset;
+    }
     if (dim.orientation === 'aligned') {
       const line = alignedLine(s.model, sec, dim);
       const p = { x: pts[0].x + this.mouse.x - world.x, y: pts[0].y + this.mouse.y - world.y };

@@ -4,6 +4,8 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { alignedRows } from '../../section-dim/align.ts';
+import { alongRows } from '../../section-dim/along.ts';
+import { isPointRef, pointOf } from '../../section-dim/line-ends.ts';
 import { lineRun } from '../../section-dim/layer-lines.ts';
 import { naturalOrientation, refDirections, settlePlaces } from '../../section-dim/layer-targets.ts';
 import type { SectionDimension, SectionDimOrientation, SectionDimRef } from '../../section-dim/types.ts';
@@ -45,12 +47,14 @@ const DIM_REF: JsonSchema = {
         side: S.enumOf(
           ['left', 'right', 'axis', 'draft', 'point', 'edge', 'back'],
           'bok (axis = osa trámu, draft = bod 2D kresby řezu, point = vrchol obrysu dílce boardId, edge / back = ' +
-            'viditelná hrana / zadní strana kaslíku, elementId = řez detailu podhledu)',
+            'viditelná hrana / zadní strana kaslíku, elementId = řez detailu podhledu; point bez boardId = konec šikminy ' +
+            'nebo hřebene, vertex z dotazu sectionDim.points)',
         ),
         vertex: {
           type: 'integer',
           minimum: 0,
-          description: 'side draft: úchyt kresby podle draft.list; side point: vrchol obrysu dílce',
+          description:
+            'side draft: úchyt kresby podle draft.list; side point: vrchol obrysu dílce nebo konec z sectionDim.points',
         },
         boardId: {
           ...S.id,
@@ -65,7 +69,8 @@ const DIM_REF: JsonSchema = {
     'odkaz kóty: úroveň jako u výškové kóty (storey / edge / terrain – svislá kóta), nebo { kind: "side", ' +
     'elementId, side: "left" | "right" } = levý / pravý okraj stěny či desky na výkrese řezu (vodorovná); s boardId levá / pravá ' +
     'hrana dílce skříně (elementId = skříň; cíle sectionDim.sides), nebo { kind: "layer", elementId, boundary, spot? } = hranice ' +
-    'vrstev stěny, desky a střechy nebo líc šikmé střechy (cíle sectionDim.layers)',
+    'vrstev stěny, desky a střechy nebo líc šikmé střechy (cíle sectionDim.layers), nebo { kind: "side", elementId, side: "point", ' +
+    'vertex } = konec šikminy střechy či krokve nebo konec hřebene (cíle sectionDim.points); boky jde dát i na kaslík na trám a střechu',
 };
 
 const dimOf = (m: Model, id: Id): SectionDimension =>
@@ -74,7 +79,9 @@ const dimOf = (m: Model, id: Id): SectionDimension =>
 /** Proč kóta mezi odkazy nejde. */
 function whyNot(m: Model, s: Section, d: SectionDimension): string {
   const layers = [d.a, d.b].flatMap((r) => (r.kind === 'layer' ? [r] : []));
+  const ends = isPointRef(d.a) || isPointRef(d.b);
   const lines = layers.map((r) => refLine(m, s, r));
+  if (!layers.length && ends) return 'Podél šikminy jde měřit jen mezi dvěma jejími konci téhož směru';
   if (!layers.length || lines.includes(null)) return 'Kótovaný prvek ani úroveň v řezu není';
   if (d.orientation === 'aligned') return 'Kolmo jde měřit jen mezi rovnoběžnými šikmými čarami';
   if (layers.some((r, i) => !r.spot && lines[i] && lineRun(lines[i]) === 'sloped'))
@@ -109,6 +116,8 @@ function lineOffset(m: Model, p: Placing, a: SectionDimRef, orientation: Section
   const bad = () => fail('invalid', 'Zarovnat jde jen na rovnoběžnou kótu téhož řezu');
   if (e.sectionId !== p.sectionId || e.orientation !== orientation) return bad();
   if (orientation !== 'aligned') return e.offset;
+  const end = pointOf(m, sectionOf(m, p.sectionId), a);
+  if (end) return alongRows(m, p.sectionId, end).find((x) => x.id === e.id)?.offset ?? bad();
   const line = alignedLine(m, sectionOf(m, p.sectionId), { a });
   const row = line && alignedRows(m, p.sectionId, line).find((x) => x.id === e.id);
   return row ? row.offset : bad();
@@ -117,7 +126,7 @@ function lineOffset(m: Model, p: Placing, a: SectionDimRef, orientation: Section
 /** Směr kóty (zadaný, nebo podle odkazů) a odkazy s doplněným místem na šikmých čárách. */
 function settle(m: Model, sectionId: Id, refs: readonly SectionDimRef[], given?: SectionDimOrientation) {
   const s = sectionOf(m, sectionId);
-  const none = refs.some((r) => r.kind === 'layer' && !refDirections(m, s, r).length);
+  const none = refs.some((r) => (r.kind === 'layer' || isPointRef(r)) && !refDirections(m, s, r).length);
   if (none) fail('not-found', 'Kótovaný prvek ani úroveň v řezu není');
   const orientation = given ?? naturalOrientation(m, s, refs);
   if (!orientation || refs.some((r) => !refDirections(m, s, r).includes(orientation)))
@@ -147,6 +156,8 @@ export const sectionDimCreate = defineCommand<{
     'nebo alignWith = id rovnoběžné kóty téhož řezu, na jejíž přímku se čára zarovná (kóty 3). ' +
     'Na hranice vrstev a líce šikmé střechy (kind layer) jde měřit svisle, vodorovně i kolmo k šikmině (orientation: aligned, ' +
     'offset = u paty kótovací čáry na referenční rovině střechy); svisle a vodorovně se měří v místě `spot`. ' +
+    'Mezi dvěma konci téže šikminy (sectionDim.points) měří aligned délku po spádu; offset je pak kolmá vzdálenost kótovací čáry ' +
+    'od šikminy (mm, kladně nad ni), délka hřebene je vodorovná kóta mezi jeho konci. ' +
     'Hodnota se počítá z modelu (dotaz sectionDim.list), cíle viz levelDim.targets (kromě terrainMark a ground), sectionDim.sides a sectionDim.layers.',
   group: 'Kóta',
   params: S.object(
