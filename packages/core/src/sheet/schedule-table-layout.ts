@@ -6,9 +6,8 @@ import type { Model } from '../model/types.ts';
 import type { ScheduleTable, ScheduleTableRow } from '../schedule/compute.ts';
 import { formatCell, type ScheduleField } from '../schedule/fields.ts';
 import type { ScheduleDef } from '../schedule/types.ts';
-import { longestWord, tableTextWidth, wrapTableText } from '../table-style/measure.ts';
+import { longestWord, plainTextWidth, tableTextWidth, wrapTableText } from '../table-style/measure.ts';
 import { columnLook, scheduleStyle } from '../table-style/resolve.ts';
-import { DEFAULT_TABLE_STYLE } from '../table-style/presets.ts';
 import {
   PICTURE_COLUMN,
   type TableColumnLook,
@@ -79,26 +78,24 @@ const slots = (t: ScheduleTable): (ScheduleField | null)[] =>
 
 type Slot = Omit<Column, 'width' | 'least'>;
 
-/**
- * Předložka drží se slovem za sebou jen u tabulky se stylem nebo s vlastní šířkou sloupce; výkaz bez stylu se láme
- * jako dosud.
- */
-const gluesIn = (s: TableStyle) =>
-  s.id !== DEFAULT_TABLE_STYLE || Object.values(s.columns).some((c) => c.width !== null);
+/** Styl a zda je výkaz bez něj (kreslí se beze změny jako před zavedením stylů). */
+interface Cells {
+  readonly s: TableStyle;
+  readonly plain: boolean;
+}
 
-/** Jakou část okraje buňky smí zabrat předložka se slovem; zbytek drží text od čáry. */
+/** Jakou část okraje buňky smí text zabrat; zbytek ho drží od čáry. */
 const MARGIN_SHARE = 0.8;
 
 /** Buňka po řádcích textu: pevná šířka sloupce láme i dlouhá slova, `wrapMm` pole jen mezi slovy. */
-function cellLines(s: TableStyle, kind: Row['kind'], c: Slot, i: number, text: string): string[] {
+function cellLines({ s, plain }: Cells, kind: Row['kind'], c: Slot, i: number, text: string): string[] {
   const p = cellLook(s, kind, i, c.field);
   const fixed = c.look.width;
   if (!text || (fixed === null && !c.field?.wrapMm)) return [text];
-  const glue = gluesIn(s);
   const slack = s.pad * MARGIN_SHARE;
   if (fixed !== null)
-    return wrapTableText(p, text, Math.max(1, fixed - 2 * s.pad), { split: true, glue, slack });
-  return kind === 'head' ? [text] : wrapTableText(p, text, c.field?.wrapMm ?? 0, { split: false, glue });
+    return wrapTableText(p, text, Math.max(1, fixed - 2 * s.pad), { split: true, plain, slack });
+  return kind === 'head' ? [text] : wrapTableText(p, text, c.field?.wrapMm ?? 0, { split: false, plain });
 }
 
 /** Výška textu buňky o `n` řádcích i s odsazením od čar. */
@@ -127,16 +124,19 @@ function makeRow(
 type PictureOf = (r: ScheduleTableRow) => PaperPicture | null;
 
 /** Řádky tabulky s obrázky; nadpis skupiny je jedna buňka. */
-function bodyRows(t: ScheduleTable, s: TableStyle, columns: readonly Slot[], pictureOf: PictureOf): Row[] {
+function bodyRows(t: ScheduleTable, cells: Cells, columns: readonly Slot[], pictureOf: PictureOf): Row[] {
+  const { s } = cells;
   let n = 0;
   return t.rows.map((r) => {
     n = r.kind === 'item' ? n + 1 : 0;
-    const cells =
+    const lines =
       r.kind === 'group'
         ? [[r.label ?? '']]
-        : columns.map((c, i) => (c.field ? cellLines(s, r.kind, c, i, cellValue(r, c.field, i === 0)) : []));
+        : columns.map((c, i) =>
+            c.field ? cellLines(cells, r.kind, c, i, cellValue(r, c.field, i === 0)) : [],
+          );
     const picture = pictureOf(r);
-    return makeRow(s, r.kind, cells, { picture, odd: n > 0 && n % 2 === 0, fields: columns });
+    return makeRow(s, r.kind, lines, { picture, odd: n > 0 && n % 2 === 0, fields: columns });
   });
 }
 
@@ -146,9 +146,7 @@ function wrapGroups(s: TableStyle, rows: readonly Row[], columns: readonly Colum
   const room = Math.max(1, columns.reduce((sum, c) => sum + c.width, 0) - 2 * s.pad);
   return rows.map((r) =>
     r.kind === 'group'
-      ? makeRow(s, r.kind, [
-          wrapTableText(s.parts.group, r.cells[0]?.[0] ?? '', room, { split: true, glue: true }),
-        ])
+      ? makeRow(s, r.kind, [wrapTableText(s.parts.group, r.cells[0]?.[0] ?? '', room, { split: true })])
       : r,
   );
 }
@@ -157,13 +155,14 @@ function wrapGroups(s: TableStyle, rows: readonly Row[], columns: readonly Colum
 const leastWidth = (c: Slot, picW: number) => (c.field ? 0 : picW + 2 * PICTURE_PAD);
 
 /** Šířka sloupce: ze stylu (obrázek se nezmenšuje), jinak podle nejdelšího textu. */
-function columnWidth(s: TableStyle, c: Slot, i: number, all: readonly Row[], picW: number): number {
+function columnWidth({ s, plain }: Cells, c: Slot, i: number, all: readonly Row[], picW: number): number {
   const least = leastWidth(c, picW);
   if (c.look.width !== null) return Math.max(c.look.width, least);
+  const measure = plain ? plainTextWidth : tableTextWidth;
   const width = (r: Row) => {
     if (r.kind === 'group') return 0;
     const p = cellLook(s, r.kind, i, c.field);
-    return maxOf((r.cells[i] ?? []).map((x) => tableTextWidth(p, x)));
+    return maxOf((r.cells[i] ?? []).map((x) => measure(p, x)));
   };
   return Math.ceil(Math.max(maxOf(all.map(width)) + 2 * s.pad, least));
 }
@@ -177,6 +176,7 @@ export const layoutTable = (
   columnHeight?: number,
 ): TableLayout =>
   layoutStyled(scheduleStyle(m, def), def.source, t, look, {
+    plain: !def.look,
     pictureOf: (r) => schedulePicture(m, def, r.pictureOf),
     ...(columnHeight !== undefined && { columnHeight }),
   });
@@ -187,25 +187,26 @@ export function layoutStyled(
   source: string,
   t: ScheduleTable,
   look: SheetLook,
-  o: { pictureOf?: PictureOf; columnHeight?: number } = {},
+  o: { plain?: boolean; pictureOf?: PictureOf; columnHeight?: number } = {},
 ): TableLayout {
   const fields = slots(t).map((f): Slot => {
     const key = f?.key ?? PICTURE_COLUMN;
     return { key, look: columnLook(s, source, key), ...(f && { field: f }) };
   });
-  const body = bodyRows(t, s, fields, o.pictureOf ?? (() => null));
+  const cells: Cells = { s, plain: !!o.plain };
+  const body = bodyRows(t, cells, fields, o.pictureOf ?? (() => null));
   const picW = maxOf(
     body.map((r) => r.picture?.w ?? 0),
     12,
   );
   const heads = fields.map((c, i) => {
-    if (c.field) return cellLines(s, 'head', c, i, head(c.field));
+    if (c.field) return cellLines(cells, 'head', c, i, head(c.field));
     const room = Math.max(picW, 24, (c.look.width ?? 0) - 2 * s.pad);
-    return wrapTableText(s.parts.head, t.picture ?? '', room, { split: false, glue: gluesIn(s) });
+    return wrapTableText(s.parts.head, t.picture ?? '', room, { split: false, plain: cells.plain });
   });
   const top = makeRow(s, 'head', heads);
   const columns = fields.map((c, i): Column => {
-    const width = columnWidth(s, c, i, [top, ...body], picW);
+    const width = columnWidth(cells, c, i, [top, ...body], picW);
     return { ...c, width, least: leastWidth(c, picW) };
   });
   const rows = wrapGroups(s, body, columns);

@@ -184,3 +184,46 @@ test(`${T} 17: tažení sloupce nepotřebuje výběr, Esc ho zruší; styl a č�
   await page.getByTestId('table-look-lines-none').click();
   await expect(page.getByTestId('table-look-pen')).toHaveValue('');
 });
+
+/** Skutečná šířka tučného záhlaví 2,5 mm v mm, změřená stejně, jak text kreslí program. */
+const headWidth = (page: Page, font: string) =>
+  page.evaluate(async (f) => {
+    await document.fonts.load(`bold 40px ${f}`);
+    const c = document.createElement('canvas').getContext('2d')!;
+    c.font = `bold 100px ${f}`;
+    const cap = c.measureText('0').actualBoundingBoxAscent;
+    return (c.measureText('Plocha [m²]').width / cap) * 2.5;
+  }, font);
+
+test(`${T} 18: „Plocha [m²]“ se zalomí, až když se nevejde, v Arialu i v písmu výkresu`, async ({ page }) => {
+  await start(page);
+  await page.getByTestId('table-style-tabulka-technicky').click();
+  const headHeight = () =>
+    page.evaluate((name) => {
+      const s = Object.values(window.__bim!.model().schedules).find((x) => x.name === name)!;
+      const r = window.__bim!.query('schedule.look', { scheduleId: s.id }) as {
+        table: { rows: { top: number; bottom: number }[] };
+      };
+      return r.table.rows[0]!.top - r.table.rows[0]!.bottom;
+    }, ALL[0]!);
+  await page.getByTestId('table-look-table').hover();
+  const edge = (await page.getByTestId('table-look-edge-area').boundingBox())!;
+  await page.mouse.click(edge.x - 8, edge.y + 12);
+  await expect(page.getByTestId('table-look-column')).toHaveText('Sloupec Plocha');
+  const width = page.getByTestId('table-look-width');
+  const set = async (mm: number) => {
+    await width.fill(mm.toFixed(1));
+    await width.press('Enter');
+    return headHeight();
+  };
+  // Okraj buňky je ve stylu Technický 1,5 mm z obou stran.
+  for (const font of ['Arial', 'osifont']) {
+    if (font === 'osifont') {
+      await page.getByTestId('table-look-font').click();
+      await page.getByTestId('table-look-font-default').click();
+    }
+    const text = await headWidth(page, font);
+    const low = await set(text + 3 + 0.7);
+    expect(await set(text + 3 - 0.2), font).toBeGreaterThan(low);
+  }
+});

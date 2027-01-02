@@ -118,9 +118,9 @@ describe(T, () => {
     look({ heights: { row: 9 } });
     const rows = places().rows.filter((r) => r.kind === 'row');
     expect(rows.map((r) => r.top - r.bottom)).toEqual([9, 9, 9]);
-    look({ columns: { name: { width: 60 } } });
+    look({ columns: { name: { width: 40 } } });
     look({ fitText: true });
-    expect(width(places().columns[1])).toBeGreaterThan(60);
+    expect(width(places().columns[1])).toBeGreaterThan(50);
   });
 
   it(`${T} 4: celková šířka sedí přesně, sloupce drží poměr`, () => {

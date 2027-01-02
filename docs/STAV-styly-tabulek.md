@@ -80,6 +80,11 @@ Porovnáno na snímcích vedle sebe v okně 1366 × 768, světlý i tmavý motiv
 17. Výběr (tatáž připomínka): okno se otevře bez výběru, klik vedle tabulky nebo první Esc výběr zruší, druhý Esc zavře
     okno. Trojúhelníky a hrana se bez výběru ukážou pod myší. Tažený sloupec se bez výběru ukáže jen vlevo s přesnou
     šířkou. Klik na hranu řádku bez tažení vybere část pod ním.
+18. Zalamování podle skutečného písma (připomínka uživatele 2. 1. 2027): šířky znaků má program pro písmo výkresu, Arial,
+    Arial Narrow, Calibri, Segoe UI, Times New Roman a pět dalších běžných písem, každý řez zvlášť, s rezervou 2 %. Jiné
+    písmo se počítá jako Arial o 15 % širší. U písma výkresu se sloupec *Podle textu* řídí širším ISOCPEUR; zalamuje se
+    podle osifontu, dokud se ISOCPEUR vejde aspoň do okraje buňky. Výkaz bez stylu zůstává u dosavadního odhadu: první
+    úpravou vzhledu se proto jeho sloupce zúží na skutečný text.
 
 ## Commity
 
