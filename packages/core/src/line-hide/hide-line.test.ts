@@ -171,7 +171,10 @@ describe('Skrýt čáru v řezu', () => {
     // Řez je dlouhý 8 m: z druhé strany je táž hrana domu na 1 700 (rozhodl koordinátor 2. 1. 2027).
     f.run('section.update', { sectionId: s, direction: 'right' });
     expect(at(f, s).map((q) => q.x)).toEqual([1700, 1700]);
-    expect(drawnOn(drawSection(f.model, s), 'x', 1700)).toEqual([]);
+    // Totéž místo kreslí z druhé strany protější stěna: ta skrytá není, ukáže se. Zpátky je čára zase skrytá.
+    expect(drawnOn(drawSection(f.model, s), 'x', 1700)).toEqual([[0, 3000]]);
+    f.run('section.update', { sectionId: s, direction: 'left' });
+    expect(drawnOn(drawSection(f.model, s), 'x', 6300)).toEqual([]);
     const r = f.editor.execute('section.update', { sectionId: s, end: { x: 6000, y: 2500 } });
     expect(r.ok && r.notes?.join()).toContain('1 skrytá čára se zase kreslí');
     expect(f.model.sections[s]).not.toHaveProperty('hiddenLines');

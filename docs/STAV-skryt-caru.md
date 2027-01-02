@@ -45,7 +45,8 @@ Místnost 4000 × 3000 mm uvnitř, zdi 300 mm (vnější roh −300, −300), p�
    i to, který úsek je které zdi. Bez toho by se skrytá čára přiřadila cizí zdi.
 3. **Čára společná více prvkům** má v záznamu všechny své prvky. Když jeden zmizí nebo odejde, u druhého zůstane skrytá.
 4. **Posun prvku** (i se zdí, podlažím nebo celým domem) čáru vezme s sebou, posun čáry řezu taky. Obrácený
-   směr řezu ji překlopí s výkresem (koordinátor 2. 1. 2027, dvojí otočení vrátí původní stav). Po natočení nebo změně
+   směr řezu ji překlopí s výkresem (koordinátor 2. 1. 2027, dvojí otočení vrátí původní stav);
+   kreslí-li totéž místo z druhé strany jiný prvek, ten vidět je. Po natočení nebo změně
    tvaru se čára zase ukáže a výkres to řekne. Smazaný prvek si svůj záznam vezme s sebou.
 5. **Prodloužená čára:** skrytý zůstane jen původní úsek, přírůstek se kreslí. Program nehádá, že patří ke skrytému.
 6. **Oblouk a kružnice** se berou jako jedna čára, i když je kresba skládá z krátkých úseček.
