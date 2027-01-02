@@ -20,18 +20,15 @@ export default defineConfig({
   test: {
     projects: [
       {
-        // Jádro se načte jednou pro celý proces, ne znovu pro každý soubor (bývala to většina času kontrol).
+        // Kód se přeloží jednou pro celý proces (bývala to většina času kontrol), moduly programu se ale pro každý
+        // soubor spustí znovu, takže mezi soubory nezůstane žádný stav (fresh-modules-setup.ts).
         test: {
           ...common,
           name: 'sdilene',
           include: ['packages/{core,ifc}/src/**/*.test.ts', 'apps/*/src/**/*.test.{ts,tsx}'],
           exclude: own,
           isolate: false,
-          setupFiles: [
-            ...setup,
-            'packages/core/src/testing/shared-setup.ts',
-            'apps/web/src/testing/fresh-app-setup.ts',
-          ],
+          setupFiles: ['packages/core/src/testing/fresh-modules-setup.ts', ...setup],
         },
       },
       {

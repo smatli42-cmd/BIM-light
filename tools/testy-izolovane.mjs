@@ -1,5 +1,5 @@
-// Které testy dostanou vlastní čisté načtení modulů (vitest.config.ts, docs/postup-ci-prepinace.md 4). Ostatní ho
-// v jednom procesu sdílejí: znovu načítat celé jádro pro každý z ~2300 souborů bývala většina času kontrol.
+// Které testy dostanou vlastní čisté načtení modulů (vitest.config.ts, docs/postup-ci-prepinace.md 4). Ostatní
+// běží v jednom procesu: překládat celé jádro znovu pro každý z ~2300 souborů bývala většina času kontrol.
 import { globSync, readFileSync } from 'node:fs';
 
 /**

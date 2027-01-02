@@ -49,10 +49,10 @@ se znovu nekontroluje. Nejvýš třikrát po sobě zastaví, pak pustí (chybu u
 
 Naměřeno: změna webu 16 s, změna jádra 45 s, beze změny pod 1 s. Ručně: `node tools/rychla-kontrola.mjs`.
 
-Testy ve Vitestu sdílejí jedno načtení jádra na proces, jinak by většinu času zabralo opakované načítání. Moduly
-rozhraní (`apps/`) má každý soubor čerstvé (`apps/web/src/testing/fresh-app-setup.ts`), drží si stav.
+Testy ve Vitestu běží v jednom procesu po souborech, ať se kód nepřekládá stokrát. Moduly programu se pro každý soubor
+spustí znovu (`packages/core/src/testing/fresh-modules-setup.ts`), mezipaměť ani počítadlo z jiného souboru nezůstane.
 Soubor s podvrženým modulem, časem nebo oknem prohlížeče dostane vlastní načtení sám (`tools/testy-izolovane.mjs`).
-Padá-li test jen s ostatními, sdílí s nimi stav: hledej ho, do výjimek `DUVODY` jen s důvodem.
+Padá-li test jen s ostatními, mění něco mimo moduly programu (globální proměnnou, knihovnu): patří do `DUVODY` s důvodem.
 Vypnutí: `RYCHLA_KONTROLA=0`. Celé CI (e2e, všechny testy) zůstává bránou. `vitest related` nevidí testy,
 ke kterým vede cesta jen přes registr příkazů.
 
