@@ -10,6 +10,7 @@ import type { Room } from '../room/types.ts';
 import { coveredBy, coveringWalls } from './covered.ts';
 import type { ProjItem } from './draw-fills.ts';
 import { toFrame, type SectionFrame } from './frame.ts';
+import { coversAll, withoutInner } from './inner-rings.ts';
 import type { CutItem } from './items.ts';
 import { coverRings, ringsOf } from './pieces.ts';
 import { visibleShapes } from './surface-patterns.ts';
@@ -110,10 +111,8 @@ export function sectionWallFaces(
       if (onWall.length === 0) return [];
       const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap(coversOf);
       const cuts = [...cutBoxes, ...nearer].filter((r) => overlaps(box, r.box)).map((r) => snap(r.ring));
-      return difference(
-        onWall.map((q) => ({ outer: snap(q.outer), holes: q.holes.map(snap) })),
-        cuts,
-      );
+      const own = onWall.map((q) => ({ outer: snap(q.outer), holes: q.holes.map(snap) }));
+      return coversAll(cuts, own) ? [] : difference(own, withoutInner(cuts));
     });
   };
   return { rooms, has: (id): id is string => !!id && walls.has(id), seen, clip };

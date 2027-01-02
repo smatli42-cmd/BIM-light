@@ -15,7 +15,9 @@ import { drawnFaces, mayDrawPattern } from '../surface-pattern/ring-faces.ts';
 import type { ProjItem } from './draw-fills.ts';
 import type { SectionFrame } from './frame.ts';
 import type { CutItem } from './items.ts';
+import { coversAll } from './inner-rings.ts';
 import { nearerRings } from './nearer.ts';
+import { boxesMeet, boxOfRings, ringBox } from './ring-box.ts';
 import { ringsOf } from './pieces.ts';
 import { sectionViewFace, toFace, toView } from './surface-faces.ts';
 
@@ -25,7 +27,11 @@ export function visibleShapes(
   items: readonly ProjItem[],
   cutRings: (readonly Vec2[])[],
 ): PlanePolygon[] {
-  return difference(p.shapes, [...cutRings, ...nearerRings(p, items)]);
+  // Obrys, který plochu obdélníkem nezasáhne, z ní nic neubere.
+  const own = boxOfRings(p.shapes.map((s) => s.outer));
+  const touching = (r: readonly Vec2[]) => boxesMeet(own, ringBox(r));
+  const over = [...cutRings, ...nearerRings(p, items)].filter(touching);
+  return coversAll(over, p.shapes) ? [] : difference(p.shapes, over);
 }
 
 interface Ctx {
@@ -73,5 +79,9 @@ export function drawSurfacePatterns(
   const cache = new Map<string, ElementFace[]>();
   const faces = (el: Element) => cache.get(el.id) ?? cache.set(el.id, drawnFaces(model, el)).get(el.id) ?? [];
   const c: Ctx = { model, f, scale, faces };
-  return items.flatMap((p) => itemPatterns(c, p, () => visibleShapes(p, items, cutRings)));
+  return items.flatMap((p) => {
+    // Prvek má víc ploch (líce stěny), viditelnou část jednu.
+    let seen: PlanePolygon[] | null = null;
+    return itemPatterns(c, p, () => (seen ??= visibleShapes(p, items, cutRings)));
+  });
 }

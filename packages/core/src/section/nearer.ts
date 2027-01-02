@@ -11,7 +11,9 @@ import {
 } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
+import { coversAll, withoutInner } from './inner-rings.ts';
 import { coverRings, simplePieces } from './pieces.ts';
+import { shapesBox } from './ring-box.ts';
 import { FACE_TOL, type Projected } from './projection.ts';
 
 const BIG = 1e7;
@@ -27,14 +29,9 @@ function depthIn(q: Item, p: Vec2): number | null {
 
 /** Obdélníky obou ploch se překrývají. */
 function touch(p: Item, q: Item): boolean {
-  const [a, b] = [p.shapes, q.cover ?? q.shapes].map((s) => {
-    const pts = s.flatMap((x) => x.outer);
-    const [xs, ys] = [pts.map((v) => v.x), pts.map((v) => v.y)];
-    return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] as const;
-  }) as [Box, Box];
-  return a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
+  const [a, b] = [shapesBox(p.shapes), shapesBox(q.cover ?? q.shapes)];
+  return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 }
-type Box = readonly [number, number, number, number];
 
 /** Část konvexně rozděleného kusu, kde je `gap` (o kolik je prvek blíž) kladné; mez se bere jako přímka. */
 function positivePart(ring: readonly Vec2[], gap: (p: Vec2) => number): Vec2[] {
@@ -106,7 +103,8 @@ function nearerThanBody(p: Item, q: Item): (readonly Vec2[])[] {
   const { cover: _, ...rest } = q;
   const part = { ...rest, shapes: over.flatMap((r) => planePolygon(r)) };
   const front = tidy(ringsNearer(part, facesOf(p), -FACE_TOL));
-  return tidy(difference(part.shapes, front).flatMap(simplePieces));
+  if (coversAll(front, part.shapes)) return [];
+  return tidy(difference(part.shapes, withoutInner(front)).flatMap(simplePieces));
 }
 
 /** Líc v jedné hloubce po celé šířce i výšce. */
@@ -119,12 +117,18 @@ function rows(shapes: readonly PlanePolygon[], zs: readonly number[]): readonly 
   return ys.slice(1).flatMap((y1, i) => clipRect(shapes, rect(-BIG, ys[i] as number, BIG, y1)));
 }
 
+/** Líc bez zlomu se po šířce liší nejvýš o milimetr (front.ts). */
+const UNEVEN = 1;
+const behind = (p: Item, q: Item, tol: number) => q.depth >= p.depth + UNEVEN - tol + 0.01;
+
 /** Plochy z `items` před plochou `p` (o víc než `tol`). */
 function ringsNearer(p: Item, items: readonly Item[], tol = FACE_TOL): (readonly Vec2[])[] {
   return items.flatMap((q) => {
     // Rovnoběžné svislé prvky mají každý jednu hloubku; šikmá nebo oblá stěna v každém místě jinou.
     if (!p.at && !q.at && even(p) && even(q)) return q.depth < p.depth ? coverRings(q) : [];
     if (!q.at && !q.front) return q.depth < p.depth ? coverRings(q) : [];
+    // Nejbližší bod `q` je za lícem `p` (ten je po celé šířce v jedné hloubce): nic z `q` před ním není.
+    if (!p.at && even(p) && p.front && !p.rise && behind(p, q, tol)) return [];
     const gap = (x: Vec2) => (depthIn(p, x) ?? p.depth) - (depthIn(q, x) ?? q.depth) - tol;
     const shared: readonly PlanePolygon[] = intersectPolys(p.shapes, q.cover ?? q.shapes);
     const us = p.at ? [] : [...(p.front?.breaks ?? []), ...(q.front?.breaks ?? [])];

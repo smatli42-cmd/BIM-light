@@ -29,9 +29,11 @@ function tilingJoints(
   f: SectionFrame,
   room: Room,
   t: SurfaceTiling,
-  seen: PlanePolygon[],
+  seenOf: () => PlanePolygon[],
 ) {
   const face = viewFace(t.surface.frame, f);
+  // Viditelná část stěny je drahá: jen pro líc, který je k divákovi.
+  const seen = face ? seenOf() : [];
   if (!face || seen.length === 0) return [];
   const g = resolveGraphics(model.display, s, {
     ...coveringFacts(room, t.type),
@@ -67,7 +69,7 @@ export function drawSectionCoveringJoints(
     each(log, 'room', (room) =>
       roomTiling(model, room)
         .filter((t) => t.surface.place === 'wall' && w.has(t.surface.wallId))
-        .flatMap((t) => tilingJoints(model, s, f, room, t, w.seen(t.surface.wallId ?? ''))),
+        .flatMap((t) => tilingJoints(model, s, f, room, t, () => w.seen(t.surface.wallId ?? ''))),
     ),
   );
 }

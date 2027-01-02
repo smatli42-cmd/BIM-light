@@ -11,7 +11,10 @@ export function simplePieces(p: PlanePolygon): (readonly Vec2[])[] {
   const bounds = [-BIG, ...xs, BIG];
   const out: (readonly Vec2[])[] = [];
   for (let i = 0; i + 1 < bounds.length; i++) {
-    const strip = clipRect([p], rect(bounds[i] as number, -BIG, bounds[i + 1] as number, BIG));
+    const [x0, x1] = [bounds[i] as number, bounds[i + 1] as number];
+    // Díry mimo pás do něj nezasáhnou.
+    const holes = p.holes.filter((h) => h.some((q) => q.x > x0 - 1) && h.some((q) => q.x < x1 + 1));
+    const strip = clipRect([{ outer: p.outer, holes }], rect(x0, -BIG, x1, BIG));
     // Díra, kterou pás nepřetnul celou (šikmá hrana), se zanedbá – zbyde jen obrys kusu.
     for (const s of strip) out.push(s.outer);
   }
