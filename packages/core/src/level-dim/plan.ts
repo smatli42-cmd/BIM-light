@@ -9,11 +9,13 @@ import type { Model } from '../model/types.ts';
 import { slabLevels } from '../slab/geometry.ts';
 import { pointInSlab } from '../slab/pick.ts';
 import { allSlabs } from '../slab/queries.ts';
-import type { GraphicView } from '../view/types.ts';
+import type { GraphicView, View } from '../view/types.ts';
 import { LEVEL_FORMAT } from './format.ts';
 import { levelLookIn, levelLookShown, type LevelLook } from './look.ts';
 import { annotationFacts } from '../section/facts.ts';
 import { annotationState } from '../view/effective.ts';
+import type { ViewVisibility } from '../view/hidden.ts';
+import { refShown, sectionRefShown } from '../view/ref-shown.ts';
 import { markZ, rtSourceOf } from './rt-source.ts';
 import type { LevelRef } from './types.ts';
 import { absoluteText, elevationText, levelZ } from './value.ts';
@@ -57,12 +59,13 @@ export interface PlanLevelDimension {
 /**
  * Na co kóta v bodě ukazuje: horní líc nejvyšší desky podlaží pod bodem, jinak úroveň podlaží. Deska nad
  * rovinou řezu půdorysu `cutPlane` (podhled, horní strop) v půdorysu vidět není, kóta ji nebere (fronta-nalezu-2 DP-13).
+ * `view` = pohled, ve kterém kóta vzniká: desku v něm skrytou také nebere.
  */
-export function planLevelRef(model: Model, storeyId: Id, p: Vec2, cutPlane = DEFAULT_CUT_HEIGHT): LevelRef {
-  const cut = (model.storeys[storeyId]?.elevation ?? 0) + cutPlane;
+export function planLevelRef(model: Model, storeyId: Id, p: Vec2, view?: View): LevelRef {
+  const cut = (model.storeys[storeyId]?.elevation ?? 0) + (view?.cutPlane ?? DEFAULT_CUT_HEIGHT);
   const top = allSlabs(model)
     .filter((s) => s.storeyId === storeyId && s.variant.kind === 'main' && pointInSlab(s, p))
-    .filter((s) => slabLevels(model, s).top <= cut)
+    .filter((s) => slabLevels(model, s).top <= cut && (!view || refShown(model, view, s.id)))
     .sort((a, b) => slabLevels(model, b).top - slabLevels(model, a).top)[0];
   return top ? { kind: 'edge', elementId: top.id, edge: 'top' } : { kind: 'storey', storeyId };
 }
@@ -150,10 +153,12 @@ export const planLevelLook = (model: Model, view: GraphicView, d: PlanLevelDimen
 /** Vzhled kóty, která je v půdorysu vidět; null = nekreslí se. Jedna odpověď pro kresbu i zásah myší. */
 export function shownPlanLevelLook(
   model: Model,
-  view: { storeyId: Id } & GraphicView,
+  view: { storeyId: Id } & GraphicView & ViewVisibility,
   d: PlanLevelDimension,
 ): LevelLook | null {
   if (d.storeyId !== view.storeyId) return null;
+  // Kroužek RT / UT je kóta terénu, na prvku nezávisí.
+  if (d.marker === 'box' && !sectionRefShown(model, view, d.ref)) return null;
   if (!annotationState(model.display, view, { kind: 'planLevelDim' }, d.annotationLayerId).visible)
     return null;
   const look = planLevelLook(model, view, d);
@@ -163,7 +168,7 @@ export function shownPlanLevelLook(
 /** Výškové kóty podlaží pohledu (půdorys): skupina anotací, funkce grafiky (kategorie kót). */
 export function drawPlanLevels(
   model: Model,
-  view: { storeyId: Id; scale: number } & GraphicView,
+  view: { storeyId: Id; scale: number } & GraphicView & ViewVisibility,
   log?: SkipLog,
 ): Primitive[] {
   return Object.values(model.planLevelDims ?? {}).flatMap(

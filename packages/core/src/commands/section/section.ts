@@ -60,7 +60,8 @@ export const sectionUpdate = defineCommand<UpdateParams>({
   description:
     'Změní řez nebo pohled: čáru (points, nebo jen krajní body start / end), směr pohledu, hloubku, ' +
     'vzdálenou oblast, styl řezu (presetId), vrstvu značky, rozsah výšky, měřítko, styl zobrazení (místní ' +
-    'úpravy zůstanou u původního stylu a vrátí se s ním), označení, filtr rekonstrukce (phaseFilterId, null = podle stylu, "all" = vše). Chybějící parametr zůstane.',
+    'úpravy zůstanou u původního stylu a vrátí se s ním), označení, filtr rekonstrukce (phaseFilterId, null = podle stylu, "all" = vše). Obrácený směr (direction) překlopí i kóty, značky ' +
+    'a 2D kresbu řezu, texty zůstanou čitelné. Chybějící parametr zůstane.',
   group: 'Řezy a pohledy',
   params: S.object(
     { sectionId: S.id, ...SECTION_PROPS, phaseFilterId: { oneOf: [S.id, { type: 'null' }] } },

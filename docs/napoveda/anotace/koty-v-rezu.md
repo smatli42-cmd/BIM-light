@@ -37,7 +37,7 @@ V pohledu jde kótovat horní a spodní líc střechy viděné z boku (štít).
 ## Hranice vrstev
 
 Vrstvy se nabídnou, až když jsou na obrazovce aspoň 7 px od líce – jinak **přibliž**. Vrstvu, kterou pohled nekreslí,
-kótovat nejde. Když směr řezu otočíš, kóty se překlopí s výkresem a měří dál totéž. Když ve skladbě vrstvu přidáš nebo přesuneš, kóta drží svou hranici; když hranice zanikne, kóta zmizí
+kótovat nejde. Když směr řezu otočíš, překlopí se s výkresem kóty i to, co jsi do něj nakreslil; texty zůstanou čitelné. Kóta ke skrytému prvku se nekreslí, po odkrytí se vrátí. Když ve skladbě vrstvu přidáš nebo přesuneš, kóta drží svou hranici; když hranice zanikne, kóta zmizí
 s hláškou a **Ctrl+Z** ji vrátí. Číslo takové kóty přepsat nejde, tloušťku změň ve skladbě.
 
 Vyzkoušej na [ukázce kót v řezu](ukazka:koty-rez). Související: [Výškové kóty v řezu](napoveda:vyskove-koty),

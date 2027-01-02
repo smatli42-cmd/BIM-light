@@ -13,6 +13,7 @@ import { furnitureSpan } from '../piece-drawing/spans.ts';
 import { sheetPoints } from '../cabinet/board-points.ts';
 import { detailSideU } from '../ceiling-sheet/refs.ts';
 import { boardSpan, boardTargets } from '../cabinet/board-refs.ts';
+import { sectionRefShown } from '../view/ref-shown.ts';
 import type { SectionDimRef, SectionLayerRef, SideRef } from './types.ts';
 
 // Obsah řezu: kóta, popiska ani jiný pohled ho nemění (section/drawn-model.ts), po nich se nepočítá znovu. Prvky
@@ -110,7 +111,9 @@ function draftSides(model: Model, s: Section): SideTarget[] {
 
 /** Boky prvků v řezu, ke kterým jde vodorovná kóta (levý a pravý okraj každé stěny a desky, body 2D kresby). */
 export function sideTargets(model: Model, s: Section): SideTarget[] {
-  return [...draftSides(model, s), ...boardSides(model, s), ...elementSides(model, s)];
+  return [...draftSides(model, s), ...boardSides(model, s), ...elementSides(model, s)].filter((t) =>
+    sectionRefShown(model, s, t.ref),
+  );
 }
 
 /** Levé a pravé hrany dílců skříní (STAV-interier 1). */

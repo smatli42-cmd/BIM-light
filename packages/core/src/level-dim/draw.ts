@@ -14,6 +14,7 @@ import { ARROW_RISE, type LevelDimension } from './types.ts';
 import { absoluteText, elevationText, levelZ } from './value.ts';
 import { each, type SkipLog } from '../draw-guard/skip-log.ts';
 import { viewShows } from '../view/hidden.ts';
+import { sectionRefShown } from '../view/ref-shown.ts';
 import { terrainMarkText } from './terrain-section.ts';
 
 /** Text výškové kóty v řezu: „+2,750“, absolutně „250,850 m n. m.“, kóta terénu „UT=-0,150“ (popisky stylu). */
@@ -66,6 +67,7 @@ export function shownLevelLook(model: Model, s: Section, d: LevelDimension): Lev
   if (!annotationState(model.display, s, { kind: 'levelDim' }, d.annotationLayerId).visible) return null;
   // Výškové kóty otvorů jsou položka stylu (Studie ne, Projekt ano; Rozhodl Code okna 23).
   if (d.ref.kind === 'opening' && !openingDimOptions(model.display, s).levels) return null;
+  if (!sectionRefShown(model, s, d.ref)) return null;
   const look = levelDimLook(model, s, d);
   return levelLookShown(look, TERRAIN_REFS.includes(d.ref.kind)) ? look : null;
 }

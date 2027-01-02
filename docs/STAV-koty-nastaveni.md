@@ -96,7 +96,7 @@ papíře – vzhled se nezmění.
 1. **Řada kót zůstane řadou i po změně stěn:** co leželo v jedné čáře, v ní leží i po změně tloušťky; vede ji kóta
    kotvená nejblíž čáře (u kótovaného líce).
 2. **Kóta k prvku, který fáze pohledu nekreslí, se nekreslí** (4-8, Revit): ve výkresu bourání dřív visely kóty
-   nových zdí ve vzduchu. Skrytí vrstvou nebo stylem kóty nechává – ty řídí skupina anotací (základ 28).
+   nových zdí ve vzduchu. Od 2. 1. 2027 platí totéž pro každé skrytí prvku, i vrstvou a stylem (níže, skryté prvky).
 
 ## Rozhodl Code (osa otvoru, vrstvy, střešní okno, 1. 1. 2027, potvrzeno uživatelem 1. 1. 2027)
 
@@ -140,13 +140,23 @@ mezi rovnoběžnými líci i hranicemi vrstev; Archicad u šikmé střechy v ře
    Vrstva, kterou pohled nekreslí, se nekótuje.
 5. Po změně skladby kóta drží stejnou dvojici vrstev a líc zůstane lícem; zaniklá hranice kótu smaže s hláškou.
 6. V pohledu jdou líce střechy viděné přesně z boku (štít); vrstvy jen v řezu. Podbití, prkna a žlab ne.
-7. **Otočený směr řezu** (2. 1. 2027, [zkouška](revize/2027-01-02-zkouska-novinek.md)): délkové kóty se překlopí
-   s výkresem a měří tatáž místa; výškové kóty a 2D kresba zatím zůstávají na svém místě listu.
+7. **Otočený směr řezu** (2. 1. 2027, [zkouška](revize/2027-01-02-zkouska-novinek.md)): překlopí se celý
+   výkres, viz rozhodnutí z 2. 1. 2027 níže.
 8. **Plochá střecha ve spádu:** horní povrch jde chytit, tloušťka vrstvy se měří svisle v místě prvního kliku, dvě místa
    téhož povrchu dají převýšení. Hrana desky je dál její nejnižší místo.
 7. Přepsat číslo kóty na vrstvu nejde, tloušťka se mění ve skladbě.
 8. Čísla kót na vrstvy ustupují sousedním stejně jako v půdorysu (`section-dim/spread.ts`); ostatní kóty v řezu beze změny.
 9. Živá kóta řetězu ukazuje úseky v pořadí klikání, tedy přesně to, co vznikne; dřív je v náhledu seřadila.
+
+## Rozhodl Code (skryté prvky a otočený řez, rozhodl koordinátor 2. 1. 2027)
+
+1. **Kóta ke skrytému prvku se nekreslí** a po odkrytí se vrátí, v datech zůstává (Revit). Platí pro každý druh prvku
+   a každé skrytí (prvek, kategorie, sada, dočasně, fáze), v půdorysu, řezu, pohledu i na výkresu; u okna i při skryté
+   stěně. Skrytý prvek se ke kótování nenabízí. Kóty úrovní podlaží a terénu na prvcích nezávisí.
+2. **Otočený směr řezu překlopí celý výkres:** kóty, 2D kresbu, šrafy, značky, popisy skladby, posunuté popisky, skryté
+   čáry, konce úrovní a ořez na listu. Texty zůstanou čitelné a zarovnají se z druhé strany; dvojí otočení vrátí původní
+   stav. Revit při zrcadlení projektu překlápí i anotace, chování šipky řezu nepopisuje; Archicad kresbu nepřeklápí.
+   Blokům se zrcadlí kresba jako při *Zrcadlit*. Poloha kresby na papíře se nemění.
 
 ## Otevřené
 

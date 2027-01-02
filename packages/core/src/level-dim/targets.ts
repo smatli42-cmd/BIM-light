@@ -15,6 +15,7 @@ import { groundLines, groundZ } from '../terrain/drawing/ground-z.ts';
 import { terrainLook } from '../terrain/drawing/look.ts';
 import { sectionTerrainMarks } from './terrain-section.ts';
 import { furnitureSpans } from '../piece-drawing/spans.ts';
+import { sectionRefShown } from '../view/ref-shown.ts';
 import { boardTargets } from '../cabinet/board-refs.ts';
 
 export interface LevelTarget {
@@ -97,9 +98,14 @@ function furnitureEdges(model: Model, s: Section): LevelTarget[] {
   );
 }
 
+/** Cíle na prvcích, které řez kreslí (kóta ke skrytému by nebyla vidět). */
 export function levelTargets(model: Model, sectionId: Id): LevelTarget[] {
   const s = model.sections[sectionId];
-  if (!s) return [];
+  return s ? allTargets(model, s).filter((t) => sectionRefShown(model, s, t.ref)) : [];
+}
+
+function allTargets(model: Model, s: Section): LevelTarget[] {
+  const sectionId = s.id;
   // Výkres kusu nábytku: jen dílce a 2D kresba, dům v něm není.
   if (s.piece)
     return [...draftTargets(model, sectionId), ...cabinetBoardTargets(model, s), ...furnitureEdges(model, s)];

@@ -8,7 +8,7 @@ import { drawSectionMarks } from '../section/mark.ts';
 import type { ElementFacts } from '../style/conditions.ts';
 import { annotationState } from './effective.ts';
 import { viewShows } from './hidden.ts';
-import { dimensionPhaseHidden } from './phase-hidden.ts';
+import { dimensionRefsShown } from './ref-shown.ts';
 import type { View } from './types.ts';
 
 /** Fakta o kótě pro funkci grafiky (anotace má kategorii „dimension“). */
@@ -28,7 +28,7 @@ export function dimensionFacts(d: Pick<Dimension, 'id' | 'annotationLayerId'>): 
 
 /**
  * Je kóta v pohledu vidět? Podle skupiny anotací (zámek platí i bez ohledu na to, základ 28) a skrytí
- * v pohledu (revize 34-2: kótu jde skrýt jako každý jiný druh). Kóta k prvku skrytému fází se nekreslí.
+ * v pohledu (revize 34-2: kótu jde skrýt jako každý jiný druh). Kóta k prvku, který pohled nekreslí, se nekreslí.
  */
 export const isDimensionVisible = (model: Model, view: View, d: Dimension): boolean =>
   d.storeyId === view.storeyId &&
@@ -38,7 +38,7 @@ export const isDimensionVisible = (model: Model, view: View, d: Dimension): bool
   (view.kind === 'ceiling' || !isCeilingDimension(d)) &&
   annotationState(model.display, view, { kind: 'dimension' }, d.annotationLayerId).visible &&
   viewShows(model, view, d.id) &&
-  !dimensionPhaseHidden(model, view, d);
+  dimensionRefsShown(model, view, d);
 
 /** Písmena a šipky značek řezů jako obsazená místa pro čísla kót (rozměr v mm na papíře). */
 const markPlaces = (model: Model, view: View): Placed[] =>

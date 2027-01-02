@@ -86,6 +86,17 @@ describe(N, () => {
     expect(at(vec(5, y0 + 30)).fill).toHaveLength(1);
   });
 
+  it.each(['Nosná zeď 330', 'Příčka 150', 'SDK příčka 100'])(
+    `zkouška novinek 2027-01-02 / čelo na obou koncích a jiná skladba: %s`,
+    (type) => {
+      const { at, y0, y1, y } = front(15, type);
+      for (const q of [vec(4, y0 + 20), vec(4, y), vec(LEN - 4, y), vec(LEN - 4, y1 - 20)]) {
+        expect(at(q).finish).toBeCloseTo(1200 + (y1 - q.y) * Math.tan((20 * Math.PI) / 180), 0);
+        expect(at(q).all).toEqual([]);
+      }
+    },
+  );
+
   it(`${N}: objem vrstev ve výkazu sedí s objemem zdi a 3D má všechny díly`, () => {
     const { f, w } = front(15);
     const q = wallQuantities(f.model, w, 0);

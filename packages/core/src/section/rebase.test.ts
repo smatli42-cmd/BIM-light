@@ -38,14 +38,15 @@ describe('revize 33-1: anotace řezu při změně jeho čáry', () => {
     expect(state()).toEqual([3000, 3500]);
   });
 
-  it('revize 33-1: prodloužení řezu doleva posune kresbu, doprava ne; obrácený směr je jiný výkres', () => {
+  it('revize 33-1: prodloužení řezu doleva posune kresbu, doprava ne; obrácený směr ji překlopí', () => {
     const { f, s, state } = scene();
     f.run('section.update', { sectionId: s, end: vec(9000, 0) });
     expect(state()).toEqual([3000, 3500]);
     f.run('section.update', { sectionId: s, start: vec(-2000, 0) });
     expect(state()).toEqual([5000, 5500]);
     f.run('section.update', { sectionId: s, direction: 'right' });
-    expect(state()).toEqual([5000, 5500]);
+    // Řez je dlouhý 11 m, výkres je zrcadlový.
+    expect(state()).toEqual([6000, 5500]);
   });
 
   it('revize 33-1: řez posunutý společně s domem si kresbu nese s sebou', () => {

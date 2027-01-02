@@ -4,11 +4,11 @@ Zkoušelo se, co přibylo v `main` od vydání 6: kóty v řezu na vrstvy a šik
 výkresu, obklad čela vikýře u pozednice a hlášení u *Složit zpět na vikýř*. Domy jsou vymyšlené: podkroví 12 × 9 m,
 nadezdívka 1 100, sedlo 38°, a dům 13 × 8 m s plochou střechou, dvěma vpustmi a spádem 2 %.
 
-**Výsledek:** čtyři chyby opravené s testem, tři věci k rozhodnutí. Formát dat (211) se neměnil.
+**Výsledek:** šest chyb opravených s testem, jedna věc k rozhodnutí. Formát dat (211) se neměnil.
 
 **Jak se zkoušelo:** úpravy příkazy z registru, kóty a otočení kresby i myší v prohlížeči v oknech 1600 × 900 a 1024 × 768,
-výkres s otočenou a oříznutou kresbou jako PDF. Obklad čela vikýře jsem na vlastním domě neprohlížel, hlídají ho jen
-testy z jeho opravy. Skrytí v celé sadě jsem zkoušel jen příkazem, myší jen v jednom pohledu.
+výkres s otočenou a oříznutou kresbou jako PDF. Ve druhém kole přibylo skrytí
+kategorie v celé sadě myší v obou oknech a čelo vikýře u pozednice, změřené výpočtem (ve 3D jsem ho okem neprohlížel).
 
 ## Opravené chyby
 
@@ -18,8 +18,11 @@ testy z jeho opravy. Skrytí v celé sadě jsem zkoušel jen příkazem, myší 
 | 2 | Plochá střecha ve spádu: horní povrch nešel chytit a tloušťka horní vrstvy vyšla špatně | štěrk 50 mm se okótoval jako 4,6; teď 50 / 150 / 260 |
 | 3 | Klik přesně na hranici tenké omítky při některých přiblíženích nechytil nic | omítka 15 mm, hranice 7,5 px od líce: ani hranice, ani líc |
 | 4 | Ručně umístěný titulek po otočení kresby zajel do kresby nebo od ní odskočil | titulek nad kresbou a titulek na střed |
+| 5 | Kóty ke skryté desce zůstaly viset ve vzduchu; stejně trám, schodiště, okno, podhled, základ, nábytek, 2D kresba a stěna skrytá kategorií | teď se nekreslí a po odkrytí se vrátí, v půdorysu, řezu, pohledu i na výkresu |
+| 6 | Otočený řez nechal výškové kóty, čáry, šrafy, texty a ořez na listu na původním místě | teď se překlopí vše, dvojí otočení vrátí původní stav |
 
-Testy: `section-dim/obraceny-rez-spad.test.ts`, `sheet/turn.test.ts`, `interaction/section/tools.test.ts`.
+Testy: `section-dim/obraceny-rez-spad.test.ts`, `sheet/turn.test.ts`, `interaction/section/tools.test.ts`,
+`view/ref-shown.test.ts`, `section/mirror.test.ts`, `wall-roof/plate-cap.test.ts`.
 
 Dřív uložené kóty se při otevření nemění. Kóta z ploché střechy s chybnou tloušťkou se sama neopraví, je třeba ji udělat znovu.
 
@@ -42,7 +45,11 @@ Dřív uložené kóty se při otevření nemění. Kóta z ploché střechy s c
 | Posun samotného domu | kóta od podlahy ke střeše zmizí z kresby, v datech zůstane (v místě kóty už střecha není) |
 | Smazání střechy, desky nebo stěny | kóty k nim zmizí, Zpět je vrátí ✓ |
 | Skrytá střecha nebo stěna | kóty k ní se nekreslí, po odkrytí se vrátí ✓ |
-| Skrytá deska | kóty k ní zůstanou viset, viz rozhodnutí 2 |
+| Skrytá deska a ostatní druhy prvků | totéž, po opravě 5 ✓ |
+| Skrytí kategorie v celé sadě myší, dva řezy | deska i její kóty zmizí v obou, kóta od podlaží zůstane, Zpět je vrátí ✓ |
+| Otočený řez s textem a čárou, tlačítkem *Otočit směr* | kresba sedí k domu, text je čitelný, Zpět vrátí původní stav ✓ po opravě 6 |
+| Čelo vikýře u pozednice: 8 typů stěn, sklon 5, 20 a 45°, oba konce, obě strany kreslení | obklad končí přesně pod krokvemi, objemy sedí; holé zdivo obklad nemá, takže výplň zůstává vidět ✓ |
+| Dva odpojené vikýře na domě bez bočnic i s nimi, jeden s dřevem a omítkou | volné konce kryje obklad, rohy vyplní bočnice ✓ |
 | Skrytá kategorie Krov: výkres, kopie řezu i pohledu | na výkresu zmizí, kopie ji drží skrytou ✓ |
 | Skrytá kategorie: výkazy a IFC | beze změny, skrytí je jen vzhled pohledu ✓ |
 | Otočení 90 / 180 / 270 / 0 s ořezem, titulkem a kótou, kopie výkresu, PDF | střed drží, ořez se otočí s kresbou, čísla kót jsou čitelná, PDF odpovídá ✓ |
@@ -70,11 +77,10 @@ s tlačítkem *Posunout do rámečku*. Samo se nic neposune, protože kresby na 
 ## K rozhodnutí
 
 1. **Otočená kresba u kraje listu.** Doporučuji návrh výše: upozornit hned a nabídnout posun jedním klikem.
-2. **Kóty ke skryté desce.** Kóty ke skryté stěně a střeše zmizí, k desce zůstanou viset ve vzduchu. Doporučuji
-   sjednotit: kóta ke skrytému prvku se nekreslí a po odkrytí se vrátí.
-3. **Otočený směr řezu a kresba v něm.** Délkové kóty se nově překlopí s výkresem. Čáry a texty nakreslené do řezu
-   a výškové kóty zůstanou na původním místě listu, takže nesedí k domu. Doporučuji překlopit i je, texty zůstanou čitelné.
+
+Kóty ke skryté desce a otočený řez rozhodl koordinátor 2. 1. 2027, jsou v opravách 5 a 6.
 
 ## Postřehy, zatím neřešené
 
 1. Kóta na šikmině se píše na desetiny milimetru (3 029,9). Pro stavbu by stačily celé milimetry.
+2. Popis skladby ke skrytému prvku se kreslí dál, pravidlo o kótách se ho zatím netýká.

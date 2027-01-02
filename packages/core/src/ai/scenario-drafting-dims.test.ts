@@ -101,6 +101,13 @@ describe('AI scénář: kóty na 2D kresbě (připomínka uživatele 2026-12-01)
     c.ai.call('sectionDim.create', { ...sid, a: s(0), b: s(1), offset: -500 });
     const sd = () => c.ai.call<{ value: number }[]>('sectionDim.list', sid).map((x) => x.value);
     expect(sd()).toEqual([3000, 2000]);
+    // Obrácený směr řezu překlopí kresbu i kóty (zkouška novinek 2. 1. 2027); dvakrát = původní stav.
+    const before = c.ai.model().drafts[d];
+    c.ai.call('section.update', { ...sid, direction: 'right' });
+    expect(c.ai.model().drafts[d]?.shape).toMatchObject({ a: { x: 7500, y: 0 }, b: { x: 5500, y: 3000 } });
+    expect(sd()).toEqual([3000, 2000]);
+    c.ai.call('section.update', { ...sid, direction: 'left' });
+    expect(c.ai.model().drafts[d]).toEqual(before);
     c.ai.call('draft.setVertex', { draftId: d, index: 1, point: { x: 3000, y: 2500 } });
     expect(sd()).toEqual([2500, 2500]);
     c.ai.call('draft.delete', { draftIds: [d] });
