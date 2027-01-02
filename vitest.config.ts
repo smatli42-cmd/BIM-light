@@ -1,10 +1,22 @@
 import { defineConfig } from 'vitest/config';
+import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PodleDelky } from './tools/rozdeleni-testu.mjs';
 import { rozdelTesty } from './tools/testy-izolovane.mjs';
 
 /** Testy, které potřebují vlastní čisté načtení modulů. */
-const own = rozdelTesty(fileURLToPath(new URL('.', import.meta.url))).vlastni;
+const cwd = fileURLToPath(new URL('.', import.meta.url));
+const own = rozdelTesty(cwd).vlastni;
+
+/** Na náhledu jen testy ze seznamu (tools/dotcene-testy.mjs); prázdný seznam nebo žádný = všechny. */
+const list = process.env['DOTCENE_TESTY'];
+const only = new Set(list ? readFileSync(list, 'utf8').split('\n').filter(Boolean) : []);
+const pick = (patterns: string[]) =>
+  only.size
+    ? globSync(patterns, { cwd })
+        .map((f) => f.replaceAll('\\', '/'))
+        .filter((f) => only.has(f))
+    : patterns;
 
 const common = {
   environment: 'node',
@@ -29,7 +41,7 @@ export default defineConfig({
         test: {
           ...common,
           name: 'sdilene',
-          include: ['packages/{core,ifc}/src/**/*.test.ts', 'apps/*/src/**/*.test.{ts,tsx}'],
+          include: pick(['packages/{core,ifc}/src/**/*.test.ts', 'apps/*/src/**/*.test.{ts,tsx}']),
           exclude: own,
           isolate: false,
           setupFiles: ['packages/core/src/testing/fresh-modules-setup.ts', ...setup],
@@ -39,7 +51,7 @@ export default defineConfig({
         test: {
           ...common,
           name: 'samostatne',
-          include: ['packages/mcp/src/**/*.test.ts', 'tools/**/*.test.mjs', ...own],
+          include: pick(['packages/mcp/src/**/*.test.ts', 'tools/**/*.test.mjs', ...own]),
           setupFiles: setup,
         },
       },

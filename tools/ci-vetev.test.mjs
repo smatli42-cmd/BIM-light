@@ -57,7 +57,7 @@ describe(`${T}: workflowy`, () => {
 
   it(`${T} 5: sloučení jen fast-forward po všech kontrolách, pak nasazení; nic nepřepisuje main násilím`, () => {
     const merge = job('merge');
-    expect(merge).toContain('needs: [static, guard, unit, e2e]');
+    expect(merge).toContain('needs: [plan, static, guard, unit, e2e]');
     expect(merge).toContain("needs.e2e.result == 'success'");
     expect(merge).toContain('git merge-base --is-ancestor origin/main "$GITHUB_SHA"');
     expect(merge).toContain('git push origin "$GITHUB_SHA:refs/heads/main"');
@@ -98,7 +98,7 @@ describe('postup-ci-prepinace 9: společný vlak ve workflow', () => {
   it(`${R}: běžící vlak se neruší, konec běhu i rozvrh pustí další, takže nic nevisí`, () => {
     expect(train).toContain('cancel-in-progress: false');
     expect(train).toContain('schedule:');
-    expect(job('next')).toContain('needs: [static, guard, unit, e2e, merge]');
+    expect(job('next')).toContain('needs: [plan, static, guard, unit, e2e, merge]');
     expect(job('next')).toContain('always()');
     expect(job('next')).toContain('gh workflow run vlak.yml --ref main -f skonceny=');
   });

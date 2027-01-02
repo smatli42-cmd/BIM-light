@@ -10,7 +10,7 @@ Uživatel schválil zavedení bez dalšího potvrzování. Dokument popisuje mec
 | --- | --- | --- |
 | `main` | vše | nasazení na web (kořen) |
 | `auto/<jméno>` | vše včetně e2e, spolu s dalšími čekajícími (vlak, část 9) | **samo do `main`** (fast-forward), nasazení, větev se smaže |
-| `nahledy/<jméno>` | vše kromě e2e (od 2026-12-18; e2e při sloučení přes `auto/`) | náhled `…/BIM-light/nahled/<jméno>/`, do `main` jen po schválení |
+| `nahledy/<jméno>` | typy, lint, velikost, hlídač změn a jen dotčené testy jádra (část 10); celé při sloučení přes `auto/` | náhled `…/BIM-light/nahled/<jméno>/`, do `main` jen po schválení |
 | `prace` | vše včetně e2e a formátu vydání | pracovní verze `…/BIM-light/prace/` (část 8); do `main` nejde |
 | `nahled` (stará) | bez e2e | náhled `…/BIM-light/nahled/` – funguje do úklidu |
 
@@ -287,9 +287,36 @@ Dřív se skoro každá větev testovala dvakrát až čtyřikrát, protože se 
 - Běžící běh se neruší. Nový commit do větve, která právě jede, pojede dalším vlakem.
 - Když se něco zasekne, rozvrh spustí vlak každých 30 minut. Ručně: Actions → Společný vlak → Run workflow.
 - `main`, `prace` a `nahledy/` beze změny.
+- Strom souborů, který už celou kontrolou prošel, vlak podruhé nekontroluje (část 10).
 
 - Spadne-li sám skript vlaku, pushnutá větev dostane CI rovnou a běh vlaku je červený.
 
 **Návrat k dřívějšímu chování:** v `tools/vlak.json` nastav `"zapnuto": false` – každá větev dostane hned vlastní
 běh. Úplné odstranění: revert commitu, který vlak zavedl.
 
+## 10. Co smí kontrola vynechat (pokyn uživatele 2027-01-02)
+
+Rozhoduje úloha „Rozsah kontroly“. Ve shrnutí běhu na GitHubu je česky, co se vynechalo a proč. Když neodpoví,
+běží všechno. `auto/…`, `main`, `prace` a vydání mají celou kontrolu dál.
+
+**Náhled `nahledy/…`** pouští statické kontroly, hlídač změn a z testů jádra jen dotčené (`tools/dotcene-testy.mjs`):
+
+- vždy všechny testy v `tools/` (zlaté snímky, převody vydání, hlídače), most k AI a testy, které čtou soubory z disku;
+- změna jádra: testy, které změněný soubor používají přímo nebo přes jeden další soubor, a testy z jeho složky, které
+  ho používají. Přes více souborů vede cesta skoro ke všem testům, protože každá ukázka staví model všemi příkazy;
+- změna webu a převodů: všechny testy, které soubor používají jakkoli daleko;
+- **celá sada** při změně nastavení testů, balíčků nebo workflow, sdíleného základu (soubor přímo používá 20 a více
+  složek), modulu, který něco provede při načtení, a všude, kde nejde poznat, koho se soubor týká.
+
+Zelený náhled proto neznamená, že projdou všechny testy. Zbytek najde `auto/…` před sloučením. Celou kontrolu náhledu
+pustí Actions → CI → Run workflow nad jeho větví.
+
+**Shodný strom ve vlaku** (`tools/rozsah-kontroly.mjs`): `auto/…` se znovu nekontroluje, jen když přesně tentýž strom
+souborů (git tree) už celou kontrolou `auto/…` prošel. Typicky po opravě zprávy commitu nebo po vlaku, který se do
+`main` nedostal. Musí platit všechno:
+
+- poslední běh nad tímtéž stromem skončil zeleně, nejvýš před 24 hodinami, na větvi `auto/…` a ne z pull requestu;
+- proběhly v něm všechny úlohy a v každé části jádra krok s celou sadou. Náhled ani vynechaný běh tedy neplatí;
+- hlídač změn běží vždycky, čte zprávy commitů, ne soubory.
+
+Větev přeskládaná nad posunutý `main` má jiný strom a kontroluje se celá.

@@ -4,8 +4,10 @@ name: CI
 #  - `main`: vše; po zelených úlohách se sestavení uloží a na GitHub Pages ho složí „Nasazení webu“ (pages.yml);
 #  - `auto/<jméno>`: vše včetně e2e; push CI nespouští přímo, ale přes „Společný vlak“ (vlak.yml), který čekající
 #    větve otestuje najednou. Po zelené CI úloha „Sloučení do main“ posune main na otestovaný commit
-#    (fast-forward), sestaví web a spustí nasazení – bez člověka;
-#  - `nahledy/<jméno>`: rychlá část bez testů v prohlížeči (pokyn uživatele 2026-12-18; celé: Run workflow),
+#    (fast-forward), sestaví web a spustí nasazení – bez člověka. Strom souborů, který už celou kontrolou `auto/`
+#    prošel, se znovu nekontroluje (pokyn uživatele 2027-01-02, tools/rozsah-kontroly.mjs);
+#  - `nahledy/<jméno>`: bez testů v prohlížeči (pokyn uživatele 2026-12-18) a z testů jádra jen ty, kterých se
+#    změna týká (pokyn uživatele 2027-01-02, tools/dotcene-testy.mjs; celé: Run workflow),
 #    sestavení jde do náhledu …/BIM-light/nahled/<jméno>/; e2e proběhnou při sloučení přes `auto/<jméno>`;
 #  - `prace` (vydaná pracovní verze): vše včetně e2e; sestavení se uloží natrvalo a jde do …/BIM-light/prace/;
 #  - `nahled` (stará sběrná větev, do úklidu): rychlá část bez testů v prohlížeči (celé: Run workflow).
@@ -20,8 +22,29 @@ permissions:
 
 # Rozběhnutou kontrolu ruší novější push stejné větve; na `main` doběhne vždy (skupina s číslem běhu).
 jobs:
+  # Co smí běh vynechat (tools/rozsah-kontroly.mjs): plna | nahled | vynechat. Jinde než na `auto/` a `nahledy/` se
+  # neptá; když úloha spadne nebo neodpoví, výstup je prázdný a běží všechno.
+  plan:
+    name: Rozsah kontroly
+    if: startsWith(github.ref, 'refs/heads/auto/') || startsWith(github.ref, 'refs/heads/nahledy/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      rezim: ${{ steps.scope.outputs.rezim }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: scope
+        run: node tools/rozsah-kontroly.mjs >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   static:
     name: Statické kontroly
+    needs: [plan]
+    if: ${{ !cancelled() && needs.plan.outputs.rezim != 'vynechat' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
@@ -87,6 +110,8 @@ jobs:
 
   unit:
     name: Testy jádra ${{ matrix.shard }}/4
+    needs: [plan]
+    if: ${{ !cancelled() && needs.plan.outputs.rezim != 'vynechat' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -98,19 +123,35 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Náhled porovnává s `main`, potřebuje historii.
+          fetch-depth: ${{ needs.plan.outputs.rezim == 'nahled' && '0' || '1' }}
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: npm
       - run: npm ci
+      # Jméno kroku je důkaz celé sady pro tools/rozsah-kontroly.mjs; na náhledu je přeskočený.
       - name: Testy jádra (Vitest)
+        if: needs.plan.outputs.rezim != 'nahled'
         run: npm test -- --shard=${{ matrix.shard }}/4
+      - name: Testy jádra dotčené změnou (náhled)
+        if: needs.plan.outputs.rezim == 'nahled'
+        run: |
+          set -euo pipefail
+          node tools/dotcene-testy.mjs "$(git merge-base origin/main HEAD)" "$DOTCENE_TESTY"
+          npm test -- --shard=${{ matrix.shard }}/4 --passWithNoTests
+        env:
+          DOTCENE_TESTY: ${{ runner.temp }}/dotcene-testy.txt
+          SHRNUTI: ${{ matrix.shard == 1 && '1' || '' }}
 
   e2e:
     name: Testy v prohlížeči ${{ matrix.shard }}/8
+    needs: [plan]
     if: >-
-      (github.ref != 'refs/heads/nahled' && !startsWith(github.ref, 'refs/heads/nahledy/')) ||
-      github.event_name == 'workflow_dispatch'
+      !cancelled() && needs.plan.outputs.rezim != 'vynechat' &&
+      ((github.ref != 'refs/heads/nahled' && !startsWith(github.ref, 'refs/heads/nahledy/')) ||
+      github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     # Krok, který uvázne (stažení prohlížeče 2026-12-04), se po limitu ukončí.
     timeout-minutes: 30
@@ -260,12 +301,15 @@ jobs:
   # spustí ručně). Když se main mezitím posunul, větev se přestaví nad nový main a CI se na ní pustí znovu.
   merge:
     name: Sloučení do main
-    needs: [static, guard, unit, e2e]
+    needs: [plan, static, guard, unit, e2e]
+    # Buď prošlo všechno, nebo tentýž strom už celou kontrolou prošel (pak jsou všechny tři části přeskočené).
     if: >-
       !cancelled() && startsWith(github.ref, 'refs/heads/auto/') &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-      needs.static.result == 'success' && needs.unit.result == 'success' &&
-      needs.guard.result == 'success' && needs.e2e.result == 'success'
+      needs.guard.result == 'success' &&
+      ((needs.static.result == 'success' && needs.unit.result == 'success' && needs.e2e.result == 'success') ||
+      (needs.plan.result == 'success' && needs.plan.outputs.rezim == 'vynechat' && needs.static.result == 'skipped' &&
+      needs.unit.result == 'skipped' && needs.e2e.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -357,7 +401,7 @@ jobs:
   # Konec běhu větve `auto/…` (i neúspěšný): vlak uklidí sloučené větve a pustí další čekající.
   next:
     name: Další vlak
-    needs: [static, guard, unit, e2e, merge]
+    needs: [plan, static, guard, unit, e2e, merge]
     if: always() && startsWith(github.ref, 'refs/heads/auto/') && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
