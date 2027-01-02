@@ -96,12 +96,12 @@ chyba kresby (zbytek obrysu u pozednice) je stejná na obrazovce i v PDF a ček�
 
 | Co | Jak | Výsledek |
 |---|---|---|
-| Otočení 0 / 90 / 180 / 270, ořez, titulky, kóty, popisky, výplně, šrafy | 30 listů: body čar, výplní a textů z PDF proti kresbě | vše na svém místě, texty čitelné, nic neuříznuté ✓ |
+| Otočení 0 / 90 / 180 / 270, ořez, titulky, kóty, popisky, výplně | 22 listů: body čar, výplní a textů z PDF proti kresbě | vše na svém místě, texty čitelné, nic neuříznuté ✓ |
 | Nic navíc v PDF | obráceně: každá čára v PDF proti kresbě | navíc jen přesahy vzoru šraf, které odřízne jejich ořez ✓ |
-| Obrazovka × PDF z webu | tři listy, snímek programu přes stránku PDF | shoda; liší se jen vyhlazení nejtenčích čar a drobný text ✓ |
+| Obrazovka × PDF z webu | tři listy i se šrafami, snímek programu přes stránku PDF | shoda; liší se jen vyhlazení nejtenčích čar a drobný text ✓ |
 | Skrytá deska, kategorie střech a čára | tři domy | v PDF nejsou, kóty ke skryté desce a střeše také ne ✓ |
-| Šedý řez ve Studii | 21 ukázek při 1 000 bodech na palec i víc | žádná světlá spára ✓, zbytek obrysu viz níže |
-| Uložit a otevřít | 28 listů | kresba totožná ✓ |
+| Šedý řez ve Studii | 13 ukázek strojově při 1 000 bodech na palec, čáry uvnitř šedé ve všech ukázkách s řezem | žádná světlá spára ✓, zbytek obrysu viz níže |
+| Uložit a otevřít | 24 listů | kresba totožná ✓ |
 | Soubor z vydání 6 (formát 210) | 24 listů uložených přímo kódem vydání 6, obě verze jako PDF | Projekt, půdorysy a pohledy beze změny; ve Studii chybí jen čáry uvnitř šedé, které se mazaly záměrně ✓ |
 
 Trvalý test: `packages/mcp/src/pdf-export/all-lines.test.ts` (otočené a oříznuté kresby, skrytá střecha).
