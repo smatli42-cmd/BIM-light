@@ -86,7 +86,7 @@ export const SECTION_ATTIC_DIMS_SCENE: Sample = {
   description:
     'Podkroví se střechou 22°, kaslíkem u okapu a pultovým vikýřem. Obsah → Projekt → Řezy → Řez podkroví: výška ' +
     'krytiny na kraji okapu a v napojení vikýře, dno a šířka kaslíku, délka střechy po spádu. Pohled na štít: výška ' +
-    'hřebene a délka krokve přístřešku. Pohled na okap: délka hřebene. Zkus (s přepínačem koty-v-rezu): 1) nástroj Kóta ' +
+    'hřebene a délka krokve přístřešku. Pohled na okap: délka hřebene. Zkus: 1) nástroj Kóta ' +
     '(D), klikni na spodní a horní konec střechy a pak nad ni – délka po spádu, Tab ji přepne na svislou a vodorovnou; ' +
     '2) Výšková kóta na dno kaslíku a na hřeben v pohledu; 3) změň sklon střechy – kóty se přepočítají; 4) smaž kaslík – ' +
     'jeho kóty zmizí a Ctrl+Z je vrátí.',

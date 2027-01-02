@@ -54,7 +54,7 @@ describe(`${N} 2: střecha za řezem`, () => {
       expect(top.z).toBeCloseTo(ridge.at.y, 0);
       const [dim] = f.run('levelDim.create', { sectionId: sec, ref: top.ref, at: (top.u0 + top.u1) / 2 });
       expect(f.model.levelDims[dim!]).toBeDefined();
-      const face = levels(f.model, sec, 'layer', f.roof).filter((t) => t.fresh);
+      const face = levels(f.model, sec, 'layer', f.roof).filter((t) => t.seen);
       expect(face.length).toBeGreaterThanOrEqual(2);
       for (const t of face)
         f.run('levelDim.create', { sectionId: sec, ref: t.ref, at: Math.round((t.u0 + t.u1) / 2) });

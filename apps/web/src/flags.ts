@@ -29,12 +29,6 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
-    name: 'koty-v-rezu',
-    description: 'kóty v řezu na střechu za řezem, kaslík na trám a podél šikminy',
-    owner: 'kóty',
-    until: '2027-01-16',
-  },
-  {
     name: 'zaznam-padu',
     description: 'po pádu programu lišta s posledním krokem a uložením záznamu',
     owner: 'odolnost',

@@ -25,8 +25,8 @@ přepočítá. V řezu má dva tvary značky:
 Vrstvu střechy jde okótovat až po její nakreslený konec: na hraně okapu i tam, kde se střecha vikýře napojí na hlavní
 střechu. Klik těsně vedle konce vezme konec.
 
-Střecha **viditelná za řezem** nebo v pohledu (hřeben, okap, hrana štítu) a **dno kaslíku na trám** se zkouší
-s přepínačem `koty-v-rezu`, viz [ukázka kót podkroví](ukazka:koty-v-rezu).
+Kótovat jde i střecha **viditelná za řezem** nebo v pohledu (hřeben, okap, hrana štítu) a **dno kaslíku na trám**.
+Vyzkoušej na [ukázce kót podkroví](ukazka:koty-v-rezu).
 
 ## Úpravy
 

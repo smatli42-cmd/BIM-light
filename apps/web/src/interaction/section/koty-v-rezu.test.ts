@@ -1,13 +1,7 @@
-// Kóty v řezu za přepínačem koty-v-rezu (přání z praxe 2. 1. 2027): myš nabídne nové cíle jen s ním a vloží totéž co příkaz.
+// Kóty v řezu (přání z praxe 2. 1. 2027): myš nabídne střechu za řezem, kaslík a konce šikmin a vloží totéž co příkaz.
 import { dimPoints, levelTargets, sectionDimPoints, sideTargets, type DimPoint } from '@bim-light/core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { driveSection, sampleSession, sectionNamed } from '../../testing/section-driver.ts';
-
-const on = vi.hoisted(() => ({ flag: true }));
-vi.mock('../../flags.ts', async (real) => {
-  const was = await real<typeof import('../../flags.ts')>();
-  return { ...was, flag: (name: string) => (name === 'koty-v-rezu' ? on.flag : was.flag(name)) };
-});
 
 const N = 'přání z praxe 2027-01-02 / kóty v řezu';
 
@@ -27,9 +21,6 @@ function slope({ s, sec, roof }: ReturnType<typeof open>): [DimPoint, DimPoint] 
   );
   return [own.find((p) => p.name.startsWith('spodní'))!, own.find((p) => p.name.startsWith('horní'))!];
 }
-
-beforeEach(() => void (on.flag = true));
-afterEach(() => void (on.flag = false));
 
 describe(N, () => {
   it(`${N} 6: dva konce a klik nad šikminu = délka po spádu, táž jako příkazem`, () => {
@@ -136,24 +127,5 @@ describe(N, () => {
     const now = s.model.sectionDims[dim.id]!;
     expect(now.offset).toBeGreaterThan(dim.offset + 300);
     expect({ ...now, offset: 0 }).toEqual({ ...dim, offset: 0 });
-  });
-
-  it(`${N} 7: bez přepínače myš nové cíle nenabídne, klik na konec střechy vezme líc jako dosud`, () => {
-    on.flag = false;
-    const w = open();
-    const [a] = slope(w);
-    const box = Object.keys(w.s.model.beamBoxes)[0]!;
-    const [l] = sideTargets(w.s.model, w.sec).filter((t) => t.ref.elementId === box);
-    w.s.setTool('dimension');
-    w.d.click(a.at.x, a.at.y);
-    w.d.click(5300, 0);
-    w.d.click(5600, 1500);
-    for (const r of w.d.runs)
-      expect([r.params['a'], r.params['b']].map((x) => (x as { side?: string }).side)).not.toContain('point');
-    w.d.key('Escape');
-    w.d.runs.length = 0;
-    w.s.setTool('levelDim');
-    w.d.click(l!.u + 60, l!.z0);
-    expect(JSON.stringify(w.d.runs)).not.toContain(box);
   });
 });

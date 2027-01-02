@@ -31,7 +31,6 @@ import {
   type SectionLineSnap,
   type Vec2,
 } from '@bim-light/core';
-import { freshDims, offered } from './fresh.ts';
 import { ofPoint, openAlong, pointDistance, pointMark } from './dim-end.ts';
 import { segDist } from '../screen.ts';
 import { alignDimLine, DIM_SNAP_PX, MERGED_PX } from './dims.ts';
@@ -74,10 +73,10 @@ export interface DimTargets {
 export function dimTargets(sp: SectionSpace): DimTargets {
   const { sec, sectionId } = sp;
   const { model } = sp.s;
-  const levels = sectionDimLevels(model, sectionId).filter(offered);
+  const levels = sectionDimLevels(model, sectionId);
   const lines = sec ? layerLines(model, sec) : [];
-  const sides = sec ? sideTargets(model, sec).filter(offered) : [];
-  const points = sec && freshDims() ? dimPoints(model, sec) : [];
+  const sides = sec ? sideTargets(model, sec) : [];
+  const points = sec ? dimPoints(model, sec) : [];
   return {
     model,
     levels,

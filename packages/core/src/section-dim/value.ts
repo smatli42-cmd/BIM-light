@@ -96,8 +96,6 @@ export interface SideTarget {
   /** Výškový rozsah prvku (pro přichycení kurzoru k boku). */
   readonly z0: number;
   readonly z1: number;
-  /** Cíl za přepínačem koty-v-rezu: boky kaslíku a střechy. */
-  readonly fresh?: true;
 }
 
 /** Body 2D kresby řezu jako cíle vodorovné kóty (u = poloha bodu po výkrese). */
@@ -151,15 +149,13 @@ function elementSides(model: Model, s: Section): SideTarget[] {
       box ? box[edge] : levelZ(model, { kind: 'edge', elementId: r.elementId, edge });
     const [top, bottom] = [level('top'), level('bottom')];
     if (top === null || bottom === null) return [];
-    const category = model.elements[r.elementId]?.category;
-    const beam = category === 'beam';
-    const fresh = box || category === 'roof' ? { fresh: true as const } : {};
+    const beam = model.elements[r.elementId]?.category === 'beam';
     const sides = beam ? (['left', 'right', 'axis'] as const) : (['left', 'right'] as const);
     return sides.flatMap((side) => {
       const ref: SideRef = { kind: 'side', elementId: r.elementId, side };
       const u =
         side === 'axis' ? beamAxisU(model, s, r.elementId) : side === 'left' ? tenth(r.u0) : tenth(r.u1);
-      return u === null ? [] : [{ ref, u, z0: bottom, z1: top, ...fresh }];
+      return u === null ? [] : [{ ref, u, z0: bottom, z1: top }];
     });
   });
 }

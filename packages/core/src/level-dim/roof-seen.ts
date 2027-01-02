@@ -123,7 +123,7 @@ function extremes(m: Model, f: SectionFrame, elementId: Id): LevelTarget[] {
         f,
         b.points.filter((p) => Math.abs(p.z - z) < 1),
       );
-      return span ? [{ ref, z, u0: span.u0, u1: span.u1, fresh: true }] : [];
+      return span ? [{ ref, z, u0: span.u0, u1: span.u1, seen: true }] : [];
     });
   });
 }
@@ -150,7 +150,7 @@ export function seenRoofTargets(
       const zAt = (u: number) => (cutAt(u, boundary) ? null : seenRoofZ(m, s, elementId, boundary, u));
       const z = zAt((u0 + u1) / 2);
       const ref: LevelRef = { kind: 'layer', elementId, boundary };
-      return z === null ? [] : [{ ref, z, u0: Math.ceil(u0), u1: Math.floor(u1), zAt, fresh: true }];
+      return z === null ? [] : [{ ref, z, u0: Math.ceil(u0), u1: Math.floor(u1), zAt, seen: true }];
     }),
   );
   return [...lines, ...extremes(m, f, elementId)];

@@ -28,8 +28,8 @@ export interface LevelTarget {
   readonly u1: number;
   /** Výška v místě u u šikmé střechy (hranice vrstev); chybí = vodorovná hrana ve výšce z. */
   readonly zAt?: (u: number) => number | null;
-  /** Cíl za přepínačem koty-v-rezu: střecha za řezem, hřeben, dno kaslíku. */
-  readonly fresh?: true;
+  /** Líc nebo hrana střechy viditelná za řezem – dvojici líců tvoří jen spolu, ne s řezanými hranicemi. */
+  readonly seen?: true;
 }
 
 /** Body 2D kresby řezu (konce, vrcholy, středy oblouků) – výška bodu; přednost před hranami v témže místě. */
@@ -140,8 +140,7 @@ function allTargets(model: Model, s: Section): LevelTarget[] {
     edgesOf(model, r.elementId).flatMap((edge) => {
       const ref: LevelRef = { kind: 'edge', elementId: r.elementId, edge };
       const z = levelZ(model, ref);
-      const fresh = model.beamBoxes?.[r.elementId] ? { fresh: true as const } : {};
-      return z === null ? [] : [{ ref, z, u0: r.u0, u1: r.u1, ...fresh }];
+      return z === null ? [] : [{ ref, z, u0: r.u0, u1: r.u1 }];
     }),
   );
   // Parapet a nadpraží otvorů (ČSN 01 3420) – přednost před hranou stěny v témže místě.
@@ -229,7 +228,7 @@ function faces(targets: readonly LevelTarget[]): [LevelTarget, LevelTarget][] {
     const isTop =
       (r.kind === 'edge' && r.edge === 'top') || (r.kind === 'layer' && r.boundary === 0 && !!top.zAt);
     if (!id || !isTop) continue;
-    const own = targets.filter((t) => idOf(t) === id && t.fresh === top.fresh);
+    const own = targets.filter((t) => idOf(t) === id && t.seen === top.seen);
     const bottom =
       r.kind === 'edge'
         ? own.find((t) => t.ref.kind === 'edge' && t.ref.edge === 'bottom')

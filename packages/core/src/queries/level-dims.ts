@@ -48,7 +48,7 @@ export const levelDimTargets = defineQuery<{ sectionId: string }, unknown>({
   params: S.object({ sectionId: S.id }, ['sectionId']),
   run: (m, p) => {
     sectionOf(m, p.sectionId);
-    return levelTargets(m, p.sectionId).map(({ zAt: _zAt, fresh: _fresh, ...t }) => ({
+    return levelTargets(m, p.sectionId).map(({ zAt: _zAt, seen: _seen, ...t }) => ({
       ...t,
       u0: Number.isFinite(t.u0) ? t.u0 : null,
       u1: Number.isFinite(t.u1) ? t.u1 : null,
@@ -108,7 +108,7 @@ export const sectionDimSides = defineQuery<{ sectionId: string }, unknown>({
     'výkrese), výškový rozsah prvku z0–z1.',
   group: 'Kóta',
   params: S.object({ sectionId: S.id }, ['sectionId']),
-  run: (m, p) => sideTargets(m, sectionOf(m, p.sectionId)).map(({ fresh: _fresh, ...t }) => t),
+  run: (m, p) => sideTargets(m, sectionOf(m, p.sectionId)),
 });
 
 export const sectionDimPointsQuery = defineQuery<{ sectionId: string; elementId?: string }, unknown>({

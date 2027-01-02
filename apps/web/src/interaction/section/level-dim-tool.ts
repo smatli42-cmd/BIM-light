@@ -4,7 +4,6 @@
 import { levelTargetPick, levelTargets, type LevelTarget, type Model, type Vec2 } from '@bim-light/core';
 import { levelDimDefaults } from '../../session/section-defaults.ts';
 import type { PointerInfo } from '../types.ts';
-import { offered } from './fresh.ts';
 import { levelToolClick } from './level-actions.ts';
 import { levelPreview } from './level-preview.ts';
 import type { SectionOverlay, SectionTool } from './prims.ts';
@@ -26,7 +25,7 @@ export class SectionLevelDimTool implements SectionTool {
   private targetAt(p: Vec2): LevelTarget | null {
     const { s, sectionId } = this.sp;
     if (this.cache?.model !== s.model)
-      this.cache = { model: s.model, targets: levelTargets(s.model, sectionId).filter(offered) };
+      this.cache = { model: s.model, targets: levelTargets(s.model, sectionId) };
     return levelTargetPick(this.cache.targets, p.x, p.y, this.sp.px(SNAP_PX));
   }
 

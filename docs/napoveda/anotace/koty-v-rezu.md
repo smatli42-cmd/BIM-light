@@ -36,8 +36,6 @@ V pohledu jde kótovat horní a spodní líc střechy viděné z boku (štít).
 
 ## Délka po spádu, hřeben a kaslík
 
-*(zkouší se, zapne se přepínačem `koty-v-rezu`)*
-
 - **Délka střechy nebo krokve po spádu:** klikni na spodní a horní **konec** šikmé čáry a pak vedle ní. Kóta leží
   rovnoběžně se šikminou a jde se sklonem i s přesahem. **Tab** ji přepne na svislou a vodorovnou.
 - **Délka hřebene:** v pohledu na okap klikni na oba konce hřebene.
