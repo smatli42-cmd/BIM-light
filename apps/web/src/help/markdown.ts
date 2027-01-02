@@ -5,6 +5,7 @@
 export type Inline =
   | { readonly t: 'text'; readonly v: string }
   | { readonly t: 'b'; readonly v: string }
+  | { readonly t: 'i'; readonly v: string }
   | { readonly t: 'code'; readonly v: string }
   | { readonly t: 'link'; readonly v: string; readonly href: string };
 
@@ -38,9 +39,12 @@ export function splitFrontMatter(src: string): { meta: FrontMatter; body: string
   return { meta, body: src.slice(m[0].length) };
 }
 
-const INLINE = /\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+// Kurzíva začíná a končí u slova a zvenku se nedotýká písmen ani číslic, aby násobení (2 * 3, 2*3*4)
+// a osamocená hvězdička zůstaly textem.
+const INLINE =
+  /\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|(?<![*\p{L}\p{N}])\*(?![\s*])((?:`[^`]+`|\*\*[^*]+\*\*|[^*`])+)(?<!\s)\*(?![*\p{L}\p{N}])/gu;
 
-/** Řádkové formátování: **tučně**, `kód`, [odkaz](cíl). */
+/** Řádkové formátování: **tučně**, *kurzíva* (i s kódem a tučným uvnitř), `kód`, [odkaz](cíl). */
 export function inline(text: string): Inline[] {
   const out: Inline[] = [];
   let last = 0;
@@ -48,6 +52,8 @@ export function inline(text: string): Inline[] {
     if (m.index > last) out.push({ t: 'text', v: text.slice(last, m.index) });
     if (m[1] !== undefined) out.push({ t: 'b', v: m[1] });
     else if (m[2] !== undefined) out.push({ t: 'code', v: m[2] });
+    else if (m[5] !== undefined)
+      for (const x of inline(m[5])) out.push(x.t === 'text' ? { t: 'i', v: x.v } : x);
     else out.push({ t: 'link', v: m[3] ?? '', href: m[4] ?? '' });
     last = m.index + m[0].length;
   }
@@ -135,6 +141,5 @@ export const plainText = (blocks: readonly Block[]): string =>
       if (b.t === 'table') return [...b.head, ...b.rows.flat()];
       return [];
     })
-    .flat()
-    .map((x) => x.v)
+    .map((v) => v.map((x) => x.v).join(''))
     .join(' ');

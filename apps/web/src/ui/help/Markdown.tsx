@@ -40,6 +40,7 @@ export function Inlines({ v, links }: { v: readonly Inline[]; links: HelpLinks }
     <>
       {v.map((x, i) => {
         if (x.t === 'b') return <strong key={i}>{x.v}</strong>;
+        if (x.t === 'i') return <em key={i}>{x.v}</em>;
         if (x.t === 'code') return <code key={i}>{x.v}</code>;
         if (x.t === 'link') return <Link key={i} v={x.v} href={x.href} links={links} />;
         return x.v;
