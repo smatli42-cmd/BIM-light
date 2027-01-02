@@ -3,6 +3,7 @@
 // stavby a řezanými kusy stejně jako pohledové hrany (occlude.ts); vlastní dílce skříně se neberou.
 import type { Primitive } from '../drawing/primitives.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import { coveredBy } from './covered.ts';
 import type { ProjItem } from './draw-fills.ts';
 import type { CutItem } from './items.ts';
 import { occluder, occluderOf, visibleParts, type Occluder } from './occlude.ts';
@@ -31,11 +32,15 @@ export function nearestDepths(proj: readonly ProjItem[]): Map<string, number> {
 
 const same = (p: Vec2, q: Vec2) => Math.abs(p.x - q.x) < 1e-6 && Math.abs(p.y - q.y) < 1e-6;
 
-/** Čáry značek oříznuté zakrývajícími plochami (prvek bez hloubky v pohledu = celý řezaný, nechá být). */
+/**
+ * Čáry značek oříznuté zakrývajícími plochami (prvek bez hloubky v pohledu = celý řezaný, nechá být). `walls` = plné
+ * stěny, za kterými se čára celá schová bez dalšího počítání (covered.ts).
+ */
 export function hideMarksBehind(
   ps: readonly Primitive[],
   occ: readonly Occluder[],
   depth: ReadonlyMap<string, number>,
+  walls: readonly Occluder[] = [],
 ): Primitive[] {
   if (!occ.length) return [...ps];
   return ps.flatMap((p) => {
@@ -43,6 +48,7 @@ export function hideMarksBehind(
     const d = id ? depth.get(id) : undefined;
     if (p.kind !== 'line' || !id || d === undefined) return [p];
     const pts = p.points;
+    if (coveredBy(walls, pts, d)) return [];
     const n = p.closed ? pts.length : pts.length - 1;
     const segs: [Vec2, Vec2][] = [];
     let whole = true;

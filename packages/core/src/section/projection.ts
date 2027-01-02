@@ -37,7 +37,7 @@ import { raisedLayers } from './raised-layers.ts';
 import { frontDepth, zonePlan, zoneRings, type FrontDepth } from './front.ts';
 import type { PieceFace } from './smooth-seams.ts';
 import type { BodyDepth } from './body-depth.ts';
-import type { PointDepth } from './surface-depth.ts';
+import type { PointDepth, RiseDepth } from './surface-depth.ts';
 import type { SectionRange } from './types.ts';
 import { slopedSlabSilhouette } from '../flat-roof/section.ts';
 
@@ -53,7 +53,7 @@ export interface Projected {
   /** Hloubka po ploškách těles (rovina střechy skloněná napříč pohledem – body-depth.ts); místo `at`. */
   readonly body?: BodyDepth;
   /** Hloubka, ve které stěna pod střechou dosáhne výšky bodu (štít viděný z boku) – occlude.ts. */
-  readonly rise?: PointDepth;
+  readonly rise?: RiseDepth;
   /**
    * Plocha, kterou prvek zakrývá vše za sebou, když není stejná jako kreslená: okno v pohledu na fasádu je
    * neprůhledné i ve skle (fronta-nalezu-2 DP-15).

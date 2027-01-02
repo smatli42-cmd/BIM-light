@@ -10,6 +10,12 @@ import { atFrame, type SectionFrame, type SectionPart } from './frame.ts';
 /** Hloubka za rovinou úseku v bodě výkresu (u = x, z = y). */
 export type PointDepth = (p: Vec2) => number;
 
+/** Hloubka, ve které prvek pod střechou doroste do výšky bodu (wall-roof/section.ts). */
+export interface RiseDepth extends PointDepth {
+  /** Výška, do které v úseku u0–u1 sahá celá tloušťka prvku: pod ní začíná všude už svým lícem. */
+  readonly fullTo?: (u0: number, u1: number) => number;
+}
+
 /**
  * Rovina z = Z(půdorysný bod) viděná z pohledu: hloubka bodu roviny ve výšce z. Rovina skloněná jen napříč
  * pohledu (štít viděný z boku) hloubku z výšky neurčí → undefined (platí nejbližší bod).

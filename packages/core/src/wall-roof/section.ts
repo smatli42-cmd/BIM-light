@@ -6,6 +6,7 @@ import { cross, sub, type Vec2 } from '../geometry/index.ts';
 import { triangulate } from '../roof/triangulate.ts';
 import { atFrame, lineIntervals, toFrame, type SectionFrame } from '../section/frame.ts';
 import { lastPoint } from '../section/last-point.ts';
+import type { RiseDepth } from '../section/surface-depth.ts';
 import { baseAt, type Prism } from './prisms.ts';
 import { zAt } from './underside.ts';
 
@@ -134,16 +135,32 @@ function sideProfile(p: Prism, sides: readonly Side[], u: number, d0: number) {
   return near && far ? { near, far } : null;
 }
 
+/** Nejnižší místo vršku hranolů v úseku u0–u1 (Infinity = žádný tam není). */
+function lowestTop(prisms: readonly Prism[], sides: readonly Side[][], u0: number, u1: number): number {
+  let low = Infinity;
+  prisms.forEach((p, i) => {
+    for (const { a, b, fa, fb } of sides[i] ?? []) {
+      if (Math.max(fa.u, fb.u) < u0 || Math.min(fa.u, fb.u) > u1) continue;
+      const du = fb.u - fa.u;
+      const at = (u: number) => Math.max(0, Math.min(1, (u - fa.u) / du));
+      for (const t of Math.abs(du) < 1e-6 ? [0, 1] : [at(u0), at(u1)])
+        low = Math.min(low, zAt(p.top, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }));
+    }
+  });
+  return low;
+}
+
 /** Nejmenší hloubka, ve které vršek hranolů dosáhne výšky bodu výkresu (Infinity = nikde). */
-export function prismRise(prisms: readonly Prism[], f: SectionFrame): (q: Vec2) => number {
+export function prismRise(prisms: readonly Prism[], f: SectionFrame): RiseDepth {
   const TOL = 1;
-  let sides: Side[][] | null = null;
-  return lastPoint(({ x: u, y: z }) => {
-    sides ??= prisms.map((p) => sidesOf(p, f));
+  let known: Side[][] | null = null;
+  const all = () => (known ??= prisms.map((p) => sidesOf(p, f)));
+  const depth = lastPoint(({ x: u, y: z }) => {
+    const sides = all();
     const d0 = f.parts.find((x) => u >= x.u0 - 1 && u <= x.u1 + 1)?.d0 ?? 0;
     let best = Infinity;
     prisms.forEach((p, i) => {
-      const found = sideProfile(p, sides?.[i] ?? [], u, d0);
+      const found = sideProfile(p, sides[i] ?? [], u, d0);
       if (!found) return;
       const { near: a, far: b } = found;
       if (a.z >= z - TOL) best = Math.min(best, a.d);
@@ -151,4 +168,5 @@ export function prismRise(prisms: readonly Prism[], f: SectionFrame): (q: Vec2) 
     });
     return best;
   });
+  return Object.assign(depth, { fullTo: (u0: number, u1: number) => lowestTop(prisms, all(), u0, u1) });
 }

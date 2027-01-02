@@ -7,6 +7,7 @@ import { dot, type Vec2 } from '../geometry/index.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
 import type { Room } from '../room/types.ts';
+import { coveredBy, coveringWalls } from './covered.ts';
 import type { ProjItem } from './draw-fills.ts';
 import { toFrame, type SectionFrame } from './frame.ts';
 import type { CutItem } from './items.ts';
@@ -92,6 +93,7 @@ export function sectionWallFaces(
   );
   // Obálky obrysů prvků se počítají jednou na výkres, ne pro každou malovanou plochu znovu.
   const cutBoxes = cutRings.map(ringBox);
+  const solid = coveringWalls(items);
   const covers = new Map<ProjItem, readonly RingBox[]>();
   const coversOf = (q: ProjItem) => {
     const hit = covers.get(q) ?? coverRings(q).map(ringBox);
@@ -99,8 +101,11 @@ export function sectionWallFaces(
     return hit;
   };
   const clip = (wallId: string, polys: readonly PlanePolygon[]) => {
-    const box = boxOf(polys.flatMap((g) => g.outer));
+    const pts = polys.flatMap((g) => g.outer);
+    const box = boxOf(pts);
     return (walls.get(wallId) ?? []).flatMap((p) => {
+      // Úprava příčky celá za fasádou: ořez by nenechal nic.
+      if (coveredBy(solid, pts, p.depth)) return [];
       const onWall = intersectPolys(polys, p.shapes);
       if (onWall.length === 0) return [];
       const nearer = items.filter((q) => q !== p && q.depth < p.depth).flatMap(coversOf);

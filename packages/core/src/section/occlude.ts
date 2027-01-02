@@ -8,7 +8,7 @@ import { wallCorner } from './corners.ts';
 import type { FrontDepth } from './front.ts';
 import { coverRings } from './pieces.ts';
 import { FACE_TOL, type Projected } from './projection.ts';
-import type { PointDepth } from './surface-depth.ts';
+import type { PointDepth, RiseDepth } from './surface-depth.ts';
 
 export interface Occluder {
   readonly elementId: Id;
@@ -25,7 +25,7 @@ export interface Occluder {
   /** Těleso ze sítě: zakryje i hranu jiného dílu téhož prvku, která leží přesně na jeho obrysu. */
   readonly solid?: boolean;
   /** Hloubka, ve které prvek dosáhne výšky bodu (stěna pod šikmou střechou): výš už nezakrývá nejbližším koncem. */
-  readonly rise?: PointDepth;
+  readonly rise?: RiseDepth;
   /** Oplechování koruny: se svou stěnou (stejné id) se zakrývají jako dva prvky. */
   readonly sheet?: boolean;
 }
@@ -35,7 +35,7 @@ export type Drawn = Pick<Occluder, 'elementId' | 'depth' | 'front' | 'at' | 'bod
   /** Střecha, na jejímž obložení stojí boční zeď vikýře; jiné střechy (i vikýře nad zdí) mají hranu se zdí vidět. */
   readonly lined?: Id;
   /** Hloubka, ve které prvek dosáhne výšky bodu (štít pod střechou); jen vůči plochám s `at`. */
-  readonly rise?: PointDepth;
+  readonly rise?: RiseDepth;
 };
 
 export const depthAt = (o: Drawn, p: Vec2) =>
@@ -163,7 +163,7 @@ export function occluder(
   front?: FrontDepth,
   at?: PointDepth,
   solid?: boolean,
-  rise?: PointDepth,
+  rise?: RiseDepth,
 ): Occluder {
   const pts = rings.flat();
   const xs = pts.map((p) => p.x);

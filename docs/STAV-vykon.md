@@ -13,9 +13,12 @@ Hloubka téhož bodu se počítala znovu pro každou plochu a stěna pod střech
 se zkouší první. Kresba všech ukázek (3 971 otisků, i po odebrání stěny) je stejná. Všechny pohledy, řezy a půdorysy ukázky
 `vikyr` 390 → 280 ms, `dum-podkrovi` 2 540 → 2 045 ms.
 
-**Neprovedeno (větší zásah):** venkovní pohled počítá i nábytek, schodiště a obklady uvnitř domu, které pak celé zakryje
-fasáda. V `dum-podkrovi` je to asi 40 % času řezů a pohledů dohromady. Přeskočit je smí jen to, co je prokazatelně celé
-zakryté (ne za oknem ani v řezu).
+**Zakryté prvky v pohledu na fasádu:** co jedna plná stěna celé zakryje (nábytek, schodiště, stropy, značky, barvy
+obkladů), se v pohledu nezakrývá ani nešrafuje (`section/covered.ts`). Okno, dveře ani otvor nezakrývají nic; počítá se dál
+i prvek, v jehož obrysu běží čára něčeho před fasádou (přesah střechy, zábradlí, střešní okno). Bez téhle podmínky by se
+ušetřilo asi 28 % místo 16 %, ale zmizela by jedna čára nakreslená dvakrát přes sebe. Venkovní pohledy `dum-podkrovi`
+dohromady asi 1 350 → 1 130 ms; 40 192 otisků (i bez stěny, s přidaným a posunutým oknem, se skrytými kategoriemi) stejných.
+Řezů se to netýká.
 
 ## Pomalé testy v CI (2026-12-28)
 

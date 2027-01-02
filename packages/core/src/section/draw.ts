@@ -22,6 +22,7 @@ import { drawCutLines, type CutLineItem, type CutLinePiece } from '../wall/cut-l
 import type { CutLook } from '../layered/look.ts';
 import { materialHatch, type DrawLookup } from '../wall/draw-hatch.ts';
 import { effectiveFrame, type SectionFrame } from './frame.ts';
+import { coveredItems, coveringWalls } from './covered.ts';
 import { drawMarks, type ProjItem } from './draw-fills.ts';
 import { drawFillCuts, fillCutOccluders, type FillCutItem } from './fill-cut.ts';
 import { drawShadingCuts, shadingOccluders } from './shading-cut.ts';
@@ -216,13 +217,13 @@ const elementMarks = (
   s: Section,
   f: SectionFrame,
   log: SkipLog,
-  seen: { cut: readonly CutItem[]; proj: readonly ProjItem[] },
+  seen: { cut: readonly CutItem[]; proj: readonly ProjItem[]; walls: readonly Occluder[] },
 ) => [
   ...group(log, 'stair', () => drawStairSectionLabels(m, s, f)),
   ...group(log, 'cabinet', () => {
     const own = new Set(Object.keys(m.cabinets ?? {}));
     const occ = markOccluders(seen.cut, seen.proj, own);
-    return hideMarksBehind(drawCabinetSectionMarks(m, s), occ, nearestDepths(seen.proj));
+    return hideMarksBehind(drawCabinetSectionMarks(m, s), occ, nearestDepths(seen.proj), seen.walls);
   }),
   ...group(log, 'cabinet', () => drawCabinetSectionDims(m, s, f)),
 ];
@@ -294,10 +295,14 @@ export function buildBody(input: Model, s: Section, sheet: boolean): Body {
   const ground = s.piece
     ? { cut: cutItems, covers: cutItems, occluders: [], proj, primitives: [] }
     : drawingTerrain(model, s, f, { els, cut: cutItems, proj });
+  // V pohledu na fasádu jen to, co stěna celé nezakryje (covered.ts); popisky a rozsah dál znají všechny prvky.
+  const walls = s.kind === 'elevation' && !s.piece ? coveringWalls(proj) : [];
+  const covered = coveredItems(proj, walls);
+  const open = covered.size ? ground.proj.filter((p) => !covered.has(p)) : ground.proj;
   // Kusy spojené (section/joins.ts); zakrývání bere plochu před spojením (bez zdvojené hrany trámu za rovinou).
   const joined = joinSectionCuts(m, cutItems);
   const before = [
-    ...underlay(m, s, f, ground.proj, ground.covers, log),
+    ...underlay(m, s, f, open, ground.covers, log),
     // Uvnitř jedné šedé plochy (Studie) čára není.
     ...withoutInnerLines(m, joined, [
       // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
@@ -311,7 +316,7 @@ export function buildBody(input: Model, s: Section, sheet: boolean): Body {
             f,
             proj,
             drawProjection(
-              ground.proj,
+              open,
               ground.cut,
               ceilingSeamsOf(m, els.slabs, f),
               [...fillCutOccluders(fills), ...shadingOccluders(shading), ...ground.occluders],
@@ -342,7 +347,7 @@ export function buildBody(input: Model, s: Section, sheet: boolean): Body {
   ];
   const late = new SkipLog();
   const after = [
-    ...elementMarks(m, s, f, late, { cut: cutItems, proj }),
+    ...elementMarks(m, s, f, late, { cut: cutItems, proj, walls }),
     ...group(late, 'beam', () =>
       drawSectionBeamTags(m, s, els.beams, f, new Set([...cutItems, ...proj].map((x) => x.elementId))),
     ),
