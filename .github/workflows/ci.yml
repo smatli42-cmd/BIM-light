@@ -86,13 +86,13 @@ jobs:
         run: node tools/hlidac-zmen.mjs --prace HEAD
 
   unit:
-    name: Testy jádra ${{ matrix.shard }}/4
+    name: Testy jádra ${{ matrix.shard }}/3
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3]
     concurrency:
       group: unit-${{ matrix.shard }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
       cancel-in-progress: true
@@ -104,10 +104,10 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Testy jádra (Vitest)
-        run: npm test -- --shard=${{ matrix.shard }}/4
+        run: npm test -- --shard=${{ matrix.shard }}/3
 
   e2e:
-    name: Testy v prohlížeči ${{ matrix.shard }}/6
+    name: Testy v prohlížeči ${{ matrix.shard }}/8
     if: >-
       (github.ref != 'refs/heads/nahled' && !startsWith(github.ref, 'refs/heads/nahledy/')) ||
       github.event_name == 'workflow_dispatch'
@@ -117,7 +117,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     concurrency:
       group: e2e-${{ matrix.shard }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
       cancel-in-progress: true
@@ -145,7 +145,7 @@ jobs:
           timeout 90 npx playwright install-deps chromium || echo "::warning::Systémové balíčky prohlížeče se nestáhly včas, běží se s těmi, které stroj má."
       # Testy se značkou @karantena tu neběží (playwright.config.ts) – mají vlastní úlohu níže.
       - name: Testy v prohlížeči (Playwright)
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/6
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/8
         env:
           E2E_PREBUILT: '1'
       - name: Testy, které prošly až napodruhé

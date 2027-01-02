@@ -126,7 +126,7 @@ Nic z toho jsem neměnil. Zlepšilo by to jistotu:
    Add branch ruleset (nebo Rules → Rulesets → New ruleset → New branch ruleset).
    - Name `main`, Enforcement Active, Target branches → Add target → Include default branch.
    - Zaškrtnout **Require status checks to pass** a přidat Statické kontroly, Hlídač změn,
-     Testy jádra 1–4/4 a Testy v prohlížeči 1–6/6.
+     Testy jádra 1–3/3 a Testy v prohlížeči 1–8/8.
    - Do Bypass list přidat **Repository admin**, aby dál fungovaly přímé pushe (vaše i agentů s vaším
      účtem). Úloha Sloučení do main bypass nepotřebuje: posouvá `main` na commit, který kontroly už prošel.
    - Save.
