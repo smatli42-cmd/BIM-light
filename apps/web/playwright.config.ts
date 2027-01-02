@@ -18,6 +18,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
+  // Stroj GitHubu má 4 jádra, výchozí polovina je nechává stát.
+  ...(ci && { workers: 3 }),
   // V CI navíc zpráva HTML se záznamem (trace) selhaného testu – při selhání se nahraje jako artefakt běhu.
   reporter: ci
     ? [

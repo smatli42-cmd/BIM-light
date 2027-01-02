@@ -48,6 +48,10 @@ Změněné soubory = rozdíl proti `origin/main` včetně necommitnutých. Stejn
 se znovu nekontroluje. Nejvýš třikrát po sobě zastaví, pak pustí (chybu uveď ve zprávě).
 
 Naměřeno: změna webu 16 s, změna jádra 45 s, beze změny pod 1 s. Ručně: `node tools/rychla-kontrola.mjs`.
+
+Testy ve Vitestu sdílejí jedno načtení modulů na proces, jinak by většinu času zabralo opakované načítání jádra.
+Soubor s podvrženým modulem, časem nebo oknem prohlížeče dostane vlastní načtení sám (`tools/testy-izolovane.mjs`).
+Padá-li test jen s ostatními, sdílí s nimi stav: hledej ho, do výjimek `DUVODY` jen s důvodem.
 Vypnutí: `RYCHLA_KONTROLA=0`. Celé CI (e2e, všechny testy) zůstává bránou. `vitest related` nevidí testy,
 ke kterým vede cesta jen přes registr příkazů.
 
@@ -121,7 +125,7 @@ Nic z toho jsem neměnil. Zlepšilo by to jistotu:
    Add branch ruleset (nebo Rules → Rulesets → New ruleset → New branch ruleset).
    - Name `main`, Enforcement Active, Target branches → Add target → Include default branch.
    - Zaškrtnout **Require status checks to pass** a přidat Statické kontroly, Hlídač změn,
-     Testy jádra 1–8/8 a Testy v prohlížeči 1–8/8.
+     Testy jádra 1–4/4 a Testy v prohlížeči 1–6/6.
    - Do Bypass list přidat **Repository admin**, aby dál fungovaly přímé pushe (vaše i agentů s vaším
      účtem). Úloha Sloučení do main bypass nepotřebuje: posouvá `main` na commit, který kontroly už prošel.
    - Save.
