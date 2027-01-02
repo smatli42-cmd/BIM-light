@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
+import { PodleDelky } from './tools/rozdeleni-testu.mjs';
 import { rozdelTesty } from './tools/testy-izolovane.mjs';
 
 /** Testy, které potřebují vlastní čisté načtení modulů. */
@@ -18,6 +19,9 @@ const setup = ['packages/core/src/testing/integrity-setup.ts', 'packages/mcp/src
 
 export default defineConfig({
   test: {
+    sequence: { sequencer: PodleDelky },
+    // V CI navíc délky nejdelších souborů, podklad pro rozdělení do částí.
+    ...(process.env['CI'] && { reporters: ['default', 'github-actions', './tools/delky-testu-vypis.mjs'] }),
     projects: [
       {
         // Kód se přeloží jednou pro celý proces (bývala to většina času kontrol), moduly programu se ale pro každý
