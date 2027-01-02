@@ -2,7 +2,7 @@
 
 Jedna obrazovka. Aktualizuje **koordinátor jednou denně**; pracovní sessions sem nepíšou (historie je v `git log`
 a v popisech PR, rozhodnutí oblastí v `docs/STAV-<oblast>.md`). Stav do 2026-12-09 včetně Hotovo, Otevřené
-a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2027-01-01.
+a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2027-01-02.
 
 ## Teď
 
@@ -60,6 +60,11 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2027-01-01.
   kóty na osu, vrstvu a rám, opravy z podkroví ([zkouška](revize/2027-01-01-zkouska-vydani-6.md));
   [co je nového](revize/2027-01-01-vydani-6-co-je-noveho.md). Soubory z vydání 1 až 5 otevře beze ztráty; soubor uložený ve
   vydání 6 vydání 5 neotevře.
+- **Vydání 7 pracovní verze (2. 1. 2027, formát 212, schválil uživatel):** Organizátor výkresů s názvem a seznamem pohledů
+  (`docs/STAV-obsah.md`), otočení kresby na výkresu, čára vrstvy v šedém řezu (`docs/editor-typu-skladby.md`), kóty v řezu na
+  vrstvy a šikmou střechu, *Skrýt kategorii*, čistší šedý řez a rychlejší kreslení (`docs/STAV-vykon.md`);
+  [co je nového](revize/2027-01-02-vydani-7-co-je-noveho.md), [zkouška](revize/2027-01-02-zkouska-novinek.md). Soubory
+  z vydání 1 až 6 otevře beze ztráty; soubor uložený ve vydání 7 vydání 6 neotevře.
 - **V `main` od 28. a 29. 12. 2026 (schváleno):** podhledy P7 zařízení, P8 výpis a IFC, P9 kazety, lamely a akustika –
   hotové a natrvalo zapnuté (`docs/STAV-podhledy.md`).
 - **V `main` od 30. 12. 2026 (schváleno týž den, „Náhledy ano“):** podhled v podkroví P10 (formát 197) a podhled popsaný slovy P11
@@ -78,12 +83,11 @@ a Chybělo: `docs/archiv/STAV-do-2026-12-09.md`. Poslední změna: 2027-01-01.
   [zastaralé výsledky](revize/2026-12-29-zastarale-vysledky.md), [zkušební stavby](revize/2026-12-29-zkusebni-stavby.md),
   [přenos a podklady](revize/2026-12-30-prenos-a-podklady.md), [situace a most](revize/2026-12-30-situace-a-most.md),
   [vzhled a 3D](revize/2026-12-30-vzhled-a-3d.md), [úklid a první kroky](revize/2026-12-30-uklid-a-prvni-kroky.md).
-- Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), pracovní verze …/BIM-light/prace/, CI ~15 min.
+- Web: https://smatli42-cmd.github.io/BIM-light/ (z `main`), pracovní verze …/BIM-light/prace/, CI ~8 min.
 
 ## Další krok (fronta, pořadí určuje uživatel s koordinátorem)
 
-0. **Teď na řadě (od 1. 1. 2027 večer):** kóty na hranice vrstev a líc šikmé střechy v řezu (formát 211) a skrytí celé
-   kategorie prvků v pohledu nebo v sadě; obojí nejdřív jako ukázka ke schválení.
+0. **Teď na řadě (od 2. 1. 2027):** kratší kontroly náhledů na GitHubu (schváleno 2. 1.), dál podle připomínek k vydání 7.
    Odloženo, dokud uživatel neřekne: situace S5, terén T3, základy Z5, zárubně O2, pouzdra O3.
 1. **Deska sleduje stěny** – DS1a, DS1b, DS2 hotové (`docs/STAV-desky.md`). K rozhodnutí: automatické
    prodloužení stěny k nosné desce; vazba střechy na obrys budovy.
