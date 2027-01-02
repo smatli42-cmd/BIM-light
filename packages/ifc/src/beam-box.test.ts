@@ -9,6 +9,7 @@ import { buildSample } from '../../core/src/samples/build.ts';
 import {
   BEAM_BOX_SCENE,
   BEAM_BOX_SLOPE_SCENE,
+  BEAM_BOX_PARTS_SCENE,
   BEAM_BOX_WIDTH_SCENE,
 } from '../../core/src/samples/scenes-kaslik.ts';
 import { exportIfcReport } from './export.ts';
@@ -56,6 +57,17 @@ describe('navrh-rovny-podhled / kaslík na trám v IFC', () => {
       const want = boxBodies(m, b).reduce((a, x) => a + meshVolume(x.mesh), 0);
       expect(file.body(Number(line?.expressID)).volume / want).toBeCloseTo(1, 2);
     }
+  });
+
+  it('STAV-kaslik / dvě ruční šířky 1: název s oběma šířkami a objem podle nich', () => {
+    const m = buildSample(BEAM_BOX_PARTS_SCENE, sequentialIds());
+    const file = read(exportIfcReport(m).text);
+    const [line] = file.lines(WebIFC.IFCCOVERING).filter((l) => l.PredefinedType?.value === 'MOLDING');
+    expect(line?.Name?.value).toBe('Kaslík na trám, šířka 256 / 437');
+    const want = solvedBoxes(m)
+      .flatMap((b) => boxBodies(m, b))
+      .reduce((a, x) => a + meshVolume(x.mesh), 0);
+    expect(file.body(Number(line?.expressID)).volume / want).toBeCloseTo(1, 2);
   });
 
   it('zkouška podkroví 31. 12. / šikmina až k čelu: objem kaslíku v IFC je objem jeho těles', () => {

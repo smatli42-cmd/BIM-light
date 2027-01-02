@@ -19,8 +19,12 @@ function beam(
   bottom: number,
   y: number,
   [x0, x1]: readonly [number, number],
+  profile?: { kind: 'rhs'; t: number },
 ): Id {
-  const [typeId = ''] = c.run('beamType.create', { name: `Trám ${width} × ${height} y${y}`, width, height });
+  const [typeId = ''] = c.run('beamType.create', {
+    ...{ name: `${profile ? 'Jekl' : 'Trám'} ${width} × ${height} y${y}`, width, height },
+    ...(profile && { profile }),
+  });
   const [id = ''] = c.run('beam.create', {
     ...{ storeyId: c.storeyId, role: 'beam', typeId, vAlign: 'bottom' },
     ...{ start: { x: x0, y, z: bottom }, end: { x: x1, y, z: bottom } },
@@ -160,5 +164,38 @@ export const BEAM_BOX_WIDTH_SCENE: Sample = {
     c.run('section.create', {
       ...{ start: vec(-1500, 4120), end: vec(11500, 4120), styleId, name: 'Řez podél oceli' },
     });
+  },
+};
+
+export const BEAM_BOX_PARTS_SCENE: Sample = {
+  key: 'kaslik-dve-sirky',
+  title: 'Kaslík dvou ručních šířek: 256 u trámu a 437 u oceli',
+  kind: 'scena',
+  date: '2027-01-02',
+  description:
+    'Podkroví se střechou 22° a rovným stropem 3 000. Trám pod stropem má ocel po obou stranách jen uprostřed délky. Kaslík má ' +
+    'šířku zadanou ručně zvlášť u trámu (oba konce 256) a u oceli (437). Zkus: 1) Klik na kaslík → Vlastnosti → Rozměr: pole ' +
+    '„u trámu“ a „u oceli“. 2) Přepiš jedno z nich, druhé zůstane. 3) Vrátit podle trámu u jedné části. 4) Posuň ocel podél ' +
+    'trámu – širší část jde s ní. 5) Obsah → Řezy: Řez u trámu a Řez u oceli. 6) Přidej &3d.',
+  build(c) {
+    attic(c);
+    const wood = beam(c, [160, 240], CLEAR - 150, 4000, [5000, 10150]);
+    const steel = [-120, 120].map((d) =>
+      beam(c, [80, 200], CLEAR - 150, 4000 + d, [6800, 8300], { kind: 'rhs', t: 6 }),
+    );
+    const [id] = c.run('beamBox.create', { beamIds: [wood, ...steel] });
+    c.run('beamBox.update', {
+      beamBoxIds: [id],
+      partWidths: [
+        { beamIds: [wood], width: 256 },
+        { beamIds: [wood, ...steel], width: 437 },
+      ],
+    });
+    const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Projekt')?.id;
+    for (const [x, name] of [
+      [6000, 'Řez u trámu'],
+      [7500, 'Řez u oceli'],
+    ] as const)
+      c.run('section.create', { start: vec(x, -1500), end: vec(x, 9500), styleId, name });
   },
 };

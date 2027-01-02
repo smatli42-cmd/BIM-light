@@ -100,3 +100,28 @@ Rozhodl Code (potvrdil uživatel 1. 1. 2027):
 6. Smazání trámů nechá kaslík na místě v jedné, největší šířce: osa bez trámu má jen jednu.
 7. Kde širší část už navazuje dnem na šikminu, sahá příčné čelo jen pod ni.
 8. Ve 3D zmizely čáry na švech mezi díly kaslíku, i u dosavadních kaslíků přes příčku.
+
+## Dvě ruční šířky (2. 1. 2027, čeká na schválení)
+
+Zadal uživatel 2. 1. 2027 („Kaslík dvou šířek“). Ukázka `kaslik-dve-sirky`, náhled `nahledy/kaslik-sirky`.
+
+- **Data** (formát 213): kaslík smí mít `partWidths` – šířku a trámy, které v té části leží. Starší kaslíky ji nemají a nemění se.
+- **Příkaz** `beamBox.update`: `partWidths` (`beamIds`, `width` nebo `auto`); `beamBox.list` vrací `parts` s názvem, trámy a šířkou.
+- **Kód:** části `beam-box/parts.ts`, zápis a přenos při změně trámů `beam-box/part-widths.ts`, názvy `beam-box/part-names.ts`.
+- **Testy:** `beam-box/part-widths`, `ai/scenario-kaslik`, `ifc/beam-box`, `ui/beam-box/part-widths` (panel).
+
+Rozhodl Code (k potvrzení):
+
+1. Část určují trámy, které v ní leží, ne vzdálenost od začátku. Oba konce se samotným trámem mají jedno společné pole a s ocelí
+   se posune i místo změny šířky. Dva samostatné kusy oceli na různých místech mají každý své pole („u oceli 1“, „u oceli 2“).
+2. Zadaná šířka se rozdělí na obě strany stejně jako u jedné ruční šířky, střed je střed šířky podle trámu v té části.
+3. Ocel, která na jedné straně začíná o kousek dřív než na druhé, není další část. Část se zadanou šířkou zůstane, i když je
+   kratší než 300 mm.
+4. Šířka po celé délce šířky částí zruší, i *Vrátit podle trámu* u pole *Šířka*. Opačně: má-li kaslík jednu ruční šířku a příkaz
+   zadá jen jednu část, ostatní si ji nechají.
+5. Smazaná ocel vezme s sebou i svou hodnotu. Vyměněná ocel ve stejném místě ji převezme, přidaná ocel jinde je podle trámu.
+6. Prodloužená ocel, která zakryje celý trám, hodnotu „u trámu“ jen schová; po zkrácení se vrátí. Zruší ji *Vrátit podle trámu*
+   u pole *Šířka*.
+7. Kontrola nově hlásí ruční šířku, do které se trám s obložením nevejde, u části i u jedné šířky po celé délce. Dosud hlásila
+   jen dno.
+8. Pole částí jsou jen u jednoho vybraného kaslíku; u víc kaslíků najednou je vidět jen řádek se šířkami.

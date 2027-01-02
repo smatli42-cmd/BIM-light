@@ -6,6 +6,7 @@ import { NumberInput } from '../NumberInput.tsx';
 import { mm, Row, Select } from '../infobox/beam-fields.tsx';
 import { Section } from '../infobox/Section.tsx';
 import { AutoNumber, same, tenth, type Part } from './box-fields.tsx';
+import { PartWidths } from './PartWidths.tsx';
 import { Ends, Gaps } from './BoxSides.tsx';
 
 function Size({ s, list, set }: Part) {
@@ -18,14 +19,14 @@ function Size({ s, list, set }: Part) {
   return (
     <Section
       title="Rozměr"
-      info="Šířka a dno se počítají z trámu, mezery a obložení. Kde je ocel nebo další trám jen na části délky, je tam kaslík širší. Přepsaná hodnota zůstane i po posunu trámu."
+      info="Šířka a dno se počítají z trámu, mezery a obložení. Kde je ocel nebo další trám jen na části délky, je tam kaslík širší a každá část má pod šířkou vlastní pole. Přepsaná hodnota zůstane i po posunu trámu."
     >
       {beams ? (
         <AutoNumber
           label="Šířka (mm)"
           testid="beambox-width"
           value={width}
-          manual={list.some((b) => b.box.width !== undefined)}
+          manual={list.some((b) => b.parts.some((p) => p.manual))}
           auto="podle trámu"
           rule={BOX_WIDTH}
           on={(width) => set({ width })}
@@ -42,6 +43,7 @@ function Size({ s, list, set }: Part) {
         </label>
       )}
       {widths?.includes('/') && <Row label="Šířky po délce" value={`${widths} mm`} testid="beambox-widths" />}
+      <PartWidths s={s} list={list} set={set} />
       <AutoNumber
         label="Dno nad podlahou (mm)"
         testid="beambox-bottom"
