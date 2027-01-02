@@ -87,3 +87,36 @@ Kóty ke skryté desce a otočený řez rozhodl koordinátor 2. 1. 2027, jsou v 
 
 1. Kóta na šikmině se píše na desetiny milimetru (3 029,9). Je to nastavení společné všem kótám sady: vyber kótu a v info
    boxu dej *Kótovací styl… › Desetinná místa*; 0 = celé milimetry.
+
+## Výstup: PDF, uložení a otevření (`main` e39cbea03)
+
+Zkoušelo se na vymyšlených domech s šikmou střechou, vikýřem a podkrovím: řez a půdorys na jednom listu A1 až A3, na šířku
+i na výšku, každá kresba jinak otočená, některé oříznuté. **Výsledek:** PDF se shoduje s obrazovkou, soubory drží. Jedna
+chyba kresby (zbytek obrysu u pozednice) je stejná na obrazovce i v PDF a čeká na opravu.
+
+| Co | Jak | Výsledek |
+|---|---|---|
+| Otočení 0 / 90 / 180 / 270, ořez, titulky, kóty, popisky, výplně, šrafy | 30 listů: body čar, výplní a textů z PDF proti kresbě | vše na svém místě, texty čitelné, nic neuříznuté ✓ |
+| Nic navíc v PDF | obráceně: každá čára v PDF proti kresbě | navíc jen přesahy vzoru šraf, které odřízne jejich ořez ✓ |
+| Obrazovka × PDF z webu | tři listy, snímek programu přes stránku PDF | shoda; liší se jen vyhlazení nejtenčích čar a drobný text ✓ |
+| Skrytá deska, kategorie střech a čára | tři domy | v PDF nejsou, kóty ke skryté desce a střeše také ne ✓ |
+| Šedý řez ve Studii | 21 ukázek při 1 000 bodech na palec i víc | žádná světlá spára ✓, zbytek obrysu viz níže |
+| Uložit a otevřít | 28 listů | kresba totožná ✓ |
+| Soubor z vydání 6 (formát 210) | 24 listů uložených přímo kódem vydání 6, obě verze jako PDF | Projekt, půdorysy a pohledy beze změny; ve Studii chybí jen čáry uvnitř šedé, které se mazaly záměrně ✓ |
+
+Trvalý test: `packages/mcp/src/pdf-export/all-lines.test.ts` (otočené a oříznuté kresby, skrytá střecha).
+
+**Chyba k opravě v `section/one-tone*.ts` (neopravováno, na souboru pracuje jiná session).** Šedý řez ve Studii, pozednice na
+pravé straně domu:
+
+- ukázka `zed-pozednice`, Řez A: nad pozednicí zůstal obrys zdi (8875; 1200)–(8875; 1281) a střechy (8875; 1281)–(9015; 1200).
+  Levá strana je čistá až na čárku 2 mm (1385; 1200)–(1387; 1201);
+- ukázka `venec`, Řez B: čárka střechy 2 mm (9013; 1201)–(9015; 1200), při silném peru je z ní černý trojúhelník.
+
+**Co program neumí, takže to nešlo zkoušet:**
+
+- **Export DXF neexistuje.** Program DXF jen čte (značky, zaměření). Body zadání o DXF proto zůstávají bez výsledku.
+- **Šikmý úhel kresby na listu:** jde jen 0, 90, 180 a 270°, stejně jako *Rotation on Sheet* v Revitu.
+
+**Postřeh:** obrys složený z více čar má v rohu při velkém zvětšení malý zářez (do poloviny tloušťky čáry), na obrazovce
+i v PDF stejně. Při tisku 1 : 1 jde o desetiny milimetru.
