@@ -4,6 +4,7 @@ import pc, { type MultiPolygon, type Ring } from 'polygon-clipping';
 import type { Vec2 } from '../geometry/index.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { clipped } from './clip-memo.ts';
+import { plainRect, rectClip } from './rect-clip.ts';
 import { snapped, welded, type ClipOp } from './robust-clip.ts';
 import { stitched } from './stitch.ts';
 
@@ -36,7 +37,7 @@ function fromMulti(m: MultiPolygon): PlanePolygon[] {
 
 /** Mnohoúhelník z obrysu; obrys bez plochy (méně než tři body) žádný nedá. */
 export const planePolygon = (outer: readonly Vec2[]): PlanePolygon[] =>
-  outer.length < 3 ? [] : fromMulti(clipped(pc.union, toMulti([{ outer, holes: [] }])));
+  outer.length < 3 ? [] : (plainRect(outer) ?? fromMulti(clipped(pc.union, toMulti([{ outer, holes: [] }]))));
 
 /** Víc otvorů než MANY se odečítá po dávkách – paměť knihovny roste s druhou mocninou počtu překrytých otvorů. */
 const MANY = 300;
@@ -78,7 +79,7 @@ export function differenceNear(
 /** Průnik s obdélníkem (výšková zóna). */
 export function clipRect(a: readonly PlanePolygon[], r: readonly Vec2[]): PlanePolygon[] {
   if (!a.length) return [];
-  return fromMulti(clipped(pc.intersection, toMulti(a), [[ring(r)]]));
+  return rectClip(a, r) ?? fromMulti(clipped(pc.intersection, toMulti(a), [[ring(r)]]));
 }
 
 /** Průnik dvou sad ploch (i s dírami). */
