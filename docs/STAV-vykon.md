@@ -4,6 +4,38 @@ Zdroj: `docs/revize/99-souhrn.md` (TOP 5, bod 3 „Překreslování“). Bod 3 j
 2026-12-03: **3a** mezipaměť hotové kresby (nálezy 54-1, 61-2, 45-2) a **3b** zbytek překreslování (58-1, 64-1,
 51-1, 52-4, 53-2, 65-1, 65-2, 54-2 a 52-3). K vyzkoušení: `?ukazka=dum`.
 
+## První kresba řezu, fasády a povrchy místností (RP3112-1, 2027-01-02)
+
+Medián ms, obě verze počítané zároveň na stejném počítači; před = `7078c37ef`. Velký model = 12 bytů, 100 místností.
+
+| Co | Dům před → po | Podkroví před → po | Velký model před → po |
+| --- | --- | --- | --- |
+| První řez po otevření | 344 → 312 | 575 → 462 | 444 → 375 |
+| Další řezy | 1 217 → 990 (7) | 760 → 584 (1) | 744 → 662 (1) |
+| První fasáda | 444 → 423 | 748 → 635 | 719 → 599 |
+| Další fasády (3) | 1 007 → 857 | 1 316 → 1 062 | 1 327 → 1 183 |
+| Povrchy místností od nuly | 85 → 75 | 68 → 58 | 164 → 144 |
+| Povrchy po posunu stěny | 20 → 19 | 18 → 16 | 79 → 66 |
+| Řez / fasáda po posunu stěny | 91 → 85 / 117 → 114 | 179 → 177 / 295 → 281 | 68 → 68 / 191 → 192 |
+
+Úplně první kresba po spuštění programu (studený start): 991 → 963, 1 568 → 1 395, 1 707 → 1 581 ms.
+
+O kolik by byl některý měřený případ pomalejší bez dané úpravy:
+
+- **Průniky ploch (32 %):** do knihovny jdou jen plochy, které se obdélníkem dotknou (`section/ring-box.ts`) a neleží celé
+  v jiné (`section/inner-rings.ts`); viditelná část stěny se počítá, jen když je líc k divákovi.
+- **Obdélníky (16 %):** průnik dvou obdélníků se spočítá přímo, na bit stejně jako knihovnou (`covering/rect-clip.ts`).
+- **Stěny nad podlahou (15 %):** hledají se jednou pro místnost, ne pro každý líc (`room/hanging.ts`).
+- **Skříně (11 %):** tělesa jednou pro všechny řezy a pohledy (`sharedBuild` v `solids-3d/scene-track.ts`).
+
+Zkoušené a vrácené (pod 10 %): smyčky v zakrývání hran (6–9 %), obal dílce (2–7 %). Otisk všech ukázek i velkého modelu,
+i po posunu a smazání stěny: 28 021 položek, 0 rozdílů; text IFC všech 339 modelů stejný.
+
+**Povrchy držené po místnostech – návrh, neuděláno.** Se vstupy zapsanými automaticky (`solids-3d/scene-track.ts`) vyšly
+povrchy od nuly o 74–151 % pomaleji a po posunu stěny 4× pomaleji: místnost čte přes stěny a střechy skoro celý dům.
+Muselo by se ručně vypsat, na čem místnost závisí (obrys, její stěny s výškou a otvory, střecha a podhled nad ní).
+Odhad: po posunu stěny ve velkém modelu asi polovina z 66 ms, v domě jen jednotky ms. Dokud to při práci nevadí, nevyplatí se.
+
 ## Zakrývání hran v řezu a pohledu (2027-01-02)
 
 **Nález:** ve víceplošné střeše bere přes polovinu času řezu a pohledu otázka „co je před touto hranou“ (`section/occlude.ts`).
@@ -369,8 +401,7 @@ Před = `main` `de681b309` (před 3. kolem); celý obsah = tělesa, povrchy mís
   a stěny pod její hranou. V domě se po posunu stěny znovu počítají už jen otvory posunutých stěn.
 - Ověřeno jednorázově na všech 312 ukázkách: po odebrání jednoho prvku od každého druhu je scéna stejná jako od začátku.
   Natrvalo hlídá `solids-3d/scene-narrow.test.ts` a `view3d/scene-inputs.test.ts`.
-- Zbývá: povrchy místností (`covering/surfaces.ts`, v domě asi 15 ms, ve velkém modelu 70 ms) se počítají pro všechny
-  místnosti. Držet je po místnostech chce znát jejich závislosti – práce na den v oblasti povrchů.
+- Povrchy místností se počítají pro všechny místnosti; zrychlené 2027-01-02, držení po místnostech viz RP3112-1 výše.
 
 ### Kratší kontroly na GitHubu (2. 1. 2027)
 

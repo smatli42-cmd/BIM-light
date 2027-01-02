@@ -329,5 +329,5 @@ potřebuje kresbu pohledu nebo řezu (*Popsat vše* v pohledu, vložení pohledu
 
 | ID | Dopad | Kat. | Co a kde |
 |---|---|---|---|
-| RP3112-1 | nízký | B | První kresba fasády nebo řezu domu trvá 0,5–2 s. Čas je rozprostřený: průniky ploch asi 30 % (`section/nearer.ts`, `covering/robust-clip.ts`), kusy nábytku asi 15 % (`section/furniture.ts`), zakrývání hran asi 25 % (`section/occlude.ts`). Další zrychlení by chtělo jiný postup, ne drobnou opravu. |
+| RP3112-1 | vyřešeno | B | ~~První kresba fasády nebo řezu domu trvá 0,5–2 s.~~ 2027-01-02: řezy o 9–23 %, fasády o 5–19 % a povrchy místností o 12–15 % rychlejší, kresba stejná (čísla v `docs/STAV-vykon.md`). Další zrychlení by chtělo jiný postup, ne drobnou opravu. |
 | RP3112-2 | vyřešeno | B | ~~Pas po vlastní obloukové čáře nemá mez úhlu, stěna ji má (350°); obří oblouk se v půdorysu kreslí asi 10 s.~~ 2027-01-01: Pas má stejnou mez jako stěna (350°, 1 km), hlídá se jen nově zadaná čára (`commands/footing/place-new.ts`). Test opakovatelnosti zátěžové zkoušky běží zase na všech příkazech. |
