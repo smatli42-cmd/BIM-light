@@ -34,6 +34,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'kóty',
     until: '2027-01-16',
   },
+  {
+    name: 'zaznam-padu',
+    description: 'po pádu programu lišta s posledním krokem a uložením záznamu',
+    owner: 'odolnost',
+    until: '2027-01-16',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

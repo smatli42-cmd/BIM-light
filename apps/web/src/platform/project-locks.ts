@@ -45,3 +45,34 @@ export async function openElsewhere(): Promise<ReadonlySet<string>> {
   const names = (all?.held ?? []).flatMap((l) => (l.name?.startsWith(prefix) ? [l.name] : []));
   return new Set(names.map((n) => n.slice(prefix.length)).filter((k) => !held.has(k)));
 }
+
+const runName = (run: string) => storageName(`bim-light-beh:${run}`);
+
+/** Zámek běhu stránky (záznam kroků): drží se do konce stránky, po pádu zmizí sám. */
+export async function holdRun(run: string): Promise<void> {
+  const api = locks();
+  if (!api) return;
+  await new Promise<void>((resolve) => {
+    api
+      .request(runName(run), () => {
+        resolve();
+        return new Promise<void>(() => undefined);
+      })
+      .catch(() => resolve());
+  });
+}
+
+/** Běhy otevřených karet; null = prohlížeč zámky neumí. */
+export async function liveRuns(): Promise<ReadonlySet<string> | null> {
+  const all = await locks()
+    ?.query()
+    .catch(() => undefined);
+  if (!all) return null;
+  const prefix = runName('');
+  // I zámek, o který karta teprve žádá: právě se spouští.
+  return new Set(
+    [...(all.held ?? []), ...(all.pending ?? [])].flatMap((l) =>
+      l.name?.startsWith(prefix) ? [l.name.slice(prefix.length)] : [],
+    ),
+  );
+}

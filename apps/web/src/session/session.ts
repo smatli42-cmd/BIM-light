@@ -28,6 +28,7 @@ import { plainText } from './plain-text.ts';
 import { readableError, readableNote } from './readable-error.ts';
 import { newStatusByView } from './new-status.ts';
 import { phaseNote } from './phase-note.ts';
+import { stepWatch } from './step-log/types.ts';
 import { checkStack, fallbackView } from './windows.ts';
 import { oneStep, redoStep, restartTool, undoStep } from './history.ts';
 import { editLocked } from './edit-lock.ts';
@@ -119,7 +120,7 @@ export class Session {
   constructor(model?: Model) {
     const newId = () => createGlobalId();
     const m = model ?? createEmptyProject(newId, 'Nový projekt');
-    this.editor = new Editor(m, { registry: this.registry, newId });
+    this.editor = new Editor(m, { registry: this.registry, newId, watch: stepWatch(this) });
     this.viewId = Object.keys(m.views)[0] as Id;
     this.wallTypeId = Object.values(m.wallTypes)[0]?.id ?? '';
     this.slab = newSlabDefaults(m);

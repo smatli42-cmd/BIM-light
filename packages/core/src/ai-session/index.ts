@@ -7,6 +7,7 @@ export * from './preview.ts';
 export * from './api-tools.ts';
 export * from './instructions.ts';
 export * from './ceiling-guide.ts';
+export * from './live-log.ts';
 export * from './live-protocol.ts';
 export * from './live-tools.ts';
 export * from './live-view-tools.ts';

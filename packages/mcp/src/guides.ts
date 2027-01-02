@@ -41,7 +41,7 @@ const APP_GUIDE = [
   'uživateli); čísla ber z stair_get / stair_check, u ostatních prvků z dotazů (command_run). Nejvýš tři kola oprav,',
   'pak stav předej uživateli. app_view, app_selection a app_editor (editor typu okna) mění jen pohled a výběr.',
   'V programu neukládáš: řekni uživateli Soubor › Uložit. Chyba disconnected = stránka se odpojila a dávka se',
-  'vrátila; nic dalšího nezapisuj, dokud se nepřipojí znovu (app_list, app_use). aborted = uživatel úpravu přerušil:',
+  'vrátila; nic dalšího nezapisuj, dokud se nepřipojí znovu (app_list, app_use). Pak app_log (při čem program skončil) a řekni to uživateli. aborted = uživatel úpravu přerušil:',
   'zeptej se ho, jak dál. project-changed = uživatel mezitím otevřel jiný projekt a nic se nezapsalo: app_state',
   'a zeptej se ho, kde pokračovat. busy = projekt upravuje okno AI v programu.',
 ].join(' ');

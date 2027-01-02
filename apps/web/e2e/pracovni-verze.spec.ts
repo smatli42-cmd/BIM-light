@@ -101,6 +101,13 @@ test(`${T}: kořen a prace na jedné doméně si nevidí projekty ani nastavení
   await page.waitForFunction(() => !!window.__bim);
   await expect(page.getByTestId('recovery-banner')).toBeVisible();
 
+  // Kořen má nastavení a záznam kroků své otevřené stránky (STAV-odolnost); starý záznam po obnovení uklidí.
+  const root = async (p: Page) =>
+    (await shared(p)).keys.filter((k) => !k.startsWith('bim-light-prace')).sort();
+  const own = ['bim-light.ui', expect.stringMatching(/^bim-light\.zaznam\./)];
+  await expect.poll(() => root(page)).toEqual(own);
+  const before = await root(page);
+
   const other = await context.newPage();
   await open(other, 'prace/');
   await expect(other.getByTestId('release-mark')).toHaveText(/^Pracovní verze/);
@@ -117,8 +124,9 @@ test(`${T}: kořen a prace na jedné doméně si nevidí projekty ani nastavení
   expect(all.databases).toEqual(expect.arrayContaining(['bim-light-prace-projekty', 'bim-light-projekty']));
   expect(all.locks).toContain(`bim-light-prace-projekt:${workId}`);
   expect(all.locks).not.toContain(`bim-light-projekt:${workId}`);
-  // Vše, co pracovní verze zapsala, má její jméno: v kořeni přibyl jen klíč nastavený testem.
-  expect(all.keys.filter((k) => !k.startsWith('bim-light-prace'))).toEqual(['bim-light.ui']);
+  // Vše, co pracovní verze zapsala (i její záznam kroků), má její jméno: v kořeni nic nepřibylo ani nezmizelo.
+  expect(await root(other)).toEqual(before);
+  expect(all.keys.filter((k) => k.startsWith('bim-light-prace.zaznam.'))).toHaveLength(1);
 });
 
 test(`${T}: bezpečný start, Obnovit rozhraní a poškozené nastavení fungují i na …/prace/`, async ({

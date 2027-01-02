@@ -11,6 +11,10 @@ export function setBoundaryReporter(r: Reporter) {
   reporter = r;
 }
 
+/** Záznam kroků se o pádu dozví vždy, i když hlášení převzal most. */
+let watcher: (error: unknown) => void = () => undefined;
+export const onBoundaryError = (fn: (error: unknown) => void) => void (watcher = fn);
+
 interface Props {
   /** Název části pro hlášku („Info box“, „3D okno“…). */
   name: string;
@@ -35,6 +39,7 @@ export class Guard extends Component<Props, State> {
   }
 
   override componentDidCatch(error: unknown) {
+    watcher(error);
     reporter(this.props.name, error);
   }
 

@@ -14,6 +14,7 @@ import { validate } from './schema.ts';
 import { History, type HistoryMark, type HistoryState } from './history.ts';
 import { CommandFailure, fail, type CommandError, type CommandResult } from './types.ts';
 import { copyParams } from './params-copy.ts';
+import { watched, type EditorWatch } from './watch.ts';
 import { coercePoints } from './schema-points.ts';
 import { nonFiniteChange, nonFiniteMessage } from '../model/non-finite.ts';
 import { sameContent } from '../model/unchanged.ts';
@@ -53,7 +54,11 @@ export interface EditorOptions {
   readonly newId: IdGenerator;
   readonly variant?: VariantRef;
   readonly historyLimit?: number;
+  /** Kdo se dozví o každém běhu (záznam kroků programu). */
+  readonly watch?: EditorWatch;
 }
+
+const passed = (r: { readonly ok: boolean }) => r.ok;
 
 export class Editor {
   private current: Model;
@@ -103,6 +108,10 @@ export class Editor {
 
   /** Spustí příkaz podle jména s parametry v JSON. Při chybě se model nezmění. */
   execute(name: string, input: unknown): ExecuteResult {
+    return watched(this.options.watch, 'command', name, () => this.apply(name, input), passed);
+  }
+
+  private apply(name: string, input: unknown): ExecuteResult {
     const { result, model } = this.compute(name, input);
     // Beze změny obsahu žádný krok Zpět a Znovu zůstane (fronta 01-19).
     if (result.ok && !sameContent(this.current, model))
@@ -115,6 +124,10 @@ export class Editor {
    * kroků, takže Zpět vrátí poslední úpravu a sadu nechá. Krok, na který příkaz nejde použít, zůstane.
    */
   executeQuiet(name: string, input: unknown, applies: (m: Model) => boolean = () => true): ExecuteResult {
+    return watched(this.options.watch, 'command', name, () => this.applyQuiet(name, input, applies), passed);
+  }
+
+  private applyQuiet(name: string, input: unknown, applies: (m: Model) => boolean): ExecuteResult {
     const { result, model } = this.compute(name, input);
     const def = this.options.registry.get(name);
     if (!result.ok || !def || sameContent(this.current, model)) return result;
@@ -189,7 +202,9 @@ export class Editor {
     const def = this.options.registry.get(name);
     if (!def || validate(def.params, params).length) return null;
     const key = `${name}|${JSON.stringify(this.variant)}|${JSON.stringify(params)}`;
-    return this.previews.take(this.current, key, () => this.tryRun(def, copyParams(params)));
+    return this.previews.take(this.current, key, () =>
+      watched(this.options.watch, 'preview', name, () => this.tryRun(def, copyParams(params)), Boolean),
+    );
   }
 
   /** Proč příkaz s otvorem neprojde, když náhled vrátil null; neznámý důvod = null. */
@@ -242,6 +257,10 @@ export class Editor {
 
   /** Spustí dotaz (jen čtení, bez Undo) podle jména s parametry v JSON. */
   query(name: string, input: unknown): QueryResult {
+    return watched(this.options.watch, 'query', name, () => this.ask(name, input), passed);
+  }
+
+  private ask(name: string, input: unknown): QueryResult {
     const def = this.options.registry.getQuery(name);
     if (!def) return { ok: false, error: { code: 'unknown-command', message: `Neznámý dotaz ${name}` } };
     const params = coercePoints(def.params, input);
@@ -287,11 +306,11 @@ export class Editor {
 
   /** Krok zpět; s hranicí jen ke značce (kroky z doby před ní zůstanou). */
   undo(floor?: HistoryMark | null): boolean {
-    return this.step(this.steps.undo(floor));
+    return watched(this.options.watch, 'history', 'undo', () => this.step(this.steps.undo(floor)), Boolean);
   }
 
   redo(floor?: HistoryMark | null): boolean {
-    return this.step(this.steps.redo(floor));
+    return watched(this.options.watch, 'history', 'redo', () => this.step(this.steps.redo(floor)), Boolean);
   }
 
   private step(model: Model | null): boolean {

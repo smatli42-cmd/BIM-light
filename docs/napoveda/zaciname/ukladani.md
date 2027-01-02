@@ -60,6 +60,18 @@ zvolil **Povolit při každé návštěvě**; jinak soubor radši znovu otevři.
   Stažených souborů) jako „Dům – před převodem (formát 186).bim“, teprve pak se soubor přepíše. Tahle záloha se nemaže.
 - **Soubor je z novější verze programu:** neotevře se a Uložit ho nepřepíše. Otevři ho v novější verzi.
 
+## Když program spadne
+
+Program si průběžně pamatuje posledních 50 kroků: jaký příkaz běžel, jak dlouho a kolik měl paměti. Po pádu se při
+dalším spuštění nahoře ukáže lišta **„Program minule skončil nečekaně“** s posledním krokem (zatím jen v adrese s `?flags=zaznam-padu`).
+
+- **Uložit záznam** stáhne malý soubor. Pošli ho tomu, kdo program opravuje. Názvy, texty ani rozměry z projektu
+  v něm nejsou a program ho sám nikam neposílá.
+- **Zavřít** lištu schová. Po běžném zavření, obnovení stránky nebo uspání počítače se neukáže. Když počítač vypneš hned
+  po práci, aniž bys program zavřel, ukázat se může.
+
+Práci po pádu vrátí nabídka obnovy. Zkus to na ukázce [Záznam po pádu](ukazka:zaznam-padu).
+
 ## Kopie souboru
 
 Variantu projektu často založíš kopií souboru na disku („Dům A.bim“ → „Dům B.bim“). Obě kopie mají uvnitř

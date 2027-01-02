@@ -114,6 +114,7 @@ describe(`${P} / část 4 – protokol a bezpečnost`, () => {
       'app.list',
       'app.use',
       'app.state',
+      'app.log',
       'app.capture',
       'app.view',
       'app.selection',

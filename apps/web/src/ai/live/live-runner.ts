@@ -17,7 +17,9 @@ import type { Session } from '../../session/session.ts';
 import { ownModel } from '../../session/project.ts';
 import { userEditing } from '../../session/user-editing.ts';
 import { cancelRunningDrag } from '../../interaction/plane-drag.ts';
+import { recordLive } from '../../session/step-log/install.ts';
 import { aiState } from '../ai-state.ts';
+import { liveLogReply } from './live-log.ts';
 import { liveCapture } from './live-capture.ts';
 import { liveAppState } from './live-state.ts';
 import { liveSelection, liveView } from './live-view.ts';
@@ -63,6 +65,7 @@ export const liveBatch = (s: Session): string | null => sessions.get(s)?.batchLa
 /** Nástroje rozhraní (M2): snímek, pohled, výběr – mění jen to, co program ukazuje (i během dávky). */
 const UI_TOOLS: Record<string, (s: Session, a: Record<string, unknown>) => ToolReply | Promise<ToolReply>> = {
   'app.state': (s) => ({ ok: true, data: liveAppState(s, liveBatch(s)) }),
+  'app.log': liveLogReply,
   'app.capture': liveCapture,
   'app.view': liveView,
   'app.selection': liveSelection,
@@ -85,6 +88,10 @@ export function runLiveCall(
   tool: string,
   args: Record<string, unknown>,
 ): ToolReply | Promise<ToolReply> {
+  return recordLive(s, LIVE_PAGE_TOOLS.has(tool) ? tool : 'app.neznámý', args, () => liveCall(s, tool, args));
+}
+
+function liveCall(s: Session, tool: string, args: Record<string, unknown>): ToolReply | Promise<ToolReply> {
   if (LIVE_PAGE_TOOLS.has(tool) && tool !== 'app.state' && UI_TOOLS[tool])
     return guarded(() => (UI_TOOLS[tool] as (typeof UI_TOOLS)[string])(s, args));
   const r = runLiveTool(s, tool, args);

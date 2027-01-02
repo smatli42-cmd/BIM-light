@@ -8,6 +8,7 @@ import { shownView, windowSection, windowSite } from '../../session/section-wind
 import type { Session } from '../../session/session.ts';
 import { active3d, is3DFocused, view3d } from '../../view3d/state.ts';
 import { aiState } from '../ai-state.ts';
+import { lastCrash } from './live-log.ts';
 import { drawingErrors } from './live-drawing-errors.ts';
 import { liveErrors } from './live-errors.ts';
 
@@ -75,6 +76,7 @@ export function liveAppState(s: Session, batch: string | null): LiveAppState {
     batch,
     aiWindow: aiState(s).status,
     counts,
+    ...lastCrash(s),
     ...withDrawing(liveErrors(), drawingErrors(s)),
   };
 }

@@ -57,6 +57,38 @@ smazat data webu. Zásady: základ 35 v `rozhodnuti-bim-light.md`, podrobně sek
 13. **Opravný příkaz zatím není** – oprava jen ručně (nápověda Kontrola modelu). Ukázky se při otevření
     nekontrolují (staví se příkazy a hlídá je test).
 
+## Záznam kroků a hlášení po pádu (2. 1. 2027, pokyn uživatele „Přidat záznam“)
+
+Podnět: program 2. 1. ve vydání 7 spadl a příčina se zpětně nedala zjistit (`STAV-vykon.md`). Scéna `?ukazka=zaznam-padu`.
+
+- **Záznam** (`apps/web/src/session/step-log/`, zápis `platform/step-log-store.ts`): posledních 50 kroků – příkaz, kdo ho
+  spustil, začátek, délka výpočtu a kreslení, paměť, druh pohledu, počet záznamů modelu, sestavení. Krok se zapíše před
+  spuštěním. K tomu chyby programu a zablokování nad 5 s. Běží vždy, bez přepínače.
+- **Lišta „Program minule skončil nečekaně“** za `?flags=zaznam-padu` (`ui/safe/CrashBanner.tsx`).
+- **AI:** `app_log` čte záznam pádu i tohoto běhu, `app_state › lastCrash` upozorní. Most si pamatuje, kdy se stránka
+  odpojila, při jakém volání a jak dlouho čekalo: `disconnects` v `app_list`, `app_state` a `app_log`.
+- **Testy:** `step-log/*.test.ts`, `live-log.test.ts`, `commands/watch.test.ts`, `late-calls.test.ts`, e2e
+  `zaznam-padu.spec.ts` (proces stránky se opravdu ukončí).
+- **Rychlost** (ukázkový dům, procesorový čas stránky, 6 dvojic bez / se záznamem): tažení stěny 200 pohybů medián
+  17,5 / 17,3 s, nejméně 8,6 / 8,2 s; 60 kót 3,3 / 3,6 s, nejméně 1,50 / 1,51 s. Počítač byl vytížený, rozdíl je menší
+  než rozptyl. Jeden zápis (7 KB) trvá 0,04 ms.
+
+Rozhodl Code (k potvrzení):
+
+1. **Co je pád:** běh, který se neoznačil za zavřený a jehož kartu už nikdo nedrží (zámek prohlížeče). Výjimky: skrytá
+   karta aspoň minutu bez práce (prohlížeč ji uspal) a viditelná aspoň 10 minut bez práce (vypnutý počítač). Nedoběhlý krok
+   je pád vždy. Vypnutí počítače do 10 minut po práci se proto může ohlásit jako pád.
+2. **Myš:** zapisují se příkazy, Zpět / Znovu a tažení (celé tažení jeden krok). Dotazy rozhraní jen nad 200 ms, kreslení
+   jich dělá stovky. Posun výřezu a přibližování se nezapisují.
+3. **Chyba se zapíše bez textu,** jen druh a místo v kódu: text chyby mohl nést název místnosti nebo popisek.
+4. Drží se jeden, nejnovější pád, nejdéle 14 dní. Zavřít schová lištu natrvalo, AI záznam přečte dál. Obnovit rozhraní ho
+   smaže.
+5. Odpojení si most pamatuje, dokud běží okno Claude Code; do souboru ho nepíše.
+6. Zablokování a paměť hlásí jen Chrome a Edge.
+7. Spuštění programu a otevření projektu jsou také kroky, takže zůstane i pád při otevírání.
+8. Když se záznam do úložiště nevejde, smaže se: chybějící záznam je lepší než falešné hlášení o pádu. Chyba záznamu
+   nikdy nezruší příkaz ani odpověď AI.
+
 ## Otevřené
 
 - ~~Ukládání projektu do IndexedDB podle sekce 17a~~ – hotovo 2026-11-29, viz `docs/STAV-ukladani.md`.

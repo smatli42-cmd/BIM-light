@@ -5,6 +5,7 @@
 // otevřený projekt (Nový / Otevřít vymění sezení, spojení zůstane).
 import { LIVE_PORTS, LIVE_RELOAD_TOOL, parseBridgeMessage, type ToolReply } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { recordLive } from '../../session/step-log/install.ts';
 import {
   forgetBridge,
   moveAgain,
@@ -175,10 +176,14 @@ function onCall(raw: string) {
   const run = (): Promise<void> | undefined => {
     if (ws !== socket || !current) return undefined;
     // Na odpověď už nikdo nečeká (AI dostala timeout): nepočítat ani nezapisovat.
-    if (m.until !== undefined && Date.now() > m.until) return undefined;
+    // Stav řekne mostu, že stránka zase odpovídá a volání přeskočila.
+    if (m.until !== undefined && Date.now() > m.until) return void sendStatus();
+    const s = current;
     // Načtení souboru po project_save mostu (není nástroj sady pro AI, starší stránka ho nezná).
     const r =
-      m.tool === LIVE_RELOAD_TOOL ? liveReload(current, m.args) : runLiveCall(current, m.tool, m.args);
+      m.tool === LIVE_RELOAD_TOOL
+        ? recordLive(current, m.tool, {}, () => liveReload(s, m.args))
+        : runLiveCall(current, m.tool, m.args);
     if (r instanceof Promise) return r.then(send);
     send(r);
     return undefined;

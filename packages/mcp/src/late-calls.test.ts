@@ -43,6 +43,8 @@ async function setup() {
     router,
     answer,
     close: () => closed(),
+    /** Stránka se ozvala, že zase běží. */
+    status: () => toBridge(JSON.stringify({ type: 'status', projectName: 'Hala', busy: false })),
     /** Zápis, na který stránka do konce lhůty neodpoví; vrátí jeho číslo. */
     late: async (args: Record<string, unknown>, tool = 'command_run') => {
       busy = true;
@@ -108,6 +110,35 @@ describe(P, () => {
     await s.late(WALL);
     s.close();
     expect(states(await s.router.callTool('app_list'))).toEqual(['unknown']);
+  });
+
+  it('STAV-odolnost / záznam kroků 3: most ví, kdy se stránka odpojila, při jakém volání a jak dlouho čekalo', async () => {
+    const s = await setup();
+    await s.router.callTool('command_run', OTHER);
+    expect(json(await s.router.callTool('app_state'))['disconnects']).toBeUndefined();
+    // Most už čekat přestal, stránka ale pořád počítá.
+    await s.late(WALL);
+    s.close();
+    const { disconnects } = json(await s.router.callTool('app_list')) as {
+      disconnects: { at: string; waiting: { tool: string; waitedMs: number }[] }[];
+    };
+    expect(disconnects).toHaveLength(1);
+    expect(Date.parse(disconnects[0]!.at)).toBeGreaterThan(0);
+    expect(disconnects[0]!.waiting.map((w) => w.tool)).toEqual(['wall.delete']);
+    expect(disconnects[0]!.waiting[0]!.waitedMs).toBeGreaterThanOrEqual(19);
+    expect(JSON.stringify(disconnects)).not.toContain('w1');
+  });
+
+  it('STAV-odolnost / záznam kroků 3: volání, které stránka po lhůtě přeskočila, se při odpojení neuvádí', async () => {
+    const s = await setup();
+    await s.late(WALL);
+    await new Promise((r) => setTimeout(r, 5));
+    s.status();
+    s.close();
+    const { disconnects } = json(await s.router.callTool('app_list')) as {
+      disconnects: { waiting: unknown[] }[];
+    };
+    expect(disconnects.map((d) => d.waiting)).toEqual([[]]);
   });
 
   it(`${P}: opožděné otevření dávky nezablokuje další dávku se stejným názvem`, async () => {

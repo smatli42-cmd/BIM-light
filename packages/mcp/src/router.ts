@@ -249,6 +249,7 @@ export class Router {
   private listing() {
     // Okno ještě nepracuje ve stránce: most „volá“ – uživatel pozná své okno v nabídce Připojit AI.
     const late = this.pages.late.rows(false);
+    const gone = this.pages.disconnects.rows();
     const calling = this.mode === 'file' && this.pages.port() ? this.call() : null;
     return {
       ...(calling ? { calling } : {}),
@@ -261,6 +262,7 @@ export class Router {
       ...(this.live?.fullError() ? { bridgeError: this.live.fullError() } : {}),
       apps: this.pages.list(),
       ...(late.length ? { lateCalls: late } : {}),
+      ...(gone.length ? { disconnects: gone } : {}),
     };
   }
 
@@ -338,9 +340,12 @@ export class Router {
       return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
     }
     const reply = this.bridge.reply(name, r.data, args);
-    if (name !== 'app.state') return reply;
+    if (name !== 'app.state' && name !== 'app.log') return reply;
+    const gone = this.pages.disconnects.rows();
+    const known = gone.length ? withField(reply, 'disconnects', gone) : reply;
+    if (name === 'app.log') return known;
     // Stránka odpovídá v pořadí, takže teď už je jasné, které opožděné zápisy proběhly.
     const late = this.pages.late.rows(true);
-    return late.length ? withField(reply, 'lateCalls', late) : reply;
+    return late.length ? withField(known, 'lateCalls', late) : known;
   }
 }

@@ -90,6 +90,8 @@ zadání; když ne, opraví ho (nejvýš tři kola, pak se zeptá tebe). Snímek
   program něco nezvládl, i když kresba vypadá dobře.
 - `app_state › lateCalls` – změny, na které program neodpověděl včas (dlouhý výpočet), a jestli se provedly.
   Stejnou změnu most podruhé nespustí, dokud to není jasné, takže se v modelu neobjeví dvakrát.
+- `app_log` – posledních 50 kroků programu. Když program spadne, AI z nich pozná, při čem skončil;
+  `disconnects` řekne, kdy se stránka odpojila a na co AI čekala. Názvy ani rozměry z projektu v záznamu nejsou.
 
 Typický postup: „v otevřeném projektu vyber schodiště, ukaž ho ve 3D a pošli mi snímek“, nebo „prodluž
 schodiště o stupeň a zkontroluj to snímkem“. Zkus to na ukázce [Most – snímek](ukazka:most-nazivo-snimek).

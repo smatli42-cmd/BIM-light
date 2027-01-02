@@ -5,6 +5,7 @@
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor, type ExecuteResult, type HistoryMark } from '../commands/editor.ts';
 import type { CommandRegistry, ToolDescription } from '../commands/registry.ts';
+import type { EditorWatch } from '../commands/watch.ts';
 import { createGlobalId } from '../ids/global-id.ts';
 import type { IdGenerator } from '../ids/index.ts';
 import type { Model, VariantRef } from '../model/types.ts';
@@ -35,6 +36,8 @@ export interface AiSessionOptions {
   readonly sessionTools?: readonly string[];
   /** Varianta modelu, ve které se pracuje (jako editor aplikace). */
   readonly variant?: VariantRef;
+  /** Pozorovatel vlastního editoru (záznam kroků). */
+  readonly watch?: EditorWatch;
   /** Editor, ve kterém se pracuje (most naživo, M1: živý editor aplikace); jinak vlastní nad modelem. */
   readonly editor?: Editor;
   /** Předpona kroků Zpět („AI: “): zápis mimo dávku = vlastní krok „AI: Schodiště“, dávka „AI: název“. */
@@ -75,6 +78,7 @@ export class AiSession {
   private readonly own: ReadonlySet<string>;
   private readonly variant: VariantRef | undefined;
   private readonly prefix: string;
+  private readonly watch: EditorWatch | undefined;
   private editor: Editor;
   private batch: { mark: HistoryMark; label: string } | null = null;
   private log = new WriteLog();
@@ -92,13 +96,14 @@ export class AiSession {
     this.names = new Set(options.toolset ?? STAIR_TOOLSET);
     this.own = new Set(options.sessionTools ?? OWN_TOOLS.map((t) => t.name));
     this.variant = options.variant;
+    this.watch = options.watch;
     this.prefix = options.stepPrefix ?? '';
     this.editor = options.editor ?? this.createEditor(model);
   }
 
   private createEditor(model: Model): Editor {
-    const variant = this.variant ? { variant: this.variant } : {};
-    return new Editor(model, { registry: this.registry, newId: this.newId, ...variant });
+    const more = { ...(this.variant && { variant: this.variant }), ...(this.watch && { watch: this.watch }) };
+    return new Editor(model, { registry: this.registry, newId: this.newId, ...more });
   }
 
   /** Zápisy, které změnily model (bez nanečisto, bez vrácených) – pro přehrání po Potvrdit (K6). */

@@ -15,6 +15,7 @@ import { initProject, refreshShapes, watchAutosave, type ProjectInit } from '../
 import { setCurrentSession } from '../session/current.ts';
 import { watchGroups } from '../session/group-watch.ts';
 import { Session } from '../session/session.ts';
+import { recordWork, startStepLog } from '../session/step-log/install.ts';
 import { installGlobalErrors } from '../ui/guard/global-errors.ts';
 import { applyPanelSizes, applyWindowSplit } from '../ui/panel-sizes.ts';
 import { openBeside, sampleFromUrl, SAMPLE_PARAM } from '../ui/samples/open.ts';
@@ -55,6 +56,10 @@ function prepareSolidKernel() {
 }
 
 function boot(model: Model | undefined, init: ProjectInit, fit: Fit, skipped: string[] = []): Boot {
+  return recordWork('project.boot', () => bootSession(model, init, fit, skipped));
+}
+
+function bootSession(model: Model | undefined, init: ProjectInit, fit: Fit, skipped: string[]): Boot {
   // AI, která ještě píše do předchozího projektu, končí s ním: návrh by se jinak uložil přes jeho novější stav.
   if (current) aiState(current).abort?.abort();
   const s = new Session(model);
@@ -76,6 +81,11 @@ function boot(model: Model | undefined, init: ProjectInit, fit: Fit, skipped: st
 /** První start: ukázka z adresy, v bezpečném režimu prázdný projekt (základ 35b). */
 export function startApp(): Boot {
   runEffectsWhenHidden();
+  void startStepLog(() => current?.changed());
+  return recordWork('app.start', openFirst);
+}
+
+function openFirst(): Boot {
   onPartOffline((text) => current?.toast(text, 'bad'));
   prepareSolidKernel();
   watchView3dDrawings(() => current?.changed());

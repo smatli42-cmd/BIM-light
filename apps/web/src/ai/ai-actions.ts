@@ -11,6 +11,7 @@ import { emptyUsage, modelById, addUsage } from './ai-models.ts';
 import { aiState, appContext, type AiState, type ChatLine } from './ai-state.ts';
 import { blockedByLock } from '../session/edit-lock.ts';
 import { historyChanged } from '../session/history.ts';
+import { stepWatch } from '../session/step-log/types.ts';
 import { userEditing } from '../session/user-editing.ts';
 import { liveBatch } from './live/live-runner.ts';
 
@@ -33,7 +34,9 @@ const say = (st: AiState, role: ChatLine['role'], text: string) => st.lines.push
 function ensureSession(s: Session, st: AiState): AiSession {
   if (!st.ai) {
     st.base = s.editor.model;
-    st.ai = new AiSession(st.base, { registry: s.registry, sessionTools: [], variant: s.editor.variant });
+    st.ai = new AiSession(st.base, {
+      ...{ registry: s.registry, sessionTools: [], variant: s.editor.variant, watch: stepWatch(s) },
+    });
   }
   return st.ai;
 }

@@ -40,6 +40,7 @@ import { WindowSplitter } from '../ui/layout/WindowSplitter.tsx';
 import { useSession } from '../ui/use-session.ts';
 import { Guard } from '../ui/guard/Guard.tsx';
 import { SafeModeBanner } from '../ui/safe/SafeModeBanner.tsx';
+import { CrashBanner } from '../ui/safe/CrashBanner.tsx';
 import { UpdateBanner } from '../ui/safe/UpdateBanner.tsx';
 import { FlagsBanner } from '../ui/safe/FlagsBanner.tsx';
 import { view3d } from '../view3d/state.ts';
@@ -167,6 +168,9 @@ function Shell({ boot }: { boot: Boot }) {
       <SafeModeBanner s={session} skipped={skipped} />
       <UpdateBanner s={session} />
       <FlagsBanner />
+      <Guard name="Hlášení po pádu">
+        <CrashBanner s={session} />
+      </Guard>
       <RecoveryBanner s={session} />
       <CopyBanner s={session} />
       <StorageBanner s={session} />

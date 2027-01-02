@@ -9,6 +9,7 @@ import {
   type LiveReply,
   type ToolReply,
 } from '@bim-light/core';
+import { callName, Disconnects, type Waiting } from './disconnects.ts';
 import { LateCalls } from './late-calls.ts';
 
 /** Spojení se stránkou (WebSocket nebo jeho náhrada v testu). */
@@ -58,6 +59,8 @@ interface Page {
   readonly background: boolean;
   readonly socket: PageSocket;
   readonly pending: Map<number, (r: ToolReply) => void>;
+  /** Volání bez odpovědi, i ta, na která už most čekat přestal. */
+  readonly asked: Map<number, Waiting>;
 }
 
 const DISCONNECTED: ToolReply = {
@@ -92,6 +95,8 @@ export class LivePages {
   private readonly pages = new Map<string, Page>();
   /** Zápisy bez včasné odpovědi a jak dopadly (app_state › lateCalls). */
   readonly late = new LateCalls();
+  /** Kdy se která stránka odpojila a co počítala. */
+  readonly disconnects = new Disconnects();
   private seq = 0;
   private callSeq = 0;
   /** Do kdy (ms) most „volá“ – stránka ho v nabídce Připojit AI zvýrazní; 0 = nevolá. */
@@ -135,6 +140,7 @@ export class LivePages {
       if (msg.type === 'hello') page = page ?? this.hello(socket, msg);
       else if (page && msg.type === 'status') {
         const { waiting, ...info } = page.info;
+        this.skipped(page);
         page.info = { ...info, ...projectOf(msg), busy: msg.busy };
         // Stálý most přestal volat: ostatní stránky se k němu už samy nepřipojí.
         if (waiting && this.options.stay) this.announce();
@@ -143,6 +149,8 @@ export class LivePages {
     socket.onClose(() => {
       if (!page) return;
       this.pages.delete(page.info.appId);
+      // Stránka, která most jen zkoušela nebo čekala na výběr, se neodpojila od práce.
+      if (!page.info.waiting) this.disconnects.add(page.info.appId, [...page.asked.values()]);
       for (const done of page.pending.values()) done(DISCONNECTED);
       page.pending.clear();
       this.late.closed(page.info.appId);
@@ -173,6 +181,7 @@ export class LivePages {
       background: !!msg.background,
       socket,
       pending: new Map(),
+      asked: new Map(),
     };
     this.pages.set(appId, page);
     socket.send(this.welcome());
@@ -222,9 +231,18 @@ export class LivePages {
     const fallback = { code: 'error', message: 'Chyba stránky' };
     const r: ToolReply = msg.ok ? { ok: true, data: msg.data } : { ok: false, error: msg.error ?? fallback };
     this.late.replied(page.info.appId, msg.id, r);
+    // Odpovídá v pořadí: na dřívější volání už neodpoví.
+    for (const id of page.asked.keys()) if (id <= msg.id) page.asked.delete(id);
+    this.skipped(page);
     const done = page.pending.get(msg.id);
     page.pending.delete(msg.id);
     done?.(r);
+  }
+
+  /** Stránka se ozvala: volání po lhůtě už nezačne, takže při odpojení nepočítala je. */
+  private skipped(page: Page) {
+    const now = Date.now();
+    for (const [id, w] of page.asked) if (w.until < now) page.asked.delete(id);
   }
 
   /** Port mostu naživo; 0 = port zavřený (otevře ho nástroj app_*) nebo obsazený. */
@@ -255,6 +273,8 @@ export class LivePages {
     const id = ++this.callSeq;
     this.late.sent(appId, id, tool, args);
     const ms = timeoutMs ?? this.options.timeoutMs ?? 60_000;
+    const since = Date.now();
+    page.asked.set(id, { tool: callName(tool, args), since, until: since + ms });
     return new Promise((resolve) => {
       const timer = setTimeout(() => {
         page.pending.delete(id);
@@ -265,7 +285,7 @@ export class LivePages {
         clearTimeout(timer);
         resolve(r);
       });
-      page.socket.send(JSON.stringify({ type: 'call', id, tool, args, until: Date.now() + ms }));
+      page.socket.send(JSON.stringify({ type: 'call', id, tool, args, until: since + ms }));
     });
   }
 

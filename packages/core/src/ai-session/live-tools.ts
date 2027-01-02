@@ -4,6 +4,7 @@
 // v nich spustí jen jméno z registru (sezení AI jiné odmítne).
 import type { ToolDescription } from '../commands/registry.ts';
 import { COMMAND_TOOLS } from './command-tools.ts';
+import { LIVE_LOG_TOOL } from './live-log.ts';
 import { LIVE_VIEW_TOOLS, type LiveAppError } from './live-view-tools.ts';
 import { SESSION_TOOLS, STAIR_TOOLSET, STANDARDS_CORE_TOOLS } from './toolset.ts';
 
@@ -53,11 +54,13 @@ export const LIVE_TOOLS: readonly ToolDescription[] = [
       'a počty prvků; errors = chyby programu od připojení (nejnovější poslední) a se source drawing co ' +
       'teď nejde spočítat nebo nakreslit (místnost bez plochy, prvek chybějící v otevřeném okně). Po zápisu ověř, že změna je ' +
       'v programu a že nepřibyla chyba. lateCalls = zápisy, na které program neodpověděl včas (chyba timeout), a jestli ' +
-      'se provedly: done / failed / skipped / waiting / unknown.',
+      'se provedly: done / failed / skipped / waiting / unknown. disconnects = kdy se stránka odpojila, při jakém volání a jak ' +
+      'dlouho čekalo; lastCrash = program minule skončil nečekaně (podrobně app_log).',
     inputSchema: EMPTY,
     readOnly: true,
     examples: [{}],
   },
+  LIVE_LOG_TOOL,
   ...LIVE_VIEW_TOOLS,
 ];
 
@@ -71,6 +74,7 @@ export const LIVE_PAGE_TOOLS: ReadonlySet<string> = new Set([
   ...SESSION_TOOLS.map((t) => t.name),
   ...COMMAND_TOOLS.map((t) => t.name),
   'app.state',
+  LIVE_LOG_TOOL.name,
   ...LIVE_VIEW_TOOLS.map((t) => t.name),
 ]);
 
@@ -107,4 +111,6 @@ export interface LiveAppState {
   /** Chyby programu od připojení (nejvýš LIVE_ERRORS_SHOWN, nejnovější poslední) a kolik jich bylo celkem. */
   readonly errors: readonly LiveAppError[];
   readonly errorCount: number;
+  /** Program minule skončil nečekaně: kdy a při jakém kroku (celý záznam app.log). */
+  readonly lastCrash?: { readonly at: string; readonly step: string };
 }

@@ -16,6 +16,7 @@ import { showTwoWindows } from '../session/ceiling-view.ts';
 import { blockedByLock } from '../session/edit-lock.ts';
 import { oneStep } from '../session/history.ts';
 import type { Session } from '../session/session.ts';
+import { stepWatch } from '../session/step-log/types.ts';
 import { userEditing } from '../session/user-editing.ts';
 import { createSend, describeApiError, isAbort, type AiSend } from './ai-client.ts';
 import { ToolRunner } from './ai-exec.ts';
@@ -96,6 +97,7 @@ export async function designCeiling(s: Session, p: CeilingWords, deps: { send?: 
   const was = s.editor.model;
   const ai = new AiSession(was, {
     ...{ registry: s.registry, toolset: CEILING_TOOLSET, sessionTools: [], variant: s.editor.variant },
+    watch: stepWatch(s),
   });
   const abort = new AbortController();
   // Stav okna AI drží stejný zámek jako rozhovor: souběžně nepíše okno ani připojená AI a jde to přerušit.

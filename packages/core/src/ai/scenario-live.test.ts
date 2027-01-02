@@ -65,3 +65,14 @@ describe(`AI scénář: navrh-most-nazivo / M2 – ověření snímkem`, () => {
     expect(validate(view!.inputSchema, { mode: '4d' })).not.toEqual([]);
   });
 });
+
+describe('AI scénář: STAV-odolnost / záznam kroků – program spadl', () => {
+  it('STAV-odolnost / záznam kroků 3: po odpojení app.list → app.use → app.log (poslední kroky), jen čtení', () => {
+    expect(LIVE_PAGE_TOOLS.has('app.log')).toBe(true);
+    const log = LIVE_TOOLS.find((t) => t.name === 'app.log');
+    expect(log?.readOnly).toBe(true);
+    for (const args of [{}, { steps: 50 }, ...(log?.examples ?? [])])
+      expect(validate(log!.inputSchema, args)).toEqual([]);
+    expect(validate(log!.inputSchema, { steps: 'vše' })).not.toEqual([]);
+  });
+});
