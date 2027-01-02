@@ -4,7 +4,7 @@
 import type { Model } from '../model/types.ts';
 import type { Section } from '../section/types.ts';
 import { roofLines } from '../section-dim/roof-lines.ts';
-import { layerThicknesses, layerZ } from './layers.ts';
+import { cutLayerZ, layerThicknesses, layerZ } from './layers.ts';
 import type { LevelTarget } from './targets.ts';
 
 interface Row {
@@ -46,7 +46,7 @@ export function layerTargets(model: Model, s: Section, rows: readonly Row[]): Le
         const z = layerZ(model, r.elementId, boundary);
         return z === null ? [] : [{ ref, z, u0: r.u0, u1: r.u1 }];
       }
-      const zAt = (u: number) => layerZ(model, r.elementId, boundary, { s, u });
+      const zAt = (u: number) => cutLayerZ(model, r.elementId, boundary, { s, u });
       const { u0, u1 } = roofSpan(model, s, r, boundary);
       const samples = [0.5, 0.25, 0.75, 0.05, 0.95].map((k) => zAt(u0 + k * (u1 - u0)));
       const z = samples.find((v) => v !== null);

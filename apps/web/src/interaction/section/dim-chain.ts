@@ -2,6 +2,7 @@
 // Směr u šikmé střechy volí panel nástroje nebo Tab; bez volby kolmo mezi rovnoběžnými čarami (jádro, naturalOrientation).
 import {
   alongOffset,
+  chainOffset,
   cross,
   dimPoints,
   footOffset,
@@ -218,11 +219,11 @@ export function chainParts(
   const { sec } = sp;
   if (!sec) return [];
   const refs = chainRefs(sp, chain, o);
-  const parts = refs
-    .slice(1)
-    .map((b, i) =>
-      sectionDimPoints(sp.s.model, sec, { orientation: o, a: refs[i] as SectionDimRef, b, offset }),
-    );
+  const parts = refs.slice(1).map((b, i) => {
+    const [first, a] = [refs[0] as SectionDimRef, refs[i] as SectionDimRef];
+    const own = chainOffset(sp.s.model, sec, o, [first, a], offset);
+    return sectionDimPoints(sp.s.model, sec, { orientation: o, a, b, offset: own });
+  });
   return parts.every((x) => x) ? (parts as [Vec2, Vec2][]) : [];
 }
 

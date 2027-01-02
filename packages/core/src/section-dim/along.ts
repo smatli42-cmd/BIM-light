@@ -7,7 +7,7 @@ import type { Section } from '../section/types.ts';
 import { viewShows } from '../view/hidden.ts';
 import type { SectionLineSnap } from './align.ts';
 import { isPointRef, pointOf, type DimPoint } from './line-ends.ts';
-import type { SectionDimension } from './types.ts';
+import type { SectionDimension, SectionDimOrientation, SectionDimRef } from './types.ts';
 
 type Placed = Pick<SectionDimension, 'orientation' | 'a' | 'b' | 'offset'>;
 
@@ -35,6 +35,19 @@ export function alongPoints(m: Model, s: Section, d: Placed): [Vec2, Vec2] | nul
 
 /** Kolmá vzdálenost bodu `p` od konce `a` (opak alongPoints). */
 export const alongOffset = (a: DimPoint, p: Vec2): number => (a.dir ? dot(sub(p, a.at), normal(a.dir)) : 0);
+
+/** `offset` úseku řetězu od konce `from`, aby ležel v jedné přímce s prvním úsekem od `first` (konce na různých vrstvách). */
+export function chainOffset(
+  m: Model,
+  s: Section,
+  o: SectionDimOrientation,
+  [first, from]: readonly [SectionDimRef, SectionDimRef],
+  offset: number,
+): number {
+  if (first === from) return offset;
+  const [p, q] = o === 'aligned' ? [pointOf(m, s, first), pointOf(m, s, from)] : [];
+  return p?.dir && q?.dir ? alongOffset(q, shift(p.at, normal(p.dir), offset)) : offset;
+}
 
 /** Kóty podél téže šikminy: jak daleko od konce `a` leží jejich čára. */
 export function alongRows(m: Model, sectionId: Id, a: DimPoint) {

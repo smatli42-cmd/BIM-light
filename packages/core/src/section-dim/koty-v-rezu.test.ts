@@ -133,6 +133,19 @@ describe(`${N} 3: kaslík na trám`, () => {
     expect(editor.model.sectionDims[width!]).toBeDefined();
   });
 
+  it(`${N} 5: výšková kóta dna kaslíku v půdorysu zmizí s kaslíkem`, () => {
+    const { editor, run } = boxes('kaslik');
+    const box = rows(editor)[0]!;
+    const storeyId = Object.values(editor.model.elements).find((e) => e.category === 'beam')!.storeyId;
+    const ref = { kind: 'edge', elementId: box.id, edge: 'bottom' };
+    const view = Object.values(editor.model.views).find((v) => v.storeyId === storeyId)!;
+    const [dim] = run('planLevelDim.create', { viewId: view.id, storeyId, ref, point: { x: 7000, y: 1150 } });
+    expect(editor.model.planLevelDims[dim!]).toBeDefined();
+    run('selection.delete', { beamBoxIds: [box.id] });
+    expect(editor.model.planLevelDims[dim!]).toBeUndefined();
+    expect(checkIntegrity(editor.model)).toEqual([]);
+  });
+
   it(`${N} 3: kaslík dvou šířek má v každém řezu šířku toho místa`, () => {
     const { editor, byName } = boxes('kaslik-sirka');
     const width = (name: string, id: Id) => {
@@ -215,6 +228,42 @@ describe(`${N} 4: podél šikminy a po hřebeni`, () => {
     f.run('roofType.addLayer', { typeId: f.roofType, index: n, layer });
     expect(f.model.sectionDims[id]!.a).not.toEqual(was);
     expect(f.model.sectionDims[id]!.a).toEqual(ends(f, f.sec, n + 1)[0].ref);
+  });
+
+  it(`${N} 4: řetěz podél šikminy mezi konci různých vrstev leží v jedné přímce`, () => {
+    const f = roofFixture();
+    const n = Math.max(...dimPoints(f.model, section(f, f.sec)).map((p) => p.line?.boundary ?? 0));
+    const [[a, c], [b]] = [ends(f, f.sec), ends(f, f.sec, n)];
+    const ids = f.run('sectionDim.create', {
+      ...{ sectionId: f.sec, a: c.ref, b: b.ref, chain: [c.ref], offset: 700, orientation: 'aligned' },
+    });
+    const dir = a.dir!;
+    const across = ids.flatMap((id) =>
+      sectionDimPoints(f.model, section(f, f.sec), f.model.sectionDims[id]!)!.map(
+        (p) => (p.y - c.at.y) * dir.x - (p.x - c.at.x) * dir.y,
+      ),
+    );
+    expect(across).toHaveLength(4);
+    for (const d of across) expect(d).toBeCloseTo(700, 3);
+  });
+
+  it(`${N} 5: nový roh obrysu přečísluje roviny, kóta po spádu zůstane na své straně střechy`, () => {
+    const f = roofFixture();
+    const id = along(f, f.sec, ends(f, f.sec));
+    const was = valueOf(f.model, id)!;
+    const roof = () => {
+      const r = f.model.elements[f.roof]!;
+      if (r.category !== 'roof') throw new Error('střecha chybí');
+      return r;
+    };
+    const { outline } = roof();
+    const vertex = f.model.sectionDims[id]!.a;
+    // Obrys začne od jiného rohu, takže každá hrana dostane jiné číslo.
+    const turned = [...outline.slice(1), outline[0]!];
+    const edges = [...roof().edges.slice(1), roof().edges[0]!];
+    f.run('roof.setOutline', { roofId: f.roof, outline: turned, edges });
+    expect(f.model.sectionDims[id]!.a).not.toEqual(vertex);
+    expect(valueOf(f.model, id)).toBeCloseTo(was, 3);
   });
 
   it(`${N} 4: délka šikmého trámu (krokve) mezi jeho konci`, () => {

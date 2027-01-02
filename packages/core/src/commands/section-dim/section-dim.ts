@@ -4,7 +4,7 @@
 import type { Id } from '../../ids/index.ts';
 import type { Model } from '../../model/types.ts';
 import { alignedRows } from '../../section-dim/align.ts';
-import { alongRows } from '../../section-dim/along.ts';
+import { alongRows, chainOffset } from '../../section-dim/along.ts';
 import { isPointRef, pointOf } from '../../section-dim/line-ends.ts';
 import { lineRun } from '../../section-dim/layer-lines.ts';
 import { naturalOrientation, refDirections, settlePlaces } from '../../section-dim/layer-targets.ts';
@@ -183,6 +183,8 @@ export const sectionDimCreate = defineCommand<{
     const layer = sectionAnnotationLayer(model, model.sections[p.sectionId], p.annotationLayerId);
     let m = model;
     const created: Id[] = [];
+    const s = sectionOf(model, p.sectionId);
+    const first = refs[0] as SectionDimRef;
     for (let i = 1; i < refs.length; i++) {
       const d: SectionDimension = {
         id: ctx.newId(),
@@ -190,7 +192,7 @@ export const sectionDimCreate = defineCommand<{
         orientation,
         a: refs[i - 1] as SectionDimRef,
         b: refs[i] as SectionDimRef,
-        offset,
+        offset: chainOffset(model, s, orientation, [first, refs[i - 1] as SectionDimRef], offset),
         annotationLayerId: layer,
         locked: false,
       };

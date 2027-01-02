@@ -96,7 +96,8 @@ export class SectionDimMode implements Mode {
     const { s } = this.sp;
     const got = this.points;
     const value = got ? sectionDimValue(s.model, got.sec, got.dim) : null;
-    if (!got || value === null) return;
+    // Délku podél šikminy určuje sklon a přesah, číslem ji přepsat nejde.
+    if (!got || value === null || isAlong(got.dim)) return;
     const { dim } = got;
     const { world, screen } = this.start;
     if (!onNumber && !atDimNumber(this.sp, dim, world)) return;

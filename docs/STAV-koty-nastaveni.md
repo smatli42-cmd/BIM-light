@@ -175,7 +175,8 @@ mezi koncovými body, Archicad kóta podél šikminy.
 3. **Délka po spádu** se měří mezi konci téže nebo rovnoběžné čáry, kóta leží podél ní. Číslo přepsat nejde, mění ho
    sklon, přesah nebo konec trámu.
 4. **Střecha za řezem:** horní hrana = nejvyšší hřeben, spodní = nejnižší hrana okapu; líce krytiny a skladby se měří na
-   okapu, nebo na hraně štítu v místě kliku.
+   okapu, nebo na hraně štítu v místě kliku. Hotová kóta na líc střechy, kterou řez už neřeže, se
+   dřív nekreslila, teď ukáže viditelnou hranu.
 5. **Bok kaslíku u šikminy** je místo, kde na ní končí viditelné dno, ne skrytá výplň za ním. Výškovou kótu má jen dno.
 6. **Nejde zatím:** hřeben v půdorysu (chtělo by změnu formátu; hřeben se kótuje v pohledu), nižší hřebeny
    složené střechy a nároží výškovou kótou.
