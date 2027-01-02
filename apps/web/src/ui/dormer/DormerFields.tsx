@@ -5,7 +5,8 @@ import { NumberInput } from '../NumberInput.tsx';
 import type { NumberLimits } from '../kit/typed-number.ts';
 
 const LIMITS: Readonly<Record<string, NumberLimits>> = Object.fromEntries(
-  Object.entries(DORMER_LIMITS).map(([k, [min, max]]) => [k, { min, max }]),
+  // Odstup od okapu se zadává jen u čela na střeše, a to před okap nesmí.
+  Object.entries(DORMER_LIMITS).map(([k, [min, max]]) => [k, { min: k === 'eaveDistance' ? 0 : min, max }]),
 );
 const FRONT_LABEL: Record<string, string> = { roof: 'Na střeše', facade: 'V líci fasády' };
 const EAVE_LABEL: Record<string, string> = { roof: 'Jako typ střechy', hollow: 'Dutý bedněný' };

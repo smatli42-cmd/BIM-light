@@ -26,6 +26,8 @@ export function checkSettings(m: Model, s: DormerSettings): DormerSettings {
     const v = s[key as keyof typeof DORMER_LIMITS];
     if (!Number.isFinite(v) || v < lo || v > hi) fail('invalid', `${key} musí být ${lo}–${hi}`);
   }
+  if (s.front === 'roof' && s.eaveDistance < 0)
+    fail('invalid', `eaveDistance u čela na střeše musí být 0–${DORMER_LIMITS.eaveDistance[1]}`);
   if (!m.dormerTypes?.[s.typeId]) fail('not-found', `Typ vikýře ${s.typeId} neexistuje`);
   return s;
 }

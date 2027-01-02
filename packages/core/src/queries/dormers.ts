@@ -1,5 +1,6 @@
 // Dotaz na vikýře (prvky stavby 15): nastavení, díly po klíčích, zámky, okna v čele a spočítané výšky –
 // AI vidí stejné hodnoty jako info box (základ 6, 15).
+import { composePlan, type ComposePlan } from '../commands/dormer/compose-plan.ts';
 import { S } from '../commands/schema.ts';
 import type { Model } from '../model/types.ts';
 import { dormerElements, dormerHoles } from '../dormer/generate.ts';
@@ -90,6 +91,19 @@ export const dormerList = defineQuery<{ dormerId?: string; roofId?: string }, un
           ...sizes,
         };
       }),
+});
+
+export const dormerComposePlan = defineQuery<{ elementId: string }, ComposePlan>({
+  name: 'dormer.composePlan',
+  label: 'Odchylky dílů od vikýře',
+  description:
+    'Co by udělalo dormer.compose s confirm: true pro díl elementId odpojeného vikýře; nic nemění. state: ready = díly ' +
+    'sedí, confirm = ukaž odchylky uživateli a počkej na souhlas, blocked = složit nejde, důvod v problem. aligned = ' +
+    'díly, které se srovnají podle vikýře, manual = díly, které zůstanou ruční, jak jsou. diffs: name míra, now dnes, ' +
+    'after podle vikýře, diff rozdíl, unit mm nebo °. lost = co by se ztratilo (prázdné = nic).',
+  group: 'Střecha',
+  params: S.object({ elementId: S.id }, ['elementId']),
+  run: (m, p) => composePlan(m, p.elementId),
 });
 
 const wallInfo = (m: Model, id: string) => ({

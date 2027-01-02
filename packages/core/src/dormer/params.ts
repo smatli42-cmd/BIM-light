@@ -60,7 +60,8 @@ export const DORMER_FIELDS: readonly DormerField[] = [
   num(
     'eaveDistance',
     'Odstup od okapu',
-    'vodorovně od referenční čáry okapu hlavní střechy k vnějšímu líci čela (mm)',
+    'vodorovně od referenční čáry okapu hlavní střechy k vnějšímu líci čela (mm); záporný jen u čela v líci fasády, ' +
+      'které stojí před okapem',
   ),
   {
     key: 'roofTo',

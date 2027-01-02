@@ -14,7 +14,7 @@ import { roofLayerOffsets, roofLayers } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { insidePoly } from '../roof-frame/spec.ts';
 import { dormerSpec, type DormerSpec } from './dormer-type.ts';
-import { dormerDepths, maxDormerWidth } from './side-room.ts';
+import { builtDepth, dormerDepths, maxDormerWidth } from './side-room.ts';
 import { DORMER_LIMITS, type Dormer } from './types.ts';
 
 export interface DormerGeometry {
@@ -181,7 +181,12 @@ function placeProblem(
 /** Geometrie vikýře, nebo text chyby (rovina neexistuje, vikýř nevychází do roviny, strmý sklon). */
 export function dormerGeometry(model: Model, roof: Roof, d: Dormer): DormerGeometry | string {
   const g = unplacedGeometry(model, roof, d);
-  return typeof g === 'string' ? g : (placeProblem(g) ?? g);
+  if (typeof g === 'string') return g;
+  const problem = placeProblem(g);
+  if (!problem) return g;
+  // Ručně upravená střecha smí končit dřív, než vychází: pak rozhoduje, kam díly doopravdy sahají.
+  const vHole = builtDepth(model, d, g);
+  return vHole === null ? problem : (placeProblem({ ...g, vHole }) ?? g);
 }
 
 /** Totéž bez kontroly, že se vikýř do roviny střechy vejde (proč nejde složit zpět, compare.ts). */

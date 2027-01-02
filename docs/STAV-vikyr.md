@@ -52,6 +52,12 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
   (`dormer/recognize.ts`), míry se přečtou z nich (`dormer/measure.ts`), v souboru není nic nového. Jiný díl zůstane se
   zámkem, chybějící program pojmenuje a nic nezmění. Hlídá `dormer/compose.test.ts`, AI `ai/scenario-slozit-vikyr.test.ts`.
 
+### Složit zpět na vikýř s odchylkami (přání z praxe, 2027-01-02) – `?flags=slozit-odchylky&ukazka=slozit-odchylky`, čeká na schválení
+
+- Nesedí-li díly, okno ukáže díl, dnešní míru, míru podle vikýře a rozdíl; složí se až tlačítkem. AI: první volání `dormer.compose`
+  vrátí seznam (podrobně dotaz `dormer.composePlan`), druhé s `confirm: true` složí. Formát dat se nemění. `dormer/deviations.ts`,
+  `dormer/own-roof.ts`, hlídá `dormer/deviations.test.ts` a `ai/scenario-slozit-vikyr.test.ts`.
+
 ### Rovný podhled vikýře (docs/navrh-podkrovi-detaily.md 4, 2027-01-01) – scéna `?ukazka=podhled-vikyre`
 
 - Vikýř › *Rovný podhled* (výchozí vypnuto) a *Světlá výška* (2 500). Podhled je díl vikýře, ale zároveň běžný podhled:
@@ -320,6 +326,15 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
     jeden řádek (počet = boky, délka = součet).
 36. **Dutý okap v typu střechy u nároží a úžlabí (2027-01-01):** nárožní a úžlabní krokev končí na líci fasády jako ostatní
     krokve, dutina je bez dřeva i v rozích.
+37. **Složit zpět na vikýř s odchylkami (2027-01-02, k potvrzení):** meze jsou tři. **10 mm** = nepřesnost kreslení, vikýř ji srovná; větší
+    posun je záměr a díl zůstane ruční. **300 mm** u zadního konce bočnice, protože je schovaný ve skladbě střechy. **600 mm** = víc než
+    obvyklý přesah střechy vikýře; kdo obkreslí střechu až po okap, má stěny právě o přesah od jejího kraje, dál už stojí jiná stěna
+    a program složení odmítne. Mez 600 se netýká toho, co jde složit i bez potvrzení (nejvýš tři jiné díly).
+    - Střecha vikýře se vztahuje k lícům stěn: obrys a přesahy se přepíšou, tvar zůstane. Čelo v líci fasády proto smí stát až 500 mm před
+      okapem (`eaveDistance` od −500, jen příkazem), čelo na střeše ne.
+    - Vikýř s ruční střechou, která končí dřív, než vychází, se posuzuje podle toho, kam díly doopravdy sahají. *Vrátit generátoru*
+      u něj odmítne s důvodem, dřív by nechal díly bez zámku a nespočítané.
+    - Zůstalo-li by ručních všech pět dílů, složení se odmítne, vikýř by neměl co řídit.
 
 ## Otevřené
 

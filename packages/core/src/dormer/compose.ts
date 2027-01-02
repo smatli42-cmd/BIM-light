@@ -22,9 +22,9 @@ import { dormerPieces, type DormerPieces } from './recognize.ts';
 import type { Dormer, DormerPart } from './types.ts';
 
 /** Menší rozdíl polohy je zaokrouhlení, ne ruční úprava (mm). */
-const TOL = 1;
+export const TOL = 1;
 
-const nearly = (a: number, b: number) => Math.abs(a - b) <= TOL;
+export const nearly = (a: number, b: number) => Math.abs(a - b) <= TOL;
 const samePoints = (a: readonly Vec2[], b: readonly Vec2[]) =>
   a.length === b.length && a.every((p) => b.some((q) => dist(p, q) <= TOL));
 
@@ -65,7 +65,7 @@ function sameRoof(a: Roof, b: Roof, eave: number): boolean {
 }
 
 /** Které nalezené díly jsou jiné než spočítané. */
-const changedParts = (p: DormerPieces) => (built: DormerParts) => {
+export const changedParts = (p: DormerPieces) => (built: DormerParts) => {
   const wall = (key: 'front' | 'cheekA' | 'cheekB') =>
     built.walls.some((w) => w.generator?.key === key && sameWall(p[key], w)) ? [] : [key];
   const out: DormerPart[] = [...wall('front'), ...wall('cheekA'), ...wall('cheekB')];
@@ -75,7 +75,7 @@ const changedParts = (p: DormerPieces) => (built: DormerParts) => {
 };
 
 /** Typ vikýře podle skladeb dílů: nejbližší z projektu, jinak nový. */
-function withType(m: Model, p: DormerPieces, newId: IdGenerator): { model: Model; typeId: Id } {
+export function withType(m: Model, p: DormerPieces, newId: IdGenerator): { model: Model; typeId: Id } {
   const known = bestType(m, p);
   if (known) return { model: m, typeId: known };
   const mark = nextDormerMark(m);
@@ -156,6 +156,33 @@ export interface Composed {
   readonly kneeWhole: boolean;
 }
 
+/** Dá dílům vazbu na vikýř `x`; díly v `locked` zůstanou ručně upravené, ostatní dopočítá generátor. */
+export function linkDormer(
+  model: Model,
+  p: DormerPieces,
+  x: Measured,
+  locked: readonly DormerPart[],
+  newId: IdGenerator,
+): Composed {
+  const link = (key: DormerPart) => ({
+    generator: { generatorId: x.dormer.id, locked: locked.includes(key), key },
+  });
+  const { gaps, removed } = linkedGaps(model, x, p.main.storeyId);
+  const elements = (['front', 'cheekA', 'cheekB', 'roof'] as const).map((k) => ({ ...p[k], ...link(k) }));
+  let m = putSlabOpenings(putElements(model, elements), [{ ...p.hole, ...link('hole') }]);
+  m = putOpenings(m, gaps);
+  const { dormer, ceiling } = withCeiling(m, { ...x.dormer, removed });
+  if (ceiling) m = { ...m, ceilings: { ...m.ceilings, [ceiling.id]: ceiling } };
+  m = { ...m, dormers: { ...m.dormers, [dormer.id]: dormer } };
+  return {
+    model: generateDormer(m, dormer, newId),
+    dormer,
+    locked,
+    ceilingLocked: !!ceiling?.generator?.locked,
+    kneeWhole: removed.length > 0,
+  };
+}
+
 /** Složí vikýř z dílů, ke kterým patří `id`; text = proč to nejde (model se nemění). */
 export function composeDormer(model: Model, id: Id, newId: IdGenerator): Composed | string {
   const p = dormerPieces(model, id);
@@ -168,21 +195,5 @@ export function composeDormer(model: Model, id: Id, newId: IdGenerator): Compose
   if (x.problem) return `${x.problem}. ${shorterRoof(p, x)}${why()}`.trim();
   if (x.changed.length > 3)
     return `Díly k sobě jako vikýř nesedí: liší se víc než tři z pěti (${x.changed.length}). ${why()}`;
-  const link = (key: DormerPart) => ({
-    generator: { generatorId: x.dormer.id, locked: x.changed.includes(key), key },
-  });
-  const { gaps, removed } = linkedGaps(t.model, x, p.main.storeyId);
-  const { dormer, ceiling } = withCeiling(t.model, { ...x.dormer, removed });
-  const elements = (['front', 'cheekA', 'cheekB', 'roof'] as const).map((k) => ({ ...p[k], ...link(k) }));
-  let m = putSlabOpenings(putElements(t.model, elements), [{ ...p.hole, ...link('hole') }]);
-  m = putOpenings(m, gaps);
-  if (ceiling) m = { ...m, ceilings: { ...m.ceilings, [ceiling.id]: ceiling } };
-  m = { ...m, dormers: { ...m.dormers, [dormer.id]: dormer } };
-  return {
-    model: generateDormer(m, dormer, newId),
-    dormer,
-    locked: x.changed,
-    ceilingLocked: !!ceiling?.generator?.locked,
-    kneeWhole: removed.length > 0,
-  };
+  return linkDormer(t.model, p, x, x.changed, newId);
 }

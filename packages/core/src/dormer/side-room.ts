@@ -44,6 +44,23 @@ export function maxDormerWidth(g: Place): number | null {
   return half > 0 ? Math.floor(2 * half - 0.01) : null;
 }
 
+/**
+ * Hloubka, do které díly sahají, když je střecha vikýře ručně upravená (zámek) a končí dřív, než vychází ze sklonu
+ * a výšky; null = není. Bočnice a otvor se počítají jen tehdy, když je dělá generátor.
+ */
+export function builtDepth(m: Model, d: Dormer, g: DormerGeometry): number | null {
+  const part = (key: string) => (e: { generator?: Roof['generator'] }) =>
+    e.generator?.generatorId === d.id && e.generator.key === key;
+  const roof = Object.values(m.elements).find(part('roof'));
+  if (roof?.category !== 'roof' || !roof.generator?.locked) return null;
+  const end = Math.max(...roof.outline.map((q) => dot(g.edge.n, q) - g.edge.c));
+  const free = (e: { generator?: Roof['generator'] } | undefined) => !!e && !e.generator?.locked;
+  const cheek = ['cheekA', 'cheekB'].some((k) => free(Object.values(m.elements).find(part(k))));
+  const hole = free(Object.values(m.slabOpenings).find(part('hole')));
+  const depth = Math.max(end, cheek ? g.vCheek : 0, hole ? g.vJoin : 0);
+  return depth < g.vHole ? depth : null;
+}
+
 /** Upozornění: boční přesah střechy vikýře přechází přes nároží nebo úžlabí na sousední rovinu. */
 export function sideOverhangNotes(model: Model, roof: Roof, d: Dormer, g: DormerGeometry): string[] {
   const v = dormerDepths(g)[1];

@@ -113,19 +113,19 @@ export interface Measured {
 const better = (a: Measured, b: Measured) =>
   !a.problem === !b.problem ? a.changed.length < b.changed.length : !a.problem;
 
-/** Vikýř s mírami z dílů; text = geometrie nevychází vůbec (`changedParts` řekne, které díly se liší). */
-export function measureDormer(
+/** Všechny zkoušené polohy až po první, která sedí celá; text = geometrie nevychází vůbec. */
+export function measureAll(
   m: Model,
   p: DormerPieces,
   base: Pick<Dormer, 'id' | 'status' | 'variant'> & { readonly typeId: Id },
   changedParts: (built: DormerParts) => DormerPart[],
-): Measured | string {
+): Measured[] | string {
   const ids = {
     ...{ front: p.front.id, cheekA: p.cheekA.id, cheekB: p.cheekB.id },
     ...{ roof: p.roof.id, hole: p.hole.id },
   };
   let problem = 'Díly netvoří pultový vikýř';
-  let best: Measured | null = null;
+  const all: Measured[] = [];
   for (const at of places(p)) {
     const { typeId, ...rest } = base;
     const first: Dormer = {
@@ -153,8 +153,14 @@ export function measureDormer(
     const changed = changedParts(parts);
     const placed = dormerGeometry(m, p.main, dormer);
     const now = { dormer, geometry, parts, changed, ...(typeof placed === 'string' && { problem: placed }) };
-    if (!best || better(now, best)) best = now;
+    all.push(now);
     if (!changed.length && !now.problem) break;
   }
-  return best ?? problem;
+  return all.length ? all : problem;
+}
+
+/** Vikýř s mírami z dílů; text = geometrie nevychází vůbec (`changedParts` řekne, které díly se liší). */
+export function measureDormer(...args: Parameters<typeof measureAll>): Measured | string {
+  const all = measureAll(...args);
+  return typeof all === 'string' ? all : all.reduce((best, x) => (better(x, best) ? x : best));
 }

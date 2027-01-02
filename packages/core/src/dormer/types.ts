@@ -106,7 +106,8 @@ export const DORMER_LIMITS = {
   width: [600, 60000],
   frontBase: [-1000, 5000],
   frontHeight: [300, 5000],
-  eaveDistance: [0, 30000],
+  /** Záporný jen u čela v líci fasády: čelo stojí před okapem (zateplená fasáda před nosnou zdí). */
+  eaveDistance: [-500, 30000],
   slope: [3, 45],
   ridgeDrop: [0, 3000],
   overhangFront: [0, 1500],

@@ -187,6 +187,7 @@ export * as scenes_skryt_kategorii from './scenes-skryt-kategorii.ts';
 export * as scenes_skryt_v_sade from './scenes-skryt-v-sade.ts';
 export * as scenes_skupiny_schodiste from './scenes-skupiny-schodiste.ts';
 export * as scenes_skupiny from './scenes-skupiny.ts';
+export * as scenes_slozit_odchylky from './scenes-slozit-odchylky.ts';
 export * as scenes_slozit_vikyr from './scenes-slozit-vikyr.ts';
 export * as scenes_sparorez_3d from './scenes-sparorez-3d.ts';
 export * as scenes_spolecne_dily from './scenes-spolecne-dily.ts';

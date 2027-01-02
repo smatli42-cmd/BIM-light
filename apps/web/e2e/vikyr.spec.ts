@@ -165,3 +165,26 @@ test('návrh podkroví 4 / vikýř: odpojený vikýř jde z vybraného čela slo
   await page.keyboard.press('Control+z');
   await expect.poll(count).toBe(0);
 });
+
+test('složit s odchylkami 1, 2 / vikýř: seznam odchylek, potvrzení a jeden krok Zpět', async ({ page }) => {
+  await page.goto('?ukazka=slozit-odchylky&flags=slozit-odchylky');
+  const count = () => page.evaluate(() => Object.keys(window.__bim?.model().dormers ?? {}).length);
+  await expect(page.getByTestId('tool-select')).toBeVisible();
+  await page.getByTestId('tool-select').click();
+  // Čelo vikýře šířky 3 600 na severní straně, vedle okna.
+  await clickAt(page, 18300, 19000);
+  await page.getByTestId('dormer-compose').click();
+  await expect(page.getByTestId('dormer-deviations-aligned')).toContainText('Levá bočnice');
+  await expect(page.getByTestId('dormer-deviations-aligned')).toContainText(/61,9\s?mm/);
+  await expect(page.getByTestId('dormer-deviations-lost')).toContainText('Nic se neztratí');
+  expect(await count()).toBe(0);
+  await page.getByTestId('dormer-deviations-cancel').click();
+  await expect(page.getByTestId('dormer-deviations')).toBeHidden();
+  expect(await count()).toBe(0);
+  await page.getByTestId('dormer-compose').click();
+  await page.getByTestId('dormer-deviations-ok').click();
+  await expect.poll(count).toBe(1);
+  await expect(page.getByTestId('dormer-width')).toHaveValue(/3\s?600/);
+  await page.keyboard.press('Control+z');
+  await expect.poll(count).toBe(0);
+});

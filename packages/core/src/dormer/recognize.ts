@@ -18,7 +18,7 @@ import type { SlabOpening } from '../slab-opening/types.ts';
 import type { Wall } from '../wall/types.ts';
 
 /** O kolik smí být ručně posunutý díl jinde, aby se ještě poznal (mm). */
-const NEAR = 300;
+export const NEAR = 300;
 
 export interface DormerPieces {
   readonly main: Roof;
@@ -98,7 +98,7 @@ function pointsOf(m: Model, id: Id): readonly Vec2[] {
 }
 
 /** Odpojená střecha vikýře, ke které díl `id` patří. */
-function dormerRoofOf(m: Model, id: Id): Found | null {
+function dormerRoofOf(m: Model, id: Id, near = NEAR): Found | null {
   const roofs = allRoofs(m).filter((r) => !r.generator && shedEave(r) >= 0);
   const own = roofs.find((r) => r.id === id);
   if (own) return hostOf(m, own);
@@ -108,7 +108,7 @@ function dormerRoofOf(m: Model, id: Id): Found | null {
     // Otvor sahá i pod přesah před čelem, podhled nekončí až u zadní hrany.
     if (!m.elements[id]) return fit(pts, r.outline) > FIT;
     const lines = roofEdgeLines(r);
-    return pts.every((p) => lines.every((l) => inward(l, p) > -NEAR));
+    return pts.every((p) => lines.every((l) => inward(l, p) > -near));
   };
   const wall = m.elements[id];
   if (wall?.category === 'wall' && !wall.roofAttach && !wall.roofBase) return null;
@@ -154,21 +154,25 @@ function missingText(
   roofId: Id,
   walls: Readonly<Record<'front' | 'cheekA' | 'cheekB', Nearest>>,
   noHole: boolean,
+  near: number,
 ): string {
   const lost = (['front', 'cheekA', 'cheekB'] as const).filter((k) => !walls[k].wall);
   const names = [...lost.map((k) => PART_NAMES[k]), ...(noHole ? [PART_NAMES.hole] : [])];
   const why = lost.flatMap((k) => {
-    const text = whyNot(m, roofId, walls[k].all, NEAR);
+    const text = whyNot(m, roofId, walls[k].all, near);
     return text ? [`${partTitle(k)}: ${text}`] : [];
   });
   return [`Chybí ${names.join(', ')}`, ...why].join('. ');
 }
 
-/** Najde díly vikýře, ke kterému patří `id`; text = proč to nejde. Levá a pravá je při pohledu na čelo zvenku. */
-export function dormerPieces(m: Model, id: Id): DormerPieces | string {
+/**
+ * Najde díly vikýře, ke kterému patří `id`; text = proč to nejde. Levá a pravá je při pohledu na čelo zvenku.
+ * `near` = jak daleko od kraje střechy vikýře smí stěna stát (mm).
+ */
+export function dormerPieces(m: Model, id: Id, near = NEAR): DormerPieces | string {
   if ((m.elements[id] ?? m.slabOpenings[id] ?? m.ceilings[id])?.generator)
     return 'Díl už patří vikýři nebo jinému generátoru, skládat není co';
-  const found = dormerRoofOf(m, id);
+  const found = dormerRoofOf(m, id, near);
   if (!found)
     return 'Chybí střecha vikýře: nad vybraným dílem není samostatná pultová střecha nad otvorem v hlavní střeše';
   const { roof, main, edgeIndex } = found;
@@ -187,18 +191,18 @@ export function dormerPieces(m: Model, id: Id): DormerPieces | string {
       const d = score(x);
       return d !== null && d <= LOOK ? [{ w: x.w, d, length: x.length }] : [];
     });
-    const fits = all.filter((x) => x.d <= NEAR && isUnder(x.w, roof, main)).sort((a, b) => a.d - b.d);
+    const fits = all.filter((x) => x.d <= near && isUnder(x.w, roof, main)).sort((a, b) => a.d - b.d);
     return { wall: fits[0]?.w, all };
   };
   const front = nearest((x) =>
-    x.across < 0.02 && x.length < s1 - s0 + 2 * NEAR && x.s > s0 && x.s < s1 ? Math.abs(x.v - v0) : null,
+    x.across < 0.02 && x.length < s1 - s0 + 2 * near && x.s > s0 && x.s < s1 ? Math.abs(x.v - v0) : null,
   );
   const cheek = (s: number) =>
-    nearest((x) => (x.across > 0.98 && x.v > v0 - NEAR && x.v < v1 + NEAR ? Math.abs(x.s - s) : null));
+    nearest((x) => (x.across > 0.98 && x.v > v0 - near && x.v < v1 + near ? Math.abs(x.s - s) : null));
   const [cheekA, cheekB] = [cheek(s0), cheek(s1)];
   const hole = holeUnder(m, roof, main.id);
   if (!front.wall || !cheekA.wall || !cheekB.wall || !hole)
-    return missingText(m, roof.id, { front, cheekA, cheekB }, !hole);
+    return missingText(m, roof.id, { front, cheekA, cheekB }, !hole, near);
   const own = { front: front.wall, cheekA: cheekA.wall, cheekB: cheekB.wall };
   return { main, edge, edgeIndex, roof, eave: shedEave(roof), ...own, hole };
 }

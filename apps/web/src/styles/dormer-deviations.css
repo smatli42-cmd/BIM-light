@@ -1,0 +1,17 @@
+/* Okno Díly se od vikýře liší: seznam odchylek po dílech. */
+.deviations {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  border-collapse: collapse;
+}
+.deviations th,
+.deviations td {
+  padding: 0.2rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.deviations .num {
+  text-align: right;
+  white-space: nowrap;
+}

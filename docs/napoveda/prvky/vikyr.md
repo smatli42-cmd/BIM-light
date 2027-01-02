@@ -91,6 +91,18 @@ zvenku.
 
 Zkus si to ve scéně [Složit zpět na vikýř](ukazka:slozit-vikyr).
 
+**Složit s odchylkami** (zatím ve zkoušení): když díly nesedí, program nejdřív ukáže seznam odchylek a nic nezmění. U každého
+dílu je dnešní míra, míra podle vikýře a rozdíl.
+
+- **Srovná se podle vikýře:** nepřesnost do 10 mm, zadní konec bočnice schovaný ve střeše do 300 mm a obrys střechy vikýře
+  nakreslený až po okraj přesahu. Viditelný tvar střechy se nezmění.
+- **Zůstane ruční, jak je:** větší posun, jiný typ stěny, otvor jiného tvaru, střecha, která končí dřív. Takový díl vikýř
+  nepřepisuje.
+
+Tlačítko *Složit s odchylkami* vikýř složí, jeden krok Zpět vrátí všechno. Okna, skladby, obklady, kóty a popisky zůstanou.
+Liší-li se nějaká míra o víc než 600 mm, chybí-li díl nebo se vikýř do střechy nevejde, složit nejde a program napíše proč.
+Vyzkoušej ve scéně [Složit vikýř s odchylkami](ukazka:slozit-odchylky).
+
 ## Typ vikýře
 
 **Typ vikýře** určuje tvar a **skladby dílů**: typ stěny čela, typ stěny bočnic a typ střechy vikýře

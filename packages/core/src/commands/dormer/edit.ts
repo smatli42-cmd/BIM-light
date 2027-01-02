@@ -140,6 +140,9 @@ export const dormerRestore = defineCommand<{ dormerId: Id }>({
   run(model, p, ctx) {
     const d = { ...dormerOfId(model, p.dormerId), removed: [] };
     const m = lockAll({ ...model, dormers: { ...model.dormers, [d.id]: d } }, d, false);
+    // Vikýř, který se do roviny vejde jen s kratší ruční střechou: bez zámku by díly nikdo nepočítal.
+    const geo = dormerGeometry(m, roofOf(m, d.roofId), d);
+    if (typeof geo === 'string') return fail('invalid', `Vrátit generátoru nejde. ${geo}`);
     return { model: generateDormer(m, d, ctx.newId) };
   },
 });

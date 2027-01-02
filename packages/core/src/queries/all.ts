@@ -102,7 +102,7 @@ import { electroLegendQuery } from './electro-legend.ts';
 import { roofList, roofPlanes, roofTypeList } from './roofs.ts';
 import { beamList, beamTypeList, sectionModelPoint, sectionSnapPoint, beamEndsQuery } from './beams.ts';
 import { roofFrameList, roofFramePreview, roofFrameTrusses } from './roof-frames.ts';
-import { dormerList, dormerTypeList } from './dormers.ts';
+import { dormerComposePlan, dormerList, dormerTypeList } from './dormers.ts';
 import { stairCheck, stairGet } from './stair-skeleton.ts';
 import { stairContextQuery } from './stair-context.ts';
 import { stairPropose } from './stair-propose.ts';
@@ -206,6 +206,7 @@ export const CORE_QUERIES = [
   beamList,
   roofFrameList,
   dormerList,
+  dormerComposePlan,
   dormerTypeList,
   stairList,
   stairGet,
