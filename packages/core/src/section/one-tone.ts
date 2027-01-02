@@ -16,7 +16,8 @@ import { simplePieces } from './pieces.ts';
 
 const KINDS = new Set(['wall', 'slab', 'roof']);
 // Obrys jde jedním tahem přes víc prvků, takže o něm nerozhoduje prvek ze zdroje, jen co leží po stranách.
-const ROLES = new Set(['obrys', 'pohledová hrana', 'zakrytá hrana']);
+// Hrana tvaru = zlom líce téhož prvku, třeba koruna zdiva pod vytaženou izolací.
+const ROLES = new Set(['obrys', 'pohledová hrana', 'zakrytá hrana', 'hrana tvaru']);
 /** Jak daleko od čáry se na obou stranách zkouší výplň (mm); menší mezera mezi kusy je zaokrouhlení. */
 const SIDE = 0.3;
 /** Kratší zbytek rozdělené čáry (mm) by byl jen tečka. */

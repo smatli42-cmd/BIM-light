@@ -212,6 +212,57 @@ function plateFront() {
   return { m: model, sec: sec.id, plate: plate!, rider: rider! };
 }
 
+/**
+ * Čelo 440 = izolace 140 + zdivo 300 nepřipojené ke střeše 3°: zdivo končí pod pozednicí 160 × 140 (110 od izolace, 30 od
+ * vnitřního líce), izolace (povrch, kontaktní zateplení) jde o 150 výš do skladby střechy, jejíž izolace leží na zdivu, a zahýbá za volný konec zdi.
+ */
+function loweredMasonry() {
+  const TOP = 2470;
+  const f = fixture();
+  const source = f.type('Obvodová zateplená 465');
+  const [typeId] = f.run('wallType.duplicate', { typeId: source, name: 'Čelo 440' }) as [Id];
+  const height = { baseStoreyId: f.storeyId, baseOffset: 0, top: { kind: 'height', value: TOP } };
+  const front = f.line({ x: 6000, y: 0 }, { x: 0, y: 0 }, { typeId, height });
+  const roofType = Object.values(f.model.roofTypes).find(
+    (t) => t.name === 'Šikmá střecha, pálená krytina',
+  )?.id;
+  f.run('roof.create', {
+    ...{ storeyId: f.storeyId, typeId: roofType, shape: 'shed', slope: 3, refOffset: TOP + 40, overhang: 0 },
+    rect: { a: { x: -500, y: -1000 }, b: { x: 6500, y: 4000 } },
+  });
+  // Izolace střechy leží přímo na koruně zdiva a obtéká pozednici.
+  const ceiling = Object.values(f.model.slabTypes).find((t) => t.slabFunction === 'ceiling')!;
+  const thickness = f.model.compositions[ceiling.compositionId]!.layers.reduce((t, l) => t + l.thickness, 0);
+  f.run('slab.create', {
+    ...{ storeyId: f.storeyId, typeId: ceiling.id, topOffset: TOP + thickness },
+    rect: { a: { x: 0, y: -300 }, b: { x: 6000, y: 1000 } },
+  });
+  const [plate] = f.run('beam.onWall', { wallIds: [front], align: 'center' }) as [Id];
+  const [sec] = f.run('section.create', { start: { x: 3000, y: -3000 }, end: { x: 3000, y: 3000 } }) as [Id];
+  const type = f.model.wallTypes[typeId]!;
+  const bands = type.bands.map((b) => ({
+    ...b,
+    layers: b.layers.flatMap((l) => {
+      if (l.function === 'core') return [{ ...l, thickness: 300 }];
+      return l.function === 'insulation'
+        ? [{ ...l, thickness: 140, extendTop: 150, function: 'finish' as const }]
+        : [];
+    }),
+  }));
+  const beam = f.model.elements[plate]!;
+  if (beam.category !== 'beam') throw new Error('pozednice není trám');
+  // Střed pozednice 190 od izolace, tedy 110 od vnitřního líce zdi.
+  const at = (q: typeof beam.start) => ({ ...q, y: -110, z: TOP });
+  const size = { ...f.model.beamTypes[beam.typeId]!, width: 160, height: 140 };
+  const m: Model = {
+    ...f.model,
+    wallTypes: { ...f.model.wallTypes, [typeId]: { ...type, bands } },
+    beamTypes: { ...f.model.beamTypes, [beam.typeId]: size },
+    elements: { ...f.model.elements, [plate]: { ...beam, start: at(beam.start), end: at(beam.end) } },
+  };
+  return { m, sec, plate, top: TOP };
+}
+
 describe(`${P} – pozednice ve střeše`, () => {
   it(`${P}: pod pozednicí nezůstane kousek spáry, obrys pozednice ano`, () => {
     const { m, sec, plate, rider } = plateFront();
@@ -231,6 +282,25 @@ describe(`${P} – pozednice ve střeše`, () => {
       ])
         expect(onLine(d, q)).toBe(true);
     }
+  });
+
+  it(`${P}: zdivo snížené pod pozednici nemá ve střeše svou korunu, pozednice má obrys celý`, () => {
+    const { m, sec, plate, top } = loweredMasonry();
+    const d = toneDrawing(m, sec, 'Studie');
+    const ring = d.fills.filter((f) => f.id === plate).flatMap((f) => f.ring);
+    const [x0, x1] = [Math.min(...ring.map((q) => q.x)), Math.max(...ring.map((q) => q.x))];
+    expect([x1 - x0, Math.min(...ring.map((q) => q.y))]).toEqual([160, top]);
+    const solid = d.fills.filter((f) => f.id !== plate).map((f) => f.id);
+    expect(innerLines(d, solid)).toEqual([]);
+    for (const q of [
+      { x: x0, y: top + 70 },
+      { x: x1, y: top + 70 },
+      { x: (x0 + x1) / 2, y: top },
+      { x: (x0 + x1) / 2, y: top + 140 },
+    ])
+      expect(onLine(d, q)).toBe(true);
+    // V Projektu koruna zdiva zůstane.
+    expect(toneDrawing(m, sec, 'Projekt').lines.some((l) => l.role === 'hrana tvaru')).toBe(true);
   });
 
   it(`${P}: pořadí prvků nemění řez domu ani vikýře`, () => {
