@@ -33,7 +33,8 @@ export const scheduleLookQuery = defineQuery<{ scheduleId: string }, unknown>({
   label: 'Vzhled výkazu',
   description:
     'Vzhled výkazu, jak se kreslí: styl, odchylka od něj (over; chybí = žádná), výsledné hodnoty look a rozměry ' +
-    'tabulky na papíře v mm (sloupce x0–x1, řádky, width, height; karty a legendy bez tabulky je nemají).',
+    'tabulky na papíře v mm (sloupce x0–x1, word = nejmenší šířka, při které se slova nedělí, řádky, width, height; ' +
+    'karty a legendy bez tabulky je nemají).',
   group: 'Výkazy',
   params: S.object({ scheduleId: S.id }, ['scheduleId']),
   run(m, p) {

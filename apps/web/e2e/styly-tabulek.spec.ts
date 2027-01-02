@@ -51,6 +51,32 @@ test(`${T} 4: tažení hrany zúží sloupec jedním krokem Zpět, dvojklik ho p
   expect(Number(await width.inputValue())).toBeGreaterThan(30);
 });
 
+test(`${T} 4: tah hrany se přichytí na nejdelší slovo, s Alt ne`, async ({ page }) => {
+  await start(page);
+  const at = await edgeOf(page, 'name');
+  const word = await page.evaluate(() => {
+    const s = Object.values(window.__bim!.model().schedules).find((x) => x.name === 'Tabulka místností')!;
+    const r = window.__bim!.query('schedule.look', { scheduleId: s.id }) as {
+      table: { columns: { key: string; word?: number }[] };
+    };
+    return r.table.columns.find((c) => c.key === 'name')!.word!;
+  });
+  const k = (await page.getByTestId('table-look-table').boundingBox())!.width / 200;
+  const x = at.x - (28 - word) * k;
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(x + 4, at.y, { steps: 5 });
+  const tip = page.getByTestId('table-look-tip');
+  await expect(tip).toContainText('podle nejdelšího slova');
+  await page.keyboard.down('Alt');
+  await page.mouse.move(x + 5, at.y);
+  await expect(tip).not.toContainText('nejdelšího');
+  await page.keyboard.up('Alt');
+  await page.mouse.move(x + 3, at.y);
+  await page.mouse.up();
+  expect((await schedule(page)).look?.over?.columns?.['rooms:name']?.width).toBe(word);
+});
+
 test(`${T} 4: tažení řádku a pole v mm mění výšku všech řádků`, async ({ page }) => {
   await start(page);
   const table = (await page.getByTestId('table-look-table').boundingBox())!;

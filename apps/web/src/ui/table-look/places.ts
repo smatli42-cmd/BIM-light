@@ -22,6 +22,8 @@ export interface Edge {
   readonly size: number;
   readonly min: number;
   readonly max: number;
+  /** Šířka, při které se slova sloupce ještě nedělí: tah se na ni přichytí. */
+  readonly word?: number;
 }
 
 /** Jak daleko od hrany jde chytit (mm), nejméně 5 px. */
@@ -49,7 +51,10 @@ export function edgeAt(v: SchedulePreview, p: Point): Edge | null {
   if (!t || p.y > MARK || p.y < -t.height - ROW_REACH) return null;
   const col = nearest(t.columns, (c) => Math.abs(c.x1 - p.x), Math.max(COL_REACH, MIN_REACH_PX * p.mm));
   const width = { min: LOOK_LIMITS.column.minimum, max: LOOK_LIMITS.column.maximum };
-  if (col) return { kind: 'col', key: col.key, name: col.label, size: col.x1 - col.x0, ...width };
+  if (col) {
+    const word = col.word !== undefined && { word: col.word };
+    return { kind: 'col', key: col.key, name: col.label, size: col.x1 - col.x0, ...width, ...word };
+  }
   if (p.x < 0 || p.x > t.width) return null;
   const row = nearest(t.rows, (r) => Math.abs(r.bottom - p.y), Math.max(ROW_REACH, MIN_REACH_PX * p.mm));
   if (!row) return null;
@@ -57,9 +62,20 @@ export function edgeAt(v: SchedulePreview, p: Point): Edge | null {
   return { kind: 'row', key: row.kind, name: ROW_NAMES[row.kind], size: row.top - row.bottom, ...height };
 }
 
+const SNAP_PX = 8;
+
+/** Velikost při tahu o `by` mm: po půl milimetru, u sloupce s přichycením na nejdelší slovo (Alt = bez něj). */
+export function dragSize(e: Edge, by: number, mm: number, alt: boolean): number {
+  const v = e.size + by;
+  const snap = !alt && e.word !== undefined && Math.abs(v - e.word) <= SNAP_PX * mm;
+  return Math.min(e.max, Math.max(e.min, snap ? (e.word ?? v) : Math.round(v * 2) / 2));
+}
+
 export const dragTip = (e: Edge, v: number): string => {
   const mm = `${v.toLocaleString('cs-CZ', { minimumFractionDigits: 1 })} mm`;
-  return e.kind === 'col' ? `Sloupec ${e.name}: ${mm}` : `Výška ${e.name}: ${mm}`;
+  return e.kind === 'col'
+    ? `Sloupec ${e.name}: ${mm}${v === e.word ? ' – podle nejdelšího slova' : ''}`
+    : `Výška ${e.name}: ${mm}`;
 };
 
 const partOfCell = (kind: TableRowKind, column: number): TablePart =>

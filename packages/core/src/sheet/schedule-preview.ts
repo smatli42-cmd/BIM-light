@@ -15,7 +15,7 @@ import { sheetLook } from './look.ts';
 import { drawScheduleTable } from './schedule-drawing.ts';
 import { asCards } from './schedule-paging.ts';
 import { drawTable, stripLines } from './schedule-table-drawing.ts';
-import { layoutStyled, layoutTable, rowKind, type TableLayout } from './schedule-table-layout.ts';
+import { layoutStyled, layoutTable, rowKind, wordWidths, type TableLayout } from './schedule-table-layout.ts';
 import { scheduleTitle } from './title.ts';
 
 export interface TableColumnPlace {
@@ -26,6 +26,8 @@ export interface TableColumnPlace {
   readonly x1: number;
   /** Užší sloupec být nemůže (obrázek). */
   readonly least?: number;
+  /** Při této šířce a větší se žádné slovo sloupce nedělí; chybí u obrázku. */
+  readonly word?: number;
   /** Desetinná místa; chybí = sloupec nemá čísla. */
   readonly decimals?: number;
 }
@@ -56,6 +58,7 @@ const hasNumbers = (t: ScheduleTable, key: string) => t.rows.some((r) => typeof 
 
 function placesOf(l: TableLayout, t: ScheduleTable): TablePlaces {
   const { xs, ys, rows } = stripLines(l, { from: 0, to: l.rows.length }, 0);
+  const words = wordWidths(l, t);
   return {
     columns: l.columns.map((c, i) => ({
       key: c.key,
@@ -63,6 +66,7 @@ function placesOf(l: TableLayout, t: ScheduleTable): TablePlaces {
       x0: xs[i] ?? 0,
       x1: xs[i + 1] ?? 0,
       ...(c.least > 0 && { least: c.least }),
+      ...(typeof words[i] === 'number' && { word: Math.ceil(words[i] * 10) / 10 }),
       ...(c.field && hasNumbers(t, c.key) && { decimals: c.field.decimals }),
     })),
     rows: rows.map((r, k) => ({ kind: rowKind(r.kind), top: ys[k] ?? 0, bottom: ys[k + 1] ?? 0 })),

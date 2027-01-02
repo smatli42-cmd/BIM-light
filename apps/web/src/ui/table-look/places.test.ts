@@ -2,7 +2,7 @@
 import type { SchedulePreview } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { withField } from '../schedule/ScheduleSettings.tsx';
-import { edgeAt, partAt, selectedPath } from './places.ts';
+import { dragSize, dragTip, edgeAt, partAt, selectedPath } from './places.ts';
 
 const T = 'STAV-styly-tabulek 4';
 const view: SchedulePreview = {
@@ -33,6 +33,15 @@ describe(T, () => {
     expect(edgeAt(view, at(10, -20.8))).toMatchObject({ kind: 'row', key: 'row', size: 7 });
     expect(edgeAt(view, at(10, -17))).toBeNull();
     expect(edgeAt(view, at(20, 4))).toBeNull();
+  });
+
+  it(`${T}: tah se přichytí na nejdelší slovo, dál jde pustit užší; Alt přichycení vypne`, () => {
+    const edge = { kind: 'col', key: 'name', name: 'Název', size: 30, min: 4, max: 200, word: 21.3 } as const;
+    const to = (v: number, alt = false) => dragSize(edge, v - edge.size, 0.2, alt);
+    expect([to(25.2), to(22.8), to(20), to(19.2), to(1)]).toEqual([25, 21.3, 21.3, 19, 4]);
+    expect(to(22.8, true)).toBe(23);
+    expect(dragTip(edge, 21.3)).toBe('Sloupec Název: 21,3 mm – podle nejdelšího slova');
+    expect(dragTip(edge, 25)).toBe('Sloupec Název: 25,0 mm');
   });
 
   it(`${T}: část pod myší – název, záhlaví, skupina, boční sloupec a řádky`, () => {

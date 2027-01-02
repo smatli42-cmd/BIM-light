@@ -37,9 +37,11 @@ Na obrázku vlevo klikni na čáru a vyber její tloušťku, druh a barvu. Najed
 
 ## Šířky a výšky
 
-- **Sloupec** zúžíš nebo rozšíříš tažením jeho hrany, třeba za modrý trojúhelník. Dvojklik na hranu ho přizpůsobí textu.
+- **Sloupec** zúžíš nebo rozšíříš tažením jeho hrany, třeba za modrý trojúhelník. Dvojklik na hranu ho přizpůsobí textu. Tah se
+  přichytí na šířku nejdelšího slova, aby se slova nedělila; užší sloupec jde udělat dál. **Alt** přichycení vypne.
 - **Řádek** se táhne za spodní hranu a změní se všechny řádky stejného druhu.
-- Dlouhý text se zalomí a jeho řádek naroste, nic se neořízne.
+- Dlouhý text se zalomí a jeho řádek naroste, nic se neořízne. Předložky a spojky (*k, s, v, z, o, u, a, i*) zůstanou
+  se slovem za sebou.
 - Přesné míry v mm jsou vlevo: celková šířka, výška záhlaví a řádku, okraj v buňce. **Jako razítko** dá tabulce 180 mm.
 - U sloupce změníš i nadpis, počet desetinných míst a pořadí. Nadpis a místa zůstanou, i když vybereš jiný styl.
 

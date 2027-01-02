@@ -69,6 +69,10 @@ Porovnáno na snímcích vedle sebe v okně 1366 × 768, světlý i tmavý motiv
     v náhledu mění hned a zapíše se po zavření výběru.
 12. Zpět v okně vrací jen změny udělané od jeho otevření (stejně jako ostatní okna nastavení).
 13. Výkaz se stylem ukazuje i okno výkazu na papíře; bez stylu zůstává tabulkou okna. Široká tabulka se posouvá.
+14. Jednopísmenná předložka nebo spojka drží se slovem za sebou (pokyn 2. 1. 2027), u výkazu bez stylu se nic nemění. Když
+    je sloupec o kousek užší, smí taková dvojice zasáhnout do okraje buňky, ne k čáře. Teprve v ještě užším se slovo dělí.
+15. Tah hrany se přichytí na nejdelší slovo sloupce i s nadpisem. Bez přichycení je **Alt**, ne Shift: tak je to v celém
+    programu (`docs/standard-rucni-kresleni.md`).
 
 ## Commity
 

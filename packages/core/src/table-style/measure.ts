@@ -73,14 +73,41 @@ function pieces(p: Measured, word: string, width: number): string[] {
   return out;
 }
 
-/** Zalomí text na šířku buňky (mm); `split` = rozdělí i slovo delší než buňka. */
-export function wrapTableText(p: Measured, text: string, width: number, split: boolean): string[] {
+/** Jednopísmenné předložky a spojky: na konci řádku ani samy nezůstanou (pravidla české sazby). */
+const SHORT = /(^| )[ksvzouai]$/i;
+
+/** Části textu, mezi kterými se smí zalomit: slova, s `glue` i s předložkou před nimi. */
+function units(text: string, glue: boolean): string[] {
   const out: string[] = [];
   for (const word of text.split(' ')) {
     const last = out.at(-1);
+    if (glue && last !== undefined && SHORT.test(last)) out[out.length - 1] = `${last} ${word}`;
+    else out.push(word);
+  }
+  return out;
+}
+
+/** Šířka nejdelší části textu, kterou zalomení nerozdělí (mm): užší buňka už slovo rozdělí. */
+export const longestWord = (p: Measured, text: string): number =>
+  Math.max(0, ...units(text, true).map((u) => tableTextWidth(p, u)));
+
+/** `split` = rozdělí i slovo delší než buňka; `glue` = předložka drží se slovem za sebou (tabulky se stylem). */
+export interface WrapOptions {
+  readonly split: boolean;
+  readonly glue: boolean;
+  /** O kolik (mm) smí předložka se slovem přesáhnout do okraje buňky, než by se slovo muselo rozdělit. */
+  readonly slack?: number;
+}
+
+/** Zalomí text na šířku buňky (mm). */
+export function wrapTableText(p: Measured, text: string, width: number, o: WrapOptions): string[] {
+  const out: string[] = [];
+  for (const word of units(text, o.glue)) {
+    const last = out.at(-1);
     const joined = `${last ?? ''} ${word}`;
     if (last !== undefined && tableTextWidth(p, joined) <= width) out[out.length - 1] = joined;
-    else if (!split || tableTextWidth(p, word) <= width) out.push(word);
+    else if (!o.split || tableTextWidth(p, word) <= width + (word.includes(' ') ? (o.slack ?? 0) : 0))
+      out.push(word);
     else out.push(...pieces(p, word, width));
   }
   return out.length ? out : [''];

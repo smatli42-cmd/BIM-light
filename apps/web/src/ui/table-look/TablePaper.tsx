@@ -2,7 +2,7 @@
 // přizpůsobí textu. Kresba je táž jako na výkrese, nad ní leží jen výběr a úchyty (souřadnice v mm papíru).
 import type { SchedulePreview, TablePart, TablePlaces } from '@bim-light/core';
 import { useRef } from 'preact/hooks';
-import { dragTip, edgeAt, partAt, selectedPath, type Edge } from './places.ts';
+import { dragSize, dragTip, edgeAt, partAt, selectedPath, type Edge } from './places.ts';
 import { PaperCanvas } from './PaperCanvas.tsx';
 import { partName, pickPart, type Look, type LookChange } from './use-look.ts';
 
@@ -32,7 +32,7 @@ interface Drag {
 const changeOf = (e: Edge, v: number): LookChange =>
   e.kind === 'col' ? { columns: { [e.key]: { width: v } } } : { heights: { [e.key]: v } };
 
-/** Tah hrany: půl milimetru na krok, zapíše se až puštěním; Esc nebo přerušení ho zruší. */
+/** Tah hrany: půl milimetru na krok, sloupec se přichytí na nejdelší slovo (Alt = ne), zapíše se až puštěním; Esc nebo přerušení ho zruší. */
 function useEdgeDrag(l: Look, box: SchedulePreview['box']) {
   const drag = useRef<Drag | null>(null);
   const tap = useRef({ key: '', at: 0 });
@@ -53,7 +53,7 @@ function useEdgeDrag(l: Look, box: SchedulePreview['box']) {
     if (!d) return;
     const px = d.edge.kind === 'col' ? e.clientX - d.x : e.clientY - d.y;
     if (d.value === undefined && Math.abs(px) < MIN_PX) return;
-    const v = Math.min(d.edge.max, Math.max(d.edge.min, Math.round((d.edge.size + px * d.mm) * 2) / 2));
+    const v = dragSize(d.edge, px * d.mm, d.mm, e.altKey);
     if (v === d.value) return;
     d.value = v;
     l.show(changeOf(d.edge, v), dragTip(d.edge, v));

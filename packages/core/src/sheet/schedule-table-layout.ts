@@ -6,8 +6,9 @@ import type { Model } from '../model/types.ts';
 import type { ScheduleTable, ScheduleTableRow } from '../schedule/compute.ts';
 import { formatCell, type ScheduleField } from '../schedule/fields.ts';
 import type { ScheduleDef } from '../schedule/types.ts';
-import { tableTextWidth, wrapTableText } from '../table-style/measure.ts';
+import { longestWord, tableTextWidth, wrapTableText } from '../table-style/measure.ts';
 import { columnLook, scheduleStyle } from '../table-style/resolve.ts';
+import { DEFAULT_TABLE_STYLE } from '../table-style/presets.ts';
 import {
   PICTURE_COLUMN,
   type TableColumnLook,
@@ -78,13 +79,26 @@ const slots = (t: ScheduleTable): (ScheduleField | null)[] =>
 
 type Slot = Omit<Column, 'width' | 'least'>;
 
+/**
+ * Předložka drží se slovem za sebou jen u tabulky se stylem nebo s vlastní šířkou sloupce; výkaz bez stylu se láme
+ * jako dosud.
+ */
+const gluesIn = (s: TableStyle) =>
+  s.id !== DEFAULT_TABLE_STYLE || Object.values(s.columns).some((c) => c.width !== null);
+
+/** Jakou část okraje buňky smí zabrat předložka se slovem; zbytek drží text od čáry. */
+const MARGIN_SHARE = 0.8;
+
 /** Buňka po řádcích textu: pevná šířka sloupce láme i dlouhá slova, `wrapMm` pole jen mezi slovy. */
 function cellLines(s: TableStyle, kind: Row['kind'], c: Slot, i: number, text: string): string[] {
   const p = cellLook(s, kind, i, c.field);
   const fixed = c.look.width;
   if (!text || (fixed === null && !c.field?.wrapMm)) return [text];
-  if (fixed !== null) return wrapTableText(p, text, Math.max(1, fixed - 2 * s.pad), true);
-  return kind === 'head' ? [text] : wrapTableText(p, text, c.field?.wrapMm ?? 0, false);
+  const glue = gluesIn(s);
+  const slack = s.pad * MARGIN_SHARE;
+  if (fixed !== null)
+    return wrapTableText(p, text, Math.max(1, fixed - 2 * s.pad), { split: true, glue, slack });
+  return kind === 'head' ? [text] : wrapTableText(p, text, c.field?.wrapMm ?? 0, { split: false, glue });
 }
 
 /** Výška textu buňky o `n` řádcích i s odsazením od čar. */
@@ -132,7 +146,9 @@ function wrapGroups(s: TableStyle, rows: readonly Row[], columns: readonly Colum
   const room = Math.max(1, columns.reduce((sum, c) => sum + c.width, 0) - 2 * s.pad);
   return rows.map((r) =>
     r.kind === 'group'
-      ? makeRow(s, r.kind, [wrapTableText(s.parts.group, r.cells[0]?.[0] ?? '', room, true)])
+      ? makeRow(s, r.kind, [
+          wrapTableText(s.parts.group, r.cells[0]?.[0] ?? '', room, { split: true, glue: true }),
+        ])
       : r,
   );
 }
@@ -185,7 +201,7 @@ export function layoutStyled(
   const heads = fields.map((c, i) => {
     if (c.field) return cellLines(s, 'head', c, i, head(c.field));
     const room = Math.max(picW, 24, (c.look.width ?? 0) - 2 * s.pad);
-    return wrapTableText(s.parts.head, t.picture ?? '', room, false);
+    return wrapTableText(s.parts.head, t.picture ?? '', room, { split: false, glue: gluesIn(s) });
   });
   const top = makeRow(s, 'head', heads);
   const columns = fields.map((c, i): Column => {
@@ -201,6 +217,16 @@ export function layoutStyled(
   const width = columns.reduce((sum, c) => sum + c.width, 0);
   return { columns, head: top, rows, strips, width, style: s, look };
 }
+
+/** Nejmenší šířky sloupců, při kterých se žádné slovo nedělí (i nadpis; obrázek = null). */
+export const wordWidths = (l: TableLayout, t: ScheduleTable): (number | null)[] =>
+  l.columns.map(({ field }, i) => {
+    if (!field) return null;
+    const cell = (r: ScheduleTableRow) =>
+      r.kind === 'group' ? 0 : longestWord(cellLook(l.style, r.kind, i, field), cellValue(r, field, i === 0));
+    const widest = maxOf([longestWord(l.style.parts.head, head(field)), ...t.rows.map(cell)]);
+    return widest + 2 * l.style.pad;
+  });
 
 /** Výška pásu i se záhlavím. */
 export const tableStripHeight = (l: TableLayout, s: Strip) =>
