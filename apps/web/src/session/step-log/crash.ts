@@ -58,7 +58,9 @@ export function sortRuns(
   logs: readonly StepLog[],
   o: { alive: ReadonlySet<string> | null; now: number; discarded?: boolean },
 ): Runs {
-  const dead = logs.filter((l) => (o.alive ? !o.alive.has(l.run) : o.now - l.beat > ALIVE_MS || l.closed));
+  // Zámek zavřené karty uvolní prohlížeč někdy až za chvíli; karta vrácená z mezipaměti si záznam zapíše znovu.
+  const gone = (l: StepLog) => (o.alive ? !o.alive.has(l.run) : o.now - l.beat > ALIVE_MS);
+  const dead = logs.filter((l) => l.closed || gone(l));
   const bad = dead
     .filter((l) => o.now - l.beat < FORGET_MS && crashed(l, o.discarded))
     .sort((a, b) => b.beat - a.beat);

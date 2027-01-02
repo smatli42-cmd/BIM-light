@@ -35,6 +35,10 @@ describe(P, () => {
     expect(sort([log('a', { closed: true })])).toEqual({ crash: null, drop: ['a'] });
   });
 
+  it(`${P} 2: zavřená karta se uklidí, i když prohlížeč její zámek ještě neuvolnil`, () => {
+    expect(sort([log('a', { closed: true })], ['a'])).toEqual({ crash: null, drop: ['a'] });
+  });
+
   it(`${P} 2: druhá otevřená karta pád není a její záznam zůstane; bez zámků rozhodne poslední ozvání`, () => {
     expect(sort([log('a')], ['a'])).toEqual({ crash: null, drop: [] });
     expect(sort([log('a')], null)).toEqual({ crash: null, drop: [] });
