@@ -64,7 +64,8 @@ Podnět: program 2. 1. ve vydání 7 spadl a příčina se zpětně nedala zjist
 - **Záznam** (`apps/web/src/session/step-log/`, zápis `platform/step-log-store.ts`): posledních 50 kroků – příkaz, kdo ho
   spustil, začátek, délka výpočtu a kreslení, paměť, druh pohledu, počet záznamů modelu, sestavení. Krok se zapíše před
   spuštěním. K tomu chyby programu a zablokování nad 5 s. Běží vždy, bez přepínače.
-- **Lišta „Program minule skončil nečekaně“** za `?flags=zaznam-padu` (`ui/safe/CrashBanner.tsx`).
+- **Lišta „Program minule skončil nečekaně“** (`ui/safe/CrashBanner.tsx`): uživatel schválil 2. 1. 2027, zapnuto
+  natrvalo bez přepínače. Uložený soubor nese místní čas pádu, stejný jako lišta.
 - **AI:** `app_log` čte záznam pádu i tohoto běhu, `app_state › lastCrash` upozorní. Most si pamatuje, kdy se stránka
   odpojila, při jakém volání a jak dlouho čekalo: `disconnects` v `app_list`, `app_state` a `app_log`.
 - **Testy:** `step-log/*.test.ts`, `live-log.test.ts`, `commands/watch.test.ts`, `late-calls.test.ts`, e2e

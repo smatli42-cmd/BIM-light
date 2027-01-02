@@ -1,7 +1,6 @@
 // „Program minule skončil nečekaně“ (docs/STAV-odolnost.md): nenápadná lišta s posledním krokem a uložením záznamu.
 // Nic neodesílá, soubor si uživatel předá sám.
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import { stepText } from '../../session/step-log/crash.ts';
 import { crashSeen, saveCrash, stepLog } from '../../session/step-log/state.ts';
 import type { Session } from '../../session/session.ts';
@@ -19,7 +18,7 @@ export function CrashBanner({ s }: { s: Session }) {
   useSession(s);
   const [saved, setSaved] = useState('');
   const { crash } = stepLog;
-  if (!crash || crash.seen || !flag('zaznam-padu')) return null;
+  if (!crash || crash.seen) return null;
   const last = crash.steps.at(-1);
   const save = () =>
     saveCrash(crash)

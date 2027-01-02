@@ -35,10 +35,17 @@ export function crashSeen() {
 
 export const liveLog = (): LiveLog => ({ crash: stepLog.crash, now: stepLog.recorder?.log() ?? null });
 
+/** Jméno souboru se záznamem podle místního času pádu (stejný ukazuje lišta). */
+export function crashFileName(ms: number): string {
+  const d = new Date(ms);
+  const two = (n: number) => String(n).padStart(2, '0');
+  const day = [d.getFullYear(), two(d.getMonth() + 1), two(d.getDate())].join('-');
+  return `zaznam-programu_${day}_${two(d.getHours())}-${two(d.getMinutes())}.json`;
+}
+
 /** Uloží záznam pádu do souboru (stažení); vrátí jméno. */
 export async function saveCrash(crash: StepLog): Promise<string> {
-  const day = new Date(crash.beat).toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
-  const name = `zaznam-programu_${day}.json`;
+  const name = crashFileName(crash.beat);
   await browserPlatform.writeTextAtomic(name, JSON.stringify(crash, null, 2));
   return name;
 }

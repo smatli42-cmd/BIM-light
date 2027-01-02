@@ -63,7 +63,7 @@ zvolil **Povolit při každé návštěvě**; jinak soubor radši znovu otevři.
 ## Když program spadne
 
 Program si průběžně pamatuje posledních 50 kroků: jaký příkaz běžel, jak dlouho a kolik měl paměti. Po pádu se při
-dalším spuštění nahoře ukáže lišta **„Program minule skončil nečekaně“** s posledním krokem (zatím jen v adrese s `?flags=zaznam-padu`).
+dalším spuštění nahoře ukáže lišta **„Program minule skončil nečekaně“** s posledním krokem.
 
 - **Uložit záznam** stáhne malý soubor. Pošli ho tomu, kdo program opravuje. Názvy, texty ani rozměry z projektu
   v něm nejsou a program ho sám nikam neposílá.

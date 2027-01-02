@@ -4,8 +4,8 @@ import { expect, test, type Page } from './base.ts';
 import { bridge, connect, json, LAUNCH, PAGE_URL, portTaken } from './most-nazivo-helpers.ts';
 
 const P = 'STAV-odolnost / záznam kroků';
-const URL_ON = './?ukazka=zaznam-padu&flags=zaznam-padu';
-test.use({ baseURL: PAGE_URL, launchOptions: LAUNCH });
+const PAGE = './?ukazka=zaznam-padu';
+test.use({ baseURL: PAGE_URL, launchOptions: LAUNCH, timezoneId: 'Europe/Prague' });
 
 const banner = (page: Page) => page.getByTestId('crash-banner');
 const moveWall = (page: Page) =>
@@ -44,18 +44,25 @@ const ready = (page: Page) => page.waitForFunction(() => !!window.__bim?.opened(
 test(`${P} 2: po tvrdém pádu lišta s posledním krokem, uložení do souboru bez údajů projektu, zavření natrvalo`, async ({
   page,
 }) => {
-  await page.goto(URL_ON);
+  await page.goto(PAGE);
   await written(page);
   await expect(banner(page)).toHaveCount(0);
   await moveWall(page);
   const next = await crash(page);
-  await next.goto(URL_ON);
+  await next.goto(PAGE);
   await expect(banner(next)).toContainText('Program minule skončil nečekaně');
   await expect(next.getByTestId('crash-step')).toContainText('wall.move');
   const download = next.waitForEvent('download');
   await next.getByTestId('crash-save').click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^zaznam-programu_.*\.json$/);
+  // Čas v názvu souboru je tentýž jako v liště (místní).
+  const shown = /\((\d+)\. (\d+)\. (\d+):(\d+)\)/.exec(
+    (await banner(next).innerText()).replace(/\u00a0/g, ' '),
+  );
+  const [day, month, hour, minute] = (shown ?? []).slice(1).map((x) => x.padStart(2, '0'));
+  expect(file.suggestedFilename()).toMatch(
+    new RegExp(`^zaznam-programu_\\d{4}-${month}-${day}_${hour}-${minute}\\.json$`),
+  );
   const text = readFileSync(await file.path(), 'utf8');
   const name = await next.evaluate(() => window.__bim!.model().project.name);
   expect(text).not.toContain(name);
@@ -68,7 +75,7 @@ test(`${P} 2: po tvrdém pádu lišta s posledním krokem, uložení do souboru 
 });
 
 test(`${P} 2: pád uprostřed kroku ukáže, že nedoběhl; zápis jde před spuštěním`, async ({ page }) => {
-  await page.goto(URL_ON);
+  await page.goto(PAGE);
   await written(page);
   // Příkaz, který se nikdy nevrátí: stránka zůstane viset a prohlížeč ji ukončí.
   void page
@@ -87,7 +94,7 @@ test(`${P} 2: pád uprostřed kroku ukáže, že nedoběhl; zápis jde před spu
   await page.waitForTimeout(1500);
   const next = await page.context().newPage();
   // Visící stránka ještě žije (drží zámek): druhá karta nic nehlásí.
-  await next.goto(URL_ON);
+  await next.goto(PAGE);
   await ready(next);
   await next.waitForTimeout(500);
   await expect(banner(next)).toHaveCount(0);
@@ -105,7 +112,7 @@ test(`${P} 1: pád při otevírání projektu zůstane v záznamu jako nedoběhl
       if (k.startsWith('bim-light.zaznam.') && v.includes('"app.start"')) for (;;);
     };
   });
-  void page.goto(URL_ON).catch(() => undefined);
+  void page.goto(PAGE).catch(() => undefined);
   // Prázdná stránka téže adresy vidí do úložiště: počká se, až visící stránka krok opravdu zapíše.
   const next = await page.context().newPage();
   await next.route('**/prazdna.html', (r) => r.fulfill({ contentType: 'text/html', body: '<p>nic</p>' }));
@@ -114,19 +121,19 @@ test(`${P} 1: pád při otevírání projektu zůstane v záznamu jako nedoběhl
     .poll(async () => JSON.stringify(await saved(next)), { timeout: 15_000 })
     .toContain('"app.start"');
   await killHung(page);
-  await next.goto(URL_ON);
+  await next.goto(PAGE);
   await expect(next.getByTestId('crash-step')).toContainText('Spuštění programu (app.start), nedoběhl');
 });
 
 test(`${P} 2: obnovení, zavření karty a druhá karta hlášení nevyvolají`, async ({ page }) => {
-  await page.goto(URL_ON);
+  await page.goto(PAGE);
   await written(page);
   await moveWall(page);
   await page.reload();
   await written(page);
   await expect(banner(page)).toHaveCount(0);
   const second = await page.context().newPage();
-  await second.goto(URL_ON);
+  await second.goto(PAGE);
   await expect.poll(async () => (await saved(second)).length).toBe(2);
   await expect(banner(second)).toHaveCount(0);
   await moveWall(second);
@@ -141,7 +148,7 @@ test(`${P} 4, 6: zablokování nad 5 s a chyba jsou v záznamu; plné úložišt
   pageErrors,
 }) => {
   pageErrors.allow(/Zkušební/, 'test chybu vyvolá schválně');
-  await page.goto(URL_ON);
+  await page.goto(PAGE);
   await written(page);
   await page.evaluate(() => {
     setTimeout(() => {
@@ -174,7 +181,7 @@ test(`${P} 3: most ví, při čem se stránka odpojila, a AI přečte záznam z 
   const call = async (name: string, args = {}) => json(await client.callTool({ name, arguments: args }));
   try {
     test.skip(await portTaken(client), 'testovací port drží jiný most; v CI je volný');
-    await page.goto(URL_ON);
+    await page.goto(PAGE);
     await ready(page);
     await connect(page, client);
     await call('app_use');
@@ -184,7 +191,7 @@ test(`${P} 3: most ví, při čem se stránka odpojila, a AI přečte záznam z 
     });
     const next = await crash(page);
     await expect.poll(async () => (await call('app_list')).disconnects?.length).toBe(1);
-    await next.goto(URL_ON);
+    await next.goto(PAGE);
     await expect(banner(next)).toBeVisible();
     await connect(next, client);
     await call('app_use');
