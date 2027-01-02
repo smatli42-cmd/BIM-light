@@ -60,7 +60,9 @@ test(`${T} Duplikovat 1, 2: pravé tlačítko i ⋯, název hned přepsat; změn
   const row = (name: string) => page.getByTestId(`open-schedule-${name}`);
   await row('A Nábytek v kuchyni').click({ button: 'right' });
   await page.getByTestId('cl-duplicate').click();
-  await page.getByTestId('cl-rename-input').fill('A Nábytek v pracovně');
+  // Název je označený celý: psaní ho rovnou nahradí.
+  await expect(page.getByTestId('cl-rename-input')).toBeFocused();
+  await page.keyboard.type('A Nábytek v pracovně');
   await page.getByTestId('cl-rename-input').press('Enter');
   await expect(page.getByTestId('schedule-title')).toHaveText('A Nábytek v pracovně');
   const total = page.getByTestId('schedule-row-total');

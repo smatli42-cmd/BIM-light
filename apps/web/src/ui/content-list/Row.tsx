@@ -130,6 +130,8 @@ function RenameRow({ c, x, depth }: { c: ListCtx; x: ListItem; depth: number }) 
       <RenameInput
         value={x.kind === 'storey' ? x.name : x.full}
         testid="cl-rename-input"
+        // Kopie výkazu se hned přejmenuje: psaní nahradí celý název.
+        select={x.kind === 'schedule'}
         onCommit={(name) => renameRow(c.s, x, name)}
         done={() => c.setRenaming(null)}
       />

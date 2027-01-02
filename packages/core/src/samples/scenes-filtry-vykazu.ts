@@ -50,6 +50,7 @@ function roomTables(c: SampleContext) {
   const only = (op: string) => ({ conditions: [{ field: 'Název', op, value: 'Kuchyň' }] });
   const [first] = c.run('schedule.create', {
     ...{ source: 'rooms', name: 'C Místnosti – kuchyň', filter: only('is') },
+    fields: ['number', 'name', 'storey', 'area'],
   });
   const [second] = c.run('schedule.duplicate', { scheduleId: first, name: 'C Místnosti – ostatní' });
   c.run('schedule.update', { scheduleId: second, filter: only('isNot') });
