@@ -5,6 +5,7 @@
 import { clipRect, difference, planePolygon, polygonsArea, unionRings } from '../covering/polygon.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
+import { recentModels } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { signedArea } from '../slab/geometry.ts';
 import { wallGeometry } from '../wall/geometry.ts';
@@ -90,7 +91,7 @@ export interface HangingWall {
 }
 
 /** Stěny nad podlahou uvnitř obrysu (oříznuté obrysem). */
-export function hangingInside(
+function hangingInside(
   model: Model,
   walls: readonly Wall[],
   floorZ: number,
@@ -106,15 +107,25 @@ export function hangingInside(
   });
 }
 
-/** Obrysy stěn nad podlahou jako ostrovy (místnost vlevo od hrany) – pro líce a jejich povrchy. */
-export function hangingLoops(
-  model: Model,
-  room: Room,
-  g: Pick<RoomShape, 'outline'>,
-  walls: readonly Wall[],
-): Vec2[][] {
+/** Poslední obrys místnosti a co v něm visí. */
+const inRoom = recentModels<{ readonly outline: readonly Vec2[]; readonly walls: readonly HangingWall[] }>();
+
+/** Stěny nad podlahou v místnosti; ptá se na ně líc každé stěny zvlášť, počítají se jednou. */
+function roomHanging(model: Model, room: Room, outline: readonly Vec2[]): readonly HangingWall[] {
+  const known = inRoom(model);
   const level = footLevel(model, room.storeyId, room.floorOffset);
-  return hangingInside(model, walls, level, g.outline).flatMap(({ prisms }) =>
+  const key = `${room.storeyId}|${level}|${room.status}|${JSON.stringify(room.variant)}|${room.id}`;
+  const hit = known.get(key);
+  if (hit?.outline === outline) return hit.walls;
+  const all = boundingWalls(model, room.storeyId, room.status, room.variant);
+  const walls = hangingInside(model, all, level, outline);
+  known.set(key, { outline, walls });
+  return walls;
+}
+
+/** Obrysy stěn nad podlahou jako ostrovy (místnost vlevo od hrany) – pro líce a jejich povrchy. */
+export function hangingLoops(model: Model, room: Room, g: Pick<RoomShape, 'outline'>): Vec2[][] {
+  return roomHanging(model, room, g.outline).flatMap(({ prisms }) =>
     unionRings(prisms.map((p) => p.polygon)).map(({ outer }) =>
       signedArea(outer) > 0 ? [...outer].reverse() : [...outer],
     ),
@@ -123,9 +134,7 @@ export function hangingLoops(
 
 /** Části stěn nad podlahou uvnitř místnosti. */
 export function hangingPrisms(model: Model, room: Room, g: Pick<RoomShape, 'outline'>): Prism[] {
-  const walls = boundingWalls(model, room.storeyId, room.status, room.variant);
-  const level = footLevel(model, room.storeyId, room.floorOffset);
-  return hangingInside(model, walls, level, g.outline).flatMap((h) => h.prisms);
+  return roomHanging(model, room, g.outline).flatMap((h) => h.prisms);
 }
 
 /** Půdorysy stěn nad podlahou, které v místnosti procházejí výškou `z` (stěna zavěšená pod stropem ubírá z něj). */

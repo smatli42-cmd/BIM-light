@@ -29,7 +29,7 @@ export function wallFaceRuns(
   };
   return [
     ...outlineRuns(model, room, g, walls),
-    ...hangingLoops(model, room, g, walls)
+    ...hangingLoops(model, room, g)
       .flatMap((loop) => loopRuns(model, walls, loop))
       .filter(open)
       .map((r): FaceRun => ({ ...r, hanging: true })),

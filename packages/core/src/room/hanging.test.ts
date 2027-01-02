@@ -6,7 +6,8 @@ import { polygonsArea, planePolygon } from '../covering/polygon.ts';
 import { fixture, room } from '../testing/fixture.ts';
 import { findWall, wallSection } from '../wall/queries.ts';
 import { wallLoop } from '../slab/wall-loop.ts';
-import { footLevel, wallFeet } from './hanging.ts';
+import { footLevel, hangingPrisms, wallFeet } from './hanging.ts';
+import { roomInfo } from './queries.ts';
 import { roomGeometry } from './geometry.ts';
 
 const P = 'prvky stavby 9 / nález 2026-12-28';
@@ -80,5 +81,21 @@ describe('stěna nad podlahou', () => {
     const [floor, over] = [area(feet.floor), area(feet.hanging.map((p) => p.polygon))];
     expect(floor).toBeGreaterThan(1e5);
     expect(over).toBeGreaterThan(1e5);
+  });
+
+  it('RP3112-1 / stěny nad podlahou v místnosti: po změně stěny, výšky podlahy i obrysu se počítají znovu', () => {
+    const { f, wallId, room: r } = split(2100, 2500);
+    const info = () => hangingPrisms(f.model, f.model.rooms[r.id]!, roomInfo(f.model, f.model.rooms[r.id]!));
+    const x = () => Math.min(...info().flatMap((p) => p.polygon.map((q) => q.x)));
+    const before = x();
+    f.run('wall.move', { wallIds: [wallId], vector: vec(500, 0) });
+    expect(x()).toBeCloseTo(before + 500, 3);
+    // Týž model, jiný obrys: platí obrys, na který se ptám.
+    const room0 = f.model.rooms[r.id]!;
+    const left = [vec(200, 200), vec(1000, 200), vec(1000, 5000), vec(200, 5000)];
+    expect(hangingPrisms(f.model, room0, { outline: left })).toEqual([]);
+    expect(info().length).toBeGreaterThan(0);
+    f.run('room.update', { roomId: r.id, floorOffset: 2100 });
+    expect(info()).toEqual([]);
   });
 });
