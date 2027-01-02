@@ -3,57 +3,14 @@
 import { describe, expect, it } from 'vitest';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
-import { pointInPolygon } from '../geometry/inside.ts';
-import type { Vec2 } from '../geometry/index.ts';
 import { sequentialIds, type Id } from '../ids/index.ts';
-import type { Model } from '../model/types.ts';
 import { buildSample, findSample } from '../samples/index.ts';
 import { roofFixture } from '../testing/layer-dims-fixture.ts';
-import { drawSection } from './draw.ts';
+import { innerLines, toneDrawing, type ToneDrawing } from '../testing/one-tone-fixture.ts';
 
 const P = 'přání uživatele 2027-01-02 / řez ve Studii je jedna plocha';
-const SOLID = new Set(['wall', 'slab', 'roof']);
-
-interface Line {
-  readonly role: string;
-  readonly id: Id;
-  readonly a: Vec2;
-  readonly b: Vec2;
-}
-
-function draw(m: Model, sectionId: Id, style: string) {
-  const styleId = Object.values(m.display.styles).find((x) => x.name === style)!.id;
-  const s = { ...m.sections[sectionId]!, styleId };
-  const ps = drawSection({ ...m, sections: { ...m.sections, [sectionId]: s } }, sectionId).primitives;
-  const solid = (id?: Id) => SOLID.has(m.elements[id ?? '']?.category ?? '');
-  const fills = ps.flatMap((p) =>
-    p.kind === 'fill' && p.source.role === 'výplň řezu' && solid(p.source.elementId) ? [p.polygon] : [],
-  );
-  const lines = ps.flatMap((p): Line[] => {
-    if (p.kind !== 'line' || !solid(p.source.elementId)) return [];
-    const pts = p.closed ? [...p.points, p.points[0]!] : p.points;
-    const { role, elementId } = p.source;
-    return pts.slice(1).map((b, i) => ({ role, id: elementId!, a: pts[i]!, b }));
-  });
-  return { fills, lines };
-}
-
-/** Čáry, které mají aspoň 1 mm délky s řezanou plochou po obou stranách (zkouší se po dvacetinách). */
-function inner({ fills, lines }: ReturnType<typeof draw>): string[] {
-  const filled = (q: Vec2) => fills.some((f) => pointInPolygon(q, f));
-  return lines.flatMap(({ role, a, b }) => {
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    if (len < 0.1 || role === 'dělicí čára') return [];
-    const n = { x: (-(b.y - a.y) / len) * 0.4, y: ((b.x - a.x) / len) * 0.4 };
-    const hits = Array.from({ length: 20 }, (_, i) => (i + 0.5) / 20).filter((t) => {
-      const q = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-      return filled({ x: q.x + n.x, y: q.y + n.y }) && filled({ x: q.x - n.x, y: q.y - n.y });
-    }).length;
-    return (hits * len) / 20 < 1
-      ? []
-      : [`${role} ${a.x.toFixed()},${a.y.toFixed()} → ${b.x.toFixed()},${b.y.toFixed()}`];
-  });
-}
+const draw = toneDrawing;
+const inner = (d: ToneDrawing) => innerLines(d);
 
 /** Je na výkrese obrys zdi v dané svislé čáře ve výšce z? */
 const face = (d: ReturnType<typeof draw>, id: Id, x: number, z: number) =>
@@ -123,11 +80,11 @@ describe(P, () => {
       expect(d.lines.some((l) => l.role === 'obrys' && l.id === id)).toBe(true);
   });
 
-  it(`${P}: zeď jiné etapy než střecha drží svou hranici i při stejné šedé`, () => {
+  it(`${P}: zeď jiné etapy se stejnou šedou čáru nemá, rozhoduje výplň`, () => {
     const { m, front, sec } = looseFront();
     const wall = m.elements[front]!;
     const status = wall.status === 'new' ? ('existing' as const) : ('new' as const);
     const other = { ...m, elements: { ...m.elements, [front]: { ...wall, status } } };
-    expect(face(draw(other, sec, 'Studie'), front, 2258.5, 2750)).toBe(true);
+    expect(inner(draw(other, sec, 'Studie'))).toEqual([]);
   });
 });

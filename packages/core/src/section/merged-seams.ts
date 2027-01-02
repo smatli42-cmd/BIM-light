@@ -13,7 +13,7 @@ import type { JoinCutItem } from './beam-joins.ts';
 import { kindsOf, mergesFlat, roofsMeet, sectionJoinsOf, statusOf } from './joins.ts';
 import { simplePieces } from './pieces.ts';
 
-type Seg = readonly [Vec2, Vec2];
+export type Seg = readonly [Vec2, Vec2];
 
 interface SeamPiece {
   readonly item: number;
@@ -100,7 +100,7 @@ function onSeam(a: Vec2, b: Vec2, s: Seg): [number, number] | null {
 }
 
 /** Části úsečky mimo spáry. */
-function outside(a: Vec2, b: Vec2, seams: readonly Seg[]): [Vec2, Vec2][] {
+export function outside(a: Vec2, b: Vec2, seams: readonly Seg[]): [Vec2, Vec2][] {
   const cuts = seams
     .map((s) => onSeam(a, b, s))
     .filter((c): c is [number, number] => c !== null)
