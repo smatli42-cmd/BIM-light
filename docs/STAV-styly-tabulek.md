@@ -44,6 +44,28 @@ výkazu je OK“). Přepínač `styly-tabulek`, náhled `nahledy/styly-tabulek`,
 | Lišta: 6 částí, písmo, − výška +, B, I, zarovnání, Text, Podklad, Bez podkladu, Přenést vzhled | stejné, písmo přes nabídku programu |
 | Papír: modré trojúhelníky u sloupců, zvýrazněná část, tažení, dvojklik, nápověda pod ním | stejné |
 
+## Rozhodl Code
+
+1. **Výchozí** je dlaždice navíc proti maketě: dosavadní výkazy se nesmí změnit a musí jít vrátit. Řídí se grafikou
+   výkresu a nejde přepsat, *Uložit do stylu* je u ní vypnuté.
+2. Písma makety program nemá a neumí je do PDF. Technický má Arial, Jen linky Segoe UI, Tmavé záhlaví Calibri, Knižní
+   Times New Roman. Jiné písmo jde vybrat ze stejné nabídky jako u kót. Do PDF se písma
+   berou z počítače, prohlížeč se na ně jednou zeptá; bez povolení je v PDF písmo výkresu a export to ohlásí.
+3. Název tabulky píše na výkresu dál titulek kresby, jen písmem stylu a bez čáry. Funguje tak jeho přepis, posun,
+   „filtrováno“ i „pokračování“. Vypnutý název titulek skryje, přepsaný zůstane.
+4. Jiný styl zahodí odchylky tabulky, ale vlastní nadpisy a desetinná místa sloupců nechá: patří obsahu, ne vzhledu.
+5. *Podle textu* šířku nezmrazí, sloupec se dál řídí obsahem. Jednotku k nadpisu doplní program.
+6. Čára „vedle bočního sloupce: žádná“ je opravdu žádná; v maketě se místo ní ukázala čára mezi sloupci.
+7. Obrázkový sloupec jde zúžit nejvýš na obrázek. Slovo delší než sloupec se rozdělí, jinak by přeteklo do vedlejšího.
+8. Smazaný vlastní styl: tabulky dostanou Výchozí a celý vzhled jako odchylku. Upravenou předvolbu jde vrátit do
+   původní podoby. Výkaz převzatý do jiného projektu si vlastní styl nese také jako odchylku.
+9. Karty, legenda situace a podhledů berou ze stylu písmo a barvu řádků, obrys, čáry a název; okno u nich ukáže jen to.
+10. Pořadí sloupců je obsah výkazu (`schedule.update`). Zapnutí dalšího sloupce vlastní pořadí nerozhází.
+11. Hodnota v poli se zapíše Enterem nebo opuštěním pole jako všude v programu, ne při psaní jako v maketě. Barva se
+    v náhledu mění hned a zapíše se po zavření výběru.
+12. Zpět v okně vrací jen změny udělané od jeho otevření (stejně jako ostatní okna nastavení).
+13. Výkaz se stylem ukazuje i okno výkazu na papíře; bez stylu zůstává tabulkou okna. Široká tabulka se posouvá.
+
 ## Commity
 
 1. Specifikace. 2. Data, převod 214 → 215, styly a odchylky. 3. Kreslení. 4. Příkazy, dotazy, scénář. 5. Okno Vzhled

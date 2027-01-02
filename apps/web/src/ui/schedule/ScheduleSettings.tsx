@@ -71,12 +71,27 @@ function StoreyFilter({ s, def, update }: { s: Session; def: ScheduleDef; update
   );
 }
 
+/**
+ * Nový sloupec podle pořadí v popisu zdroje, hned za nejbližším předchozím, který výkaz má: vlastní pořadí sloupců
+ * (okno Vzhled výkazu) se zapnutím dalšího nerozhází.
+ */
+export function withField(order: readonly string[], fields: readonly string[], key: string): string[] {
+  const before = order.slice(0, order.indexOf(key)).filter((k) => fields.includes(k));
+  const at = before.length ? fields.indexOf(before.at(-1) as string) + 1 : 0;
+  return [...fields.slice(0, at), key, ...fields.slice(at)];
+}
+
 function Columns({ def, update }: { def: ScheduleDef; update: Update }) {
   const source = SCHEDULE_SOURCE_DEFS[def.source];
   const toggle = (key: string, on: boolean) => {
-    const next = on ? [...def.fields, key] : def.fields.filter((k) => k !== key);
-    // Pořadí sloupců podle popisu zdroje, ať nový sloupec nepřibude na náhodném místě.
-    if (next.length) update({ fields: source.fields.map((f) => f.key).filter((k) => next.includes(k)) });
+    const next = on
+      ? withField(
+          source.fields.map((f) => f.key),
+          def.fields,
+          key,
+        )
+      : def.fields.filter((k) => k !== key);
+    if (next.length) update({ fields: next });
   };
   return (
     <fieldset>

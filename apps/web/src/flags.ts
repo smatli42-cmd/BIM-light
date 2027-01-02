@@ -27,7 +27,14 @@ export interface FeatureFlag {
 /** Nejvýš tolik přepínačů najednou (průzkum 4.4, Fowler: přepínače jsou dluh). */
 export const MAX_FLAGS = 5;
 
-export const FLAGS: readonly FeatureFlag[] = [];
+export const FLAGS: readonly FeatureFlag[] = [
+  {
+    name: 'styly-tabulek',
+    description: 'Vzhled výkazů: okno Vzhled výkazu a styly tabulek',
+    owner: 'styly-tabulek',
+    until: '2027-01-23',
+  },
+];
 
 export const FLAGS_PARAM = 'flags';
 

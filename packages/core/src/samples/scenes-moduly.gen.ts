@@ -205,6 +205,7 @@ export * as scenes_strechy_p3 from './scenes-strechy-p3.ts';
 export * as scenes_strechy from './scenes-strechy.ts';
 export * as scenes_stresni_okna from './scenes-stresni-okna.ts';
 export * as scenes_strop_strecha from './scenes-strop-strecha.ts';
+export * as scenes_styly_tabulek from './scenes-styly-tabulek.ts';
 export * as scenes_tab_karta from './scenes-tab-karta.ts';
 export * as scenes_technicka_mistnost from './scenes-technicka-mistnost.ts';
 export * as scenes_teren_hrany from './scenes-teren-hrany.ts';

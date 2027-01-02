@@ -25,6 +25,7 @@ import { CheckDialog } from './site/CheckDialog.tsx';
 import { LimitsDialog } from './site/LimitsDialog.tsx';
 import { BackupsDialog } from './project/BackupsDialog.tsx';
 import { BackupSettingsDialog } from './project/BackupSettingsDialog.tsx';
+import { TableLookDialog } from './table-look/TableLookDialog.tsx';
 import { TerrainDialog } from './terrain/TerrainDialog.tsx';
 
 export function FloatingDialogs({ s }: { s: Session }) {
@@ -49,6 +50,9 @@ export function FloatingDialogs({ s }: { s: Session }) {
       </Guard>
       <Guard name="Nastavení kót" floating>
         <DimensionSettingsDialog s={s} />
+      </Guard>
+      <Guard name="Vzhled výkazu" floating>
+        <TableLookDialog s={s} />
       </Guard>
       <Guard name="Nastavení zobrazení" floating>
         <DisplaySettingsDialog s={s} />

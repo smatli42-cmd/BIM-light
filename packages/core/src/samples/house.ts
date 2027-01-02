@@ -24,6 +24,7 @@ import { houseCladding, houseMaterials } from './house-materials.ts';
 import { houseFinishes } from './house-finishes.ts';
 import { houseCanopy } from './house-canopy.ts';
 import { houseShelfTable } from './house-template.ts';
+import { houseTables } from './house-tables.ts';
 import { savedViewsWithOverrides } from './scenes-pohledy-upravy.ts';
 
 const W = 12000;
@@ -252,6 +253,7 @@ export const HOUSE: Sample = {
     houseShelfTable(c);
     houseBath(c);
     houseCeilings(c);
+    houseTables(c);
   },
 };
 

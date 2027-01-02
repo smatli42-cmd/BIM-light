@@ -22,6 +22,8 @@ Stejné kusy jsou na jednom řádku s počtem; jiný rozměr, parapet nebo levé
 - **Sloupce** – u dveří třeba průchod, zárubeň, práh, požární odolnost a kování; u oken parapet, zasklení, Uw
   a otevírání. Zasklení, Uw a odolnost vyplníš v Editoru typů.
 
+Písmo, čáry, šířky sloupců a uložené styly: [Vzhled výkazu](napoveda:vzhled-vykazu).
+
 ## Bourané prvky při přestavbě
 
 Nový výkaz počítá **stávající a nové** prvky, bourané ne. Platí to pro každý výkaz, jehož prvky mají stav: stěny,

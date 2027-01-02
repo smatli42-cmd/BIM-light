@@ -1,0 +1,293 @@
+/* Okno Vzhled výkazu (docs/STAV-styly-tabulek.md, schválená maketa): levý panel se stylem a rozměry, vpravo lišta
+   vybrané části a tabulka na bílém papíře. */
+.table-look.dlg-lg {
+  width: 98vw;
+  height: 94vh;
+  max-height: 94vh;
+}
+.table-look .dlg-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+  color: var(--ink);
+  overflow: visible;
+}
+.table-look .tl-history {
+  margin-left: auto;
+}
+.table-look .tl-tab {
+  display: block;
+  max-width: 20rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table-look > .dlg-body {
+  padding: 0;
+  overflow: hidden;
+}
+.tl-main {
+  display: grid;
+  grid-template-columns: 27rem minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.tl-side {
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+.table-look .tl-side > section {
+  margin: 0;
+  padding: 1.1rem 1.3rem;
+  border-bottom: 1px solid var(--line);
+}
+.table-look .tl-side h3 {
+  margin: 0 0 var(--gap-2);
+  color: var(--heading);
+  font-size: var(--fs);
+}
+.tl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-2);
+  min-height: var(--h);
+  margin-bottom: var(--gap-1);
+}
+.tl-row > :first-child {
+  color: var(--muted);
+}
+.tl-inline,
+.tl-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tl-row > .tl-inline {
+  flex-wrap: nowrap;
+}
+.tl-buttons + .tl-buttons,
+.tl-buttons + .tl-name {
+  margin-top: var(--gap-2);
+}
+.table-look.dialog input[type='number'] {
+  width: 5.6rem;
+  padding-inline: 0.6rem 0.2rem;
+}
+.table-look.dialog select {
+  width: auto;
+  max-width: 24rem;
+}
+.table-look label.tl-inline {
+  flex-direction: row;
+  color: var(--ink);
+}
+.tl-bar .btn {
+  padding-inline: 0.6rem;
+}
+.tl-bar .tl-inline .tl-inline {
+  flex-wrap: nowrap;
+}
+.table-look.dialog input[type='color'] {
+  width: 3.2rem;
+  height: 2.8rem;
+  padding: 0.2rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+  cursor: pointer;
+}
+.table-look.dialog .tl-label {
+  width: 14rem;
+}
+.tl-name > input {
+  flex: 1;
+  min-width: 0;
+}
+.table-look .tl-toggle[aria-pressed='true'],
+.table-look .tl-toggle[aria-pressed='true']:hover,
+.table-look .tl-toggle.on,
+.table-look .tl-toggle.on:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.tl-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-2);
+  margin-bottom: var(--gap-2);
+}
+.table-look .tl-tile {
+  display: block;
+  min-width: 0;
+  padding: 0.4rem;
+  text-align: left;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.table-look .tl-tile:hover {
+  border-color: var(--accent);
+}
+.table-look .tl-tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.tl-sample {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 5.2rem;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: var(--preview-bg);
+}
+.tl-sample > .paper-canvas {
+  width: calc(5.2rem * var(--tl-ratio));
+  max-width: 100%;
+  flex: none;
+}
+.tl-tile-name {
+  display: block;
+  padding: 0.3rem 0.2rem 0;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-state {
+  margin: 0 0 var(--gap-2);
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.tl-lines {
+  display: block;
+  width: 100%;
+  height: 10.7rem;
+  margin-bottom: var(--gap-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--preview-bg);
+}
+.tl-line {
+  cursor: pointer;
+}
+.tl-line .hit {
+  stroke: transparent;
+  stroke-width: 13px;
+  pointer-events: stroke;
+}
+.tl-line.off .shown {
+  stroke: var(--survey-wide);
+  stroke-dasharray: 2 4;
+}
+/* Vybraná čára je modrá a viditelná i ta, která se nekreslí. */
+.tl-line[aria-pressed='true'] .shown {
+  stroke: var(--map-frame) !important;
+}
+.tl-line:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.tl-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+.tl-bar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: var(--gap-2);
+  padding: 0.8rem 1.3rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+/* Seznam písem se vysune přes tabulku, lišta pod ním neposkočí. */
+.tl-bar .font-picker .dim-row {
+  display: block;
+  margin: 0;
+}
+.tl-bar .font-picker input {
+  width: 11.5rem !important;
+}
+.tl-bar .font-drop {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: var(--z-popover);
+  width: 24rem;
+  padding: var(--gap-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.tl-work {
+  flex: 1;
+  min-height: 0;
+  padding: 1.5rem;
+  overflow: auto;
+}
+.tl-paper {
+  position: relative;
+  /* Široká tabulka se dá posouvat, text zůstane čitelný. */
+  min-width: calc(3px * var(--tl-paper-w));
+  background: var(--preview-bg);
+  box-shadow: var(--shadow-1);
+}
+.paper-canvas > canvas {
+  display: block;
+  width: 100%;
+}
+.tl-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  user-select: none;
+}
+.tl-overlay[data-over='part'] {
+  cursor: pointer;
+}
+.tl-overlay[data-over='col'] {
+  cursor: col-resize;
+}
+.tl-overlay[data-over='row'] {
+  cursor: row-resize;
+}
+.tl-picked {
+  fill: var(--map-frame);
+  fill-opacity: 0.09;
+  stroke: var(--map-frame);
+  stroke-width: 0.35px;
+  pointer-events: none;
+}
+.tl-mark {
+  fill: var(--map-frame);
+}
+.tl-tip {
+  min-height: 1.8rem;
+  margin: var(--gap-2) 0 0;
+  color: var(--muted);
+}
+/* Výkaz se stylem v okně výkazu: papír nejvýš pětkrát zvětšený, ať se krátká tabulka neroztáhne přes celé okno. */
+.schedule-paper {
+  padding: var(--gap-4);
+  background: var(--bg);
+}
+.schedule-paper > .tl-paper {
+  max-width: calc(5px * var(--tl-paper-w));
+}

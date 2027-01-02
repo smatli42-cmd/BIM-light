@@ -14,11 +14,14 @@ import { mayDelete } from '../../session/ask-on-sheets.ts';
 import type { Session } from '../../session/session.ts';
 import { openSheet } from '../../session/section-windows.ts';
 import { settingsShown, showSettings } from '../../session/schedule-settings.ts';
+import { openTableLook } from '../../session/table-look-dialog.ts';
+import { flag } from '../../flags.ts';
 import { activate } from '../../session/windows.ts';
 import { Toasts } from '../Overlays.tsx';
 import { Icon, IconButton } from '../icons/Icon.tsx';
 import { is3DFocused } from '../../view3d/state.ts';
 import { useHistoryKeys } from '../kit/use-history-keys.ts';
+import { SchedulePaper } from './SchedulePaper.tsx';
 import { ScheduleSettings } from './ScheduleSettings.tsx';
 import { ScheduleCards } from './ScheduleCards.tsx';
 import { ScheduleTable } from './ScheduleTable.tsx';
@@ -48,6 +51,15 @@ const Label = (p: { full: string; short: string }) => (
 function Actions({ s, def, exportCsv }: { s: Session; def: ScheduleDef; exportCsv: () => void }) {
   return (
     <>
+      {flag('styly-tabulek') && (
+        <button
+          data-testid="schedule-look-open"
+          title="Písmo, čáry, šířky sloupců a výšky řádků; vzhled jde uložit jako styl pro další výkazy"
+          onClick={() => openTableLook(s, def.id)}
+        >
+          Vzhled…
+        </button>
+      )}
       {def.source !== 'site-legend' && def.source !== 'ceiling-legend' && (
         <button
           data-testid="schedule-to-sheet"
@@ -84,6 +96,7 @@ function Content({ s, def, t, edit }: { s: Session; def: ScheduleDef; t: Table; 
       </p>
     );
   if (!t.rows.length) return <p class="muted">Výkaz je prázdný – v modelu nejsou prvky podle filtru.</p>;
+  if (def.look) return <SchedulePaper s={s} def={def} />;
   if (def.form === 'cards') return <ScheduleCards m={s.model} def={def} t={t} />;
   return <ScheduleTable m={s.model} def={def} t={t} />;
 }

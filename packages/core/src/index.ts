@@ -129,6 +129,7 @@ export * from './selection/index.ts';
 export * from './transform/index.ts';
 export * from './clipboard/index.ts';
 export * from './commands/index.ts';
+export { LOOK_LIMITS } from './commands/table-style/schema.ts';
 export * from './queries/index.ts';
 export * from './persistence/index.ts';
 export * from './template/index.ts';

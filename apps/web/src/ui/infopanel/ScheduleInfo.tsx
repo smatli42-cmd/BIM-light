@@ -6,6 +6,7 @@ import {
   hasConditions,
   NO_DIMS,
   pictureSettings,
+  scheduleBaseStyle,
   SCHEDULE_SOURCE_DEFS,
   STATUS_LABELS,
   STATUSES,
@@ -13,6 +14,8 @@ import {
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
 import { openScheduleSettings } from '../../session/section-windows.ts';
+import { openTableLook } from '../../session/table-look-dialog.ts';
+import { flag } from '../../flags.ts';
 import { Button } from '../kit/Button.tsx';
 import { Group, Groups, InfoHead } from './parts.tsx';
 
@@ -52,6 +55,10 @@ export function lookSummary(d: ScheduleDef): string {
   return `${form}, obrázek 1:${p.scale}${p.dims === NO_DIMS ? '' : ' s kótami'}`;
 }
 
+/** „Technický“, „Technický, upravený“. */
+const styleSummary = (s: Session, d: ScheduleDef) =>
+  scheduleBaseStyle(s.model, d).name + (d.look?.over ? ', upravený' : '');
+
 export function ScheduleInfo({ s, d }: { s: Session; d: ScheduleDef }) {
   return (
     <>
@@ -62,6 +69,14 @@ export function ScheduleInfo({ s, d }: { s: Session; d: ScheduleDef }) {
             <p class="ib5-cap">
               Tabulka nebo karty, obrázek prvku, jeho měřítko a kóty – nastavuje se v okně výkazu.
             </p>
+          </Group>
+        )}
+        {flag('styly-tabulek') && (
+          <Group s={s} k="st" icon="brush" title="Styl tabulky" sum={styleSummary(s, d)}>
+            <p class="ib5-cap">Písmo, čáry, šířky sloupců a výšky řádků.</p>
+            <Button testid="schedule-look-info" onClick={() => openTableLook(s, d.id)}>
+              Upravit vzhled…
+            </Button>
           </Group>
         )}
         <Group s={s} k="sl" icon="contents" title="Sloupce" sum={columnsSummary(d.fields.length)}>

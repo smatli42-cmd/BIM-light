@@ -9,6 +9,7 @@
     "apps/web/src/ui/room-elevation/RoomElevationCanvas.tsx": "výkres obkladu (RK4) – tahy počátku, dělicí čáry, hranice zóny a výřezu jdou do interaction/plane-drag.ts (elevation-drag.ts), šikmá čára do DraftEngine"
   },
   "neni-kresleni": {
+    "apps/web/src/ui/table-look/TablePaper.tsx": "tažení hrany sloupce a řádku v okně Vzhled výkazu (šířka v mm), nic se nekreslí ani neumisťuje",
     "apps/web/src/ui/label-editor/LabelPreview.tsx": "odtažení popisky v náhledu typu (ukáže odkazovou čáru), do modelu se nic nezapisuje",
     "apps/web/src/ui/label-editor/RowsSection.tsx": "pořadí řádků popisky tažením za úchop v seznamu, ne kresba",
     "apps/web/src/ui/template-editor/TemplateStage.tsx": "poloha kurzoru v mm kusu pro spodní lištu; díl se vybírá klikem, nic se nekreslí",
