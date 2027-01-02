@@ -110,3 +110,13 @@ test(`${N}: nově založený výkaz má nastavení otevřené, po návratu k jin
   await expect(page.getByTestId('schedule-title')).toHaveText('Výpis oken');
   await expect(page.getByTestId('schedule-settings')).toHaveCount(0);
 });
+
+test('STAV-vykazy-filtry 3: „filtrováno“ v záhlaví nevytlačí název ani tlačítka', async ({ page }) => {
+  await start(page, 'ukazka=filtry-vykazu', 1440);
+  await openList(page, 'A Nábytek v kuchyni');
+  for (const width of [1117, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 768 });
+    await expect(page.getByTestId('schedule-filtered')).toBeVisible();
+    await headIsTidy(page, 'A Nábytek v kuchyni');
+  }
+});
