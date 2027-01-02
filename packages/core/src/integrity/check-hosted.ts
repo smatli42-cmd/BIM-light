@@ -185,6 +185,9 @@ export function checkHosted(r: Report): void {
     if (b.vapour) r.ref(o, 'vapour.materialId', 'materials', b.vapour.materialId);
     if (b.host.kind === 'beams')
       b.host.beamIds.forEach((id, i) => r.element(o, `host.beamIds[${i}]`, req(id), 'beam'));
+    b.partWidths?.forEach((w, i) =>
+      w.beamIds.forEach((id, k) => r.element(o, `partWidths[${i}].beamIds[${k}]`, req(id), 'beam')),
+    );
   });
   each(r, 'items', (it, o) => {
     checkPlaced(r, o, it);

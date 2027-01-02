@@ -31,12 +31,23 @@ export const UP_TO_MODES = ['ceiling', 'slope'] as const;
 /** Co dojde k čelu v šikmině, která od kaslíku stoupá: rovný strop protažený z místa, kde šikminu protne, nebo šikmina. */
 export type BeamBoxUpTo = (typeof UP_TO_MODES)[number];
 
+/** Ruční šířka části kaslíku, kterou určuje sada trámů v ní. */
+export interface BoxPartWidth {
+  readonly beamIds: readonly Id[];
+  readonly width: number;
+}
+
 export interface BeamBox extends Omit<ElementBase, 'typeId'> {
   readonly category: 'ceiling';
   readonly host: BeamBoxHost;
   readonly gaps: BeamBoxGaps;
   /** Vnější šířka zadaná ručně; chybí = podle trámu. */
   readonly width?: number;
+  /**
+   * Šířka zadaná ručně jen pro část délky, ve které leží právě tyto trámy (kaslík s ocelí jen na kusu trámu); chybějící část
+   * je podle trámu. Platí jen bez `width`.
+   */
+  readonly partWidths?: readonly BoxPartWidth[];
   /** Výška dna nad úrovní podlaží zadaná ručně; chybí = podle trámu. */
   readonly bottom?: number;
   /** Skladba obložení (typ podhledu); chybí = podle sousedního podhledu. */

@@ -320,4 +320,7 @@ export const DEV_STEPS: Migrations = {
   // 211 → 212: vrstva skladby smí mít `line` (čára na jedné hraně vrstvy v řezu); starší skladby ji nemají a kreslí se
   // beze změny.
   211: (data) => data,
+  // 212 → 213: kaslík smí mít `partWidths` (ruční šířka zvlášť pro každou část délky); starší kaslíky ji nemají a zůstávají
+  // beze změny.
+  212: (data) => data,
 };

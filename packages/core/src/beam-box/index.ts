@@ -9,5 +9,7 @@ export { boxSidePlates, sidesInSection, type BoxPlate, type BoxSideKey } from '.
 export { ghostEdges } from './ghost.ts';
 export { beamBoxesAt, beamBoxOutlines, beamBoxesOver } from './pick.ts';
 export { beamBoxFacts, shownBoxes, type ShownBox } from './facts.ts';
+export { partNames } from './part-names.ts';
+export type { BoxPartLength } from './parts.ts';
 export { boxIssues, type BoxIssue } from './check.ts';
 export { boxMeasure, boxRooms, boxWidthText, type BoxMeasure } from './quantities.ts';

@@ -83,6 +83,56 @@ describe('AI scénář: kaslík na trám', () => {
     expect(box().widths).toEqual([205]);
   });
 
+  it('STAV-kaslik / dvě ruční šířky 8: šířka zvlášť u trámu a u oceli jedním příkazem, auto je vrátí', () => {
+    const { ai, storeyId } = start();
+    const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;
+    ai.call('wall.rectangle', { storeyId, typeId, a: { x: 0, y: 0 }, b: { x: 8000, y: 4000 } });
+    const [roomId] = ai.call<string[]>('room.create', { storeyId, point: { x: 2500, y: 1000 } });
+    ai.call('ceiling.create', { roomId, clearHeight: 2600 });
+    const beam = (type: Record<string, unknown>, y: number, x0: number, x1: number) => {
+      const [t] = ai.call<string[]>('beamType.create', { name: `T ${y}`, ...type });
+      const at = { storeyId, role: 'beam', typeId: t, vAlign: 'bottom' };
+      const [id] = ai.call<string[]>('beam.create', {
+        ...{ ...at, start: { x: x0, y, z: 2460 }, end: { x: x1, y, z: 2460 } },
+      });
+      return must(id);
+    };
+    const tube = { width: 80, height: 200, profile: { kind: 'rhs', t: 6 } };
+    const beamIds = [
+      beam({ width: 160, height: 240 }, 2000, 1000, 7000),
+      beam(tube, 1880, 3000, 5000),
+      beam(tube, 2120, 3000, 5000),
+    ];
+    const [beamBoxId] = ai.call<string[]>('beamBox.create', { beamIds });
+    interface Part {
+      name: string;
+      beamIds: string[];
+      width: number;
+      widthFrom: string;
+    }
+    const box = () => must(ai.call<(Row & { widths: number[]; parts: Part[] })[]>('beamBox.list', {})[0]);
+    const auto = box().widths;
+    expect(box().parts.map((p) => [p.name, p.widthFrom])).toEqual([
+      ['u trámu', 'trám'],
+      ['u oceli', 'trám'],
+    ]);
+    const wanted = { 'u trámu': 256, 'u oceli': 437 } as Record<string, number>;
+    ai.call('beamBox.update', {
+      beamBoxIds: [beamBoxId],
+      partWidths: box().parts.map((p) => ({ beamIds: p.beamIds, width: wanted[p.name] })),
+    });
+    expect(box()).toMatchObject({ widths: [256, 437], width: 437, widthFrom: 'ručně', issues: [] });
+    const rows = ai.call<{ kind: string; text: string }[]>('ceiling.quantities', {});
+    expect(rows.filter((r) => r.kind === 'box').map((r) => r.text)).toEqual([
+      'Kaslík na trám, šířka 256 / 437',
+    ]);
+    ai.call('beamBox.update', {
+      beamBoxIds: [beamBoxId],
+      partWidths: box().parts.map((p) => ({ beamIds: p.beamIds, width: 'auto' })),
+    });
+    expect(box().widths).toEqual(auto);
+  });
+
   it('zkouška podkroví 31. 12.: k čelu v šikmině dojde šikmina místo rovného stropu, jedním příkazem a zpět', () => {
     const { ai, storeyId } = start();
     const typeId = must(ai.call<{ id: string }[]>('wallType.list')[0]).id;

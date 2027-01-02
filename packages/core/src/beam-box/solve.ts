@@ -8,8 +8,11 @@ import type { Model } from '../model/types.ts';
 import { zAt } from '../wall-roof/underside.ts';
 import { atBox, boxHull, toBox, type BoxHull } from './hull.ts';
 import { plainModel } from './plain.ts';
+import { boxParts, type BoxPartLength } from './parts.ts';
 import {
+  beamCells,
   beamReach,
+  clippedReach,
   edgeAt,
   evenReach,
   movedSide,
@@ -45,6 +48,8 @@ export interface BoxSolved {
   /** Šířky po délce od nejmenší; víc než jedna = ocel nebo trám jen na části délky. */
   readonly widths: readonly number[];
   readonly reach: BoxReach;
+  /** Části po délce podle trámů v nich; osa bez trámu žádné nemá. */
+  readonly parts: readonly BoxPartLength[];
   readonly spans: readonly BoxSpan[];
   /** Zavřené čelo na začátku a na konci (konec v místnosti, ne ve stěně). */
   readonly caps: { readonly start: boolean; readonly end: boolean };
@@ -252,6 +257,32 @@ function axisBottom(m: Model, box: BeamBox, h: BoxHull, near0: BoxSurface | null
   return (near0 ? zAt(near0.plane, mid) : s ? s.elevation + s.height : 0) - depth;
 }
 
+/** Kde kaslík je a kam sahá do stran: nejdřív podle trámů, pak s ručně zadanou šířkou částí. */
+function extent(c: SideContext, box: BeamBox, h: BoxHull, t: number, edges: readonly [number, number]) {
+  const wrap = (gap: number) => (box.host.kind === 'axis' ? 0 : gap + t);
+  const wraps = { left: wrap(box.gaps.left), right: wrap(box.gaps.right) };
+  const cells = beamCells(h, wraps, BOX_GAP + t);
+  const byBeams = cells.length ? beamReach(cells) : evenReach(edges);
+  const whole = box.width !== undefined || !cells.length;
+  const wanted = whole ? evenReach(edges) : byBeams;
+  const range = (r: BoxReach) => {
+    const l = lengthOf(c, box, h, r, t);
+    return { ...l, s0: l.list[0] ?? h.s0, s1: l.list.at(-1) ?? h.s1 };
+  };
+  const first = range(wanted);
+  const { s0, s1 } = first;
+  const auto = settledReach(byBeams, s0, s1);
+  const manual = whole ? undefined : box.partWidths;
+  const { parts, reach } = boxParts({ cells, raw: byBeams, auto, s0, s1, manual });
+  if (!reach) {
+    const width = box.width;
+    const all = width === undefined ? parts : parts.map((p) => ({ ...p, width, manual: true }));
+    return { ...first, parts: all, reach: whole ? settledReach(wanted, s0, s1) : auto };
+  }
+  const own = range(reach);
+  return { ...own, parts, reach: clippedReach(reach, own.s0, own.s1) };
+}
+
 /** Kaslík s dopočtenými údaji i pro záznam, který v modelu ještě není (náhled nástroje). */
 export function solveBox(whole: Model, box: BeamBox): BoxSolved | null {
   const m = plainModel(whole);
@@ -273,16 +304,12 @@ export function solveBox(whole: Model, box: BeamBox): BoxSolved | null {
   };
   const width = box.width ?? auto.width;
   const more = (width - auto.width) / 2;
-  const single = box.width !== undefined || h.parts.length < 2;
-  const wraps = { left: wrap(box.gaps.left), right: wrap(box.gaps.right) };
-  const wanted = single ? evenReach([e0 - more, e1 + more]) : beamReach(h, wraps, BOX_GAP + t);
   const zb = box.bottom === undefined ? auto.bottom : ground + box.bottom;
   const c: SideContext = {
     ...{ frame: h.frame, surfaces, walls: boxWalls(m, box.status), zb, window },
     alone: Math.max(h.z1 ?? zb + (axis?.depth ?? 0), zb + t),
   };
-  const { list, caps } = lengthOf(c, box, h, wanted, t);
-  const reach = settledReach(wanted, list[0] ?? h.s0, list.at(-1) ?? h.s1);
+  const { list, caps, reach, parts } = extent(c, box, h, t, [e0 - more, e1 + more]);
   const along = (key: 'left' | 'right') => {
     const [out, edge] = [OUT[key], (s: number) => edgeAt(reach, key, s)];
     const wish = { face: box.faces[key], upTo: box.upTo?.[key] ?? 'ceiling' } as const;
@@ -297,9 +324,10 @@ export function solveBox(whole: Model, box: BeamBox): BoxSolved | null {
     );
   };
   const spans = joinSides(along('left'), along('right'));
-  const widths = single ? [width] : reachWidths({ spans, reach });
+  const single = box.width !== undefined || (h.parts.length < 2 && !parts.some((p) => p.manual));
+  const widths = single ? [width] : reachWidths({ spans, reach }, parts);
   const fill = spans.length ? (beside?.fill ?? null) : null;
-  const size = { bottom: zb, width: widths.at(-1) ?? width, widths, reach };
+  const size = { bottom: zb, width: widths.at(-1) ?? width, widths, reach, parts };
   return { box, hull: h, layers, thickness: t, fill, ...size, spans, caps, auto };
 }
 

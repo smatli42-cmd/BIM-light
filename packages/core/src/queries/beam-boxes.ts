@@ -1,5 +1,6 @@
 // Dotaz na kaslíky na trám: rozměr, skladba, navázání na podhled a upozornění. Stejný výpočet jako kresba a řez.
 import { boxIssues } from '../beam-box/check.ts';
+import { partNames } from '../beam-box/part-names.ts';
 import { solvedBox, type BoxSolved } from '../beam-box/solve.ts';
 import { S } from '../commands/schema.ts';
 import { fail } from '../commands/types.ts';
@@ -16,6 +17,7 @@ function row(m: Model, s: BoxSolved) {
   const side = (key: 'left' | 'right') => [
     ...new Set(s.spans.map((p) => `${JOINS[p[key].join]}${p[key].face ? ', čelo' : ''}`)),
   ];
+  const names = partNames(m, s.parts);
   return {
     id: box.id,
     storeyId: box.storeyId,
@@ -23,7 +25,14 @@ function row(m: Model, s: BoxSolved) {
     beamIds: box.host.kind === 'beams' ? box.host.beamIds : [],
     width: r1(s.width),
     widths: s.widths.map(r1),
-    widthFrom: box.width === undefined && box.host.kind === 'beams' ? 'trám' : 'ručně',
+    widthFrom:
+      box.host.kind === 'beams' && box.width === undefined && !s.parts.some((p) => p.manual)
+        ? 'trám'
+        : 'ručně',
+    parts: s.parts.map((p, i) => ({
+      ...{ name: names[i] ?? '', beamIds: p.beamIds, length: r1(p.length) },
+      ...{ width: r1(p.width), widthFrom: p.manual ? 'ručně' : 'trám', autoWidth: r1(p.auto) },
+    })),
     bottom: r1(s.bottom - base),
     bottomFrom: box.bottom === undefined ? 'trám' : 'ručně',
     underBeam: hull.z0 === null ? null : r1(hull.z0 - s.bottom),
@@ -46,7 +55,7 @@ export const beamBoxListQuery = defineQuery<{ storeyId?: Id; beamBoxId?: Id }, R
   label: 'Kaslíky na trám',
   group: 'Podhledy',
   description:
-    'Kaslíky kolem trámů pod podhledem: vnější šířka (width = největší; widths = všechny po délce, víc než jedna, když je ocel nebo trám jen na části délky), dno nad podlahou podlaží a kolik je pod trámem, mezery, délka, vrstvy, na co ' +
+    'Kaslíky kolem trámů pod podhledem: vnější šířka (width = největší; widths = všechny po délce, víc než jedna, když je ocel nebo trám jen na části délky), dno nad podlahou podlaží a kolik je pod trámem, parts = části po délce podle trámů v nich (name, beamIds pro partWidths v beamBox.update, šířka, kolik by byla podle trámu), mezery, délka, vrstvy, na co ' +
     'navazuje levá a pravá strana ve směru osy trámu, co dojde k čelu v šikmině (upTo: ceiling = rovný strop, slope = šikmina), a upozornění. widthFrom / bottomFrom / layersFrom říká, co je zadané ručně.',
   params: S.object({ storeyId: S.id, beamBoxId: S.id }, []),
   run(m, p) {

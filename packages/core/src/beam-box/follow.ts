@@ -3,6 +3,7 @@
 import type { Model } from '../model/types.ts';
 import { withCeilingLayer } from '../style/presets/ceiling-layer.ts';
 import { atBox } from './hull.ts';
+import { carriedWidths } from './part-widths.ts';
 import { solveBox, solvedBox, type BoxSolved } from './solve.ts';
 import type { BeamBox } from './types.ts';
 
@@ -17,7 +18,7 @@ export function detachedBox(m: Model, b: BoxSolved): BeamBox {
 }
 
 function onAxis(b: BoxSolved): BeamBox {
-  const { ends: _ends, width: _width, ...rest } = b.box;
+  const { ends: _ends, width: _width, partWidths: _parts, ...rest } = b.box;
   const [first, last] = [b.spans[0], b.spans.at(-1)];
   // Osa má jednu šířku: kaslík s různou šířkou si nechá celý rozsah.
   const wide = b.widths.length > 1 ? b.spans : b.spans.slice(0, 1);
@@ -55,8 +56,8 @@ function followHosts(before: Model, after: Model, notes?: string[]): Model {
     if (b.host.kind !== 'beams') return [];
     const beamIds = b.host.beamIds.filter((id) => after.elements[id]?.category === 'beam');
     if (beamIds.length === b.host.beamIds.length) return [];
-    if (beamIds.length) return [{ ...b, host: { kind: 'beams', beamIds } }];
     const was = solvedBox(before, b.id);
+    if (beamIds.length) return [carriedWidths(was, after, { ...b, host: { kind: 'beams', beamIds } })];
     if (!was) return [];
     notes?.push('Trám pod kaslíkem zmizel: kaslík zůstal na svém místě s vlastní osou.');
     return [detachedBox(before, was)];

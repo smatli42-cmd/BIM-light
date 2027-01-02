@@ -1,5 +1,6 @@
 // Příkazy kaslíku na trám: rozměr, skladba, čela a konce; trámy a osa; smazání.
 import { boxNotes } from '../../beam-box/check.ts';
+import { carriedWidths } from '../../beam-box/part-widths.ts';
 import { solvedBox } from '../../beam-box/solve.ts';
 import type { BeamBox, BeamBoxHost } from '../../beam-box/types.ts';
 import type { Vec2 } from '../../geometry/index.ts';
@@ -8,6 +9,7 @@ import { omitIds } from '../../model/update.ts';
 import type { Model } from '../../model/types.ts';
 import { S } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { PART_WIDTHS_SCHEMA, withParts, type PartWidthProp } from './part-widths.ts';
 import {
   beamBoxOf,
   BOX_IDS,
@@ -33,26 +35,34 @@ function axisWidth(b: BeamBox, p: BoxProps): { box: BeamBox; props: BoxProps } {
   return { box: { ...b, host: { ...b.host, width } }, props };
 }
 
-export const beamBoxUpdate = defineCommand<BoxProps & { beamBoxIds: Id[] }>({
+export const beamBoxUpdate = defineCommand<BoxProps & { beamBoxIds: Id[]; partWidths?: PartWidthProp[] }>({
   name: 'beamBox.update',
   label: 'Upravit kaslík na trám',
   description:
     'Změní kaslíky na trám: mezery, šířku, dno, skladbu, desky, parozábranu, čela, co k nim dojde v šikmině, a konce. Co není zadané, zůstane; ' +
-    '"auto" vrátí hodnotu podle trámu nebo podhledu. Ručně zadaná hodnota zůstane i po posunu trámu.',
+    '"auto" vrátí hodnotu podle trámu nebo podhledu. Ručně zadaná hodnota zůstane i po posunu trámu. ' +
+    'width platí po celé délce; kaslík s ocelí jen na kusu trámu má části a partWidths zadá šířku každé zvlášť.',
   group: GROUP,
   examples: [
     { beamBoxIds: ['BEAM_BOX_ID'], gapLeft: 10, gapRight: 40, gapBottom: 25 },
     { beamBoxIds: ['BEAM_BOX_ID'], width: 300, bottom: 'auto' },
     { beamBoxIds: ['BEAM_BOX_ID'], upToLeft: 'slope' },
+    {
+      beamBoxIds: ['BEAM_BOX_ID'],
+      partWidths: [
+        { beamIds: ['BEAM_ID'], width: 256 },
+        { beamIds: ['BEAM_ID', 'STEEL_ID'], width: 437 },
+      ],
+    },
   ],
-  params: S.object({ beamBoxIds: BOX_IDS, ...BOX_SCHEMA }, ['beamBoxIds']),
+  params: S.object({ beamBoxIds: BOX_IDS, ...BOX_SCHEMA, partWidths: PART_WIDTHS_SCHEMA }, ['beamBoxIds']),
   run(model, p, ctx) {
-    const { beamBoxIds, ...all } = p;
+    const { beamBoxIds, partWidths, ...all } = p;
     let m = model;
     for (const id of beamBoxIds) {
       const { box, props } = axisWidth(beamBoxOf(m, id), all);
       const next = withProps(m, box, props, ctx.newId);
-      m = putBoxes(next.model, [next.box]);
+      m = putBoxes(next.model, [partWidths ? withParts(next.model, next.box, partWidths) : next.box]);
     }
     return { model: m, notes: notesOf(m, beamBoxIds) };
   },
@@ -82,7 +92,8 @@ export const beamBoxSetHost = defineCommand<{
   ),
   run(model, p) {
     const b = beamBoxOf(model, p.beamBoxId);
-    const m = putBoxes(model, [{ ...b, host: hostFor(model, b, p) }]);
+    const next = carriedWidths(solvedBox(model, b.id), model, { ...b, host: hostFor(model, b, p) });
+    const m = putBoxes(model, [next]);
     return { model: m, notes: notesOf(m, [b.id]) };
   },
 });

@@ -1,13 +1,19 @@
 // Kaslík s různou šířkou (docs/navrh-podkrovi-detaily.md 2, příklady 1–6): ocel jen na části trámu. Míry jsou vymyšlené.
 import { describe, expect, it } from 'vitest';
 import { polygonsArea, planePolygon } from '../covering/polygon.ts';
-import { vec } from '../geometry/index.ts';
 import { createCoreRegistry } from '../commands/all.ts';
 import { Editor } from '../commands/editor.ts';
 import { sequentialIds, type Id } from '../ids/index.ts';
 import { ceilingQuantitiesQuery } from '../queries/ceiling-quantities.ts';
 import { meshVolume } from '../mesh/check.ts';
-import { fixture, type Fixture } from '../testing/fixture.ts';
+import type { Fixture } from '../testing/fixture.ts';
+import {
+  boxSizes as parts,
+  solvedIn as solved,
+  steelBar as steel,
+  steppedBox as scene,
+  WOOD,
+} from '../testing/stepped-box.ts';
 import { buildSample } from '../samples/build.ts';
 import { BEAM_BOX_WIDTH_SCENE } from '../samples/scenes-kaslik.ts';
 import { capOf } from '../solids-3d/clip-cap.ts';
@@ -19,44 +25,6 @@ import { boxMeasure } from './quantities.ts';
 import { solvedBox, solvedBoxes } from './solve.ts';
 
 type Row = { kind: string; text: string; area: number };
-interface Bar {
-  readonly size: readonly [number, number];
-  readonly x: number;
-  readonly from?: number;
-  readonly to?: number;
-}
-const WOOD: Bar = { size: [160, 240], x: 4000 };
-const steel = (side: 1 | -1, from = 3000, to = 5000): Bar => ({
-  ...{ size: [80, 200], x: 4000 + side * 120, from, to },
-});
-
-/** Místnost 8 × 7 m s podhledem 2 600; trám 5 m volně v ní (od y = 1 000), spodek všech 2 460,5. */
-function scene(bars: readonly Bar[], extra: Record<string, unknown> = {}) {
-  const f = fixture();
-  f.run('wall.rectangle', {
-    ...{ storeyId: f.storeyId, typeId: f.type('Zdivo 300'), a: vec(0, 0), b: vec(8000, 7000) },
-  });
-  const [roomId = ''] = f.run('room.create', { storeyId: f.storeyId, point: vec(1500, 2000) });
-  f.run('ceiling.create', { roomId, clearHeight: 2600 });
-  const beamIds = bars.map(({ size: [width, height], x, from = 0, to = 5000 }, i) => {
-    const [typeId = ''] = f.run('beamType.create', { name: `T${i}`, width, height });
-    return f.run('beam.create', {
-      ...{ storeyId: f.storeyId, role: 'beam', typeId, vAlign: 'bottom' },
-      ...{ start: { x, y: 1000 + from, z: 2460.5 }, end: { x, y: 1000 + to, z: 2460.5 } },
-    })[0] as Id;
-  });
-  const boards = { count: 1, thickness: 12.5 };
-  const [id = ''] = f.run('beamBox.create', { beamIds, boards, vapour: false, ...extra });
-  return { f, id, beamIds };
-}
-const solved = (f: Fixture, id: Id) => {
-  const s = solvedBox(f.model, id);
-  if (!s) throw new Error('kaslík nejde spočítat');
-  return s;
-};
-/** Úseky: šířka × délka. */
-const parts = (f: Fixture, id: Id) =>
-  solved(f, id).spans.map((p) => [p.right.x - p.left.x, p.s1 - p.s0].map((v) => Math.round(v * 10) / 10));
 const bottomArea = (f: Fixture, id: Id) =>
   polygonsArea(boxOutlines(solved(f, id)).flatMap(planePolygon)) / 1e6;
 

@@ -177,6 +177,8 @@ export function withProps(
     const v = p[key];
     if (v !== undefined) box = v === AUTO ? without(box, key) : { ...box, [key]: v };
   }
+  // Šířka pro celou délku ruší šířky částí, ať žádná nezůstane schovaná.
+  if (p.width !== undefined) box = without(box, 'partWidths');
   if (p.typeId === AUTO) box = without(box, 'typeId');
   else if (p.typeId !== undefined) {
     const t = ensureCeilingType(model, p.typeId, newId);

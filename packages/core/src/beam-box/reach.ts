@@ -1,11 +1,13 @@
 // Kam kaslík po délce sahá do stran (navrh-podkrovi-detaily.md 2): každý trám ho rozšíří jen tam, kde leží. Malý rozdíl a krátké
 // zúžení se nedělá, vznikl by zub navíc.
+import type { Id } from '../ids/index.ts';
 import type { BoxHull } from './hull.ts';
+import type { BoxPartLength } from './parts.ts';
 import type { BoxSide } from './sides.ts';
 import type { BoxSolved, BoxSpan } from './solve.ts';
 
 /** Úsek se stejným dosahem od osy na jednu stranu (kladný ven). */
-interface Run {
+export interface Run {
   readonly s0: number;
   readonly s1: number;
   readonly by: number;
@@ -13,7 +15,7 @@ interface Run {
 export type BoxReach = Readonly<Record<'left' | 'right', readonly Run[]>>;
 
 /** Menší rozdíl šířky a kratší zúžení kaslík nedělá (mm). */
-const LEAST = { step: 20, length: 300 } as const;
+export const LEAST = { step: 20, length: 300 } as const;
 const FAR = 1e7;
 export const OUT = { left: -1, right: 1 } as const;
 export const SIDES = ['left', 'right'] as const;
@@ -24,22 +26,34 @@ export const evenReach = ([x0, x1]: readonly [number, number]): BoxReach => ({
   right: [{ s0: -FAR, s1: FAR, by: x1 }],
 });
 
-/** Dosah podle trámů: `wrap` mezera s obložením do stran, `over` před koncem trámu. */
-export function beamReach(
+/** Úsek mezi konci trámů: které v něm leží a kam s obložením sahají; null = mezera mezi trámy. */
+export interface BeamCell {
+  readonly s0: number;
+  readonly s1: number;
+  readonly beamIds: readonly Id[];
+  readonly by: { readonly left: number; readonly right: number } | null;
+}
+
+/** Úseky podle trámů: `wrap` mezera s obložením do stran, `over` před koncem trámu. */
+export function beamCells(
   h: BoxHull,
   wrap: Readonly<Record<'left' | 'right', number>>,
   over: number,
-): BoxReach {
+): BeamCell[] {
   const cuts = [...new Set(h.parts.flatMap((p) => [p.s0 - over, p.s1 + over]))].sort((a, b) => a - b);
-  const cells = cuts.slice(1).map((s1, i) => {
+  return cuts.slice(1).map((s1, i) => {
     const s0 = cuts[i] as number;
     const here = h.parts.filter((p) => p.s0 - over < s1 - 0.01 && p.s1 + over > s0 + 0.01);
     const by = {
       left: Math.max(...here.map((p) => -p.x0)) + wrap.left,
       right: Math.max(...here.map((p) => p.x1)) + wrap.right,
     };
-    return { s0, s1, by: here.length ? by : null };
+    return { s0, s1, beamIds: here.map((p) => p.beamId), by: here.length ? by : null };
   });
+}
+
+/** Dosah podle trámů po celé délce. */
+export function beamReach(cells: readonly BeamCell[]): BoxReach {
   // Mezera mezi dvěma trámy za sebou: celá jako užší z nich (trámy mohou být přesazené do strany).
   const beside = (i: number) =>
     [cells.slice(0, i).reverse(), cells.slice(i)]
@@ -89,6 +103,18 @@ export const settledReach = (r: BoxReach, s0: number, s1: number): BoxReach => (
   right: settledRuns(r.right, s0, s1),
 });
 
+/** Dosah jen v části, kde kaslík je. */
+export function clippedReach(r: BoxReach, s0: number, s1: number): BoxReach {
+  const side = (k: 'left' | 'right') => {
+    const last = r[k].length - 1;
+    return r[k].flatMap((q, i) => {
+      const [a, b] = [i ? Math.max(q.s0, s0) : s0, i < last ? Math.min(q.s1, s1) : s1];
+      return b - a > 0.05 ? [{ ...q, s0: a, s1: b }] : [];
+    });
+  };
+  return { left: side('left'), right: side('right') };
+}
+
 /** Hrana kaslíku (napříč osou) v místě `s`. */
 export function edgeAt(r: BoxReach, k: 'left' | 'right', s: number): number {
   const run = r[k].find((q) => s <= q.s1) ?? r[k].at(-1);
@@ -100,16 +126,25 @@ export const reachCuts = (r: BoxReach): number[] =>
   SIDES.flatMap((k) => r[k].slice(1).map((q) => q.s0)).sort((a, b) => a - b);
 
 /** Šířky po délce bez opakování, od nejmenší (mm na desetiny). */
-export function reachWidths(b: Pick<BoxSolved, 'spans' | 'reach'>): number[] {
+export function reachWidths(
+  b: Pick<BoxSolved, 'spans' | 'reach'>,
+  parts: readonly BoxPartLength[] = [],
+): number[] {
   const steps = boxSteps(b);
+  // Ručně zadaná šířka platí tak, jak ji uživatel napsal.
+  const given = (s: number) =>
+    parts.find((p) => p.manual && p.spans.some(([s0, s1]) => s > s0 && s < s1))?.width;
+  const counted = (k: 'left' | 'right') => b.reach[k].filter((q) => given((q.s0 + q.s1) / 2) === undefined);
   // Strana, na které se hrana po délce nemění (dno navazuje na šikminu, u zdi), šířku nedělí.
   const own = (k: 'left' | 'right'): readonly Run[] =>
     steps.some((t) => t.side === k)
       ? b.reach[k]
-      : [{ s0: -FAR, s1: FAR, by: Math.max(...b.reach[k].map((q) => q.by)) }];
+      : [{ s0: -FAR, s1: FAR, by: Math.max(...counted(k).map((q) => q.by)) }];
   const r: BoxReach = { left: own('left'), right: own('right') };
-  const starts = [...new Set(SIDES.flatMap((k) => r[k].map((q) => q.s0)))];
-  const all = starts.map((s) => edgeAt(r, 'right', s + 0.02) - edgeAt(r, 'left', s + 0.02));
+  const starts = [...new Set(SIDES.flatMap((k) => b.reach[k].map((q) => q.s0)))];
+  const all = starts.map(
+    (s) => given(s + 0.02) ?? edgeAt(r, 'right', s + 0.02) - edgeAt(r, 'left', s + 0.02),
+  );
   return [...new Set(all.map((w) => Math.round(w * 10) / 10))].sort((a, b) => a - b);
 }
 

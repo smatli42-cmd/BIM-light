@@ -3,6 +3,7 @@
 import { beamAxis, beamSolid } from '../beam/geometry.ts';
 import type { Beam } from '../beam/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
+import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { BOX_PARALLEL, type BeamBox } from './types.ts';
 
@@ -23,7 +24,7 @@ export interface BoxHull {
   readonly z0: number | null;
   readonly z1: number | null;
   /** Rozsah jednotlivých trámů po délce a napříč; osa bez trámu je nemá. */
-  readonly parts: readonly Pick<BoxHull, 's0' | 's1' | 'x0' | 'x1'>[];
+  readonly parts: readonly (Pick<BoxHull, 's0' | 's1' | 'x0' | 'x1'> & { readonly beamId: Id })[];
 }
 
 export const atBox = ({ o, t, r }: BoxFrame, s: number, x: number): Vec2 => ({
@@ -87,7 +88,7 @@ export function boxHull(m: Model, box: BeamBox): BoxHull | null {
       Math.max(...pts.map((p) => p[k])),
     ];
     const [[s0, s1], [x0, x1], [z0, z1]] = [range('s'), range('x'), range('z')];
-    return [{ s0, s1, x0, x1, z0, z1 }];
+    return [{ beamId: b.id, s0, s1, x0, x1, z0, z1 }];
   });
   if (!parts.length) return null;
   const low = (k: 's0' | 'x0' | 'z0') => Math.min(...parts.map((p) => p[k]));
