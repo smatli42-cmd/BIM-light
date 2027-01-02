@@ -8,7 +8,8 @@ export interface JsonSchema {
   readonly description?: string;
   readonly properties?: Readonly<Record<string, JsonSchema>>;
   readonly required?: readonly string[];
-  readonly additionalProperties?: boolean;
+  /** false = jen popsané klíče; schéma = slovník, tvar hodnot pod libovolným klíčem. */
+  readonly additionalProperties?: boolean | JsonSchema;
   readonly items?: JsonSchema;
   readonly minItems?: number;
   readonly maxItems?: number;
@@ -60,7 +61,8 @@ function checkObject(s: JsonSchema, v: Record<string, unknown>, at: string, out:
     else if (s.additionalProperties === false) {
       out.push(`${at}.${key}: neznámý parametr${allowed}`);
       allowed = '';
-    }
+    } else if (typeof s.additionalProperties === 'object')
+      validate(s.additionalProperties, val, `${at}.${key}`, out);
   }
 }
 

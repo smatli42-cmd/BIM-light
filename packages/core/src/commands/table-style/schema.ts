@@ -16,7 +16,7 @@ import {
   TABLE_VALIGNS,
   type TableColumnLook,
 } from '../../table-style/types.ts';
-import { S, validate, type JsonSchema } from '../schema.ts';
+import { S, type JsonSchema } from '../schema.ts';
 import { fail } from '../types.ts';
 
 const NULL: JsonSchema = { type: 'null' };
@@ -99,12 +99,13 @@ export const LOOK_PARAMS = {
 
 export const COLUMNS_PARAM: JsonSchema = {
   type: 'object',
+  additionalProperties: COLUMN,
   description:
     'sloupce podle klíče pole (schedule.fields; obrázek „@obrázek“): {"area": {"width": 20, "label": "Plocha", ' +
     '"decimals": 1, "align": "right"}}; null = podle textu / původní',
 };
 
-/** Sloupce zadané pro druh výkazu: známé klíče, správný tvar, prázdný nadpis = původní. */
+/** Sloupce zadané pro druh výkazu: známé klíče, prázdný nadpis = původní. */
 export function checkedColumns(
   source: ScheduleSource,
   columns: TableChange['columns'],
@@ -113,9 +114,6 @@ export function checkedColumns(
   const out: Record<string, Partial<TableColumnLook>> = {};
   for (const [k, c] of Object.entries(columns ?? {})) {
     if (!known.has(k)) fail('invalid', `Zdroj ${source} nezná pole: ${k}`);
-    const bad: string[] = [];
-    validate(COLUMN, c, `columns.${k}`, bad);
-    if (bad.length) fail('invalid-params', bad.join('; '));
     out[k] = c.label === undefined || c.label === null ? c : { ...c, label: c.label.trim() || null };
   }
   return out;
