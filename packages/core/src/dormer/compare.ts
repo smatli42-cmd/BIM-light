@@ -16,6 +16,7 @@ const TOL = { mm: 1, '°': 0.01 } as const;
 /** Kolik nejvýraznějších rozdílů se u dílu vypíše. */
 const MOST = 3;
 const CORNERS = 'počet rohů';
+export const LENGTH = 'délka';
 
 const round = (v: number, unit: keyof typeof TOL) =>
   (unit === 'mm' ? String(Math.round(v)) : String(Math.round(v * 100) / 100)).replace('.', ',');
@@ -59,20 +60,39 @@ const typed = (names: Model['wallTypes'] | Model['roofTypes'], has: Id, due: Id)
     ? []
     : [{ name: 'typ', has: names[has]?.name ?? '?', due: names[due]?.name ?? '?', diff: null, unit: '' }];
 
+/** Posun podél okapu: o kolik je střed dílu jinde, než vychází. */
+const sideways = (a: { s0: number; s1: number }, b: { s0: number; s1: number }) =>
+  measure('posun podél okapu', (a.s0 + a.s1 - b.s0 - b.s1) / 2, 0);
+
+/** Uložený spodek a výška stěny, které se složením přepíšou (tvar drží střecha, výměry a info box je čtou). */
+export function heightDiffs(has: Wall, due: Wall): Diff[] {
+  const [a, b] = [has.height.top, due.height.top];
+  const top =
+    a.kind === 'height' && b.kind === 'height' ? measure('zadaná výška stěny', a.value, b.value) : [];
+  const base = has.roofBase ? measure('spodek', has.height.baseOffset, due.height.baseOffset) : [];
+  return [...base, ...top];
+}
+
 function wallDiffs(m: Model, p: DormerPieces, key: 'front' | 'cheekA' | 'cheekB', due: Wall): Found {
   const has = p[key];
   const a = extent(p, wallFootprint(m, has));
   const b = extent(p, [due.path.start, due.path.end]);
+  const line = extent(p, [has.path.start, has.path.end]);
   const own: Found =
     key === 'front'
-      ? [...measure('vnější líc od okapu', a.v0, b.v0), ...measure('délka', a.s1 - a.s0, b.s1 - b.s0)]
+      ? [
+          ...measure('vnější líc od okapu', a.v0, b.v0),
+          ...measure(LENGTH, a.s1 - a.s0, b.s1 - b.s0),
+          ...sideways(line, b),
+        ]
       : [
           ...measure(
             'odsazení vnějšího líce od kraje vikýře',
             key === 'cheekA' ? a.s0 - b.s0 : b.s0 - a.s1,
             0,
           ),
-          ...measure('délka', a.v1 - a.v0, b.v1 - b.v0),
+          ...measure(LENGTH, a.v1 - a.v0, b.v1 - b.v0),
+          ...measure('začátek od okapu', line.v0, b.v0),
         ];
   const level =
     has.roofBase || due.roofBase ? [] : measure('spodek', has.height.baseOffset, due.height.baseOffset);
@@ -85,6 +105,7 @@ function roofDiffs(m: Model, p: DormerPieces, due: Roof): Found {
   return [
     ...typed(m.roofTypes, p.roof.typeId, due.typeId),
     ...measure('šířka', a.s1 - a.s0, b.s1 - b.s0),
+    ...sideways(a, b),
     ...measure('přední hrana od okapu', a.v0, b.v0),
     ...measure('zadní hrana od okapu', a.v1, b.v1),
     ...measure('výška', p.roof.refOffset, due.refOffset),
@@ -102,6 +123,7 @@ function holeDiffs(p: DormerPieces, due: readonly Vec2[]): Found {
   return [
     ...(n === due.length ? [] : [{ name: CORNERS, has: n, due: due.length, diff: null, unit: '' as const }]),
     ...measure('šířka', a.s1 - a.s0, b.s1 - b.s0),
+    ...sideways(a, b),
     ...measure('začátek od okapu', start(a.v0), start(b.v0)),
     ...measure('konec od okapu', a.v1, b.v1),
   ];

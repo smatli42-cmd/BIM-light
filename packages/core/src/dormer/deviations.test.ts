@@ -39,12 +39,12 @@ describe(P, () => {
     const before = s.f.model;
     const p = s.plan(s.ids.facade.front);
     expect(p).toMatchObject({ state: 'confirm', problem: null, lost: [] });
-    expect(keys(p.aligned)).toEqual(['cheekA', 'cheekB', 'roof', 'hole']);
-    expect(p.aligned[0]).toMatchObject({
+    expect(keys(p.aligned)).toEqual(['front', 'cheekA', 'cheekB', 'roof', 'hole']);
+    expect(p.aligned[1]).toMatchObject({
       title: 'Levá bočnice',
       diffs: [{ name: 'délka', now: 3899, after: 3960.9, diff: 61.9, unit: 'mm' }],
     });
-    expect(p.aligned[3]?.diffs).toEqual([
+    expect(p.aligned[4]?.diffs).toEqual([
       { name: 'konec od okapu', now: 4223.3, after: 4221.3, diff: 2, unit: 'mm' },
     ]);
     const r = s.compose(s.ids.facade);

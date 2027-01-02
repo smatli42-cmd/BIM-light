@@ -100,7 +100,8 @@ export const dormerComposePlan = defineQuery<{ elementId: string }, ComposePlan>
     'Co by udělalo dormer.compose s confirm: true pro díl elementId odpojeného vikýře; nic nemění. state: ready = díly ' +
     'sedí, confirm = ukaž odchylky uživateli a počkej na souhlas, blocked = složit nejde, důvod v problem. aligned = ' +
     'díly, které se srovnají podle vikýře, manual = díly, které zůstanou ruční, jak jsou. diffs: name míra, now dnes, ' +
-    'after podle vikýře, diff rozdíl, unit mm nebo °. lost = co by se ztratilo (prázdné = nic).',
+    'after podle vikýře, diff rozdíl, unit mm nebo °. lost = co by se ztratilo (prázdné = nic), changes = výměry ve výkazech, které se ' +
+    'změní (now před, after po).',
   group: 'Střecha',
   params: S.object({ elementId: S.id }, ['elementId']),
   run: (m, p) => composePlan(m, p.elementId),

@@ -23,7 +23,15 @@ import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
 import { pointInPolygon } from '../selection/pick.ts';
 import { wallSection } from '../wall/queries.ts';
-import { apart, boxOf, flatBeamOf, isAlong, type FlatBeam, type WallLine } from './flat-beam.ts';
+import {
+  apart,
+  boxOf,
+  flatBeamOf,
+  isAlong,
+  meetsDormerWall,
+  type FlatBeam,
+  type WallLine,
+} from './flat-beam.ts';
 import { plateEnd } from './plate-ends.ts';
 import type { WallGap } from './stop-columns.ts';
 import { zAt, type RoofFace } from './underside.ts';
@@ -146,7 +154,7 @@ export function beamStops(
   footprint: readonly Vec2[],
   line: WallLine | null,
   faces: readonly RoofFace[],
-  range: { bottom: number; flatTop: number; offset: number },
+  range: { bottom: number; flatTop: number; offset: number; dormer: boolean },
 ): TopStop[] {
   const wall = planePolygon(footprint);
   const out: TopStop[] = [];
@@ -157,9 +165,11 @@ export function beamStops(
     const overlap = clipRect(wall, stop.polygon);
     if (polygonsArea(overlap) < MIN_AREA) continue;
     const c = centroid(overlap[0]?.outer ?? stop.polygon);
-    if (stop.z >= topAt(faces, c, range.offset, range.flatTop) - 1) continue;
+    const top = topAt(faces, c, range.offset, range.flatTop);
+    if (stop.z >= top - 1) continue;
     const [p0, p1] = stop.axis;
     const along = isAlong(p0, p1, line);
+    if (range.dormer && !meetsDormerWall(b, along, stop.top, top)) continue;
     // Trám napříč, který ve stěně končí (přesah pozednice do štítu), leží v kapse – stěnu neprořízne.
     if (
       !along &&

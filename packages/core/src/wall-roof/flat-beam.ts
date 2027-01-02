@@ -4,12 +4,27 @@ import type { Beam } from '../beam/types.ts';
 import type { Vec2 } from '../geometry/index.ts';
 import { countWork } from '../memo/work-counts.ts';
 import type { Model } from '../model/types.ts';
+import type { Wall } from '../wall/types.ts';
 
 /** Směr a tloušťka přímé stěny (oblouk: null – zarážka jen v šířce trámu). */
 export interface WallLine {
   readonly dir: Vec2;
   readonly thickness: number;
 }
+
+/** Je stěna díl vikýře, který drží pohromadě? */
+export const isDormerWall = (model: Model, wall: Wall): boolean =>
+  !!wall.generator && !!model.dormers?.[wall.generator.generatorId];
+
+/** Pozednice vikýře leží těsně pod jeho krokvemi; níž jde pozednice domu a čelo nad ní pokračuje (mm). */
+const OWN_PLATE = 300;
+
+/**
+ * Platí trám pro korunu stěny vikýře? Trám z generátoru krovu ne (pozednici pod čelem v líci fasády přeruší výměna);
+ * ručně nakreslený ano, trám podél stěny jen hned pod střechou vikýře (`roof` = výška střechy v místě trámu).
+ */
+export const meetsDormerWall = (b: Beam, along: boolean, top: number, roof: number): boolean =>
+  !b.generator && (!along || roof - top < OWN_PLATE);
 
 const PARALLEL = Math.sin((15 * Math.PI) / 180);
 

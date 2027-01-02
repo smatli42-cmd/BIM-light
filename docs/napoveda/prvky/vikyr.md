@@ -95,9 +95,11 @@ Zkus si to ve scéně [Složit zpět na vikýř](ukazka:slozit-vikyr).
 dílu je dnešní míra, míra podle vikýře a rozdíl.
 
 - **Srovná se podle vikýře:** nepřesnost do 10 mm, zadní konec bočnice schovaný ve střeše do 300 mm a obrys střechy vikýře
-  nakreslený až po okraj přesahu. Viditelný tvar střechy se nezmění.
+  nakreslený až po okraj přesahu. Viditelný tvar střechy se nezmění. Bočnice se nezkrátí tak, aby pod střechou zůstala mezera.
 - **Zůstane ruční, jak je:** větší posun, jiný typ stěny, otvor jiného tvaru, střecha, která končí dřív. Takový díl vikýř
   nepřepisuje.
+- **Výměry ve výkazech se změní:** typy a materiály, kterým složení změní délku, plochu nebo objem. Když tu část není, výkazy
+  zůstanou stejné.
 
 Tlačítko *Složit s odchylkami* vikýř složí, jeden krok Zpět vrátí všechno. Okna, skladby, obklady, kóty a popisky zůstanou.
 Liší-li se nějaká míra o víc než 600 mm, chybí-li díl nebo se vikýř do střechy nevejde, složit nejde a program napíše proč.

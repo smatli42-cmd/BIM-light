@@ -22,7 +22,7 @@ import type { CrossSection } from '../wall/layers.ts';
 import { allWalls } from '../wall/queries.ts';
 import { wallLine } from '../wall/taper.ts';
 import type { Wall } from '../wall/types.ts';
-import { flatBeamOf, isAlong } from './flat-beam.ts';
+import { flatBeamOf, isAlong, isDormerWall, meetsDormerWall } from './flat-beam.ts';
 import { wallRoofFaces } from './faces.ts';
 import { roofLayerUnderside, zAt, type RoofFace } from './underside.ts';
 
@@ -124,6 +124,7 @@ function seatPlates(model: Model, wall: Wall, lane: Lane, faces: readonly RoofFa
   const ring = laneRing(lane, -FAR, FAR);
   const own = planePolygon(laneRing(lane, 0, dist(wall.path.start, wall.path.end)));
   const { bottom } = resolveHeight(model, wall.height);
+  const dormer = isDormerWall(model, wall);
   return allBeams(model).flatMap((b) => {
     const flat = b.role === 'wallplate' && b.variant.kind === 'main' ? flatBeamOf(model, b) : null;
     if (!flat || flat.z <= bottom + 1) return [];
@@ -132,6 +133,7 @@ function seatPlates(model: Model, wall: Wall, lane: Lane, faces: readonly RoofFa
     const mid = centre(flat.polygon);
     if (!pointInPolygon(mid, ring) || polygonsArea(clipRect(own, flat.polygon)) < MIN_AREA) return [];
     const f = faces.find((x) => pointInPolygon(mid, x.polygon));
+    if (f && dormer && !meetsDormerWall(b, true, flat.top, zAt(f, mid))) return [];
     return f && flat.z < zAt(f, mid) - 1
       ? [{ id: b.id, polygon: flat.polygon, z: flat.z, top: flat.top }]
       : [];
@@ -141,11 +143,10 @@ function seatPlates(model: Model, wall: Wall, lane: Lane, faces: readonly RoofFa
 const centre = (ring: readonly Vec2[]): Vec2 =>
   ring.reduce((s, x) => ({ x: s.x + x.x / ring.length, y: s.y + x.y / ring.length }), { x: 0, y: 0 });
 
-/** Může mít zeď zóny u pozednice? Přímá, připojená vrškem ke střeše; stěny vikýře pozednici nemají (attach.ts). */
-function takesPlate(model: Model, wall: Wall): boolean {
+/** Může mít zeď zóny u pozednice? Přímá, připojená vrškem ke střeše. */
+function takesPlate(wall: Wall): boolean {
   if (!wall.roofAttach || wall.path.kind !== 'line' || wall.outline) return false;
-  const dormer = !!wall.generator && !!model.dormers?.[wall.generator.generatorId];
-  return !dormer && dist(wall.path.start, wall.path.end) >= 1;
+  return dist(wall.path.start, wall.path.end) >= 1;
 }
 
 const coreLane = (model: Model, wall: Wall): Lane | null => {
@@ -158,7 +159,7 @@ export function platesOver(
   model: Model,
   wall: Wall,
 ): { readonly core: SeatPlate[]; readonly beside: SeatPlate[] } {
-  const core = takesPlate(model, wall) ? coreLane(model, wall) : null;
+  const core = takesPlate(wall) ? coreLane(model, wall) : null;
   if (!core) return { core: [], beside: [] };
   const faces = wallRoofFaces(model, wall) ?? [];
   const all = laneOf(model, wall, (s) => facesOf(s).min, (s) => facesOf(s).max); // prettier-ignore
@@ -184,7 +185,7 @@ function outerFaces(model: Model, wall: Wall): RoofFace[] | null {
 }
 
 function zoneOf(model: Model, wall: Wall): PlateZone | null {
-  if (!takesPlate(model, wall) || wall.plateDetail?.core === 'slope') return null;
+  if (!takesPlate(wall) || wall.plateDetail?.core === 'slope') return null;
   const len = dist(wall.path.start, wall.path.end);
   const core = coreLane(model, wall);
   if (!core) return null;

@@ -18,7 +18,7 @@ import { allWalls, wallSection } from '../wall/queries.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallTop } from '../wall-height/base-slab.ts';
 import { beamStops, type TopStop } from './beam-stops.ts';
-import { isAlong } from './flat-beam.ts';
+import { isAlong, isDormerWall } from './flat-beam.ts';
 import type { WallGap } from './stop-columns.ts';
 import { fillPrisms, platePrisms } from './plate-prisms.ts';
 import { onCornerFeet } from './corner-foot.ts';
@@ -173,9 +173,7 @@ const stopCache = new WeakMap<Model, Map<string, TopStop[]>>();
 
 /** Trámy, které leží na připojené stěně (pozednice) – vršek stěny pod nimi končí (beam-stops.ts). */
 function wallStops(given: Model, wall: Wall, faces: readonly RoofFace[], offset: number): TopStop[] {
-  // Stěny vikýře nekončí pod trámy hlavního krovu (pozednice pod čelem v líci fasády se přeruší výměnou).
-  const dormer = !!wall.generator && !!given.dormers?.[wall.generator.generatorId];
-  if (!wall.roofAttach || dormer) return [];
+  if (!wall.roofAttach) return [];
   const model = builtModel(given);
   let byWall = stopCache.get(model);
   if (!byWall) stopCache.set(model, (byWall = new Map()));
@@ -183,7 +181,12 @@ function wallStops(given: Model, wall: Wall, faces: readonly RoofFace[], offset:
   // všechny vrstvy, pásy i výstupy stejné trámy.
   let stops = byWall.get(wall.id);
   if (!stops) {
-    const range = { bottom: resolveHeight(model, wall.height).bottom, flatTop: wallTop(model, wall), offset };
+    const range = {
+      bottom: resolveHeight(model, wall.height).bottom,
+      flatTop: wallTop(model, wall),
+      offset,
+      dormer: isDormerWall(given, wall),
+    };
     const p = wall.path;
     const len = dist(p.start, p.end);
     const line =

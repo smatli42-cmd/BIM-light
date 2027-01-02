@@ -1,13 +1,14 @@
 // Odchylky dílů od vikýře (docs/STAV-vikyr.md, Rozhodl Code 37): co se složením srovná, co zůstane ruční a co by se
 // ztratilo. Data jsou z dotazu dormer.composePlan, model se mění až tlačítkem.
-import type { ComposeDiff, ComposePart, ComposePlan } from '@bim-light/core';
+import type { ComposeChange, ComposeDiff, ComposePart, ComposePlan } from '@bim-light/core';
 import '../../styles/dormer-deviations.css';
 import { Button } from '../kit/Button.tsx';
 import { Dialog } from '../kit/Dialog.tsx';
 
 function shown(v: number | string, unit: string): string {
   if (typeof v === 'string') return v;
-  const text = v.toLocaleString('cs-CZ', { maximumFractionDigits: 1 }).replace('-', '−');
+  const digits = unit === 'mm' ? 1 : 2;
+  const text = v.toLocaleString('cs-CZ', { maximumFractionDigits: digits }).replace('-', '−');
   return unit ? `${text} ${unit}` : text;
 }
 
@@ -65,8 +66,40 @@ function Parts(p: { title: string; after: string; testid: string; parts: readonl
   );
 }
 
+/** Výměry ve výkazech, které se složením změní: bez nich by se změna poznala až ve výkazu. */
+function Changes({ changes }: { changes: readonly ComposeChange[] }) {
+  if (!changes.length) return null;
+  const titles = [...new Set(changes.map((c) => c.title))];
+  return (
+    <section data-testid="dormer-deviations-changes">
+      <h4>Výměry ve výkazech se změní</h4>
+      <table class="deviations">
+        <thead>
+          <tr>
+            <th>Položka</th>
+            <th>Výměra</th>
+            <th class="num">Dnes</th>
+            <th class="num">Po složení</th>
+            <th class="num">Rozdíl</th>
+          </tr>
+        </thead>
+        {titles.map((title) => {
+          const rows = changes.filter((c) => c.title === title);
+          return (
+            <tbody key={title}>
+              {rows.map((c, i) => (
+                <Row key={c.name} title={i ? null : title} rows={rows.length} d={c} />
+              ))}
+            </tbody>
+          );
+        })}
+      </table>
+    </section>
+  );
+}
+
 export function DeviationsDialog(p: { plan: ComposePlan; onClose: () => void; onCompose: () => void }) {
-  const { aligned, manual, lost, notes } = p.plan;
+  const { aligned, manual, lost, notes, changes } = p.plan;
   const foot = (
     <>
       <Button onClick={p.onClose} testid="dormer-deviations-cancel">
@@ -98,10 +131,11 @@ export function DeviationsDialog(p: { plan: ComposePlan; onClose: () => void; on
         testid="dormer-deviations-manual"
         parts={manual}
       />
+      <Changes changes={changes} />
       <p class={lost.length ? 'ib-warn' : ''} data-testid="dormer-deviations-lost">
         {lost.length
           ? `Ztratí se: ${lost.join(', ')}.`
-          : 'Nic se neztratí: okna, dveře, skladby, obklady, kóty a popisky zůstanou.'}
+          : 'Žádný prvek se neztratí: okna, dveře, skladby, obklady, kóty a popisky zůstanou.'}
       </p>
       {notes.map((t) => (
         <p key={t} class="muted">

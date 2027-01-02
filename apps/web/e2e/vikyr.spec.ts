@@ -176,7 +176,8 @@ test('složit s odchylkami 1, 2 / vikýř: seznam odchylek, potvrzení a jeden k
   await page.getByTestId('dormer-compose').click();
   await expect(page.getByTestId('dormer-deviations-aligned')).toContainText('Levá bočnice');
   await expect(page.getByTestId('dormer-deviations-aligned')).toContainText(/61,9\s?mm/);
-  await expect(page.getByTestId('dormer-deviations-lost')).toContainText('Nic se neztratí');
+  await expect(page.getByTestId('dormer-deviations-lost')).toContainText('Žádný prvek se neztratí');
+  await expect(page.getByTestId('dormer-deviations-changes')).toContainText('Po složení');
   expect(await count()).toBe(0);
   await page.getByTestId('dormer-deviations-cancel').click();
   await expect(page.getByTestId('dormer-deviations')).toBeHidden();

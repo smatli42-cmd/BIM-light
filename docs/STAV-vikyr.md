@@ -334,6 +334,14 @@ Uživatel schválil cestu A z `docs/navrh-vikyre.md` (2026-12-01: „Ano, cesta 
       okapem (`eaveDistance` od −500, jen příkazem), čelo na střeše ne.
     - Vikýř s ruční střechou, která končí dřív, než vychází, se posuzuje podle toho, kam díly doopravdy sahají. *Vrátit generátoru*
       u něj odmítne s důvodem, dřív by nechal díly bez zámku a nespočítané.
+    - **Po zkoušce na skutečném projektu (2. 1. 2027):** poloha se bere z čela. Bočnice smí být kratší než dnes, jen když pořád
+      dosáhne ke střeše, která nad ní zůstane, jinak zůstane ruční i se spodkem. U stěn zapuštěných do skladby střechy (odsazení
+      vazby) se s tím počítá v délce bočnice a střecha zůstane ruční. Seznam hlásí i posun podél okapu, spodek, zadanou výšku
+      a každou výměru výkazů, která se změní.
+    - **Ručně nakreslená pozednice** do 300 mm pod střechou vikýře ukončí čelo i u složeného vikýře, stejně jako u volné stěny.
+      Dřív jí čelo prošlo a vytlačilo vatu nad zdivem. Pozednice níž je pozednice domu a čelo nad ní pokračuje. Ručně
+      nakreslená vaznice má v bočnici otvor jen ve svém průřezu. Pro trámy z generátoru krovu se nic nemění. Platí i pro
+      stávající vikýře a bez přepínače.
     - Zůstalo-li by ručních všech pět dílů, složení se odmítne, vikýř by neměl co řídit.
 
 ## Otevřené
