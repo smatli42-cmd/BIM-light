@@ -190,7 +190,9 @@ Výkresy. Kód `ui/sheet/SheetTree.tsx`, `SheetRow.tsx`, `PlacedRow.tsx`, `sheet
 | *Umístit* bez vybraného výkresu založí nový | stejně, název je hned v poli; první Esc zavře pole, druhý okno |
 | Hledání, výběr a umístění z Projektu a Pohledů, + Složka…, Hotovo, Esc | beze změny |
 
-## Rozhodl Code (OB6, čeká na schválení)
+## Rozhodl Code (OB6, schváleno)
+
+Uživatel 2. 1. 2027 náhled nového Organizátoru výkresů schválil, jde do hlavní verze.
 
 1. **Název potvrzený beze změny** zůstane automatický: prázdný výkres se pak pojmenuje podle prvního pohledu jako dosud.
    Jakmile název napíšeš, pohledy ho už nezmění.
