@@ -1,8 +1,7 @@
-// Odpojený vikýř (docs/navrh-podkrovi-detaily.md 4): u vybraného dílu tlačítko, které vikýř zase složí. Proč to nejde,
-// napíše příkaz. S přepínačem slozit-odchylky se nejdřív ukáže seznam odchylek k potvrzení.
+// Odpojený vikýř (docs/navrh-podkrovi-detaily.md 4): u vybraného dílu tlačítko, které vikýř zase složí. Nesedí-li
+// díly, nejdřív se ukáže seznam odchylek k potvrzení. Proč to nejde, napíše příkaz.
 import { maybeDormerPart, type ComposePlan } from '@bim-light/core';
 import { useState } from 'preact/hooks';
-import { flag } from '../../flags.ts';
 import type { Session } from '../../session/session.ts';
 import { Section } from '../infobox/Section.tsx';
 import { DeviationsDialog } from './DeviationsDialog.tsx';
@@ -13,16 +12,15 @@ export function ComposeDormer({ s }: { s: Session }) {
   const ids = [...sel.walls, ...sel.roofs, ...sel.slabOpenings, ...sel.of('ceilingIds')];
   const id = ids.find((x) => maybeDormerPart(s.model, x));
   if (!id) return null;
-  const run = (confirm: boolean) => {
+  const run = () => {
     setAsked(null);
-    s.run('dormer.compose', { elementId: id, confirm });
+    s.run('dormer.compose', { elementId: id, confirm: true });
   };
   const compose = () => {
-    if (!flag('slozit-odchylky')) return run(false);
     const q = s.editor.query('dormer.composePlan', { elementId: id });
     const plan = q.ok ? (q.data as ComposePlan) : null;
     if (plan?.state === 'confirm') setAsked({ id, plan });
-    else run(true);
+    else run();
   };
   return (
     <Section
@@ -36,7 +34,7 @@ export function ComposeDormer({ s }: { s: Session }) {
         </button>
       </div>
       {asked?.id === id && (
-        <DeviationsDialog plan={asked.plan} onClose={() => setAsked(null)} onCompose={() => run(true)} />
+        <DeviationsDialog plan={asked.plan} onClose={() => setAsked(null)} onCompose={run} />
       )}
     </Section>
   );

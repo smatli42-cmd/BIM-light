@@ -85,13 +85,13 @@ i pro odpojený vikýř. Zkus si to ve scéně [Podhled pod boční zdí vikýř
 
 Program najde ostatní díly podle tvaru a polohy, přečte z nich míry a udělá zase vikýř se stejnými okny. Jde to i u vikýře
 odpojeného dřív nebo nakresleného ručně, jen musí být pultový a jeho stěny připojené ke střeše (*Připojit ke střeše*). Díl, který se od spočítaného liší (jiný typ stěny, posunutí),
-zůstane, jak je, a vikýř ho nepřepíše. *Vrátit generátoru* ho srovná. Chybí-li některý díl nebo jich nesedí víc než tři,
+zůstane, jak je, a vikýř ho nepřepíše. *Vrátit generátoru* ho srovná. Chybí-li některý díl,
 program nic nezmění a napíše, která stěna, která míra a o kolik nesedí; levá a pravá bočnice se myslí při pohledu na čelo
 zvenku.
 
 Zkus si to ve scéně [Složit zpět na vikýř](ukazka:slozit-vikyr).
 
-**Složit s odchylkami** (zatím ve zkoušení): když díly nesedí, program nejdřív ukáže seznam odchylek a nic nezmění. U každého
+**Složit s odchylkami:** když díly nesedí, program nejdřív ukáže seznam odchylek a nic nezmění. U každého
 dílu je dnešní míra, míra podle vikýře a rozdíl.
 
 - **Srovná se podle vikýře:** nepřesnost do 10 mm, zadní konec bočnice schovaný ve střeše do 300 mm a obrys střechy vikýře

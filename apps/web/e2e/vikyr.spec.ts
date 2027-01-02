@@ -167,7 +167,7 @@ test('návrh podkroví 4 / vikýř: odpojený vikýř jde z vybraného čela slo
 });
 
 test('složit s odchylkami 1, 2 / vikýř: seznam odchylek, potvrzení a jeden krok Zpět', async ({ page }) => {
-  await page.goto('?ukazka=slozit-odchylky&flags=slozit-odchylky');
+  await page.goto('?ukazka=slozit-odchylky');
   const count = () => page.evaluate(() => Object.keys(window.__bim?.model().dormers ?? {}).length);
   await expect(page.getByTestId('tool-select')).toBeVisible();
   await page.getByTestId('tool-select').click();

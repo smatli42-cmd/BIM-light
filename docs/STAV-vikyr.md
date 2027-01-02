@@ -52,7 +52,9 @@ zachovaným krovem (stojatá stolice), nová střecha a **pultový vikýř s fra
   (`dormer/recognize.ts`), míry se přečtou z nich (`dormer/measure.ts`), v souboru není nic nového. Jiný díl zůstane se
   zámkem, chybějící program pojmenuje a nic nezmění. Hlídá `dormer/compose.test.ts`, AI `ai/scenario-slozit-vikyr.test.ts`.
 
-### Složit zpět na vikýř s odchylkami (přání z praxe, 2027-01-02) – `?flags=slozit-odchylky&ukazka=slozit-odchylky`, čeká na schválení
+### Složit zpět na vikýř s odchylkami (přání z praxe, 2027-01-02) – scéna `?ukazka=slozit-odchylky`
+
+Uživatel schválil 2. 1. 2027, zapnuto natrvalo.
 
 - Nesedí-li díly, okno ukáže díl, dnešní míru, míru podle vikýře a rozdíl; složí se až tlačítkem. AI: první volání `dormer.compose`
   vrátí seznam (podrobně dotaz `dormer.composePlan`), druhé s `confirm: true` složí. Formát dat se nemění. `dormer/deviations.ts`,

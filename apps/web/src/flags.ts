@@ -29,12 +29,6 @@ export const MAX_FLAGS = 5;
 
 export const FLAGS: readonly FeatureFlag[] = [
   {
-    name: 'slozit-odchylky',
-    description: 'Složit zpět na vikýř i s odchylkami: seznam rozdílů a potvrzení',
-    owner: 'vikýř',
-    until: '2027-01-16',
-  },
-  {
     name: 'posun-do-ramecku',
     description: 'kresba mimo rámeček výkresu: upozornění s tlačítkem Posunout do rámečku',
     owner: 'kresba-na-listu',
