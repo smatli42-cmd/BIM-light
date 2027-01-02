@@ -46,7 +46,9 @@ Testy: `schedule/conditions`, `ai/scenario-filtry-vykazu`, `ui/schedule/podminky
 5. Číslo se porovnává zaokrouhlené tak, jak je v tabulce, a v její jednotce (délka stěny v m, tloušťka v mm).
 6. Nadpis sestavy nábytku zůstane, dokud z ní něco projde. Výpis podhledů si své součty přepočítá podle toho, co prošlo.
 7. Legenda situace a legenda podhledů podmínky nemají, řídí se pohledem.
-8. Do šablony a převzetí nastavení jdou podmínky na vlastnosti a podlaží, na místnost a skříň ne (patří jednomu projektu).
+8. Do šablony a převzetí nastavení jdou podmínky na vlastnosti a podlaží, na místnost
+   (i její číslo a název u obkladů a dlažeb) a skříň ne, patří jednomu projektu. Výpis místností si podmínku na Číslo
+   a Název nechá, jsou to jeho vlastní údaje.
 9. Podmínka podle „Pořadí“ se nenabízí, je to jen pomůcka řazení.
 10. Ukázkový dům beze změny, filtr ukazuje vlastní scéna.
 

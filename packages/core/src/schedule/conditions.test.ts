@@ -274,6 +274,37 @@ describe(`${T} 4–5: prázdný výsledek a dosavadní výkazy`, () => {
     const room: FieldCondition = { field: 'room', op: 'is', value: '1.01' };
     const kept = filterFor({ ...DEFAULT_FILTER, conditions: [thick, room] }, () => true);
     expect(kept.conditions).toEqual([thick]);
-    expect(filterFor({ ...DEFAULT_FILTER, conditions: [room] }, () => true)).toEqual(DEFAULT_FILTER);
+    for (const field of ['room', 'roomNumber', 'roomName'])
+      expect(
+        filterFor({ ...DEFAULT_FILTER, conditions: [{ ...room, field }] }, () => true),
+        field,
+      ).toEqual(DEFAULT_FILTER);
+  });
+
+  it(`${T} 4: vadná stěna v souboru nezruší nabídku hodnot`, () => {
+    const { f, inner } = flat();
+    const id = make(f, 'walls', []);
+    const wall = { ...f.model.elements[inner]!, typeId: 'není' } as never;
+    const m = { ...f.model, elements: { ...f.model.elements, [inner]: wall } };
+    const def = m.schedules[id]!;
+    expect(computeSchedule(m, def).rows.length).toBeGreaterThan(0);
+    expect(conditionValues(m, SCHEDULE_SOURCE_DEFS.walls, def, 'thickness')).toEqual(['300']);
+  });
+
+  it(`${T} 6: číslo zadané proti textu najde 1.01 i 1,01`, () => {
+    const { f } = flat();
+    const count = (c: FieldCondition) => items(table(f, make(f, 'rooms', [c]))).length;
+    expect(count({ field: 'number', op: 'is', value: 1.01 })).toBe(1);
+    expect(count({ field: 'number', op: 'contains', value: 1.02 })).toBe(1);
+  });
+
+  it(`${T} 5: řazení podle místnosti bez sloupce Místnost výpis podhledů nedělí`, () => {
+    const { f, kitchen, study } = flat();
+    for (const roomId of [kitchen, study]) f.run('ceiling.create', { roomId });
+    const fields = ['mark', 'text', 'amount'];
+    const plain = make(f, 'ceilings', [], { fields });
+    const sorted = make(f, 'ceilings', [], { fields, sortBy: 'room' });
+    expect(table(f, plain).rows.length).toBeGreaterThan(0);
+    expect(table(f, sorted).rows).toHaveLength(table(f, plain).rows.length);
   });
 });

@@ -8,7 +8,10 @@ const T = 'STAV-vykazy-filtry';
 
 test(`${T} 1, 3, 4: nábytek jen v kuchyni – součet, CSV, přejmenovaná místnost`, async ({ page }) => {
   await page.goto('/BIM-light/?ukazka=filtry-vykazu');
-  await page.getByTestId('ct-project').click();
+  await page.waitForFunction(() => !!window.__bim);
+  const project = page.getByTestId('ct-project');
+  if (!(await project.isVisible())) await page.getByTestId('tab-contents').click();
+  await project.click();
   await openSection(page, 'contents');
   await page.getByTestId('open-schedule-B Nábytek').click();
   const total = page.getByTestId('schedule-row-total');

@@ -6,6 +6,7 @@ import {
   conditionValues,
   FIELD_OP_NAMES,
   FIELD_OPS,
+  fieldConditionText,
   hasConditions,
   MAX_CONDITIONS,
   opNeedsValue,
@@ -20,7 +21,7 @@ import type { Session } from '../../session/session.ts';
 import { IconButton } from '../icons/Icon.tsx';
 import { Input } from '../kit/Input.tsx';
 
-type Update = (p: Record<string, unknown>) => void;
+type Update = (p: Record<string, unknown>) => { readonly ok: boolean };
 
 /** Větší a menší jen u čísel; uložené porovnání zůstane v nabídce vždy. */
 const opsOf = (f: ScheduleField, now: FieldOp) =>
@@ -138,6 +139,11 @@ function Row(p: {
           />
         )}
       </div>
+      {given && given.op !== op && (
+        <span class="muted" data-testid={`${testid}-pending`}>
+          Zatím platí: {fieldConditionText(given, field)}
+        </span>
+      )}
     </div>
   );
 }
@@ -183,8 +189,8 @@ export function ConditionsFilter({ s, def, update }: { s: Session; def: Schedule
     const field = fields.find((f) => f.key === key);
     if (!field) return null;
     const set = (next: FieldCondition) => {
-      setFresh(null);
-      save(c ? list.map((x, j) => (j === i ? next : x)) : [...list, next]);
+      // Odmítnutá hodnota (text místo čísla) rozepsaný řádek nechá.
+      if (save(c ? list.map((x, j) => (j === i ? next : x)) : [...list, next]).ok) setFresh(null);
     };
     const off = () => (c ? save(list.filter((_, j) => j !== i)) : setFresh(null));
     return (

@@ -41,10 +41,13 @@ const asText = (v: CellValue | string | number | undefined) =>
 /** Ano / ne jde zadat i jako true / false. */
 const BOOLEANS: Readonly<Record<string, string>> = { true: 'ano', false: 'ne' };
 
+/** Hledaný text; číslo zadané proti textu (číslo místnosti 1.01) platí s čárkou i s tečkou. */
+const wanted = (want: string | number | undefined): string[] =>
+  typeof want === 'number' ? [asText(want), String(want)] : [asText(want)];
+
 function sameValue(v: CellValue | undefined, want: string | number | undefined): boolean {
   if (typeof v === 'number') return Math.abs(v - toNumber(want)) < 1e-6;
-  const text = asText(want);
-  return asText(v) === (typeof v === 'boolean' ? (BOOLEANS[text] ?? text) : text);
+  return wanted(want).some((t) => asText(v) === (typeof v === 'boolean' ? (BOOLEANS[t] ?? t) : t));
 }
 
 /** Číslo se porovnává zaokrouhlené na místa pole `field` – tak, jak ho uživatel vidí. */
@@ -55,7 +58,7 @@ export function meetsCondition(row: ScheduleRow, c: FieldCondition, field?: Sche
   if (c.op === 'notEmpty') return !isEmptyValue(v);
   if (c.op === 'is') return sameValue(v, c.value);
   if (c.op === 'isNot') return !sameValue(v, c.value);
-  if (c.op === 'contains') return asText(v).includes(asText(c.value));
+  if (c.op === 'contains') return wanted(c.value).some((t) => asText(v).includes(t));
   return c.op === 'greater' ? toNumber(v) > toNumber(c.value) : toNumber(v) < toNumber(c.value);
 }
 

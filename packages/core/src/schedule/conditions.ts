@@ -1,6 +1,8 @@
 // Podmínky filtru výkazu „pole – porovnání – hodnota“ (docs/STAV-vykazy-filtry.md): stejná podmínka jako u popisek
 // (label/condition.ts). Řádky se vyřadí dřív, než se seskupí a sečtou, takže počty i mezisoučty platí jen pro to, co prošlo.
 import { distinctValues, fieldConditionText, meetsCondition } from '../label/condition.ts';
+import { usableModel } from '../draw-guard/drawable.ts';
+import { withoutExcludedParts } from '../group/excluded.ts';
 import type { FieldCondition } from '../label/types.ts';
 import type { Model } from '../model/types.ts';
 import type { ScheduleField, ScheduleSourceDef } from './fields.ts';
@@ -60,7 +62,7 @@ export const conditionsText = (source: ScheduleSourceDef, def: ScheduleDef): str
     )
     .join(' a ');
 
-/** Hodnoty pole `key`, které v projektu jsou (bez ohledu na podmínky výkazu). */
+/** Hodnoty pole `key`, které v projektu jsou (bez ohledu na podmínky výkazu); model stejný jako pro tabulku. */
 export function conditionValues(
   m: Model,
   source: ScheduleSourceDef,
@@ -71,7 +73,8 @@ export function conditionValues(
   if (!field) return [];
   const { conditions: _c, ...filter } = def.filter;
   // Pole se spočítá, i když ho výkaz neukazuje.
-  const rows = source.rows(m, { ...def, filter, groupBy: [...def.groupBy, key] });
+  const parts = withoutExcludedParts(usableModel(m));
+  const rows = source.rows(parts, { ...def, filter, groupBy: [...def.groupBy, key] });
   return distinctValues(
     rows.filter((r) => !r[HEAD_CELL]).map((r) => fullRow(r, key)),
     field,
