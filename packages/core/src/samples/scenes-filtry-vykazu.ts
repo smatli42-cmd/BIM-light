@@ -45,6 +45,17 @@ function doors(c: SampleContext, inner: Id) {
   c.run('opening.setFill', { openingIds: [fire], typeId });
 }
 
+/** Dvě tabulky místností, druhá jako kopie s jiným filtrem; každá na svém výkresu. */
+function roomTables(c: SampleContext) {
+  const only = (op: string) => ({ conditions: [{ field: 'Název', op, value: 'Kuchyň' }] });
+  const [first] = c.run('schedule.create', {
+    ...{ source: 'rooms', name: 'C Místnosti – kuchyň', filter: only('is') },
+  });
+  const [second] = c.run('schedule.duplicate', { scheduleId: first, name: 'C Místnosti – ostatní' });
+  c.run('schedule.update', { scheduleId: second, filter: only('isNot') });
+  for (const scheduleId of [first, second]) c.run('sheet.placeSchedule', { scheduleId });
+}
+
 export const FILTRY_VYKAZU_SCENE: Sample = {
   key: 'filtry-vykazu',
   title: 'Výkazy – jen prvky, které splní podmínku',
@@ -54,7 +65,8 @@ export const FILTRY_VYKAZU_SCENE: Sample = {
     'Byt s kuchyní a pracovnou, podkroví se dvěma stěnami. Výkazy „A …“ jsou hotové s podmínkou a na výkresu, „B Nábytek“ ' +
     'je bez podmínek. Zkus: otevři B Nábytek › ozubené kolo › + Přidat podmínku… › Místnost › 1.01 Kuchyň; zbydou ' +
     'čtyři skříně a součet se přepočítá. Přidej druhou: Výška je větší než 1000. Koš podmínku odebere. Přejmenuj ' +
-    'kuchyň: výkaz napíše, že filtru nic nevyhovuje, a nic se nerozbije.',
+    'kuchyň: výkaz napíše, že filtru nic nevyhovuje, a nic se nerozbije. Výkazy „C …“ jsou dvě tabulky místností s jiným ' +
+    'filtrem na dvou výkresech; druhá vznikla přes Obsah › nabídka řádku › Duplikovat.',
   build(c) {
     const inner = rooms(c);
     furniture(c);
@@ -74,5 +86,6 @@ export const FILTRY_VYKAZU_SCENE: Sample = {
     make('furniture', 'A Nic nevyhovuje', [{ field: 'Výška', op: 'greater', value: 5000 }]);
     make('furniture', 'B Nábytek', []);
     for (const scheduleId of shown.slice(0, 1)) c.run('sheet.placeSchedule', { scheduleId });
+    roomTables(c);
   },
 };

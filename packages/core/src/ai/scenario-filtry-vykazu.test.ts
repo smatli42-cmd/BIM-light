@@ -46,4 +46,17 @@ describe('AI scénář: filtry výkazů', () => {
     });
     expect(JSON.stringify(bad)).toContain('Tloušťka');
   });
+  it(`${T}, Duplikovat 5: „udělej ještě jeden takový výkaz, ale jen tenké stěny“`, () => {
+    const c = start();
+    room(c);
+    const [scheduleId] = c.ai.call<string[]>('schedule.create', { source: 'walls', name: 'Stěny' });
+    const [copy] = c.ai.call<string[]>('schedule.duplicate', { scheduleId });
+    c.ai.call('schedule.update', {
+      scheduleId: copy,
+      filter: { conditions: [{ field: 'Tloušťka', op: 'less', value: 10 }] },
+    });
+    const rows = (id: unknown) => c.ai.call<Table>('schedule.table', { scheduleId: id }).rows.length;
+    expect(rows(scheduleId)).toBeGreaterThan(0);
+    expect(rows(copy)).toBe(0);
+  });
 });

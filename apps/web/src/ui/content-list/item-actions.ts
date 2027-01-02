@@ -15,6 +15,7 @@ import { mayDelete } from '../../session/ask-on-sheets.ts';
 import {
   deleteView,
   duplicateRoomElevation,
+  duplicateSchedule,
   duplicateSection,
   duplicateView,
 } from '../../session/view-actions.ts';
@@ -65,6 +66,7 @@ export function renameRow(s: Session, x: ListItem, name: string) {
 const DUPLICATE: Partial<Record<ItemKind, (s: Session, id: Id) => unknown>> = {
   section: duplicateSection,
   roomElevation: duplicateRoomElevation,
+  schedule: duplicateSchedule,
   view: duplicateView,
 };
 export const canDuplicate = (x: ListItem): boolean => x.kind in DUPLICATE;

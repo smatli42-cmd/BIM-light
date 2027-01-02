@@ -56,6 +56,12 @@ export function openSchedule(s: Session, id: Id) {
   showPlanTab(s, s.active, { kind: 'schedule', id });
 }
 
+/** Otevře výkaz rovnou s nastavením vedle tabulky (sloupce, filtr). */
+export function openScheduleSettings(s: Session, id: Id) {
+  openSchedule(s, id);
+  showSettings(s, s.active, id, true);
+}
+
 /** Otevře rozvinutý pohled místnosti (výkres obkladu) v okně, ve kterém se pracuje. */
 export function openRoomElevation(s: Session, id: Id) {
   if (!s.model.roomElevations[id]) return;

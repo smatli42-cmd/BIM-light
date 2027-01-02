@@ -137,11 +137,13 @@ export function ListPanel(p: PanelProps) {
     expand: () => void expand(tab),
   });
   const { renaming, setRenaming } = useRenaming(box);
-  const openView = open.key.startsWith('view:') ? open.key.slice(5) : '';
+  // Název kopie se přepisuje v záložce, kde její řádek je: pohled v Pohledech, výkaz v Projektu.
+  const [openKind = '', openId = ''] = open.key.split(':');
+  const fresh = openKind === (tab === 'views' ? 'view' : 'schedule') ? openId : '';
   useEffect(() => {
     // Nad panelem je Organizátor: název nového pohledu se píše v něm.
     if (!p.org && organizerState(s)) return;
-    if (tab === 'views' && openView && takeRename(s, openView)) setRenaming(open.key);
+    if (fresh && takeRename(s, fresh)) setRenaming(open.key);
   });
   const show = () => {
     setQuery('');

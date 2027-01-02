@@ -15,6 +15,8 @@ async function start(page: Page, query: string, width: number) {
 
 /** Obsah › Projekt; na malém okně je panel po startu zavřený a otevřením pohledu se zase zavře. */
 async function openContents(page: Page) {
+  // Obsah se po otevření výkazu zavírá až za 400 ms (CLOSE_DELAY_MS), dřív by se zavřel pod rukou.
+  await page.waitForTimeout(500);
   const project = page.getByTestId('ct-project');
   if (!(await project.isVisible())) await page.getByTestId('tab-contents').click();
   await project.click();
