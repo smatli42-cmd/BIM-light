@@ -4,10 +4,10 @@ import { openSection, panelBeside } from './panel-helpers.ts';
 
 const T = 'zkouška novinek 2027-01-02 / posun do rámečku';
 
-async function open(page: Page, query: string, width = 1366) {
+async function open(page: Page, width = 1366) {
   await page.setViewportSize({ width, height: 768 });
   await panelBeside(page);
-  await page.goto(`./?${query}ukazka=posun-do-ramecku`);
+  await page.goto('./?ukazka=posun-do-ramecku');
   await page.waitForFunction(() => Object.keys(window.__bim?.model().sheets ?? {}).length > 0);
   await openSection(page, 'contents');
   await page.getByTestId('ct-sheets').click();
@@ -26,7 +26,7 @@ async function pick(page: Page, number: string, name: string, x: number, y: numb
 const row = (page: Page) => page.getByTestId('overflow-row');
 
 test(`${T} 1, 2, 4: R, upozornění, Posunout do rámečku, Zpět; velký řez bez tlačítka`, async ({ page }) => {
-  await open(page, 'flags=posun-do-ramecku&');
+  await open(page);
   await pick(page, '01', 'Řez v rohu', 130, 250);
   await expect(row(page)).toHaveCount(0);
   await page.keyboard.press('r');
@@ -42,12 +42,4 @@ test(`${T} 1, 2, 4: R, upozornění, Posunout do rámečku, Zpět; velký řez b
   await page.keyboard.press('r');
   await expect(row(page)).toContainText('větší než rámeček výkresu');
   await expect(page.getByTestId('overflow-move')).toHaveCount(0);
-});
-
-test(`${T}: bez přepínače se okno výkresu nemění`, async ({ page }) => {
-  await open(page, '');
-  await pick(page, '01', 'Řez v rohu', 130, 250);
-  await page.keyboard.press('r');
-  await expect(page.getByTestId('sheet-overflow')).toHaveCount(1);
-  await expect(row(page)).toHaveCount(0);
 });

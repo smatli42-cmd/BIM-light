@@ -27,14 +27,7 @@ export interface FeatureFlag {
 /** Nejvýš tolik přepínačů najednou (průzkum 4.4, Fowler: přepínače jsou dluh). */
 export const MAX_FLAGS = 5;
 
-export const FLAGS: readonly FeatureFlag[] = [
-  {
-    name: 'posun-do-ramecku',
-    description: 'kresba mimo rámeček výkresu: upozornění s tlačítkem Posunout do rámečku',
-    owner: 'kresba-na-listu',
-    until: '2027-01-16',
-  },
-];
+export const FLAGS: readonly FeatureFlag[] = [];
 
 export const FLAGS_PARAM = 'flags';
 

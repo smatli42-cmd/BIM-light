@@ -205,9 +205,9 @@ Uživatel 2. 1. 2027 náhled nového Organizátoru výkresů schválil, jde do h
 5. **Výkaz na víc listech** má u řádku *část 1*, *část 2*. Kresba smazaného pohledu se ukáže jako *chybí pohled* a jde odebrat.
 6. **Složky výkresů** se dál nesbalují, *Sbalit vše* sbalí výkresy.
 
-## Kresba mimo rámeček: Posunout do rámečku (2. 1. 2027, čeká na schválení)
+## Kresba mimo rámeček: Posunout do rámečku (2. 1. 2027, schváleno)
 
-Za přepínačem `?flags=posun-do-ramecku`, ukázka `?ukazka=posun-do-ramecku`. Formát dat beze změny. Zda kresba přesahuje,
+Uživatel schválil 2. 1. 2027, zapnuto natrvalo. Ukázka `?ukazka=posun-do-ramecku`. Formát dat beze změny. Zda kresba přesahuje,
 počítá dál jen `sheet/overflow.ts` (info box, export i nový pruh); kam ji posunout, hledá `sheet/into-frame.ts`, příkaz
 `sheet.moveIntoFrame`. Podklad: `revize/2027-01-02-zkouska-novinek.md`, oddíl Otočená kresba u kraje listu.
 

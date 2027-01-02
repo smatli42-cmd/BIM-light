@@ -66,8 +66,8 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
 - **Kresba mimo rámeček:** když kresba po otočení, posunu, změně měřítka nebo papíru přesáhne rámeček nebo zajede pod
   razítko, napíše to pruh nahoře v okně výkresu. **Posunout do rámečku** ji posune nejkratší cestou dovnitř (jeden krok
   Zpět), jiné kresbě se vyhne, je-li volné místo. Sama se kresba neposune nikdy; *×* upozornění zavře a nechá ji, kde je.
-  Větší kresbě než rámeček tlačítko chybí a pruh poradí: zmenšit měřítko, otočit, nebo větší papír. Zatím na zkoušku
-  (adresa s `?flags=posun-do-ramecku`).
+  Větší kresbě než rámeček tlačítko chybí a pruh poradí: zmenšit měřítko, otočit, nebo větší papír.
+  Vyzkoušej ve scéně [Kresba mimo rámeček](ukazka:posun-do-ramecku).
 - **Výkres nábytku:** [Výkres kusu](napoveda:vykres-kusu) v info boxu skříně nebo sestavy; pohledy
   kusu zařadíš do Pohledů a z nich na výkres, *Na list* udělá obojí najednou a zarovná je.
 - **Razítko CZ** se vyplní samo: kancelář, hlavní projektant, stavba, investor, stupeň, část (složka), název

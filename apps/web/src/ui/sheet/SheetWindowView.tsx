@@ -6,7 +6,6 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { SheetCanvas, type TitleEdit } from './SheetCanvas.tsx';
 import { TitleEditor } from './SheetTitleProps.tsx';
-import { flag } from '../../flags.ts';
 import { OverflowNotice } from './OverflowNotice.tsx';
 import { TitleBlockEditor } from './TitleBlockEditor.tsx';
 import { blockOn, closeBlock, leaveSheet, noteDrawing } from './sheet-ui.ts';
@@ -27,7 +26,7 @@ function SheetBody({ s, index, sh, suffix }: { s: Session; index: number; sh: Sh
         <span class="view-label" data-testid={`sheet-label${suffix}`}>
           Výkres · {label(s, sh)}
         </span>
-        {flag('posun-do-ramecku') && <OverflowNotice s={s} sh={sh} />}
+        <OverflowNotice s={s} sh={sh} />
         <SheetCanvas
           s={s}
           sheetId={sh.id}
