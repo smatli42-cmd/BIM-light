@@ -6,44 +6,19 @@ import type { Id } from '../ids/index.ts';
 import { slabDrainSurface } from '../flat-roof/slab.ts';
 import { layerZ } from '../level-dim/layers.ts';
 import type { Model } from '../model/types.ts';
-import { planeZ, roofGeometry, type RoofPlane } from '../roof/planes.ts';
-import { roofLayerOffsets, roofLayers } from '../roof/queries.ts';
-import { roofProjection } from '../roof/section.ts';
-import type { Roof } from '../roof/types.ts';
 import type { CutPiece } from '../section/cut.ts';
 import { sectionMemo } from '../section/drawn-model.ts';
-import { atFrame, effectiveFrame, type SectionFrame } from '../section/frame.ts';
-import { ringsOf } from '../section/pieces.ts';
-import { shownRoofCut, shownSlabCut, shownWallCut } from '../section/shown-cut.ts';
+import { effectiveFrame } from '../section/frame.ts';
+import { shownSlabCut, shownWallCut } from '../section/shown-cut.ts';
 import type { Section } from '../section/types.ts';
 import { sectionElements } from '../section/visible.ts';
 import { slabLayers } from '../slab-roof/layers.ts';
 import type { Slab } from '../slab/types.ts';
+import { NEAR, SLOPED, type SectionLayerLine } from './line.ts';
 import { withMarked } from './marked.ts';
+import { roofLines } from './roof-lines.ts';
 
-export interface SectionLayerLine {
-  readonly elementId: Id;
-  /** Pořadí hranice: u stěny od referenčního líce (1 = za první vrstvou), u desky a střechy shora (0 = horní líc). */
-  readonly boundary: number;
-  /** Výškový pás skladby stěny; chybí = stěna s jedním pásem a ostatní prvky. */
-  readonly band?: number;
-  /** Konce na výkrese (u, z): zleva doprava, svislá čára zdola nahoru. */
-  readonly a: Vec2;
-  readonly b: Vec2;
-  /** Vzdálenost k vnějšímu líci prvku (mm kolmo k čáře); 0 = čára je líc. */
-  readonly inset: number;
-  /** Střecha: svislá výška čáry nad referenční rovinou – společný základ kótovacích čar řady. */
-  readonly rise?: number;
-  /** Řez na hranici kreslí čáru vrstvy zvolenou ve skladbě (marked.ts). */
-  readonly marked?: true;
-}
-
-/** Shoda polohy na výkrese (mm). */
-const NEAR = 0.5;
-/** Sklon čáry (změna výšky na mm délky), od kterého je šikmá a ne vodorovná. */
-const SLOPED = 1e-3;
-
-const pointsOf = (ps: readonly CutPiece[]): Vec2[] => ps.flatMap((p) => ringsOf(p.shapes).flat());
+export type { SectionLayerLine } from './line.ts';
 
 interface Box {
   readonly p: CutPiece;
@@ -131,73 +106,6 @@ function slabLines(m: Model, s: Section, slab: Slab, pieces: readonly CutPiece[]
   return all.filter(fresh);
 }
 
-interface PlaneCut {
-  readonly roof: Roof;
-  readonly plane: RoofPlane;
-  /** Hloubka roviny, ve které se výška bere. */
-  readonly d0: number;
-  /** Hranice vrstev odspodu, které se nabízejí, s vrcholy ploch, které na nich smí ležet. */
-  readonly bounds: readonly { readonly k: number; readonly points: readonly Vec2[] }[];
-}
-
-/** Čáry jedné roviny střechy: přímky z její roviny, konce podle vrcholů nakreslených ploch. */
-function planeLines(m: Model, f: SectionFrame, c: PlaneCut): SectionLayerLine[] {
-  const geo = roofGeometry(m, c.roof);
-  const D = roofLayerOffsets(roofLayers(m, c.roof));
-  const [n, low, high] = [D.length - 1, D[0] ?? 0, D.at(-1) ?? 0];
-  const z = (u: number) => planeZ(geo, c.plane.edge, atFrame(f, u, c.d0));
-  const slope = z(1) - z(0);
-  const cos = 1 / Math.hypot(1, slope);
-  return c.bounds.flatMap(({ k, points }): SectionLayerLine[] => {
-    const d = D[k] ?? 0;
-    const rise = d / c.plane.normal.z;
-    const at = (u: number): Vec2 => ({ x: u, y: z(u) + rise });
-    const us = points.filter((q) => Math.abs(at(q.x).y - q.y) * cos < NEAR).map((q) => q.x);
-    const [u0, u1] = [Math.min(...us), Math.max(...us)];
-    if (!(u1 - u0 > 1)) return [];
-    const inset = (Math.min(d - low, high - d) / c.plane.normal.z) * cos;
-    return [{ elementId: c.roof.id, boundary: n - k, a: at(u0), b: at(u1), inset, rise }];
-  });
-}
-
-/** Řezaná střecha: všechny hranice vrstev i oba líce, které řez kreslí. */
-function cutRoofLines(
-  m: Model,
-  f: SectionFrame,
-  roof: Roof,
-  pieces: readonly CutPiece[],
-): SectionLayerLine[] {
-  const n = roofLayers(m, roof).length;
-  const bounds = Array.from({ length: n + 1 }, (_, k) => ({
-    k,
-    points: pointsOf(pieces.filter((p) => p.layer === k || p.layer === k - 1)),
-  }));
-  return f.parts.flatMap((part) => {
-    const inPart = bounds.map((b) => ({
-      ...b,
-      points: b.points.filter((q) => q.x > part.u0 - NEAR && q.x < part.u1 + NEAR),
-    }));
-    return roofGeometry(m, roof).planes.flatMap((plane) =>
-      planeLines(m, f, { roof, plane, d0: part.d0, bounds: inPart }),
-    );
-  });
-}
-
-/** Střecha v pohledu nebo za rovinou řezu: horní a spodní líc rovin viděných přesně z boku (štít). */
-function seenRoofLines(m: Model, s: Section, f: SectionFrame, roof: Roof): SectionLayerLine[] {
-  const n = roofLayers(m, roof).length;
-  const planes = roofGeometry(m, roof).planes.filter(
-    ({ normal: q }) => Math.abs(q.x * f.look.x + q.y * f.look.y) < SLOPED && Math.hypot(q.x, q.y) > SLOPED,
-  );
-  if (!planes.length) return [];
-  return roofProjection(m, roof, f, s.range).flatMap((p) => {
-    const plane = planes.find((q) => q.edge === p.plane);
-    const points = ringsOf(p.shapes).flat();
-    const bounds = [0, n].map((k) => ({ k, points }));
-    return plane ? planeLines(m, f, { roof, plane, d0: f.parts[0]?.d0 ?? 0, bounds }) : [];
-  });
-}
-
 /** Čáry vrstev a šikmých lící, které řez nebo pohled kreslí. */
 export const layerLines = sectionMemo((given, s): readonly SectionLayerLine[] => {
   const f = effectiveFrame(given.sectionPresets, s);
@@ -208,10 +116,7 @@ export const layerLines = sectionMemo((given, s): readonly SectionLayerLine[] =>
   return withMarked(els, [
     ...(cut ? els.walls.flatMap((x) => wallLines(x.wall.id, shownWallCut(m, x, f, s.range))) : []),
     ...(cut ? els.slabs.flatMap((x) => slabLines(m, s, x.slab, shownSlabCut(m, x, f, s.range))) : []),
-    ...els.roofs.flatMap((x) => {
-      const pieces = cut ? shownRoofCut(m, x, f, s.range) : [];
-      return pieces.length ? cutRoofLines(m, f, x.roof, pieces) : seenRoofLines(m, s, f, x.roof);
-    }),
+    ...roofLines(given, s),
   ]);
 }, 'sectionContent');
 

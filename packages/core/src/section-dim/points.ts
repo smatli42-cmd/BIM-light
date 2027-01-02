@@ -5,15 +5,14 @@ import { layerZ } from '../level-dim/layers.ts';
 import type { Model } from '../model/types.ts';
 import type { Section } from '../section/types.ts';
 import { layerLines, lineRun, type SectionLayerLine } from './layer-lines.ts';
+import { lineZ } from './line.ts';
 import type { SectionDimension, SectionDimOrientation, SectionDimRef, SectionLayerRef } from './types.ts';
 import { otherRefCoord } from './value.ts';
 
+export { lineZ };
+
 const tenth = (v: number) => Math.round(v * 10) / 10;
 const outside = (v: number, a: number, b: number) => Math.max(a - v, v - b, 0);
-
-/** Výška čáry v místě u (i za jejím koncem). */
-export const lineZ = (l: SectionLayerLine, u: number): number =>
-  l.a.y + ((u - l.a.x) * (l.b.y - l.a.y)) / (l.b.x - l.a.x);
 
 /** Jak daleko je místo odkazu od čáry: nejdřív mimo její délku, pak napříč. */
 function gap(l: SectionLayerLine, at: Vec2): number {

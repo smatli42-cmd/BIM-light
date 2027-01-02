@@ -1,6 +1,6 @@
 // Výšková kóta v okně řezu – vložení jedním klikem a konec tažení.
 // Model mění jen příkazy levelDim.create / move (stejně jako AI).
-import { arrowDrag, type Id, type LevelTarget, type Vec2 } from '@bim-light/core';
+import { arrowDrag, levelTargetU, type Id, type LevelTarget, type Vec2 } from '@bim-light/core';
 import { levelDimDefaults } from '../../session/section-defaults.ts';
 import type { Session } from '../../session/session.ts';
 
@@ -16,7 +16,7 @@ export function levelToolClick(s: Session, sectionId: Id, t: LevelTarget | null,
   s.run('levelDim.create', {
     sectionId,
     ref: t.ref,
-    at: p.x,
+    at: levelTargetU(t, p.x),
     absolute: d.absolute,
     marker: d.sectionMarker,
     ...(t.ref.kind === 'ground' && { below: true }),

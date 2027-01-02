@@ -4,6 +4,7 @@
 import {
   arrowDrag,
   drawLevelSymbol,
+  levelTargetU,
   viewLevelLook,
   type LevelMarker,
   type LevelTarget,
@@ -49,8 +50,8 @@ export function levelPreview(
   if (drag?.moved) return ghost(drag.at0 + m.x - drag.start.x, drag.z, { below: m.y < drag.z });
   if (!hover) return [];
   const pts = hoverPoints(hover, v, m);
-  const zAt = hover.zAt;
-  const z = zAt?.(m.x) ?? hover.z;
+  const x = levelTargetU(hover, m.x);
+  const z = hover.zAt?.(x) ?? hover.z;
   const line: Primitive = {
     kind: 'line',
     points: pts,
@@ -58,7 +59,7 @@ export function levelPreview(
     stroke: { pen: 1, color: AUX, lineType: 'dashed' },
     source: { role: 'náhled' },
   };
-  return [line, ...ghost(m.x, z, { marker })];
+  return [line, ...ghost(x, z, { marker })];
 }
 
 /** Body čárkované čáry pod kurzorem: šikmá střecha krátký úsek po hranici kolem kurzoru, jinak celá hrana. */
@@ -67,7 +68,8 @@ function hoverPoints(hover: LevelTarget, v: Viewport, m: Vec2): Vec2[] {
   const u1 = Number.isFinite(hover.u1) ? hover.u1 : m.x + v.px(200);
   const zAt = hover.zAt;
   if (!zAt) return [v2(u0, hover.z), v2(u1, hover.z)];
-  return [Math.max(u0, m.x - v.px(60)), Math.min(u1, m.x + v.px(60))].map((u) => v2(u, zAt(u) ?? hover.z));
+  const x = levelTargetU(hover, m.x);
+  return [Math.max(u0, x - v.px(60)), Math.min(u1, x + v.px(60))].map((u) => v2(u, zAt(u) ?? hover.z));
 }
 
 const v2 = (x: number, y: number): Vec2 => ({ x, y });

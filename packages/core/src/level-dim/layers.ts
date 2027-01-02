@@ -6,6 +6,8 @@ import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { roofCross } from '../composition-tag/roof.ts';
 import { slabLevels } from '../slab/geometry.ts';
+import { lineZ } from '../section-dim/line.ts';
+import { roofLines } from '../section-dim/roof-lines.ts';
 import { slopedBoundsFromTop, type LevelPlace } from '../flat-roof/level.ts';
 
 /** Místo na výkrese řezu (šikmá střecha, deska se spádem), nebo bod v půdorysu (deska se spádem). */
@@ -27,6 +29,18 @@ function fromTop(ts: readonly number[], boundary: number): number | null {
   return ts.slice(0, boundary).reduce((a, b) => a + b, 0) / total;
 }
 
+/**
+ * Konec řezané střechy za její vztažnou rovinou (okap řezaný kolmo, vršek střechy vikýře u hlavní střechy): výška z čáry,
+ * kterou řez kreslí.
+ */
+function drawnRoofZ(m: Model, at: Extract<LevelAt, { s: unknown }>, id: Id, boundary: number): number | null {
+  const zs = roofLines(m, at.s)
+    .filter((l) => !l.seen && l.elementId === id && l.boundary === boundary)
+    .filter((l) => at.u > l.a.x - 1 && at.u < l.b.x + 1)
+    .map((l) => lineZ(l, at.u));
+  return zs.length ? Math.round(Math.max(...zs) * 10) / 10 : null;
+}
+
 /** Výška hranice vrstev nad ±0,000 (mm); null = prvek / hranice neexistuje, střecha tu není řezaná. */
 export function layerZ(model: Model, elementId: Id, boundary: number, at?: LevelAt): number | null {
   const ts = layerThicknesses(model, elementId);
@@ -41,7 +55,10 @@ export function layerZ(model: Model, elementId: Id, boundary: number, at?: Level
   }
   if (!at || !('s' in at)) return null;
   const c = roofCross(model, at.s, elementId, at.u);
-  if (!c || c.normal.y <= 0) return null;
+  if (!c || c.normal.y <= 0) return drawnRoofZ(model, at, elementId, boundary);
+  // V přesahu a nad napojeným stropem spodní vrstvy chybí: hranice se měří od horního líce skutečnou tloušťkou vrstev.
+  const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0);
   const vertical = c.thickness / c.normal.y;
-  return Math.round((c.bottom.y + (1 - k) * vertical) * 10) / 10;
+  const scale = vertical / sum(ts.slice(0, ts.length - c.start));
+  return Math.round((c.bottom.y + vertical - sum(ts.slice(0, boundary)) * scale) * 10) / 10;
 }
