@@ -23,7 +23,8 @@ function beam(
 ): Id {
   const [typeId = ''] = c.run('beamType.create', {
     ...{ name: `${profile ? 'Jekl' : 'Trám'} ${width} × ${height} y${y}`, width, height },
-    ...(profile && { profile }),
+    // Vzor z knihovny přinese materiál ocel.
+    ...(profile && { template: 'rhs-100-5', profile }),
   });
   const [id = ''] = c.run('beam.create', {
     ...{ storeyId: c.storeyId, role: 'beam', typeId, vAlign: 'bottom' },
