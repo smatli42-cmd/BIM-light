@@ -48,8 +48,16 @@ const byAt = (r: BoxReach, k: 'left' | 'right', s: number) =>
   (r[k].find((q) => s <= q.s1) ?? r[k].at(-1))?.by ?? 0;
 const pairAt = (r: BoxReach, s: number): Pair => ({ left: byAt(r, 'left', s), right: byAt(r, 'right', s) });
 const lengthOf = (list: readonly Piece[]) => list.reduce((a, p) => a + p.s1 - p.s0, 0);
-const widest = (g: Group): Piece => g.pieces.reduce((a, p) => (total(p.auto) > total(a.auto) + 0.05 ? p : a));
+const biggest = (list: readonly Pair[]): Pair => list.reduce((a, p) => (total(p) > total(a) + 0.05 ? p : a));
 const ownOf = (g: Group) => g.pieces.find((p) => p.own !== undefined)?.own;
+/**
+ * Kam část sahá podle svých trámů. Krátký konec s ruční šířkou se bere bez rozšíření po širším sousedovi, ať je souměrný
+ * k trámu stejně jako dlouhý.
+ */
+const byBeams = (g: Group): Pair => {
+  const alone = ownOf(g) !== undefined && !g.pieces.some((p) => evenPair(p.raw, p.auto));
+  return biggest(g.pieces.map((p) => (alone ? p.raw : p.auto)));
+};
 
 /**
  * Patří úsek k předchozí části? Spočítané šířky musí vyjít stejně. Krátké zúžení s ručně zadanou šířkou zůstane samo:
@@ -58,11 +66,11 @@ const ownOf = (g: Group) => g.pieces.find((p) => p.own !== undefined)?.own;
 function continues(g: Group, p: Piece): boolean {
   const last = g.pieces.at(-1);
   if (!last || !evenPair(last.auto, p.auto)) return false;
-  const was = ownOf(g);
-  if (was !== undefined && p.own !== undefined) return was === p.own;
   const diff = total(last.raw) - total(p.raw);
   const narrow = Math.abs(diff) < 0.05 ? null : diff < 0 ? last : p;
-  return narrow?.own === undefined;
+  if (narrow?.own !== undefined) return false;
+  const was = ownOf(g);
+  return was === undefined || p.own === undefined || was === p.own;
 }
 
 /** Krátký úsek vedle širšího (ocel vlevo začíná o kousek dřív než vpravo) není vlastní část. */
@@ -72,10 +80,10 @@ function withoutShort(groups: readonly Group[]): Group[] {
     const weak = list.flatMap((g, i) => {
       const length = lengthOf(g.pieces);
       if (length >= LEAST.length || ownOf(g) !== undefined) return [];
-      const width = total(widest(g).auto);
+      const width = total(byBeams(g));
       const [to] = [i - 1, i + 1]
-        .filter((k) => list[k] && total(widest(list[k]).auto) > width + 0.05)
-        .sort((a, b) => total(widest(list[a] as Group).auto) - total(widest(list[b] as Group).auto));
+        .filter((k) => list[k] && total(byBeams(list[k])) > width + 0.05)
+        .sort((a, b) => total(byBeams(list[a] as Group)) - total(byBeams(list[b] as Group)));
       return to === undefined ? [] : [{ i, to, length }];
     });
     const [first] = weak.sort((a, b) => a.length - b.length);
@@ -154,20 +162,23 @@ export function boxParts(c: PartsInput): BoxParts {
     else out.push({ pieces: [p], extra: [] });
     return out;
   }, []);
+  // Ruční šířka může kaslík o kousek prodloužit (konec v šikmině), krajní části proto platí i dál.
+  const reached = (p: Piece) =>
+    [p === pieces[0] ? -Infinity : p.s0, p === pieces.at(-1) ? Infinity : p.s1] as const;
   const wide = new Map<Piece, Pair>();
   const parts = sameBeams(withoutShort(first)).map(({ groups, sets }): BoxPartLength => {
     const own = groups.map(ownOf).find((w) => w !== undefined);
-    const auto = Math.max(...groups.map((g) => total(widest(g).auto)));
+    const auto = Math.max(...groups.map((g) => total(byBeams(g))));
     const all = groups.flatMap((g) => [...g.pieces, ...g.extra]);
     if (own !== undefined)
       for (const g of groups) {
-        const { left, right } = widest(g).auto;
+        const { left, right } = byBeams(g);
         const more = (own - left - right) / 2;
         for (const p of [...g.pieces, ...g.extra]) wide.set(p, { left: left + more, right: right + more });
       }
     return {
       ...{ beamIds: sets[0] ?? [], sets, auto, manual: own !== undefined, width: own ?? auto },
-      ...{ spans: all.map((p) => [p.s0, p.s1] as const), length: lengthOf(all) },
+      ...{ spans: all.map(reached), length: lengthOf(all) },
     };
   });
   if (!wide.size) return { parts, reach: null };

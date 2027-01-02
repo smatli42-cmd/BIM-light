@@ -115,6 +115,7 @@ Rozhodl Code (k potvrzení):
 1. Část určují trámy, které v ní leží, ne vzdálenost od začátku. Oba konce se samotným trámem mají jedno společné pole a s ocelí
    se posune i místo změny šířky. Dva samostatné kusy oceli na různých místech mají každý své pole („u oceli 1“, „u oceli 2“).
 2. Zadaná šířka se rozdělí na obě strany stejně jako u jedné ruční šířky, střed je střed šířky podle trámu v té části.
+   Ocel jen z jedné strany proto posune širší část k ní.
 3. Ocel, která na jedné straně začíná o kousek dřív než na druhé, není další část. Část se zadanou šířkou zůstane, i když je
    kratší než 300 mm.
 4. Šířka po celé délce šířky částí zruší, i *Vrátit podle trámu* u pole *Šířka*. Opačně: má-li kaslík jednu ruční šířku a příkaz

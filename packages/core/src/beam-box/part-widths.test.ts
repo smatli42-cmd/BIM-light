@@ -184,6 +184,68 @@ describe(`${DOC} 4: zadanou hodnotu program neupravuje`, () => {
   });
 });
 
+describe(`${DOC} / kontrola rozdílu 2. 1. 2027: krátký konec u trámu`, () => {
+  /** Ocel od 200 mm: začátek „u trámu“ je kratší než 300 mm, konec má 2 000 mm. */
+  const short = (...sides: (1 | -1)[]) => {
+    const s = steppedBox([WOOD, ...sides.map((k) => steelBar(k, 1500, 3000))]);
+    set(s.f, s.id, [s.beamIds[0]], 256);
+    s.f.run('selection.move', { beamIds: s.beamIds.slice(1), vector: { x: 0, y: -1300, z: 0 } });
+    return s;
+  };
+  const edges = (s: { f: Fixture; id: Id }) =>
+    solvedIn(s.f, s.id).spans.map((p) => [Math.round(p.left.x), Math.round(p.right.x)]);
+
+  it('ocel jen z jedné strany: krátký i dlouhý konec jsou souměrné k trámu', () => {
+    const s = short(1);
+    expect(edges(s)[0]).toEqual([-128, 128]);
+    expect(edges(s).at(-1)).toEqual([-128, 128]);
+    const [row] = beamBoxListQuery.run(s.f.model, {});
+    expect(row?.parts.map((p) => p.autoWidth)).toEqual([205, 285]);
+  });
+
+  it('smazaná ocel a přidaný trám: krátký konec si hodnotu nechá, i když jiný úsek u trámu není', () => {
+    // Ručně zadané 256 u trámu, ocel pak sahá od 200 mm až za konec trámu.
+    const scene = () => {
+      const s = steppedBox([WOOD, steelBar(-1, 1500, 6500), steelBar(1, 1500, 6500)]);
+      set(s.f, s.id, [s.beamIds[0]], 256);
+      s.f.run('selection.move', { beamIds: s.beamIds.slice(1), vector: { x: 0, y: -1300, z: 0 } });
+      expect(widths(s.f, s.id)).toEqual([256, 365]);
+      return s;
+    };
+    const less = scene();
+    less.f.run('selection.delete', { beamIds: less.beamIds.slice(2) });
+    expect(widths(less.f, less.id)).toEqual([256, 285]);
+    const more = scene();
+    const along = putBar(more.f, { size: [20, 200], x: 4000 });
+    more.f.run('beamBox.setHost', { beamBoxId: more.id, beamIds: [...more.beamIds, along] });
+    expect(widths(more.f, more.id)).toEqual([256, 365]);
+  });
+
+  it('jedna strana se rozšíří a druhá zúží na stejném místě: obložení je uzavřené a nepřekrývá se', () => {
+    const { f, id, beamIds } = steppedBox([WOOD, steelBar(1)]);
+    set(f, id, [beamIds[0]], 256);
+    const sol = solvedIn(f, id);
+    expect(sol.spans.map((p) => [p.left.x, p.right.x])).toEqual([
+      [-128, 128],
+      [-102.5, 182.5],
+    ]);
+    const [t, h] = [12.5, 162];
+    const outer = 256 * 3000 + 285 * 2045;
+    // Vnitřek končí o desku dřív vlevo v první části (25,5) a vpravo ve druhé (54,5).
+    const inner = (256 - 2 * t) * (3000 - t) - 25.5 * t + (285 - 2 * t) * (2045 - t) - 54.5 * t;
+    const want = outer * h - inner * (h - t) + (outer - inner) * t;
+    const volume = boxBodies(f.model, sol).reduce((a, x) => a + meshVolume(x.mesh), 0);
+    expect(volume / want).toBeCloseTo(1, 6);
+  });
+
+  it('stejná hodnota u trámu i u oceli pole nespojí', () => {
+    const s = short(1);
+    set(s.f, s.id, s.beamIds, 256);
+    const [row] = beamBoxListQuery.run(s.f.model, {});
+    expect(row?.parts.map((p) => p.width)).toEqual([256, 256]);
+  });
+});
+
 describe(`${DOC} 5: jedna šířka pro celý kaslík`, () => {
   it('šířka po celé délce zruší šířky částí a nic po nich nezůstane', () => {
     const { f, id } = both();

@@ -134,7 +134,10 @@ export function reachWidths(
   // Ručně zadaná šířka platí tak, jak ji uživatel napsal.
   const given = (s: number) =>
     parts.find((p) => p.manual && p.spans.some(([s0, s1]) => s > s0 && s < s1))?.width;
-  const counted = (k: 'left' | 'right') => b.reach[k].filter((q) => given((q.s0 + q.s1) / 2) === undefined);
+  const counted = (k: 'left' | 'right') => {
+    const own = b.reach[k].filter((q) => given((q.s0 + q.s1) / 2) === undefined);
+    return own.length ? own : b.reach[k];
+  };
   // Strana, na které se hrana po délce nemění (dno navazuje na šikminu, u zdi), šířku nedělí.
   const own = (k: 'left' | 'right'): readonly Run[] =>
     steps.some((t) => t.side === k)
