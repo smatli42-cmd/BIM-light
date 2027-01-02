@@ -3,11 +3,13 @@
 import {
   allFurnitureFacts,
   defaultSpotsOf,
+  distinctValues,
   fixtureLabelSubject,
   footingLabelSubject,
   type FootingSpot,
   homeSpot,
   LABEL_TARGET_DEFS,
+  labelField,
   labelSubject,
   labelTypeUsage,
   labelValues,
@@ -217,3 +219,15 @@ export const stylePen = (s: Session, on: PreviewOn, type: LabelType): number =>
 /** Označení kusu v náhledu („U O01 je pole prázdné…“). */
 export const markOf = (target: LabelTarget, subject: LabelSubject): string =>
   String(subject.values[LABEL_TARGET_DEFS[target].mark] ?? '');
+
+/** Delší seznam (rozměry) by v našeptávači nepomohl. */
+const MAX_HINTS = 30;
+
+/** Různé hodnoty pole u prvků projektu – našeptávač podmínky. */
+export function fieldHints(m: Model, target: LabelTarget, key: string): readonly string[] {
+  const field = labelField(target, key);
+  if (!field) return [];
+  const rows = allPieces(m, target).map((x) => labelValues(m, target, x.id));
+  const all = distinctValues(rows, field);
+  return all.length > MAX_HINTS ? [] : all;
+}

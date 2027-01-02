@@ -5,6 +5,7 @@ import type { Model } from '../../model/types.ts';
 import { STATUSES } from '../../model/types.ts';
 import { SCHEDULE_SOURCE_DEFS } from '../../schedule/compute.ts';
 import { hasStatusFilter } from '../../schedule/source-scope.ts';
+import { MAX_CONDITIONS } from '../../schedule/conditions.ts';
 import { NO_DIMS, PICTURE_SCALE, pictureSettings } from '../../schedule/picture.ts';
 import {
   DEFAULT_FILTER,
@@ -17,8 +18,10 @@ import {
   type SchedulePicture,
   type ScheduleSource,
 } from '../../schedule/types.ts';
+import { WHEN } from '../label/schema.ts';
 import { S, type JsonSchema } from '../schema.ts';
 import { defineCommand, fail } from '../types.ts';
+import { withConditions } from './conditions.ts';
 
 const GROUP = 'Výkazy';
 const KEYS: JsonSchema = {
@@ -39,6 +42,14 @@ const FILTER: JsonSchema = S.object(
     cabinetIds: { type: 'array', items: S.id, description: 'dílce nábytku: jen tyto skříně' },
     roomIds: { type: 'array', items: S.id, description: 'výpis nábytku: jen kusy v těchto místnostech' },
     viewId: { ...S.id, description: 'legenda situace, legenda a výpis podhledů: pohled, ke kterému patří' },
+    conditions: {
+      type: 'array',
+      items: WHEN,
+      maxItems: MAX_CONDITIONS,
+      description:
+        'jen řádky, které splní všechny podmínky, např. [{field: "Tloušťka", op: "greater", value: 200}]; pole zdroje ' +
+        'i mimo sloupce, hodnoty v jednotce pole (schedule.values); nahradí dosavadní podmínky, [] = žádné',
+    },
   },
   [],
 );
@@ -142,7 +153,8 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
     'windows (výpis oken i se střešními okny a balkonovými dveřmi) a doors (výpis dveří) mají schéma prvku ' +
     '(picture) a podobu tabulka / karty (form). shading (výpis stínění oken: druh, objednací míra, kastlík, lišty, barva, ovládání; stejné kusy sečte). sanitary (zařizovací předměty): výpis a legenda = fields mark, description, ' +
     'dims, top, connections, room, count (volitelně maker, code), groupBy totéž bez count, itemize false, picture { on: true } ' +
-    '= značka. Bez sloupců dostane výchozí sloupce zdroje, bez filter.statuses počítá stávající a nové (bourané ne).',
+    '= značka. filter.conditions = jen prvky, které splní podmínky (jen dveře s odolností, stěny nad 200 mm, nábytek jedné místnosti). ' +
+    'Bez sloupců dostane výchozí sloupce zdroje, bez filter.statuses počítá stávající a nové (bourané ne).',
   group: GROUP,
   params: S.object({ source: S.enumOf(SCHEDULE_SOURCES, 'zdroj řádků'), ...EDITABLE }, ['source', 'name']),
   run(model, p, ctx) {
@@ -158,7 +170,10 @@ export const scheduleCreate = defineCommand<Editable & { source: ScheduleSource;
       // Výchozí seskupení zdroje (výpis nábytku) = jeden řádek za skupinu; zadané seskupení po prvcích.
       itemize: p.itemize ?? !(grouped.length && !p.groupBy),
       sortBy: p.sortBy ?? SCHEDULE_SOURCE_DEFS[p.source].defaultSortBy ?? null,
-      filter: { ...(hasStatusFilter(p.source) ? NEW_FILTER : DEFAULT_FILTER), ...p.filter },
+      filter: withConditions(p.source, {
+        ...(hasStatusFilter(p.source) ? NEW_FILTER : DEFAULT_FILTER),
+        ...p.filter,
+      }),
       minOpeningArea: p.minOpeningArea ?? SCHEDULE_SOURCE_DEFS[p.source].defaultMinOpening?.(fields) ?? 0,
       ...(p.jambRule && { jambRule: p.jambRule }),
       ...(p.wastePercent !== undefined && { wastePercent: p.wastePercent }),
@@ -181,14 +196,19 @@ export const scheduleUpdate = defineCommand<Editable & { scheduleId: Id }>({
   label: 'Upravit výkaz',
   description:
     'Změní definici výkazu (jen zadané): název, sloupce, seskupení, po prvcích / součty skupin, řazení, ' +
-    'filtr (podlaží, stavy, varianty, jen použité typy), mez odečtu otvorů (m²), přičtení ostění, prořez dlaždic (%), ' +
+    'filtr (podlaží, stavy, varianty, jen použité typy, conditions = podmínky na vlastnosti), mez odečtu otvorů (m²), přičtení ostění, prořez dlaždic (%), ' +
     'obrázek prvku (picture: jen zdroje windows, doors, roof-windows a sanitary) a podobu tabulka / karty (form).',
   group: GROUP,
   params: S.object({ scheduleId: S.id, ...EDITABLE }, ['scheduleId']),
   run(model, { scheduleId, filter, picture, ...rest }) {
     const old = scheduleOf(model, scheduleId);
     checkFilter(model, filter);
-    const def: ScheduleDef = { ...old, ...rest, filter: { ...old.filter, ...filter } };
+    const next = { ...old.filter, ...filter };
+    const def: ScheduleDef = {
+      ...old,
+      ...rest,
+      filter: filter?.conditions ? withConditions(old.source, next) : next,
+    };
     return { model: checked(model, withPicture(def, picture)) };
   },
 });

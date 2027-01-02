@@ -2,6 +2,7 @@
 // základ 8): v záhlaví záložky okna a název, pod ním tabulka spočítaná z modelu vlevo, nastavení vpravo (ozubené kolo),
 // export CSV a smazání. Tabulka se přepočítá při každé změně modelu (nic se neukládá ručně; mezipaměť jádra).
 import {
+  FILTERED_NOTE,
   scheduleTable,
   scheduleToCsv,
   SCHEDULE_SOURCE_DEFS,
@@ -72,14 +73,24 @@ function Actions({ s, def, exportCsv }: { s: Session; def: ScheduleDef; exportCs
   );
 }
 
-function Content({ s, def, t }: { s: Session; def: ScheduleDef; t: Table }) {
+function Content({ s, def, t, edit }: { s: Session; def: ScheduleDef; t: Table; edit: () => void }) {
+  if (!t.rows.length && t.conditions)
+    return (
+      <p class="muted" data-testid="schedule-no-match">
+        {t.notes?.[0]}{' '}
+        <button type="button" class="ib5-link" data-testid="schedule-edit-filter" onClick={edit}>
+          Upravit filtr
+        </button>
+      </p>
+    );
   if (!t.rows.length) return <p class="muted">Výkaz je prázdný – v modelu nejsou prvky podle filtru.</p>;
   if (def.form === 'cards') return <ScheduleCards m={s.model} def={def} t={t} />;
   return <ScheduleTable m={s.model} def={def} t={t} />;
 }
 
-/** Název výkazu, poznámka „včetně bouraných“ a druh. */
-function Title({ def, note }: { def: ScheduleDef; note: string | undefined }) {
+/** Název výkazu, poznámka „včetně bouraných“, podmínky filtru (klik otevře nastavení) a druh. */
+function Title({ def, t, edit }: { def: ScheduleDef; t: Table; edit: () => void }) {
+  const note = t.conditions ? t.nameNote?.replace(new RegExp(`(, )?${FILTERED_NOTE}$`), '') : t.nameNote;
   const kind = SCHEDULE_SOURCE_DEFS[def.source].label;
   return (
     <>
@@ -97,6 +108,17 @@ function Title({ def, note }: { def: ScheduleDef; note: string | undefined }) {
         >
           {note}
         </span>
+      )}
+      {t.conditions && (
+        <button
+          type="button"
+          class="ib5-link"
+          data-testid="schedule-filtered"
+          title={`Jen prvky, kde ${t.conditions}`}
+          onClick={edit}
+        >
+          {FILTERED_NOTE}
+        </button>
       )}
       <span class="muted schedule-kind" title={kind}>
         {kind}
@@ -121,6 +143,7 @@ export function ScheduleWindowView(p: { s: Session; index: number; scheduleId: s
       .then(() => s.toast(`Exportováno: ${name}`, 'ok'));
   };
   const active = p.index === s.active;
+  const edit = () => showSettings(s, p.index, def.id, true);
   return (
     <section
       class={p.cls}
@@ -128,7 +151,7 @@ export function ScheduleWindowView(p: { s: Session; index: number; scheduleId: s
       onMouseDown={() => activate(s, p.index)}
     >
       <div class="window-head schedule-head">
-        <Title def={def} note={table.nameNote} />
+        <Title def={def} t={table} edit={edit} />
         <span class="spacer" />
         <Actions s={s} def={def} exportCsv={exportCsv} />
         <IconButton
@@ -141,7 +164,7 @@ export function ScheduleWindowView(p: { s: Session; index: number; scheduleId: s
       </div>
       <main class="workspace schedule-window" data-testid="schedule-dialog">
         <div class={`schedule-body${settings ? '' : ' wide'}`}>
-          <Content s={s} def={def} t={table} />
+          <Content s={s} def={def} t={table} edit={edit} />
           {settings && <ScheduleSettings s={s} def={def} />}
         </div>
         {active && !is3DFocused(s) && <Toasts s={s} />}

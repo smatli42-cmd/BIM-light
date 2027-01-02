@@ -14,6 +14,7 @@ import { solvedCeilings, type CeilingSolved } from '../ceiling/solve.ts';
 import { ceilingLegend, ceilingLegendView } from '../ceiling-sheet/legend.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model, Status, VariantRef } from '../model/types.ts';
+import { conditionsOf, rowPasses, usedFields } from './conditions.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { TOTAL_CELL, type ScheduleDef, type ScheduleRow } from './types.ts';
 
@@ -82,8 +83,7 @@ interface RoomPart {
 function byRoom(m: Model, def: ScheduleDef): RoomPart[] {
   const list = chosen(m, def);
   const solved = chosenBoxes(m, def);
-  if (![...def.fields, ...def.groupBy].includes('room'))
-    return [{ room: '', list, boxes: wholeBoxes(solved) }];
+  if (!usedFields(def).has('room')) return [{ room: '', list, boxes: wholeBoxes(solved) }];
   const parts = solved.flatMap((b) => {
     const shares = boxRooms(m, b);
     if (!shares.length) return [{ room: OUTSIDE, solved: b, share: 1 }];
@@ -103,14 +103,43 @@ function byRoom(m: Model, def: ScheduleDef): RoomPart[] {
     }));
 }
 
+/** Z čeho se skládají součty výpisu. */
+const TOTAL_OF: Partial<Record<CeilingQuantity['kind'], readonly CeilingQuantity['kind'][]>> = {
+  area: ['level', 'slope'],
+  faces: ['edge', 'box'],
+  pieces: ['fixture'],
+};
+
+/** Řádky jedné místnosti po podmínkách filtru; součet každého stavu sečte jen řádky, které prošly. */
+function passed(def: ScheduleDef, room: string, list: readonly CeilingQuantity[]): ScheduleRow[] {
+  const all = list.map((q) => ({ q, row: { ...cells(q), room } as ScheduleRow }));
+  if (!conditionsOf(def).length) return all.map((x) => x.row);
+  const passes = rowPasses(CEILINGS_SOURCE, def);
+  let block: CeilingQuantity[] = [];
+  let closed = false;
+  return all.flatMap(({ q, row }) => {
+    const parts = TOTAL_OF[q.kind];
+    if (!parts) {
+      // Řádek po součtech začíná další stav.
+      if (closed) block = [];
+      closed = false;
+      if (!passes(row)) return [];
+      block.push(q);
+      return [row];
+    }
+    closed = true;
+    const own = block.filter((x) => parts.includes(x.kind));
+    if (!own.length) return [];
+    const key = q.kind === 'pieces' ? 'count' : 'area';
+    return [{ ...cells({ ...q, [key]: own.reduce((n, x) => n + (x[key] ?? 0), 0) }), room } as ScheduleRow];
+  });
+}
+
 function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
   const full = hasNumbers(def.fields);
   return byRoom(m, def)
     .flatMap(({ room, list, boxes }) =>
-      (full ? ceilingQuantities : sheetQuantities)(m, list, def.minOpeningArea, boxes).map((q) => ({
-        ...cells(q),
-        room,
-      })),
+      passed(def, room, (full ? ceilingQuantities : sheetQuantities)(m, list, def.minOpeningArea, boxes)),
     )
     .map((r, order) => ({ ...(r as ScheduleRow), order }));
 }
@@ -136,6 +165,7 @@ export const CEILINGS_SOURCE: ScheduleSourceDef = {
   defaultSortBy: 'order',
   defaultMinOpening: (fields) => (hasNumbers(fields) ? CEILING_OPENING_LIMIT : 0),
   rows,
+  ownConditions: true,
   notes: (m, def) => [
     'Výšky podhledů jsou výšky spodního líce nad podlahou ±0,000.',
     ...(hasNumbers(def.fields) && keepsOpenings(m, chosen(m, def), def.minOpeningArea)

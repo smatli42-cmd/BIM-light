@@ -34,6 +34,23 @@ místnosti, okna, dveře, nábytek a další.
 
 Pro AI `schedule.create` a `schedule.update` (ve `filter` pole `statuses`); `schedule.table` vrací poznámku v `nameNote`.
 
+## Jen některé prvky (filtr)
+
+Každý výkaz kromě legendy situace a podhledů jde omezit podmínkou. Zkus [ukázku filtrů](ukazka:filtry-vykazu).
+
+1. V okně výkazu otevři **ozubené kolo** a v části *Jen prvky, kde…* vyber v **+ Přidat podmínku…** údaj, třeba
+   *Místnost*, *Požární odolnost* nebo *Tloušťka*. Nemusí to být sloupec výkazu.
+2. Vyber hodnotu; nabízejí se ty, které v projektu jsou. U čísel je připravené *je větší než*, stačí číslo napsat.
+   Jde zvolit i *je*, *není*, *je menší než*, *obsahuje*, *je prázdné* a *není prázdné*.
+3. Další podmínka platí zároveň s první, nejvýš jich je šest. Koš podmínku odebere.
+
+- Počty, mezisoučty i *Celkem* sečtou jen to, co filtrem prošlo – v okně, na výkresu, v PDF i v CSV.
+- Za názvem výkazu je **filtrováno**. V okně na něj najeď a uvidíš podmínky, klik otevře nastavení. V CSV jsou podmínky dole.
+- Když nic nevyhoví, výkaz napíše které podmínce. Stane se to i po přejmenování nebo smazání místnosti; vyber pak jinou hodnotu.
+- *Podlaží*, *Stav* a u nábytku *Místnost* fungují dál jako dřív a platí spolu s podmínkami. Poznámku „filtrováno“ nedělají.
+
+Pro AI pole `conditions` ve `filter` (`schedule.create`, `schedule.update`); hodnoty k výběru dá dotaz `schedule.values`.
+
 ## Na výkres a do PDF
 
 - **Umístit na výkresy** založí výkres s výpisem a otevře ho. Dlouhý výpis se zlomí do sloupců nebo řad karet a co se

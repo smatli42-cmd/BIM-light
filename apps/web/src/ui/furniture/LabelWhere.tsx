@@ -1,29 +1,22 @@
 // „Popsat jen některé…“ (docs/navrh-editor-popisek.md 4 a P5, Revit Tag All s filtrem): karta s podmínkami, které
 // musí kus splnit všechny, a volbou jedné popisky za stejné označení v místnosti. Vše dělá label.addAll.
-import { allFurnitureFacts, labelValues, type Id, type Model } from '@bim-light/core';
-import { useMemo, useState } from 'preact/hooks';
+import type { Id } from '@bim-light/core';
+import { useState } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { Button } from '../kit/Button.tsx';
 import { Popover } from '../kit/Popover.tsx';
 import { ConditionFields, draftOf, ready, type ConditionDraft } from '../label-editor/ConditionFields.tsx';
+import { fieldHints } from '../label-editor/subject.ts';
 import { runFurnitureLabels } from './FurnitureLabels.tsx';
 import '../../styles/label-editor.css';
 
 const MAX = 6;
 
-/** Různé hodnoty pole u nábytku projektu; u dlouhého seznamu (rozměry) našeptávač nepomůže. */
-function hintsOf(m: Model, ids: readonly Id[], field: string): string[] {
-  const all = new Set(ids.map((id) => String(labelValues(m, 'furniture', id)?.[field] ?? '').trim()));
-  all.delete('');
-  return all.size > 30 ? [] : [...all].sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
-}
-
 function Card(p: { s: Session; scope: { storeyId: Id } | { sectionId: Id }; close: () => void }) {
   const { s } = p;
   const [rows, setRows] = useState<readonly ConditionDraft[]>([draftOf(undefined, 'height')]);
   const [once, setOnce] = useState(false);
-  const ids = useMemo(() => allFurnitureFacts(s.model).map((f) => f.id), [s.model]);
   const where = rows.map(ready);
   const full = where.every(Boolean);
   const run = () => {
@@ -45,7 +38,7 @@ function Card(p: { s: Session; scope: { storeyId: Id } | { sectionId: Id }; clos
               target="furniture"
               testid={`label-where-${i}`}
               value={d}
-              hints={hintsOf(s.model, ids, d.field)}
+              hints={fieldHints(s.model, 'furniture', d.field)}
               on={(next) => setRows(rows.map((r, j) => (j === i ? next : r)))}
             />
             {rows.length > 1 && (

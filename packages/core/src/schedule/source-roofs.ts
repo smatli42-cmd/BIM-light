@@ -11,6 +11,7 @@ import { ROOF_LINE_NAMES, roofLineLengths, roofPlaneAreas } from '../roof-edge/r
 import { allRoofs } from '../roof/queries.ts';
 import type { Roof } from '../roof/types.ts';
 import { roofScheduleMark } from './dormer-roof-label.ts';
+import { usedFields } from './conditions.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { filteredWalls, STATUS_LABELS, variantLabel } from './source-walls.ts';
 import { DEFAULT_FILTER, type ScheduleDef, type ScheduleRow } from './types.ts';
@@ -54,7 +55,7 @@ export const ROOF_PLANES_SOURCE: ScheduleSourceDef = {
   rows: (m, def) =>
     filtered(m, def).flatMap((r) => {
       // Krytina se počítá z těles, proto jen když ji výkaz ukazuje.
-      const covering = def.fields.includes('covering') ? roofCoveringAreas(m, r) : null;
+      const covering = usedFields(def).has('covering') ? roofCoveringAreas(m, r) : null;
       return roofPlaneAreas(m, r).map((p): ScheduleRow => ({
         ...common(m, r),
         ...p,

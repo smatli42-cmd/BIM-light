@@ -233,3 +233,22 @@
 .section-canvas {
   cursor: default;
 }
+
+/* Podmínka filtru výkazu: údaj s odebráním, pod ním porovnání a hodnota. */
+.schedule-condition {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-bottom: 0.3rem;
+}
+.schedule-condition-set {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.schedule-condition-set > select,
+.schedule-condition-set > input {
+  flex: 1;
+  min-width: 0;
+}

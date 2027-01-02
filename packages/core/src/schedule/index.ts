@@ -5,6 +5,15 @@ export * from './picture.ts';
 export * from './quantities.ts';
 export * from './compute.ts';
 export { DEMOLISHED_NOTE } from './demolished.ts';
+export {
+  conditionFields,
+  conditionsOf,
+  conditionsText,
+  conditionValues,
+  FILTERED_NOTE,
+  hasConditions,
+  MAX_CONDITIONS,
+} from './conditions.ts';
 export * from './table.ts';
 export * from './csv.ts';
 export * from './defaults.ts';

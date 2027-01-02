@@ -26,7 +26,8 @@ a jde vrátit přes Zpět. Společné ovládání okna: [Editor typů – povrch
   (1 970). Pořadí změníš tažením
   za tečky vlevo. Řádek stojí v kolečku, nebo pod ním.
 - **Prázdný údaj:** řádek bez hodnoty se vynechá i s pevným textem („mat.: “), nebo ukáže pomlčku.
-- **Jen když…** kreslí řádek jen u prvků, které splní podmínku (šířka větší než 600).
+- **Jen když…** kreslí řádek jen u prvků, které splní podmínku (šířka větší než 600). Pole Hodnota napoví hodnoty z projektu; u ano / ne
+  piš *ano*, nebo *ne*.
 - **Tvar a velikost:** kolečko, elipsa, rámeček, polička, nebo jen text; velikost v mm na papíře. S velikostí
   roste i písmo, dokud mu nedáš vlastní výšku. Dlouhé označení protáhne kolečko do oválu.
 - **Písmo, čára a výplň:** šedé „podle sady“ se řídí sadou pohledu, vlastní hodnota ho přebije.

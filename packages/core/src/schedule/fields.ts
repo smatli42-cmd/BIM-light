@@ -39,6 +39,8 @@ export interface ScheduleSourceDef {
   readonly defaultGroupBy?: readonly string[];
   /** Řádky zdroje po použití filtru definice (hodnoty v jednotkách polí, nezaokrouhlené). */
   rows(model: Model, def: ScheduleDef): ScheduleRow[];
+  /** Podmínky filtru použije zdroj sám (nadpisy a vlastní součty se řídí tím, co prošlo); chybí = vyřadí se řádky. */
+  readonly ownConditions?: true;
   /** Obrázek prvku ve výkazu; chybí = zdroj obrázky nemá. */
   readonly picture?: SchedulePictureSource;
   /** Texty, které jdou s tabulkou všude (okno, výkres, CSV) a nejdou smazat. */

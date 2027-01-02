@@ -1,6 +1,6 @@
 // Podmínka „pole – porovnání – hodnota“ (docs/navrh-editor-popisek.md 3.3): jedna funkce pro řádek popisky,
-// později i pro hromadné popsání a filtr výkazu.
-import { roundDecimals, type ScheduleField } from '../schedule/fields.ts';
+// hromadné popsání i filtr výkazu.
+import { formatCell, roundDecimals, type ScheduleField } from '../schedule/fields.ts';
 import type { CellValue, ScheduleRow } from '../schedule/types.ts';
 import type { FieldCondition, FieldOp } from './types.ts';
 
@@ -19,21 +19,32 @@ export const opNeedsValue = (op: FieldOp): boolean => op !== 'empty' && op !== '
 export const isEmptyValue = (v: CellValue | undefined): boolean =>
   v === undefined || (typeof v === 'string' && !v.trim());
 
-const asNumber = (v: CellValue | string | number | undefined): number =>
+/** Číslo z hodnoty nebo textu („1 200,5“); nejde-li přečíst, NaN. */
+export const toNumber = (v: CellValue | string | number | undefined): number =>
   typeof v === 'number'
     ? v
     : typeof v === 'string' && v.trim()
       ? Number(v.replace(/\s/g, '').replace(',', '.'))
       : NaN;
 
+/** Text k porovnání: ano / ne a desetinná čárka jako v tabulce. */
 const asText = (v: CellValue | string | number | undefined) =>
-  String(v ?? '')
+  (typeof v === 'boolean'
+    ? formatCell(undefined, v)
+    : typeof v === 'number'
+      ? String(v).replace('.', ',')
+      : (v ?? '')
+  )
     .trim()
     .toLocaleLowerCase('cs');
 
+/** Ano / ne jde zadat i jako true / false. */
+const BOOLEANS: Readonly<Record<string, string>> = { true: 'ano', false: 'ne' };
+
 function sameValue(v: CellValue | undefined, want: string | number | undefined): boolean {
-  if (typeof v === 'number') return Math.abs(v - asNumber(want)) < 1e-6;
-  return asText(v) === asText(want);
+  if (typeof v === 'number') return Math.abs(v - toNumber(want)) < 1e-6;
+  const text = asText(want);
+  return asText(v) === (typeof v === 'boolean' ? (BOOLEANS[text] ?? text) : text);
 }
 
 /** Číslo se porovnává zaokrouhlené na místa pole `field` – tak, jak ho uživatel vidí. */
@@ -45,5 +56,24 @@ export function meetsCondition(row: ScheduleRow, c: FieldCondition, field?: Sche
   if (c.op === 'is') return sameValue(v, c.value);
   if (c.op === 'isNot') return !sameValue(v, c.value);
   if (c.op === 'contains') return asText(v).includes(asText(c.value));
-  return c.op === 'greater' ? asNumber(v) > asNumber(c.value) : asNumber(v) < asNumber(c.value);
+  return c.op === 'greater' ? toNumber(v) > toNumber(c.value) : toNumber(v) < toNumber(c.value);
+}
+
+/** „Tloušťka je větší než 200 mm“. */
+export function fieldConditionText(c: FieldCondition, field: ScheduleField | undefined): string {
+  const unit = field?.unit ? ` ${field.unit}` : '';
+  const value = opNeedsValue(c.op)
+    ? ` ${String(c.value ?? '').replace('.', typeof c.value === 'number' ? ',' : '.')}${unit}`
+    : '';
+  return `${field?.label ?? c.field} ${FIELD_OP_NAMES[c.op]}${value}`;
+}
+
+/** Různé hodnoty pole tak, jak je ukazuje tabulka, seřazené; prázdné ne. */
+export function distinctValues(
+  rows: readonly (ScheduleRow | null | undefined)[],
+  field: ScheduleField,
+): string[] {
+  const all = new Set(rows.map((r) => formatCell(field, r?.[field.key]).trim()));
+  all.delete('');
+  return [...all].sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
 }

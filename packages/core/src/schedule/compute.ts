@@ -5,6 +5,7 @@ import { usableModel } from '../draw-guard/drawable.ts';
 import { withoutExcludedParts } from '../group/excluded.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
+import { conditionsOf, conditionsText, filteredRows, FILTERED_NOTE } from './conditions.ts';
 import { countsDemolished, DEMOLISHED_NOTE } from './demolished.ts';
 import { formatCell, roundDecimals, type ScheduleField, type ScheduleSourceDef } from './fields.ts';
 import { LAYERS_SOURCE } from './source-layers.ts';
@@ -91,8 +92,10 @@ export interface ScheduleTableRow {
 export interface ScheduleTable {
   readonly id: string;
   readonly name: string;
-  /** Dovětek k názvu: výkaz počítá i bourané prvky; chybí = nepočítá, nebo je jen z nich. */
+  /** Dovětek k názvu: výkaz počítá i bourané prvky, má podmínky filtru; chybí = ani jedno. */
   readonly nameNote?: string;
+  /** Podmínky filtru slovy; chybí = výkaz je nemá. */
+  readonly conditions?: string;
   readonly columns: readonly ScheduleField[];
   readonly rows: readonly ScheduleTableRow[];
   /** Nadpis sloupce s obrázkem; chybí = výkaz je bez obrázku. */
@@ -198,6 +201,20 @@ function missingNote(model: Model, m: Model): string[] {
   return [`Neúplné: ${n} × stěna, kterou nejde spočítat (chybí jí data), a její otvory ve výkazech nejsou.`];
 }
 
+/** Dovětek k názvu a podmínky filtru slovy; nic z toho = prázdné. */
+function filterTexts(m: Model, source: ScheduleSourceDef, def: ScheduleDef) {
+  const conditions = conditionsText(source, def);
+  const nameNote = [
+    ...(countsDemolished(m, source, def) ? [DEMOLISHED_NOTE] : []),
+    ...(conditions ? [FILTERED_NOTE] : []),
+  ].join(', ');
+  return { ...(nameNote && { nameNote }), ...(conditions && { conditions }) };
+}
+
+/** Věta, které podmínce nic nevyhovuje; výkaz bez podmínek ji nemá. */
+const noMatch = (source: ScheduleSourceDef, def: ScheduleDef): string[] =>
+  conditionsOf(def).length ? [`Filtru nic nevyhovuje: ${conditionsText(source, def)}.`] : [];
+
 /** Spočítá tabulku výkazu z modelu. */
 export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
   // Stěna, kterou nejde spočítat (vadný soubor), nesmí zrušit všechny výkazy (K6-1): vynechá se a tabulka to řekne.
@@ -213,7 +230,7 @@ export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
   const on = !!pic?.on;
   const order = storeyOrder(m);
   const parts = withoutExcludedParts(m);
-  const items = withLook(m, source, on, source.rows(parts, def))
+  const items = withLook(m, source, on, filteredRows(parts, source, def))
     .map((r) => rounded(r, source.fields))
     .sort((a, b) => sortKeys.reduce((c, k) => c || order(k, a, b), 0));
   const rows: ScheduleTableRow[] = [];
@@ -240,14 +257,18 @@ export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
   }
   if (items.length && columns.some((c) => c.sum))
     rows.push({ kind: 'total', cells: aggregate(items, columns, false), label: 'Celkem' });
-  const notes = [...(source.notes?.(m, def) ?? []), ...missingNote(model, m)];
+  const notes = [
+    ...(items.length ? [] : noMatch(source, def)),
+    ...(source.notes?.(m, def) ?? []),
+    ...missingNote(model, m),
+  ];
   return {
     id: def.id,
     name: def.name,
-    ...(countsDemolished(parts, source, def) && { nameNote: DEMOLISHED_NOTE }),
+    ...filterTexts(parts, source, def),
     columns,
     rows,
     ...(pic?.on && source.picture && { picture: pictureLabel(source.picture, pic) }),
-    ...(notes?.length && { notes }),
+    ...(notes.length && { notes }),
   };
 }

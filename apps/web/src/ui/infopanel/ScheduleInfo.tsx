@@ -2,6 +2,7 @@
 // Sloupce a Filtr se souhrnem. Sloupce a filtr se nastavují dál v okně výkazu (u tabulky, kde je výsledek
 // vidět); info box říká, co výkaz ukazuje (Rozhodl Code R5).
 import {
+  conditionsText,
   NO_DIMS,
   pictureSettings,
   SCHEDULE_SOURCE_DEFS,
@@ -24,7 +25,12 @@ export function filterSummary(s: Session, d: ScheduleDef): string {
   const storeys = f.storeyIds.map((id) => s.model.storeys[id]?.name).filter(Boolean);
   const where = storeys.length ? storeys.join(', ') : 'celá budova';
   const states = STATUSES.filter((st) => f.statuses.includes(st)).map((st) => STATUS_LABELS[st]);
-  return states.length ? `${where}, jen ${states.join(', ')}` : where;
+  const conditions = conditionsText(SCHEDULE_SOURCE_DEFS[d.source], d);
+  return [
+    where,
+    ...(states.length ? [`jen ${states.join(', ')}`] : []),
+    ...(conditions ? [conditions] : []),
+  ].join(', ');
 }
 
 /** „tabulka, obrázek 1:50 s kótami“, „karty bez obrázku“. */
@@ -53,7 +59,9 @@ export function ScheduleInfo({ s, d }: { s: Session; d: ScheduleDef }) {
           </p>
         </Group>
         <Group s={s} k="fi" icon="search" title="Filtr" sum={filterSummary(s, d)}>
-          <p class="ib5-cap">Podlaží, stav a typ prvku – nastavuje se v okně výkazu vedle tabulky.</p>
+          <p class="ib5-cap">
+            Podlaží, stav a podmínky na vlastnosti – nastavuje se v okně výkazu vedle tabulky.
+          </p>
         </Group>
       </Groups>
     </>

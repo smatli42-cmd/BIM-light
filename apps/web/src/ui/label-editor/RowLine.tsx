@@ -26,6 +26,8 @@ export interface RowProps {
   row: LabelRow;
   index: number;
   subject: LabelSubject;
+  /** Hodnoty pole v projektu (našeptávač podmínky). */
+  hints: (field: string) => readonly string[];
   selected: boolean;
   onSelect: () => void;
   on: (row: LabelRow) => void;
@@ -192,7 +194,12 @@ function RowExtra(p: RowProps) {
         button={row.when ? `Jen když ${conditionText(type.target, row.when)}` : '+ Jen když…'}
       >
         {(close) => (
-          <ConditionCard target={type.target} value={row.when} on={(when) => (close(), set({ when }))} />
+          <ConditionCard
+            target={type.target}
+            value={row.when}
+            hints={p.hints}
+            on={(when) => (close(), set({ when }))}
+          />
         )}
       </Popover>
     </div>

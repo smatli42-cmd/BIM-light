@@ -6,6 +6,7 @@ import { withAssemblyRows } from '../furniture-assembly/schedule.ts';
 import type { Id } from '../ids/index.ts';
 import { modelMemo } from '../memo/model-memo.ts';
 import type { Model } from '../model/types.ts';
+import { rowPasses } from './conditions.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
 import type { ScheduleDef, ScheduleRow } from './types.ts';
@@ -62,7 +63,12 @@ function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
     return [[x.id, row]];
   });
   // Sestavy (A5): nadpis sestavy, pod ním členové a společné díly; pořadí v poli `order`.
-  return withAssemblyRows(m, new Map(pieces), def.itemize ? [] : def.groupBy);
+  return withAssemblyRows(
+    m,
+    new Map(pieces),
+    def.itemize ? [] : def.groupBy,
+    rowPasses(FURNITURE_SOURCE, def),
+  );
 }
 
 export const FURNITURE_SOURCE: ScheduleSourceDef = {
@@ -89,6 +95,7 @@ export const FURNITURE_SOURCE: ScheduleSourceDef = {
   defaultSortBy: 'order',
   defaultGroupBy: ['mark', 'status'],
   rows,
+  ownConditions: true,
   values,
 };
 
