@@ -115,11 +115,18 @@ export const sectionDimLayers = defineQuery<{ sectionId: string; elementId?: str
   description:
     'Čáry, na které jde v řezu kóta mimo úrovně a boky: hranice vrstev stěn, desek a střech a líce šikmé střechy (v pohledu ' +
     'líce střechy viděné z boku); volitelně jen elementId. ref (pro sectionDim.create; u šikmé čáry s místem spot v půlce – ' +
-    'dá se změnit), from a to = konce na výkrese (x = u, y = z), directions = směry měření (první = výchozí).',
+    'dá se změnit), from a to = konce na výkrese (x = u, y = z), directions = směry měření (první = výchozí), ' +
+    'marked = řez tu kreslí čáru vrstvy zvolenou ve skladbě.',
   group: 'Kóta',
   params: S.object({ sectionId: S.id, elementId: S.id }, ['sectionId']),
   run: (m, p) =>
     layerDimTargets(m, sectionOf(m, p.sectionId))
       .filter((t) => !p.elementId || t.ref.elementId === p.elementId)
-      .map(({ ref, line }) => ({ ref, from: line.a, to: line.b, directions: lineDirections(line) })),
+      .map(({ ref, line }) => ({
+        ref,
+        from: line.a,
+        to: line.b,
+        directions: lineDirections(line),
+        ...(line.marked && { marked: true }),
+      })),
 });

@@ -1,14 +1,17 @@
 // Cíle a řetěz nástroje Kóta v řezu: který cíl jde k vybraným přidat, kterým směrem se měří a kde leží kótovací čára.
 // Směr u šikmé střechy volí panel nástroje nebo Tab; bez volby kolmo mezi rovnoběžnými čarami (jádro, naturalOrientation).
 import {
+  cross,
   footOffset,
   layerLines,
   layerTargetAt,
   leans,
+  lineDir,
   lineDirections,
   lineRun,
   lineZ,
   naturalOrientation,
+  parallel,
   sectionDimLevels,
   sectionDimPoints,
   sectionRefCoord,
@@ -104,6 +107,30 @@ export function targetDistance(sp: SectionSpace, t: DimTarget, p: Vec2): number 
   const d = Math.abs(flat ? p.y - t.a.y : p.x - t.a.x);
   return along < lo - tol || along > hi + tol || d > tol ? null : d;
 }
+
+/** Dvě hranice blíž u sebe (px) myš spolehlivě nerozliší: přednost má ta s čárou vrstvy. */
+const TWIN_PX = 4;
+
+/**
+ * Hranice, mezi kterými u kurzoru přepíná Tab: první ta s čárou zvolenou ve skladbě, pak ostatní hranice téhož prvku
+ * hned vedle ní. `near` je od nejbližšího cíle; bez čáry u nejbližší hranice prázdné.
+ */
+export function markedTwins(sp: SectionSpace, near: readonly DimTarget[]): readonly DimTarget[] {
+  const best = near[0]?.line;
+  if (!best) return [];
+  const beside = near.filter(
+    ({ line: l }) =>
+      l?.elementId === best.elementId &&
+      lineRun(l) === lineRun(best) &&
+      (l === best || (parallel(l, best) && lineGap(l, best) < sp.px(TWIN_PX))),
+  );
+  const first = beside.find((t) => t.line?.marked);
+  return first && beside.length > 1 ? [first, ...beside.filter((t) => t !== first)] : [];
+}
+
+/** Kolmá vzdálenost rovnoběžných čar (mm). */
+const lineGap = (a: SectionLayerLine, b: SectionLayerLine): number =>
+  Math.abs(cross(lineDir(a), { x: b.a.x - a.a.x, y: b.a.y - a.a.y }));
 
 /** Cíl s odkazem v místě kurzoru (šikmá čára se měří tam, kde se na ni kliklo). */
 export function targetIn(sp: SectionSpace, t: DimTarget, p: Vec2): DimTarget {

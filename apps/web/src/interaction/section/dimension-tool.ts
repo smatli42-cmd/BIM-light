@@ -34,10 +34,14 @@ export class SectionDimensionTool implements SectionTool {
   /** Poloha usazované čáry po zarovnání na kótu poblíž (kóty 3). */
   private line: SectionLineSnap | null = null;
   private cache: DimTargets | null = null;
+  /** Hranice u čáry vrstvy, mezi kterými přepíná Tab, a kolikátá z nich platí. */
+  private twins: readonly DimTarget[] = [];
+  private turnTwin = 0;
 
   constructor(private readonly sp: SectionSpace) {}
 
   hint(): string {
+    if (this.hover && this.twins.length > 1) return 'Čára vrstvy. Tab vezme druhou hranici hned vedle.';
     const tab = this.chain.some(dc.isSloped) ? ' Tab mění směr (kolmo / svisle / vodorovně).' : '';
     if (this.barred) return 'Tento cíl s vybraným kótovat nejde: má jiný směr.';
     if (this.chain.length > 1)
@@ -70,18 +74,28 @@ export class SectionDimensionTool implements SectionTool {
 
   /** Nejbližší cíl, který v řetězu není a vyhovuje `fits`; při shodě má přednost hrana před vrstvou. */
   private nearest(p: Vec2, fits: (t: DimTarget) => boolean): DimTarget | null {
+    this.twins = [];
     const near = this.data()
       .targets.flatMap((t, i) => {
         const d = this.chain.some((c) => c.key === t.key) ? null : dc.targetDistance(this.sp, t, p);
         return d === null ? [] : [{ t, d, i }];
       })
       .sort((x, y) => x.d - y.d || y.i - x.i);
-    for (const { t } of near) {
+    // Táž hranice podruhé (deska přerušená prostupem) by dala kótu 0.
+    const usable = (t: DimTarget) => {
       const at = dc.targetIn(this.sp, t, p);
-      // Táž hranice podruhé (deska přerušená prostupem) by dala kótu 0.
-      if (!this.chain.some((c) => dc.sameRef(c, at)) && fits(at)) return at;
-    }
-    return null;
+      return !this.chain.some((c) => dc.sameRef(c, at)) && fits(at);
+    };
+    const first = near.findIndex(({ t }) => usable(t));
+    if (first < 0) return null;
+    const twins = dc.markedTwins(
+      this.sp,
+      near.slice(first).map(({ t }) => t),
+    );
+    this.twins = twins.length ? twins.filter(usable) : twins;
+    if (this.twins.length < 2) this.turnTwin = 0;
+    const t = this.twins[this.turnTwin % (this.twins.length || 1)] ?? near[first]?.t;
+    return t ? dc.targetIn(this.sp, t, p) : null;
   }
 
   move(p: PointerInfo) {
@@ -104,6 +118,7 @@ export class SectionDimensionTool implements SectionTool {
     this.chain.push(t);
     this.spots.push(dc.spotOn(t, p));
     [this.hover, this.barred] = [null, null];
+    [this.twins, this.turnTwin] = [[], 0];
   }
 
   /** Usadí řetěz s čárou u bodu `at`; bez dvou cílů nic. */
@@ -133,12 +148,22 @@ export class SectionDimensionTool implements SectionTool {
    * směr měření.
    */
   key = (k: KeyInfo) => {
-    if (k.key === 'Tab') return this.turn(k.shift);
+    if (k.key === 'Tab') return this.nextTwin(k.shift) || this.turn(k.shift);
     if (k.key !== 'Enter' || this.chain.length < 2 || !this.mouse)
       return k.key === 'Backspace' && this.escape();
     this.place(this.mouse);
     return true;
   };
+
+  /** Druhá hranice hned vedle čáry vrstvy (dvě hrany fólie myš nerozliší). */
+  private nextTwin(back: boolean): boolean {
+    const n = this.twins.length;
+    if (!this.hover || !this.mouse || n < 2) return false;
+    this.turnTwin = (this.turnTwin + (back ? n - 1 : 1)) % n;
+    this.hover = this.targetAt(this.mouse);
+    this.sp.s.changed();
+    return true;
+  }
 
   /** Další směr, který výsledek opravdu změní (volba zůstane i pro další kóty, panel ji ukazuje). */
   private turn(back: boolean): boolean {

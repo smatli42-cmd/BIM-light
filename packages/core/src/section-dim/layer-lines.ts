@@ -19,6 +19,7 @@ import type { Section } from '../section/types.ts';
 import { sectionElements } from '../section/visible.ts';
 import { slabLayers } from '../slab-roof/layers.ts';
 import type { Slab } from '../slab/types.ts';
+import { withMarked } from './marked.ts';
 
 export interface SectionLayerLine {
   readonly elementId: Id;
@@ -33,6 +34,8 @@ export interface SectionLayerLine {
   readonly inset: number;
   /** Střecha: svislá výška čáry nad referenční rovinou – společný základ kótovacích čar řady. */
   readonly rise?: number;
+  /** Řez na hranici kreslí čáru vrstvy zvolenou ve skladbě (marked.ts). */
+  readonly marked?: true;
 }
 
 /** Shoda polohy na výkrese (mm). */
@@ -202,14 +205,14 @@ export const layerLines = sectionMemo((given, s): readonly SectionLayerLine[] =>
   const els = sectionElements(given, s);
   const m = els.model;
   const cut = s.kind === 'section';
-  return [
+  return withMarked(els, [
     ...(cut ? els.walls.flatMap((x) => wallLines(x.wall.id, shownWallCut(m, x, f, s.range))) : []),
     ...(cut ? els.slabs.flatMap((x) => slabLines(m, s, x.slab, shownSlabCut(m, x, f, s.range))) : []),
     ...els.roofs.flatMap((x) => {
       const pieces = cut ? shownRoofCut(m, x, f, s.range) : [];
       return pieces.length ? cutRoofLines(m, f, x.roof, pieces) : seenRoofLines(m, s, f, x.roof);
     }),
-  ];
+  ]);
 }, 'sectionContent');
 
 /** Čára není vodorovná ani svislá (šikmá střecha, povrch ve spádu): výška záleží na místě. */

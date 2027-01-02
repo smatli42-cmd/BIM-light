@@ -138,5 +138,7 @@ s nulovou tloušťkou, tedy jednu čáru.
 30. **Stejný materiál dvou prvků** čáru nedostane, plocha je tam jedna.
 31. **Pero** je pero vrstev prvku. Čáry vypíná položka kresby `wall.mark`, `slab.mark`, `roof.mark`, tovární zapnutá.
 32. **Rozdělená vrstva** má čáru dál jen na své původní hraně, kopie vrstvy také.
+33. **Kóta v řezu** dá u dvou hranic bližších než 4 px přednost té se zapnutou a kreslenou čárou, druhou nabídne Tab
+    (u rozdělané kóty šikmé střechy Tab nad čárou přepíná hranici, jinde směr).
 
 Výpočet U je jeden (`thermalOf`), berou ho i popisky a výkaz stěn (`wallUValue`).

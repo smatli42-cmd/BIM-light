@@ -40,6 +40,9 @@ Vrstvy se nabídnou, až když jsou na obrazovce aspoň 7 px od líce – jinak 
 kótovat nejde. Když směr řezu otočíš, překlopí se s výkresem kóty i to, co jsi do něj nakreslil; texty zůstanou čitelné. Kóta ke skrytému prvku se nekreslí, po odkrytí se vrátí. Když ve skladbě vrstvu přidáš nebo přesuneš, kóta drží svou hranici; když hranice zanikne, kóta zmizí
 s hláškou a **Ctrl+Z** ji vrátí. Číslo takové kóty přepsat nejde, tloušťku změň ve skladbě.
 
+Má-li vrstva ve skladbě zapnutou [čáru v řezu](napoveda:typy-skladeb), klik na ni chytí právě nakreslenou čáru. Druhou
+hranu fólie, která leží hned vedle, nabídne **Tab**.
+
 Vyzkoušej na [ukázce kót v řezu](ukazka:koty-rez). Související: [Výškové kóty v řezu](napoveda:vyskove-koty),
 [Nastavení kót](napoveda:nastaveni-kot).
 
