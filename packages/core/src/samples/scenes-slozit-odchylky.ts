@@ -121,8 +121,8 @@ export const DORMER_DEVIATIONS_SCENE: Sample = {
   kind: 'scena',
   date: '2027-01-02',
   description:
-    'Tři odpojené vikýře na valbové střeše (otevři s &flags=slozit-odchylky). Zkus: 1) Vyber čelo vikýře šířky 3 600 ' +
-    '(nahoře vpravo) → info box › Složit zpět na vikýř: ukáže se seznam odchylek, model se nemění. 2) Složit s ' +
+    'Tři odpojené vikýře na valbové střeše (otevři s &flags=slozit-odchylky). Zkus: 1) Klikni dovnitř vikýře šířky ' +
+    '3 600 (nahoře vpravo) → info box › Složit zpět na vikýř: ukáže se seznam odchylek, model se nemění. 2) Složit s ' +
     'odchylkami: vikýř je celek, bočnice se dotáhly. 3) Zpět: vše je jako předtím. 4) Totéž u širokého vikýře dole ' +
     '(střecha a otvor zůstanou ruční) a u vikýře se střechou o 400 mm širší (nahoře vlevo).',
   build(c) {

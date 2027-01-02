@@ -186,7 +186,7 @@ export function dormerGeometry(model: Model, roof: Roof, d: Dormer): DormerGeome
   if (!problem) return g;
   // Ručně upravená střecha smí končit dřív, než vychází: pak rozhoduje, kam díly doopravdy sahají.
   const vHole = builtDepth(model, d, g);
-  return vHole === null ? problem : (placeProblem({ ...g, vHole }) ?? g);
+  return vHole === null ? problem : (placeProblem({ ...g, vHole }) ?? { ...g, vHole });
 }
 
 /** Totéž bez kontroly, že se vikýř do roviny střechy vejde (proč nejde složit zpět, compare.ts). */

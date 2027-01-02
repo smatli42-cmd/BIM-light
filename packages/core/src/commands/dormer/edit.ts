@@ -64,7 +64,9 @@ export const dormerUpdate = defineCommand<UpdateParams>({
   run(model, p, ctx) {
     const d = dormerOfId(model, p.dormerId);
     const { dormerId: _id, edge, along, status, ...rest } = p;
-    const settings = checkSettings(model, { ...d.settings, ...rest });
+    // Čelo stojící před okapem jde na střechu nejblíž od okapu.
+    const back = rest.front === 'roof' && rest.eaveDistance === undefined && d.settings.eaveDistance < 0;
+    const settings = checkSettings(model, { ...d.settings, ...rest, ...(back && { eaveDistance: 0 }) });
     const next: Dormer = {
       ...d,
       settings,

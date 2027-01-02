@@ -9,6 +9,7 @@ import { fixture } from '../testing/fixture.ts';
 import type { Roof } from '../roof/types.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallFootprint } from '../wall-roof/footprint.ts';
+import { planCompose } from './deviations.ts';
 import type { Dormer } from './types.ts';
 
 const P = 'složit s odchylkami';
@@ -80,7 +81,11 @@ describe(P, () => {
     edge(s.f.model.elements[s.ids.facade.roof] as Roof).forEach((v, i) => expect(v).toBeCloseTo(was[i]!, 0));
     // Vikýř s čelem před okapem jde dál upravovat.
     s.f.run('dormer.update', { dormerId: s.only().id, width: 3400 });
-    expect(s.f.editor.execute('dormer.update', { dormerId: s.only().id, front: 'roof' }).ok).toBe(false);
+    // Na střeše před okapem stát nemůže: odstup se srovná na nulu, záporný zadaný program odmítne.
+    const put = { dormerId: s.only().id, front: 'roof', frontHeight: 2100 };
+    expect(s.f.editor.execute('dormer.update', { ...put, eaveDistance: -50 }).ok).toBe(false);
+    s.f.run('dormer.update', put);
+    expect(s.only().settings).toMatchObject({ front: 'roof', eaveDistance: 0 });
   });
 
   it(`${P} 5: široký vikýř nechá kratší střechu a otvor s osmi rohy, bočnice dotáhne`, () => {
@@ -93,7 +98,7 @@ describe(P, () => {
     const ys = wallFootprint(s.f.model, s.f.model.elements[cheekA] as Wall).map((p) => p.y);
     expect(Math.max(...ys)).toBeCloseTo(4060, 0);
     // Vikýř žije dál: dotaz ho spočítá, Kontrola nic nehlásí, úprava projde.
-    expect(s.f.editor.query('dormer.list', {})).toMatchObject({ data: [{ depth: 4986 }] });
+    expect(s.f.editor.query('dormer.list', {})).toMatchObject({ data: [{ depth: 4453 }] });
     expect(JSON.stringify(s.f.editor.query('model.check', {}))).not.toContain('dormerPlace');
     s.f.run('dormer.update', { dormerId: s.only().id, frontBase: 20, frontHeight: 2757 });
     const before = s.f.model;
@@ -108,6 +113,16 @@ describe(P, () => {
     expect(s.compose(s.ids.wide, true).ok).toBe(true);
     expect(s.only().settings).toMatchObject({ width: 19310, eaveDistance: -120 });
     expect(s.locked(s.ids.wide)).toEqual(['roof', 'hole']);
+    s.f.editor.undo();
+    // Ruční střecha má ve sloupci Dnes míry z modelu, ne z přepsaného obrysu.
+    const roof = s.plan(s.ids.wide.front).manual.find((x) => x.part === 'roof');
+    expect(roof?.diffs).toContainEqual({
+      name: 'přední hrana od okapu',
+      now: 0,
+      after: -120,
+      diff: 120,
+      unit: 'mm',
+    });
   });
 
   it(`${P} 5: u vikýře se střechou o 400 mm širší se přesah přečte ze stěn, nic nezůstane ruční`, () => {
@@ -115,6 +130,40 @@ describe(P, () => {
     s.compose(s.ids.stair, true);
     expect(s.only().settings).toMatchObject({ width: 3000, overhangSide: 400 });
     expect(s.locked(s.ids.stair)).toEqual([]);
+  });
+
+  it(`${P} 5: střecha vikýře s okapem na jiné hraně obrysu dá stejné míry`, () => {
+    const s = scene();
+    const m = s.f.model;
+    const roof = m.elements[s.ids.stair.roof] as Roof;
+    const turn = <T>(l: readonly T[], k: number) => l.map((_, i) => l[(i - k + 4) % 4] as T);
+    for (const k of [1, 2, 3]) {
+      const turned = { ...roof, outline: turn(roof.outline, k), edges: turn(roof.edges, k) };
+      let n = 0;
+      const r = planCompose(
+        { ...m, elements: { ...m.elements, [roof.id]: turned } },
+        roof.id,
+        () => `n${n++}`,
+      );
+      if (typeof r === 'string') throw new Error(r);
+      expect(r.composed.dormer.settings).toMatchObject({
+        width: 3000,
+        overhangSide: 400,
+        overhangFront: 400,
+      });
+    }
+  });
+
+  it(`${P} (kontrola rozdílu): co jde složit bez potvrzení, složí se i s ním, i když je míra mimo meze`, () => {
+    const s = scene();
+    s.compose(s.ids.stair, true);
+    s.f.run('dormer.detach', { dormerIds: [s.only().id] });
+    s.f.run('roof.update', { roofIds: [s.ids.stair.roof], overhang: 1600 });
+    s.f.run('wall.setType', { wallIds: [s.ids.stair.cheekB], typeId: s.f.type('Příčka 125') });
+    expect(s.compose(s.ids.stair, false).ok).toBe(true);
+    s.f.editor.undo();
+    expect(s.plan(s.ids.stair.front).state).toBe('confirm');
+    expect(s.compose(s.ids.stair, true).ok).toBe(true);
   });
 
   it(`${P} 3: okna, dveře, kóty, značky a jiná skladba složení přežijí na svém místě`, () => {

@@ -171,8 +171,8 @@ test('složit s odchylkami 1, 2 / vikýř: seznam odchylek, potvrzení a jeden k
   const count = () => page.evaluate(() => Object.keys(window.__bim?.model().dormers ?? {}).length);
   await expect(page.getByTestId('tool-select')).toBeVisible();
   await page.getByTestId('tool-select').click();
-  // Čelo vikýře šířky 3 600 na severní straně, vedle okna.
-  await clickAt(page, 18300, 19000);
+  // Klik dovnitř vikýře šířky 3 600 na severní straně.
+  await clickAt(page, 19600, 17500);
   await page.getByTestId('dormer-compose').click();
   await expect(page.getByTestId('dormer-deviations-aligned')).toContainText('Levá bočnice');
   await expect(page.getByTestId('dormer-deviations-aligned')).toContainText(/61,9\s?mm/);

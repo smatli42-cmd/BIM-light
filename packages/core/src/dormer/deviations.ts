@@ -142,13 +142,13 @@ function variants(m: Model, p: DormerPieces): { p: DormerPieces; shift: RefShift
   return [{ p, shift: NO_SHIFT }, ...moved];
 }
 
-function option(m: Model, p: DormerPieces, shift: RefShift, x: Measured): Option {
+function option(m: Model, p: DormerPieces, shift: RefShift, x: Measured, limits: boolean): Option {
   const moved = shift !== NO_SHIFT && !x.changed.includes('roof');
   const changed = DORMER_PARTS.filter((k) => x.changed.includes(k) || (k === 'roof' && moved));
   const manual = changed.filter((k) => !aligns(m, p, x, k));
   const diffs = changed.flatMap((k) => partDiffs(m, p, x, k).map(mm));
   const all = { p, shift, x, changed, manual, off: diffs.reduce((a, b) => a + b, 0) };
-  const limit = outOfLimits(x);
+  const limit = limits ? outOfLimits(x) : null;
   if (limit) return { ...all, problem: limit };
   return { ...all, problem: x.problem ?? null };
 }
@@ -158,15 +158,17 @@ const better = (a: Option, b: Option) =>
 
 /** Vikýř, který se do roviny vejde jen díky kratší ruční střeše: posoudí se až s vazbou dílů. */
 function placed(m: Model, o: Option, newId: IdGenerator, real: DormerPieces): Option {
-  if (!o.problem || outOfLimits(o.x)) return o;
+  if (!o.x.problem || o.problem !== o.x.problem) return o;
   const { model, dormer } = linkDormer(m, real, o.x, o.manual, newId);
   const g = dormerGeometry(model, real.main, dormer);
   return { ...o, problem: typeof g === 'string' ? g : null };
 }
 
-function deviation(m: Model, o: Option, key: DormerPart): PartDeviation {
+function deviation(m: Model, o: Option, key: DormerPart, real: DormerPieces): PartDeviation {
   const aligned = !o.manual.includes(key);
-  const own = partDiffs(m, o.p, o.x, key);
+  const shape = partDiffs(m, o.p, o.x, key);
+  // Ruční střecha zůstane, jak je v modelu: míry ze svého obrysu, ne z obrysu přepsaného k lícům stěn.
+  const own = aligned || !shape.length ? shape : partDiffs(m, real, o.x, key);
   const ref = (name: string, v: number) => measure(`obrys střechy od ${name}`, v, 0);
   const diffs =
     key === 'roof' && aligned
@@ -186,12 +188,12 @@ function deviation(m: Model, o: Option, key: DormerPart): PartDeviation {
 }
 
 /** Odchylka větší než mez: text, co přesně brání. */
-function tooFar(parts: readonly PartDeviation[]): string | null {
-  for (const part of parts)
-    for (const d of part.diffs)
+function tooFar(m: Model, o: Option): string | null {
+  for (const key of o.changed)
+    for (const d of partDiffs(m, o.p, o.x, key))
       if (mm(d) > MOST_OFF)
         return (
-          `${part.title}: ${d.name} se liší o ${Math.round(mm(d))} mm, smí nejvýš ${MOST_OFF} mm. ` +
+          `${partTitle(key)}: ${d.name} se liší o ${Math.round(mm(d))} mm, smí nejvýš ${MOST_OFF} mm. ` +
           'Dál už to není tentýž vikýř, uprav díl ručně'
         );
   return null;
@@ -207,17 +209,19 @@ export function planCompose(model: Model, id: Id, newId: IdGenerator): Plan | st
   const t = withType(model, p, newId);
   const base = { id: newId(), typeId: t.typeId, status: p.roof.status, variant: p.roof.variant };
   let problem = '';
+  // Co jde složit i bez potvrzení, nesmí potvrzení odmítnout.
+  const strict = typeof today === 'string';
   const options = variants(t.model, p).flatMap((v) => {
     const all = measureAll(t.model, v.p, base, changedParts(v.p));
     if (typeof all === 'string') problem = all;
-    return typeof all === 'string' ? [] : all.map((x) => option(t.model, v.p, v.shift, x));
+    return typeof all === 'string' ? [] : all.map((x) => option(t.model, v.p, v.shift, x, strict));
   });
   const [best] = options.map((o) => placed(t.model, o, newId, p)).sort(better);
   if (!best) return problem;
   if (best.problem) return best.problem;
-  const parts = best.changed.map((k) => deviation(t.model, best, k));
+  const parts = best.changed.map((k) => deviation(t.model, best, k, p));
   // Co šlo složit i bez potvrzení (nejvýš tři jiné díly), jde dál bez ohledu na velikost odchylky.
-  const far = typeof today === 'string' ? tooFar(parts) : null;
+  const far = strict ? tooFar(t.model, best) : null;
   if (far) return far;
   if (best.manual.length === DORMER_PARTS.length)
     return 'Všech pět dílů by zůstalo ručních, vikýř by neměl co řídit. Srovnej aspoň jeden díl podle ostatních';
