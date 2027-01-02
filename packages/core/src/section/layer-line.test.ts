@@ -63,6 +63,19 @@ function marked(m: Model, pick: (l: WallLayer) => LayerEdge | undefined): Model 
   return { ...m, compositions, wallTypes };
 }
 
+/** Ukázka s čárou i na parozábraně stěny vikýře. */
+function withWall(m: Model): Model {
+  const sheet = Object.values(m.materials).find((x) => x.name === 'Parozábrana')!.id;
+  const own = Object.values(m.wallTypes).find((t) => t.name.startsWith('Rámová stěna vikýře'))!;
+  const all = marked(m, (l) => (l.materialId === sheet ? 'inner' : undefined));
+  const id = own.bands[0]!.compositionId!;
+  return {
+    ...m,
+    wallTypes: { ...m.wallTypes, [own.id]: all.wallTypes[own.id]! },
+    compositions: { ...m.compositions, [id]: all.compositions[id]! },
+  };
+}
+
 let m: Model;
 beforeAll(() => {
   m = build('cara-vrstvy');
@@ -100,13 +113,13 @@ describe(`${P}: ukázka cara-vrstvy`, () => {
       expect(lines(ps, MARK).length).toBeGreaterThan(0);
       expect(doubled(ps, 'obrys', 'hranice vrstvy', 'hranice jádra')).toBeLessThan(10);
     }
-    const ps = plan(m, 'Projekt');
+    const ps = plan(withWall(m), 'Projekt');
     expect(lines(ps, MARK).length).toBeGreaterThan(0);
     expect(doubled(ps, 'obrys', 'hranice vrstvy', 'hranice jádra')).toBeLessThan(10);
   });
 
   it(`${P}: půdorys stěny ve Studii má čáru parozábrany a žádnou jinou hranici vrstev`, () => {
-    const ps = plan(m, 'Studie');
+    const ps = plan(withWall(m), 'Studie');
     expect(lines(ps, MARK).length).toBeGreaterThan(0);
     expect(lines(ps, 'hranice vrstvy', 'hranice jádra')).toEqual([]);
   });

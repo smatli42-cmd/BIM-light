@@ -1,6 +1,6 @@
 // Testovací scéna – čára vrstvy zvolená ve skladbě (přání uživatele 2027-01-01): řez v sadě Studie je šedý a je v něm
 // jen čára pojistné fólie. Sedlová střecha a vikýř s rovným zatepleným stropem, kde čára jde od hrotu vzduchové mezery
-// k čelní stěně; ve stěně vikýře má čáru parozábrana. Jen příkazy z registru, vymyšlený dům.
+// k čelní stěně. Jen příkazy z registru, vymyšlený dům.
 import { vec } from '../geometry/index.ts';
 import type { Id } from '../ids/index.ts';
 import { twoDormers } from './scenes-okap-vikyre.ts';
@@ -33,7 +33,7 @@ function flatCeiling(c: SampleContext, mainRoofId: Id) {
   const [slabId = ''] = c.run('slab.create', {
     storeyId: c.storeyId,
     typeId,
-    rect: { a: vec(9060, 258), b: vec(11940, 2111) },
+    rect: { a: vec(9060, 258), b: vec(11940, 2110.3) },
     topOffset: 2874,
   });
   c.run('slab.joinRoof', { slabId, roofId: own?.id });
@@ -45,7 +45,7 @@ export const LAYER_LINE_SCENE: Sample = {
   kind: 'scena',
   date: '2027-01-02',
   description:
-    'Řezy v sadě Studie: skladby jsou šedé a čárou je v nich jen pojistná fólie, ve stěně vikýře parozábrana. ' +
+    'Řezy v sadě Studie: skladby jsou šedé a čárou je v nich jen pojistná fólie. ' +
     '1) Otevři Řez vikýřem: čára jde od hrotu vzduchové mezery nad stropem k čelní stěně. 2) Řez střechou: čára ' +
     'jde od okapu přes hřeben k druhému okapu. 3) Editor typů ▸ Střechy ▸ R1, klikni na číslo Pojistné ' +
     'hydroizolace a u Čáry v řezu dej ne – v řezu zmizí. 4) U krokví (vrstva s izolací) zkus dole a nahoře. ' +
@@ -60,9 +60,6 @@ export const LAYER_LINE_SCENE: Sample = {
       1200,
     );
     flatCeiling(c, roofId);
-    const wallType = Object.values(c.model.wallTypes).find((t) => t.name.startsWith('Rámová stěna vikýře'));
-    const sheet = layerOf(c, wallType?.bands[0]?.compositionId, 'Parozábrana');
-    c.run('wallType.updateLayer', { typeId: wallType?.id, layerIndex: sheet, line: 'inner' });
     const styleId = Object.values(c.model.display.styles).find((s) => s.name === 'Studie')?.id;
     c.run('view.setStyle', { viewId: c.viewId, styleId });
     const cut = (x: number, name: string) =>
