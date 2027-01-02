@@ -19,7 +19,7 @@ import { Seg } from './parts.tsx';
 import { moveRow, replaceRow, rowsParam } from './row-edit.ts';
 import { RowLine } from './RowLine.tsx';
 import { labelUi, setLabelUi } from './state.ts';
-import { markOf } from './subject.ts';
+import { fieldHints, markOf } from './subject.ts';
 import { placeName } from './texts.ts';
 
 /** Proč se řádek u kusu v náhledu nekreslí; null = kreslí se. */
@@ -105,6 +105,7 @@ export function RowsSection(p: {
                 row={row}
                 index={i}
                 subject={subject}
+                hints={(field) => fieldHints(s.model, type.target, field)}
                 selected={picked?.typeId === type.id && picked.index === i}
                 warn={!!note?.warn}
                 grip={start(i)}

@@ -67,7 +67,7 @@ export const FIELD_OPS: readonly FieldOp[] = [
   'empty',
   'notEmpty',
 ];
-/** Podmínka „pole – porovnání – hodnota“ (řádek popisky; později hromadné popsání a filtr výkazu). */
+/** Podmínka „pole – porovnání – hodnota“ (řádek popisky, hromadné popsání a filtr výkazu). */
 export interface FieldCondition {
   readonly field: string;
   readonly op: FieldOp;

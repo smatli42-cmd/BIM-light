@@ -9,6 +9,8 @@ import { ConditionFields, draftOf, ready } from './ConditionFields.tsx';
 export function ConditionCard(p: {
   target: LabelTarget;
   value: FieldCondition | undefined;
+  /** Hodnoty, které pole v projektu má. */
+  hints: (field: string) => readonly string[];
   on: (c: FieldCondition | null) => void;
 }) {
   const [draft, setDraft] = useState(draftOf(p.value));
@@ -16,7 +18,13 @@ export function ConditionCard(p: {
   return (
     <>
       <h5>Kreslit řádek, jen když</h5>
-      <ConditionFields target={p.target} value={draft} on={setDraft} testid="label-when" />
+      <ConditionFields
+        target={p.target}
+        value={draft}
+        on={setDraft}
+        testid="label-when"
+        hints={p.hints(draft.field)}
+      />
       <div class="le-card-foot">
         {p.value && (
           <button

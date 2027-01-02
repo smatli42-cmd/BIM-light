@@ -10,6 +10,7 @@ import type { Model } from '../model/types.ts';
 import { allRoomGeometry } from '../room/queries.ts';
 import type { Room, RoomState } from '../room/types.ts';
 import { areaSplit, levelText } from '../room/stamp.ts';
+import { usedFields } from './conditions.ts';
 import { num, text, type ScheduleSourceDef } from './fields.ts';
 import { ROOM_FINISH_FIELDS, roomFinishCells } from './room-finish-fields.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
@@ -74,7 +75,7 @@ export const ROOMS_SOURCE: ScheduleSourceDef = {
   rows: (m, def) => {
     const geo = allRoomGeometry(m);
     // Pole výpisu povrchových úprav se počítají, jen když je výkaz má (plochy povrchů všech místností).
-    const used = new Set([...def.fields, ...def.groupBy, def.sortBy]);
+    const used = usedFields(def);
     const finish = ROOM_FINISH_FIELDS.some((f) => used.has(f.key));
     return filteredRooms(m, def).map((r) => {
       const g = geo.get(r.id);

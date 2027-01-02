@@ -1,6 +1,7 @@
 // Výkazy a legendy (základ 8, plán stěn Z8): jeden obecný mechanismus „tabulka z modelu“.
 // Definice výkazu jsou data v projektu (jako výkaz v Revitu / Archicadu); obsah se vždy počítá z modelu.
 import type { Id } from '../ids/index.ts';
+import type { FieldCondition } from '../label/types.ts';
 import type { Status } from '../model/types.ts';
 
 /**
@@ -94,6 +95,8 @@ export interface ScheduleFilter {
   readonly roomIds?: readonly Id[];
   /** Legenda situace, legenda a výpis podhledů: pohled, ke kterému patří. */
   readonly viewId?: Id;
+  /** Jen řádky, které splní všechny podmínky; chybí = bez podmínek. */
+  readonly conditions?: readonly FieldCondition[];
 }
 
 /** Obrázek prvku ve výkazu (schéma okna a dveří); které strany a kóty jdou zvolit, říká zdroj (picture.ts). */
@@ -148,6 +151,11 @@ export const ELEMENT_CELL = '@prvek';
 export const TOTAL_CELL = '@součet';
 /** Skrytá buňka: pořadí druhů před řazením podle značky (okna, pak balkonové dveře). */
 export const RANK_CELL = '@pořadí';
+
+/** Skrytá buňka: nadpis nad řádky (sestava nábytku), ne prvek. */
+export const HEAD_CELL = '@nadpis';
+/** Začátek skryté buňky s úplnou hodnotou pro podmínku (`@filtr:room` = „1.02 Koupelna“). */
+export const FILTER_CELL = '@filtr:';
 
 export const DEFAULT_FILTER: ScheduleFilter = {
   storeyIds: [],

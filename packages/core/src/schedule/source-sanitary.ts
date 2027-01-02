@@ -18,7 +18,7 @@ import { allRoomGeometry } from '../room/queries.ts';
 import { long, num, text, type ScheduleField, type ScheduleSourceDef } from './fields.ts';
 import { isFixtureList } from './fixture-list.ts';
 import { STATUS_LABELS, variantLabel } from './source-walls.ts';
-import { ELEMENT_CELL, type ScheduleDef, type ScheduleRow } from './types.ts';
+import { ELEMENT_CELL, FILTER_CELL, type ScheduleDef, type ScheduleRow } from './types.ts';
 
 function roomOf(m: Model, it: Item) {
   const o = itemOutline(m, it);
@@ -105,7 +105,9 @@ function rows(m: Model, def: ScheduleDef): ScheduleRow[] {
     // Podle místnosti samé: dvě místnosti mohou mít stejné číslo i název.
     if (f.roomIds?.length && !(roomId && f.roomIds.includes(roomId))) return [];
     const full = row(m, it, roomId);
-    const own = list ? { ...full, room: roomNumber(m, roomId) } : full;
+    const own = list
+      ? { ...full, room: roomNumber(m, roomId), [`${FILTER_CELL}room`]: full['room'] ?? '' }
+      : full;
     return list && hasDryerOnTop(m, it) ? [own, dryerRow(m, it, own)] : [own];
   });
 }

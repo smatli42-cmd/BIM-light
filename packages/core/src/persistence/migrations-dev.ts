@@ -323,4 +323,6 @@ export const DEV_STEPS: Migrations = {
   // 212 → 213: kaslík smí mít `partWidths` (ruční šířka zvlášť pro každou část délky); starší kaslíky ji nemají a zůstávají
   // beze změny.
   212: (data) => data,
+  // 213 → 214: filtr výkazu smí mít `conditions` (podmínky na vlastnosti prvků); starší výkazy je nemají a ukazují totéž.
+  213: (data) => data,
 };

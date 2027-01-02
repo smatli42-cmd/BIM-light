@@ -24,6 +24,8 @@ interface InputProps {
   readonly title?: string | undefined;
   readonly placeholder?: string | undefined;
   readonly inputMode?: 'decimal' | 'text';
+  /** Našeptávač: id seznamu `datalist`. */
+  readonly list?: string;
   readonly size?: number;
   readonly min?: number | undefined;
   readonly max?: number | undefined;

@@ -3,7 +3,7 @@
 // `order` (číslo) – výpis podle něj řadí, aby členové zůstali pod svou sestavou (Revit Assembly schedule).
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
-import type { ScheduleRow } from '../schedule/types.ts';
+import { HEAD_CELL, type ScheduleRow } from '../schedule/types.ts';
 import { orderedMembers } from './member-order.ts';
 import { allAssemblies } from './members.ts';
 import { sharedParts } from './shared-follow.ts';
@@ -30,7 +30,7 @@ function partRows(m: Model, a: FurnitureAssembly, pieces: ReadonlyMap<Id, Schedu
 function headRow(first: ScheduleRow, a: FurnitureAssembly): ScheduleRow {
   const keep = ['storey', 'room', 'status', 'variant'];
   const base = Object.fromEntries(Object.entries(first).filter(([k]) => keep.includes(k)));
-  return { ...base, mark: a.mark, name: a.name, kind: 'sestava', size: '', material: '' };
+  return { ...base, mark: a.mark, name: a.name, kind: 'sestava', size: '', material: '', [HEAD_CELL]: true };
 }
 
 /** Stejné sestavy sečtené na jeden řádek: počet nese název nadpisu („Kuchyňská linka (2×)“), součet kusů ne. */
@@ -50,25 +50,27 @@ function counted(blocks: readonly Block[], groupBy: readonly string[]): readonly
 /**
  * Seřadí řádky kusů (id → řádek): samostatné kusy a sestavy podle označení, sestava jako nadpis s členy
  * a společnými díly pod sebou; každý řádek dostane `order`. Člen bez řádku (filtr) se vynechá.
+ * `passes` = podmínky filtru; nadpis má sestava, dokud z ní něco projde.
  * `groupBy` = výkaz stejné řádky sčítá (kus po kusu ho nemá).
  */
 export function withAssemblyRows(
   m: Model,
   pieces: ReadonlyMap<Id, ScheduleRow>,
   groupBy: readonly string[] = [],
+  passes: (row: ScheduleRow) => boolean = () => true,
 ): ScheduleRow[] {
   const inAssembly = new Set(
     allAssemblies(m).flatMap((a) => [...a.memberIds, ...sharedParts(m, a.id).map((c) => c.id)]),
   );
   const blocks: Block[] = [];
   for (const [id, r] of pieces)
-    if (!inAssembly.has(id)) blocks.push({ mark: String(r['mark'] ?? ''), rows: [r] });
+    if (!inAssembly.has(id) && passes(r)) blocks.push({ mark: String(r['mark'] ?? ''), rows: [r] });
   for (const a of allAssemblies(m)) {
     const members = orderedMembers(m, a).flatMap((c): ScheduleRow[] => {
       const r = pieces.get(c.id);
       return r ? [r] : [];
     });
-    const rows = [...members, ...partRows(m, a, pieces)];
+    const rows = [...members, ...partRows(m, a, pieces)].filter(passes);
     const first = rows[0];
     if (first) blocks.push({ mark: a.mark, head: true, rows: [headRow(first, a), ...rows] });
   }

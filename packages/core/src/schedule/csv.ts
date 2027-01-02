@@ -19,6 +19,8 @@ export function scheduleToCsv(t: ScheduleTable): string {
     const texts = t.columns.map((c, i) => (i === free ? (r.label ?? '') : formatCell(c, r.cells[c.key])));
     return texts.map(cell).join(';');
   });
-  const notes = t.notes?.length ? ['', ...t.notes.map(cell)] : [];
+  // Prázdný výkaz má podmínky už v poznámce, že jim nic nevyhovuje.
+  const own = [...(t.conditions && t.rows.length ? [`Filtr: ${t.conditions}`] : []), ...(t.notes ?? [])];
+  const notes = own.length ? ['', ...own.map(cell)] : [];
   return [head.join(';'), ...lines, ...notes].join('\r\n') + '\r\n';
 }

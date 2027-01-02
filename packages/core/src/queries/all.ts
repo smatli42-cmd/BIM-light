@@ -52,7 +52,7 @@ import { modelCheck } from './check.ts';
 import { modelIntegrity } from './integrity.ts';
 import { drawingSkipped } from './drawing-skipped.ts';
 import { wallPropertiesQuery } from './wall-properties.ts';
-import { scheduleFields, scheduleList, scheduleTable } from './schedules.ts';
+import { scheduleFields, scheduleList, scheduleTable, scheduleValues } from './schedules.ts';
 import { wallTagList } from './tags.ts';
 import {
   sectionElementsQuery,
@@ -292,6 +292,7 @@ export const CORE_QUERIES = [
   scheduleList,
   scheduleFields,
   scheduleTable,
+  scheduleValues,
   wallTagList,
   sectionList,
   elevationAround,
