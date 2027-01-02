@@ -30,6 +30,7 @@ import { followInTurn } from '../group/in-turn.ts';
 import { followHiddenLines } from '../line-hide/follow.ts';
 import { followMounts } from '../item/mount-follow.ts';
 import type { Model } from '../model/types.ts';
+import { followLostOpenings } from '../rules/lost-openings.ts';
 import { followOpenings } from '../opening/follow.ts';
 import { followRailings } from '../railing/follow.ts';
 import { collarNotes } from '../roof-frame/collar-holes.ts';
@@ -124,7 +125,9 @@ function followOnce(b: Model, after: Model, ctx: CommandContext, notes: string[]
   // Štítky smazaných zařizovacích předmětů taky.
   // Složky Pohledů nakonec: pohledy už jsou všechny založené, nebo smazané.
   // Výkres podhledů až po podhledech: kóty, detaily a místa na listu.
-  const pieces = followPieces(b, followPanelMarks(b, followTypeMarks(b, done)), notes);
+  // Kóty k zaniklým otvorům až po všech přepočtech, které otvory ruší (vikýře, skupiny).
+  const marked = followLostOpenings(b, followPanelMarks(b, followTypeMarks(b, done)));
+  const pieces = followPieces(b, marked, notes);
   // Kóty na vrstvy stěn podle nové skladby; řady kót pak zůstanou v jedné čáře – až když všechno kótované stojí.
   const plans = followLayerDims(b, followCeilingSheets(b, pieces, id, notes), notes);
   const layered = followSectionLayerDims(b, plans, notes);
