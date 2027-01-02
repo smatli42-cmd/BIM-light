@@ -1,7 +1,7 @@
 # Stav – filtry výkazů a popisek
 
-Přání uživatele z 19. 12. 2026 („až po hotovém nábytku“). Hotovo 2. 1. 2027 v náhledu `nahledy/filtry-vykazu`, **čeká na
-schválení**. Formát 214. Ukázka `filtry-vykazu`.
+Přání uživatele z 19. 12. 2026 („až po hotovém nábytku“). Hotovo a **schváleno 2. 1. 2027** i s Duplikovat
+(„Schvaluji obojí“, přes koordinátora). Formát 214. Ukázka `filtry-vykazu`.
 
 ## Co šlo předtím
 
