@@ -110,7 +110,7 @@ export const sheetDrawings = defineQuery<{ sheetId: string }, unknown>({
     '(title = přepis kresby, titleTemplate = platný vzor, titleText = vypsaný řádek, titleRect, titlePos, ' +
     'showTitle; vzor výkresu titleTemplate), ořez crop a celý rozsah pohledu box (mm pohledu; sheet.cropDrawing). ' +
     'texts = 2D kresba výkresu (draft.create › sheetId), smallestFormat = formát pro sheet.fitFormat, ' +
-    'overflow = kresby mimo rámeček (frame) nebo pod razítkem (block).',
+    'overflow = kresby mimo rámeček (frame) nebo pod razítkem (block); dovnitř je posune sheet.moveIntoFrame.',
   group: 'Výkresy',
   params: S.object({ sheetId: S.id }, ['sheetId']),
   run: (m, p) => exactDrawings(() => sheetContent(m, p.sheetId)),

@@ -126,6 +126,7 @@ export * as scenes_popisky_okna from './scenes-popisky-okna.ts';
 export * as scenes_popisky_rezy from './scenes-popisky-rezy.ts';
 export * as scenes_popisky_steny from './scenes-popisky-steny.ts';
 export * as scenes_popisky from './scenes-popisky.ts';
+export * as scenes_posun_do_ramecku from './scenes-posun-do-ramecku.ts';
 export * as scenes_posuvne_dvere from './scenes-posuvne-dvere.ts';
 export * as scenes_potvrzeni from './scenes-potvrzeni.ts';
 export * as scenes_povrchove_srafy from './scenes-povrchove-srafy.ts';

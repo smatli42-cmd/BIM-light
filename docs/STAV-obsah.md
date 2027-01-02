@@ -204,3 +204,20 @@ Uživatel 2. 1. 2027 náhled nového Organizátoru výkresů schválil, jde do h
    je vidět, co na něm je.
 5. **Výkaz na víc listech** má u řádku *část 1*, *část 2*. Kresba smazaného pohledu se ukáže jako *chybí pohled* a jde odebrat.
 6. **Složky výkresů** se dál nesbalují, *Sbalit vše* sbalí výkresy.
+
+## Kresba mimo rámeček: Posunout do rámečku (2. 1. 2027, čeká na schválení)
+
+Za přepínačem `?flags=posun-do-ramecku`, ukázka `?ukazka=posun-do-ramecku`. Formát dat beze změny. Zda kresba přesahuje,
+počítá dál jen `sheet/overflow.ts` (info box, export i nový pruh); kam ji posunout, hledá `sheet/into-frame.ts`, příkaz
+`sheet.moveIntoFrame`. Podklad: `revize/2027-01-02-zkouska-novinek.md`, oddíl Otočená kresba u kraje listu.
+
+**Rozhodl Code (k potvrzení):**
+
+1. **Upozornění je pruh nahoře v okně výkresu**, ne hláška na pár vteřin: drží, dokud kresba přesahuje, ať se to stalo
+   jakkoli (i Zpět, změna modelu). *×* ho zavře, dokud se poloha, velikost kresby nebo papír zase nezmění.
+2. **Posunutá kresba se hrany dotkne** (rámečku, razítka, vedlejší kresby), mezera se nepřidává. Kratší posun není.
+3. **Počítá se i titulek.** U pravého kraje se dlouhý titulek zmenší jako při tažení, kvůli němu se kresba neodsouvá.
+4. **Jiné kresbě se vyhne, i když je to dál.** Když volné místo není, kresbu posune tam, kde zakryje nejmíň kreseb, a
+   vypíše je. Texty a 2D kresbu na listu nehlídá; situace přes celý list nepřekáží.
+5. **Prázdný roh kresby pod razítkem nevadí**, stejně jako dosud u upozornění.
+6. **Otočit se radí jen tehdy**, když se kresba po otočení do rámečku vejde; u výkazu se místo měřítka radí rozdělit ho.

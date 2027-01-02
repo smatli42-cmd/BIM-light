@@ -9,6 +9,7 @@ import { sheetCropDrawing } from './crop.ts';
 import { SHEET_TITLE_COMMANDS } from './title.ts';
 import { TITLE_BLOCK_COMMANDS } from './title-block.ts';
 import { titleBlockAddField } from './title-block-field.ts';
+import { sheetMoveIntoFrame } from './into-frame.ts';
 import { sheetFitFormat } from './fit.ts';
 import { sheetSetFrame } from './frame.ts';
 import { TITLE_BLOCK_DIM_COMMANDS } from './title-block-dim.ts';
@@ -17,6 +18,7 @@ export const SHEET_COMMANDS = [
   ...SHEET_FOLDER_COMMANDS,
   ...SHEET_EDIT_COMMANDS,
   ...SHEET_DRAWING_COMMANDS,
+  sheetMoveIntoFrame,
   ...SHEET_COPY_COMMANDS,
   ...ORGANIZER_VIEW_COMMANDS,
   ...SHEET_SCHEDULE_COMMANDS,

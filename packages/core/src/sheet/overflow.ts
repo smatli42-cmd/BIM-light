@@ -9,6 +9,7 @@ import type { Rect } from './formats.ts';
 import { overlaps, toPaper } from './layout.ts';
 import { sourceInfo } from './source.ts';
 import { sheetBlockRect } from './title-block.ts';
+import type { Sheet, SheetDrawing } from './types.ts';
 
 export interface Overflow {
   readonly drawingId: Id;
@@ -45,7 +46,7 @@ const outline = (p: Primitive): readonly Vec2[] =>
   p.kind === 'text' ? [p.at, p.at] : p.kind === 'line' ? p.points : p.polygon;
 
 /** Leží v obdélníku papíru něco z kresby? Prázdný roh pootočeného domu nevadí. */
-function inkIn(d: PlacedDrawing, r: Rect): boolean {
+export function inkIn(d: PlacedDrawing, r: Rect): boolean {
   return !!d.content?.primitives.some((p) => {
     const pts = outline(p).map((q) => toPaper(d.drawing, d.scale, q));
     const closed = p.kind !== 'line' || p.closed;
@@ -56,23 +57,50 @@ function inkIn(d: PlacedDrawing, r: Rect): boolean {
   });
 }
 
+/** Kam kresby smějí: rámeček listu a razítko (mm papíru); `block` je zmenšené o nepoznatelný přesah. */
+export interface SheetRoom {
+  readonly frame: Rect;
+  readonly stamp: Rect;
+  readonly block: Rect;
+}
+
+export function sheetRoom(m: Model, sheet: Sheet, frame: Rect): SheetRoom {
+  const b = sheetBlockRect(m, sheet, frame);
+  return {
+    frame,
+    stamp: b,
+    block: { x: b.x + SLACK, y: b.y + SLACK, w: b.w - 2 * SLACK, h: b.h - 2 * SLACK },
+  };
+}
+
+/** Situace smí přes celý list i pod razítko, chybějící pohled se hlásí jinde – ty přesah nemají. */
+export function watched(m: Model, { source }: SheetDrawing): boolean {
+  return !!sourceInfo(m, source) && !(source.kind === 'view' && m.views[source.id]?.kind === 'site');
+}
+
+/** Co přesahuje kresba s obdélníkem `rect` a titulkem `title`; `inked` = leží pod razítkem něco z kresby? */
+export function overRoom(
+  { frame, block }: SheetRoom,
+  rect: Rect,
+  title: Rect | undefined,
+  inked: () => boolean,
+): Overflow['over'] | null {
+  if (outside(rect, frame) || (title && outside(title, frame))) return 'frame';
+  if (title && overlaps(title, block, 0)) return 'block';
+  return overlaps(rect, block, 0) && inked() ? 'block' : null;
+}
+
 /** Kresby (i s titulkem) mimo rámeček nebo pod razítkem; neexistující výkres = nic. */
 export function sheetOverflow(m: Model, sheetId: Id): Overflow[] {
   const c = composeSheet(m, sheetId);
   const sheet = m.sheets[sheetId];
   if (!c || !sheet) return [];
-  const b = sheetBlockRect(m, sheet, c.frame);
-  const block = { x: b.x + SLACK, y: b.y + SLACK, w: b.w - 2 * SLACK, h: b.h - 2 * SLACK };
+  const room = sheetRoom(m, sheet, c.frame);
   return c.drawings.flatMap((d): Overflow[] => {
-    const { source, id } = d.drawing;
-    const info = sourceInfo(m, source);
-    if (!info || (source.kind === 'view' && m.views[source.id]?.kind === 'site')) return [];
-    const at = { drawingId: id, name: info.name };
-    const rects = d.title ? [d.rect, d.title.rect] : [d.rect];
-    if (rects.some((r) => outside(r, c.frame))) return [{ ...at, over: 'frame' }];
-    const under =
-      (d.title && overlaps(d.title.rect, block, 0)) || (overlaps(d.rect, block, 0) && inkIn(d, block));
-    return under ? [{ ...at, over: 'block' }] : [];
+    if (!watched(m, d.drawing)) return [];
+    const over = overRoom(room, d.rect, d.title?.rect, () => inkIn(d, room.block));
+    const name = sourceInfo(m, d.drawing.source)?.name ?? '';
+    return over ? [{ drawingId: d.drawing.id, name, over }] : [];
   });
 }
 

@@ -60,4 +60,19 @@ describe('AI scénář: seznam výkresů a razítko', () => {
     ai.call('sheet.removeDrawing', { sheetId: next, drawingId });
     expect([sheetId, next].map((id) => ai.model().sheets[id]?.drawings.length)).toEqual([0, 0]);
   });
+
+  it('zkouška novinek 2027-01-02 / posun do rámečku: „otoč půdorys na výkrese, a když přečnívá, dej ho do rámečku“', () => {
+    const { ai, storeyId } = start();
+    const [sheetId = ''] = ai.call<string[]>('sheet.place', {
+      source: { kind: 'storey', id: storeyId },
+      at: { x: 30, y: 30 },
+    });
+    const over = () => ai.call<{ overflow: { drawingId: string }[] }>('sheet.drawings', { sheetId }).overflow;
+    const drawingId = must(ai.model().sheets[sheetId]?.drawings[0]).id;
+    ai.call('sheet.rotateDrawing', { sheetId, drawingId, rotation: 90 });
+    expect(over().map((o) => o.drawingId)).toEqual([drawingId]);
+    ai.call('sheet.moveIntoFrame', { sheetId, drawingId });
+    expect(over()).toEqual([]);
+    expect(ai.model().sheets[sheetId]?.drawings[0]?.rotation).toBe(90);
+  });
 });

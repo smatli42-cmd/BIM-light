@@ -34,6 +34,12 @@ export const FLAGS: readonly FeatureFlag[] = [
     owner: 'vikýř',
     until: '2027-01-16',
   },
+  {
+    name: 'posun-do-ramecku',
+    description: 'kresba mimo rámeček výkresu: upozornění s tlačítkem Posunout do rámečku',
+    owner: 'kresba-na-listu',
+    until: '2027-01-16',
+  },
 ];
 
 export const FLAGS_PARAM = 'flags';

@@ -63,6 +63,11 @@ a *Layout Book* v Archicadu ([ukázka](ukazka:vykresy)).
   nahoře **Otočit ▾** › *O 90° doleva / doprava / O 180°*, nebo v info boxu pole **Otočení** a šipky vedle něj.
   Rámeček se otáčí kolem svého středu, každé otočení je jeden krok Zpět. Texty a kóty zůstanou čitelné (zdola nebo
   zprava), titulek stojí pod kresbou vodorovně. Výkaz a legenda se neotáčejí.
+- **Kresba mimo rámeček:** když kresba po otočení, posunu, změně měřítka nebo papíru přesáhne rámeček nebo zajede pod
+  razítko, napíše to pruh nahoře v okně výkresu. **Posunout do rámečku** ji posune nejkratší cestou dovnitř (jeden krok
+  Zpět), jiné kresbě se vyhne, je-li volné místo. Sama se kresba neposune nikdy; *×* upozornění zavře a nechá ji, kde je.
+  Větší kresbě než rámeček tlačítko chybí a pruh poradí: zmenšit měřítko, otočit, nebo větší papír. Zatím na zkoušku
+  (adresa s `?flags=posun-do-ramecku`).
 - **Výkres nábytku:** [Výkres kusu](napoveda:vykres-kusu) v info boxu skříně nebo sestavy; pohledy
   kusu zařadíš do Pohledů a z nich na výkres, *Na list* udělá obojí najednou a zarovná je.
 - **Razítko CZ** se vyplní samo: kancelář, hlavní projektant, stavba, investor, stupeň, část (složka), název
@@ -122,7 +127,7 @@ Příkazy `sheetFolder.create / update / delete`, `sheet.create / update / move 
 `organizer.addView / removeView`, víc najednou `organizer.addViews / placeViews / removeViews` (sloupec Pohledy; seznam v `sheet.list` › *views*), `sheet.cropDrawing`, `sheet.setDrawingTitle` (celý řádek s poli), `sheet.setTitlePos`, `sheet.setTitleTemplate`
 (ořez kresby; celý rozsah pohledu ukáže `sheet.drawings` › *box*)
 (i podlaží rovnou a do nového výkresu), `sheet.moveDrawing`, `sheet.removeDrawing`, kopie výkresu `sheet.duplicate`, kresba na jiný výkres `sheet.transferDrawing` (bez *toSheetId* na nový výkres ve složce *folderId*), `sheet.setDrawingTitle`;
-otočení `sheet.rotateDrawing`, čára rámečku `sheet.setFrame` › *visible*; dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
+otočení `sheet.rotateDrawing`, kresba mimo rámeček `sheet.moveIntoFrame` (které to jsou: `sheet.drawings` › *overflow*), čára rámečku `sheet.setFrame` › *visible*; dotazy `sheet.list` a `sheet.drawings`. Razítko: `titleBlock.duplicate` (i rovnou na výkres › *sheetId*),
 `titleBlock.create / update / delete`, `titleBlock.addField`, kóty `titleBlock.addDim / setDimValue /
 deleteDim`, posun `selection.move › draftIds, vector`, nové razítko na výkres `titleBlock.create › sheetId`, kresba `draft.create › titleBlockId`, výběr
 `sheet.update › titleBlockId`; dotazy `titleBlock.list` a `titleBlock.fields`. Logo: `project.setInfo ›
