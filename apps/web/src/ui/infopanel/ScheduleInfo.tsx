@@ -3,6 +3,7 @@
 // vidět); info box říká, co výkaz ukazuje (Rozhodl Code R5).
 import {
   conditionsText,
+  hasConditions,
   NO_DIMS,
   pictureSettings,
   SCHEDULE_SOURCE_DEFS,
@@ -11,6 +12,8 @@ import {
   type ScheduleDef,
 } from '@bim-light/core';
 import type { Session } from '../../session/session.ts';
+import { openScheduleSettings } from '../../session/section-windows.ts';
+import { Button } from '../kit/Button.tsx';
 import { Group, Groups, InfoHead } from './parts.tsx';
 
 /** 1 sloupec, 2–4 sloupce, 0 / 5+ sloupců. */
@@ -32,6 +35,14 @@ export function filterSummary(s: Session, d: ScheduleDef): string {
     ...(conditions ? [conditions] : []),
   ].join(', ');
 }
+
+/** Otevře nastavení výkazu s podmínkami; legendy podle pohledu podmínky nemají. */
+export const EditFilter = ({ s, d }: { s: Session; d: ScheduleDef }) =>
+  hasConditions(d.source) ? (
+    <Button testid="schedule-filter-edit" onClick={() => openScheduleSettings(s, d.id)}>
+      Upravit filtr
+    </Button>
+  ) : null;
 
 /** „tabulka, obrázek 1:50 s kótami“, „karty bez obrázku“. */
 export function lookSummary(d: ScheduleDef): string {
@@ -62,6 +73,7 @@ export function ScheduleInfo({ s, d }: { s: Session; d: ScheduleDef }) {
           <p class="ib5-cap">
             Podlaží, stav a podmínky na vlastnosti – nastavuje se v okně výkazu vedle tabulky.
           </p>
+          <EditFilter s={s} d={d} />
         </Group>
       </Groups>
     </>

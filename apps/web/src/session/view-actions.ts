@@ -5,9 +5,9 @@ import type { Session } from './session.ts';
 import { currentTab, showPlanTab } from './tabs.ts';
 import { is3DFocused, newView3dFromWindow } from '../view3d/state.ts';
 import { openInActive } from './windows.ts';
-import { openRoomElevation, openSection } from './section-windows.ts';
+import { openRoomElevation, openSchedule, openSection } from './section-windows.ts';
 
-/** Pohled, jehož název se po založení hned přepisuje v Obsah › Pohledy (dokud je otevřený). */
+/** Pohled nebo výkaz, jehož název se po založení hned přepisuje v Obsahu (dokud je otevřený). */
 let renaming: Id | null = null;
 
 /**
@@ -15,7 +15,7 @@ let renaming: Id | null = null;
  * se jiný pohled dřív, než se řádek ukázal (jiná záložka Obsahu, hledání), přepis se zapomene.
  */
 export function takeRename(s: Session, id: Id): boolean {
-  if (renaming && openSavedView(s) !== renaming) renaming = null;
+  if (renaming && openSavedView(s) !== renaming && openTable(s) !== renaming) renaming = null;
   if (renaming !== id) return false;
   renaming = null;
   return true;
@@ -43,6 +43,22 @@ export function duplicateView(s: Session, viewId: Id): Id | null {
 export function duplicateSection(s: Session, sectionId: Id) {
   const r = s.run('section.duplicate', { sectionId });
   if (r.ok && r.created[0]) openSection(s, r.created[0]);
+}
+
+/** Duplikovat výkaz: kopie „<název> (2)“ se otevře a název jde hned přepsat. */
+export function duplicateSchedule(s: Session, scheduleId: Id) {
+  const r = s.run('schedule.duplicate', { scheduleId });
+  const id = r.ok ? r.created[0] : undefined;
+  if (!id) return;
+  openSchedule(s, id);
+  renaming = id;
+}
+
+/** Výkaz, který aktivní okno ukazuje. */
+function openTable(s: Session): Id | null {
+  const w = s.windows[s.active];
+  const t = w ? currentTab(s, w) : null;
+  return t?.kind === 'schedule' ? t.id : null;
 }
 
 /** Duplikovat výkres obkladu: kopie „<název> (2)“ se otevře. */

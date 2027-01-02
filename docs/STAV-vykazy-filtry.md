@@ -35,6 +35,17 @@ Zdroje: Revit API `ScheduleFilter` (všechny filtry musí platit, filtrovací po
 
 Testy: `schedule/conditions`, `ai/scenario-filtry-vykazu`, `ui/schedule/podminky`, `e2e/filtry-vykazu`.
 
+### Duplikovat výkaz (přání uživatele 2. 1. 2027)
+
+1. *Duplikovat* v nabídce řádku v Obsahu (⋯ i pravé tlačítko): „<název> (2)“ se otevře a název jde hned přepsat.
+2. Kopie má všechno z originálu, je nezávislá a na výkres se sama nevloží.
+3. Jde to u všech výkazů.
+4. Oba výkazy na různých výkresech, každý se svým výsledkem a součty.
+5. Jeden krok Zpět; příkaz `schedule.duplicate`, krok ve scénáři.
+
+K tomu *Upravit filtr* u výkazu vybraného na výkresu a v panelu výkazu. Testy: `schedule/duplicate`,
+`ui/schedule/duplikovat`, `ai/scenario-filtry-vykazu`, `e2e/filtry-vykazu`.
+
 ## Rozhodl Code (k potvrzení)
 
 1. Podmínky platí všechny zároveň, NEBO není. Nejvýš šest, jako u popisek.
@@ -51,6 +62,10 @@ Testy: `schedule/conditions`, `ai/scenario-filtry-vykazu`, `ui/schedule/podminky
    a Název nechá, jsou to jeho vlastní údaje.
 9. Podmínka podle „Pořadí“ se nenabízí, je to jen pomůcka řazení.
 10. Ukázkový dům beze změny, filtr ukazuje vlastní scéna.
+11. *Duplikovat* mají všechny výkazy i legendy: každý zdroj jde už dnes založit víckrát přes **+**. Tlačítka, která otevírají
+    jeden výkaz projektu (legenda dílců, předměty, ochrany), otevřou dál ten první.
+12. Lámání tabulky na listu patří výkresu, ne výkazu, kopie ho proto nenese. Šířky sloupců se neukládají, počítají se
+    z obsahu.
 
 ## Popisky
 

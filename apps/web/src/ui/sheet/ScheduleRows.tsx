@@ -3,6 +3,7 @@
 import { CARDS_PER_ROW, missingPages, placedParts, type Sheet, type SheetDrawing } from '@bim-light/core';
 import { openSchedule } from '../../session/section-windows.ts';
 import type { Session } from '../../session/session.ts';
+import { EditFilter, filterSummary } from '../infopanel/ScheduleInfo.tsx';
 import { Button } from '../kit/Button.tsx';
 import { NumberInput } from '../NumberInput.tsx';
 
@@ -48,6 +49,10 @@ export function ScheduleRows({ s, sh, d }: { s: Session; sh: Sheet; d: SheetDraw
           Doplnit další listy ({missing})
         </Button>
       )}
+      <p class="muted" data-testid="sheet-schedule-filter">
+        Filtr: {filterSummary(s, def)}
+      </p>
+      <EditFilter s={s} d={def} />
       <Button testid="sheet-schedule-open" onClick={() => openSchedule(s, def.id)}>
         Nastavení výkazu…
       </Button>

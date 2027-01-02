@@ -49,7 +49,18 @@ Každý výkaz kromě legendy situace a podhledů jde omezit podmínkou. Zkus [u
 - Když nic nevyhoví, výkaz napíše které podmínce. Stane se to i po přejmenování nebo smazání místnosti; vyber pak jinou hodnotu.
 - *Podlaží*, *Stav* a u nábytku *Místnost* fungují dál jako dřív a platí spolu s podmínkami. Poznámku „filtrováno“ nedělají.
 
-Pro AI pole `conditions` ve `filter` (`schedule.create`, `schedule.update`); hodnoty k výběru dá dotaz `schedule.values`.
+### Dva výkazy s různým filtrem
+
+Třeba tabulka místností zvlášť pro přízemí a zvlášť pro podkroví, každá na jiném výkresu:
+
+1. V *Obsah › Projekt › Výkazy* klikni na **⋯** u výkazu (nebo pravým tlačítkem) a zvol **Duplikovat**. Vznikne kopie
+   „Název (2)“ se všemi sloupci, řazením, filtrem i podobou, otevře se a její název jde hned přepsat.
+2. V kopii otevři **ozubené kolo** a změň podmínku. Původní výkaz zůstane, jak byl.
+3. Každý výkaz dej na svůj výkres tlačítkem **Umístit na výkresy**. Kopie se na výkres sama nevloží.
+
+Když vybereš výkaz na výkresu, panel vlevo ukáže jeho filtr a **Upravit filtr** otevře nastavení podmínek.
+
+Pro AI: kopie `schedule.duplicate`, pole `conditions` ve `filter` (`schedule.create`, `schedule.update`); hodnoty k výběru dá dotaz `schedule.values`.
 
 ## Na výkres a do PDF
 
