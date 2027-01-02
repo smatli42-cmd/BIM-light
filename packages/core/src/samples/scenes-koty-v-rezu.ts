@@ -97,7 +97,7 @@ export const SECTION_ATTIC_DIMS_SCENE: Sample = {
       c.run('section.create', { start: vec(...start), end: vec(...end), styleId, name, depth: 20000 })[0] ??
       '';
     const section = view('Řez podkroví', [7500, -1500], [7500, 9500]);
-    c.run('section.update', { sectionId: section, scale: 25 });
+    c.run('section.update', { sectionId: section, scale: 50 });
     cut(c, p, section);
     const gable = view('Pohled na štít', [12000, -1500], [12000, 9500]);
     const g = annotate(c, gable);
