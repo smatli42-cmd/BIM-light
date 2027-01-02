@@ -83,6 +83,7 @@ export function trackModel(m: Model, seen: readonly Category[] | null = null): T
   const note = (key: string, r: Read) => void (reads.has(key) || reads.set(key, r));
   const tables = new Map<Key, unknown>();
   const model = watchReads({} as Model);
+  tracked.set(model, { base: m, seen, note });
   for (const part of Object.keys(m) as Key[])
     Object.defineProperty(model, part, {
       enumerable: true,
@@ -104,6 +105,44 @@ export function trackModel(m: Model, seen: readonly Category[] | null = null): T
     return value;
   });
   return { model, reads };
+}
+
+/** Zapisující model → odkud čte a kam zapisuje (pro výpočet uvnitř výpočtu). */
+const tracked = new WeakMap<
+  Model,
+  {
+    readonly base: Model;
+    readonly seen: readonly Category[] | null;
+    readonly note: (key: string, r: Read) => void;
+  }
+>();
+
+/** Kolik podob téhož výpočtu si záznam drží (sada kategorií, model před krokem a po něm). */
+const SHARED = 4;
+
+/**
+ * Společný výpočet uvnitř sledovaných výpočtů: tělesa skříně chce každý řez, pohled i její značky. Spočítá se jednou;
+ * další dostanou hotový výsledek a do vstupů si zapíšou všechno, co přečetl. Mimo sledovaný výpočet jen `build`.
+ */
+export function sharedBuild<E extends object, T>(build: (m: Model, el: E) => T): (m: Model, el: E) => T {
+  type Known = Entry<T> & { readonly seen: string };
+  const known = new WeakMap<E, Known[]>();
+  return (m, el) => {
+    const outer = tracked.get(m);
+    if (!outer) return build(m, el);
+    const seen = outer.seen?.join() ?? '*';
+    const list = known.get(el) ?? [];
+    known.set(el, list);
+    let hit = list.find((e) => e.seen === seen && readsHold(e.reads, outer.base));
+    if (!hit) {
+      const own = trackModel(outer.base, outer.seen);
+      hit = { seen, key: [], value: build(own.model, el), reads: own.reads };
+      list.push(hit);
+      if (list.length > SHARED) list.shift();
+    }
+    for (const [key, r] of hit.reads) outer.note(key, r);
+    return hit.value;
+  };
 }
 
 /** Platí výsledek i pro model `m`? (Přečtené záznamy a tabulky jsou tytéž, výčty mají stejné záznamy.) */
