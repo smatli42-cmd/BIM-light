@@ -376,6 +376,10 @@ Před = `main` `de681b309` (před 3. kolem); celý obsah = tělesa, povrchy mís
 
 Náhled pouští jen dotčené testy jádra, vlak nekontroluje podruhé tentýž strom souborů (`postup-ci-prepinace.md` 10).
 
+- **Náhled s malou změnou řezu:** 4,1 min; dřív 6,4 a 8,3 min (dva náhledy z téhož dne). Nejdelší část jádra 195 s místo
+  471 s. Kratší už to výběrem testů nebude, statické kontroly samy trvají 3 min.
+- **Zkouška na dřívějších pádech:** 12 spadlých testů jádra z 11 kontrol od 31. 12. do 2. 1., výběr by pustil všechny.
+
 Rozhodl Code (k potvrzení):
 
 - V jádru se za dotčený bere test, který změněný soubor používá přímo nebo přes jeden další soubor. Přes víc souborů
