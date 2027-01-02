@@ -29,7 +29,11 @@ function PartRows({ l }: { l: Look }) {
   const p = partLook(l);
   const pictures = l.view?.places?.columns.some((c) => c.label && !l.def.fields.includes(c.key));
   return (
-    <>
+    <fieldset
+      class="tl-fields"
+      disabled={!l.pick.part}
+      title={l.pick.part ? undefined : 'Klikni na část tabulky'}
+    >
       <Row label="Velká písmena" for="table-look-upper">
         <Check
           id="table-look-upper"
@@ -63,7 +67,7 @@ function PartRows({ l }: { l: Look }) {
           </select>
         </Row>
       )}
-    </>
+    </fieldset>
   );
 }
 

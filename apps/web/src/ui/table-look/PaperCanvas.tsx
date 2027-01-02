@@ -46,6 +46,8 @@ interface PaperProps {
   readonly pens: PenTable;
   /** Výřez kresby (mm, osa y nahoru). */
   readonly box: SchedulePreview['box'];
+  /** Šířka papíru (px); chybí = podle místa. */
+  readonly width?: number;
 }
 
 /** Pás od `top` px vysoký `high` px. */
@@ -82,7 +84,9 @@ function useWidth() {
 }
 
 export function PaperCanvas(p: PaperProps) {
-  const { ref, width } = useWidth();
+  const room = useWidth();
+  const ref = room.ref;
+  const width = p.width ?? room.width;
   const [fonts, setFonts] = useState(0);
   useEffect(() => onDrawingFontLoaded(() => setFonts((n) => n + 1)), []);
   const total = Math.max(1, Math.round((p.box.h * width) / p.box.w));

@@ -23,9 +23,10 @@ export interface LookChange extends TableChange {
 }
 
 interface Pick {
-  readonly part: TablePart;
-  /** Klíč sloupce; sloupec, který výkaz nemá, zastoupí první. */
-  readonly col: string;
+  /** null = nic vybraného, tabulka je vidět tak, jak bude na výkrese. */
+  readonly part: TablePart | null;
+  /** Klíč sloupce; u vybrané části ho bez výběru zastoupí první. */
+  readonly col: string | null;
   readonly line: TableLineKey;
   /** Část, jejíž vzhled se přenese na příští kliknutou. */
   readonly brush: TablePart | null;
@@ -51,6 +52,8 @@ export interface Look {
   readonly pick: Pick;
   readonly trial: Trial | null;
   choose(p: Partial<Pick>): void;
+  /** Zruší výběr i přenášený vzhled; false = nebylo co. */
+  clear(): boolean;
   /** Zapíše změnu vzhledu tohoto výkazu. */
   set(change: LookChange): void;
   /** Ukáže změnu v náhledu bez zápisu; null = zpět ke skutečnému stavu. */
@@ -59,7 +62,8 @@ export interface Look {
   run(name: string, params: unknown): boolean;
 }
 
-const START: Pick = { part: 'side', col: '', line: 'head', brush: null };
+const NOTHING = { part: null, col: null, brush: null };
+const START: Pick = { ...NOTHING, line: 'head' };
 
 /** Výkaz `scheduleId` je v projektu (hlídá okno). */
 export function useLook(s: Session, scheduleId: string): Look {
@@ -88,6 +92,11 @@ export function useLook(s: Session, scheduleId: string): Look {
     pick: shownPick(pick, view),
     trial: live,
     choose: (p) => setPick({ ...pick, ...p }),
+    clear: () => {
+      const some = !!(pick.part || pick.col || pick.brush);
+      if (some) setPick({ ...pick, ...NOTHING });
+      return some;
+    },
     set: (change) => void run('schedule.setLook', look(change)),
     show: (change, tip) =>
       change ? show('schedule.setLook', look(change), tip ? { tip } : {}) : setTrial(null),
@@ -114,9 +123,10 @@ export function partsOf(view: SchedulePreview | null): TablePart[] {
 
 function shownPick(p: Pick, view: SchedulePreview | null): Pick {
   const cols = view?.places?.columns ?? [];
-  const part = partsOf(view).includes(p.part) ? p.part : 'row';
+  const part = p.part && (partsOf(view).includes(p.part) ? p.part : 'row');
+  const own = cols.some((c) => c.key === p.col) ? p.col : null;
   const line = view?.places || p.line === 'row' ? p.line : 'outer';
-  return { ...p, part, line, col: cols.some((c) => c.key === p.col) ? p.col : (cols[0]?.key ?? '') };
+  return { ...p, part, line, col: own ?? (part ? (cols[0]?.key ?? null) : null) };
 }
 
 /** Klik na část: vybere ji, nebo na ni přenese vzhled. */
@@ -126,6 +136,8 @@ export function pickPart(l: Look, part: TablePart, col?: string) {
   if (from && from !== part) l.set({ copyPart: { from, to: part } });
 }
 
-export const partLook = (l: Look): TablePartLook => l.style.parts[l.pick.part];
-export const forPart = (l: Look, p: Partial<TablePartLook>): LookChange => ({ parts: { [l.pick.part]: p } });
+/** Bez výběru ukazují zašedlá pole písmo řádků. */
+const shownPart = (l: Look): TablePart => l.pick.part ?? 'row';
+export const partLook = (l: Look): TablePartLook => l.style.parts[shownPart(l)];
+export const forPart = (l: Look, p: Partial<TablePartLook>): LookChange => ({ parts: { [shownPart(l)]: p } });
 export const partName = (p: TablePart): string => TABLE_PART_LABELS[p].toLowerCase();

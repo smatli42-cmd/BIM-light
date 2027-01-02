@@ -23,8 +23,17 @@ async function start(page: Page, name = ROOMS) {
 const schedule = async (page: Page, name = ROOMS) =>
   Object.values((await model(page)).schedules).find((s) => s.name === name)!;
 
-/** Hrana sloupce na obrazovce, kus pod trojúhelníkem. */
+/** Kolik px má na obrazovce milimetr papíru. */
+const scale = (page: Page) =>
+  page
+    .getByTestId('table-look-table')
+    .evaluate(
+      (el) => el.getBoundingClientRect().width / (el as unknown as SVGSVGElement).viewBox.baseVal.width,
+    );
+
+/** Hrana sloupce na obrazovce, kus pod trojúhelníkem; trojúhelníky se ukážou až nad tabulkou. */
 async function edgeOf(page: Page, key: string) {
+  await page.getByTestId('table-look-table').hover();
   const b = (await page.getByTestId(`table-look-edge-${key}`).boundingBox())!;
   return { x: b.x + b.width / 2, y: b.y + 50 };
 }
@@ -61,7 +70,7 @@ test(`${T} 4: tah hrany se přichytí na nejdelší slovo, s Alt ne`, async ({ p
     };
     return r.table.columns.find((c) => c.key === 'name')!.word!;
   });
-  const k = (await page.getByTestId('table-look-table').boundingBox())!.width / 200;
+  const k = await scale(page);
   const x = at.x - (28 - word) * k;
   await page.mouse.move(at.x, at.y);
   await page.mouse.down();
@@ -79,9 +88,9 @@ test(`${T} 4: tah hrany se přichytí na nejdelší slovo, s Alt ne`, async ({ p
 
 test(`${T} 4: tažení řádku a pole v mm mění výšku všech řádků`, async ({ page }) => {
   await start(page);
-  const table = (await page.getByTestId('table-look-table').boundingBox())!;
+  await page.getByTestId('table-look-table').hover();
   const mark = (await page.getByTestId('table-look-edge-number').boundingBox())!;
-  const k = table.width / 200;
+  const k = await scale(page);
   // Spodní hrana záhlaví (8 mm) uprostřed prvního sloupce.
   const at = { x: mark.x - 8 * k, y: mark.y + (1.2 + 8) * k };
   await page.mouse.move(at.x, at.y);

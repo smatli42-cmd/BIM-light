@@ -42,15 +42,15 @@ const byPart = (l: Look) => l.pick.part === 'title' || l.pick.part === 'group';
 function alignOf(l: Look): TableAlign {
   const own = partLook(l).align;
   if (byPart(l)) return own ?? 'left';
-  const column = columnLook(scheduleStyle(l.m, l.def), l.def.source, l.pick.col).align;
+  const column = l.pick.col && columnLook(scheduleStyle(l.m, l.def), l.def.source, l.pick.col).align;
   const number = l.view?.places?.columns.find((c) => c.key === l.pick.col)?.decimals !== undefined;
-  return column ?? own ?? (number ? 'right' : 'left');
+  return column || own || (number ? 'right' : 'left');
 }
 
 function Align({ l }: { l: Look }) {
-  const now = alignOf(l);
+  const now = l.pick.part && alignOf(l);
   const change = (align: TableAlign): LookChange =>
-    byPart(l) ? forPart(l, { align }) : { columns: { [l.pick.col]: { align } } };
+    byPart(l) || !l.pick.col ? forPart(l, { align }) : { columns: { [l.pick.col]: { align } } };
   return (
     <span class="tl-inline" role="group" aria-label="Zarovnání">
       {TABLE_ALIGNS.map((a) => (
@@ -161,7 +161,7 @@ function Colors({ l }: { l: Look }) {
           <button
             type="button"
             class="btn btn-sm tl-toggle"
-            aria-pressed={p.fill === null}
+            aria-pressed={!!l.pick.part && p.fill === null}
             data-testid="table-look-nofill"
             onClick={() => p.fill !== null && l.set(forPart(l, { fill: null }))}
           >
@@ -173,53 +173,61 @@ function Colors({ l }: { l: Look }) {
   );
 }
 
-export function PartBar({ l }: { l: Look }) {
+const PICK_HINT = 'Klikni na část tabulky';
+
+/** Písmo, zarovnání a barvy vybrané části; bez výběru zašedlé. */
+function Tools({ l }: { l: Look }) {
   const p = partLook(l);
   const { brush, part } = l.pick;
   const full = !!l.view?.places || part === 'title';
+  const toggle = (key: 'bold' | 'italic') => ({
+    on: !!part && p[key],
+    set: () => l.set(forPart(l, { [key]: !p[key] })),
+  });
   return (
-    <div class="tl-bar" data-testid="table-look-bar">
-      <Parts l={l} />
-      <div class="tl-inline">
-        <FontPicker
-          key={part}
-          testid="table-look-font"
-          label=""
-          value={p.font}
-          nullLabel="Písmo výkresu"
-          onSet={(font) => font !== p.font && l.set(forPart(l, { font }))}
-        />
-        <Size l={l} />
-        {full && (
-          <Toggle
-            label="Tučné"
-            testid="table-look-bold"
-            on={p.bold}
-            set={() => l.set(forPart(l, { bold: !p.bold }))}
-          >
-            <b>B</b>
-          </Toggle>
-        )}
-        <Toggle
-          label="Kurzíva"
-          testid="table-look-italic"
-          on={p.italic}
-          set={() => l.set(forPart(l, { italic: !p.italic }))}
-        >
-          <i>I</i>
+    <fieldset class="tl-inline tl-fields" disabled={!part} title={part ? undefined : PICK_HINT}>
+      <FontPicker
+        key={part ?? ''}
+        testid="table-look-font"
+        label=""
+        value={p.font}
+        nullLabel="Písmo výkresu"
+        onSet={(font) => font !== p.font && l.set(forPart(l, { font }))}
+      />
+      <Size l={l} />
+      {full && (
+        <Toggle label="Tučné" testid="table-look-bold" {...toggle('bold')}>
+          <b>B</b>
         </Toggle>
-        {full && <Align l={l} />}
-        <Colors l={l} />
-        <Button
-          small
-          class={brush ? 'tl-toggle on' : 'tl-toggle'}
-          testid="table-look-copy"
-          title="Zkopíruje vzhled vybrané části na další, na kterou klikneš"
-          onClick={() => l.choose({ brush: brush ? null : part })}
-        >
-          Přenést vzhled
-        </Button>
-      </div>
-    </div>
+      )}
+      <Toggle label="Kurzíva" testid="table-look-italic" {...toggle('italic')}>
+        <i>I</i>
+      </Toggle>
+      {full && <Align l={l} />}
+      <Colors l={l} />
+      <Button
+        small
+        class={brush ? 'tl-toggle on' : 'tl-toggle'}
+        testid="table-look-copy"
+        title="Zkopíruje vzhled vybrané části na další, na kterou klikneš"
+        onClick={() => l.choose({ brush: brush ? null : part })}
+      >
+        Přenést vzhled
+      </Button>
+    </fieldset>
   );
 }
+
+export const PartBar = ({ l }: { l: Look }) => (
+  <div class="tl-bar" data-testid="table-look-bar">
+    <div class="tl-inline">
+      <Parts l={l} />
+      {!l.pick.part && (
+        <span class="muted" data-testid="table-look-pick-hint">
+          {PICK_HINT}
+        </span>
+      )}
+    </div>
+    <Tools l={l} />
+  </div>
+);

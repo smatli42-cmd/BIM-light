@@ -19,6 +19,15 @@ Výkaz, kterému styl nedáš, má styl *Výchozí* a vypadá stejně jako dosud
 - Vlastní styl jde *Přejmenovat…* a *Smazat*. Tabulky po smazání vypadají stejně, jen už na stylu nezávisí.
 - *Výchozí* se měnit nedá; ulož tabulku jako nový styl.
 
+## Náhled tabulky
+
+- Okno ukáže **celou tabulku** tak, jak bude na výkrese, nejvýš ve skutečné velikosti (100 %). U velmi dlouhého výkazu se
+  řádky posouvají, aby šly přečíst.
+- **Kolečko** přibližuje ke kurzoru, prostřední tlačítko posouvá. Totéž umí **−** a **+** vpravo dole, klik na procenta
+  ukáže skutečnou velikost a **Celá tabulka** vrátí celý pohled.
+- **Klik na část** ji vybere a modře označí. **Klik vedle tabulky** nebo **Esc** výběr zruší a vidíš čistý vzhled. Druhý
+  Esc okno zavře.
+
 ## Písmo a barvy
 
 1. Klikni do tabulky na část, kterou chceš změnit: název, záhlaví, boční sloupec, řádky, skupiny nebo součet.
@@ -37,7 +46,7 @@ Na obrázku vlevo klikni na čáru a vyber její tloušťku, druh a barvu. Najed
 
 ## Šířky a výšky
 
-- **Sloupec** zúžíš nebo rozšíříš tažením jeho hrany, třeba za modrý trojúhelník. Dvojklik na hranu ho přizpůsobí textu. Tah se
+- **Sloupec** zúžíš nebo rozšíříš tažením jeho hrany, třeba za modrý trojúhelník, který se ukáže pod myší. Dvojklik na hranu ho přizpůsobí textu. Tah se
   přichytí na šířku nejdelšího slova, aby se slova nedělila; užší sloupec jde udělat dál. **Alt** přichycení vypne.
 - **Řádek** se táhne za spodní hranu a změní se všechny řádky stejného druhu.
 - Dlouhý text se zalomí a jeho řádek naroste, nic se neořízne. Předložky a spojky (*k, s, v, z, o, u, a, i*) zůstanou

@@ -73,6 +73,13 @@ Porovnáno na snímcích vedle sebe v okně 1366 × 768, světlý i tmavý motiv
     je sloupec o kousek užší, smí taková dvojice zasáhnout do okraje buňky, ne k čáře. Teprve v ještě užším se slovo dělí.
 15. Tah hrany se přichytí na nejdelší slovo sloupce i s nadpisem. Bez přichycení je **Alt**, ne Shift: tak je to v celém
     programu (`docs/standard-rucni-kresleni.md`).
+16. Velikost v okně (připomínka uživatele 2. 1. 2027): tabulka je vidět celá, nejvýš ve skutečné velikosti papíru
+    (100 %). Jen když by písmo řádků kleslo pod 7 px, vejde se na šířku a řádky se posouvají. Kolečko přibližuje ke
+    kurzoru, prostřední tlačítko posouvá. Ruční přiblížení drží při úpravách; jiný výkaz nebo změna velikosti okna ukáže
+    zase celou tabulku. Při tažení hrany papír stojí, zmenší se až po puštění.
+17. Výběr (tatáž připomínka): okno se otevře bez výběru, klik vedle tabulky nebo první Esc výběr zruší, druhý Esc zavře
+    okno. Trojúhelníky a hrana se bez výběru ukážou pod myší. Tažený sloupec se bez výběru ukáže jen vlevo s přesnou
+    šířkou. Klik na hranu řádku bez tažení vybere část pod ním.
 
 ## Commity
 

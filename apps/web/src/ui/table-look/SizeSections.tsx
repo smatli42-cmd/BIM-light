@@ -101,6 +101,13 @@ function Decimals({ l, col, value }: { l: Look; col: string; value: number }) {
   );
 }
 
+export const NoColumn = () => (
+  <section>
+    <h3>Sloupec</h3>
+    <p class="muted tl-none">Klikni na sloupec v tabulce.</p>
+  </section>
+);
+
 export function ColumnSection({ l, column: c }: { l: Look; column: TableColumnPlace }) {
   const field = c.key !== PICTURE_COLUMN;
   return (

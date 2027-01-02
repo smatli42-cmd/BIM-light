@@ -2,7 +2,7 @@
 import type { SchedulePreview } from '@bim-light/core';
 import { describe, expect, it } from 'vitest';
 import { withField } from '../schedule/ScheduleSettings.tsx';
-import { dragSize, dragTip, edgeAt, partAt, selectedPath } from './places.ts';
+import { dragSize, dragTip, edgeAt, edgePath, partAt, selectedPath } from './places.ts';
 
 const T = 'STAV-styly-tabulek 4';
 const view: SchedulePreview = {
@@ -42,6 +42,12 @@ describe(T, () => {
     expect(to(22.8, true)).toBe(23);
     expect(dragTip(edge, 21.3)).toBe('Sloupec Název: 21,3 mm – podle nejdelšího slova');
     expect(dragTip(edge, 25)).toBe('Sloupec Název: 25,0 mm');
+  });
+
+  it(`${T}: hrana pod myší se ukáže přes celou tabulku, u řádků všechny stejného druhu`, () => {
+    const t = view.places!;
+    expect(edgePath(t, edgeAt(view, { x: 20, y: -10, mm: 0.2 })!)).toBe('M20 0V21');
+    expect(edgePath(t, edgeAt(view, { x: 10, y: -8, mm: 0.1 })!)).toBe('M0 8H50');
   });
 
   it(`${T}: část pod myší – název, záhlaví, skupina, boční sloupec a řádky`, () => {

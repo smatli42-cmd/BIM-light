@@ -18,6 +18,8 @@ interface DialogProps {
   class?: string;
   closeTestid?: string;
   onClose: () => void;
+  /** Esc nejdřív zruší něco uvnitř okna (výběr); true = vyřízeno, okno zůstane otevřené. */
+  onEscape?: () => boolean;
   /** Vedlejší akce vlevo v patičce. */
   footStart?: ComponentChildren;
   /** Zrušit + hlavní tlačítko vpravo v patičce. */
@@ -64,7 +66,7 @@ export function Dialog(p: DialogProps) {
         data-testid={p.testid}
         onKeyDown={(e) => {
           e.stopPropagation();
-          if (e.key === 'Escape') p.onClose();
+          if (e.key === 'Escape' && !p.onEscape?.()) p.onClose();
           if (p.enter) enterConfirms(e, p.enter);
         }}
       >

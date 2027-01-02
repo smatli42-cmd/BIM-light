@@ -109,6 +109,18 @@ function cellsPath(t: TablePlaces, part: TablePart): string {
     .join('');
 }
 
+/** Čára pod myší: hrana sloupce přes celou tabulku, u řádků hrany všech, které se změní s ní. */
+export function edgePath(t: TablePlaces, e: Edge): string {
+  if (e.kind === 'col') {
+    const c = t.columns.find((x) => x.key === e.key);
+    return c ? `M${c.x1} 0V${t.height}` : '';
+  }
+  return t.rows
+    .filter((r) => r.kind === e.key)
+    .map((r) => `M0 ${-r.bottom}H${t.width}`)
+    .join('');
+}
+
 /** Obrys vybrané části (cesta SVG, osa y dolů). */
 export function selectedPath(v: SchedulePreview, part: TablePart): string {
   if (part === 'title') {

@@ -237,13 +237,16 @@
 .tl-work {
   flex: 1;
   min-height: 0;
-  padding: 1.5rem;
   overflow: auto;
+}
+.tl-desk {
+  position: relative;
+}
+.tl-desk > .tl-paper {
+  position: absolute;
 }
 .tl-paper {
   position: relative;
-  /* Široká tabulka se dá posouvat, text zůstane čitelný. */
-  min-width: calc(3px * var(--tl-paper-w));
   background: var(--preview-bg);
   box-shadow: var(--shadow-1);
 }
@@ -256,7 +259,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
   user-select: none;
 }
 .tl-overlay[data-over='part'] {
@@ -278,10 +281,42 @@
 .tl-mark {
   fill: var(--map-frame);
 }
-.tl-tip {
-  min-height: 1.8rem;
-  margin: var(--gap-2) 0 0;
+.tl-edge {
+  fill: none;
+  stroke: var(--map-frame);
+  stroke-width: 0.5px;
+  pointer-events: none;
+}
+/* Stálá výška i s dvouřádkovou nápovědou: tabulka při výběru neposkočí. */
+.tl-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-4);
+  min-height: 4.6rem;
+  padding: 0.4rem 1.3rem;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.tl-tip,
+.tl-none {
+  margin: 0;
   color: var(--muted);
+}
+.tl-zoom {
+  flex: none;
+}
+.tl-percent {
+  min-width: 5.6rem;
+}
+.tl-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tl-fields:disabled {
+  opacity: 0.45;
 }
 /* Výkaz se stylem v okně výkazu: papír nejvýš pětkrát zvětšený, ať se krátká tabulka neroztáhne přes celé okno. */
 .schedule-paper {
@@ -289,5 +324,7 @@
   background: var(--bg);
 }
 .schedule-paper > .tl-paper {
+  /* Široká tabulka se dá posouvat, text zůstane čitelný. */
+  min-width: calc(3px * var(--tl-paper-w));
   max-width: calc(5px * var(--tl-paper-w));
 }
