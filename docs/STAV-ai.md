@@ -5,6 +5,13 @@ Nápověda *Most k AI* (`docs/napoveda/zaciname/most-k-ai.md`), postup zkoušky 
 
 ## Hotovo
 
+### Zápis bez včasné odpovědi (2027-01-02, nález z praxe)
+
+- Když stránka do 60 s neodpoví, most si zápis pamatuje a `app_state › lateCalls` řekne, jak dopadl: `done`, `failed`,
+  `skipped` (neprovedl se), `waiting`, `unknown` (stránka se odpojila nebo přišlo Zpět). Dřív se pozdní odpověď zahodila.
+- Stejný zápis zopakovaný dřív, než je jasno, se podruhé nespustí: chyba `pending`, po doběhnutí první výsledek.
+- Kód `packages/mcp/src/late-calls.ts`, test vedle. Stránka ani formát zpráv se nezměnily.
+
 ### Připojení samo (2026-12-28, pokyn uživatele: „potřebuji, aby to fungovalo bez mých zásahů“)
 
 - Po jednom *Připojit AI* se stránka připojuje znovu sama (`apps/web/src/ai/live/live-again.ts`): po konci mostu

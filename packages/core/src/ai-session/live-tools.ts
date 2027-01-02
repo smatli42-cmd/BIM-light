@@ -52,7 +52,8 @@ export const LIVE_TOOLS: readonly ToolDescription[] = [
       'styl, měřítko, 2D / 3D), okna, výběr podle druhů, nástroj, posledních 10 kroků Zpět, otevřená dávka AI ' +
       'a počty prvků; errors = chyby programu od připojení (nejnovější poslední) a se source drawing co ' +
       'teď nejde spočítat nebo nakreslit (místnost bez plochy, prvek chybějící v otevřeném okně). Po zápisu ověř, že změna je ' +
-      'v programu a že nepřibyla chyba.',
+      'v programu a že nepřibyla chyba. lateCalls = zápisy, na které program neodpověděl včas (chyba timeout), a jestli ' +
+      'se provedly: done / failed / skipped / waiting / unknown.',
     inputSchema: EMPTY,
     readOnly: true,
     examples: [{}],

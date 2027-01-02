@@ -248,6 +248,7 @@ export class Router {
 
   private listing() {
     // Okno ještě nepracuje ve stránce: most „volá“ – uživatel pozná své okno v nabídce Připojit AI.
+    const late = this.pages.late.rows(false);
     const calling = this.mode === 'file' && this.pages.port() ? this.call() : null;
     return {
       ...(calling ? { calling } : {}),
@@ -259,6 +260,7 @@ export class Router {
       // Všechny porty drží jiná okna: srozumitelně, ne jen bridge: null.
       ...(this.live?.fullError() ? { bridgeError: this.live.fullError() } : {}),
       apps: this.pages.list(),
+      ...(late.length ? { lateCalls: late } : {}),
     };
   }
 
@@ -335,6 +337,10 @@ export class Router {
       if (r.error?.code === 'disconnected') this.release(true);
       return error(r.error?.code ?? 'error', r.error?.message ?? 'Chyba');
     }
-    return this.bridge.reply(name, r.data, args);
+    const reply = this.bridge.reply(name, r.data, args);
+    if (name !== 'app.state') return reply;
+    // Stránka odpovídá v pořadí, takže teď už je jasné, které opožděné zápisy proběhly.
+    const late = this.pages.late.rows(true);
+    return late.length ? withField(reply, 'lateCalls', late) : reply;
   }
 }

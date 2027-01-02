@@ -88,6 +88,8 @@ zadání; když ne, opraví ho (nejvýš tři kola, pak se zeptá tebe). Snímek
 - `app_selection` – AI vybere prvky, o kterých mluví (jako klik myší); vidíš je zvýrazněné.
 - `app_state › errors` – chyby programu od připojení (pád části rozhraní, chyba v konzoli); AI pozná, že
   program něco nezvládl, i když kresba vypadá dobře.
+- `app_state › lateCalls` – změny, na které program neodpověděl včas (dlouhý výpočet), a jestli se provedly.
+  Stejnou změnu most podruhé nespustí, dokud to není jasné, takže se v modelu neobjeví dvakrát.
 
 Typický postup: „v otevřeném projektu vyber schodiště, ukaž ho ve 3D a pošli mi snímek“, nebo „prodluž
 schodiště o stupeň a zkontroluj to snímkem“. Zkus to na ukázce [Most – snímek](ukazka:most-nazivo-snimek).

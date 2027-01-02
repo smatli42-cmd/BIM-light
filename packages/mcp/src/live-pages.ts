@@ -9,6 +9,7 @@ import {
   type LiveReply,
   type ToolReply,
 } from '@bim-light/core';
+import { LateCalls } from './late-calls.ts';
 
 /** Spojení se stránkou (WebSocket nebo jeho náhrada v testu). */
 export interface PageSocket {
@@ -71,7 +72,8 @@ const DISCONNECTED: ToolReply = {
 
 const TIMEOUT =
   'Stránka BIM-light neodpověděla včas (nejspíš počítá něco delšího). ' +
-  'Zápis se přesto mohl provést – než ho zopakuješ, přečti si app_state.';
+  'Zápis se přesto mohl provést: zavolej app_state, pole lateCalls řekne, jestli se provedl (done) nebo ne (skipped). ' +
+  'Nezopakuj ho dřív, než to víš.';
 
 /** Název a GlobalId projektu ze zprávy stránky (GlobalId jen od novější stránky). */
 const projectOf = (m: { projectName: string; projectId?: string | undefined }) => ({
@@ -88,6 +90,8 @@ export interface BridgeInfo {
 
 export class LivePages {
   private readonly pages = new Map<string, Page>();
+  /** Zápisy bez včasné odpovědi a jak dopadly (app_state › lateCalls). */
+  readonly late = new LateCalls();
   private seq = 0;
   private callSeq = 0;
   /** Do kdy (ms) most „volá“ – stránka ho v nabídce Připojit AI zvýrazní; 0 = nevolá. */
@@ -141,6 +145,7 @@ export class LivePages {
       this.pages.delete(page.info.appId);
       for (const done of page.pending.values()) done(DISCONNECTED);
       page.pending.clear();
+      this.late.closed(page.info.appId);
       if (this.options.stay && !page.info.waiting) this.announce();
       this.counted(!!page.info.waiting);
     });
@@ -214,11 +219,12 @@ export class LivePages {
   }
 
   private reply(page: Page, msg: LiveReply) {
-    const done = page.pending.get(msg.id);
-    if (!done) return;
-    page.pending.delete(msg.id);
     const fallback = { code: 'error', message: 'Chyba stránky' };
-    done(msg.ok ? { ok: true, data: msg.data } : { ok: false, error: msg.error ?? fallback });
+    const r: ToolReply = msg.ok ? { ok: true, data: msg.data } : { ok: false, error: msg.error ?? fallback };
+    this.late.replied(page.info.appId, msg.id, r);
+    const done = page.pending.get(msg.id);
+    page.pending.delete(msg.id);
+    done?.(r);
   }
 
   /** Port mostu naživo; 0 = port zavřený (otevře ho nástroj app_*) nebo obsazený. */
@@ -244,11 +250,15 @@ export class LivePages {
   call(appId: string, tool: string, args: Record<string, unknown>, timeoutMs?: number): Promise<ToolReply> {
     const page = this.pages.get(appId);
     if (!page) return Promise.resolve(DISCONNECTED);
+    const repeated = this.late.repeated(appId, tool, args);
+    if (repeated) return Promise.resolve(repeated);
     const id = ++this.callSeq;
+    this.late.sent(appId, id, tool, args);
     const ms = timeoutMs ?? this.options.timeoutMs ?? 60_000;
     return new Promise((resolve) => {
       const timer = setTimeout(() => {
         page.pending.delete(id);
+        this.late.timedOut(appId, id, tool, args);
         resolve({ ok: false, error: { code: 'timeout', message: TIMEOUT } });
       }, ms);
       page.pending.set(id, (r) => {
