@@ -35,6 +35,8 @@ import { CEILING_LEGEND_SOURCE, CEILINGS_SOURCE } from './source-ceilings.ts';
 import { SITE_LIMITS_SOURCE } from './source-site-limits.ts';
 import { ROOF_LINES_SOURCE, ROOF_PLANES_SOURCE } from './source-roofs.ts';
 import { pictureLabel, pictureSettings } from './picture.ts';
+import { columnLook, scheduleStyle } from '../table-style/resolve.ts';
+import type { TableStyle } from '../table-style/types.ts';
 import {
   ELEMENT_CELL,
   RANK_CELL,
@@ -215,13 +217,36 @@ function filterTexts(m: Model, source: ScheduleSourceDef, def: ScheduleDef) {
 const noMatch = (source: ScheduleSourceDef, def: ScheduleDef): string[] =>
   conditionsOf(def).length ? [`Filtru nic nevyhovuje: ${conditionsText(source, def)}.`] : [];
 
+/** Pole s desetinnými místy podle stylu tabulky; zaokrouhlí se už na řádku, součet tak sedí. */
+const shownField = (s: TableStyle, def: ScheduleDef, f: ScheduleField): ScheduleField => ({
+  ...f,
+  decimals: columnLook(s, def.source, f.key).decimals ?? f.decimals,
+});
+
+/** Nadpis sloupce podle stylu tabulky, jinak podle zdroje. */
+function labelled(s: TableStyle | undefined, def: ScheduleDef, f: ScheduleField): ScheduleField {
+  const label = s && columnLook(s, def.source, f.key).label;
+  return label ? { ...f, label } : f;
+}
+
+/** Pole zdroje (zaokrouhlení) a sloupce výkazu, obojí i podle stylu tabulky. */
+function shownFields(m: Model, source: ScheduleSourceDef, def: ScheduleDef) {
+  const style = def.look && scheduleStyle(m, def);
+  const fields = style ? source.fields.map((f) => shownField(style, def, f)) : source.fields;
+  const shown = new Map(fields.map((f) => [f.key, f]));
+  const columns = def.fields
+    .flatMap((k) => shown.get(k) ?? [])
+    .map((f) => labelled(style, def, source.column?.(def, f) ?? f));
+  return { fields, columns };
+}
+
 /** Spočítá tabulku výkazu z modelu. */
 export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
   // Stěna, kterou nejde spočítat (vadný soubor), nesmí zrušit všechny výkazy (K6-1): vynechá se a tabulka to řekne.
   const m = usableModel(model);
   const source = SCHEDULE_SOURCE_DEFS[def.source];
-  const known = new Map(source.fields.map((f) => [f.key, f]));
-  const columns = def.fields.flatMap((k) => known.get(k) ?? []).map((f) => source.column?.(def, f) ?? f);
+  const { fields, columns } = shownFields(m, source, def);
+  const known = new Map(fields.map((f) => [f.key, f]));
   const keys = [...def.groupBy, def.sortBy ?? columns[0]?.key ?? ''];
   const sortKeys = keys.flatMap((k) => (k === 'mark' ? [RANK_CELL, k] : [k]));
   // Prvek vyloučený z instance skupiny se nepočítá (skupiny-rozbor 8), sousedy ale tvaruje dál jako ve výkrese:
@@ -231,7 +256,7 @@ export function computeSchedule(model: Model, def: ScheduleDef): ScheduleTable {
   const order = storeyOrder(m);
   const parts = withoutExcludedParts(m);
   const items = withLook(m, source, on, filteredRows(parts, source, def))
-    .map((r) => rounded(r, source.fields))
+    .map((r) => rounded(r, fields))
     .sort((a, b) => sortKeys.reduce((c, k) => c || order(k, a, b), 0));
   const rows: ScheduleTableRow[] = [];
   const groups = groupsOf(items, on && !def.itemize ? [...def.groupBy, LOOK_CELL] : def.groupBy);

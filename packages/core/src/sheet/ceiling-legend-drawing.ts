@@ -6,7 +6,7 @@ import { vec } from '../geometry/index.ts';
 import type { Model } from '../model/types.ts';
 import { ceilingLegend, ceilingLegendView, type CeilingLegendRow } from '../ceiling-sheet/legend.ts';
 import type { ScheduleDef } from '../schedule/types.ts';
-import { sheetLook } from './look.ts';
+import { scheduleLook } from '../table-style/resolve.ts';
 import { cellText } from './schedule-cells.ts';
 import { TITLE_BLOCK_SIZE } from './title-block.ts';
 
@@ -62,7 +62,7 @@ const isMark = (r: CeilingLegendRow): boolean => !!(r.stroke || r.tag || r.fixtu
 export function drawCeilingLegend(m: Model, def: ScheduleDef): Drawing | null {
   const view = ceilingLegendView(m, def);
   if (!view) return null;
-  const look = sheetLook(m.display);
+  const look = scheduleLook(m, def);
   const rows = ceilingLegend(m, view);
   const types = rows.filter((r) => !isMark(r));
   const lines = rows.filter(isMark);

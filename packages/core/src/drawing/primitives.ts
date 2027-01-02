@@ -76,6 +76,10 @@ export type Primitive =
       readonly italic?: boolean;
       /** Jméno rodiny písma (nastavení kót / písmo výkresu stylu); chybí = výchozí písmo výkresu. */
       readonly font?: string;
+      /** Prostrkání: mezera navíc za každým znakem (mm na papíře). */
+      readonly spacingMm?: number;
+      /** Bez lemovky barvy papíru (text na barevném podkladu tabulky). */
+      readonly plain?: true;
       /** Kotva textu `at`: levý okraj, střed (výchozí), pravý okraj – písmo zná jen vykreslení. */
       readonly align?: 'left' | 'center' | 'right';
       readonly color: string;

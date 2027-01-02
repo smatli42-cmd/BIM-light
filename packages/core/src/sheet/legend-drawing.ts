@@ -10,7 +10,9 @@ import { SITE_ROLE } from '../site-plan/corner.ts';
 import { siteNotes } from '../site-plan/credit.ts';
 import { siteLegend, type LegendRow } from '../site-plan/legend.ts';
 import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
-import { sheetLook, type SheetLook } from './look.ts';
+import { scheduleLook } from '../table-style/resolve.ts';
+import type { SheetLook } from './look.ts';
+import { lookFont } from './schedule-cells.ts';
 import { TITLE_BLOCK_SIZE } from './title-block.ts';
 
 /** Rozměry pole (mm na papíře): šířka jako razítko, řádek, okraj a vzorek. */
@@ -58,6 +60,7 @@ const label = (at: Vec2, text: string, h: number, look: SheetLook, id: string): 
   heightMm: h,
   angle: 0,
   align: 'left',
+  ...lookFont(look),
   color: look.color,
   source: { role: 'scheduleText', elementId: id },
 });
@@ -66,7 +69,7 @@ const label = (at: Vec2, text: string, h: number, look: SheetLook, id: string): 
 export function drawSiteLegend(m: Model, def: ScheduleDef): Drawing | null {
   const view = legendView(m, def);
   if (!view) return null;
-  const look = sheetLook(m.display);
+  const look = scheduleLook(m, def);
   const rows = siteLegend(m, view);
   const small = look.g.labelHeight;
   const credit = siteNotes(m, view).flatMap((t) => wrap(t, small, WIDTH - 2 * MARGIN));

@@ -90,12 +90,13 @@ function text(r: RenderContext, p: Extract<Primitive, { kind: 'text' }>, color?:
   ctx.rotate(-p.angle);
   const fit = fitCapHeight(px, capRatio(ctx, p.bold, p.font));
   ctx.font = `${p.italic ? 'italic ' : ''}${drawingFont(fit.fontPx, p.bold, p.font)}`;
+  if (p.spacingMm) ctx.letterSpacing = `${p.spacingMm * r.scale * v.s}px`;
   ctx.textAlign = p.align ?? 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.lineJoin = 'round';
   ctx.lineWidth = 3;
   ctx.strokeStyle = PAPER_BG[r.paper ?? 'light'];
-  ctx.strokeText(p.text, 0, fit.baseline);
+  if (!p.plain) ctx.strokeText(p.text, 0, fit.baseline);
   ctx.fillStyle = color ?? p.color;
   ctx.fillText(p.text, 0, fit.baseline);
   // Kóta s přepsaným textem: podtržení jen na obrazovce (standard ručního kreslení 2.21; tisk jde přes export).

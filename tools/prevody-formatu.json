@@ -48,5 +48,10 @@
     "verze": 205,
     "cesta": "dormers.*.settings.clearHeight",
     "duvod": "doplněno: světlá výška rovného podhledu vikýře; u staršího vikýře výchozí 2500, neplatí bez podhledu"
+  },
+  {
+    "verze": 215,
+    "cesta": "tableStyles",
+    "duvod": "doplněno: styly tabulek výkazů; starší projekt žádný nemá a výkazy se kreslí beze změny"
   }
 ]

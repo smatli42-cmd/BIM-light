@@ -22,6 +22,8 @@ import {
   titleBlockImages,
   type PaperImage,
 } from './title-block.ts';
+import { fillBox, partText } from './schedule-table-drawing.ts';
+import type { TablePartLook } from '../table-style/types.ts';
 import { drawingNumbers, placedTitle, type TitleLayout } from './title.ts';
 import { turnedDrawing } from './turn.ts';
 import type { Sheet, SheetDrawing } from './types.ts';
@@ -81,10 +83,22 @@ const text = (at: Vec2, t: string, h: number, look: SheetLook, role: string, bol
 });
 
 /** Titulek kresby (text s poli na čáře; 3.5, sheet/title.ts); skrytý = nic. */
-export function drawingTitle(p: PlacedDrawing, look: SheetLook): Primitive[] {
-  const t = p.title;
-  if (!t) return [];
-  const id = p.drawing.id;
+export const drawingTitle = (p: PlacedDrawing, look: SheetLook): Primitive[] =>
+  p.title ? titlePrimitives(p.title, look, p.drawing.id) : [];
+
+/** Název tabulky písmem ze stylu, bez čáry pod ním. */
+function partTitle(t: TitleLayout, p: TablePartLook, look: SheetLook, id: Id): Primitive[] {
+  const source = src('drawingTitle', id);
+  const at = { ...t.at, text: t.text, align: t.align, plain: !!p.fill };
+  const b = t.back;
+  return [
+    ...(p.fill && b ? [fillBox([b.x, b.y + b.h], [b.x + b.w, b.y], p.fill, source)] : []),
+    ...(t.text ? [partText({ ...p, size: t.h }, at, look.color, source)] : []),
+  ];
+}
+
+export function titlePrimitives(t: TitleLayout, look: SheetLook, id: Id): Primitive[] {
+  if (t.part) return partTitle(t, t.part, look, id);
   const label: Primitive = {
     kind: 'text',
     at: t.at,

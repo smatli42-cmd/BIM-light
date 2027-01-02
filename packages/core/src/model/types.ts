@@ -19,6 +19,7 @@ import type { View3d } from '../view-3d/types.ts';
 import type { Category } from './categories.ts';
 import type { SurfaceOverrides } from '../surface-pattern/override.ts';
 import type { ScheduleDef } from '../schedule/types.ts';
+import type { TableStyle } from '../table-style/types.ts';
 import type { WallTag } from '../tag/types.ts';
 import type { Slab, SlabType } from '../slab/types.ts';
 import type { Roof, RoofType } from '../roof/types.ts';
@@ -62,7 +63,7 @@ import type { SetHidden } from '../view/set-hidden.ts';
 import type { ShelfSpanRule } from '../cabinet/spans.ts';
 
 /** Verze tvaru dat; při změně tvaru přibude migrace (persistence/migrations.ts). */
-export const SCHEMA_VERSION = 214;
+export const SCHEMA_VERSION = 215;
 
 /** Stav prvku (fáze): stávající / bourání / nový. IFC: Pset Status. */
 export type Status = 'existing' | 'demolished' | 'new';
@@ -301,6 +302,8 @@ export interface Model {
   readonly compositionTags: Readonly<Record<Id, CompositionTag>>;
   /** Výkazy a legendy (základ 8, plán stěn Z8): definice tabulek z modelu. */
   readonly schedules: Readonly<Record<Id, ScheduleDef>>;
+  /** Styly tabulek výkazů: vlastní a změněné předvolby programu (table-style/presets.ts). */
+  readonly tableStyles: Readonly<Record<Id, TableStyle>>;
   /** Značky typu stěn v půdorysu (plán stěn Z8): popisky podlaží se skupinou anotací (základ 28). */
   readonly wallTags: Readonly<Record<Id, WallTag>>;
   /** Elektro (koncepce 3): skupiny legendy, typy značek (knihovna ČSN EN 60617) a prvky (instance). */

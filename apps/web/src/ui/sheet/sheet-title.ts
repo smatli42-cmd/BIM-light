@@ -6,6 +6,7 @@ import {
   sheetLook,
   snapTitle,
   titleLayout,
+  titleLookOf,
   type ComposedSheet,
   type Model,
   type Primitive,
@@ -55,7 +56,8 @@ export function startTitle(c: ComposedSheet | null, id: string, p: Vec2): TitleD
     left: a.x - d.rect.x,
     y: a.y - d.rect.y,
     width: t.rect.w,
-    align: t.align,
+    // Název tabulky zarovnaný vpravo se táhne za levý konec.
+    align: t.align === 'center' ? 'center' : 'left',
     pos: null,
   };
 }
@@ -78,7 +80,7 @@ export function withTitlePreview(
   const pos = t?.pos;
   const placed = c?.drawings.find((d) => d.drawing.id === t?.id);
   if (!c || !t || !pos || !placed?.title) return c;
-  const look = sheetLook(m.display);
+  const look = titleLookOf(m, sheetLook(m.display), placed.drawing);
   const moved = { ...placed, title: titleLayout(look, placed.rect, pos, placed.title.text, c.frame) };
   const own = (p: Primitive) => p.source.role === 'drawingTitle' && p.source.elementId === t.id;
   const primitives = [...c.paper.primitives.filter((p) => !own(p)), ...drawingTitle(moved, look)];

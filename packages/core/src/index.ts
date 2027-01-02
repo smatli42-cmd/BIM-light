@@ -12,6 +12,7 @@ export * from './layered/index.ts';
 export * from './wall-type/index.ts';
 export * from './wall-props/index.ts';
 export * from './schedule/index.ts';
+export * from './table-style/index.ts';
 export * from './tag/index.ts';
 export * from './wall-height/index.ts';
 export * from './opening/index.ts';

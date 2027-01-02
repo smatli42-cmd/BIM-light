@@ -122,11 +122,13 @@ function text(p: Extract<Primitive, { kind: 'text' }>, f: Frame, scale: number, 
   const [x, y] = f.at(p.at).split(',');
   const anchor = p.align === 'left' ? 'start' : p.align === 'right' ? 'end' : 'middle';
   const deg = n((-p.angle * 180) / Math.PI);
+  const font = p.font ? ` font-family="${esc(p.font)}, Arial, sans-serif"` : '';
   const weight = (p.bold ? ' font-weight="bold"' : '') + (p.italic ? ' font-style="italic"' : '');
+  const lem = p.plain ? '' : ` stroke="${esc(halo)}" stroke-width="3" paint-order="stroke"`;
+  const space = p.spacingMm ? ` letter-spacing="${n(p.spacingMm * scale * f.k)}"` : '';
   return (
     `<text transform="translate(${x},${y}) rotate(${deg})" y="${n(cap / 2)}" font-size="${n(cap / CAP_RATIO)}" ` +
-    `text-anchor="${anchor}"${weight} fill="${esc(p.color)}" stroke="${esc(halo)}" stroke-width="3" ` +
-    `paint-order="stroke">${esc(p.text)}</text>`
+    `text-anchor="${anchor}"${weight}${font} fill="${esc(p.color)}"${lem}${space}>${esc(p.text)}</text>`
   );
 }
 

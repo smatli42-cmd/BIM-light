@@ -37,6 +37,7 @@ export const PART_NAMES: Readonly<Record<RecordPart, readonly [string, string]>>
   beamBoxes: ['Kaslík na trám', 'kaslík na trám'],
   ceilingTypes: ['Typ podhledu', 'typ podhledu'],
   ceilingEdgeTypes: ['Druh hrany podhledu', 'druh hrany podhledu'],
+  tableStyles: ['Styl tabulky', 'styl tabulky'],
   ceilingPresets: ['Předloha podhledu', 'předloha podhledu'],
   atypLibrary: ['Položka Moje atypy', 'položka Moje atypy'],
   atypCategories: ['Kategorie Moje atypy', 'kategorie Moje atypy'],

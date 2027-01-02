@@ -123,6 +123,7 @@ export const NOT_STANDARDS: Readonly<Partial<Record<RecordPart, string>>> = {
   roomElevations: 'rozvinutý pohled patří místnosti projektu',
   sheets: 'výkresy kreslí pohledy projektu; prázdné listy umí ponést šablona',
   pieceDrawings: 'výkres kusu patří ke kusu v projektu',
+  tableStyles: 'samostatné převzetí stylů přijde později; převzatý výkaz si svůj vzhled nese (package.ts)',
 };
 
 export const STANDARDS_SLOTS: readonly string[] = STANDARDS_PARTS.flatMap((p) => (p.slot ? [p.slot] : []));

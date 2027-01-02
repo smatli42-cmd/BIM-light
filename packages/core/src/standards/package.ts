@@ -17,6 +17,7 @@ import { cleanView } from '../template/strip.ts';
 import { GLOBAL_ITEMS, globalItem } from './globals.ts';
 import { GLOBALS_PART, partOf, STANDARDS_PARTS, STANDARDS_SLOTS, type StandardsPart } from './parts.ts';
 import type { StandardsSelection, StandardsSkipped } from './types.ts';
+import { withoutOwnStyle } from '../table-style/resolve.ts';
 
 export interface StandardsPackage {
   /** Vybrané položky a jejich závislosti ve tvaru projektu. */
@@ -191,7 +192,9 @@ export function packStandards(from: Model, target: Model, parts?: StandardsSelec
         continue;
       }
       const view = slot === 'views' || slot === 'views3d';
-      const rec = withoutContent(slot, view ? shownLook(cleanView(raw as never)) : raw, storeys);
+      // Vlastní styl tabulky cíl nemá: výkaz si jeho vzhled nese jako odchylku.
+      const own = slot === 'schedules' ? (withoutOwnStyle(source, raw as never) as unknown as Def) : raw;
+      const rec = withoutContent(slot, view ? shownLook(cleanView(raw as never)) : own, storeys);
       m = putDef(m, slot, rec);
       picked.add(`${slot}/${rec.id}`);
     }

@@ -3,6 +3,7 @@
 // tloušťky ani barvy. Chybějící hodnota = tovární hodnota z tabulky níže; barva z výchozí grafiky (patro 1).
 import type { Stroke } from '../drawing/primitives.ts';
 import type { DisplaySettings } from '../style/types.ts';
+import type { TablePartLook } from '../table-style/types.ts';
 
 /** Nastavení grafiky listu (pera ISO 128 a výšky písma v mm na papíře). */
 export interface SheetGraphics {
@@ -41,6 +42,11 @@ export interface SheetLook {
   readonly grid: Stroke;
   readonly trim: Stroke;
   readonly color: string;
+  /** Písmo výkazu se stylem; chybí = písmo výkresu. */
+  readonly font?: string;
+  readonly italic?: boolean;
+  /** Název výkazu podle stylu tabulky; chybí = titulek výkresu. */
+  readonly title?: TablePartLook;
   readonly g: SheetGraphics;
 }
 

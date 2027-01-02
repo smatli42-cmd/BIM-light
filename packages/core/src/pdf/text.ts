@@ -34,8 +34,19 @@ export interface PlacedText {
   readonly choice: FontChoice;
   readonly shaped: ShapedText;
   readonly size: number;
+  /** Bez lemovky barvy papíru. */
+  readonly plain: boolean;
   readonly matrix: string;
   readonly corners: readonly Vec2[];
+}
+
+/** Prostrkaný text: mezera `gap` (násobek velikosti písma) za každým znakem, jako na obrazovce. */
+function spaced(t: ShapedText, gap: number, font: PdfFont): ShapedText {
+  const step = gap * font.type.unitsPerEm;
+  return {
+    glyphs: t.glyphs.map((g) => ({ ...g, step: g.step + step })),
+    width: t.width + gap * t.glyphs.length,
+  };
 }
 
 export class PdfText {
@@ -43,10 +54,11 @@ export class PdfText {
 
   place(p: TextPrimitive, at: Vec2): PlacedText | null {
     const choice = this.res.choose(p.font, !!p.bold, !!p.italic);
-    const shaped = choice.font.shape(p.text);
-    if (!shaped.glyphs.length || !(p.heightMm > 0)) return null;
+    const plainText = choice.font.shape(p.text);
+    if (!plainText.glyphs.length || !(p.heightMm > 0)) return null;
     // Zadaná výška platí i s obtahem tučného písma (tak ji měří i obrazovka).
     const size = p.heightMm / (choice.font.capRatio + (choice.synthBold ? BOLD / 2 : 0));
+    const shaped = p.spacingMm ? spaced(plainText, p.spacingMm / size, choice.font) : plainText;
     const width = shaped.width * size;
     const x0 = p.align === 'left' ? 0 : p.align === 'right' ? -width : -width / 2;
     // Osa y papíru jde dolů: směr textu (c, −s), nahoru (−s, −c).
@@ -60,13 +72,14 @@ export class PdfText {
       choice,
       shaped,
       size,
+      plain: !!p.plain,
       matrix: `${matrix} ${num(o.x)} ${num(o.y)}`,
       corners: [point(x0, low), point(x0 + width, low), point(x0 + width, -low), point(x0, -low)],
     };
   }
 
   paint(out: Content, t: PlacedText, color: string): void {
-    this.halo(out, t);
+    if (!t.plain) this.halo(out, t);
     out.fill(color);
     if (t.choice.synthBold) out.stroke(color, t.size * BOLD, [], 1);
     const upm = t.choice.font.type.unitsPerEm;

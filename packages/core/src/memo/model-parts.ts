@@ -53,6 +53,7 @@ export const NOT_BUILT: readonly Key[] = [
   'symbols',
   'symbolCategories',
   'ceilingPresets',
+  'tableStyles',
   'atypLibrary',
   'atypCategories',
   'site',

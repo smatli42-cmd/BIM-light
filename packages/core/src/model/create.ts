@@ -168,6 +168,7 @@ const emptyParts = () => ({
   ceilingTypes: {},
   ceilingEdgeTypes: {},
   ceilingPresets: {},
+  tableStyles: {},
   atypLibrary: {},
   atypCategories: {},
   drainTypes: {},

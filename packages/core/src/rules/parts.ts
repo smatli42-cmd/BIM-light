@@ -54,6 +54,7 @@ export const DEFINITION_PARTS = [
   'views3d',
   'roomElevations',
   'schedules',
+  'tableStyles',
   // výkresy a jejich složky (návrh výkresových listů V2)
   'sheets',
   'sheetFolders',

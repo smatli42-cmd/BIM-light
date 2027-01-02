@@ -6,11 +6,12 @@ import type { ScheduleTable } from '../schedule/compute.ts';
 import { scheduleTable } from '../schedule/table.ts';
 import type { ScheduleDef } from '../schedule/types.ts';
 import type { Rect } from './formats.ts';
-import { sheetLook, type SheetLook } from './look.ts';
+import { scheduleLook } from '../table-style/resolve.ts';
+import type { SheetLook } from './look.ts';
 import { CARD_GAP, layoutCards, type CardsLayout } from './schedule-cards-drawing.ts';
 import { ROW, STRIP_GAP, type Strip } from './schedule-cells.ts';
 import { drawNotes } from './schedule-notes.ts';
-import { layoutTable, tableStripHeight, type TableLayout } from './schedule-table-drawing.ts';
+import { layoutTable, tableStripHeight, type TableLayout } from './schedule-table-layout.ts';
 import type { ScheduleLayout, Sheet, SheetDrawing } from './types.ts';
 
 /** Rozložení a jeho části po listech (rozsahy pásů tabulky nebo řad karet). */
@@ -76,7 +77,7 @@ export function withoutNotes(t: ScheduleTable, area: Rect, look: SheetLook, id: 
 export function pagesIn(m: Model, id: Id, area: Rect): { count: number; fits: boolean } | null {
   const [def, t] = [m.schedules[id], scheduleTable(m, id)];
   if (!def || !t) return null;
-  const look = sheetLook(m.display);
+  const look = scheduleLook(m, def);
   const room = withoutNotes(t, area, look, id);
   const paged = asCards(def, t) ? pageCards(m, def, t, look, room) : pageTable(m, def, t, look, room);
   return { count: paged.pages.length, fits: paged.fits };

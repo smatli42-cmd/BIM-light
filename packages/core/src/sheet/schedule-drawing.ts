@@ -2,7 +2,7 @@
 // (`scheduleTable`), jen nakreslená čarami a texty v mm papíru (měřítko 1). Pera a výšky písma z grafiky listu
 // (`sheetLook`). Levý horní roh výkazu je v bodě 0,0, řádky jdou dolů. Tabulka schedule-table-drawing.ts, karty
 // schedule-cards-drawing.ts.
-import type { Drawing } from '../drawing/primitives.ts';
+import type { Drawing, Primitive } from '../drawing/primitives.ts';
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import type { ScheduleTable } from '../schedule/compute.ts';
@@ -10,7 +10,8 @@ import { scheduleTable } from '../schedule/table.ts';
 import type { ScheduleDef } from '../schedule/types.ts';
 import { drawCeilingLegend } from './ceiling-legend-drawing.ts';
 import { drawSiteLegend } from './legend-drawing.ts';
-import { sheetLook, type SheetLook } from './look.ts';
+import { scheduleLook } from '../table-style/resolve.ts';
+import type { SheetLook } from './look.ts';
 import { drawCards, layoutCards } from './schedule-cards-drawing.ts';
 import { cellText, ROW } from './schedule-cells.ts';
 import { drawNotes } from './schedule-notes.ts';
@@ -23,7 +24,8 @@ import {
   placedParts,
   withoutNotes,
 } from './schedule-paging.ts';
-import { drawTable, layoutTable } from './schedule-table-drawing.ts';
+import { drawTable } from './schedule-table-drawing.ts';
+import { layoutTable } from './schedule-table-layout.ts';
 import type { ScheduleLayout } from './types.ts';
 
 /** Na list už žádný řádek nezbyl (výkaz se zkrátil) a na poslední list se všechno nevešlo (výkaz narostl). */
@@ -59,14 +61,23 @@ function body(m: Model, def: ScheduleDef, t: ScheduleTable, look: SheetLook, lay
   return drawTable(p.layout, def.id, p.pages[page] ?? none);
 }
 
+/** Čára, kterou styl tabulky vypnul, má pero 0. */
+const drawn = (p: Primitive) => p.kind !== 'line' || p.stroke.pen !== 0;
+
+const withoutHidden = (d: Drawing | null): Drawing | null =>
+  d && !d.primitives.every(drawn) ? { ...d, primitives: d.primitives.filter(drawn) } : d;
+
 /** Kresba výkazu; `layout` = jak se láme a která část na list patří. Výkaz chybí = null. */
-export function drawScheduleTable(m: Model, scheduleId: Id, layout?: ScheduleLayout): Drawing | null {
+export const drawScheduleTable = (m: Model, scheduleId: Id, layout?: ScheduleLayout): Drawing | null =>
+  withoutHidden(drawnTable(m, scheduleId, layout));
+
+function drawnTable(m: Model, scheduleId: Id, layout?: ScheduleLayout): Drawing | null {
   const def = m.schedules[scheduleId];
   if (def?.source === 'site-legend') return drawSiteLegend(m, def);
   if (def?.source === 'ceiling-legend') return drawCeilingLegend(m, def);
   const t = scheduleTable(m, scheduleId);
   if (!def || !t) return null;
-  const look = sheetLook(m.display);
+  const look = scheduleLook(m, def);
   const line = (text: string, y: number) =>
     cellText({ x: 0, y, text, bold: true, right: false }, look, scheduleId);
   const d = body(m, def, t, look, layout);

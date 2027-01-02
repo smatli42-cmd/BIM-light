@@ -5,6 +5,7 @@ import type { Id } from '../ids/index.ts';
 import { MASK_COLOR, SYMBOL_MASK_ROLE } from '../symbol/types.ts';
 import { wrap } from './legend-drawing.ts';
 import type { SheetLook } from './look.ts';
+import { lookFont } from './schedule-cells.ts';
 
 /** Poznámky pod čarou `top` přes šířku `width` (mm na papíře). */
 export function drawNotes(
@@ -25,6 +26,7 @@ export function drawNotes(
     heightMm: h,
     angle: 0,
     align: 'left',
+    ...lookFont(look),
     color: look.color,
     source: { role: 'scheduleNote', elementId: id },
   }));

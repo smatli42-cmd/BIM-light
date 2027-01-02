@@ -10,7 +10,7 @@ import { sheetLook } from './look.ts';
 import { inkIn, overRoom, sheetRoom, watched, type SheetRoom } from './overflow.ts';
 import { PERSPECTIVE_LABEL } from '../view-3d-drawing/paper.ts';
 import { sourceInfo } from './source.ts';
-import { drawingTitlePos, titleLayout, titleRoom } from './title.ts';
+import { drawingTitlePos, titleLayout, titleLookOf, titleRoom } from './title.ts';
 import type { Sheet } from './types.ts';
 
 /** Nová poloha kresby a názvy kreseb, které tam zakryje; nebo důvod, proč se dovnitř nevejde. */
@@ -38,7 +38,7 @@ const shifted = (r: Rect, v: Vec2): Rect => ({ ...r, x: r.x + v.x, y: r.y + v.y 
 const length = (v: Vec2) => Math.hypot(v.x, v.y);
 
 function task(m: Model, sheet: Sheet, d: PlacedDrawing, all: readonly PlacedDrawing[], frame: Rect): Task {
-  const look = sheetLook(m.display);
+  const look = titleLookOf(m, sheetLook(m.display), d.drawing);
   const pos = drawingTitlePos(look, d.drawing, d.rect);
   const text = d.title?.text;
   return {

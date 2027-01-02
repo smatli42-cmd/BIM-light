@@ -3,9 +3,11 @@
 import type { Id } from '../ids/index.ts';
 import type { Model } from '../model/types.ts';
 import { frameRect, sheetFrame, type Rect } from './formats.ts';
-import { sheetLook } from './look.ts';
+import { scheduleStyle } from '../table-style/resolve.ts';
+import { sheetLook, type SheetLook } from './look.ts';
 import { pagesIn } from './schedule-paging.ts';
 import { sheetBlockRect } from './title-block.ts';
+import { styledTitleLook } from './title.ts';
 import type { Sheet, SheetFormat } from './types.ts';
 
 /** Odstup výkazu od rámečku a razítka a místo na titulek nad ním (mm papíru, násobek výšky titulku). */
@@ -20,7 +22,7 @@ export interface SchedulePages {
 }
 
 /** Volné obdélníky prázdného listu: vedle razítka a nad ním (pod ním a napravo u razítka jinde). */
-function freeAreas(m: Model, sheet: Sheet): Rect[] {
+function freeAreas(m: Model, sheet: Sheet, look: SheetLook): Rect[] {
   const f = frameRect(sheet.format, sheetFrame(sheet));
   const b = sheetBlockRect(m, sheet, f);
   const [right, top] = [f.x + f.w, f.y + f.h];
@@ -30,7 +32,7 @@ function freeAreas(m: Model, sheet: Sheet): Rect[] {
     { x: b.x + b.w, y: f.y, w: right - b.x - b.w, h: f.h },
     { x: f.x, y: f.y, w: f.w, h: b.y - f.y },
   ];
-  const title = sheetLook(m.display).g.titleHeight * TITLE_ROOM;
+  const title = look.g.titleHeight * TITLE_ROOM;
   return all
     .map((r) => ({ x: r.x + EDGE, y: r.y + EDGE, w: r.w - 2 * EDGE, h: r.h - 2 * EDGE - title }))
     .filter((r) => r.w > 0 && r.h > 0);
@@ -38,7 +40,10 @@ function freeAreas(m: Model, sheet: Sheet): Rect[] {
 
 /** Jak výkaz rozložit na prázdné listy podle vzoru `sheet`; nevejde se ani jeden řádek = null. */
 export function schedulePages(m: Model, id: Id, sheet: Sheet): SchedulePages | null {
-  const options = freeAreas(m, sheet).flatMap((area) => {
+  const def = m.schedules[id];
+  const look = sheetLook(m.display);
+  const own = def?.look ? styledTitleLook(look, scheduleStyle(m, def)) : look;
+  const options = freeAreas(m, sheet, own).flatMap((area) => {
     const p = pagesIn(m, id, area);
     return p?.fits ? [{ area, count: p.count }] : [];
   });

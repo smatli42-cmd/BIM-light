@@ -325,4 +325,7 @@ export const DEV_STEPS: Migrations = {
   212: (data) => data,
   // 213 → 214: filtr výkazu smí mít `conditions` (podmínky na vlastnosti prvků); starší výkazy je nemají a ukazují totéž.
   213: (data) => data,
+  // 214 → 215: projekt má `tableStyles` (styly tabulek výkazů) a výkaz smí mít `look` (styl a odchylku); starší projekt
+  // žádný styl nemá a výkazy se kreslí beze změny.
+  214: (data) => ({ ...data, tableStyles: data['tableStyles'] ?? {} }),
 };

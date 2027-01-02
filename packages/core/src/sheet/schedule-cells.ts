@@ -52,6 +52,12 @@ export interface Cell {
   readonly h?: number;
 }
 
+/** Písmo výkazu se stylem; výkaz bez stylu ho bere z písma výkresu. */
+export const lookFont = (look: SheetLook) => ({
+  ...(look.font && { font: look.font }),
+  ...(look.italic && { italic: true }),
+});
+
 export const cellText = (c: Cell, look: SheetLook, id: Id): Primitive => ({
   kind: 'text',
   at: { x: c.x, y: c.y },
@@ -60,6 +66,7 @@ export const cellText = (c: Cell, look: SheetLook, id: Id): Primitive => ({
   angle: 0,
   align: c.right ? 'right' : 'left',
   bold: c.bold,
+  ...lookFont(look),
   color: look.color,
   source: { role: 'scheduleText', elementId: id },
 });

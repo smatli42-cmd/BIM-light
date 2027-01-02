@@ -3,10 +3,14 @@
 // bod či text. Chyba to není – podle chyb se kopie mezi podlažími a projekty odmítá (transform/storey-relink.ts).
 import type { Id } from '../ids/index.ts';
 import { faceOf } from '../item/mount-types.ts';
+import { tableStyles } from '../table-style/resolve.ts';
 import { each, type Report } from './report.ts';
 
 export function checkLeftovers(r: Report, anyId: ReadonlySet<Id>): void {
+  const styles = new Set(tableStyles(r.model).map((s) => s.id));
   each(r, 'schedules', (s, o) => {
+    // Styl, který projekt nemá: výkaz se kreslí výchozím vzhledem.
+    if (s.look) r.stale(o, 'look.styleId', s.look.styleId, styles);
     s.filter.cabinetIds?.forEach((id, i) => r.stale(o, `filter.cabinetIds[${i}]`, id, anyId));
     s.filter.roomIds?.forEach((id, i) => r.stale(o, `filter.roomIds[${i}]`, id, anyId));
   });

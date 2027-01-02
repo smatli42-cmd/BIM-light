@@ -62,6 +62,7 @@ import { wallSetCoping } from './parapet/coping.ts';
 import { WALL_OUTLINE_COMMANDS } from './wall/outline-all.ts';
 import { wallFlipSide, wallSetProperties, wallSetType } from './wall/properties.ts';
 import { wallTypeSetMark, wallTypeSetProperties } from './wall-type/properties.ts';
+import { TABLE_STYLE_COMMANDS } from './table-style/all.ts';
 import { scheduleDuplicate } from './schedule/duplicate.ts';
 import { scheduleCreate, scheduleDelete, scheduleUpdate } from './schedule/schedule.ts';
 import { wallTagCreate, wallTagDelete, wallTagMove, wallTagTagAll } from './tag/tag.ts';
@@ -299,6 +300,7 @@ export const CORE_COMMANDS = [
   scheduleUpdate,
   scheduleDuplicate,
   scheduleDelete,
+  ...TABLE_STYLE_COMMANDS,
   wallTagCreate,
   wallTagTagAll,
   wallTagMove,

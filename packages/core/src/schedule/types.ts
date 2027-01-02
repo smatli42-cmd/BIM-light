@@ -3,6 +3,7 @@
 import type { Id } from '../ids/index.ts';
 import type { FieldCondition } from '../label/types.ts';
 import type { Status } from '../model/types.ts';
+import type { ScheduleLook } from '../table-style/types.ts';
 
 /**
  * Zdroj řádků: stěny, vrstvy stěn, věnce na zdech, typy stěn (legenda skladeb), desky, místnosti, povrchy, dlaždice, trámy,
@@ -140,6 +141,8 @@ export interface ScheduleDef {
   readonly picture?: SchedulePicture;
   /** Podoba; chybí = tabulka. */
   readonly form?: ScheduleForm;
+  /** Styl tabulky a odchylka od něj; chybí = výchozí vzhled (grafika listu). */
+  readonly look?: ScheduleLook;
 }
 
 /** Hodnota buňky: text, číslo (v jednotce pole), nebo ano / ne. */

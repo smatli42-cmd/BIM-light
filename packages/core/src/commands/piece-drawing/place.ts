@@ -15,6 +15,7 @@ import {
   drawingNumbers,
   drawingTitlePos,
   titleLayout,
+  titleLookOf,
   titleRoom,
   titleTemplate,
   titleText,
@@ -58,7 +59,8 @@ function takenRects(m: Model, s: Sheet): Rect[] {
   return s.drawings.flatMap((d, i) => {
     const r = drawingRect(m, d);
     const text = titleText(m, d, numbers[i] ?? 0, titleTemplate(m, s, d));
-    return [r, titleLayout(look, r, drawingTitlePos(look, d, r), text, titleRoom(s)).rect];
+    const own = titleLookOf(m, look, d);
+    return [r, titleLayout(own, r, drawingTitlePos(own, d, r), text, titleRoom(s)).rect];
   });
 }
 

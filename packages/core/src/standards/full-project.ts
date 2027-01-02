@@ -62,6 +62,7 @@ const RECIPES: Readonly<Record<string, (p: Project) => unknown>> = {
     p.run('cabinetType.save', { cabinetId, name: OWN });
   },
   schedules: (p) => p.run('schedule.create', { source: 'walls', name: OWN }),
+  tableStyles: (p) => p.run('tableStyle.create', { name: OWN, fromStyleId: 'tabulka-technicky' }),
   views: (p) => p.run('view.save', { viewId: Object.keys(p.model.views)[0], name: OWN }),
   views3d: (p) => p.run('view3d.create', { name: OWN }),
   viewFolders: (p) => p.run('viewFolder.create', { name: OWN }),

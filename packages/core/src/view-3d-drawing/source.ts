@@ -34,6 +34,7 @@ const NOT_IN_3D = [
   'symbols',
   'symbolCategories',
   'ceilingPresets',
+  'tableStyles',
   'atypLibrary',
   'atypCategories',
 ] as const satisfies readonly (keyof Model)[];
