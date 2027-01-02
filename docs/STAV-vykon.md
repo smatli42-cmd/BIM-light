@@ -371,3 +371,14 @@ Před = `main` `de681b309` (před 3. kolem); celý obsah = tělesa, povrchy mís
   Natrvalo hlídá `solids-3d/scene-narrow.test.ts` a `view3d/scene-inputs.test.ts`.
 - Zbývá: povrchy místností (`covering/surfaces.ts`, v domě asi 15 ms, ve velkém modelu 70 ms) se počítají pro všechny
   místnosti. Držet je po místnostech chce znát jejich závislosti – práce na den v oblasti povrchů.
+
+### Kratší kontroly na GitHubu (2. 1. 2027)
+
+Náhled pouští jen dotčené testy jádra, vlak nekontroluje podruhé tentýž strom souborů (`postup-ci-prepinace.md` 10).
+
+Rozhodl Code (k potvrzení):
+
+- V jádru se za dotčený bere test, který změněný soubor používá přímo nebo přes jeden další soubor. Přes víc souborů
+  vede cesta k 90 % sady a náhled by se nezkrátil. Co takhle uteče, najde `auto/…` před sloučením.
+- Sdílený základ = soubor, který přímo používá 20 a více složek; jeho změna pustí celou sadu.
+- Zelená kontrola stejného stromu platí 24 hodin.

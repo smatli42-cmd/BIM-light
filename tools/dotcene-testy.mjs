@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { distances, graph } from './graf-importu.mjs';
+import { changesRun, distances, graph } from './graf-importu.mjs';
 import { delka } from './rozdeleni-testu.mjs';
 
 /** Nejdelší cesta od testu ke změněnému souboru jádra (test → soubor → změněný soubor). */
@@ -24,7 +24,7 @@ const CODE = /\.(tsx?|mjs)$/;
 const READS = /\bnode:(fs|child_process)\b|\bimport\.meta\.glob\b/;
 /** Nastavení testů, balíčků a překladu a skripty, které testy vybírají a řadí. */
 const SETTINGS =
-  /(^|\/)(package(-lock)?\.json|tsconfig[^/]*\.json|(vite|vitest)\.config\.\w+|\.nvmrc|\.npmrc)$|^\.github\/|^tools\/(rozdeleni-testu|testy-izolovane|delky-testu-vypis|dotcene-testy|graf-importu)\.mjs$/;
+  /(^|\/)(package(-lock)?\.json|tsconfig[^/]*\.json|(vite|vitest)\.config\.\w+|\.nvmrc|\.npmrc)$|^\.github\/|^tools\/(rozdeleni-testu|testy-izolovane|delky-testu-vypis|dotcene-testy|graf-importu)\.mjs$|\/(fresh-modules-setup|integrity-setup|clip-guard)\.ts$/;
 /** Nemá vliv na testy jádra: dokumenty, testy v prohlížeči a nastavení nástrojů. */
 const OUTSIDE =
   /^docs\/|^apps\/web\/e2e\/|^\.claude\/|^\.husky\/|^[^/]+\.md$|^\.[^/]+$|^eslint\.config\.|\.d\.ts$/;
@@ -62,16 +62,18 @@ function whyAll(changed, known, { uses, parsed, lost }) {
 
 const used = (uses, file) => [...uses.values()].some((u) => u.has(file));
 
-/** Vybere testy: `{ all: důvod }`, nebo `{ tests }`. `files` = soubory repa, `changed` = změněné i smazané. */
-export function affected({ files, changed, read, exportsOf }) {
+/** Vybere testy: `{ all: důvod }`, nebo `{ tests }`. `files` = soubory repa, `changed` = změněné i smazané,
+ *  `before` = text před změnou (nový soubor ho nemá). */
+export function affected({ files, changed: all, read, exportsOf, before = () => undefined }) {
   const known = new Set(files);
+  const changed = all.filter((f) => changesRun(f, before(f), known.has(f) ? read(f) : undefined));
   const g = graph(
     files.filter((f) => /^(packages|apps|tools)\//.test(f) && !f.endsWith('.d.ts')),
     read,
     exportsOf,
   );
-  const all = whyAll(changed, known, g);
-  if (all) return { all };
+  const why = whyAll(changed, known, g);
+  if (why) return { all: why };
   const sources = changed.filter((f) => known.has(f) && !OUTSIDE.test(f));
   if (changed.some((f) => f.startsWith('docs/napoveda/'))) sources.push(HELP);
   const hit = (test) => {
@@ -106,15 +108,36 @@ const git = (...args) =>
     .split('\n')
     .filter(Boolean);
 
+/** Starý text souboru; nový soubor ho nemá. */
+function show(at) {
+  try {
+    return execFileSync('git', ['show', at], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch {
+    return undefined;
+  }
+}
+
+/** Chyba při výběru nesmí pustit méně testů ani shodit náhled. */
+export function orAll(select) {
+  try {
+    return select();
+  } catch (e) {
+    return { all: `výběr testů selhal (${e.message.split('\n')[0]})` };
+  }
+}
+
 function main(base, out) {
   const read = (f) => readFileSync(f, 'utf8');
-  const result = affected({
-    files: git('-c', 'core.quotePath=false', 'ls-files'),
-    // Bez hledání přejmenování: přejmenovaný soubor je smazaný a nový.
-    changed: git('-c', 'core.quotePath=false', 'diff', '--name-only', '--no-renames', base, 'HEAD'),
-    read,
-    exportsOf: (dir) => JSON.parse(read(`${dir}/package.json`)).exports,
-  });
+  const result = orAll(() =>
+    affected({
+      files: git('-c', 'core.quotePath=false', 'ls-files'),
+      // Bez hledání přejmenování: přejmenovaný soubor je smazaný a nový.
+      changed: git('-c', 'core.quotePath=false', 'diff', '--name-only', '--no-renames', base, 'HEAD'),
+      read,
+      before: (f) => show(`${base}:${f}`),
+      exportsOf: (dir) => JSON.parse(read(`${dir}/package.json`)).exports,
+    }),
+  );
   writeFileSync(out, result.all ? '' : `${result.tests.join('\n')}\n`);
   const text = report(result);
   console.log(text);

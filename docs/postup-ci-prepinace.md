@@ -305,6 +305,7 @@ běží všechno. `auto/…`, `main`, `prace` a vydání mají celou kontrolu d�
 - změna jádra: testy, které změněný soubor používají přímo nebo přes jeden další soubor, a testy z jeho složky, které
   ho používají. Přes více souborů vede cesta skoro ke všem testům, protože každá ukázka staví model všemi příkazy;
 - změna webu a převodů: všechny testy, které soubor používají jakkoli daleko;
+- typy, poznámky, číslo formátu a jméno přidané do rozcestníku se za změnu nepočítají, běh programu nemění;
 - **celá sada** při změně nastavení testů, balíčků nebo workflow, sdíleného základu (soubor přímo používá 20 a více
   složek), modulu, který něco provede při načtení, a všude, kde nejde poznat, koho se soubor týká.
 

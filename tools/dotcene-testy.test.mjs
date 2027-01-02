@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { affected, report, SDILENY } from './dotcene-testy.mjs';
+import { affected, orAll, report, SDILENY } from './dotcene-testy.mjs';
 
 const T = 'postup-ci-prepinace 10 / dotčené testy';
 
@@ -38,13 +38,14 @@ const REPO = {
   'package.json': '{}',
 };
 const ALWAYS = ['apps/web/src/disk.test.ts', 'packages/mcp/src/most.test.ts', 'tools/hlidac.test.mjs'];
-const pick = (changed, more = {}) => {
+const pick = (changed, more = {}, before = {}) => {
   const repo = { ...REPO, ...more };
   return affected({
     files: Object.keys(repo),
     changed: [changed].flat(),
     read: (f) => repo[f],
     exportsOf: () => ({ '.': './src/index.ts' }),
+    before: (f) => before[f],
   });
 };
 /** Vybrané testy navíc k těm, které běží vždy. */
@@ -110,6 +111,35 @@ describe(T, () => {
     expect(pick('apps/web/index.html').all).toContain('index.html');
     const lost = { 'apps/web/src/z.ts': "import { q } from './neni.ts';" };
     expect(pick('apps/web/src/c.ts', lost).all).toContain('neni.ts');
+  });
+
+  it(`${T}: společná příprava testů (setupFiles) = celá sada`, () => {
+    const setup = [...readFileSync('vitest.config.ts', 'utf8').matchAll(/'(packages\/[\w/-]+\.ts)'/g)];
+    expect(setup).toHaveLength(3);
+    for (const [, file] of setup) expect(pick(file, { [file]: '' }).all).toContain(file);
+  });
+
+  it(`${T}: kruh rozcestníků výběr nezacyklí; chyba výběru = celá sada`, () => {
+    const loop = {
+      'packages/core/src/roof/index.ts': "export * from '../index.ts';\nexport * from './roof.ts';",
+    };
+    expect(extra('packages/core/src/roof/roof.ts', loop)).toContain('packages/core/src/roof/roof.test.ts');
+    const broken = orAll(() => {
+      throw new Error('graf');
+    });
+    expect(report(broken)).toContain('celá sada');
+  });
+
+  it(`${T}: typ, poznámka, číslo formátu a jméno přidané do rozcestníku běh nemění`, () => {
+    const len = 'packages/core/src/geometry/len.ts';
+    const index = 'packages/core/src/roof/index.ts';
+    const none = (file, before, more) => expect([...pick(file, more, { [file]: before }).tests].sort()).toEqual(ALWAYS); // prettier-ignore
+    none(len, '// dřív\nexport type L = 1;\nexport const len = 1;');
+    none(len, 'export const SCHEMA_VERSION = 211;', { [len]: 'export const SCHEMA_VERSION = 212;' });
+    none(index, "export * from './roof.ts';", { [index]: "export * from './roof.ts';\nexport * from './novy.ts';", 'packages/core/src/roof/novy.ts': 'export const n = 1;' }); // prettier-ignore
+    // Hodnota, nebo jméno odebrané a přesměrované v rozcestníku, běh mění.
+    expect(pick(len, {}, { [len]: 'export const len = 2;' }).tests.length).toBeGreaterThan(ALWAYS.length);
+    expect(pick(index, {}, { [index]: "export { roof } from './stara.ts';" }).tests.length).toBeGreaterThan(ALWAYS.length); // prettier-ignore
   });
 
   it(`${T}: nastavení před dokumentem – stačí jeden takový soubor mezi jinými`, () => {

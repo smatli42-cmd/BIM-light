@@ -112,7 +112,7 @@ export function graph(files, read, exportsOf) {
       else if (e.pairs) {
         const pair = e.pairs.find(([, here]) => here === name);
         if (pair) for (const f of origin(next, pair[0], seen)) out.add(f);
-      } else if (e.star && provides(next, name)) for (const f of origin(next, name, seen)) out.add(f);
+      } else if (e.star && provides(next, name, seen)) for (const f of origin(next, name, seen)) out.add(f);
     }
     if (out.size) out.add(file);
     const list = [...out];
@@ -124,13 +124,13 @@ export function graph(files, read, exportsOf) {
 
   const provided = new Map();
   /** Vyváží soubor to jméno? U obyčejného souboru stačí, že se slovo v textu vyskytuje za `export`. */
-  function provides(file, name) {
+  function provides(file, name, seen) {
     const p = parsed.get(file);
     if (!p) return false;
-    if (p.barrel) return origin(file, name).length > 0;
+    if (p.barrel) return origin(file, name, new Set(seen)).length > 0;
     if (!provided.has(file)) provided.set(file, exportedNames(p.text));
     const names = provided.get(file);
-    return names.has(name) || p.edges.some((e) => e.star && provides(to(file, e.from), name));
+    return names.has(name) || p.edges.some((e) => e.star && provides(to(file, e.from), name, seen));
   }
 
   const uses = new Map();
@@ -171,4 +171,26 @@ export function distances(uses, file) {
         queue.push(n);
       }
   return out;
+}
+
+const OPTIONS = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.Preserve, verbatimModuleSyntax: true, removeComments: true }; // prettier-ignore
+/** Číslo formátu se zvyšuje s každou změnou dat; převody a čtení souborů mění vlastní soubory. */
+const running = (file, text) =>
+  ts
+    .transpileModule(text, { compilerOptions: OPTIONS, fileName: file })
+    .outputText.replace(/(SCHEMA_VERSION = )\d+/, '$1');
+
+const sources = (p) =>
+  p.edges.flatMap((e) =>
+    e.pairs ? e.pairs.map(([n, here]) => `${e.from}|${n}|${here}`) : [`${e.from}|*|${e.as ?? ''}`],
+  );
+
+/** Mění se tím, co program za běhu dělá? Typy a poznámky ne, ani jméno přidané do rozcestníku. */
+export function changesRun(file, before, after) {
+  if (before === undefined || after === undefined || !CODE.test(file)) return true;
+  if (running(file, before) === running(file, after)) return false;
+  const [a, b] = [parse(file, before), parse(file, after)];
+  if (!a.barrel || !b.barrel) return true;
+  const now = new Set(sources(b));
+  return !sources(a).every((s) => now.has(s));
 }
