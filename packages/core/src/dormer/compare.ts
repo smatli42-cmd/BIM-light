@@ -64,11 +64,17 @@ const typed = (names: Model['wallTypes'] | Model['roofTypes'], has: Id, due: Id)
 const sideways = (a: { s0: number; s1: number }, b: { s0: number; s1: number }) =>
   measure('posun podél okapu', (a.s0 + a.s1 - b.s0 - b.s1) / 2, 0);
 
+const TOPS = { height: 'pevná výška', storey: 'podle podlaží', slab: 'podle desky' } as const;
+
 /** Uložený spodek a výška stěny, které se složením přepíšou (tvar drží střecha, výměry a info box je čtou). */
 export function heightDiffs(has: Wall, due: Wall): Diff[] {
   const [a, b] = [has.height.top, due.height.top];
-  const top =
-    a.kind === 'height' && b.kind === 'height' ? measure('zadaná výška stěny', a.value, b.value) : [];
+  const top: Diff[] =
+    a.kind === 'height' && b.kind === 'height'
+      ? measure('zadaná výška stěny', a.value, b.value)
+      : a.kind === b.kind
+        ? []
+        : [{ name: 'zadaný vršek stěny', has: TOPS[a.kind], due: TOPS[b.kind], diff: null, unit: '' }];
   const base = has.roofBase ? measure('spodek', has.height.baseOffset, due.height.baseOffset) : [];
   return [...base, ...top];
 }

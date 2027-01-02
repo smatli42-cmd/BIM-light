@@ -15,6 +15,7 @@ import { DEFAULT_SCHEDULES } from '../schedule/defaults.ts';
 import { fixture } from '../testing/fixture.ts';
 import type { Wall } from '../wall/types.ts';
 import { wallHeight } from '../wall-height/resolve.ts';
+import { wallLayerPrisms } from '../wall-roof/attach.ts';
 import { unplacedGeometry } from './geometry.ts';
 import type { Dormer } from './types.ts';
 
@@ -172,6 +173,40 @@ describe(`${P} – poměry skutečného projektu`, () => {
     h.f.run('selection.delete', { beamIds: [h.plate] });
     plate(h.f, 1000);
     expect(wallHeight(h.f.model, h.wall(front)).roofTop?.min).toBeGreaterThan(PLATE);
+  });
+
+  it(`${P} (kontrola rozdílu): vršek vázaný na podlaží, který složení přepíše na pevnou výšku, je v seznamu`, () => {
+    const h = house();
+    const { front } = h.ids.facade;
+    const height = { baseOffset: 0, top: { kind: 'storey', storeys: 0, offset: 2450 } };
+    h.f.run('wall.setHeight', { wallIds: [front], height });
+    const p = h.plan(h.ids.facade);
+    expect(p.aligned.find((x) => x.part === 'front')?.diffs).toContainEqual(
+      expect.objectContaining({
+        name: 'zadaný vršek stěny',
+        now: 'podle podlaží',
+        after: 'pevná výška',
+        diff: null,
+      }),
+    );
+  });
+
+  it(`${P} (kontrola rozdílu): pozednici 160 mm pod střechou pozná i čelo zapuštěné do skladby střechy`, () => {
+    const h = house();
+    const { facade } = h.ids;
+    h.f.run('selection.delete', { beamIds: [h.plate] });
+    plate(h.f, 2530);
+    h.f.run('wall.attachRoof', { wallIds: [facade.front], roofId: facade.roof, offset: 268.4 });
+    // Objem pod korunou po hranolech: bez zarážky by stěna prošla trámem.
+    const body = () => {
+      const w = h.wall(facade.front);
+      const rect = [vec(18000, 18870), vec(21200, 18870), vec(21200, 19110), vec(18000, 19110)];
+      return wallLayerPrisms(h.f.model, w, [rect], 0, 3000);
+    };
+    const was = body();
+    expect(was?.length).toBeGreaterThan(0);
+    h.compose(facade);
+    expect(body()).toEqual(was);
   });
 
   for (const key of ['wide', 'stair', 'facade'] as const)

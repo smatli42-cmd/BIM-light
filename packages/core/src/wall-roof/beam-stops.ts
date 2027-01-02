@@ -169,7 +169,7 @@ export function beamStops(
     if (stop.z >= top - 1) continue;
     const [p0, p1] = stop.axis;
     const along = isAlong(p0, p1, line);
-    if (range.dormer && !meetsDormerWall(b, along, stop.top, top)) continue;
+    if (range.dormer && !meetsDormerWall(b, along, stop.top, top - range.offset)) continue;
     // Trám napříč, který ve stěně končí (přesah pozednice do štítu), leží v kapse – stěnu neprořízne.
     if (
       !along &&
