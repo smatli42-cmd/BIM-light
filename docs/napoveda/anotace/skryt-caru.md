@@ -36,9 +36,9 @@ Stejně jsou vidět při nástroji Skrýt čáru a při *Odhalit*; s nástrojem 
 
 ## Co se stane po změně domu
 
-- **Posuneš stěnu nebo čáru řezu:** skrytí jde s ní.
+- **Posuneš stěnu nebo čáru řezu, nebo otočíš směr řezu:** skrytí jde s ní.
 - **Stěnu prodloužíš:** přibylý kus čáry je vidět, skrytý zůstane jen původní úsek.
-- **Čára se přesune jinam** (jiná tloušťka, otočení): ukáže se zase a štítek napíše *po změně se zase kreslí*. Program
+- **Čára se přesune jinam** (jiná tloušťka, natočení): ukáže se zase a štítek napíše *po změně se zase kreslí*. Program
   nikdy neskryje jinou čáru místo té, na kterou jsi klikl(a).
 - **Prvek smažeš:** zmizí i jeho záznam a program to napíše.
 

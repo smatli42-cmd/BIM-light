@@ -44,7 +44,8 @@ Místnost 4000 × 3000 mm uvnitř, zdi 300 mm (vnější roh −300, −300), p�
 2. **Komu patří společný obrys zdí:** půdorys kreslí obrys napojených zdí jednou čarou přes všechny. Kresba proto nese
    i to, který úsek je které zdi. Bez toho by se skrytá čára přiřadila cizí zdi.
 3. **Čára společná více prvkům** má v záznamu všechny své prvky. Když jeden zmizí nebo odejde, u druhého zůstane skrytá.
-4. **Posun prvku** (i se zdí, podlažím nebo celým domem) čáru vezme s sebou, posun čáry řezu taky. Po otočení nebo změně
+4. **Posun prvku** (i se zdí, podlažím nebo celým domem) čáru vezme s sebou, posun čáry řezu taky. Obrácený
+   směr řezu ji překlopí s výkresem (koordinátor 2. 1. 2027, dvojí otočení vrátí původní stav). Po natočení nebo změně
    tvaru se čára zase ukáže a výkres to řekne. Smazaný prvek si svůj záznam vezme s sebou.
 5. **Prodloužená čára:** skrytý zůstane jen původní úsek, přírůstek se kreslí. Program nehádá, že patří ke skrytému.
 6. **Oblouk a kružnice** se berou jako jedna čára, i když je kresba skládá z krátkých úseček.
@@ -57,7 +58,7 @@ Místnost 4000 × 3000 mm uvnitř, zdi 300 mm (vnější roh −300, −300), p�
 12. **Spára dvou prvků** zmizí, jen když je skrytá u obou. Ke skryté hraně později přistavěná zeď svou čáru kreslí dál
     a štítek to hlásí: jiná čára než ta, na kterou se kliklo, nikdy nezmizí.
 13. **Záznam, který po změně nesedí,** zůstane v seznamu, dokud ho uživatel nevrátí (*Zapomenout*). Vrátí-li se čára na své
-    místo, je zase skrytá. Smazání prvku a otočení řezu záznam zruší a program to napíše.
+    místo, je zase skrytá. Smazání prvku a natočení řezu jinam záznam zruší a program to napíše.
 14. **Ovládání:** nástroj je v liště úprav vedle Měřit (na užším okně pod ⋯) a běží, dokud ho neukončí Esc nebo pravé tlačítko. Výchozí je celá čára,
     Shift = mezi průsečíky, úsek mezi dvěma body se volí v info boxu. Klik na skrytou čáru ji vrátí; leží-li blíž
     viditelná, skryje se ta.

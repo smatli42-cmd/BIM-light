@@ -161,14 +161,18 @@ describe('Skrýt čáru v řezu', () => {
     ]);
   });
 
-  it(`${R}, rozhodl 4: posun čáry řezu po délce vezme skrytou čáru s sebou, otočení řezu ji ukáže a řekne to`, () => {
+  it(`${R}, rozhodl 4: posun čáry řezu po délce vezme skrytou čáru s sebou, obrácení ji překlopí, natočení jinam ji ukáže a řekne to`, () => {
     const { f } = lineScene();
     const s = crossSection(f);
     hide(f, s, 5300, 1200);
     f.run('section.update', { sectionId: s, start: { x: -2000, y: 1500 } });
     expect(at(f, s).map((q) => q.x)).toEqual([6300, 6300]);
     expect(drawnOn(drawSection(f.model, s), 'x', 6300)).toEqual([]);
-    const r = f.editor.execute('section.update', { sectionId: s, direction: 'right' });
+    // Řez je dlouhý 8 m: z druhé strany je táž hrana domu na 1 700 (rozhodl koordinátor 2. 1. 2027).
+    f.run('section.update', { sectionId: s, direction: 'right' });
+    expect(at(f, s).map((q) => q.x)).toEqual([1700, 1700]);
+    expect(drawnOn(drawSection(f.model, s), 'x', 1700)).toEqual([]);
+    const r = f.editor.execute('section.update', { sectionId: s, end: { x: 6000, y: 2500 } });
     expect(r.ok && r.notes?.join()).toContain('1 skrytá čára se zase kreslí');
     expect(f.model.sections[s]).not.toHaveProperty('hiddenLines');
   });
