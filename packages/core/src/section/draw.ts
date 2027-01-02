@@ -48,6 +48,7 @@ import { onCeilingSheet } from '../ceiling/sheet-parts.ts';
 import { drawEarthCut } from '../footing/draw-marks.ts';
 import { sectionElements, type SectionElements } from './visible.ts';
 import { joinSectionCuts } from './joins.ts';
+import { withoutInnerLines } from './one-tone.ts';
 import { mergedSeams, withoutSeams } from './merged-seams.ts';
 import { withoutWallSeams } from './wall-seams.ts';
 import { beamCutCrosses } from '../beam/section.ts';
@@ -297,34 +298,37 @@ export function buildBody(input: Model, s: Section, sheet: boolean): Body {
   const joined = joinSectionCuts(m, cutItems);
   const before = [
     ...underlay(m, s, f, ground.proj, ground.covers, log),
-    // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
-    ...withoutSeams(
-      withoutWallSeams(
-        m,
-        f,
-        proj,
-        withoutRoofSeams(
+    // Uvnitř jedné šedé plochy (Studie) čára není.
+    ...withoutInnerLines(m, joined, [
+      // Spojený stejný materiál (schodiště × deska): pohledová hrana na společné spáře se nekreslí.
+      ...withoutSeams(
+        withoutWallSeams(
           m,
           f,
           proj,
-          drawProjection(
-            ground.proj,
-            ground.cut,
-            ceilingSeamsOf(m, els.slabs, f),
-            [...fillCutOccluders(fills), ...shadingOccluders(shading), ...ground.occluders],
-            stairHiddenIds(m, s),
+          withoutRoofSeams(
+            m,
+            f,
+            proj,
+            drawProjection(
+              ground.proj,
+              ground.cut,
+              ceilingSeamsOf(m, els.slabs, f),
+              [...fillCutOccluders(fills), ...shadingOccluders(shading), ...ground.occluders],
+              stairHiddenIds(m, s),
+            ),
           ),
         ),
+        mergedSeams(m, joined),
       ),
-      mergedSeams(m, joined),
-    ),
-    ...restyleSectionLines(
-      m,
-      revealLooks(m, s),
-      f,
-      cutItems.flatMap((x) => x.pieces),
-      drawCut(joined, detailOf(model.display, s), drawLookup(model, s)),
-    ),
+      ...restyleSectionLines(
+        m,
+        revealLooks(m, s),
+        f,
+        cutItems.flatMap((x) => x.pieces),
+        drawCut(joined, detailOf(model.display, s), drawLookup(model, s)),
+      ),
+    ]),
     // Okna a dveře proříznuté rovinou (rám, křídla, sklo, parapety) – section/fill-cut.ts.
     ...drawFillCuts(fills),
     ...drawShadingCuts(shading, f),
