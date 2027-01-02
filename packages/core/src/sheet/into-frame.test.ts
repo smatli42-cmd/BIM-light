@@ -67,7 +67,7 @@ describe(T, () => {
     const x = setup('Řez v rohu');
     for (const [at, side] of [
       [{ x: 310, y: 80 }, 'y'],
-      [{ x: 150, y: 35 }, 'x'],
+      [{ x: 150, y: 38 }, 'x'],
     ] as const) {
       x.move(at);
       expect(x.over()).toEqual(['block']);
@@ -124,6 +124,15 @@ describe(T, () => {
       x.run('section.update', { sectionId: x.placed().drawing.source.id, scale: n });
     scale(20);
     expect(x.why()).toContain('zmenši měřítko nebo zvol větší papír.');
+    // Otočená by se do rámečku vešla, ale ne nad razítko ani vedle něj → otočení neradí.
+    x.run('sheet.update', { sheetId: x.sheetId, titleBlockId: 'cz-studie' });
+    scale(71);
+    x.run('sheet.update', {
+      sheetId: x.sheetId,
+      format: { key: 'custom', landscape: true, width: 250, height: 310 },
+    });
+    expect(x.why()).toContain('mm): zmenši měřítko nebo zvol větší papír.');
+    x.run('sheet.update', { sheetId: x.sheetId, titleBlockId: 'cz' });
     scale(50);
     // Na nízkém listu na kresbu nad razítkem nezbývá místo.
     const low = { key: 'custom', landscape: true, width: 420, height: 120 };

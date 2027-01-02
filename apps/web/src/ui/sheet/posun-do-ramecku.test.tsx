@@ -92,5 +92,13 @@ describe(T, () => {
     expect(x.drawing().at).toEqual(at);
     x.key('ArrowUp');
     expect(x.shown()).toEqual(FULL);
+    // Zavřít, vrátit a znovu otočit na totéž místo: nové otočení se ohlásí zase.
+    x.notice.click('overflow-close');
+    x.s.undo();
+    x.s.undo();
+    expect(x.shown()).toEqual([]);
+    x.key('r');
+    x.key('ArrowUp');
+    expect(x.shown()).toEqual(FULL);
   });
 });

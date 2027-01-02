@@ -1,7 +1,7 @@
 // Upozornění v okně výkresu: kresba přesahuje rámeček nebo zajela pod razítko (zkouška novinek 2027-01-02). Platí po
 // jakékoli změně (otočení, tah, měřítko, papír, nový pohled), protože se čte z modelu; samo se nic neposune.
 import { drawingRect, intoFrame, overflowNotes, sheetOverflow, type Id, type Sheet } from '@bim-light/core';
-import { useState } from 'preact/hooks';
+import { useRef } from 'preact/hooks';
 import type { Session } from '../../session/session.ts';
 import '../../styles/overflow-notice.css';
 
@@ -10,14 +10,18 @@ function stamp(s: Session, sh: Sheet, id: Id): string {
   const d = sh.drawings.find((x) => x.id === id);
   const r = d && drawingRect(s.model, d);
   const at = r ? [r.x, r.y, r.w, r.h].map((v) => v.toFixed(1)).join() : '';
-  return [id, at, JSON.stringify(sh.format), sh.titleBlockId].join('|');
+  return [id, at, JSON.stringify([sh.format, sh.frame]), sh.titleBlockId].join('|');
 }
 
 export function OverflowNotice({ s, sh }: { s: Session; sh: Sheet }) {
-  const [closed, setClosed] = useState<readonly string[]>([]);
-  const rows = sheetOverflow(s.model, sh.id)
-    .map(({ drawingId }) => ({ drawingId, key: stamp(s, sh, drawingId) }))
-    .filter((r) => !closed.includes(r.key));
+  const closed = useRef<readonly string[]>([]);
+  const all = sheetOverflow(s.model, sh.id).map(({ drawingId }) => ({
+    drawingId,
+    key: stamp(s, sh, drawingId),
+  }));
+  // Jakmile se kresba pohne, zavření přestane platit – i kdyby se pak vrátila na totéž místo.
+  closed.current = closed.current.filter((key) => all.some((r) => r.key === key));
+  const rows = all.filter((r) => !closed.current.includes(r.key));
   if (!rows.length) return null;
   return (
     <ul class="overflow-notice" role="status" data-testid="overflow-notice">
@@ -42,7 +46,10 @@ export function OverflowNotice({ s, sh }: { s: Session; sh: Sheet }) {
               data-testid="overflow-close"
               title="Nechat kresbu, kde je"
               aria-label="Zavřít upozornění"
-              onClick={() => setClosed([...closed, key])}
+              onClick={() => {
+                closed.current = [...closed.current, key];
+                s.changed();
+              }}
             >
               ×
             </button>

@@ -114,6 +114,10 @@ function nearest(t: Task, xs: readonly number[], ys: readonly number[]): Spot | 
 
 const mm = (w: number, h: number) => `${Math.ceil(w)} × ${Math.ceil(h)} mm`;
 
+/** Vejde se obdélník do rámečku vlevo od razítka (v pravém dolním rohu), nebo nad něj? */
+const fitsBeside = ({ frame: f, stamp }: SheetRoom, w: number, h: number) =>
+  w <= f.w && h <= f.h && (w <= stamp.x - f.x || h <= f.y + f.h - stamp.y - stamp.h);
+
 /** Proč se kresba do rámečku nevejde a co s tím. */
 function whyNot(m: Model, t: Task): string {
   const { rect, drawing } = t.d;
@@ -126,7 +130,7 @@ function whyNot(m: Model, t: Task): string {
   const bottom = Math.min(rect.y, title?.y ?? rect.y);
   const h = Math.max(rect.y + rect.h, title ? title.y + title.h : rect.y) - bottom;
   const table = drawing.source.kind === 'schedule';
-  const turned = !table && rect.h <= frame.w && rect.w + h - rect.h <= frame.h;
+  const turned = !table && fitsBeside(t.room, rect.h, rect.w + h - rect.h);
   const smaller = info?.scaleText === PERSPECTIVE_LABEL ? 'zmenši šířku pohledu' : 'zmenši měřítko';
   const advice = [
     table ? 'rozděl výkaz na víc listů' : smaller,
@@ -141,16 +145,31 @@ function whyNot(m: Model, t: Task): string {
   return `${reason}: ${advice.slice(0, -1).join(', ')} nebo ${advice.at(-1)}.`;
 }
 
+function search(m: Model, t: Task): IntoFrame {
+  const spot = nearest(t, shifts(t, 'x'), shifts(t, 'y')) ?? nearest(t, grid(t, 'x'), grid(t, 'y'));
+  if (!spot) return { why: whyNot(m, t) };
+  const { at } = t.d.drawing;
+  return { at: { x: at.x + spot.v.x, y: at.y + spot.v.y }, covers: spot.covers };
+}
+
+interface Known {
+  readonly content: PlacedDrawing['content'];
+  readonly to: IntoFrame;
+}
+/** Okno výkresu se ptá při každém překreslení; model je neměnný, dopočítaný 3D pohled má nový obsah. */
+const known = new WeakMap<Model, Map<Id, Known>>();
+
 /** Kam posunout kresbu, aby nepřesahovala; kresba, která nepřesahuje (nebo neexistuje) = null. */
 export function intoFrame(m: Model, sheetId: Id, drawingId: Id): IntoFrame | null {
   const sheet = m.sheets[sheetId];
   const c = composeSheet(m, sheetId);
   const d = c?.drawings.find((x) => x.drawing.id === drawingId);
   if (!sheet || !c || !d || !watched(m, d.drawing)) return null;
+  const was = known.get(m)?.get(drawingId);
+  if (was && was.content === d.content) return was.to;
   const t = task(m, sheet, d, c.drawings, c.frame);
   if (!overRoom(t.room, d.rect, d.title?.rect, () => inkIn(d, t.room.block))) return null;
-  const spot = nearest(t, shifts(t, 'x'), shifts(t, 'y')) ?? nearest(t, grid(t, 'x'), grid(t, 'y'));
-  if (!spot) return { why: whyNot(m, t) };
-  const { at } = d.drawing;
-  return { at: { x: at.x + spot.v.x, y: at.y + spot.v.y }, covers: spot.covers };
+  const to = search(m, t);
+  known.set(m, (known.get(m) ?? new Map<Id, Known>()).set(drawingId, { content: d.content, to }));
+  return to;
 }
